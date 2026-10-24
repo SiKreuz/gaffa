@@ -1,17 +1,18 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
-  import { allowed } from "$lib/access.svelte";
-  import Checkbox from "$lib/components/Checkbox.svelte";
-  import ConfirmButton from "$lib/components/ConfirmButton.svelte";
-  import Field from "$lib/components/Field.svelte";
-  import SectionCard from "$lib/components/SectionCard.svelte";
-  import SectionForm from "$lib/components/SectionForm.svelte";
-  import Select from "$lib/components/Select.svelte";
-  import { formatNumber } from "$lib/format";
-  import { fuelTypes } from "$lib/labels";
-  import type { CarSummary } from "$lib/server/services/cars";
-  import type { SoundEngineerSummary } from "$lib/server/services/soundEngineers";
   import { Car, Headphones, Plus, Settings, Trash2 } from "@lucide/svelte";
+
+  import { allowed } from "#lib/access.svelte.js";
+  import Checkbox from "#lib/components/Checkbox.svelte";
+  import ConfirmButton from "#lib/components/ConfirmButton.svelte";
+  import Field from "#lib/components/Field.svelte";
+  import SectionCard from "#lib/components/SectionCard.svelte";
+  import SectionForm from "#lib/components/SectionForm.svelte";
+  import Select from "#lib/components/Select.svelte";
+  import { formatNumber } from "#lib/format.js";
+  import { fuelTypes } from "#lib/labels.js";
+  import type { CarSummary } from "#lib/server/services/cars.js";
+  import type { SoundEngineerSummary } from "#lib/server/services/soundEngineers.js";
 
   let { data, form } = $props();
 

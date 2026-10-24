@@ -8,8 +8,8 @@ import {
   invoiceStatuses,
   keyOf,
   timetableKinds,
-} from "$lib/labels";
-import { legOf } from "$lib/tour";
+} from "#lib/labels.js";
+import { legOf } from "#lib/tour.js";
 
 import { transaction } from "../db";
 import type { Db, Reader, Tx } from "../db";

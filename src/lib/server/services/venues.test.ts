@@ -1,12 +1,13 @@
+import { describe, expect } from "vitest";
+
 import {
   findOrCreateVenue,
   getVenue,
   listVenues,
   setVenueLocation,
   updateVenue,
-} from "$lib/server/services/venues";
-import { test, venueInput } from "$lib/server/testing";
-import { describe, expect } from "vitest";
+} from "#lib/server/services/venues.js";
+import { test, venueInput } from "#lib/server/testing.js";
 
 describe("venues", () => {
   test("creates and lists venues by name", async ({ db, insertVenue }) => {

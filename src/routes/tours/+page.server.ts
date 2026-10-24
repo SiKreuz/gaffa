@@ -1,7 +1,8 @@
-import { parseForm, tourSchema } from "$lib/forms";
-import { getDb } from "$lib/server/context";
-import { createTour, listTours } from "$lib/server/services/tours";
 import { fail, redirect } from "@sveltejs/kit";
+
+import { parseForm, tourSchema } from "#lib/forms.js";
+import { getDb } from "#lib/server/context.js";
+import { createTour, listTours } from "#lib/server/services/tours.js";
 
 import type { Actions, PageServerLoad } from "./$types";
 

@@ -1,11 +1,12 @@
 <script lang="ts">
-  import Checkbox from "$lib/components/Checkbox.svelte";
-  import Fact from "$lib/components/Fact.svelte";
-  import Field from "$lib/components/Field.svelte";
-  import Section from "$lib/components/Section.svelte";
-  import { formatMoney, formatNumber } from "$lib/format";
-  import type { GigDetail } from "$lib/server/services/gigs";
   import { UtensilsCrossed } from "@lucide/svelte";
+
+  import Checkbox from "#lib/components/Checkbox.svelte";
+  import Fact from "#lib/components/Fact.svelte";
+  import Field from "#lib/components/Field.svelte";
+  import Section from "#lib/components/Section.svelte";
+  import { formatMoney, formatNumber } from "#lib/format.js";
+  import type { GigDetail } from "#lib/server/services/gigs.js";
 
   let {
     gig,

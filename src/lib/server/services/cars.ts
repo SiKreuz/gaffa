@@ -1,5 +1,5 @@
-import { fuelTypes, keyOf } from "$lib/labels";
-import type { FuelType } from "$lib/labels";
+import { fuelTypes, keyOf } from "#lib/labels.js";
+import type { FuelType } from "#lib/labels.js";
 
 import { transaction } from "../db";
 import type { Db, Reader } from "../db";

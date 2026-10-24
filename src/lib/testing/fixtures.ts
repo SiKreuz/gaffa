@@ -1,10 +1,11 @@
-import type { Role } from "$lib/labels";
-import type { CarSummary } from "$lib/server/services/cars";
-import type { GigDetail } from "$lib/server/services/gigs";
-import type { Auth } from "$lib/server/services/sessions";
-import type { SongSummary } from "$lib/server/services/songs";
-import type { SoundEngineerSummary } from "$lib/server/services/soundEngineers";
 import { faker } from "@faker-js/faker";
+
+import type { Role } from "#lib/labels.js";
+import type { CarSummary } from "#lib/server/services/cars.js";
+import type { GigDetail } from "#lib/server/services/gigs.js";
+import type { Auth } from "#lib/server/services/sessions.js";
+import type { SongSummary } from "#lib/server/services/songs.js";
+import type { SoundEngineerSummary } from "#lib/server/services/soundEngineers.js";
 
 type Timetable = GigDetail["timetable"][number];
 type SupportAct = GigDetail["supportActs"][number];

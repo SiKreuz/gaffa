@@ -1,4 +1,6 @@
-import type { techSchema } from "$lib/forms";
+import type * as v from "valibot";
+
+import type { techSchema } from "#lib/forms.js";
 import type {
   AccommodationType,
   BacklineProvider,
@@ -7,8 +9,7 @@ import type {
   GigType,
   InvoiceStatus,
   TimetableKind,
-} from "$lib/labels";
-import type * as v from "valibot";
+} from "#lib/labels.js";
 
 export type GigBasics = {
   title: string;

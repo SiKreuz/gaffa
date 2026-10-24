@@ -1,5 +1,5 @@
-import { fuelTypes, gigStatuses, keyOf } from "$lib/labels";
-import { orderStops } from "$lib/tour";
+import { fuelTypes, gigStatuses, keyOf } from "#lib/labels.js";
+import { orderStops } from "#lib/tour.js";
 
 import { transaction } from "../db";
 import type { Db, Reader } from "../db";

@@ -1,12 +1,13 @@
 <script lang="ts">
-  import Fact from "$lib/components/Fact.svelte";
-  import OutboundLink from "$lib/components/OutboundLink.svelte";
-  import Section from "$lib/components/Section.svelte";
-  import { estimate } from "$lib/deal";
-  import { formatMoney, formatNumber } from "$lib/format";
-  import { dealTypes, invoiceStatuses } from "$lib/labels";
-  import type { GigDetail } from "$lib/server/services/gigs";
   import { Banknote, ExternalLink } from "@lucide/svelte";
+
+  import Fact from "#lib/components/Fact.svelte";
+  import OutboundLink from "#lib/components/OutboundLink.svelte";
+  import Section from "#lib/components/Section.svelte";
+  import { estimate } from "#lib/deal.js";
+  import { formatMoney, formatNumber } from "#lib/format.js";
+  import { dealTypes, invoiceStatuses } from "#lib/labels.js";
+  import type { GigDetail } from "#lib/server/services/gigs.js";
 
   import DealForm from "./DealForm.svelte";
 

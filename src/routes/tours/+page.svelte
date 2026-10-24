@@ -1,10 +1,11 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
-  import { allowed } from "$lib/access.svelte";
-  import Field from "$lib/components/Field.svelte";
-  import { formatDate } from "$lib/format";
   import { ChevronRight, Plus, Route } from "@lucide/svelte";
+
+  import { allowed } from "#lib/access.svelte.js";
+  import Field from "#lib/components/Field.svelte";
+  import { formatDate } from "#lib/format.js";
 
   let { data, form } = $props();
   let creating = $state(false);

@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { dealTypes } from "$lib/labels";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect } from "storybook/test";
+
+  import { dealTypes } from "#lib/labels.js";
 
   import Field from "./Field.svelte";
   import Select from "./Select.svelte";

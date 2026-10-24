@@ -1,10 +1,11 @@
-import { parseForm, tourSchema } from "$lib/forms";
-import { config } from "$lib/server/config";
-import { getDb } from "$lib/server/context";
-import { routeTour } from "$lib/server/services/routing";
-import { getSettings } from "$lib/server/services/settings";
-import { deleteTour, getTour, updateTour } from "$lib/server/services/tours";
 import { error, fail, redirect } from "@sveltejs/kit";
+
+import { parseForm, tourSchema } from "#lib/forms.js";
+import { config } from "#lib/server/config.js";
+import { getDb } from "#lib/server/context.js";
+import { routeTour } from "#lib/server/services/routing.js";
+import { getSettings } from "#lib/server/services/settings.js";
+import { deleteTour, getTour, updateTour } from "#lib/server/services/tours.js";
 
 import type { Actions, PageServerLoad } from "./$types";
 

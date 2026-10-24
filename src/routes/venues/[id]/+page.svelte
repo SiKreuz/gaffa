@@ -1,11 +1,12 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
-  import ConfirmButton from "$lib/components/ConfirmButton.svelte";
-  import SectionForm from "$lib/components/SectionForm.svelte";
-  import StatusChip from "$lib/components/StatusChip.svelte";
-  import VenueFields from "$lib/components/VenueFields.svelte";
-  import { formatDate } from "$lib/format";
   import { ArrowLeft } from "@lucide/svelte";
+
+  import ConfirmButton from "#lib/components/ConfirmButton.svelte";
+  import SectionForm from "#lib/components/SectionForm.svelte";
+  import StatusChip from "#lib/components/StatusChip.svelte";
+  import VenueFields from "#lib/components/VenueFields.svelte";
+  import { formatDate } from "#lib/format.js";
 
   let { data, form } = $props();
 </script>

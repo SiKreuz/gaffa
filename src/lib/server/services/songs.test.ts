@@ -1,3 +1,5 @@
+import { describe, expect } from "vitest";
+
 import {
   createSong,
   deleteSong,
@@ -5,9 +7,8 @@ import {
   listSongs,
   updateSetlist,
   updateSong,
-} from "$lib/server/services/songs";
-import { test } from "$lib/server/testing";
-import { describe, expect } from "vitest";
+} from "#lib/server/services/songs.js";
+import { test } from "#lib/server/testing.js";
 
 const intro = { title: "Intro", durationSec: 90, notes: "" };
 

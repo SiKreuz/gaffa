@@ -1,11 +1,12 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
-  import ListEditor from "$lib/components/ListEditor.svelte";
-  import Section from "$lib/components/Section.svelte";
-  import type { GigDetail } from "$lib/server/services/gigs";
-  import type { SetlistEntry, SongSummary } from "$lib/server/services/songs";
-  import { formatSongDuration, overrun, slotOf } from "$lib/setlist";
   import { ListMusic, Printer } from "@lucide/svelte";
+
+  import ListEditor from "#lib/components/ListEditor.svelte";
+  import Section from "#lib/components/Section.svelte";
+  import type { GigDetail } from "#lib/server/services/gigs.js";
+  import type { SetlistEntry, SongSummary } from "#lib/server/services/songs.js";
+  import { formatSongDuration, overrun, slotOf } from "#lib/setlist.js";
 
   let {
     gig,

@@ -1,9 +1,10 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
-  import { allowed } from "$lib/access.svelte";
-  import ContactFields from "$lib/components/ContactFields.svelte";
   import { ChevronRight, Mail, Phone, Plus } from "@lucide/svelte";
+
+  import { allowed } from "#lib/access.svelte.js";
+  import ContactFields from "#lib/components/ContactFields.svelte";
 
   let { data, form } = $props();
   let creating = $state(false);

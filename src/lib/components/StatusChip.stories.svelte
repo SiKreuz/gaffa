@@ -1,8 +1,9 @@
 <script module lang="ts">
-  import { gigStatuses } from "$lib/labels";
-  import type { GigStatus } from "$lib/labels";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect } from "storybook/test";
+
+  import { gigStatuses } from "#lib/labels.js";
+  import type { GigStatus } from "#lib/labels.js";
 
   import StatusChip from "./StatusChip.svelte";
 

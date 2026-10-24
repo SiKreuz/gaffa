@@ -1,13 +1,14 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
-  import { allowed } from "$lib/access.svelte";
-  import ConfirmButton from "$lib/components/ConfirmButton.svelte";
-  import Field from "$lib/components/Field.svelte";
-  import SectionCard from "$lib/components/SectionCard.svelte";
-  import SectionForm from "$lib/components/SectionForm.svelte";
-  import type { SongSummary } from "$lib/server/services/songs";
-  import { formatSongDuration } from "$lib/setlist";
   import { Music, Plus, Trash2 } from "@lucide/svelte";
+
+  import { allowed } from "#lib/access.svelte.js";
+  import ConfirmButton from "#lib/components/ConfirmButton.svelte";
+  import Field from "#lib/components/Field.svelte";
+  import SectionCard from "#lib/components/SectionCard.svelte";
+  import SectionForm from "#lib/components/SectionForm.svelte";
+  import type { SongSummary } from "#lib/server/services/songs.js";
+  import { formatSongDuration } from "#lib/setlist.js";
 
   let { data, form } = $props();
 

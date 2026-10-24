@@ -1,4 +1,4 @@
-import { gigStatuses, keyOf } from "$lib/labels";
+import { gigStatuses, keyOf } from "#lib/labels.js";
 
 import { transaction } from "../db";
 import type { Db, Reader } from "../db";

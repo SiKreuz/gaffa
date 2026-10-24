@@ -1,7 +1,6 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
-  import { allowed } from "$lib/access.svelte";
   import {
     AudioLines,
     Building2,
@@ -14,6 +13,8 @@
     UserCog,
     Users,
   } from "@lucide/svelte";
+
+  import { allowed } from "#lib/access.svelte.js";
 
   import ThemeToggle from "./ThemeToggle.svelte";
 

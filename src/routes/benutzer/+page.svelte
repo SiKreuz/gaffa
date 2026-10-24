@@ -1,9 +1,10 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
-  import ConfirmButton from "$lib/components/ConfirmButton.svelte";
-  import OutboundLink from "$lib/components/OutboundLink.svelte";
-  import { keys, roles } from "$lib/labels";
   import { ExternalLink, Trash2 } from "@lucide/svelte";
+
+  import ConfirmButton from "#lib/components/ConfirmButton.svelte";
+  import OutboundLink from "#lib/components/OutboundLink.svelte";
+  import { keys, roles } from "#lib/labels.js";
 
   let { data, form } = $props();
 

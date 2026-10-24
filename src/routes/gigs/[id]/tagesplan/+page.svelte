@@ -1,11 +1,18 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
-  import Fact from "$lib/components/Fact.svelte";
-  import OutboundLink from "$lib/components/OutboundLink.svelte";
-  import { hasAccommodation, hasContacts, hasHospitality, playtime, timesOf } from "$lib/daysheet";
-  import { formatDuration, formatMoney } from "$lib/format";
-  import { accommodationTypes, timetableKinds } from "$lib/labels";
   import { ArrowLeft, AudioLines, Lock, Mail, MapPin, Phone, Printer } from "@lucide/svelte";
+
+  import Fact from "#lib/components/Fact.svelte";
+  import OutboundLink from "#lib/components/OutboundLink.svelte";
+  import {
+    hasAccommodation,
+    hasContacts,
+    hasHospitality,
+    playtime,
+    timesOf,
+  } from "#lib/daysheet.js";
+  import { formatDuration, formatMoney } from "#lib/format.js";
+  import { accommodationTypes, timetableKinds } from "#lib/labels.js";
 
   let { data } = $props();
 

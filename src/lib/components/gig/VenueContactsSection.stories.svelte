@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { asRole, gigContact, gigDetail, venue as venueFixture } from "$lib/testing/fixtures";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect } from "storybook/test";
+
+  import { asRole, gigContact, gigDetail, venue as venueFixture } from "#lib/testing/fixtures.js";
 
   import VenueContactsSection from "./VenueContactsSection.svelte";
 

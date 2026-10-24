@@ -1,9 +1,10 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
-  import Field from "$lib/components/Field.svelte";
-  import { gigStatuses } from "$lib/labels";
-  import type { GigStatus } from "$lib/labels";
+
+  import Field from "#lib/components/Field.svelte";
+  import { gigStatuses } from "#lib/labels.js";
+  import type { GigStatus } from "#lib/labels.js";
 
   let { data, form } = $props();
 

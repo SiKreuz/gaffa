@@ -1,7 +1,8 @@
-import { parseForm, songSchema } from "$lib/forms";
-import { getDb } from "$lib/server/context";
-import { createSong, deleteSong, listSongs, updateSong } from "$lib/server/services/songs";
 import { fail } from "@sveltejs/kit";
+
+import { parseForm, songSchema } from "#lib/forms.js";
+import { getDb } from "#lib/server/context.js";
+import { createSong, deleteSong, listSongs, updateSong } from "#lib/server/services/songs.js";
 
 import type { Actions, PageServerLoad } from "./$types";
 

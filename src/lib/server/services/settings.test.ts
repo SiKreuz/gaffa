@@ -1,6 +1,7 @@
-import { getSettings, setHomeLocation, updateSettings } from "$lib/server/services/settings";
-import { test } from "$lib/server/testing";
 import { describe, expect } from "vitest";
+
+import { getSettings, setHomeLocation, updateSettings } from "#lib/server/services/settings.js";
+import { test } from "#lib/server/testing.js";
 
 const input = { homeAddress: "München", bandSize: 5, petrolPrice: 1.9, dieselPrice: 1.7 };
 

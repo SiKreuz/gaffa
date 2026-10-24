@@ -1,8 +1,9 @@
 <script module lang="ts">
-  import { asRole } from "$lib/testing/fixtures";
   import { Clock } from "@lucide/svelte";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect } from "storybook/test";
+
+  import { asRole } from "#lib/testing/fixtures.js";
 
   import Section from "./Section.svelte";
 

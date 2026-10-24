@@ -1,8 +1,10 @@
-import { safeRedirect } from "$lib/redirect";
-import { deleteSessionCookie, setLoginCookie } from "$lib/server/authCookies";
-import { getDb, getOidc } from "$lib/server/context";
-import { invalidateSession } from "$lib/server/services/sessions";
 import { redirect } from "@sveltejs/kit";
+
+import { safeRedirect } from "#lib/redirect.js";
+import { deleteSessionCookie, setLoginCookie } from "#lib/server/authCookies.js";
+import { config } from "#lib/server/config.js";
+import { getDb, getOidc } from "#lib/server/context.js";
+import { invalidateSession } from "#lib/server/services/sessions.js";
 
 import type { Actions, PageServerLoad } from "./$types";
 
@@ -18,7 +20,7 @@ export const actions: Actions = {
       ...checks,
       redirectTo: safeRedirect(url.searchParams.get("redirectTo")),
     });
-    redirect(303, authorizationUrl);
+    redirect(303, authorizationUrl, { external: [new URL(config.oidcIssuer).origin] });
   },
   logout: async ({ cookies, locals }) => {
     if (locals.session) await invalidateSession(getDb(), locals.session.id);

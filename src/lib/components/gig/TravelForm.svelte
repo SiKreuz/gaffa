@@ -1,13 +1,14 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
-  import Field from "$lib/components/Field.svelte";
-  import { travelCost, tripOf } from "$lib/deal";
-  import { formatMoney, formatNumber, parseNumber } from "$lib/format";
-  import { fuelTypes } from "$lib/labels";
-  import type { CarSummary } from "$lib/server/services/cars";
-  import type { GigDetail } from "$lib/server/services/gigs";
   import { Check, Minus, Plus } from "@lucide/svelte";
   import { untrack } from "svelte";
+
+  import Field from "#lib/components/Field.svelte";
+  import { travelCost, tripOf } from "#lib/deal.js";
+  import { formatMoney, formatNumber, parseNumber } from "#lib/format.js";
+  import { fuelTypes } from "#lib/labels.js";
+  import type { CarSummary } from "#lib/server/services/cars.js";
+  import type { GigDetail } from "#lib/server/services/gigs.js";
 
   let {
     gig,

@@ -1,8 +1,9 @@
 <script module lang="ts">
-  import { posted } from "$lib/testing/dom";
-  import { asRole, gigDetail, presaleLink } from "$lib/testing/fixtures";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect } from "storybook/test";
+
+  import { posted } from "#lib/testing/dom.js";
+  import { asRole, gigDetail, presaleLink } from "#lib/testing/fixtures.js";
 
   import DealSection from "./DealSection.svelte";
 

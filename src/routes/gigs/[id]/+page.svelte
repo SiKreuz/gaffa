@@ -1,22 +1,23 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
-  import { allowed } from "$lib/access.svelte";
-  import AccommodationSection from "$lib/components/gig/AccommodationSection.svelte";
-  import BasicsForm from "$lib/components/gig/BasicsForm.svelte";
-  import DealSection from "$lib/components/gig/DealSection.svelte";
-  import HospitalitySection from "$lib/components/gig/HospitalitySection.svelte";
-  import LineupSection from "$lib/components/gig/LineupSection.svelte";
-  import SetlistSection from "$lib/components/gig/SetlistSection.svelte";
-  import TechSection from "$lib/components/gig/TechSection.svelte";
-  import TimetableSection from "$lib/components/gig/TimetableSection.svelte";
-  import TravelSection from "$lib/components/gig/TravelSection.svelte";
-  import VenueContactsSection from "$lib/components/gig/VenueContactsSection.svelte";
-  import StatusChip from "$lib/components/StatusChip.svelte";
-  import { hasAccommodation, hasContacts, hasHospitality } from "$lib/daysheet";
-  import { estimate, travelCost, tripOf } from "$lib/deal";
-  import { formatMoney, formatNumber, relativeDay, todayIso } from "$lib/format";
-  import { gigTypes, timetableKinds } from "$lib/labels";
   import { ArrowLeft, Lock, MapPin, Pencil, Plus, Printer, Route } from "@lucide/svelte";
+
+  import { allowed } from "#lib/access.svelte.js";
+  import AccommodationSection from "#lib/components/gig/AccommodationSection.svelte";
+  import BasicsForm from "#lib/components/gig/BasicsForm.svelte";
+  import DealSection from "#lib/components/gig/DealSection.svelte";
+  import HospitalitySection from "#lib/components/gig/HospitalitySection.svelte";
+  import LineupSection from "#lib/components/gig/LineupSection.svelte";
+  import SetlistSection from "#lib/components/gig/SetlistSection.svelte";
+  import TechSection from "#lib/components/gig/TechSection.svelte";
+  import TimetableSection from "#lib/components/gig/TimetableSection.svelte";
+  import TravelSection from "#lib/components/gig/TravelSection.svelte";
+  import VenueContactsSection from "#lib/components/gig/VenueContactsSection.svelte";
+  import StatusChip from "#lib/components/StatusChip.svelte";
+  import { hasAccommodation, hasContacts, hasHospitality } from "#lib/daysheet.js";
+  import { estimate, travelCost, tripOf } from "#lib/deal.js";
+  import { formatMoney, formatNumber, relativeDay, todayIso } from "#lib/format.js";
+  import { gigTypes, timetableKinds } from "#lib/labels.js";
 
   let { data, form } = $props();
 

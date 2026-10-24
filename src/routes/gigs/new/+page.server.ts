@@ -1,8 +1,9 @@
-import { newGigSchema, parseForm } from "$lib/forms";
-import { getDb } from "$lib/server/context";
-import { createGig } from "$lib/server/services/gigs";
-import { findOrCreateVenue, listVenues } from "$lib/server/services/venues";
 import { fail, redirect } from "@sveltejs/kit";
+
+import { newGigSchema, parseForm } from "#lib/forms.js";
+import { getDb } from "#lib/server/context.js";
+import { createGig } from "#lib/server/services/gigs.js";
+import { findOrCreateVenue, listVenues } from "#lib/server/services/venues.js";
 
 import type { Actions, PageServerLoad } from "./$types";
 

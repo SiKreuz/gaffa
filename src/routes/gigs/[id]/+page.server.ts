@@ -1,3 +1,6 @@
+import { error, fail, redirect } from "@sveltejs/kit";
+import type * as v from "valibot";
+
 import {
   accommodationSchema,
   dealSchema,
@@ -10,11 +13,11 @@ import {
   techSchema,
   timetableSchema,
   travelSchema,
-} from "$lib/forms";
-import { config } from "$lib/server/config";
-import { getDb } from "$lib/server/context";
-import { listCars } from "$lib/server/services/cars";
-import { listContacts } from "$lib/server/services/contacts";
+} from "#lib/forms.js";
+import { config } from "#lib/server/config.js";
+import { getDb } from "#lib/server/context.js";
+import { listCars } from "#lib/server/services/cars.js";
+import { listContacts } from "#lib/server/services/contacts.js";
 import {
   deleteGig,
   getGig,
@@ -26,15 +29,13 @@ import {
   updateTech,
   updateTimetable,
   updateTravel,
-} from "$lib/server/services/gigs";
-import { routeToGig } from "$lib/server/services/routing";
-import { getSettings } from "$lib/server/services/settings";
-import { getSetlist, listSongs, updateSetlist } from "$lib/server/services/songs";
-import { listSoundEngineers } from "$lib/server/services/soundEngineers";
-import { listTours } from "$lib/server/services/tours";
-import { listVenues } from "$lib/server/services/venues";
-import { error, fail, redirect } from "@sveltejs/kit";
-import type * as v from "valibot";
+} from "#lib/server/services/gigs.js";
+import { routeToGig } from "#lib/server/services/routing.js";
+import { getSettings } from "#lib/server/services/settings.js";
+import { getSetlist, listSongs, updateSetlist } from "#lib/server/services/songs.js";
+import { listSoundEngineers } from "#lib/server/services/soundEngineers.js";
+import { listTours } from "#lib/server/services/tours.js";
+import { listVenues } from "#lib/server/services/venues.js";
 
 import type { Actions, PageServerLoad } from "./$types";
 

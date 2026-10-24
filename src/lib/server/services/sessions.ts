@@ -1,4 +1,4 @@
-import { keyOf, roles } from "$lib/labels";
+import { keyOf, roles } from "#lib/labels.js";
 
 import { transaction } from "../db";
 import type { Db } from "../db";

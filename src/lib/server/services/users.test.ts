@@ -1,4 +1,6 @@
-import { createSession, validateSession } from "$lib/server/services/sessions";
+import { describe, expect } from "vitest";
+
+import { createSession, validateSession } from "#lib/server/services/sessions.js";
 import {
   changeUser,
   deleteUser,
@@ -6,9 +8,8 @@ import {
   listUsers,
   upsertUserFromClaims,
   UserChangeRefusedError,
-} from "$lib/server/services/users";
-import { test, userClaims } from "$lib/server/testing";
-import { describe, expect } from "vitest";
+} from "#lib/server/services/users.js";
+import { test, userClaims } from "#lib/server/testing.js";
 
 describe("users", () => {
   test("creates a user on first login and updates it on the next", async ({ db }) => {

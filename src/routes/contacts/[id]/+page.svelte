@@ -1,9 +1,10 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
-  import ConfirmButton from "$lib/components/ConfirmButton.svelte";
-  import ContactFields from "$lib/components/ContactFields.svelte";
-  import SectionForm from "$lib/components/SectionForm.svelte";
   import { ArrowLeft } from "@lucide/svelte";
+
+  import ConfirmButton from "#lib/components/ConfirmButton.svelte";
+  import ContactFields from "#lib/components/ContactFields.svelte";
+  import SectionForm from "#lib/components/SectionForm.svelte";
 
   let { data, form } = $props();
 </script>

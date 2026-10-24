@@ -1,14 +1,21 @@
-import { env } from "$env/dynamic/private";
-
-const read = (name: string, fallback = "") => env[name] ?? fallback;
+import {
+  ADMIN_EMAIL,
+  DATA_DIR,
+  GEOCODER_URL,
+  OIDC_CLIENT_ID,
+  OIDC_CLIENT_SECRET,
+  OIDC_ISSUER,
+  ORIGIN,
+  ROUTER_URL,
+} from "$app/env/private";
 
 export const config = {
-  dataDir: read("DATA_DIR", "data"),
-  geocoderUrl: read("GEOCODER_URL", "https://nominatim.openstreetmap.org"),
-  routerUrl: read("ROUTER_URL", "https://router.project-osrm.org"),
-  origin: read("ORIGIN", "http://localhost:5173"),
-  oidcIssuer: read("OIDC_ISSUER"),
-  oidcClientId: read("OIDC_CLIENT_ID"),
-  oidcClientSecret: read("OIDC_CLIENT_SECRET"),
-  adminEmail: read("ADMIN_EMAIL"),
+  dataDir: DATA_DIR,
+  geocoderUrl: GEOCODER_URL,
+  routerUrl: ROUTER_URL,
+  origin: ORIGIN,
+  oidcIssuer: OIDC_ISSUER,
+  oidcClientId: OIDC_CLIENT_ID,
+  oidcClientSecret: OIDC_CLIENT_SECRET,
+  adminEmail: ADMIN_EMAIL,
 };

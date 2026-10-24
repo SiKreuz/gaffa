@@ -1,8 +1,9 @@
 <script module lang="ts">
-  import { asRole } from "$lib/testing/fixtures";
-  import { setActionResult } from "$lib/testing/forms";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, fn } from "storybook/test";
+
+  import { asRole } from "#lib/testing/fixtures.js";
+  import { setActionResult } from "#lib/testing/forms.js";
 
   import SectionForm from "./SectionForm.svelte";
 

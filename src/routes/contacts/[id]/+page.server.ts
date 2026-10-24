@@ -1,7 +1,8 @@
-import { parseForm, contactSchema } from "$lib/forms";
-import { getDb } from "$lib/server/context";
-import { deleteContact, getContact, updateContact } from "$lib/server/services/contacts";
 import { error, fail, redirect } from "@sveltejs/kit";
+
+import { parseForm, contactSchema } from "#lib/forms.js";
+import { getDb } from "#lib/server/context.js";
+import { deleteContact, getContact, updateContact } from "#lib/server/services/contacts.js";
 
 import type { Actions, PageServerLoad } from "./$types";
 

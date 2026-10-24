@@ -1,16 +1,17 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
-  import { allowed } from "$lib/access.svelte";
-  import Fact from "$lib/components/Fact.svelte";
-  import OutboundLink from "$lib/components/OutboundLink.svelte";
-  import Section from "$lib/components/Section.svelte";
-  import type { FuelPrices } from "$lib/deal";
-  import { formatDuration, formatMoney, formatNumber } from "$lib/format";
-  import { fuelTypes } from "$lib/labels";
-  import type { CarSummary } from "$lib/server/services/cars";
-  import type { GigDetail } from "$lib/server/services/gigs";
   import { Car, ExternalLink, LoaderCircle, Route } from "@lucide/svelte";
+
+  import { allowed } from "#lib/access.svelte.js";
+  import Fact from "#lib/components/Fact.svelte";
+  import OutboundLink from "#lib/components/OutboundLink.svelte";
+  import Section from "#lib/components/Section.svelte";
+  import type { FuelPrices } from "#lib/deal.js";
+  import { formatDuration, formatMoney, formatNumber } from "#lib/format.js";
+  import { fuelTypes } from "#lib/labels.js";
+  import type { CarSummary } from "#lib/server/services/cars.js";
+  import type { GigDetail } from "#lib/server/services/gigs.js";
 
   import TravelForm from "./TravelForm.svelte";
 

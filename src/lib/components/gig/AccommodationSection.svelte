@@ -1,14 +1,15 @@
 <script lang="ts">
-  import Checkbox from "$lib/components/Checkbox.svelte";
-  import Fact from "$lib/components/Fact.svelte";
-  import Field from "$lib/components/Field.svelte";
-  import OutboundLink from "$lib/components/OutboundLink.svelte";
-  import Section from "$lib/components/Section.svelte";
-  import Select from "$lib/components/Select.svelte";
-  import { formatNumber } from "$lib/format";
-  import { accommodationTypes } from "$lib/labels";
-  import type { GigDetail } from "$lib/server/services/gigs";
   import { BedDouble, ExternalLink, MapPin } from "@lucide/svelte";
+
+  import Checkbox from "#lib/components/Checkbox.svelte";
+  import Fact from "#lib/components/Fact.svelte";
+  import Field from "#lib/components/Field.svelte";
+  import OutboundLink from "#lib/components/OutboundLink.svelte";
+  import Section from "#lib/components/Section.svelte";
+  import Select from "#lib/components/Select.svelte";
+  import { formatNumber } from "#lib/format.js";
+  import { accommodationTypes } from "#lib/labels.js";
+  import type { GigDetail } from "#lib/server/services/gigs.js";
 
   let {
     gig,

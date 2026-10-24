@@ -1,10 +1,10 @@
 <script lang="ts">
-  import ConfirmButton from "$lib/components/ConfirmButton.svelte";
-  import Field from "$lib/components/Field.svelte";
-  import SectionForm from "$lib/components/SectionForm.svelte";
-  import Select from "$lib/components/Select.svelte";
-  import { gigStatuses, gigTypes } from "$lib/labels";
-  import type { GigDetail } from "$lib/server/services/gigs";
+  import ConfirmButton from "#lib/components/ConfirmButton.svelte";
+  import Field from "#lib/components/Field.svelte";
+  import SectionForm from "#lib/components/SectionForm.svelte";
+  import Select from "#lib/components/Select.svelte";
+  import { gigStatuses, gigTypes } from "#lib/labels.js";
+  import type { GigDetail } from "#lib/server/services/gigs.js";
 
   let {
     gig,

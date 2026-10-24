@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { posted } from "$lib/testing/dom";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect } from "storybook/test";
+
+  import { posted } from "#lib/testing/dom.js";
 
   import ListEditor from "./ListEditor.svelte";
 

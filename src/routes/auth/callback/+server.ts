@@ -1,9 +1,10 @@
-import { setSessionCookie, takeLoginCookie } from "$lib/server/authCookies";
-import { config } from "$lib/server/config";
-import { getDb, getOidc, redirectUri } from "$lib/server/context";
-import { createSession } from "$lib/server/services/sessions";
-import { upsertUserFromClaims } from "$lib/server/services/users";
 import { redirect } from "@sveltejs/kit";
+
+import { setSessionCookie, takeLoginCookie } from "#lib/server/authCookies.js";
+import { config } from "#lib/server/config.js";
+import { getDb, getOidc, redirectUri } from "#lib/server/context.js";
+import { createSession } from "#lib/server/services/sessions.js";
+import { upsertUserFromClaims } from "#lib/server/services/users.js";
 
 import type { RequestHandler } from "./$types";
 

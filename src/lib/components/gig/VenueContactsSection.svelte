@@ -1,11 +1,12 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
-  import Fact from "$lib/components/Fact.svelte";
-  import OutboundLink from "$lib/components/OutboundLink.svelte";
-  import Section from "$lib/components/Section.svelte";
-  import type { GigDetail } from "$lib/server/services/gigs";
   import { Building2, ExternalLink, Mail, MapPin, Phone, Plus, X } from "@lucide/svelte";
+
+  import Fact from "#lib/components/Fact.svelte";
+  import OutboundLink from "#lib/components/OutboundLink.svelte";
+  import Section from "#lib/components/Section.svelte";
+  import type { GigDetail } from "#lib/server/services/gigs.js";
 
   let {
     gig,

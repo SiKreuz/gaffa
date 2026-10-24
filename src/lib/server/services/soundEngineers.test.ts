@@ -1,11 +1,12 @@
+import { describe, expect } from "vitest";
+
 import {
   archiveSoundEngineer,
   createSoundEngineer,
   listSoundEngineers,
   updateSoundEngineer,
-} from "$lib/server/services/soundEngineers";
-import { test } from "$lib/server/testing";
-import { describe, expect } from "vitest";
+} from "#lib/server/services/soundEngineers.js";
+import { test } from "#lib/server/testing.js";
 
 const kim = { name: "Kim", phone: "0171 123456", email: "kim@example.com" };
 

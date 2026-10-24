@@ -1,4 +1,4 @@
-import type { Auth } from "$lib/server/services/sessions";
+import type { Auth } from "#lib/server/services/sessions.js";
 
 declare global {
   namespace App {

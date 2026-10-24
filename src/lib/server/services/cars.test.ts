@@ -1,6 +1,7 @@
-import { createCar, deleteCar, listCars, updateCar } from "$lib/server/services/cars";
-import { test } from "$lib/server/testing";
 import { describe, expect } from "vitest";
+
+import { createCar, deleteCar, listCars, updateCar } from "#lib/server/services/cars.js";
+import { test } from "#lib/server/testing.js";
 
 const bus = { name: "Bandbus", consumption: 11, fuel: "diesel" as const, seats: 8, standard: 1 };
 

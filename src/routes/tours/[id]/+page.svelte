@@ -1,14 +1,15 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
-  import { allowed } from "$lib/access.svelte";
-  import ConfirmButton from "$lib/components/ConfirmButton.svelte";
-  import Field from "$lib/components/Field.svelte";
-  import SectionForm from "$lib/components/SectionForm.svelte";
-  import StatusChip from "$lib/components/StatusChip.svelte";
-  import { travelCost, tripOf } from "$lib/deal";
-  import { formatDate, formatMoney, formatNumber } from "$lib/format";
   import { ArrowLeft, House, LoaderCircle, Pencil, Route } from "@lucide/svelte";
+
+  import { allowed } from "#lib/access.svelte.js";
+  import ConfirmButton from "#lib/components/ConfirmButton.svelte";
+  import Field from "#lib/components/Field.svelte";
+  import SectionForm from "#lib/components/SectionForm.svelte";
+  import StatusChip from "#lib/components/StatusChip.svelte";
+  import { travelCost, tripOf } from "#lib/deal.js";
+  import { formatDate, formatMoney, formatNumber } from "#lib/format.js";
 
   let { data, form } = $props();
 

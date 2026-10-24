@@ -1,6 +1,11 @@
-import { createSession, invalidateSession, validateSession } from "$lib/server/services/sessions";
-import { test } from "$lib/server/testing";
 import { describe, expect } from "vitest";
+
+import {
+  createSession,
+  invalidateSession,
+  validateSession,
+} from "#lib/server/services/sessions.js";
+import { test } from "#lib/server/testing.js";
 
 const day = 24 * 60 * 60 * 1000;
 

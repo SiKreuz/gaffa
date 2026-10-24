@@ -1,7 +1,14 @@
-import { getGig, updateGig } from "$lib/server/services/gigs";
-import { createTour, deleteTour, getTour, listTours, updateTour } from "$lib/server/services/tours";
-import { gigBasics, test } from "$lib/server/testing";
 import { describe, expect } from "vitest";
+
+import { getGig, updateGig } from "#lib/server/services/gigs.js";
+import {
+  createTour,
+  deleteTour,
+  getTour,
+  listTours,
+  updateTour,
+} from "#lib/server/services/tours.js";
+import { gigBasics, test } from "#lib/server/testing.js";
 
 describe("tours", () => {
   test("lists tours with their dates and number of gigs", async ({ db, insertGig }) => {

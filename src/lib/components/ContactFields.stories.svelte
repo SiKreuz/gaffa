@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { gigContact } from "$lib/testing/fixtures";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect } from "storybook/test";
+
+  import { gigContact } from "#lib/testing/fixtures.js";
 
   import ContactFields from "./ContactFields.svelte";
 

@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { asRole } from "$lib/testing/fixtures";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect } from "storybook/test";
+
+  import { asRole } from "#lib/testing/fixtures.js";
 
   import Header from "./Header.svelte";
 

@@ -1,14 +1,15 @@
-import { carSchema, parseForm, settingsSchema, soundEngineerSchema } from "$lib/forms";
-import { getDb } from "$lib/server/context";
-import { createCar, deleteCar, listCars, updateCar } from "$lib/server/services/cars";
-import { getSettings, updateSettings } from "$lib/server/services/settings";
+import { fail } from "@sveltejs/kit";
+
+import { carSchema, parseForm, settingsSchema, soundEngineerSchema } from "#lib/forms.js";
+import { getDb } from "#lib/server/context.js";
+import { createCar, deleteCar, listCars, updateCar } from "#lib/server/services/cars.js";
+import { getSettings, updateSettings } from "#lib/server/services/settings.js";
 import {
   archiveSoundEngineer,
   createSoundEngineer,
   listSoundEngineers,
   updateSoundEngineer,
-} from "$lib/server/services/soundEngineers";
-import { fail } from "@sveltejs/kit";
+} from "#lib/server/services/soundEngineers.js";
 
 import type { Actions, PageServerLoad } from "./$types";
 

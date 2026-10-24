@@ -8,7 +8,7 @@ The UI is German (hardcoded strings, labels in `src/lib/labels.ts`). Code, ident
 
 - Bun for everything: package manager and runtime (dev, tests, production). Never use npm, npx, yarn, pnpm or node.
 - Vite+ (`vp`) as the toolchain: Vite for dev/build, Vitest for tests, Oxlint for linting (type-aware), Oxfmt for formatting. Config lives in `vite.config.ts`.
-- SvelteKit 2 + Svelte 5 (runes) + TypeScript 7 (`@typescript/native`; TypeScript 6 stays installed for the Svelte tooling), `svelte-adapter-bun`.
+- SvelteKit 3 + Svelte 5 (runes) + TypeScript 7 (`@typescript/native`; TypeScript 6 stays installed for the Svelte tooling), `@sveltejs/adapter-bun`. SvelteKit config is passed to `sveltekit()` in `vite.config.ts` (there is no `svelte.config.js`).
 - SQLite via Prisma 8 (`@prisma/orm-sqlite`). The data contract and the single migration live in `prisma/`. The database lives under `DATA_DIR`.
 - Tailwind CSS v4.
 - Storybook 10 (`@storybook/sveltekit`, Svelte CSF via `@storybook/addon-svelte-csf`). `@storybook/addon-vitest` runs every story as a test in Chromium (Playwright), with an axe check. Config lives in `.storybook/`.
@@ -43,8 +43,9 @@ There are no `package.json` scripts; tasks live in `vite.config.ts` under `run.t
 
 ## Architecture
 
-- Server-only code lives in `src/lib/server/`. Routes stay thin: `load` and form actions call services in `src/lib/server/services/`.
+- Server-only code lives in `src/lib/server/`. Import from `src/lib` via the `#lib/*` subpath import with an explicit extension (`#lib/format.js`, `#lib/components/Field.svelte`). Routes stay thin: `load` and form actions call services in `src/lib/server/services/`.
 - Mutations use SvelteKit form actions with Valibot validation and `use:enhance`. `+server.ts` is only for non-form endpoints (`/healthz`, `/auth/callback`).
+- Environment variables are declared in `src/env.ts` (`defineEnvVars`) and read through `$app/env/private` in `src/lib/server/config.ts`.
 - Auth: `hooks.server.ts` validates the session cookie and sets `locals.user`; every route except `/login`, `/auth/callback` and `/healthz` requires a session. Sessions live in SQLite and store only the SHA-256 hash of the token. The OIDC flow (`openid-client`) is wrapped in `src/lib/server/oidc.ts`.
 - Roles (`admin`, `editor`, `viewer`) live in the app, not in Pocket ID. `requiredAction` in `src/lib/permissions.ts` decides centrally in the hook which request needs which permission (every non-GET needs `edit`, `/benutzer` needs `manageUsers`). Components hide editing UI with `allowed()` from `src/lib/access.svelte.ts`. New users start as `viewer`; `ADMIN_EMAIL` becomes `admin` on login.
 - Pocket ID is hosted separately and is not part of this repo, not even for development.

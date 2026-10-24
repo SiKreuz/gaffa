@@ -1,5 +1,6 @@
-import { createOidc } from "$lib/server/oidc";
 import { beforeAll, describe, expect, test } from "vitest";
+
+import { createOidc } from "#lib/server/oidc.js";
 
 const issuer = "https://id.example.com";
 const clientId = "gigorga";

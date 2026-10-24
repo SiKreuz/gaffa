@@ -46,7 +46,7 @@
     {
       "description": "Group Svelte and SvelteKit packages",
       "groupName": "svelte",
-      "matchPackageNames": ["svelte", "svelte-check", "svelte-adapter-bun", "@sveltejs/**"]
+      "matchPackageNames": ["svelte", "svelte-check", "@sveltejs/**"]
     },
     {
       "description": "Group Tailwind CSS packages",

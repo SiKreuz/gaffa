@@ -1,11 +1,12 @@
+import { describe, expect } from "vitest";
+
 import {
   deleteContact,
   getContact,
   listContacts,
   updateContact,
-} from "$lib/server/services/contacts";
-import { contactInput, test } from "$lib/server/testing";
-import { describe, expect } from "vitest";
+} from "#lib/server/services/contacts.js";
+import { contactInput, test } from "#lib/server/testing.js";
 
 describe("contacts", () => {
   test("creates, updates and deletes a contact", async ({ db, insertContact }) => {

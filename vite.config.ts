@@ -1,6 +1,7 @@
 import { join } from "node:path";
 
 import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
+import adapter from "@sveltejs/adapter-bun";
 import { sveltekit } from "@sveltejs/kit/vite";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite-plus";
@@ -18,7 +19,7 @@ const generated = [
 ];
 
 export default defineConfig({
-  plugins: [tailwindcss(), sveltekit()],
+  plugins: [tailwindcss(), sveltekit({ adapter: adapter() })],
   run: {
     tasks: {
       dev: { command: "bun --bun vp dev", cache: false, dependsOn: ["migrate"] },

@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { asRole, gigDetail } from "$lib/testing/fixtures";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect } from "storybook/test";
+
+  import { asRole, gigDetail } from "#lib/testing/fixtures.js";
 
   import AccommodationSection from "./AccommodationSection.svelte";
 

@@ -1,10 +1,11 @@
 <script lang="ts">
-  import ListEditor from "$lib/components/ListEditor.svelte";
-  import OutboundLink from "$lib/components/OutboundLink.svelte";
-  import Section from "$lib/components/Section.svelte";
-  import type { SupportActRow } from "$lib/server/services/gigInputs";
-  import type { GigDetail } from "$lib/server/services/gigs";
   import { ExternalLink, Mic } from "@lucide/svelte";
+
+  import ListEditor from "#lib/components/ListEditor.svelte";
+  import OutboundLink from "#lib/components/OutboundLink.svelte";
+  import Section from "#lib/components/Section.svelte";
+  import type { SupportActRow } from "#lib/server/services/gigInputs.js";
+  import type { GigDetail } from "#lib/server/services/gigs.js";
 
   let {
     gig,

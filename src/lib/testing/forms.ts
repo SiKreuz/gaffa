@@ -1,10 +1,12 @@
-import type { ActionResult, SubmitFunction } from "@sveltejs/kit";
+import type { ActionResult, SubmitFunction } from "$app/forms";
 import { fn } from "storybook/test";
 
-const success: ActionResult = { type: "success", status: 200 };
-let next: ActionResult = success;
+type ResultWithoutLocation<R = ActionResult> = R extends unknown ? Omit<R, "location"> : never;
 
-export function setActionResult(result: ActionResult = success) {
+const success: ResultWithoutLocation = { type: "success", status: 200 };
+let next: ResultWithoutLocation = success;
+
+export function setActionResult(result: ResultWithoutLocation = success) {
   next = result;
 }
 
@@ -27,7 +29,8 @@ export function enhance(form: HTMLFormElement, submit: SubmitFunction = fn()) {
       },
     });
     if (controller.signal.aborted) return;
-    await after?.({ action, formData, formElement: form, result: next, update: fn() });
+    const result: ActionResult = { ...next, location: action.pathname };
+    await after?.({ action, formData, formElement: form, result, update: fn() });
   }
   const onsubmit = (event: SubmitEvent) => void send(event);
   form.addEventListener("submit", onsubmit);

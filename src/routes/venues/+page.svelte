@@ -1,9 +1,10 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
-  import { allowed } from "$lib/access.svelte";
-  import VenueFields from "$lib/components/VenueFields.svelte";
   import { Building2, ChevronRight, Plus } from "@lucide/svelte";
+
+  import { allowed } from "#lib/access.svelte.js";
+  import VenueFields from "#lib/components/VenueFields.svelte";
 
   let { data, form } = $props();
   let creating = $state(false);

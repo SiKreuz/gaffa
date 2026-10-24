@@ -1,8 +1,9 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
-  import { allowed } from "$lib/access.svelte";
   import { LoaderCircle } from "@lucide/svelte";
   import type { Snippet } from "svelte";
+
+  import { allowed } from "#lib/access.svelte.js";
 
   let {
     action,

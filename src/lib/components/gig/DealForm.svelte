@@ -1,15 +1,16 @@
 <script lang="ts">
-  import Checkbox from "$lib/components/Checkbox.svelte";
-  import Field from "$lib/components/Field.svelte";
-  import ListEditor from "$lib/components/ListEditor.svelte";
-  import Select from "$lib/components/Select.svelte";
-  import { estimate } from "$lib/deal";
-  import { formatMoney, formatNumber, parseNumber } from "$lib/format";
-  import { dealTypes, invoiceStatuses } from "$lib/labels";
-  import type { DealType } from "$lib/labels";
-  import type { PresaleLinkRow } from "$lib/server/services/gigInputs";
-  import type { GigDetail } from "$lib/server/services/gigs";
   import { untrack } from "svelte";
+
+  import Checkbox from "#lib/components/Checkbox.svelte";
+  import Field from "#lib/components/Field.svelte";
+  import ListEditor from "#lib/components/ListEditor.svelte";
+  import Select from "#lib/components/Select.svelte";
+  import { estimate } from "#lib/deal.js";
+  import { formatMoney, formatNumber, parseNumber } from "#lib/format.js";
+  import { dealTypes, invoiceStatuses } from "#lib/labels.js";
+  import type { DealType } from "#lib/labels.js";
+  import type { PresaleLinkRow } from "#lib/server/services/gigInputs.js";
+  import type { GigDetail } from "#lib/server/services/gigs.js";
 
   let {
     gig,

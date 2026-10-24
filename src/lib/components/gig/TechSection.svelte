@@ -1,16 +1,17 @@
 <script lang="ts">
-  import Checkbox from "$lib/components/Checkbox.svelte";
-  import Field from "$lib/components/Field.svelte";
-  import ListEditor from "$lib/components/ListEditor.svelte";
-  import Section from "$lib/components/Section.svelte";
-  import Select from "$lib/components/Select.svelte";
-  import { houseEngineer } from "$lib/forms";
-  import { backlineProviders } from "$lib/labels";
-  import type { BacklineProvider } from "$lib/labels";
-  import type { BacklineRow } from "$lib/server/services/gigInputs";
-  import type { GigDetail } from "$lib/server/services/gigs";
-  import type { SoundEngineerSummary } from "$lib/server/services/soundEngineers";
   import { Check, Drum, Headphones, Mail, Phone, X } from "@lucide/svelte";
+
+  import Checkbox from "#lib/components/Checkbox.svelte";
+  import Field from "#lib/components/Field.svelte";
+  import ListEditor from "#lib/components/ListEditor.svelte";
+  import Section from "#lib/components/Section.svelte";
+  import Select from "#lib/components/Select.svelte";
+  import { houseEngineer } from "#lib/forms.js";
+  import { backlineProviders } from "#lib/labels.js";
+  import type { BacklineProvider } from "#lib/labels.js";
+  import type { BacklineRow } from "#lib/server/services/gigInputs.js";
+  import type { GigDetail } from "#lib/server/services/gigs.js";
+  import type { SoundEngineerSummary } from "#lib/server/services/soundEngineers.js";
 
   let {
     gig,

@@ -1,5 +1,8 @@
-import { createCar } from "$lib/server/services/cars";
-import type { TechInput } from "$lib/server/services/gigInputs";
+import { faker } from "@faker-js/faker";
+import { describe, expect } from "vitest";
+
+import { createCar } from "#lib/server/services/cars.js";
+import type { TechInput } from "#lib/server/services/gigInputs.js";
 import {
   defaultBackline,
   defaultTimetable,
@@ -14,14 +17,12 @@ import {
   updateTech,
   updateTimetable,
   updateTravel,
-} from "$lib/server/services/gigs";
-import { createSong, updateSetlist } from "$lib/server/services/songs";
-import { archiveSoundEngineer, createSoundEngineer } from "$lib/server/services/soundEngineers";
-import { createTour } from "$lib/server/services/tours";
-import { deleteVenue } from "$lib/server/services/venues";
-import { gigBasics, test } from "$lib/server/testing";
-import { faker } from "@faker-js/faker";
-import { describe, expect } from "vitest";
+} from "#lib/server/services/gigs.js";
+import { createSong, updateSetlist } from "#lib/server/services/songs.js";
+import { archiveSoundEngineer, createSoundEngineer } from "#lib/server/services/soundEngineers.js";
+import { createTour } from "#lib/server/services/tours.js";
+import { deleteVenue } from "#lib/server/services/venues.js";
+import { gigBasics, test } from "#lib/server/testing.js";
 
 const techInput: TechInput = {
   soundEngineerId: null,

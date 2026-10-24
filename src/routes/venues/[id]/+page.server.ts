@@ -1,7 +1,8 @@
-import { parseForm, venueSchema } from "$lib/forms";
-import { getDb } from "$lib/server/context";
-import { deleteVenue, getVenue, updateVenue } from "$lib/server/services/venues";
 import { error, fail, redirect } from "@sveltejs/kit";
+
+import { parseForm, venueSchema } from "#lib/forms.js";
+import { getDb } from "#lib/server/context.js";
+import { deleteVenue, getVenue, updateVenue } from "#lib/server/services/venues.js";
 
 import type { Actions, PageServerLoad } from "./$types";
 

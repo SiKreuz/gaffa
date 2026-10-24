@@ -1,13 +1,14 @@
-import { parseForm, userChangeSchema } from "$lib/forms";
-import { config } from "$lib/server/config";
-import { getDb } from "$lib/server/context";
+import { fail } from "@sveltejs/kit";
+
+import { parseForm, userChangeSchema } from "#lib/forms.js";
+import { config } from "#lib/server/config.js";
+import { getDb } from "#lib/server/context.js";
 import {
   changeUser,
   deleteUser,
   listUsers,
   UserChangeRefusedError,
-} from "$lib/server/services/users";
-import { fail } from "@sveltejs/kit";
+} from "#lib/server/services/users.js";
 
 import type { Actions, PageServerLoad } from "./$types";
 

@@ -1,11 +1,12 @@
-import { getGig, updateGig } from "$lib/server/services/gigs";
-import { routeToGig, routeTour } from "$lib/server/services/routing";
-import type { RoutingConfig } from "$lib/server/services/routing";
-import { getSettings, updateSettings } from "$lib/server/services/settings";
-import { createTour } from "$lib/server/services/tours";
-import { getVenue } from "$lib/server/services/venues";
-import { gigBasics, test } from "$lib/server/testing";
 import { describe, expect, vi } from "vitest";
+
+import { getGig, updateGig } from "#lib/server/services/gigs.js";
+import { routeToGig, routeTour } from "#lib/server/services/routing.js";
+import type { RoutingConfig } from "#lib/server/services/routing.js";
+import { getSettings, updateSettings } from "#lib/server/services/settings.js";
+import { createTour } from "#lib/server/services/tours.js";
+import { getVenue } from "#lib/server/services/venues.js";
+import { gigBasics, test } from "#lib/server/testing.js";
 
 const settings = {
   homeAddress: "Proberaum, München",

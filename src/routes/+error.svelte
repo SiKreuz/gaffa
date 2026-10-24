@@ -1,7 +1,8 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
-  import EmptyState from "$lib/components/EmptyState.svelte";
+
+  import EmptyState from "#lib/components/EmptyState.svelte";
 </script>
 
 <EmptyState
