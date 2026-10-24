@@ -1,0 +1,79 @@
+<script module lang="ts">
+  import { asRole } from "$lib/testing/fixtures";
+  import { Clock } from "@lucide/svelte";
+  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { expect } from "storybook/test";
+
+  import Section from "./Section.svelte";
+
+  const { Story } = defineMeta({ title: "Components/Section" });
+</script>
+
+{#snippet template(args: { action?: string })}
+  <Section id="zeitplan" title="Zeitplan" icon={Clock} {...args}>
+    {#snippet summary()}
+      <p>Get-in 16:00</p>
+    {/snippet}
+    {#snippet form()}
+      <label class="flex flex-col gap-1.5 text-sm">
+        Get-in
+        <input name="getin" class="input" value="16:00" />
+      </label>
+    {/snippet}
+  </Section>
+{/snippet}
+
+<Story
+  name="Summary"
+  args={{ action: "?/timetable" }}
+  {template}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { name: "Zeitplan" })).toBeVisible();
+    await expect(canvas.getByText("Get-in 16:00")).toBeVisible();
+    await expect(canvas.queryByRole("textbox", { name: "Get-in" })).toBeNull();
+  }}
+/>
+
+<Story
+  name="EditAndCancel"
+  args={{ action: "?/timetable" }}
+  {template}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Bearbeiten" }));
+    await expect(canvas.getByRole("textbox", { name: "Get-in" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Abbrechen" }));
+    await expect(canvas.getByText("Get-in 16:00")).toBeVisible();
+  }}
+/>
+
+<Story
+  name="EditAndSave"
+  args={{ action: "?/timetable" }}
+  {template}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Bearbeiten" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Speichern" }));
+    await expect(await canvas.findByText("Gespeichert")).toBeVisible();
+    await expect(canvas.getByText("Get-in 16:00")).toBeVisible();
+  }}
+/>
+
+<Story
+  name="WithoutAction"
+  {template}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Bearbeiten" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Fertig" }));
+    await expect(canvas.getByText("Get-in 16:00")).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Viewer"
+  args={{ action: "?/timetable" }}
+  parameters={asRole("viewer")}
+  {template}
+  play={async ({ canvas }) => {
+    await expect(canvas.queryByRole("button", { name: "Bearbeiten" })).toBeNull();
+  }}
+/>

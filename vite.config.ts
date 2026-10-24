@@ -1,6 +1,10 @@
+import { join } from "node:path";
+
+import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import { sveltekit } from "@sveltejs/kit/vite";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite-plus";
+import { playwright } from "vite-plus/test/browser-playwright";
 
 const generated = [
   { auto: true },
@@ -9,6 +13,8 @@ const generated = [
   "!build/**",
   "!build",
   "!node_modules/.vite/**",
+  "!storybook-static/**",
+  "!storybook-static",
 ];
 
 export default defineConfig({
@@ -19,12 +25,18 @@ export default defineConfig({
       build: { command: "bun --bun vp build", cache: { input: generated } },
       start: { command: "bun ./build/index.js", cache: false, dependsOn: ["build"] },
       test: { command: "bun --bun vp test run", cache: { input: generated } },
+      "test:unit": {
+        command: "bun --bun vp test run --project unit",
+        cache: { input: generated },
+      },
       check: {
         command:
           "svelte-kit sync && vp check && svelte-check --tsgo --fail-on-warnings --tsconfig ./tsconfig.json",
         cache: { input: generated },
       },
       fix: { command: "vp check --fix", cache: false },
+      storybook: { command: "bun --bun storybook dev -p 6006 --ci", cache: false },
+      "build-storybook": { command: "bun --bun storybook build", cache: { input: generated } },
       migrate: { command: "bunx --bun prisma db migrate", cache: false },
     },
   },
@@ -36,6 +48,7 @@ export default defineConfig({
     ignorePatterns: [
       "build/**",
       ".svelte-kit/**",
+      "storybook-static/**",
       ".claude/skills/prisma-8/**",
       "prisma/contract.*",
       "prisma/migrations/**",
@@ -138,6 +151,10 @@ export default defineConfig({
         },
       },
       {
+        files: ["src/lib/testing/**", "**/*.stories.svelte"],
+        rules: { "eslint/max-lines-per-function": "off" },
+      },
+      {
         files: ["src/app.d.ts"],
         rules: { "typescript/consistent-type-definitions": "off" },
       },
@@ -153,6 +170,7 @@ export default defineConfig({
     ignorePatterns: [
       "build/**",
       ".svelte-kit/**",
+      "storybook-static/**",
       ".claude/skills/prisma-8/**",
       "prisma/contract.*",
       "prisma/migrations/**",
@@ -165,6 +183,21 @@ export default defineConfig({
     },
   },
   test: {
-    include: ["src/**/*.test.ts"],
+    projects: [
+      { extends: true, test: { name: "unit", include: ["src/**/*.test.ts"] } },
+      {
+        plugins: [storybookTest({ configDir: join(import.meta.dirname, ".storybook") })],
+        test: {
+          name: "storybook",
+          isolate: false,
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: playwright(),
+            instances: [{ browser: "chromium" }],
+          },
+        },
+      },
+    ],
   },
 });

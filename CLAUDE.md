@@ -11,6 +11,7 @@ The UI is German (hardcoded strings, labels in `src/lib/labels.ts`). Code, ident
 - SvelteKit 2 + Svelte 5 (runes) + TypeScript 7 (`@typescript/native`; TypeScript 6 stays installed for the Svelte tooling), `svelte-adapter-bun`.
 - SQLite via Prisma 8 (`@prisma/orm-sqlite`). The data contract and the single migration live in `prisma/`. The database lives under `DATA_DIR`.
 - Tailwind CSS v4.
+- Storybook 10 (`@storybook/sveltekit`, Svelte CSF via `@storybook/addon-svelte-csf`). `@storybook/addon-vitest` runs every story as a test in Chromium (Playwright), with an axe check. Config lives in `.storybook/`.
 - All dependencies are pinned to exact versions (`bunfig.toml` sets `exact = true`).
 
 ## Commands
@@ -19,7 +20,10 @@ There are no `package.json` scripts; tasks live in `vite.config.ts` under `run.t
 
 - `bun install`: install dependencies
 - `bunx vp run dev`: apply migrations, then start the dev server (Vite on Bun)
-- `bunx vp run test`: unit tests (Vitest on Bun)
+- `bunx vp run test`: unit tests (Vitest on Bun) and story tests (Vitest browser mode in Chromium; run `bunx playwright install chromium` once)
+- `bunx vp run test:unit`: only the unit tests, no browser needed
+- `bunx vp run storybook`: start Storybook on port 6006
+- `bunx vp run build-storybook`: static Storybook build in `storybook-static/`
 - `bunx vp run check`: format check, lint and type check (`vp check` + `svelte-check --tsgo`)
 - `bunx vp run fix`: apply formatting and lint autofixes
 - `bunx vp run build`: production build
@@ -29,8 +33,8 @@ There are no `package.json` scripts; tasks live in `vite.config.ts` under `run.t
 ## Working rules
 
 - Keep it simple. Build only what is asked, no speculative features or abstractions. Iterate later.
-- Tests first: write unit tests for a module, see them fail, then implement until they pass. Focus on unit tests (services, deal math, forms, routing with a mocked fetch), not UI or E2E tests.
-- Tests live next to the module under test (`foo.ts` → `foo.test.ts`) and import from `vitest`.
+- Tests first: write the test, see it fail, then implement until it passes. Unit tests cover services, deal math, forms and routing with a mocked fetch. A new or changed component gets a story with a `play` function, written before the component (see the `writing-stories` skill). No E2E tests.
+- Tests live next to the module under test (`foo.ts` → `foo.test.ts`, importing from `vitest`; `Foo.svelte` → `Foo.stories.svelte`).
 - Avoid comments unless absolutely necessary. Prefer clear names.
 - 2-space indentation everywhere (Oxfmt + `.editorconfig`).
 - Run `bunx vp run test` and `bunx vp run check` before every commit; both must pass.

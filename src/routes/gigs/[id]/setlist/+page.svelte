@@ -39,8 +39,9 @@
   {#if data.setlist.length === 0}
     <p class="card p-6 text-sm text-muted">
       Für diesen Gig gibt es noch keine Setlist.
-      <a href="{resolve('/gigs/[id]', { id: gig.id })}#setlist" class="text-accent hover:underline"
-        >Setlist anlegen</a
+      <a
+        href="{resolve('/gigs/[id]', { id: gig.id })}#setlist"
+        class="text-accent underline underline-offset-2">Setlist anlegen</a
       >
     </p>
   {:else}

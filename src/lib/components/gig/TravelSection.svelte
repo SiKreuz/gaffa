@@ -121,7 +121,7 @@
       {#if !settings.homeAddress}
         <p class="text-xs text-muted">
           Für die Route fehlt die Startadresse –
-          <a href={resolve("/settings")} class="text-accent hover:underline"
+          <a href={resolve("/settings")} class="text-accent underline underline-offset-2"
             >in den Einstellungen eintragen</a
           >.
         </p>

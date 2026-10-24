@@ -1,0 +1,194 @@
+import type { Role } from "$lib/labels";
+import type { CarSummary } from "$lib/server/services/cars";
+import type { GigDetail } from "$lib/server/services/gigs";
+import type { Auth } from "$lib/server/services/sessions";
+import type { SongSummary } from "$lib/server/services/songs";
+import type { SoundEngineerSummary } from "$lib/server/services/soundEngineers";
+import { faker } from "@faker-js/faker";
+
+type Timetable = GigDetail["timetable"][number];
+type SupportAct = GigDetail["supportActs"][number];
+type Backline = GigDetail["backline"][number];
+type PresaleLink = GigDetail["presaleLinks"][number];
+type Venue = NonNullable<GigDetail["venue"]>;
+type GigContact = GigDetail["contacts"][number];
+
+const gigId = () => faker.string.uuid();
+
+export const user = (role: Role = "editor"): Auth["user"] => ({
+  id: faker.string.uuid(),
+  email: faker.internet.email(),
+  name: faker.person.fullName(),
+  role,
+});
+
+export const asRole = (role: Role) => ({
+  sveltekit_experimental: { state: { page: { data: { user: user(role) } } } },
+});
+
+export const venue = (overrides: Partial<Venue> = {}): Venue => ({
+  id: faker.string.uuid(),
+  name: faker.company.name(),
+  address: faker.location.streetAddress(),
+  city: faker.location.city(),
+  capacity: faker.number.int({ min: 50, max: 1000 }),
+  website: faker.internet.url(),
+  loadIn: "",
+  stage: "",
+  notes: "",
+  lat: null,
+  lon: null,
+  createdAt: faker.date.past(),
+  ...overrides,
+});
+
+export const timetableEntry = (overrides: Partial<Timetable> = {}): Timetable => ({
+  id: faker.string.uuid(),
+  gigId: gigId(),
+  position: 0,
+  kind: "show",
+  start: "21:00",
+  end: "",
+  label: "",
+  fixed: 0,
+  ...overrides,
+});
+
+export const supportAct = (overrides: Partial<SupportAct> = {}): SupportAct => ({
+  id: faker.string.uuid(),
+  gigId: gigId(),
+  position: 0,
+  name: faker.music.artist(),
+  link: faker.internet.url(),
+  contact: faker.person.fullName(),
+  stageTime: "20:00",
+  sharesBackline: 0,
+  ...overrides,
+});
+
+export const backlineItem = (overrides: Partial<Backline> = {}): Backline => ({
+  id: faker.string.uuid(),
+  gigId: gigId(),
+  position: 0,
+  name: faker.music.genre(),
+  provider: "venue",
+  note: "",
+  ...overrides,
+});
+
+export const presaleLink = (overrides: Partial<PresaleLink> = {}): PresaleLink => ({
+  id: faker.string.uuid(),
+  gigId: gigId(),
+  position: 0,
+  label: faker.company.name(),
+  url: faker.internet.url(),
+  ...overrides,
+});
+
+export const gigContact = (overrides: Partial<GigContact> = {}): GigContact => {
+  const contactId = faker.string.uuid();
+  return {
+    gigId: gigId(),
+    contactId,
+    role: faker.person.jobTitle(),
+    contact: {
+      id: contactId,
+      name: faker.person.fullName(),
+      company: faker.company.name(),
+      phone: faker.phone.number(),
+      email: faker.internet.email(),
+      notes: "",
+      createdAt: faker.date.past(),
+    },
+    ...overrides,
+  };
+};
+
+export const car = (overrides: Partial<CarSummary> = {}): CarSummary => ({
+  id: faker.string.uuid(),
+  name: faker.vehicle.model(),
+  consumption: faker.number.float({ min: 5, max: 12, fractionDigits: 1 }),
+  fuel: "diesel",
+  seats: 5,
+  standard: 1,
+  ...overrides,
+});
+
+export const soundEngineer = (
+  overrides: Partial<SoundEngineerSummary> = {},
+): SoundEngineerSummary => ({
+  id: faker.string.uuid(),
+  name: faker.person.fullName(),
+  phone: faker.phone.number(),
+  email: faker.internet.email(),
+  ...overrides,
+});
+
+export const gigDetail = (overrides: Partial<GigDetail> = {}): GigDetail => ({
+  id: faker.string.uuid(),
+  title: faker.music.songName(),
+  date: faker.date.future().toISOString().slice(0, 10),
+  status: "bestaetigt",
+  type: "club",
+  venueId: null,
+  venue: null,
+  tourId: null,
+  tourLeg: null,
+  soundEngineerId: null,
+  soundEngineer: null,
+  houseEngineer: 0,
+  notes: "",
+  dealType: "festgage",
+  fee: null,
+  doorPercent: null,
+  costs: null,
+  rent: null,
+  deposit: null,
+  ticketPresale: null,
+  ticketDoor: null,
+  expectedAttendance: null,
+  invoiceStatus: "offen",
+  gemaReported: 0,
+  dealNotes: "",
+  distanceKm: null,
+  durationMin: null,
+  returnKm: null,
+  returnMin: null,
+  people: null,
+  petrolPrice: null,
+  dieselPrice: null,
+  tolls: null,
+  riderSent: 0,
+  stagePlotSent: 0,
+  inputListSent: 0,
+  techNotes: "",
+  catering: 0,
+  drinks: "",
+  buyout: null,
+  hospitalityNotes: "",
+  accommodationType: "keine",
+  accommodationName: "",
+  accommodationAddress: "",
+  accommodationLink: "",
+  beds: null,
+  checkIn: "",
+  breakfast: 0,
+  accommodationPaid: 0,
+  accommodationNotes: "",
+  createdAt: faker.date.past(),
+  contacts: [],
+  cars: [],
+  timetable: [],
+  supportActs: [],
+  backline: [],
+  presaleLinks: [],
+  ...overrides,
+});
+
+export const song = (overrides: Partial<SongSummary> = {}): SongSummary => ({
+  id: faker.string.uuid(),
+  title: faker.music.songName(),
+  durationSec: faker.number.int({ min: 150, max: 330 }),
+  notes: "",
+  ...overrides,
+});

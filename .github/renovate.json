@@ -19,9 +19,24 @@
       "matchPackageNames": ["bun", "oven/bun", "@types/bun"]
     },
     {
-      "description": "Group Vite+ packages; vite is an alias of @voidzero-dev/vite-plus-core",
+      "description": "Group Vite+ packages; vite is an alias of @voidzero-dev/vite-plus-core and @vitest/browser-playwright must match the Vitest bundled in vite-plus",
       "groupName": "Vite+ packages",
-      "matchPackageNames": ["vite", "vite-plus", "@voidzero-dev/vite-plus-core"]
+      "matchPackageNames": [
+        "vite",
+        "vite-plus",
+        "@voidzero-dev/vite-plus-core",
+        "@vitest/browser-playwright"
+      ]
+    },
+    {
+      "description": "The CI test container ships the browsers for this Playwright version",
+      "groupName": "playwright",
+      "matchPackageNames": ["playwright", "mcr.microsoft.com/playwright"]
+    },
+    {
+      "description": "Group Storybook packages; they release in lockstep",
+      "groupName": "storybook",
+      "matchPackageNames": ["storybook", "@storybook/**"]
     },
     {
       "description": "Group Prisma packages",
@@ -51,7 +66,8 @@
         "@prisma/**",
         "vite",
         "vite-plus",
-        "@voidzero-dev/vite-plus-core"
+        "@voidzero-dev/vite-plus-core",
+        "@vitest/browser-playwright"
       ]
     }
   ]

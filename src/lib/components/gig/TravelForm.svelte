@@ -130,7 +130,7 @@
       <p class="text-sm text-muted">
         Noch keine Autos angelegt – <a
           href={resolve("/settings")}
-          class="text-accent hover:underline">in den Einstellungen hinzufügen</a
+          class="text-accent underline underline-offset-2">in den Einstellungen hinzufügen</a
         >.
       </p>
     {/if}

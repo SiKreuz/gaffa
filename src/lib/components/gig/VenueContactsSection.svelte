@@ -144,12 +144,14 @@
       </form>
       {#if errors.contactId}<span class="text-sm text-danger">{errors.contactId}</span>{/if}
       <p class="text-xs text-muted">
-        Neuer Kontakt? <a href={resolve("/contacts")} class="text-accent hover:underline"
-          >Im Adressbuch anlegen</a
+        Neuer Kontakt? <a
+          href={resolve("/contacts")}
+          class="text-accent underline underline-offset-2">Im Adressbuch anlegen</a
         >
         {#if venue}
-          · <a href={resolve("/venues/[id]", { id: venue.id })} class="text-accent hover:underline"
-            >Venue bearbeiten</a
+          · <a
+            href={resolve("/venues/[id]", { id: venue.id })}
+            class="text-accent underline underline-offset-2">Venue bearbeiten</a
           >{/if}
       </p>
     </div>

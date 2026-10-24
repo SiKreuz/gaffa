@@ -9,3 +9,5 @@ node_modules
 vite.config.*.timestamp-*
 .claude/settings.local.json
 .playwright-mcp
+storybook-static
+debug-storybook.log

@@ -66,8 +66,9 @@
   {#snippet form()}
     {#if songs.length === 0}
       <p class="text-sm text-muted">
-        Noch keine Songs angelegt. <a href={resolve("/songs")} class="text-accent hover:underline"
-          >Songs anlegen</a
+        Noch keine Songs angelegt. <a
+          href={resolve("/songs")}
+          class="text-accent underline underline-offset-2">Songs anlegen</a
         >
       </p>
     {:else}
