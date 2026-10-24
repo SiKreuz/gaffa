@@ -1,0 +1,58 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:best-practices", ":semanticCommits", ":semanticCommitTypeAll(chore)"],
+  "labels": ["dependencies"],
+  "timezone": "Europe/Berlin",
+  "schedule": ["before 6am on monday"],
+  "rangeStrategy": "pin",
+  "rebaseWhen": "conflicted",
+  "prHourlyLimit": 0,
+  "packageRules": [
+    {
+      "description": "TypeScript 6 stays for the Svelte tooling; TypeScript 7 comes in via @typescript/native",
+      "matchDepNames": ["typescript"],
+      "allowedVersions": "<7"
+    },
+    {
+      "description": "Group Bun runtime updates (Docker images, packageManager, @types/bun)",
+      "groupName": "bun",
+      "matchPackageNames": ["bun", "oven/bun", "@types/bun"]
+    },
+    {
+      "description": "Group Vite+ packages; vite is an alias of @voidzero-dev/vite-plus-core",
+      "groupName": "Vite+ packages",
+      "matchPackageNames": ["vite", "vite-plus", "@voidzero-dev/vite-plus-core"]
+    },
+    {
+      "description": "Group Prisma packages",
+      "groupName": "prisma",
+      "matchPackageNames": ["prisma", "@prisma/**"]
+    },
+    {
+      "description": "Group Svelte and SvelteKit packages",
+      "groupName": "svelte",
+      "matchPackageNames": ["svelte", "svelte-check", "svelte-adapter-bun", "@sveltejs/**"]
+    },
+    {
+      "description": "Group Tailwind CSS packages",
+      "groupName": "tailwindcss",
+      "matchPackageNames": ["tailwindcss", "@tailwindcss/**"]
+    },
+    {
+      "automerge": true,
+      "description": "Auto-merge minor, patch and digest updates once the pull request checks pass",
+      "matchUpdateTypes": ["minor", "patch", "digest"]
+    },
+    {
+      "automerge": false,
+      "description": "Prisma 8 and Vite+ are release candidates whose minor and patch bumps can still break; review them by hand",
+      "matchPackageNames": [
+        "prisma",
+        "@prisma/**",
+        "vite",
+        "vite-plus",
+        "@voidzero-dev/vite-plus-core"
+      ]
+    }
+  ]
+}
