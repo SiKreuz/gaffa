@@ -34,3 +34,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       - run: bun vp run test
+
+  all-green:
+    name: All green
+    if: always()
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every job to succeed or be skipped
+        run: |
+          for result in ${{ join(needs.*.result, ' ') }}; do
+            [[ $result == success || $result == skipped ]] || exit 1
+          done
