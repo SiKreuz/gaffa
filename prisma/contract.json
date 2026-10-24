@@ -2428,40 +2428,40 @@
               "columns": {
                 "gig_id": {
                   "codecId": "sqlite/text@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": false
                 },
                 "id": {
                   "codecId": "sqlite/text@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": false
                 },
                 "name": {
                   "codecId": "sqlite/text@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": false
                 },
                 "note": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": ""
                   },
-                  "nativeType": "text",
                   "nullable": false
                 },
                 "position": {
                   "codecId": "sqlite/integer@1",
-                  "nativeType": "integer",
+                  "dataType": "sqlite/integer",
                   "nullable": false
                 },
                 "provider": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": "unklar"
                   },
-                  "nativeType": "text",
                   "nullable": false,
                   "valueSet": {
                     "entityKind": "valueSet",
@@ -2473,6 +2473,9 @@
               },
               "foreignKeys": [
                 {
+                  "index": {
+                    "name": "backline_items_gig_id_idx_f99649af"
+                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -2511,25 +2514,25 @@
               "columns": {
                 "consumption": {
                   "codecId": "sqlite/real@1",
-                  "nativeType": "real",
+                  "dataType": "sqlite/real",
                   "nullable": false
                 },
                 "created_at": {
                   "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nativeType": "text",
                   "nullable": false
                 },
                 "fuel": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": "diesel"
                   },
-                  "nativeType": "text",
                   "nullable": false,
                   "valueSet": {
                     "entityKind": "valueSet",
@@ -2540,26 +2543,26 @@
                 },
                 "id": {
                   "codecId": "sqlite/text@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": false
                 },
                 "name": {
                   "codecId": "sqlite/text@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": false
                 },
                 "seats": {
                   "codecId": "sqlite/integer@1",
-                  "nativeType": "integer",
+                  "dataType": "sqlite/integer",
                   "nullable": true
                 },
                 "standard": {
                   "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
                   "default": {
                     "kind": "literal",
-                    "value": 1
+                    "value": "1"
                   },
-                  "nativeType": "integer",
                   "nullable": false
                 }
               },
@@ -2576,57 +2579,57 @@
               "columns": {
                 "company": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": ""
                   },
-                  "nativeType": "text",
                   "nullable": false
                 },
                 "created_at": {
                   "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nativeType": "text",
                   "nullable": false
                 },
                 "email": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": ""
                   },
-                  "nativeType": "text",
                   "nullable": false
                 },
                 "id": {
                   "codecId": "sqlite/text@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": false
                 },
                 "name": {
                   "codecId": "sqlite/text@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": false
                 },
                 "notes": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": ""
                   },
-                  "nativeType": "text",
                   "nullable": false
                 },
                 "phone": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": ""
                   },
-                  "nativeType": "text",
                   "nullable": false
                 }
               },
@@ -2643,17 +2646,20 @@
               "columns": {
                 "car_id": {
                   "codecId": "sqlite/text@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": false
                 },
                 "gig_id": {
                   "codecId": "sqlite/text@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
+                  "index": {
+                    "name": "gig_cars_gig_id_idx_f99649af"
+                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -2671,6 +2677,9 @@
                   }
                 },
                 {
+                  "index": {
+                    "name": "gig_cars_car_id_idx_4e7b9f04"
+                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -2718,26 +2727,29 @@
               "columns": {
                 "contact_id": {
                   "codecId": "sqlite/text@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": false
                 },
                 "gig_id": {
                   "codecId": "sqlite/text@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": false
                 },
                 "role": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": ""
                   },
-                  "nativeType": "text",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
+                  "index": {
+                    "name": "gig_contacts_gig_id_idx_f99649af"
+                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -2755,6 +2767,9 @@
                   }
                 },
                 {
+                  "index": {
+                    "name": "gig_contacts_contact_id_idx_f6f6ad79"
+                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -2802,56 +2817,56 @@
               "columns": {
                 "accommodation_address": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": ""
                   },
-                  "nativeType": "text",
                   "nullable": false
                 },
                 "accommodation_link": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": ""
                   },
-                  "nativeType": "text",
                   "nullable": false
                 },
                 "accommodation_name": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": ""
                   },
-                  "nativeType": "text",
                   "nullable": false
                 },
                 "accommodation_notes": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": ""
                   },
-                  "nativeType": "text",
                   "nullable": false
                 },
                 "accommodation_paid": {
                   "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
                   "default": {
                     "kind": "literal",
-                    "value": 0
+                    "value": "0"
                   },
-                  "nativeType": "integer",
                   "nullable": false
                 },
                 "accommodation_type": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": "keine"
                   },
-                  "nativeType": "text",
                   "nullable": false,
                   "valueSet": {
                     "entityKind": "valueSet",
@@ -2862,76 +2877,76 @@
                 },
                 "beds": {
                   "codecId": "sqlite/integer@1",
-                  "nativeType": "integer",
+                  "dataType": "sqlite/integer",
                   "nullable": true
                 },
                 "breakfast": {
                   "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
                   "default": {
                     "kind": "literal",
-                    "value": 0
+                    "value": "0"
                   },
-                  "nativeType": "integer",
                   "nullable": false
                 },
                 "buyout": {
                   "codecId": "sqlite/real@1",
-                  "nativeType": "real",
+                  "dataType": "sqlite/real",
                   "nullable": true
                 },
                 "catering": {
                   "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
                   "default": {
                     "kind": "literal",
-                    "value": 0
+                    "value": "0"
                   },
-                  "nativeType": "integer",
                   "nullable": false
                 },
                 "check_in": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": ""
                   },
-                  "nativeType": "text",
                   "nullable": false
                 },
                 "costs": {
                   "codecId": "sqlite/real@1",
-                  "nativeType": "real",
+                  "dataType": "sqlite/real",
                   "nullable": true
                 },
                 "created_at": {
                   "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nativeType": "text",
                   "nullable": false
                 },
                 "date": {
                   "codecId": "sqlite/text@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": false
                 },
                 "deal_notes": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": ""
                   },
-                  "nativeType": "text",
                   "nullable": false
                 },
                 "deal_type": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": "festgage"
                   },
-                  "nativeType": "text",
                   "nullable": false,
                   "valueSet": {
                     "entityKind": "valueSet",
@@ -2942,96 +2957,96 @@
                 },
                 "deposit": {
                   "codecId": "sqlite/real@1",
-                  "nativeType": "real",
+                  "dataType": "sqlite/real",
                   "nullable": true
                 },
                 "diesel_price": {
                   "codecId": "sqlite/real@1",
-                  "nativeType": "real",
+                  "dataType": "sqlite/real",
                   "nullable": true
                 },
                 "distance_km": {
                   "codecId": "sqlite/real@1",
-                  "nativeType": "real",
+                  "dataType": "sqlite/real",
                   "nullable": true
                 },
                 "door_percent": {
                   "codecId": "sqlite/real@1",
-                  "nativeType": "real",
+                  "dataType": "sqlite/real",
                   "nullable": true
                 },
                 "drinks": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": ""
                   },
-                  "nativeType": "text",
                   "nullable": false
                 },
                 "duration_min": {
                   "codecId": "sqlite/integer@1",
-                  "nativeType": "integer",
+                  "dataType": "sqlite/integer",
                   "nullable": true
                 },
                 "expected_attendance": {
                   "codecId": "sqlite/integer@1",
-                  "nativeType": "integer",
+                  "dataType": "sqlite/integer",
                   "nullable": true
                 },
                 "fee": {
                   "codecId": "sqlite/real@1",
-                  "nativeType": "real",
+                  "dataType": "sqlite/real",
                   "nullable": true
                 },
                 "gema_reported": {
                   "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
                   "default": {
                     "kind": "literal",
-                    "value": 0
+                    "value": "0"
                   },
-                  "nativeType": "integer",
                   "nullable": false
                 },
                 "hospitality_notes": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": ""
                   },
-                  "nativeType": "text",
                   "nullable": false
                 },
                 "house_engineer": {
                   "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
                   "default": {
                     "kind": "literal",
-                    "value": 0
+                    "value": "0"
                   },
-                  "nativeType": "integer",
                   "nullable": false
                 },
                 "id": {
                   "codecId": "sqlite/text@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": false
                 },
                 "input_list_sent": {
                   "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
                   "default": {
                     "kind": "literal",
-                    "value": 0
+                    "value": "0"
                   },
-                  "nativeType": "integer",
                   "nullable": false
                 },
                 "invoice_status": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": "offen"
                   },
-                  "nativeType": "text",
                   "nullable": false,
                   "valueSet": {
                     "entityKind": "valueSet",
@@ -3042,68 +3057,68 @@
                 },
                 "notes": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": ""
                   },
-                  "nativeType": "text",
                   "nullable": false
                 },
                 "people": {
                   "codecId": "sqlite/integer@1",
-                  "nativeType": "integer",
+                  "dataType": "sqlite/integer",
                   "nullable": true
                 },
                 "petrol_price": {
                   "codecId": "sqlite/real@1",
-                  "nativeType": "real",
+                  "dataType": "sqlite/real",
                   "nullable": true
                 },
                 "rent": {
                   "codecId": "sqlite/real@1",
-                  "nativeType": "real",
+                  "dataType": "sqlite/real",
                   "nullable": true
                 },
                 "return_km": {
                   "codecId": "sqlite/real@1",
-                  "nativeType": "real",
+                  "dataType": "sqlite/real",
                   "nullable": true
                 },
                 "return_min": {
                   "codecId": "sqlite/integer@1",
-                  "nativeType": "integer",
+                  "dataType": "sqlite/integer",
                   "nullable": true
                 },
                 "rider_sent": {
                   "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
                   "default": {
                     "kind": "literal",
-                    "value": 0
+                    "value": "0"
                   },
-                  "nativeType": "integer",
                   "nullable": false
                 },
                 "sound_engineer_id": {
                   "codecId": "sqlite/text@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": true
                 },
                 "stage_plot_sent": {
                   "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
                   "default": {
                     "kind": "literal",
-                    "value": 0
+                    "value": "0"
                   },
-                  "nativeType": "integer",
                   "nullable": false
                 },
                 "status": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": "anfrage"
                   },
-                  "nativeType": "text",
                   "nullable": false,
                   "valueSet": {
                     "entityKind": "valueSet",
@@ -3114,45 +3129,45 @@
                 },
                 "tech_notes": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": ""
                   },
-                  "nativeType": "text",
                   "nullable": false
                 },
                 "ticket_door": {
                   "codecId": "sqlite/real@1",
-                  "nativeType": "real",
+                  "dataType": "sqlite/real",
                   "nullable": true
                 },
                 "ticket_presale": {
                   "codecId": "sqlite/real@1",
-                  "nativeType": "real",
+                  "dataType": "sqlite/real",
                   "nullable": true
                 },
                 "title": {
                   "codecId": "sqlite/text@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": false
                 },
                 "tolls": {
                   "codecId": "sqlite/real@1",
-                  "nativeType": "real",
+                  "dataType": "sqlite/real",
                   "nullable": true
                 },
                 "tour_id": {
                   "codecId": "sqlite/text@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": true
                 },
                 "type": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": "club"
                   },
-                  "nativeType": "text",
                   "nullable": false,
                   "valueSet": {
                     "entityKind": "valueSet",
@@ -3163,12 +3178,15 @@
                 },
                 "venue_id": {
                   "codecId": "sqlite/text@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": true
                 }
               },
               "foreignKeys": [
                 {
+                  "index": {
+                    "name": "gigs_venue_id_idx_7506cf3f"
+                  },
                   "onDelete": "setNull",
                   "source": {
                     "columns": [
@@ -3186,6 +3204,9 @@
                   }
                 },
                 {
+                  "index": {
+                    "name": "gigs_tour_id_idx_be575d54"
+                  },
                   "onDelete": "setNull",
                   "source": {
                     "columns": [
@@ -3203,6 +3224,9 @@
                   }
                 },
                 {
+                  "index": {
+                    "name": "gigs_sound_engineer_id_idx_19ca55aa"
+                  },
                   "onDelete": "setNull",
                   "source": {
                     "columns": [
@@ -3265,36 +3289,39 @@
               "columns": {
                 "gig_id": {
                   "codecId": "sqlite/text@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": false
                 },
                 "id": {
                   "codecId": "sqlite/text@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": false
                 },
                 "label": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": ""
                   },
-                  "nativeType": "text",
                   "nullable": false
                 },
                 "position": {
                   "codecId": "sqlite/integer@1",
-                  "nativeType": "integer",
+                  "dataType": "sqlite/integer",
                   "nullable": false
                 },
                 "url": {
                   "codecId": "sqlite/text@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
+                  "index": {
+                    "name": "presale_links_gig_id_idx_f99649af"
+                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -3333,22 +3360,25 @@
               "columns": {
                 "expires_at": {
                   "codecId": "sqlite/datetime@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": false
                 },
                 "id": {
                   "codecId": "sqlite/text@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": false
                 },
                 "user_id": {
                   "codecId": "sqlite/text@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
+                  "index": {
+                    "name": "sessions_user_id_idx_6c952402"
+                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -3387,27 +3417,30 @@
               "columns": {
                 "gig_id": {
                   "codecId": "sqlite/text@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": false
                 },
                 "id": {
                   "codecId": "sqlite/text@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": false
                 },
                 "position": {
                   "codecId": "sqlite/integer@1",
-                  "nativeType": "integer",
+                  "dataType": "sqlite/integer",
                   "nullable": false
                 },
                 "song_id": {
                   "codecId": "sqlite/text@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
+                  "index": {
+                    "name": "setlist_entries_gig_id_idx_f99649af"
+                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -3425,6 +3458,9 @@
                   }
                 },
                 {
+                  "index": {
+                    "name": "setlist_entries_song_id_idx_2e2805d0"
+                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -3471,53 +3507,53 @@
               "columns": {
                 "band_size": {
                   "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
                   "default": {
                     "kind": "literal",
-                    "value": 4
+                    "value": "4"
                   },
-                  "nativeType": "integer",
                   "nullable": false
                 },
                 "diesel_price": {
                   "codecId": "sqlite/real@1",
+                  "dataType": "sqlite/real",
                   "default": {
                     "kind": "literal",
                     "value": 1.7
                   },
-                  "nativeType": "real",
                   "nullable": false
                 },
                 "home_address": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": ""
                   },
-                  "nativeType": "text",
                   "nullable": false
                 },
                 "home_lat": {
                   "codecId": "sqlite/real@1",
-                  "nativeType": "real",
+                  "dataType": "sqlite/real",
                   "nullable": true
                 },
                 "home_lon": {
                   "codecId": "sqlite/real@1",
-                  "nativeType": "real",
+                  "dataType": "sqlite/real",
                   "nullable": true
                 },
                 "id": {
                   "codecId": "sqlite/text@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": false
                 },
                 "petrol_price": {
                   "codecId": "sqlite/real@1",
+                  "dataType": "sqlite/real",
                   "default": {
                     "kind": "literal",
                     "value": 1.8
                   },
-                  "nativeType": "real",
                   "nullable": false
                 }
               },
@@ -3534,35 +3570,35 @@
               "columns": {
                 "created_at": {
                   "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nativeType": "text",
                   "nullable": false
                 },
                 "duration_sec": {
                   "codecId": "sqlite/integer@1",
-                  "nativeType": "integer",
+                  "dataType": "sqlite/integer",
                   "nullable": false
                 },
                 "id": {
                   "codecId": "sqlite/text@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": false
                 },
                 "notes": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": ""
                   },
-                  "nativeType": "text",
                   "nullable": false
                 },
                 "title": {
                   "codecId": "sqlite/text@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
@@ -3579,48 +3615,48 @@
               "columns": {
                 "active": {
                   "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
                   "default": {
                     "kind": "literal",
-                    "value": 1
+                    "value": "1"
                   },
-                  "nativeType": "integer",
                   "nullable": false
                 },
                 "created_at": {
                   "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nativeType": "text",
                   "nullable": false
                 },
                 "email": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": ""
                   },
-                  "nativeType": "text",
                   "nullable": false
                 },
                 "id": {
                   "codecId": "sqlite/text@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": false
                 },
                 "name": {
                   "codecId": "sqlite/text@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": false
                 },
                 "phone": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": ""
                   },
-                  "nativeType": "text",
                   "nullable": false
                 }
               },
@@ -3637,63 +3673,66 @@
               "columns": {
                 "contact": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": ""
                   },
-                  "nativeType": "text",
                   "nullable": false
                 },
                 "gig_id": {
                   "codecId": "sqlite/text@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": false
                 },
                 "id": {
                   "codecId": "sqlite/text@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": false
                 },
                 "link": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": ""
                   },
-                  "nativeType": "text",
                   "nullable": false
                 },
                 "name": {
                   "codecId": "sqlite/text@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": false
                 },
                 "position": {
                   "codecId": "sqlite/integer@1",
-                  "nativeType": "integer",
+                  "dataType": "sqlite/integer",
                   "nullable": false
                 },
                 "shares_backline": {
                   "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
                   "default": {
                     "kind": "literal",
-                    "value": 0
+                    "value": "0"
                   },
-                  "nativeType": "integer",
                   "nullable": false
                 },
                 "stage_time": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": ""
                   },
-                  "nativeType": "text",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
+                  "index": {
+                    "name": "support_acts_gig_id_idx_f99649af"
+                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -3732,35 +3771,35 @@
               "columns": {
                 "end": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": ""
                   },
-                  "nativeType": "text",
                   "nullable": false
                 },
                 "fixed": {
                   "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
                   "default": {
                     "kind": "literal",
-                    "value": 0
+                    "value": "0"
                   },
-                  "nativeType": "integer",
                   "nullable": false
                 },
                 "gig_id": {
                   "codecId": "sqlite/text@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": false
                 },
                 "id": {
                   "codecId": "sqlite/text@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": false
                 },
                 "kind": {
                   "codecId": "sqlite/text@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": false,
                   "valueSet": {
                     "entityKind": "valueSet",
@@ -3771,30 +3810,33 @@
                 },
                 "label": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": ""
                   },
-                  "nativeType": "text",
                   "nullable": false
                 },
                 "position": {
                   "codecId": "sqlite/integer@1",
-                  "nativeType": "integer",
+                  "dataType": "sqlite/integer",
                   "nullable": false
                 },
                 "start": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": ""
                   },
-                  "nativeType": "text",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
+                  "index": {
+                    "name": "timetable_entries_gig_id_idx_f99649af"
+                  },
                   "onDelete": "cascade",
                   "source": {
                     "columns": [
@@ -3833,21 +3875,21 @@
               "columns": {
                 "created_at": {
                   "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nativeType": "text",
                   "nullable": false
                 },
                 "id": {
                   "codecId": "sqlite/text@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": false
                 },
                 "name": {
                   "codecId": "sqlite/text@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
@@ -3864,61 +3906,61 @@
               "columns": {
                 "active": {
                   "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
                   "default": {
                     "kind": "literal",
-                    "value": 1
+                    "value": "1"
                   },
-                  "nativeType": "integer",
                   "nullable": false
                 },
                 "created_at": {
                   "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nativeType": "text",
                   "nullable": false
                 },
                 "email": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": ""
                   },
-                  "nativeType": "text",
                   "nullable": false
                 },
                 "id": {
                   "codecId": "sqlite/text@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": false
                 },
                 "last_login_at": {
                   "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nativeType": "text",
                   "nullable": false
                 },
                 "name": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": ""
                   },
-                  "nativeType": "text",
                   "nullable": false
                 },
                 "role": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": "viewer"
                   },
-                  "nativeType": "text",
                   "nullable": false,
                   "valueSet": {
                     "entityKind": "valueSet",
@@ -3929,7 +3971,7 @@
                 },
                 "subject": {
                   "codecId": "sqlite/text@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": false
                 }
               },
@@ -3952,90 +3994,90 @@
               "columns": {
                 "address": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": ""
                   },
-                  "nativeType": "text",
                   "nullable": false
                 },
                 "capacity": {
                   "codecId": "sqlite/integer@1",
-                  "nativeType": "integer",
+                  "dataType": "sqlite/integer",
                   "nullable": true
                 },
                 "city": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": ""
                   },
-                  "nativeType": "text",
                   "nullable": false
                 },
                 "created_at": {
                   "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nativeType": "text",
                   "nullable": false
                 },
                 "id": {
                   "codecId": "sqlite/text@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": false
                 },
                 "lat": {
                   "codecId": "sqlite/real@1",
-                  "nativeType": "real",
+                  "dataType": "sqlite/real",
                   "nullable": true
                 },
                 "load_in": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": ""
                   },
-                  "nativeType": "text",
                   "nullable": false
                 },
                 "lon": {
                   "codecId": "sqlite/real@1",
-                  "nativeType": "real",
+                  "dataType": "sqlite/real",
                   "nullable": true
                 },
                 "name": {
                   "codecId": "sqlite/text@1",
-                  "nativeType": "text",
+                  "dataType": "sqlite/text",
                   "nullable": false
                 },
                 "notes": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": ""
                   },
-                  "nativeType": "text",
                   "nullable": false
                 },
                 "stage": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": ""
                   },
-                  "nativeType": "text",
                   "nullable": false
                 },
                 "website": {
                   "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
                     "value": ""
                   },
-                  "nativeType": "text",
                   "nullable": false
                 }
               },
@@ -4145,7 +4187,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "59e5816bb7c37d6b6fae1863807677ac39afc4599e9c40ec359fd17155e1c0bb"
+    "storageHash": "d363034ac7b71f868e0485ab0725bb7c3f8366c096defeffe7b391d30bd29e67"
   },
   "capabilities": {
     "sql": {
