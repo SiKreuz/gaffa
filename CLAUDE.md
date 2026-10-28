@@ -50,6 +50,7 @@ There are no `package.json` scripts; tasks live in `vite.config.ts` under `run.t
 - Keep it simple. Build only what is asked, no speculative features or abstractions. Iterate later.
 - Tests first: write the test, see it fail, then implement until it passes. A new or changed component gets a story with a `play` function, written before the component. No E2E tests.
 - Tests live next to the module under test (`foo.ts` → `foo.test.ts`, importing from `vitest`; `Foo.svelte` → `Foo.stories.svelte`).
+- Incidental test data comes from the shared faker factories. Hard-code only the values the test is about.
 - Avoid comments unless absolutely necessary. Prefer clear names.
 - 2-space indentation everywhere (Oxfmt + `.editorconfig`).
 - Run `bunx vp run test` and `bunx vp run check` before every commit; both must pass.

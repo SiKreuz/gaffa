@@ -33,21 +33,14 @@ import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
 import { getGig } from "#lib/gig/server/gig.service.js";
-import { test } from "#lib/server/testing.js";
+import { buildHospitalityInput, test } from "#lib/server/testing.js";
 
-import type { HospitalityInput } from "../hospitality.schema";
 import { updateHospitality } from "./hospitality.service";
-
-const hospitality: HospitalityInput = {
-  catering: true,
-  drinks: "5 Bons",
-  buyout: 20,
-  hospitalityNotes: "vegan",
-};
 
 describe("hospitality service", () => {
   test("updates hospitality with catering as a boolean", async ({ db, insertGig }) => {
     const { id } = await insertGig();
+    const hospitality = buildHospitalityInput({ catering: true });
 
     await updateHospitality(db, id, hospitality);
     const gig = await getGig(db, id);
@@ -56,7 +49,7 @@ describe("hospitality service", () => {
   });
 
   test("returns false for an unknown gig", async ({ db }) => {
-    const found = await updateHospitality(db, faker.string.uuid(), hospitality);
+    const found = await updateHospitality(db, faker.string.uuid(), buildHospitalityInput());
 
     expect(found).toBe(false);
   });
@@ -71,10 +64,23 @@ When a service test file grows too long, move one behaviour group into a second 
 
 ## Factories and naming
 
-- `build*` returns in-memory data built with faker. Server input factories live in `src/lib/server/testing.ts`; browser-safe DTO factories for stories live in `src/lib/testing/fixtures.ts`.
-- DTO factories return `dtoSchema.parse(…)`, so a fixture can never drift from the contract.
-- `insert*`/`create*` persists, and `stub*` seeds a mock.
+| File                          | Holds                                                                   | Used by             |
+| ----------------------------- | ----------------------------------------------------------------------- | ------------------- |
+| `src/lib/server/testing.ts`   | `build*Input` for every service input, `userClaims`, the `test` fixture | service tests       |
+| `src/lib/testing/fixtures.ts` | `build<Dto>()`, each returning `dtoSchema.parse(…)`                     | stories, pure tests |
+| `src/lib/testing/inputs.ts`   | domain values that are neither Input nor DTO (`buildDealTerms`)         | pure tests          |
+
+- `build*` returns in-memory data built with faker. `insert*`/`create*` persists, and `stub*` seeds a mock.
+- Pure-module tests never import from `src/lib/server/`; use `fixtures.ts` or `inputs.ts`.
 - Pass only the fields that decide the outcome as overrides; faker fills the rest. Assert against the fixture's values, not hard-coded copies.
+
+## Faker data
+
+- Incidental data (names, addresses, ids, notes, titles) comes from a factory or faker. Whatever stays literal is what the test is about: deal math inputs, boundary and ordering dates, parse edge cases (`"9,5"`, `""`, `"25:00"`), sort-order names, defaults, role names, protocol values.
+- Faker is unseeded in unit tests, so every run gets fresh data. A test must pass for any value faker can produce.
+- Constrain faker where the assertion depends on the shape: ranges (`faker.number.int({ min, max })`), `fractionDigits` for money, `faker.date.future()` for dates that must lie ahead. Don't fall back to literals for formatted output; narrow the input instead.
+- A value inside snapshot content must be a pinned literal, since faker changes it on every run.
+- Module-scope faker values are evaluated once per file and shared by its tests. That's fine for read-only values; build a mutable object inside the test. Keep faker out of test names (`%o`, `$name`), or the name changes on every run.
 
 ## Assertions
 

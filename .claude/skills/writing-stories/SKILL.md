@@ -57,7 +57,7 @@ Every story is a test. `@storybook/addon-vitest` runs it in Chromium as part of 
 - Factories build DTOs: they import only `*.types.ts` from the domains and return `dtoSchema.parse(…)`, so a story can never hold data the server could not send.
 - Never import anything from a `server/` folder in a story or fixture, including `#lib/server/testing.js`.
 - Pass only what the story depends on as overrides; let faker fill the rest. Assert against the fixture values (`canvas.getByText(act.name)`), not hard-coded copies.
-- `faker.seed()` runs in `.storybook/preview.ts`.
+- `faker.seed()` runs in `.storybook/preview.ts`, so stories render the same data every time. Unit tests stay unseeded.
 
 ## Mocking SvelteKit
 
