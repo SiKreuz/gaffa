@@ -17,7 +17,7 @@ import type {
 } from '@prisma/orm-sqlite/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'bb158383d7e51bf71a03a162696ed371d7f2a949c96f44d8e33642a856c1d8d3'>;
+  StorageHashBase<'015be88fe90fdc2b906393c05bb25f50cc5f6e6ead2e46269ca7f58a428b75d9'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -1066,7 +1066,7 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly created_at: {
-                  readonly dataType: 'sqlite/text';
+                  readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
@@ -1129,7 +1129,7 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly created_at: {
-                  readonly dataType: 'sqlite/text';
+                  readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
@@ -1420,7 +1420,7 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly created_at: {
-                  readonly dataType: 'sqlite/text';
+                  readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
@@ -1801,7 +1801,7 @@ type ContractBase = Omit<
             readonly sessions: {
               columns: {
                 readonly expires_at: {
-                  readonly dataType: 'sqlite/text';
+                  readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
                   readonly many: false;
@@ -2097,7 +2097,7 @@ type ContractBase = Omit<
             readonly tours: {
               columns: {
                 readonly created_at: {
-                  readonly dataType: 'sqlite/text';
+                  readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
@@ -2124,7 +2124,7 @@ type ContractBase = Omit<
             readonly users: {
               columns: {
                 readonly created_at: {
-                  readonly dataType: 'sqlite/text';
+                  readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
@@ -2147,7 +2147,7 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly last_login_at: {
-                  readonly dataType: 'sqlite/text';
+                  readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
@@ -2204,7 +2204,7 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly created_at: {
-                  readonly dataType: 'sqlite/text';
+                  readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };

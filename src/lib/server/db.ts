@@ -1,23 +1,25 @@
 import { DatabaseSync } from "node:sqlite";
 
 import sqlite from "@prisma/orm-sqlite/runtime";
-import sqliteStatic from "@prisma/orm-sqlite/static";
+import sqliteStatic, { contractFromJson } from "@prisma/orm-sqlite/static";
 
 import type { Contract } from "../../../prisma/contract";
 import contractJson from "../../../prisma/contract.json" with { type: "json" };
+
+export const contract = contractFromJson<Contract>(contractJson);
 
 export function createDb(path: string) {
   const setup = new DatabaseSync(path);
   setup.exec("PRAGMA journal_mode = WAL");
   setup.close();
-  return sqlite<Contract>({ contractJson, path });
+  return sqlite({ contract, path });
 }
 
 export type Db = ReturnType<typeof createDb>;
 export type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 export type Reader = Pick<Db, "orm">;
 
-export const rawSql = sqliteStatic<Contract>({ contractJson }).raw.sql;
+export const rawSql = sqliteStatic({ contract }).raw.sql;
 
 // Each Prisma transaction opens its own connection, so overlapping writes fail with SQLITE_BUSY.
 const pendingWrites = new WeakMap<Db, Promise<unknown>>();

@@ -17,7 +17,7 @@ import type {
 } from '@prisma/orm-sqlite/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'4d23687152f68a6c6eb0ea08d67ed5b6f1b11b677f1f28ed0849fa4ab2ad0d2f'>;
+  StorageHashBase<'b3d5530699b4e88ceda9b1a5c55ccc3a35064969c0a14533fc78ca600a519546'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -51,8 +51,10 @@ export type AggregateTypes = {
   };
   readonly max: {
     readonly byCodec: {
+      readonly 'sql/char@1': { readonly output: 'sql/char@1'; readonly nullable: true };
       readonly 'sql/float@1': { readonly output: 'sql/float@1'; readonly nullable: true };
       readonly 'sql/int@1': { readonly output: 'sql/int@1'; readonly nullable: true };
+      readonly 'sql/varchar@1': { readonly output: 'sql/varchar@1'; readonly nullable: true };
       readonly 'sqlite/bigint@1': { readonly output: 'sqlite/bigint@1'; readonly nullable: true };
       readonly 'sqlite/bigintnumber@1': {
         readonly output: 'sqlite/bigintnumber@1';
@@ -71,8 +73,10 @@ export type AggregateTypes = {
   };
   readonly min: {
     readonly byCodec: {
+      readonly 'sql/char@1': { readonly output: 'sql/char@1'; readonly nullable: true };
       readonly 'sql/float@1': { readonly output: 'sql/float@1'; readonly nullable: true };
       readonly 'sql/int@1': { readonly output: 'sql/int@1'; readonly nullable: true };
+      readonly 'sql/varchar@1': { readonly output: 'sql/varchar@1'; readonly nullable: true };
       readonly 'sqlite/bigint@1': { readonly output: 'sqlite/bigint@1'; readonly nullable: true };
       readonly 'sqlite/bigintnumber@1': {
         readonly output: 'sqlite/bigintnumber@1';
@@ -225,6 +229,12 @@ export type FieldOutputTypes = {
       readonly id: CodecTypes['sqlite/text@1']['output'];
       readonly userId: CodecTypes['sqlite/text@1']['output'];
     };
+    readonly SetlistEntry: {
+      readonly gigId: CodecTypes['sqlite/text@1']['output'];
+      readonly id: CodecTypes['sqlite/text@1']['output'];
+      readonly position: CodecTypes['sqlite/integer@1']['output'];
+      readonly songId: CodecTypes['sqlite/text@1']['output'];
+    };
     readonly Settings: {
       readonly bandSize: CodecTypes['sqlite/integer@1']['output'];
       readonly dieselPrice: CodecTypes['sqlite/real@1']['output'];
@@ -233,6 +243,13 @@ export type FieldOutputTypes = {
       readonly homeLon: CodecTypes['sqlite/real@1']['output'] | null;
       readonly id: CodecTypes['sqlite/text@1']['output'];
       readonly petrolPrice: CodecTypes['sqlite/real@1']['output'];
+    };
+    readonly Song: {
+      readonly createdAt: CodecTypes['sqlite/datetime@1']['output'];
+      readonly durationSec: CodecTypes['sqlite/integer@1']['output'];
+      readonly id: CodecTypes['sqlite/text@1']['output'];
+      readonly notes: CodecTypes['sqlite/text@1']['output'];
+      readonly title: CodecTypes['sqlite/text@1']['output'];
     };
     readonly SoundEngineer: {
       readonly active: CodecTypes['sqlite/integer@1']['output'];
@@ -392,6 +409,12 @@ export type FieldInputTypes = {
       readonly id: CodecTypes['sqlite/text@1']['input'];
       readonly userId: CodecTypes['sqlite/text@1']['input'];
     };
+    readonly SetlistEntry: {
+      readonly gigId: CodecTypes['sqlite/text@1']['input'];
+      readonly id: CodecTypes['sqlite/text@1']['input'];
+      readonly position: CodecTypes['sqlite/integer@1']['input'];
+      readonly songId: CodecTypes['sqlite/text@1']['input'];
+    };
     readonly Settings: {
       readonly bandSize: CodecTypes['sqlite/integer@1']['input'];
       readonly dieselPrice: CodecTypes['sqlite/real@1']['input'];
@@ -400,6 +423,13 @@ export type FieldInputTypes = {
       readonly homeLon: CodecTypes['sqlite/real@1']['input'] | null;
       readonly id: CodecTypes['sqlite/text@1']['input'];
       readonly petrolPrice: CodecTypes['sqlite/real@1']['input'];
+    };
+    readonly Song: {
+      readonly createdAt: CodecTypes['sqlite/datetime@1']['input'];
+      readonly durationSec: CodecTypes['sqlite/integer@1']['input'];
+      readonly id: CodecTypes['sqlite/text@1']['input'];
+      readonly notes: CodecTypes['sqlite/text@1']['input'];
+      readonly title: CodecTypes['sqlite/text@1']['input'];
     };
     readonly SoundEngineer: {
       readonly active: CodecTypes['sqlite/integer@1']['input'];
@@ -559,6 +589,12 @@ export type StorageColumnTypes = {
       readonly id: CodecTypes['sqlite/text@1']['output'];
       readonly user_id: CodecTypes['sqlite/text@1']['output'];
     };
+    readonly setlist_entries: {
+      readonly gig_id: CodecTypes['sqlite/text@1']['output'];
+      readonly id: CodecTypes['sqlite/text@1']['output'];
+      readonly position: CodecTypes['sqlite/integer@1']['output'];
+      readonly song_id: CodecTypes['sqlite/text@1']['output'];
+    };
     readonly settings: {
       readonly band_size: CodecTypes['sqlite/integer@1']['output'];
       readonly diesel_price: CodecTypes['sqlite/real@1']['output'];
@@ -567,6 +603,13 @@ export type StorageColumnTypes = {
       readonly home_lon: CodecTypes['sqlite/real@1']['output'] | null;
       readonly id: CodecTypes['sqlite/text@1']['output'];
       readonly petrol_price: CodecTypes['sqlite/real@1']['output'];
+    };
+    readonly songs: {
+      readonly created_at: CodecTypes['sqlite/datetime@1']['output'];
+      readonly duration_sec: CodecTypes['sqlite/integer@1']['output'];
+      readonly id: CodecTypes['sqlite/text@1']['output'];
+      readonly notes: CodecTypes['sqlite/text@1']['output'];
+      readonly title: CodecTypes['sqlite/text@1']['output'];
     };
     readonly sound_engineers: {
       readonly active: CodecTypes['sqlite/integer@1']['output'];
@@ -726,6 +769,12 @@ export type StorageColumnInputTypes = {
       readonly id: CodecTypes['sqlite/text@1']['input'];
       readonly user_id: CodecTypes['sqlite/text@1']['input'];
     };
+    readonly setlist_entries: {
+      readonly gig_id: CodecTypes['sqlite/text@1']['input'];
+      readonly id: CodecTypes['sqlite/text@1']['input'];
+      readonly position: CodecTypes['sqlite/integer@1']['input'];
+      readonly song_id: CodecTypes['sqlite/text@1']['input'];
+    };
     readonly settings: {
       readonly band_size: CodecTypes['sqlite/integer@1']['input'];
       readonly diesel_price: CodecTypes['sqlite/real@1']['input'];
@@ -734,6 +783,13 @@ export type StorageColumnInputTypes = {
       readonly home_lon: CodecTypes['sqlite/real@1']['input'] | null;
       readonly id: CodecTypes['sqlite/text@1']['input'];
       readonly petrol_price: CodecTypes['sqlite/real@1']['input'];
+    };
+    readonly songs: {
+      readonly created_at: CodecTypes['sqlite/datetime@1']['input'];
+      readonly duration_sec: CodecTypes['sqlite/integer@1']['input'];
+      readonly id: CodecTypes['sqlite/text@1']['input'];
+      readonly notes: CodecTypes['sqlite/text@1']['input'];
+      readonly title: CodecTypes['sqlite/text@1']['input'];
     };
     readonly sound_engineers: {
       readonly active: CodecTypes['sqlite/integer@1']['input'];
@@ -881,6 +937,7 @@ export namespace Models {
     cars: GigCar[];
     contacts: GigContact[];
     presaleLinks: PresaleLink[];
+    setlist: SetlistEntry[];
     soundEngineer: SoundEngineer | null;
     supportActs: SupportAct[];
     timetable: TimetableEntry[];
@@ -891,6 +948,7 @@ export namespace Models {
       | 'cars'
       | 'contacts'
       | 'presaleLinks'
+      | 'setlist'
       | 'soundEngineer'
       | 'supportActs'
       | 'timetable'
@@ -928,6 +986,15 @@ export namespace Models {
     user: User;
     readonly [RelationKeys]?: 'user';
   };
+  export type SetlistEntry = {
+    gigId: CodecTypes['sqlite/text@1']['output'];
+    id: CodecTypes['sqlite/text@1']['output'];
+    position: CodecTypes['sqlite/integer@1']['output'];
+    songId: CodecTypes['sqlite/text@1']['output'];
+    gig: Gig;
+    song: Song;
+    readonly [RelationKeys]?: 'gig' | 'song';
+  };
   export type Settings = {
     bandSize: CodecTypes['sqlite/integer@1']['output'];
     dieselPrice: CodecTypes['sqlite/real@1']['output'];
@@ -937,6 +1004,15 @@ export namespace Models {
     id: CodecTypes['sqlite/text@1']['output'];
     petrolPrice: CodecTypes['sqlite/real@1']['output'];
     readonly [RelationKeys]?: never;
+  };
+  export type Song = {
+    createdAt: CodecTypes['sqlite/datetime@1']['output'];
+    durationSec: CodecTypes['sqlite/integer@1']['output'];
+    id: CodecTypes['sqlite/text@1']['output'];
+    notes: CodecTypes['sqlite/text@1']['output'];
+    title: CodecTypes['sqlite/text@1']['output'];
+    setlistEntries: SetlistEntry[];
+    readonly [RelationKeys]?: 'setlistEntries';
   };
   export type SoundEngineer = {
     active: CodecTypes['sqlite/integer@1']['output'];
@@ -1018,7 +1094,9 @@ export declare const models: {
   GigContact: Models.GigContact;
   PresaleLink: Models.PresaleLink;
   Session: Models.Session;
+  SetlistEntry: Models.SetlistEntry;
   Settings: Models.Settings;
+  Song: Models.Song;
   SoundEngineer: Models.SoundEngineer;
   SupportAct: Models.SupportAct;
   TimetableEntry: Models.TimetableEntry;
@@ -1126,7 +1204,7 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly created_at: {
-                  readonly dataType: 'sqlite/text';
+                  readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
@@ -1189,7 +1267,7 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly created_at: {
-                  readonly dataType: 'sqlite/text';
+                  readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
@@ -1480,7 +1558,7 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly created_at: {
-                  readonly dataType: 'sqlite/text';
+                  readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
@@ -1885,7 +1963,7 @@ type ContractBase = Omit<
             readonly sessions: {
               columns: {
                 readonly expires_at: {
-                  readonly dataType: 'sqlite/text';
+                  readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
                   readonly many: false;
@@ -1923,6 +2001,76 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly setlist_entries: {
+              columns: {
+                readonly gig_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly position: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly song_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'setlist_entries_gig_id_idx_f99649af';
+                  readonly prefix: 'setlist_entries_gig_id_idx';
+                  readonly columns: readonly ['gig_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'setlist_entries_song_id_idx_2e2805d0';
+                  readonly prefix: 'setlist_entries_song_id_idx';
+                  readonly columns: readonly ['song_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'setlist_entries';
+                    readonly columns: readonly ['gig_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'gigs';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'setlist_entries';
+                    readonly columns: readonly ['song_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'songs';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -1994,6 +2142,49 @@ type ContractBase = Omit<
               indexes: readonly [];
               foreignKeys: readonly [];
             };
+            readonly songs: {
+              columns: {
+                readonly created_at: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly duration_sec: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly notes: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
+                readonly title: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
             readonly sound_engineers: {
               columns: {
                 readonly active: {
@@ -2007,7 +2198,7 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly created_at: {
-                  readonly dataType: 'sqlite/text';
+                  readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
@@ -2238,7 +2429,7 @@ type ContractBase = Omit<
             readonly tours: {
               columns: {
                 readonly created_at: {
-                  readonly dataType: 'sqlite/text';
+                  readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
@@ -2275,7 +2466,7 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly created_at: {
-                  readonly dataType: 'sqlite/text';
+                  readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
@@ -2298,7 +2489,7 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly last_login_at: {
-                  readonly dataType: 'sqlite/text';
+                  readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
@@ -2365,7 +2556,7 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly created_at: {
-                  readonly dataType: 'sqlite/text';
+                  readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
@@ -2542,10 +2733,15 @@ type ContractBase = Omit<
       readonly namespace: '__unbound__' & NamespaceId;
       readonly model: 'Session';
     };
+    readonly setlist_entries: {
+      readonly namespace: '__unbound__' & NamespaceId;
+      readonly model: 'SetlistEntry';
+    };
     readonly settings: {
       readonly namespace: '__unbound__' & NamespaceId;
       readonly model: 'Settings';
     };
+    readonly songs: { readonly namespace: '__unbound__' & NamespaceId; readonly model: 'Song' };
     readonly sound_engineers: {
       readonly namespace: '__unbound__' & NamespaceId;
       readonly model: 'SoundEngineer';
@@ -2976,6 +3172,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['gigId'];
                 };
               };
+              readonly setlist: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'SetlistEntry';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['gigId'];
+                };
+              };
               readonly soundEngineer: {
                 readonly to: {
                   readonly namespace: '__unbound__' & NamespaceId;
@@ -3275,6 +3482,62 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly SetlistEntry: {
+            readonly fields: {
+              readonly gigId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly position: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+              readonly songId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly gig: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'Gig';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['gigId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly song: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'Song';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['songId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'setlist_entries';
+              readonly namespaceId: '__unbound__';
+              readonly fields: {
+                readonly gigId: { readonly column: 'gig_id' };
+                readonly id: { readonly column: 'id' };
+                readonly position: { readonly column: 'position' };
+                readonly songId: { readonly column: 'song_id' };
+              };
+            };
+          };
           readonly Settings: {
             readonly fields: {
               readonly bandSize: {
@@ -3318,6 +3581,54 @@ type ContractBase = Omit<
                 readonly homeLon: { readonly column: 'home_lon' };
                 readonly id: { readonly column: 'id' };
                 readonly petrolPrice: { readonly column: 'petrol_price' };
+              };
+            };
+          };
+          readonly Song: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
+              readonly durationSec: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly notes: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly title: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly setlistEntries: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'SetlistEntry';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['songId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'songs';
+              readonly namespaceId: '__unbound__';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly durationSec: { readonly column: 'duration_sec' };
+                readonly id: { readonly column: 'id' };
+                readonly notes: { readonly column: 'notes' };
+                readonly title: { readonly column: 'title' };
               };
             };
           };
@@ -3778,6 +4089,71 @@ type ContractBase = Omit<
               { readonly name: 'sonstiges'; readonly value: 'sonstiges' },
             ];
           };
+        };
+        readonly enumMemberTypes?: {
+          readonly AccommodationType: readonly [
+            { readonly name: 'keine'; readonly value: 'keine' },
+            { readonly name: 'hotel'; readonly value: 'hotel' },
+            { readonly name: 'pension'; readonly value: 'pension' },
+            { readonly name: 'privat'; readonly value: 'privat' },
+            { readonly name: 'veranstalter'; readonly value: 'veranstalter' },
+          ];
+          readonly BacklineProvider: readonly [
+            { readonly name: 'unklar'; readonly value: 'unklar' },
+            { readonly name: 'venue'; readonly value: 'venue' },
+            { readonly name: 'wir'; readonly value: 'wir' },
+            { readonly name: 'support'; readonly value: 'support' },
+          ];
+          readonly DealType: readonly [
+            { readonly name: 'festgage'; readonly value: 'festgage' },
+            { readonly name: 'tuerdeal'; readonly value: 'tuerdeal' },
+            { readonly name: 'versus'; readonly value: 'versus' },
+            { readonly name: 'saalmiete'; readonly value: 'saalmiete' },
+            { readonly name: 'hut'; readonly value: 'hut' },
+            { readonly name: 'unbezahlt'; readonly value: 'unbezahlt' },
+          ];
+          readonly FuelType: readonly [
+            { readonly name: 'benzin'; readonly value: 'benzin' },
+            { readonly name: 'diesel'; readonly value: 'diesel' },
+          ];
+          readonly GigStatus: readonly [
+            { readonly name: 'anfrage'; readonly value: 'anfrage' },
+            { readonly name: 'option'; readonly value: 'option' },
+            { readonly name: 'bestaetigt'; readonly value: 'bestaetigt' },
+            { readonly name: 'vertrag'; readonly value: 'vertrag' },
+            { readonly name: 'gespielt'; readonly value: 'gespielt' },
+            { readonly name: 'abgesagt'; readonly value: 'abgesagt' },
+          ];
+          readonly GigType: readonly [
+            { readonly name: 'club'; readonly value: 'club' },
+            { readonly name: 'festival'; readonly value: 'festival' },
+            { readonly name: 'privat'; readonly value: 'privat' },
+            { readonly name: 'support'; readonly value: 'support' },
+            { readonly name: 'headliner'; readonly value: 'headliner' },
+          ];
+          readonly InvoiceStatus: readonly [
+            { readonly name: 'offen'; readonly value: 'offen' },
+            { readonly name: 'gestellt'; readonly value: 'gestellt' },
+            { readonly name: 'bezahlt'; readonly value: 'bezahlt' },
+          ];
+          readonly Role: readonly [
+            { readonly name: 'admin'; readonly value: 'admin' },
+            { readonly name: 'editor'; readonly value: 'editor' },
+            { readonly name: 'viewer'; readonly value: 'viewer' },
+          ];
+          readonly TimetableKind: readonly [
+            { readonly name: 'abfahrt'; readonly value: 'abfahrt' },
+            { readonly name: 'getin'; readonly value: 'getin' },
+            { readonly name: 'aufbau'; readonly value: 'aufbau' },
+            { readonly name: 'soundcheck'; readonly value: 'soundcheck' },
+            { readonly name: 'einlass'; readonly value: 'einlass' },
+            { readonly name: 'support'; readonly value: 'support' },
+            { readonly name: 'show'; readonly value: 'show' },
+            { readonly name: 'umbau'; readonly value: 'umbau' },
+            { readonly name: 'curfew'; readonly value: 'curfew' },
+            { readonly name: 'abbau'; readonly value: 'abbau' },
+            { readonly name: 'sonstiges'; readonly value: 'sonstiges' },
+          ];
         };
       };
     };

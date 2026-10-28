@@ -26,8 +26,9 @@ async function migrate(path: string) {
       contract: contractJson,
       migrationsDir,
       connection: path,
+      invocation: { cwd: process.cwd(), configPath: undefined, dbGiven: false },
     });
-    if (!result.ok) throw new Error(`${result.failure.summary}: ${result.failure.why}`);
+    if (!result.ok) throw result.failure;
   } finally {
     await client.close();
   }

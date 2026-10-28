@@ -4,6 +4,7 @@
 import type { CodecTypes as SqliteTypes } from '@prisma/orm-sqlite/adapter/codec-types';
 
 import type {
+  ColumnTypesFromStorage,
   ContractWithTypeMaps,
   RelationKeys,
   TypeMaps as TypeMapsType,
@@ -11,13 +12,14 @@ import type {
 import type {
   Contract as ContractType,
   ExecutionHashBase,
+  FieldTypesFromDomain,
   NamespaceId,
   ProfileHashBase,
   StorageHashBase,
 } from '@prisma/orm-sqlite/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'d363034ac7b71f868e0485ab0725bb7c3f8366c096defeffe7b391d30bd29e67'>;
+  StorageHashBase<'b3d5530699b4e88ceda9b1a5c55ccc3a35064969c0a14533fc78ca600a519546'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -129,810 +131,263 @@ type DefaultLiteralValue<CodecId extends string, Encoded> = CodecId extends keyo
     ? Encoded
     : CodecTypes[CodecId]['json']
   : Encoded;
+type ParameterizedOutputTypeFunctions = never;
 
-export type FieldOutputTypes = {
+type FieldTypeOverrides = {
   readonly __unbound__: {
-    readonly BacklineItem: {
-      readonly gigId: CodecTypes['sqlite/text@1']['output'];
-      readonly id: CodecTypes['sqlite/text@1']['output'];
-      readonly name: CodecTypes['sqlite/text@1']['output'];
-      readonly note: CodecTypes['sqlite/text@1']['output'];
-      readonly position: CodecTypes['sqlite/integer@1']['output'];
-      readonly provider: CodecTypes['sqlite/text@1']['output'];
-    };
-    readonly Car: {
-      readonly consumption: CodecTypes['sqlite/real@1']['output'];
-      readonly createdAt: CodecTypes['sqlite/datetime@1']['output'];
-      readonly fuel: CodecTypes['sqlite/text@1']['output'];
-      readonly id: CodecTypes['sqlite/text@1']['output'];
-      readonly name: CodecTypes['sqlite/text@1']['output'];
-      readonly seats: CodecTypes['sqlite/integer@1']['output'] | null;
-      readonly standard: CodecTypes['sqlite/integer@1']['output'];
-    };
-    readonly Contact: {
-      readonly company: CodecTypes['sqlite/text@1']['output'];
-      readonly createdAt: CodecTypes['sqlite/datetime@1']['output'];
-      readonly email: CodecTypes['sqlite/text@1']['output'];
-      readonly id: CodecTypes['sqlite/text@1']['output'];
-      readonly name: CodecTypes['sqlite/text@1']['output'];
-      readonly notes: CodecTypes['sqlite/text@1']['output'];
-      readonly phone: CodecTypes['sqlite/text@1']['output'];
-    };
-    readonly Gig: {
-      readonly accommodationAddress: CodecTypes['sqlite/text@1']['output'];
-      readonly accommodationLink: CodecTypes['sqlite/text@1']['output'];
-      readonly accommodationName: CodecTypes['sqlite/text@1']['output'];
-      readonly accommodationNotes: CodecTypes['sqlite/text@1']['output'];
-      readonly accommodationPaid: CodecTypes['sqlite/integer@1']['output'];
-      readonly accommodationType: CodecTypes['sqlite/text@1']['output'];
-      readonly beds: CodecTypes['sqlite/integer@1']['output'] | null;
-      readonly breakfast: CodecTypes['sqlite/integer@1']['output'];
-      readonly buyout: CodecTypes['sqlite/real@1']['output'] | null;
-      readonly catering: CodecTypes['sqlite/integer@1']['output'];
-      readonly checkIn: CodecTypes['sqlite/text@1']['output'];
-      readonly costs: CodecTypes['sqlite/real@1']['output'] | null;
-      readonly createdAt: CodecTypes['sqlite/datetime@1']['output'];
-      readonly date: CodecTypes['sqlite/text@1']['output'];
-      readonly dealNotes: CodecTypes['sqlite/text@1']['output'];
-      readonly dealType: CodecTypes['sqlite/text@1']['output'];
-      readonly deposit: CodecTypes['sqlite/real@1']['output'] | null;
-      readonly dieselPrice: CodecTypes['sqlite/real@1']['output'] | null;
-      readonly distanceKm: CodecTypes['sqlite/real@1']['output'] | null;
-      readonly doorPercent: CodecTypes['sqlite/real@1']['output'] | null;
-      readonly drinks: CodecTypes['sqlite/text@1']['output'];
-      readonly durationMin: CodecTypes['sqlite/integer@1']['output'] | null;
-      readonly expectedAttendance: CodecTypes['sqlite/integer@1']['output'] | null;
-      readonly fee: CodecTypes['sqlite/real@1']['output'] | null;
-      readonly gemaReported: CodecTypes['sqlite/integer@1']['output'];
-      readonly hospitalityNotes: CodecTypes['sqlite/text@1']['output'];
-      readonly houseEngineer: CodecTypes['sqlite/integer@1']['output'];
-      readonly id: CodecTypes['sqlite/text@1']['output'];
-      readonly inputListSent: CodecTypes['sqlite/integer@1']['output'];
-      readonly invoiceStatus: CodecTypes['sqlite/text@1']['output'];
-      readonly notes: CodecTypes['sqlite/text@1']['output'];
-      readonly people: CodecTypes['sqlite/integer@1']['output'] | null;
-      readonly petrolPrice: CodecTypes['sqlite/real@1']['output'] | null;
-      readonly rent: CodecTypes['sqlite/real@1']['output'] | null;
-      readonly returnKm: CodecTypes['sqlite/real@1']['output'] | null;
-      readonly returnMin: CodecTypes['sqlite/integer@1']['output'] | null;
-      readonly riderSent: CodecTypes['sqlite/integer@1']['output'];
-      readonly soundEngineerId: CodecTypes['sqlite/text@1']['output'] | null;
-      readonly stagePlotSent: CodecTypes['sqlite/integer@1']['output'];
-      readonly status: CodecTypes['sqlite/text@1']['output'];
-      readonly techNotes: CodecTypes['sqlite/text@1']['output'];
-      readonly ticketDoor: CodecTypes['sqlite/real@1']['output'] | null;
-      readonly ticketPresale: CodecTypes['sqlite/real@1']['output'] | null;
-      readonly title: CodecTypes['sqlite/text@1']['output'];
-      readonly tolls: CodecTypes['sqlite/real@1']['output'] | null;
-      readonly tourId: CodecTypes['sqlite/text@1']['output'] | null;
-      readonly type: CodecTypes['sqlite/text@1']['output'];
-      readonly venueId: CodecTypes['sqlite/text@1']['output'] | null;
-    };
-    readonly GigCar: {
-      readonly carId: CodecTypes['sqlite/text@1']['output'];
-      readonly gigId: CodecTypes['sqlite/text@1']['output'];
-    };
-    readonly GigContact: {
-      readonly contactId: CodecTypes['sqlite/text@1']['output'];
-      readonly gigId: CodecTypes['sqlite/text@1']['output'];
-      readonly role: CodecTypes['sqlite/text@1']['output'];
-    };
-    readonly PresaleLink: {
-      readonly gigId: CodecTypes['sqlite/text@1']['output'];
-      readonly id: CodecTypes['sqlite/text@1']['output'];
-      readonly label: CodecTypes['sqlite/text@1']['output'];
-      readonly position: CodecTypes['sqlite/integer@1']['output'];
-      readonly url: CodecTypes['sqlite/text@1']['output'];
-    };
-    readonly Session: {
-      readonly expiresAt: CodecTypes['sqlite/datetime@1']['output'];
-      readonly id: CodecTypes['sqlite/text@1']['output'];
-      readonly userId: CodecTypes['sqlite/text@1']['output'];
-    };
-    readonly SetlistEntry: {
-      readonly gigId: CodecTypes['sqlite/text@1']['output'];
-      readonly id: CodecTypes['sqlite/text@1']['output'];
-      readonly position: CodecTypes['sqlite/integer@1']['output'];
-      readonly songId: CodecTypes['sqlite/text@1']['output'];
-    };
-    readonly Settings: {
-      readonly bandSize: CodecTypes['sqlite/integer@1']['output'];
-      readonly dieselPrice: CodecTypes['sqlite/real@1']['output'];
-      readonly homeAddress: CodecTypes['sqlite/text@1']['output'];
-      readonly homeLat: CodecTypes['sqlite/real@1']['output'] | null;
-      readonly homeLon: CodecTypes['sqlite/real@1']['output'] | null;
-      readonly id: CodecTypes['sqlite/text@1']['output'];
-      readonly petrolPrice: CodecTypes['sqlite/real@1']['output'];
-    };
-    readonly Song: {
-      readonly createdAt: CodecTypes['sqlite/datetime@1']['output'];
-      readonly durationSec: CodecTypes['sqlite/integer@1']['output'];
-      readonly id: CodecTypes['sqlite/text@1']['output'];
-      readonly notes: CodecTypes['sqlite/text@1']['output'];
-      readonly title: CodecTypes['sqlite/text@1']['output'];
-    };
-    readonly SoundEngineer: {
-      readonly active: CodecTypes['sqlite/integer@1']['output'];
-      readonly createdAt: CodecTypes['sqlite/datetime@1']['output'];
-      readonly email: CodecTypes['sqlite/text@1']['output'];
-      readonly id: CodecTypes['sqlite/text@1']['output'];
-      readonly name: CodecTypes['sqlite/text@1']['output'];
-      readonly phone: CodecTypes['sqlite/text@1']['output'];
-    };
-    readonly SupportAct: {
-      readonly contact: CodecTypes['sqlite/text@1']['output'];
-      readonly gigId: CodecTypes['sqlite/text@1']['output'];
-      readonly id: CodecTypes['sqlite/text@1']['output'];
-      readonly link: CodecTypes['sqlite/text@1']['output'];
-      readonly name: CodecTypes['sqlite/text@1']['output'];
-      readonly position: CodecTypes['sqlite/integer@1']['output'];
-      readonly sharesBackline: CodecTypes['sqlite/integer@1']['output'];
-      readonly stageTime: CodecTypes['sqlite/text@1']['output'];
-    };
-    readonly TimetableEntry: {
-      readonly end: CodecTypes['sqlite/text@1']['output'];
-      readonly fixed: CodecTypes['sqlite/integer@1']['output'];
-      readonly gigId: CodecTypes['sqlite/text@1']['output'];
-      readonly id: CodecTypes['sqlite/text@1']['output'];
-      readonly kind: CodecTypes['sqlite/text@1']['output'];
-      readonly label: CodecTypes['sqlite/text@1']['output'];
-      readonly position: CodecTypes['sqlite/integer@1']['output'];
-      readonly start: CodecTypes['sqlite/text@1']['output'];
-    };
-    readonly Tour: {
-      readonly createdAt: CodecTypes['sqlite/datetime@1']['output'];
-      readonly id: CodecTypes['sqlite/text@1']['output'];
-      readonly name: CodecTypes['sqlite/text@1']['output'];
-    };
-    readonly User: {
-      readonly active: CodecTypes['sqlite/integer@1']['output'];
-      readonly createdAt: CodecTypes['sqlite/datetime@1']['output'];
-      readonly email: CodecTypes['sqlite/text@1']['output'];
-      readonly id: CodecTypes['sqlite/text@1']['output'];
-      readonly lastLoginAt: CodecTypes['sqlite/datetime@1']['output'];
-      readonly name: CodecTypes['sqlite/text@1']['output'];
-      readonly role: CodecTypes['sqlite/text@1']['output'];
-      readonly subject: CodecTypes['sqlite/text@1']['output'];
-    };
-    readonly Venue: {
-      readonly address: CodecTypes['sqlite/text@1']['output'];
-      readonly capacity: CodecTypes['sqlite/integer@1']['output'] | null;
-      readonly city: CodecTypes['sqlite/text@1']['output'];
-      readonly createdAt: CodecTypes['sqlite/datetime@1']['output'];
-      readonly id: CodecTypes['sqlite/text@1']['output'];
-      readonly lat: CodecTypes['sqlite/real@1']['output'] | null;
-      readonly loadIn: CodecTypes['sqlite/text@1']['output'];
-      readonly lon: CodecTypes['sqlite/real@1']['output'] | null;
-      readonly name: CodecTypes['sqlite/text@1']['output'];
-      readonly notes: CodecTypes['sqlite/text@1']['output'];
-      readonly stage: CodecTypes['sqlite/text@1']['output'];
-      readonly website: CodecTypes['sqlite/text@1']['output'];
+    readonly models: {
+      readonly BacklineItem: {
+        readonly provider: {
+          readonly output: 'unklar' | 'venue' | 'wir' | 'support';
+          readonly input: 'unklar' | 'venue' | 'wir' | 'support';
+        };
+      };
+      readonly Car: {
+        readonly fuel: {
+          readonly output: 'benzin' | 'diesel';
+          readonly input: 'benzin' | 'diesel';
+        };
+      };
+      readonly Gig: {
+        readonly accommodationType: {
+          readonly output: 'keine' | 'hotel' | 'pension' | 'privat' | 'veranstalter';
+          readonly input: 'keine' | 'hotel' | 'pension' | 'privat' | 'veranstalter';
+        };
+        readonly dealType: {
+          readonly output: 'festgage' | 'tuerdeal' | 'versus' | 'saalmiete' | 'hut' | 'unbezahlt';
+          readonly input: 'festgage' | 'tuerdeal' | 'versus' | 'saalmiete' | 'hut' | 'unbezahlt';
+        };
+        readonly invoiceStatus: {
+          readonly output: 'offen' | 'gestellt' | 'bezahlt';
+          readonly input: 'offen' | 'gestellt' | 'bezahlt';
+        };
+        readonly status: {
+          readonly output:
+            'anfrage' | 'option' | 'bestaetigt' | 'vertrag' | 'gespielt' | 'abgesagt';
+          readonly input: 'anfrage' | 'option' | 'bestaetigt' | 'vertrag' | 'gespielt' | 'abgesagt';
+        };
+        readonly type: {
+          readonly output: 'club' | 'festival' | 'privat' | 'support' | 'headliner';
+          readonly input: 'club' | 'festival' | 'privat' | 'support' | 'headliner';
+        };
+      };
+      readonly TimetableEntry: {
+        readonly kind: {
+          readonly output:
+            | 'abfahrt'
+            | 'getin'
+            | 'aufbau'
+            | 'soundcheck'
+            | 'einlass'
+            | 'support'
+            | 'show'
+            | 'umbau'
+            | 'curfew'
+            | 'abbau'
+            | 'sonstiges';
+          readonly input:
+            | 'abfahrt'
+            | 'getin'
+            | 'aufbau'
+            | 'soundcheck'
+            | 'einlass'
+            | 'support'
+            | 'show'
+            | 'umbau'
+            | 'curfew'
+            | 'abbau'
+            | 'sonstiges';
+        };
+      };
+      readonly User: {
+        readonly role: {
+          readonly output: 'admin' | 'editor' | 'viewer';
+          readonly input: 'admin' | 'editor' | 'viewer';
+        };
+      };
     };
   };
 };
-export type FieldInputTypes = {
-  readonly __unbound__: {
-    readonly BacklineItem: {
-      readonly gigId: CodecTypes['sqlite/text@1']['input'];
-      readonly id: CodecTypes['sqlite/text@1']['input'];
-      readonly name: CodecTypes['sqlite/text@1']['input'];
-      readonly note: CodecTypes['sqlite/text@1']['input'];
-      readonly position: CodecTypes['sqlite/integer@1']['input'];
-      readonly provider: CodecTypes['sqlite/text@1']['input'];
-    };
-    readonly Car: {
-      readonly consumption: CodecTypes['sqlite/real@1']['input'];
-      readonly createdAt: CodecTypes['sqlite/datetime@1']['input'];
-      readonly fuel: CodecTypes['sqlite/text@1']['input'];
-      readonly id: CodecTypes['sqlite/text@1']['input'];
-      readonly name: CodecTypes['sqlite/text@1']['input'];
-      readonly seats: CodecTypes['sqlite/integer@1']['input'] | null;
-      readonly standard: CodecTypes['sqlite/integer@1']['input'];
-    };
-    readonly Contact: {
-      readonly company: CodecTypes['sqlite/text@1']['input'];
-      readonly createdAt: CodecTypes['sqlite/datetime@1']['input'];
-      readonly email: CodecTypes['sqlite/text@1']['input'];
-      readonly id: CodecTypes['sqlite/text@1']['input'];
-      readonly name: CodecTypes['sqlite/text@1']['input'];
-      readonly notes: CodecTypes['sqlite/text@1']['input'];
-      readonly phone: CodecTypes['sqlite/text@1']['input'];
-    };
-    readonly Gig: {
-      readonly accommodationAddress: CodecTypes['sqlite/text@1']['input'];
-      readonly accommodationLink: CodecTypes['sqlite/text@1']['input'];
-      readonly accommodationName: CodecTypes['sqlite/text@1']['input'];
-      readonly accommodationNotes: CodecTypes['sqlite/text@1']['input'];
-      readonly accommodationPaid: CodecTypes['sqlite/integer@1']['input'];
-      readonly accommodationType: CodecTypes['sqlite/text@1']['input'];
-      readonly beds: CodecTypes['sqlite/integer@1']['input'] | null;
-      readonly breakfast: CodecTypes['sqlite/integer@1']['input'];
-      readonly buyout: CodecTypes['sqlite/real@1']['input'] | null;
-      readonly catering: CodecTypes['sqlite/integer@1']['input'];
-      readonly checkIn: CodecTypes['sqlite/text@1']['input'];
-      readonly costs: CodecTypes['sqlite/real@1']['input'] | null;
-      readonly createdAt: CodecTypes['sqlite/datetime@1']['input'];
-      readonly date: CodecTypes['sqlite/text@1']['input'];
-      readonly dealNotes: CodecTypes['sqlite/text@1']['input'];
-      readonly dealType: CodecTypes['sqlite/text@1']['input'];
-      readonly deposit: CodecTypes['sqlite/real@1']['input'] | null;
-      readonly dieselPrice: CodecTypes['sqlite/real@1']['input'] | null;
-      readonly distanceKm: CodecTypes['sqlite/real@1']['input'] | null;
-      readonly doorPercent: CodecTypes['sqlite/real@1']['input'] | null;
-      readonly drinks: CodecTypes['sqlite/text@1']['input'];
-      readonly durationMin: CodecTypes['sqlite/integer@1']['input'] | null;
-      readonly expectedAttendance: CodecTypes['sqlite/integer@1']['input'] | null;
-      readonly fee: CodecTypes['sqlite/real@1']['input'] | null;
-      readonly gemaReported: CodecTypes['sqlite/integer@1']['input'];
-      readonly hospitalityNotes: CodecTypes['sqlite/text@1']['input'];
-      readonly houseEngineer: CodecTypes['sqlite/integer@1']['input'];
-      readonly id: CodecTypes['sqlite/text@1']['input'];
-      readonly inputListSent: CodecTypes['sqlite/integer@1']['input'];
-      readonly invoiceStatus: CodecTypes['sqlite/text@1']['input'];
-      readonly notes: CodecTypes['sqlite/text@1']['input'];
-      readonly people: CodecTypes['sqlite/integer@1']['input'] | null;
-      readonly petrolPrice: CodecTypes['sqlite/real@1']['input'] | null;
-      readonly rent: CodecTypes['sqlite/real@1']['input'] | null;
-      readonly returnKm: CodecTypes['sqlite/real@1']['input'] | null;
-      readonly returnMin: CodecTypes['sqlite/integer@1']['input'] | null;
-      readonly riderSent: CodecTypes['sqlite/integer@1']['input'];
-      readonly soundEngineerId: CodecTypes['sqlite/text@1']['input'] | null;
-      readonly stagePlotSent: CodecTypes['sqlite/integer@1']['input'];
-      readonly status: CodecTypes['sqlite/text@1']['input'];
-      readonly techNotes: CodecTypes['sqlite/text@1']['input'];
-      readonly ticketDoor: CodecTypes['sqlite/real@1']['input'] | null;
-      readonly ticketPresale: CodecTypes['sqlite/real@1']['input'] | null;
-      readonly title: CodecTypes['sqlite/text@1']['input'];
-      readonly tolls: CodecTypes['sqlite/real@1']['input'] | null;
-      readonly tourId: CodecTypes['sqlite/text@1']['input'] | null;
-      readonly type: CodecTypes['sqlite/text@1']['input'];
-      readonly venueId: CodecTypes['sqlite/text@1']['input'] | null;
-    };
-    readonly GigCar: {
-      readonly carId: CodecTypes['sqlite/text@1']['input'];
-      readonly gigId: CodecTypes['sqlite/text@1']['input'];
-    };
-    readonly GigContact: {
-      readonly contactId: CodecTypes['sqlite/text@1']['input'];
-      readonly gigId: CodecTypes['sqlite/text@1']['input'];
-      readonly role: CodecTypes['sqlite/text@1']['input'];
-    };
-    readonly PresaleLink: {
-      readonly gigId: CodecTypes['sqlite/text@1']['input'];
-      readonly id: CodecTypes['sqlite/text@1']['input'];
-      readonly label: CodecTypes['sqlite/text@1']['input'];
-      readonly position: CodecTypes['sqlite/integer@1']['input'];
-      readonly url: CodecTypes['sqlite/text@1']['input'];
-    };
-    readonly Session: {
-      readonly expiresAt: CodecTypes['sqlite/datetime@1']['input'];
-      readonly id: CodecTypes['sqlite/text@1']['input'];
-      readonly userId: CodecTypes['sqlite/text@1']['input'];
-    };
-    readonly SetlistEntry: {
-      readonly gigId: CodecTypes['sqlite/text@1']['input'];
-      readonly id: CodecTypes['sqlite/text@1']['input'];
-      readonly position: CodecTypes['sqlite/integer@1']['input'];
-      readonly songId: CodecTypes['sqlite/text@1']['input'];
-    };
-    readonly Settings: {
-      readonly bandSize: CodecTypes['sqlite/integer@1']['input'];
-      readonly dieselPrice: CodecTypes['sqlite/real@1']['input'];
-      readonly homeAddress: CodecTypes['sqlite/text@1']['input'];
-      readonly homeLat: CodecTypes['sqlite/real@1']['input'] | null;
-      readonly homeLon: CodecTypes['sqlite/real@1']['input'] | null;
-      readonly id: CodecTypes['sqlite/text@1']['input'];
-      readonly petrolPrice: CodecTypes['sqlite/real@1']['input'];
-    };
-    readonly Song: {
-      readonly createdAt: CodecTypes['sqlite/datetime@1']['input'];
-      readonly durationSec: CodecTypes['sqlite/integer@1']['input'];
-      readonly id: CodecTypes['sqlite/text@1']['input'];
-      readonly notes: CodecTypes['sqlite/text@1']['input'];
-      readonly title: CodecTypes['sqlite/text@1']['input'];
-    };
-    readonly SoundEngineer: {
-      readonly active: CodecTypes['sqlite/integer@1']['input'];
-      readonly createdAt: CodecTypes['sqlite/datetime@1']['input'];
-      readonly email: CodecTypes['sqlite/text@1']['input'];
-      readonly id: CodecTypes['sqlite/text@1']['input'];
-      readonly name: CodecTypes['sqlite/text@1']['input'];
-      readonly phone: CodecTypes['sqlite/text@1']['input'];
-    };
-    readonly SupportAct: {
-      readonly contact: CodecTypes['sqlite/text@1']['input'];
-      readonly gigId: CodecTypes['sqlite/text@1']['input'];
-      readonly id: CodecTypes['sqlite/text@1']['input'];
-      readonly link: CodecTypes['sqlite/text@1']['input'];
-      readonly name: CodecTypes['sqlite/text@1']['input'];
-      readonly position: CodecTypes['sqlite/integer@1']['input'];
-      readonly sharesBackline: CodecTypes['sqlite/integer@1']['input'];
-      readonly stageTime: CodecTypes['sqlite/text@1']['input'];
-    };
-    readonly TimetableEntry: {
-      readonly end: CodecTypes['sqlite/text@1']['input'];
-      readonly fixed: CodecTypes['sqlite/integer@1']['input'];
-      readonly gigId: CodecTypes['sqlite/text@1']['input'];
-      readonly id: CodecTypes['sqlite/text@1']['input'];
-      readonly kind: CodecTypes['sqlite/text@1']['input'];
-      readonly label: CodecTypes['sqlite/text@1']['input'];
-      readonly position: CodecTypes['sqlite/integer@1']['input'];
-      readonly start: CodecTypes['sqlite/text@1']['input'];
-    };
-    readonly Tour: {
-      readonly createdAt: CodecTypes['sqlite/datetime@1']['input'];
-      readonly id: CodecTypes['sqlite/text@1']['input'];
-      readonly name: CodecTypes['sqlite/text@1']['input'];
-    };
-    readonly User: {
-      readonly active: CodecTypes['sqlite/integer@1']['input'];
-      readonly createdAt: CodecTypes['sqlite/datetime@1']['input'];
-      readonly email: CodecTypes['sqlite/text@1']['input'];
-      readonly id: CodecTypes['sqlite/text@1']['input'];
-      readonly lastLoginAt: CodecTypes['sqlite/datetime@1']['input'];
-      readonly name: CodecTypes['sqlite/text@1']['input'];
-      readonly role: CodecTypes['sqlite/text@1']['input'];
-      readonly subject: CodecTypes['sqlite/text@1']['input'];
-    };
-    readonly Venue: {
-      readonly address: CodecTypes['sqlite/text@1']['input'];
-      readonly capacity: CodecTypes['sqlite/integer@1']['input'] | null;
-      readonly city: CodecTypes['sqlite/text@1']['input'];
-      readonly createdAt: CodecTypes['sqlite/datetime@1']['input'];
-      readonly id: CodecTypes['sqlite/text@1']['input'];
-      readonly lat: CodecTypes['sqlite/real@1']['input'] | null;
-      readonly loadIn: CodecTypes['sqlite/text@1']['input'];
-      readonly lon: CodecTypes['sqlite/real@1']['input'] | null;
-      readonly name: CodecTypes['sqlite/text@1']['input'];
-      readonly notes: CodecTypes['sqlite/text@1']['input'];
-      readonly stage: CodecTypes['sqlite/text@1']['input'];
-      readonly website: CodecTypes['sqlite/text@1']['input'];
-    };
-  };
-};
-export type StorageColumnTypes = {
+export type FieldOutputTypes = FieldTypesFromDomain<
+  ContractBase['domain']['namespaces'],
+  CodecTypes,
+  ParameterizedOutputTypeFunctions,
+  FieldTypeOverrides,
+  'output'
+>;
+export type FieldInputTypes = FieldTypesFromDomain<
+  ContractBase['domain']['namespaces'],
+  CodecTypes,
+  ParameterizedOutputTypeFunctions,
+  FieldTypeOverrides,
+  'input'
+>;
+type ColumnTypeOverrides = {
   readonly __unbound__: {
     readonly backline_items: {
-      readonly gig_id: CodecTypes['sqlite/text@1']['output'];
-      readonly id: CodecTypes['sqlite/text@1']['output'];
-      readonly name: CodecTypes['sqlite/text@1']['output'];
-      readonly note: CodecTypes['sqlite/text@1']['output'];
-      readonly position: CodecTypes['sqlite/integer@1']['output'];
-      readonly provider: CodecTypes['sqlite/text@1']['output'];
+      readonly provider: {
+        readonly output: 'unklar' | 'venue' | 'wir' | 'support';
+        readonly input: 'unklar' | 'venue' | 'wir' | 'support';
+      };
     };
     readonly cars: {
-      readonly consumption: CodecTypes['sqlite/real@1']['output'];
-      readonly created_at: CodecTypes['sqlite/datetime@1']['output'];
-      readonly fuel: CodecTypes['sqlite/text@1']['output'];
-      readonly id: CodecTypes['sqlite/text@1']['output'];
-      readonly name: CodecTypes['sqlite/text@1']['output'];
-      readonly seats: CodecTypes['sqlite/integer@1']['output'] | null;
-      readonly standard: CodecTypes['sqlite/integer@1']['output'];
-    };
-    readonly contacts: {
-      readonly company: CodecTypes['sqlite/text@1']['output'];
-      readonly created_at: CodecTypes['sqlite/datetime@1']['output'];
-      readonly email: CodecTypes['sqlite/text@1']['output'];
-      readonly id: CodecTypes['sqlite/text@1']['output'];
-      readonly name: CodecTypes['sqlite/text@1']['output'];
-      readonly notes: CodecTypes['sqlite/text@1']['output'];
-      readonly phone: CodecTypes['sqlite/text@1']['output'];
-    };
-    readonly gig_cars: {
-      readonly car_id: CodecTypes['sqlite/text@1']['output'];
-      readonly gig_id: CodecTypes['sqlite/text@1']['output'];
-    };
-    readonly gig_contacts: {
-      readonly contact_id: CodecTypes['sqlite/text@1']['output'];
-      readonly gig_id: CodecTypes['sqlite/text@1']['output'];
-      readonly role: CodecTypes['sqlite/text@1']['output'];
+      readonly fuel: { readonly output: 'benzin' | 'diesel'; readonly input: 'benzin' | 'diesel' };
     };
     readonly gigs: {
-      readonly accommodation_address: CodecTypes['sqlite/text@1']['output'];
-      readonly accommodation_link: CodecTypes['sqlite/text@1']['output'];
-      readonly accommodation_name: CodecTypes['sqlite/text@1']['output'];
-      readonly accommodation_notes: CodecTypes['sqlite/text@1']['output'];
-      readonly accommodation_paid: CodecTypes['sqlite/integer@1']['output'];
-      readonly accommodation_type: CodecTypes['sqlite/text@1']['output'];
-      readonly beds: CodecTypes['sqlite/integer@1']['output'] | null;
-      readonly breakfast: CodecTypes['sqlite/integer@1']['output'];
-      readonly buyout: CodecTypes['sqlite/real@1']['output'] | null;
-      readonly catering: CodecTypes['sqlite/integer@1']['output'];
-      readonly check_in: CodecTypes['sqlite/text@1']['output'];
-      readonly costs: CodecTypes['sqlite/real@1']['output'] | null;
-      readonly created_at: CodecTypes['sqlite/datetime@1']['output'];
-      readonly date: CodecTypes['sqlite/text@1']['output'];
-      readonly deal_notes: CodecTypes['sqlite/text@1']['output'];
-      readonly deal_type: CodecTypes['sqlite/text@1']['output'];
-      readonly deposit: CodecTypes['sqlite/real@1']['output'] | null;
-      readonly diesel_price: CodecTypes['sqlite/real@1']['output'] | null;
-      readonly distance_km: CodecTypes['sqlite/real@1']['output'] | null;
-      readonly door_percent: CodecTypes['sqlite/real@1']['output'] | null;
-      readonly drinks: CodecTypes['sqlite/text@1']['output'];
-      readonly duration_min: CodecTypes['sqlite/integer@1']['output'] | null;
-      readonly expected_attendance: CodecTypes['sqlite/integer@1']['output'] | null;
-      readonly fee: CodecTypes['sqlite/real@1']['output'] | null;
-      readonly gema_reported: CodecTypes['sqlite/integer@1']['output'];
-      readonly hospitality_notes: CodecTypes['sqlite/text@1']['output'];
-      readonly house_engineer: CodecTypes['sqlite/integer@1']['output'];
-      readonly id: CodecTypes['sqlite/text@1']['output'];
-      readonly input_list_sent: CodecTypes['sqlite/integer@1']['output'];
-      readonly invoice_status: CodecTypes['sqlite/text@1']['output'];
-      readonly notes: CodecTypes['sqlite/text@1']['output'];
-      readonly people: CodecTypes['sqlite/integer@1']['output'] | null;
-      readonly petrol_price: CodecTypes['sqlite/real@1']['output'] | null;
-      readonly rent: CodecTypes['sqlite/real@1']['output'] | null;
-      readonly return_km: CodecTypes['sqlite/real@1']['output'] | null;
-      readonly return_min: CodecTypes['sqlite/integer@1']['output'] | null;
-      readonly rider_sent: CodecTypes['sqlite/integer@1']['output'];
-      readonly sound_engineer_id: CodecTypes['sqlite/text@1']['output'] | null;
-      readonly stage_plot_sent: CodecTypes['sqlite/integer@1']['output'];
-      readonly status: CodecTypes['sqlite/text@1']['output'];
-      readonly tech_notes: CodecTypes['sqlite/text@1']['output'];
-      readonly ticket_door: CodecTypes['sqlite/real@1']['output'] | null;
-      readonly ticket_presale: CodecTypes['sqlite/real@1']['output'] | null;
-      readonly title: CodecTypes['sqlite/text@1']['output'];
-      readonly tolls: CodecTypes['sqlite/real@1']['output'] | null;
-      readonly tour_id: CodecTypes['sqlite/text@1']['output'] | null;
-      readonly type: CodecTypes['sqlite/text@1']['output'];
-      readonly venue_id: CodecTypes['sqlite/text@1']['output'] | null;
-    };
-    readonly presale_links: {
-      readonly gig_id: CodecTypes['sqlite/text@1']['output'];
-      readonly id: CodecTypes['sqlite/text@1']['output'];
-      readonly label: CodecTypes['sqlite/text@1']['output'];
-      readonly position: CodecTypes['sqlite/integer@1']['output'];
-      readonly url: CodecTypes['sqlite/text@1']['output'];
-    };
-    readonly sessions: {
-      readonly expires_at: CodecTypes['sqlite/datetime@1']['output'];
-      readonly id: CodecTypes['sqlite/text@1']['output'];
-      readonly user_id: CodecTypes['sqlite/text@1']['output'];
-    };
-    readonly setlist_entries: {
-      readonly gig_id: CodecTypes['sqlite/text@1']['output'];
-      readonly id: CodecTypes['sqlite/text@1']['output'];
-      readonly position: CodecTypes['sqlite/integer@1']['output'];
-      readonly song_id: CodecTypes['sqlite/text@1']['output'];
-    };
-    readonly settings: {
-      readonly band_size: CodecTypes['sqlite/integer@1']['output'];
-      readonly diesel_price: CodecTypes['sqlite/real@1']['output'];
-      readonly home_address: CodecTypes['sqlite/text@1']['output'];
-      readonly home_lat: CodecTypes['sqlite/real@1']['output'] | null;
-      readonly home_lon: CodecTypes['sqlite/real@1']['output'] | null;
-      readonly id: CodecTypes['sqlite/text@1']['output'];
-      readonly petrol_price: CodecTypes['sqlite/real@1']['output'];
-    };
-    readonly songs: {
-      readonly created_at: CodecTypes['sqlite/datetime@1']['output'];
-      readonly duration_sec: CodecTypes['sqlite/integer@1']['output'];
-      readonly id: CodecTypes['sqlite/text@1']['output'];
-      readonly notes: CodecTypes['sqlite/text@1']['output'];
-      readonly title: CodecTypes['sqlite/text@1']['output'];
-    };
-    readonly sound_engineers: {
-      readonly active: CodecTypes['sqlite/integer@1']['output'];
-      readonly created_at: CodecTypes['sqlite/datetime@1']['output'];
-      readonly email: CodecTypes['sqlite/text@1']['output'];
-      readonly id: CodecTypes['sqlite/text@1']['output'];
-      readonly name: CodecTypes['sqlite/text@1']['output'];
-      readonly phone: CodecTypes['sqlite/text@1']['output'];
-    };
-    readonly support_acts: {
-      readonly contact: CodecTypes['sqlite/text@1']['output'];
-      readonly gig_id: CodecTypes['sqlite/text@1']['output'];
-      readonly id: CodecTypes['sqlite/text@1']['output'];
-      readonly link: CodecTypes['sqlite/text@1']['output'];
-      readonly name: CodecTypes['sqlite/text@1']['output'];
-      readonly position: CodecTypes['sqlite/integer@1']['output'];
-      readonly shares_backline: CodecTypes['sqlite/integer@1']['output'];
-      readonly stage_time: CodecTypes['sqlite/text@1']['output'];
+      readonly accommodation_type: {
+        readonly output: 'keine' | 'hotel' | 'pension' | 'privat' | 'veranstalter';
+        readonly input: 'keine' | 'hotel' | 'pension' | 'privat' | 'veranstalter';
+      };
+      readonly deal_type: {
+        readonly output: 'festgage' | 'tuerdeal' | 'versus' | 'saalmiete' | 'hut' | 'unbezahlt';
+        readonly input: 'festgage' | 'tuerdeal' | 'versus' | 'saalmiete' | 'hut' | 'unbezahlt';
+      };
+      readonly invoice_status: {
+        readonly output: 'offen' | 'gestellt' | 'bezahlt';
+        readonly input: 'offen' | 'gestellt' | 'bezahlt';
+      };
+      readonly status: {
+        readonly output: 'anfrage' | 'option' | 'bestaetigt' | 'vertrag' | 'gespielt' | 'abgesagt';
+        readonly input: 'anfrage' | 'option' | 'bestaetigt' | 'vertrag' | 'gespielt' | 'abgesagt';
+      };
+      readonly type: {
+        readonly output: 'club' | 'festival' | 'privat' | 'support' | 'headliner';
+        readonly input: 'club' | 'festival' | 'privat' | 'support' | 'headliner';
+      };
     };
     readonly timetable_entries: {
-      readonly end: CodecTypes['sqlite/text@1']['output'];
-      readonly fixed: CodecTypes['sqlite/integer@1']['output'];
-      readonly gig_id: CodecTypes['sqlite/text@1']['output'];
-      readonly id: CodecTypes['sqlite/text@1']['output'];
-      readonly kind: CodecTypes['sqlite/text@1']['output'];
-      readonly label: CodecTypes['sqlite/text@1']['output'];
-      readonly position: CodecTypes['sqlite/integer@1']['output'];
-      readonly start: CodecTypes['sqlite/text@1']['output'];
-    };
-    readonly tours: {
-      readonly created_at: CodecTypes['sqlite/datetime@1']['output'];
-      readonly id: CodecTypes['sqlite/text@1']['output'];
-      readonly name: CodecTypes['sqlite/text@1']['output'];
+      readonly kind: {
+        readonly output:
+          | 'abfahrt'
+          | 'getin'
+          | 'aufbau'
+          | 'soundcheck'
+          | 'einlass'
+          | 'support'
+          | 'show'
+          | 'umbau'
+          | 'curfew'
+          | 'abbau'
+          | 'sonstiges';
+        readonly input:
+          | 'abfahrt'
+          | 'getin'
+          | 'aufbau'
+          | 'soundcheck'
+          | 'einlass'
+          | 'support'
+          | 'show'
+          | 'umbau'
+          | 'curfew'
+          | 'abbau'
+          | 'sonstiges';
+      };
     };
     readonly users: {
-      readonly active: CodecTypes['sqlite/integer@1']['output'];
-      readonly created_at: CodecTypes['sqlite/datetime@1']['output'];
-      readonly email: CodecTypes['sqlite/text@1']['output'];
-      readonly id: CodecTypes['sqlite/text@1']['output'];
-      readonly last_login_at: CodecTypes['sqlite/datetime@1']['output'];
-      readonly name: CodecTypes['sqlite/text@1']['output'];
-      readonly role: CodecTypes['sqlite/text@1']['output'];
-      readonly subject: CodecTypes['sqlite/text@1']['output'];
-    };
-    readonly venues: {
-      readonly address: CodecTypes['sqlite/text@1']['output'];
-      readonly capacity: CodecTypes['sqlite/integer@1']['output'] | null;
-      readonly city: CodecTypes['sqlite/text@1']['output'];
-      readonly created_at: CodecTypes['sqlite/datetime@1']['output'];
-      readonly id: CodecTypes['sqlite/text@1']['output'];
-      readonly lat: CodecTypes['sqlite/real@1']['output'] | null;
-      readonly load_in: CodecTypes['sqlite/text@1']['output'];
-      readonly lon: CodecTypes['sqlite/real@1']['output'] | null;
-      readonly name: CodecTypes['sqlite/text@1']['output'];
-      readonly notes: CodecTypes['sqlite/text@1']['output'];
-      readonly stage: CodecTypes['sqlite/text@1']['output'];
-      readonly website: CodecTypes['sqlite/text@1']['output'];
+      readonly role: {
+        readonly output: 'admin' | 'editor' | 'viewer';
+        readonly input: 'admin' | 'editor' | 'viewer';
+      };
     };
   };
 };
-export type StorageColumnInputTypes = {
-  readonly __unbound__: {
-    readonly backline_items: {
-      readonly gig_id: CodecTypes['sqlite/text@1']['input'];
-      readonly id: CodecTypes['sqlite/text@1']['input'];
-      readonly name: CodecTypes['sqlite/text@1']['input'];
-      readonly note: CodecTypes['sqlite/text@1']['input'];
-      readonly position: CodecTypes['sqlite/integer@1']['input'];
-      readonly provider: CodecTypes['sqlite/text@1']['input'];
-    };
-    readonly cars: {
-      readonly consumption: CodecTypes['sqlite/real@1']['input'];
-      readonly created_at: CodecTypes['sqlite/datetime@1']['input'];
-      readonly fuel: CodecTypes['sqlite/text@1']['input'];
-      readonly id: CodecTypes['sqlite/text@1']['input'];
-      readonly name: CodecTypes['sqlite/text@1']['input'];
-      readonly seats: CodecTypes['sqlite/integer@1']['input'] | null;
-      readonly standard: CodecTypes['sqlite/integer@1']['input'];
-    };
-    readonly contacts: {
-      readonly company: CodecTypes['sqlite/text@1']['input'];
-      readonly created_at: CodecTypes['sqlite/datetime@1']['input'];
-      readonly email: CodecTypes['sqlite/text@1']['input'];
-      readonly id: CodecTypes['sqlite/text@1']['input'];
-      readonly name: CodecTypes['sqlite/text@1']['input'];
-      readonly notes: CodecTypes['sqlite/text@1']['input'];
-      readonly phone: CodecTypes['sqlite/text@1']['input'];
-    };
-    readonly gig_cars: {
-      readonly car_id: CodecTypes['sqlite/text@1']['input'];
-      readonly gig_id: CodecTypes['sqlite/text@1']['input'];
-    };
-    readonly gig_contacts: {
-      readonly contact_id: CodecTypes['sqlite/text@1']['input'];
-      readonly gig_id: CodecTypes['sqlite/text@1']['input'];
-      readonly role: CodecTypes['sqlite/text@1']['input'];
-    };
-    readonly gigs: {
-      readonly accommodation_address: CodecTypes['sqlite/text@1']['input'];
-      readonly accommodation_link: CodecTypes['sqlite/text@1']['input'];
-      readonly accommodation_name: CodecTypes['sqlite/text@1']['input'];
-      readonly accommodation_notes: CodecTypes['sqlite/text@1']['input'];
-      readonly accommodation_paid: CodecTypes['sqlite/integer@1']['input'];
-      readonly accommodation_type: CodecTypes['sqlite/text@1']['input'];
-      readonly beds: CodecTypes['sqlite/integer@1']['input'] | null;
-      readonly breakfast: CodecTypes['sqlite/integer@1']['input'];
-      readonly buyout: CodecTypes['sqlite/real@1']['input'] | null;
-      readonly catering: CodecTypes['sqlite/integer@1']['input'];
-      readonly check_in: CodecTypes['sqlite/text@1']['input'];
-      readonly costs: CodecTypes['sqlite/real@1']['input'] | null;
-      readonly created_at: CodecTypes['sqlite/datetime@1']['input'];
-      readonly date: CodecTypes['sqlite/text@1']['input'];
-      readonly deal_notes: CodecTypes['sqlite/text@1']['input'];
-      readonly deal_type: CodecTypes['sqlite/text@1']['input'];
-      readonly deposit: CodecTypes['sqlite/real@1']['input'] | null;
-      readonly diesel_price: CodecTypes['sqlite/real@1']['input'] | null;
-      readonly distance_km: CodecTypes['sqlite/real@1']['input'] | null;
-      readonly door_percent: CodecTypes['sqlite/real@1']['input'] | null;
-      readonly drinks: CodecTypes['sqlite/text@1']['input'];
-      readonly duration_min: CodecTypes['sqlite/integer@1']['input'] | null;
-      readonly expected_attendance: CodecTypes['sqlite/integer@1']['input'] | null;
-      readonly fee: CodecTypes['sqlite/real@1']['input'] | null;
-      readonly gema_reported: CodecTypes['sqlite/integer@1']['input'];
-      readonly hospitality_notes: CodecTypes['sqlite/text@1']['input'];
-      readonly house_engineer: CodecTypes['sqlite/integer@1']['input'];
-      readonly id: CodecTypes['sqlite/text@1']['input'];
-      readonly input_list_sent: CodecTypes['sqlite/integer@1']['input'];
-      readonly invoice_status: CodecTypes['sqlite/text@1']['input'];
-      readonly notes: CodecTypes['sqlite/text@1']['input'];
-      readonly people: CodecTypes['sqlite/integer@1']['input'] | null;
-      readonly petrol_price: CodecTypes['sqlite/real@1']['input'] | null;
-      readonly rent: CodecTypes['sqlite/real@1']['input'] | null;
-      readonly return_km: CodecTypes['sqlite/real@1']['input'] | null;
-      readonly return_min: CodecTypes['sqlite/integer@1']['input'] | null;
-      readonly rider_sent: CodecTypes['sqlite/integer@1']['input'];
-      readonly sound_engineer_id: CodecTypes['sqlite/text@1']['input'] | null;
-      readonly stage_plot_sent: CodecTypes['sqlite/integer@1']['input'];
-      readonly status: CodecTypes['sqlite/text@1']['input'];
-      readonly tech_notes: CodecTypes['sqlite/text@1']['input'];
-      readonly ticket_door: CodecTypes['sqlite/real@1']['input'] | null;
-      readonly ticket_presale: CodecTypes['sqlite/real@1']['input'] | null;
-      readonly title: CodecTypes['sqlite/text@1']['input'];
-      readonly tolls: CodecTypes['sqlite/real@1']['input'] | null;
-      readonly tour_id: CodecTypes['sqlite/text@1']['input'] | null;
-      readonly type: CodecTypes['sqlite/text@1']['input'];
-      readonly venue_id: CodecTypes['sqlite/text@1']['input'] | null;
-    };
-    readonly presale_links: {
-      readonly gig_id: CodecTypes['sqlite/text@1']['input'];
-      readonly id: CodecTypes['sqlite/text@1']['input'];
-      readonly label: CodecTypes['sqlite/text@1']['input'];
-      readonly position: CodecTypes['sqlite/integer@1']['input'];
-      readonly url: CodecTypes['sqlite/text@1']['input'];
-    };
-    readonly sessions: {
-      readonly expires_at: CodecTypes['sqlite/datetime@1']['input'];
-      readonly id: CodecTypes['sqlite/text@1']['input'];
-      readonly user_id: CodecTypes['sqlite/text@1']['input'];
-    };
-    readonly setlist_entries: {
-      readonly gig_id: CodecTypes['sqlite/text@1']['input'];
-      readonly id: CodecTypes['sqlite/text@1']['input'];
-      readonly position: CodecTypes['sqlite/integer@1']['input'];
-      readonly song_id: CodecTypes['sqlite/text@1']['input'];
-    };
-    readonly settings: {
-      readonly band_size: CodecTypes['sqlite/integer@1']['input'];
-      readonly diesel_price: CodecTypes['sqlite/real@1']['input'];
-      readonly home_address: CodecTypes['sqlite/text@1']['input'];
-      readonly home_lat: CodecTypes['sqlite/real@1']['input'] | null;
-      readonly home_lon: CodecTypes['sqlite/real@1']['input'] | null;
-      readonly id: CodecTypes['sqlite/text@1']['input'];
-      readonly petrol_price: CodecTypes['sqlite/real@1']['input'];
-    };
-    readonly songs: {
-      readonly created_at: CodecTypes['sqlite/datetime@1']['input'];
-      readonly duration_sec: CodecTypes['sqlite/integer@1']['input'];
-      readonly id: CodecTypes['sqlite/text@1']['input'];
-      readonly notes: CodecTypes['sqlite/text@1']['input'];
-      readonly title: CodecTypes['sqlite/text@1']['input'];
-    };
-    readonly sound_engineers: {
-      readonly active: CodecTypes['sqlite/integer@1']['input'];
-      readonly created_at: CodecTypes['sqlite/datetime@1']['input'];
-      readonly email: CodecTypes['sqlite/text@1']['input'];
-      readonly id: CodecTypes['sqlite/text@1']['input'];
-      readonly name: CodecTypes['sqlite/text@1']['input'];
-      readonly phone: CodecTypes['sqlite/text@1']['input'];
-    };
-    readonly support_acts: {
-      readonly contact: CodecTypes['sqlite/text@1']['input'];
-      readonly gig_id: CodecTypes['sqlite/text@1']['input'];
-      readonly id: CodecTypes['sqlite/text@1']['input'];
-      readonly link: CodecTypes['sqlite/text@1']['input'];
-      readonly name: CodecTypes['sqlite/text@1']['input'];
-      readonly position: CodecTypes['sqlite/integer@1']['input'];
-      readonly shares_backline: CodecTypes['sqlite/integer@1']['input'];
-      readonly stage_time: CodecTypes['sqlite/text@1']['input'];
-    };
-    readonly timetable_entries: {
-      readonly end: CodecTypes['sqlite/text@1']['input'];
-      readonly fixed: CodecTypes['sqlite/integer@1']['input'];
-      readonly gig_id: CodecTypes['sqlite/text@1']['input'];
-      readonly id: CodecTypes['sqlite/text@1']['input'];
-      readonly kind: CodecTypes['sqlite/text@1']['input'];
-      readonly label: CodecTypes['sqlite/text@1']['input'];
-      readonly position: CodecTypes['sqlite/integer@1']['input'];
-      readonly start: CodecTypes['sqlite/text@1']['input'];
-    };
-    readonly tours: {
-      readonly created_at: CodecTypes['sqlite/datetime@1']['input'];
-      readonly id: CodecTypes['sqlite/text@1']['input'];
-      readonly name: CodecTypes['sqlite/text@1']['input'];
-    };
-    readonly users: {
-      readonly active: CodecTypes['sqlite/integer@1']['input'];
-      readonly created_at: CodecTypes['sqlite/datetime@1']['input'];
-      readonly email: CodecTypes['sqlite/text@1']['input'];
-      readonly id: CodecTypes['sqlite/text@1']['input'];
-      readonly last_login_at: CodecTypes['sqlite/datetime@1']['input'];
-      readonly name: CodecTypes['sqlite/text@1']['input'];
-      readonly role: CodecTypes['sqlite/text@1']['input'];
-      readonly subject: CodecTypes['sqlite/text@1']['input'];
-    };
-    readonly venues: {
-      readonly address: CodecTypes['sqlite/text@1']['input'];
-      readonly capacity: CodecTypes['sqlite/integer@1']['input'] | null;
-      readonly city: CodecTypes['sqlite/text@1']['input'];
-      readonly created_at: CodecTypes['sqlite/datetime@1']['input'];
-      readonly id: CodecTypes['sqlite/text@1']['input'];
-      readonly lat: CodecTypes['sqlite/real@1']['input'] | null;
-      readonly load_in: CodecTypes['sqlite/text@1']['input'];
-      readonly lon: CodecTypes['sqlite/real@1']['input'] | null;
-      readonly name: CodecTypes['sqlite/text@1']['input'];
-      readonly notes: CodecTypes['sqlite/text@1']['input'];
-      readonly stage: CodecTypes['sqlite/text@1']['input'];
-      readonly website: CodecTypes['sqlite/text@1']['input'];
-    };
-  };
-};
+export type StorageColumnTypes = ColumnTypesFromStorage<
+  ContractBase['storage'],
+  CodecTypes,
+  ParameterizedOutputTypeFunctions,
+  ColumnTypeOverrides,
+  'output'
+>;
+export type StorageColumnInputTypes = ColumnTypesFromStorage<
+  ContractBase['storage'],
+  CodecTypes,
+  ParameterizedOutputTypeFunctions,
+  ColumnTypeOverrides,
+  'input'
+>;
 
 export namespace Models {
   export type BacklineItem = {
-    gigId: CodecTypes['sqlite/text@1']['output'];
-    id: CodecTypes['sqlite/text@1']['output'];
-    name: CodecTypes['sqlite/text@1']['output'];
-    note: CodecTypes['sqlite/text@1']['output'];
-    position: CodecTypes['sqlite/integer@1']['output'];
-    provider: CodecTypes['sqlite/text@1']['output'];
+    gigId: FieldOutputTypes['__unbound__']['BacklineItem']['gigId'];
+    id: FieldOutputTypes['__unbound__']['BacklineItem']['id'];
+    name: FieldOutputTypes['__unbound__']['BacklineItem']['name'];
+    note: FieldOutputTypes['__unbound__']['BacklineItem']['note'];
+    position: FieldOutputTypes['__unbound__']['BacklineItem']['position'];
+    provider: FieldOutputTypes['__unbound__']['BacklineItem']['provider'];
     gig: Gig;
     readonly [RelationKeys]?: 'gig';
   };
   export type Car = {
-    consumption: CodecTypes['sqlite/real@1']['output'];
-    createdAt: CodecTypes['sqlite/datetime@1']['output'];
-    fuel: CodecTypes['sqlite/text@1']['output'];
-    id: CodecTypes['sqlite/text@1']['output'];
-    name: CodecTypes['sqlite/text@1']['output'];
-    seats: CodecTypes['sqlite/integer@1']['output'] | null;
-    standard: CodecTypes['sqlite/integer@1']['output'];
+    consumption: FieldOutputTypes['__unbound__']['Car']['consumption'];
+    createdAt: FieldOutputTypes['__unbound__']['Car']['createdAt'];
+    fuel: FieldOutputTypes['__unbound__']['Car']['fuel'];
+    id: FieldOutputTypes['__unbound__']['Car']['id'];
+    name: FieldOutputTypes['__unbound__']['Car']['name'];
+    seats: FieldOutputTypes['__unbound__']['Car']['seats'];
+    standard: FieldOutputTypes['__unbound__']['Car']['standard'];
     gigs: GigCar[];
     readonly [RelationKeys]?: 'gigs';
   };
   export type Contact = {
-    company: CodecTypes['sqlite/text@1']['output'];
-    createdAt: CodecTypes['sqlite/datetime@1']['output'];
-    email: CodecTypes['sqlite/text@1']['output'];
-    id: CodecTypes['sqlite/text@1']['output'];
-    name: CodecTypes['sqlite/text@1']['output'];
-    notes: CodecTypes['sqlite/text@1']['output'];
-    phone: CodecTypes['sqlite/text@1']['output'];
+    company: FieldOutputTypes['__unbound__']['Contact']['company'];
+    createdAt: FieldOutputTypes['__unbound__']['Contact']['createdAt'];
+    email: FieldOutputTypes['__unbound__']['Contact']['email'];
+    id: FieldOutputTypes['__unbound__']['Contact']['id'];
+    name: FieldOutputTypes['__unbound__']['Contact']['name'];
+    notes: FieldOutputTypes['__unbound__']['Contact']['notes'];
+    phone: FieldOutputTypes['__unbound__']['Contact']['phone'];
     gigs: GigContact[];
     readonly [RelationKeys]?: 'gigs';
   };
   export type Gig = {
-    accommodationAddress: CodecTypes['sqlite/text@1']['output'];
-    accommodationLink: CodecTypes['sqlite/text@1']['output'];
-    accommodationName: CodecTypes['sqlite/text@1']['output'];
-    accommodationNotes: CodecTypes['sqlite/text@1']['output'];
-    accommodationPaid: CodecTypes['sqlite/integer@1']['output'];
-    accommodationType: CodecTypes['sqlite/text@1']['output'];
-    beds: CodecTypes['sqlite/integer@1']['output'] | null;
-    breakfast: CodecTypes['sqlite/integer@1']['output'];
-    buyout: CodecTypes['sqlite/real@1']['output'] | null;
-    catering: CodecTypes['sqlite/integer@1']['output'];
-    checkIn: CodecTypes['sqlite/text@1']['output'];
-    costs: CodecTypes['sqlite/real@1']['output'] | null;
-    createdAt: CodecTypes['sqlite/datetime@1']['output'];
-    date: CodecTypes['sqlite/text@1']['output'];
-    dealNotes: CodecTypes['sqlite/text@1']['output'];
-    dealType: CodecTypes['sqlite/text@1']['output'];
-    deposit: CodecTypes['sqlite/real@1']['output'] | null;
-    dieselPrice: CodecTypes['sqlite/real@1']['output'] | null;
-    distanceKm: CodecTypes['sqlite/real@1']['output'] | null;
-    doorPercent: CodecTypes['sqlite/real@1']['output'] | null;
-    drinks: CodecTypes['sqlite/text@1']['output'];
-    durationMin: CodecTypes['sqlite/integer@1']['output'] | null;
-    expectedAttendance: CodecTypes['sqlite/integer@1']['output'] | null;
-    fee: CodecTypes['sqlite/real@1']['output'] | null;
-    gemaReported: CodecTypes['sqlite/integer@1']['output'];
-    hospitalityNotes: CodecTypes['sqlite/text@1']['output'];
-    houseEngineer: CodecTypes['sqlite/integer@1']['output'];
-    id: CodecTypes['sqlite/text@1']['output'];
-    inputListSent: CodecTypes['sqlite/integer@1']['output'];
-    invoiceStatus: CodecTypes['sqlite/text@1']['output'];
-    notes: CodecTypes['sqlite/text@1']['output'];
-    people: CodecTypes['sqlite/integer@1']['output'] | null;
-    petrolPrice: CodecTypes['sqlite/real@1']['output'] | null;
-    rent: CodecTypes['sqlite/real@1']['output'] | null;
-    returnKm: CodecTypes['sqlite/real@1']['output'] | null;
-    returnMin: CodecTypes['sqlite/integer@1']['output'] | null;
-    riderSent: CodecTypes['sqlite/integer@1']['output'];
-    soundEngineerId: CodecTypes['sqlite/text@1']['output'] | null;
-    stagePlotSent: CodecTypes['sqlite/integer@1']['output'];
-    status: CodecTypes['sqlite/text@1']['output'];
-    techNotes: CodecTypes['sqlite/text@1']['output'];
-    ticketDoor: CodecTypes['sqlite/real@1']['output'] | null;
-    ticketPresale: CodecTypes['sqlite/real@1']['output'] | null;
-    title: CodecTypes['sqlite/text@1']['output'];
-    tolls: CodecTypes['sqlite/real@1']['output'] | null;
-    tourId: CodecTypes['sqlite/text@1']['output'] | null;
-    type: CodecTypes['sqlite/text@1']['output'];
-    venueId: CodecTypes['sqlite/text@1']['output'] | null;
+    accommodationAddress: FieldOutputTypes['__unbound__']['Gig']['accommodationAddress'];
+    accommodationLink: FieldOutputTypes['__unbound__']['Gig']['accommodationLink'];
+    accommodationName: FieldOutputTypes['__unbound__']['Gig']['accommodationName'];
+    accommodationNotes: FieldOutputTypes['__unbound__']['Gig']['accommodationNotes'];
+    accommodationPaid: FieldOutputTypes['__unbound__']['Gig']['accommodationPaid'];
+    accommodationType: FieldOutputTypes['__unbound__']['Gig']['accommodationType'];
+    beds: FieldOutputTypes['__unbound__']['Gig']['beds'];
+    breakfast: FieldOutputTypes['__unbound__']['Gig']['breakfast'];
+    buyout: FieldOutputTypes['__unbound__']['Gig']['buyout'];
+    catering: FieldOutputTypes['__unbound__']['Gig']['catering'];
+    checkIn: FieldOutputTypes['__unbound__']['Gig']['checkIn'];
+    costs: FieldOutputTypes['__unbound__']['Gig']['costs'];
+    createdAt: FieldOutputTypes['__unbound__']['Gig']['createdAt'];
+    date: FieldOutputTypes['__unbound__']['Gig']['date'];
+    dealNotes: FieldOutputTypes['__unbound__']['Gig']['dealNotes'];
+    dealType: FieldOutputTypes['__unbound__']['Gig']['dealType'];
+    deposit: FieldOutputTypes['__unbound__']['Gig']['deposit'];
+    dieselPrice: FieldOutputTypes['__unbound__']['Gig']['dieselPrice'];
+    distanceKm: FieldOutputTypes['__unbound__']['Gig']['distanceKm'];
+    doorPercent: FieldOutputTypes['__unbound__']['Gig']['doorPercent'];
+    drinks: FieldOutputTypes['__unbound__']['Gig']['drinks'];
+    durationMin: FieldOutputTypes['__unbound__']['Gig']['durationMin'];
+    expectedAttendance: FieldOutputTypes['__unbound__']['Gig']['expectedAttendance'];
+    fee: FieldOutputTypes['__unbound__']['Gig']['fee'];
+    gemaReported: FieldOutputTypes['__unbound__']['Gig']['gemaReported'];
+    hospitalityNotes: FieldOutputTypes['__unbound__']['Gig']['hospitalityNotes'];
+    houseEngineer: FieldOutputTypes['__unbound__']['Gig']['houseEngineer'];
+    id: FieldOutputTypes['__unbound__']['Gig']['id'];
+    inputListSent: FieldOutputTypes['__unbound__']['Gig']['inputListSent'];
+    invoiceStatus: FieldOutputTypes['__unbound__']['Gig']['invoiceStatus'];
+    notes: FieldOutputTypes['__unbound__']['Gig']['notes'];
+    people: FieldOutputTypes['__unbound__']['Gig']['people'];
+    petrolPrice: FieldOutputTypes['__unbound__']['Gig']['petrolPrice'];
+    rent: FieldOutputTypes['__unbound__']['Gig']['rent'];
+    returnKm: FieldOutputTypes['__unbound__']['Gig']['returnKm'];
+    returnMin: FieldOutputTypes['__unbound__']['Gig']['returnMin'];
+    riderSent: FieldOutputTypes['__unbound__']['Gig']['riderSent'];
+    soundEngineerId: FieldOutputTypes['__unbound__']['Gig']['soundEngineerId'];
+    stagePlotSent: FieldOutputTypes['__unbound__']['Gig']['stagePlotSent'];
+    status: FieldOutputTypes['__unbound__']['Gig']['status'];
+    techNotes: FieldOutputTypes['__unbound__']['Gig']['techNotes'];
+    ticketDoor: FieldOutputTypes['__unbound__']['Gig']['ticketDoor'];
+    ticketPresale: FieldOutputTypes['__unbound__']['Gig']['ticketPresale'];
+    title: FieldOutputTypes['__unbound__']['Gig']['title'];
+    tolls: FieldOutputTypes['__unbound__']['Gig']['tolls'];
+    tourId: FieldOutputTypes['__unbound__']['Gig']['tourId'];
+    type: FieldOutputTypes['__unbound__']['Gig']['type'];
+    venueId: FieldOutputTypes['__unbound__']['Gig']['venueId'];
     backline: BacklineItem[];
     cars: GigCar[];
     contacts: GigContact[];
@@ -956,130 +411,130 @@ export namespace Models {
       | 'venue';
   };
   export type GigCar = {
-    carId: CodecTypes['sqlite/text@1']['output'];
-    gigId: CodecTypes['sqlite/text@1']['output'];
+    carId: FieldOutputTypes['__unbound__']['GigCar']['carId'];
+    gigId: FieldOutputTypes['__unbound__']['GigCar']['gigId'];
     car: Car;
     gig: Gig;
     readonly [RelationKeys]?: 'car' | 'gig';
   };
   export type GigContact = {
-    contactId: CodecTypes['sqlite/text@1']['output'];
-    gigId: CodecTypes['sqlite/text@1']['output'];
-    role: CodecTypes['sqlite/text@1']['output'];
+    contactId: FieldOutputTypes['__unbound__']['GigContact']['contactId'];
+    gigId: FieldOutputTypes['__unbound__']['GigContact']['gigId'];
+    role: FieldOutputTypes['__unbound__']['GigContact']['role'];
     contact: Contact;
     gig: Gig;
     readonly [RelationKeys]?: 'contact' | 'gig';
   };
   export type PresaleLink = {
-    gigId: CodecTypes['sqlite/text@1']['output'];
-    id: CodecTypes['sqlite/text@1']['output'];
-    label: CodecTypes['sqlite/text@1']['output'];
-    position: CodecTypes['sqlite/integer@1']['output'];
-    url: CodecTypes['sqlite/text@1']['output'];
+    gigId: FieldOutputTypes['__unbound__']['PresaleLink']['gigId'];
+    id: FieldOutputTypes['__unbound__']['PresaleLink']['id'];
+    label: FieldOutputTypes['__unbound__']['PresaleLink']['label'];
+    position: FieldOutputTypes['__unbound__']['PresaleLink']['position'];
+    url: FieldOutputTypes['__unbound__']['PresaleLink']['url'];
     gig: Gig;
     readonly [RelationKeys]?: 'gig';
   };
   export type Session = {
-    expiresAt: CodecTypes['sqlite/datetime@1']['output'];
-    id: CodecTypes['sqlite/text@1']['output'];
-    userId: CodecTypes['sqlite/text@1']['output'];
+    expiresAt: FieldOutputTypes['__unbound__']['Session']['expiresAt'];
+    id: FieldOutputTypes['__unbound__']['Session']['id'];
+    userId: FieldOutputTypes['__unbound__']['Session']['userId'];
     user: User;
     readonly [RelationKeys]?: 'user';
   };
   export type SetlistEntry = {
-    gigId: CodecTypes['sqlite/text@1']['output'];
-    id: CodecTypes['sqlite/text@1']['output'];
-    position: CodecTypes['sqlite/integer@1']['output'];
-    songId: CodecTypes['sqlite/text@1']['output'];
+    gigId: FieldOutputTypes['__unbound__']['SetlistEntry']['gigId'];
+    id: FieldOutputTypes['__unbound__']['SetlistEntry']['id'];
+    position: FieldOutputTypes['__unbound__']['SetlistEntry']['position'];
+    songId: FieldOutputTypes['__unbound__']['SetlistEntry']['songId'];
     gig: Gig;
     song: Song;
     readonly [RelationKeys]?: 'gig' | 'song';
   };
   export type Settings = {
-    bandSize: CodecTypes['sqlite/integer@1']['output'];
-    dieselPrice: CodecTypes['sqlite/real@1']['output'];
-    homeAddress: CodecTypes['sqlite/text@1']['output'];
-    homeLat: CodecTypes['sqlite/real@1']['output'] | null;
-    homeLon: CodecTypes['sqlite/real@1']['output'] | null;
-    id: CodecTypes['sqlite/text@1']['output'];
-    petrolPrice: CodecTypes['sqlite/real@1']['output'];
+    bandSize: FieldOutputTypes['__unbound__']['Settings']['bandSize'];
+    dieselPrice: FieldOutputTypes['__unbound__']['Settings']['dieselPrice'];
+    homeAddress: FieldOutputTypes['__unbound__']['Settings']['homeAddress'];
+    homeLat: FieldOutputTypes['__unbound__']['Settings']['homeLat'];
+    homeLon: FieldOutputTypes['__unbound__']['Settings']['homeLon'];
+    id: FieldOutputTypes['__unbound__']['Settings']['id'];
+    petrolPrice: FieldOutputTypes['__unbound__']['Settings']['petrolPrice'];
     readonly [RelationKeys]?: never;
   };
   export type Song = {
-    createdAt: CodecTypes['sqlite/datetime@1']['output'];
-    durationSec: CodecTypes['sqlite/integer@1']['output'];
-    id: CodecTypes['sqlite/text@1']['output'];
-    notes: CodecTypes['sqlite/text@1']['output'];
-    title: CodecTypes['sqlite/text@1']['output'];
+    createdAt: FieldOutputTypes['__unbound__']['Song']['createdAt'];
+    durationSec: FieldOutputTypes['__unbound__']['Song']['durationSec'];
+    id: FieldOutputTypes['__unbound__']['Song']['id'];
+    notes: FieldOutputTypes['__unbound__']['Song']['notes'];
+    title: FieldOutputTypes['__unbound__']['Song']['title'];
     setlistEntries: SetlistEntry[];
     readonly [RelationKeys]?: 'setlistEntries';
   };
   export type SoundEngineer = {
-    active: CodecTypes['sqlite/integer@1']['output'];
-    createdAt: CodecTypes['sqlite/datetime@1']['output'];
-    email: CodecTypes['sqlite/text@1']['output'];
-    id: CodecTypes['sqlite/text@1']['output'];
-    name: CodecTypes['sqlite/text@1']['output'];
-    phone: CodecTypes['sqlite/text@1']['output'];
+    active: FieldOutputTypes['__unbound__']['SoundEngineer']['active'];
+    createdAt: FieldOutputTypes['__unbound__']['SoundEngineer']['createdAt'];
+    email: FieldOutputTypes['__unbound__']['SoundEngineer']['email'];
+    id: FieldOutputTypes['__unbound__']['SoundEngineer']['id'];
+    name: FieldOutputTypes['__unbound__']['SoundEngineer']['name'];
+    phone: FieldOutputTypes['__unbound__']['SoundEngineer']['phone'];
     gigs: Gig[];
     readonly [RelationKeys]?: 'gigs';
   };
   export type SupportAct = {
-    contact: CodecTypes['sqlite/text@1']['output'];
-    gigId: CodecTypes['sqlite/text@1']['output'];
-    id: CodecTypes['sqlite/text@1']['output'];
-    link: CodecTypes['sqlite/text@1']['output'];
-    name: CodecTypes['sqlite/text@1']['output'];
-    position: CodecTypes['sqlite/integer@1']['output'];
-    sharesBackline: CodecTypes['sqlite/integer@1']['output'];
-    stageTime: CodecTypes['sqlite/text@1']['output'];
+    contact: FieldOutputTypes['__unbound__']['SupportAct']['contact'];
+    gigId: FieldOutputTypes['__unbound__']['SupportAct']['gigId'];
+    id: FieldOutputTypes['__unbound__']['SupportAct']['id'];
+    link: FieldOutputTypes['__unbound__']['SupportAct']['link'];
+    name: FieldOutputTypes['__unbound__']['SupportAct']['name'];
+    position: FieldOutputTypes['__unbound__']['SupportAct']['position'];
+    sharesBackline: FieldOutputTypes['__unbound__']['SupportAct']['sharesBackline'];
+    stageTime: FieldOutputTypes['__unbound__']['SupportAct']['stageTime'];
     gig: Gig;
     readonly [RelationKeys]?: 'gig';
   };
   export type TimetableEntry = {
-    end: CodecTypes['sqlite/text@1']['output'];
-    fixed: CodecTypes['sqlite/integer@1']['output'];
-    gigId: CodecTypes['sqlite/text@1']['output'];
-    id: CodecTypes['sqlite/text@1']['output'];
-    kind: CodecTypes['sqlite/text@1']['output'];
-    label: CodecTypes['sqlite/text@1']['output'];
-    position: CodecTypes['sqlite/integer@1']['output'];
-    start: CodecTypes['sqlite/text@1']['output'];
+    end: FieldOutputTypes['__unbound__']['TimetableEntry']['end'];
+    fixed: FieldOutputTypes['__unbound__']['TimetableEntry']['fixed'];
+    gigId: FieldOutputTypes['__unbound__']['TimetableEntry']['gigId'];
+    id: FieldOutputTypes['__unbound__']['TimetableEntry']['id'];
+    kind: FieldOutputTypes['__unbound__']['TimetableEntry']['kind'];
+    label: FieldOutputTypes['__unbound__']['TimetableEntry']['label'];
+    position: FieldOutputTypes['__unbound__']['TimetableEntry']['position'];
+    start: FieldOutputTypes['__unbound__']['TimetableEntry']['start'];
     gig: Gig;
     readonly [RelationKeys]?: 'gig';
   };
   export type Tour = {
-    createdAt: CodecTypes['sqlite/datetime@1']['output'];
-    id: CodecTypes['sqlite/text@1']['output'];
-    name: CodecTypes['sqlite/text@1']['output'];
+    createdAt: FieldOutputTypes['__unbound__']['Tour']['createdAt'];
+    id: FieldOutputTypes['__unbound__']['Tour']['id'];
+    name: FieldOutputTypes['__unbound__']['Tour']['name'];
     gigs: Gig[];
     readonly [RelationKeys]?: 'gigs';
   };
   export type User = {
-    active: CodecTypes['sqlite/integer@1']['output'];
-    createdAt: CodecTypes['sqlite/datetime@1']['output'];
-    email: CodecTypes['sqlite/text@1']['output'];
-    id: CodecTypes['sqlite/text@1']['output'];
-    lastLoginAt: CodecTypes['sqlite/datetime@1']['output'];
-    name: CodecTypes['sqlite/text@1']['output'];
-    role: CodecTypes['sqlite/text@1']['output'];
-    subject: CodecTypes['sqlite/text@1']['output'];
+    active: FieldOutputTypes['__unbound__']['User']['active'];
+    createdAt: FieldOutputTypes['__unbound__']['User']['createdAt'];
+    email: FieldOutputTypes['__unbound__']['User']['email'];
+    id: FieldOutputTypes['__unbound__']['User']['id'];
+    lastLoginAt: FieldOutputTypes['__unbound__']['User']['lastLoginAt'];
+    name: FieldOutputTypes['__unbound__']['User']['name'];
+    role: FieldOutputTypes['__unbound__']['User']['role'];
+    subject: FieldOutputTypes['__unbound__']['User']['subject'];
     sessions: Session[];
     readonly [RelationKeys]?: 'sessions';
   };
   export type Venue = {
-    address: CodecTypes['sqlite/text@1']['output'];
-    capacity: CodecTypes['sqlite/integer@1']['output'] | null;
-    city: CodecTypes['sqlite/text@1']['output'];
-    createdAt: CodecTypes['sqlite/datetime@1']['output'];
-    id: CodecTypes['sqlite/text@1']['output'];
-    lat: CodecTypes['sqlite/real@1']['output'] | null;
-    loadIn: CodecTypes['sqlite/text@1']['output'];
-    lon: CodecTypes['sqlite/real@1']['output'] | null;
-    name: CodecTypes['sqlite/text@1']['output'];
-    notes: CodecTypes['sqlite/text@1']['output'];
-    stage: CodecTypes['sqlite/text@1']['output'];
-    website: CodecTypes['sqlite/text@1']['output'];
+    address: FieldOutputTypes['__unbound__']['Venue']['address'];
+    capacity: FieldOutputTypes['__unbound__']['Venue']['capacity'];
+    city: FieldOutputTypes['__unbound__']['Venue']['city'];
+    createdAt: FieldOutputTypes['__unbound__']['Venue']['createdAt'];
+    id: FieldOutputTypes['__unbound__']['Venue']['id'];
+    lat: FieldOutputTypes['__unbound__']['Venue']['lat'];
+    loadIn: FieldOutputTypes['__unbound__']['Venue']['loadIn'];
+    lon: FieldOutputTypes['__unbound__']['Venue']['lon'];
+    name: FieldOutputTypes['__unbound__']['Venue']['name'];
+    notes: FieldOutputTypes['__unbound__']['Venue']['notes'];
+    stage: FieldOutputTypes['__unbound__']['Venue']['stage'];
+    website: FieldOutputTypes['__unbound__']['Venue']['website'];
     gigs: Gig[];
     readonly [RelationKeys]?: 'gigs';
   };
@@ -1204,7 +659,7 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly created_at: {
-                  readonly dataType: 'sqlite/text';
+                  readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
@@ -1267,7 +722,7 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly created_at: {
-                  readonly dataType: 'sqlite/text';
+                  readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
@@ -1558,7 +1013,7 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly created_at: {
-                  readonly dataType: 'sqlite/text';
+                  readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
@@ -1963,7 +1418,7 @@ type ContractBase = Omit<
             readonly sessions: {
               columns: {
                 readonly expires_at: {
-                  readonly dataType: 'sqlite/text';
+                  readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
                   readonly many: false;
@@ -2145,7 +1600,7 @@ type ContractBase = Omit<
             readonly songs: {
               columns: {
                 readonly created_at: {
-                  readonly dataType: 'sqlite/text';
+                  readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
@@ -2198,7 +1653,7 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly created_at: {
-                  readonly dataType: 'sqlite/text';
+                  readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
@@ -2429,7 +1884,7 @@ type ContractBase = Omit<
             readonly tours: {
               columns: {
                 readonly created_at: {
-                  readonly dataType: 'sqlite/text';
+                  readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
@@ -2466,7 +1921,7 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly created_at: {
-                  readonly dataType: 'sqlite/text';
+                  readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
@@ -2489,7 +1944,7 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly last_login_at: {
-                  readonly dataType: 'sqlite/text';
+                  readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
@@ -2556,7 +2011,7 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly created_at: {
-                  readonly dataType: 'sqlite/text';
+                  readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
