@@ -12,12 +12,12 @@ describe("carInputSchema", () => {
 
     const result = parseForm(
       carInputSchema,
-      formData({ name, consumption: "9,5", fuel: "benzin", standard: "on" }),
+      formData({ name, consumption: "9,5", fuel: "petrol", standard: "on" }),
     );
 
     expect(result).toStrictEqual({
       success: true,
-      data: { name, consumption: 9.5, fuel: "benzin", seats: null, standard: true },
+      data: { name, consumption: 9.5, fuel: "petrol", seats: null, standard: true },
     });
   });
 

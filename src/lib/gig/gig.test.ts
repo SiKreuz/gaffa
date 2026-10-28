@@ -10,8 +10,8 @@ const today = "2026-10-27";
 const settled = {
   basics: { date: "2026-11-01" },
   venue: { name: faker.company.name() },
-  tech: { riderSent: true, backline: [{ provider: "wir" as const }] },
-  deal: { invoiceStatus: "offen" as const, dealType: "festgage" as const },
+  tech: { riderSent: true, backline: [{ provider: "band" as const }] },
+  deal: { invoiceStatus: "open" as const, dealType: "fixedFee" as const },
 };
 
 describe("openItems", () => {
@@ -23,7 +23,7 @@ describe("openItems", () => {
         ...settled,
         tech: {
           riderSent: true,
-          backline: [{ provider: "wir" as const }, { provider: "unklar" as const }],
+          backline: [{ provider: "band" as const }, { provider: "unclear" as const }],
         },
       },
       expected: ["Backline klären"],
@@ -53,7 +53,7 @@ describe("openItems", () => {
       gig: {
         ...settled,
         basics: { date: "2026-10-26" },
-        deal: { invoiceStatus: "offen" as const, dealType: "unbezahlt" as const },
+        deal: { invoiceStatus: "open" as const, dealType: "unpaid" as const },
       },
       expected: [],
     },
@@ -62,7 +62,7 @@ describe("openItems", () => {
       gig: {
         ...settled,
         basics: { date: "2026-10-26" },
-        deal: { invoiceStatus: "gestellt" as const, dealType: "festgage" as const },
+        deal: { invoiceStatus: "invoiced" as const, dealType: "fixedFee" as const },
       },
       expected: [],
     },
@@ -71,8 +71,8 @@ describe("openItems", () => {
       gig: {
         basics: { date: "2026-10-26" },
         venue: null,
-        tech: { riderSent: false, backline: [{ provider: "unklar" as const }] },
-        deal: { invoiceStatus: "offen" as const, dealType: "tuerdeal" as const },
+        tech: { riderSent: false, backline: [{ provider: "unclear" as const }] },
+        deal: { invoiceStatus: "open" as const, dealType: "doorDeal" as const },
       },
       expected: ["Backline klären", "Tech Rider schicken", "Venue fehlt", "Rechnung stellen"],
     },
@@ -84,10 +84,10 @@ describe("openItems", () => {
 });
 
 describe("gigOverview", () => {
-  const played = { id: faker.string.uuid(), date: "2026-10-20", status: "gespielt" as const };
-  const cancelled = { id: faker.string.uuid(), date: "2026-10-27", status: "abgesagt" as const };
+  const played = { id: faker.string.uuid(), date: "2026-10-20", status: "played" as const };
+  const cancelled = { id: faker.string.uuid(), date: "2026-10-27", status: "cancelled" as const };
   const option = { id: faker.string.uuid(), date: "2026-11-02", status: "option" as const };
-  const confirmed = { id: faker.string.uuid(), date: "2026-11-05", status: "bestaetigt" as const };
+  const confirmed = { id: faker.string.uuid(), date: "2026-11-05", status: "confirmed" as const };
   const gigs = [played, cancelled, option, confirmed];
 
   test.for([
@@ -98,12 +98,12 @@ describe("gigOverview", () => {
     },
     {
       name: "shows only gigs with the filtered status",
-      status: "bestaetigt" as const,
+      status: "confirmed" as const,
       expected: { upcoming: [confirmed], past: [], next: confirmed },
     },
     {
       name: "has no next gig when every upcoming one is cancelled",
-      status: "abgesagt" as const,
+      status: "cancelled" as const,
       expected: { upcoming: [cancelled], past: [], next: undefined },
     },
   ])("$name", ({ status, expected }) => {
@@ -113,7 +113,7 @@ describe("gigOverview", () => {
   });
 
   test("lists past gigs newest first", () => {
-    const older = { id: faker.string.uuid(), date: "2026-09-01", status: "gespielt" as const };
+    const older = { id: faker.string.uuid(), date: "2026-09-01", status: "played" as const };
 
     const overview = gigOverview([older, played], null, today);
 
@@ -122,7 +122,7 @@ describe("gigOverview", () => {
 });
 
 describe("gigFigures", () => {
-  const deal = buildGigDeal({ dealType: "festgage", fee: 500 });
+  const deal = buildGigDeal({ dealType: "fixedFee", fee: 500 });
   const settings = buildSettings({ bandSize: 4, dieselPrice: 2 });
   const travel = buildGigTravel({
     distanceKm: 100,
@@ -136,7 +136,7 @@ describe("gigFigures", () => {
 
     expect(figures).toStrictEqual({
       people: 4,
-      prices: { benzin: settings.petrolPrice, diesel: 2 },
+      prices: { petrol: settings.petrolPrice, diesel: 2 },
       tripKm: 200,
       cost: 45,
       net: 455,
@@ -201,18 +201,18 @@ describe("statusCounts", () => {
     const gigs = [
       { status: "option" as const },
       { status: "option" as const },
-      { status: "vertrag" as const },
+      { status: "contracted" as const },
     ];
 
     const counts = statusCounts(gigs);
 
     expect(counts).toStrictEqual({
-      anfrage: 0,
+      inquiry: 0,
       option: 2,
-      bestaetigt: 0,
-      vertrag: 1,
-      gespielt: 0,
-      abgesagt: 0,
+      confirmed: 0,
+      contracted: 1,
+      played: 0,
+      cancelled: 0,
     });
   });
 });

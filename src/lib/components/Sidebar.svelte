@@ -39,9 +39,7 @@
       match: ["/settings"],
     },
   ];
-  const admin = [
-    { href: resolve("/benutzer"), label: "Benutzer", icon: UserCog, match: ["/benutzer"] },
-  ];
+  const admin = [{ href: resolve("/users"), label: "Benutzer", icon: UserCog, match: ["/users"] }];
 </script>
 
 {#snippet links(items: typeof main)}

@@ -33,11 +33,11 @@
     const percent = deal.doorPercent === null ? "" : `${formatNumber(deal.doorPercent)} % der Tür`;
     const costs = deal.costs === null ? "" : `nach ${formatMoney(deal.costs)} Kosten`;
     switch (deal.dealType) {
-      case "festgage":
-      case "hut": {
+      case "fixedFee":
+      case "donation": {
         return deal.fee === null ? "" : formatMoney(deal.fee);
       }
-      case "tuerdeal": {
+      case "doorDeal": {
         return [percent, costs].filter(Boolean).join(" ");
       }
       case "versus": {
@@ -45,7 +45,7 @@
           .filter(Boolean)
           .join(" ");
       }
-      case "saalmiete": {
+      case "venueRental": {
         return [
           `${formatMoney(deal.rent)} Miete`,
           deal.costs === null ? "" : `+ ${formatMoney(deal.costs)} Kosten`,
@@ -53,7 +53,7 @@
           .filter(Boolean)
           .join(" ");
       }
-      case "unbezahlt": {
+      case "unpaid": {
         return "";
       }
     }

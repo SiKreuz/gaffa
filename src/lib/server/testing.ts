@@ -77,7 +77,7 @@ export const buildContactInput = (overrides: Partial<ContactInput> = {}): Contac
 export const buildGigBasicsInput = (overrides: Partial<GigBasicsInput> = {}): GigBasicsInput => ({
   title: faker.music.album(),
   date: faker.date.future().toISOString().slice(0, 10),
-  status: "anfrage",
+  status: "inquiry",
   type: "club",
   venueId: null,
   tourId: null,

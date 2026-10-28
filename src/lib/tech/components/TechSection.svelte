@@ -27,11 +27,11 @@
 
   type BacklineItemInput = Omit<BacklineItem, "id">;
 
-  const blank = (): BacklineItemInput => ({ name: "", provider: "unklar", note: "" });
+  const blank = (): BacklineItemInput => ({ name: "", provider: "unclear", note: "" });
   const tone: Record<BacklineProvider, string> = {
-    unklar: "bg-warning-soft text-warning",
+    unclear: "bg-warning-soft text-warning",
     venue: "bg-success-soft text-success",
-    wir: "bg-accent-soft text-accent",
+    band: "bg-accent-soft text-accent",
     support: "bg-surface-2 text-text",
   };
   const engineerOptions = $derived({

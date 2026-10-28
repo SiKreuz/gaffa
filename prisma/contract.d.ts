@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-sqlite/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'b3d5530699b4e88ceda9b1a5c55ccc3a35064969c0a14533fc78ca600a519546'>;
+  StorageHashBase<'30e11bd7cac3c5efa0c672ecc69e9121f9de1191fc4dccc15082615bbb2f8560'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -138,65 +138,68 @@ type FieldTypeOverrides = {
     readonly models: {
       readonly BacklineItem: {
         readonly provider: {
-          readonly output: 'unklar' | 'venue' | 'wir' | 'support';
-          readonly input: 'unklar' | 'venue' | 'wir' | 'support';
+          readonly output: 'unclear' | 'venue' | 'band' | 'support';
+          readonly input: 'unclear' | 'venue' | 'band' | 'support';
         };
       };
       readonly Car: {
         readonly fuel: {
-          readonly output: 'benzin' | 'diesel';
-          readonly input: 'benzin' | 'diesel';
+          readonly output: 'petrol' | 'diesel';
+          readonly input: 'petrol' | 'diesel';
         };
       };
       readonly Gig: {
         readonly accommodationType: {
-          readonly output: 'keine' | 'hotel' | 'pension' | 'privat' | 'veranstalter';
-          readonly input: 'keine' | 'hotel' | 'pension' | 'privat' | 'veranstalter';
+          readonly output: 'none' | 'hotel' | 'guesthouse' | 'private' | 'promoter';
+          readonly input: 'none' | 'hotel' | 'guesthouse' | 'private' | 'promoter';
         };
         readonly dealType: {
-          readonly output: 'festgage' | 'tuerdeal' | 'versus' | 'saalmiete' | 'hut' | 'unbezahlt';
-          readonly input: 'festgage' | 'tuerdeal' | 'versus' | 'saalmiete' | 'hut' | 'unbezahlt';
+          readonly output:
+            'fixedFee' | 'doorDeal' | 'versus' | 'venueRental' | 'donation' | 'unpaid';
+          readonly input:
+            'fixedFee' | 'doorDeal' | 'versus' | 'venueRental' | 'donation' | 'unpaid';
         };
         readonly invoiceStatus: {
-          readonly output: 'offen' | 'gestellt' | 'bezahlt';
-          readonly input: 'offen' | 'gestellt' | 'bezahlt';
+          readonly output: 'open' | 'invoiced' | 'paid';
+          readonly input: 'open' | 'invoiced' | 'paid';
         };
         readonly status: {
           readonly output:
-            'anfrage' | 'option' | 'bestaetigt' | 'vertrag' | 'gespielt' | 'abgesagt';
-          readonly input: 'anfrage' | 'option' | 'bestaetigt' | 'vertrag' | 'gespielt' | 'abgesagt';
+            'inquiry' | 'option' | 'confirmed' | 'contracted' | 'played' | 'cancelled';
+          readonly input:
+            'inquiry' | 'option' | 'confirmed' | 'contracted' | 'played' | 'cancelled';
         };
         readonly type: {
-          readonly output: 'club' | 'festival' | 'privat' | 'support' | 'headliner';
-          readonly input: 'club' | 'festival' | 'privat' | 'support' | 'headliner';
+          readonly output: 'club' | 'festival' | 'private' | 'support' | 'headliner';
+          readonly input: 'club' | 'festival' | 'private' | 'support' | 'headliner';
         };
       };
       readonly TimetableEntry: {
         readonly kind: {
           readonly output:
-            | 'abfahrt'
+            | 'departure'
             | 'getin'
-            | 'aufbau'
+            | 'setup'
             | 'soundcheck'
-            | 'einlass'
+            | 'doors'
             | 'support'
             | 'show'
-            | 'umbau'
+            | 'changeover'
             | 'curfew'
-            | 'abbau'
-            | 'sonstiges';
+            | 'teardown'
+            | 'other';
           readonly input:
-            | 'abfahrt'
+            | 'departure'
             | 'getin'
-            | 'aufbau'
+            | 'setup'
             | 'soundcheck'
-            | 'einlass'
+            | 'doors'
             | 'support'
             | 'show'
-            | 'umbau'
+            | 'changeover'
             | 'curfew'
-            | 'abbau'
-            | 'sonstiges';
+            | 'teardown'
+            | 'other';
         };
       };
       readonly User: {
@@ -226,61 +229,61 @@ type ColumnTypeOverrides = {
   readonly __unbound__: {
     readonly backline_items: {
       readonly provider: {
-        readonly output: 'unklar' | 'venue' | 'wir' | 'support';
-        readonly input: 'unklar' | 'venue' | 'wir' | 'support';
+        readonly output: 'unclear' | 'venue' | 'band' | 'support';
+        readonly input: 'unclear' | 'venue' | 'band' | 'support';
       };
     };
     readonly cars: {
-      readonly fuel: { readonly output: 'benzin' | 'diesel'; readonly input: 'benzin' | 'diesel' };
+      readonly fuel: { readonly output: 'petrol' | 'diesel'; readonly input: 'petrol' | 'diesel' };
     };
     readonly gigs: {
       readonly accommodation_type: {
-        readonly output: 'keine' | 'hotel' | 'pension' | 'privat' | 'veranstalter';
-        readonly input: 'keine' | 'hotel' | 'pension' | 'privat' | 'veranstalter';
+        readonly output: 'none' | 'hotel' | 'guesthouse' | 'private' | 'promoter';
+        readonly input: 'none' | 'hotel' | 'guesthouse' | 'private' | 'promoter';
       };
       readonly deal_type: {
-        readonly output: 'festgage' | 'tuerdeal' | 'versus' | 'saalmiete' | 'hut' | 'unbezahlt';
-        readonly input: 'festgage' | 'tuerdeal' | 'versus' | 'saalmiete' | 'hut' | 'unbezahlt';
+        readonly output: 'fixedFee' | 'doorDeal' | 'versus' | 'venueRental' | 'donation' | 'unpaid';
+        readonly input: 'fixedFee' | 'doorDeal' | 'versus' | 'venueRental' | 'donation' | 'unpaid';
       };
       readonly invoice_status: {
-        readonly output: 'offen' | 'gestellt' | 'bezahlt';
-        readonly input: 'offen' | 'gestellt' | 'bezahlt';
+        readonly output: 'open' | 'invoiced' | 'paid';
+        readonly input: 'open' | 'invoiced' | 'paid';
       };
       readonly status: {
-        readonly output: 'anfrage' | 'option' | 'bestaetigt' | 'vertrag' | 'gespielt' | 'abgesagt';
-        readonly input: 'anfrage' | 'option' | 'bestaetigt' | 'vertrag' | 'gespielt' | 'abgesagt';
+        readonly output: 'inquiry' | 'option' | 'confirmed' | 'contracted' | 'played' | 'cancelled';
+        readonly input: 'inquiry' | 'option' | 'confirmed' | 'contracted' | 'played' | 'cancelled';
       };
       readonly type: {
-        readonly output: 'club' | 'festival' | 'privat' | 'support' | 'headliner';
-        readonly input: 'club' | 'festival' | 'privat' | 'support' | 'headliner';
+        readonly output: 'club' | 'festival' | 'private' | 'support' | 'headliner';
+        readonly input: 'club' | 'festival' | 'private' | 'support' | 'headliner';
       };
     };
     readonly timetable_entries: {
       readonly kind: {
         readonly output:
-          | 'abfahrt'
+          | 'departure'
           | 'getin'
-          | 'aufbau'
+          | 'setup'
           | 'soundcheck'
-          | 'einlass'
+          | 'doors'
           | 'support'
           | 'show'
-          | 'umbau'
+          | 'changeover'
           | 'curfew'
-          | 'abbau'
-          | 'sonstiges';
+          | 'teardown'
+          | 'other';
         readonly input:
-          | 'abfahrt'
+          | 'departure'
           | 'getin'
-          | 'aufbau'
+          | 'setup'
           | 'soundcheck'
-          | 'einlass'
+          | 'doors'
           | 'support'
           | 'show'
-          | 'umbau'
+          | 'changeover'
           | 'curfew'
-          | 'abbau'
-          | 'sonstiges';
+          | 'teardown'
+          | 'other';
       };
     };
     readonly users: {
@@ -620,7 +623,7 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'unklar'>;
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'unclear'>;
                   };
                   readonly many: false;
                 };
@@ -960,7 +963,7 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'keine'>;
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'none'>;
                   };
                   readonly many: false;
                 };
@@ -1041,7 +1044,7 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'festgage'>;
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'fixedFee'>;
                   };
                   readonly many: false;
                 };
@@ -1149,7 +1152,7 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'offen'>;
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'open'>;
                   };
                   readonly many: false;
                 };
@@ -1225,7 +1228,7 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'anfrage'>;
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'inquiry'>;
                   };
                   readonly many: false;
                 };
@@ -2091,45 +2094,45 @@ type ContractBase = Omit<
           readonly valueSet: {
             readonly AccommodationType: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['keine', 'hotel', 'pension', 'privat', 'veranstalter'];
+              readonly values: readonly ['none', 'hotel', 'guesthouse', 'private', 'promoter'];
             };
             readonly BacklineProvider: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['unklar', 'venue', 'wir', 'support'];
+              readonly values: readonly ['unclear', 'venue', 'band', 'support'];
             };
             readonly DealType: {
               readonly kind: 'valueSet';
               readonly values: readonly [
-                'festgage',
-                'tuerdeal',
+                'fixedFee',
+                'doorDeal',
                 'versus',
-                'saalmiete',
-                'hut',
-                'unbezahlt',
+                'venueRental',
+                'donation',
+                'unpaid',
               ];
             };
             readonly FuelType: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['benzin', 'diesel'];
+              readonly values: readonly ['petrol', 'diesel'];
             };
             readonly GigStatus: {
               readonly kind: 'valueSet';
               readonly values: readonly [
-                'anfrage',
+                'inquiry',
                 'option',
-                'bestaetigt',
-                'vertrag',
-                'gespielt',
-                'abgesagt',
+                'confirmed',
+                'contracted',
+                'played',
+                'cancelled',
               ];
             };
             readonly GigType: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['club', 'festival', 'privat', 'support', 'headliner'];
+              readonly values: readonly ['club', 'festival', 'private', 'support', 'headliner'];
             };
             readonly InvoiceStatus: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['offen', 'gestellt', 'bezahlt'];
+              readonly values: readonly ['open', 'invoiced', 'paid'];
             };
             readonly Role: {
               readonly kind: 'valueSet';
@@ -2138,17 +2141,17 @@ type ContractBase = Omit<
             readonly TimetableKind: {
               readonly kind: 'valueSet';
               readonly values: readonly [
-                'abfahrt',
+                'departure',
                 'getin',
-                'aufbau',
+                'setup',
                 'soundcheck',
-                'einlass',
+                'doors',
                 'support',
                 'show',
-                'umbau',
+                'changeover',
                 'curfew',
-                'abbau',
-                'sonstiges',
+                'teardown',
+                'other',
               ];
             };
           };
@@ -3457,49 +3460,49 @@ type ContractBase = Omit<
           readonly AccommodationType: {
             readonly codecId: 'sqlite/text@1';
             readonly members: readonly [
-              { readonly name: 'keine'; readonly value: 'keine' },
+              { readonly name: 'none'; readonly value: 'none' },
               { readonly name: 'hotel'; readonly value: 'hotel' },
-              { readonly name: 'pension'; readonly value: 'pension' },
-              { readonly name: 'privat'; readonly value: 'privat' },
-              { readonly name: 'veranstalter'; readonly value: 'veranstalter' },
+              { readonly name: 'guesthouse'; readonly value: 'guesthouse' },
+              { readonly name: 'private'; readonly value: 'private' },
+              { readonly name: 'promoter'; readonly value: 'promoter' },
             ];
           };
           readonly BacklineProvider: {
             readonly codecId: 'sqlite/text@1';
             readonly members: readonly [
-              { readonly name: 'unklar'; readonly value: 'unklar' },
+              { readonly name: 'unclear'; readonly value: 'unclear' },
               { readonly name: 'venue'; readonly value: 'venue' },
-              { readonly name: 'wir'; readonly value: 'wir' },
+              { readonly name: 'band'; readonly value: 'band' },
               { readonly name: 'support'; readonly value: 'support' },
             ];
           };
           readonly DealType: {
             readonly codecId: 'sqlite/text@1';
             readonly members: readonly [
-              { readonly name: 'festgage'; readonly value: 'festgage' },
-              { readonly name: 'tuerdeal'; readonly value: 'tuerdeal' },
+              { readonly name: 'fixedFee'; readonly value: 'fixedFee' },
+              { readonly name: 'doorDeal'; readonly value: 'doorDeal' },
               { readonly name: 'versus'; readonly value: 'versus' },
-              { readonly name: 'saalmiete'; readonly value: 'saalmiete' },
-              { readonly name: 'hut'; readonly value: 'hut' },
-              { readonly name: 'unbezahlt'; readonly value: 'unbezahlt' },
+              { readonly name: 'venueRental'; readonly value: 'venueRental' },
+              { readonly name: 'donation'; readonly value: 'donation' },
+              { readonly name: 'unpaid'; readonly value: 'unpaid' },
             ];
           };
           readonly FuelType: {
             readonly codecId: 'sqlite/text@1';
             readonly members: readonly [
-              { readonly name: 'benzin'; readonly value: 'benzin' },
+              { readonly name: 'petrol'; readonly value: 'petrol' },
               { readonly name: 'diesel'; readonly value: 'diesel' },
             ];
           };
           readonly GigStatus: {
             readonly codecId: 'sqlite/text@1';
             readonly members: readonly [
-              { readonly name: 'anfrage'; readonly value: 'anfrage' },
+              { readonly name: 'inquiry'; readonly value: 'inquiry' },
               { readonly name: 'option'; readonly value: 'option' },
-              { readonly name: 'bestaetigt'; readonly value: 'bestaetigt' },
-              { readonly name: 'vertrag'; readonly value: 'vertrag' },
-              { readonly name: 'gespielt'; readonly value: 'gespielt' },
-              { readonly name: 'abgesagt'; readonly value: 'abgesagt' },
+              { readonly name: 'confirmed'; readonly value: 'confirmed' },
+              { readonly name: 'contracted'; readonly value: 'contracted' },
+              { readonly name: 'played'; readonly value: 'played' },
+              { readonly name: 'cancelled'; readonly value: 'cancelled' },
             ];
           };
           readonly GigType: {
@@ -3507,7 +3510,7 @@ type ContractBase = Omit<
             readonly members: readonly [
               { readonly name: 'club'; readonly value: 'club' },
               { readonly name: 'festival'; readonly value: 'festival' },
-              { readonly name: 'privat'; readonly value: 'privat' },
+              { readonly name: 'private'; readonly value: 'private' },
               { readonly name: 'support'; readonly value: 'support' },
               { readonly name: 'headliner'; readonly value: 'headliner' },
             ];
@@ -3515,9 +3518,9 @@ type ContractBase = Omit<
           readonly InvoiceStatus: {
             readonly codecId: 'sqlite/text@1';
             readonly members: readonly [
-              { readonly name: 'offen'; readonly value: 'offen' },
-              { readonly name: 'gestellt'; readonly value: 'gestellt' },
-              { readonly name: 'bezahlt'; readonly value: 'bezahlt' },
+              { readonly name: 'open'; readonly value: 'open' },
+              { readonly name: 'invoiced'; readonly value: 'invoiced' },
+              { readonly name: 'paid'; readonly value: 'paid' },
             ];
           };
           readonly Role: {
@@ -3531,65 +3534,65 @@ type ContractBase = Omit<
           readonly TimetableKind: {
             readonly codecId: 'sqlite/text@1';
             readonly members: readonly [
-              { readonly name: 'abfahrt'; readonly value: 'abfahrt' },
+              { readonly name: 'departure'; readonly value: 'departure' },
               { readonly name: 'getin'; readonly value: 'getin' },
-              { readonly name: 'aufbau'; readonly value: 'aufbau' },
+              { readonly name: 'setup'; readonly value: 'setup' },
               { readonly name: 'soundcheck'; readonly value: 'soundcheck' },
-              { readonly name: 'einlass'; readonly value: 'einlass' },
+              { readonly name: 'doors'; readonly value: 'doors' },
               { readonly name: 'support'; readonly value: 'support' },
               { readonly name: 'show'; readonly value: 'show' },
-              { readonly name: 'umbau'; readonly value: 'umbau' },
+              { readonly name: 'changeover'; readonly value: 'changeover' },
               { readonly name: 'curfew'; readonly value: 'curfew' },
-              { readonly name: 'abbau'; readonly value: 'abbau' },
-              { readonly name: 'sonstiges'; readonly value: 'sonstiges' },
+              { readonly name: 'teardown'; readonly value: 'teardown' },
+              { readonly name: 'other'; readonly value: 'other' },
             ];
           };
         };
         readonly enumMemberTypes?: {
           readonly AccommodationType: readonly [
-            { readonly name: 'keine'; readonly value: 'keine' },
+            { readonly name: 'none'; readonly value: 'none' },
             { readonly name: 'hotel'; readonly value: 'hotel' },
-            { readonly name: 'pension'; readonly value: 'pension' },
-            { readonly name: 'privat'; readonly value: 'privat' },
-            { readonly name: 'veranstalter'; readonly value: 'veranstalter' },
+            { readonly name: 'guesthouse'; readonly value: 'guesthouse' },
+            { readonly name: 'private'; readonly value: 'private' },
+            { readonly name: 'promoter'; readonly value: 'promoter' },
           ];
           readonly BacklineProvider: readonly [
-            { readonly name: 'unklar'; readonly value: 'unklar' },
+            { readonly name: 'unclear'; readonly value: 'unclear' },
             { readonly name: 'venue'; readonly value: 'venue' },
-            { readonly name: 'wir'; readonly value: 'wir' },
+            { readonly name: 'band'; readonly value: 'band' },
             { readonly name: 'support'; readonly value: 'support' },
           ];
           readonly DealType: readonly [
-            { readonly name: 'festgage'; readonly value: 'festgage' },
-            { readonly name: 'tuerdeal'; readonly value: 'tuerdeal' },
+            { readonly name: 'fixedFee'; readonly value: 'fixedFee' },
+            { readonly name: 'doorDeal'; readonly value: 'doorDeal' },
             { readonly name: 'versus'; readonly value: 'versus' },
-            { readonly name: 'saalmiete'; readonly value: 'saalmiete' },
-            { readonly name: 'hut'; readonly value: 'hut' },
-            { readonly name: 'unbezahlt'; readonly value: 'unbezahlt' },
+            { readonly name: 'venueRental'; readonly value: 'venueRental' },
+            { readonly name: 'donation'; readonly value: 'donation' },
+            { readonly name: 'unpaid'; readonly value: 'unpaid' },
           ];
           readonly FuelType: readonly [
-            { readonly name: 'benzin'; readonly value: 'benzin' },
+            { readonly name: 'petrol'; readonly value: 'petrol' },
             { readonly name: 'diesel'; readonly value: 'diesel' },
           ];
           readonly GigStatus: readonly [
-            { readonly name: 'anfrage'; readonly value: 'anfrage' },
+            { readonly name: 'inquiry'; readonly value: 'inquiry' },
             { readonly name: 'option'; readonly value: 'option' },
-            { readonly name: 'bestaetigt'; readonly value: 'bestaetigt' },
-            { readonly name: 'vertrag'; readonly value: 'vertrag' },
-            { readonly name: 'gespielt'; readonly value: 'gespielt' },
-            { readonly name: 'abgesagt'; readonly value: 'abgesagt' },
+            { readonly name: 'confirmed'; readonly value: 'confirmed' },
+            { readonly name: 'contracted'; readonly value: 'contracted' },
+            { readonly name: 'played'; readonly value: 'played' },
+            { readonly name: 'cancelled'; readonly value: 'cancelled' },
           ];
           readonly GigType: readonly [
             { readonly name: 'club'; readonly value: 'club' },
             { readonly name: 'festival'; readonly value: 'festival' },
-            { readonly name: 'privat'; readonly value: 'privat' },
+            { readonly name: 'private'; readonly value: 'private' },
             { readonly name: 'support'; readonly value: 'support' },
             { readonly name: 'headliner'; readonly value: 'headliner' },
           ];
           readonly InvoiceStatus: readonly [
-            { readonly name: 'offen'; readonly value: 'offen' },
-            { readonly name: 'gestellt'; readonly value: 'gestellt' },
-            { readonly name: 'bezahlt'; readonly value: 'bezahlt' },
+            { readonly name: 'open'; readonly value: 'open' },
+            { readonly name: 'invoiced'; readonly value: 'invoiced' },
+            { readonly name: 'paid'; readonly value: 'paid' },
           ];
           readonly Role: readonly [
             { readonly name: 'admin'; readonly value: 'admin' },
@@ -3597,17 +3600,17 @@ type ContractBase = Omit<
             { readonly name: 'viewer'; readonly value: 'viewer' },
           ];
           readonly TimetableKind: readonly [
-            { readonly name: 'abfahrt'; readonly value: 'abfahrt' },
+            { readonly name: 'departure'; readonly value: 'departure' },
             { readonly name: 'getin'; readonly value: 'getin' },
-            { readonly name: 'aufbau'; readonly value: 'aufbau' },
+            { readonly name: 'setup'; readonly value: 'setup' },
             { readonly name: 'soundcheck'; readonly value: 'soundcheck' },
-            { readonly name: 'einlass'; readonly value: 'einlass' },
+            { readonly name: 'doors'; readonly value: 'doors' },
             { readonly name: 'support'; readonly value: 'support' },
             { readonly name: 'show'; readonly value: 'show' },
-            { readonly name: 'umbau'; readonly value: 'umbau' },
+            { readonly name: 'changeover'; readonly value: 'changeover' },
             { readonly name: 'curfew'; readonly value: 'curfew' },
-            { readonly name: 'abbau'; readonly value: 'abbau' },
-            { readonly name: 'sonstiges'; readonly value: 'sonstiges' },
+            { readonly name: 'teardown'; readonly value: 'teardown' },
+            { readonly name: 'other'; readonly value: 'other' },
           ];
         };
       };

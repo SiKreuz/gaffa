@@ -2,75 +2,75 @@
 
 enum GigStatus {
   @@type("sqlite/text@1")
-  anfrage    = "anfrage"
+  inquiry    = "inquiry"
   option     = "option"
-  bestaetigt = "bestaetigt"
-  vertrag    = "vertrag"
-  gespielt   = "gespielt"
-  abgesagt   = "abgesagt"
+  confirmed  = "confirmed"
+  contracted = "contracted"
+  played     = "played"
+  cancelled  = "cancelled"
 }
 
 enum GigType {
   @@type("sqlite/text@1")
   club      = "club"
   festival  = "festival"
-  privat    = "privat"
+  private   = "private"
   support   = "support"
   headliner = "headliner"
 }
 
 enum DealType {
   @@type("sqlite/text@1")
-  festgage  = "festgage"
-  tuerdeal  = "tuerdeal"
+  fixedFee  = "fixedFee"
+  doorDeal  = "doorDeal"
   versus    = "versus"
-  saalmiete = "saalmiete"
-  hut       = "hut"
-  unbezahlt = "unbezahlt"
+  venueRental = "venueRental"
+  donation  = "donation"
+  unpaid    = "unpaid"
 }
 
 enum InvoiceStatus {
   @@type("sqlite/text@1")
-  offen    = "offen"
-  gestellt = "gestellt"
-  bezahlt  = "bezahlt"
+  open     = "open"
+  invoiced = "invoiced"
+  paid     = "paid"
 }
 
 enum AccommodationType {
   @@type("sqlite/text@1")
-  keine       = "keine"
-  hotel       = "hotel"
-  pension     = "pension"
-  privat      = "privat"
-  veranstalter = "veranstalter"
+  none         = "none"
+  hotel        = "hotel"
+  guesthouse   = "guesthouse"
+  private      = "private"
+  promoter     = "promoter"
 }
 
 enum TimetableKind {
   @@type("sqlite/text@1")
-  abfahrt    = "abfahrt"
+  departure  = "departure"
   getin      = "getin"
-  aufbau     = "aufbau"
+  setup      = "setup"
   soundcheck = "soundcheck"
-  einlass    = "einlass"
+  doors      = "doors"
   support    = "support"
   show       = "show"
-  umbau      = "umbau"
+  changeover = "changeover"
   curfew     = "curfew"
-  abbau      = "abbau"
-  sonstiges  = "sonstiges"
+  teardown   = "teardown"
+  other      = "other"
 }
 
 enum BacklineProvider {
   @@type("sqlite/text@1")
-  unklar  = "unklar"
+  unclear = "unclear"
   venue   = "venue"
-  wir     = "wir"
+  band    = "band"
   support = "support"
 }
 
 enum FuelType {
   @@type("sqlite/text@1")
-  benzin = "benzin"
+  petrol = "petrol"
   diesel = "diesel"
 }
 
@@ -173,7 +173,7 @@ model Gig {
   id                 String            @id
   title              String
   date               String
-  status             GigStatus         @default(anfrage)
+  status             GigStatus         @default(inquiry)
   type               GigType           @default(club)
   venueId            String?           @map("venue_id")
   venue              Venue?            @relation(fields: [venueId], references: [id], onDelete: SetNull)
@@ -183,7 +183,7 @@ model Gig {
   soundEngineer      SoundEngineer?    @relation(fields: [soundEngineerId], references: [id], onDelete: SetNull)
   houseEngineer      Int               @default(0) @map("house_engineer")
   notes              String            @default("")
-  dealType           DealType          @default(festgage) @map("deal_type")
+  dealType           DealType          @default(fixedFee) @map("deal_type")
   fee                Float?
   doorPercent        Float?            @map("door_percent")
   costs              Float?
@@ -192,7 +192,7 @@ model Gig {
   ticketPresale      Float?            @map("ticket_presale")
   ticketDoor         Float?            @map("ticket_door")
   expectedAttendance Int?              @map("expected_attendance")
-  invoiceStatus      InvoiceStatus     @default(offen) @map("invoice_status")
+  invoiceStatus      InvoiceStatus     @default(open)   @map("invoice_status")
   gemaReported       Int               @default(0) @map("gema_reported")
   dealNotes          String            @default("") @map("deal_notes")
   distanceKm         Float?            @map("distance_km")
@@ -211,7 +211,7 @@ model Gig {
   drinks             String            @default("")
   buyout             Float?
   hospitalityNotes   String            @default("") @map("hospitality_notes")
-  accommodationType  AccommodationType @default(keine) @map("accommodation_type")
+  accommodationType  AccommodationType @default(none)  @map("accommodation_type")
   accommodationName  String            @default("") @map("accommodation_name")
   accommodationAddress String          @default("") @map("accommodation_address")
   accommodationLink  String            @default("") @map("accommodation_link")
@@ -284,7 +284,7 @@ model BacklineItem {
   gig      Gig              @relation(fields: [gigId], references: [id], onDelete: Cascade)
   position Int
   name     String
-  provider BacklineProvider @default(unklar)
+  provider BacklineProvider @default(unclear)
   note     String           @default("")
 
   @@index([gigId])

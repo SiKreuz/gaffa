@@ -21,7 +21,7 @@
     timetable.find((row) => row.kind === kind && row.start !== "");
 
   const cells = $derived.by(() => {
-    const departure = entry("abfahrt");
+    const departure = entry("departure");
     const getIn = entry("getin");
     const show = entry("show");
     return [

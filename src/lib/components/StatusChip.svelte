@@ -9,7 +9,7 @@
 
 <span class="inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap">
   <StatusDot {status} />
-  {#if status === "abgesagt"}
+  {#if status === "cancelled"}
     <del class="text-muted">{gigStatuses[status]}</del>
   {:else}
     {gigStatuses[status]}

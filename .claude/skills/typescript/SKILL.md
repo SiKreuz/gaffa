@@ -20,7 +20,7 @@ The must-follow rules are injected from `.claude/rules/typescript.md`; this skil
   - a DTO type from its Zod DTO schema;
   - a row type from the Prisma contract;
   - an enum union from `keyof typeof labels` or the contract (the `architecture` skill has the table).
-- Enum keys are the German DB values (`bestaetigt`, `benzin`). Labels for display come from `src/lib/labels.ts`.
+- Enum keys are the English DB values (`confirmed`, `petrol`). The German labels for display come from `src/lib/labels.ts`.
 - Money is `number` in euros, and so are distances (km) and durations (minutes). Name the unit in the field when it isn't obvious: `durationMin`, `returnKm`.
 
 ## Zod

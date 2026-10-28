@@ -17,7 +17,7 @@ const date = faker.date.future().toISOString().slice(0, 10);
 
 describe("newGigInputSchema", () => {
   test("needs a venue or a title", () => {
-    const result = parseForm(newGigInputSchema, formData({ date, status: "anfrage" }));
+    const result = parseForm(newGigInputSchema, formData({ date, status: "inquiry" }));
 
     expect(result).toMatchObject({
       success: false,
@@ -26,12 +26,12 @@ describe("newGigInputSchema", () => {
   });
 
   test("reports only the date when the date is invalid", () => {
-    const result = parseForm(newGigInputSchema, formData({ date: "", status: "anfrage" }));
+    const result = parseForm(newGigInputSchema, formData({ date: "", status: "inquiry" }));
 
     expect(result).toStrictEqual({
       success: false,
       errors: { date: "Bitte ein Datum angeben" },
-      values: { date: "", status: "anfrage" },
+      values: { date: "", status: "inquiry" },
     });
   });
 
@@ -157,8 +157,8 @@ describe("lineupInputSchema", () => {
 
 describe("statusFilter", () => {
   test.for([
-    { param: "bestaetigt", expected: "bestaetigt" },
-    { param: "abgesagt", expected: "abgesagt" },
+    { param: "confirmed", expected: "confirmed" },
+    { param: "cancelled", expected: "cancelled" },
     { param: null, expected: null },
     { param: "", expected: null },
     { param: "unknown", expected: null },

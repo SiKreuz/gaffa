@@ -132,7 +132,7 @@
           >
         {/if}
         <a
-          href={resolve("/gigs/[id]/tagesplan", { id: gig.id })}
+          href={resolve("/gigs/[id]/daysheet", { id: gig.id })}
           class="btn h-9 bg-surface-2 px-3 hover:bg-border"
           aria-label="Tagesplan"
         >

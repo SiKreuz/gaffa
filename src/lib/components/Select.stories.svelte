@@ -15,12 +15,12 @@
   asChild
   play={async ({ canvas, userEvent }) => {
     const select = canvas.getByRole("combobox", { name: "Deal" });
-    await expect(select).toHaveValue("festgage");
-    await userEvent.selectOptions(select, dealTypes.tuerdeal);
-    await expect(select).toHaveValue("tuerdeal");
+    await expect(select).toHaveValue("fixedFee");
+    await userEvent.selectOptions(select, dealTypes.doorDeal);
+    await expect(select).toHaveValue("doorDeal");
   }}
 >
   <Field id="dealType" label="Deal">
-    <Select id="dealType" options={dealTypes} value="festgage" />
+    <Select id="dealType" options={dealTypes} value="fixedFee" />
   </Field>
 </Story>

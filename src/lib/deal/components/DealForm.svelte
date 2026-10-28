@@ -65,17 +65,17 @@
 
   const feeLabels: Partial<Record<DealType, string>> = {
     versus: "Garantie (€)",
-    hut: "Erwartet im Hut (€)",
+    donation: "Erwartet im Hut (€)",
   };
   const feeLabel = $derived(feeLabels[dealType] ?? "Gage (€)");
 
   const descriptions: Record<DealType, string> = {
-    festgage: "Fester Betrag, unabhängig vom Ticketverkauf.",
-    tuerdeal: "Wir bekommen einen Prozentsatz der Ticketeinnahmen, ggf. nach Abzug der Kosten.",
+    fixedFee: "Fester Betrag, unabhängig vom Ticketverkauf.",
+    doorDeal: "Wir bekommen einen Prozentsatz der Ticketeinnahmen, ggf. nach Abzug der Kosten.",
     versus: "Garantie oder Prozent der Tür – je nachdem, was höher ist.",
-    saalmiete: "Wir zahlen Miete und behalten dafür alle Ticketeinnahmen.",
-    hut: "Keine feste Gage, Einnahmen über Hut oder Spenden.",
-    unbezahlt: "Kein Geld – z. B. Promo- oder Benefiz-Gig.",
+    venueRental: "Wir zahlen Miete und behalten dafür alle Ticketeinnahmen.",
+    donation: "Keine feste Gage, Einnahmen über Hut oder Spenden.",
+    unpaid: "Kein Geld – z. B. Promo- oder Benefiz-Gig.",
   };
 
   type PresaleLinkInput = Omit<PresaleLink, "id">;

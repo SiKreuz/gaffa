@@ -154,7 +154,7 @@
   </SectionCard>
 
   <SectionCard
-    id="autos"
+    id="cars"
     title="Autos"
     icon={CarIcon}
     description="Pro Gig wählst du aus, welche Autos fahren."
@@ -214,7 +214,7 @@
   </SectionCard>
 
   <SectionCard
-    id="tontechnik"
+    id="sound-engineers"
     title="Tontechniker"
     icon={Headphones}
     description="Pro Gig wählst du aus, wer mischt."

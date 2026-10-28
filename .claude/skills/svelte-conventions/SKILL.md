@@ -37,7 +37,7 @@ The must-follow rules are injected from `.claude/rules/svelte.md`; this skill ho
 
 A `.svelte` file renders and wires events. Rules (fallbacks, totals, which fields a deal type uses, open items, tour legs) are pure functions in `<domain>.ts` with unit tests, called from `$derived`.
 
-- ❌ `const prices = $derived({ benzin: gig.petrolPrice ?? settings.petrolPrice, … })`, copied into three components.
+- ❌ `const prices = $derived({ petrol: gig.petrolPrice ?? settings.petrolPrice, … })`, copied into three components.
 - ✅ `const prices = $derived(effectiveTravelSettings(travel, settings))`.
 
 ## $effect is a last resort

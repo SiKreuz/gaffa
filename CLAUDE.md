@@ -2,7 +2,7 @@
 
 Gig planner for the band. Each gig holds everything around it: venue, contacts, timetable (with fixed times such as get-in), support acts, tech/backline, deal & tickets with a live income estimate, travel cost (route via Nominatim + OSRM, also across tours of several gigs), hospitality and accommodation. Band members log in through Pocket ID (OIDC, deployed separately); Pocket ID decides who may use the app at all.
 
-The UI is German (hardcoded strings, labels in `src/lib/labels.ts`). Code, identifiers and commits are English.
+Only visible text is German (hardcoded strings, labels in `src/lib/labels.ts`). Everything else is English: code, identifiers, routes, query params, element ids, enum and database values, and commits.
 
 This file holds what applies everywhere. Area rules live in `.claude/rules/` (injected by path) and the detail in `.claude/skills/`. A PreToolUse hook blocks editing a file until the skills whose `paths` cover it are loaded.
 
@@ -68,7 +68,7 @@ There are no `package.json` scripts; tasks live in `vite.config.ts` under `run.t
 - Redirects and internal links go through `resolve()` from `$app/paths`; external links use `OutboundLink`.
 - Environment variables are declared in `src/env.ts` (`defineEnvVars`) and read through `$app/env/private` in `src/lib/server/config.ts`.
 - Auth: `hooks.server.ts` validates the session cookie and sets `locals.user`. Every route except `/login`, `/auth/callback` and `/healthz` requires a session. Sessions live in SQLite and store only the SHA-256 hash of the token. The OIDC flow (`openid-client`) is wrapped in `src/lib/server/oidc.ts`. Pocket ID is hosted separately and is not part of this repo, not even for development.
-- Roles (`admin`, `editor`, `viewer`) live in the app, not in Pocket ID. `requiredAction` in `src/lib/user/permissions.ts` decides centrally in the hook which request needs which permission (every non-GET needs `edit`, `/benutzer` needs `manageUsers`). Components hide editing UI with `allowed()` from `src/lib/user/access.svelte.ts`. New users start as `viewer`; `ADMIN_EMAIL` becomes `admin` on login.
+- Roles (`admin`, `editor`, `viewer`) live in the app, not in Pocket ID. `requiredAction` in `src/lib/user/permissions.ts` decides centrally in the hook which request needs which permission (every non-GET needs `edit`, `/users` needs `manageUsers`). Components hide editing UI with `allowed()` from `src/lib/user/access.svelte.ts`. New users start as `viewer`; `ADMIN_EMAIL` becomes `admin` on login.
 - Database: the file is put into WAL mode once at startup. Prisma's SQLite driver opens a connection per transaction with `foreign_keys=ON` and `busy_timeout=5000`, so all writes go through `transaction()` in `src/lib/server/db.ts`, which queues them. Multi-row deletes need `deleteAll()`; `delete()` removes a single row.
 
 ## Domain rules

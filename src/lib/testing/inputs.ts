@@ -1,7 +1,7 @@
 import type { DealTerms } from "#lib/deal/deal.js";
 
 export const buildDealTerms = (overrides: Partial<DealTerms> = {}): DealTerms => ({
-  dealType: "festgage",
+  dealType: "fixedFee",
   fee: null,
   doorPercent: null,
   costs: null,

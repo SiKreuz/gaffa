@@ -12,7 +12,7 @@ import type { GigBasics } from "./gig.types";
 export const defaultTimetable: TimetableEntryInput[] = [
   { kind: "getin", start: "", end: "", label: "", fixed: true },
   { kind: "soundcheck", start: "", end: "", label: "", fixed: false },
-  { kind: "einlass", start: "", end: "", label: "", fixed: false },
+  { kind: "doors", start: "", end: "", label: "", fixed: false },
   { kind: "show", start: "", end: "", label: "", fixed: false },
 ];
 
@@ -25,11 +25,9 @@ type OpenItemsGig = {
 
 export function openItems(gig: OpenItemsGig, today: string): string[] {
   const invoiceDue =
-    gig.basics.date < today &&
-    gig.deal.invoiceStatus === "offen" &&
-    gig.deal.dealType !== "unbezahlt";
+    gig.basics.date < today && gig.deal.invoiceStatus === "open" && gig.deal.dealType !== "unpaid";
   return [
-    gig.tech.backline.some((item) => item.provider === "unklar") && "Backline klären",
+    gig.tech.backline.some((item) => item.provider === "unclear") && "Backline klären",
     !gig.tech.riderSent && "Tech Rider schicken",
     gig.venue === null && "Venue fehlt",
     invoiceDue && "Rechnung stellen",
@@ -48,7 +46,7 @@ export function gigOverview<T extends ListedGig>(
   return {
     upcoming,
     past: visible.filter((gig) => gig.date < today).toReversed(),
-    next: upcoming.find((gig) => gig.status !== "abgesagt"),
+    next: upcoming.find((gig) => gig.status !== "cancelled"),
   };
 }
 
@@ -104,11 +102,11 @@ export function monthGroups<T extends GroupedGig>(gigs: readonly T[]) {
 export function statusCounts(gigs: readonly { status: GigStatus }[]): Record<GigStatus, number> {
   const count = (status: GigStatus) => gigs.filter((gig) => gig.status === status).length;
   return {
-    anfrage: count("anfrage"),
+    inquiry: count("inquiry"),
     option: count("option"),
-    bestaetigt: count("bestaetigt"),
-    vertrag: count("vertrag"),
-    gespielt: count("gespielt"),
-    abgesagt: count("abgesagt"),
+    confirmed: count("confirmed"),
+    contracted: count("contracted"),
+    played: count("played"),
+    cancelled: count("cancelled"),
   };
 }

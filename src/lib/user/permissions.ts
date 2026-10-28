@@ -13,7 +13,7 @@ export function can(role: Role | undefined, action: Action): boolean {
 }
 
 export function requiredAction(method: string, path: string): Action | null {
-  if (path === "/benutzer" || path.startsWith("/benutzer/")) return "manageUsers";
+  if (path === "/users" || path.startsWith("/users/")) return "manageUsers";
   if (path === "/gigs/new") return "edit";
   if (method === "GET" || method === "HEAD" || path === "/login") return null;
   return "edit";

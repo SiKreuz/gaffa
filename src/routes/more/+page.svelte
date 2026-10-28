@@ -10,7 +10,7 @@
   let { data } = $props();
 
   const settings = { href: resolve("/settings"), label: "Einstellungen", icon: SlidersHorizontal };
-  const admin = { href: resolve("/benutzer"), label: "Benutzer", icon: UserCog };
+  const admin = { href: resolve("/users"), label: "Benutzer", icon: UserCog };
 </script>
 
 <svelte:head>
@@ -33,8 +33,8 @@
     </section>
   {/if}
 
-  <section aria-labelledby="darstellung" class="flex flex-col gap-2">
-    <h2 id="darstellung" class="px-1 text-xs font-semibold tracking-wider text-muted uppercase">
+  <section aria-labelledby="appearance" class="flex flex-col gap-2">
+    <h2 id="appearance" class="px-1 text-xs font-semibold tracking-wider text-muted uppercase">
       Darstellung
     </h2>
     <ThemeToggle />

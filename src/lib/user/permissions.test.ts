@@ -23,9 +23,9 @@ describe("requiredAction", () => {
     ["POST", "/gigs/123", "edit"],
     ["POST", "/settings", "edit"],
     ["POST", "/login", null],
-    ["GET", "/benutzer", "manageUsers"],
-    ["POST", "/benutzer", "manageUsers"],
-    ["GET", "/benutzerdefiniert", null],
+    ["GET", "/users", "manageUsers"],
+    ["POST", "/users", "manageUsers"],
+    ["GET", "/usersdefiniert", null],
     ["GET", "/gigs/new", "edit"],
   ] as const)("%s %s needs %s", ([method, path, expected]) => {
     expect(requiredAction(method, path)).toBe(expected);

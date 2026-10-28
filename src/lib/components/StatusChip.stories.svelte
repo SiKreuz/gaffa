@@ -19,7 +19,7 @@
     for (const label of Object.values(gigStatuses)) {
       await expect(canvas.getByText(label)).toBeVisible();
     }
-    await expect(canvas.getByText(gigStatuses.abgesagt).closest("del")).not.toBeNull();
+    await expect(canvas.getByText(gigStatuses.cancelled).closest("del")).not.toBeNull();
   }}
 >
   <div class="flex flex-wrap gap-4">

@@ -6,7 +6,7 @@
 
   import StatusFilter from "./StatusFilter.svelte";
 
-  const counts = { anfrage: 1, option: 2, bestaetigt: 3, vertrag: 0, gespielt: 4, abgesagt: 1 };
+  const counts = { inquiry: 1, option: 2, confirmed: 3, contracted: 0, played: 4, cancelled: 1 };
 
   const { Story } = defineMeta({
     title: "Gig/StatusFilter",
@@ -24,7 +24,7 @@
     await expect(canvas.getByRole("link", { name: "Alle 11" })).toHaveAttribute("href", "/?past=1");
     await expect(canvas.getByRole("link", { name: "Vertrag 0" })).toHaveAttribute(
       "href",
-      "/?past=1&status=vertrag",
+      "/?past=1&status=contracted",
     );
   }}
 />

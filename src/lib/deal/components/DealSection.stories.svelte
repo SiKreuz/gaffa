@@ -10,7 +10,7 @@
 
   const link = buildPresaleLink({ label: "Eventim" });
   const filled = buildGigDeal({
-    dealType: "festgage",
+    dealType: "fixedFee",
     fee: 800,
     ticketPresale: 15,
     deposit: 200,
@@ -59,7 +59,7 @@
   name="DoorDeal"
   args={{ editing: true }}
   play={async ({ canvas, userEvent }) => {
-    await userEvent.selectOptions(canvas.getByRole("combobox", { name: "Deal" }), "tuerdeal");
+    await userEvent.selectOptions(canvas.getByRole("combobox", { name: "Deal" }), "doorDeal");
     await expect(canvas.queryByRole("textbox", { name: "Gage (€)" })).toBeNull();
     await userEvent.type(canvas.getByRole("textbox", { name: "Anteil Tür (%)" }), "70");
     await userEvent.type(canvas.getByRole("textbox", { name: "Ticket VVK (€)" }), "12,5");

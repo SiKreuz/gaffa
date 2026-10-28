@@ -9,7 +9,7 @@
 
   let { gig }: { gig: GigSummary } = $props();
 
-  const cancelled = $derived(gig.status === "abgesagt");
+  const cancelled = $derived(gig.status === "cancelled");
   const venue = $derived(
     gig.venue ? [gig.venue.name, gig.venue.city].filter(Boolean).join(", ") : "",
   );

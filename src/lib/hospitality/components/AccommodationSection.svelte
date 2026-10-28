@@ -78,7 +78,7 @@
         <Select
           id="accommodationType"
           options={accommodationTypes}
-          value={accommodation.accommodationType === "keine"
+          value={accommodation.accommodationType === "none"
             ? "hotel"
             : accommodation.accommodationType}
         />

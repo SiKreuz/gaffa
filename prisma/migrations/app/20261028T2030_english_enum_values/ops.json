@@ -1,0 +1,392 @@
+[
+  {
+    "id": "recreateTable.backline_items",
+    "label": "Recreate table backline_items",
+    "summary": "Recreates table backline_items to apply schema changes: database/backline_items/column:provider/default",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "backline_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"backline_items\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "backline_items"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"backline_items\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_backline_items\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_backline_items"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_backline_items\""
+        }
+      },
+      {
+        "description": "ensure table \"backline_items\" has exactly the columns the rebuild copies or leaves out (gig_id, id, name, note, position, provider)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('backline_items')) = 6 AND (SELECT COUNT(*) FROM pragma_table_info('backline_items') WHERE name IN ('gig_id', 'id', 'name', 'note', 'position', 'provider')) = 6"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_backline_items\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_backline_items\" (\n  \"gig_id\" TEXT NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"name\" TEXT NOT NULL,\n  \"note\" TEXT DEFAULT '' NOT NULL,\n  \"position\" INTEGER NOT NULL,\n  \"provider\" TEXT DEFAULT 'unclear' NOT NULL,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"gig_id\") REFERENCES \"gigs\" (\"id\") ON DELETE CASCADE\n)"
+      },
+      {
+        "description": "copy data from \"backline_items\" to \"_prisma_new_backline_items\"",
+        "sql": "INSERT INTO \"_prisma_new_backline_items\" (\"gig_id\", \"id\", \"name\", \"note\", \"position\", \"provider\") SELECT \"gig_id\", \"id\", \"name\", \"note\", \"position\", \"provider\" FROM \"backline_items\""
+      },
+      {
+        "description": "drop old table \"backline_items\"",
+        "sql": "DROP TABLE \"backline_items\""
+      },
+      {
+        "description": "rename \"_prisma_new_backline_items\" to \"backline_items\"",
+        "sql": "ALTER TABLE \"_prisma_new_backline_items\" RENAME TO \"backline_items\""
+      },
+      {
+        "description": "recreate index \"backline_items_gig_id_idx_f99649af\" on \"backline_items\"",
+        "sql": "CREATE INDEX \"backline_items_gig_id_idx_f99649af\" ON \"backline_items\" (\"gig_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"backline_items\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "backline_items"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"backline_items\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_backline_items\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_backline_items"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_backline_items\""
+        }
+      },
+      {
+        "description": "verify \"backline_items\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'backline_items') = 'CREATE TABLE \"backline_items\" (\n  \"gig_id\" TEXT NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"name\" TEXT NOT NULL,\n  \"note\" TEXT DEFAULT '''' NOT NULL,\n  \"position\" INTEGER NOT NULL,\n  \"provider\" TEXT DEFAULT ''unclear'' NOT NULL,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"gig_id\") REFERENCES \"gigs\" (\"id\") ON DELETE CASCADE\n)'"
+      },
+      {
+        "description": "verify \"provider\" default on \"backline_items\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('backline_items') WHERE name = 'provider' AND dflt_value = '''unclear'''"
+      }
+    ]
+  },
+  {
+    "id": "recreateTable.gigs",
+    "label": "Recreate table gigs",
+    "summary": "Recreates table gigs to apply schema changes: database/gigs/column:accommodation_type/default; database/gigs/column:deal_type/default; database/gigs/column:invoice_status/default; database/gigs/column:status/default",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "gigs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"gigs\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "gigs"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"gigs\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_gigs\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_gigs"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_gigs\""
+        }
+      },
+      {
+        "description": "ensure table \"gigs\" has exactly the columns the rebuild copies or leaves out (accommodation_address, accommodation_link, accommodation_name, accommodation_notes, accommodation_paid, accommodation_type, beds, breakfast, buyout, catering, check_in, costs, created_at, date, deal_notes, deal_type, deposit, diesel_price, distance_km, door_percent, drinks, duration_min, expected_attendance, fee, gema_reported, hospitality_notes, house_engineer, id, input_list_sent, invoice_status, notes, people, petrol_price, rent, return_km, return_min, rider_sent, sound_engineer_id, stage_plot_sent, status, tech_notes, ticket_door, ticket_presale, title, tolls, tour_id, type, venue_id)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('gigs')) = 48 AND (SELECT COUNT(*) FROM pragma_table_info('gigs') WHERE name IN ('accommodation_address', 'accommodation_link', 'accommodation_name', 'accommodation_notes', 'accommodation_paid', 'accommodation_type', 'beds', 'breakfast', 'buyout', 'catering', 'check_in', 'costs', 'created_at', 'date', 'deal_notes', 'deal_type', 'deposit', 'diesel_price', 'distance_km', 'door_percent', 'drinks', 'duration_min', 'expected_attendance', 'fee', 'gema_reported', 'hospitality_notes', 'house_engineer', 'id', 'input_list_sent', 'invoice_status', 'notes', 'people', 'petrol_price', 'rent', 'return_km', 'return_min', 'rider_sent', 'sound_engineer_id', 'stage_plot_sent', 'status', 'tech_notes', 'ticket_door', 'ticket_presale', 'title', 'tolls', 'tour_id', 'type', 'venue_id')) = 48"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_gigs\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_gigs\" (\n  \"accommodation_address\" TEXT DEFAULT '' NOT NULL,\n  \"accommodation_link\" TEXT DEFAULT '' NOT NULL,\n  \"accommodation_name\" TEXT DEFAULT '' NOT NULL,\n  \"accommodation_notes\" TEXT DEFAULT '' NOT NULL,\n  \"accommodation_paid\" INTEGER DEFAULT 0 NOT NULL,\n  \"accommodation_type\" TEXT DEFAULT 'none' NOT NULL,\n  \"beds\" INTEGER,\n  \"breakfast\" INTEGER DEFAULT 0 NOT NULL,\n  \"buyout\" REAL,\n  \"catering\" INTEGER DEFAULT 0 NOT NULL,\n  \"check_in\" TEXT DEFAULT '' NOT NULL,\n  \"costs\" REAL,\n  \"created_at\" TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL,\n  \"date\" TEXT NOT NULL,\n  \"deal_notes\" TEXT DEFAULT '' NOT NULL,\n  \"deal_type\" TEXT DEFAULT 'fixedFee' NOT NULL,\n  \"deposit\" REAL,\n  \"diesel_price\" REAL,\n  \"distance_km\" REAL,\n  \"door_percent\" REAL,\n  \"drinks\" TEXT DEFAULT '' NOT NULL,\n  \"duration_min\" INTEGER,\n  \"expected_attendance\" INTEGER,\n  \"fee\" REAL,\n  \"gema_reported\" INTEGER DEFAULT 0 NOT NULL,\n  \"hospitality_notes\" TEXT DEFAULT '' NOT NULL,\n  \"house_engineer\" INTEGER DEFAULT 0 NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"input_list_sent\" INTEGER DEFAULT 0 NOT NULL,\n  \"invoice_status\" TEXT DEFAULT 'open' NOT NULL,\n  \"notes\" TEXT DEFAULT '' NOT NULL,\n  \"people\" INTEGER,\n  \"petrol_price\" REAL,\n  \"rent\" REAL,\n  \"return_km\" REAL,\n  \"return_min\" INTEGER,\n  \"rider_sent\" INTEGER DEFAULT 0 NOT NULL,\n  \"sound_engineer_id\" TEXT,\n  \"stage_plot_sent\" INTEGER DEFAULT 0 NOT NULL,\n  \"status\" TEXT DEFAULT 'inquiry' NOT NULL,\n  \"tech_notes\" TEXT DEFAULT '' NOT NULL,\n  \"ticket_door\" REAL,\n  \"ticket_presale\" REAL,\n  \"title\" TEXT NOT NULL,\n  \"tolls\" REAL,\n  \"tour_id\" TEXT,\n  \"type\" TEXT DEFAULT 'club' NOT NULL,\n  \"venue_id\" TEXT,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"venue_id\") REFERENCES \"venues\" (\"id\") ON DELETE SET NULL,\n  FOREIGN KEY (\"tour_id\") REFERENCES \"tours\" (\"id\") ON DELETE SET NULL,\n  FOREIGN KEY (\"sound_engineer_id\") REFERENCES \"sound_engineers\" (\"id\") ON DELETE SET NULL\n)"
+      },
+      {
+        "description": "copy data from \"gigs\" to \"_prisma_new_gigs\"",
+        "sql": "INSERT INTO \"_prisma_new_gigs\" (\"accommodation_address\", \"accommodation_link\", \"accommodation_name\", \"accommodation_notes\", \"accommodation_paid\", \"accommodation_type\", \"beds\", \"breakfast\", \"buyout\", \"catering\", \"check_in\", \"costs\", \"created_at\", \"date\", \"deal_notes\", \"deal_type\", \"deposit\", \"diesel_price\", \"distance_km\", \"door_percent\", \"drinks\", \"duration_min\", \"expected_attendance\", \"fee\", \"gema_reported\", \"hospitality_notes\", \"house_engineer\", \"id\", \"input_list_sent\", \"invoice_status\", \"notes\", \"people\", \"petrol_price\", \"rent\", \"return_km\", \"return_min\", \"rider_sent\", \"sound_engineer_id\", \"stage_plot_sent\", \"status\", \"tech_notes\", \"ticket_door\", \"ticket_presale\", \"title\", \"tolls\", \"tour_id\", \"type\", \"venue_id\") SELECT \"accommodation_address\", \"accommodation_link\", \"accommodation_name\", \"accommodation_notes\", \"accommodation_paid\", \"accommodation_type\", \"beds\", \"breakfast\", \"buyout\", \"catering\", \"check_in\", \"costs\", \"created_at\", \"date\", \"deal_notes\", \"deal_type\", \"deposit\", \"diesel_price\", \"distance_km\", \"door_percent\", \"drinks\", \"duration_min\", \"expected_attendance\", \"fee\", \"gema_reported\", \"hospitality_notes\", \"house_engineer\", \"id\", \"input_list_sent\", \"invoice_status\", \"notes\", \"people\", \"petrol_price\", \"rent\", \"return_km\", \"return_min\", \"rider_sent\", \"sound_engineer_id\", \"stage_plot_sent\", \"status\", \"tech_notes\", \"ticket_door\", \"ticket_presale\", \"title\", \"tolls\", \"tour_id\", \"type\", \"venue_id\" FROM \"gigs\""
+      },
+      {
+        "description": "drop old table \"gigs\"",
+        "sql": "DROP TABLE \"gigs\""
+      },
+      {
+        "description": "rename \"_prisma_new_gigs\" to \"gigs\"",
+        "sql": "ALTER TABLE \"_prisma_new_gigs\" RENAME TO \"gigs\""
+      },
+      {
+        "description": "recreate index \"gigs_date_idx_b4ca319c\" on \"gigs\"",
+        "sql": "CREATE INDEX \"gigs_date_idx_b4ca319c\" ON \"gigs\" (\"date\")"
+      },
+      {
+        "description": "recreate index \"gigs_sound_engineer_id_idx_19ca55aa\" on \"gigs\"",
+        "sql": "CREATE INDEX \"gigs_sound_engineer_id_idx_19ca55aa\" ON \"gigs\" (\"sound_engineer_id\")"
+      },
+      {
+        "description": "recreate index \"gigs_tour_id_idx_be575d54\" on \"gigs\"",
+        "sql": "CREATE INDEX \"gigs_tour_id_idx_be575d54\" ON \"gigs\" (\"tour_id\")"
+      },
+      {
+        "description": "recreate index \"gigs_venue_id_idx_7506cf3f\" on \"gigs\"",
+        "sql": "CREATE INDEX \"gigs_venue_id_idx_7506cf3f\" ON \"gigs\" (\"venue_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"gigs\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "gigs"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"gigs\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_gigs\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_gigs"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_gigs\""
+        }
+      },
+      {
+        "description": "verify \"gigs\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'gigs') = 'CREATE TABLE \"gigs\" (\n  \"accommodation_address\" TEXT DEFAULT '''' NOT NULL,\n  \"accommodation_link\" TEXT DEFAULT '''' NOT NULL,\n  \"accommodation_name\" TEXT DEFAULT '''' NOT NULL,\n  \"accommodation_notes\" TEXT DEFAULT '''' NOT NULL,\n  \"accommodation_paid\" INTEGER DEFAULT 0 NOT NULL,\n  \"accommodation_type\" TEXT DEFAULT ''none'' NOT NULL,\n  \"beds\" INTEGER,\n  \"breakfast\" INTEGER DEFAULT 0 NOT NULL,\n  \"buyout\" REAL,\n  \"catering\" INTEGER DEFAULT 0 NOT NULL,\n  \"check_in\" TEXT DEFAULT '''' NOT NULL,\n  \"costs\" REAL,\n  \"created_at\" TEXT DEFAULT (strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')) NOT NULL,\n  \"date\" TEXT NOT NULL,\n  \"deal_notes\" TEXT DEFAULT '''' NOT NULL,\n  \"deal_type\" TEXT DEFAULT ''fixedFee'' NOT NULL,\n  \"deposit\" REAL,\n  \"diesel_price\" REAL,\n  \"distance_km\" REAL,\n  \"door_percent\" REAL,\n  \"drinks\" TEXT DEFAULT '''' NOT NULL,\n  \"duration_min\" INTEGER,\n  \"expected_attendance\" INTEGER,\n  \"fee\" REAL,\n  \"gema_reported\" INTEGER DEFAULT 0 NOT NULL,\n  \"hospitality_notes\" TEXT DEFAULT '''' NOT NULL,\n  \"house_engineer\" INTEGER DEFAULT 0 NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"input_list_sent\" INTEGER DEFAULT 0 NOT NULL,\n  \"invoice_status\" TEXT DEFAULT ''open'' NOT NULL,\n  \"notes\" TEXT DEFAULT '''' NOT NULL,\n  \"people\" INTEGER,\n  \"petrol_price\" REAL,\n  \"rent\" REAL,\n  \"return_km\" REAL,\n  \"return_min\" INTEGER,\n  \"rider_sent\" INTEGER DEFAULT 0 NOT NULL,\n  \"sound_engineer_id\" TEXT,\n  \"stage_plot_sent\" INTEGER DEFAULT 0 NOT NULL,\n  \"status\" TEXT DEFAULT ''inquiry'' NOT NULL,\n  \"tech_notes\" TEXT DEFAULT '''' NOT NULL,\n  \"ticket_door\" REAL,\n  \"ticket_presale\" REAL,\n  \"title\" TEXT NOT NULL,\n  \"tolls\" REAL,\n  \"tour_id\" TEXT,\n  \"type\" TEXT DEFAULT ''club'' NOT NULL,\n  \"venue_id\" TEXT,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"venue_id\") REFERENCES \"venues\" (\"id\") ON DELETE SET NULL,\n  FOREIGN KEY (\"tour_id\") REFERENCES \"tours\" (\"id\") ON DELETE SET NULL,\n  FOREIGN KEY (\"sound_engineer_id\") REFERENCES \"sound_engineers\" (\"id\") ON DELETE SET NULL\n)'"
+      },
+      {
+        "description": "verify \"accommodation_type\" default on \"gigs\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('gigs') WHERE name = 'accommodation_type' AND dflt_value = '''none'''"
+      },
+      {
+        "description": "verify \"deal_type\" default on \"gigs\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('gigs') WHERE name = 'deal_type' AND dflt_value = '''fixedFee'''"
+      },
+      {
+        "description": "verify \"invoice_status\" default on \"gigs\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('gigs') WHERE name = 'invoice_status' AND dflt_value = '''open'''"
+      },
+      {
+        "description": "verify \"status\" default on \"gigs\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('gigs') WHERE name = 'status' AND dflt_value = '''inquiry'''"
+      }
+    ]
+  },
+  {
+    "id": "english-gigs-status",
+    "label": "Store gigs.status with English values",
+    "summary": "Rename the German enum values",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "gigs"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Rename the German enum values",
+        "sql": "UPDATE \"gigs\" SET \"status\" = CASE \"status\" WHEN 'anfrage' THEN 'inquiry' WHEN 'bestaetigt' THEN 'confirmed' WHEN 'vertrag' THEN 'contracted' WHEN 'gespielt' THEN 'played' WHEN 'abgesagt' THEN 'cancelled' END WHERE \"status\" IN ('anfrage', 'bestaetigt', 'vertrag', 'gespielt', 'abgesagt')"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "english-gigs-type",
+    "label": "Store gigs.type with English values",
+    "summary": "Rename the German enum values",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "gigs"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Rename the German enum values",
+        "sql": "UPDATE \"gigs\" SET \"type\" = CASE \"type\" WHEN 'privat' THEN 'private' END WHERE \"type\" IN ('privat')"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "english-gigs-deal-type",
+    "label": "Store gigs.deal_type with English values",
+    "summary": "Rename the German enum values",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "gigs"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Rename the German enum values",
+        "sql": "UPDATE \"gigs\" SET \"deal_type\" = CASE \"deal_type\" WHEN 'festgage' THEN 'fixedFee' WHEN 'tuerdeal' THEN 'doorDeal' WHEN 'saalmiete' THEN 'venueRental' WHEN 'hut' THEN 'donation' WHEN 'unbezahlt' THEN 'unpaid' END WHERE \"deal_type\" IN ('festgage', 'tuerdeal', 'saalmiete', 'hut', 'unbezahlt')"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "english-gigs-invoice-status",
+    "label": "Store gigs.invoice_status with English values",
+    "summary": "Rename the German enum values",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "gigs"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Rename the German enum values",
+        "sql": "UPDATE \"gigs\" SET \"invoice_status\" = CASE \"invoice_status\" WHEN 'offen' THEN 'open' WHEN 'gestellt' THEN 'invoiced' WHEN 'bezahlt' THEN 'paid' END WHERE \"invoice_status\" IN ('offen', 'gestellt', 'bezahlt')"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "english-gigs-accommodation-type",
+    "label": "Store gigs.accommodation_type with English values",
+    "summary": "Rename the German enum values",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "gigs"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Rename the German enum values",
+        "sql": "UPDATE \"gigs\" SET \"accommodation_type\" = CASE \"accommodation_type\" WHEN 'keine' THEN 'none' WHEN 'pension' THEN 'guesthouse' WHEN 'privat' THEN 'private' WHEN 'veranstalter' THEN 'promoter' END WHERE \"accommodation_type\" IN ('keine', 'pension', 'privat', 'veranstalter')"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "english-timetable-entries-kind",
+    "label": "Store timetable_entries.kind with English values",
+    "summary": "Rename the German enum values",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "timetable_entries"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Rename the German enum values",
+        "sql": "UPDATE \"timetable_entries\" SET \"kind\" = CASE \"kind\" WHEN 'abfahrt' THEN 'departure' WHEN 'aufbau' THEN 'setup' WHEN 'einlass' THEN 'doors' WHEN 'umbau' THEN 'changeover' WHEN 'abbau' THEN 'teardown' WHEN 'sonstiges' THEN 'other' END WHERE \"kind\" IN ('abfahrt', 'aufbau', 'einlass', 'umbau', 'abbau', 'sonstiges')"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "english-backline-items-provider",
+    "label": "Store backline_items.provider with English values",
+    "summary": "Rename the German enum values",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "backline_items"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Rename the German enum values",
+        "sql": "UPDATE \"backline_items\" SET \"provider\" = CASE \"provider\" WHEN 'unklar' THEN 'unclear' WHEN 'wir' THEN 'band' END WHERE \"provider\" IN ('unklar', 'wir')"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "english-cars-fuel",
+    "label": "Store cars.fuel with English values",
+    "summary": "Rename the German enum values",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "cars"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Rename the German enum values",
+        "sql": "UPDATE \"cars\" SET \"fuel\" = CASE \"fuel\" WHEN 'benzin' THEN 'petrol' END WHERE \"fuel\" IN ('benzin')"
+      }
+    ],
+    "postcheck": []
+  }
+]

@@ -15,7 +15,7 @@
 
   const van = buildCar({ name: "Bandbus", consumption: 8, fuel: "diesel", seats: 3 });
   const settings = buildSettings({ bandSize: 4, petrolPrice: 1.8, dieselPrice: 1.7 });
-  const prices = { benzin: 1.8, diesel: 1.7 };
+  const prices = { petrol: 1.8, diesel: 1.7 };
   const filled = buildGigDetail({
     venue: buildVenue(),
     travel: buildGigTravel({ distanceKm: 100, durationMin: 75, cars: [van] }),

@@ -135,7 +135,7 @@ export const buildGigBasics = (overrides: Partial<GigBasics> = {}): GigBasics =>
   gigBasicsSchema.parse({
     title: faker.music.songName(),
     date: faker.date.future().toISOString().slice(0, 10),
-    status: "bestaetigt",
+    status: "confirmed",
     type: "club",
     notes: "",
     venueId: null,
@@ -148,7 +148,7 @@ export const buildGigSummary = (overrides: Partial<GigSummary> = {}): GigSummary
     id: faker.string.uuid(),
     title: faker.music.songName(),
     date: faker.date.future().toISOString().slice(0, 10),
-    status: "bestaetigt",
+    status: "confirmed",
     type: "club",
     venue: { name: faker.company.name(), city: faker.location.city() },
     tour: null,
@@ -163,7 +163,7 @@ export const buildGigSummary = (overrides: Partial<GigSummary> = {}): GigSummary
 
 export const buildGigDeal = (overrides: Partial<GigDeal> = {}): GigDeal =>
   gigDealSchema.parse({
-    dealType: "festgage",
+    dealType: "fixedFee",
     fee: null,
     doorPercent: null,
     costs: null,
@@ -172,7 +172,7 @@ export const buildGigDeal = (overrides: Partial<GigDeal> = {}): GigDeal =>
     ticketPresale: null,
     ticketDoor: null,
     expectedAttendance: null,
-    invoiceStatus: "offen",
+    invoiceStatus: "open",
     gemaReported: false,
     dealNotes: "",
     presaleLinks: [],
@@ -218,7 +218,7 @@ export const buildGigAccommodation = (
   overrides: Partial<GigAccommodation> = {},
 ): GigAccommodation =>
   gigAccommodationSchema.parse({
-    accommodationType: "keine",
+    accommodationType: "none",
     accommodationName: "",
     accommodationAddress: "",
     accommodationLink: "",
@@ -277,7 +277,7 @@ export const buildTourStop = (overrides: Partial<TourStop> = {}): TourStop =>
     id: faker.string.uuid(),
     title: faker.music.songName(),
     date: faker.date.future().toISOString().slice(0, 10),
-    status: "bestaetigt",
+    status: "confirmed",
     venue: null,
     distanceKm: null,
     returnKm: null,

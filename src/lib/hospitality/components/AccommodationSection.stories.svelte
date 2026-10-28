@@ -8,7 +8,7 @@
   import AccommodationSection from "./AccommodationSection.svelte";
 
   const filled = buildGigAccommodation({
-    accommodationType: "pension",
+    accommodationType: "guesthouse",
     accommodationName: "Pension Lindenhof",
     accommodationAddress: "Lindenweg 3, Jena",
     beds: 5,

@@ -35,13 +35,13 @@ describe("gig service", () => {
       timetable: [
         { kind: "getin", start: "", end: "", label: "", fixed: true },
         { kind: "soundcheck", start: "", end: "", label: "", fixed: false },
-        { kind: "einlass", start: "", end: "", label: "", fixed: false },
+        { kind: "doors", start: "", end: "", label: "", fixed: false },
         { kind: "show", start: "", end: "", label: "", fixed: false },
       ].map((row) => withId(row)),
       lineup: [],
       contacts: [],
       deal: {
-        dealType: "festgage",
+        dealType: "fixedFee",
         fee: null,
         doorPercent: null,
         costs: null,
@@ -50,7 +50,7 @@ describe("gig service", () => {
         ticketPresale: null,
         ticketDoor: null,
         expectedAttendance: null,
-        invoiceStatus: "offen",
+        invoiceStatus: "open",
         gemaReported: false,
         dealNotes: "",
         presaleLinks: [],
@@ -74,13 +74,13 @@ describe("gig service", () => {
         inputListSent: false,
         techNotes: "",
         backline: [
-          { name: "Drumset", provider: "unklar", note: "" },
-          { name: "PA", provider: "unklar", note: "" },
+          { name: "Drumset", provider: "unclear", note: "" },
+          { name: "PA", provider: "unclear", note: "" },
         ].map((row) => withId(row)),
       },
       hospitality: { catering: false, drinks: "", buyout: null, hospitalityNotes: "" },
       accommodation: {
-        accommodationType: "keine",
+        accommodationType: "none",
         accommodationName: "",
         accommodationAddress: "",
         accommodationLink: "",
@@ -130,7 +130,7 @@ describe("gig service", () => {
   test("updates the basics and loads the venue", async ({ db, insertGig, insertVenue }) => {
     const { id } = await insertGig();
     const venue = await insertVenue();
-    const basics = buildGigBasicsInput({ venueId: venue.id, status: "bestaetigt" });
+    const basics = buildGigBasicsInput({ venueId: venue.id, status: "confirmed" });
 
     await updateBasics(db, id, basics);
     const gig = await getGig(db, id);
@@ -153,7 +153,7 @@ describe("gig service", () => {
   test("replaces the timetable in the given order", async ({ db, insertGig }) => {
     const { id } = await insertGig();
     const entries = [
-      { kind: "abfahrt", start: "14:00", end: "", label: faker.location.street(), fixed: false },
+      { kind: "departure", start: "14:00", end: "", label: faker.location.street(), fixed: false },
       { kind: "getin", start: "17:00", end: "", label: "", fixed: true },
     ] as const;
 

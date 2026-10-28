@@ -9,7 +9,7 @@
 
   const gig = buildGigSummary({ getIn: "16:00", tripKm: 459, net: 1240 });
   const onTour = buildGigSummary({ tour: { id: faker.string.uuid(), name: "Frühjahrstour" } });
-  const cancelled = buildGigSummary({ status: "abgesagt" });
+  const cancelled = buildGigSummary({ status: "cancelled" });
 
   const { Story } = defineMeta({ title: "Gig/GigRow", component: GigRow, args: { gig } });
 </script>

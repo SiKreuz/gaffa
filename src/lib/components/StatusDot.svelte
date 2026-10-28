@@ -4,12 +4,12 @@
   let { status }: { status: GigStatus } = $props();
 
   const dots: Record<GigStatus, string> = {
-    anfrage: "bg-status-neutral",
+    inquiry: "bg-status-neutral",
     option: "bg-status-option",
-    bestaetigt: "bg-status-confirmed",
-    vertrag: "bg-status-contract",
-    gespielt: "border-2 border-status-neutral",
-    abgesagt: "bg-status-cancelled",
+    confirmed: "bg-status-confirmed",
+    contracted: "bg-status-contract",
+    played: "border-2 border-status-neutral",
+    cancelled: "bg-status-cancelled",
   };
 </script>
 

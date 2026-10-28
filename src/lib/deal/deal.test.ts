@@ -24,7 +24,7 @@ describe("estimate", () => {
 
   test("pays the door percentage after costs", () => {
     const deal = terms({
-      dealType: "tuerdeal",
+      dealType: "doorDeal",
       doorPercent: 70,
       costs: 200,
       ticketPresale: 10,
@@ -35,7 +35,7 @@ describe("estimate", () => {
 
   test("never pays a negative door share", () => {
     const deal = terms({
-      dealType: "tuerdeal",
+      dealType: "doorDeal",
       doorPercent: 70,
       costs: 500,
       ticketPresale: 10,
@@ -45,7 +45,7 @@ describe("estimate", () => {
   });
 
   test("computes the attendance needed to cover travel on a door deal", () => {
-    const deal = terms({ dealType: "tuerdeal", doorPercent: 50, costs: 100, ticketPresale: 10 });
+    const deal = terms({ dealType: "doorDeal", doorPercent: 50, costs: 100, ticketPresale: 10 });
     expect(estimate(deal, 100, 4)).toMatchObject({ income: null, breakEven: 30 });
   });
 
@@ -63,7 +63,7 @@ describe("estimate", () => {
 
   test("keeps the ticket revenue minus rent and costs on a rental", () => {
     const deal = terms({
-      dealType: "saalmiete",
+      dealType: "venueRental",
       rent: 400,
       costs: 100,
       ticketPresale: 15,
@@ -73,8 +73,8 @@ describe("estimate", () => {
   });
 
   test("counts an expected hat collection as income and unpaid gigs as zero", () => {
-    expect(estimate(terms({ dealType: "hut", fee: 120 }), 20, 4)).toMatchObject({ net: 100 });
-    expect(estimate(terms({ dealType: "unbezahlt", fee: 120 }), 20, 4)).toMatchObject({
+    expect(estimate(terms({ dealType: "donation", fee: 120 }), 20, 4)).toMatchObject({ net: 100 });
+    expect(estimate(terms({ dealType: "unpaid", fee: 120 }), 20, 4)).toMatchObject({
       income: 0,
       net: -20,
     });
@@ -88,11 +88,11 @@ describe("estimate", () => {
 describe("dealFields", () => {
   test.for([
     {
-      dealType: "festgage",
+      dealType: "fixedFee",
       expected: { fee: true, percent: false, costs: false, rent: false, tickets: false },
     },
     {
-      dealType: "tuerdeal",
+      dealType: "doorDeal",
       expected: { fee: false, percent: true, costs: true, rent: false, tickets: true },
     },
     {
@@ -100,15 +100,15 @@ describe("dealFields", () => {
       expected: { fee: true, percent: true, costs: true, rent: false, tickets: true },
     },
     {
-      dealType: "saalmiete",
+      dealType: "venueRental",
       expected: { fee: false, percent: false, costs: true, rent: true, tickets: true },
     },
     {
-      dealType: "hut",
+      dealType: "donation",
       expected: { fee: true, percent: false, costs: false, rent: false, tickets: true },
     },
     {
-      dealType: "unbezahlt",
+      dealType: "unpaid",
       expected: { fee: false, percent: false, costs: false, rent: false, tickets: false },
     },
   ] as const)("lists the fields a $dealType deal uses", ({ dealType, expected }) => {

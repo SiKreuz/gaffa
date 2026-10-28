@@ -40,7 +40,7 @@ export function effectiveTravelSettings(
   return {
     people: travel.people ?? settings.bandSize,
     prices: {
-      benzin: travel.petrolPrice ?? settings.petrolPrice,
+      petrol: travel.petrolPrice ?? settings.petrolPrice,
       diesel: travel.dieselPrice ?? settings.dieselPrice,
     },
   };

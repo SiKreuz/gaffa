@@ -30,21 +30,21 @@ function doorShare(revenue: number, deal: DealTerms) {
 
 function income(deal: DealTerms, revenue: number | null): number | null {
   switch (deal.dealType) {
-    case "festgage":
-    case "hut": {
+    case "fixedFee":
+    case "donation": {
       return deal.fee;
     }
-    case "unbezahlt": {
+    case "unpaid": {
       return 0;
     }
-    case "tuerdeal": {
+    case "doorDeal": {
       return revenue === null ? null : doorShare(revenue, deal);
     }
     case "versus": {
       if (revenue === null) return deal.fee;
       return Math.max(deal.fee ?? 0, doorShare(revenue, deal));
     }
-    case "saalmiete": {
+    case "venueRental": {
       return revenue === null ? null : revenue - (deal.rent ?? 0) - (deal.costs ?? 0);
     }
   }
@@ -55,18 +55,18 @@ function breakEven(deal: DealTerms, price: number | null, travel: number): numbe
   const share = (deal.doorPercent ?? 0) / 100;
   const costs = deal.costs ?? 0;
   switch (deal.dealType) {
-    case "tuerdeal": {
+    case "doorDeal": {
       return share > 0 ? Math.ceil((costs + travel / share) / price) : null;
     }
     case "versus": {
       return share > 0 ? Math.ceil((costs + (deal.fee ?? 0) / share) / price) : null;
     }
-    case "saalmiete": {
+    case "venueRental": {
       return Math.ceil(((deal.rent ?? 0) + costs + travel) / price);
     }
-    case "festgage":
-    case "hut":
-    case "unbezahlt": {
+    case "fixedFee":
+    case "donation":
+    case "unpaid": {
       return null;
     }
   }
@@ -98,10 +98,10 @@ export type DealFields = {
 
 export function dealFields(dealType: DealType): DealFields {
   return {
-    fee: dealType === "festgage" || dealType === "versus" || dealType === "hut",
-    percent: dealType === "tuerdeal" || dealType === "versus",
-    costs: dealType === "tuerdeal" || dealType === "versus" || dealType === "saalmiete",
-    rent: dealType === "saalmiete",
-    tickets: dealType !== "festgage" && dealType !== "unbezahlt",
+    fee: dealType === "fixedFee" || dealType === "versus" || dealType === "donation",
+    percent: dealType === "doorDeal" || dealType === "versus",
+    costs: dealType === "doorDeal" || dealType === "versus" || dealType === "venueRental",
+    rent: dealType === "venueRental",
+    tickets: dealType !== "fixedFee" && dealType !== "unpaid",
   };
 }

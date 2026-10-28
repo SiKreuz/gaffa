@@ -23,7 +23,7 @@ export function hasHospitality(hospitality: GigHospitality): boolean {
 export function hasAccommodation(
   accommodation: Pick<GigAccommodation, "accommodationType">,
 ): boolean {
-  return accommodation.accommodationType !== "keine";
+  return accommodation.accommodationType !== "none";
 }
 
 const minutesOf = (time: string) => {

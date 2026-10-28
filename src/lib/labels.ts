@@ -1,67 +1,67 @@
 export const gigStatuses = {
-  anfrage: "Anfrage",
+  inquiry: "Anfrage",
   option: "Option",
-  bestaetigt: "Bestätigt",
-  vertrag: "Vertrag",
-  gespielt: "Gespielt",
-  abgesagt: "Abgesagt",
+  confirmed: "Bestätigt",
+  contracted: "Vertrag",
+  played: "Gespielt",
+  cancelled: "Abgesagt",
 } as const;
 
 export const gigTypes = {
   club: "Club",
   festival: "Festival",
-  privat: "Privat",
+  private: "Privat",
   support: "Support",
   headliner: "Headliner",
 } as const;
 
 export const dealTypes = {
-  festgage: "Festgage",
-  tuerdeal: "Türdeal",
+  fixedFee: "Festgage",
+  doorDeal: "Türdeal",
   versus: "Garantie vs. Prozent",
-  saalmiete: "Saalmiete",
-  hut: "Hut / Spende",
-  unbezahlt: "Unbezahlt",
+  venueRental: "Saalmiete",
+  donation: "Hut / Spende",
+  unpaid: "Unbezahlt",
 } as const;
 
 export const invoiceStatuses = {
-  offen: "Offen",
-  gestellt: "Gestellt",
-  bezahlt: "Bezahlt",
+  open: "Offen",
+  invoiced: "Gestellt",
+  paid: "Bezahlt",
 } as const;
 
 export const accommodationTypes = {
-  keine: "Keine",
+  none: "Keine",
   hotel: "Hotel",
-  pension: "Pension",
-  privat: "Privat / Pennplatz",
-  veranstalter: "Veranstalter stellt",
+  guesthouse: "Pension",
+  private: "Privat / Pennplatz",
+  promoter: "Veranstalter stellt",
 } as const;
 
 export const timetableKinds = {
-  abfahrt: "Abfahrt",
+  departure: "Abfahrt",
   getin: "Get-in",
-  aufbau: "Aufbau",
+  setup: "Aufbau",
   soundcheck: "Soundcheck",
-  einlass: "Einlass",
+  doors: "Einlass",
   support: "Support",
   show: "Show",
-  umbau: "Umbau",
+  changeover: "Umbau",
   curfew: "Curfew",
-  abbau: "Abbau",
-  sonstiges: "Sonstiges",
+  teardown: "Abbau",
+  other: "Sonstiges",
 } as const;
 
 export const backlineProviders = {
-  unklar: "Unklar",
+  unclear: "Unklar",
   venue: "Venue stellt",
-  wir: "Wir bringen",
+  band: "Wir bringen",
   support: "Support stellt",
 } as const;
 
 export const fuelTypes = {
   diesel: "Diesel",
-  benzin: "Benzin",
+  petrol: "Benzin",
 } as const;
 
 export const roles = {

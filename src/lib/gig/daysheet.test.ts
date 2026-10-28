@@ -53,7 +53,7 @@ describe("hasHospitality", () => {
 
 describe("hasAccommodation", () => {
   test("is empty without accommodation", () => {
-    expect(hasAccommodation({ accommodationType: "keine" })).toBe(false);
+    expect(hasAccommodation({ accommodationType: "none" })).toBe(false);
   });
 
   test("is filled with any accommodation type", () => {
@@ -115,7 +115,7 @@ describe("keyTimes", () => {
 
 describe("nextUp", () => {
   const timetable = [
-    { kind: "abfahrt" as const, start: "13:00" },
+    { kind: "departure" as const, start: "13:00" },
     { kind: "soundcheck" as const, start: "" },
     { kind: "getin" as const, start: "16:00" },
     { kind: "show" as const, start: "21:00" },
@@ -124,7 +124,7 @@ describe("nextUp", () => {
   test.for([
     { now: "14:40", kind: "getin", minutes: 80 },
     { now: "16:00", kind: "show", minutes: 300 },
-    { now: "08:00", kind: "abfahrt", minutes: 300 },
+    { now: "08:00", kind: "departure", minutes: 300 },
   ])("picks $kind at $now, $minutes minutes ahead", ({ now, kind, minutes }) => {
     const next = nextUp(timetable, now);
 

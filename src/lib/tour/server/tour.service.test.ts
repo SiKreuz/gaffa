@@ -41,7 +41,7 @@ describe("tours", () => {
     const tourInput = buildTourInput();
     const tour = await createTour(db, tourInput);
     const venue = await insertVenue();
-    const later = await insertGig({ date: "2026-11-03", status: "vertrag" });
+    const later = await insertGig({ date: "2026-11-03", status: "contracted" });
     const earlier = await insertGig({ date: "2026-11-01", venueId: venue.id });
     const { id: laterId, ...laterBasics } = later;
     const { id: earlierId, ...earlierBasics } = earlier;
@@ -62,7 +62,7 @@ describe("tours", () => {
           id: earlier.id,
           title: earlier.title,
           date: "2026-11-01",
-          status: "anfrage",
+          status: "inquiry",
           venue: { id: venue.id, name: venue.name, city: venue.city, capacity: venue.capacity },
           distanceKm: null,
           returnKm: null,
@@ -75,7 +75,7 @@ describe("tours", () => {
           id: later.id,
           title: later.title,
           date: "2026-11-03",
-          status: "vertrag",
+          status: "contracted",
           venue: null,
           distanceKm: travel.distanceKm,
           returnKm: travel.returnKm,

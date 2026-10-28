@@ -13,11 +13,11 @@ describe("dealInputSchema", () => {
     const result = parseForm(
       dealInputSchema,
       formData({
-        dealType: "tuerdeal",
+        dealType: "doorDeal",
         doorPercent: "70",
         ticketPresale: "12,50",
         fee: "",
-        invoiceStatus: "offen",
+        invoiceStatus: "open",
         gemaReported: "on",
         presaleLinks: JSON.stringify([link]),
       }),
@@ -38,7 +38,7 @@ describe("dealInputSchema", () => {
   test("treats a missing GEMA checkbox as not reported", () => {
     const result = parseForm(
       dealInputSchema,
-      formData({ dealType: "festgage", invoiceStatus: "offen" }),
+      formData({ dealType: "fixedFee", invoiceStatus: "open" }),
     );
 
     expect(result).toMatchObject({ success: true, data: { gemaReported: false } });
@@ -47,7 +47,7 @@ describe("dealInputSchema", () => {
   test("rejects invalid numbers and percentages", () => {
     const result = parseForm(
       dealInputSchema,
-      formData({ dealType: "tuerdeal", doorPercent: "120", fee: "abc", invoiceStatus: "offen" }),
+      formData({ dealType: "doorDeal", doorPercent: "120", fee: "abc", invoiceStatus: "open" }),
     );
 
     expect(result).toMatchObject({
@@ -60,8 +60,8 @@ describe("dealInputSchema", () => {
     const result = parseForm(
       dealInputSchema,
       formData({
-        dealType: "festgage",
-        invoiceStatus: "offen",
+        dealType: "fixedFee",
+        invoiceStatus: "open",
         presaleLinks: '[{"label":"","url":"kein link"}]',
       }),
     );

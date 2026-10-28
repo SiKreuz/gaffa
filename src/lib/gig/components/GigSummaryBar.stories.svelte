@@ -7,7 +7,7 @@
   import GigSummaryBar from "./GigSummaryBar.svelte";
 
   const timetable = [
-    buildTimetableEntry({ kind: "abfahrt", start: "13:00", fixed: false }),
+    buildTimetableEntry({ kind: "departure", start: "13:00", fixed: false }),
     buildTimetableEntry({ kind: "getin", start: "16:00", fixed: true }),
     buildTimetableEntry({ kind: "show", start: "21:00", end: "22:30", fixed: false }),
   ];

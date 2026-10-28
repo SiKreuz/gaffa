@@ -39,7 +39,7 @@ describe("gig overview", () => {
     const late = await insertGig({ date: "2027-05-01" });
     const early = await insertGig({ date: "2027-01-01", venueId: venue.id });
     await updateTimetable(db, early.id, [
-      { kind: "abfahrt", start: "13:00", end: "", label: "", fixed: false },
+      { kind: "departure", start: "13:00", end: "", label: "", fixed: false },
       { kind: "getin", start: "16:30", end: "", label: "", fixed: true },
       { kind: "show", start: "21:00", end: "", label: "", fixed: false },
     ]);
@@ -66,7 +66,7 @@ describe("gig overview", () => {
 
   test("adds the round trip and the net estimate to the overview", async ({ db, insertGig }) => {
     const { id } = await insertGig();
-    await updateDeal(db, id, buildDealInput({ dealType: "festgage", fee: 600 }));
+    await updateDeal(db, id, buildDealInput({ dealType: "fixedFee", fee: 600 }));
     await updateTravel(db, id, buildTravelInput({ distanceKm: 100, tolls: 10, carIds: [] }));
 
     const [gig] = await listGigs(db, settings);

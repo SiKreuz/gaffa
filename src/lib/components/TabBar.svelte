@@ -11,10 +11,10 @@
     { href: resolve("/songs"), label: "Songs", icon: Music, match: ["/songs"] },
     { href: resolve("/venues"), label: "Adressen", icon: Users, match: ["/venues", "/contacts"] },
     {
-      href: resolve("/mehr"),
+      href: resolve("/more"),
       label: "Mehr",
       icon: Menu,
-      match: ["/mehr", "/settings", "/benutzer"],
+      match: ["/more", "/settings", "/users"],
     },
   ];
 </script>

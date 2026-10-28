@@ -35,7 +35,7 @@
     await expect(canvas.getByText("459 km")).toBeVisible();
     await expect(canvas.getByRole("link", { name: "Tagesplan" })).toHaveAttribute(
       "href",
-      `/gigs/${gig.id}/tagesplan`,
+      `/gigs/${gig.id}/daysheet`,
     );
   }}
 />

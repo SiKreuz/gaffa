@@ -9,8 +9,8 @@
 
   let { data, form } = $props();
 
-  const statuses: GigStatus[] = ["anfrage", "option", "bestaetigt", "vertrag"];
-  let status = $derived(form?.values?.status ?? "bestaetigt");
+  const statuses: GigStatus[] = ["inquiry", "option", "confirmed", "contracted"];
+  let status = $derived(form?.values?.status ?? "confirmed");
   let venueName = $state("");
   const known = $derived(findByName(data.venues, venueName) !== undefined);
 </script>

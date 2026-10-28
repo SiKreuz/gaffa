@@ -16,7 +16,7 @@
   }: { timetable: TimetableEntry[]; errors: Record<string, string>; editing?: boolean } = $props();
 
   const blank = (): TimetableEntryInput => ({
-    kind: "sonstiges",
+    kind: "other",
     start: "",
     end: "",
     label: "",

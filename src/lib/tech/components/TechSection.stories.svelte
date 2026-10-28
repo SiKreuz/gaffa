@@ -14,7 +14,7 @@
     riderSent: true,
     backline: [
       buildBacklineItem({ name: "Drumset", provider: "venue", note: "ohne Becken" }),
-      buildBacklineItem({ name: "Bassamp", provider: "unklar" }),
+      buildBacklineItem({ name: "Bassamp", provider: "unclear" }),
     ],
     techNotes: "Zwei Monitorwege",
   });
@@ -54,10 +54,10 @@
     );
     const providers = canvas.getAllByRole("combobox", { name: "Wer stellt" });
     const bass = providers.at(-1);
-    if (bass) await userEvent.selectOptions(bass, "wir");
+    if (bass) await userEvent.selectOptions(bass, "band");
     await expect(posted(canvasElement, "backline")).toMatchObject([
       { name: "Drumset", provider: "venue", note: "ohne Becken" },
-      { name: "Bassamp", provider: "wir" },
+      { name: "Bassamp", provider: "band" },
     ]);
   }}
 />

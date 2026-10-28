@@ -27,7 +27,7 @@ export function toGigSummary(
     type: row.type,
     venue: row.venue ? { name: row.venue.name, city: row.venue.city } : null,
     tour: row.tour ? { id: row.tour.id, name: row.tour.name } : null,
-    departure: startOf(row, "abfahrt"),
+    departure: startOf(row, "departure"),
     getIn: startOf(row, "getin"),
     showTime: startOf(row, "show"),
     hasSetlist: row.setlist.length > 0,

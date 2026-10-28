@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 
 import { effectiveTravelSettings, fuelsInUse, scarceSeats, travelCost, tripOf } from "./travel";
 
-const prices = { benzin: 2, diesel: 2 };
+const prices = { petrol: 2, diesel: 2 };
 
 describe("travelCost", () => {
   test("is unknown without a distance", () => {
@@ -21,10 +21,10 @@ describe("travelCost", () => {
   test("prices every car by its fuel type", () => {
     const cars = [
       { consumption: 10, fuel: "diesel" as const },
-      { consumption: 5, fuel: "benzin" as const },
+      { consumption: 5, fuel: "petrol" as const },
     ];
     expect(
-      travelCost({ distanceKm: 100, returnKm: 100, tolls: null }, cars, { benzin: 2, diesel: 1.5 }),
+      travelCost({ distanceKm: 100, returnKm: 100, tolls: null }, cars, { petrol: 2, diesel: 1.5 }),
     ).toBe(50);
   });
 
@@ -69,22 +69,22 @@ describe("effectiveTravelSettings", () => {
     {
       name: "falls back to the settings when the gig leaves everything empty",
       travel: { people: null, petrolPrice: null, dieselPrice: null },
-      expected: { people: 4, prices: { benzin: 1.8, diesel: 1.6 } },
+      expected: { people: 4, prices: { petrol: 1.8, diesel: 1.6 } },
     },
     {
       name: "keeps the gig's own values",
       travel: { people: 6, petrolPrice: 2.1, dieselPrice: 1.9 },
-      expected: { people: 6, prices: { benzin: 2.1, diesel: 1.9 } },
+      expected: { people: 6, prices: { petrol: 2.1, diesel: 1.9 } },
     },
     {
       name: "mixes gig values and settings per field",
       travel: { people: null, petrolPrice: 2.1, dieselPrice: null },
-      expected: { people: 4, prices: { benzin: 2.1, diesel: 1.6 } },
+      expected: { people: 4, prices: { petrol: 2.1, diesel: 1.6 } },
     },
     {
       name: "uses the band size when the gig has no people field",
       travel: { petrolPrice: null, dieselPrice: 1.5 },
-      expected: { people: 4, prices: { benzin: 1.8, diesel: 1.5 } },
+      expected: { people: 4, prices: { petrol: 1.8, diesel: 1.5 } },
     },
   ])("$name", ({ travel, expected }) => {
     const effective = effectiveTravelSettings(travel, settings);
@@ -95,16 +95,16 @@ describe("effectiveTravelSettings", () => {
 
 describe("fuelsInUse", () => {
   test.for([
-    { name: "lists every fuel type without cars", cars: [], expected: ["diesel", "benzin"] },
+    { name: "lists every fuel type without cars", cars: [], expected: ["diesel", "petrol"] },
     {
       name: "lists each fuel of the selected cars once",
-      cars: [{ fuel: "benzin" as const }, { fuel: "benzin" as const }],
-      expected: ["benzin"],
+      cars: [{ fuel: "petrol" as const }, { fuel: "petrol" as const }],
+      expected: ["petrol"],
     },
     {
       name: "keeps the order of the selected cars",
-      cars: [{ fuel: "benzin" as const }, { fuel: "diesel" as const }],
-      expected: ["benzin", "diesel"],
+      cars: [{ fuel: "petrol" as const }, { fuel: "diesel" as const }],
+      expected: ["petrol", "diesel"],
     },
   ])("$name", ({ cars, expected }) => {
     const fuels = fuelsInUse(cars);

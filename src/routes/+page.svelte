@@ -63,7 +63,7 @@
     <div class="flex flex-col gap-0.5">
       <h1 class="text-3xl font-bold tracking-tight">Gigs</h1>
       <p class="text-sm text-muted">
-        {upcomingCount} kommende Gigs · {counts.gespielt} gespielt
+        {upcomingCount} kommende Gigs · {counts.played} gespielt
       </p>
     </div>
     {#if allowed("edit")}

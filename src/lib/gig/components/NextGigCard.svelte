@@ -73,7 +73,7 @@
       </div>
     </dl>
     <a
-      href={resolve("/gigs/[id]/tagesplan", { id: gig.id })}
+      href={resolve("/gigs/[id]/daysheet", { id: gig.id })}
       class="relative mt-auto btn bg-surface-2 hover:bg-border"
     >
       <Printer class="size-4" aria-hidden="true" /> Tagesplan

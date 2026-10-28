@@ -81,24 +81,24 @@
             "codecId": "sqlite/text@1",
             "members": [
               {
-                "name": "keine",
-                "value": "keine"
+                "name": "none",
+                "value": "none"
               },
               {
                 "name": "hotel",
                 "value": "hotel"
               },
               {
-                "name": "pension",
-                "value": "pension"
+                "name": "guesthouse",
+                "value": "guesthouse"
               },
               {
-                "name": "privat",
-                "value": "privat"
+                "name": "private",
+                "value": "private"
               },
               {
-                "name": "veranstalter",
-                "value": "veranstalter"
+                "name": "promoter",
+                "value": "promoter"
               }
             ]
           },
@@ -106,16 +106,16 @@
             "codecId": "sqlite/text@1",
             "members": [
               {
-                "name": "unklar",
-                "value": "unklar"
+                "name": "unclear",
+                "value": "unclear"
               },
               {
                 "name": "venue",
                 "value": "venue"
               },
               {
-                "name": "wir",
-                "value": "wir"
+                "name": "band",
+                "value": "band"
               },
               {
                 "name": "support",
@@ -127,28 +127,28 @@
             "codecId": "sqlite/text@1",
             "members": [
               {
-                "name": "festgage",
-                "value": "festgage"
+                "name": "fixedFee",
+                "value": "fixedFee"
               },
               {
-                "name": "tuerdeal",
-                "value": "tuerdeal"
+                "name": "doorDeal",
+                "value": "doorDeal"
               },
               {
                 "name": "versus",
                 "value": "versus"
               },
               {
-                "name": "saalmiete",
-                "value": "saalmiete"
+                "name": "venueRental",
+                "value": "venueRental"
               },
               {
-                "name": "hut",
-                "value": "hut"
+                "name": "donation",
+                "value": "donation"
               },
               {
-                "name": "unbezahlt",
-                "value": "unbezahlt"
+                "name": "unpaid",
+                "value": "unpaid"
               }
             ]
           },
@@ -156,8 +156,8 @@
             "codecId": "sqlite/text@1",
             "members": [
               {
-                "name": "benzin",
-                "value": "benzin"
+                "name": "petrol",
+                "value": "petrol"
               },
               {
                 "name": "diesel",
@@ -169,28 +169,28 @@
             "codecId": "sqlite/text@1",
             "members": [
               {
-                "name": "anfrage",
-                "value": "anfrage"
+                "name": "inquiry",
+                "value": "inquiry"
               },
               {
                 "name": "option",
                 "value": "option"
               },
               {
-                "name": "bestaetigt",
-                "value": "bestaetigt"
+                "name": "confirmed",
+                "value": "confirmed"
               },
               {
-                "name": "vertrag",
-                "value": "vertrag"
+                "name": "contracted",
+                "value": "contracted"
               },
               {
-                "name": "gespielt",
-                "value": "gespielt"
+                "name": "played",
+                "value": "played"
               },
               {
-                "name": "abgesagt",
-                "value": "abgesagt"
+                "name": "cancelled",
+                "value": "cancelled"
               }
             ]
           },
@@ -206,8 +206,8 @@
                 "value": "festival"
               },
               {
-                "name": "privat",
-                "value": "privat"
+                "name": "private",
+                "value": "private"
               },
               {
                 "name": "support",
@@ -223,16 +223,16 @@
             "codecId": "sqlite/text@1",
             "members": [
               {
-                "name": "offen",
-                "value": "offen"
+                "name": "open",
+                "value": "open"
               },
               {
-                "name": "gestellt",
-                "value": "gestellt"
+                "name": "invoiced",
+                "value": "invoiced"
               },
               {
-                "name": "bezahlt",
-                "value": "bezahlt"
+                "name": "paid",
+                "value": "paid"
               }
             ]
           },
@@ -257,24 +257,24 @@
             "codecId": "sqlite/text@1",
             "members": [
               {
-                "name": "abfahrt",
-                "value": "abfahrt"
+                "name": "departure",
+                "value": "departure"
               },
               {
                 "name": "getin",
                 "value": "getin"
               },
               {
-                "name": "aufbau",
-                "value": "aufbau"
+                "name": "setup",
+                "value": "setup"
               },
               {
                 "name": "soundcheck",
                 "value": "soundcheck"
               },
               {
-                "name": "einlass",
-                "value": "einlass"
+                "name": "doors",
+                "value": "doors"
               },
               {
                 "name": "support",
@@ -285,20 +285,20 @@
                 "value": "show"
               },
               {
-                "name": "umbau",
-                "value": "umbau"
+                "name": "changeover",
+                "value": "changeover"
               },
               {
                 "name": "curfew",
                 "value": "curfew"
               },
               {
-                "name": "abbau",
-                "value": "abbau"
+                "name": "teardown",
+                "value": "teardown"
               },
               {
-                "name": "sonstiges",
-                "value": "sonstiges"
+                "name": "other",
+                "value": "other"
               }
             ]
           }
@@ -2460,7 +2460,7 @@
                   "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
-                    "value": "unklar"
+                    "value": "unclear"
                   },
                   "nullable": false,
                   "valueSet": {
@@ -2865,7 +2865,7 @@
                   "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
-                    "value": "keine"
+                    "value": "none"
                   },
                   "nullable": false,
                   "valueSet": {
@@ -2945,7 +2945,7 @@
                   "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
-                    "value": "festgage"
+                    "value": "fixedFee"
                   },
                   "nullable": false,
                   "valueSet": {
@@ -3045,7 +3045,7 @@
                   "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
-                    "value": "offen"
+                    "value": "open"
                   },
                   "nullable": false,
                   "valueSet": {
@@ -3117,7 +3117,7 @@
                   "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
-                    "value": "anfrage"
+                    "value": "inquiry"
                   },
                   "nullable": false,
                   "valueSet": {
@@ -4095,49 +4095,49 @@
             "AccommodationType": {
               "kind": "valueSet",
               "values": [
-                "keine",
+                "none",
                 "hotel",
-                "pension",
-                "privat",
-                "veranstalter"
+                "guesthouse",
+                "private",
+                "promoter"
               ]
             },
             "BacklineProvider": {
               "kind": "valueSet",
               "values": [
-                "unklar",
+                "unclear",
                 "venue",
-                "wir",
+                "band",
                 "support"
               ]
             },
             "DealType": {
               "kind": "valueSet",
               "values": [
-                "festgage",
-                "tuerdeal",
+                "fixedFee",
+                "doorDeal",
                 "versus",
-                "saalmiete",
-                "hut",
-                "unbezahlt"
+                "venueRental",
+                "donation",
+                "unpaid"
               ]
             },
             "FuelType": {
               "kind": "valueSet",
               "values": [
-                "benzin",
+                "petrol",
                 "diesel"
               ]
             },
             "GigStatus": {
               "kind": "valueSet",
               "values": [
-                "anfrage",
+                "inquiry",
                 "option",
-                "bestaetigt",
-                "vertrag",
-                "gespielt",
-                "abgesagt"
+                "confirmed",
+                "contracted",
+                "played",
+                "cancelled"
               ]
             },
             "GigType": {
@@ -4145,7 +4145,7 @@
               "values": [
                 "club",
                 "festival",
-                "privat",
+                "private",
                 "support",
                 "headliner"
               ]
@@ -4153,9 +4153,9 @@
             "InvoiceStatus": {
               "kind": "valueSet",
               "values": [
-                "offen",
-                "gestellt",
-                "bezahlt"
+                "open",
+                "invoiced",
+                "paid"
               ]
             },
             "Role": {
@@ -4169,17 +4169,17 @@
             "TimetableKind": {
               "kind": "valueSet",
               "values": [
-                "abfahrt",
+                "departure",
                 "getin",
-                "aufbau",
+                "setup",
                 "soundcheck",
-                "einlass",
+                "doors",
                 "support",
                 "show",
-                "umbau",
+                "changeover",
                 "curfew",
-                "abbau",
-                "sonstiges"
+                "teardown",
+                "other"
               ]
             }
           }
@@ -4187,7 +4187,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "b3d5530699b4e88ceda9b1a5c55ccc3a35064969c0a14533fc78ca600a519546"
+    "storageHash": "30e11bd7cac3c5efa0c672ecc69e9121f9de1191fc4dccc15082615bbb2f8560"
   },
   "capabilities": {
     "sql": {
