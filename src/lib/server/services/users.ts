@@ -48,8 +48,6 @@ export async function listUsers(db: Reader) {
     .toSorted((a, b) => a.name.localeCompare(b.name, "de", { sensitivity: "base" }));
 }
 
-export type UserSummary = Awaited<ReturnType<typeof listUsers>>[number];
-
 function refuseSelf(actorId: string, id: string) {
   if (actorId === id) {
     throw new UserChangeRefusedError("Dein eigenes Konto kannst du hier nicht ändern.");

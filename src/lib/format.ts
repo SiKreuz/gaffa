@@ -49,7 +49,7 @@ export function formatDuration(minutes: number | null): string {
   return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
 }
 
-export function daysUntil(isoDate: string, today: string): number {
+function daysUntil(isoDate: string, today: string): number {
   return Math.round((parse(isoDate).getTime() - parse(today).getTime()) / 86_400_000);
 }
 

@@ -32,9 +32,10 @@ export default defineConfig({
       },
       check: {
         command:
-          "svelte-kit sync && vp check && svelte-check --tsgo --fail-on-warnings --tsconfig ./tsconfig.json",
+          "svelte-kit sync && vp check && svelte-check --tsgo --fail-on-warnings --tsconfig ./tsconfig.json && knip --no-progress",
         cache: { input: generated },
       },
+      knip: { command: "knip --no-progress", cache: false },
       fix: { command: "vp check --fix", cache: false },
       storybook: { command: "bun --bun storybook dev -p 6006 --ci", cache: false },
       "build-storybook": { command: "bun --bun storybook build", cache: { input: generated } },
@@ -96,6 +97,18 @@ export default defineConfig({
       "eslint/no-useless-assignment": "error",
       "eslint/no-console": ["error", { allow: ["warn", "error"] }],
       "eslint/no-alert": "error",
+      "eslint/no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["#lib/server/**", "**/server/**", "./server/**"],
+              allowTypeImports: false,
+              message: "Client code must not import from server/, not even types. Use a DTO type.",
+            },
+          ],
+        },
+      ],
       "promise/no-return-in-finally": "error",
       "unicorn/prefer-node-protocol": "error",
       "unicorn/prefer-number-properties": "error",
@@ -158,6 +171,21 @@ export default defineConfig({
       {
         files: ["src/app.d.ts"],
         rules: { "typescript/consistent-type-definitions": "off" },
+      },
+      {
+        files: ["src/**/server/**", "src/**/*.server.ts", "src/routes/**/+server.ts"],
+        rules: { "eslint/no-restricted-imports": "off" },
+      },
+      {
+        files: [
+          "src/app.d.ts",
+          "src/lib/components/gig/*.svelte",
+          "src/lib/testing/fixtures.ts",
+          "src/routes/+page.svelte",
+          "src/routes/settings/+page.svelte",
+          "src/routes/songs/+page.svelte",
+        ],
+        rules: { "eslint/no-restricted-imports": "off" },
       },
       {
         files: ["src/lib/server/testing.ts"],

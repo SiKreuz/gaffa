@@ -1,0 +1,13 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    ".claude/hooks/*.ts",
+    "prisma/migrations/app/*/migration.ts",
+    "prisma.config.ts",
+    "src/env.ts",
+    "src/lib/testing/forms.ts"
+  ],
+  "ignore": ["prisma/contract.d.ts", "prisma/migrations/snapshots/**"],
+  "ignoreDependencies": ["@typescript/native"],
+  "prisma": false
+}

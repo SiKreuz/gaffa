@@ -44,8 +44,6 @@ export async function listTours(db: Reader) {
     });
 }
 
-export type TourSummary = Awaited<ReturnType<typeof listTours>>[number];
-
 export async function getTour(db: Reader, id: string) {
   const tour = await db.orm.Tour.where({ id })
     .include("gigs", (gig) => gig.include("venue").include("cars", (link) => link.include("car")))
@@ -61,5 +59,3 @@ export async function getTour(db: Reader, id: string) {
     })),
   };
 }
-
-export type TourDetail = NonNullable<Awaited<ReturnType<typeof getTour>>>;

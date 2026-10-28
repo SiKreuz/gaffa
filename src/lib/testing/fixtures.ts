@@ -16,7 +16,7 @@ type GigContact = GigDetail["contacts"][number];
 
 const gigId = () => faker.string.uuid();
 
-export const user = (role: Role = "editor"): Auth["user"] => ({
+const user = (role: Role = "editor"): Auth["user"] => ({
   id: faker.string.uuid(),
   email: faker.internet.email(),
   name: faker.person.fullName(),

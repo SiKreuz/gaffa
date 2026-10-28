@@ -7,7 +7,7 @@ import { getSettings, setHomeLocation } from "./settings";
 import { getTour } from "./tours";
 import { setVenueLocation } from "./venues";
 
-export type Point = { lat: number; lon: number };
+type Point = { lat: number; lon: number };
 export type RoutingConfig = { geocoderUrl: string; routerUrl: string; fetch: typeof fetch };
 export type RouteResult =
   | { ok: true; distanceKm: number; durationMin: number }
@@ -28,7 +28,7 @@ const routeResponse = v.object({ routes: v.optional(v.array(routeLeg)) });
 
 const headers = { "User-Agent": "GigOrga/1.0 (self-hosted gig planner)", "Accept-Language": "de" };
 
-export async function geocode(config: RoutingConfig, query: string): Promise<Point | undefined> {
+async function geocode(config: RoutingConfig, query: string): Promise<Point | undefined> {
   const url = new URL("/search", config.geocoderUrl);
   url.search = new URLSearchParams({ q: query, format: "jsonv2", limit: "1" }).toString();
   const response = await config.fetch(url, { headers });
@@ -38,7 +38,7 @@ export async function geocode(config: RoutingConfig, query: string): Promise<Poi
   return hit ? { lat: Number(hit.lat), lon: Number(hit.lon) } : undefined;
 }
 
-export async function drivingRoute(config: RoutingConfig, from: Point, to: Point) {
+async function drivingRoute(config: RoutingConfig, from: Point, to: Point) {
   const path = `/route/v1/driving/${from.lon},${from.lat};${to.lon},${to.lat}`;
   const url = new URL(path, config.routerUrl);
   url.searchParams.set("overview", "false");
