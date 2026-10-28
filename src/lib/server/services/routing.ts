@@ -1,13 +1,13 @@
 import { z } from "zod";
 
 import { getHome, setHomeLocation } from "#lib/settings/server/settings.service.js";
+import { getTour } from "#lib/tour/server/tour.service.js";
 import { getVenueLocation, setVenueLocation } from "#lib/venue/server/venue.service.js";
 import type { VenueLocation } from "#lib/venue/server/venue.service.js";
 
 import { transaction } from "../db";
 import type { Db } from "../db";
 import { getGig } from "./gigs";
-import { getTour } from "./tours";
 
 type Point = { lat: number; lon: number };
 export type RoutingConfig = { geocoderUrl: string; routerUrl: string; fetch: typeof fetch };

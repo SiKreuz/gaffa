@@ -3,13 +3,14 @@
   import { resolve } from "$app/paths";
   import { ArrowLeft, House, LoaderCircle, Pencil, Route } from "@lucide/svelte";
 
-  import { allowed } from "#lib/access.svelte.js";
   import ConfirmButton from "#lib/components/ConfirmButton.svelte";
   import Field from "#lib/components/Field.svelte";
   import SectionForm from "#lib/components/SectionForm.svelte";
   import StatusChip from "#lib/components/StatusChip.svelte";
   import { travelCost, tripOf } from "#lib/deal.js";
   import { formatDate, formatMoney, formatNumber } from "#lib/format.js";
+  import type { TourStop } from "#lib/tour/tour.types.js";
+  import { allowed } from "#lib/user/access.svelte.js";
 
   let { data, form } = $props();
 
@@ -17,7 +18,7 @@
   let routing = $state(false);
 
   const tour = $derived(data.tour);
-  const previousName = (stop: (typeof tour.stops)[number] | undefined) =>
+  const previousName = (stop: TourStop | undefined) =>
     stop ? (stop.venue?.name ?? stop.title) : "zu Hause";
   const legs = $derived(
     tour.stops.map((stop, index) => {

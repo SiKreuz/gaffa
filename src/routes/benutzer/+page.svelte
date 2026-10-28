@@ -36,7 +36,7 @@
       {@const self = user.id === data.user?.id}
       <div class="flex flex-wrap items-center gap-4 px-5 py-3.5">
         <div class="min-w-0 flex-1">
-          <div class={["truncate font-medium", user.active === 0 && "text-muted line-through"]}>
+          <div class={["truncate font-medium", !user.active && "text-muted line-through"]}>
             {user.name || user.email}{self ? " (du)" : ""}
           </div>
           <div class="truncate text-xs text-muted">
@@ -62,9 +62,9 @@
           </form>
           <form method="POST" action="?/change" use:enhance>
             <input type="hidden" name="id" value={user.id} />
-            <input type="hidden" name="active" value={user.active === 0 ? "1" : "0"} />
+            <input type="hidden" name="active" value={user.active ? "0" : "1"} />
             <button type="submit" class="btn h-9 btn-ghost px-3">
-              {user.active === 0 ? "Aktivieren" : "Sperren"}
+              {user.active ? "Sperren" : "Aktivieren"}
             </button>
           </form>
           <form method="POST" action="?/delete" use:enhance>

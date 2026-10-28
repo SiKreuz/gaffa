@@ -178,7 +178,6 @@ export default defineConfig({
       },
       {
         files: [
-          "src/app.d.ts",
           "src/lib/components/gig/AccommodationSection.svelte",
           "src/lib/components/gig/BasicsForm.svelte",
           "src/lib/components/gig/DealForm.svelte",

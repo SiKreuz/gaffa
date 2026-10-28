@@ -1,10 +1,10 @@
 import { redirect } from "@sveltejs/kit";
 
-import { safeRedirect } from "#lib/redirect.js";
 import { deleteSessionCookie, setLoginCookie } from "#lib/server/authCookies.js";
 import { config } from "#lib/server/config.js";
 import { getDb, getOidc } from "#lib/server/context.js";
-import { invalidateSession } from "#lib/server/services/sessions.js";
+import { safeRedirect } from "#lib/user/redirect.js";
+import { invalidateSession } from "#lib/user/server/session.service.js";
 
 import type { Actions, PageServerLoad } from "./$types";
 

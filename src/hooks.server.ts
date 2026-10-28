@@ -1,10 +1,10 @@
 import { redirect } from "@sveltejs/kit";
 import type { Handle, ServerInit } from "@sveltejs/kit/hooks";
 
-import { can, requiredAction } from "#lib/permissions.js";
 import { deleteSessionCookie, getSessionToken, setSessionCookie } from "#lib/server/authCookies.js";
 import { getDb } from "#lib/server/context.js";
-import { validateSession } from "#lib/server/services/sessions.js";
+import { can, requiredAction } from "#lib/user/permissions.js";
+import { validateSession } from "#lib/user/server/session.service.js";
 
 export const init: ServerInit = () => {
   getDb();

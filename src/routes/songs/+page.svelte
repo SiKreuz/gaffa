@@ -2,13 +2,13 @@
   import { enhance } from "$app/forms";
   import { Music, Plus, Trash2 } from "@lucide/svelte";
 
-  import { allowed } from "#lib/access.svelte.js";
   import ConfirmButton from "#lib/components/ConfirmButton.svelte";
   import Field from "#lib/components/Field.svelte";
   import SectionCard from "#lib/components/SectionCard.svelte";
   import SectionForm from "#lib/components/SectionForm.svelte";
   import { formatSongDuration } from "#lib/song/song.js";
   import type { Song } from "#lib/song/song.types.js";
+  import { allowed } from "#lib/user/access.svelte.js";
 
   let { data, form } = $props();
 

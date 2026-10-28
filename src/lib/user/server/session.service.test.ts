@@ -1,20 +1,21 @@
 import { describe, expect } from "vitest";
 
-import {
-  createSession,
-  invalidateSession,
-  validateSession,
-} from "#lib/server/services/sessions.js";
 import { test } from "#lib/server/testing.js";
+
+import { createSession, invalidateSession, validateSession } from "./session.service";
 
 const day = 24 * 60 * 60 * 1000;
 
 describe("sessions", () => {
-  test("validates a fresh session and returns its user", async ({ db, insertUser }) => {
+  test("validates a fresh session and returns its user as a DTO", async ({ db, insertUser }) => {
     const user = await insertUser();
-    const { token } = await createSession(db, user.id);
-    expect(await validateSession(db, token)).toMatchObject({
-      user: { id: user.id, name: user.name },
+    const { id, token, expiresAt } = await createSession(db, user.id);
+
+    const auth = await validateSession(db, token);
+
+    expect(auth).toStrictEqual({
+      user: { id: user.id, email: user.email, name: user.name, role: "viewer" },
+      session: { id, expiresAt },
     });
   });
 

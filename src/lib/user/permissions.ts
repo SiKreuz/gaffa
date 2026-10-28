@@ -1,4 +1,4 @@
-import type { Role } from "./labels";
+import type { Role } from "#lib/labels.js";
 
 export type Action = "edit" | "manageUsers";
 

@@ -1,6 +1,6 @@
 import { fail } from "@sveltejs/kit";
 
-import { parseForm, userChangeSchema } from "#lib/forms.js";
+import { parseForm } from "#lib/forms.js";
 import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
 import {
@@ -8,7 +8,8 @@ import {
   deleteUser,
   listUsers,
   UserChangeRefusedError,
-} from "#lib/server/services/users.js";
+} from "#lib/user/server/user.service.js";
+import { userChangeInputSchema } from "#lib/user/user.schema.js";
 
 import type { Actions, PageServerLoad } from "./$types";
 
@@ -29,13 +30,12 @@ async function refusable(fn: () => Promise<void>) {
 
 export const actions: Actions = {
   change: async ({ request, locals }) => {
-    const result = parseForm(userChangeSchema, await request.formData());
+    const result = parseForm(userChangeInputSchema, await request.formData());
     if (!result.success) return fail(400, { message: "Ungültige Änderung" });
-    const { id, ...change } = result.data;
-    return refusable(() => changeUser(getDb(), locals.user?.id ?? "", id, change));
+    return refusable(() => changeUser(getDb(), locals.user?.id ?? "", result.data));
   },
   delete: async ({ request, locals }) => {
-    const result = parseForm(userChangeSchema, await request.formData());
+    const result = parseForm(userChangeInputSchema, await request.formData());
     if (!result.success) return fail(400, { message: "Ungültige Änderung" });
     return refusable(() => deleteUser(getDb(), locals.user?.id ?? "", result.data.id));
   },

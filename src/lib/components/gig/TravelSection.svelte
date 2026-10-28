@@ -3,7 +3,6 @@
   import { resolve } from "$app/paths";
   import { Car as CarIcon, ExternalLink, LoaderCircle, Route } from "@lucide/svelte";
 
-  import { allowed } from "#lib/access.svelte.js";
   import Fact from "#lib/components/Fact.svelte";
   import OutboundLink from "#lib/components/OutboundLink.svelte";
   import Section from "#lib/components/Section.svelte";
@@ -13,6 +12,7 @@
   import type { GigDetail } from "#lib/server/services/gigs.js";
   import type { Settings } from "#lib/settings/settings.types.js";
   import type { Car } from "#lib/travel/car.types.js";
+  import { allowed } from "#lib/user/access.svelte.js";
 
   import TravelForm from "./TravelForm.svelte";
 

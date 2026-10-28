@@ -9,9 +9,7 @@ import {
   parseForm,
   soundEngineerSchema,
   techSchema,
-  tourSchema,
   travelSchema,
-  userChangeSchema,
 } from "./forms";
 
 describe("parseForm", () => {
@@ -150,13 +148,6 @@ describe("parseForm", () => {
     });
   });
 
-  test("requires a tour name", () => {
-    expect(parseForm(tourSchema, formData({ name: " " }))).toMatchObject({
-      success: false,
-      errors: { name: "Bitte einen Namen angeben" },
-    });
-  });
-
   test("parses a sound engineer and requires a name", () => {
     expect(
       parseForm(soundEngineerSchema, formData({ name: " Kim ", phone: "0171 123456" })),
@@ -179,17 +170,5 @@ describe("parseForm", () => {
       success: true,
       data,
     });
-  });
-
-  test("parses a role change and an activation flag", () => {
-    expect(parseForm(userChangeSchema, formData({ id: "u1", role: "editor" }))).toStrictEqual({
-      success: true,
-      data: { id: "u1", role: "editor" },
-    });
-    expect(parseForm(userChangeSchema, formData({ id: "u1", active: "0" }))).toStrictEqual({
-      success: true,
-      data: { id: "u1", active: 0 },
-    });
-    expect(parseForm(userChangeSchema, formData({ id: "u1", role: "chef" })).success).toBe(false);
   });
 });

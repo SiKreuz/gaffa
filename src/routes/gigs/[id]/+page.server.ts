@@ -30,10 +30,10 @@ import {
 } from "#lib/server/services/gigs.js";
 import { routeToGig } from "#lib/server/services/routing.js";
 import { listSoundEngineers } from "#lib/server/services/soundEngineers.js";
-import { listTours } from "#lib/server/services/tours.js";
 import { getSettings } from "#lib/settings/server/settings.service.js";
 import { getSetlist, listSongs, updateSetlist } from "#lib/song/server/song.service.js";
 import { setlistInputSchema } from "#lib/song/song.schema.js";
+import { listTours } from "#lib/tour/server/tour.service.js";
 import { listCars } from "#lib/travel/server/car.service.js";
 import { listVenues } from "#lib/venue/server/venue.service.js";
 

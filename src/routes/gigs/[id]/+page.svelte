@@ -2,7 +2,6 @@
   import { resolve } from "$app/paths";
   import { ArrowLeft, Lock, MapPin, Pencil, Plus, Printer, Route } from "@lucide/svelte";
 
-  import { allowed } from "#lib/access.svelte.js";
   import AccommodationSection from "#lib/components/gig/AccommodationSection.svelte";
   import BasicsForm from "#lib/components/gig/BasicsForm.svelte";
   import DealSection from "#lib/components/gig/DealSection.svelte";
@@ -18,6 +17,7 @@
   import { formatMoney, formatNumber, relativeDay, todayIso } from "#lib/format.js";
   import { gigTypes, timetableKinds } from "#lib/labels.js";
   import SetlistSection from "#lib/song/components/SetlistSection.svelte";
+  import { allowed } from "#lib/user/access.svelte.js";
 
   let { data, form } = $props();
 

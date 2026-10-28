@@ -1,9 +1,10 @@
-import { keyOf, roles } from "#lib/labels.js";
-import type { Role } from "#lib/labels.js";
+import { newId, transaction } from "#lib/server/db.js";
+import type { Db, Reader } from "#lib/server/db.js";
 import { byName } from "#lib/sort.js";
 
-import { newId, transaction } from "../db";
-import type { Db, Reader } from "../db";
+import type { UserChangeInput } from "../user.schema";
+import type { User } from "../user.types";
+import { toUser, toUserChangeRow } from "./user.mapper";
 
 export type UserClaims = { sub: string; email: string; name: string };
 
@@ -35,16 +36,16 @@ export function upsertUserFromClaims(db: Db, { sub, email, name }: UserClaims, a
 
 const fields = ["id", "email", "name", "role", "active", "lastLoginAt"] as const;
 
-export async function getUser(db: Reader, id: string) {
+export async function getUser(db: Reader, id: string): Promise<User | undefined> {
   const user = await db.orm.User.where({ id })
     .select(...fields)
     .first();
-  return user && { ...user, role: keyOf(roles, user.role) };
+  return user ? toUser(user) : undefined;
 }
 
-export async function listUsers(db: Reader) {
+export async function listUsers(db: Reader): Promise<User[]> {
   const users = await db.orm.User.select(...fields).all();
-  return users.map((user) => ({ ...user, role: keyOf(roles, user.role) })).toSorted(byName);
+  return users.map((user) => toUser(user)).toSorted(byName);
 }
 
 function refuseSelf(actorId: string, id: string) {
@@ -53,16 +54,11 @@ function refuseSelf(actorId: string, id: string) {
   }
 }
 
-export async function changeUser(
-  db: Db,
-  actorId: string,
-  id: string,
-  change: { role?: Role; active?: number },
-) {
+export async function changeUser(db: Db, actorId: string, { id, ...change }: UserChangeInput) {
   refuseSelf(actorId, id);
   await transaction(db, async (tx) => {
-    await tx.orm.User.where({ id }).update(change);
-    if (change.active === 0) await tx.orm.Session.where({ userId: id }).deleteAll();
+    await tx.orm.User.where({ id }).update(toUserChangeRow(change));
+    if (change.active === false) await tx.orm.Session.where({ userId: id }).deleteAll();
   });
 }
 

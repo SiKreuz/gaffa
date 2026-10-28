@@ -4,7 +4,6 @@ import { contactSchema, gigContactSchema } from "#lib/contact/contact.types.js";
 import type { Contact, GigContact } from "#lib/contact/contact.types.js";
 import type { Role } from "#lib/labels.js";
 import type { GigDetail } from "#lib/server/services/gigs.js";
-import type { Auth } from "#lib/server/services/sessions.js";
 import type { SoundEngineerSummary } from "#lib/server/services/soundEngineers.js";
 import { settingsSchema } from "#lib/settings/settings.types.js";
 import type { Settings } from "#lib/settings/settings.types.js";
@@ -12,6 +11,8 @@ import { setlistEntrySchema, songSchema } from "#lib/song/song.types.js";
 import type { SetlistEntry, Song } from "#lib/song/song.types.js";
 import { carSchema } from "#lib/travel/car.types.js";
 import type { Car } from "#lib/travel/car.types.js";
+import { authUserSchema } from "#lib/user/user.types.js";
+import type { AuthUser } from "#lib/user/user.types.js";
 import { venueSchema } from "#lib/venue/venue.types.js";
 import type { Venue } from "#lib/venue/venue.types.js";
 
@@ -22,15 +23,16 @@ type PresaleLink = GigDetail["presaleLinks"][number];
 
 const gigId = () => faker.string.uuid();
 
-const user = (role: Role = "editor"): Auth["user"] => ({
-  id: faker.string.uuid(),
-  email: faker.internet.email(),
-  name: faker.person.fullName(),
-  role,
-});
+const buildAuthUser = (role: Role): AuthUser =>
+  authUserSchema.parse({
+    id: faker.string.uuid(),
+    email: faker.internet.email(),
+    name: faker.person.fullName(),
+    role,
+  });
 
 export const asRole = (role: Role) => ({
-  sveltekit_experimental: { state: { page: { data: { user: user(role) } } } },
+  sveltekit_experimental: { state: { page: { data: { user: buildAuthUser(role) } } } },
 });
 
 export const buildVenue = (overrides: Partial<Venue> = {}): Venue =>

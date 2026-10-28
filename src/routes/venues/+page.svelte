@@ -3,7 +3,7 @@
   import { resolve } from "$app/paths";
   import { Building2, ChevronRight, Plus } from "@lucide/svelte";
 
-  import { allowed } from "#lib/access.svelte.js";
+  import { allowed } from "#lib/user/access.svelte.js";
   import VenueFields from "#lib/venue/components/VenueFields.svelte";
 
   let { data, form } = $props();

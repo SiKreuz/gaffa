@@ -2,7 +2,6 @@
   import { enhance } from "$app/forms";
   import { Car as CarIcon, Headphones, Plus, Settings, Trash2 } from "@lucide/svelte";
 
-  import { allowed } from "#lib/access.svelte.js";
   import Checkbox from "#lib/components/Checkbox.svelte";
   import ConfirmButton from "#lib/components/ConfirmButton.svelte";
   import Field from "#lib/components/Field.svelte";
@@ -13,6 +12,7 @@
   import { fuelTypes } from "#lib/labels.js";
   import type { SoundEngineerSummary } from "#lib/server/services/soundEngineers.js";
   import type { Car } from "#lib/travel/car.types.js";
+  import { allowed } from "#lib/user/access.svelte.js";
 
   let { data, form } = $props();
 

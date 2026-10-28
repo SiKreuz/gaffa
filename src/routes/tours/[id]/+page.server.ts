@@ -1,11 +1,12 @@
 import { error, fail, redirect } from "@sveltejs/kit";
 
-import { parseForm, tourSchema } from "#lib/forms.js";
+import { parseForm } from "#lib/forms.js";
 import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
 import { routeTour } from "#lib/server/services/routing.js";
-import { deleteTour, getTour, updateTour } from "#lib/server/services/tours.js";
 import { getSettings } from "#lib/settings/server/settings.service.js";
+import { deleteTour, getTour, updateTour } from "#lib/tour/server/tour.service.js";
+import { tourInputSchema } from "#lib/tour/tour.schema.js";
 
 import type { Actions, PageServerLoad } from "./$types";
 
@@ -18,7 +19,7 @@ export const load: PageServerLoad = async ({ params }) => {
 
 export const actions: Actions = {
   update: async ({ params, request }) => {
-    const result = parseForm(tourSchema, await request.formData());
+    const result = parseForm(tourInputSchema, await request.formData());
     if (!result.success) return fail(400, result);
     await updateTour(getDb(), params.id, result.data);
     return { success: true };

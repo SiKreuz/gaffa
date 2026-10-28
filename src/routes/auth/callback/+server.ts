@@ -3,8 +3,8 @@ import { redirect } from "@sveltejs/kit";
 import { setSessionCookie, takeLoginCookie } from "#lib/server/authCookies.js";
 import { config } from "#lib/server/config.js";
 import { getDb, getOidc, redirectUri } from "#lib/server/context.js";
-import { createSession } from "#lib/server/services/sessions.js";
-import { upsertUserFromClaims } from "#lib/server/services/users.js";
+import { createSession } from "#lib/user/server/session.service.js";
+import { upsertUserFromClaims } from "#lib/user/server/user.service.js";
 
 import type { RequestHandler } from "./$types";
 

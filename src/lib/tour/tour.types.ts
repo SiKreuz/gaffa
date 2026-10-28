@@ -1,0 +1,56 @@
+import { z } from "zod";
+
+import { gigStatuses, keys } from "#lib/labels.js";
+import { carSchema } from "#lib/travel/car.types.js";
+import { venueSummarySchema } from "#lib/venue/venue.types.js";
+
+const tourSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+});
+
+export const tourSummarySchema = tourSchema.extend({
+  gigCount: z.number(),
+  start: z.string().nullable(),
+  end: z.string().nullable(),
+});
+
+export type TourSummary = z.output<typeof tourSummarySchema>;
+
+const tourStopSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  date: z.string(),
+  status: z.enum(keys(gigStatuses)),
+  venue: venueSummarySchema.nullable(),
+  distanceKm: z.number().nullable(),
+  returnKm: z.number().nullable(),
+  tolls: z.number().nullable(),
+  petrolPrice: z.number().nullable(),
+  dieselPrice: z.number().nullable(),
+  cars: z.array(carSchema),
+});
+
+export type TourStop = z.output<typeof tourStopSchema>;
+
+export const tourDetailSchema = tourSchema.extend({
+  stops: z.array(tourStopSchema),
+});
+
+export type TourDetail = z.output<typeof tourDetailSchema>;
+
+const legVenueSchema = z.object({ name: z.string(), city: z.string() });
+
+const legOriginSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  venue: legVenueSchema.nullable(),
+});
+
+export const tourLegSchema = z.object({
+  tour: tourSchema,
+  from: legOriginSchema.nullable(),
+  returnsHome: z.boolean(),
+});
+
+export type TourLeg = z.output<typeof tourLegSchema>;

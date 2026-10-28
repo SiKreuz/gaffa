@@ -1,7 +1,8 @@
-import { keyOf, roles } from "#lib/labels.js";
+import { transaction } from "#lib/server/db.js";
+import type { Db } from "#lib/server/db.js";
 
-import { transaction } from "../db";
-import type { Db } from "../db";
+import type { Auth } from "../user.types";
+import { toAuth } from "./user.mapper";
 
 const lifetime = 30 * 24 * 60 * 60 * 1000;
 
@@ -19,14 +20,18 @@ export function createSession(db: Db, userId: string, now = new Date()) {
   });
 }
 
-export async function validateSession(db: Db, token: string, now = new Date()) {
+export async function validateSession(
+  db: Db,
+  token: string,
+  now = new Date(),
+): Promise<Auth | null> {
   const id = hashToken(token);
   const found = await db.orm.Session.where({ id })
     .include("user", (user) => user.select("id", "email", "name", "role", "active"))
     .first();
   if (!found) return null;
-  const { user: row, ...session } = found;
-  if (row === null || row.active === 0 || now >= session.expiresAt) {
+  const { user, ...session } = found;
+  if (user === null || user.active === 0 || now >= session.expiresAt) {
     await invalidateSession(db, id);
     return null;
   }
@@ -36,11 +41,8 @@ export async function validateSession(db: Db, token: string, now = new Date()) {
       tx.orm.Session.where({ id }).update({ expiresAt: session.expiresAt }),
     );
   }
-  const { active: _active, ...user } = row;
-  return { user: { ...user, role: keyOf(roles, user.role) }, session };
+  return toAuth(user, session);
 }
-
-export type Auth = NonNullable<Awaited<ReturnType<typeof validateSession>>>;
 
 export async function invalidateSession(db: Db, id: string) {
   await transaction(db, (tx) => tx.orm.Session.where({ id }).delete());

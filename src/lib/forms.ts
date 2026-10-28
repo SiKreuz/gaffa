@@ -8,7 +8,6 @@ import {
   gigTypes,
   invoiceStatuses,
   keys,
-  roles,
   timetableKinds,
 } from "./labels";
 
@@ -74,10 +73,6 @@ export const gigBasicsSchema = z.object({
   venueId: optionalId,
   tourId: optionalId,
   notes: text(5000),
-});
-
-export const tourSchema = z.object({
-  name: required("Bitte einen Namen angeben"),
 });
 
 const timetableEntry = z.object({
@@ -188,12 +183,6 @@ export const accommodationSchema = z.object({
 export const linkContactSchema = z.object({
   contactId: required("Bitte einen Kontakt wählen"),
   role: text(100),
-});
-
-export const userChangeSchema = z.object({
-  id: required("Benutzer fehlt"),
-  role: oneOf(roles).optional(),
-  active: z.enum(["0", "1"]).transform(Number).optional(),
 });
 
 type Schema = z.ZodType<Record<string, unknown>>;

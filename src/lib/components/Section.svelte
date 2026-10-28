@@ -2,7 +2,7 @@
   import { Check, Pencil } from "@lucide/svelte";
   import type { Component, Snippet } from "svelte";
 
-  import { allowed } from "#lib/access.svelte.js";
+  import { allowed } from "#lib/user/access.svelte.js";
 
   import SectionForm from "./SectionForm.svelte";
 

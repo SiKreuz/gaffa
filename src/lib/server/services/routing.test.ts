@@ -3,9 +3,9 @@ import { describe, expect, vi } from "vitest";
 import { getGig, updateGig } from "#lib/server/services/gigs.js";
 import { routeToGig, routeTour } from "#lib/server/services/routing.js";
 import type { RoutingConfig } from "#lib/server/services/routing.js";
-import { createTour } from "#lib/server/services/tours.js";
 import { gigBasics, test } from "#lib/server/testing.js";
 import { getHome, updateSettings } from "#lib/settings/server/settings.service.js";
+import { createTour } from "#lib/tour/server/tour.service.js";
 import { getVenueLocation } from "#lib/venue/server/venue.service.js";
 
 const settings = {

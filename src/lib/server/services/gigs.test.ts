@@ -18,9 +18,9 @@ import {
   updateTravel,
 } from "#lib/server/services/gigs.js";
 import { archiveSoundEngineer, createSoundEngineer } from "#lib/server/services/soundEngineers.js";
-import { createTour } from "#lib/server/services/tours.js";
 import { gigBasics, test } from "#lib/server/testing.js";
 import { createSong, updateSetlist } from "#lib/song/server/song.service.js";
+import { createTour } from "#lib/tour/server/tour.service.js";
 import { createCar } from "#lib/travel/server/car.service.js";
 import { deleteVenue } from "#lib/venue/server/venue.service.js";
 

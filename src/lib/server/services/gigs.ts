@@ -10,7 +10,7 @@ import {
   timetableKinds,
 } from "#lib/labels.js";
 import { byName, byPosition, compareText } from "#lib/sort.js";
-import { legOf } from "#lib/tour.js";
+import { toTourLeg } from "#lib/tour/server/tour.mapper.js";
 import { toCar } from "#lib/travel/server/car.mapper.js";
 import { toVenue } from "#lib/venue/server/venue.mapper.js";
 
@@ -159,7 +159,7 @@ export async function getGig(db: Reader, id: string) {
   return {
     ...rest,
     venue: gig.venue ? toVenue(gig.venue) : null,
-    tourLeg: tour ? tourLegOf(tour, gig.id) : null,
+    tourLeg: tour ? toTourLeg(tour, gig.id) : null,
     status: keyOf(gigStatuses, gig.status),
     type: keyOf(gigTypes, gig.type),
     dealType: keyOf(dealTypes, gig.dealType),
@@ -177,27 +177,6 @@ export async function getGig(db: Reader, id: string) {
       .toSorted(byPosition)
       .map((item) => ({ ...item, provider: keyOf(backlineProviders, item.provider) })),
     presaleLinks: gig.presaleLinks.toSorted(byPosition),
-  };
-}
-
-function tourLegOf(
-  tour: {
-    id: string;
-    name: string;
-    gigs: {
-      id: string;
-      title: string;
-      date: string;
-      venue: { name: string; city: string } | null;
-    }[];
-  },
-  gigId: string,
-) {
-  const { from, returnsHome } = legOf(tour.gigs, gigId);
-  return {
-    tour: { id: tour.id, name: tour.name },
-    from: from === null ? null : { id: from.id, title: from.title, venue: from.venue },
-    returnsHome,
   };
 }
 

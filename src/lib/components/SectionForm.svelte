@@ -3,7 +3,7 @@
   import { LoaderCircle } from "@lucide/svelte";
   import type { Snippet } from "svelte";
 
-  import { allowed } from "#lib/access.svelte.js";
+  import { allowed } from "#lib/user/access.svelte.js";
 
   let {
     action,

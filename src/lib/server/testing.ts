@@ -8,6 +8,8 @@ import { test as base } from "vitest";
 
 import type { ContactInput } from "#lib/contact/contact.schema.js";
 import { createContact } from "#lib/contact/server/contact.service.js";
+import { upsertUserFromClaims } from "#lib/user/server/user.service.js";
+import type { UserClaims } from "#lib/user/server/user.service.js";
 import { createVenue } from "#lib/venue/server/venue.service.js";
 import type { VenueInput } from "#lib/venue/venue.schema.js";
 
@@ -15,8 +17,6 @@ import contractJson from "../../../prisma/contract.json" with { type: "json" };
 import { createDb } from "./db";
 import type { GigBasics, NewGig } from "./services/gigInputs";
 import { createGig } from "./services/gigs";
-import { upsertUserFromClaims } from "./services/users";
-import type { UserClaims } from "./services/users";
 
 const migrationsDir = join(process.cwd(), "prisma/migrations");
 

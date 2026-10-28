@@ -1,0 +1,53 @@
+import { newId, transaction } from "#lib/server/db.js";
+import type { Db, Reader } from "#lib/server/db.js";
+import { compareText } from "#lib/sort.js";
+
+import type { TourInput } from "../tour.schema";
+import type { TourDetail, TourSummary } from "../tour.types";
+import { toTourDetail, toTourSummary } from "./tour.mapper";
+
+export function createTour(db: Db, input: TourInput): Promise<string> {
+  return transaction(db, async (tx) => {
+    const id = newId();
+    await tx.orm.Tour.create({ id, ...input });
+    return id;
+  });
+}
+
+export async function updateTour(db: Db, id: string, input: TourInput) {
+  await transaction(db, (tx) => tx.orm.Tour.where({ id }).update(input));
+}
+
+export async function deleteTour(db: Db, id: string) {
+  await transaction(db, (tx) => tx.orm.Tour.where({ id }).delete());
+}
+
+function byStart(a: TourSummary, b: TourSummary): number {
+  if (a.start === b.start) return compareText(a.name, b.name);
+  if (a.start === null) return 1;
+  if (b.start === null) return -1;
+  return a.start.localeCompare(b.start);
+}
+
+export async function listTours(db: Reader): Promise<TourSummary[]> {
+  const tours = await db.orm.Tour.select("id", "name")
+    .include("gigs", (gig) => gig.select("date"))
+    .all();
+  return tours
+    .map(({ gigs, ...tour }) =>
+      toTourSummary(
+        tour,
+        gigs.map((gig) => gig.date),
+      ),
+    )
+    .toSorted(byStart);
+}
+
+export async function getTour(db: Reader, id: string): Promise<TourDetail | undefined> {
+  const tour = await db.orm.Tour.where({ id })
+    .include("gigs", (gig) => gig.include("venue").include("cars", (link) => link.include("car")))
+    .first();
+  if (!tour) return;
+  const { gigs, ...row } = tour;
+  return toTourDetail(row, gigs);
+}

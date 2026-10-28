@@ -14,7 +14,7 @@
     Users,
   } from "@lucide/svelte";
 
-  import { allowed } from "#lib/access.svelte.js";
+  import { allowed } from "#lib/user/access.svelte.js";
 
   import ThemeToggle from "./ThemeToggle.svelte";
 

@@ -3,9 +3,9 @@
   import { resolve } from "$app/paths";
   import { ChevronRight, Plus, Route } from "@lucide/svelte";
 
-  import { allowed } from "#lib/access.svelte.js";
   import Field from "#lib/components/Field.svelte";
   import { formatDate } from "#lib/format.js";
+  import { allowed } from "#lib/user/access.svelte.js";
 
   let { data, form } = $props();
   let creating = $state(false);
