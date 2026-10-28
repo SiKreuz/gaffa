@@ -1,3 +1,4 @@
+import { faker } from "@faker-js/faker";
 import { describe, expect, test } from "vitest";
 
 import { parseForm } from "#lib/forms.js";
@@ -7,16 +8,21 @@ import { setlistInputSchema, songInputSchema } from "./song.schema";
 
 describe("songInputSchema", () => {
   test("parses a song with its duration in minutes and seconds", () => {
-    const result = parseForm(songInputSchema, formData({ title: " Intro ", duration: "3:45" }));
+    const title = faker.music.songName();
+
+    const result = parseForm(songInputSchema, formData({ title: ` ${title} `, duration: "3:45" }));
 
     expect(result).toStrictEqual({
       success: true,
-      data: { title: "Intro", durationSec: 225, notes: "" },
+      data: { title, durationSec: 225, notes: "" },
     });
   });
 
   test("requires a valid song duration", () => {
-    const result = parseForm(songInputSchema, formData({ title: "Intro", duration: "3:99" }));
+    const result = parseForm(
+      songInputSchema,
+      formData({ title: faker.music.songName(), duration: "3:99" }),
+    );
 
     expect(result).toMatchObject({
       success: false,

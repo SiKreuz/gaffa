@@ -1,3 +1,4 @@
+import { faker } from "@faker-js/faker";
 import { describe, expect, test } from "vitest";
 
 import { parseForm } from "#lib/forms.js";
@@ -7,6 +8,8 @@ import { travelInputSchema } from "./travel.schema";
 
 describe("travelInputSchema", () => {
   test("parses travel with decimal commas and the selected cars", () => {
+    const carIds = [faker.string.uuid(), faker.string.uuid()];
+
     const result = parseForm(
       travelInputSchema,
       formData({
@@ -14,7 +17,7 @@ describe("travelInputSchema", () => {
         returnKm: "88,5",
         petrolPrice: "1,89",
         dieselPrice: "1,69",
-        carIds: '["a","b"]',
+        carIds: JSON.stringify(carIds),
       }),
     );
 
@@ -29,7 +32,7 @@ describe("travelInputSchema", () => {
         petrolPrice: 1.89,
         dieselPrice: 1.69,
         tolls: null,
-        carIds: ["a", "b"],
+        carIds,
       },
     });
   });

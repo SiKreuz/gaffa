@@ -1,3 +1,4 @@
+import { faker } from "@faker-js/faker";
 import { describe, expect, test } from "vitest";
 
 import { parseForm } from "#lib/forms.js";
@@ -7,14 +8,17 @@ import { contactInputSchema } from "./contact.schema";
 
 describe("contactInputSchema", () => {
   test("trims text and fills empty fields", () => {
+    const name = faker.person.fullName();
+    const email = faker.internet.email();
+
     const result = parseForm(
       contactInputSchema,
-      formData({ name: " Kim ", email: "kim@example.org " }),
+      formData({ name: ` ${name} `, email: `${email} ` }),
     );
 
     expect(result).toStrictEqual({
       success: true,
-      data: { name: "Kim", company: "", phone: "", email: "kim@example.org", notes: "" },
+      data: { name, company: "", phone: "", email, notes: "" },
     });
   });
 

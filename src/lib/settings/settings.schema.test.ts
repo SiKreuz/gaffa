@@ -1,3 +1,4 @@
+import { faker } from "@faker-js/faker";
 import { describe, expect, test } from "vitest";
 
 import { parseForm } from "#lib/forms.js";
@@ -16,10 +17,12 @@ describe("settingsInputSchema", () => {
   });
 
   test("parses prices with a decimal comma", () => {
+    const homeAddress = faker.location.city();
+
     const result = parseForm(
       settingsInputSchema,
       formData({
-        homeAddress: " München ",
+        homeAddress: ` ${homeAddress} `,
         bandSize: "5",
         petrolPrice: "1,89",
         dieselPrice: "1,69",
@@ -28,7 +31,7 @@ describe("settingsInputSchema", () => {
 
     expect(result).toStrictEqual({
       success: true,
-      data: { homeAddress: "München", bandSize: 5, petrolPrice: 1.89, dieselPrice: 1.69 },
+      data: { homeAddress, bandSize: 5, petrolPrice: 1.89, dieselPrice: 1.69 },
     });
   });
 

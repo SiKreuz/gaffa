@@ -1,3 +1,4 @@
+import { faker } from "@faker-js/faker";
 import { describe, expect, test } from "vitest";
 
 import { parseForm } from "#lib/forms.js";
@@ -7,14 +8,14 @@ import { soundEngineerInputSchema } from "./soundEngineer.schema";
 
 describe("soundEngineerInputSchema", () => {
   test("trims the name and defaults missing contact fields", () => {
-    const result = parseForm(
-      soundEngineerInputSchema,
-      formData({ name: " Kim ", phone: "0171 123456" }),
-    );
+    const name = faker.person.fullName();
+    const phone = faker.phone.number();
+
+    const result = parseForm(soundEngineerInputSchema, formData({ name: ` ${name} `, phone }));
 
     expect(result).toStrictEqual({
       success: true,
-      data: { name: "Kim", phone: "0171 123456", email: "" },
+      data: { name, phone, email: "" },
     });
   });
 

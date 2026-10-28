@@ -1,3 +1,4 @@
+import { faker } from "@faker-js/faker";
 import { describe, expect, test } from "vitest";
 
 import { parseForm } from "#lib/forms.js";
@@ -7,10 +8,9 @@ import { techInputSchema } from "./tech.schema";
 
 describe("techInputSchema", () => {
   test("parses the backline from JSON and missing checkboxes as false", () => {
-    const result = parseForm(
-      techInputSchema,
-      formData({ backline: '[{"name":"Drumset","provider":"venue","note":""}]' }),
-    );
+    const item = { name: faker.music.genre(), provider: "venue", note: faker.lorem.words() };
+
+    const result = parseForm(techInputSchema, formData({ backline: JSON.stringify([item]) }));
 
     expect(result).toStrictEqual({
       success: true,
@@ -20,7 +20,7 @@ describe("techInputSchema", () => {
         stagePlotSent: false,
         inputListSent: false,
         techNotes: "",
-        backline: [{ name: "Drumset", provider: "venue", note: "" }],
+        backline: [item],
       },
     });
   });

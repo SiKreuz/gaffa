@@ -1,3 +1,4 @@
+import { faker } from "@faker-js/faker";
 import { describe, expect, test } from "vitest";
 
 import { parseForm } from "#lib/forms.js";
@@ -7,31 +8,29 @@ import { userChangeInputSchema } from "./user.schema";
 
 describe("userChangeInputSchema", () => {
   test.for([
-    [
-      { id: "u1", role: "editor" },
-      { id: "u1", role: "editor" },
-    ],
-    [
-      { id: "u1", active: "0" },
-      { id: "u1", active: false },
-    ],
-    [
-      { id: "u1", active: "1" },
-      { id: "u1", active: true },
-    ],
-    [{ id: "u1" }, { id: "u1" }],
+    [{ role: "editor" }, { role: "editor" }],
+    [{ active: "0" }, { active: false }],
+    [{ active: "1" }, { active: true }],
+    [{}, {}],
   ] as const)("parses %o", ([fields, data]) => {
-    const result = parseForm(userChangeInputSchema, formData(fields));
+    const id = faker.string.uuid();
 
-    expect(result).toStrictEqual({ success: true, data });
+    const result = parseForm(userChangeInputSchema, formData({ id, ...fields }));
+
+    expect(result).toStrictEqual({ success: true, data: { id, ...data } });
   });
 
-  test.for<Record<string, string>>([
-    { id: "u1", role: "chef" },
-    { id: "u1", active: "ja" },
-    { id: " " },
-  ])("rejects %o", (fields) => {
-    const result = parseForm(userChangeInputSchema, formData(fields));
+  test.for<Record<string, string>>([{ role: "chef" }, { active: "ja" }])("rejects %o", (fields) => {
+    const result = parseForm(
+      userChangeInputSchema,
+      formData({ id: faker.string.uuid(), ...fields }),
+    );
+
+    expect(result.success).toBe(false);
+  });
+
+  test("rejects a blank id", () => {
+    const result = parseForm(userChangeInputSchema, formData({ id: " " }));
 
     expect(result.success).toBe(false);
   });

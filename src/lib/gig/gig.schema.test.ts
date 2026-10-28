@@ -1,3 +1,4 @@
+import { faker } from "@faker-js/faker";
 import { describe, expect, test } from "vitest";
 
 import { parseForm } from "#lib/forms.js";
@@ -12,12 +13,11 @@ import {
   timetableInputSchema,
 } from "./gig.schema";
 
+const date = faker.date.future().toISOString().slice(0, 10);
+
 describe("newGigInputSchema", () => {
   test("needs a venue or a title", () => {
-    const result = parseForm(
-      newGigInputSchema,
-      formData({ date: "2026-12-11", status: "anfrage" }),
-    );
+    const result = parseForm(newGigInputSchema, formData({ date, status: "anfrage" }));
 
     expect(result).toMatchObject({
       success: false,
@@ -36,40 +36,42 @@ describe("newGigInputSchema", () => {
   });
 
   test("accepts a venue name without a title", () => {
+    const venueName = faker.company.name();
+
     const result = parseForm(
       newGigInputSchema,
-      formData({ date: "2026-12-11", status: "option", venueName: " Ampere " }),
+      formData({ date, status: "option", venueName: ` ${venueName} ` }),
     );
 
     expect(result).toStrictEqual({
       success: true,
-      data: { title: "", date: "2026-12-11", status: "option", venueName: "Ampere" },
+      data: { title: "", date, status: "option", venueName },
     });
   });
 });
 
 describe("gigBasicsInputSchema", () => {
-  const basics = { title: "Ampere", date: "2026-12-11", status: "option", type: "club" };
+  const basics = { title: faker.music.album(), date, status: "option", type: "club" };
 
   test("trims the title and maps an empty venue and tour to null", () => {
     const result = parseForm(
       gigBasicsInputSchema,
-      formData({ ...basics, title: " Club ", venueId: "", tourId: "" }),
+      formData({ ...basics, title: ` ${basics.title} `, venueId: "", tourId: "" }),
     );
 
     expect(result).toStrictEqual({
       success: true,
-      data: { ...basics, title: "Club", venueId: null, tourId: null, notes: "" },
+      data: { ...basics, venueId: null, tourId: null, notes: "" },
     });
   });
 
   test("keeps a chosen venue and tour", () => {
-    const result = parseForm(
-      gigBasicsInputSchema,
-      formData({ ...basics, venueId: "v1", tourId: "t1" }),
-    );
+    const venueId = faker.string.uuid();
+    const tourId = faker.string.uuid();
 
-    expect(result).toMatchObject({ success: true, data: { venueId: "v1", tourId: "t1" } });
+    const result = parseForm(gigBasicsInputSchema, formData({ ...basics, venueId, tourId }));
+
+    expect(result).toMatchObject({ success: true, data: { venueId, tourId } });
   });
 
   test("reports German errors per field", () => {
@@ -87,12 +89,12 @@ describe("gigBasicsInputSchema", () => {
 
 describe("linkContactInputSchema", () => {
   test("parses a contact with its role", () => {
-    const result = parseForm(
-      linkContactInputSchema,
-      formData({ contactId: "c1", role: " Booker " }),
-    );
+    const contactId = faker.string.uuid();
+    const role = faker.person.jobTitle();
 
-    expect(result).toStrictEqual({ success: true, data: { contactId: "c1", role: "Booker" } });
+    const result = parseForm(linkContactInputSchema, formData({ contactId, role: ` ${role} ` }));
+
+    expect(result).toStrictEqual({ success: true, data: { contactId, role } });
   });
 
   test("requires a contact", () => {
@@ -109,7 +111,7 @@ describe("timetableInputSchema", () => {
   test("parses entries with a boolean fixed flag", () => {
     const entries = [
       { kind: "getin", start: "16:00", end: "", label: "", fixed: true },
-      { kind: "show", start: "21:00", end: "22:15", label: "Hauptset", fixed: false },
+      { kind: "show", start: "21:00", end: "22:15", label: faker.lorem.word(), fixed: false },
     ];
 
     const result = parseForm(timetableInputSchema, formData({ entries: JSON.stringify(entries) }));
@@ -130,7 +132,13 @@ describe("timetableInputSchema", () => {
 describe("lineupInputSchema", () => {
   test("parses acts with a boolean backline flag", () => {
     const acts = [
-      { name: "Vorband", link: "", contact: "", stageTime: "20:00", sharesBackline: true },
+      {
+        name: faker.music.artist(),
+        link: faker.internet.url(),
+        contact: faker.person.fullName(),
+        stageTime: "20:00",
+        sharesBackline: true,
+      },
     ];
 
     const result = parseForm(lineupInputSchema, formData({ acts: JSON.stringify(acts) }));

@@ -1,3 +1,4 @@
+import { faker } from "@faker-js/faker";
 import { describe, expect, test } from "vitest";
 
 import { parseForm } from "#lib/forms.js";
@@ -7,6 +8,8 @@ import { dealInputSchema } from "./deal.schema";
 
 describe("dealInputSchema", () => {
   test("accepts decimal commas, empty numbers, the GEMA checkbox and presale links", () => {
+    const link = { label: faker.company.name(), url: faker.internet.url() };
+
     const result = parseForm(
       dealInputSchema,
       formData({
@@ -16,7 +19,7 @@ describe("dealInputSchema", () => {
         fee: "",
         invoiceStatus: "offen",
         gemaReported: "on",
-        presaleLinks: '[{"label":"Eventim","url":"https://example.com"}]',
+        presaleLinks: JSON.stringify([link]),
       }),
     );
 
@@ -27,7 +30,7 @@ describe("dealInputSchema", () => {
         ticketPresale: 12.5,
         fee: null,
         gemaReported: true,
-        presaleLinks: [{ label: "Eventim", url: "https://example.com" }],
+        presaleLinks: [link],
       },
     });
   });

@@ -1,3 +1,4 @@
+import { faker } from "@faker-js/faker";
 import { describe, expect, test } from "vitest";
 
 import { parseForm } from "#lib/forms.js";
@@ -7,12 +8,14 @@ import { venueInputSchema } from "./venue.schema";
 
 describe("venueInputSchema", () => {
   test("trims text and fills empty fields", () => {
-    const result = parseForm(venueInputSchema, formData({ name: " Ampere ", capacity: "450" }));
+    const name = faker.company.name();
+
+    const result = parseForm(venueInputSchema, formData({ name: ` ${name} `, capacity: "450" }));
 
     expect(result).toStrictEqual({
       success: true,
       data: {
-        name: "Ampere",
+        name,
         address: "",
         city: "",
         capacity: 450,
@@ -25,7 +28,10 @@ describe("venueInputSchema", () => {
   });
 
   test("treats an empty capacity as unknown", () => {
-    const result = parseForm(venueInputSchema, formData({ name: "Ampere", capacity: "" }));
+    const result = parseForm(
+      venueInputSchema,
+      formData({ name: faker.company.name(), capacity: "" }),
+    );
 
     expect(result).toMatchObject({ success: true, data: { capacity: null } });
   });
@@ -37,7 +43,10 @@ describe("venueInputSchema", () => {
   });
 
   test("rejects a fractional capacity", () => {
-    const result = parseForm(venueInputSchema, formData({ name: "Ampere", capacity: "12,5" }));
+    const result = parseForm(
+      venueInputSchema,
+      formData({ name: faker.company.name(), capacity: "12,5" }),
+    );
 
     expect(result).toMatchObject({ success: false, errors: { capacity: "Ganze Zahl angeben" } });
   });

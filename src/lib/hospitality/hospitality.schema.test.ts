@@ -1,3 +1,4 @@
+import { faker } from "@faker-js/faker";
 import { describe, expect, test } from "vitest";
 
 import { parseForm } from "#lib/forms.js";
@@ -7,14 +8,16 @@ import { accommodationInputSchema, hospitalityInputSchema } from "./hospitality.
 
 describe("hospitalityInputSchema", () => {
   test("parses catering as a checkbox and the buyout with a decimal comma", () => {
+    const drinks = faker.lorem.words();
+
     const result = parseForm(
       hospitalityInputSchema,
-      formData({ catering: "on", drinks: "frei", buyout: "62,5" }),
+      formData({ catering: "on", drinks, buyout: "62,5" }),
     );
 
     expect(result).toStrictEqual({
       success: true,
-      data: { catering: true, drinks: "frei", buyout: 62.5, hospitalityNotes: "" },
+      data: { catering: true, drinks, buyout: 62.5, hospitalityNotes: "" },
     });
   });
 
