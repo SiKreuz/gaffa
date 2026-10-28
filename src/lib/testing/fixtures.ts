@@ -2,41 +2,33 @@ import { faker } from "@faker-js/faker";
 
 import { contactSchema, gigContactSchema } from "#lib/contact/contact.types.js";
 import type { Contact, GigContact } from "#lib/contact/contact.types.js";
+import { gigDealSchema, presaleLinkSchema } from "#lib/deal/deal.types.js";
+import type { GigDeal, PresaleLink } from "#lib/deal/deal.types.js";
 import {
-  backlineItemSchema,
-  gigAccommodationSchema,
   gigBasicsSchema,
-  gigDealSchema,
   gigDetailSchema,
-  gigHospitalitySchema,
-  gigTechSchema,
-  gigTravelSchema,
-  presaleLinkSchema,
-  soundEngineerSchema,
   supportActSchema,
   timetableEntrySchema,
 } from "#lib/gig/gig.types.js";
-import type {
-  BacklineItem,
-  GigAccommodation,
-  GigBasics,
-  GigDeal,
-  GigDetail,
-  GigHospitality,
-  GigTech,
-  GigTravel,
-  PresaleLink,
-  SoundEngineer,
-  SupportAct,
-  TimetableEntry,
-} from "#lib/gig/gig.types.js";
+import type { GigBasics, GigDetail, SupportAct, TimetableEntry } from "#lib/gig/gig.types.js";
+import {
+  gigAccommodationSchema,
+  gigHospitalitySchema,
+} from "#lib/hospitality/hospitality.types.js";
+import type { GigAccommodation, GigHospitality } from "#lib/hospitality/hospitality.types.js";
 import type { Role } from "#lib/labels.js";
 import { settingsSchema } from "#lib/settings/settings.types.js";
 import type { Settings } from "#lib/settings/settings.types.js";
 import { setlistEntrySchema, songSchema } from "#lib/song/song.types.js";
 import type { SetlistEntry, Song } from "#lib/song/song.types.js";
+import { soundEngineerSchema } from "#lib/tech/soundEngineer.types.js";
+import type { SoundEngineer } from "#lib/tech/soundEngineer.types.js";
+import { backlineItemSchema, gigTechSchema } from "#lib/tech/tech.types.js";
+import type { BacklineItem, GigTech } from "#lib/tech/tech.types.js";
 import { carSchema } from "#lib/travel/car.types.js";
 import type { Car } from "#lib/travel/car.types.js";
+import { gigTravelSchema } from "#lib/travel/travel.types.js";
+import type { GigTravel } from "#lib/travel/travel.types.js";
 import { authUserSchema } from "#lib/user/user.types.js";
 import type { AuthUser } from "#lib/user/user.types.js";
 import { venueSchema } from "#lib/venue/venue.types.js";

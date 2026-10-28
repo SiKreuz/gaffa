@@ -2,21 +2,22 @@
   import { resolve } from "$app/paths";
   import { ArrowLeft, Lock, MapPin, Pencil, Plus, Printer, Route } from "@lucide/svelte";
 
-  import AccommodationSection from "#lib/components/gig/AccommodationSection.svelte";
-  import DealSection from "#lib/components/gig/DealSection.svelte";
-  import HospitalitySection from "#lib/components/gig/HospitalitySection.svelte";
-  import TechSection from "#lib/components/gig/TechSection.svelte";
-  import TravelSection from "#lib/components/gig/TravelSection.svelte";
   import StatusChip from "#lib/components/StatusChip.svelte";
-  import { estimate, travelCost, tripOf } from "#lib/deal.js";
+  import DealSection from "#lib/deal/components/DealSection.svelte";
+  import { estimate } from "#lib/deal/deal.js";
   import { formatMoney, formatNumber, relativeDay, todayIso } from "#lib/format.js";
   import BasicsForm from "#lib/gig/components/BasicsForm.svelte";
   import LineupSection from "#lib/gig/components/LineupSection.svelte";
   import TimetableSection from "#lib/gig/components/TimetableSection.svelte";
   import VenueContactsSection from "#lib/gig/components/VenueContactsSection.svelte";
   import { hasAccommodation, hasContacts, hasHospitality } from "#lib/gig/daysheet.js";
+  import AccommodationSection from "#lib/hospitality/components/AccommodationSection.svelte";
+  import HospitalitySection from "#lib/hospitality/components/HospitalitySection.svelte";
   import { gigTypes, timetableKinds } from "#lib/labels.js";
   import SetlistSection from "#lib/song/components/SetlistSection.svelte";
+  import TechSection from "#lib/tech/components/TechSection.svelte";
+  import TravelSection from "#lib/travel/components/TravelSection.svelte";
+  import { travelCost, tripOf } from "#lib/travel/travel.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
   let { data, form } = $props();

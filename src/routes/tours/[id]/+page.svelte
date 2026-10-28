@@ -7,9 +7,9 @@
   import Field from "#lib/components/Field.svelte";
   import SectionForm from "#lib/components/SectionForm.svelte";
   import StatusChip from "#lib/components/StatusChip.svelte";
-  import { travelCost, tripOf } from "#lib/deal.js";
   import { formatDate, formatMoney, formatNumber } from "#lib/format.js";
   import type { TourStop } from "#lib/tour/tour.types.js";
+  import { travelCost, tripOf } from "#lib/travel/travel.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
   let { data, form } = $props();

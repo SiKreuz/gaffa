@@ -1,17 +1,10 @@
-import type { z } from "zod";
-
-import type {
-  accommodationSchema,
-  dealSchema,
-  hospitalitySchema,
-  techSchema,
-  travelSchema,
-} from "#lib/forms.js";
 import { newId, positioned, transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
 import { compareText } from "#lib/sort.js";
+import { addDefaultBackline } from "#lib/tech/server/tech.service.js";
+import { addStandardCars } from "#lib/travel/server/travel.service.js";
 
-import { defaultBackline, defaultTimetable } from "../gig";
+import { defaultTimetable } from "../gig";
 import type {
   GigBasicsInput,
   LinkContactInput,
@@ -19,33 +12,14 @@ import type {
   TimetableEntryInput,
 } from "../gig.schema";
 import type { GigDetail, GigSummary } from "../gig.types";
-import { toGigDetail, toGigSummary, toSupportActRows, toTimetableRows } from "./gig.mapper";
+import { toGigSummary, toSupportActRows, toTimetableRows } from "./gig.mapper";
+import { toGigDetail } from "./gigDetail.mapper";
 
 export type NewGig = Pick<GigBasicsInput, "title" | "date" | "status" | "venueId">;
-type DealInput = z.output<typeof dealSchema>;
-type TravelInput = z.output<typeof travelSchema>;
-type TechInput = z.output<typeof techSchema>;
-type HospitalityInput = z.output<typeof hospitalitySchema>;
-type AccommodationInput = z.output<typeof accommodationSchema>;
 
 async function replaceTimetable(tx: Tx, gigId: string, entries: TimetableEntryInput[]) {
   await tx.orm.TimetableEntry.where({ gigId }).deleteAll();
   await tx.orm.TimetableEntry.createAndCount(positioned({ gigId }, toTimetableRows(entries)));
-}
-
-async function replaceBackline(tx: Tx, gigId: string, rows: TechInput["backline"]) {
-  await tx.orm.BacklineItem.where({ gigId }).deleteAll();
-  await tx.orm.BacklineItem.createAndCount(positioned({ gigId }, rows));
-}
-
-async function replacePresaleLinks(tx: Tx, gigId: string, rows: DealInput["presaleLinks"]) {
-  await tx.orm.PresaleLink.where({ gigId }).deleteAll();
-  await tx.orm.PresaleLink.createAndCount(positioned({ gigId }, rows));
-}
-
-async function replaceCars(tx: Tx, gigId: string, carIds: string[]) {
-  await tx.orm.GigCar.where({ gigId }).deleteAll();
-  await tx.orm.GigCar.createAndCount([...new Set(carIds)].map((carId) => ({ gigId, carId })));
 }
 
 export function createGig(db: Db, gig: NewGig): Promise<string> {
@@ -53,48 +27,14 @@ export function createGig(db: Db, gig: NewGig): Promise<string> {
     const id = newId();
     await tx.orm.Gig.create({ id, ...gig });
     await replaceTimetable(tx, id, defaultTimetable);
-    await replaceBackline(tx, id, defaultBackline);
-    const cars = await tx.orm.Car.where({ standard: 1 }).select("id").all();
-    await replaceCars(
-      tx,
-      id,
-      cars.map((car) => car.id),
-    );
+    await addDefaultBackline(tx, id);
+    await addStandardCars(tx, id);
     return id;
   });
 }
 
 export async function updateBasics(db: Db, id: string, input: GigBasicsInput) {
   await transaction(db, (tx) => tx.orm.Gig.where({ id }).update(input));
-}
-
-export async function updateHospitality(db: Db, id: string, input: HospitalityInput) {
-  await transaction(db, (tx) => tx.orm.Gig.where({ id }).update(input));
-}
-
-export async function updateAccommodation(db: Db, id: string, input: AccommodationInput) {
-  await transaction(db, (tx) => tx.orm.Gig.where({ id }).update(input));
-}
-
-export async function updateTravel(db: Db, id: string, { carIds, ...travel }: TravelInput) {
-  await transaction(db, async (tx) => {
-    await tx.orm.Gig.where({ id }).update(travel);
-    await replaceCars(tx, id, carIds);
-  });
-}
-
-export async function updateDeal(db: Db, id: string, { presaleLinks, ...deal }: DealInput) {
-  await transaction(db, async (tx) => {
-    await tx.orm.Gig.where({ id }).update(deal);
-    await replacePresaleLinks(tx, id, presaleLinks);
-  });
-}
-
-export async function updateTech(db: Db, id: string, { backline, ...tech }: TechInput) {
-  await transaction(db, async (tx) => {
-    await tx.orm.Gig.where({ id }).update(tech);
-    await replaceBackline(tx, id, backline);
-  });
 }
 
 export async function updateTimetable(db: Db, id: string, entries: TimetableEntryInput[]) {

@@ -177,15 +177,11 @@ export default defineConfig({
         rules: { "eslint/no-restricted-imports": "off" },
       },
       {
-        files: ["src/routes/settings/+page.svelte"],
-        rules: { "eslint/no-restricted-imports": "off" },
-      },
-      {
         files: ["src/lib/server/testing.ts", "src/lib/testing/fixtures.ts"],
         rules: { "import/max-dependencies": "off" },
       },
       {
-        files: ["**/*.svelte", "src/routes/**/+page.server.ts"],
+        files: ["**/*.svelte", "src/routes/**/*.server.ts"],
         rules: { "import/max-dependencies": ["error", { max: 20 }] },
       },
     ],

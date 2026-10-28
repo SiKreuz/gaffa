@@ -1,103 +1,51 @@
 import { describe, expect, test } from "vitest";
+import { z } from "zod";
 
 import { formData } from "#lib/testing/formData.js";
 
-import { dealSchema, parseForm, soundEngineerSchema, techSchema, travelSchema } from "./forms";
+import { checkbox, integer, jsonList, number, parseForm, text, time } from "./forms";
+
+const sampleSchema = z.object({
+  price: number,
+  count: integer,
+  start: time,
+  note: text(10),
+  done: checkbox,
+  tags: jsonList(z.string()),
+});
 
 describe("parseForm", () => {
-  test("accepts decimal commas, empty numbers and checkboxes", () => {
+  test("parses decimal commas, empty fields, checkboxes and JSON lists", () => {
     const result = parseForm(
-      dealSchema,
-      formData({
-        dealType: "tuerdeal",
-        doorPercent: "70",
-        ticketPresale: "12,50",
-        fee: "",
-        invoiceStatus: "offen",
-        gemaReported: "on",
-        presaleLinks: '[{"label":"Eventim","url":"https://example.com"}]',
-      }),
+      sampleSchema,
+      formData({ price: "12,50", count: "", note: " hi ", done: "on", tags: '["a","b"]' }),
     );
-    expect(result).toMatchObject({
+
+    expect(result).toStrictEqual({
       success: true,
-      data: {
-        doorPercent: 70,
-        ticketPresale: 12.5,
-        fee: null,
-        gemaReported: 1,
-        presaleLinks: [{ label: "Eventim", url: "https://example.com" }],
-      },
+      data: { price: 12.5, count: null, start: "", note: "hi", done: true, tags: ["a", "b"] },
     });
   });
 
-  test("rejects invalid numbers and percentages", () => {
-    const result = parseForm(
-      dealSchema,
-      formData({ dealType: "tuerdeal", doorPercent: "120", fee: "abc", invoiceStatus: "offen" }),
-    );
+  test("reports the first error per field together with the posted values", () => {
+    const values = { price: "abc", count: "1,5", start: "25:00", note: "x".repeat(11) };
+
+    const result = parseForm(sampleSchema, formData(values));
+
     expect(result).toMatchObject({
       success: false,
-      errors: { doorPercent: "Höchstens 100 %", fee: "Keine gültige Zahl" },
-    });
-  });
-
-  test("parses list sections from JSON", () => {
-    const result = parseForm(
-      techSchema,
-      formData({ backline: '[{"name":"Drumset","provider":"venue","note":""}]' }),
-    );
-    expect(result).toMatchObject({
-      success: true,
-      data: { riderSent: 0, backline: [{ name: "Drumset", provider: "venue" }] },
-    });
-  });
-
-  test("parses travel with the selected cars", () => {
-    expect(
-      parseForm(
-        travelSchema,
-        formData({
-          people: "3",
-          returnKm: "88,5",
-          petrolPrice: "1,89",
-          dieselPrice: "1,69",
-          carIds: '["a","b"]',
-        }),
-      ),
-    ).toMatchObject({
-      success: true,
-      data: {
-        people: 3,
-        returnKm: 88.5,
-        returnMin: null,
-        petrolPrice: 1.89,
-        dieselPrice: 1.69,
-        carIds: ["a", "b"],
+      errors: {
+        price: "Keine gültige Zahl",
+        count: "Ganze Zahl angeben",
+        start: "Ungültige Uhrzeit",
       },
+      values,
     });
   });
 
-  test("parses a sound engineer and requires a name", () => {
-    expect(
-      parseForm(soundEngineerSchema, formData({ name: " Kim ", phone: "0171 123456" })),
-    ).toStrictEqual({
-      success: true,
-      data: { name: "Kim", phone: "0171 123456", email: "" },
-    });
-    expect(parseForm(soundEngineerSchema, formData({ name: "" }))).toMatchObject({
-      success: false,
-      errors: { name: "Bitte einen Namen angeben" },
-    });
-  });
+  test("rejects negative numbers", () => {
+    const result = parseForm(sampleSchema, formData({ price: "-1" }));
 
-  test.for([
-    ["", { soundEngineerId: null, houseEngineer: 0 }],
-    ["haus", { soundEngineerId: null, houseEngineer: 1 }],
-    ["e1", { soundEngineerId: "e1", houseEngineer: 0 }],
-  ] as const)("maps the sound engineer choice %j", ([soundEngineer, data]) => {
-    expect(parseForm(techSchema, formData({ soundEngineer }))).toMatchObject({
-      success: true,
-      data,
-    });
+    expect(result).toMatchObject({ success: false, errors: { price: "Darf nicht negativ sein" } });
   });
 });

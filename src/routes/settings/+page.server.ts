@@ -1,15 +1,16 @@
 import { fail } from "@sveltejs/kit";
 
-import { parseForm, soundEngineerSchema } from "#lib/forms.js";
+import { parseForm } from "#lib/forms.js";
 import { getDb } from "#lib/server/context.js";
+import { getSettings, updateSettings } from "#lib/settings/server/settings.service.js";
+import { settingsInputSchema } from "#lib/settings/settings.schema.js";
 import {
   archiveSoundEngineer,
   createSoundEngineer,
   listSoundEngineers,
   updateSoundEngineer,
-} from "#lib/server/services/soundEngineers.js";
-import { getSettings, updateSettings } from "#lib/settings/server/settings.service.js";
-import { settingsInputSchema } from "#lib/settings/settings.schema.js";
+} from "#lib/tech/server/soundEngineer.service.js";
+import { soundEngineerInputSchema } from "#lib/tech/soundEngineer.schema.js";
 import { carInputSchema } from "#lib/travel/car.schema.js";
 import { createCar, deleteCar, listCars, updateCar } from "#lib/travel/server/car.service.js";
 
@@ -55,7 +56,7 @@ export const actions: Actions = {
     return { form: "delete", success: true as const };
   },
   createSoundEngineer: async ({ request }) => {
-    const result = parseForm(soundEngineerSchema, await request.formData());
+    const result = parseForm(soundEngineerInputSchema, await request.formData());
     if (!result.success) return fail(400, { form: "newEngineer", ...result });
     await createSoundEngineer(getDb(), result.data);
     return { form: "newEngineer", success: true as const };
@@ -63,7 +64,7 @@ export const actions: Actions = {
   updateSoundEngineer: async ({ request }) => {
     const formData = await request.formData();
     const id = formId(formData);
-    const result = parseForm(soundEngineerSchema, formData);
+    const result = parseForm(soundEngineerInputSchema, formData);
     if (!result.success) return fail(400, { form: id, ...result });
     await updateSoundEngineer(getDb(), id, result.data);
     return { form: id, success: true as const };

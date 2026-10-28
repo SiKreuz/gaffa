@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { accommodationTypes, backlineProviders, dealTypes, invoiceStatuses, keys } from "./labels";
+import { keys } from "./labels";
 
 function parseJson(value: string): unknown {
   try {
@@ -18,10 +18,6 @@ export const time = z
   .trim()
   .regex(/^(?:[01]\d|2[0-3]):[0-5]\d$|^$/u, "Ungültige Uhrzeit")
   .default("");
-const flag = z
-  .string()
-  .default("")
-  .transform((value) => (value === "" ? 0 : 1));
 export const checkbox = z
   .string()
   .default("")
@@ -42,91 +38,6 @@ export const optionalId = z
   .default("")
   .transform((value) => (value === "" ? null : value));
 export const isoDate = z.iso.date({ error: "Bitte ein Datum angeben" });
-
-export const houseEngineer = "haus";
-
-const backlineItem = z.object({
-  name: required("Bezeichnung fehlt"),
-  provider: oneOf(backlineProviders),
-  note: text(500),
-});
-
-export const techSchema = z
-  .object({
-    soundEngineer: z.string().default(""),
-    riderSent: flag,
-    stagePlotSent: flag,
-    inputListSent: flag,
-    techNotes: text(5000),
-    backline: jsonList(backlineItem),
-  })
-  .transform(({ soundEngineer, ...tech }) => ({
-    ...tech,
-    soundEngineerId: soundEngineer === "" || soundEngineer === houseEngineer ? null : soundEngineer,
-    houseEngineer: soundEngineer === houseEngineer ? 1 : 0,
-  }));
-
-const percent = number.pipe(z.number().max(100, "Höchstens 100 %").nullable());
-const presaleLink = z.object({
-  label: text(100),
-  url: z
-    .string()
-    .trim()
-    .pipe(z.url({ error: "Ungültiger Link" })),
-});
-
-export const dealSchema = z.object({
-  dealType: oneOf(dealTypes),
-  fee: number,
-  doorPercent: percent,
-  costs: number,
-  rent: number,
-  deposit: number,
-  ticketPresale: number,
-  ticketDoor: number,
-  expectedAttendance: integer,
-  invoiceStatus: oneOf(invoiceStatuses),
-  gemaReported: flag,
-  dealNotes: text(5000),
-  presaleLinks: jsonList(presaleLink),
-});
-
-export const travelSchema = z.object({
-  distanceKm: number,
-  durationMin: integer,
-  returnKm: number,
-  returnMin: integer,
-  people: integer,
-  petrolPrice: number,
-  dieselPrice: number,
-  tolls: number,
-  carIds: jsonList(z.string()),
-});
-
-export const soundEngineerSchema = z.object({
-  name: required("Bitte einen Namen angeben", 100),
-  phone: text(100),
-  email: text(200),
-});
-
-export const hospitalitySchema = z.object({
-  catering: flag,
-  drinks: text(500),
-  buyout: number,
-  hospitalityNotes: text(5000),
-});
-
-export const accommodationSchema = z.object({
-  accommodationType: oneOf(accommodationTypes),
-  accommodationName: text(200),
-  accommodationAddress: text(500),
-  accommodationLink: text(500),
-  beds: integer,
-  checkIn: time,
-  breakfast: flag,
-  accommodationPaid: flag,
-  accommodationNotes: text(5000),
-});
 
 type Schema = z.ZodType<Record<string, unknown>>;
 

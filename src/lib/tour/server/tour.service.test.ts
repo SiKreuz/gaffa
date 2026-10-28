@@ -1,9 +1,10 @@
 import { describe, expect } from "vitest";
 
-import { getGig, updateBasics, updateTravel } from "#lib/gig/server/gig.service.js";
+import { getGig, updateBasics } from "#lib/gig/server/gig.service.js";
 import { buildGigBasicsInput, test } from "#lib/server/testing.js";
 import type { CarInput } from "#lib/travel/car.schema.js";
 import { createCar } from "#lib/travel/server/car.service.js";
+import { updateTravel } from "#lib/travel/server/travel.service.js";
 
 import { createTour, deleteTour, getTour, listTours, updateTour } from "./tour.service";
 

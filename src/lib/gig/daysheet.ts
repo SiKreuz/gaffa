@@ -1,4 +1,4 @@
-import type { GigAccommodation, GigHospitality } from "./gig.types";
+import type { GigAccommodation, GigHospitality } from "#lib/hospitality/hospitality.types.js";
 
 export function timesOf<T extends { start: string }>(timetable: T[]): T[] {
   return timetable.filter((entry) => entry.start);

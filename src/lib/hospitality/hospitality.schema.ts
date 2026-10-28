@@ -1,0 +1,27 @@
+import { z } from "zod";
+
+import { checkbox, integer, number, oneOf, text, time } from "#lib/forms.js";
+import { accommodationTypes } from "#lib/labels.js";
+
+export const hospitalityInputSchema = z.object({
+  catering: checkbox,
+  drinks: text(500),
+  buyout: number,
+  hospitalityNotes: text(5000),
+});
+
+export type HospitalityInput = z.output<typeof hospitalityInputSchema>;
+
+export const accommodationInputSchema = z.object({
+  accommodationType: oneOf(accommodationTypes),
+  accommodationName: text(200),
+  accommodationAddress: text(500),
+  accommodationLink: text(500),
+  beds: integer,
+  checkIn: time,
+  breakfast: checkbox,
+  accommodationPaid: checkbox,
+  accommodationNotes: text(5000),
+});
+
+export type AccommodationInput = z.output<typeof accommodationInputSchema>;

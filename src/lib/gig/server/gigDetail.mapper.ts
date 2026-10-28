@@ -1,0 +1,87 @@
+import { toGigContact } from "#lib/contact/server/contact.mapper.js";
+import { toGigDeal } from "#lib/deal/server/deal.mapper.js";
+import {
+  toGigAccommodation,
+  toGigHospitality,
+} from "#lib/hospitality/server/hospitality.mapper.js";
+import type { Models, Scalars } from "#lib/server/db.js";
+import { byPosition, compareText } from "#lib/sort.js";
+import { toGigTech } from "#lib/tech/server/tech.mapper.js";
+import { toTourLeg } from "#lib/tour/server/tour.mapper.js";
+import { toGigTravel } from "#lib/travel/server/travel.mapper.js";
+import { toVenue } from "#lib/venue/server/venue.mapper.js";
+
+import { gigDetailSchema } from "../gig.types";
+import type { GigDetail } from "../gig.types";
+
+type GigScalars = Scalars<Models.Gig>;
+type VenueLabelRow = Pick<Scalars<Models.Venue>, "name" | "city">;
+
+type GigRow = GigScalars & {
+  venue: Scalars<Models.Venue> | null;
+  tour:
+    | (Pick<Scalars<Models.Tour>, "id" | "name"> & {
+        gigs: (Pick<GigScalars, "id" | "title" | "date"> & { venue: VenueLabelRow | null })[];
+      })
+    | null;
+  contacts: (Scalars<Models.GigContact> & { contact: Scalars<Models.Contact> })[];
+  cars: { car: Scalars<Models.Car> }[];
+  timetable: Scalars<Models.TimetableEntry>[];
+  supportActs: Scalars<Models.SupportAct>[];
+  backline: Scalars<Models.BacklineItem>[];
+  presaleLinks: Scalars<Models.PresaleLink>[];
+  soundEngineer: Pick<Scalars<Models.SoundEngineer>, "id" | "name" | "phone" | "email"> | null;
+};
+
+function toBasics(row: GigRow) {
+  return {
+    title: row.title,
+    date: row.date,
+    status: row.status,
+    type: row.type,
+    notes: row.notes,
+    venueId: row.venueId,
+    tourId: row.tourId,
+  };
+}
+
+function toTimetable(row: GigRow) {
+  return row.timetable.toSorted(byPosition).map((entry) => ({
+    id: entry.id,
+    kind: entry.kind,
+    start: entry.start,
+    end: entry.end,
+    label: entry.label,
+    fixed: entry.fixed === 1,
+  }));
+}
+
+function toLineup(row: GigRow) {
+  return row.supportActs.toSorted(byPosition).map((act) => ({
+    id: act.id,
+    name: act.name,
+    link: act.link,
+    contact: act.contact,
+    stageTime: act.stageTime,
+    sharesBackline: act.sharesBackline === 1,
+  }));
+}
+
+export function toGigDetail(row: GigRow): GigDetail {
+  return gigDetailSchema.parse({
+    id: row.id,
+    basics: toBasics(row),
+    venue: row.venue ? toVenue(row.venue) : null,
+    tourLeg: row.tour ? toTourLeg(row.tour, row.id) : null,
+    timetable: toTimetable(row),
+    lineup: toLineup(row),
+    contacts: row.contacts
+      .map((link) => toGigContact(link))
+      .toSorted((a, b) => compareText(a.contact.name, b.contact.name)),
+    deal: toGigDeal(row),
+    travel: toGigTravel(row),
+    tech: toGigTech(row),
+    hospitality: toGigHospitality(row),
+    accommodation: toGigAccommodation(row),
+  });
+}

@@ -3,10 +3,10 @@ import { error, fail, redirect } from "@sveltejs/kit";
 import { parseForm } from "#lib/forms.js";
 import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
-import { routeTour } from "#lib/server/services/routing.js";
 import { getSettings } from "#lib/settings/server/settings.service.js";
 import { deleteTour, getTour, updateTour } from "#lib/tour/server/tour.service.js";
 import { tourInputSchema } from "#lib/tour/tour.schema.js";
+import { routeTour } from "#lib/travel/server/routing.service.js";
 
 import type { Actions, PageServerLoad } from "./$types";
 

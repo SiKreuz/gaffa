@@ -1,0 +1,69 @@
+import { fail } from "@sveltejs/kit";
+import type { z } from "zod";
+
+import { dealInputSchema } from "#lib/deal/deal.schema.js";
+import { updateDeal } from "#lib/deal/server/deal.service.js";
+import { parseForm } from "#lib/forms.js";
+import {
+  gigBasicsInputSchema,
+  lineupInputSchema,
+  linkContactInputSchema,
+  timetableInputSchema,
+} from "#lib/gig/gig.schema.js";
+import {
+  linkContact,
+  updateBasics,
+  updateLineup,
+  updateTimetable,
+} from "#lib/gig/server/gig.service.js";
+import {
+  accommodationInputSchema,
+  hospitalityInputSchema,
+} from "#lib/hospitality/hospitality.schema.js";
+import {
+  updateAccommodation,
+  updateHospitality,
+} from "#lib/hospitality/server/hospitality.service.js";
+import { getDb } from "#lib/server/context.js";
+import { updateSetlist } from "#lib/song/server/song.service.js";
+import { setlistInputSchema } from "#lib/song/song.schema.js";
+import { updateTech } from "#lib/tech/server/tech.service.js";
+import { techInputSchema } from "#lib/tech/tech.schema.js";
+import { updateTravel } from "#lib/travel/server/travel.service.js";
+import { travelInputSchema } from "#lib/travel/travel.schema.js";
+
+type Schema = Parameters<typeof parseForm>[0];
+
+function section<S extends Schema>(
+  name: string,
+  schema: S,
+  save: (id: string, data: z.output<S>) => Promise<void>,
+) {
+  return async ({ params, request }: { params: { id: string }; request: Request }) => {
+    const result = parseForm(schema, await request.formData());
+    if (!result.success) return fail(400, { section: name, ...result });
+    await save(params.id, result.data);
+    return { section: name, success: true as const };
+  };
+}
+
+export const sectionActions = {
+  basics: section("basics", gigBasicsInputSchema, (id, data) => updateBasics(getDb(), id, data)),
+  timetable: section("timetable", timetableInputSchema, (id, data) =>
+    updateTimetable(getDb(), id, data.entries),
+  ),
+  setlist: section("setlist", setlistInputSchema, (id, data) => updateSetlist(getDb(), id, data)),
+  lineup: section("lineup", lineupInputSchema, (id, data) => updateLineup(getDb(), id, data.acts)),
+  tech: section("tech", techInputSchema, (id, data) => updateTech(getDb(), id, data)),
+  deal: section("deal", dealInputSchema, (id, data) => updateDeal(getDb(), id, data)),
+  travel: section("travel", travelInputSchema, (id, data) => updateTravel(getDb(), id, data)),
+  hospitality: section("hospitality", hospitalityInputSchema, (id, data) =>
+    updateHospitality(getDb(), id, data),
+  ),
+  accommodation: section("accommodation", accommodationInputSchema, (id, data) =>
+    updateAccommodation(getDb(), id, data),
+  ),
+  linkContact: section("contacts", linkContactInputSchema, (id, data) =>
+    linkContact(getDb(), id, data),
+  ),
+};

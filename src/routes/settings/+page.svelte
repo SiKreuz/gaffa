@@ -10,7 +10,7 @@
   import Select from "#lib/components/Select.svelte";
   import { formatNumber } from "#lib/format.js";
   import { fuelTypes } from "#lib/labels.js";
-  import type { SoundEngineerSummary } from "#lib/server/services/soundEngineers.js";
+  import type { SoundEngineer } from "#lib/tech/soundEngineer.types.js";
   import type { Car } from "#lib/travel/car.types.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
@@ -69,7 +69,7 @@
 {/snippet}
 
 {#snippet engineerFields(
-  engineer: SoundEngineerSummary | undefined,
+  engineer: SoundEngineer | undefined,
   errors: Record<string, string>,
   prefix: string,
 )}
