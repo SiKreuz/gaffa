@@ -99,6 +99,13 @@
 {/snippet}
 
 <div class="flex flex-col gap-8">
+  <div class="flex items-center justify-between gap-4">
+    <h1 class="text-2xl font-semibold tracking-tight">Gigs</h1>
+    {#if allowed("edit")}
+      <a href={resolve("/gigs/new")} class="btn btn-primary"><Plus class="size-4" /> Neuer Gig</a>
+    {/if}
+  </div>
+
   {#if next}
     <div
       class="relative overflow-hidden rounded-2xl bg-linear-to-br from-accent to-brand-deep p-6 text-white shadow-sm sm:p-8"

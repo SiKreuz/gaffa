@@ -1,0 +1,46 @@
+<script module lang="ts">
+  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { expect } from "storybook/test";
+
+  import { atPath, buildAuthUser } from "#lib/testing/fixtures.js";
+
+  import Sidebar from "./Sidebar.svelte";
+
+  const user = buildAuthUser("editor");
+
+  const { Story } = defineMeta({
+    title: "Components/Sidebar",
+    component: Sidebar,
+    args: { user },
+  });
+</script>
+
+<Story
+  name="Editor"
+  parameters={atPath("/venues/3", "editor")}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("link", { name: "Venues" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expect(canvas.getByRole("link", { name: "Gigs" })).not.toHaveAttribute("aria-current");
+    await expect(canvas.getByRole("link", { name: "Einstellungen" })).toBeVisible();
+    await expect(canvas.queryByRole("link", { name: "Benutzer" })).toBeNull();
+    await expect(canvas.getByText(user.name)).toBeVisible();
+    await expect(canvas.getByText("Bearbeiten")).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Abmelden" })).toBeVisible();
+    await expect(canvas.getByRole("group", { name: "Darstellung" })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Admin"
+  parameters={atPath("/gigs/1", "admin")}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("link", { name: "Gigs" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expect(canvas.getByRole("link", { name: "Benutzer" })).toBeVisible();
+  }}
+/>

@@ -3,6 +3,7 @@
   import { resolve } from "$app/paths";
   import { ChevronRight, Mail, Phone, Plus } from "@lucide/svelte";
 
+  import AddressBookSwitch from "#lib/components/AddressBookSwitch.svelte";
   import ContactFields from "#lib/contact/components/ContactFields.svelte";
   import { allowed } from "#lib/user/access.svelte.js";
 
@@ -15,6 +16,7 @@
 </svelte:head>
 
 <div class="flex flex-col gap-6">
+  <div class="lg:hidden"><AddressBookSwitch /></div>
   <div class="flex items-center justify-between gap-4">
     <h1 class="text-2xl font-semibold tracking-tight">Kontakte</h1>
     {#if !creating && !form && allowed("edit")}

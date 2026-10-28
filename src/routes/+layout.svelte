@@ -1,6 +1,7 @@
 <script lang="ts">
   import "../app.css";
-  import Header from "#lib/components/Header.svelte";
+  import Sidebar from "#lib/components/Sidebar.svelte";
+  import TabBar from "#lib/components/TabBar.svelte";
 
   let { data, children } = $props();
 </script>
@@ -9,8 +10,24 @@
   <title>GigOrga</title>
 </svelte:head>
 
-<Header user={data.user} />
+<div class={data.user && "lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]"}>
+  {#if data.user}
+    <div class="sticky top-0 hidden h-dvh lg:block print:hidden">
+      <Sidebar user={data.user} />
+    </div>
+  {/if}
+  <main
+    class={[
+      "mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-10 print:max-w-none print:p-0",
+      data.user && "pb-28 lg:px-10 lg:pb-10",
+    ]}
+  >
+    {@render children()}
+  </main>
+</div>
 
-<main class="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-10 print:max-w-none print:p-0">
-  {@render children()}
-</main>
+{#if data.user}
+  <div class="fixed inset-x-0 bottom-0 z-30 lg:hidden print:hidden">
+    <TabBar />
+  </div>
+{/if}

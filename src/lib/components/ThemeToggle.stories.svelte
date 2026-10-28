@@ -34,6 +34,21 @@
 />
 
 <Story
+  name="OnSidebar"
+  asChild
+  play={async ({ canvas, userEvent }) => {
+    const dark = canvas.getByRole("button", { name: "Dunkel" });
+    await userEvent.click(dark);
+    await expect(dark).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(canvas.getByRole("button", { name: "Hell" }));
+  }}
+>
+  <div class="w-56 bg-side p-3">
+    <ThemeToggle compact tone="side" />
+  </div>
+</Story>
+
+<Story
   name="Compact"
   args={{ compact: true }}
   play={async ({ canvas, userEvent }) => {

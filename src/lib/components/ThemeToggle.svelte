@@ -3,7 +3,8 @@
 
   type Mode = "system" | "light" | "dark";
 
-  let { compact = false }: { compact?: boolean } = $props();
+  let { compact = false, tone = "surface" }: { compact?: boolean; tone?: "surface" | "side" } =
+    $props();
 
   const modes = [
     { mode: "system", label: "System", Icon: Monitor },
@@ -43,7 +44,10 @@
 <div
   role="group"
   aria-label="Darstellung"
-  class="grid grid-cols-3 gap-0.5 rounded-lg bg-surface-2 p-0.5"
+  class={[
+    "grid grid-cols-3 gap-0.5 rounded-lg p-0.5",
+    tone === "side" ? "bg-side-track" : "bg-surface-2",
+  ]}
 >
   {#each modes as { mode, label, Icon } (mode)}
     <button
@@ -53,7 +57,13 @@
       onclick={() => pick(mode)}
       class={[
         "inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-md px-2 text-xs font-medium transition-colors",
-        current === mode ? "bg-surface text-text shadow-sm" : "text-muted hover:text-text",
+        tone === "side"
+          ? current === mode
+            ? "bg-side-active text-side-text"
+            : "text-side-muted hover:text-side-text"
+          : current === mode
+            ? "bg-surface text-text shadow-sm"
+            : "text-muted hover:text-text",
       ]}
     >
       <Icon class="size-4" aria-hidden="true" />

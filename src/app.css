@@ -30,6 +30,12 @@
   --success-soft: light-dark(oklch(0.95 0.04 150), oklch(0.3 0.05 150));
   --warning: light-dark(oklch(0.5 0.11 65), oklch(0.85 0.12 85));
   --warning-soft: light-dark(oklch(0.96 0.05 85), oklch(0.3 0.05 80));
+  --side: light-dark(oklch(0.349 0.11 333), oklch(0.235 0.07 335));
+  --side-text: light-dark(oklch(0.98 0.01 335), oklch(0.95 0.015 335));
+  --side-muted: light-dark(oklch(0.86 0.04 335), oklch(0.8 0.04 335));
+  --side-active: light-dark(oklch(0.45 0.12 335), oklch(0.34 0.09 335));
+  --side-track: light-dark(oklch(0.29 0.09 333), oklch(0.19 0.05 335));
+  --side-line: light-dark(oklch(0.43 0.1 333), oklch(0.32 0.06 335));
   --status-neutral: light-dark(oklch(0.6 0.02 335), oklch(0.65 0.02 335));
   --status-option: light-dark(oklch(0.66 0.15 65), oklch(0.8 0.14 75));
   --status-confirmed: light-dark(oklch(0.55 0.15 255), oklch(0.72 0.13 250));
@@ -75,6 +81,12 @@
   --color-success-soft: var(--success-soft);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
+  --color-side: var(--side);
+  --color-side-text: var(--side-text);
+  --color-side-muted: var(--side-muted);
+  --color-side-active: var(--side-active);
+  --color-side-track: var(--side-track);
+  --color-side-line: var(--side-line);
   --color-status-neutral: var(--status-neutral);
   --color-status-option: var(--status-option);
   --color-status-confirmed: var(--status-confirmed);

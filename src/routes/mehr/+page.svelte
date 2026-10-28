@@ -1,0 +1,64 @@
+<script lang="ts">
+  import { resolve } from "$app/paths";
+  import { ChevronRight, LogOut, SlidersHorizontal, UserCog } from "@lucide/svelte";
+
+  import ThemeToggle from "#lib/components/ThemeToggle.svelte";
+  import { roles } from "#lib/labels.js";
+  import { initials } from "#lib/navigation.js";
+  import { allowed } from "#lib/user/access.svelte.js";
+
+  let { data } = $props();
+
+  const settings = { href: resolve("/settings"), label: "Einstellungen", icon: SlidersHorizontal };
+  const admin = { href: resolve("/benutzer"), label: "Benutzer", icon: UserCog };
+</script>
+
+<svelte:head>
+  <title>Mehr · GigOrga</title>
+</svelte:head>
+
+<div class="mx-auto flex max-w-lg flex-col gap-6">
+  <h1 class="text-3xl font-bold tracking-tight">Mehr</h1>
+
+  {#if data.user}
+    <section aria-label="Angemeldet als" class="flex items-center gap-4 card p-4">
+      <span
+        class="flex size-12 shrink-0 items-center justify-center rounded-full bg-accent-soft font-bold text-accent"
+        aria-hidden="true">{initials(data.user.name, data.user.email)}</span
+      >
+      <span class="flex min-w-0 flex-col">
+        <span class="truncate font-semibold">{data.user.name || data.user.email}</span>
+        <span class="truncate text-sm text-muted">{roles[data.user.role]} · {data.user.email}</span>
+      </span>
+    </section>
+  {/if}
+
+  <section aria-labelledby="darstellung" class="flex flex-col gap-2">
+    <h2 id="darstellung" class="px-1 text-xs font-semibold tracking-wider text-muted uppercase">
+      Darstellung
+    </h2>
+    <ThemeToggle />
+    <p class="px-1 text-sm text-muted">System folgt der Einstellung des Geräts.</p>
+  </section>
+
+  <nav aria-label="Weitere Seiten" class="card px-3">
+    <ul class="divide-y divide-border">
+      {#each allowed("manageUsers") ? [settings, admin] : [settings] as link (link.href)}
+        {@const Icon = link.icon}
+        <li>
+          <a href={link.href} class="flex min-h-13 items-center gap-3 px-1 font-medium">
+            <Icon class="size-5 text-muted" aria-hidden="true" />
+            <span class="flex-1">{link.label}</span>
+            <ChevronRight class="size-4 text-muted" aria-hidden="true" />
+          </a>
+        </li>
+      {/each}
+    </ul>
+  </nav>
+
+  <form method="POST" action="{resolve('/login')}?/logout">
+    <button type="submit" class="btn h-12 w-full rounded-xl btn-danger">
+      <LogOut class="size-4" aria-hidden="true" /> Abmelden
+    </button>
+  </form>
+</div>

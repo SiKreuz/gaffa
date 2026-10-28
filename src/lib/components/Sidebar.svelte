@@ -1,0 +1,113 @@
+<script lang="ts">
+  import { resolve } from "$app/paths";
+  import { page } from "$app/state";
+  import {
+    AudioLines,
+    Building2,
+    CalendarDays,
+    LogOut,
+    Music,
+    Route,
+    SlidersHorizontal,
+    UserCog,
+    Users,
+  } from "@lucide/svelte";
+
+  import { roles } from "#lib/labels.js";
+  import { initials, isActive } from "#lib/navigation.js";
+  import { allowed } from "#lib/user/access.svelte.js";
+  import type { AuthUser } from "#lib/user/user.types.js";
+
+  import ThemeToggle from "./ThemeToggle.svelte";
+
+  let { user }: { user: AuthUser } = $props();
+
+  const main = [
+    { href: resolve("/"), label: "Gigs", icon: CalendarDays, match: ["/", "/gigs"] },
+    { href: resolve("/tours"), label: "Touren", icon: Route, match: ["/tours"] },
+    { href: resolve("/songs"), label: "Songs", icon: Music, match: ["/songs"] },
+  ];
+  const addressBook = [
+    { href: resolve("/venues"), label: "Venues", icon: Building2, match: ["/venues"] },
+    { href: resolve("/contacts"), label: "Kontakte", icon: Users, match: ["/contacts"] },
+  ];
+  const settings = [
+    {
+      href: resolve("/settings"),
+      label: "Einstellungen",
+      icon: SlidersHorizontal,
+      match: ["/settings"],
+    },
+  ];
+  const admin = [
+    { href: resolve("/benutzer"), label: "Benutzer", icon: UserCog, match: ["/benutzer"] },
+  ];
+</script>
+
+{#snippet links(items: typeof main)}
+  <ul class="flex flex-col gap-0.5">
+    {#each items as item (item.href)}
+      {@const Icon = item.icon}
+      {@const active = isActive(page.url.pathname, item.match)}
+      <li>
+        <a
+          href={item.href}
+          aria-current={active ? "page" : undefined}
+          class={[
+            "flex h-10 items-center gap-3 rounded-lg px-3 text-sm transition-colors",
+            active
+              ? "bg-side-active font-semibold text-side-text"
+              : "font-medium text-side-muted hover:bg-side-active/50 hover:text-side-text",
+          ]}
+        >
+          <Icon class="size-4.5" aria-hidden="true" />
+          {item.label}
+        </a>
+      </li>
+    {/each}
+  </ul>
+{/snippet}
+
+<aside class="flex h-dvh flex-col gap-6 bg-side px-3 py-5 text-side-text">
+  <a href={resolve("/")} class="flex items-center gap-2.5 px-3 text-base font-bold tracking-tight">
+    <AudioLines class="size-5" aria-hidden="true" />
+    myband
+  </a>
+
+  <nav aria-label="Hauptnavigation" class="flex flex-1 flex-col gap-6">
+    {@render links(main)}
+    <div class="flex flex-col gap-1.5">
+      <span class="px-3 text-[0.7rem] font-semibold tracking-wider text-side-muted uppercase">
+        Adressbuch
+      </span>
+      {@render links(addressBook)}
+    </div>
+    <div class="mt-auto">
+      {@render links(allowed("manageUsers") ? [...settings, ...admin] : settings)}
+    </div>
+  </nav>
+
+  <div class="flex flex-col gap-3 border-t border-side-line pt-3">
+    <ThemeToggle compact tone="side" />
+    <div class="flex items-center gap-3 px-1">
+      <span
+        class="flex size-9 shrink-0 items-center justify-center rounded-full bg-side-active text-xs font-bold"
+        aria-hidden="true">{initials(user.name, user.email)}</span
+      >
+      <span class="flex min-w-0 flex-1 flex-col">
+        <span class="truncate text-sm font-semibold">{user.name || user.email}</span>
+        <span class="text-xs text-side-muted">{roles[user.role]}</span>
+      </span>
+      <form method="POST" action="{resolve('/login')}?/logout">
+        <button
+          type="submit"
+          class="inline-flex size-9 cursor-pointer items-center justify-center rounded-lg text-side-muted transition-colors hover:bg-side-active hover:text-side-text"
+          aria-label="Abmelden"
+          title="Abmelden"
+        >
+          <LogOut class="size-4" aria-hidden="true" />
+        </button>
+      </form>
+    </div>
+  </div>
+</aside>
