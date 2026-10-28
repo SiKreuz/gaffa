@@ -1,0 +1,87 @@
+---
+name: svelte-conventions
+description: "Use when writing or editing a Svelte component, a +page.svelte/+layout.svelte, or a .svelte.ts module: props and types, runes ($state, $derived, $effect), forms with use:enhance, accessibility and styling. Complements the official svelte-code-writer and svelte-core-bestpractices skills from the svelte plugin."
+paths:
+  - "**/*.svelte"
+  - "**/*.svelte.ts"
+---
+
+# Svelte conventions
+
+The must-follow rules are injected from `.claude/rules/svelte.md`; this skill holds the detail. For Svelte 5 syntax and API questions, use the official `svelte:svelte-code-writer` skill and run the autofixer (`svelte-autofixer` in the Svelte MCP) on every component you write.
+
+## Components take DTOs
+
+- Props are typed with DTO types from `#lib/<domain>/<domain>.types.js` or with plain local types, never with anything from a `server/` folder.
+- A gig section component receives its own slice (`deal: GigDeal`), not the whole `GigDetail`.
+- `+page.svelte` reads `data`/`form` from `./$types` and passes slices down. Components do not reach into `page.data` for domain data.
+- A component that is used by one route only may live next to that route. Anything reused goes to its domain's `components/` or to `components/ui/`.
+
+```svelte
+<script lang="ts">
+  import type { GigDeal } from "#lib/deal/deal.types.js";
+
+  let {
+    deal,
+    errors,
+    editing = $bindable(false),
+  }: {
+    deal: GigDeal;
+    errors: Record<string, string>;
+    editing?: boolean;
+  } = $props();
+</script>
+```
+
+## Logic belongs in TypeScript modules
+
+A `.svelte` file renders and wires events. Rules (fallbacks, totals, which fields a deal type uses, open items, tour legs) are pure functions in `<domain>.ts` with unit tests, called from `$derived`.
+
+- ❌ `const prices = $derived({ benzin: gig.petrolPrice ?? settings.petrolPrice, … })`, copied into three components.
+- ✅ `const prices = $derived(effectiveTravelSettings(travel, settings))`.
+
+## $effect is a last resort
+
+| Instead of                                           | Write                                                             |
+| ---------------------------------------------------- | ----------------------------------------------------------------- |
+| `$effect(() => { total = a + b })`                   | `const total = $derived(a + b)`                                   |
+| A mirrored prop in `$state` plus an effect to resync | `$derived(prop)`, overridable since Svelte 5.25 for optimistic UI |
+| `$effect(() => onChange(value))`                     | Call `onChange` in the event handler                              |
+| An effect that watches a submit result               | The `use:enhance` callback (`({ result, update }) => …`)          |
+| An effect that fetches on mount                      | `load` in `+page.server.ts`                                       |
+| Two effects keeping two values in sync               | A function binding, `bind:value={() => x, (v) => setX(v)}`        |
+
+`$effect` is for syncing with something outside Svelte: DOM APIs, `matchMedia`, focus after render. Return a cleanup. Use attachments (`{@attach}`) for DOM behaviour on an element.
+
+## State and context
+
+- `$app/state` (`page`, `navigating`), never `$app/stores`.
+- Shared reactive state is a class or object in a `.svelte.ts` file. Pass it through `createContext()` (Svelte ≥ 5.40), not module globals: on the server, module state leaks between requests.
+- `.svelte.ts` only when the module uses runes. Pure helpers are plain `.ts`.
+- Narrow, don't cast: `as` in a component hides a missing parse.
+
+## Forms
+
+- `<form method="POST" action="?/deal" use:enhance={…}>`. The action name equals the section id.
+- Field errors come from `form?.errors` and show through `Field`'s `error` prop, which sets `aria-invalid` and `aria-describedby`.
+- Boolean DTO fields bind directly (`checked={deal.gemaReported}`). There are no `=== 1` checks: the mapper already turned 0/1 into booleans.
+- Never use native `alert`/`confirm`. Use `ConfirmButton` (issue #35).
+
+## Accessibility (WCAG 2.2 AA; the story axe check enforces part of it)
+
+- Prefer semantic elements over `div`/`span`. Every control has an accessible name, and icon-only buttons get `aria-label`.
+- The heading outline follows the page: one `h1`, an `h2` per section, no skipped levels.
+- Keyboard: visible focus, logical order. Move focus deliberately when an editor opens or closes.
+- Async results and errors reach assistive tech through a live region or a focus move.
+- Never convey information by colour alone. Layouts hold at 320 px width and 200 % zoom.
+
+## Styling
+
+- Tailwind with the tokens from `src/app.css`. Never hard-code colours. Every fill pairs with its `-foreground` token.
+- Spacing comes from `gap-*` on the parent, not `space-*` or margins on children.
+- Motion stays at or under 200 ms and respects `prefers-reduced-motion`.
+- Icons come from `@lucide/svelte`.
+
+## Tests
+
+Every component change comes with a story and a `play` function, written first (the `writing-stories` skill). The `unit` project has no DOM.

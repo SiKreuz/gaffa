@@ -1,0 +1,55 @@
+---
+name: prisma-migrations
+description: "Use when changing prisma/contract.prisma, planning or applying a migration, writing a backfill, signing a database, or upgrading Prisma in GigOrga. Project-specific workflow on top of the general prisma-8 skill."
+paths:
+  - "prisma/**"
+  - "prisma.config.ts"
+---
+
+# Prisma migrations (GigOrga)
+
+The must-follow rules are injected from `.claude/rules/prisma.md`. For anything about the Prisma 8 API itself, load the `prisma-8` skill: it ships with the installed package and matches its version.
+
+## Changing the schema
+
+1. Edit `prisma/contract.prisma` (PSL, `// use prisma-8`).
+   - IDs are `String @id`, filled with `newId()` (UUIDv7) in the service.
+   - Flags are `Int` (0/1), because SQLite PSL has no `Boolean`.
+   - Enums are `enum X { @@type("sqlite/text@1") … }`; keep their labels in `src/lib/labels.ts` in sync.
+   - Money is `Float` in euros.
+2. `bunx --bun prisma contract emit`. This writes `contract.json` and `contract.d.ts`; never edit those by hand.
+3. `bunx --bun prisma migration plan --name <snake_slug>`. It writes `prisma/migrations/app/<timestamp>_<slug>/` (`migration.ts`, `ops.json`, `migration.json`) plus a snapshot.
+   - A change that loses data asks first. Answer explicitly with `--delete <Model.field>`, `--rename <Old>:<New>` or `--convert <Model.field>`; never guess.
+   - A new required column gets a temporary value. To fill it from existing data, use `--backfill <Model.field>`.
+4. Review `ops.json`. SQLite changes most columns by rebuilding the table (`recreateTable`), which is expected.
+5. Edit `migration.ts` only to fill placeholders, data transforms and backfills. Then self-emit with `bun prisma/migrations/app/<dir>/migration.ts`. Never hand-edit `ops.json`.
+6. `bunx vp run migrate` (`prisma db migrate`) applies the migration locally. The service tests migrate a fresh DB per test, so `bunx vp run test:unit` proves the migration replays from empty.
+7. Commit the contract, the emitted files, the migration and the snapshot together, in one `feat:`/`fix:` commit with the code that needs them.
+
+## Don'ts
+
+- Don't run `prisma db update` against `data/`; settings ask before it runs. The app's database changes only through committed migrations, because the Docker image runs `prisma db migrate` on start.
+- Never delete `data/*.db`, reset a database, or delete a migration that has been merged.
+- Never rename a column without `--rename`. The planner would otherwise drop and re-add it, losing the data.
+
+## Upgrading Prisma 8
+
+Bumps arrive as Renovate PRs (`chore(deps): update prisma`). Follow `references/upgrade-app.md` in the `prisma-8` skill:
+
+1. Walk the `upgrading/app/upgrades/<from>-to-<to>/instructions.md` chain.
+2. Run the scripts it names from the project root.
+3. Re-emit.
+4. Adapt the code.
+
+When an upgrade changes the storage hash of the existing migrations, every database needs a one-time `prisma db sign` before the new image's `db migrate` (rc.18 → rc.21 did). Put that deploy step in the PR description. For a local database: `bunx --bun prisma db sign`, then `bunx vp run migrate`.
+
+## Types in code
+
+Row types come from the contract, re-exported by `#lib/server/db.js`:
+
+- `Models.Gig`
+- `Scalars<Models.Gig>` (a default fetch)
+- `Shape<Models.Gig, { "+": "venue" }>`
+- `ResultType<typeof query>` (any query)
+
+Enum columns type as their member unions. See the `architecture` skill for how rows become DTOs.

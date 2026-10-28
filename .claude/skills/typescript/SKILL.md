@@ -1,0 +1,58 @@
+---
+name: typescript
+description: "Use when writing or editing TypeScript in src/: type assertions and narrowing, Valibot schemas and inferred types, naming, comments, error handling, and what the strict Oxlint config expects."
+paths:
+  - "src/**/*.ts"
+---
+
+# TypeScript
+
+The must-follow rules are injected from `.claude/rules/typescript.md`; this skill holds the detail.
+
+## Types
+
+- No `as`, except `as const`. Narrow with a type guard, a discriminated union or a Valibot parse instead. Untrusted strings (form data, URL params, env, JSON) are parsed, never cast.
+- The one `as` that exists, in `keys()` in `labels.ts`, carries a justified `oxlint-disable-next-line`. A new disable needs a reason after `--`, or it fails `reportUnusedDisableDirectives` review.
+- No `!` and no `any`. `unknown` plus narrowing.
+- `type`, never `interface` (`consistent-type-definitions`). Annotate by default. Use `satisfies` only when a consumer needs the narrower literal type.
+- Types come from their source, never a hand-written copy:
+  - an input type from its Valibot input schema;
+  - a DTO type from its Valibot DTO schema;
+  - a row type from the Prisma contract;
+  - an enum union from `keyof typeof labels` or the contract (the `architecture` skill has the table).
+- Enum keys are the German DB values (`bestaetigt`, `benzin`). Labels for display come from `src/lib/labels.ts`.
+- Money is `number` in euros, and so are distances (km) and durations (minutes). Name the unit in the field when it isn't obvious: `durationMin`, `returnKm`.
+
+## Valibot
+
+```ts
+export const venueInputSchema = v.object({
+  name: required("Bitte einen Namen angeben"),
+  capacity: integer,
+  website: text(500),
+});
+export type VenueInput = v.InferOutput<typeof venueInputSchema>;
+```
+
+- Build input schemas from the field helpers in `#lib/forms.js` (`text`, `required`, `time`, `flag`, `number`, `integer`, `jsonList`, `oneOf`, `optionalId`). They handle trimming, the German decimal comma and empty strings.
+- Validation messages are German and user-facing.
+- A schema reshapes only what the form needs to look like. Converting to DB columns is the write mapper's job.
+
+## Naming and files
+
+- Files are camelCase or PascalCase (`unicorn/filename-case`), with role suffixes after a dot: `deal.schema.ts`, `deal.types.ts`, `deal.service.ts`, `deal.mapper.ts`, `deal.test.ts`.
+- Name things for domain meaning in English. German appears only in UI strings, enum values and route segments.
+- Functions are declarations (`func-style`). Arrow functions are fine for small inline helpers and callbacks.
+- At most 4 parameters and 20 statements per function (lint). Past that, pass a parameter object or extract named steps.
+- No barrel files (`oxc/no-barrel-file`). Inside a domain folder, import siblings relatively (`./car.mapper`, `../car.types`). Across domains and from routes, import the defining module through `#lib/…` with an explicit `.js` extension.
+
+## Comments
+
+None, unless the code is untypical and correct as written: a load-bearing statement order, a workaround for a named upstream bug, or a value that must match something elsewhere. Write those as one present-tense line naming the constraint. A comment you want is usually a naming problem: extract a named `const` or function instead. No `TODO`/`FIXME`; open an issue.
+
+## Errors
+
+- Expected failures are values: `parseForm` results, `undefined` for not-found, `{ ok: false, message }` from external calls (routing). Routes turn them into `fail()`/`error()`.
+- Throw only for programmer errors and broken invariants (an unknown enum value from the DB, a failed DTO parse).
+- Never swallow an error silently. `catch` only where you handle it, and use `unknown` in catch callbacks.
+- Await every promise you own. Don't `void` it to silence lint.

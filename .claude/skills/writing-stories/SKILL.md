@@ -13,7 +13,10 @@ Every story is a test. `@storybook/addon-vitest` runs it in Chromium as part of 
 ## Where and how
 
 - The story sits next to its component: `Foo.svelte` → `Foo.stories.svelte`.
-- Titles: `Components/<Name>` for `src/lib/components/`, `Gig/<Name>` for `src/lib/components/gig/`.
+- Titles mirror the folder:
+  - `UI/<Name>` for `src/lib/components/ui/`
+  - `<Domain>/<Name>` for `src/lib/<domain>/components/` (`Deal/DealSection`)
+  - Legacy components still use `Components/<Name>` and `Gig/<Name>` until they move.
 - Write the story with its `play` function before the component, or before the change. Watch it fail first.
 - Svelte CSF (v5): `defineMeta` in `<script module>`, then one `<Story>` per state.
 
@@ -49,7 +52,9 @@ Every story is a test. `@storybook/addon-vitest` runs it in Chromium as part of 
 
 ## Data
 
-- Use the faker factories in `#lib/testing/fixtures.js` (`gigDetail`, `timetableEntry`, `supportAct`, `backlineItem`, `presaleLink`, `gigContact`, `venue`, `car`, `soundEngineer`, `song`, `user`). They only import types from the services, so the browser can load them. Never import `#lib/server/testing.js` in a story.
+- Use the faker factories in `#lib/testing/fixtures.js`. Migrated domains use `build<Dto>()` names; legacy factories still use `gigDetail`, `timetableEntry`, `car`, and so on.
+- Factories build DTOs: they import only `*.types.ts` from the domains and return `v.parse(dtoSchema, …)`, so a story can never hold data the server could not send.
+- Never import anything from a `server/` folder in a story or fixture, including `#lib/server/testing.js`.
 - Pass only what the story depends on as overrides; let faker fill the rest. Assert against the fixture values (`canvas.getByText(act.name)`), not hard-coded copies.
 - `faker.seed()` runs in `.storybook/preview.ts`.
 

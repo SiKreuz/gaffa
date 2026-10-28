@@ -17,6 +17,17 @@
   },
   "enabledMcpjsonServers": ["deepwiki", "playwright"],
   "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bun \"$CLAUDE_PROJECT_DIR/.claude/hooks/requirePathSkills.ts\""
+          }
+        ]
+      }
+    ],
     "SessionStart": [
       {
         "hooks": [
@@ -42,6 +53,12 @@
       "Write"
     ],
     "deny": ["Read(**/.env)", "Edit(**/.env)"],
-    "ask": ["Bash(bunx prisma db update*)", "Bash(bunx --bun prisma db update*)"]
+    "ask": [
+      "Bash(bunx prisma db update*)",
+      "Bash(bunx --bun prisma db update*)",
+      "Bash(rm data/*)",
+      "Bash(rm -f data/*)",
+      "Bash(rm -rf data*)"
+    ]
   }
 }
