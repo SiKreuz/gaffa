@@ -1,16 +1,7 @@
 <script lang="ts">
-  import Field from "./Field.svelte";
-
-  type Venue = {
-    name: string;
-    address: string;
-    city: string;
-    capacity: number | null;
-    website: string;
-    loadIn: string;
-    stage: string;
-    notes: string;
-  };
+  import Field from "#lib/components/Field.svelte";
+  import type { VenueInput } from "#lib/venue/venue.schema.js";
+  import type { Venue } from "#lib/venue/venue.types.js";
 
   let {
     venue,
@@ -18,7 +9,7 @@
     errors = {},
   }: { venue?: Venue; values?: Record<string, string>; errors?: Record<string, string> } = $props();
 
-  const value = (key: keyof Venue) => values?.[key] ?? String(venue?.[key] ?? "");
+  const value = (key: keyof VenueInput) => values?.[key] ?? String(venue?.[key] ?? "");
 </script>
 
 <div class="grid gap-4 sm:grid-cols-2">

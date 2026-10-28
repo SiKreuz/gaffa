@@ -190,25 +190,6 @@ export const linkContactSchema = z.object({
   role: text(100),
 });
 
-export const venueSchema = z.object({
-  name: required("Bitte einen Namen angeben"),
-  address: text(500),
-  city: text(200),
-  capacity: integer,
-  website: text(500),
-  loadIn: text(2000),
-  stage: text(500),
-  notes: text(5000),
-});
-
-export const contactSchema = z.object({
-  name: required("Bitte einen Namen angeben"),
-  company: text(200),
-  phone: text(100),
-  email: text(200),
-  notes: text(5000),
-});
-
 export const userChangeSchema = z.object({
   id: required("Benutzer fehlt"),
   role: oneOf(roles).optional(),

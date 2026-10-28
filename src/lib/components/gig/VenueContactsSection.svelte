@@ -6,22 +6,24 @@
   import Fact from "#lib/components/Fact.svelte";
   import OutboundLink from "#lib/components/OutboundLink.svelte";
   import Section from "#lib/components/Section.svelte";
-  import type { GigDetail } from "#lib/server/services/gigs.js";
+  import type { ContactSummary, GigContact } from "#lib/contact/contact.types.js";
+  import type { Venue } from "#lib/venue/venue.types.js";
 
   let {
-    gig,
+    venue,
+    linked,
     contacts,
     errors,
     editing = $bindable(false),
   }: {
-    gig: GigDetail;
-    contacts: { id: string; name: string; company: string }[];
+    venue: Venue | null;
+    linked: GigContact[];
+    contacts: ContactSummary[];
     errors: Record<string, string>;
     editing?: boolean;
   } = $props();
 
   const roles = ["Veranstalter", "Booker", "Ansprechpartner vor Ort", "Technik", "Promoter"];
-  const venue = $derived(gig.venue);
   const mapsUrl = $derived(
     venue
       ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
@@ -29,16 +31,16 @@
         )}`
       : "",
   );
-  const linkedIds = $derived(new Set(gig.contacts.map((link) => link.contactId)));
+  const linkedIds = $derived(new Set(linked.map((link) => link.contact.id)));
 </script>
 
 {#snippet contactList(removable: boolean)}
-  {#each gig.contacts as link (link.contactId)}
+  {#each linked as link (link.contact.id)}
     <div class="flex items-center gap-3">
       <div class="min-w-0 flex-1 text-sm">
         <div class="flex flex-wrap items-center gap-2">
           <a
-            href={resolve("/contacts/[id]", { id: link.contactId })}
+            href={resolve("/contacts/[id]", { id: link.contact.id })}
             class="font-medium hover:text-accent">{link.contact.name}</a
           >
           {#if link.role}<span class="chip">{link.role}</span>{/if}
@@ -58,7 +60,7 @@
       </div>
       {#if removable}
         <form method="POST" action="?/unlinkContact" use:enhance>
-          <input type="hidden" name="contactId" value={link.contactId} />
+          <input type="hidden" name="contactId" value={link.contact.id} />
           <button type="submit" class="btn-icon hover:text-danger" aria-label="Kontakt entfernen"
             ><X class="size-4" /></button
           >
@@ -107,7 +109,7 @@
           </dl>
         {/if}
       {/if}
-      {#if gig.contacts.length > 0}
+      {#if linked.length > 0}
         <div class={["flex flex-col gap-3", venue && "border-t border-border pt-4"]}>
           {@render contactList(false)}
         </div>

@@ -1,8 +1,9 @@
 import { error, fail, redirect } from "@sveltejs/kit";
 
-import { parseForm, venueSchema } from "#lib/forms.js";
+import { parseForm } from "#lib/forms.js";
 import { getDb } from "#lib/server/context.js";
-import { deleteVenue, getVenue, updateVenue } from "#lib/server/services/venues.js";
+import { deleteVenue, getVenue, updateVenue } from "#lib/venue/server/venue.service.js";
+import { venueInputSchema } from "#lib/venue/venue.schema.js";
 
 import type { Actions, PageServerLoad } from "./$types";
 
@@ -14,7 +15,7 @@ export const load: PageServerLoad = async ({ params }) => {
 
 export const actions: Actions = {
   update: async ({ params, request }) => {
-    const result = parseForm(venueSchema, await request.formData());
+    const result = parseForm(venueInputSchema, await request.formData());
     if (!result.success) return fail(400, result);
     await updateVenue(getDb(), params.id, result.data);
     return { success: true };

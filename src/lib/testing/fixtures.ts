@@ -1,5 +1,7 @@
 import { faker } from "@faker-js/faker";
 
+import { contactSchema, gigContactSchema } from "#lib/contact/contact.types.js";
+import type { Contact, GigContact } from "#lib/contact/contact.types.js";
 import type { Role } from "#lib/labels.js";
 import type { GigDetail } from "#lib/server/services/gigs.js";
 import type { Auth } from "#lib/server/services/sessions.js";
@@ -10,13 +12,13 @@ import { setlistEntrySchema, songSchema } from "#lib/song/song.types.js";
 import type { SetlistEntry, Song } from "#lib/song/song.types.js";
 import { carSchema } from "#lib/travel/car.types.js";
 import type { Car } from "#lib/travel/car.types.js";
+import { venueSchema } from "#lib/venue/venue.types.js";
+import type { Venue } from "#lib/venue/venue.types.js";
 
 type Timetable = GigDetail["timetable"][number];
 type SupportAct = GigDetail["supportActs"][number];
 type Backline = GigDetail["backline"][number];
 type PresaleLink = GigDetail["presaleLinks"][number];
-type Venue = NonNullable<GigDetail["venue"]>;
-type GigContact = GigDetail["contacts"][number];
 
 const gigId = () => faker.string.uuid();
 
@@ -31,21 +33,19 @@ export const asRole = (role: Role) => ({
   sveltekit_experimental: { state: { page: { data: { user: user(role) } } } },
 });
 
-export const venue = (overrides: Partial<Venue> = {}): Venue => ({
-  id: faker.string.uuid(),
-  name: faker.company.name(),
-  address: faker.location.streetAddress(),
-  city: faker.location.city(),
-  capacity: faker.number.int({ min: 50, max: 1000 }),
-  website: faker.internet.url(),
-  loadIn: "",
-  stage: "",
-  notes: "",
-  lat: null,
-  lon: null,
-  createdAt: faker.date.past(),
-  ...overrides,
-});
+export const buildVenue = (overrides: Partial<Venue> = {}): Venue =>
+  venueSchema.parse({
+    id: faker.string.uuid(),
+    name: faker.company.name(),
+    address: faker.location.streetAddress(),
+    city: faker.location.city(),
+    capacity: faker.number.int({ min: 50, max: 1000 }),
+    website: faker.internet.url(),
+    loadIn: "",
+    stage: "",
+    notes: "",
+    ...overrides,
+  });
 
 export const timetableEntry = (overrides: Partial<Timetable> = {}): Timetable => ({
   id: faker.string.uuid(),
@@ -90,24 +90,23 @@ export const presaleLink = (overrides: Partial<PresaleLink> = {}): PresaleLink =
   ...overrides,
 });
 
-export const gigContact = (overrides: Partial<GigContact> = {}): GigContact => {
-  const contactId = faker.string.uuid();
-  return {
-    gigId: gigId(),
-    contactId,
-    role: faker.person.jobTitle(),
-    contact: {
-      id: contactId,
-      name: faker.person.fullName(),
-      company: faker.company.name(),
-      phone: faker.phone.number(),
-      email: faker.internet.email(),
-      notes: "",
-      createdAt: faker.date.past(),
-    },
+export const buildContact = (overrides: Partial<Contact> = {}): Contact =>
+  contactSchema.parse({
+    id: faker.string.uuid(),
+    name: faker.person.fullName(),
+    company: faker.company.name(),
+    phone: faker.phone.number(),
+    email: faker.internet.email(),
+    notes: "",
     ...overrides,
-  };
-};
+  });
+
+export const buildGigContact = (overrides: Partial<GigContact> = {}): GigContact =>
+  gigContactSchema.parse({
+    role: faker.person.jobTitle(),
+    contact: buildContact(),
+    ...overrides,
+  });
 
 export const buildCar = (overrides: Partial<Car> = {}): Car =>
   carSchema.parse({

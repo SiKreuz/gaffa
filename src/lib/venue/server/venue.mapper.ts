@@ -1,0 +1,38 @@
+import type { Models, Scalars } from "#lib/server/db.js";
+
+import { venueDetailSchema, venueSchema, venueSummarySchema } from "../venue.types";
+import type { Venue, VenueDetail, VenueSummary } from "../venue.types";
+
+type VenueRow = Scalars<Models.Venue>;
+type VenueSummaryRow = Pick<VenueRow, "id" | "name" | "city" | "capacity">;
+type VenueGigRow = Pick<Scalars<Models.Gig>, "id" | "title" | "date" | "status">;
+
+export function toVenue(row: VenueRow): Venue {
+  return venueSchema.parse({
+    id: row.id,
+    name: row.name,
+    address: row.address,
+    city: row.city,
+    capacity: row.capacity,
+    website: row.website,
+    loadIn: row.loadIn,
+    stage: row.stage,
+    notes: row.notes,
+  });
+}
+
+export function toVenueSummary(row: VenueSummaryRow): VenueSummary {
+  return venueSummarySchema.parse({
+    id: row.id,
+    name: row.name,
+    city: row.city,
+    capacity: row.capacity,
+  });
+}
+
+export function toVenueDetail(row: VenueRow, gigs: VenueGigRow[]): VenueDetail {
+  return venueDetailSchema.parse({
+    ...toVenue(row),
+    gigs: gigs.map((gig) => ({ id: gig.id, title: gig.title, date: gig.date, status: gig.status })),
+  });
+}

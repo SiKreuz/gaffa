@@ -2,13 +2,13 @@
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect } from "storybook/test";
 
-  import { gigContact } from "#lib/testing/fixtures.js";
+  import { buildContact } from "#lib/testing/fixtures.js";
 
   import ContactFields from "./ContactFields.svelte";
 
-  const { contact } = gigContact();
+  const contact = buildContact();
 
-  const { Story } = defineMeta({ title: "Components/ContactFields", component: ContactFields });
+  const { Story } = defineMeta({ title: "Contact/ContactFields", component: ContactFields });
 </script>
 
 <Story

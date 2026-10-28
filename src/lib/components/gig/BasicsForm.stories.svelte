@@ -2,11 +2,11 @@
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, fn } from "storybook/test";
 
-  import { asRole, gigDetail, venue as venueFixture } from "#lib/testing/fixtures.js";
+  import { asRole, buildVenue, gigDetail } from "#lib/testing/fixtures.js";
 
   import BasicsForm from "./BasicsForm.svelte";
 
-  const venue = venueFixture();
+  const venue = buildVenue();
   const gig = gigDetail({ venueId: venue.id, venue, status: "option" });
 
   const { Story } = defineMeta({

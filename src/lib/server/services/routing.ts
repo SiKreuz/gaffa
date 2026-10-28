@@ -1,27 +1,19 @@
 import { z } from "zod";
 
 import { getHome, setHomeLocation } from "#lib/settings/server/settings.service.js";
+import { getVenueLocation, setVenueLocation } from "#lib/venue/server/venue.service.js";
+import type { VenueLocation } from "#lib/venue/server/venue.service.js";
 
 import { transaction } from "../db";
 import type { Db } from "../db";
 import { getGig } from "./gigs";
 import { getTour } from "./tours";
-import { setVenueLocation } from "./venues";
 
 type Point = { lat: number; lon: number };
 export type RoutingConfig = { geocoderUrl: string; routerUrl: string; fetch: typeof fetch };
 export type RouteResult =
   | { ok: true; distanceKm: number; durationMin: number }
   | { ok: false; message: string };
-
-type Venue = {
-  id: string;
-  name: string;
-  address: string;
-  city: string;
-  lat: number | null;
-  lon: number | null;
-};
 
 const geocodeResponse = z.array(z.object({ lat: z.string(), lon: z.string() }));
 const routeLeg = z.object({ distance: z.number(), duration: z.number() });
@@ -68,7 +60,11 @@ async function locateHome(db: Db, config: RoutingConfig): Promise<Point | string
   return home;
 }
 
-async function locateVenue(db: Db, config: RoutingConfig, venue: Venue): Promise<Point | string> {
+async function locateVenue(
+  db: Db,
+  config: RoutingConfig,
+  venue: VenueLocation,
+): Promise<Point | string> {
   if (venue.lat !== null && venue.lon !== null) return { lat: venue.lat, lon: venue.lon };
   const query = [venue.address, venue.city].filter(Boolean).join(", ") || venue.name;
   const point = await geocode(config, query);
@@ -92,12 +88,13 @@ export async function routeToGig(
   gigId: string,
 ): Promise<RouteResult> {
   const gig = await getGig(db, gigId);
-  if (!gig?.venue) return { ok: false, message: "Dem Gig ist keine Venue zugeordnet." };
+  const venue = gig?.venue ? await getVenueLocation(db, gig.venue.id) : undefined;
+  if (!gig || !venue) return { ok: false, message: "Dem Gig ist keine Venue zugeordnet." };
   const leg = gig.tourLeg;
 
   const origin = await locateOrigin(db, config, leg?.from?.id);
   if (typeof origin === "string") return { ok: false, message: origin };
-  const target = await locateVenue(db, config, gig.venue);
+  const target = await locateVenue(db, config, venue);
   if (typeof target === "string") {
     return { ok: false, message: "Die Adresse der Venue wurde nicht gefunden." };
   }

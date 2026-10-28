@@ -6,16 +6,17 @@ import { faker } from "@faker-js/faker";
 import { createSqliteControlClient } from "@prisma/orm-sqlite/control";
 import { test as base } from "vitest";
 
+import type { ContactInput } from "#lib/contact/contact.schema.js";
+import { createContact } from "#lib/contact/server/contact.service.js";
+import { createVenue } from "#lib/venue/server/venue.service.js";
+import type { VenueInput } from "#lib/venue/venue.schema.js";
+
 import contractJson from "../../../prisma/contract.json" with { type: "json" };
 import { createDb } from "./db";
-import { createContact } from "./services/contacts";
-import type { ContactInput } from "./services/contacts";
 import type { GigBasics, NewGig } from "./services/gigInputs";
 import { createGig } from "./services/gigs";
 import { upsertUserFromClaims } from "./services/users";
 import type { UserClaims } from "./services/users";
-import { createVenue } from "./services/venues";
-import type { VenueInput } from "./services/venues";
 
 const migrationsDir = join(process.cwd(), "prisma/migrations");
 
@@ -34,7 +35,7 @@ async function migrate(path: string) {
   }
 }
 
-export const venueInput = (overrides: Partial<VenueInput> = {}): VenueInput => ({
+export const buildVenueInput = (overrides: Partial<VenueInput> = {}): VenueInput => ({
   name: faker.company.name(),
   address: faker.location.streetAddress(),
   city: faker.location.city(),
@@ -46,7 +47,7 @@ export const venueInput = (overrides: Partial<VenueInput> = {}): VenueInput => (
   ...overrides,
 });
 
-export const contactInput = (overrides: Partial<ContactInput> = {}): ContactInput => ({
+export const buildContactInput = (overrides: Partial<ContactInput> = {}): ContactInput => ({
   name: faker.person.fullName(),
   company: faker.company.name(),
   phone: faker.phone.number(),
@@ -87,11 +88,11 @@ export const test = base
     return db;
   })
   .extend("insertVenue", ({ db }) => async (overrides: Partial<VenueInput> = {}) => {
-    const input = venueInput(overrides);
+    const input = buildVenueInput(overrides);
     return { id: await createVenue(db, input), ...input };
   })
   .extend("insertContact", ({ db }) => async (overrides: Partial<ContactInput> = {}) => {
-    const input = contactInput(overrides);
+    const input = buildContactInput(overrides);
     return { id: await createContact(db, input), ...input };
   })
   .extend("insertGig", ({ db }) => async (overrides: Partial<NewGig> = {}) => {

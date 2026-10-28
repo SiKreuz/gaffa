@@ -1,3 +1,4 @@
+import { toGigContact } from "#lib/contact/server/contact.mapper.js";
 import {
   accommodationTypes,
   backlineProviders,
@@ -11,6 +12,7 @@ import {
 import { byName, byPosition, compareText } from "#lib/sort.js";
 import { legOf } from "#lib/tour.js";
 import { toCar } from "#lib/travel/server/car.mapper.js";
+import { toVenue } from "#lib/venue/server/venue.mapper.js";
 
 import { newId, positioned, transaction } from "../db";
 import type { Db, Reader, Tx } from "../db";
@@ -156,6 +158,7 @@ export async function getGig(db: Reader, id: string) {
   const { tour, ...rest } = gig;
   return {
     ...rest,
+    venue: gig.venue ? toVenue(gig.venue) : null,
     tourLeg: tour ? tourLegOf(tour, gig.id) : null,
     status: keyOf(gigStatuses, gig.status),
     type: keyOf(gigTypes, gig.type),
@@ -163,7 +166,9 @@ export async function getGig(db: Reader, id: string) {
     invoiceStatus: keyOf(invoiceStatuses, gig.invoiceStatus),
     accommodationType: keyOf(accommodationTypes, gig.accommodationType),
     cars: gig.cars.map((link) => toCar(link.car)).toSorted(byName),
-    contacts: gig.contacts.toSorted((a, b) => compareText(a.contact.name, b.contact.name)),
+    contacts: gig.contacts
+      .map((link) => toGigContact(link))
+      .toSorted((a, b) => compareText(a.contact.name, b.contact.name)),
     timetable: gig.timetable
       .toSorted(byPosition)
       .map((entry) => ({ ...entry, kind: keyOf(timetableKinds, entry.kind) })),

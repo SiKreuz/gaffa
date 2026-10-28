@@ -3,8 +3,8 @@
   import { ArrowLeft } from "@lucide/svelte";
 
   import ConfirmButton from "#lib/components/ConfirmButton.svelte";
-  import ContactFields from "#lib/components/ContactFields.svelte";
   import SectionForm from "#lib/components/SectionForm.svelte";
+  import ContactFields from "#lib/contact/components/ContactFields.svelte";
 
   let { data, form } = $props();
 </script>

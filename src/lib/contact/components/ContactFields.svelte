@@ -1,7 +1,7 @@
 <script lang="ts">
-  import Field from "./Field.svelte";
-
-  type Contact = { name: string; company: string; phone: string; email: string; notes: string };
+  import Field from "#lib/components/Field.svelte";
+  import type { ContactInput } from "#lib/contact/contact.schema.js";
+  import type { Contact } from "#lib/contact/contact.types.js";
 
   let {
     contact,
@@ -13,7 +13,7 @@
     errors?: Record<string, string>;
   } = $props();
 
-  const value = (key: keyof Contact) => values?.[key] ?? contact?.[key] ?? "";
+  const value = (key: keyof ContactInput) => values?.[key] ?? contact?.[key] ?? "";
 </script>
 
 <div class="grid gap-4 sm:grid-cols-2">

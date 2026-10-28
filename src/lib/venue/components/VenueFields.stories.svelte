@@ -2,13 +2,13 @@
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect } from "storybook/test";
 
-  import { venue as venueFixture } from "#lib/testing/fixtures.js";
+  import { buildVenue } from "#lib/testing/fixtures.js";
 
   import VenueFields from "./VenueFields.svelte";
 
-  const venue = venueFixture();
+  const venue = buildVenue();
 
-  const { Story } = defineMeta({ title: "Components/VenueFields", component: VenueFields });
+  const { Story } = defineMeta({ title: "Venue/VenueFields", component: VenueFields });
 </script>
 
 <Story

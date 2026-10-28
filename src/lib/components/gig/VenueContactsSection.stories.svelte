@@ -2,20 +2,19 @@
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect } from "storybook/test";
 
-  import { asRole, gigContact, gigDetail, venue as venueFixture } from "#lib/testing/fixtures.js";
+  import { asRole, buildGigContact, buildVenue } from "#lib/testing/fixtures.js";
 
   import VenueContactsSection from "./VenueContactsSection.svelte";
 
-  const venue = venueFixture({ stage: "6 × 4 m" });
-  const booker = gigContact({ role: "Booker" });
-  const other = gigContact();
-  const filled = gigDetail({ venueId: venue.id, venue, contacts: [booker] });
+  const venue = buildVenue({ stage: "6 × 4 m" });
+  const booker = buildGigContact({ role: "Booker" });
+  const other = buildGigContact();
   const contacts = [booker, other].map(({ contact }) => contact);
 
   const { Story } = defineMeta({
     title: "Gig/VenueContactsSection",
     component: VenueContactsSection,
-    args: { gig: filled, contacts, errors: {} },
+    args: { venue, linked: [booker], contacts, errors: {} },
   });
 </script>
 

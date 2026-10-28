@@ -4,7 +4,7 @@
   import { ChevronRight, Mail, Phone, Plus } from "@lucide/svelte";
 
   import { allowed } from "#lib/access.svelte.js";
-  import ContactFields from "#lib/components/ContactFields.svelte";
+  import ContactFields from "#lib/contact/components/ContactFields.svelte";
 
   let { data, form } = $props();
   let creating = $state(false);

@@ -19,10 +19,10 @@ import {
 } from "#lib/server/services/gigs.js";
 import { archiveSoundEngineer, createSoundEngineer } from "#lib/server/services/soundEngineers.js";
 import { createTour } from "#lib/server/services/tours.js";
-import { deleteVenue } from "#lib/server/services/venues.js";
 import { gigBasics, test } from "#lib/server/testing.js";
 import { createSong, updateSetlist } from "#lib/song/server/song.service.js";
 import { createCar } from "#lib/travel/server/car.service.js";
+import { deleteVenue } from "#lib/venue/server/venue.service.js";
 
 const techInput: TechInput = {
   soundEngineerId: null,
@@ -134,7 +134,7 @@ describe("gigs", () => {
     await updateGig(db, id, basics);
     const gig = await getGig(db, id);
     expect(gig).toMatchObject(basics);
-    expect(gig?.venue?.name).toBe(venue.name);
+    expect(gig?.venue).toStrictEqual(venue);
   });
 
   test("keeps the gig when its venue is deleted", async ({ db, insertGig, insertVenue }) => {
@@ -234,6 +234,39 @@ describe("gigs", () => {
     ]);
     await unlinkContact(db, id, contact.id);
     expect((await getGig(db, id))?.contacts).toStrictEqual([]);
+  });
+
+  test("loads linked contacts by name as DTOs", async ({ db, insertGig, insertContact }) => {
+    const { id } = await insertGig();
+    const zoe = await insertContact({ name: "zoe" });
+    const anna = await insertContact({ name: "Anna" });
+    await linkContact(db, id, zoe.id, "Technik");
+    await linkContact(db, id, anna.id, "");
+
+    const gig = await getGig(db, id);
+
+    expect(gig?.contacts).toStrictEqual([
+      {
+        role: "",
+        contact: {
+          id: anna.id,
+          name: anna.name,
+          company: anna.company,
+          phone: anna.phone,
+          email: anna.email,
+        },
+      },
+      {
+        role: "Technik",
+        contact: {
+          id: zoe.id,
+          name: zoe.name,
+          company: zoe.company,
+          phone: zoe.phone,
+          email: zoe.email,
+        },
+      },
+    ]);
   });
 
   test("lists gigs by date with get-in and show time", async ({ db, insertGig }) => {

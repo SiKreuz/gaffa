@@ -150,7 +150,7 @@
                 {/if}
               </div>
             {/if}
-            {#each gig.contacts as link (link.contactId)}
+            {#each gig.contacts as link (link.contact.id)}
               <div>
                 <span class="font-medium">{link.contact.name}</span>
                 {#if link.role}<span class="text-muted"> · {link.role}</span>{/if}

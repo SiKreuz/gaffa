@@ -1,6 +1,7 @@
 import { error, fail, redirect } from "@sveltejs/kit";
 import type { z } from "zod";
 
+import { listContacts } from "#lib/contact/server/contact.service.js";
 import {
   accommodationSchema,
   dealSchema,
@@ -15,7 +16,6 @@ import {
 } from "#lib/forms.js";
 import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
-import { listContacts } from "#lib/server/services/contacts.js";
 import {
   deleteGig,
   getGig,
@@ -31,11 +31,11 @@ import {
 import { routeToGig } from "#lib/server/services/routing.js";
 import { listSoundEngineers } from "#lib/server/services/soundEngineers.js";
 import { listTours } from "#lib/server/services/tours.js";
-import { listVenues } from "#lib/server/services/venues.js";
 import { getSettings } from "#lib/settings/server/settings.service.js";
 import { getSetlist, listSongs, updateSetlist } from "#lib/song/server/song.service.js";
 import { setlistInputSchema } from "#lib/song/song.schema.js";
 import { listCars } from "#lib/travel/server/car.service.js";
+import { listVenues } from "#lib/venue/server/venue.service.js";
 
 import type { Actions, PageServerLoad } from "./$types";
 

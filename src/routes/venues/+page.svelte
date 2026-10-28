@@ -4,7 +4,7 @@
   import { Building2, ChevronRight, Plus } from "@lucide/svelte";
 
   import { allowed } from "#lib/access.svelte.js";
-  import VenueFields from "#lib/components/VenueFields.svelte";
+  import VenueFields from "#lib/venue/components/VenueFields.svelte";
 
   let { data, form } = $props();
   let creating = $state(false);

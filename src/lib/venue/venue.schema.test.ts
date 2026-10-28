@@ -1,0 +1,44 @@
+import { describe, expect, test } from "vitest";
+
+import { parseForm } from "#lib/forms.js";
+import { formData } from "#lib/testing/formData.js";
+
+import { venueInputSchema } from "./venue.schema";
+
+describe("venueInputSchema", () => {
+  test("trims text and fills empty fields", () => {
+    const result = parseForm(venueInputSchema, formData({ name: " Ampere ", capacity: "450" }));
+
+    expect(result).toStrictEqual({
+      success: true,
+      data: {
+        name: "Ampere",
+        address: "",
+        city: "",
+        capacity: 450,
+        website: "",
+        loadIn: "",
+        stage: "",
+        notes: "",
+      },
+    });
+  });
+
+  test("treats an empty capacity as unknown", () => {
+    const result = parseForm(venueInputSchema, formData({ name: "Ampere", capacity: "" }));
+
+    expect(result).toMatchObject({ success: true, data: { capacity: null } });
+  });
+
+  test("requires a name", () => {
+    const result = parseForm(venueInputSchema, formData({ name: "  " }));
+
+    expect(result).toMatchObject({ success: false, errors: { name: "Bitte einen Namen angeben" } });
+  });
+
+  test("rejects a fractional capacity", () => {
+    const result = parseForm(venueInputSchema, formData({ name: "Ampere", capacity: "12,5" }));
+
+    expect(result).toMatchObject({ success: false, errors: { capacity: "Ganze Zahl angeben" } });
+  });
+});

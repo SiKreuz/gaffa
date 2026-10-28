@@ -192,7 +192,8 @@
     {/if}
     {#if shown("venue")}
       <VenueContactsSection
-        {gig}
+        venue={gig.venue}
+        linked={gig.contacts}
         contacts={data.contacts}
         errors={errorsFor("contacts")}
         bind:editing={editing.venue}
