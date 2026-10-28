@@ -19,17 +19,22 @@
   --surface-2: light-dark(oklch(0.962 0.01 335), oklch(0.26 0.02 335));
   --border: light-dark(oklch(0.91 0.014 335), oklch(0.32 0.022 335));
   --text: light-dark(oklch(0.24 0.02 335), oklch(0.95 0.008 335));
-  --muted: light-dark(oklch(0.5 0.025 335), oklch(0.72 0.02 335));
-  --accent: light-dark(oklch(0.5 0.144 335), oklch(0.72 0.13 335));
+  --muted: light-dark(oklch(0.48 0.025 335), oklch(0.75 0.02 335));
+  --accent: light-dark(oklch(0.5 0.144 335), oklch(0.74 0.13 335));
   --accent-hover: light-dark(oklch(0.451 0.128 334), oklch(0.78 0.11 335));
-  --accent-soft: light-dark(oklch(0.959 0.018 335), oklch(0.32 0.07 335));
+  --accent-soft: light-dark(oklch(0.955 0.022 335), oklch(0.3 0.06 335));
   --accent-contrast: light-dark(oklch(1 0 0), oklch(0.2 0.05 335));
   --brand-deep: oklch(0.349 0.11 333);
   --danger: light-dark(oklch(0.55 0.2 25), oklch(0.7 0.17 25));
   --success: light-dark(oklch(0.52 0.12 150), oklch(0.75 0.13 150));
   --success-soft: light-dark(oklch(0.95 0.04 150), oklch(0.3 0.05 150));
-  --warning: light-dark(oklch(0.53 0.13 70), oklch(0.8 0.13 80));
-  --warning-soft: light-dark(oklch(0.96 0.05 85), oklch(0.32 0.05 80));
+  --warning: light-dark(oklch(0.5 0.11 65), oklch(0.85 0.12 85));
+  --warning-soft: light-dark(oklch(0.96 0.05 85), oklch(0.3 0.05 80));
+  --status-neutral: light-dark(oklch(0.6 0.02 335), oklch(0.65 0.02 335));
+  --status-option: light-dark(oklch(0.66 0.15 65), oklch(0.8 0.14 75));
+  --status-confirmed: light-dark(oklch(0.55 0.15 255), oklch(0.72 0.13 250));
+  --status-contract: light-dark(oklch(0.56 0.13 150), oklch(0.76 0.14 150));
+  --status-cancelled: light-dark(oklch(0.56 0.2 25), oklch(0.7 0.17 25));
 }
 
 :root[data-theme="light"] {
@@ -70,6 +75,11 @@
   --color-success-soft: var(--success-soft);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
+  --color-status-neutral: var(--status-neutral);
+  --color-status-option: var(--status-option);
+  --color-status-confirmed: var(--status-confirmed);
+  --color-status-contract: var(--status-contract);
+  --color-status-cancelled: var(--status-cancelled);
 }
 
 @layer base {

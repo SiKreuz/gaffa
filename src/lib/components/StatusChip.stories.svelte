@@ -19,9 +19,10 @@
     for (const label of Object.values(gigStatuses)) {
       await expect(canvas.getByText(label)).toBeVisible();
     }
+    await expect(canvas.getByText(gigStatuses.abgesagt).closest("del")).not.toBeNull();
   }}
 >
-  <div class="flex flex-wrap gap-2">
+  <div class="flex flex-wrap gap-4">
     {#each statuses as status (status)}
       <StatusChip {status} />
     {/each}

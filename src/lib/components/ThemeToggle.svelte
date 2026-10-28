@@ -1,28 +1,63 @@
 <script lang="ts">
-  import { Moon, Sun } from "@lucide/svelte";
+  import { Monitor, Moon, Sun } from "@lucide/svelte";
 
-  function isDark() {
-    const stored = document.documentElement.dataset.theme;
-    if (stored) return stored === "dark";
-    return globalThis.matchMedia("(prefers-color-scheme: dark)").matches;
-  }
+  type Mode = "system" | "light" | "dark";
 
-  function toggle() {
-    const theme = isDark() ? "light" : "dark";
-    document.documentElement.dataset.theme = theme;
+  let { compact = false }: { compact?: boolean } = $props();
+
+  const modes = [
+    { mode: "system", label: "System", Icon: Monitor },
+    { mode: "light", label: "Hell", Icon: Sun },
+    { mode: "dark", label: "Dunkel", Icon: Moon },
+  ] as const;
+
+  let current = $state<Mode>("system");
+
+  $effect(() => {
+    const root = document.documentElement;
+    function read() {
+      const stored = root.dataset.theme;
+      current = stored === "light" || stored === "dark" ? stored : "system";
+    }
+    read();
+    const observer = new MutationObserver(read);
+    observer.observe(root, { attributeFilter: ["data-theme"] });
+    return () => observer.disconnect();
+  });
+
+  function pick(mode: Mode) {
+    current = mode;
+    const root = document.documentElement;
     try {
-      localStorage.setItem("theme", theme);
+      if (mode === "system") {
+        delete root.dataset.theme;
+        localStorage.removeItem("theme");
+      } else {
+        root.dataset.theme = mode;
+        localStorage.setItem("theme", mode);
+      }
     } catch {}
   }
 </script>
 
-<button
-  type="button"
-  class="btn w-10 btn-ghost px-0"
-  onclick={toggle}
-  aria-label="Hell/Dunkel umschalten"
-  title="Hell/Dunkel umschalten"
+<div
+  role="group"
+  aria-label="Darstellung"
+  class="grid grid-cols-3 gap-0.5 rounded-lg bg-surface-2 p-0.5"
 >
-  <Moon class="size-4 dark:hidden" />
-  <Sun class="hidden size-4 dark:block" />
-</button>
+  {#each modes as { mode, label, Icon } (mode)}
+    <button
+      type="button"
+      aria-pressed={current === mode}
+      title={compact ? label : undefined}
+      onclick={() => pick(mode)}
+      class={[
+        "inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-md px-2 text-xs font-medium transition-colors",
+        current === mode ? "bg-surface text-text shadow-sm" : "text-muted hover:text-text",
+      ]}
+    >
+      <Icon class="size-4" aria-hidden="true" />
+      <span class={compact ? "sr-only" : ""}>{label}</span>
+    </button>
+  {/each}
+</div>

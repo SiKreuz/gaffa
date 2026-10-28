@@ -80,7 +80,7 @@
           <span class="hidden sm:inline">Neuer Gig</span>
         </a>
       {/if}
-      <ThemeToggle />
+      <ThemeToggle compact />
       {#if user}
         <form method="POST" action="{resolve('/login')}?/logout">
           <button
