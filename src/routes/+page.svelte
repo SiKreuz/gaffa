@@ -6,9 +6,9 @@
   import EmptyState from "#lib/components/EmptyState.svelte";
   import StatusChip from "#lib/components/StatusChip.svelte";
   import { formatMonth, relativeDay, todayIso } from "#lib/format.js";
+  import type { GigSummary } from "#lib/gig/gig.types.js";
   import { gigStatuses, gigTypes } from "#lib/labels.js";
   import type { GigStatus } from "#lib/labels.js";
-  import type { GigSummary } from "#lib/server/services/gigs.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
   let { data } = $props();

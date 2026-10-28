@@ -1,15 +1,6 @@
 import { z } from "zod";
 
-import {
-  accommodationTypes,
-  backlineProviders,
-  dealTypes,
-  gigStatuses,
-  gigTypes,
-  invoiceStatuses,
-  keys,
-  timetableKinds,
-} from "./labels";
+import { accommodationTypes, backlineProviders, dealTypes, invoiceStatuses, keys } from "./labels";
 
 function parseJson(value: string): unknown {
   try {
@@ -22,7 +13,7 @@ function parseJson(value: string): unknown {
 export const text = (max: number) => z.string().trim().max(max).default("");
 export const required = (message: string, max = 200) =>
   z.string({ error: message }).trim().min(1, message).max(max);
-const time = z
+export const time = z
   .string()
   .trim()
   .regex(/^(?:[01]\d|2[0-3]):[0-5]\d$|^$/u, "Ungültige Uhrzeit")
@@ -45,55 +36,12 @@ export const integer = number.pipe(z.number().int("Ganze Zahl angeben").nullable
 export const requiredNumber = (fallback: number) => number.transform((value) => value ?? fallback);
 export const jsonList = <T extends z.ZodType>(item: T) =>
   z.string().default("[]").transform(parseJson).pipe(z.array(item));
-const flagValue = z.literal([0, 1]);
 export const oneOf = <K extends string>(labels: Record<K, string>) => z.enum(keys(labels));
-const optionalId = z
+export const optionalId = z
   .string()
   .default("")
   .transform((value) => (value === "" ? null : value));
-const isoDate = z.iso.date({ error: "Bitte ein Datum angeben" });
-
-export const newGigSchema = z
-  .object({
-    title: text(200),
-    date: isoDate,
-    status: oneOf(gigStatuses),
-    venueName: text(200),
-  })
-  .refine((gig) => gig.title !== "" || gig.venueName !== "", {
-    message: "Bitte Venue oder Namen angeben",
-    path: ["venueName"],
-  });
-
-export const gigBasicsSchema = z.object({
-  title: required("Bitte einen Namen angeben"),
-  date: isoDate,
-  status: oneOf(gigStatuses),
-  type: oneOf(gigTypes),
-  venueId: optionalId,
-  tourId: optionalId,
-  notes: text(5000),
-});
-
-const timetableEntry = z.object({
-  kind: oneOf(timetableKinds),
-  start: time,
-  end: time,
-  label: text(200),
-  fixed: flagValue,
-});
-
-export const timetableSchema = z.object({ entries: jsonList(timetableEntry) });
-
-const supportAct = z.object({
-  name: required("Name fehlt"),
-  link: text(500),
-  contact: text(500),
-  stageTime: time,
-  sharesBackline: flagValue,
-});
-
-export const supportActsSchema = z.object({ acts: jsonList(supportAct) });
+export const isoDate = z.iso.date({ error: "Bitte ein Datum angeben" });
 
 export const houseEngineer = "haus";
 
@@ -178,11 +126,6 @@ export const accommodationSchema = z.object({
   breakfast: flag,
   accommodationPaid: flag,
   accommodationNotes: text(5000),
-});
-
-export const linkContactSchema = z.object({
-  contactId: required("Bitte einen Kontakt wählen"),
-  role: text(100),
 });
 
 type Schema = z.ZodType<Record<string, unknown>>;

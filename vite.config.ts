@@ -177,21 +177,7 @@ export default defineConfig({
         rules: { "eslint/no-restricted-imports": "off" },
       },
       {
-        files: [
-          "src/lib/components/gig/AccommodationSection.svelte",
-          "src/lib/components/gig/BasicsForm.svelte",
-          "src/lib/components/gig/DealForm.svelte",
-          "src/lib/components/gig/DealSection.svelte",
-          "src/lib/components/gig/HospitalitySection.svelte",
-          "src/lib/components/gig/LineupSection.svelte",
-          "src/lib/components/gig/TechSection.svelte",
-          "src/lib/components/gig/TimetableSection.svelte",
-          "src/lib/components/gig/TravelForm.svelte",
-          "src/lib/components/gig/TravelSection.svelte",
-          "src/lib/testing/fixtures.ts",
-          "src/routes/+page.svelte",
-          "src/routes/settings/+page.svelte",
-        ],
+        files: ["src/routes/settings/+page.svelte"],
         rules: { "eslint/no-restricted-imports": "off" },
       },
       {

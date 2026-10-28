@@ -7,25 +7,25 @@
   import Section from "#lib/components/Section.svelte";
   import Select from "#lib/components/Select.svelte";
   import { houseEngineer } from "#lib/forms.js";
+  import type { BacklineItem, GigTech, SoundEngineer } from "#lib/gig/gig.types.js";
   import { backlineProviders } from "#lib/labels.js";
   import type { BacklineProvider } from "#lib/labels.js";
-  import type { BacklineRow } from "#lib/server/services/gigInputs.js";
-  import type { GigDetail } from "#lib/server/services/gigs.js";
-  import type { SoundEngineerSummary } from "#lib/server/services/soundEngineers.js";
 
   let {
-    gig,
+    tech,
     soundEngineers,
     errors,
     editing = $bindable(false),
   }: {
-    gig: GigDetail;
-    soundEngineers: SoundEngineerSummary[];
+    tech: GigTech;
+    soundEngineers: SoundEngineer[];
     errors: Record<string, string>;
     editing?: boolean;
   } = $props();
 
-  const blank = (): BacklineRow => ({ name: "", provider: "unklar", note: "" });
+  type BacklineItemInput = Omit<BacklineItem, "id">;
+
+  const blank = (): BacklineItemInput => ({ name: "", provider: "unklar", note: "" });
   const tone: Record<BacklineProvider, string> = {
     unklar: "bg-warning-soft text-warning",
     venue: "bg-success-soft text-success",
@@ -35,16 +35,16 @@
   const engineerOptions = $derived({
     "": "– offen –",
     [houseEngineer]: "Haustechniker",
-    ...(gig.soundEngineer && { [gig.soundEngineer.id]: gig.soundEngineer.name }),
+    ...(tech.soundEngineer && { [tech.soundEngineer.id]: tech.soundEngineer.name }),
     ...Object.fromEntries(soundEngineers.map((engineer) => [engineer.id, engineer.name])),
   });
   const engineerChoice = $derived(
-    gig.soundEngineer?.id ?? (gig.houseEngineer === 1 ? houseEngineer : ""),
+    tech.soundEngineer?.id ?? (tech.houseEngineer ? houseEngineer : ""),
   );
   const checks = $derived([
-    { label: "Tech Rider", done: gig.riderSent === 1 },
-    { label: "Stageplot", done: gig.stagePlotSent === 1 },
-    { label: "Inputliste", done: gig.inputListSent === 1 },
+    { label: "Tech Rider", done: tech.riderSent },
+    { label: "Stageplot", done: tech.stagePlotSent },
+    { label: "Inputliste", done: tech.inputListSent },
   ]);
 </script>
 
@@ -54,32 +54,32 @@
       <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
         <span class="flex items-center gap-1.5">
           <Headphones class="size-3.5 text-muted" />
-          {#if gig.soundEngineer}
-            <span class="font-medium">{gig.soundEngineer.name}</span>
-          {:else if gig.houseEngineer === 1}
+          {#if tech.soundEngineer}
+            <span class="font-medium">{tech.soundEngineer.name}</span>
+          {:else if tech.houseEngineer}
             Haustechniker
           {:else}
             <span class="text-warning">Tontechnik offen</span>
           {/if}
         </span>
-        {#if gig.soundEngineer?.phone}
+        {#if tech.soundEngineer?.phone}
           <a
-            href="tel:{gig.soundEngineer.phone}"
+            href="tel:{tech.soundEngineer.phone}"
             class="flex items-center gap-1 text-muted hover:text-accent"
-            ><Phone class="size-3.5" />{gig.soundEngineer.phone}</a
+            ><Phone class="size-3.5" />{tech.soundEngineer.phone}</a
           >
         {/if}
-        {#if gig.soundEngineer?.email}
+        {#if tech.soundEngineer?.email}
           <a
-            href="mailto:{gig.soundEngineer.email}"
+            href="mailto:{tech.soundEngineer.email}"
             class="flex items-center gap-1 text-muted hover:text-accent"
-            ><Mail class="size-3.5" />{gig.soundEngineer.email}</a
+            ><Mail class="size-3.5" />{tech.soundEngineer.email}</a
           >
         {/if}
       </div>
-      {#if gig.backline.length > 0}
+      {#if tech.backline.length > 0}
         <div class="flex flex-wrap gap-2">
-          {#each gig.backline as item (item.id)}
+          {#each tech.backline as item (item.id)}
             <span
               class={["rounded-lg px-2.5 py-1 text-sm", tone[item.provider]]}
               title={item.note || undefined}
@@ -99,12 +99,12 @@
           </span>
         {/each}
       </div>
-      {#if gig.techNotes}<p class="text-sm whitespace-pre-line">{gig.techNotes}</p>{/if}
+      {#if tech.techNotes}<p class="text-sm whitespace-pre-line">{tech.techNotes}</p>{/if}
     </div>
   {/snippet}
   {#snippet form()}
-    <ListEditor name="backline" initial={gig.backline} {blank} addLabel="Position hinzufügen">
-      {#snippet row(item: BacklineRow)}
+    <ListEditor name="backline" initial={tech.backline} {blank} addLabel="Position hinzufügen">
+      {#snippet row(item: BacklineItemInput)}
         <div class="grid gap-2 sm:grid-cols-[11rem_11rem_1fr]">
           <input
             class="input font-medium"
@@ -144,17 +144,9 @@
       </Field>
     </div>
     <div class="grid gap-3 sm:grid-cols-2">
-      <Checkbox name="riderSent" label="Tech Rider verschickt" checked={gig.riderSent === 1} />
-      <Checkbox
-        name="stagePlotSent"
-        label="Stageplot verschickt"
-        checked={gig.stagePlotSent === 1}
-      />
-      <Checkbox
-        name="inputListSent"
-        label="Inputliste verschickt"
-        checked={gig.inputListSent === 1}
-      />
+      <Checkbox name="riderSent" label="Tech Rider verschickt" checked={tech.riderSent} />
+      <Checkbox name="stagePlotSent" label="Stageplot verschickt" checked={tech.stagePlotSent} />
+      <Checkbox name="inputListSent" label="Inputliste verschickt" checked={tech.inputListSent} />
     </div>
     <Field id="techNotes" label="Technik-Notizen">
       <textarea
@@ -162,7 +154,7 @@
         name="techNotes"
         rows="3"
         class="input"
-        placeholder="Monitoring, Strom, Licht …">{gig.techNotes}</textarea
+        placeholder="Monitoring, Strom, Licht …">{tech.techNotes}</textarea
       >
     </Field>
   {/snippet}

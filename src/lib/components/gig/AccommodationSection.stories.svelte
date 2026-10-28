@@ -2,24 +2,24 @@
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect } from "storybook/test";
 
-  import { asRole, gigDetail } from "#lib/testing/fixtures.js";
+  import { asRole, buildGigAccommodation } from "#lib/testing/fixtures.js";
 
   import AccommodationSection from "./AccommodationSection.svelte";
 
-  const filled = gigDetail({
+  const filled = buildGigAccommodation({
     accommodationType: "pension",
     accommodationName: "Pension Lindenhof",
     accommodationAddress: "Lindenweg 3, Jena",
     beds: 5,
     checkIn: "14:00",
-    breakfast: 1,
-    accommodationPaid: 1,
+    breakfast: true,
+    accommodationPaid: true,
   });
 
   const { Story } = defineMeta({
     title: "Gig/AccommodationSection",
     component: AccommodationSection,
-    args: { gig: filled, errors: {} },
+    args: { accommodation: filled, errors: {} },
   });
 </script>
 
@@ -37,7 +37,7 @@
 
 <Story
   name="EditingNew"
-  args={{ gig: gigDetail(), editing: true }}
+  args={{ accommodation: buildGigAccommodation(), editing: true }}
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("combobox", { name: "Art" })).toHaveValue("hotel");
     await expect(canvas.getByRole("textbox", { name: "Schlafplätze" })).toHaveValue("");

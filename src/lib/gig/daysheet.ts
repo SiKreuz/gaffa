@@ -1,22 +1,22 @@
-export function timesOf<T extends { start: string }>(gig: { timetable: T[] }): T[] {
-  return gig.timetable.filter((entry) => entry.start);
+import type { GigAccommodation, GigHospitality } from "./gig.types";
+
+export function timesOf<T extends { start: string }>(timetable: T[]): T[] {
+  return timetable.filter((entry) => entry.start);
 }
 
 export function hasContacts(gig: { venue: unknown; contacts: unknown[] }): boolean {
   return Boolean(gig.venue) || gig.contacts.length > 0;
 }
 
-export function hasHospitality(gig: {
-  catering: number;
-  buyout: number | null;
-  drinks: string;
-  hospitalityNotes: string;
-}): boolean {
-  return Boolean(gig.catering || gig.buyout !== null || gig.drinks || gig.hospitalityNotes);
+export function hasHospitality(hospitality: GigHospitality): boolean {
+  const { catering, buyout, drinks, hospitalityNotes } = hospitality;
+  return catering || buyout !== null || drinks !== "" || hospitalityNotes !== "";
 }
 
-export function hasAccommodation(gig: { accommodationType: string }): boolean {
-  return gig.accommodationType !== "keine";
+export function hasAccommodation(
+  accommodation: Pick<GigAccommodation, "accommodationType">,
+): boolean {
+  return accommodation.accommodationType !== "keine";
 }
 
 const minutesOf = (time: string) => {

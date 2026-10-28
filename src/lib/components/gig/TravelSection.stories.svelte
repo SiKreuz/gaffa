@@ -2,24 +2,40 @@
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect } from "storybook/test";
 
-  import { asRole, buildCar, buildSettings, buildVenue, gigDetail } from "#lib/testing/fixtures.js";
+  import {
+    asRole,
+    buildCar,
+    buildGigDetail,
+    buildGigTravel,
+    buildSettings,
+    buildVenue,
+  } from "#lib/testing/fixtures.js";
 
   import TravelSection from "./TravelSection.svelte";
 
   const van = buildCar({ name: "Bandbus", consumption: 8, fuel: "diesel", seats: 3 });
   const settings = buildSettings({ bandSize: 4, petrolPrice: 1.8, dieselPrice: 1.7 });
   const prices = { benzin: 1.8, diesel: 1.7 };
-  const filled = gigDetail({
+  const filled = buildGigDetail({
     venue: buildVenue(),
-    distanceKm: 100,
-    durationMin: 75,
-    cars: [van],
+    travel: buildGigTravel({ distanceKm: 100, durationMin: 75, cars: [van] }),
   });
+  const filledArgs = { travel: filled.travel, venue: filled.venue, leg: filled.tourLeg };
 
   const { Story } = defineMeta({
     title: "Gig/TravelSection",
     component: TravelSection,
-    args: { gig: gigDetail(), cars: [van], settings, travel: null, people: 4, prices, errors: {} },
+    args: {
+      travel: buildGigTravel(),
+      venue: null,
+      leg: null,
+      cars: [van],
+      settings,
+      cost: null,
+      people: 4,
+      prices,
+      errors: {},
+    },
   });
 </script>
 
@@ -33,7 +49,7 @@
 
 <Story
   name="Filled"
-  args={{ gig: filled, travel: 27.2 }}
+  args={{ ...filledArgs, cost: 27.2 }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText(/100 km · 1 h 15 min/)).toBeVisible();
     await expect(canvas.getByText("nur 3 Sitzplätze")).toBeVisible();
@@ -44,7 +60,7 @@
 
 <Story
   name="DecimalComma"
-  args={{ gig: filled, editing: true }}
+  args={{ ...filledArgs, editing: true }}
   play={async ({ canvas, canvasElement, userEvent }) => {
     const distance = canvas.getByRole("textbox", { name: "Strecke (km, einfach)" });
     await userEvent.clear(distance);
@@ -80,7 +96,7 @@
 
 <Story
   name="RouteError"
-  args={{ gig: filled, routeError: "Route konnte nicht berechnet werden" }}
+  args={{ ...filledArgs, routeError: "Route konnte nicht berechnet werden" }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText("Route konnte nicht berechnet werden")).toBeVisible();
   }}
@@ -88,7 +104,7 @@
 
 <Story
   name="Viewer"
-  args={{ gig: filled }}
+  args={{ ...filledArgs }}
   parameters={asRole("viewer")}
   play={async ({ canvas }) => {
     await expect(canvas.queryByRole("button", { name: "Bearbeiten" })).toBeNull();

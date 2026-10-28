@@ -2,9 +2,35 @@ import { faker } from "@faker-js/faker";
 
 import { contactSchema, gigContactSchema } from "#lib/contact/contact.types.js";
 import type { Contact, GigContact } from "#lib/contact/contact.types.js";
+import {
+  backlineItemSchema,
+  gigAccommodationSchema,
+  gigBasicsSchema,
+  gigDealSchema,
+  gigDetailSchema,
+  gigHospitalitySchema,
+  gigTechSchema,
+  gigTravelSchema,
+  presaleLinkSchema,
+  soundEngineerSchema,
+  supportActSchema,
+  timetableEntrySchema,
+} from "#lib/gig/gig.types.js";
+import type {
+  BacklineItem,
+  GigAccommodation,
+  GigBasics,
+  GigDeal,
+  GigDetail,
+  GigHospitality,
+  GigTech,
+  GigTravel,
+  PresaleLink,
+  SoundEngineer,
+  SupportAct,
+  TimetableEntry,
+} from "#lib/gig/gig.types.js";
 import type { Role } from "#lib/labels.js";
-import type { GigDetail } from "#lib/server/services/gigs.js";
-import type { SoundEngineerSummary } from "#lib/server/services/soundEngineers.js";
 import { settingsSchema } from "#lib/settings/settings.types.js";
 import type { Settings } from "#lib/settings/settings.types.js";
 import { setlistEntrySchema, songSchema } from "#lib/song/song.types.js";
@@ -15,13 +41,6 @@ import { authUserSchema } from "#lib/user/user.types.js";
 import type { AuthUser } from "#lib/user/user.types.js";
 import { venueSchema } from "#lib/venue/venue.types.js";
 import type { Venue } from "#lib/venue/venue.types.js";
-
-type Timetable = GigDetail["timetable"][number];
-type SupportAct = GigDetail["supportActs"][number];
-type Backline = GigDetail["backline"][number];
-type PresaleLink = GigDetail["presaleLinks"][number];
-
-const gigId = () => faker.string.uuid();
 
 const buildAuthUser = (role: Role): AuthUser =>
   authUserSchema.parse({
@@ -49,48 +68,44 @@ export const buildVenue = (overrides: Partial<Venue> = {}): Venue =>
     ...overrides,
   });
 
-export const timetableEntry = (overrides: Partial<Timetable> = {}): Timetable => ({
-  id: faker.string.uuid(),
-  gigId: gigId(),
-  position: 0,
-  kind: "show",
-  start: "21:00",
-  end: "",
-  label: "",
-  fixed: 0,
-  ...overrides,
-});
+export const buildTimetableEntry = (overrides: Partial<TimetableEntry> = {}): TimetableEntry =>
+  timetableEntrySchema.parse({
+    id: faker.string.uuid(),
+    kind: "show",
+    start: "21:00",
+    end: "",
+    label: "",
+    fixed: false,
+    ...overrides,
+  });
 
-export const supportAct = (overrides: Partial<SupportAct> = {}): SupportAct => ({
-  id: faker.string.uuid(),
-  gigId: gigId(),
-  position: 0,
-  name: faker.music.artist(),
-  link: faker.internet.url(),
-  contact: faker.person.fullName(),
-  stageTime: "20:00",
-  sharesBackline: 0,
-  ...overrides,
-});
+export const buildSupportAct = (overrides: Partial<SupportAct> = {}): SupportAct =>
+  supportActSchema.parse({
+    id: faker.string.uuid(),
+    name: faker.music.artist(),
+    link: faker.internet.url(),
+    contact: faker.person.fullName(),
+    stageTime: "20:00",
+    sharesBackline: false,
+    ...overrides,
+  });
 
-export const backlineItem = (overrides: Partial<Backline> = {}): Backline => ({
-  id: faker.string.uuid(),
-  gigId: gigId(),
-  position: 0,
-  name: faker.music.genre(),
-  provider: "venue",
-  note: "",
-  ...overrides,
-});
+export const buildBacklineItem = (overrides: Partial<BacklineItem> = {}): BacklineItem =>
+  backlineItemSchema.parse({
+    id: faker.string.uuid(),
+    name: faker.music.genre(),
+    provider: "venue",
+    note: "",
+    ...overrides,
+  });
 
-export const presaleLink = (overrides: Partial<PresaleLink> = {}): PresaleLink => ({
-  id: faker.string.uuid(),
-  gigId: gigId(),
-  position: 0,
-  label: faker.company.name(),
-  url: faker.internet.url(),
-  ...overrides,
-});
+export const buildPresaleLink = (overrides: Partial<PresaleLink> = {}): PresaleLink =>
+  presaleLinkSchema.parse({
+    id: faker.string.uuid(),
+    label: faker.company.name(),
+    url: faker.internet.url(),
+    ...overrides,
+  });
 
 export const buildContact = (overrides: Partial<Contact> = {}): Contact =>
   contactSchema.parse({
@@ -121,76 +136,112 @@ export const buildCar = (overrides: Partial<Car> = {}): Car =>
     ...overrides,
   });
 
-export const soundEngineer = (
-  overrides: Partial<SoundEngineerSummary> = {},
-): SoundEngineerSummary => ({
-  id: faker.string.uuid(),
-  name: faker.person.fullName(),
-  phone: faker.phone.number(),
-  email: faker.internet.email(),
-  ...overrides,
-});
+export const buildSoundEngineer = (overrides: Partial<SoundEngineer> = {}): SoundEngineer =>
+  soundEngineerSchema.parse({
+    id: faker.string.uuid(),
+    name: faker.person.fullName(),
+    phone: faker.phone.number(),
+    email: faker.internet.email(),
+    ...overrides,
+  });
 
-export const gigDetail = (overrides: Partial<GigDetail> = {}): GigDetail => ({
-  id: faker.string.uuid(),
-  title: faker.music.songName(),
-  date: faker.date.future().toISOString().slice(0, 10),
-  status: "bestaetigt",
-  type: "club",
-  venueId: null,
-  venue: null,
-  tourId: null,
-  tourLeg: null,
-  soundEngineerId: null,
-  soundEngineer: null,
-  houseEngineer: 0,
-  notes: "",
-  dealType: "festgage",
-  fee: null,
-  doorPercent: null,
-  costs: null,
-  rent: null,
-  deposit: null,
-  ticketPresale: null,
-  ticketDoor: null,
-  expectedAttendance: null,
-  invoiceStatus: "offen",
-  gemaReported: 0,
-  dealNotes: "",
-  distanceKm: null,
-  durationMin: null,
-  returnKm: null,
-  returnMin: null,
-  people: null,
-  petrolPrice: null,
-  dieselPrice: null,
-  tolls: null,
-  riderSent: 0,
-  stagePlotSent: 0,
-  inputListSent: 0,
-  techNotes: "",
-  catering: 0,
-  drinks: "",
-  buyout: null,
-  hospitalityNotes: "",
-  accommodationType: "keine",
-  accommodationName: "",
-  accommodationAddress: "",
-  accommodationLink: "",
-  beds: null,
-  checkIn: "",
-  breakfast: 0,
-  accommodationPaid: 0,
-  accommodationNotes: "",
-  createdAt: faker.date.past(),
-  contacts: [],
-  cars: [],
-  timetable: [],
-  supportActs: [],
-  backline: [],
-  presaleLinks: [],
-  ...overrides,
-});
+export const buildGigBasics = (overrides: Partial<GigBasics> = {}): GigBasics =>
+  gigBasicsSchema.parse({
+    title: faker.music.songName(),
+    date: faker.date.future().toISOString().slice(0, 10),
+    status: "bestaetigt",
+    type: "club",
+    notes: "",
+    venueId: null,
+    tourId: null,
+    ...overrides,
+  });
+
+export const buildGigDeal = (overrides: Partial<GigDeal> = {}): GigDeal =>
+  gigDealSchema.parse({
+    dealType: "festgage",
+    fee: null,
+    doorPercent: null,
+    costs: null,
+    rent: null,
+    deposit: null,
+    ticketPresale: null,
+    ticketDoor: null,
+    expectedAttendance: null,
+    invoiceStatus: "offen",
+    gemaReported: false,
+    dealNotes: "",
+    presaleLinks: [],
+    ...overrides,
+  });
+
+export const buildGigTravel = (overrides: Partial<GigTravel> = {}): GigTravel =>
+  gigTravelSchema.parse({
+    distanceKm: null,
+    durationMin: null,
+    returnKm: null,
+    returnMin: null,
+    people: null,
+    petrolPrice: null,
+    dieselPrice: null,
+    tolls: null,
+    cars: [],
+    ...overrides,
+  });
+
+export const buildGigTech = (overrides: Partial<GigTech> = {}): GigTech =>
+  gigTechSchema.parse({
+    soundEngineer: null,
+    houseEngineer: false,
+    riderSent: false,
+    stagePlotSent: false,
+    inputListSent: false,
+    techNotes: "",
+    backline: [],
+    ...overrides,
+  });
+
+export const buildGigHospitality = (overrides: Partial<GigHospitality> = {}): GigHospitality =>
+  gigHospitalitySchema.parse({
+    catering: false,
+    drinks: "",
+    buyout: null,
+    hospitalityNotes: "",
+    ...overrides,
+  });
+
+export const buildGigAccommodation = (
+  overrides: Partial<GigAccommodation> = {},
+): GigAccommodation =>
+  gigAccommodationSchema.parse({
+    accommodationType: "keine",
+    accommodationName: "",
+    accommodationAddress: "",
+    accommodationLink: "",
+    beds: null,
+    checkIn: "",
+    breakfast: false,
+    accommodationPaid: false,
+    accommodationNotes: "",
+    ...overrides,
+  });
+
+export const buildGigDetail = (overrides: Partial<GigDetail> = {}): GigDetail =>
+  gigDetailSchema.parse({
+    id: faker.string.uuid(),
+    basics: buildGigBasics(),
+    venue: null,
+    tourLeg: null,
+    timetable: [],
+    lineup: [],
+    contacts: [],
+    deal: buildGigDeal(),
+    travel: buildGigTravel(),
+    tech: buildGigTech(),
+    hospitality: buildGigHospitality(),
+    accommodation: buildGigAccommodation(),
+    ...overrides,
+  });
 
 export const buildSong = (overrides: Partial<Song> = {}): Song =>
   songSchema.parse({

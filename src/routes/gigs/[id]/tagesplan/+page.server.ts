@@ -1,7 +1,7 @@
 import { error } from "@sveltejs/kit";
 
+import { getGig } from "#lib/gig/server/gig.service.js";
 import { getDb } from "#lib/server/context.js";
-import { getGig } from "#lib/server/services/gigs.js";
 
 import type { PageServerLoad } from "./$types";
 

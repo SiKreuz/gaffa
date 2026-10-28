@@ -1,4 +1,4 @@
-import { playtime } from "#lib/daysheet.js";
+import { playtime } from "#lib/gig/daysheet.js";
 
 export function parseSongDuration(value: string): number | null {
   const groups = /^(?<minutes>\d+)(?::(?<seconds>[0-5]\d))?$/u.exec(value.trim())?.groups;

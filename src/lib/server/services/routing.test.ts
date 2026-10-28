@@ -1,9 +1,9 @@
 import { describe, expect, vi } from "vitest";
 
-import { getGig, updateGig } from "#lib/server/services/gigs.js";
+import { getGig, updateBasics } from "#lib/gig/server/gig.service.js";
 import { routeToGig, routeTour } from "#lib/server/services/routing.js";
 import type { RoutingConfig } from "#lib/server/services/routing.js";
-import { gigBasics, test } from "#lib/server/testing.js";
+import { buildGigBasicsInput, test } from "#lib/server/testing.js";
 import { getHome, updateSettings } from "#lib/settings/server/settings.service.js";
 import { createTour } from "#lib/tour/server/tour.service.js";
 import { getVenueLocation } from "#lib/venue/server/venue.service.js";
@@ -53,7 +53,7 @@ describe("routeToGig", () => {
       distanceKm: 123.5,
       durationMin: 91,
     });
-    expect(await getGig(db, id)).toMatchObject({ distanceKm: 123.5, durationMin: 91 });
+    expect((await getGig(db, id))?.travel).toMatchObject({ distanceKm: 123.5, durationMin: 91 });
     expect(await getVenueLocation(db, venue.id)).toMatchObject({ lat: 48.3, lon: 10.9 });
     expect(await getHome(db)).toMatchObject({ homeLat: 48.1, homeLon: 11.5 });
 
@@ -111,7 +111,7 @@ describe("routeToGig", () => {
       ["2026-11-02", ulm],
     ] as const) {
       const { id } = await insertGig({ date, venueId: venue.id });
-      await updateGig(db, id, gigBasics({ date, venueId: venue.id, tourId: tour }));
+      await updateBasics(db, id, buildGigBasicsInput({ date, venueId: venue.id, tourId: tour }));
       stops.push(id);
     }
     const { config, calls } = fakeServices({
@@ -127,8 +127,8 @@ describe("routeToGig", () => {
       "/route/v1/driving/10,48.4;11.5,48.1",
     ]);
     const [first, last] = await Promise.all(stops.map((id) => getGig(db, id)));
-    expect(first).toMatchObject({ distanceKm: 123.5 });
-    expect(last).toMatchObject({ distanceKm: 123.5, returnKm: 123.5, returnMin: 91 });
+    expect(first?.travel).toMatchObject({ distanceKm: 123.5 });
+    expect(last?.travel).toMatchObject({ distanceKm: 123.5, returnKm: 123.5, returnMin: 91 });
   });
 
   test("needs a venue at the previous tour stop", async ({ db, insertGig, insertVenue }) => {
@@ -137,11 +137,11 @@ describe("routeToGig", () => {
     const venue = await insertVenue();
     const first = await insertGig({ date: "2026-11-01" });
     const second = await insertGig({ date: "2026-11-02", venueId: venue.id });
-    await updateGig(db, first.id, gigBasics({ date: first.date, tourId: tour }));
-    await updateGig(
+    await updateBasics(db, first.id, buildGigBasicsInput({ date: first.date, tourId: tour }));
+    await updateBasics(
       db,
       second.id,
-      gigBasics({ date: second.date, venueId: venue.id, tourId: tour }),
+      buildGigBasicsInput({ date: second.date, venueId: venue.id, tourId: tour }),
     );
     const { config } = fakeServices({});
     expect(await routeToGig(db, config, second.id)).toStrictEqual({

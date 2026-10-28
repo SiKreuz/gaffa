@@ -6,7 +6,7 @@
 
   const gig = $derived(data.gig);
   const date = $derived(
-    new Date(`${gig.date}T00:00:00Z`).toLocaleDateString("de-DE", {
+    new Date(`${gig.basics.date}T00:00:00Z`).toLocaleDateString("de-DE", {
       weekday: "long",
       day: "numeric",
       month: "long",
@@ -17,7 +17,7 @@
 </script>
 
 <svelte:head>
-  <title>Setlist {gig.title} · GigOrga</title>
+  <title>Setlist {gig.basics.title} · GigOrga</title>
 </svelte:head>
 
 <div class="mx-auto flex max-w-[210mm] flex-col gap-4 print:max-w-none">
@@ -27,7 +27,7 @@
       class="inline-flex items-center gap-1 text-sm text-muted hover:text-text"
     >
       <ArrowLeft class="size-4" />
-      {gig.title}
+      {gig.basics.title}
     </a>
     {#if data.setlist.length > 0}
       <button type="button" class="btn btn-primary" onclick={() => print()}>
@@ -56,7 +56,7 @@
           myband
         </div>
         <div class="min-w-0 text-right text-[2.4cqw] leading-tight">
-          <div class="truncate text-[3.2cqw] font-bold">{gig.venue?.name ?? gig.title}</div>
+          <div class="truncate text-[3.2cqw] font-bold">{gig.venue?.name ?? gig.basics.title}</div>
           {#if gig.venue?.city}<div class="truncate opacity-85">{gig.venue.city}</div>{/if}
           <div class="whitespace-nowrap opacity-85">{date}</div>
         </div>

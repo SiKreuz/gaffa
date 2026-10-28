@@ -4,28 +4,29 @@
   import ListEditor from "#lib/components/ListEditor.svelte";
   import OutboundLink from "#lib/components/OutboundLink.svelte";
   import Section from "#lib/components/Section.svelte";
-  import type { SupportActRow } from "#lib/server/services/gigInputs.js";
-  import type { GigDetail } from "#lib/server/services/gigs.js";
+
+  import type { SupportActInput } from "../gig.schema";
+  import type { SupportAct } from "../gig.types";
 
   let {
-    gig,
+    lineup,
     errors,
     editing = $bindable(false),
-  }: { gig: GigDetail; errors: Record<string, string>; editing?: boolean } = $props();
+  }: { lineup: SupportAct[]; errors: Record<string, string>; editing?: boolean } = $props();
 
-  const blank = (): SupportActRow => ({
+  const blank = (): SupportActInput => ({
     name: "",
     link: "",
     contact: "",
     stageTime: "",
-    sharesBackline: 0,
+    sharesBackline: false,
   });
 </script>
 
 <Section id="lineup" title="Line-up" icon={Mic} action="?/lineup" bind:editing>
   {#snippet summary()}
     <ul class="flex flex-col gap-2 text-sm">
-      {#each gig.supportActs as act (act.id)}
+      {#each lineup as act (act.id)}
         <li class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
           <span class="w-12 text-muted tabular-nums">{act.stageTime || "–"}</span>
           <span class="font-medium">{act.name}</span>
@@ -41,8 +42,8 @@
     </ul>
   {/snippet}
   {#snippet form()}
-    <ListEditor name="acts" initial={gig.supportActs} {blank} addLabel="Support Act hinzufügen">
-      {#snippet row(item: SupportActRow)}
+    <ListEditor name="acts" initial={lineup} {blank} addLabel="Support Act hinzufügen">
+      {#snippet row(item: SupportActInput)}
         <div class="grid gap-2 sm:grid-cols-[1fr_7rem]">
           <input
             class="input"
@@ -68,8 +69,7 @@
             <input
               type="checkbox"
               class="size-4 accent-(--accent)"
-              checked={item.sharesBackline === 1}
-              onchange={(event) => (item.sharesBackline = event.currentTarget.checked ? 1 : 0)}
+              bind:checked={item.sharesBackline}
             />
             Teilt Backline mit uns
           </label>

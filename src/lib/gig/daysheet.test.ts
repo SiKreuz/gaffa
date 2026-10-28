@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 
 import { hasAccommodation, hasContacts, hasHospitality, playtime, timesOf } from "./daysheet";
 
-const noHospitality = { catering: 0, buyout: null, drinks: "", hospitalityNotes: "" };
+const noHospitality = { catering: false, buyout: null, drinks: "", hospitalityNotes: "" };
 
 describe("timesOf", () => {
   test("drops entries without a start time", () => {
@@ -10,7 +10,7 @@ describe("timesOf", () => {
       { id: "a", start: "18:00" },
       { id: "b", start: "" },
     ];
-    expect(timesOf({ timetable }).map((entry) => entry.id)).toStrictEqual(["a"]);
+    expect(timesOf(timetable).map((entry) => entry.id)).toStrictEqual(["a"]);
   });
 });
 
@@ -33,7 +33,7 @@ describe("hasHospitality", () => {
     expect(hasHospitality(noHospitality)).toBe(false);
   });
 
-  test.each([{ catering: 1 }, { buyout: 0 }, { drinks: "frei" }, { hospitalityNotes: "vegan" }])(
+  test.each([{ catering: true }, { buyout: 0 }, { drinks: "frei" }, { hospitalityNotes: "vegan" }])(
     "is filled with %o",
     (field) => {
       expect(hasHospitality({ ...noHospitality, ...field })).toBe(true);

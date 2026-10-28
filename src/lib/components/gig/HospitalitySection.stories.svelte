@@ -2,12 +2,12 @@
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect } from "storybook/test";
 
-  import { asRole, gigDetail } from "#lib/testing/fixtures.js";
+  import { asRole, buildGigHospitality } from "#lib/testing/fixtures.js";
 
   import HospitalitySection from "./HospitalitySection.svelte";
 
-  const filled = gigDetail({
-    catering: 1,
+  const filled = buildGigHospitality({
+    catering: true,
     buyout: 62.5,
     drinks: "5 Bons p. P.",
     hospitalityNotes: "Eine Person vegan",
@@ -16,7 +16,7 @@
   const { Story } = defineMeta({
     title: "Gig/HospitalitySection",
     component: HospitalitySection,
-    args: { gig: filled, errors: {} },
+    args: { hospitality: filled, errors: {} },
   });
 </script>
 

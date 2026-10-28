@@ -8,17 +8,21 @@
   import Section from "#lib/components/Section.svelte";
   import Select from "#lib/components/Select.svelte";
   import { formatNumber } from "#lib/format.js";
+  import type { GigAccommodation } from "#lib/gig/gig.types.js";
   import { accommodationTypes } from "#lib/labels.js";
-  import type { GigDetail } from "#lib/server/services/gigs.js";
 
   let {
-    gig,
+    accommodation,
     errors,
     editing = $bindable(false),
-  }: { gig: GigDetail; errors: Record<string, string>; editing?: boolean } = $props();
+  }: {
+    accommodation: GigAccommodation;
+    errors: Record<string, string>;
+    editing?: boolean;
+  } = $props();
 
   const mapsUrl = $derived(
-    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(gig.accommodationAddress)}`,
+    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(accommodation.accommodationAddress)}`,
   );
 </script>
 
@@ -31,33 +35,40 @@
 >
   {#snippet summary()}
     <dl class="grid gap-x-6 gap-y-3 sm:grid-cols-3">
-      <Fact label="Art">{accommodationTypes[gig.accommodationType]}</Fact>
-      {#if gig.accommodationName}<Fact label="Bei / Name">{gig.accommodationName}</Fact>{/if}
-      {#if gig.beds !== null}<Fact label="Schlafplätze">{gig.beds}</Fact>{/if}
-      {#if gig.accommodationAddress}
+      <Fact label="Art">{accommodationTypes[accommodation.accommodationType]}</Fact>
+      {#if accommodation.accommodationName}<Fact label="Bei / Name"
+          >{accommodation.accommodationName}</Fact
+        >{/if}
+      {#if accommodation.beds !== null}<Fact label="Schlafplätze">{accommodation.beds}</Fact>{/if}
+      {#if accommodation.accommodationAddress}
         <Fact label="Adresse" wide>
           <OutboundLink href={mapsUrl} class="inline-flex items-center gap-1 hover:text-accent">
-            <MapPin class="size-3.5" />{gig.accommodationAddress}
+            <MapPin class="size-3.5" />{accommodation.accommodationAddress}
           </OutboundLink>
         </Fact>
       {/if}
-      {#if gig.checkIn}<Fact label="Check-in ab">{gig.checkIn}</Fact>{/if}
+      {#if accommodation.checkIn}<Fact label="Check-in ab">{accommodation.checkIn}</Fact>{/if}
       <Fact label="Extras">
-        {[gig.breakfast ? "mit Frühstück" : "", gig.accommodationPaid ? "zahlt Veranstalter" : ""]
+        {[
+          accommodation.breakfast ? "mit Frühstück" : "",
+          accommodation.accommodationPaid ? "zahlt Veranstalter" : "",
+        ]
           .filter(Boolean)
           .join(" · ") || "–"}
       </Fact>
-      {#if gig.accommodationLink}
+      {#if accommodation.accommodationLink}
         <Fact label="Link">
           <OutboundLink
-            href={gig.accommodationLink}
+            href={accommodation.accommodationLink}
             class="inline-flex items-center gap-1 text-accent hover:underline"
           >
             Öffnen<ExternalLink class="size-3" />
           </OutboundLink>
         </Fact>
       {/if}
-      {#if gig.accommodationNotes}<Fact label="Notizen" wide>{gig.accommodationNotes}</Fact>{/if}
+      {#if accommodation.accommodationNotes}<Fact label="Notizen" wide
+          >{accommodation.accommodationNotes}</Fact
+        >{/if}
     </dl>
   {/snippet}
   {#snippet form()}
@@ -66,7 +77,9 @@
         <Select
           id="accommodationType"
           options={accommodationTypes}
-          value={gig.accommodationType === "keine" ? "hotel" : gig.accommodationType}
+          value={accommodation.accommodationType === "keine"
+            ? "hotel"
+            : accommodation.accommodationType}
         />
       </Field>
       <Field id="accommodationName" label="Bei / Name">
@@ -74,7 +87,7 @@
           id="accommodationName"
           name="accommodationName"
           class="input"
-          value={gig.accommodationName}
+          value={accommodation.accommodationName}
         />
       </Field>
       <Field id="accommodationAddress" label="Adresse">
@@ -82,7 +95,7 @@
           id="accommodationAddress"
           name="accommodationAddress"
           class="input"
-          value={gig.accommodationAddress}
+          value={accommodation.accommodationAddress}
         />
       </Field>
       <Field id="accommodationLink" label="Link / Buchung">
@@ -90,7 +103,7 @@
           id="accommodationLink"
           name="accommodationLink"
           class="input"
-          value={gig.accommodationLink}
+          value={accommodation.accommodationLink}
         />
       </Field>
       <Field id="beds" label="Schlafplätze" error={errors.beds}>
@@ -99,18 +112,24 @@
           name="beds"
           class="input"
           inputmode="numeric"
-          value={formatNumber(gig.beds)}
+          value={formatNumber(accommodation.beds)}
         />
       </Field>
       <Field id="checkIn" label="Check-in ab" error={errors.checkIn}>
-        <input id="checkIn" name="checkIn" type="time" class="input" value={gig.checkIn} />
+        <input
+          id="checkIn"
+          name="checkIn"
+          type="time"
+          class="input"
+          value={accommodation.checkIn}
+        />
       </Field>
       <div class="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:gap-8">
-        <Checkbox name="breakfast" label="Frühstück inklusive" checked={gig.breakfast === 1} />
+        <Checkbox name="breakfast" label="Frühstück inklusive" checked={accommodation.breakfast} />
         <Checkbox
           name="accommodationPaid"
           label="Zahlt der Veranstalter"
-          checked={gig.accommodationPaid === 1}
+          checked={accommodation.accommodationPaid}
         />
       </div>
       <div class="sm:col-span-2">
@@ -121,7 +140,7 @@
             rows="2"
             class="input"
             placeholder="Schlafsäcke mitbringen, Schlüsselübergabe …"
-            >{gig.accommodationNotes}</textarea
+            >{accommodation.accommodationNotes}</textarea
           >
         </Field>
       </div>

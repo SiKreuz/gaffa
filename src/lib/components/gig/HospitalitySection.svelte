@@ -6,13 +6,13 @@
   import Field from "#lib/components/Field.svelte";
   import Section from "#lib/components/Section.svelte";
   import { formatMoney, formatNumber } from "#lib/format.js";
-  import type { GigDetail } from "#lib/server/services/gigs.js";
+  import type { GigHospitality } from "#lib/gig/gig.types.js";
 
   let {
-    gig,
+    hospitality,
     errors,
     editing = $bindable(false),
-  }: { gig: GigDetail; errors: Record<string, string>; editing?: boolean } = $props();
+  }: { hospitality: GigHospitality; errors: Record<string, string>; editing?: boolean } = $props();
 </script>
 
 <Section
@@ -24,17 +24,20 @@
 >
   {#snippet summary()}
     <dl class="grid gap-x-6 gap-y-3 sm:grid-cols-3">
-      <Fact label="Essen">{gig.catering ? "Catering vor Ort" : "kein Catering"}</Fact>
-      {#if gig.buyout !== null}<Fact label="Essensgeld (Buyout)">{formatMoney(gig.buyout)}</Fact
+      <Fact label="Essen">{hospitality.catering ? "Catering vor Ort" : "kein Catering"}</Fact>
+      {#if hospitality.buyout !== null}<Fact label="Essensgeld (Buyout)"
+          >{formatMoney(hospitality.buyout)}</Fact
         >{/if}
-      {#if gig.drinks}<Fact label="Getränke">{gig.drinks}</Fact>{/if}
-      {#if gig.hospitalityNotes}<Fact label="Notizen" wide>{gig.hospitalityNotes}</Fact>{/if}
+      {#if hospitality.drinks}<Fact label="Getränke">{hospitality.drinks}</Fact>{/if}
+      {#if hospitality.hospitalityNotes}<Fact label="Notizen" wide
+          >{hospitality.hospitalityNotes}</Fact
+        >{/if}
     </dl>
   {/snippet}
   {#snippet form()}
     <div class="grid gap-4 sm:grid-cols-3">
       <div class="flex items-end pb-2.5">
-        <Checkbox name="catering" label="Catering / Essen vor Ort" checked={gig.catering === 1} />
+        <Checkbox name="catering" label="Catering / Essen vor Ort" checked={hospitality.catering} />
       </div>
       <Field
         id="buyout"
@@ -47,7 +50,7 @@
           name="buyout"
           class="input"
           inputmode="decimal"
-          value={formatNumber(gig.buyout)}
+          value={formatNumber(hospitality.buyout)}
         />
       </Field>
       <Field id="drinks" label="Getränke">
@@ -55,7 +58,7 @@
           id="drinks"
           name="drinks"
           class="input"
-          value={gig.drinks}
+          value={hospitality.drinks}
           placeholder="z. B. frei, 5 Bons p. P."
         />
       </Field>
@@ -66,7 +69,7 @@
         name="hospitalityNotes"
         rows="2"
         class="input"
-        placeholder="Backstage, Allergien, Gästeliste …">{gig.hospitalityNotes}</textarea
+        placeholder="Backstage, Allergien, Gästeliste …">{hospitality.hospitalityNotes}</textarea
       >
     </Field>
   {/snippet}

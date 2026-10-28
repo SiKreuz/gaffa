@@ -6,17 +6,20 @@
   import Field from "#lib/components/Field.svelte";
   import { travelCost, tripOf } from "#lib/deal.js";
   import { formatMoney, formatNumber, parseNumber } from "#lib/format.js";
+  import type { GigTravel } from "#lib/gig/gig.types.js";
   import { fuelTypes } from "#lib/labels.js";
-  import type { GigDetail } from "#lib/server/services/gigs.js";
+  import type { TourLeg } from "#lib/tour/tour.types.js";
   import type { Car } from "#lib/travel/car.types.js";
 
   let {
-    gig,
+    travel,
+    leg,
     cars,
     settings,
     errors,
   }: {
-    gig: GigDetail;
+    travel: GigTravel;
+    leg: TourLeg | null;
     cars: Car[];
     settings: { bandSize: number; petrolPrice: number; dieselPrice: number };
     errors: Record<string, string>;
@@ -24,19 +27,18 @@
 
   const trip = $state(
     untrack(() => ({
-      distanceKm: formatNumber(gig.distanceKm),
-      returnKm: formatNumber(gig.returnKm),
-      tolls: formatNumber(gig.tolls),
-      petrolPrice: formatNumber(gig.petrolPrice),
-      dieselPrice: formatNumber(gig.dieselPrice),
-      people: gig.people ?? settings.bandSize,
-      carIds: gig.cars.map((car) => car.id),
+      distanceKm: formatNumber(travel.distanceKm),
+      returnKm: formatNumber(travel.returnKm),
+      tolls: formatNumber(travel.tolls),
+      petrolPrice: formatNumber(travel.petrolPrice),
+      dieselPrice: formatNumber(travel.dieselPrice),
+      people: travel.people ?? settings.bandSize,
+      carIds: travel.cars.map((car) => car.id),
     })),
   );
 
   const selected = $derived(cars.filter((car) => trip.carIds.includes(car.id)));
   const seats = $derived(selected.reduce((sum, car) => sum + (car.seats ?? 0), 0));
-  const leg = $derived(gig.tourLeg);
   const cost = $derived(
     travelCost(
       tripOf(
@@ -159,7 +161,7 @@
       name="durationMin"
       class="input"
       inputmode="numeric"
-      value={formatNumber(gig.durationMin)}
+      value={formatNumber(travel.durationMin)}
     />
   </Field>
   {#if leg?.returnsHome}
@@ -178,7 +180,7 @@
         name="returnMin"
         class="input"
         inputmode="numeric"
-        value={formatNumber(gig.returnMin)}
+        value={formatNumber(travel.returnMin)}
       />
     </Field>
   {/if}

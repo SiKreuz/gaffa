@@ -3,17 +3,16 @@
   import { expect } from "storybook/test";
 
   import { posted } from "#lib/testing/dom.js";
-  import { asRole, gigDetail, supportAct } from "#lib/testing/fixtures.js";
+  import { asRole, buildSupportAct } from "#lib/testing/fixtures.js";
 
   import LineupSection from "./LineupSection.svelte";
 
-  const act = supportAct({ sharesBackline: 1 });
-  const filled = gigDetail({ supportActs: [act] });
+  const act = buildSupportAct({ sharesBackline: true });
 
   const { Story } = defineMeta({
     title: "Gig/LineupSection",
     component: LineupSection,
-    args: { gig: filled, errors: {} },
+    args: { lineup: [act], errors: {} },
   });
 </script>
 
@@ -28,13 +27,13 @@
 
 <Story
   name="Editing"
-  args={{ gig: gigDetail(), editing: true }}
+  args={{ lineup: [], editing: true }}
   play={async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Support Act hinzufügen" }));
     await userEvent.type(canvas.getByRole("textbox", { name: "Name" }), "Die Vorband");
     await userEvent.click(canvas.getByRole("checkbox", { name: "Teilt Backline mit uns" }));
     await expect(posted(canvasElement, "acts")).toEqual([
-      { name: "Die Vorband", link: "", contact: "", stageTime: "", sharesBackline: 1 },
+      { name: "Die Vorband", link: "", contact: "", stageTime: "", sharesBackline: true },
     ]);
   }}
 />

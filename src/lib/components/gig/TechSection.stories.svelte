@@ -3,18 +3,22 @@
   import { expect } from "storybook/test";
 
   import { posted } from "#lib/testing/dom.js";
-  import { asRole, backlineItem, gigDetail, soundEngineer } from "#lib/testing/fixtures.js";
+  import {
+    asRole,
+    buildBacklineItem,
+    buildGigTech,
+    buildSoundEngineer,
+  } from "#lib/testing/fixtures.js";
 
   import TechSection from "./TechSection.svelte";
 
-  const engineer = soundEngineer();
-  const filled = gigDetail({
-    soundEngineerId: engineer.id,
+  const engineer = buildSoundEngineer();
+  const filled = buildGigTech({
     soundEngineer: engineer,
-    riderSent: 1,
+    riderSent: true,
     backline: [
-      backlineItem({ name: "Drumset", provider: "venue", note: "ohne Becken" }),
-      backlineItem({ name: "Bassamp", provider: "unklar" }),
+      buildBacklineItem({ name: "Drumset", provider: "venue", note: "ohne Becken" }),
+      buildBacklineItem({ name: "Bassamp", provider: "unklar" }),
     ],
     techNotes: "Zwei Monitorwege",
   });
@@ -22,7 +26,7 @@
   const { Story } = defineMeta({
     title: "Gig/TechSection",
     component: TechSection,
-    args: { gig: gigDetail(), soundEngineers: [engineer], errors: {} },
+    args: { tech: buildGigTech(), soundEngineers: [engineer], errors: {} },
   });
 </script>
 
@@ -36,7 +40,7 @@
 
 <Story
   name="Filled"
-  args={{ gig: filled }}
+  args={{ tech: filled }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText(engineer.name)).toBeVisible();
     await expect(canvas.getByText("Drumset")).toBeVisible();
@@ -47,7 +51,7 @@
 
 <Story
   name="Editing"
-  args={{ gig: filled, editing: true }}
+  args={{ tech: filled, editing: true }}
   play={async ({ canvas, canvasElement, userEvent }) => {
     await expect(canvas.getByRole("combobox", { name: "Tontechnik (FOH)" })).toHaveValue(
       engineer.id,
@@ -64,7 +68,7 @@
 
 <Story
   name="Viewer"
-  args={{ gig: filled }}
+  args={{ tech: filled }}
   parameters={asRole("viewer")}
   play={async ({ canvas }) => {
     await expect(canvas.queryByRole("button", { name: "Bearbeiten" })).toBeNull();

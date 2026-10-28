@@ -8,29 +8,35 @@
   import Section from "#lib/components/Section.svelte";
   import type { FuelPrices } from "#lib/deal.js";
   import { formatDuration, formatMoney, formatNumber } from "#lib/format.js";
+  import type { GigTravel } from "#lib/gig/gig.types.js";
   import { fuelTypes } from "#lib/labels.js";
-  import type { GigDetail } from "#lib/server/services/gigs.js";
   import type { Settings } from "#lib/settings/settings.types.js";
+  import type { TourLeg } from "#lib/tour/tour.types.js";
   import type { Car } from "#lib/travel/car.types.js";
   import { allowed } from "#lib/user/access.svelte.js";
+  import type { Venue } from "#lib/venue/venue.types.js";
 
   import TravelForm from "./TravelForm.svelte";
 
   let {
-    gig,
+    travel,
+    venue,
+    leg,
     cars,
     settings,
-    travel,
+    cost,
     people,
     prices,
     errors,
     routeError,
     editing = $bindable(false),
   }: {
-    gig: GigDetail;
+    travel: GigTravel;
+    venue: Venue | null;
+    leg: TourLeg | null;
     cars: Car[];
     settings: Settings;
-    travel: number | null;
+    cost: number | null;
     people: number;
     prices: FuelPrices;
     errors: Record<string, string>;
@@ -41,9 +47,8 @@
   let routing = $state(false);
 
   const destination = $derived(
-    gig.venue ? [gig.venue.name, gig.venue.address, gig.venue.city].filter(Boolean).join(", ") : "",
+    venue ? [venue.name, venue.address, venue.city].filter(Boolean).join(", ") : "",
   );
-  const leg = $derived(gig.tourLeg);
   const origin = $derived(
     leg?.from
       ? [leg.from.venue?.name, leg.from.venue?.city].filter(Boolean).join(", ")
@@ -52,13 +57,13 @@
   const mapsUrl = $derived(
     `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}`,
   );
-  const seats = $derived(gig.cars.reduce((sum, car) => sum + (car.seats ?? 0), 0));
+  const seats = $derived(travel.cars.reduce((sum, car) => sum + (car.seats ?? 0), 0));
   const fuels = $derived(
-    gig.cars.length > 0
-      ? [...new Set(gig.cars.map((car) => car.fuel))]
+    travel.cars.length > 0
+      ? [...new Set(travel.cars.map((car) => car.fuel))]
       : (Object.keys(fuelTypes) as (keyof typeof fuelTypes)[]),
   );
-  const customPrice = $derived(gig.petrolPrice !== null || gig.dieselPrice !== null);
+  const customPrice = $derived(travel.petrolPrice !== null || travel.dieselPrice !== null);
 </script>
 
 <Section id="fahrt" title="Fahrt" icon={CarIcon} action="?/travel" bind:editing>
@@ -66,19 +71,19 @@
     <div class="flex flex-col gap-4">
       <div class="flex flex-wrap items-center gap-3">
         <div class="min-w-0 flex-1">
-          {#if gig.distanceKm !== null}
+          {#if travel.distanceKm !== null}
             <div class="text-lg font-semibold">
-              {formatNumber(gig.distanceKm)} km · {formatDuration(gig.durationMin)}
+              {formatNumber(travel.distanceKm)} km · {formatDuration(travel.durationMin)}
             </div>
             <div class="text-xs text-muted">
               {leg ? `Anfahrt von ${leg.from?.title ?? "zu Hause"}` : "einfache Strecke"}
             </div>
             {#if leg?.returnsHome}
               <div class="mt-1 text-sm">
-                {#if gig.returnKm === null}
+                {#if travel.returnKm === null}
                   <span class="text-warning">Heimfahrt fehlt – Route berechnen</span>
                 {:else}
-                  + {formatNumber(gig.returnKm)} km · {formatDuration(gig.returnMin)} Heimfahrt
+                  + {formatNumber(travel.returnKm)} km · {formatDuration(travel.returnMin)} Heimfahrt
                 {/if}
               </div>
             {/if}
@@ -100,7 +105,7 @@
           <button
             type="submit"
             class="btn h-9 btn-ghost px-3"
-            disabled={!gig.venue || routing || !allowed("edit")}
+            disabled={!venue || routing || !allowed("edit")}
           >
             {#if routing}<LoaderCircle class="size-4 animate-spin" />{:else}<Route
                 class="size-4"
@@ -108,7 +113,7 @@
             Route berechnen
           </button>
         </form>
-        {#if gig.venue && origin}
+        {#if venue && origin}
           <OutboundLink
             href={mapsUrl}
             class="btn-icon"
@@ -131,7 +136,7 @@
       <dl class="grid gap-x-6 gap-y-3 sm:grid-cols-4">
         <Fact label="Personen">{people}</Fact>
         <Fact label="Autos">
-          {gig.cars.length > 0 ? gig.cars.map((car) => car.name).join(", ") : "keine"}
+          {travel.cars.length > 0 ? travel.cars.map((car) => car.name).join(", ") : "keine"}
           {#if seats > 0 && seats < people}
             <span class="block text-xs text-warning">nur {seats} Sitzplätze</span>
           {/if}
@@ -142,15 +147,15 @@
             : ""}
         </Fact>
         <Fact label="Fahrtkosten">
-          <span class="font-semibold">{formatMoney(travel)}</span>
-          {#if gig.tolls}<span class="text-xs text-muted">
-              inkl. {formatMoney(gig.tolls)} Maut/Parken</span
+          <span class="font-semibold">{formatMoney(cost)}</span>
+          {#if travel.tolls}<span class="text-xs text-muted">
+              inkl. {formatMoney(travel.tolls)} Maut/Parken</span
             >{/if}
         </Fact>
       </dl>
     </div>
   {/snippet}
   {#snippet form()}
-    <TravelForm {gig} {cars} {settings} {errors} />
+    <TravelForm {travel} {leg} {cars} {settings} {errors} />
   {/snippet}
 </Section>

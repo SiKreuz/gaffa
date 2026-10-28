@@ -3,18 +3,18 @@
   import { ArrowLeft, Lock, MapPin, Pencil, Plus, Printer, Route } from "@lucide/svelte";
 
   import AccommodationSection from "#lib/components/gig/AccommodationSection.svelte";
-  import BasicsForm from "#lib/components/gig/BasicsForm.svelte";
   import DealSection from "#lib/components/gig/DealSection.svelte";
   import HospitalitySection from "#lib/components/gig/HospitalitySection.svelte";
-  import LineupSection from "#lib/components/gig/LineupSection.svelte";
   import TechSection from "#lib/components/gig/TechSection.svelte";
-  import TimetableSection from "#lib/components/gig/TimetableSection.svelte";
   import TravelSection from "#lib/components/gig/TravelSection.svelte";
-  import VenueContactsSection from "#lib/components/gig/VenueContactsSection.svelte";
   import StatusChip from "#lib/components/StatusChip.svelte";
-  import { hasAccommodation, hasContacts, hasHospitality } from "#lib/daysheet.js";
   import { estimate, travelCost, tripOf } from "#lib/deal.js";
   import { formatMoney, formatNumber, relativeDay, todayIso } from "#lib/format.js";
+  import BasicsForm from "#lib/gig/components/BasicsForm.svelte";
+  import LineupSection from "#lib/gig/components/LineupSection.svelte";
+  import TimetableSection from "#lib/gig/components/TimetableSection.svelte";
+  import VenueContactsSection from "#lib/gig/components/VenueContactsSection.svelte";
+  import { hasAccommodation, hasContacts, hasHospitality } from "#lib/gig/daysheet.js";
   import { gigTypes, timetableKinds } from "#lib/labels.js";
   import SetlistSection from "#lib/song/components/SetlistSection.svelte";
   import { allowed } from "#lib/user/access.svelte.js";
@@ -22,13 +22,13 @@
   let { data, form } = $props();
 
   const gig = $derived(data.gig);
-  const people = $derived(gig.people ?? data.settings.bandSize);
+  const people = $derived(gig.travel.people ?? data.settings.bandSize);
   const prices = $derived({
-    benzin: gig.petrolPrice ?? data.settings.petrolPrice,
-    diesel: gig.dieselPrice ?? data.settings.dieselPrice,
+    benzin: gig.travel.petrolPrice ?? data.settings.petrolPrice,
+    diesel: gig.travel.dieselPrice ?? data.settings.dieselPrice,
   });
-  const travel = $derived(travelCost(tripOf(gig, gig.tourLeg), gig.cars, prices));
-  const net = $derived(estimate(gig, travel, people).net);
+  const cost = $derived(travelCost(tripOf(gig.travel, gig.tourLeg), gig.travel.cars, prices));
+  const net = $derived(estimate(gig.deal, cost, people).net);
 
   let editingBasics = $state(false);
   const editing = $state({
@@ -48,9 +48,9 @@
   const optional: { id: SectionId; label: string; empty: boolean }[] = $derived([
     { id: "venue", label: "Kontakte", empty: !hasContacts(gig) },
     { id: "setlist", label: "Setlist", empty: data.setlist.length === 0 },
-    { id: "lineup", label: "Line-up", empty: gig.supportActs.length === 0 },
-    { id: "hospitality", label: "Essen & Getränke", empty: !hasHospitality(gig) },
-    { id: "uebernachtung", label: "Übernachtung", empty: !hasAccommodation(gig) },
+    { id: "lineup", label: "Line-up", empty: gig.lineup.length === 0 },
+    { id: "hospitality", label: "Essen & Getränke", empty: !hasHospitality(gig.hospitality) },
+    { id: "uebernachtung", label: "Übernachtung", empty: !hasAccommodation(gig.accommodation) },
   ]);
   const shown = (id: SectionId) =>
     editing[id] === true || optional.find((section) => section.id === id)?.empty === false;
@@ -71,19 +71,19 @@
   );
   const open = $derived(
     [
-      gig.backline.some((item) => item.provider === "unklar") && "Backline klären",
-      !gig.riderSent && "Tech Rider schicken",
+      gig.tech.backline.some((item) => item.provider === "unklar") && "Backline klären",
+      !gig.tech.riderSent && "Tech Rider schicken",
       !gig.venue && "Venue fehlt",
-      gig.date < todayIso() &&
-        gig.invoiceStatus === "offen" &&
-        gig.dealType !== "unbezahlt" &&
+      gig.basics.date < todayIso() &&
+        gig.deal.invoiceStatus === "offen" &&
+        gig.deal.dealType !== "unbezahlt" &&
         "Rechnung stellen",
     ].filter((item) => typeof item === "string"),
   );
 </script>
 
 <svelte:head>
-  <title>{gig.title} · GigOrga</title>
+  <title>{gig.basics.title} · GigOrga</title>
 </svelte:head>
 
 {#key gig.id}
@@ -98,19 +98,19 @@
       <div class="flex flex-wrap items-start gap-3">
         <div class="min-w-0 flex-1">
           <div class="flex flex-wrap items-center gap-3">
-            <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">{gig.title}</h1>
-            <StatusChip status={gig.status} />
+            <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">{gig.basics.title}</h1>
+            <StatusChip status={gig.basics.status} />
           </div>
           <div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
             <span>
-              {new Date(`${gig.date}T00:00:00Z`).toLocaleDateString("de-DE", {
+              {new Date(`${gig.basics.date}T00:00:00Z`).toLocaleDateString("de-DE", {
                 weekday: "long",
                 day: "numeric",
                 month: "long",
                 year: "numeric",
                 timeZone: "UTC",
               })}
-              · {relativeDay(gig.date, todayIso())}
+              · {relativeDay(gig.basics.date, todayIso())}
             </span>
             {#if gig.venue}
               <span class="flex items-center gap-1">
@@ -119,7 +119,7 @@
                   : ""}
               </span>
             {/if}
-            <span>{gigTypes[gig.type]}</span>
+            <span>{gigTypes[gig.basics.type]}</span>
             {#if gig.tourLeg}
               <a
                 href={resolve("/tours/[id]", { id: gig.tourLeg.tour.id })}
@@ -160,8 +160,10 @@
             >Netto <strong>{formatMoney(net)}</strong></span
           >
         {/if}
-        {#if gig.distanceKm !== null}
-          <span class="rounded-lg bg-surface-2 px-3 py-1.5">{formatNumber(gig.distanceKm)} km</span>
+        {#if gig.travel.distanceKm !== null}
+          <span class="rounded-lg bg-surface-2 px-3 py-1.5"
+            >{formatNumber(gig.travel.distanceKm)} km</span
+          >
         {/if}
         {#each open as item (item)}
           <span class="rounded-lg bg-warning-soft px-3 py-1.5 text-warning">{item}</span>
@@ -171,7 +173,7 @@
 
     {#if editingBasics}
       <BasicsForm
-        {gig}
+        basics={gig.basics}
         venues={data.venues}
         tours={data.tours}
         errors={errorsFor("basics")}
@@ -179,7 +181,11 @@
       />
     {/if}
 
-    <TimetableSection {gig} errors={errorsFor("timetable")} bind:editing={editing.zeitplan} />
+    <TimetableSection
+      timetable={gig.timetable}
+      errors={errorsFor("timetable")}
+      bind:editing={editing.zeitplan}
+    />
     {#if shown("setlist")}
       <SetlistSection
         gigId={gig.id}
@@ -199,12 +205,21 @@
         bind:editing={editing.venue}
       />
     {/if}
-    <DealSection {gig} {travel} {people} errors={errorsFor("deal")} bind:editing={editing.deal} />
+    <DealSection
+      deal={gig.deal}
+      capacity={gig.venue?.capacity ?? null}
+      travel={cost}
+      {people}
+      errors={errorsFor("deal")}
+      bind:editing={editing.deal}
+    />
     <TravelSection
-      {gig}
+      travel={gig.travel}
+      venue={gig.venue}
+      leg={gig.tourLeg}
       cars={data.cars}
       settings={data.settings}
-      {travel}
+      {cost}
       {people}
       {prices}
       errors={errorsFor("travel")}
@@ -212,24 +227,28 @@
       bind:editing={editing.fahrt}
     />
     <TechSection
-      {gig}
+      tech={gig.tech}
       soundEngineers={data.soundEngineers}
       errors={errorsFor("tech")}
       bind:editing={editing.technik}
     />
     {#if shown("lineup")}
-      <LineupSection {gig} errors={errorsFor("lineup")} bind:editing={editing.lineup} />
+      <LineupSection
+        lineup={gig.lineup}
+        errors={errorsFor("lineup")}
+        bind:editing={editing.lineup}
+      />
     {/if}
     {#if shown("hospitality")}
       <HospitalitySection
-        {gig}
+        hospitality={gig.hospitality}
         errors={errorsFor("hospitality")}
         bind:editing={editing.hospitality}
       />
     {/if}
     {#if shown("uebernachtung")}
       <AccommodationSection
-        {gig}
+        accommodation={gig.accommodation}
         errors={errorsFor("accommodation")}
         bind:editing={editing.uebernachtung}
       />

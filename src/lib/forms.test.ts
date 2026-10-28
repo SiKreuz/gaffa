@@ -2,53 +2,9 @@ import { describe, expect, test } from "vitest";
 
 import { formData } from "#lib/testing/formData.js";
 
-import {
-  dealSchema,
-  gigBasicsSchema,
-  newGigSchema,
-  parseForm,
-  soundEngineerSchema,
-  techSchema,
-  travelSchema,
-} from "./forms";
+import { dealSchema, parseForm, soundEngineerSchema, techSchema, travelSchema } from "./forms";
 
 describe("parseForm", () => {
-  test("parses gig basics and maps an empty venue to null", () => {
-    const result = parseForm(
-      gigBasicsSchema,
-      formData({
-        title: " Club ",
-        date: "2026-12-11",
-        status: "option",
-        type: "club",
-        venueId: "",
-      }),
-    );
-    expect(result).toStrictEqual({
-      success: true,
-      data: {
-        title: "Club",
-        date: "2026-12-11",
-        status: "option",
-        type: "club",
-        venueId: null,
-        tourId: null,
-        notes: "",
-      },
-    });
-  });
-
-  test("reports German errors per field", () => {
-    const result = parseForm(
-      gigBasicsSchema,
-      formData({ title: "", date: "", status: "x", type: "club" }),
-    );
-    expect(result).toMatchObject({
-      success: false,
-      errors: { title: "Bitte einen Namen angeben", date: "Bitte ein Datum angeben" },
-    });
-  });
-
   test("accepts decimal commas, empty numbers and checkboxes", () => {
     const result = parseForm(
       dealSchema,
@@ -96,21 +52,6 @@ describe("parseForm", () => {
     });
   });
 
-  test("needs a venue or a title for a new gig", () => {
-    expect(
-      parseForm(newGigSchema, formData({ date: "2026-12-11", status: "anfrage" })),
-    ).toMatchObject({
-      success: false,
-      errors: { venueName: "Bitte Venue oder Namen angeben" },
-    });
-    expect(
-      parseForm(
-        newGigSchema,
-        formData({ date: "2026-12-11", status: "option", venueName: "Ampere" }),
-      ),
-    ).toMatchObject({ success: true, data: { title: "", venueName: "Ampere" } });
-  });
-
   test("parses travel with the selected cars", () => {
     expect(
       parseForm(
@@ -133,18 +74,6 @@ describe("parseForm", () => {
         dieselPrice: 1.69,
         carIds: ["a", "b"],
       },
-    });
-  });
-
-  test("parses gig basics with an optional tour", () => {
-    const basics = { title: "Ampere", date: "2026-12-11", status: "option", type: "club" };
-    expect(parseForm(gigBasicsSchema, formData({ ...basics, tourId: "" }))).toMatchObject({
-      success: true,
-      data: { tourId: null },
-    });
-    expect(parseForm(gigBasicsSchema, formData({ ...basics, tourId: "t1" }))).toMatchObject({
-      success: true,
-      data: { tourId: "t1" },
     });
   });
 

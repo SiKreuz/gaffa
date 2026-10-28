@@ -1,8 +1,9 @@
 import { fail, redirect } from "@sveltejs/kit";
 
-import { newGigSchema, parseForm } from "#lib/forms.js";
+import { parseForm } from "#lib/forms.js";
+import { newGigInputSchema } from "#lib/gig/gig.schema.js";
+import { createGig } from "#lib/gig/server/gig.service.js";
 import { getDb } from "#lib/server/context.js";
-import { createGig } from "#lib/server/services/gigs.js";
 import { findOrCreateVenue, listVenues } from "#lib/venue/server/venue.service.js";
 
 import type { Actions, PageServerLoad } from "./$types";
@@ -11,7 +12,7 @@ export const load: PageServerLoad = async () => ({ venues: await listVenues(getD
 
 export const actions: Actions = {
   default: async ({ request }) => {
-    const result = parseForm(newGigSchema, await request.formData());
+    const result = parseForm(newGigInputSchema, await request.formData());
     if (!result.success) return fail(400, result);
     const { title, date, status, venueName } = result.data;
     const db = getDb();

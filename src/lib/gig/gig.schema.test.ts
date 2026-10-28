@@ -1,0 +1,147 @@
+import { describe, expect, test } from "vitest";
+
+import { parseForm } from "#lib/forms.js";
+import { formData } from "#lib/testing/formData.js";
+
+import {
+  gigBasicsInputSchema,
+  lineupInputSchema,
+  linkContactInputSchema,
+  newGigInputSchema,
+  timetableInputSchema,
+} from "./gig.schema";
+
+describe("newGigInputSchema", () => {
+  test("needs a venue or a title", () => {
+    const result = parseForm(
+      newGigInputSchema,
+      formData({ date: "2026-12-11", status: "anfrage" }),
+    );
+
+    expect(result).toMatchObject({
+      success: false,
+      errors: { venueName: "Bitte Venue oder Namen angeben" },
+    });
+  });
+
+  test("reports only the date when the date is invalid", () => {
+    const result = parseForm(newGigInputSchema, formData({ date: "", status: "anfrage" }));
+
+    expect(result).toStrictEqual({
+      success: false,
+      errors: { date: "Bitte ein Datum angeben" },
+      values: { date: "", status: "anfrage" },
+    });
+  });
+
+  test("accepts a venue name without a title", () => {
+    const result = parseForm(
+      newGigInputSchema,
+      formData({ date: "2026-12-11", status: "option", venueName: " Ampere " }),
+    );
+
+    expect(result).toStrictEqual({
+      success: true,
+      data: { title: "", date: "2026-12-11", status: "option", venueName: "Ampere" },
+    });
+  });
+});
+
+describe("gigBasicsInputSchema", () => {
+  const basics = { title: "Ampere", date: "2026-12-11", status: "option", type: "club" };
+
+  test("trims the title and maps an empty venue and tour to null", () => {
+    const result = parseForm(
+      gigBasicsInputSchema,
+      formData({ ...basics, title: " Club ", venueId: "", tourId: "" }),
+    );
+
+    expect(result).toStrictEqual({
+      success: true,
+      data: { ...basics, title: "Club", venueId: null, tourId: null, notes: "" },
+    });
+  });
+
+  test("keeps a chosen venue and tour", () => {
+    const result = parseForm(
+      gigBasicsInputSchema,
+      formData({ ...basics, venueId: "v1", tourId: "t1" }),
+    );
+
+    expect(result).toMatchObject({ success: true, data: { venueId: "v1", tourId: "t1" } });
+  });
+
+  test("reports German errors per field", () => {
+    const result = parseForm(
+      gigBasicsInputSchema,
+      formData({ title: "", date: "", status: "x", type: "club" }),
+    );
+
+    expect(result).toMatchObject({
+      success: false,
+      errors: { title: "Bitte einen Namen angeben", date: "Bitte ein Datum angeben" },
+    });
+  });
+});
+
+describe("linkContactInputSchema", () => {
+  test("parses a contact with its role", () => {
+    const result = parseForm(
+      linkContactInputSchema,
+      formData({ contactId: "c1", role: " Booker " }),
+    );
+
+    expect(result).toStrictEqual({ success: true, data: { contactId: "c1", role: "Booker" } });
+  });
+
+  test("requires a contact", () => {
+    const result = parseForm(linkContactInputSchema, formData({ contactId: "" }));
+
+    expect(result).toMatchObject({
+      success: false,
+      errors: { contactId: "Bitte einen Kontakt wählen" },
+    });
+  });
+});
+
+describe("timetableInputSchema", () => {
+  test("parses entries with a boolean fixed flag", () => {
+    const entries = [
+      { kind: "getin", start: "16:00", end: "", label: "", fixed: true },
+      { kind: "show", start: "21:00", end: "22:15", label: "Hauptset", fixed: false },
+    ];
+
+    const result = parseForm(timetableInputSchema, formData({ entries: JSON.stringify(entries) }));
+
+    expect(result).toStrictEqual({ success: true, data: { entries } });
+  });
+
+  test.for([
+    ["a 0/1 flag", { kind: "show", start: "", end: "", label: "", fixed: 1 }],
+    ["an invalid time", { kind: "show", start: "25:00", end: "", label: "", fixed: false }],
+  ] as const)("rejects %s", ([, entry]) => {
+    const result = parseForm(timetableInputSchema, formData({ entries: JSON.stringify([entry]) }));
+
+    expect(result.success).toBe(false);
+  });
+});
+
+describe("lineupInputSchema", () => {
+  test("parses acts with a boolean backline flag", () => {
+    const acts = [
+      { name: "Vorband", link: "", contact: "", stageTime: "20:00", sharesBackline: true },
+    ];
+
+    const result = parseForm(lineupInputSchema, formData({ acts: JSON.stringify(acts) }));
+
+    expect(result).toStrictEqual({ success: true, data: { acts } });
+  });
+
+  test("requires a name per act", () => {
+    const acts = [{ name: "", link: "", contact: "", stageTime: "", sharesBackline: false }];
+
+    const result = parseForm(lineupInputSchema, formData({ acts: JSON.stringify(acts) }));
+
+    expect(result).toMatchObject({ success: false, errors: { acts: "Name fehlt" } });
+  });
+});

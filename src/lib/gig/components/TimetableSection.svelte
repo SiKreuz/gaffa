@@ -3,25 +3,26 @@
 
   import ListEditor from "#lib/components/ListEditor.svelte";
   import Section from "#lib/components/Section.svelte";
-  import { timesOf } from "#lib/daysheet.js";
   import { timetableKinds } from "#lib/labels.js";
-  import type { TimetableRow } from "#lib/server/services/gigInputs.js";
-  import type { GigDetail } from "#lib/server/services/gigs.js";
+
+  import { timesOf } from "../daysheet";
+  import type { TimetableEntryInput } from "../gig.schema";
+  import type { TimetableEntry } from "../gig.types";
 
   let {
-    gig,
+    timetable,
     errors,
     editing = $bindable(false),
-  }: { gig: GigDetail; errors: Record<string, string>; editing?: boolean } = $props();
+  }: { timetable: TimetableEntry[]; errors: Record<string, string>; editing?: boolean } = $props();
 
-  const blank = (): TimetableRow => ({
+  const blank = (): TimetableEntryInput => ({
     kind: "sonstiges",
     start: "",
     end: "",
     label: "",
-    fixed: 0,
+    fixed: false,
   });
-  const filled = $derived(timesOf(gig));
+  const filled = $derived(timesOf(timetable));
 </script>
 
 <Section id="zeitplan" title="Zeitplan" icon={Clock} action="?/timetable" bind:editing>
@@ -54,8 +55,8 @@
     <p class="text-xs text-muted">
       Verbindliche Zeiten (Schloss) sind vom Veranstalter fix vorgegeben.
     </p>
-    <ListEditor name="entries" initial={gig.timetable} {blank} addLabel="Zeile hinzufügen">
-      {#snippet row(item: TimetableRow)}
+    <ListEditor name="entries" initial={timetable} {blank} addLabel="Zeile hinzufügen">
+      {#snippet row(item: TimetableEntryInput)}
         <div class="grid grid-cols-2 gap-2 sm:grid-cols-[10rem_7rem_7rem_1fr_auto]">
           <select class="col-span-2 input sm:col-span-1" bind:value={item.kind} aria-label="Art">
             {#each Object.entries(timetableKinds) as [key, text] (key)}
@@ -81,8 +82,8 @@
               "col-span-2 btn h-10 px-3 sm:col-span-1",
               item.fixed ? "bg-accent-soft text-accent" : "btn-ghost text-muted",
             ]}
-            onclick={() => (item.fixed = item.fixed ? 0 : 1)}
-            aria-pressed={item.fixed === 1}
+            onclick={() => (item.fixed = !item.fixed)}
+            aria-pressed={item.fixed}
             title="Verbindlich"
           >
             {#if item.fixed}<Lock class="size-4" />{:else}<LockOpen class="size-4" />{/if}

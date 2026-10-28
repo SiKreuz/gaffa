@@ -7,18 +7,19 @@
   import Select from "#lib/components/Select.svelte";
   import { estimate } from "#lib/deal.js";
   import { formatMoney, formatNumber, parseNumber } from "#lib/format.js";
+  import type { GigDeal, PresaleLink } from "#lib/gig/gig.types.js";
   import { dealTypes, invoiceStatuses } from "#lib/labels.js";
   import type { DealType } from "#lib/labels.js";
-  import type { PresaleLinkRow } from "#lib/server/services/gigInputs.js";
-  import type { GigDetail } from "#lib/server/services/gigs.js";
 
   let {
-    gig,
+    deal,
+    capacity,
     travel,
     people,
     errors,
   }: {
-    gig: GigDetail;
+    deal: GigDeal;
+    capacity: number | null;
     travel: number | null;
     people: number;
     errors: Record<string, string>;
@@ -26,14 +27,14 @@
 
   const terms = $state(
     untrack(() => ({
-      dealType: gig.dealType as string,
-      fee: formatNumber(gig.fee),
-      doorPercent: formatNumber(gig.doorPercent),
-      costs: formatNumber(gig.costs),
-      rent: formatNumber(gig.rent),
-      ticketPresale: formatNumber(gig.ticketPresale),
-      ticketDoor: formatNumber(gig.ticketDoor),
-      expectedAttendance: formatNumber(gig.expectedAttendance),
+      dealType: deal.dealType as string,
+      fee: formatNumber(deal.fee),
+      doorPercent: formatNumber(deal.doorPercent),
+      costs: formatNumber(deal.costs),
+      rent: formatNumber(deal.rent),
+      ticketPresale: formatNumber(deal.ticketPresale),
+      ticketDoor: formatNumber(deal.ticketDoor),
+      expectedAttendance: formatNumber(deal.expectedAttendance),
     })),
   );
 
@@ -78,7 +79,9 @@
     unbezahlt: "Kein Geld – z. B. Promo- oder Benefiz-Gig.",
   };
 
-  const blank = (): PresaleLinkRow => ({ label: "", url: "" });
+  type PresaleLinkInput = Omit<PresaleLink, "id">;
+
+  const blank = (): PresaleLinkInput => ({ label: "", url: "" });
 </script>
 
 {#snippet money(id: string, label: string, key: keyof typeof terms, hint?: string)}
@@ -108,7 +111,7 @@
           id="expectedAttendance"
           label="Erwartete Besucher"
           error={errors.expectedAttendance}
-          hint={gig.venue?.capacity ? `Kapazität ${gig.venue.capacity}` : undefined}
+          hint={capacity ? `Kapazität ${capacity}` : undefined}
         >
           <input
             id="expectedAttendance"
@@ -161,8 +164,8 @@
 
 <div class="flex flex-col gap-2 border-t border-border pt-5">
   <span class="label">Vorverkaufs-Links</span>
-  <ListEditor name="presaleLinks" initial={gig.presaleLinks} {blank} addLabel="Link hinzufügen">
-    {#snippet row(item: PresaleLinkRow)}
+  <ListEditor name="presaleLinks" initial={deal.presaleLinks} {blank} addLabel="Link hinzufügen">
+    {#snippet row(item: PresaleLinkInput)}
       <div class="grid gap-2 sm:grid-cols-[10rem_1fr]">
         <input
           class="input"
@@ -191,14 +194,14 @@
       name="deposit"
       class="input"
       inputmode="decimal"
-      value={formatNumber(gig.deposit)}
+      value={formatNumber(deal.deposit)}
     />
   </Field>
   <Field id="invoiceStatus" label="Rechnung">
-    <Select id="invoiceStatus" options={invoiceStatuses} value={gig.invoiceStatus} />
+    <Select id="invoiceStatus" options={invoiceStatuses} value={deal.invoiceStatus} />
   </Field>
   <div class="flex items-end pb-2.5">
-    <Checkbox name="gemaReported" label="GEMA-Setliste gemeldet" checked={gig.gemaReported === 1} />
+    <Checkbox name="gemaReported" label="GEMA-Setliste gemeldet" checked={deal.gemaReported} />
   </div>
 </div>
 <Field id="dealNotes" label="Notizen zum Deal">
@@ -207,6 +210,6 @@
     name="dealNotes"
     rows="2"
     class="input"
-    placeholder="Merch-Provision, Gästeliste, Sonderabsprachen …">{gig.dealNotes}</textarea
+    placeholder="Merch-Provision, Gästeliste, Sonderabsprachen …">{deal.dealNotes}</textarea
   >
 </Field>

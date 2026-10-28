@@ -1,5 +1,5 @@
+import { listGigs } from "#lib/gig/server/gig.service.js";
 import { getDb } from "#lib/server/context.js";
-import { listGigs } from "#lib/server/services/gigs.js";
 
 import type { PageServerLoad } from "./$types";
 

@@ -5,29 +5,33 @@ import { listContacts } from "#lib/contact/server/contact.service.js";
 import {
   accommodationSchema,
   dealSchema,
-  gigBasicsSchema,
   hospitalitySchema,
-  linkContactSchema,
   parseForm,
-  supportActsSchema,
   techSchema,
-  timetableSchema,
   travelSchema,
 } from "#lib/forms.js";
-import { config } from "#lib/server/config.js";
-import { getDb } from "#lib/server/context.js";
+import {
+  gigBasicsInputSchema,
+  lineupInputSchema,
+  linkContactInputSchema,
+  timetableInputSchema,
+} from "#lib/gig/gig.schema.js";
 import {
   deleteGig,
   getGig,
   linkContact,
   unlinkContact,
+  updateAccommodation,
+  updateBasics,
   updateDeal,
-  updateGig,
-  updateSupportActs,
+  updateHospitality,
+  updateLineup,
   updateTech,
   updateTimetable,
   updateTravel,
-} from "#lib/server/services/gigs.js";
+} from "#lib/gig/server/gig.service.js";
+import { config } from "#lib/server/config.js";
+import { getDb } from "#lib/server/context.js";
 import { routeToGig } from "#lib/server/services/routing.js";
 import { listSoundEngineers } from "#lib/server/services/soundEngineers.js";
 import { getSettings } from "#lib/settings/server/settings.service.js";
@@ -73,30 +77,28 @@ function section<S extends Schema>(
 }
 
 export const actions: Actions = {
-  basics: section("basics", gigBasicsSchema, (id, data) => updateGig(getDb(), id, data)),
-  timetable: section("timetable", timetableSchema, (id, data) =>
+  basics: section("basics", gigBasicsInputSchema, (id, data) => updateBasics(getDb(), id, data)),
+  timetable: section("timetable", timetableInputSchema, (id, data) =>
     updateTimetable(getDb(), id, data.entries),
   ),
   setlist: section("setlist", setlistInputSchema, (id, data) => updateSetlist(getDb(), id, data)),
-  lineup: section("lineup", supportActsSchema, (id, data) =>
-    updateSupportActs(getDb(), id, data.acts),
-  ),
+  lineup: section("lineup", lineupInputSchema, (id, data) => updateLineup(getDb(), id, data.acts)),
   tech: section("tech", techSchema, (id, data) => updateTech(getDb(), id, data)),
   deal: section("deal", dealSchema, (id, data) => updateDeal(getDb(), id, data)),
   travel: section("travel", travelSchema, (id, data) => updateTravel(getDb(), id, data)),
   hospitality: section("hospitality", hospitalitySchema, (id, data) =>
-    updateGig(getDb(), id, data),
+    updateHospitality(getDb(), id, data),
   ),
   accommodation: section("accommodation", accommodationSchema, (id, data) =>
-    updateGig(getDb(), id, data),
+    updateAccommodation(getDb(), id, data),
   ),
   route: async ({ params }) => {
     const result = await routeToGig(getDb(), { ...config, fetch }, params.id);
     if (!result.ok) return fail(400, { section: "travel", routeError: result.message });
     return { section: "travel", success: true as const };
   },
-  linkContact: section("contacts", linkContactSchema, (id, data) =>
-    linkContact(getDb(), id, data.contactId, data.role),
+  linkContact: section("contacts", linkContactInputSchema, (id, data) =>
+    linkContact(getDb(), id, data),
   ),
   unlinkContact: async ({ params, request }) => {
     const contactId = (await request.formData()).get("contactId");

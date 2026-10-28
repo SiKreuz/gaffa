@@ -3,12 +3,12 @@
   import { expect } from "storybook/test";
 
   import { posted } from "#lib/testing/dom.js";
-  import { asRole, gigDetail, presaleLink } from "#lib/testing/fixtures.js";
+  import { asRole, buildGigDeal, buildPresaleLink } from "#lib/testing/fixtures.js";
 
   import DealSection from "./DealSection.svelte";
 
-  const link = presaleLink({ label: "Eventim" });
-  const filled = gigDetail({
+  const link = buildPresaleLink({ label: "Eventim" });
+  const filled = buildGigDeal({
     dealType: "festgage",
     fee: 800,
     ticketPresale: 15,
@@ -20,7 +20,7 @@
   const { Story } = defineMeta({
     title: "Gig/DealSection",
     component: DealSection,
-    args: { gig: gigDetail(), travel: 120, people: 4, errors: {} },
+    args: { deal: buildGigDeal(), capacity: null, travel: 120, people: 4, errors: {} },
   });
 </script>
 
@@ -33,7 +33,7 @@
 
 <Story
   name="Filled"
-  args={{ gig: filled }}
+  args={{ deal: filled }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText(/^680\s€$/)).toBeVisible();
     await expect(canvas.getByText(/170\s€ p\. P\. \(4\)/)).toBeVisible();
@@ -70,7 +70,7 @@
 
 <Story
   name="PresaleLinks"
-  args={{ gig: filled, editing: true }}
+  args={{ deal: filled, editing: true }}
   play={async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Link hinzufügen" }));
     const urls = canvas.getAllByRole("textbox", { name: "URL" });
@@ -85,7 +85,7 @@
 
 <Story
   name="Viewer"
-  args={{ gig: filled }}
+  args={{ deal: filled }}
   parameters={asRole("viewer")}
   play={async ({ canvas }) => {
     await expect(canvas.queryByRole("button", { name: "Bearbeiten" })).toBeNull();

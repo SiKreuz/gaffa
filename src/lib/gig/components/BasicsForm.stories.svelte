@@ -2,24 +2,24 @@
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, fn } from "storybook/test";
 
-  import { asRole, buildVenue, gigDetail } from "#lib/testing/fixtures.js";
+  import { asRole, buildGigBasics, buildVenue } from "#lib/testing/fixtures.js";
 
   import BasicsForm from "./BasicsForm.svelte";
 
   const venue = buildVenue();
-  const gig = gigDetail({ venueId: venue.id, venue, status: "option" });
+  const basics = buildGigBasics({ venueId: venue.id, status: "option" });
 
   const { Story } = defineMeta({
     title: "Gig/BasicsForm",
     component: BasicsForm,
-    args: { gig, venues: [venue], tours: [], errors: {}, onclose: fn() },
+    args: { basics, venues: [venue], tours: [], errors: {}, onclose: fn() },
   });
 </script>
 
 <Story
   name="Filled"
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("textbox", { name: "Name / Event" })).toHaveValue(gig.title);
+    await expect(canvas.getByRole("textbox", { name: "Name / Event" })).toHaveValue(basics.title);
     await expect(canvas.getByRole("combobox", { name: "Venue" })).toHaveValue(venue.id);
     await expect(canvas.getByRole("combobox", { name: "Status" })).toHaveValue("option");
   }}

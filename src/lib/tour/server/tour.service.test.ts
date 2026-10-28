@@ -1,7 +1,7 @@
 import { describe, expect } from "vitest";
 
-import { getGig, updateGig, updateTravel } from "#lib/server/services/gigs.js";
-import { gigBasics, test } from "#lib/server/testing.js";
+import { getGig, updateBasics, updateTravel } from "#lib/gig/server/gig.service.js";
+import { buildGigBasicsInput, test } from "#lib/server/testing.js";
 import type { CarInput } from "#lib/travel/car.schema.js";
 import { createCar } from "#lib/travel/server/car.service.js";
 
@@ -13,7 +13,7 @@ describe("tours", () => {
     const empty = await createTour(db, { name: "Frühjahr" });
     for (const date of ["2026-11-03", "2026-11-01"]) {
       const { id } = await insertGig({ date });
-      await updateGig(db, id, gigBasics({ date, tourId: autumn }));
+      await updateBasics(db, id, buildGigBasicsInput({ date, tourId: autumn }));
     }
 
     const tours = await listTours(db);
@@ -35,8 +35,8 @@ describe("tours", () => {
     const earlier = await insertGig({ date: "2026-11-01", venueId: venue.id });
     const { id: laterId, ...laterBasics } = later;
     const { id: earlierId, ...earlierBasics } = earlier;
-    await updateGig(db, laterId, gigBasics({ ...laterBasics, tourId: tour }));
-    await updateGig(db, earlierId, gigBasics({ ...earlierBasics, tourId: tour }));
+    await updateBasics(db, laterId, buildGigBasicsInput({ ...laterBasics, tourId: tour }));
+    await updateBasics(db, earlierId, buildGigBasicsInput({ ...earlierBasics, tourId: tour }));
     const car: CarInput = {
       name: "Bandbus",
       consumption: 11,
@@ -111,13 +111,14 @@ describe("tours", () => {
   test("deletes a tour but keeps its gigs", async ({ db, insertGig }) => {
     const tour = await createTour(db, { name: "Herbsttour" });
     const { id, ...basics } = await insertGig();
-    await updateGig(db, id, gigBasics({ ...basics, tourId: tour }));
+    await updateBasics(db, id, buildGigBasicsInput({ ...basics, tourId: tour }));
 
     await deleteTour(db, tour);
     const detail = await getTour(db, tour);
     const stop = await getGig(db, id);
 
     expect(detail).toBeUndefined();
-    expect(stop).toMatchObject({ tourId: null, tourLeg: null });
+    expect(stop?.basics.tourId).toBeNull();
+    expect(stop?.tourLeg).toBeNull();
   });
 });

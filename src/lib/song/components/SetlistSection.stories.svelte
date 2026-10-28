@@ -4,14 +4,19 @@
   import { expect } from "storybook/test";
 
   import { posted } from "#lib/testing/dom.js";
-  import { asRole, buildSetlistEntry, buildSong, timetableEntry } from "#lib/testing/fixtures.js";
+  import {
+    asRole,
+    buildSetlistEntry,
+    buildSong,
+    buildTimetableEntry,
+  } from "#lib/testing/fixtures.js";
 
   import SetlistSection from "./SetlistSection.svelte";
 
   const opener = buildSong({ title: "Opener", durationSec: 240 });
   const closer = buildSong({ title: "Closer", durationSec: 300 });
   const songs = [closer, opener];
-  const timetable = [timetableEntry({ kind: "show", start: "21:00", end: "21:08" })];
+  const timetable = [buildTimetableEntry({ kind: "show", start: "21:00", end: "21:08" })];
   const setlist = [opener, closer].map((song) => buildSetlistEntry(song));
 
   const { Story } = defineMeta({

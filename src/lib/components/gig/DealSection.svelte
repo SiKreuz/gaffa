@@ -6,47 +6,49 @@
   import Section from "#lib/components/Section.svelte";
   import { estimate } from "#lib/deal.js";
   import { formatMoney, formatNumber } from "#lib/format.js";
+  import type { GigDeal } from "#lib/gig/gig.types.js";
   import { dealTypes, invoiceStatuses } from "#lib/labels.js";
-  import type { GigDetail } from "#lib/server/services/gigs.js";
 
   import DealForm from "./DealForm.svelte";
 
   let {
-    gig,
+    deal,
+    capacity,
     travel,
     people,
     errors,
     editing = $bindable(false),
   }: {
-    gig: GigDetail;
+    deal: GigDeal;
+    capacity: number | null;
     travel: number | null;
     people: number;
     errors: Record<string, string>;
     editing?: boolean;
   } = $props();
 
-  const result = $derived(estimate(gig, travel, people));
+  const result = $derived(estimate(deal, travel, people));
 
   const terms = $derived.by(() => {
-    const percent = gig.doorPercent === null ? "" : `${formatNumber(gig.doorPercent)} % der Tür`;
-    const costs = gig.costs === null ? "" : `nach ${formatMoney(gig.costs)} Kosten`;
-    switch (gig.dealType) {
+    const percent = deal.doorPercent === null ? "" : `${formatNumber(deal.doorPercent)} % der Tür`;
+    const costs = deal.costs === null ? "" : `nach ${formatMoney(deal.costs)} Kosten`;
+    switch (deal.dealType) {
       case "festgage":
       case "hut": {
-        return gig.fee === null ? "" : formatMoney(gig.fee);
+        return deal.fee === null ? "" : formatMoney(deal.fee);
       }
       case "tuerdeal": {
         return [percent, costs].filter(Boolean).join(" ");
       }
       case "versus": {
-        return [`${formatMoney(gig.fee)} Garantie`, percent && `vs. ${percent}`, costs]
+        return [`${formatMoney(deal.fee)} Garantie`, percent && `vs. ${percent}`, costs]
           .filter(Boolean)
           .join(" ");
       }
       case "saalmiete": {
         return [
-          `${formatMoney(gig.rent)} Miete`,
-          gig.costs === null ? "" : `+ ${formatMoney(gig.costs)} Kosten`,
+          `${formatMoney(deal.rent)} Miete`,
+          deal.costs === null ? "" : `+ ${formatMoney(deal.costs)} Kosten`,
         ]
           .filter(Boolean)
           .join(" ");
@@ -59,9 +61,9 @@
 
   const tickets = $derived(
     [
-      gig.ticketPresale === null ? "" : `VVK ${formatMoney(gig.ticketPresale)}`,
-      gig.ticketDoor === null ? "" : `AK ${formatMoney(gig.ticketDoor)}`,
-      gig.expectedAttendance === null ? "" : `${gig.expectedAttendance} erwartet`,
+      deal.ticketPresale === null ? "" : `VVK ${formatMoney(deal.ticketPresale)}`,
+      deal.ticketDoor === null ? "" : `AK ${formatMoney(deal.ticketDoor)}`,
+      deal.expectedAttendance === null ? "" : `${deal.expectedAttendance} erwartet`,
     ].filter(Boolean),
   );
 </script>
@@ -71,7 +73,7 @@
     <div class="flex flex-col gap-4">
       <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div class="text-sm font-medium">{dealTypes[gig.dealType]}</div>
+          <div class="text-sm font-medium">{dealTypes[deal.dealType]}</div>
           {#if terms}<div class="text-sm text-muted">{terms}</div>{/if}
         </div>
         {#if result.net === null}
@@ -92,15 +94,15 @@
           <Fact label="Tickets">{tickets.join(" · ")}</Fact>
         {/if}
         <Fact label="Rechnung"
-          >{invoiceStatuses[gig.invoiceStatus]}{gig.deposit
-            ? ` · ${formatMoney(gig.deposit)} Anzahlung`
+          >{invoiceStatuses[deal.invoiceStatus]}{deal.deposit
+            ? ` · ${formatMoney(deal.deposit)} Anzahlung`
             : ""}</Fact
         >
-        <Fact label="GEMA">{gig.gemaReported ? "gemeldet" : "offen"}</Fact>
-        {#if gig.presaleLinks.length > 0}
+        <Fact label="GEMA">{deal.gemaReported ? "gemeldet" : "offen"}</Fact>
+        {#if deal.presaleLinks.length > 0}
           <Fact label="Vorverkauf" wide>
             <span class="flex flex-wrap gap-x-4">
-              {#each gig.presaleLinks as link (link.id)}
+              {#each deal.presaleLinks as link (link.id)}
                 <OutboundLink
                   href={link.url}
                   class="inline-flex items-center gap-1 text-accent hover:underline"
@@ -111,11 +113,11 @@
             </span>
           </Fact>
         {/if}
-        {#if gig.dealNotes}<Fact label="Notizen" wide>{gig.dealNotes}</Fact>{/if}
+        {#if deal.dealNotes}<Fact label="Notizen" wide>{deal.dealNotes}</Fact>{/if}
       </dl>
       {#if result.breakEven !== null}
         <p class="rounded-lg bg-accent-soft px-3 py-2 text-xs">
-          {#if gig.dealType === "versus"}
+          {#if deal.dealType === "versus"}
             Ab <strong>{result.breakEven} Tickets</strong> liegt der Prozentanteil über der Garantie.
           {:else}
             Ab <strong>{result.breakEven} Tickets</strong> sind Kosten und Fahrt gedeckt.
@@ -125,6 +127,6 @@
     </div>
   {/snippet}
   {#snippet form()}
-    <DealForm {gig} {travel} {people} {errors} />
+    <DealForm {deal} {capacity} {travel} {people} {errors} />
   {/snippet}
 </Section>

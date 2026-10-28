@@ -8,6 +8,9 @@ import { test as base } from "vitest";
 
 import type { ContactInput } from "#lib/contact/contact.schema.js";
 import { createContact } from "#lib/contact/server/contact.service.js";
+import type { GigBasicsInput } from "#lib/gig/gig.schema.js";
+import { createGig } from "#lib/gig/server/gig.service.js";
+import type { NewGig } from "#lib/gig/server/gig.service.js";
 import { upsertUserFromClaims } from "#lib/user/server/user.service.js";
 import type { UserClaims } from "#lib/user/server/user.service.js";
 import { createVenue } from "#lib/venue/server/venue.service.js";
@@ -15,8 +18,6 @@ import type { VenueInput } from "#lib/venue/venue.schema.js";
 
 import contractJson from "../../../prisma/contract.json" with { type: "json" };
 import { createDb } from "./db";
-import type { GigBasics, NewGig } from "./services/gigInputs";
-import { createGig } from "./services/gigs";
 
 const migrationsDir = join(process.cwd(), "prisma/migrations");
 
@@ -56,7 +57,7 @@ export const buildContactInput = (overrides: Partial<ContactInput> = {}): Contac
   ...overrides,
 });
 
-export const gigBasics = (overrides: Partial<GigBasics> = {}): GigBasics => ({
+export const buildGigBasicsInput = (overrides: Partial<GigBasicsInput> = {}): GigBasicsInput => ({
   title: faker.music.album(),
   date: faker.date.future().toISOString().slice(0, 10),
   status: "anfrage",
@@ -96,7 +97,7 @@ export const test = base
     return { id: await createContact(db, input), ...input };
   })
   .extend("insertGig", ({ db }) => async (overrides: Partial<NewGig> = {}) => {
-    const { title, date, status, venueId } = gigBasics(overrides);
+    const { title, date, status, venueId } = buildGigBasicsInput(overrides);
     const input = { title, date, status, venueId };
     return { id: await createGig(db, input), ...input };
   })
