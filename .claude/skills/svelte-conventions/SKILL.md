@@ -66,7 +66,7 @@ A `.svelte` file renders and wires events. Rules (fallbacks, totals, which field
 - Field errors come from `sectionErrors(form, section)` (`#lib/forms.js`), or `form?.errors` on a single-form page, and show through `Field`'s `error` prop, which sets `aria-invalid` and `aria-describedby`. A message that belongs to no field arrives as `errors._`.
 - Internal links use `resolve()` from `$app/paths` (`href={resolve("/gigs/[id]", { id })}`); external links use `OutboundLink`.
 - Boolean DTO fields bind directly (`checked={deal.gemaReported}`). There are no `=== 1` checks: the mapper already turned 0/1 into booleans.
-- Never use native `alert`/`confirm`. Use `ConfirmButton` (issue #35).
+- Never use native `alert`/`confirm`. Use `ConfirmButton`, which confirms in an in-app `<dialog>`.
 
 ## Accessibility (WCAG 2.2 AA; the story axe check enforces part of it)
 
