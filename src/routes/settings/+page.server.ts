@@ -1,15 +1,17 @@
 import { fail } from "@sveltejs/kit";
 
-import { carSchema, parseForm, settingsSchema, soundEngineerSchema } from "#lib/forms.js";
+import { parseForm, soundEngineerSchema } from "#lib/forms.js";
 import { getDb } from "#lib/server/context.js";
-import { createCar, deleteCar, listCars, updateCar } from "#lib/server/services/cars.js";
-import { getSettings, updateSettings } from "#lib/server/services/settings.js";
 import {
   archiveSoundEngineer,
   createSoundEngineer,
   listSoundEngineers,
   updateSoundEngineer,
 } from "#lib/server/services/soundEngineers.js";
+import { getSettings, updateSettings } from "#lib/settings/server/settings.service.js";
+import { settingsInputSchema } from "#lib/settings/settings.schema.js";
+import { carInputSchema } from "#lib/travel/car.schema.js";
+import { createCar, deleteCar, listCars, updateCar } from "#lib/travel/server/car.service.js";
 
 import type { Actions, PageServerLoad } from "./$types";
 
@@ -29,13 +31,13 @@ const formId = (formData: FormData) => {
 
 export const actions: Actions = {
   settings: async ({ request }) => {
-    const result = parseForm(settingsSchema, await request.formData());
+    const result = parseForm(settingsInputSchema, await request.formData());
     if (!result.success) return fail(400, { form: "settings", ...result });
     await updateSettings(getDb(), result.data);
     return { form: "settings", success: true as const };
   },
   createCar: async ({ request }) => {
-    const result = parseForm(carSchema, await request.formData());
+    const result = parseForm(carInputSchema, await request.formData());
     if (!result.success) return fail(400, { form: "new", ...result });
     await createCar(getDb(), result.data);
     return { form: "new", success: true as const };
@@ -43,7 +45,7 @@ export const actions: Actions = {
   updateCar: async ({ request }) => {
     const formData = await request.formData();
     const id = formId(formData);
-    const result = parseForm(carSchema, formData);
+    const result = parseForm(carInputSchema, formData);
     if (!result.success) return fail(400, { form: id, ...result });
     await updateCar(getDb(), id, result.data);
     return { form: id, success: true as const };

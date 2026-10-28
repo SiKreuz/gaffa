@@ -1,7 +1,7 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
-  import { Car, ExternalLink, LoaderCircle, Route } from "@lucide/svelte";
+  import { Car as CarIcon, ExternalLink, LoaderCircle, Route } from "@lucide/svelte";
 
   import { allowed } from "#lib/access.svelte.js";
   import Fact from "#lib/components/Fact.svelte";
@@ -10,8 +10,9 @@
   import type { FuelPrices } from "#lib/deal.js";
   import { formatDuration, formatMoney, formatNumber } from "#lib/format.js";
   import { fuelTypes } from "#lib/labels.js";
-  import type { CarSummary } from "#lib/server/services/cars.js";
   import type { GigDetail } from "#lib/server/services/gigs.js";
+  import type { Settings } from "#lib/settings/settings.types.js";
+  import type { Car } from "#lib/travel/car.types.js";
 
   import TravelForm from "./TravelForm.svelte";
 
@@ -27,8 +28,8 @@
     editing = $bindable(false),
   }: {
     gig: GigDetail;
-    cars: CarSummary[];
-    settings: { homeAddress: string; bandSize: number; petrolPrice: number; dieselPrice: number };
+    cars: Car[];
+    settings: Settings;
     travel: number | null;
     people: number;
     prices: FuelPrices;
@@ -60,7 +61,7 @@
   const customPrice = $derived(gig.petrolPrice !== null || gig.dieselPrice !== null);
 </script>
 
-<Section id="fahrt" title="Fahrt" icon={Car} action="?/travel" bind:editing>
+<Section id="fahrt" title="Fahrt" icon={CarIcon} action="?/travel" bind:editing>
   {#snippet summary()}
     <div class="flex flex-col gap-4">
       <div class="flex flex-wrap items-center gap-3">

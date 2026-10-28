@@ -183,7 +183,6 @@ export default defineConfig({
           "src/lib/testing/fixtures.ts",
           "src/routes/+page.svelte",
           "src/routes/settings/+page.svelte",
-          "src/routes/songs/+page.svelte",
         ],
         rules: { "eslint/no-restricted-imports": "off" },
       },

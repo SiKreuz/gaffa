@@ -1,9 +1,10 @@
-import * as v from "valibot";
+import { z } from "zod";
+
+import { getHome, setHomeLocation } from "#lib/settings/server/settings.service.js";
 
 import { transaction } from "../db";
 import type { Db } from "../db";
 import { getGig } from "./gigs";
-import { getSettings, setHomeLocation } from "./settings";
 import { getTour } from "./tours";
 import { setVenueLocation } from "./venues";
 
@@ -22,9 +23,9 @@ type Venue = {
   lon: number | null;
 };
 
-const geocodeResponse = v.array(v.object({ lat: v.string(), lon: v.string() }));
-const routeLeg = v.object({ distance: v.number(), duration: v.number() });
-const routeResponse = v.object({ routes: v.optional(v.array(routeLeg)) });
+const geocodeResponse = z.array(z.object({ lat: z.string(), lon: z.string() }));
+const routeLeg = z.object({ distance: z.number(), duration: z.number() });
+const routeResponse = z.object({ routes: z.array(routeLeg).optional() });
 
 const headers = { "User-Agent": "GigOrga/1.0 (self-hosted gig planner)", "Accept-Language": "de" };
 
@@ -33,8 +34,8 @@ async function geocode(config: RoutingConfig, query: string): Promise<Point | un
   url.search = new URLSearchParams({ q: query, format: "jsonv2", limit: "1" }).toString();
   const response = await config.fetch(url, { headers });
   if (!response.ok) return undefined;
-  const body = v.safeParse(geocodeResponse, await response.json());
-  const hit = body.success ? body.output.at(0) : undefined;
+  const body = geocodeResponse.safeParse(await response.json());
+  const hit = body.success ? body.data.at(0) : undefined;
   return hit ? { lat: Number(hit.lat), lon: Number(hit.lon) } : undefined;
 }
 
@@ -44,8 +45,8 @@ async function drivingRoute(config: RoutingConfig, from: Point, to: Point) {
   url.searchParams.set("overview", "false");
   const response = await config.fetch(url, { headers });
   if (!response.ok) return;
-  const body = v.safeParse(routeResponse, await response.json());
-  const route = body.success ? body.output.routes?.at(0) : undefined;
+  const body = routeResponse.safeParse(await response.json());
+  const route = body.success ? body.data.routes?.at(0) : undefined;
   if (!route) return;
   return {
     distanceKm: Math.round(route.distance / 100) / 10,
@@ -54,7 +55,7 @@ async function drivingRoute(config: RoutingConfig, from: Point, to: Point) {
 }
 
 async function locateHome(db: Db, config: RoutingConfig): Promise<Point | string> {
-  const settings = await getSettings(db);
+  const settings = await getHome(db);
   if (!settings.homeAddress) {
     return "Bitte zuerst die Startadresse in den Einstellungen eintragen.";
   }

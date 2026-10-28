@@ -3,10 +3,10 @@ import { describe, expect, vi } from "vitest";
 import { getGig, updateGig } from "#lib/server/services/gigs.js";
 import { routeToGig, routeTour } from "#lib/server/services/routing.js";
 import type { RoutingConfig } from "#lib/server/services/routing.js";
-import { getSettings, updateSettings } from "#lib/server/services/settings.js";
 import { createTour } from "#lib/server/services/tours.js";
 import { getVenue } from "#lib/server/services/venues.js";
 import { gigBasics, test } from "#lib/server/testing.js";
+import { getHome, updateSettings } from "#lib/settings/server/settings.service.js";
 
 const settings = {
   homeAddress: "Proberaum, München",
@@ -55,7 +55,7 @@ describe("routeToGig", () => {
     });
     expect(await getGig(db, id)).toMatchObject({ distanceKm: 123.5, durationMin: 91 });
     expect(await getVenue(db, venue.id)).toMatchObject({ lat: 48.3, lon: 10.9 });
-    expect(await getSettings(db)).toMatchObject({ homeLat: 48.1, homeLon: 11.5 });
+    expect(await getHome(db)).toMatchObject({ homeLat: 48.1, homeLon: 11.5 });
 
     await routeToGig(db, config, id);
     expect(calls.filter((path) => path === "/search")).toHaveLength(2);

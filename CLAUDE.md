@@ -10,7 +10,7 @@ This file holds what applies everywhere. Area rules live in `.claude/rules/` (in
 | --------------------------------------------------------- | ----------------------------------------------------------------- |
 | Domain folders, schemas, DTOs, mappers, services, actions | `architecture`                                                    |
 | Svelte components and pages                               | `svelte-conventions` (+ the official `svelte:svelte-code-writer`) |
-| TypeScript, Valibot, naming, comments                     | `typescript`                                                      |
+| TypeScript, Zod, naming, comments                         | `typescript`                                                      |
 | Unit and service tests                                    | `testing`                                                         |
 | Stories (component tests)                                 | `writing-stories`                                                 |
 | Contract, migrations, Prisma upgrades                     | `prisma-migrations` (+ `prisma-8` for the API)                    |
@@ -24,7 +24,7 @@ This file holds what applies everywhere. Area rules live in `.claude/rules/` (in
 - Vite+ (`vp`) as the toolchain: Vite for dev/build, Vitest for tests, Oxlint for linting (type-aware), Oxfmt for formatting. Config lives in `vite.config.ts`.
 - SvelteKit 3 + Svelte 5 (runes) + TypeScript 7 (`@typescript/native`; TypeScript 6 stays installed for the Svelte tooling), `@sveltejs/adapter-bun`. SvelteKit config is passed to `sveltekit()` in `vite.config.ts` (there is no `svelte.config.js`).
 - SQLite via Prisma 8 (`@prisma/orm-sqlite`). The data contract and migrations live in `prisma/`. The database lives under `DATA_DIR`.
-- Valibot for every schema: form inputs and the DTOs sent to the client.
+- Zod for every schema: form inputs and the DTOs sent to the client.
 - Tailwind CSS v4.
 - Storybook 10 (`@storybook/sveltekit`, Svelte CSF via `@storybook/addon-svelte-csf`). `@storybook/addon-vitest` runs every story as a test in Chromium (Playwright), with an axe check. Config lives in `.storybook/`.
 - All dependencies are pinned to exact versions (`bunfig.toml` sets `exact = true`).
@@ -59,7 +59,7 @@ There are no `package.json` scripts; tasks live in `vite.config.ts` under `run.t
 ## Architecture in brief
 
 - Code is grouped by domain: `src/lib/<domain>/` (schemas, DTO types, pure logic, components) and `src/lib/<domain>/server/` (service, mapper). The `architecture` skill has the layout and the contract.
-- Data flows one way: form action → Valibot input schema → service → mapper → Valibot-validated DTO → `load` → component props. Prisma rows never leave `server/`.
+- Data flows one way: form action → Zod input schema → service → mapper → Zod-validated DTO → `load` → component props. Prisma rows never leave `server/`.
 - Import from `src/lib` via the `#lib/*` subpath import with an explicit extension (`#lib/format.js`).
 - Mutations use SvelteKit form actions with `use:enhance`. `+server.ts` is only for `/healthz` and `/auth/callback`.
 - Environment variables are declared in `src/env.ts` (`defineEnvVars`) and read through `$app/env/private` in `src/lib/server/config.ts`.

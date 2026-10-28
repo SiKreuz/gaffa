@@ -1,5 +1,5 @@
 import type { Cookies } from "@sveltejs/kit";
-import * as v from "valibot";
+import { z } from "zod";
 
 import type { LoginChecks } from "./oidc";
 
@@ -18,11 +18,11 @@ export function deleteSessionCookie(cookies: Cookies) {
 
 export type LoginState = LoginChecks & { redirectTo: string };
 
-const loginState = v.object({
-  state: v.string(),
-  nonce: v.string(),
-  codeVerifier: v.string(),
-  redirectTo: v.string(),
+const loginState = z.object({
+  state: z.string(),
+  nonce: z.string(),
+  codeVerifier: z.string(),
+  redirectTo: z.string(),
 });
 
 export function setLoginCookie(cookies: Cookies, state: LoginState) {
@@ -39,8 +39,8 @@ export function takeLoginCookie(cookies: Cookies): LoginState | undefined {
   cookies.delete(loginCookie, { path: "/auth/callback" });
   if (value === undefined) return;
   try {
-    const parsed = v.safeParse(loginState, JSON.parse(value));
-    return parsed.success ? parsed.output : undefined;
+    const parsed = loginState.safeParse(JSON.parse(value));
+    return parsed.success ? parsed.data : undefined;
   } catch {
     return undefined;
   }

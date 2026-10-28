@@ -1,28 +1,23 @@
 <script module lang="ts">
+  import { faker } from "@faker-js/faker";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect } from "storybook/test";
 
   import { posted } from "#lib/testing/dom.js";
-  import { asRole, gigDetail, song, timetableEntry } from "#lib/testing/fixtures.js";
+  import { asRole, buildSetlistEntry, buildSong, timetableEntry } from "#lib/testing/fixtures.js";
 
   import SetlistSection from "./SetlistSection.svelte";
 
-  const opener = song({ title: "Opener", durationSec: 240 });
-  const closer = song({ title: "Closer", durationSec: 300 });
+  const opener = buildSong({ title: "Opener", durationSec: 240 });
+  const closer = buildSong({ title: "Closer", durationSec: 300 });
   const songs = [closer, opener];
-  const gig = gigDetail({
-    timetable: [timetableEntry({ kind: "show", start: "21:00", end: "21:08" })],
-  });
-  const setlist = [opener, closer].map(({ id, title, durationSec }) => ({
-    songId: id,
-    title,
-    durationSec,
-  }));
+  const timetable = [timetableEntry({ kind: "show", start: "21:00", end: "21:08" })];
+  const setlist = [opener, closer].map((song) => buildSetlistEntry(song));
 
   const { Story } = defineMeta({
-    title: "Gig/SetlistSection",
+    title: "Song/SetlistSection",
     component: SetlistSection,
-    args: { gig, songs, setlist, errors: {} },
+    args: { gigId: faker.string.uuid(), timetable, songs, setlist, errors: {} },
   });
 </script>
 

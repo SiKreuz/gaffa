@@ -2,7 +2,6 @@ import {
   accommodationTypes,
   backlineProviders,
   dealTypes,
-  fuelTypes,
   gigStatuses,
   gigTypes,
   invoiceStatuses,
@@ -11,6 +10,7 @@ import {
 } from "#lib/labels.js";
 import { byName, byPosition, compareText } from "#lib/sort.js";
 import { legOf } from "#lib/tour.js";
+import { toCar } from "#lib/travel/server/car.mapper.js";
 
 import { newId, positioned, transaction } from "../db";
 import type { Db, Reader, Tx } from "../db";
@@ -162,9 +162,7 @@ export async function getGig(db: Reader, id: string) {
     dealType: keyOf(dealTypes, gig.dealType),
     invoiceStatus: keyOf(invoiceStatuses, gig.invoiceStatus),
     accommodationType: keyOf(accommodationTypes, gig.accommodationType),
-    cars: gig.cars
-      .map((link) => ({ ...link.car, fuel: keyOf(fuelTypes, link.car.fuel) }))
-      .toSorted(byName),
+    cars: gig.cars.map((link) => toCar(link.car)).toSorted(byName),
     contacts: gig.contacts.toSorted((a, b) => compareText(a.contact.name, b.contact.name)),
     timetable: gig.timetable
       .toSorted(byPosition)

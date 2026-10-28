@@ -8,7 +8,6 @@
   import DealSection from "#lib/components/gig/DealSection.svelte";
   import HospitalitySection from "#lib/components/gig/HospitalitySection.svelte";
   import LineupSection from "#lib/components/gig/LineupSection.svelte";
-  import SetlistSection from "#lib/components/gig/SetlistSection.svelte";
   import TechSection from "#lib/components/gig/TechSection.svelte";
   import TimetableSection from "#lib/components/gig/TimetableSection.svelte";
   import TravelSection from "#lib/components/gig/TravelSection.svelte";
@@ -18,6 +17,7 @@
   import { estimate, travelCost, tripOf } from "#lib/deal.js";
   import { formatMoney, formatNumber, relativeDay, todayIso } from "#lib/format.js";
   import { gigTypes, timetableKinds } from "#lib/labels.js";
+  import SetlistSection from "#lib/song/components/SetlistSection.svelte";
 
   let { data, form } = $props();
 
@@ -182,7 +182,8 @@
     <TimetableSection {gig} errors={errorsFor("timetable")} bind:editing={editing.zeitplan} />
     {#if shown("setlist")}
       <SetlistSection
-        {gig}
+        gigId={gig.id}
+        timetable={gig.timetable}
         songs={data.songs}
         setlist={data.setlist}
         errors={errorsFor("setlist")}

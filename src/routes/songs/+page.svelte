@@ -7,8 +7,8 @@
   import Field from "#lib/components/Field.svelte";
   import SectionCard from "#lib/components/SectionCard.svelte";
   import SectionForm from "#lib/components/SectionForm.svelte";
-  import type { SongSummary } from "#lib/server/services/songs.js";
-  import { formatSongDuration } from "#lib/setlist.js";
+  import { formatSongDuration } from "#lib/song/song.js";
+  import type { Song } from "#lib/song/song.types.js";
 
   let { data, form } = $props();
 
@@ -21,7 +21,7 @@
   <title>Songs · GigOrga</title>
 </svelte:head>
 
-{#snippet songFields(song: SongSummary | undefined, errors: Record<string, string>, prefix: string)}
+{#snippet songFields(song: Song | undefined, errors: Record<string, string>, prefix: string)}
   <div class="grid gap-3 sm:grid-cols-[1fr_6rem]">
     <Field id="{prefix}-title" label="Titel" error={errors.title}>
       <input id="{prefix}-title" name="title" class="input" value={song?.title ?? ""} required />

@@ -1,10 +1,10 @@
 import { describe, expect, test } from "vitest";
 
-import { formatSongDuration, overrun, parseSongDuration, slotOf } from "./setlist";
+import { formatSongDuration, overrun, parseSongDuration, slotOf } from "./song";
 
 const entry = (kind: string, start: string, end: string) => ({ kind, start, end });
 
-describe("setlist", () => {
+describe("song", () => {
   test("parses song durations as minutes and seconds", () => {
     expect(parseSongDuration("3:45")).toBe(225);
     expect(parseSongDuration(" 12:05 ")).toBe(725);

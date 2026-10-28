@@ -1,6 +1,6 @@
 ---
 name: typescript
-description: "Use when writing or editing TypeScript in src/: type assertions and narrowing, Valibot schemas and inferred types, naming, comments, error handling, and what the strict Oxlint config expects."
+description: "Use when writing or editing TypeScript in src/: type assertions and narrowing, Zod schemas and inferred types, naming, comments, error handling, and what the strict Oxlint config expects."
 paths:
   - "src/**/*.ts"
 ---
@@ -11,31 +11,32 @@ The must-follow rules are injected from `.claude/rules/typescript.md`; this skil
 
 ## Types
 
-- No `as`, except `as const`. Narrow with a type guard, a discriminated union or a Valibot parse instead. Untrusted strings (form data, URL params, env, JSON) are parsed, never cast.
+- No `as`, except `as const`. Narrow with a type guard, a discriminated union or a Zod parse instead. Untrusted strings (form data, URL params, env, JSON) are parsed, never cast.
 - The one `as` that exists, in `keys()` in `labels.ts`, carries a justified `oxlint-disable-next-line`. A new disable needs a reason after `--`, or it fails `reportUnusedDisableDirectives` review.
 - No `!` and no `any`. `unknown` plus narrowing.
 - `type`, never `interface` (`consistent-type-definitions`). Annotate by default. Use `satisfies` only when a consumer needs the narrower literal type.
 - Types come from their source, never a hand-written copy:
-  - an input type from its Valibot input schema;
-  - a DTO type from its Valibot DTO schema;
+  - an input type from its Zod input schema;
+  - a DTO type from its Zod DTO schema;
   - a row type from the Prisma contract;
   - an enum union from `keyof typeof labels` or the contract (the `architecture` skill has the table).
 - Enum keys are the German DB values (`bestaetigt`, `benzin`). Labels for display come from `src/lib/labels.ts`.
 - Money is `number` in euros, and so are distances (km) and durations (minutes). Name the unit in the field when it isn't obvious: `durationMin`, `returnKm`.
 
-## Valibot
+## Zod
 
 ```ts
-export const venueInputSchema = v.object({
+export const venueInputSchema = z.object({
   name: required("Bitte einen Namen angeben"),
   capacity: integer,
   website: text(500),
 });
-export type VenueInput = v.InferOutput<typeof venueInputSchema>;
+export type VenueInput = z.output<typeof venueInputSchema>;
 ```
 
-- Build input schemas from the field helpers in `#lib/forms.js` (`text`, `required`, `time`, `flag`, `number`, `integer`, `jsonList`, `oneOf`, `optionalId`). They handle trimming, the German decimal comma and empty strings.
+- Zod 4 (`import { z } from "zod"`). Build input schemas from the field helpers in `#lib/forms.js` (`text`, `required`, `time`, `flag`, `number`, `integer`, `jsonList`, `oneOf`, `optionalId`). They handle trimming, the German decimal comma and empty strings.
 - Validation messages are German and user-facing.
+- A checkbox that is always posted with its form uses `checkbox` (missing means `false`). A flag a form may leave out, where missing means "unchanged", is `.optional()` instead.
 - A schema reshapes only what the form needs to look like. Converting to DB columns is the write mapper's job.
 
 ## Naming and files

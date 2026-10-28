@@ -19,6 +19,9 @@ export type Db = ReturnType<typeof createDb>;
 export type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 export type Reader = Pick<Db, "orm">;
 
+export type { Models } from "../../../prisma/contract";
+export type { Scalars } from "@prisma/orm-sqlite/family-contract/types";
+
 export function newId(): string {
   return Bun.randomUUIDv7();
 }

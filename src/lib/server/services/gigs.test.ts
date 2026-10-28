@@ -1,7 +1,6 @@
 import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
-import { createCar } from "#lib/server/services/cars.js";
 import type { TechInput } from "#lib/server/services/gigInputs.js";
 import {
   defaultBackline,
@@ -18,11 +17,12 @@ import {
   updateTimetable,
   updateTravel,
 } from "#lib/server/services/gigs.js";
-import { createSong, updateSetlist } from "#lib/server/services/songs.js";
 import { archiveSoundEngineer, createSoundEngineer } from "#lib/server/services/soundEngineers.js";
 import { createTour } from "#lib/server/services/tours.js";
 import { deleteVenue } from "#lib/server/services/venues.js";
 import { gigBasics, test } from "#lib/server/testing.js";
+import { createSong, updateSetlist } from "#lib/song/server/song.service.js";
+import { createCar } from "#lib/travel/server/car.service.js";
 
 const techInput: TechInput = {
   soundEngineerId: null,
@@ -51,8 +51,14 @@ describe("gigs", () => {
   });
 
   test("preselects the standard cars", async ({ db, insertGig }) => {
-    await createCar(db, { name: "Bus", consumption: 10, fuel: "diesel", seats: 8, standard: 1 });
-    await createCar(db, { name: "Kombi", consumption: 6, fuel: "benzin", seats: 5, standard: 0 });
+    await createCar(db, { name: "Bus", consumption: 10, fuel: "diesel", seats: 8, standard: true });
+    await createCar(db, {
+      name: "Kombi",
+      consumption: 6,
+      fuel: "benzin",
+      seats: 5,
+      standard: false,
+    });
     const { id } = await insertGig();
     expect((await getGig(db, id))?.cars.map((car) => car.name)).toStrictEqual(["Bus"]);
   });
@@ -63,14 +69,14 @@ describe("gigs", () => {
       consumption: 10,
       fuel: "diesel",
       seats: 8,
-      standard: 1,
+      standard: true,
     });
     const kombi = await createCar(db, {
       name: "Kombi",
       consumption: 6,
       fuel: "benzin",
       seats: 5,
-      standard: 0,
+      standard: false,
     });
     const { id } = await insertGig();
     const travel = {
@@ -245,9 +251,8 @@ describe("gigs", () => {
   test("marks gigs with a setlist in the overview", async ({ db, insertGig }) => {
     const { id } = await insertGig();
     expect((await listGigs(db))[0]?.hasSetlist).toBe(false);
-    await updateSetlist(db, id, [
-      await createSong(db, { title: "Hit", durationSec: 200, notes: "" }),
-    ]);
+    const songId = await createSong(db, { title: "Hit", durationSec: 200, notes: "" });
+    await updateSetlist(db, id, { songs: [{ songId }] });
     expect((await listGigs(db))[0]?.hasSetlist).toBe(true);
   });
 

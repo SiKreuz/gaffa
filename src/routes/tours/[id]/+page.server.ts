@@ -4,8 +4,8 @@ import { parseForm, tourSchema } from "#lib/forms.js";
 import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
 import { routeTour } from "#lib/server/services/routing.js";
-import { getSettings } from "#lib/server/services/settings.js";
 import { deleteTour, getTour, updateTour } from "#lib/server/services/tours.js";
+import { getSettings } from "#lib/settings/server/settings.service.js";
 
 import type { Actions, PageServerLoad } from "./$types";
 

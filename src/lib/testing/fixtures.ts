@@ -1,11 +1,15 @@
 import { faker } from "@faker-js/faker";
 
 import type { Role } from "#lib/labels.js";
-import type { CarSummary } from "#lib/server/services/cars.js";
 import type { GigDetail } from "#lib/server/services/gigs.js";
 import type { Auth } from "#lib/server/services/sessions.js";
-import type { SongSummary } from "#lib/server/services/songs.js";
 import type { SoundEngineerSummary } from "#lib/server/services/soundEngineers.js";
+import { settingsSchema } from "#lib/settings/settings.types.js";
+import type { Settings } from "#lib/settings/settings.types.js";
+import { setlistEntrySchema, songSchema } from "#lib/song/song.types.js";
+import type { SetlistEntry, Song } from "#lib/song/song.types.js";
+import { carSchema } from "#lib/travel/car.types.js";
+import type { Car } from "#lib/travel/car.types.js";
 
 type Timetable = GigDetail["timetable"][number];
 type SupportAct = GigDetail["supportActs"][number];
@@ -105,15 +109,16 @@ export const gigContact = (overrides: Partial<GigContact> = {}): GigContact => {
   };
 };
 
-export const car = (overrides: Partial<CarSummary> = {}): CarSummary => ({
-  id: faker.string.uuid(),
-  name: faker.vehicle.model(),
-  consumption: faker.number.float({ min: 5, max: 12, fractionDigits: 1 }),
-  fuel: "diesel",
-  seats: 5,
-  standard: 1,
-  ...overrides,
-});
+export const buildCar = (overrides: Partial<Car> = {}): Car =>
+  carSchema.parse({
+    id: faker.string.uuid(),
+    name: faker.vehicle.model(),
+    consumption: faker.number.float({ min: 5, max: 12, fractionDigits: 1 }),
+    fuel: "diesel",
+    seats: 5,
+    standard: true,
+    ...overrides,
+  });
 
 export const soundEngineer = (
   overrides: Partial<SoundEngineerSummary> = {},
@@ -186,10 +191,27 @@ export const gigDetail = (overrides: Partial<GigDetail> = {}): GigDetail => ({
   ...overrides,
 });
 
-export const song = (overrides: Partial<SongSummary> = {}): SongSummary => ({
-  id: faker.string.uuid(),
-  title: faker.music.songName(),
-  durationSec: faker.number.int({ min: 150, max: 330 }),
-  notes: "",
-  ...overrides,
-});
+export const buildSong = (overrides: Partial<Song> = {}): Song =>
+  songSchema.parse({
+    id: faker.string.uuid(),
+    title: faker.music.songName(),
+    durationSec: faker.number.int({ min: 150, max: 330 }),
+    notes: "",
+    ...overrides,
+  });
+
+export const buildSettings = (overrides: Partial<Settings> = {}): Settings =>
+  settingsSchema.parse({
+    homeAddress: faker.location.streetAddress(),
+    bandSize: faker.number.int({ min: 2, max: 6 }),
+    petrolPrice: faker.number.float({ min: 1.5, max: 2.1, fractionDigits: 2 }),
+    dieselPrice: faker.number.float({ min: 1.4, max: 2, fractionDigits: 2 }),
+    ...overrides,
+  });
+
+export const buildSetlistEntry = (song: Song = buildSong()): SetlistEntry =>
+  setlistEntrySchema.parse({
+    songId: song.id,
+    title: song.title,
+    durationSec: song.durationSec,
+  });

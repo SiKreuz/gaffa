@@ -1,5 +1,5 @@
 import { error, fail, redirect } from "@sveltejs/kit";
-import type * as v from "valibot";
+import type { z } from "zod";
 
 import {
   accommodationSchema,
@@ -8,7 +8,6 @@ import {
   hospitalitySchema,
   linkContactSchema,
   parseForm,
-  setlistSchema,
   supportActsSchema,
   techSchema,
   timetableSchema,
@@ -16,7 +15,6 @@ import {
 } from "#lib/forms.js";
 import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
-import { listCars } from "#lib/server/services/cars.js";
 import { listContacts } from "#lib/server/services/contacts.js";
 import {
   deleteGig,
@@ -31,11 +29,13 @@ import {
   updateTravel,
 } from "#lib/server/services/gigs.js";
 import { routeToGig } from "#lib/server/services/routing.js";
-import { getSettings } from "#lib/server/services/settings.js";
-import { getSetlist, listSongs, updateSetlist } from "#lib/server/services/songs.js";
 import { listSoundEngineers } from "#lib/server/services/soundEngineers.js";
 import { listTours } from "#lib/server/services/tours.js";
 import { listVenues } from "#lib/server/services/venues.js";
+import { getSettings } from "#lib/settings/server/settings.service.js";
+import { getSetlist, listSongs, updateSetlist } from "#lib/song/server/song.service.js";
+import { setlistInputSchema } from "#lib/song/song.schema.js";
+import { listCars } from "#lib/travel/server/car.service.js";
 
 import type { Actions, PageServerLoad } from "./$types";
 
@@ -62,7 +62,7 @@ type Schema = Parameters<typeof parseForm>[0];
 function section<S extends Schema>(
   name: string,
   schema: S,
-  save: (id: string, data: v.InferOutput<S>) => Promise<void>,
+  save: (id: string, data: z.output<S>) => Promise<void>,
 ) {
   return async ({ params, request }: { params: { id: string }; request: Request }) => {
     const result = parseForm(schema, await request.formData());
@@ -77,13 +77,7 @@ export const actions: Actions = {
   timetable: section("timetable", timetableSchema, (id, data) =>
     updateTimetable(getDb(), id, data.entries),
   ),
-  setlist: section("setlist", setlistSchema, (id, data) =>
-    updateSetlist(
-      getDb(),
-      id,
-      data.songs.map((song) => song.songId),
-    ),
-  ),
+  setlist: section("setlist", setlistInputSchema, (id, data) => updateSetlist(getDb(), id, data)),
   lineup: section("lineup", supportActsSchema, (id, data) =>
     updateSupportActs(getDb(), id, data.acts),
   ),

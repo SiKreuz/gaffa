@@ -1,16 +1,16 @@
-import { transaction } from "../db";
-import type { Db } from "../db";
+import { transaction } from "#lib/server/db.js";
+import type { Db, Models, Scalars } from "#lib/server/db.js";
 
-export type SettingsInput = {
-  homeAddress: string;
-  bandSize: number;
-  petrolPrice: number;
-  dieselPrice: number;
-};
+import type { SettingsInput } from "../settings.schema";
+import type { Settings } from "../settings.types";
+import { toSettings } from "./settings.mapper";
+
+type SettingsRow = Scalars<Models.Settings>;
+type Home = Pick<SettingsRow, "homeAddress" | "homeLat" | "homeLon">;
 
 const id = "default";
 
-export async function getSettings(db: Db) {
+async function settingsRow(db: Db): Promise<SettingsRow> {
   const existing = await db.orm.Settings.where({ id }).first();
   if (existing) return existing;
   await transaction(db, (tx) => tx.orm.Settings.create({ id }));
@@ -19,8 +19,17 @@ export async function getSettings(db: Db) {
   return created;
 }
 
+export async function getSettings(db: Db): Promise<Settings> {
+  return toSettings(await settingsRow(db));
+}
+
+export async function getHome(db: Db): Promise<Home> {
+  const { homeAddress, homeLat, homeLon } = await settingsRow(db);
+  return { homeAddress, homeLat, homeLon };
+}
+
 export async function updateSettings(db: Db, input: SettingsInput) {
-  const current = await getSettings(db);
+  const current = await settingsRow(db);
   const moved = current.homeAddress !== input.homeAddress;
   await transaction(db, (tx) =>
     tx.orm.Settings.where({ id }).update(

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
-  import { Car, Headphones, Plus, Settings, Trash2 } from "@lucide/svelte";
+  import { Car as CarIcon, Headphones, Plus, Settings, Trash2 } from "@lucide/svelte";
 
   import { allowed } from "#lib/access.svelte.js";
   import Checkbox from "#lib/components/Checkbox.svelte";
@@ -11,8 +11,8 @@
   import Select from "#lib/components/Select.svelte";
   import { formatNumber } from "#lib/format.js";
   import { fuelTypes } from "#lib/labels.js";
-  import type { CarSummary } from "#lib/server/services/cars.js";
   import type { SoundEngineerSummary } from "#lib/server/services/soundEngineers.js";
+  import type { Car } from "#lib/travel/car.types.js";
 
   let { data, form } = $props();
 
@@ -26,7 +26,7 @@
   <title>Einstellungen · GigOrga</title>
 </svelte:head>
 
-{#snippet carFields(car: CarSummary | undefined, errors: Record<string, string>, prefix: string)}
+{#snippet carFields(car: Car | undefined, errors: Record<string, string>, prefix: string)}
   <div class="grid gap-3 sm:grid-cols-[1fr_7rem_9rem_6rem]">
     <Field id="{prefix}-name" label="Name" error={errors.name}>
       <input
@@ -64,7 +64,7 @@
   <Checkbox
     name="standard"
     label="Standardmäßig bei neuen Gigs dabei"
-    checked={car ? car.standard === 1 : true}
+    checked={car ? car.standard : true}
   />
 {/snippet}
 
@@ -156,7 +156,7 @@
   <SectionCard
     id="autos"
     title="Autos"
-    icon={Car}
+    icon={CarIcon}
     description="Pro Gig wählst du aus, welche Autos fahren."
   >
     <div class="flex flex-col gap-4">

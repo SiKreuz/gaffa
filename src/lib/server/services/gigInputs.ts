@@ -1,4 +1,4 @@
-import type * as v from "valibot";
+import type { z } from "zod";
 
 import type { techSchema } from "#lib/forms.js";
 import type {
@@ -70,7 +70,7 @@ export type TravelInput = {
   carIds: string[];
 };
 
-export type TechInput = v.InferOutput<typeof techSchema>;
+export type TechInput = z.output<typeof techSchema>;
 
 export type HospitalityInput = {
   catering: number;

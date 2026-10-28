@@ -18,7 +18,7 @@ The must-follow rules are injected from `.claude/rules/tests.md`; this skill hol
 | `<domain>.ts` (pure logic)   | `<domain>.test.ts`, no DB, `test.for` tables                                                |
 | `<domain>.schema.ts`         | `<domain>.schema.test.ts` for parsing edge cases (decimal comma, empty strings, JSON lists) |
 | `server/<domain>.service.ts` | `<domain>.service.test.ts` against a real temporary SQLite DB; this also covers the mapper  |
-| `server/<domain>.mapper.ts`  | No own spec. Service tests exercise it, and its `v.parse` catches contract drift            |
+| `server/<domain>.mapper.ts`  | No own spec. Service tests exercise it, and its `.parse` catches contract drift             |
 | Components                   | A story with a `play` function (the `writing-stories` skill)                                |
 | Routing, OIDC                | Unit tests with a mocked `fetch`                                                            |
 
@@ -50,7 +50,7 @@ describe("deal", () => {
 ## Factories and naming
 
 - `build*` returns in-memory data built with faker. Server input factories live in `src/lib/server/testing.ts`; browser-safe DTO factories for stories live in `src/lib/testing/fixtures.ts`.
-- DTO factories return `v.parse(dtoSchema, …)`, so a fixture can never drift from the contract.
+- DTO factories return `dtoSchema.parse(…)`, so a fixture can never drift from the contract.
 - `insert*`/`create*` persists, and `stub*` seeds a mock.
 - Pass only the fields that decide the outcome as overrides; faker fills the rest. Assert against the fixture's values, not hard-coded copies.
 

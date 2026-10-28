@@ -2,18 +2,18 @@
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect } from "storybook/test";
 
-  import { asRole, car, gigDetail, venue } from "#lib/testing/fixtures.js";
+  import { asRole, buildCar, buildSettings, gigDetail, venue } from "#lib/testing/fixtures.js";
 
   import TravelSection from "./TravelSection.svelte";
 
-  const van = car({ name: "Bandbus", consumption: 8, fuel: "diesel", seats: 3 });
-  const settings = { homeAddress: "Proberaum 1", bandSize: 4, petrolPrice: 1.8, dieselPrice: 1.7 };
+  const van = buildCar({ name: "Bandbus", consumption: 8, fuel: "diesel", seats: 3 });
+  const settings = buildSettings({ bandSize: 4, petrolPrice: 1.8, dieselPrice: 1.7 });
   const prices = { benzin: 1.8, diesel: 1.7 };
   const filled = gigDetail({
     venue: venue(),
     distanceKm: 100,
     durationMin: 75,
-    cars: [{ ...van, createdAt: new Date() }],
+    cars: [van],
   });
 
   const { Story } = defineMeta({

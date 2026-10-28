@@ -7,8 +7,8 @@
   import { travelCost, tripOf } from "#lib/deal.js";
   import { formatMoney, formatNumber, parseNumber } from "#lib/format.js";
   import { fuelTypes } from "#lib/labels.js";
-  import type { CarSummary } from "#lib/server/services/cars.js";
   import type { GigDetail } from "#lib/server/services/gigs.js";
+  import type { Car } from "#lib/travel/car.types.js";
 
   let {
     gig,
@@ -17,7 +17,7 @@
     errors,
   }: {
     gig: GigDetail;
-    cars: CarSummary[];
+    cars: Car[];
     settings: { bandSize: number; petrolPrice: number; dieselPrice: number };
     errors: Record<string, string>;
   } = $props();

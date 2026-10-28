@@ -1,6 +1,7 @@
-import { fuelTypes, gigStatuses, keyOf } from "#lib/labels.js";
+import { gigStatuses, keyOf } from "#lib/labels.js";
 import { compareText } from "#lib/sort.js";
 import { orderStops } from "#lib/tour.js";
+import { toCar } from "#lib/travel/server/car.mapper.js";
 
 import { newId, transaction } from "../db";
 import type { Db, Reader } from "../db";
@@ -56,7 +57,7 @@ export async function getTour(db: Reader, id: string) {
     stops: orderStops(gigs).map((gig) => ({
       ...gig,
       status: keyOf(gigStatuses, gig.status),
-      cars: gig.cars.map((link) => ({ ...link.car, fuel: keyOf(fuelTypes, link.car.fuel) })),
+      cars: gig.cars.map((link) => toCar(link.car)),
     })),
   };
 }

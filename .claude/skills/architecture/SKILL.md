@@ -1,6 +1,6 @@
 ---
 name: architecture
-description: "Use when adding or changing server code, a service, a mapper, a schema, DTO types, a route's load or form action, or when deciding where code belongs. Covers domain folders, the client/server contract (Valibot input schemas, Valibot DTO schemas, Prisma row types, mappers) and the form-action shape."
+description: "Use when adding or changing server code, a service, a mapper, a schema, DTO types, a route's load or form action, or when deciding where code belongs. Covers domain folders, the client/server contract (Zod input schemas, Zod DTO schemas, Prisma row types, mappers) and the form-action shape."
 paths:
   - "src/lib/**/*.ts"
   - "src/routes/**/*.ts"
@@ -16,16 +16,17 @@ The must-follow rules are injected from `.claude/rules/architecture.md`; this sk
 ```
 src/lib/
   <domain>/
-    <domain>.schema.ts     Valibot input schemas (what a form posts) + their Input types
-    <domain>.types.ts      Valibot DTO schemas (what the client receives) + their types
-    <domain>.ts            pure domain logic (no I/O), with <domain>.test.ts
+    <domain>.schema.ts     Zod input schemas (what a form posts) + their Input types
+    <domain>.types.ts      Zod DTO schemas (what the client receives) + their types
+    <domain>.ts            pure domain logic (no I/O), with <domain>.test.ts;
+                           a domain may split it into named modules (user/permissions.ts)
     components/            the domain's components, each with a story
     server/
       <domain>.service.ts  Prisma queries: takes Inputs, returns DTOs
       <domain>.mapper.ts   row → DTO, Input → row data
   components/ui/           domain-free primitives (Field, Select, Section, ListEditor …)
   server/                  db.ts, context.ts, config.ts, oidc.ts, authCookies.ts, testing.ts
-  forms.ts                 Valibot field helpers + parseForm, shared by every schema
+  forms.ts                 Zod field helpers + parseForm, shared by every schema
   format.ts, labels.ts     German formatting and display labels
 ```
 
@@ -39,8 +40,8 @@ Domains: `gig`, `deal`, `travel`, `tech`, `hospitality`, `tour`, `venue`, `conta
 
 | Kind         | Where                | Made from                                                   | Used by                                  |
 | ------------ | -------------------- | ----------------------------------------------------------- | ---------------------------------------- |
-| Input        | `<domain>.schema.ts` | `v.InferOutput<typeof xInputSchema>`                        | actions, services                        |
-| DTO          | `<domain>.types.ts`  | `v.InferOutput<typeof xSchema>`                             | `load` return, component props, fixtures |
+| Input        | `<domain>.schema.ts` | `z.output<typeof xInputSchema>`                             | actions, services                        |
+| DTO          | `<domain>.types.ts`  | `z.output<typeof xSchema>`                                  | `load` return, component props, fixtures |
 | Row          | only in `server/`    | `Scalars<Models.X>`, `Shape<…>`, `ResultType<typeof query>` | services, mappers                        |
 | Domain value | `<domain>.ts`        | plain `type` next to the logic                              | pure functions                           |
 
@@ -51,7 +52,7 @@ Domains: `gig`, `deal`, `travel`, `tech`, `hospitality`, `tour`, `venue`, `conta
 
 ### DTO schemas
 
-- Shape the DTO for the UI: booleans instead of 0/1 flags, `v.picklist(keys(labels))` for enums, only the fields the UI reads, and gig sections as nested objects.
+- Shape the DTO for the UI: booleans instead of 0/1 flags, `z.enum(keys(labels))` for enums, only the fields the UI reads, and gig sections as nested objects.
 - Naming:
   - `xSchema` → `X`: the entity itself, also when it is embedded in another DTO.
   - `xSummarySchema` → `XSummary`: a list row or picker entry.
@@ -59,23 +60,23 @@ Domains: `gig`, `deal`, `travel`, `tech`, `hospitality`, `tour`, `venue`, `conta
   - Input schemas are `xInputSchema` → `XInput`.
 
 ```ts
-export const carSchema = v.object({
-  id: v.string(),
-  name: v.string(),
-  consumption: v.number(),
-  fuel: v.picklist(keys(fuelTypes)),
-  standard: v.boolean(),
+export const carSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  consumption: z.number(),
+  fuel: z.enum(keys(fuelTypes)),
+  standard: z.boolean(),
 });
-export type Car = v.InferOutput<typeof carSchema>;
+export type Car = z.output<typeof carSchema>;
 ```
 
 ### Mappers
 
-Every read mapper ends in `v.parse(dtoSchema, …)`, so a broken contract fails on the server instead of rendering odd UI.
+Every read mapper ends in `dtoSchema.parse(…)`, so a broken contract fails on the server instead of rendering odd UI.
 
 ```ts
 export function toCar(row: Scalars<Models.Car>): Car {
-  return v.parse(carSchema, {
+  return carSchema.parse({
     id: row.id,
     name: row.name,
     consumption: row.consumption,
@@ -113,7 +114,7 @@ export const actions: Actions = {
 - Every failure has the shape `{ section?, errors, values }` (`FormFailure` in `#lib/forms.js`). A non-field message goes into `errors._`.
 - List sections post one JSON hidden field, which a `jsonList(...)` field in the input schema parses.
 - Redirects and links use `resolve()` from `$app/paths`.
-- Validate query params with a schema too: `v.safeParse(v.picklist(keys(gigStatuses)), url.searchParams.get("status"))`, never `as`.
+- Validate query params with a schema too: `z.enum(keys(gigStatuses)).safeParse(url.searchParams.get("status"))`, never `as`.
 - Mutations are form actions with `use:enhance`. `+server.ts` is only for `/healthz` and `/auth/callback`. Remote functions stay off until they leave `experimental`.
 
 ## Migration status

@@ -4,19 +4,22 @@
 
   import ListEditor from "#lib/components/ListEditor.svelte";
   import Section from "#lib/components/Section.svelte";
-  import type { GigDetail } from "#lib/server/services/gigs.js";
-  import type { SetlistEntry, SongSummary } from "#lib/server/services/songs.js";
-  import { formatSongDuration, overrun, slotOf } from "#lib/setlist.js";
+  import { formatSongDuration, overrun, slotOf } from "#lib/song/song.js";
+  import type { SetlistEntry, Song } from "#lib/song/song.types.js";
+
+  type Slot = { kind: string; start: string; end: string };
 
   let {
-    gig,
+    gigId,
+    timetable,
     songs,
     setlist,
     errors,
     editing = $bindable(false),
   }: {
-    gig: GigDetail;
-    songs: SongSummary[];
+    gigId: string;
+    timetable: Slot[];
+    songs: Song[];
     setlist: SetlistEntry[];
     errors: Record<string, string>;
     editing?: boolean;
@@ -24,7 +27,7 @@
 
   type Row = { songId: string };
 
-  const slot = $derived(slotOf(gig));
+  const slot = $derived(slotOf({ timetable }));
   const durations = $derived(new Map(songs.map((song) => [song.id, song.durationSec])));
   const totalOf = (rows: Row[]) =>
     rows.reduce((sum, row) => sum + (durations.get(row.songId) ?? 0), 0);
@@ -60,7 +63,7 @@
       {/each}
     </ol>
     <div class="mt-3">{@render totals(totalOf(setlist))}</div>
-    <a href={resolve("/gigs/[id]/setlist", { id: gig.id })} class="mt-3 btn h-9 btn-ghost px-3">
+    <a href={resolve("/gigs/[id]/setlist", { id: gigId })} class="mt-3 btn h-9 btn-ghost px-3">
       <Printer class="size-4" /> Drucken
     </a>
   {/snippet}
