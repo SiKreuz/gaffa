@@ -1,8 +1,7 @@
 import { faker } from "@faker-js/faker";
-import { assert, describe, expect } from "vitest";
+import { describe, expect } from "vitest";
 
-import { buildGigBasicsInput, buildSongInput, buildTourInput, test } from "#lib/server/testing.js";
-import { createSong, updateSetlist } from "#lib/song/server/song.service.js";
+import { buildGigBasicsInput, buildTourInput, test } from "#lib/server/testing.js";
 import { createTour } from "#lib/tour/server/tour.service.js";
 import { deleteVenue } from "#lib/venue/server/venue.service.js";
 
@@ -10,7 +9,6 @@ import {
   deleteGig,
   getGig,
   linkContact,
-  listGigs,
   unlinkContact,
   updateBasics,
   updateLineup,
@@ -235,47 +233,6 @@ describe("gig service", () => {
       { role: "", contact: summary(anna) },
       { role, contact: summary(zoe) },
     ]);
-  });
-
-  test("lists gigs by date as summaries with get-in and show time", async ({
-    db,
-    insertGig,
-    insertVenue,
-  }) => {
-    const venue = await insertVenue();
-    const late = await insertGig({ date: "2027-05-01" });
-    const early = await insertGig({ date: "2027-01-01", venueId: venue.id });
-    await updateTimetable(db, early.id, [
-      { kind: "getin", start: "16:30", end: "", label: "", fixed: true },
-      { kind: "show", start: "21:00", end: "", label: "", fixed: false },
-    ]);
-
-    const gigs = await listGigs(db);
-
-    expect(gigs.map((gig) => gig.id)).toStrictEqual([early.id, late.id]);
-    expect(gigs[0]).toStrictEqual({
-      id: early.id,
-      title: early.title,
-      date: early.date,
-      status: early.status,
-      type: "club",
-      venue: { name: venue.name, city: venue.city },
-      getIn: "16:30",
-      showTime: "21:00",
-      hasSetlist: false,
-    });
-  });
-
-  test("marks gigs with a setlist in the overview", async ({ db, insertGig }) => {
-    const { id } = await insertGig();
-    expect((await listGigs(db))[0]?.hasSetlist).toBe(false);
-    const songId = await createSong(db, buildSongInput());
-
-    await updateSetlist(db, id, { songs: [{ songId }] });
-    const [gig] = await listGigs(db);
-
-    assert(gig);
-    expect(gig.hasSetlist).toBe(true);
   });
 
   test("deletes a gig", async ({ db, insertGig }) => {

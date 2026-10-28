@@ -3,12 +3,8 @@
   import { expect } from "storybook/test";
 
   import { posted } from "#lib/testing/dom.js";
-  import {
-    asRole,
-    buildBacklineItem,
-    buildGigTech,
-    buildSoundEngineer,
-  } from "#lib/testing/fixtures.js";
+  import { buildBacklineItem, buildGigTech, buildSoundEngineer } from "#lib/testing/fixtures.js";
+  import { asRole } from "#lib/testing/roles.js";
 
   import TechSection from "./TechSection.svelte";
 

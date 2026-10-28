@@ -2,7 +2,8 @@
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, fn } from "storybook/test";
 
-  import { asRole, buildGigBasics, buildVenue } from "#lib/testing/fixtures.js";
+  import { buildGigBasics, buildVenue } from "#lib/testing/fixtures.js";
+  import { asRole } from "#lib/testing/roles.js";
 
   import BasicsForm from "./BasicsForm.svelte";
 

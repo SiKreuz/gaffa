@@ -4,12 +4,8 @@
   import { expect } from "storybook/test";
 
   import { posted } from "#lib/testing/dom.js";
-  import {
-    asRole,
-    buildSetlistEntry,
-    buildSong,
-    buildTimetableEntry,
-  } from "#lib/testing/fixtures.js";
+  import { buildSetlistEntry, buildSong, buildTimetableEntry } from "#lib/testing/fixtures.js";
+  import { asRole } from "#lib/testing/roles.js";
 
   import SetlistSection from "./SetlistSection.svelte";
 

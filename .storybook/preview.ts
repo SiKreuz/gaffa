@@ -3,8 +3,8 @@ import { faker } from "@faker-js/faker";
 import { withThemeByDataAttribute } from "@storybook/addon-themes";
 import type { Preview, SvelteRenderer } from "@storybook/sveltekit";
 
-import { asRole } from "../src/lib/testing/fixtures";
 import { setActionResult } from "../src/lib/testing/forms";
+import { asRole } from "../src/lib/testing/roles";
 
 faker.seed(24);
 

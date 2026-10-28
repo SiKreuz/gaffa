@@ -4,29 +4,25 @@
 
   import StatusChip from "#lib/components/StatusChip.svelte";
   import DealSection from "#lib/deal/components/DealSection.svelte";
-  import { estimate } from "#lib/deal/deal.js";
   import { formatLongDate, formatMoney, formatNumber, relativeDay, todayIso } from "#lib/format.js";
   import BasicsForm from "#lib/gig/components/BasicsForm.svelte";
   import LineupSection from "#lib/gig/components/LineupSection.svelte";
   import TimetableSection from "#lib/gig/components/TimetableSection.svelte";
   import VenueContactsSection from "#lib/gig/components/VenueContactsSection.svelte";
   import { hasAccommodation, hasContacts, hasHospitality, keyTimes } from "#lib/gig/daysheet.js";
-  import { openItems } from "#lib/gig/gig.js";
+  import { gigFigures, openItems } from "#lib/gig/gig.js";
   import AccommodationSection from "#lib/hospitality/components/AccommodationSection.svelte";
   import HospitalitySection from "#lib/hospitality/components/HospitalitySection.svelte";
   import { gigTypes, timetableKinds } from "#lib/labels.js";
   import SetlistSection from "#lib/song/components/SetlistSection.svelte";
   import TechSection from "#lib/tech/components/TechSection.svelte";
   import TravelSection from "#lib/travel/components/TravelSection.svelte";
-  import { effectiveTravelSettings, travelCost, tripOf } from "#lib/travel/travel.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
   let { data, form } = $props();
 
   const gig = $derived(data.gig);
-  const { people, prices } = $derived(effectiveTravelSettings(gig.travel, data.settings));
-  const cost = $derived(travelCost(tripOf(gig.travel, gig.tourLeg), gig.travel.cars, prices));
-  const net = $derived(estimate(gig.deal, cost, people).net);
+  const { people, prices, cost, net } = $derived(gigFigures(gig, data.settings));
 
   let editingBasics = $state(false);
   const editing = $state({

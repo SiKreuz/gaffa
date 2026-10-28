@@ -1,6 +1,10 @@
+import { estimate } from "#lib/deal/deal.js";
 import type { GigDeal } from "#lib/deal/deal.types.js";
 import type { GigStatus } from "#lib/labels.js";
 import type { BacklineItem, GigTech } from "#lib/tech/tech.types.js";
+import { effectiveTravelSettings, travelCost, tripOf } from "#lib/travel/travel.js";
+import type { FuelPrices, TravelSettings } from "#lib/travel/travel.js";
+import type { GigTravel } from "#lib/travel/travel.types.js";
 
 import type { TimetableEntryInput } from "./gig.schema";
 import type { GigBasics } from "./gig.types";
@@ -45,5 +49,64 @@ export function gigOverview<T extends ListedGig>(
     upcoming,
     past: visible.filter((gig) => gig.date < today).toReversed(),
     next: upcoming.find((gig) => gig.status !== "abgesagt"),
+  };
+}
+
+type FiguresGig = { deal: GigDeal; travel: GigTravel; tourLeg: { returnsHome: boolean } | null };
+
+export type GigFigures = {
+  people: number;
+  prices: FuelPrices;
+  tripKm: number | null;
+  cost: number | null;
+  net: number | null;
+};
+
+export function gigFigures(gig: FiguresGig, settings: TravelSettings): GigFigures {
+  const { people, prices } = effectiveTravelSettings(gig.travel, settings);
+  const trip = tripOf(gig.travel, gig.tourLeg);
+  const tripKm =
+    trip.distanceKm === null || trip.returnKm === null ? null : trip.distanceKm + trip.returnKm;
+  const cost = travelCost(trip, gig.travel.cars, prices);
+  return { people, prices, tripKm, cost, net: estimate(gig.deal, cost, people).net };
+}
+
+type GroupedGig = {
+  date: string;
+  tour: { id: string; name: string } | null;
+  tripKm: number | null;
+};
+
+export type TourRun<T extends GroupedGig> = { tour: T["tour"]; km: number | null; gigs: T[] };
+
+function runsOf<T extends GroupedGig>(gigs: readonly T[]): TourRun<T>[] {
+  const runs: TourRun<T>[] = [];
+  for (const gig of gigs) {
+    const last = runs.at(-1);
+    if (last && gig.tour !== null && last.tour?.id === gig.tour.id) last.gigs.push(gig);
+    else runs.push({ tour: gig.tour, km: null, gigs: [gig] });
+  }
+  return runs.map((run) => {
+    const known = run.gigs.flatMap((gig) => (gig.tripKm === null ? [] : [gig.tripKm]));
+    return { ...run, km: known.length > 0 ? known.reduce((sum, km) => sum + km, 0) : null };
+  });
+}
+
+export function monthGroups<T extends GroupedGig>(gigs: readonly T[]) {
+  return [...Map.groupBy(gigs, (gig) => gig.date.slice(0, 7))].map(([month, inMonth]) => ({
+    month,
+    runs: runsOf(inMonth),
+  }));
+}
+
+export function statusCounts(gigs: readonly { status: GigStatus }[]): Record<GigStatus, number> {
+  const count = (status: GigStatus) => gigs.filter((gig) => gig.status === status).length;
+  return {
+    anfrage: count("anfrage"),
+    option: count("option"),
+    bestaetigt: count("bestaetigt"),
+    vertrag: count("vertrag"),
+    gespielt: count("gespielt"),
+    abgesagt: count("abgesagt"),
   };
 }

@@ -3,7 +3,7 @@
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect } from "storybook/test";
 
-  import { asRole } from "#lib/testing/fixtures.js";
+  import { asRole } from "#lib/testing/roles.js";
 
   import Section from "./Section.svelte";
 

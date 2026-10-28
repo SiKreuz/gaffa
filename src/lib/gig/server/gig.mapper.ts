@@ -1,11 +1,13 @@
 import type { Models, Scalars } from "#lib/server/db.js";
 
+import type { GigFigures } from "../gig";
 import type { SupportActInput, TimetableEntryInput } from "../gig.schema";
 import { gigSummarySchema } from "../gig.types";
 import type { GigSummary } from "../gig.types";
 
 type GigSummaryRow = Pick<Scalars<Models.Gig>, "id" | "title" | "date" | "status" | "type"> & {
   venue: Pick<Scalars<Models.Venue>, "name" | "city"> | null;
+  tour: Pick<Scalars<Models.Tour>, "id" | "name"> | null;
   timetable: Pick<Scalars<Models.TimetableEntry>, "kind" | "start">[];
   setlist: unknown[];
 };
@@ -13,7 +15,10 @@ type GigSummaryRow = Pick<Scalars<Models.Gig>, "id" | "title" | "date" | "status
 const startOf = (row: GigSummaryRow, kind: string) =>
   row.timetable.find((entry) => entry.kind === kind)?.start ?? "";
 
-export function toGigSummary(row: GigSummaryRow): GigSummary {
+export function toGigSummary(
+  row: GigSummaryRow,
+  { tripKm, net }: Pick<GigFigures, "tripKm" | "net">,
+): GigSummary {
   return gigSummarySchema.parse({
     id: row.id,
     title: row.title,
@@ -21,9 +26,13 @@ export function toGigSummary(row: GigSummaryRow): GigSummary {
     status: row.status,
     type: row.type,
     venue: row.venue ? { name: row.venue.name, city: row.venue.city } : null,
+    tour: row.tour ? { id: row.tour.id, name: row.tour.name } : null,
+    departure: startOf(row, "abfahrt"),
     getIn: startOf(row, "getin"),
     showTime: startOf(row, "show"),
     hasSetlist: row.setlist.length > 0,
+    tripKm,
+    net,
   });
 }
 

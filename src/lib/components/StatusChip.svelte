@@ -2,20 +2,13 @@
   import { gigStatuses } from "#lib/labels.js";
   import type { GigStatus } from "#lib/labels.js";
 
-  let { status }: { status: GigStatus } = $props();
+  import StatusDot from "./StatusDot.svelte";
 
-  const dots: Record<GigStatus, string> = {
-    anfrage: "bg-status-neutral",
-    option: "bg-status-option",
-    bestaetigt: "bg-status-confirmed",
-    vertrag: "bg-status-contract",
-    gespielt: "border-2 border-status-neutral",
-    abgesagt: "bg-status-cancelled",
-  };
+  let { status }: { status: GigStatus } = $props();
 </script>
 
 <span class="inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap">
-  <span class={["size-2 shrink-0 rounded-full", dots[status]]} aria-hidden="true"></span>
+  <StatusDot {status} />
   {#if status === "abgesagt"}
     <del class="text-muted">{gigStatuses[status]}</del>
   {:else}

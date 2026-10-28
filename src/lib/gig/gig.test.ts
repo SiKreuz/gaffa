@@ -1,7 +1,9 @@
 import { faker } from "@faker-js/faker";
 import { describe, expect, test } from "vitest";
 
-import { gigOverview, openItems } from "./gig";
+import { buildCar, buildGigDeal, buildGigTravel, buildSettings } from "#lib/testing/fixtures.js";
+
+import { gigFigures, gigOverview, monthGroups, openItems, statusCounts } from "./gig";
 
 const today = "2026-10-27";
 
@@ -116,5 +118,100 @@ describe("gigOverview", () => {
     const overview = gigOverview([older, played], null, today);
 
     expect(overview.past).toStrictEqual([played, older]);
+  });
+});
+
+describe("gigFigures", () => {
+  const deal = buildGigDeal({ dealType: "festgage", fee: 500 });
+  const settings = buildSettings({ bandSize: 4, dieselPrice: 2 });
+  const travel = buildGigTravel({
+    distanceKm: 100,
+    returnKm: 90,
+    tolls: 5,
+    cars: [buildCar({ consumption: 10, fuel: "diesel" })],
+  });
+
+  test("counts a gig without a tour as a round trip from home", () => {
+    const figures = gigFigures({ deal, travel, tourLeg: null }, settings);
+
+    expect(figures).toStrictEqual({
+      people: 4,
+      prices: { benzin: settings.petrolPrice, diesel: 2 },
+      tripKm: 200,
+      cost: 45,
+      net: 455,
+    });
+  });
+
+  test("counts a tour stop that drives on only one way", () => {
+    const figures = gigFigures({ deal, travel, tourLeg: { returnsHome: false } }, settings);
+
+    expect(figures).toMatchObject({ tripKm: 100, cost: 25, net: 475 });
+  });
+
+  test("counts the last tour stop with the drive home", () => {
+    const figures = gigFigures({ deal, travel, tourLeg: { returnsHome: true } }, settings);
+
+    expect(figures).toMatchObject({ tripKm: 190, net: 457 });
+  });
+
+  test("leaves distance and cost open without a route", () => {
+    const figures = gigFigures(
+      { deal, travel: buildGigTravel({ distanceKm: null }), tourLeg: null },
+      settings,
+    );
+
+    expect(figures).toMatchObject({ tripKm: null, cost: null, net: 500 });
+  });
+});
+
+describe("monthGroups", () => {
+  const tour = { id: faker.string.uuid(), name: faker.music.album() };
+  const listed = (date: string, onTour: typeof tour | null, tripKm: number | null) => ({
+    id: faker.string.uuid(),
+    date,
+    tour: onTour,
+    tripKm,
+  });
+
+  test("groups gigs by month and runs of the same tour", () => {
+    const solo = listed("2026-12-05", null, 212);
+    const first = listed("2027-01-15", tour, 398);
+    const second = listed("2027-01-16", tour, null);
+    const after = listed("2027-01-30", null, 40);
+
+    const groups = monthGroups([solo, first, second, after]);
+
+    expect(groups).toStrictEqual([
+      { month: "2026-12", runs: [{ tour: null, km: 212, gigs: [solo] }] },
+      {
+        month: "2027-01",
+        runs: [
+          { tour, km: 398, gigs: [first, second] },
+          { tour: null, km: 40, gigs: [after] },
+        ],
+      },
+    ]);
+  });
+});
+
+describe("statusCounts", () => {
+  test("counts gigs per status", () => {
+    const gigs = [
+      { status: "option" as const },
+      { status: "option" as const },
+      { status: "vertrag" as const },
+    ];
+
+    const counts = statusCounts(gigs);
+
+    expect(counts).toStrictEqual({
+      anfrage: 0,
+      option: 2,
+      bestaetigt: 0,
+      vertrag: 1,
+      gespielt: 0,
+      abgesagt: 0,
+    });
   });
 });

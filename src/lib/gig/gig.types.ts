@@ -19,9 +19,13 @@ export const gigSummarySchema = z.object({
   status: z.enum(keys(gigStatuses)),
   type: z.enum(keys(gigTypes)),
   venue: z.object({ name: z.string(), city: z.string() }).nullable(),
+  tour: z.object({ id: z.string(), name: z.string() }).nullable(),
+  departure: z.string(),
   getIn: z.string(),
   showTime: z.string(),
   hasSetlist: z.boolean(),
+  tripKm: z.number().nullable(),
+  net: z.number().nullable(),
 });
 
 export type GigSummary = z.output<typeof gigSummarySchema>;

@@ -3,13 +3,13 @@
   import { expect } from "storybook/test";
 
   import {
-    asRole,
     buildCar,
     buildGigDetail,
     buildGigTravel,
     buildSettings,
     buildVenue,
   } from "#lib/testing/fixtures.js";
+  import { asRole } from "#lib/testing/roles.js";
 
   import TravelSection from "./TravelSection.svelte";
 

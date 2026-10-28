@@ -2,7 +2,8 @@
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect } from "storybook/test";
 
-  import { asRole, buildGigAccommodation } from "#lib/testing/fixtures.js";
+  import { buildGigAccommodation } from "#lib/testing/fixtures.js";
+  import { asRole } from "#lib/testing/roles.js";
 
   import AccommodationSection from "./AccommodationSection.svelte";
 

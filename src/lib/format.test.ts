@@ -5,6 +5,7 @@ import {
   formatDuration,
   formatLongDate,
   formatMoney,
+  daysUntil,
   relativeDay,
   todayIso,
 } from "./format";
@@ -37,6 +38,7 @@ describe("format", () => {
   });
 
   test("describes days relative to today", () => {
+    expect(daysUntil("2026-11-21", "2026-10-28")).toBe(24);
     expect(relativeDay("2026-10-17", "2026-10-17")).toBe("Heute");
     expect(relativeDay("2026-10-18", "2026-10-17")).toBe("Morgen");
     expect(relativeDay("2026-10-27", "2026-10-17")).toBe("in 10 Tagen");

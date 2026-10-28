@@ -2,7 +2,7 @@
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect } from "storybook/test";
 
-  import { atPath } from "#lib/testing/fixtures.js";
+  import { atPath } from "#lib/testing/roles.js";
 
   import TabBar from "./TabBar.svelte";
 

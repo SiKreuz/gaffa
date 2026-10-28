@@ -7,16 +7,22 @@ import type { GigDeal, PresaleLink } from "#lib/deal/deal.types.js";
 import {
   gigBasicsSchema,
   gigDetailSchema,
+  gigSummarySchema,
   supportActSchema,
   timetableEntrySchema,
 } from "#lib/gig/gig.types.js";
-import type { GigBasics, GigDetail, SupportAct, TimetableEntry } from "#lib/gig/gig.types.js";
+import type {
+  GigBasics,
+  GigDetail,
+  GigSummary,
+  SupportAct,
+  TimetableEntry,
+} from "#lib/gig/gig.types.js";
 import {
   gigAccommodationSchema,
   gigHospitalitySchema,
 } from "#lib/hospitality/hospitality.types.js";
 import type { GigAccommodation, GigHospitality } from "#lib/hospitality/hospitality.types.js";
-import type { Role } from "#lib/labels.js";
 import { settingsSchema } from "#lib/settings/settings.types.js";
 import type { Settings } from "#lib/settings/settings.types.js";
 import { setlistEntrySchema, songSchema } from "#lib/song/song.types.js";
@@ -31,30 +37,8 @@ import { carSchema } from "#lib/travel/car.types.js";
 import type { Car } from "#lib/travel/car.types.js";
 import { gigTravelSchema } from "#lib/travel/travel.types.js";
 import type { GigTravel } from "#lib/travel/travel.types.js";
-import { authUserSchema } from "#lib/user/user.types.js";
-import type { AuthUser } from "#lib/user/user.types.js";
 import { venueSchema } from "#lib/venue/venue.types.js";
 import type { Venue } from "#lib/venue/venue.types.js";
-
-export const buildAuthUser = (role: Role): AuthUser =>
-  authUserSchema.parse({
-    id: faker.string.uuid(),
-    email: faker.internet.email(),
-    name: faker.person.fullName(),
-    role,
-  });
-
-export const asRole = (role: Role) => ({
-  sveltekit_experimental: { state: { page: { data: { user: buildAuthUser(role) } } } },
-});
-
-export const atPath = (path: string, role: Role) => {
-  const { page } = asRole(role).sveltekit_experimental.state;
-  return {
-    layout: "fullscreen",
-    sveltekit_experimental: { state: { page: { ...page, url: new URL(path, location.origin) } } },
-  };
-};
 
 export const buildVenue = (overrides: Partial<Venue> = {}): Venue =>
   venueSchema.parse({
@@ -156,6 +140,24 @@ export const buildGigBasics = (overrides: Partial<GigBasics> = {}): GigBasics =>
     notes: "",
     venueId: null,
     tourId: null,
+    ...overrides,
+  });
+
+export const buildGigSummary = (overrides: Partial<GigSummary> = {}): GigSummary =>
+  gigSummarySchema.parse({
+    id: faker.string.uuid(),
+    title: faker.music.songName(),
+    date: faker.date.future().toISOString().slice(0, 10),
+    status: "bestaetigt",
+    type: "club",
+    venue: { name: faker.company.name(), city: faker.location.city() },
+    tour: null,
+    departure: "",
+    getIn: "",
+    showTime: "",
+    hasSetlist: false,
+    tripKm: null,
+    net: null,
     ...overrides,
   });
 

@@ -2,8 +2,8 @@
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, fn } from "storybook/test";
 
-  import { asRole } from "#lib/testing/fixtures.js";
   import { setActionResult } from "#lib/testing/forms.js";
+  import { asRole } from "#lib/testing/roles.js";
 
   import SectionForm from "./SectionForm.svelte";
 

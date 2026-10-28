@@ -1,7 +1,6 @@
 import { getContact } from "#lib/contact/server/contact.service.js";
 import { newId, positioned, transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
-import { compareText } from "#lib/sort.js";
 import { addDefaultBackline } from "#lib/tech/server/tech.service.js";
 import { addStandardCars } from "#lib/travel/server/travel.service.js";
 
@@ -12,8 +11,8 @@ import type {
   SupportActInput,
   TimetableEntryInput,
 } from "../gig.schema";
-import type { GigDetail, GigSummary } from "../gig.types";
-import { toGigSummary, toSupportActRows, toTimetableRows } from "./gig.mapper";
+import type { GigDetail } from "../gig.types";
+import { toSupportActRows, toTimetableRows } from "./gig.mapper";
 import { toGigDetail } from "./gigDetail.mapper";
 
 export type NewGig = Pick<GigBasicsInput, "title" | "date" | "status" | "venueId">;
@@ -86,9 +85,8 @@ export async function deleteGig(db: Db, id: string): Promise<void> {
   await transaction(db, (tx) => tx.orm.Gig.where({ id }).delete());
 }
 
-export async function getGig(db: Reader, id: string): Promise<GigDetail | undefined> {
-  const gig = await db.orm.Gig.where({ id })
-    .include("venue")
+export function withDetail(db: Reader) {
+  return db.orm.Gig.include("venue")
     .include("contacts", (link) => link.include("contact"))
     .include("cars", (link) => link.include("car"))
     .include("timetable")
@@ -104,19 +102,11 @@ export async function getGig(db: Reader, id: string): Promise<GigDetail | undefi
             .select("id", "title", "date")
             .include("venue", (venue) => venue.select("name", "city")),
         ),
-    )
-    .first();
-  if (!gig) return;
-  return toGigDetail(gig);
+    );
 }
 
-export async function listGigs(db: Reader): Promise<GigSummary[]> {
-  const gigs = await db.orm.Gig.select("id", "title", "date", "status", "type")
-    .include("venue", (venue) => venue.select("name", "city"))
-    .include("timetable", (entry) => entry.select("kind", "start"))
-    .include("setlist", (entry) => entry.select("id"))
-    .all();
-  return gigs
-    .map((gig) => toGigSummary(gig))
-    .toSorted((a, b) => a.date.localeCompare(b.date) || compareText(a.title, b.title));
+export async function getGig(db: Reader, id: string): Promise<GigDetail | undefined> {
+  const gig = await withDetail(db).where({ id }).first();
+  if (!gig) return;
+  return toGigDetail(gig);
 }
