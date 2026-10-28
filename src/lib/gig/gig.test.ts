@@ -140,6 +140,7 @@ describe("gigFigures", () => {
       tripKm: 200,
       cost: 45,
       net: 455,
+      perPerson: 113.75,
     });
   });
 

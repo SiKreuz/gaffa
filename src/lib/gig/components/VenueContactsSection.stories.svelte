@@ -44,6 +44,6 @@
   name="Viewer"
   parameters={asRole("viewer")}
   play={async ({ canvas }) => {
-    await expect(canvas.queryByRole("button", { name: "Bearbeiten" })).toBeNull();
+    await expect(canvas.queryByRole("button", { name: /bearbeiten$/ })).toBeNull();
   }}
 />

@@ -60,6 +60,7 @@ export type GigFigures = {
   tripKm: number | null;
   cost: number | null;
   net: number | null;
+  perPerson: number | null;
 };
 
 export function gigFigures(gig: FiguresGig, settings: TravelSettings): GigFigures {
@@ -68,7 +69,8 @@ export function gigFigures(gig: FiguresGig, settings: TravelSettings): GigFigure
   const tripKm =
     trip.distanceKm === null || trip.returnKm === null ? null : trip.distanceKm + trip.returnKm;
   const cost = travelCost(trip, gig.travel.cars, prices);
-  return { people, prices, tripKm, cost, net: estimate(gig.deal, cost, people).net };
+  const { net, perPerson } = estimate(gig.deal, cost, people);
+  return { people, prices, tripKm, cost, net, perPerson };
 }
 
 type GroupedGig = {

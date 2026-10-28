@@ -7,6 +7,7 @@ import {
   formatMoney,
   daysUntil,
   relativeDay,
+  timeNow,
   todayIso,
 } from "./format";
 
@@ -47,6 +48,10 @@ describe("format", () => {
 
   test("uses the Berlin calendar day", () => {
     expect(todayIso(new Date("2026-10-17T22:30:00Z"))).toBe("2026-10-18");
+  });
+
+  test("tells the time of day in Berlin", () => {
+    expect(timeNow(new Date("2026-10-17T13:05:00Z"))).toBe("15:05");
   });
 });
 

@@ -7,6 +7,7 @@ import {
   hasContacts,
   hasHospitality,
   keyTimes,
+  nextUp,
   playtime,
   timesOf,
 } from "./daysheet";
@@ -109,5 +110,30 @@ describe("keyTimes", () => {
     const ids = keyTimes(timetable).map((entry) => entry.id);
 
     expect(ids).toStrictEqual(expected);
+  });
+});
+
+describe("nextUp", () => {
+  const timetable = [
+    { kind: "abfahrt" as const, start: "13:00" },
+    { kind: "soundcheck" as const, start: "" },
+    { kind: "getin" as const, start: "16:00" },
+    { kind: "show" as const, start: "21:00" },
+  ];
+
+  test.for([
+    { now: "14:40", kind: "getin", minutes: 80 },
+    { now: "16:00", kind: "show", minutes: 300 },
+    { now: "08:00", kind: "abfahrt", minutes: 300 },
+  ])("picks $kind at $now, $minutes minutes ahead", ({ now, kind, minutes }) => {
+    const next = nextUp(timetable, now);
+
+    expect(next).toStrictEqual({ entry: timetable.find((row) => row.kind === kind), minutes });
+  });
+
+  test("returns undefined after the last entry", () => {
+    const next = nextUp(timetable, "22:00");
+
+    expect(next).toBeUndefined();
   });
 });

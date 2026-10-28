@@ -15,6 +15,7 @@
     summary,
     form,
     formExtra,
+    meta,
   }: {
     id: string;
     title: string;
@@ -24,6 +25,7 @@
     summary: Snippet;
     form: Snippet;
     formExtra?: Snippet;
+    meta?: Snippet;
   } = $props();
 
   let saved = $state(false);
@@ -43,15 +45,23 @@
       <Icon class="size-4" />
     </span>
     <h2 class="min-w-0 flex-1 font-semibold tracking-tight">{title}</h2>
+    {#if meta && !editing}
+      <span class="text-sm text-muted">{@render meta()}</span>
+    {/if}
     {#if saved && !editing}
       <span class="flex items-center gap-1 text-sm text-success">
         <Check class="size-4" /> Gespeichert
       </span>
     {/if}
     {#if !editing && allowed("edit")}
-      <button type="button" class="btn h-8 btn-ghost px-3" onclick={() => (editing = true)}>
-        <Pencil class="size-3.5" />
-        <span class="hidden sm:inline">Bearbeiten</span>
+      <button
+        type="button"
+        class="btn-icon"
+        aria-label="{title} bearbeiten"
+        title="Bearbeiten"
+        onclick={() => (editing = true)}
+      >
+        <Pencil class="size-4" aria-hidden="true" />
       </button>
     {/if}
   </div>

@@ -77,6 +77,14 @@ export function todayIso(now = new Date()): string {
   return now.toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
 }
 
+export function timeNow(now = new Date()): string {
+  return now.toLocaleTimeString("de-DE", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Europe/Berlin",
+  });
+}
+
 export function formatNumber(value: number | null): string {
   return value === null ? "" : numberFormat.format(value);
 }

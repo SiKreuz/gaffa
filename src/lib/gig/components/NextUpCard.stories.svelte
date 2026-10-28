@@ -1,0 +1,44 @@
+<script module lang="ts">
+  import { faker } from "@faker-js/faker";
+  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { expect } from "storybook/test";
+
+  import { buildTimetableEntry } from "#lib/testing/fixtures.js";
+
+  import NextUpCard from "./NextUpCard.svelte";
+
+  const entry = buildTimetableEntry({ kind: "getin", start: "16:00", fixed: true });
+  const contact = { name: faker.person.firstName(), phone: faker.phone.number() };
+  const navigationUrl = faker.internet.url();
+
+  const { Story } = defineMeta({
+    title: "Gig/NextUpCard",
+    component: NextUpCard,
+    args: { entry, minutes: 80, navigationUrl, contact },
+  });
+</script>
+
+<Story
+  name="GetIn"
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { name: /Als Nächstes/ })).toBeVisible();
+    await expect(canvas.getByText("Get-in 16:00")).toBeVisible();
+    await expect(canvas.getByText("in 1 h 20 min")).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Navigation" })).toHaveAttribute(
+      "href",
+      navigationUrl,
+    );
+    await expect(canvas.getByRole("link", { name: `${contact.name} anrufen` })).toHaveAttribute(
+      "href",
+      `tel:${contact.phone}`,
+    );
+  }}
+/>
+
+<Story
+  name="WithoutLinks"
+  args={{ navigationUrl: null, contact: null }}
+  play={async ({ canvas }) => {
+    await expect(canvas.queryByRole("link")).toBeNull();
+  }}
+/>

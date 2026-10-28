@@ -1,19 +1,21 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
-  import { ArrowLeft, Lock, MapPin, Pencil, Plus, Printer, Route } from "@lucide/svelte";
+  import { Eye, Pencil, Plus, Printer, Route } from "@lucide/svelte";
 
   import StatusChip from "#lib/components/StatusChip.svelte";
   import DealSection from "#lib/deal/components/DealSection.svelte";
-  import { formatLongDate, formatMoney, formatNumber, relativeDay, todayIso } from "#lib/format.js";
+  import { formatLongDate, relativeDay, timeNow, todayIso } from "#lib/format.js";
   import BasicsForm from "#lib/gig/components/BasicsForm.svelte";
+  import GigSummaryBar from "#lib/gig/components/GigSummaryBar.svelte";
   import LineupSection from "#lib/gig/components/LineupSection.svelte";
+  import NextUpCard from "#lib/gig/components/NextUpCard.svelte";
   import TimetableSection from "#lib/gig/components/TimetableSection.svelte";
   import VenueContactsSection from "#lib/gig/components/VenueContactsSection.svelte";
-  import { hasAccommodation, hasContacts, hasHospitality, keyTimes } from "#lib/gig/daysheet.js";
+  import { hasAccommodation, hasContacts, hasHospitality, nextUp } from "#lib/gig/daysheet.js";
   import { gigFigures, openItems } from "#lib/gig/gig.js";
   import AccommodationSection from "#lib/hospitality/components/AccommodationSection.svelte";
   import HospitalitySection from "#lib/hospitality/components/HospitalitySection.svelte";
-  import { gigTypes, timetableKinds } from "#lib/labels.js";
+  import { gigTypes } from "#lib/labels.js";
   import SetlistSection from "#lib/song/components/SetlistSection.svelte";
   import TechSection from "#lib/tech/components/TechSection.svelte";
   import TravelSection from "#lib/travel/components/TravelSection.svelte";
@@ -22,7 +24,7 @@
   let { data, form } = $props();
 
   const gig = $derived(data.gig);
-  const { people, prices, cost, net } = $derived(gigFigures(gig, data.settings));
+  const { people, prices, cost, net, perPerson, tripKm } = $derived(gigFigures(gig, data.settings));
 
   let editingBasics = $state(false);
   const editing = $state({
@@ -53,8 +55,30 @@
   );
 
   const errorsFor = (section: string) => (form?.section === section ? (form.errors ?? {}) : {});
-  const keyEntries = $derived(keyTimes(gig.timetable));
-  const open = $derived(openItems(gig, todayIso()));
+  const today = todayIso();
+  const open = $derived(openItems(gig, today));
+  const upNext = $derived(gig.basics.date === today ? nextUp(gig.timetable, timeNow()) : undefined);
+  const navigationUrl = $derived(
+    gig.venue?.address
+      ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+          [gig.venue.address, gig.venue.city].filter(Boolean).join(", "),
+        )}`
+      : null,
+  );
+  const callable = $derived(
+    gig.contacts.find((link) => link.contact.phone !== "")?.contact ?? null,
+  );
+  const dateTile = $derived(
+    new Date(`${gig.basics.date}T00:00:00Z`)
+      .toLocaleDateString("de-DE", {
+        weekday: "short",
+        day: "2-digit",
+        month: "short",
+        timeZone: "UTC",
+      })
+      .replaceAll(".", "")
+      .split(/[\s,]+/u),
+  );
 </script>
 
 <svelte:head>
@@ -62,83 +86,99 @@
 </svelte:head>
 
 {#key gig.id}
-  <div class="mx-auto flex max-w-4xl flex-col gap-5">
-    <div>
-      <a
-        href={resolve("/")}
-        class="mb-3 inline-flex items-center gap-1 text-sm text-muted hover:text-text"
+  <div class="flex flex-col gap-5">
+    <nav aria-label="Brotkrumen" class="text-sm text-muted">
+      <ol class="flex items-center gap-2">
+        <li><a href={resolve("/")} class="hover:text-text">Gigs</a></li>
+        <li aria-hidden="true">/</li>
+        <li aria-current="page" class="truncate font-medium text-text">{gig.basics.title}</li>
+      </ol>
+    </nav>
+
+    <div class="flex flex-wrap items-start gap-4">
+      <div
+        class="hidden w-20 shrink-0 flex-col items-center rounded-2xl bg-accent-soft py-2 text-accent sm:flex"
+        aria-hidden="true"
       >
-        <ArrowLeft class="size-4" /> Alle Gigs
-      </a>
-      <div class="flex flex-wrap items-start gap-3">
-        <div class="min-w-0 flex-1">
-          <div class="flex flex-wrap items-center gap-3">
-            <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">{gig.basics.title}</h1>
-            <StatusChip status={gig.basics.status} />
-          </div>
-          <div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
-            <span>
-              {formatLongDate(gig.basics.date)}
-              · {relativeDay(gig.basics.date, todayIso())}
-            </span>
-            {#if gig.venue}
-              <span class="flex items-center gap-1">
-                <MapPin class="size-3.5" />{gig.venue.name}{gig.venue.city
-                  ? `, ${gig.venue.city}`
-                  : ""}
-              </span>
-            {/if}
-            <span>{gigTypes[gig.basics.type]}</span>
-            {#if gig.tourLeg}
-              <a
-                href={resolve("/tours/[id]", { id: gig.tourLeg.tour.id })}
-                class="flex items-center gap-1 text-accent hover:underline"
-              >
-                <Route class="size-3.5" />{gig.tourLeg.tour.name}
-              </a>
-            {/if}
-          </div>
+        <span class="text-xs font-semibold uppercase">{dateTile[0]}</span>
+        <span class="text-3xl leading-none font-bold">{dateTile[1]}</span>
+        <span class="text-xs font-semibold uppercase">{dateTile[2]}</span>
+      </div>
+      <div class="flex min-w-0 flex-1 flex-col gap-1">
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
+          <StatusChip status={gig.basics.status} />
+          <span>· {gigTypes[gig.basics.type]}</span>
+          <span>· {formatLongDate(gig.basics.date)} · {relativeDay(gig.basics.date, today)}</span>
         </div>
-        <a href={resolve("/gigs/[id]/tagesplan", { id: gig.id })} class="btn h-9 btn-ghost px-3">
-          <Printer class="size-3.5" /> Tagesplan
+        <h1 class="text-3xl font-bold tracking-tight">{gig.basics.title}</h1>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-muted">
+          {#if gig.venue}
+            <span>{gig.venue.name}{gig.venue.city ? `, ${gig.venue.city}` : ""}</span>
+          {/if}
+          {#if gig.tourLeg}
+            <a
+              href={resolve("/tours/[id]", { id: gig.tourLeg.tour.id })}
+              class="flex items-center gap-1 text-sm text-accent hover:underline"
+            >
+              <Route class="size-3.5" aria-hidden="true" />{gig.tourLeg.tour.name}
+            </a>
+          {/if}
+        </div>
+      </div>
+      <div class="order-first flex w-full items-center justify-end gap-2 sm:order-none sm:w-auto">
+        {#if !allowed("edit")}
+          <span class="chip bg-surface-2 text-muted"
+            ><Eye class="size-3.5" aria-hidden="true" /> Nur lesen</span
+          >
+        {/if}
+        <a
+          href={resolve("/gigs/[id]/tagesplan", { id: gig.id })}
+          class="btn h-9 bg-surface-2 px-3 hover:bg-border"
+          aria-label="Tagesplan"
+        >
+          <Printer class="size-3.5" aria-hidden="true" />
+          <span class="hidden sm:inline">Tagesplan</span>
         </a>
         {#if !editingBasics && allowed("edit")}
           <button
             type="button"
-            class="btn h-9 btn-ghost px-3"
+            class="btn h-9 bg-surface-2 px-3 hover:bg-border"
+            aria-label="Gig bearbeiten"
             onclick={() => (editingBasics = true)}
           >
-            <Pencil class="size-3.5" /> Bearbeiten
+            <Pencil class="size-3.5" aria-hidden="true" />
+            <span class="hidden sm:inline">Gig bearbeiten</span>
           </button>
         {/if}
       </div>
-      <div class="mt-4 flex flex-wrap gap-2 text-sm">
-        {#each keyEntries as entry (entry.id)}
-          <span
-            class={[
-              "flex items-center gap-1.5 rounded-lg px-3 py-1.5",
-              entry.fixed ? "bg-accent text-accent-contrast" : "bg-surface-2",
-            ]}
-          >
-            {timetableKinds[entry.kind]} <strong class="tabular-nums">{entry.start}</strong>
-            {#if entry.fixed}<Lock class="size-3" />{/if}
-          </span>
-        {/each}
-        {#if net !== null}
-          <span class="rounded-lg bg-surface-2 px-3 py-1.5"
-            >Netto <strong>{formatMoney(net)}</strong></span
-          >
-        {/if}
-        {#if gig.travel.distanceKm !== null}
-          <span class="rounded-lg bg-surface-2 px-3 py-1.5"
-            >{formatNumber(gig.travel.distanceKm)} km</span
-          >
-        {/if}
-        {#each open as item (item)}
-          <span class="rounded-lg bg-warning-soft px-3 py-1.5 text-warning">{item}</span>
-        {/each}
-      </div>
     </div>
+
+    {#if upNext}
+      <div class="sm:hidden">
+        <NextUpCard
+          entry={upNext.entry}
+          minutes={upNext.minutes}
+          {navigationUrl}
+          contact={callable}
+        />
+      </div>
+    {/if}
+
+    <GigSummaryBar
+      timetable={gig.timetable}
+      {tripKm}
+      {net}
+      {perPerson}
+      roundTrip={gig.tourLeg === null}
+    />
+
+    {#if open.length > 0}
+      <ul aria-label="Offene Punkte" class="flex flex-wrap gap-2 text-sm">
+        {#each open as item (item)}
+          <li class="rounded-full bg-warning-soft px-3 py-1 font-medium text-warning">{item}</li>
+        {/each}
+      </ul>
+    {/if}
 
     {#if editingBasics}
       <BasicsForm
@@ -150,77 +190,83 @@
       />
     {/if}
 
-    <TimetableSection
-      timetable={gig.timetable}
-      errors={errorsFor("timetable")}
-      bind:editing={editing.timetable}
-    />
-    {#if shown("setlist")}
-      <SetlistSection
-        gigId={gig.id}
-        timetable={gig.timetable}
-        songs={data.songs}
-        setlist={data.setlist}
-        errors={errorsFor("setlist")}
-        bind:editing={editing.setlist}
+    <div class="grid items-start gap-5 lg:grid-cols-2">
+      <div class="lg:col-span-2">
+        <TimetableSection
+          timetable={gig.timetable}
+          errors={errorsFor("timetable")}
+          bind:editing={editing.timetable}
+        />
+      </div>
+      {#if shown("setlist")}
+        <SetlistSection
+          gigId={gig.id}
+          timetable={gig.timetable}
+          songs={data.songs}
+          setlist={data.setlist}
+          errors={errorsFor("setlist")}
+          bind:editing={editing.setlist}
+        />
+      {/if}
+      {#if shown("lineup")}
+        <LineupSection
+          lineup={gig.lineup}
+          errors={errorsFor("lineup")}
+          bind:editing={editing.lineup}
+        />
+      {/if}
+      {#if shown("contacts")}
+        <VenueContactsSection
+          venue={gig.venue}
+          linked={gig.contacts}
+          contacts={data.contacts}
+          errors={errorsFor("contacts")}
+          bind:editing={editing.contacts}
+        />
+      {/if}
+      <TechSection
+        tech={gig.tech}
+        soundEngineers={data.soundEngineers}
+        errors={errorsFor("tech")}
+        bind:editing={editing.tech}
       />
-    {/if}
-    {#if shown("contacts")}
-      <VenueContactsSection
+      <div class="lg:col-span-2">
+        <DealSection
+          deal={gig.deal}
+          capacity={gig.venue?.capacity ?? null}
+          travel={cost}
+          {people}
+          errors={errorsFor("deal")}
+          bind:editing={editing.deal}
+        />
+      </div>
+      <TravelSection
+        travel={gig.travel}
         venue={gig.venue}
-        linked={gig.contacts}
-        contacts={data.contacts}
-        errors={errorsFor("contacts")}
-        bind:editing={editing.contacts}
+        leg={gig.tourLeg}
+        cars={data.cars}
+        settings={data.settings}
+        {cost}
+        {people}
+        {prices}
+        errors={errorsFor("travel")}
+        bind:editing={editing.travel}
       />
-    {/if}
-    <DealSection
-      deal={gig.deal}
-      capacity={gig.venue?.capacity ?? null}
-      travel={cost}
-      {people}
-      errors={errorsFor("deal")}
-      bind:editing={editing.deal}
-    />
-    <TravelSection
-      travel={gig.travel}
-      venue={gig.venue}
-      leg={gig.tourLeg}
-      cars={data.cars}
-      settings={data.settings}
-      {cost}
-      {people}
-      {prices}
-      errors={errorsFor("travel")}
-      bind:editing={editing.travel}
-    />
-    <TechSection
-      tech={gig.tech}
-      soundEngineers={data.soundEngineers}
-      errors={errorsFor("tech")}
-      bind:editing={editing.tech}
-    />
-    {#if shown("lineup")}
-      <LineupSection
-        lineup={gig.lineup}
-        errors={errorsFor("lineup")}
-        bind:editing={editing.lineup}
-      />
-    {/if}
-    {#if shown("hospitality")}
-      <HospitalitySection
-        hospitality={gig.hospitality}
-        errors={errorsFor("hospitality")}
-        bind:editing={editing.hospitality}
-      />
-    {/if}
-    {#if shown("accommodation")}
-      <AccommodationSection
-        accommodation={gig.accommodation}
-        errors={errorsFor("accommodation")}
-        bind:editing={editing.accommodation}
-      />
-    {/if}
+      {#if shown("hospitality")}
+        <HospitalitySection
+          hospitality={gig.hospitality}
+          errors={errorsFor("hospitality")}
+          bind:editing={editing.hospitality}
+        />
+      {/if}
+      {#if shown("accommodation")}
+        <AccommodationSection
+          accommodation={gig.accommodation}
+          errors={errorsFor("accommodation")}
+          bind:editing={editing.accommodation}
+        />
+      {/if}
+    </div>
 
     {#if addable.length > 0 && allowed("edit")}
       <div

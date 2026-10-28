@@ -43,3 +43,13 @@ export function playtime(gig: {
     return total + (length < 0 ? length + 24 * 60 : length);
   }, 0);
 }
+
+export function nextUp<T extends { start: string }>(
+  timetable: T[],
+  now: string,
+): { entry: T; minutes: number } | undefined {
+  const entry = timesOf(timetable)
+    .toSorted((a, b) => a.start.localeCompare(b.start))
+    .find((row) => row.start > now);
+  return entry && { entry, minutes: minutesOf(entry.start) - minutesOf(now) };
+}

@@ -12,6 +12,9 @@
 
 {#snippet template(args: { action?: string })}
   <Section id="timetable" title="Zeitplan" icon={Clock} {...args}>
+    {#snippet meta()}
+      <span>2 fest</span>
+    {/snippet}
     {#snippet summary()}
       <p>Get-in 16:00</p>
     {/snippet}
@@ -31,6 +34,7 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: "Zeitplan" })).toBeVisible();
     await expect(canvas.getByText("Get-in 16:00")).toBeVisible();
+    await expect(canvas.getByText("2 fest")).toBeVisible();
     await expect(canvas.queryByRole("textbox", { name: "Get-in" })).toBeNull();
   }}
 />
@@ -40,7 +44,7 @@
   args={{ action: "?/timetable" }}
   {template}
   play={async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Bearbeiten" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Zeitplan bearbeiten" }));
     await expect(canvas.getByRole("textbox", { name: "Get-in" })).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Abbrechen" }));
     await expect(canvas.getByText("Get-in 16:00")).toBeVisible();
@@ -52,7 +56,7 @@
   args={{ action: "?/timetable" }}
   {template}
   play={async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Bearbeiten" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Zeitplan bearbeiten" }));
     await userEvent.click(canvas.getByRole("button", { name: "Speichern" }));
     await expect(await canvas.findByText("Gespeichert")).toBeVisible();
     await expect(canvas.getByText("Get-in 16:00")).toBeVisible();
@@ -63,7 +67,7 @@
   name="WithoutAction"
   {template}
   play={async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Bearbeiten" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Zeitplan bearbeiten" }));
     await userEvent.click(canvas.getByRole("button", { name: "Fertig" }));
     await expect(canvas.getByText("Get-in 16:00")).toBeVisible();
   }}
@@ -75,6 +79,6 @@
   parameters={asRole("viewer")}
   {template}
   play={async ({ canvas }) => {
-    await expect(canvas.queryByRole("button", { name: "Bearbeiten" })).toBeNull();
+    await expect(canvas.queryByRole("button", { name: "Zeitplan bearbeiten" })).toBeNull();
   }}
 />
