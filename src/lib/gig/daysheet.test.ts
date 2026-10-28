@@ -1,5 +1,7 @@
 import { describe, expect, test } from "vitest";
 
+import { buildGigHospitality } from "#lib/testing/fixtures.js";
+
 import {
   hasAccommodation,
   hasContacts,
@@ -9,7 +11,7 @@ import {
   timesOf,
 } from "./daysheet";
 
-const noHospitality = { catering: false, buyout: null, drinks: "", hospitalityNotes: "" };
+const noHospitality = buildGigHospitality();
 
 describe("timesOf", () => {
   test("drops entries without a start time", () => {

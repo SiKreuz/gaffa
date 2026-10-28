@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import type { Car } from "#lib/travel/car.types.js";
+import { buildCar, buildTourStop } from "#lib/testing/fixtures.js";
 
 import { legOf, orderStops, tourLegs, tourTotals } from "./tour";
 import type { Stop } from "./tour";
@@ -46,29 +46,10 @@ describe("legOf", () => {
 });
 
 const settings = { bandSize: 4, petrolPrice: 2, dieselPrice: 1.5 };
-const van: Car = {
-  id: "van",
-  name: "Bus",
-  consumption: 10,
-  fuel: "diesel",
-  seats: 5,
-  standard: true,
-};
+const van = buildCar({ consumption: 10, fuel: "diesel" });
 
-function tourStop(overrides: Stop & Partial<TourStop>): TourStop {
-  return {
-    title: overrides.id,
-    status: "bestaetigt",
-    venue: null,
-    distanceKm: null,
-    returnKm: null,
-    tolls: null,
-    petrolPrice: null,
-    dieselPrice: null,
-    cars: [van],
-    ...overrides,
-  };
-}
+const tourStop = (overrides: Stop & Partial<TourStop>): TourStop =>
+  buildTourStop({ cars: [van], ...overrides });
 
 describe("tourLegs", () => {
   const solo = tourStop({ id: "a", date: "2026-11-01", distanceKm: 100, returnKm: 100, tolls: 10 });

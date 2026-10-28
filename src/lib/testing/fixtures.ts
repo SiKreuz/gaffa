@@ -25,6 +25,8 @@ import { soundEngineerSchema } from "#lib/tech/soundEngineer.types.js";
 import type { SoundEngineer } from "#lib/tech/soundEngineer.types.js";
 import { backlineItemSchema, gigTechSchema } from "#lib/tech/tech.types.js";
 import type { BacklineItem, GigTech } from "#lib/tech/tech.types.js";
+import { tourStopSchema } from "#lib/tour/tour.types.js";
+import type { TourStop } from "#lib/tour/tour.types.js";
 import { carSchema } from "#lib/travel/car.types.js";
 import type { Car } from "#lib/travel/car.types.js";
 import { gigTravelSchema } from "#lib/travel/travel.types.js";
@@ -258,4 +260,20 @@ export const buildSetlistEntry = (song: Song = buildSong()): SetlistEntry =>
     songId: song.id,
     title: song.title,
     durationSec: song.durationSec,
+  });
+
+export const buildTourStop = (overrides: Partial<TourStop> = {}): TourStop =>
+  tourStopSchema.parse({
+    id: faker.string.uuid(),
+    title: faker.music.songName(),
+    date: faker.date.future().toISOString().slice(0, 10),
+    status: "bestaetigt",
+    venue: null,
+    distanceKm: null,
+    returnKm: null,
+    tolls: null,
+    petrolPrice: null,
+    dieselPrice: null,
+    cars: [],
+    ...overrides,
   });

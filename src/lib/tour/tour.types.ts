@@ -17,7 +17,7 @@ export const tourSummarySchema = tourSchema.extend({
 
 export type TourSummary = z.output<typeof tourSummarySchema>;
 
-const tourStopSchema = z.object({
+export const tourStopSchema = z.object({
   id: z.string(),
   title: z.string(),
   date: z.string(),

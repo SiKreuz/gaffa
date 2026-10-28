@@ -1,3 +1,4 @@
+import { faker } from "@faker-js/faker";
 import { describe, expect, test } from "vitest";
 
 import { gigOverview, openItems } from "./gig";
@@ -6,7 +7,7 @@ const today = "2026-10-27";
 
 const settled = {
   basics: { date: "2026-11-01" },
-  venue: { name: "Club" },
+  venue: { name: faker.company.name() },
   tech: { riderSent: true, backline: [{ provider: "wir" as const }] },
   deal: { invoiceStatus: "offen" as const, dealType: "festgage" as const },
 };
@@ -81,10 +82,10 @@ describe("openItems", () => {
 });
 
 describe("gigOverview", () => {
-  const played = { id: "played", date: "2026-10-20", status: "gespielt" as const };
-  const cancelled = { id: "cancelled", date: "2026-10-27", status: "abgesagt" as const };
-  const option = { id: "option", date: "2026-11-02", status: "option" as const };
-  const confirmed = { id: "confirmed", date: "2026-11-05", status: "bestaetigt" as const };
+  const played = { id: faker.string.uuid(), date: "2026-10-20", status: "gespielt" as const };
+  const cancelled = { id: faker.string.uuid(), date: "2026-10-27", status: "abgesagt" as const };
+  const option = { id: faker.string.uuid(), date: "2026-11-02", status: "option" as const };
+  const confirmed = { id: faker.string.uuid(), date: "2026-11-05", status: "bestaetigt" as const };
   const gigs = [played, cancelled, option, confirmed];
 
   test.for([
@@ -110,7 +111,7 @@ describe("gigOverview", () => {
   });
 
   test("lists past gigs newest first", () => {
-    const older = { id: "older", date: "2026-09-01", status: "gespielt" as const };
+    const older = { id: faker.string.uuid(), date: "2026-09-01", status: "gespielt" as const };
 
     const overview = gigOverview([older, played], null, today);
 

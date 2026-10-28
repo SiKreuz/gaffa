@@ -1,19 +1,8 @@
 import { describe, expect, test } from "vitest";
 
-import { dealFields, estimate } from "./deal";
-import type { DealTerms } from "./deal";
+import { buildDealTerms as terms } from "#lib/testing/inputs.js";
 
-const terms = (overrides: Partial<DealTerms> = {}): DealTerms => ({
-  dealType: "festgage",
-  fee: null,
-  doorPercent: null,
-  costs: null,
-  rent: null,
-  ticketPresale: null,
-  ticketDoor: null,
-  expectedAttendance: null,
-  ...overrides,
-});
+import { dealFields, estimate } from "./deal";
 
 describe("estimate", () => {
   test("pays the fixed fee", () => {
