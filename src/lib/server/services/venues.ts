@@ -1,6 +1,7 @@
 import { gigStatuses, keyOf } from "#lib/labels.js";
+import { byName, compareText } from "#lib/sort.js";
 
-import { transaction } from "../db";
+import { newId, transaction } from "../db";
 import type { Db, Reader } from "../db";
 
 export type VenueInput = {
@@ -14,11 +15,9 @@ export type VenueInput = {
   notes: string;
 };
 
-const byText = (a: string, b: string) => a.localeCompare(b, "de", { sensitivity: "base" });
-
 export function createVenue(db: Db, input: VenueInput): Promise<string> {
   return transaction(db, async (tx) => {
-    const id = Bun.randomUUIDv7();
+    const id = newId();
     await tx.orm.Venue.create({ id, ...input });
     return id;
   });
@@ -26,7 +25,7 @@ export function createVenue(db: Db, input: VenueInput): Promise<string> {
 
 export async function findOrCreateVenue(db: Db, name: string): Promise<string> {
   const venues = await db.orm.Venue.select("id", "name").all();
-  const existing = venues.find((venue) => byText(venue.name, name) === 0);
+  const existing = venues.find((venue) => compareText(venue.name, name) === 0);
   if (existing) return existing.id;
   return createVenue(db, {
     name,
@@ -58,7 +57,7 @@ export async function deleteVenue(db: Db, id: string) {
 
 export async function listVenues(db: Reader) {
   const venues = await db.orm.Venue.select("id", "name", "city", "capacity").all();
-  return venues.toSorted((a, b) => byText(a.name, b.name));
+  return venues.toSorted(byName);
 }
 
 export async function getVenue(db: Reader, id: string) {

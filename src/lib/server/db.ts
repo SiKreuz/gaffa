@@ -19,6 +19,17 @@ export type Db = ReturnType<typeof createDb>;
 export type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 export type Reader = Pick<Db, "orm">;
 
+export function newId(): string {
+  return Bun.randomUUIDv7();
+}
+
+export function positioned<Parent extends object, R extends object>(
+  parent: Parent,
+  rows: readonly R[],
+): (Parent & R & { id: string; position: number })[] {
+  return rows.map((row, position) => ({ id: newId(), ...parent, position, ...row }));
+}
+
 // Each Prisma transaction opens its own connection, so overlapping writes fail with SQLITE_BUSY.
 const pendingWrites = new WeakMap<Db, Promise<unknown>>();
 

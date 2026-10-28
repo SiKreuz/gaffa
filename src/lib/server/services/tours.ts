@@ -1,14 +1,15 @@
 import { fuelTypes, gigStatuses, keyOf } from "#lib/labels.js";
+import { compareText } from "#lib/sort.js";
 import { orderStops } from "#lib/tour.js";
 
-import { transaction } from "../db";
+import { newId, transaction } from "../db";
 import type { Db, Reader } from "../db";
 
 export type TourInput = { name: string };
 
 export function createTour(db: Db, input: TourInput): Promise<string> {
   return transaction(db, async (tx) => {
-    const id = Bun.randomUUIDv7();
+    const id = newId();
     await tx.orm.Tour.create({ id, ...input });
     return id;
   });
@@ -37,7 +38,7 @@ export async function listTours(db: Reader) {
       };
     })
     .toSorted((a, b) => {
-      if (a.start === b.start) return a.name.localeCompare(b.name, "de");
+      if (a.start === b.start) return compareText(a.name, b.name);
       if (a.start === null) return 1;
       if (b.start === null) return -1;
       return a.start.localeCompare(b.start);

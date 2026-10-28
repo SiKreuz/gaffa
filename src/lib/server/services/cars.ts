@@ -1,7 +1,8 @@
 import { fuelTypes, keyOf } from "#lib/labels.js";
 import type { FuelType } from "#lib/labels.js";
+import { byName } from "#lib/sort.js";
 
-import { transaction } from "../db";
+import { newId, transaction } from "../db";
 import type { Db, Reader } from "../db";
 
 export type CarInput = {
@@ -14,7 +15,7 @@ export type CarInput = {
 
 export function createCar(db: Db, input: CarInput): Promise<string> {
   return transaction(db, async (tx) => {
-    const id = Bun.randomUUIDv7();
+    const id = newId();
     await tx.orm.Car.create({ id, ...input });
     return id;
   });
@@ -37,9 +38,7 @@ export async function listCars(db: Reader) {
     "seats",
     "standard",
   ).all();
-  return cars
-    .map((car) => ({ ...car, fuel: keyOf(fuelTypes, car.fuel) }))
-    .toSorted((a, b) => a.name.localeCompare(b.name, "de", { sensitivity: "base" }));
+  return cars.map((car) => ({ ...car, fuel: keyOf(fuelTypes, car.fuel) })).toSorted(byName);
 }
 
 export type CarSummary = Awaited<ReturnType<typeof listCars>>[number];

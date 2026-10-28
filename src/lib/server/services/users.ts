@@ -1,7 +1,8 @@
 import { keyOf, roles } from "#lib/labels.js";
 import type { Role } from "#lib/labels.js";
+import { byName } from "#lib/sort.js";
 
-import { transaction } from "../db";
+import { newId, transaction } from "../db";
 import type { Db, Reader } from "../db";
 
 export type UserClaims = { sub: string; email: string; name: string };
@@ -26,7 +27,7 @@ export function upsertUserFromClaims(db: Db, { sub, email, name }: UserClaims, a
       });
       return existing;
     }
-    const id = Bun.randomUUIDv7();
+    const id = newId();
     await tx.orm.User.create({ id, subject: sub, email, name, ...promote });
     return { id, active: 1 };
   });
@@ -43,9 +44,7 @@ export async function getUser(db: Reader, id: string) {
 
 export async function listUsers(db: Reader) {
   const users = await db.orm.User.select(...fields).all();
-  return users
-    .map((user) => ({ ...user, role: keyOf(roles, user.role) }))
-    .toSorted((a, b) => a.name.localeCompare(b.name, "de", { sensitivity: "base" }));
+  return users.map((user) => ({ ...user, role: keyOf(roles, user.role) })).toSorted(byName);
 }
 
 function refuseSelf(actorId: string, id: string) {

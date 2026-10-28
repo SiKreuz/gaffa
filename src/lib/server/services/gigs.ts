@@ -9,9 +9,10 @@ import {
   keyOf,
   timetableKinds,
 } from "#lib/labels.js";
+import { byName, byPosition, compareText } from "#lib/sort.js";
 import { legOf } from "#lib/tour.js";
 
-import { transaction } from "../db";
+import { newId, positioned, transaction } from "../db";
 import type { Db, Reader, Tx } from "../db";
 import type {
   GigBasics,
@@ -40,27 +41,19 @@ export const defaultBackline: BacklineRow[] = ["Drumset", "PA"].map((name) => ({
   note: "",
 }));
 
-const byPosition = (a: { position: number }, b: { position: number }) => a.position - b.position;
-
 async function replaceTimetable(tx: Tx, gigId: string, rows: TimetableRow[]) {
   await tx.orm.TimetableEntry.where({ gigId }).deleteAll();
-  await tx.orm.TimetableEntry.createAndCount(
-    rows.map((row, position) => ({ id: Bun.randomUUIDv7(), gigId, position, ...row })),
-  );
+  await tx.orm.TimetableEntry.createAndCount(positioned({ gigId }, rows));
 }
 
 async function replaceBackline(tx: Tx, gigId: string, rows: BacklineRow[]) {
   await tx.orm.BacklineItem.where({ gigId }).deleteAll();
-  await tx.orm.BacklineItem.createAndCount(
-    rows.map((row, position) => ({ id: Bun.randomUUIDv7(), gigId, position, ...row })),
-  );
+  await tx.orm.BacklineItem.createAndCount(positioned({ gigId }, rows));
 }
 
 async function replacePresaleLinks(tx: Tx, gigId: string, rows: PresaleLinkRow[]) {
   await tx.orm.PresaleLink.where({ gigId }).deleteAll();
-  await tx.orm.PresaleLink.createAndCount(
-    rows.map((row, position) => ({ id: Bun.randomUUIDv7(), gigId, position, ...row })),
-  );
+  await tx.orm.PresaleLink.createAndCount(positioned({ gigId }, rows));
 }
 
 async function replaceCars(tx: Tx, gigId: string, carIds: string[]) {
@@ -70,7 +63,7 @@ async function replaceCars(tx: Tx, gigId: string, carIds: string[]) {
 
 export function createGig(db: Db, gig: NewGig): Promise<string> {
   return transaction(db, async (tx) => {
-    const id = Bun.randomUUIDv7();
+    const id = newId();
     await tx.orm.Gig.create({ id, ...gig });
     await replaceTimetable(tx, id, defaultTimetable);
     await replaceBackline(tx, id, defaultBackline);
@@ -120,9 +113,7 @@ export async function updateTimetable(db: Db, id: string, rows: TimetableRow[]) 
 export async function updateSupportActs(db: Db, gigId: string, rows: SupportActRow[]) {
   await transaction(db, async (tx) => {
     await tx.orm.SupportAct.where({ gigId }).deleteAll();
-    await tx.orm.SupportAct.createAndCount(
-      rows.map((row, position) => ({ id: Bun.randomUUIDv7(), gigId, position, ...row })),
-    );
+    await tx.orm.SupportAct.createAndCount(positioned({ gigId }, rows));
   });
 }
 
@@ -173,8 +164,8 @@ export async function getGig(db: Reader, id: string) {
     accommodationType: keyOf(accommodationTypes, gig.accommodationType),
     cars: gig.cars
       .map((link) => ({ ...link.car, fuel: keyOf(fuelTypes, link.car.fuel) }))
-      .toSorted((a, b) => a.name.localeCompare(b.name, "de")),
-    contacts: gig.contacts.toSorted((a, b) => a.contact.name.localeCompare(b.contact.name, "de")),
+      .toSorted(byName),
+    contacts: gig.contacts.toSorted((a, b) => compareText(a.contact.name, b.contact.name)),
     timetable: gig.timetable
       .toSorted(byPosition)
       .map((entry) => ({ ...entry, kind: keyOf(timetableKinds, entry.kind) })),
@@ -225,7 +216,7 @@ export async function listGigs(db: Reader) {
       showTime: timetable.find((entry) => entry.kind === "show")?.start ?? "",
       hasSetlist: setlist.length > 0,
     }))
-    .toSorted((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title, "de"));
+    .toSorted((a, b) => a.date.localeCompare(b.date) || compareText(a.title, b.title));
 }
 
 export type GigSummary = Awaited<ReturnType<typeof listGigs>>[number];

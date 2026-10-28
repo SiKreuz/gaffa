@@ -1,0 +1,23 @@
+import { describe, expect, test } from "vitest";
+
+import { newId, positioned } from "./db";
+
+const uuidV7 = /^[\da-f]{8}-[\da-f]{4}-7[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/u;
+
+describe("db helpers", () => {
+  test("creates UUIDv7 ids", () => {
+    const id = newId();
+
+    expect(id).toMatch(uuidV7);
+  });
+
+  test("numbers rows by their order and links them to the parent", () => {
+    const rows = positioned({ gigId: "gig-1" }, [{ name: "Drumset" }, { name: "PA" }]);
+
+    expect(rows).toMatchObject([
+      { gigId: "gig-1", position: 0, name: "Drumset" },
+      { gigId: "gig-1", position: 1, name: "PA" },
+    ]);
+    expect(rows.every((row) => uuidV7.test(row.id))).toBe(true);
+  });
+});

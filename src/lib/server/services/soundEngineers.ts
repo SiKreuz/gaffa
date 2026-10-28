@@ -1,11 +1,13 @@
-import { transaction } from "../db";
+import { byName } from "#lib/sort.js";
+
+import { newId, transaction } from "../db";
 import type { Db, Reader } from "../db";
 
 export type SoundEngineerInput = { name: string; phone: string; email: string };
 
 export function createSoundEngineer(db: Db, input: SoundEngineerInput): Promise<string> {
   return transaction(db, async (tx) => {
-    const id = Bun.randomUUIDv7();
+    const id = newId();
     await tx.orm.SoundEngineer.create({ id, ...input });
     return id;
   });
@@ -23,7 +25,7 @@ export async function listSoundEngineers(db: Reader) {
   const engineers = await db.orm.SoundEngineer.where({ active: 1 })
     .select("id", "name", "phone", "email")
     .all();
-  return engineers.toSorted((a, b) => a.name.localeCompare(b.name, "de", { sensitivity: "base" }));
+  return engineers.toSorted(byName);
 }
 
 export type SoundEngineerSummary = Awaited<ReturnType<typeof listSoundEngineers>>[number];
