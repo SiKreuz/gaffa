@@ -1,23 +1,15 @@
 import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
-import { test } from "#lib/server/testing.js";
+import { buildCarInput, test } from "#lib/server/testing.js";
 
-import type { CarInput } from "../car.schema";
 import { createCar, deleteCar, listCars, updateCar } from "./car.service";
-
-const bus: CarInput = {
-  name: "Bandbus",
-  consumption: 11,
-  fuel: "diesel",
-  seats: 8,
-  standard: true,
-};
 
 describe("cars", () => {
   test("lists cars by name as DTOs", async ({ db }) => {
+    const bus = buildCarInput({ name: "Bandbus" });
     const id = await createCar(db, bus);
-    const small = { ...bus, name: "auto von Max", seats: null, standard: false };
+    const small = buildCarInput({ name: "auto von Max", seats: null });
     const smallId = await createCar(db, small);
 
     const cars = await listCars(db);
@@ -29,22 +21,22 @@ describe("cars", () => {
   });
 
   test("updates and deletes a car", async ({ db }) => {
-    const id = await createCar(db, bus);
+    const id = await createCar(db, buildCarInput());
+    const changed = buildCarInput();
 
-    await updateCar(db, id, { ...bus, consumption: 12, fuel: "benzin", standard: false });
+    await updateCar(db, id, changed);
     const updated = await listCars(db);
     await deleteCar(db, id);
     const remaining = await listCars(db);
 
-    expect(updated).toStrictEqual([
-      { id, ...bus, consumption: 12, fuel: "benzin", standard: false },
-    ]);
+    expect(updated).toStrictEqual([{ id, ...changed }]);
     expect(remaining).toStrictEqual([]);
   });
 });
 
 describe("cars with unknown ids", () => {
   test("reports whether the car exists", async ({ db }) => {
+    const bus = buildCarInput();
     const id = await createCar(db, bus);
     const unknown = faker.string.uuid();
 

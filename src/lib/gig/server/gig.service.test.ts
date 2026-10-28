@@ -1,7 +1,7 @@
 import { faker } from "@faker-js/faker";
 import { assert, describe, expect } from "vitest";
 
-import { buildGigBasicsInput, test } from "#lib/server/testing.js";
+import { buildGigBasicsInput, buildSongInput, buildTourInput, test } from "#lib/server/testing.js";
 import { createSong, updateSetlist } from "#lib/song/server/song.service.js";
 import { createTour } from "#lib/tour/server/tour.service.js";
 import { deleteVenue } from "#lib/venue/server/venue.service.js";
@@ -100,8 +100,9 @@ describe("gig service", () => {
     insertGig,
     insertVenue,
   }) => {
-    const tour = await createTour(db, { name: "Herbsttour" });
-    const venue = await insertVenue({ name: "Ampere", city: "München" });
+    const tourInput = buildTourInput();
+    const tour = await createTour(db, tourInput);
+    const venue = await insertVenue();
     const first = await insertGig({ date: "2026-11-01", venueId: venue.id });
     const second = await insertGig({ date: "2026-11-02" });
     const { id: firstId, ...firstBasics } = first;
@@ -110,13 +111,13 @@ describe("gig service", () => {
     await updateBasics(db, secondId, buildGigBasicsInput({ ...secondBasics, tourId: tour }));
 
     expect((await getGig(db, first.id))?.tourLeg).toStrictEqual({
-      tour: { id: tour, name: "Herbsttour" },
+      tour: { id: tour, ...tourInput },
       from: null,
       returnsHome: false,
     });
     expect((await getGig(db, second.id))?.tourLeg).toStrictEqual({
-      tour: { id: tour, name: "Herbsttour" },
-      from: { id: first.id, title: first.title, venue: { name: "Ampere", city: "München" } },
+      tour: { id: tour, ...tourInput },
+      from: { id: first.id, title: first.title, venue: { name: venue.name, city: venue.city } },
       returnsHome: true,
     });
     expect((await insertGig().then(({ id }) => getGig(db, id)))?.tourLeg).toBeNull();
@@ -154,7 +155,7 @@ describe("gig service", () => {
   test("replaces the timetable in the given order", async ({ db, insertGig }) => {
     const { id } = await insertGig();
     const entries = [
-      { kind: "abfahrt", start: "14:00", end: "", label: "Proberaum", fixed: false },
+      { kind: "abfahrt", start: "14:00", end: "", label: faker.location.street(), fixed: false },
       { kind: "getin", start: "17:00", end: "", label: "", fixed: true },
     ] as const;
 
@@ -176,8 +177,20 @@ describe("gig service", () => {
   test("replaces the lineup", async ({ db, insertGig }) => {
     const { id } = await insertGig();
     const acts = [
-      { name: "Vorband", link: "", contact: "", stageTime: "20:00", sharesBackline: true },
-      { name: "Opener", link: "", contact: "", stageTime: "19:00", sharesBackline: false },
+      {
+        name: faker.music.artist(),
+        link: faker.internet.url(),
+        contact: faker.person.fullName(),
+        stageTime: "20:00",
+        sharesBackline: true,
+      },
+      {
+        name: faker.music.artist(),
+        link: "",
+        contact: "",
+        stageTime: "19:00",
+        sharesBackline: false,
+      },
     ];
 
     await updateLineup(db, id, acts);
@@ -190,11 +203,12 @@ describe("gig service", () => {
   test("links and unlinks contacts", async ({ db, insertGig, insertContact }) => {
     const { id } = await insertGig();
     const contact = await insertContact();
-    await linkContact(db, id, { contactId: contact.id, role: "Veranstalter" });
-    await linkContact(db, id, { contactId: contact.id, role: "Technik" });
+    const role = faker.person.jobTitle();
+    await linkContact(db, id, { contactId: contact.id, role: faker.person.jobTitle() });
+    await linkContact(db, id, { contactId: contact.id, role });
 
     expect((await getGig(db, id))?.contacts).toMatchObject([
-      { role: "Technik", contact: { name: contact.name } },
+      { role, contact: { name: contact.name } },
     ]);
     await unlinkContact(db, id, contact.id);
     expect((await getGig(db, id))?.contacts).toStrictEqual([]);
@@ -204,7 +218,8 @@ describe("gig service", () => {
     const { id } = await insertGig();
     const zoe = await insertContact({ name: "zoe" });
     const anna = await insertContact({ name: "Anna" });
-    await linkContact(db, id, { contactId: zoe.id, role: "Technik" });
+    const role = faker.person.jobTitle();
+    await linkContact(db, id, { contactId: zoe.id, role });
     await linkContact(db, id, { contactId: anna.id, role: "" });
     const summary = ({ id: contactId, name, company, phone, email }: typeof zoe) => ({
       id: contactId,
@@ -218,7 +233,7 @@ describe("gig service", () => {
 
     expect(gig?.contacts).toStrictEqual([
       { role: "", contact: summary(anna) },
-      { role: "Technik", contact: summary(zoe) },
+      { role, contact: summary(zoe) },
     ]);
   });
 
@@ -254,7 +269,7 @@ describe("gig service", () => {
   test("marks gigs with a setlist in the overview", async ({ db, insertGig }) => {
     const { id } = await insertGig();
     expect((await listGigs(db))[0]?.hasSetlist).toBe(false);
-    const songId = await createSong(db, { title: "Hit", durationSec: 200, notes: "" });
+    const songId = await createSong(db, buildSongInput());
 
     await updateSetlist(db, id, { songs: [{ songId }] });
     const [gig] = await listGigs(db);

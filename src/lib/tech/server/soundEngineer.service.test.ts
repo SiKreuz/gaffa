@@ -1,7 +1,7 @@
 import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
-import { test } from "#lib/server/testing.js";
+import { buildSoundEngineerInput, test } from "#lib/server/testing.js";
 
 import {
   archiveSoundEngineer,
@@ -10,26 +10,25 @@ import {
   updateSoundEngineer,
 } from "./soundEngineer.service";
 
-const kim = { name: "Kim", phone: "0171 123456", email: "kim@example.com" };
-
 describe("sound engineers", () => {
   test("creates, lists by name and updates sound engineers", async ({ db }) => {
+    const kim = buildSoundEngineerInput({ name: "Kim" });
     const id = await createSoundEngineer(db, kim);
-    await createSoundEngineer(db, { name: "alex", phone: "", email: "" });
+    await createSoundEngineer(db, buildSoundEngineerInput({ name: "alex" }));
     expect((await listSoundEngineers(db)).map((engineer) => engineer.name)).toStrictEqual([
       "alex",
       "Kim",
     ]);
-    await updateSoundEngineer(db, id, { ...kim, phone: "0172 999" });
+    const changed = buildSoundEngineerInput();
+    await updateSoundEngineer(db, id, changed);
     expect((await listSoundEngineers(db)).find((engineer) => engineer.id === id)).toStrictEqual({
       id,
-      ...kim,
-      phone: "0172 999",
+      ...changed,
     });
   });
 
   test("hides archived sound engineers from the list", async ({ db }) => {
-    const id = await createSoundEngineer(db, kim);
+    const id = await createSoundEngineer(db, buildSoundEngineerInput());
     await archiveSoundEngineer(db, id);
     expect(await listSoundEngineers(db)).toStrictEqual([]);
   });
@@ -37,6 +36,7 @@ describe("sound engineers", () => {
 
 describe("sound engineers with unknown ids", () => {
   test("reports whether the sound engineer exists", async ({ db }) => {
+    const kim = buildSoundEngineerInput();
     const id = await createSoundEngineer(db, kim);
     const unknown = faker.string.uuid();
 

@@ -1,7 +1,13 @@
+import { faker } from "@faker-js/faker";
 import { describe, expect, vi } from "vitest";
 
 import { getGig, updateBasics } from "#lib/gig/server/gig.service.js";
-import { buildGigBasicsInput, test } from "#lib/server/testing.js";
+import {
+  buildGigBasicsInput,
+  buildSettingsInput,
+  buildTourInput,
+  test,
+} from "#lib/server/testing.js";
 import { getHome, updateSettings } from "#lib/settings/server/settings.service.js";
 import { createTour } from "#lib/tour/server/tour.service.js";
 import { getVenueLocation } from "#lib/venue/server/venue.service.js";
@@ -9,12 +15,8 @@ import { getVenueLocation } from "#lib/venue/server/venue.service.js";
 import { routeToGig, routeTour } from "./routing.service";
 import type { RoutingConfig } from "./routing.service";
 
-const settings = {
-  homeAddress: "Proberaum, München",
-  bandSize: 4,
-  petrolPrice: 1.8,
-  dieselPrice: 1.7,
-};
+const settings = buildSettingsInput();
+const placeOf = (venue: { address: string; city: string }) => `${venue.address}, ${venue.city}`;
 
 function fakeServices(places: Record<string, [number, number] | undefined>) {
   const calls: string[] = [];
@@ -42,11 +44,11 @@ describe("routeToGig", () => {
     insertVenue,
   }) => {
     await updateSettings(db, settings);
-    const venue = await insertVenue({ address: "Hauptstr. 1", city: "Augsburg" });
+    const venue = await insertVenue();
     const { id } = await insertGig({ venueId: venue.id });
     const { config, calls } = fakeServices({
-      "Proberaum, München": [48.1, 11.5],
-      "Hauptstr. 1, Augsburg": [48.3, 10.9],
+      [settings.homeAddress]: [48.1, 11.5],
+      [placeOf(venue)]: [48.3, 10.9],
     });
 
     expect(await routeToGig(db, config, id)).toStrictEqual({
@@ -76,9 +78,9 @@ describe("routeToGig", () => {
 
   test("reports unknown addresses", async ({ db, insertGig, insertVenue }) => {
     await updateSettings(db, settings);
-    const venue = await insertVenue({ address: "Nirgendwo", city: "" });
+    const venue = await insertVenue();
     const { id } = await insertGig({ venueId: venue.id });
-    const { config } = fakeServices({ "Proberaum, München": [48.1, 11.5] });
+    const { config } = fakeServices({ [settings.homeAddress]: [48.1, 11.5] });
     expect(await routeToGig(db, config, id)).toStrictEqual({
       ok: false,
       message: "Die Adresse der Venue wurde nicht gefunden.",
@@ -87,7 +89,7 @@ describe("routeToGig", () => {
 
   test("treats unexpected responses as not found", async ({ db, insertGig, insertVenue }) => {
     await updateSettings(db, settings);
-    const venue = await insertVenue({ address: "Hauptstr. 1", city: "Augsburg" });
+    const venue = await insertVenue();
     const { id } = await insertGig({ venueId: venue.id });
     const { config } = fakeServices({});
     const fetch = vi.fn<() => Promise<Response>>(() =>
@@ -103,9 +105,9 @@ describe("routeToGig", () => {
     insertVenue,
   }) => {
     await updateSettings(db, settings);
-    const tour = await createTour(db, { name: "Herbsttour" });
-    const augsburg = await insertVenue({ address: "Hauptstr. 1", city: "Augsburg" });
-    const ulm = await insertVenue({ address: "Donauweg 2", city: "Ulm" });
+    const tour = await createTour(db, buildTourInput());
+    const augsburg = await insertVenue();
+    const ulm = await insertVenue();
     const stops: string[] = [];
     for (const [date, venue] of [
       ["2026-11-01", augsburg],
@@ -116,9 +118,9 @@ describe("routeToGig", () => {
       stops.push(id);
     }
     const { config, calls } = fakeServices({
-      "Proberaum, München": [48.1, 11.5],
-      "Hauptstr. 1, Augsburg": [48.3, 10.9],
-      "Donauweg 2, Ulm": [48.4, 10],
+      [settings.homeAddress]: [48.1, 11.5],
+      [placeOf(augsburg)]: [48.3, 10.9],
+      [placeOf(ulm)]: [48.4, 10],
     });
 
     expect(await routeTour(db, config, tour)).toStrictEqual({ ok: true });
@@ -134,7 +136,7 @@ describe("routeToGig", () => {
 
   test("needs a venue at the previous tour stop", async ({ db, insertGig, insertVenue }) => {
     await updateSettings(db, settings);
-    const tour = await createTour(db, { name: "Herbsttour" });
+    const tour = await createTour(db, buildTourInput());
     const venue = await insertVenue();
     const first = await insertGig({ date: "2026-11-01" });
     const second = await insertGig({ date: "2026-11-02", venueId: venue.id });
@@ -154,7 +156,7 @@ describe("routeToGig", () => {
   test("returns undefined for an unknown tour", async ({ db }) => {
     const { config, calls } = fakeServices({});
 
-    const result = await routeTour(db, config, "0199f3a4-5b6c-7d8e-9f01-23456789abcd");
+    const result = await routeTour(db, config, faker.string.uuid());
 
     expect(result).toBeUndefined();
     expect(calls).toStrictEqual([]);

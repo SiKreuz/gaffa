@@ -1,9 +1,8 @@
 import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
-import { test } from "#lib/server/testing.js";
+import { buildSongInput, test } from "#lib/server/testing.js";
 
-import type { SongInput } from "../song.schema";
 import {
   createSong,
   deleteSong,
@@ -13,13 +12,11 @@ import {
   updateSong,
 } from "./song.service";
 
-const intro: SongInput = { title: "Intro", durationSec: 90, notes: "" };
-const hit: SongInput = { title: "Hit", durationSec: 240, notes: "" };
-
 describe("songs", () => {
   test("lists songs by title as DTOs", async ({ db }) => {
+    const intro = buildSongInput({ title: "Intro" });
     const id = await createSong(db, intro);
-    const encore = { title: "ausklang", durationSec: 240, notes: "Zugabe" };
+    const encore = buildSongInput({ title: "ausklang" });
     const encoreId = await createSong(db, encore);
 
     const songs = await listSongs(db);
@@ -31,19 +28,22 @@ describe("songs", () => {
   });
 
   test("updates and deletes a song", async ({ db }) => {
-    const id = await createSong(db, intro);
+    const id = await createSong(db, buildSongInput());
+    const changed = buildSongInput();
 
-    await updateSong(db, id, { ...intro, durationSec: 120 });
+    await updateSong(db, id, changed);
     const updated = await listSongs(db);
     await deleteSong(db, id);
     const remaining = await listSongs(db);
 
-    expect(updated).toStrictEqual([{ id, ...intro, durationSec: 120 }]);
+    expect(updated).toStrictEqual([{ id, ...changed }]);
     expect(remaining).toStrictEqual([]);
   });
 
   test("replaces the setlist in order", async ({ db, insertGig }) => {
     const { id } = await insertGig();
+    const intro = buildSongInput();
+    const hit = buildSongInput();
     const first = await createSong(db, intro);
     const second = await createSong(db, hit);
     await updateSetlist(db, id, {
@@ -61,6 +61,8 @@ describe("songs", () => {
 
   test("drops deleted songs from the setlist", async ({ db, insertGig }) => {
     const { id } = await insertGig();
+    const intro = buildSongInput();
+    const hit = buildSongInput();
     const first = await createSong(db, intro);
     const second = await createSong(db, hit);
     await updateSetlist(db, id, { songs: [{ songId: first }, { songId: second }] });
@@ -75,7 +77,7 @@ describe("songs", () => {
 
   test("clears the setlist", async ({ db, insertGig }) => {
     const { id } = await insertGig();
-    await updateSetlist(db, id, { songs: [{ songId: await createSong(db, intro) }] });
+    await updateSetlist(db, id, { songs: [{ songId: await createSong(db, buildSongInput()) }] });
 
     await updateSetlist(db, id, { songs: [] });
     const setlist = await getSetlist(db, id);
@@ -86,8 +88,9 @@ describe("songs", () => {
 
 describe("songs with unknown ids", () => {
   test("reports whether the song exists", async ({ db }) => {
-    const id = await createSong(db, intro);
+    const id = await createSong(db, buildSongInput());
     const unknown = faker.string.uuid();
+    const hit = buildSongInput();
 
     const found = [await updateSong(db, id, hit), await updateSong(db, unknown, hit)];
 

@@ -7,7 +7,7 @@ import { deleteContact, getContact, listContacts, updateContact } from "./contac
 
 describe("contacts", () => {
   test("returns a contact as a DTO", async ({ db, insertContact }) => {
-    const { id, ...input } = await insertContact({ notes: "Ruft abends zurück" });
+    const { id, ...input } = await insertContact();
 
     const contact = await getContact(db, id);
 

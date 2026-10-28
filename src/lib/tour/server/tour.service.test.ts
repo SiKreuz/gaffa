@@ -2,8 +2,13 @@ import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
 import { getGig, updateBasics } from "#lib/gig/server/gig.service.js";
-import { buildGigBasicsInput, test } from "#lib/server/testing.js";
-import type { CarInput } from "#lib/travel/car.schema.js";
+import {
+  buildCarInput,
+  buildGigBasicsInput,
+  buildTourInput,
+  buildTravelInput,
+  test,
+} from "#lib/server/testing.js";
 import { createCar } from "#lib/travel/server/car.service.js";
 import { updateTravel } from "#lib/travel/server/travel.service.js";
 
@@ -11,8 +16,10 @@ import { createTour, deleteTour, getTour, listTours, updateTour } from "./tour.s
 
 describe("tours", () => {
   test("lists tours with their dates and number of gigs", async ({ db, insertGig }) => {
-    const autumn = await createTour(db, { name: "Herbsttour" });
-    const empty = await createTour(db, { name: "Frühjahr" });
+    const autumnInput = buildTourInput();
+    const emptyInput = buildTourInput();
+    const autumn = await createTour(db, autumnInput);
+    const empty = await createTour(db, emptyInput);
     for (const date of ["2026-11-03", "2026-11-01"]) {
       const { id } = await insertGig({ date });
       await updateBasics(db, id, buildGigBasicsInput({ date, tourId: autumn }));
@@ -21,8 +28,8 @@ describe("tours", () => {
     const tours = await listTours(db);
 
     expect(tours).toStrictEqual([
-      { id: autumn, name: "Herbsttour", gigCount: 2, start: "2026-11-01", end: "2026-11-03" },
-      { id: empty, name: "Frühjahr", gigCount: 0, start: null, end: null },
+      { id: autumn, ...autumnInput, gigCount: 2, start: "2026-11-01", end: "2026-11-03" },
+      { id: empty, ...emptyInput, gigCount: 0, start: null, end: null },
     ]);
   });
 
@@ -31,46 +38,32 @@ describe("tours", () => {
     insertGig,
     insertVenue,
   }) => {
-    const tour = await createTour(db, { name: "Herbsttour" });
-    const venue = await insertVenue({ name: "Ampere" });
+    const tourInput = buildTourInput();
+    const tour = await createTour(db, tourInput);
+    const venue = await insertVenue();
     const later = await insertGig({ date: "2026-11-03", status: "vertrag" });
     const earlier = await insertGig({ date: "2026-11-01", venueId: venue.id });
     const { id: laterId, ...laterBasics } = later;
     const { id: earlierId, ...earlierBasics } = earlier;
     await updateBasics(db, laterId, buildGigBasicsInput({ ...laterBasics, tourId: tour }));
     await updateBasics(db, earlierId, buildGigBasicsInput({ ...earlierBasics, tourId: tour }));
-    const car: CarInput = {
-      name: "Bandbus",
-      consumption: 11,
-      fuel: "diesel",
-      seats: 8,
-      standard: false,
-    };
+    const car = buildCarInput({ standard: false });
     const carId = await createCar(db, car);
-    const travel = {
-      distanceKm: 120,
-      durationMin: 90,
-      returnKm: 300,
-      returnMin: 200,
-      people: 4,
-      petrolPrice: 1.8,
-      dieselPrice: null,
-      tolls: 12.5,
-    };
-    await updateTravel(db, later.id, { ...travel, carIds: [carId] });
+    const travel = buildTravelInput({ dieselPrice: null, carIds: [carId] });
+    await updateTravel(db, later.id, travel);
 
     const detail = await getTour(db, tour);
 
     expect(detail).toStrictEqual({
       id: tour,
-      name: "Herbsttour",
+      ...tourInput,
       stops: [
         {
           id: earlier.id,
           title: earlier.title,
           date: "2026-11-01",
           status: "anfrage",
-          venue: { id: venue.id, name: "Ampere", city: venue.city, capacity: venue.capacity },
+          venue: { id: venue.id, name: venue.name, city: venue.city, capacity: venue.capacity },
           distanceKm: null,
           returnKm: null,
           tolls: null,
@@ -84,10 +77,10 @@ describe("tours", () => {
           date: "2026-11-03",
           status: "vertrag",
           venue: null,
-          distanceKm: 120,
-          returnKm: 300,
-          tolls: 12.5,
-          petrolPrice: 1.8,
+          distanceKm: travel.distanceKm,
+          returnKm: travel.returnKm,
+          tolls: travel.tolls,
+          petrolPrice: travel.petrolPrice,
           dieselPrice: null,
           cars: [{ id: carId, ...car }],
         },
@@ -96,22 +89,23 @@ describe("tours", () => {
   });
 
   test("returns undefined for an unknown tour", async ({ db }) => {
-    const detail = await getTour(db, "unbekannt");
+    const detail = await getTour(db, faker.string.uuid());
 
     expect(detail).toBeUndefined();
   });
 
   test("renames a tour", async ({ db }) => {
-    const tour = await createTour(db, { name: "Herbsttour" });
+    const tour = await createTour(db, buildTourInput());
+    const renamed = buildTourInput();
 
-    await updateTour(db, tour, { name: "Herbst 2026" });
+    await updateTour(db, tour, renamed);
     const detail = await getTour(db, tour);
 
-    expect(detail).toStrictEqual({ id: tour, name: "Herbst 2026", stops: [] });
+    expect(detail).toStrictEqual({ id: tour, ...renamed, stops: [] });
   });
 
   test("deletes a tour but keeps its gigs", async ({ db, insertGig }) => {
-    const tour = await createTour(db, { name: "Herbsttour" });
+    const tour = await createTour(db, buildTourInput());
     const { id, ...basics } = await insertGig();
     await updateBasics(db, id, buildGigBasicsInput({ ...basics, tourId: tour }));
 
@@ -127,13 +121,11 @@ describe("tours", () => {
 
 describe("tours with unknown ids", () => {
   test("reports whether the tour exists", async ({ db }) => {
-    const id = await createTour(db, { name: "Herbsttour" });
+    const id = await createTour(db, buildTourInput());
     const unknown = faker.string.uuid();
+    const renamed = buildTourInput();
 
-    const found = [
-      await updateTour(db, id, { name: "Wintertour" }),
-      await updateTour(db, unknown, { name: "Wintertour" }),
-    ];
+    const found = [await updateTour(db, id, renamed), await updateTour(db, unknown, renamed)];
 
     expect(found).toStrictEqual([true, false]);
   });

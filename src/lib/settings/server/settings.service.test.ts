@@ -1,16 +1,9 @@
+import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
-import { test } from "#lib/server/testing.js";
+import { buildSettingsInput, test } from "#lib/server/testing.js";
 
-import type { SettingsInput } from "../settings.schema";
 import { getHome, getSettings, setHomeLocation, updateSettings } from "./settings.service";
-
-const input: SettingsInput = {
-  homeAddress: "München",
-  bandSize: 5,
-  petrolPrice: 1.9,
-  dieselPrice: 1.7,
-};
 
 describe("settings", () => {
   test("starts with defaults", async ({ db }) => {
@@ -25,6 +18,8 @@ describe("settings", () => {
   });
 
   test("returns the saved settings as a DTO", async ({ db }) => {
+    const input = buildSettingsInput();
+
     await updateSettings(db, input);
     const settings = await getSettings(db);
 
@@ -32,22 +27,27 @@ describe("settings", () => {
   });
 
   test("keeps the home location while the address stays", async ({ db }) => {
+    const input = buildSettingsInput();
+    const lat = faker.location.latitude();
+    const lon = faker.location.longitude();
     await updateSettings(db, input);
-    await setHomeLocation(db, 48, 11);
+    await setHomeLocation(db, lat, lon);
 
-    await updateSettings(db, { ...input, bandSize: 4 });
+    await updateSettings(db, { ...input, bandSize: input.bandSize + 1 });
     const home = await getHome(db);
 
-    expect(home).toStrictEqual({ homeAddress: input.homeAddress, homeLat: 48, homeLon: 11 });
+    expect(home).toStrictEqual({ homeAddress: input.homeAddress, homeLat: lat, homeLon: lon });
   });
 
   test("forgets the home location when the address changes", async ({ db }) => {
+    const input = buildSettingsInput();
+    const moved = buildSettingsInput();
     await updateSettings(db, input);
-    await setHomeLocation(db, 48, 11);
+    await setHomeLocation(db, faker.location.latitude(), faker.location.longitude());
 
-    await updateSettings(db, { ...input, homeAddress: "Augsburg" });
+    await updateSettings(db, { ...input, homeAddress: moved.homeAddress });
     const home = await getHome(db);
 
-    expect(home).toStrictEqual({ homeAddress: "Augsburg", homeLat: null, homeLon: null });
+    expect(home).toStrictEqual({ homeAddress: moved.homeAddress, homeLat: null, homeLon: null });
   });
 });

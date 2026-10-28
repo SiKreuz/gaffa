@@ -15,20 +15,14 @@ import {
 
 describe("users", () => {
   test("creates a user on first login and updates it on the next", async ({ db }) => {
-    const { id } = await upsertUserFromClaims(db, {
-      sub: "pocket-1",
-      email: "max@example.com",
-      name: "Max",
-    });
-    const again = await upsertUserFromClaims(db, {
-      sub: "pocket-1",
-      email: "max@example.org",
-      name: "Max Mustermann",
-    });
+    const first = userClaims();
+    const { id } = await upsertUserFromClaims(db, first);
+    const { email, name } = userClaims();
+    const again = await upsertUserFromClaims(db, { sub: first.sub, email, name });
     const user = await getUser(db, id);
 
     expect(again.id).toBe(id);
-    expect(user).toMatchObject({ email: "max@example.org", name: "Max Mustermann" });
+    expect(user).toMatchObject({ email, name });
   });
 
   test("keeps users with different subjects apart", async ({ db }) => {

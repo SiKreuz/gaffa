@@ -8,9 +8,26 @@ import { test as base } from "vitest";
 
 import type { ContactInput } from "#lib/contact/contact.schema.js";
 import { createContact } from "#lib/contact/server/contact.service.js";
+import type { DealInput } from "#lib/deal/deal.schema.js";
 import type { GigBasicsInput } from "#lib/gig/gig.schema.js";
 import { createGig } from "#lib/gig/server/gig.service.js";
 import type { NewGig } from "#lib/gig/server/gig.service.js";
+import type { AccommodationInput, HospitalityInput } from "#lib/hospitality/hospitality.schema.js";
+import {
+  accommodationTypes,
+  backlineProviders,
+  dealTypes,
+  fuelTypes,
+  invoiceStatuses,
+  keys,
+} from "#lib/labels.js";
+import type { SettingsInput } from "#lib/settings/settings.schema.js";
+import type { SongInput } from "#lib/song/song.schema.js";
+import type { SoundEngineerInput } from "#lib/tech/soundEngineer.schema.js";
+import type { BacklineItemInput, TechInput } from "#lib/tech/tech.schema.js";
+import type { TourInput } from "#lib/tour/tour.schema.js";
+import type { CarInput } from "#lib/travel/car.schema.js";
+import type { TravelInput } from "#lib/travel/travel.schema.js";
 import { upsertUserFromClaims } from "#lib/user/server/user.service.js";
 import type { UserClaims } from "#lib/user/server/user.service.js";
 import { createVenue } from "#lib/venue/server/venue.service.js";
@@ -65,6 +82,121 @@ export const buildGigBasicsInput = (overrides: Partial<GigBasicsInput> = {}): Gi
   venueId: null,
   tourId: null,
   notes: "",
+  ...overrides,
+});
+
+export const buildTourInput = (overrides: Partial<TourInput> = {}): TourInput => ({
+  name: `${faker.location.city()} ${faker.date.future().getFullYear()}`,
+  ...overrides,
+});
+
+export const buildCarInput = (overrides: Partial<CarInput> = {}): CarInput => ({
+  name: faker.vehicle.model(),
+  consumption: faker.number.float({ min: 5, max: 12, fractionDigits: 1 }),
+  fuel: faker.helpers.arrayElement(keys(fuelTypes)),
+  seats: faker.number.int({ min: 2, max: 9 }),
+  standard: faker.datatype.boolean(),
+  ...overrides,
+});
+
+export const buildSettingsInput = (overrides: Partial<SettingsInput> = {}): SettingsInput => ({
+  homeAddress: `${faker.location.streetAddress()}, ${faker.location.city()}`,
+  bandSize: faker.number.int({ min: 2, max: 6 }),
+  petrolPrice: faker.number.float({ min: 1.5, max: 2.1, fractionDigits: 2 }),
+  dieselPrice: faker.number.float({ min: 1.4, max: 2, fractionDigits: 2 }),
+  ...overrides,
+});
+
+export const buildSoundEngineerInput = (
+  overrides: Partial<SoundEngineerInput> = {},
+): SoundEngineerInput => ({
+  name: faker.person.fullName(),
+  phone: faker.phone.number(),
+  email: faker.internet.email(),
+  ...overrides,
+});
+
+export const buildBacklineItemInput = (
+  overrides: Partial<BacklineItemInput> = {},
+): BacklineItemInput => ({
+  name: faker.music.genre(),
+  provider: faker.helpers.arrayElement(keys(backlineProviders)),
+  note: faker.lorem.words(),
+  ...overrides,
+});
+
+export const buildTechInput = (overrides: Partial<TechInput> = {}): TechInput => ({
+  soundEngineer: "",
+  riderSent: faker.datatype.boolean(),
+  stagePlotSent: faker.datatype.boolean(),
+  inputListSent: faker.datatype.boolean(),
+  techNotes: faker.lorem.sentence(),
+  backline: faker.helpers.multiple(() => buildBacklineItemInput(), { count: { min: 1, max: 3 } }),
+  ...overrides,
+});
+
+export const buildDealInput = (overrides: Partial<DealInput> = {}): DealInput => ({
+  dealType: faker.helpers.arrayElement(keys(dealTypes)),
+  fee: faker.number.int({ min: 100, max: 2000 }),
+  doorPercent: faker.number.int({ min: 50, max: 100 }),
+  costs: faker.number.int({ min: 0, max: 500 }),
+  rent: faker.number.int({ min: 0, max: 800 }),
+  deposit: faker.number.int({ min: 0, max: 300 }),
+  ticketPresale: faker.number.float({ min: 8, max: 25, fractionDigits: 2 }),
+  ticketDoor: faker.number.float({ min: 10, max: 30, fractionDigits: 2 }),
+  expectedAttendance: faker.number.int({ min: 20, max: 500 }),
+  invoiceStatus: faker.helpers.arrayElement(keys(invoiceStatuses)),
+  gemaReported: faker.datatype.boolean(),
+  dealNotes: faker.lorem.sentence(),
+  presaleLinks: faker.helpers.multiple(
+    () => ({ label: faker.company.name(), url: faker.internet.url() }),
+    { count: { min: 1, max: 3 } },
+  ),
+  ...overrides,
+});
+
+export const buildHospitalityInput = (
+  overrides: Partial<HospitalityInput> = {},
+): HospitalityInput => ({
+  catering: faker.datatype.boolean(),
+  drinks: faker.lorem.words(),
+  buyout: faker.number.int({ min: 5, max: 50 }),
+  hospitalityNotes: faker.lorem.sentence(),
+  ...overrides,
+});
+
+export const buildAccommodationInput = (
+  overrides: Partial<AccommodationInput> = {},
+): AccommodationInput => ({
+  accommodationType: faker.helpers.arrayElement(keys(accommodationTypes)),
+  accommodationName: faker.company.name(),
+  accommodationAddress: `${faker.location.streetAddress()}, ${faker.location.city()}`,
+  accommodationLink: faker.internet.url(),
+  beds: faker.number.int({ min: 1, max: 8 }),
+  checkIn: `${faker.number.int({ min: 12, max: 23 })}:00`,
+  breakfast: faker.datatype.boolean(),
+  accommodationPaid: faker.datatype.boolean(),
+  accommodationNotes: faker.lorem.sentence(),
+  ...overrides,
+});
+
+export const buildTravelInput = (overrides: Partial<TravelInput> = {}): TravelInput => ({
+  distanceKm: faker.number.int({ min: 10, max: 600 }),
+  durationMin: faker.number.int({ min: 15, max: 420 }),
+  returnKm: faker.number.int({ min: 10, max: 600 }),
+  returnMin: faker.number.int({ min: 15, max: 420 }),
+  people: faker.number.int({ min: 2, max: 8 }),
+  petrolPrice: faker.number.float({ min: 1.5, max: 2.1, fractionDigits: 2 }),
+  dieselPrice: faker.number.float({ min: 1.4, max: 2, fractionDigits: 2 }),
+  tolls: faker.number.float({ min: 0, max: 40, fractionDigits: 2 }),
+  carIds: [],
+  ...overrides,
+});
+
+export const buildSongInput = (overrides: Partial<SongInput> = {}): SongInput => ({
+  title: faker.music.songName(),
+  durationSec: faker.number.int({ min: 90, max: 420 }),
+  notes: faker.lorem.sentence(),
   ...overrides,
 });
 

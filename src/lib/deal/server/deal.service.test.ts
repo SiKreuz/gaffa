@@ -2,31 +2,11 @@ import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
 import { getGig } from "#lib/gig/server/gig.service.js";
-import { test } from "#lib/server/testing.js";
+import { buildDealInput, test } from "#lib/server/testing.js";
 
-import type { DealInput } from "../deal.schema";
 import { updateDeal } from "./deal.service";
 
 const anyId: unknown = expect.any(String);
-
-const rental: DealInput = {
-  dealType: "saalmiete",
-  fee: null,
-  doorPercent: null,
-  costs: 50,
-  rent: 400,
-  deposit: null,
-  ticketPresale: 15,
-  ticketDoor: 18,
-  expectedAttendance: 80,
-  invoiceStatus: "offen",
-  gemaReported: true,
-  dealNotes: "",
-  presaleLinks: [
-    { label: "Eventim", url: "https://example.com" },
-    { label: "", url: "https://tickets.example.org" },
-  ],
-};
 
 describe("deal service", () => {
   test("updates the deal with GEMA as a boolean and presale links in order", async ({
@@ -34,6 +14,7 @@ describe("deal service", () => {
     insertGig,
   }) => {
     const { id } = await insertGig();
+    const rental = buildDealInput({ gemaReported: true, fee: null, deposit: null });
 
     await updateDeal(db, id, rental);
     const gig = await getGig(db, id);
@@ -46,6 +27,7 @@ describe("deal service", () => {
 
   test("replaces the presale links and clears the GEMA flag", async ({ db, insertGig }) => {
     const { id } = await insertGig();
+    const rental = buildDealInput({ gemaReported: true });
     await updateDeal(db, id, rental);
     const update = {
       ...rental,
@@ -66,6 +48,7 @@ describe("deal service", () => {
 describe("deal service for unknown ids", () => {
   test("reports whether the gig exists", async ({ db, insertGig }) => {
     const { id } = await insertGig();
+    const rental = buildDealInput();
 
     const found = [
       await updateDeal(db, id, rental),

@@ -67,9 +67,12 @@ describe("venues", () => {
 
   test("keeps the cached location while the address stays", async ({ db, insertVenue }) => {
     const { id, ...input } = await insertVenue();
-    await setVenueLocation(db, id, 48, 11);
+    const lat = faker.location.latitude();
+    const lon = faker.location.longitude();
+    const notes = faker.lorem.sentence();
+    await setVenueLocation(db, id, lat, lon);
 
-    await updateVenue(db, id, { ...input, notes: "neu" });
+    await updateVenue(db, id, { ...input, notes });
     const location = await getVenueLocation(db, id);
     const venue = await getVenue(db, id);
 
@@ -78,15 +81,15 @@ describe("venues", () => {
       name: input.name,
       address: input.address,
       city: input.city,
-      lat: 48,
-      lon: 11,
+      lat,
+      lon,
     });
-    expect(venue?.notes).toBe("neu");
+    expect(venue?.notes).toBe(notes);
   });
 
   test("forgets the cached location when the address changes", async ({ db, insertVenue }) => {
     const { id } = await insertVenue();
-    await setVenueLocation(db, id, 48, 11);
+    await setVenueLocation(db, id, faker.location.latitude(), faker.location.longitude());
     const input = buildVenueInput();
 
     await updateVenue(db, id, input);
