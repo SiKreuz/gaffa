@@ -6,10 +6,10 @@
   import ListEditor from "#lib/components/ListEditor.svelte";
   import Select from "#lib/components/Select.svelte";
   import { formatMoney, formatNumber, parseNumber } from "#lib/format.js";
-  import { dealTypes, invoiceStatuses } from "#lib/labels.js";
+  import { dealTypes, invoiceStatuses, keyOf } from "#lib/labels.js";
   import type { DealType } from "#lib/labels.js";
 
-  import { estimate } from "../deal";
+  import { dealFields, estimate } from "../deal";
   import type { GigDeal, PresaleLink } from "../deal.types";
 
   let {
@@ -28,7 +28,7 @@
 
   const terms = $state(
     untrack(() => ({
-      dealType: deal.dealType as string,
+      dealType: deal.dealType,
       fee: formatNumber(deal.fee),
       doorPercent: formatNumber(deal.doorPercent),
       costs: formatNumber(deal.costs),
@@ -39,14 +39,12 @@
     })),
   );
 
-  const dealType = $derived(terms.dealType as DealType);
-  const uses = $derived({
-    fee: ["festgage", "versus", "hut"].includes(dealType),
-    percent: ["tuerdeal", "versus"].includes(dealType),
-    costs: ["tuerdeal", "versus", "saalmiete"].includes(dealType),
-    rent: dealType === "saalmiete",
-    tickets: dealType !== "festgage" && dealType !== "unbezahlt",
-  });
+  const dealType = $derived(terms.dealType);
+  const uses = $derived(dealFields(dealType));
+
+  function selectDealType(value: string | undefined) {
+    if (value !== undefined) terms.dealType = keyOf(dealTypes, value);
+  }
 
   const result = $derived(
     estimate(
@@ -85,7 +83,12 @@
   const blank = (): PresaleLinkInput => ({ label: "", url: "" });
 </script>
 
-{#snippet money(id: string, label: string, key: keyof typeof terms, hint?: string)}
+{#snippet money(
+  id: string,
+  label: string,
+  key: Exclude<keyof typeof terms, "dealType">,
+  hint?: string,
+)}
   <Field {id} {label} error={errors[id]} {hint}>
     <input {id} name={id} class="input" inputmode="decimal" bind:value={terms[key]} />
   </Field>
@@ -94,7 +97,7 @@
 <div class="grid gap-6 lg:grid-cols-[1fr_17rem]">
   <div class="flex flex-col gap-4">
     <Field id="dealType" label="Deal" hint={descriptions[dealType]}>
-      <Select id="dealType" options={dealTypes} bind:value={terms.dealType} />
+      <Select id="dealType" options={dealTypes} bind:value={() => terms.dealType, selectDealType} />
     </Field>
     <div class="grid gap-4 sm:grid-cols-2">
       {#if uses.fee}{@render money("fee", feeLabel, "fee")}{/if}

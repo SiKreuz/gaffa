@@ -1,7 +1,8 @@
 import { z } from "zod";
 
 import { isoDate, jsonList, oneOf, optionalId, required, text, time } from "#lib/forms.js";
-import { gigStatuses, gigTypes, timetableKinds } from "#lib/labels.js";
+import { gigStatuses, gigTypes, keys, timetableKinds } from "#lib/labels.js";
+import type { GigStatus } from "#lib/labels.js";
 
 export const newGigInputSchema = z
   .object({
@@ -58,3 +59,10 @@ export const linkContactInputSchema = z.object({
 });
 
 export type LinkContactInput = z.output<typeof linkContactInputSchema>;
+
+const gigStatusSchema = z.enum(keys(gigStatuses));
+
+export function statusFilter(param: string | null): GigStatus | null {
+  const result = gigStatusSchema.safeParse(param);
+  return result.success ? result.data : null;
+}

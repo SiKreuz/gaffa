@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { formatSongDuration, overrun, parseSongDuration, slotOf } from "./song";
+import { formatSongDuration, overrun, parseSongDuration, setlistDuration, slotOf } from "./song";
 
 const entry = (kind: string, start: string, end: string) => ({ kind, start, end });
 
@@ -42,5 +42,26 @@ describe("song", () => {
     expect(overrun(2700, 2700)).toBeNull();
     expect(overrun(2000, 2700)).toBeNull();
     expect(overrun(3000, null)).toBeNull();
+  });
+});
+
+describe("setlistDuration", () => {
+  const songs = [
+    { id: "a", durationSec: 200 },
+    { id: "b", durationSec: 185 },
+  ];
+
+  test.for([
+    { name: "is zero for an empty setlist", rows: [], expected: 0 },
+    { name: "adds up every song", rows: ["a", "b"], expected: 385 },
+    { name: "counts a song played twice twice", rows: ["a", "a"], expected: 400 },
+    { name: "counts an unknown song as zero", rows: ["a", "gone"], expected: 200 },
+  ])("$name", ({ rows, expected }) => {
+    const total = setlistDuration(
+      rows.map((songId) => ({ songId })),
+      songs,
+    );
+
+    expect(total).toBe(expected);
   });
 });

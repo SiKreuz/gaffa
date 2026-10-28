@@ -1,4 +1,6 @@
+import { fuelTypes, keys } from "#lib/labels.js";
 import type { FuelType } from "#lib/labels.js";
+import type { Settings } from "#lib/settings/settings.types.js";
 
 type Trip = { distanceKm: number | null; returnKm: number | null; tolls: number | null };
 export type FuelPrices = Record<FuelType, number>;
@@ -21,4 +23,38 @@ export function travelCost(
 export function tripOf(gig: Trip, leg: { returnsHome: boolean } | null): Trip {
   if (leg === null) return { ...gig, returnKm: gig.distanceKm };
   return leg.returnsHome ? gig : { ...gig, returnKm: 0 };
+}
+
+type TravelOverrides = {
+  people?: number | null;
+  petrolPrice: number | null;
+  dieselPrice: number | null;
+};
+
+export type TravelSettings = Pick<Settings, "bandSize" | "petrolPrice" | "dieselPrice">;
+
+export function effectiveTravelSettings(
+  travel: TravelOverrides,
+  settings: TravelSettings,
+): { people: number; prices: FuelPrices } {
+  return {
+    people: travel.people ?? settings.bandSize,
+    prices: {
+      benzin: travel.petrolPrice ?? settings.petrolPrice,
+      diesel: travel.dieselPrice ?? settings.dieselPrice,
+    },
+  };
+}
+
+export function fuelsInUse(cars: readonly { fuel: FuelType }[]): FuelType[] {
+  if (cars.length === 0) return keys(fuelTypes);
+  return [...new Set(cars.map((car) => car.fuel))];
+}
+
+export function scarceSeats(
+  cars: readonly { seats: number | null }[],
+  people: number,
+): number | null {
+  const seats = cars.reduce((sum, car) => sum + (car.seats ?? 0), 0);
+  return seats > 0 && seats < people ? seats : null;
 }

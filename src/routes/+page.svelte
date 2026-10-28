@@ -6,21 +6,19 @@
   import EmptyState from "#lib/components/EmptyState.svelte";
   import StatusChip from "#lib/components/StatusChip.svelte";
   import { formatMonth, relativeDay, todayIso } from "#lib/format.js";
+  import { gigOverview } from "#lib/gig/gig.js";
   import type { GigSummary } from "#lib/gig/gig.types.js";
-  import { gigStatuses, gigTypes } from "#lib/labels.js";
+  import { gigStatuses, gigTypes, keys } from "#lib/labels.js";
   import type { GigStatus } from "#lib/labels.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
   let { data } = $props();
 
   const today = todayIso();
-  const filter = $derived(page.url.searchParams.get("status") as GigStatus | null);
+  const filter = $derived(data.filter);
   const showPast = $derived(page.url.searchParams.has("past"));
 
-  const visible = $derived(data.gigs.filter((gig) => !filter || gig.status === filter));
-  const upcoming = $derived(visible.filter((gig) => gig.date >= today));
-  const past = $derived(visible.filter((gig) => gig.date < today).toReversed());
-  const next = $derived(upcoming.find((gig) => gig.status !== "abgesagt"));
+  const { upcoming, past, next } = $derived(gigOverview(data.gigs, filter, today));
 
   const byMonth = (gigs: GigSummary[]) => [...Map.groupBy(gigs, (gig) => gig.date.slice(0, 7))];
 
@@ -141,12 +139,12 @@
       href="{resolve('/')}{filterQuery(null)}"
       class={["chip", !filter ? "bg-accent text-accent-contrast" : ""]}>Alle</a
     >
-    {#each Object.entries(gigStatuses) as [key, label] (key)}
+    {#each keys(gigStatuses) as key (key)}
       <a
-        href="{resolve('/')}{filterQuery(key as GigStatus)}"
+        href="{resolve('/')}{filterQuery(key)}"
         class={["chip", filter === key ? "bg-accent text-accent-contrast" : "bg-surface-2"]}
       >
-        {label}
+        {gigStatuses[key]}
       </a>
     {/each}
   </div>

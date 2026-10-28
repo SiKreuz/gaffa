@@ -8,8 +8,8 @@
   import SectionForm from "#lib/components/SectionForm.svelte";
   import StatusChip from "#lib/components/StatusChip.svelte";
   import { formatDate, formatMoney, formatNumber } from "#lib/format.js";
+  import { tourLegs, tourTotals } from "#lib/tour/tour.js";
   import type { TourStop } from "#lib/tour/tour.types.js";
-  import { travelCost, tripOf } from "#lib/travel/travel.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
   let { data, form } = $props();
@@ -18,32 +18,10 @@
   let routing = $state(false);
 
   const tour = $derived(data.tour);
-  const previousName = (stop: TourStop | undefined) =>
+  const originName = (stop: TourStop | null) =>
     stop ? (stop.venue?.name ?? stop.title) : "zu Hause";
-  const legs = $derived(
-    tour.stops.map((stop, index) => {
-      const returnsHome = index === tour.stops.length - 1;
-      const prices = {
-        benzin: stop.petrolPrice ?? data.settings.petrolPrice,
-        diesel: stop.dieselPrice ?? data.settings.dieselPrice,
-      };
-      return {
-        stop,
-        from: previousName(tour.stops[index - 1]),
-        returnsHome,
-        cost: travelCost(tripOf(stop, { returnsHome }), stop.cars, prices),
-      };
-    }),
-  );
-  const totalKm = $derived(
-    legs.reduce(
-      (sum, leg) =>
-        sum + (leg.stop.distanceKm ?? 0) + (leg.returnsHome ? (leg.stop.returnKm ?? 0) : 0),
-      0,
-    ),
-  );
-  const complete = $derived(legs.every((leg) => leg.cost !== null));
-  const totalCost = $derived(legs.reduce((sum, leg) => sum + (leg.cost ?? 0), 0));
+  const legs = $derived(tourLegs(tour.stops, data.settings));
+  const totals = $derived(tourTotals(legs));
   const routeError = $derived(form && "routeError" in form ? form.routeError : undefined);
   const nameError = $derived(form && "errors" in form ? form.errors?.name : undefined);
 </script>
@@ -96,9 +74,9 @@
     <div class="flex flex-wrap items-center gap-3 rounded-xl bg-accent-soft p-4">
       <div class="flex-1">
         <div class="text-lg font-semibold">
-          {complete ? formatMoney(totalCost) : "Fahrtkosten unvollständig"}
+          {totals.complete ? formatMoney(totals.cost) : "Fahrtkosten unvollständig"}
         </div>
-        <div class="text-xs text-muted">{formatNumber(totalKm)} km Rundreise inkl. Heimfahrt</div>
+        <div class="text-xs text-muted">{formatNumber(totals.km)} km Rundreise inkl. Heimfahrt</div>
       </div>
       <form
         method="POST"
@@ -134,7 +112,7 @@
           </div>
           <div class="flex flex-wrap gap-x-4 text-sm text-muted sm:pl-27">
             <span>
-              von {leg.from}{leg.stop.distanceKm === null
+              von {originName(leg.from)}{leg.stop.distanceKm === null
                 ? " · Strecke fehlt"
                 : ` · ${formatNumber(leg.stop.distanceKm)} km`}
             </span>

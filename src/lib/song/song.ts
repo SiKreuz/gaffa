@@ -20,3 +20,11 @@ export function slotOf(gig: Parameters<typeof playtime>[0]): number | null {
 export function overrun(total: number, slot: number | null): number | null {
   return slot !== null && total > slot ? total - slot : null;
 }
+
+export function setlistDuration(
+  rows: readonly { songId: string }[],
+  songs: readonly { id: string; durationSec: number }[],
+): number {
+  const durations = new Map(songs.map((song) => [song.id, song.durationSec]));
+  return rows.reduce((sum, row) => sum + (durations.get(row.songId) ?? 0), 0);
+}

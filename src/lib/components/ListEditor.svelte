@@ -25,8 +25,11 @@
 
   function move(index: number, offset: number) {
     const target = index + offset;
-    if (target < 0 || target >= rows.length) return;
-    [rows[index], rows[target]] = [rows[target] as T, rows[index] as T];
+    const current = rows[index];
+    const other = rows[target];
+    if (current === undefined || other === undefined) return;
+    rows[index] = other;
+    rows[target] = current;
   }
 </script>
 

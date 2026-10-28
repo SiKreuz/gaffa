@@ -1,7 +1,14 @@
 import type { GigAccommodation, GigHospitality } from "#lib/hospitality/hospitality.types.js";
+import type { TimetableKind } from "#lib/labels.js";
 
 export function timesOf<T extends { start: string }>(timetable: T[]): T[] {
   return timetable.filter((entry) => entry.start);
+}
+
+const keyKinds: ReadonlySet<TimetableKind> = new Set(["getin", "show"]);
+
+export function keyTimes<T extends { kind: TimetableKind; start: string }>(timetable: T[]): T[] {
+  return timesOf(timetable).filter((entry) => keyKinds.has(entry.kind));
 }
 
 export function hasContacts(gig: { venue: unknown; contacts: unknown[] }): boolean {

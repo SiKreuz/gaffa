@@ -2,18 +2,12 @@
   import { resolve } from "$app/paths";
   import { ArrowLeft, Printer } from "@lucide/svelte";
 
+  import { formatLongDate } from "#lib/format.js";
+
   let { data } = $props();
 
   const gig = $derived(data.gig);
-  const date = $derived(
-    new Date(`${gig.basics.date}T00:00:00Z`).toLocaleDateString("de-DE", {
-      weekday: "long",
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-      timeZone: "UTC",
-    }),
-  );
+  const date = $derived(formatLongDate(gig.basics.date));
 </script>
 
 <svelte:head>

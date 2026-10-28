@@ -4,7 +4,7 @@
 
   import Fact from "#lib/components/Fact.svelte";
   import OutboundLink from "#lib/components/OutboundLink.svelte";
-  import { formatDuration, formatMoney } from "#lib/format.js";
+  import { formatDuration, formatLongDate, formatMoney } from "#lib/format.js";
   import {
     hasAccommodation,
     hasContacts,
@@ -86,13 +86,7 @@
       </div>
       <h1 class="mt-1.5 text-2xl font-bold tracking-tight">{gig.basics.title}</h1>
       <p class="mt-0.5 text-sm text-muted">
-        {new Date(`${gig.basics.date}T00:00:00Z`).toLocaleDateString("de-DE", {
-          weekday: "long",
-          day: "numeric",
-          month: "long",
-          year: "numeric",
-          timeZone: "UTC",
-        })}
+        {formatLongDate(gig.basics.date)}
         {#if venue}· {venue.name}{venue.city ? `, ${venue.city}` : ""}{/if}
       </p>
     </div>

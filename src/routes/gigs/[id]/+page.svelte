@@ -5,29 +5,26 @@
   import StatusChip from "#lib/components/StatusChip.svelte";
   import DealSection from "#lib/deal/components/DealSection.svelte";
   import { estimate } from "#lib/deal/deal.js";
-  import { formatMoney, formatNumber, relativeDay, todayIso } from "#lib/format.js";
+  import { formatLongDate, formatMoney, formatNumber, relativeDay, todayIso } from "#lib/format.js";
   import BasicsForm from "#lib/gig/components/BasicsForm.svelte";
   import LineupSection from "#lib/gig/components/LineupSection.svelte";
   import TimetableSection from "#lib/gig/components/TimetableSection.svelte";
   import VenueContactsSection from "#lib/gig/components/VenueContactsSection.svelte";
-  import { hasAccommodation, hasContacts, hasHospitality } from "#lib/gig/daysheet.js";
+  import { hasAccommodation, hasContacts, hasHospitality, keyTimes } from "#lib/gig/daysheet.js";
+  import { openItems } from "#lib/gig/gig.js";
   import AccommodationSection from "#lib/hospitality/components/AccommodationSection.svelte";
   import HospitalitySection from "#lib/hospitality/components/HospitalitySection.svelte";
   import { gigTypes, timetableKinds } from "#lib/labels.js";
   import SetlistSection from "#lib/song/components/SetlistSection.svelte";
   import TechSection from "#lib/tech/components/TechSection.svelte";
   import TravelSection from "#lib/travel/components/TravelSection.svelte";
-  import { travelCost, tripOf } from "#lib/travel/travel.js";
+  import { effectiveTravelSettings, travelCost, tripOf } from "#lib/travel/travel.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
   let { data, form } = $props();
 
   const gig = $derived(data.gig);
-  const people = $derived(gig.travel.people ?? data.settings.bandSize);
-  const prices = $derived({
-    benzin: gig.travel.petrolPrice ?? data.settings.petrolPrice,
-    diesel: gig.travel.dieselPrice ?? data.settings.dieselPrice,
-  });
+  const { people, prices } = $derived(effectiveTravelSettings(gig.travel, data.settings));
   const cost = $derived(travelCost(tripOf(gig.travel, gig.tourLeg), gig.travel.cars, prices));
   const net = $derived(estimate(gig.deal, cost, people).net);
 
@@ -67,20 +64,8 @@
   }
 
   const routeError = $derived(form && "routeError" in form ? form.routeError : undefined);
-  const keyTimes = $derived(
-    gig.timetable.filter((entry) => entry.start && ["getin", "show"].includes(entry.kind)),
-  );
-  const open = $derived(
-    [
-      gig.tech.backline.some((item) => item.provider === "unklar") && "Backline klären",
-      !gig.tech.riderSent && "Tech Rider schicken",
-      !gig.venue && "Venue fehlt",
-      gig.basics.date < todayIso() &&
-        gig.deal.invoiceStatus === "offen" &&
-        gig.deal.dealType !== "unbezahlt" &&
-        "Rechnung stellen",
-    ].filter((item) => typeof item === "string"),
-  );
+  const keyEntries = $derived(keyTimes(gig.timetable));
+  const open = $derived(openItems(gig, todayIso()));
 </script>
 
 <svelte:head>
@@ -104,13 +89,7 @@
           </div>
           <div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
             <span>
-              {new Date(`${gig.basics.date}T00:00:00Z`).toLocaleDateString("de-DE", {
-                weekday: "long",
-                day: "numeric",
-                month: "long",
-                year: "numeric",
-                timeZone: "UTC",
-              })}
+              {formatLongDate(gig.basics.date)}
               · {relativeDay(gig.basics.date, todayIso())}
             </span>
             {#if gig.venue}
@@ -145,7 +124,7 @@
         {/if}
       </div>
       <div class="mt-4 flex flex-wrap gap-2 text-sm">
-        {#each keyTimes as entry (entry.id)}
+        {#each keyEntries as entry (entry.id)}
           <span
             class={[
               "flex items-center gap-1.5 rounded-lg px-3 py-1.5",

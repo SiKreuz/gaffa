@@ -1,6 +1,13 @@
 import { describe, expect, test } from "vitest";
 
-import { hasAccommodation, hasContacts, hasHospitality, playtime, timesOf } from "./daysheet";
+import {
+  hasAccommodation,
+  hasContacts,
+  hasHospitality,
+  keyTimes,
+  playtime,
+  timesOf,
+} from "./daysheet";
 
 const noHospitality = { catering: false, buyout: null, drinks: "", hospitalityNotes: "" };
 
@@ -74,5 +81,31 @@ describe("playtime", () => {
       { kind: "show", start: "21:00", end: "" },
     ];
     expect(playtime({ timetable })).toBeNull();
+  });
+});
+
+describe("keyTimes", () => {
+  test.for([
+    {
+      name: "keeps get-in and show with a start time in timetable order",
+      timetable: [
+        { id: "a", kind: "show" as const, start: "21:00" },
+        { id: "b", kind: "soundcheck" as const, start: "18:00" },
+        { id: "c", kind: "getin" as const, start: "17:00" },
+      ],
+      expected: ["a", "c"],
+    },
+    {
+      name: "drops key entries without a start time",
+      timetable: [
+        { id: "a", kind: "getin" as const, start: "" },
+        { id: "b", kind: "show" as const, start: "21:00" },
+      ],
+      expected: ["b"],
+    },
+  ])("$name", ({ timetable, expected }) => {
+    const ids = keyTimes(timetable).map((entry) => entry.id);
+
+    expect(ids).toStrictEqual(expected);
   });
 });

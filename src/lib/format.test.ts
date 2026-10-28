@@ -1,6 +1,24 @@
 import { describe, expect, test } from "vitest";
 
-import { formatDate, formatDuration, formatMoney, relativeDay, todayIso } from "./format";
+import {
+  formatDate,
+  formatDuration,
+  formatLongDate,
+  formatMoney,
+  relativeDay,
+  todayIso,
+} from "./format";
+
+describe("formatLongDate", () => {
+  test.for([
+    { isoDate: "2026-12-11", expected: "Freitag, 11. Dezember 2026" },
+    { isoDate: "2027-01-03", expected: "Sonntag, 3. Januar 2027" },
+  ])("writes $isoDate out in full", ({ isoDate, expected }) => {
+    const text = formatLongDate(isoDate);
+
+    expect(text).toBe(expected);
+  });
+});
 
 describe("format", () => {
   test("formats dates in German", () => {

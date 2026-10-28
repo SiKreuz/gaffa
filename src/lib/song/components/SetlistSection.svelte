@@ -4,7 +4,7 @@
 
   import ListEditor from "#lib/components/ListEditor.svelte";
   import Section from "#lib/components/Section.svelte";
-  import { formatSongDuration, overrun, slotOf } from "#lib/song/song.js";
+  import { formatSongDuration, overrun, setlistDuration, slotOf } from "#lib/song/song.js";
   import type { SetlistEntry, Song } from "#lib/song/song.types.js";
 
   type Slot = { kind: string; start: string; end: string };
@@ -29,8 +29,6 @@
 
   const slot = $derived(slotOf({ timetable }));
   const durations = $derived(new Map(songs.map((song) => [song.id, song.durationSec])));
-  const totalOf = (rows: Row[]) =>
-    rows.reduce((sum, row) => sum + (durations.get(row.songId) ?? 0), 0);
   const blank = (): Row => ({ songId: songs[0]?.id ?? "" });
 </script>
 
@@ -62,7 +60,7 @@
         </li>
       {/each}
     </ol>
-    <div class="mt-3">{@render totals(totalOf(setlist))}</div>
+    <div class="mt-3">{@render totals(setlistDuration(setlist, songs))}</div>
     <a href={resolve("/gigs/[id]/setlist", { id: gigId })} class="mt-3 btn h-9 btn-ghost px-3">
       <Printer class="size-4" /> Drucken
     </a>
@@ -95,7 +93,7 @@
           </div>
         {/snippet}
         {#snippet footer(rows: Row[])}
-          {@render totals(totalOf(rows))}
+          {@render totals(setlistDuration(rows, songs))}
         {/snippet}
       </ListEditor>
     {/if}

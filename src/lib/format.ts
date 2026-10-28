@@ -6,6 +6,14 @@ const dateFormat = new Intl.DateTimeFormat("de-DE", {
   timeZone: "UTC",
 });
 
+const longDateFormat = new Intl.DateTimeFormat("de-DE", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
 const monthFormat = new Intl.DateTimeFormat("de-DE", {
   month: "long",
   year: "numeric",
@@ -31,6 +39,10 @@ export function formatDate(isoDate: string): string {
   const part = (type: Intl.DateTimeFormatPartTypes) =>
     parts.find((entry) => entry.type === type)?.value ?? "";
   return `${part("weekday")} ${part("day")}.${part("month")}.${part("year")}`;
+}
+
+export function formatLongDate(isoDate: string): string {
+  return longDateFormat.format(parse(isoDate));
 }
 
 export function formatMonth(isoDate: string): string {

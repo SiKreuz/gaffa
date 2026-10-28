@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { travelCost, tripOf } from "./travel";
+import { effectiveTravelSettings, fuelsInUse, scarceSeats, travelCost, tripOf } from "./travel";
 
 const prices = { benzin: 2, diesel: 2 };
 
@@ -59,5 +59,78 @@ describe("tripOf", () => {
       returnKm: 80,
       tolls: 5,
     });
+  });
+});
+
+describe("effectiveTravelSettings", () => {
+  const settings = { bandSize: 4, petrolPrice: 1.8, dieselPrice: 1.6 };
+
+  test.for([
+    {
+      name: "falls back to the settings when the gig leaves everything empty",
+      travel: { people: null, petrolPrice: null, dieselPrice: null },
+      expected: { people: 4, prices: { benzin: 1.8, diesel: 1.6 } },
+    },
+    {
+      name: "keeps the gig's own values",
+      travel: { people: 6, petrolPrice: 2.1, dieselPrice: 1.9 },
+      expected: { people: 6, prices: { benzin: 2.1, diesel: 1.9 } },
+    },
+    {
+      name: "mixes gig values and settings per field",
+      travel: { people: null, petrolPrice: 2.1, dieselPrice: null },
+      expected: { people: 4, prices: { benzin: 2.1, diesel: 1.6 } },
+    },
+    {
+      name: "uses the band size when the gig has no people field",
+      travel: { petrolPrice: null, dieselPrice: 1.5 },
+      expected: { people: 4, prices: { benzin: 1.8, diesel: 1.5 } },
+    },
+  ])("$name", ({ travel, expected }) => {
+    const effective = effectiveTravelSettings(travel, settings);
+
+    expect(effective).toStrictEqual(expected);
+  });
+});
+
+describe("fuelsInUse", () => {
+  test.for([
+    { name: "lists every fuel type without cars", cars: [], expected: ["diesel", "benzin"] },
+    {
+      name: "lists each fuel of the selected cars once",
+      cars: [{ fuel: "benzin" as const }, { fuel: "benzin" as const }],
+      expected: ["benzin"],
+    },
+    {
+      name: "keeps the order of the selected cars",
+      cars: [{ fuel: "benzin" as const }, { fuel: "diesel" as const }],
+      expected: ["benzin", "diesel"],
+    },
+  ])("$name", ({ cars, expected }) => {
+    const fuels = fuelsInUse(cars);
+
+    expect(fuels).toStrictEqual(expected);
+  });
+});
+
+describe("scarceSeats", () => {
+  test.for([
+    {
+      name: "warns with the seats of cars too small for everyone",
+      seats: [2, 3],
+      people: 6,
+      expected: 5,
+    },
+    { name: "stays quiet when the seats are enough", seats: [2, 3], people: 5, expected: null },
+    { name: "stays quiet when no car has a seat count", seats: [null], people: 4, expected: null },
+    { name: "counts a car without a seat count as zero", seats: [3, null], people: 4, expected: 3 },
+    { name: "stays quiet without cars", seats: [], people: 4, expected: null },
+  ])("$name", ({ seats, people, expected }) => {
+    const result = scarceSeats(
+      seats.map((count) => ({ seats: count })),
+      people,
+    );
+
+    expect(result).toBe(expected);
   });
 });

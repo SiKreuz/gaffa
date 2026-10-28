@@ -14,6 +14,7 @@
   import type { Venue } from "#lib/venue/venue.types.js";
 
   import type { Car } from "../car.types";
+  import { fuelsInUse, scarceSeats } from "../travel";
   import type { FuelPrices } from "../travel";
   import type { GigTravel } from "../travel.types";
   import TravelForm from "./TravelForm.svelte";
@@ -57,12 +58,8 @@
   const mapsUrl = $derived(
     `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}`,
   );
-  const seats = $derived(travel.cars.reduce((sum, car) => sum + (car.seats ?? 0), 0));
-  const fuels = $derived(
-    travel.cars.length > 0
-      ? [...new Set(travel.cars.map((car) => car.fuel))]
-      : (Object.keys(fuelTypes) as (keyof typeof fuelTypes)[]),
-  );
+  const seats = $derived(scarceSeats(travel.cars, people));
+  const fuels = $derived(fuelsInUse(travel.cars));
   const customPrice = $derived(travel.petrolPrice !== null || travel.dieselPrice !== null);
 </script>
 
@@ -137,7 +134,7 @@
         <Fact label="Personen">{people}</Fact>
         <Fact label="Autos">
           {travel.cars.length > 0 ? travel.cars.map((car) => car.name).join(", ") : "keine"}
-          {#if seats > 0 && seats < people}
+          {#if seats !== null}
             <span class="block text-xs text-warning">nur {seats} Sitzplätze</span>
           {/if}
         </Fact>

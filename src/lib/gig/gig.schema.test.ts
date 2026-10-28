@@ -8,6 +8,7 @@ import {
   lineupInputSchema,
   linkContactInputSchema,
   newGigInputSchema,
+  statusFilter,
   timetableInputSchema,
 } from "./gig.schema";
 
@@ -143,5 +144,19 @@ describe("lineupInputSchema", () => {
     const result = parseForm(lineupInputSchema, formData({ acts: JSON.stringify(acts) }));
 
     expect(result).toMatchObject({ success: false, errors: { acts: "Name fehlt" } });
+  });
+});
+
+describe("statusFilter", () => {
+  test.for([
+    { param: "bestaetigt", expected: "bestaetigt" },
+    { param: "abgesagt", expected: "abgesagt" },
+    { param: null, expected: null },
+    { param: "", expected: null },
+    { param: "unknown", expected: null },
+  ])("reads the status param $param", ({ param, expected }) => {
+    const status = statusFilter(param);
+
+    expect(status).toBe(expected);
   });
 });

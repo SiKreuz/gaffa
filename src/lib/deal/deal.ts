@@ -87,3 +87,21 @@ export function estimate(deal: DealTerms, travel: number | null, bandSize: numbe
     breakEven: breakEven(deal, price, travel ?? 0),
   };
 }
+
+export type DealFields = {
+  fee: boolean;
+  percent: boolean;
+  costs: boolean;
+  rent: boolean;
+  tickets: boolean;
+};
+
+export function dealFields(dealType: DealType): DealFields {
+  return {
+    fee: dealType === "festgage" || dealType === "versus" || dealType === "hut",
+    percent: dealType === "tuerdeal" || dealType === "versus",
+    costs: dealType === "tuerdeal" || dealType === "versus" || dealType === "saalmiete",
+    rent: dealType === "saalmiete",
+    tickets: dealType !== "festgage" && dealType !== "unbezahlt",
+  };
+}

@@ -9,7 +9,7 @@
   import type { TourLeg } from "#lib/tour/tour.types.js";
 
   import type { Car } from "../car.types";
-  import { travelCost, tripOf } from "../travel";
+  import { effectiveTravelSettings, scarceSeats, travelCost, tripOf } from "../travel";
   import type { GigTravel } from "../travel.types";
 
   let {
@@ -33,13 +33,13 @@
       tolls: formatNumber(travel.tolls),
       petrolPrice: formatNumber(travel.petrolPrice),
       dieselPrice: formatNumber(travel.dieselPrice),
-      people: travel.people ?? settings.bandSize,
+      people: effectiveTravelSettings(travel, settings).people,
       carIds: travel.cars.map((car) => car.id),
     })),
   );
 
   const selected = $derived(cars.filter((car) => trip.carIds.includes(car.id)));
-  const seats = $derived(selected.reduce((sum, car) => sum + (car.seats ?? 0), 0));
+  const seats = $derived(scarceSeats(selected, trip.people));
   const cost = $derived(
     travelCost(
       tripOf(
@@ -51,10 +51,10 @@
         leg,
       ),
       selected,
-      {
-        benzin: parseNumber(trip.petrolPrice) ?? settings.petrolPrice,
-        diesel: parseNumber(trip.dieselPrice) ?? settings.dieselPrice,
-      },
+      effectiveTravelSettings(
+        { petrolPrice: parseNumber(trip.petrolPrice), dieselPrice: parseNumber(trip.dieselPrice) },
+        settings,
+      ).prices,
     ),
   );
 
@@ -127,7 +127,7 @@
           </button>
         {/each}
       </div>
-      {#if seats > 0 && seats < trip.people}
+      {#if seats !== null}
         <span class="text-xs text-warning">Nur {seats} Sitzplätze für {trip.people} Personen.</span>
       {/if}
     {:else}

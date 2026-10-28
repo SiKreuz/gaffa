@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { estimate } from "./deal";
+import { dealFields, estimate } from "./deal";
 import type { DealTerms } from "./deal";
 
 const terms = (overrides: Partial<DealTerms> = {}): DealTerms => ({
@@ -93,5 +93,38 @@ describe("estimate", () => {
 
   test("leaves net open while income is unknown", () => {
     expect(estimate(terms(), 20, 4)).toMatchObject({ income: null, net: null, perPerson: null });
+  });
+});
+
+describe("dealFields", () => {
+  test.for([
+    {
+      dealType: "festgage",
+      expected: { fee: true, percent: false, costs: false, rent: false, tickets: false },
+    },
+    {
+      dealType: "tuerdeal",
+      expected: { fee: false, percent: true, costs: true, rent: false, tickets: true },
+    },
+    {
+      dealType: "versus",
+      expected: { fee: true, percent: true, costs: true, rent: false, tickets: true },
+    },
+    {
+      dealType: "saalmiete",
+      expected: { fee: false, percent: false, costs: true, rent: true, tickets: true },
+    },
+    {
+      dealType: "hut",
+      expected: { fee: true, percent: false, costs: false, rent: false, tickets: true },
+    },
+    {
+      dealType: "unbezahlt",
+      expected: { fee: false, percent: false, costs: false, rent: false, tickets: false },
+    },
+  ] as const)("lists the fields a $dealType deal uses", ({ dealType, expected }) => {
+    const fields = dealFields(dealType);
+
+    expect(fields).toStrictEqual(expected);
   });
 });
