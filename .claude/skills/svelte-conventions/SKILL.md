@@ -15,7 +15,7 @@ The must-follow rules are injected from `.claude/rules/svelte.md`; this skill ho
 - Props are typed with DTO types from `#lib/<domain>/<domain>.types.js` or with plain local types, never with anything from a `server/` folder.
 - A gig section component receives its own slice (`deal: GigDeal`), not the whole `GigDetail`.
 - `+page.svelte` reads `data`/`form` from `./$types` and passes slices down. Components do not reach into `page.data` for domain data.
-- A component that is used by one route only may live next to that route. Anything reused goes to its domain's `components/` or to `components/ui/`.
+- A component that is used by one route only may live next to that route. Anything reused goes to its domain's `components/` or, when it is domain-free, to `src/lib/components/`.
 
 ```svelte
 <script lang="ts">
@@ -62,8 +62,9 @@ A `.svelte` file renders and wires events. Rules (fallbacks, totals, which field
 
 ## Forms
 
-- `<form method="POST" action="?/deal" use:enhance={…}>`. The action name equals the section id.
-- Field errors come from `form?.errors` and show through `Field`'s `error` prop, which sets `aria-invalid` and `aria-describedby`.
+- `<form method="POST" action="?/deal" use:enhance={…}>`. The action name equals the section id and the failure's `section` (English: `timetable`, `travel`, `tech`, `accommodation`, …).
+- Field errors come from `sectionErrors(form, section)` (`#lib/forms.js`), or `form?.errors` on a single-form page, and show through `Field`'s `error` prop, which sets `aria-invalid` and `aria-describedby`. A message that belongs to no field arrives as `errors._`.
+- Internal links use `resolve()` from `$app/paths` (`href={resolve("/gigs/[id]", { id })}`); external links use `OutboundLink`.
 - Boolean DTO fields bind directly (`checked={deal.gemaReported}`). There are no `=== 1` checks: the mapper already turned 0/1 into booleans.
 - Never use native `alert`/`confirm`. Use `ConfirmButton` (issue #35).
 

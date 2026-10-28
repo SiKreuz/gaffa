@@ -50,7 +50,7 @@
   ]);
 </script>
 
-<Section id="technik" title="Technik & Backline" icon={Drum} action="?/tech" bind:editing>
+<Section id="tech" title="Technik & Backline" icon={Drum} action="?/tech" bind:editing>
   {#snippet summary()}
     <div class="flex flex-col gap-4">
       <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">

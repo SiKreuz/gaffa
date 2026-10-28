@@ -169,3 +169,18 @@ describe("users", () => {
     expect(user).toBeUndefined();
   });
 });
+
+describe("users with unknown ids", () => {
+  test("reports whether the user exists", async ({ db, insertUser }) => {
+    const admin = await insertUser();
+    const other = await insertUser();
+    const unknown = faker.string.uuid();
+
+    const found = [
+      await changeUser(db, admin.id, { id: other.id, role: "editor" }),
+      await changeUser(db, admin.id, { id: unknown, role: "editor" }),
+    ];
+
+    expect(found).toStrictEqual([true, false]);
+  });
+});

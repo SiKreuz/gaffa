@@ -1,3 +1,4 @@
+import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
 import { getGig } from "#lib/gig/server/gig.service.js";
@@ -79,5 +80,18 @@ describe("tech service", () => {
       soundEngineer: null,
       houseEngineer: false,
     });
+  });
+});
+
+describe("tech service for unknown ids", () => {
+  test("reports whether the gig exists", async ({ db, insertGig }) => {
+    const { id } = await insertGig();
+
+    const found = [
+      await updateTech(db, id, techInput),
+      await updateTech(db, faker.string.uuid(), techInput),
+    ];
+
+    expect(found).toStrictEqual([true, false]);
   });
 });

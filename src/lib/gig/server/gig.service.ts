@@ -1,3 +1,4 @@
+import { getContact } from "#lib/contact/server/contact.service.js";
 import { newId, positioned, transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
 import { compareText } from "#lib/sort.js";
@@ -33,33 +34,55 @@ export function createGig(db: Db, gig: NewGig): Promise<string> {
   });
 }
 
-export async function updateBasics(db: Db, id: string, input: GigBasicsInput) {
-  await transaction(db, (tx) => tx.orm.Gig.where({ id }).update(input));
+export async function hasGig(tx: Tx, id: string): Promise<boolean> {
+  return (await tx.orm.Gig.where({ id }).select("id").first()) !== null;
 }
 
-export async function updateTimetable(db: Db, id: string, entries: TimetableEntryInput[]) {
-  await transaction(db, (tx) => replaceTimetable(tx, id, entries));
+export function updateBasics(db: Db, id: string, input: GigBasicsInput): Promise<boolean> {
+  return transaction(db, async (tx) => (await tx.orm.Gig.where({ id }).update(input)) !== null);
 }
 
-export async function updateLineup(db: Db, gigId: string, acts: SupportActInput[]) {
-  await transaction(db, async (tx) => {
+export function updateTimetable(
+  db: Db,
+  id: string,
+  entries: TimetableEntryInput[],
+): Promise<boolean> {
+  return transaction(db, async (tx) => {
+    if (!(await hasGig(tx, id))) return false;
+    await replaceTimetable(tx, id, entries);
+    return true;
+  });
+}
+
+export function updateLineup(db: Db, gigId: string, acts: SupportActInput[]): Promise<boolean> {
+  return transaction(db, async (tx) => {
+    if (!(await hasGig(tx, gigId))) return false;
     await tx.orm.SupportAct.where({ gigId }).deleteAll();
     await tx.orm.SupportAct.createAndCount(positioned({ gigId }, toSupportActRows(acts)));
+    return true;
   });
 }
 
-export async function linkContact(db: Db, gigId: string, { contactId, role }: LinkContactInput) {
-  await transaction(db, async (tx) => {
+export function linkContact(
+  db: Db,
+  gigId: string,
+  { contactId, role }: LinkContactInput,
+): Promise<boolean> {
+  return transaction(db, async (tx) => {
+    if (!(await hasGig(tx, gigId)) || (await getContact(tx, contactId)) === undefined) {
+      return false;
+    }
     await tx.orm.GigContact.where({ gigId, contactId }).delete();
     await tx.orm.GigContact.create({ gigId, contactId, role });
+    return true;
   });
 }
 
-export async function unlinkContact(db: Db, gigId: string, contactId: string) {
+export async function unlinkContact(db: Db, gigId: string, contactId: string): Promise<void> {
   await transaction(db, (tx) => tx.orm.GigContact.where({ gigId, contactId }).delete());
 }
 
-export async function deleteGig(db: Db, id: string) {
+export async function deleteGig(db: Db, id: string): Promise<void> {
   await transaction(db, (tx) => tx.orm.Gig.where({ id }).delete());
 }
 

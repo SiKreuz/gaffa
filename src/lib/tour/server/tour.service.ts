@@ -14,11 +14,11 @@ export function createTour(db: Db, input: TourInput): Promise<string> {
   });
 }
 
-export async function updateTour(db: Db, id: string, input: TourInput) {
-  await transaction(db, (tx) => tx.orm.Tour.where({ id }).update(input));
+export function updateTour(db: Db, id: string, input: TourInput): Promise<boolean> {
+  return transaction(db, async (tx) => (await tx.orm.Tour.where({ id }).update(input)) !== null);
 }
 
-export async function deleteTour(db: Db, id: string) {
+export async function deleteTour(db: Db, id: string): Promise<void> {
   await transaction(db, (tx) => tx.orm.Tour.where({ id }).delete());
 }
 

@@ -34,7 +34,7 @@ export const venueInputSchema = z.object({
 export type VenueInput = z.output<typeof venueInputSchema>;
 ```
 
-- Zod 4 (`import { z } from "zod"`). Build input schemas from the field helpers in `#lib/forms.js` (`text`, `required`, `time`, `flag`, `number`, `integer`, `jsonList`, `oneOf`, `optionalId`). They handle trimming, the German decimal comma and empty strings.
+- Zod 4 (`import { z } from "zod"`). Build input schemas from the field helpers in `#lib/forms.js` (`text`, `required`, `time`, `checkbox`, `number`, `integer`, `requiredNumber`, `isoDate`, `jsonList`, `oneOf`, `optionalId`). They handle trimming, the German decimal comma and empty strings.
 - Validation messages are German and user-facing.
 - A checkbox that is always posted with its form uses `checkbox` (missing means `false`). A flag a form may leave out, where missing means "unchanged", is `.optional()` instead.
 - A schema reshapes only what the form needs to look like. Converting to DB columns is the write mapper's job.
@@ -53,7 +53,7 @@ None, unless the code is untypical and correct as written: a load-bearing statem
 
 ## Errors
 
-- Expected failures are values: `parseForm` results, `undefined` for not-found, `{ ok: false, message }` from external calls (routing). Routes turn them into `fail()`/`error()`.
+- Expected failures are values: `parseForm` results, `undefined` for a lookup that finds nothing, `false` for a write to an unknown id, `{ ok: false, message }` from external calls (routing). Routes turn them into `fail()`/`error()`.
 - Throw only for programmer errors and broken invariants (an unknown enum value from the DB, a failed DTO parse).
 - Never swallow an error silently. `catch` only where you handle it, and use `unknown` in catch callbacks.
 - Await every promise you own. Don't `void` it to silence lint.

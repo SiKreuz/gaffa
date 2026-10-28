@@ -22,6 +22,10 @@ export type Reader = Pick<Db, "orm">;
 export type { Models } from "../../../prisma/contract";
 export type { Scalars } from "@prisma/orm-sqlite/family-contract/types";
 
+export async function ping(db: Reader): Promise<void> {
+  await db.orm.Gig.select("id").first();
+}
+
 export function newId(): string {
   return Bun.randomUUIDv7();
 }

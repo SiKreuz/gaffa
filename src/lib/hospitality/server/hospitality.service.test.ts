@@ -1,3 +1,4 @@
+import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
 import { getGig } from "#lib/gig/server/gig.service.js";
@@ -52,5 +53,21 @@ describe("hospitality service", () => {
     const gig = await getGig(db, id);
 
     expect(gig?.accommodation).toStrictEqual(accommodation);
+  });
+});
+
+describe("hospitality service for unknown ids", () => {
+  test("reports whether the gig exists", async ({ db, insertGig }) => {
+    const { id } = await insertGig();
+    const unknown = faker.string.uuid();
+
+    const found = [
+      await updateHospitality(db, id, hospitality),
+      await updateHospitality(db, unknown, hospitality),
+      await updateAccommodation(db, id, accommodation),
+      await updateAccommodation(db, unknown, accommodation),
+    ];
+
+    expect(found).toStrictEqual([true, false, true, false]);
   });
 });

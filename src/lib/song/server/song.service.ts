@@ -1,3 +1,4 @@
+import { hasGig } from "#lib/gig/server/gig.service.js";
 import { newId, positioned, transaction } from "#lib/server/db.js";
 import type { Db, Reader } from "#lib/server/db.js";
 import { byPosition, compareText } from "#lib/sort.js";
@@ -14,11 +15,11 @@ export function createSong(db: Db, input: SongInput): Promise<string> {
   });
 }
 
-export async function updateSong(db: Db, id: string, input: SongInput) {
-  await transaction(db, (tx) => tx.orm.Song.where({ id }).update(input));
+export function updateSong(db: Db, id: string, input: SongInput): Promise<boolean> {
+  return transaction(db, async (tx) => (await tx.orm.Song.where({ id }).update(input)) !== null);
 }
 
-export async function deleteSong(db: Db, id: string) {
+export async function deleteSong(db: Db, id: string): Promise<void> {
   await transaction(db, (tx) => tx.orm.Song.where({ id }).delete());
 }
 
@@ -32,8 +33,9 @@ export async function getSetlist(db: Reader, gigId: string): Promise<SetlistEntr
   return rows.toSorted(byPosition).map((row) => toSetlistEntry(row));
 }
 
-export async function updateSetlist(db: Db, gigId: string, input: SetlistInput) {
-  await transaction(db, async (tx) => {
+export function updateSetlist(db: Db, gigId: string, input: SetlistInput): Promise<boolean> {
+  return transaction(db, async (tx) => {
+    if (!(await hasGig(tx, gigId))) return false;
     await tx.orm.SetlistEntry.where({ gigId }).deleteAll();
     await tx.orm.SetlistEntry.createAndCount(
       positioned(
@@ -41,5 +43,6 @@ export async function updateSetlist(db: Db, gigId: string, input: SetlistInput) 
         input.songs.map(({ songId }) => ({ songId })),
       ),
     );
+    return true;
   });
 }

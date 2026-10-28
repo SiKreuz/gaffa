@@ -14,11 +14,11 @@ export function createContact(db: Db, input: ContactInput): Promise<string> {
   });
 }
 
-export async function updateContact(db: Db, id: string, input: ContactInput) {
-  await transaction(db, (tx) => tx.orm.Contact.where({ id }).update(input));
+export function updateContact(db: Db, id: string, input: ContactInput): Promise<boolean> {
+  return transaction(db, async (tx) => (await tx.orm.Contact.where({ id }).update(input)) !== null);
 }
 
-export async function deleteContact(db: Db, id: string) {
+export async function deleteContact(db: Db, id: string): Promise<void> {
   await transaction(db, (tx) => tx.orm.Contact.where({ id }).delete());
 }
 

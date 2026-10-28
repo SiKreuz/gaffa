@@ -29,7 +29,6 @@
     people,
     prices,
     errors,
-    routeError,
     editing = $bindable(false),
   }: {
     travel: GigTravel;
@@ -41,7 +40,6 @@
     people: number;
     prices: FuelPrices;
     errors: Record<string, string>;
-    routeError?: string;
     editing?: boolean;
   } = $props();
 
@@ -63,7 +61,7 @@
   const customPrice = $derived(travel.petrolPrice !== null || travel.dieselPrice !== null);
 </script>
 
-<Section id="fahrt" title="Fahrt" icon={CarIcon} action="?/travel" bind:editing>
+<Section id="travel" title="Fahrt" icon={CarIcon} action="?/travel" bind:editing>
   {#snippet summary()}
     <div class="flex flex-col gap-4">
       <div class="flex flex-wrap items-center gap-3">
@@ -121,7 +119,7 @@
           </OutboundLink>
         {/if}
       </div>
-      {#if routeError}<p class="text-sm text-danger">{routeError}</p>{/if}
+      {#if errors._}<p class="text-sm text-danger">{errors._}</p>{/if}
       {#if !settings.homeAddress}
         <p class="text-xs text-muted">
           Für die Route fehlt die Startadresse –

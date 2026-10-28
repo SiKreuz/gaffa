@@ -1,6 +1,8 @@
+import { resolve } from "$app/paths";
 import { error, fail, redirect } from "@sveltejs/kit";
 
 import { listContacts } from "#lib/contact/server/contact.service.js";
+import { failure, postedId } from "#lib/forms.js";
 import { deleteGig, getGig, unlinkContact } from "#lib/gig/server/gig.service.js";
 import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
@@ -37,16 +39,16 @@ export const actions: Actions = {
   ...sectionActions,
   route: async ({ params }) => {
     const result = await routeToGig(getDb(), { ...config, fetch }, params.id);
-    if (!result.ok) return fail(400, { section: "travel", routeError: result.message });
+    if (!result.ok) return fail(400, failure(result.message, "travel"));
     return { section: "travel", success: true as const };
   },
   unlinkContact: async ({ params, request }) => {
-    const contactId = (await request.formData()).get("contactId");
-    if (typeof contactId === "string") await unlinkContact(getDb(), params.id, contactId);
+    const contactId = postedId(await request.formData(), "contactId");
+    await unlinkContact(getDb(), params.id, contactId);
     return { section: "contacts", success: true as const };
   },
   delete: async ({ params }) => {
     await deleteGig(getDb(), params.id);
-    redirect(303, "/");
+    redirect(303, resolve("/"));
   },
 };

@@ -25,7 +25,7 @@
   const filled = $derived(timesOf(timetable));
 </script>
 
-<Section id="zeitplan" title="Zeitplan" icon={Clock} action="?/timetable" bind:editing>
+<Section id="timetable" title="Zeitplan" icon={Clock} action="?/timetable" bind:editing>
   {#snippet summary()}
     {#if filled.length > 0}
       <ol class="flex flex-col gap-1.5">

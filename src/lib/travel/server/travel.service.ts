@@ -10,11 +10,17 @@ export async function addStandardCars(tx: Tx, gigId: string) {
   await tx.orm.GigCar.createAndCount(cars.map((car) => ({ gigId, carId: car.id })));
 }
 
-export async function updateTravel(db: Db, gigId: string, { carIds, ...travel }: TravelInput) {
-  await transaction(db, async (tx) => {
-    await tx.orm.Gig.where({ id: gigId }).update(travel);
+export function updateTravel(
+  db: Db,
+  gigId: string,
+  { carIds, ...travel }: TravelInput,
+): Promise<boolean> {
+  return transaction(db, async (tx) => {
+    const gig = await tx.orm.Gig.where({ id: gigId }).update(travel);
+    if (gig === null) return false;
     await tx.orm.GigCar.where({ gigId }).deleteAll();
     await tx.orm.GigCar.createAndCount([...new Set(carIds)].map((carId) => ({ gigId, carId })));
+    return true;
   });
 }
 

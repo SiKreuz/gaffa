@@ -1,3 +1,4 @@
+import { error } from "@sveltejs/kit";
 import { z } from "zod";
 
 import { keys } from "./labels";
@@ -41,9 +42,34 @@ export const isoDate = z.iso.date({ error: "Bitte ein Datum angeben" });
 
 type Schema = z.ZodType<Record<string, unknown>>;
 
-export type FormResult<T> =
-  | { success: true; data: T }
-  | { success: false; errors: Record<string, string>; values: Record<string, string> };
+type FieldErrors = { errors: Record<string, string>; values: Record<string, string> };
+
+export type FormFailure = FieldErrors & { section?: string };
+
+export type FormResult<T> = { success: true; data: T } | ({ success: false } & FieldErrors);
+
+export function invalid({ errors, values }: FieldErrors, section?: string): FormFailure {
+  return section === undefined ? { errors, values } : { section, errors, values };
+}
+
+export function failure(message: string, section?: string): FormFailure {
+  return invalid({ errors: { _: message }, values: {} }, section);
+}
+
+const idSchema = z.uuid();
+
+export function postedId(formData: FormData, field = "id"): string {
+  const result = idSchema.safeParse(formData.get(field));
+  if (!result.success) error(400, "Ungültige Anfrage");
+  return result.data;
+}
+
+export function sectionErrors(
+  form: Partial<FormFailure> | null | undefined,
+  section: string,
+): Record<string, string> {
+  return form?.section === section ? (form.errors ?? {}) : {};
+}
 
 export function parseForm<S extends Schema>(
   schema: S,

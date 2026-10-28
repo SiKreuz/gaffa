@@ -1,3 +1,4 @@
+import { resolve as resolveRoute } from "$app/paths";
 import { redirect } from "@sveltejs/kit";
 import type { Handle, ServerInit } from "@sveltejs/kit/hooks";
 
@@ -25,7 +26,7 @@ export const handle: Handle = async ({ event, resolve }) => {
   if (!auth && !publicPaths.has(event.url.pathname)) {
     const target =
       event.request.method === "GET" ? event.url.pathname + event.url.search : event.url.pathname;
-    redirect(303, `/login?redirectTo=${encodeURIComponent(target)}`);
+    redirect(303, `${resolveRoute("/login")}?redirectTo=${encodeURIComponent(target)}`);
   }
   const action = requiredAction(event.request.method, event.url.pathname);
   if (action && !can(auth?.user.role, action)) {

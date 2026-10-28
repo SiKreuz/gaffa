@@ -11,7 +11,7 @@
 </script>
 
 {#snippet template(args: { action?: string })}
-  <Section id="zeitplan" title="Zeitplan" icon={Clock} {...args}>
+  <Section id="timetable" title="Zeitplan" icon={Clock} {...args}>
     {#snippet summary()}
       <p>Get-in 16:00</p>
     {/snippet}

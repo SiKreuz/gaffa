@@ -70,7 +70,7 @@
   {/each}
 {/snippet}
 
-<Section id="venue" title="Venue & Kontakte" icon={Building2} bind:editing>
+<Section id="contacts" title="Venue & Kontakte" icon={Building2} bind:editing>
   {#snippet summary()}
     <div class="flex flex-col gap-4">
       {#if venue}

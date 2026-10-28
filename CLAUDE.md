@@ -62,18 +62,20 @@ There are no `package.json` scripts; tasks live in `vite.config.ts` under `run.t
 - Data flows one way: form action → Zod input schema → service → mapper → Zod-validated DTO → `load` → component props. Prisma rows never leave `server/`.
 - Import from `src/lib` via the `#lib/*` subpath import with an explicit extension (`#lib/format.js`).
 - Mutations use SvelteKit form actions with `use:enhance`. `+server.ts` is only for `/healthz` and `/auth/callback`.
+- Action failures are `fail(400, { section?, errors, values })`, built with `invalid()`/`failure()` from `#lib/forms.js`; a message for no field goes into `errors._`. On the gig page the section id, the action name and `section` are the same English word.
+- Not found is a 404: lookups return `undefined`, updates by id return `false`, and the route calls `error(404, "… nicht gefunden")`. Deletes, archives and unlinks are idempotent and never 404. Ids posted in form data are parsed with `postedId()`.
+- Redirects and internal links go through `resolve()` from `$app/paths`; external links use `OutboundLink`.
 - Environment variables are declared in `src/env.ts` (`defineEnvVars`) and read through `$app/env/private` in `src/lib/server/config.ts`.
 - Auth: `hooks.server.ts` validates the session cookie and sets `locals.user`. Every route except `/login`, `/auth/callback` and `/healthz` requires a session. Sessions live in SQLite and store only the SHA-256 hash of the token. The OIDC flow (`openid-client`) is wrapped in `src/lib/server/oidc.ts`. Pocket ID is hosted separately and is not part of this repo, not even for development.
-- Roles (`admin`, `editor`, `viewer`) live in the app, not in Pocket ID. `requiredAction` in `src/lib/permissions.ts` decides centrally in the hook which request needs which permission (every non-GET needs `edit`, `/benutzer` needs `manageUsers`). Components hide editing UI with `allowed()` from `src/lib/access.svelte.ts`. New users start as `viewer`; `ADMIN_EMAIL` becomes `admin` on login.
+- Roles (`admin`, `editor`, `viewer`) live in the app, not in Pocket ID. `requiredAction` in `src/lib/user/permissions.ts` decides centrally in the hook which request needs which permission (every non-GET needs `edit`, `/benutzer` needs `manageUsers`). Components hide editing UI with `allowed()` from `src/lib/user/access.svelte.ts`. New users start as `viewer`; `ADMIN_EMAIL` becomes `admin` on login.
 - Database: the file is put into WAL mode once at startup. Prisma's SQLite driver opens a connection per transaction with `foreign_keys=ON` and `busy_timeout=5000`, so all writes go through `transaction()` in `src/lib/server/db.ts`, which queues them. Multi-row deletes need `deleteAll()`; `delete()` removes a single row.
 
 ## Domain rules
 
 - Money is stored as euros (`Float`). Number inputs accept a German decimal comma.
-- List sections (timetable, support acts, backline, presale links) post as one JSON hidden field and are replaced wholesale by the service.
+- List sections (timetable, setlist, support acts, backline, presale links) post as one JSON hidden field and are replaced wholesale by the service.
 - Travel cost: per selected car with its own consumption and fuel type (diesel or petrol); people and both fuel prices fall back to the settings when a gig leaves them empty.
 - Tours group gigs, ordered by date. A gig without a tour is a round trip from home. On a tour each gig arrives from the previous stop (the first from home) and only the last stop adds the drive home (`returnKm`).
-- Internal links go through `resolve()` from `$app/paths`; external links use `OutboundLink`.
 - The gig page shows each section as a read-only summary; "Bearbeiten" swaps in the form. Optional sections that are still empty appear only as "Hinzufügen" chips.
 
 ## UI

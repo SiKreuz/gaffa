@@ -82,7 +82,7 @@
       {/if}
       <ThemeToggle />
       {#if user}
-        <form method="POST" action="/login?/logout">
+        <form method="POST" action="{resolve('/login')}?/logout">
           <button
             type="submit"
             class="btn w-10 btn-ghost px-0"

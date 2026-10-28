@@ -30,25 +30,25 @@
 
   let editingBasics = $state(false);
   const editing = $state({
-    zeitplan: false,
+    timetable: false,
     setlist: false,
-    venue: false,
+    contacts: false,
     deal: false,
-    fahrt: false,
-    technik: false,
+    travel: false,
+    tech: false,
     lineup: false,
     hospitality: false,
-    uebernachtung: false,
+    accommodation: false,
   });
 
   type SectionId = keyof typeof editing;
 
   const optional: { id: SectionId; label: string; empty: boolean }[] = $derived([
-    { id: "venue", label: "Kontakte", empty: !hasContacts(gig) },
+    { id: "contacts", label: "Kontakte", empty: !hasContacts(gig) },
     { id: "setlist", label: "Setlist", empty: data.setlist.length === 0 },
     { id: "lineup", label: "Line-up", empty: gig.lineup.length === 0 },
     { id: "hospitality", label: "Essen & Getränke", empty: !hasHospitality(gig.hospitality) },
-    { id: "uebernachtung", label: "Übernachtung", empty: !hasAccommodation(gig.accommodation) },
+    { id: "accommodation", label: "Übernachtung", empty: !hasAccommodation(gig.accommodation) },
   ]);
   const shown = (id: SectionId) =>
     editing[id] === true || optional.find((section) => section.id === id)?.empty === false;
@@ -56,14 +56,7 @@
     optional.filter((section) => section.empty && editing[section.id] !== true),
   );
 
-  function errorsFor(section: string): Record<string, string> {
-    if (form && "section" in form && form.section === section && "errors" in form) {
-      return form.errors ?? {};
-    }
-    return {};
-  }
-
-  const routeError = $derived(form && "routeError" in form ? form.routeError : undefined);
+  const errorsFor = (section: string) => (form?.section === section ? (form.errors ?? {}) : {});
   const keyEntries = $derived(keyTimes(gig.timetable));
   const open = $derived(openItems(gig, todayIso()));
 </script>
@@ -164,7 +157,7 @@
     <TimetableSection
       timetable={gig.timetable}
       errors={errorsFor("timetable")}
-      bind:editing={editing.zeitplan}
+      bind:editing={editing.timetable}
     />
     {#if shown("setlist")}
       <SetlistSection
@@ -176,13 +169,13 @@
         bind:editing={editing.setlist}
       />
     {/if}
-    {#if shown("venue")}
+    {#if shown("contacts")}
       <VenueContactsSection
         venue={gig.venue}
         linked={gig.contacts}
         contacts={data.contacts}
         errors={errorsFor("contacts")}
-        bind:editing={editing.venue}
+        bind:editing={editing.contacts}
       />
     {/if}
     <DealSection
@@ -203,14 +196,13 @@
       {people}
       {prices}
       errors={errorsFor("travel")}
-      {routeError}
-      bind:editing={editing.fahrt}
+      bind:editing={editing.travel}
     />
     <TechSection
       tech={gig.tech}
       soundEngineers={data.soundEngineers}
       errors={errorsFor("tech")}
-      bind:editing={editing.technik}
+      bind:editing={editing.tech}
     />
     {#if shown("lineup")}
       <LineupSection
@@ -226,11 +218,11 @@
         bind:editing={editing.hospitality}
       />
     {/if}
-    {#if shown("uebernachtung")}
+    {#if shown("accommodation")}
       <AccommodationSection
         accommodation={gig.accommodation}
         errors={errorsFor("accommodation")}
-        bind:editing={editing.uebernachtung}
+        bind:editing={editing.accommodation}
       />
     {/if}
 

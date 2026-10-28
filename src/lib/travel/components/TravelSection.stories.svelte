@@ -96,7 +96,7 @@
 
 <Story
   name="RouteError"
-  args={{ ...filledArgs, routeError: "Route konnte nicht berechnet werden" }}
+  args={{ ...filledArgs, errors: { _: "Route konnte nicht berechnet werden" } }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText("Route konnte nicht berechnet werden")).toBeVisible();
   }}

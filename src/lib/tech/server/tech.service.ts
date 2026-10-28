@@ -14,9 +14,15 @@ export async function addDefaultBackline(tx: Tx, gigId: string) {
   await replaceBackline(tx, gigId, defaultBackline);
 }
 
-export async function updateTech(db: Db, gigId: string, { backline, ...tech }: TechInput) {
-  await transaction(db, async (tx) => {
-    await tx.orm.Gig.where({ id: gigId }).update(toTechRow(tech));
+export function updateTech(
+  db: Db,
+  gigId: string,
+  { backline, ...tech }: TechInput,
+): Promise<boolean> {
+  return transaction(db, async (tx) => {
+    const gig = await tx.orm.Gig.where({ id: gigId }).update(toTechRow(tech));
+    if (gig === null) return false;
     await replaceBackline(tx, gigId, backline);
+    return true;
   });
 }

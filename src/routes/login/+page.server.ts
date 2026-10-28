@@ -1,3 +1,4 @@
+import { resolve } from "$app/paths";
 import { redirect } from "@sveltejs/kit";
 
 import { deleteSessionCookie, setLoginCookie } from "#lib/server/authCookies.js";
@@ -25,6 +26,6 @@ export const actions: Actions = {
   logout: async ({ cookies, locals }) => {
     if (locals.session) await invalidateSession(getDb(), locals.session.id);
     deleteSessionCookie(cookies);
-    redirect(303, "/login");
+    redirect(303, resolve("/login"));
   },
 };

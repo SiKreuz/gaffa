@@ -1,6 +1,6 @@
-import { fail } from "@sveltejs/kit";
+import { error, fail } from "@sveltejs/kit";
 
-import { parseForm } from "#lib/forms.js";
+import { failure, parseForm } from "#lib/forms.js";
 import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
 import {
@@ -18,25 +18,30 @@ export const load: PageServerLoad = async () => ({
   identityProvider: config.oidcIssuer,
 });
 
-async function refusable(fn: () => Promise<void>) {
+async function refusable(change: () => Promise<boolean>) {
+  let found: boolean;
   try {
-    await fn();
-    return { success: true as const };
-  } catch (error) {
-    if (error instanceof UserChangeRefusedError) return fail(400, { message: error.message });
-    throw error;
+    found = await change();
+  } catch (error_) {
+    if (error_ instanceof UserChangeRefusedError) return fail(400, failure(error_.message));
+    throw error_;
   }
+  if (!found) error(404, "Benutzer nicht gefunden");
+  return { success: true as const };
 }
 
 export const actions: Actions = {
   change: async ({ request, locals }) => {
     const result = parseForm(userChangeInputSchema, await request.formData());
-    if (!result.success) return fail(400, { message: "Ungültige Änderung" });
+    if (!result.success) return fail(400, failure("Ungültige Änderung"));
     return refusable(() => changeUser(getDb(), locals.user?.id ?? "", result.data));
   },
   delete: async ({ request, locals }) => {
     const result = parseForm(userChangeInputSchema, await request.formData());
-    if (!result.success) return fail(400, { message: "Ungültige Änderung" });
-    return refusable(() => deleteUser(getDb(), locals.user?.id ?? "", result.data.id));
+    if (!result.success) return fail(400, failure("Ungültige Änderung"));
+    return refusable(async () => {
+      await deleteUser(getDb(), locals.user?.id ?? "", result.data.id);
+      return true;
+    });
   },
 };

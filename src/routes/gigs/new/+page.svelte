@@ -5,15 +5,14 @@
   import Field from "#lib/components/Field.svelte";
   import { gigStatuses } from "#lib/labels.js";
   import type { GigStatus } from "#lib/labels.js";
+  import { findByName } from "#lib/venue/venue.js";
 
   let { data, form } = $props();
 
   const statuses: GigStatus[] = ["anfrage", "option", "bestaetigt", "vertrag"];
   let status = $derived(form?.values?.status ?? "bestaetigt");
   let venueName = $state("");
-  const known = $derived(
-    data.venues.some((venue) => venue.name.toLowerCase() === venueName.trim().toLowerCase()),
-  );
+  const known = $derived(findByName(data.venues, venueName) !== undefined);
 </script>
 
 <svelte:head>

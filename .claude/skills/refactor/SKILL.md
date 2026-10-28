@@ -34,6 +34,6 @@ Improve structure without changing behaviour.
 ## Process
 
 1. Start from green: `bunx vp run test` and `bunx vp run check`.
-2. Take one step, then run the narrow tests (`bunx vp test run --project unit <file>` or the story file) and the type check.
+2. Take one step, then run the narrow tests (`bun --bun vp test run --project unit <file>` or the story file) and the type check.
 3. Commit when green, and repeat.
 4. Finish with the full `test` and `check`, and update the skills or CLAUDE.md if a convention moved.

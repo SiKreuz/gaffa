@@ -54,15 +54,23 @@ function refuseSelf(actorId: string, id: string) {
   }
 }
 
-export async function changeUser(db: Db, actorId: string, { id, ...change }: UserChangeInput) {
-  refuseSelf(actorId, id);
-  await transaction(db, async (tx) => {
-    await tx.orm.User.where({ id }).update(toUserChangeRow(change));
+export function changeUser(
+  db: Db,
+  actorId: string,
+  { id, ...change }: UserChangeInput,
+): Promise<boolean> {
+  return transaction(db, async (tx) => {
+    refuseSelf(actorId, id);
+    const user = await tx.orm.User.where({ id }).update(toUserChangeRow(change));
+    if (user === null) return false;
     if (change.active === false) await tx.orm.Session.where({ userId: id }).deleteAll();
+    return true;
   });
 }
 
-export async function deleteUser(db: Db, actorId: string, id: string) {
-  refuseSelf(actorId, id);
-  await transaction(db, (tx) => tx.orm.User.where({ id }).delete());
+export function deleteUser(db: Db, actorId: string, id: string): Promise<void> {
+  return transaction(db, async (tx) => {
+    refuseSelf(actorId, id);
+    await tx.orm.User.where({ id }).delete();
+  });
 }

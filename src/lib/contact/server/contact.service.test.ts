@@ -56,3 +56,14 @@ describe("contacts", () => {
     );
   });
 });
+
+describe("contacts with unknown ids", () => {
+  test("reports whether the contact exists", async ({ db, insertContact }) => {
+    const { id, ...input } = await insertContact();
+    const unknown = faker.string.uuid();
+
+    const found = [await updateContact(db, id, input), await updateContact(db, unknown, input)];
+
+    expect(found).toStrictEqual([true, false]);
+  });
+});

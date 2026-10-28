@@ -22,7 +22,7 @@
   } = $props();
 </script>
 
-<div id="basis" class="card p-5 sm:p-6">
+<div id="basics" class="card p-5 sm:p-6">
   <SectionForm action="?/basics" onsaved={onclose} oncancel={onclose}>
     <div class="grid gap-4 sm:grid-cols-2">
       <div class="sm:col-span-2">

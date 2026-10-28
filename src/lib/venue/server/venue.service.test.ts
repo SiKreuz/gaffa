@@ -115,3 +115,14 @@ describe("venues", () => {
     ]);
   });
 });
+
+describe("venues with unknown ids", () => {
+  test("reports whether the venue exists", async ({ db, insertVenue }) => {
+    const { id, ...input } = await insertVenue();
+    const unknown = faker.string.uuid();
+
+    const found = [await updateVenue(db, id, input), await updateVenue(db, unknown, input)];
+
+    expect(found).toStrictEqual([true, false]);
+  });
+});

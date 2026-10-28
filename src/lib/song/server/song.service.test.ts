@@ -1,3 +1,4 @@
+import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
 import { test } from "#lib/server/testing.js";
@@ -80,5 +81,27 @@ describe("songs", () => {
     const setlist = await getSetlist(db, id);
 
     expect(setlist).toStrictEqual([]);
+  });
+});
+
+describe("songs with unknown ids", () => {
+  test("reports whether the song exists", async ({ db }) => {
+    const id = await createSong(db, intro);
+    const unknown = faker.string.uuid();
+
+    const found = [await updateSong(db, id, hit), await updateSong(db, unknown, hit)];
+
+    expect(found).toStrictEqual([true, false]);
+  });
+
+  test("reports whether the gig of a setlist exists", async ({ db, insertGig }) => {
+    const { id } = await insertGig();
+
+    const found = [
+      await updateSetlist(db, id, { songs: [] }),
+      await updateSetlist(db, faker.string.uuid(), { songs: [] }),
+    ];
+
+    expect(found).toStrictEqual([true, false]);
   });
 });

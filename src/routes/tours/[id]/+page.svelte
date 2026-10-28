@@ -8,6 +8,7 @@
   import SectionForm from "#lib/components/SectionForm.svelte";
   import StatusChip from "#lib/components/StatusChip.svelte";
   import { formatDate, formatMoney, formatNumber } from "#lib/format.js";
+  import { sectionErrors } from "#lib/forms.js";
   import { tourLegs, tourTotals } from "#lib/tour/tour.js";
   import type { TourStop } from "#lib/tour/tour.types.js";
   import { allowed } from "#lib/user/access.svelte.js";
@@ -22,8 +23,8 @@
     stop ? (stop.venue?.name ?? stop.title) : "zu Hause";
   const legs = $derived(tourLegs(tour.stops, data.settings));
   const totals = $derived(tourTotals(legs));
-  const routeError = $derived(form && "routeError" in form ? form.routeError : undefined);
-  const nameError = $derived(form && "errors" in form ? form.errors?.name : undefined);
+  const routeError = $derived(sectionErrors(form, "route")._);
+  const nameError = $derived(sectionErrors(form, "update").name);
 </script>
 
 <svelte:head>

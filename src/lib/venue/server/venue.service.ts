@@ -1,7 +1,8 @@
 import { newId, transaction } from "#lib/server/db.js";
 import type { Db, Models, Reader, Scalars } from "#lib/server/db.js";
-import { byName, compareText } from "#lib/sort.js";
+import { byName } from "#lib/sort.js";
 
+import { findByName } from "../venue";
 import type { VenueInput } from "../venue.schema";
 import type { VenueDetail, VenueSummary } from "../venue.types";
 import { toVenueDetail, toVenueSummary } from "./venue.mapper";
@@ -20,8 +21,9 @@ export function createVenue(db: Db, input: VenueInput): Promise<string> {
 }
 
 export async function findOrCreateVenue(db: Db, name: string): Promise<string> {
+  // SQLite cannot compare with German collation (case and accents), so the match runs in JS.
   const venues = await db.orm.Venue.select("id", "name").all();
-  const existing = venues.find((venue) => compareText(venue.name, name) === 0);
+  const existing = findByName(venues, name);
   if (existing) return existing.id;
   return createVenue(db, {
     name,
@@ -35,11 +37,13 @@ export async function findOrCreateVenue(db: Db, name: string): Promise<string> {
   });
 }
 
-export async function updateVenue(db: Db, id: string, input: VenueInput) {
-  await transaction(db, async (tx) => {
+export function updateVenue(db: Db, id: string, input: VenueInput): Promise<boolean> {
+  return transaction(db, async (tx) => {
     const current = await tx.orm.Venue.where({ id }).select("address", "city").first();
-    const moved = current?.address !== input.address || current.city !== input.city;
+    if (current === null) return false;
+    const moved = current.address !== input.address || current.city !== input.city;
     await tx.orm.Venue.where({ id }).update(moved ? { ...input, lat: null, lon: null } : input);
+    return true;
   });
 }
 
@@ -47,7 +51,7 @@ export async function setVenueLocation(db: Db, id: string, lat: number, lon: num
   await transaction(db, (tx) => tx.orm.Venue.where({ id }).update({ lat, lon }));
 }
 
-export async function deleteVenue(db: Db, id: string) {
+export async function deleteVenue(db: Db, id: string): Promise<void> {
   await transaction(db, (tx) => tx.orm.Venue.where({ id }).delete());
 }
 

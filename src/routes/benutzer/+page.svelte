@@ -29,7 +29,7 @@
     Neue Mitglieder lädst du in Pocket ID ein. Nach ihrer ersten Anmeldung erscheinen sie hier mit
     Leserechten.
   </p>
-  {#if form?.message}<p class="text-sm text-danger">{form.message}</p>{/if}
+  {#if form?.errors?._}<p class="text-sm text-danger">{form.errors._}</p>{/if}
 
   <div class="divide-y divide-border overflow-hidden card">
     {#each data.users as user (user.id)}

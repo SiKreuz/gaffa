@@ -1,3 +1,4 @@
+import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
 import { getGig } from "#lib/gig/server/gig.service.js";
@@ -66,5 +67,18 @@ describe("travel service", () => {
       returnMin: 33,
       cars: [],
     });
+  });
+});
+
+describe("travel service for unknown ids", () => {
+  test("reports whether the gig exists", async ({ db, insertGig }) => {
+    const { id } = await insertGig();
+
+    const found = [
+      await updateTravel(db, id, { ...travel, carIds: [] }),
+      await updateTravel(db, faker.string.uuid(), { ...travel, carIds: [] }),
+    ];
+
+    expect(found).toStrictEqual([true, false]);
   });
 });

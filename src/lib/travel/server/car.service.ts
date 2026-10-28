@@ -14,11 +14,14 @@ export function createCar(db: Db, input: CarInput): Promise<string> {
   });
 }
 
-export async function updateCar(db: Db, id: string, input: CarInput) {
-  await transaction(db, (tx) => tx.orm.Car.where({ id }).update(toCarRow(input)));
+export function updateCar(db: Db, id: string, input: CarInput): Promise<boolean> {
+  return transaction(
+    db,
+    async (tx) => (await tx.orm.Car.where({ id }).update(toCarRow(input))) !== null,
+  );
 }
 
-export async function deleteCar(db: Db, id: string) {
+export async function deleteCar(db: Db, id: string): Promise<void> {
   await transaction(db, (tx) => tx.orm.Car.where({ id }).delete());
 }
 

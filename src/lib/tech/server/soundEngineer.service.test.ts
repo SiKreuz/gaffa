@@ -1,3 +1,4 @@
+import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
 import { test } from "#lib/server/testing.js";
@@ -31,5 +32,19 @@ describe("sound engineers", () => {
     const id = await createSoundEngineer(db, kim);
     await archiveSoundEngineer(db, id);
     expect(await listSoundEngineers(db)).toStrictEqual([]);
+  });
+});
+
+describe("sound engineers with unknown ids", () => {
+  test("reports whether the sound engineer exists", async ({ db }) => {
+    const id = await createSoundEngineer(db, kim);
+    const unknown = faker.string.uuid();
+
+    const found = [
+      await updateSoundEngineer(db, id, kim),
+      await updateSoundEngineer(db, unknown, kim),
+    ];
+
+    expect(found).toStrictEqual([true, false]);
   });
 });

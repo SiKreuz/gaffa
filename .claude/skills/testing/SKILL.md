@@ -29,23 +29,45 @@ Write the test first and watch it fail. No E2E tests.
 `src/lib/server/testing.ts` exports `test`, a Vitest `test.extend` chain. It creates a temp dir, migrates a fresh SQLite file per test, and provides `db` plus inserters (`insertVenue`, `insertContact`, `insertGig`, `insertUser`) that go through the real services. Import `test` from there, and `describe`/`expect` from `vitest`.
 
 ```ts
+import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
-import { getGig, updateDeal } from "#lib/deal/server/deal.service.js";
-import { buildDealInput, test } from "#lib/server/testing.js";
+import { getGig } from "#lib/gig/server/gig.service.js";
+import { test } from "#lib/server/testing.js";
 
-describe("deal", () => {
-  test("stores presale links in order", async ({ db, insertGig }) => {
+import type { HospitalityInput } from "../hospitality.schema";
+import { updateHospitality } from "./hospitality.service";
+
+const hospitality: HospitalityInput = {
+  catering: true,
+  drinks: "5 Bons",
+  buyout: 20,
+  hospitalityNotes: "vegan",
+};
+
+describe("hospitality service", () => {
+  test("updates hospitality with catering as a boolean", async ({ db, insertGig }) => {
     const { id } = await insertGig();
-    const input = buildDealInput({ presaleLinks: [buildPresaleLink(), buildPresaleLink()] });
 
-    await updateDeal(db, id, input);
+    await updateHospitality(db, id, hospitality);
     const gig = await getGig(db, id);
 
-    expect(gig?.deal.presaleLinks).toStrictEqual(input.presaleLinks);
+    expect(gig?.hospitality).toStrictEqual(hospitality);
+  });
+
+  test("returns false for an unknown gig", async ({ db }) => {
+    const found = await updateHospitality(db, faker.string.uuid(), hospitality);
+
+    expect(found).toBe(false);
   });
 });
 ```
+
+The service under test comes from its own module; reads it needs for the assertion (`getGig`) come from the service that owns them.
+
+## Splitting a service test
+
+When a service test file grows too long, move one behaviour group into a second file next to it, named `<entity>.<topic>.test.ts` (for example `gig.notFound.test.ts` for the gig writes against unknown ids). Each file keeps one top-level `describe` named after its topic.
 
 ## Factories and naming
 
@@ -67,5 +89,5 @@ describe("deal", () => {
 ## Running
 
 - `bunx vp run test:unit`: the unit project only, no browser.
-- One file: `bunx vp test run --project unit src/lib/deal/deal.test.ts`.
+- One file: `bun --bun vp test run --project unit src/lib/deal/deal.test.ts` (`--bun` runs Vitest on Bun, which `newId()` needs).
 - Everything, stories included: `bunx vp run test`.

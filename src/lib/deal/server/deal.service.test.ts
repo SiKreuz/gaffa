@@ -1,3 +1,4 @@
+import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
 import { getGig } from "#lib/gig/server/gig.service.js";
@@ -59,5 +60,18 @@ describe("deal service", () => {
       ...update,
       presaleLinks: update.presaleLinks.map((link) => ({ id: anyId, ...link })),
     });
+  });
+});
+
+describe("deal service for unknown ids", () => {
+  test("reports whether the gig exists", async ({ db, insertGig }) => {
+    const { id } = await insertGig();
+
+    const found = [
+      await updateDeal(db, id, rental),
+      await updateDeal(db, faker.string.uuid(), rental),
+    ];
+
+    expect(found).toStrictEqual([true, false]);
   });
 });

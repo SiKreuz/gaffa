@@ -14,24 +14,24 @@ Every story is a test. `@storybook/addon-vitest` runs it in Chromium as part of 
 
 - The story sits next to its component: `Foo.svelte` → `Foo.stories.svelte`.
 - Titles mirror the folder:
-  - `UI/<Name>` for `src/lib/components/ui/`
-  - `<Domain>/<Name>` for `src/lib/<domain>/components/` (`Deal/DealSection`)
-  - Legacy components still use `Components/<Name>` and `Gig/<Name>` until they move.
+  - `Components/<Name>` for the domain-free primitives in `src/lib/components/`
+  - `<Domain>/<Name>` for `src/lib/<domain>/components/` (`Deal/DealSection`, `Gig/TimetableSection`)
 - Write the story with its `play` function before the component, or before the change. Watch it fail first.
 - Svelte CSF (v5): `defineMeta` in `<script module>`, then one `<Story>` per state.
 
 ```svelte
 <script module lang="ts">
-  import { asRole, gigDetail } from "#lib/testing/fixtures.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect } from "storybook/test";
+
+  import { asRole, buildGigHospitality } from "#lib/testing/fixtures.js";
 
   import HospitalitySection from "./HospitalitySection.svelte";
 
   const { Story } = defineMeta({
-    title: "Gig/HospitalitySection",
+    title: "Hospitality/HospitalitySection",
     component: HospitalitySection,
-    args: { gig: gigDetail({ catering: 1 }), errors: {} },
+    args: { hospitality: buildGigHospitality({ catering: true }), errors: {} },
   });
 </script>
 
@@ -48,11 +48,12 @@ Every story is a test. `@storybook/addon-vitest` runs it in Chromium as part of 
 ```
 
 - Components that need children or snippets: write a shared `{#snippet template(args: …)}` and pass `{template}` to each `<Story>`, or use `<Story asChild>` with static markup (see `ListEditor.stories.svelte`, `Section.stories.svelte`).
-- Cover the main states: empty, filled, editing (`args={{ editing: true }}` on sections), invalid (`errors`), viewer.
+- Cover the main states: empty, filled, editing (`args={{ editing: true }}` on sections), invalid (`errors`, with `errors._` for a message that belongs to no field), viewer.
+- A section takes its own slice of the gig (`hospitality`, `deal`, `travel`), never the whole `GigDetail`.
 
 ## Data
 
-- Use the faker factories in `#lib/testing/fixtures.js`. Migrated domains use `build<Dto>()` names; legacy factories still use `gigDetail`, `timetableEntry`, `car`, and so on.
+- Use the faker factories in `#lib/testing/fixtures.js`, named `build<Dto>()` (`buildGigHospitality`, `buildTimetableEntry`, `buildCar`).
 - Factories build DTOs: they import only `*.types.ts` from the domains and return `dtoSchema.parse(…)`, so a story can never hold data the server could not send.
 - Never import anything from a `server/` folder in a story or fixture, including `#lib/server/testing.js`.
 - Pass only what the story depends on as overrides; let faker fill the rest. Assert against the fixture values (`canvas.getByText(act.name)`), not hard-coded copies.
@@ -72,7 +73,7 @@ Every story is a test. `@storybook/addon-vitest` runs it in Chromium as part of 
 - Query the way a user sees the page: `getByRole` with the German accessible name (`{ name: "Speichern" }`), `getByLabelText`, `getByText`. Assert what the user perceives (`toBeVisible`, `toHaveValue`, `toBeDisabled`, `aria-pressed`, `aria-current`), never CSS classes.
 - `findBy…` for anything that appears after a submit. No fixed sleeps.
 - List sections post one JSON hidden field: check it with `posted(canvasElement, "entries")` from `#lib/testing/dom.js`.
-- Number inputs: type a German decimal comma (`"1250,5"`) and assert the live result as the user sees it, e.g. `/^1\.250,5\s€$/` (`Intl` uses a non-breaking space). Parsing itself is unit-tested in `forms.test.ts`.
+- Number inputs: type a German decimal comma (`"1250,5"`) and assert the live result as the user sees it, e.g. `/^1\.250,5\s€$/` (`Intl` uses a non-breaking space). Parsing itself is unit-tested in the domain schema tests (`deal.schema.test.ts`, `travel.schema.test.ts`, …).
 - Callback props: pass `fn()` in `args` and assert `toHaveBeenCalledOnce()`.
 - Don't silence an a11y failure; fix the component. Contrast and link-in-text issues are real.
 

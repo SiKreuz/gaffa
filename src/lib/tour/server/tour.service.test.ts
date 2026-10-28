@@ -1,3 +1,4 @@
+import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
 import { getGig, updateBasics } from "#lib/gig/server/gig.service.js";
@@ -121,5 +122,19 @@ describe("tours", () => {
     expect(detail).toBeUndefined();
     expect(stop?.basics.tourId).toBeNull();
     expect(stop?.tourLeg).toBeNull();
+  });
+});
+
+describe("tours with unknown ids", () => {
+  test("reports whether the tour exists", async ({ db }) => {
+    const id = await createTour(db, { name: "Herbsttour" });
+    const unknown = faker.string.uuid();
+
+    const found = [
+      await updateTour(db, id, { name: "Wintertour" }),
+      await updateTour(db, unknown, { name: "Wintertour" }),
+    ];
+
+    expect(found).toStrictEqual([true, false]);
   });
 });

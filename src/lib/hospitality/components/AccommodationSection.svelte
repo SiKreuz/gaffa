@@ -28,7 +28,7 @@
 </script>
 
 <Section
-  id="uebernachtung"
+  id="accommodation"
   title="Übernachtung"
   icon={BedDouble}
   action="?/accommodation"

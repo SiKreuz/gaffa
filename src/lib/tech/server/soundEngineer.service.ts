@@ -14,11 +14,18 @@ export function createSoundEngineer(db: Db, input: SoundEngineerInput): Promise<
   });
 }
 
-export async function updateSoundEngineer(db: Db, id: string, input: SoundEngineerInput) {
-  await transaction(db, (tx) => tx.orm.SoundEngineer.where({ id }).update(input));
+export function updateSoundEngineer(
+  db: Db,
+  id: string,
+  input: SoundEngineerInput,
+): Promise<boolean> {
+  return transaction(
+    db,
+    async (tx) => (await tx.orm.SoundEngineer.where({ id }).update(input)) !== null,
+  );
 }
 
-export async function archiveSoundEngineer(db: Db, id: string) {
+export async function archiveSoundEngineer(db: Db, id: string): Promise<void> {
   await transaction(db, (tx) => tx.orm.SoundEngineer.where({ id }).update({ active: 0 }));
 }
 

@@ -150,4 +150,13 @@ describe("routeToGig", () => {
       message: "Der vorherige Gig der Tour hat keine Venue.",
     });
   });
+
+  test("returns undefined for an unknown tour", async ({ db }) => {
+    const { config, calls } = fakeServices({});
+
+    const result = await routeTour(db, config, "0199f3a4-5b6c-7d8e-9f01-23456789abcd");
+
+    expect(result).toBeUndefined();
+    expect(calls).toStrictEqual([]);
+  });
 });

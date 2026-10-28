@@ -1,9 +1,9 @@
-import { fail } from "@sveltejs/kit";
+import { error, fail } from "@sveltejs/kit";
 import type { z } from "zod";
 
 import { dealInputSchema } from "#lib/deal/deal.schema.js";
 import { updateDeal } from "#lib/deal/server/deal.service.js";
-import { parseForm } from "#lib/forms.js";
+import { invalid, parseForm } from "#lib/forms.js";
 import {
   gigBasicsInputSchema,
   lineupInputSchema,
@@ -37,12 +37,13 @@ type Schema = Parameters<typeof parseForm>[0];
 function section<S extends Schema>(
   name: string,
   schema: S,
-  save: (id: string, data: z.output<S>) => Promise<void>,
+  save: (id: string, data: z.output<S>) => Promise<boolean>,
+  notFound = "Gig nicht gefunden",
 ) {
   return async ({ params, request }: { params: { id: string }; request: Request }) => {
     const result = parseForm(schema, await request.formData());
-    if (!result.success) return fail(400, { section: name, ...result });
-    await save(params.id, result.data);
+    if (!result.success) return fail(400, invalid(result, name));
+    if (!(await save(params.id, result.data))) error(404, notFound);
     return { section: name, success: true as const };
   };
 }
@@ -63,7 +64,10 @@ export const sectionActions = {
   accommodation: section("accommodation", accommodationInputSchema, (id, data) =>
     updateAccommodation(getDb(), id, data),
   ),
-  linkContact: section("contacts", linkContactInputSchema, (id, data) =>
-    linkContact(getDb(), id, data),
+  linkContact: section(
+    "contacts",
+    linkContactInputSchema,
+    (id, data) => linkContact(getDb(), id, data),
+    "Gig oder Kontakt nicht gefunden",
   ),
 };

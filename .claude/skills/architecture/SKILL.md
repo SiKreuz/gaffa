@@ -23,17 +23,26 @@ src/lib/
     components/            the domain's components, each with a story
     server/
       <domain>.service.ts  Prisma queries: takes Inputs, returns DTOs
-      <domain>.mapper.ts   row → DTO, Input → row data
-  components/ui/           domain-free primitives (Field, Select, Section, ListEditor …)
+      <domain>.mapper.ts   row → DTO, Input → row data; a mapper may move to its own
+                           <name>.mapper.ts when the import limit forces it
+                           (gig/server/gigDetail.mapper.ts)
+  components/              domain-free primitives (Field, Select, Section, ListEditor …)
   server/                  db.ts, context.ts, config.ts, oidc.ts, authCookies.ts, testing.ts
-  forms.ts                 Zod field helpers + parseForm, shared by every schema
-  format.ts, labels.ts     German formatting and display labels
+  testing/                 browser-safe fixtures and story helpers
+  forms.ts                 Zod field helpers, parseForm, FormFailure helpers, postedId
+  format.ts, labels.ts,    German formatting, display labels, German sorting
+  sort.ts
+src/routes/<path>/
+  +page.server.ts          load and actions
+  <name>.server.ts         route-only server code split out of +page.server.ts
+                           (gigs/[id]/sections.server.ts holds the gig section actions)
 ```
 
 Domains: `gig`, `deal`, `travel`, `tech`, `hospitality`, `tour`, `venue`, `contact`, `song`, `user`, `settings`.
 
-- SvelteKit 3 treats any path segment named `server` as server-only, so `<domain>/server/` can never reach the browser bundle. Type-only imports pass that guard, so lint forbids `server/` imports from client code too.
-- Cross-domain logic lives in the domain that owns the rule. A domain may import another domain's `*.types.ts`, `*.schema.ts` and `<domain>.ts`. A service may call another domain's service; it never queries another domain's tables. For example, routing asks the gig service to save distances.
+- SvelteKit 3 treats any path segment named `server` as server-only, so `<domain>/server/` can never reach the browser bundle. Type-only imports pass that guard, so lint forbids `server/` imports from client code too. The same holds for a `*.server.ts` file next to a route.
+- Cross-domain logic lives in the domain that owns the rule. A domain may import another domain's `*.types.ts`, `*.schema.ts` and `<domain>.ts`. A service may call another domain's service; it never queries another domain's tables. For example, routing asks the venue service to store geocoded coordinates (`setVenueLocation`).
+- When one domain's transaction must write or check another domain's rows, the owning service exports a helper that takes the transaction: `addStandardCars(tx, gigId)` (travel) and `addDefaultBackline(tx, gigId)` (tech) run inside `createGig`, and `hasGig(tx, id)` (gig) guards `updateSetlist`. The caller passes its `tx`, so everything commits or rolls back together.
 - Routes stay thin. `load` calls services and returns DTOs; an action parses, calls a service and returns a result. Rules, defaults and derived values belong in `<domain>.ts`, never in a route or a `.svelte` file.
 
 ## The contract: four kinds of types
@@ -48,7 +57,7 @@ Domains: `gig`, `deal`, `travel`, `tech`, `hospitality`, `tour`, `venue`, `conta
 - Never hand-write a type that a schema or the contract already defines.
 - Never derive a DTO type from a function (`Awaited<ReturnType<typeof getGig>>`).
 - Never let a row cross into a route or a component.
-- Import Prisma types through `#lib/server/db.js`, which re-exports `Models`, `Scalars`, `Shape` and `ResultType`. The underlying paths are `@prisma/orm-sqlite/family-contract/types` and `@prisma/orm-sqlite/components/runtime`.
+- Import Prisma types through `#lib/server/db.js`, which re-exports `Models` and `Scalars`; add `Shape` or `ResultType` to those re-exports when a service first needs them. The underlying paths are `@prisma/orm-sqlite/family-contract/types` and `@prisma/orm-sqlite/components/runtime`.
 
 ### DTO schemas
 
@@ -95,7 +104,11 @@ export function toCar(row: Scalars<Models.Car>): Car {
 
 - Signature: `(db: Db | Reader, …args) => Promise<Dto>`. Writes go through `transaction()` from `#lib/server/db.js` (the write queue that keeps SQLite free of `SQLITE_BUSY`).
 - Ordered child lists (timetable, backline, …) are replaced wholesale: `deleteAll()` the old rows, then `createAndCount(positioned({ gigId }, rows))`. IDs come from `newId()` (UUIDv7).
-- A lookup that finds nothing returns `undefined`; the route turns that into `error(404, "… nicht gefunden")`. An update or delete of an unknown id is a 404 too, never a silent no-op.
+- Not found is a value, never a silent no-op and never a thrown error:
+  - A lookup that finds nothing returns `undefined`.
+  - A write by id (update, link, list replacement) returns `Promise<boolean>`: `true` when the target row existed. The ORM's `update()` resolves to the row or `null`, so `(await tx.orm.Car.where({ id }).update(input)) !== null`. A list replacement checks its parent first (`if (!(await hasGig(tx, gigId))) return false;`).
+  - The route turns `undefined`/`false` into `error(404, "… nicht gefunden")`.
+  - Removals (delete, archive, unlink) are idempotent and return `Promise<void>`: removing what is already gone does nothing, so a double submit lands where the first one did.
 - Sort names with `byName` from `#lib/sort.js` (German collation), never an inline `localeCompare`.
 
 ## Routes and form actions
@@ -104,19 +117,22 @@ export function toCar(row: Scalars<Models.Car>): Car {
 export const actions: Actions = {
   deal: async ({ params, request }) => {
     const result = parseForm(dealInputSchema, await request.formData());
-    if (!result.success) return fail(400, { section: "deal", ...result });
-    await updateDeal(getDb(), params.id, result.data);
+    if (!result.success) return fail(400, invalid(result, "deal"));
+    if (!(await updateDeal(getDb(), params.id, result.data))) error(404, "Gig nicht gefunden");
     return { section: "deal", success: true as const };
+  },
+  route: async ({ params }) => {
+    const result = await routeToGig(getDb(), { ...config, fetch }, params.id);
+    if (!result.ok) return fail(400, failure(result.message, "travel"));
+    return { section: "travel", success: true as const };
   },
 };
 ```
 
-- Every failure has the shape `{ section?, errors, values }` (`FormFailure` in `#lib/forms.js`). A non-field message goes into `errors._`.
+- Every failure is `fail(400, FormFailure)`, shaped `{ section?, errors, values }` (`#lib/forms.js`). Build it with `invalid(result, section?)` from a failed `parseForm`, or `failure(message, section?)` for a message that belongs to no field; that message lands in `errors._`.
+- `section` names the form when a page has several. On the gig page it equals the action name and the section's element id (`timetable`, `travel`, `tech`, `accommodation`, …). Success results carry the same `section`. Pages read their errors with `sectionErrors(form, section)`.
+- An id posted in form data (a hidden `id`, `contactId`) is read with `postedId(formData, field?)`, which parses a UUID and answers 400 otherwise. Never fall back to `""`.
 - List sections post one JSON hidden field, which a `jsonList(...)` field in the input schema parses.
-- Redirects and links use `resolve()` from `$app/paths`.
+- Redirects and internal links use `resolve()` from `$app/paths` (`redirect(303, resolve("/gigs/[id]", { id }))`), never a hand-built path. Append a query string to the resolved path: `` `${resolve("/login")}?fehler` ``.
 - Validate query params with a schema too: `z.enum(keys(gigStatuses)).safeParse(url.searchParams.get("status"))`, never `as`.
 - Mutations are form actions with `use:enhance`. `+server.ts` is only for `/healthz` and `/auth/callback`. Remote functions stay off until they leave `experimental`.
-
-## Migration status
-
-`src/lib/server/services/*`, `src/lib/components/gig/*` and the root-level schemas in `src/lib/forms.ts` are the legacy layout. The `cleanup/*` stack moves them domain by domain. When you touch legacy code, move it rather than extending it.

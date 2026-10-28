@@ -1,3 +1,4 @@
+import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
 import { test } from "#lib/server/testing.js";
@@ -39,5 +40,16 @@ describe("cars", () => {
       { id, ...bus, consumption: 12, fuel: "benzin", standard: false },
     ]);
     expect(remaining).toStrictEqual([]);
+  });
+});
+
+describe("cars with unknown ids", () => {
+  test("reports whether the car exists", async ({ db }) => {
+    const id = await createCar(db, bus);
+    const unknown = faker.string.uuid();
+
+    const found = [await updateCar(db, id, bus), await updateCar(db, unknown, bus)];
+
+    expect(found).toStrictEqual([true, false]);
   });
 });

@@ -6,14 +6,14 @@
   import Field from "#lib/components/Field.svelte";
   import SectionCard from "#lib/components/SectionCard.svelte";
   import SectionForm from "#lib/components/SectionForm.svelte";
+  import { sectionErrors } from "#lib/forms.js";
   import { formatSongDuration } from "#lib/song/song.js";
   import type { Song } from "#lib/song/song.types.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
   let { data, form } = $props();
 
-  const errorsFor = (name: string): Record<string, string> =>
-    form && form.form === name && "errors" in form ? (form.errors ?? {}) : {};
+  const errorsFor = (name: string) => sectionErrors(form, name);
   let adding = $state(false);
 </script>
 
@@ -76,7 +76,7 @@
       {/each}
 
       {#if allowed("edit")}
-        {#if adding || (form?.form === "new" && !form.success)}
+        {#if adding || (form?.section === "new" && !form.success)}
           <form
             method="POST"
             action="?/create"

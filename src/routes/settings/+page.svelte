@@ -9,6 +9,7 @@
   import SectionForm from "#lib/components/SectionForm.svelte";
   import Select from "#lib/components/Select.svelte";
   import { formatNumber } from "#lib/format.js";
+  import { sectionErrors } from "#lib/forms.js";
   import { fuelTypes } from "#lib/labels.js";
   import type { SoundEngineer } from "#lib/tech/soundEngineer.types.js";
   import type { Car } from "#lib/travel/car.types.js";
@@ -16,8 +17,7 @@
 
   let { data, form } = $props();
 
-  const errorsFor = (name: string): Record<string, string> =>
-    form && form.form === name && "errors" in form ? (form.errors ?? {}) : {};
+  const errorsFor = (name: string) => sectionErrors(form, name);
   let adding = $state(false);
   let addingEngineer = $state(false);
 </script>
@@ -183,7 +183,7 @@
       {/each}
 
       {#if allowed("edit")}
-        {#if adding || (form?.form === "new" && !form.success)}
+        {#if adding || (form?.section === "new" && !form.success)}
           <form
             method="POST"
             action="?/createCar"
@@ -245,7 +245,7 @@
       {/each}
 
       {#if allowed("edit")}
-        {#if addingEngineer || (form?.form === "newEngineer" && !form.success)}
+        {#if addingEngineer || (form?.section === "newEngineer" && !form.success)}
           <form
             method="POST"
             action="?/createSoundEngineer"
