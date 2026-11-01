@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-sqlite/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'4a2dcb1b2716c3ddf746f42e9e78dc96a4be897d2a241d55ac60ba5e877bef7a'>;
+  StorageHashBase<'ddb61224d78514edbe01970c1dd498d3ab31d25d7e89c7faf605936265b8fecc'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -505,7 +505,6 @@ export namespace Models {
     invoiceStatus: FieldOutputTypes['__unbound__']['Gig']['invoiceStatus'];
     notes: FieldOutputTypes['__unbound__']['Gig']['notes'];
     ownTravel: FieldOutputTypes['__unbound__']['Gig']['ownTravel'];
-    people: FieldOutputTypes['__unbound__']['Gig']['people'];
     petrolPrice: FieldOutputTypes['__unbound__']['Gig']['petrolPrice'];
     rent: FieldOutputTypes['__unbound__']['Gig']['rent'];
     returnKm: FieldOutputTypes['__unbound__']['Gig']['returnKm'];
@@ -597,7 +596,6 @@ export namespace Models {
     readonly [RelationKeys]?: 'gig' | 'song';
   };
   export type Settings = {
-    bandSize: FieldOutputTypes['__unbound__']['Settings']['bandSize'];
     dieselPrice: FieldOutputTypes['__unbound__']['Settings']['dieselPrice'];
     homeAddress: FieldOutputTypes['__unbound__']['Settings']['homeAddress'];
     homeLat: FieldOutputTypes['__unbound__']['Settings']['homeLat'];
@@ -654,7 +652,6 @@ export namespace Models {
     dieselPrice: FieldOutputTypes['__unbound__']['Tour']['dieselPrice'];
     id: FieldOutputTypes['__unbound__']['Tour']['id'];
     name: FieldOutputTypes['__unbound__']['Tour']['name'];
-    people: FieldOutputTypes['__unbound__']['Tour']['people'];
     petrolPrice: FieldOutputTypes['__unbound__']['Tour']['petrolPrice'];
     cars: TourCar[];
     gigs: Gig[];
@@ -1516,12 +1513,6 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
-                readonly people: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
                 readonly petrol_price: {
                   readonly dataType: 'sqlite/real';
                   readonly codecId: 'sqlite/real@1';
@@ -1876,16 +1867,6 @@ type ContractBase = Omit<
             };
             readonly settings: {
               columns: {
-                readonly band_size: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '4'>;
-                  };
-                  readonly many: false;
-                };
                 readonly diesel_price: {
                   readonly dataType: 'sqlite/real';
                   readonly codecId: 'sqlite/real@1';
@@ -2307,12 +2288,6 @@ type ContractBase = Omit<
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
                   readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly people: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
-                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly petrol_price: {
@@ -3094,10 +3069,6 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
               };
-              readonly people: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
-              };
               readonly petrolPrice: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
@@ -3331,7 +3302,6 @@ type ContractBase = Omit<
                 readonly invoiceStatus: { readonly column: 'invoice_status' };
                 readonly notes: { readonly column: 'notes' };
                 readonly ownTravel: { readonly column: 'own_travel' };
-                readonly people: { readonly column: 'people' };
                 readonly petrolPrice: { readonly column: 'petrol_price' };
                 readonly rent: { readonly column: 'rent' };
                 readonly returnKm: { readonly column: 'return_km' };
@@ -3649,10 +3619,6 @@ type ContractBase = Omit<
           };
           readonly Settings: {
             readonly fields: {
-              readonly bandSize: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
-              };
               readonly dieselPrice: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
@@ -3683,7 +3649,6 @@ type ContractBase = Omit<
               readonly table: 'settings';
               readonly namespaceId: '__unbound__';
               readonly fields: {
-                readonly bandSize: { readonly column: 'band_size' };
                 readonly dieselPrice: { readonly column: 'diesel_price' };
                 readonly homeAddress: { readonly column: 'home_address' };
                 readonly homeLat: { readonly column: 'home_lat' };
@@ -3940,10 +3905,6 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
-              readonly people: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
-              };
               readonly petrolPrice: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
@@ -3981,7 +3942,6 @@ type ContractBase = Omit<
                 readonly dieselPrice: { readonly column: 'diesel_price' };
                 readonly id: { readonly column: 'id' };
                 readonly name: { readonly column: 'name' };
-                readonly people: { readonly column: 'people' };
                 readonly petrolPrice: { readonly column: 'petrol_price' };
               };
             };

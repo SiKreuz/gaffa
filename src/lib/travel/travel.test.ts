@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import { buildCar, buildGigTravel, buildTravelDefaults } from "#lib/testing/fixtures.js";
 
 import {
-  effectiveTravelSettings,
+  fuelPrices,
   fuelsInUse,
   hasTravel,
   inheritTravel,
@@ -75,32 +75,27 @@ describe("tripOf", () => {
   });
 });
 
-describe("effectiveTravelSettings", () => {
-  const settings = { bandSize: 4, petrolPrice: 1.8, dieselPrice: 1.6 };
+describe("fuelPrices", () => {
+  const settings = { petrolPrice: 1.8, dieselPrice: 1.6 };
 
   test.for([
     {
-      name: "falls back to the settings when the gig leaves everything empty",
-      travel: { people: null, petrolPrice: null, dieselPrice: null },
-      expected: { people: 4, prices: { petrol: 1.8, diesel: 1.6 } },
+      name: "falls back to the settings when the gig leaves both empty",
+      travel: { petrolPrice: null, dieselPrice: null },
+      expected: { petrol: 1.8, diesel: 1.6 },
     },
     {
-      name: "keeps the gig's own values",
-      travel: { people: 6, petrolPrice: 2.1, dieselPrice: 1.9 },
-      expected: { people: 6, prices: { petrol: 2.1, diesel: 1.9 } },
+      name: "keeps the gig's own prices",
+      travel: { petrolPrice: 2.1, dieselPrice: 1.9 },
+      expected: { petrol: 2.1, diesel: 1.9 },
     },
     {
-      name: "mixes gig values and settings per field",
-      travel: { people: null, petrolPrice: 2.1, dieselPrice: null },
-      expected: { people: 4, prices: { petrol: 2.1, diesel: 1.6 } },
-    },
-    {
-      name: "uses the band size when the gig has no people field",
-      travel: { petrolPrice: null, dieselPrice: 1.5 },
-      expected: { people: 4, prices: { petrol: 1.8, diesel: 1.5 } },
+      name: "mixes gig prices and settings per fuel",
+      travel: { petrolPrice: 2.1, dieselPrice: null },
+      expected: { petrol: 2.1, diesel: 1.6 },
     },
   ])("$name", ({ travel, expected }) => {
-    const effective = effectiveTravelSettings(travel, settings);
+    const effective = fuelPrices(travel, settings);
 
     expect(effective).toStrictEqual(expected);
   });
@@ -149,22 +144,19 @@ describe("scarceSeats", () => {
 });
 
 describe("travelDefaultsDraft", () => {
-  const settings = { bandSize: 4, petrolPrice: 1.8, dieselPrice: 1.7 };
+  test("starts with no cars and empty prices when nothing is set", () => {
+    const draft = travelDefaultsDraft(buildTravelDefaults());
 
-  test("starts with the band size and empty prices when nothing is set", () => {
-    const draft = travelDefaultsDraft(buildTravelDefaults(), settings);
-
-    expect(draft).toStrictEqual({ people: 4, carIds: [], petrolPrice: "", dieselPrice: "" });
+    expect(draft).toStrictEqual({ carIds: [], petrolPrice: "", dieselPrice: "" });
   });
 
   test("formats the stored values for the form", () => {
     const car = buildCar();
-    const defaults = buildTravelDefaults({ people: 6, dieselPrice: 1.65, cars: [car] });
+    const defaults = buildTravelDefaults({ dieselPrice: 1.65, cars: [car] });
 
-    const draft = travelDefaultsDraft(defaults, settings);
+    const draft = travelDefaultsDraft(defaults);
 
     expect(draft).toStrictEqual({
-      people: 6,
       carIds: [car.id],
       petrolPrice: "",
       dieselPrice: "1,65",
@@ -173,10 +165,10 @@ describe("travelDefaultsDraft", () => {
 });
 
 describe("inheritTravel", () => {
-  const own = buildGigTravel({ distanceKm: 120, people: 3, dieselPrice: 1.5, cars: [buildCar()] });
-  const tour = buildTravelDefaults({ people: 5, petrolPrice: 1.9, cars: [buildCar()] });
+  const own = buildGigTravel({ distanceKm: 120, dieselPrice: 1.5, cars: [buildCar()] });
+  const tour = buildTravelDefaults({ petrolPrice: 1.9, cars: [buildCar()] });
 
-  test("takes cars, people and prices from the tour and keeps the leg", () => {
+  test("takes cars and prices from the tour and keeps the leg", () => {
     const travel = inheritTravel(own, tour);
 
     expect(travel).toStrictEqual({ ...own, ...tour });
@@ -198,7 +190,6 @@ describe("inheritTravel", () => {
 describe("hasTravel", () => {
   test.for([
     { name: "nothing set", values: noTravel, expected: false },
-    { name: "people", values: { ...noTravel, people: 5 }, expected: true },
     { name: "a petrol price", values: { ...noTravel, petrolPrice: 1.9 }, expected: true },
     { name: "a diesel price", values: { ...noTravel, dieselPrice: 1.7 }, expected: true },
     { name: "a car", values: { ...noTravel, carIds: ["bus"] }, expected: true },
@@ -208,7 +199,7 @@ describe("hasTravel", () => {
 });
 
 describe("sameTravel", () => {
-  const values = { people: 5, petrolPrice: 1.9, dieselPrice: null, carIds: ["bus", "golf"] };
+  const values = { petrolPrice: 1.9, dieselPrice: null, carIds: ["bus", "golf"] };
 
   test.for([
     {
@@ -216,7 +207,6 @@ describe("sameTravel", () => {
       other: { ...values, carIds: ["golf", "bus"] },
       expected: true,
     },
-    { name: "other people", other: { ...values, people: 4 }, expected: false },
     { name: "another petrol price", other: { ...values, petrolPrice: 1.8 }, expected: false },
     { name: "another diesel price", other: { ...values, dieselPrice: 1.7 }, expected: false },
     { name: "fewer cars", other: { ...values, carIds: ["bus"] }, expected: false },

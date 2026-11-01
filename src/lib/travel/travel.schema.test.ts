@@ -13,7 +13,6 @@ describe("travelInputSchema", () => {
     const result = parseForm(
       travelInputSchema,
       formData({
-        people: "3",
         returnKm: "88,5",
         petrolPrice: "1,89",
         dieselPrice: "1,69",
@@ -28,7 +27,6 @@ describe("travelInputSchema", () => {
         durationMin: null,
         returnKm: 88.5,
         returnMin: null,
-        people: 3,
         petrolPrice: 1.89,
         dieselPrice: 1.69,
         tolls: null,

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { integer, jsonList, number, required } from "#lib/forms.js";
+import { jsonList, number, required } from "#lib/forms.js";
 
 export const tourInputSchema = z.object({
   name: required("Bitte einen Namen angeben"),
@@ -9,7 +9,6 @@ export const tourInputSchema = z.object({
 export type TourInput = z.output<typeof tourInputSchema>;
 
 export const tourTravelInputSchema = z.object({
-  people: integer,
   petrolPrice: number,
   dieselPrice: number,
   carIds: jsonList(z.string()),

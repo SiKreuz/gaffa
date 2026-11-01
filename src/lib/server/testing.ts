@@ -93,7 +93,6 @@ export const buildTourInput = (overrides: Partial<TourInput> = {}): TourInput =>
 export const buildTourTravelInput = (
   overrides: Partial<TourTravelInput> = {},
 ): TourTravelInput => ({
-  people: faker.number.int({ min: 2, max: 8 }),
   petrolPrice: faker.number.float({ min: 1.5, max: 2.1, fractionDigits: 2 }),
   dieselPrice: faker.number.float({ min: 1.4, max: 2, fractionDigits: 2 }),
   carIds: [],
@@ -110,7 +109,6 @@ export const buildCarInput = (overrides: Partial<CarInput> = {}): CarInput => ({
 
 export const buildSettingsInput = (overrides: Partial<SettingsInput> = {}): SettingsInput => ({
   homeAddress: `${faker.location.streetAddress()}, ${faker.location.city()}`,
-  bandSize: faker.number.int({ min: 2, max: 6 }),
   petrolPrice: faker.number.float({ min: 1.5, max: 2.1, fractionDigits: 2 }),
   dieselPrice: faker.number.float({ min: 1.4, max: 2, fractionDigits: 2 }),
   ...overrides,
@@ -192,7 +190,6 @@ export const buildTravelInput = (overrides: Partial<TravelInput> = {}): TravelIn
   durationMin: faker.number.int({ min: 15, max: 420 }),
   returnKm: faker.number.int({ min: 10, max: 600 }),
   returnMin: faker.number.int({ min: 15, max: 420 }),
-  people: faker.number.int({ min: 2, max: 8 }),
   petrolPrice: faker.number.float({ min: 1.5, max: 2.1, fractionDigits: 2 }),
   dieselPrice: faker.number.float({ min: 1.4, max: 2, fractionDigits: 2 }),
   tolls: faker.number.float({ min: 0, max: 40, fractionDigits: 2 }),

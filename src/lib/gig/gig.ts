@@ -2,11 +2,14 @@ import { estimate } from "#lib/deal/deal.js";
 import type { GigDeal } from "#lib/deal/deal.types.js";
 import type { GigStatus } from "#lib/labels.js";
 import { compareText } from "#lib/sort.js";
-import { effectiveTravelSettings, travelCost, tripOf } from "#lib/travel/travel.js";
+import type { GigTech } from "#lib/tech/tech.types.js";
+import { fuelPrices, travelCost, tripOf } from "#lib/travel/travel.js";
 import type { FuelPrices, TravelSettings } from "#lib/travel/travel.js";
 import type { GigTravel } from "#lib/travel/travel.types.js";
 
 import type { TimetableEntryInput } from "./gig.schema";
+import type { GigRsvp } from "./gig.types";
+import { yesCount } from "./rsvp";
 
 export const defaultTimetable: TimetableEntryInput[] = [
   { kind: "getin", start: "", end: "", label: "", fixed: true },
@@ -42,7 +45,17 @@ export function gigOverview<T extends ListedGig>(
   };
 }
 
-type FiguresGig = { deal: GigDeal; travel: GigTravel; tourLeg: { returnsHome: boolean } | null };
+type Crew = { rsvps: readonly GigRsvp[]; tech: Pick<GigTech, "soundEngineer"> };
+
+export function headcount({ rsvps, tech }: Crew): number {
+  return yesCount(rsvps) + (tech.soundEngineer === null ? 0 : 1);
+}
+
+type FiguresGig = Crew & {
+  deal: GigDeal;
+  travel: GigTravel;
+  tourLeg: { returnsHome: boolean } | null;
+};
 
 export type GigFigures = {
   people: number;
@@ -54,7 +67,8 @@ export type GigFigures = {
 };
 
 export function gigFigures(gig: FiguresGig, settings: TravelSettings): GigFigures {
-  const { people, prices } = effectiveTravelSettings(gig.travel, settings);
+  const people = headcount(gig);
+  const prices = fuelPrices(gig.travel, settings);
   const trip = tripOf(gig.travel, gig.tourLeg);
   const tripKm =
     trip.distanceKm === null || trip.returnKm === null ? null : trip.distanceKm + trip.returnKm;

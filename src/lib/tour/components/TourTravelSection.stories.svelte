@@ -10,7 +10,7 @@
 
   const van = buildCar({ name: "Bandbus", fuel: "diesel" });
   const golf = buildCar({ name: "Golf", fuel: "petrol" });
-  const filled = buildTravelDefaults({ people: 5, dieselPrice: 1.65, cars: [van] });
+  const filled = buildTravelDefaults({ dieselPrice: 1.65, cars: [van] });
 
   const { Story } = defineMeta({
     title: "Tour/TourTravelSection",
@@ -18,7 +18,7 @@
     args: {
       travel: buildTravelDefaults(),
       cars: [van, golf],
-      settings: buildSettings({ bandSize: 4, petrolPrice: 1.8, dieselPrice: 1.7 }),
+      settings: buildSettings({ petrolPrice: 1.8, dieselPrice: 1.7 }),
       errors: {},
     },
   });
@@ -28,7 +28,7 @@
   name="Empty"
   play={async ({ canvas }) => {
     await expect(canvas.getByText("Noch keine Autos für die Tour.")).toBeVisible();
-    await expect(canvas.getByText("4")).toBeVisible();
+    await expect(canvas.queryByText("Personen")).toBeNull();
   }}
 />
 
@@ -37,7 +37,6 @@
   args={{ travel: filled }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText("Bandbus")).toBeVisible();
-    await expect(canvas.getByText("5")).toBeVisible();
     await expect(canvas.getByText("Diesel 1,65 €/l (angepasst)")).toBeVisible();
   }}
 />

@@ -60,7 +60,6 @@ describe("gig service", () => {
         durationMin: null,
         returnKm: null,
         returnMin: null,
-        people: null,
         petrolPrice: null,
         dieselPrice: null,
         tolls: null,
@@ -107,7 +106,7 @@ describe("gig service", () => {
     const { id: secondId, ...secondBasics } = second;
     await updateBasics(db, firstId, buildGigBasicsInput({ ...firstBasics, tourId: tour }));
     await updateBasics(db, secondId, buildGigBasicsInput({ ...secondBasics, tourId: tour }));
-    const travel = { people: null, petrolPrice: null, dieselPrice: null, cars: [] };
+    const travel = { petrolPrice: null, dieselPrice: null, cars: [] };
 
     expect((await getGig(db, first.id))?.tourLeg).toStrictEqual({
       tour: { id: tour, ...tourInput },

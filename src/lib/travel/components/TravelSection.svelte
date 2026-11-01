@@ -128,7 +128,7 @@
       {/if}
       {#if leg && inherited}
         <p class="text-xs text-muted">
-          Autos, Personen und Spritpreis: Von Tour
+          Autos und Spritpreis: Von Tour
           <a
             href={resolve("/tours/[id]", { id: leg.tour.id })}
             class="text-accent underline underline-offset-2">{leg.tour.name}</a
@@ -147,6 +147,6 @@
     </div>
   {/snippet}
   {#snippet form()}
-    <TravelForm {travel} {leg} {cars} {settings} {errors} />
+    <TravelForm {travel} {leg} {cars} {settings} {people} {errors} />
   {/snippet}
 </Section>

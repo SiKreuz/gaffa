@@ -38,7 +38,6 @@ async function travelOf(db: Db, id: string) {
   const travel = (await getGig(db, id))?.travel;
   return (
     travel && {
-      people: travel.people,
       petrolPrice: travel.petrolPrice,
       dieselPrice: travel.dieselPrice,
       carIds: travel.cars.map((car) => car.id),
@@ -78,7 +77,7 @@ describe("changing a gig's tour", () => {
     await moveTo(db, gig, null);
     const travel = await travelOf(db, gig.id);
 
-    expect(travel).toMatchObject({ people: own.people, carIds: [carId] });
+    expect(travel).toMatchObject({ petrolPrice: own.petrolPrice, carIds: [carId] });
   });
 
   test("seeds a tour without travel from the first gig that joins", async ({ db, insertGig }) => {
@@ -90,13 +89,13 @@ describe("changing a gig's tour", () => {
     const inherited = await travelOf(db, gig.id);
 
     expect(tour?.travel.cars.map((car) => car.id)).toStrictEqual(travel.carIds);
-    expect(inherited).toMatchObject({ people: travel.people, ownTravel: false });
+    expect(inherited).toMatchObject({ petrolPrice: travel.petrolPrice, ownTravel: false });
   });
 
   test("follows the tour when the gig has the same travel", async ({ db, insertGig }) => {
     const { gig, travel } = await insertGigWithTravel(db, insertGig);
-    const { carIds, people, petrolPrice, dieselPrice } = travel;
-    const tour = await insertTour(db, { carIds, people, petrolPrice, dieselPrice });
+    const { carIds, petrolPrice, dieselPrice } = travel;
+    const tour = await insertTour(db, { carIds, petrolPrice, dieselPrice });
 
     await moveTo(db, gig, tour.id);
     const inherited = await travelOf(db, gig.id);
@@ -111,7 +110,11 @@ describe("changing a gig's tour", () => {
     await moveTo(db, gig, tour.id);
     const own = await travelOf(db, gig.id);
 
-    expect(own).toMatchObject({ people: travel.people, carIds: travel.carIds, ownTravel: true });
+    expect(own).toMatchObject({
+      petrolPrice: travel.petrolPrice,
+      carIds: travel.carIds,
+      ownTravel: true,
+    });
   });
 
   test("follows the tour when the joining gig has no travel", async ({ db, insertGig }) => {

@@ -106,7 +106,6 @@ model Settings {
   homeAddress String @default("") @map("home_address")
   homeLat     Float? @map("home_lat")
   homeLon     Float? @map("home_lon")
-  bandSize    Int    @default(4) @map("band_size")
   petrolPrice Float  @default(1.8) @map("petrol_price")
   dieselPrice Float  @default(1.7) @map("diesel_price")
 
@@ -163,7 +162,6 @@ model SoundEngineer {
 model Tour {
   id          String    @id
   name        String
-  people      Int?
   petrolPrice Float?    @map("petrol_price")
   dieselPrice Float?    @map("diesel_price")
   createdAt   DateTime  @default(now()) @map("created_at")
@@ -234,7 +232,6 @@ model Gig {
   durationMin        Int?              @map("duration_min")
   returnKm           Float?            @map("return_km")
   returnMin          Int?              @map("return_min")
-  people             Int?
   petrolPrice        Float?            @map("petrol_price")
   dieselPrice        Float?            @map("diesel_price")
   tolls              Float?

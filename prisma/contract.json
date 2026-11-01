@@ -1111,13 +1111,6 @@
                   "kind": "scalar"
                 }
               },
-              "people": {
-                "nullable": true,
-                "type": {
-                  "codecId": "sqlite/integer@1",
-                  "kind": "scalar"
-                }
-              },
               "petrolPrice": {
                 "nullable": true,
                 "type": {
@@ -1515,9 +1508,6 @@
                 },
                 "ownTravel": {
                   "column": "own_travel"
-                },
-                "people": {
-                  "column": "people"
                 },
                 "petrolPrice": {
                   "column": "petrol_price"
@@ -2019,13 +2009,6 @@
           },
           "Settings": {
             "fields": {
-              "bandSize": {
-                "nullable": false,
-                "type": {
-                  "codecId": "sqlite/integer@1",
-                  "kind": "scalar"
-                }
-              },
               "dieselPrice": {
                 "nullable": false,
                 "type": {
@@ -2072,9 +2055,6 @@
             "relations": {},
             "storage": {
               "fields": {
-                "bandSize": {
-                  "column": "band_size"
-                },
                 "dieselPrice": {
                   "column": "diesel_price"
                 },
@@ -2514,13 +2494,6 @@
                   "kind": "scalar"
                 }
               },
-              "people": {
-                "nullable": true,
-                "type": {
-                  "codecId": "sqlite/integer@1",
-                  "kind": "scalar"
-                }
-              },
               "petrolPrice": {
                 "nullable": true,
                 "type": {
@@ -2574,9 +2547,6 @@
                 },
                 "name": {
                   "column": "name"
-                },
-                "people": {
-                  "column": "people"
                 },
                 "petrolPrice": {
                   "column": "petrol_price"
@@ -3846,11 +3816,6 @@
                   },
                   "nullable": false
                 },
-                "people": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
-                  "nullable": true
-                },
                 "petrol_price": {
                   "codecId": "sqlite/real@1",
                   "dataType": "sqlite/real",
@@ -4278,15 +4243,6 @@
             },
             "settings": {
               "columns": {
-                "band_size": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
-                  "default": {
-                    "kind": "literal",
-                    "value": "4"
-                  },
-                  "nullable": false
-                },
                 "diesel_price": {
                   "codecId": "sqlite/real@1",
                   "dataType": "sqlite/real",
@@ -4751,11 +4707,6 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
-                "people": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
-                  "nullable": true
-                },
                 "petrol_price": {
                   "codecId": "sqlite/real@1",
                   "dataType": "sqlite/real",
@@ -5088,7 +5039,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "4a2dcb1b2716c3ddf746f42e9e78dc96a4be897d2a241d55ac60ba5e877bef7a"
+    "storageHash": "ddb61224d78514edbe01970c1dd498d3ab31d25d7e89c7faf605936265b8fecc"
   },
   "capabilities": {
     "sql": {

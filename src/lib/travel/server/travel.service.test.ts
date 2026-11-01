@@ -27,7 +27,7 @@ describe("travel service", () => {
     expect(gig?.travel.cars).toStrictEqual([]);
   });
 
-  test("updates travel with people, fuel prices and cars", async ({ db, insertGig }) => {
+  test("updates travel with fuel prices and cars", async ({ db, insertGig }) => {
     await createCar(db, buildCarInput());
     const kombi = buildCarInput();
     const kombiId = await createCar(db, kombi);
@@ -81,10 +81,7 @@ async function insertTourStop(
 }
 
 describe("travel on a tour", () => {
-  test("takes cars, people and prices from the tour and keeps the leg", async ({
-    db,
-    insertGig,
-  }) => {
+  test("takes cars and prices from the tour and keeps the leg", async ({ db, insertGig }) => {
     const { id, tour } = await insertTourStop(db, insertGig);
     const ownCarId = await createCar(db, buildCarInput());
     const travel = buildTravelInput({ carIds: [ownCarId], ownTravel: false });
@@ -95,7 +92,6 @@ describe("travel on a tour", () => {
     expect(gig?.travel).toMatchObject({
       distanceKm: travel.distanceKm,
       tolls: travel.tolls,
-      people: tour.people,
       petrolPrice: tour.petrolPrice,
       dieselPrice: tour.dieselPrice,
       ownTravel: false,
@@ -123,7 +119,7 @@ describe("travel on a tour", () => {
     await updateTravel(db, id, buildTravelInput({ carIds: [ownCarId], ownTravel: false }));
     const row = await db.orm.Gig.where({ id }).include("cars").first();
 
-    expect(row).toMatchObject({ people: null, petrolPrice: null, dieselPrice: null, cars: [] });
+    expect(row).toMatchObject({ petrolPrice: null, dieselPrice: null, cars: [] });
   });
 });
 

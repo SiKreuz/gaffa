@@ -1,4 +1,4 @@
-import { effectiveTravelSettings, travelCost, tripOf } from "#lib/travel/travel.js";
+import { fuelPrices, travelCost, tripOf } from "#lib/travel/travel.js";
 import type { TravelSettings } from "#lib/travel/travel.js";
 
 import type { TourStop } from "./tour.types";
@@ -25,8 +25,7 @@ export type PlannedLeg = {
 export function tourLegs(stops: readonly TourStop[], settings: TravelSettings): PlannedLeg[] {
   return orderStops(stops).map((stop) => {
     const { from, returnsHome } = legOf(stops, stop.id);
-    const { prices } = effectiveTravelSettings(stop, settings);
-    const cost = travelCost(tripOf(stop, { returnsHome }), stop.cars, prices);
+    const cost = travelCost(tripOf(stop, { returnsHome }), stop.cars, fuelPrices(stop, settings));
     return { stop, from, returnsHome, cost };
   });
 }

@@ -28,24 +28,14 @@ export function tripOf(gig: Trip, leg: { returnsHome: boolean } | null): Trip {
   return leg.returnsHome ? gig : { ...gig, returnKm: 0 };
 }
 
-type TravelOverrides = {
-  people?: number | null;
-  petrolPrice: number | null;
-  dieselPrice: number | null;
-};
+type PriceOverrides = { petrolPrice: number | null; dieselPrice: number | null };
 
-export type TravelSettings = Pick<Settings, "bandSize" | "petrolPrice" | "dieselPrice">;
+export type TravelSettings = Pick<Settings, "petrolPrice" | "dieselPrice">;
 
-export function effectiveTravelSettings(
-  travel: TravelOverrides,
-  settings: TravelSettings,
-): { people: number; prices: FuelPrices } {
+export function fuelPrices(travel: PriceOverrides, settings: TravelSettings): FuelPrices {
   return {
-    people: travel.people ?? settings.bandSize,
-    prices: {
-      petrol: travel.petrolPrice ?? settings.petrolPrice,
-      diesel: travel.dieselPrice ?? settings.dieselPrice,
-    },
+    petrol: travel.petrolPrice ?? settings.petrolPrice,
+    diesel: travel.dieselPrice ?? settings.dieselPrice,
   };
 }
 
@@ -63,18 +53,13 @@ export function scarceSeats(
 }
 
 export type TravelDefaultsDraft = {
-  people: number;
   carIds: string[];
   petrolPrice: string;
   dieselPrice: string;
 };
 
-export function travelDefaultsDraft(
-  defaults: TravelDefaults,
-  settings: TravelSettings,
-): TravelDefaultsDraft {
+export function travelDefaultsDraft(defaults: TravelDefaults): TravelDefaultsDraft {
   return {
-    people: effectiveTravelSettings(defaults, settings).people,
     carIds: defaults.cars.map((car) => car.id),
     petrolPrice: formatNumber(defaults.petrolPrice),
     dieselPrice: formatNumber(defaults.dieselPrice),
@@ -85,7 +70,6 @@ export function inheritTravel(own: GigTravel, tour: TravelDefaults | null): GigT
   if (tour === null || own.ownTravel) return own;
   return {
     ...own,
-    people: tour.people,
     petrolPrice: tour.petrolPrice,
     dieselPrice: tour.dieselPrice,
     cars: tour.cars,
@@ -93,32 +77,24 @@ export function inheritTravel(own: GigTravel, tour: TravelDefaults | null): GigT
 }
 
 export type TravelValues = {
-  people: number | null;
   petrolPrice: number | null;
   dieselPrice: number | null;
   carIds: string[];
 };
 
 export const noTravel: TravelValues = {
-  people: null,
   petrolPrice: null,
   dieselPrice: null,
   carIds: [],
 };
 
 export function hasTravel(values: TravelValues): boolean {
-  return (
-    values.people !== null ||
-    values.petrolPrice !== null ||
-    values.dieselPrice !== null ||
-    values.carIds.length > 0
-  );
+  return values.petrolPrice !== null || values.dieselPrice !== null || values.carIds.length > 0;
 }
 
 export function sameTravel(a: TravelValues, b: TravelValues): boolean {
   const carIds = new Set(a.carIds);
   return (
-    a.people === b.people &&
     a.petrolPrice === b.petrolPrice &&
     a.dieselPrice === b.dieselPrice &&
     carIds.size === new Set(b.carIds).size &&

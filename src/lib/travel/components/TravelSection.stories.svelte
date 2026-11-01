@@ -17,7 +17,7 @@
   import TravelSection from "./TravelSection.svelte";
 
   const van = buildCar({ name: "Bandbus", consumption: 8, fuel: "diesel", seats: 3 });
-  const settings = buildSettings({ bandSize: 4, petrolPrice: 1.8, dieselPrice: 1.7 });
+  const settings = buildSettings({ petrolPrice: 1.8, dieselPrice: 1.7 });
   const prices = { petrol: 1.8, diesel: 1.7 };
   const filled = buildGigDetail({
     venue: buildVenue(),
@@ -25,7 +25,7 @@
   });
   const filledArgs = { travel: filled.travel, venue: filled.venue, leg: filled.tourLeg };
   const golf = buildCar({ name: "Golf", consumption: 6, fuel: "petrol", seats: 5 });
-  const tourTravel = buildTravelDefaults({ people: 5, cars: [van] });
+  const tourTravel = buildTravelDefaults({ cars: [van] });
   const leg = buildTourLeg({ returnsHome: true, travel: tourTravel });
   const inherited = buildGigTravel({ distanceKm: 100, returnKm: 100, ...tourTravel });
   const tourArgs = { travel: inherited, venue: filled.venue, leg, cars: [van, golf] };
@@ -165,5 +165,14 @@
       canvasElement.querySelector<HTMLInputElement>('input[name="ownTravel"]'),
     ).toHaveValue("");
     await expect(canvas.getByText("Bandbus")).toBeVisible();
+  }}
+/>
+
+<Story
+  name="EditingWarnsAboutSeats"
+  args={{ ...filledArgs, editing: true }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText("Nur 3 Sitzplätze für 4 Personen.")).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: "Mehr" })).toBeNull();
   }}
 />

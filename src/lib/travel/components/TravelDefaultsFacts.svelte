@@ -15,17 +15,19 @@
     muted = false,
   }: {
     cars: Car[];
-    people: number;
+    people: number | null;
     prices: FuelPrices;
     customPrice: boolean;
     muted?: boolean;
   } = $props();
 
-  const seats = $derived(scarceSeats(cars, people));
+  const seats = $derived(people === null ? null : scarceSeats(cars, people));
   const fuels = $derived(fuelsInUse(cars));
 </script>
 
-<Fact label="Personen" {muted}>{people}</Fact>
+{#if people !== null}
+  <Fact label="Personen" {muted}>{people}</Fact>
+{/if}
 <Fact label="Autos" {muted}>
   {cars.length > 0 ? cars.map((car) => car.name).join(", ") : "keine"}
   {#if seats !== null}

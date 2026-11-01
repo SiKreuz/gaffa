@@ -1,9 +1,16 @@
 import { faker } from "@faker-js/faker";
 import { describe, expect, test } from "vitest";
 
-import { buildCar, buildGigDeal, buildGigTravel, buildSettings } from "#lib/testing/fixtures.js";
+import {
+  buildCar,
+  buildGigDeal,
+  buildGigTech,
+  buildGigTravel,
+  buildSettings,
+  buildSoundEngineer,
+} from "#lib/testing/fixtures.js";
 
-import { byStatus, gigFigures, gigOverview, monthGroups, statusCounts } from "./gig";
+import { byStatus, gigFigures, gigOverview, headcount, monthGroups, statusCounts } from "./gig";
 
 const today = "2026-10-27";
 
@@ -59,18 +66,60 @@ describe("gigOverview", () => {
   });
 });
 
+const answers = (...list: ("yes" | "no")[]) =>
+  list.map((answer) => ({ userId: faker.string.uuid(), answer }));
+
+describe("headcount", () => {
+  const engineer = buildSoundEngineer();
+
+  test.for([
+    {
+      name: "counts the Zusagen",
+      rsvps: answers("yes", "yes", "yes"),
+      soundEngineer: null,
+      expected: 3,
+    },
+    {
+      name: "leaves out the Absagen",
+      rsvps: answers("yes", "no"),
+      soundEngineer: null,
+      expected: 1,
+    },
+    {
+      name: "adds a sound engineer person",
+      rsvps: answers("yes", "yes"),
+      soundEngineer: engineer,
+      expected: 3,
+    },
+    { name: "is zero without Zusagen", rsvps: [], soundEngineer: null, expected: 0 },
+  ])("$name", ({ rsvps, soundEngineer, expected }) => {
+    const tech = buildGigTech({ soundEngineer });
+
+    expect(headcount({ rsvps, tech })).toBe(expected);
+  });
+
+  test("leaves out the house engineer", () => {
+    const tech = buildGigTech({ soundEngineer: null, houseEngineer: true });
+
+    expect(headcount({ rsvps: answers("yes"), tech })).toBe(1);
+  });
+});
+
 describe("gigFigures", () => {
   const deal = buildGigDeal({ dealType: "fixedFee", fee: 500 });
-  const settings = buildSettings({ bandSize: 4, dieselPrice: 2 });
+  const settings = buildSettings({ dieselPrice: 2 });
   const travel = buildGigTravel({
     distanceKm: 100,
     returnKm: 90,
     tolls: 5,
     cars: [buildCar({ consumption: 10, fuel: "diesel" })],
   });
+  const tech = buildGigTech({ soundEngineer: buildSoundEngineer() });
+  const rsvps = answers("yes", "yes", "yes", "no");
+  const gig = { deal, travel, tech, rsvps, tourLeg: null };
 
-  test("counts a gig without a tour as a round trip from home", () => {
-    const figures = gigFigures({ deal, travel, tourLeg: null }, settings);
+  test("counts a gig without a tour as a round trip from home, per Zusage and engineer", () => {
+    const figures = gigFigures(gig, settings);
 
     expect(figures).toStrictEqual({
       people: 4,
@@ -82,23 +131,26 @@ describe("gigFigures", () => {
     });
   });
 
+  test("leaves the share per person open without Zusagen", () => {
+    const figures = gigFigures({ ...gig, rsvps: [], tech: buildGigTech() }, settings);
+
+    expect(figures).toMatchObject({ people: 0, net: 455, perPerson: null });
+  });
+
   test("counts a tour stop that drives on only one way", () => {
-    const figures = gigFigures({ deal, travel, tourLeg: { returnsHome: false } }, settings);
+    const figures = gigFigures({ ...gig, tourLeg: { returnsHome: false } }, settings);
 
     expect(figures).toMatchObject({ tripKm: 100, cost: 25, net: 475 });
   });
 
   test("counts the last tour stop with the drive home", () => {
-    const figures = gigFigures({ deal, travel, tourLeg: { returnsHome: true } }, settings);
+    const figures = gigFigures({ ...gig, tourLeg: { returnsHome: true } }, settings);
 
     expect(figures).toMatchObject({ tripKm: 190, net: 457 });
   });
 
   test("leaves distance and cost open without a route", () => {
-    const figures = gigFigures(
-      { deal, travel: buildGigTravel({ distanceKm: null }), tourLeg: null },
-      settings,
-    );
+    const figures = gigFigures({ ...gig, travel: buildGigTravel({ distanceKm: null }) }, settings);
 
     expect(figures).toMatchObject({ tripKm: null, cost: null, net: 500 });
   });

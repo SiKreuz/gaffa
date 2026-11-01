@@ -22,7 +22,7 @@ export function updateTour(db: Db, id: string, input: TourInput): Promise<boolea
 
 export async function readTourTravel(tx: Tx, tourId: string): Promise<TravelValues | undefined> {
   const tour = await tx.orm.Tour.where({ id: tourId })
-    .select("people", "petrolPrice", "dieselPrice")
+    .select("petrolPrice", "dieselPrice")
     .include("cars", (link) => link.select("carId"))
     .first();
   if (!tour) return;

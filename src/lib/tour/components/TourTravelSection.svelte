@@ -5,7 +5,7 @@
   import type { Car } from "#lib/travel/car.types.js";
   import TravelDefaultsFacts from "#lib/travel/components/TravelDefaultsFacts.svelte";
   import TravelDefaultsFields from "#lib/travel/components/TravelDefaultsFields.svelte";
-  import { effectiveTravelSettings } from "#lib/travel/travel.js";
+  import { fuelPrices } from "#lib/travel/travel.js";
   import type { TravelSettings } from "#lib/travel/travel.js";
   import type { TravelDefaults } from "#lib/travel/travel.types.js";
 
@@ -23,7 +23,7 @@
     editing?: boolean;
   } = $props();
 
-  const { people, prices } = $derived(effectiveTravelSettings(travel, settings));
+  const prices = $derived(fuelPrices(travel, settings));
   const customPrice = $derived(travel.petrolPrice !== null || travel.dieselPrice !== null);
 </script>
 
@@ -35,11 +35,11 @@
         <p class="text-sm text-warning">Noch keine Autos für die Tour.</p>
       {/if}
       <dl class="grid gap-x-6 gap-y-3 sm:grid-cols-3">
-        <TravelDefaultsFacts cars={travel.cars} {people} {prices} {customPrice} />
+        <TravelDefaultsFacts cars={travel.cars} people={null} {prices} {customPrice} />
       </dl>
     </div>
   {/snippet}
   {#snippet form()}
-    <TravelDefaultsFields defaults={travel} {cars} {settings} {errors} />
+    <TravelDefaultsFields defaults={travel} {cars} {settings} people={null} {errors} />
   {/snippet}
 </Section>

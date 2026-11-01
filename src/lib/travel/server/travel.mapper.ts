@@ -14,17 +14,13 @@ type TravelRow = Pick<
   | "durationMin"
   | "returnKm"
   | "returnMin"
-  | "people"
   | "petrolPrice"
   | "dieselPrice"
   | "tolls"
   | "ownTravel"
 > & { cars: CarLinkRow[] };
 
-export type TravelDefaultsRow = Pick<
-  Scalars<Models.Tour>,
-  "people" | "petrolPrice" | "dieselPrice"
-> & {
+export type TravelDefaultsRow = Pick<Scalars<Models.Tour>, "petrolPrice" | "dieselPrice"> & {
   cars: CarLinkRow[];
 };
 
@@ -34,7 +30,6 @@ function toCars(links: CarLinkRow[]) {
 
 export function toTravelDefaults(row: TravelDefaultsRow): TravelDefaults {
   return travelDefaultsSchema.parse({
-    people: row.people,
     petrolPrice: row.petrolPrice,
     dieselPrice: row.dieselPrice,
     cars: toCars(row.cars),
@@ -47,7 +42,6 @@ export function toGigTravel(row: TravelRow, tour: TravelDefaults | null): GigTra
     durationMin: row.durationMin,
     returnKm: row.returnKm,
     returnMin: row.returnMin,
-    people: row.people,
     petrolPrice: row.petrolPrice,
     dieselPrice: row.dieselPrice,
     tolls: row.tolls,

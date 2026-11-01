@@ -22,7 +22,7 @@ import {
   updateTourTravel,
 } from "./tour.service";
 
-const noTravel = { people: null, petrolPrice: null, dieselPrice: null, cars: [] };
+const noTravel = { petrolPrice: null, dieselPrice: null, cars: [] };
 
 describe("tours", () => {
   test("lists tours with their dates and number of gigs", async ({ db, insertGig }) => {
@@ -151,7 +151,7 @@ describe("tour travel", () => {
     });
   });
 
-  test("stores people, fuel prices and the cars sorted by name", async ({ db }) => {
+  test("stores fuel prices and the cars sorted by name", async ({ db }) => {
     const tour = await createTour(db, buildTourInput());
     const bus = buildCarInput({ name: "Bus" });
     const auto = buildCarInput({ name: "Auto" });
@@ -196,7 +196,6 @@ describe("deleting a tour", () => {
     const gig = await getGig(db, id);
 
     expect(gig?.travel).toMatchObject({
-      people: travel.people,
       petrolPrice: travel.petrolPrice,
       dieselPrice: travel.dieselPrice,
       cars: [{ id: carId }],

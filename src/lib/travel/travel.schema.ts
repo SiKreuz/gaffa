@@ -7,7 +7,6 @@ export const travelInputSchema = z.object({
   durationMin: integer,
   returnKm: number,
   returnMin: integer,
-  people: integer,
   petrolPrice: number,
   dieselPrice: number,
   tolls: number,

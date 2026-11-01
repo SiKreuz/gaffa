@@ -21,13 +21,12 @@ describe("tourInputSchema", () => {
 });
 
 describe("tourTravelInputSchema", () => {
-  test("parses people, fuel prices with decimal commas and the selected cars", () => {
+  test("parses fuel prices with decimal commas and the selected cars", () => {
     const carIds = [faker.string.uuid(), faker.string.uuid()];
 
     const result = parseForm(
       tourTravelInputSchema,
       formData({
-        people: "5",
         petrolPrice: "1,89",
         dieselPrice: "",
         carIds: JSON.stringify(carIds),
@@ -36,13 +35,7 @@ describe("tourTravelInputSchema", () => {
 
     expect(result).toStrictEqual({
       success: true,
-      data: { people: 5, petrolPrice: 1.89, dieselPrice: null, carIds },
+      data: { petrolPrice: 1.89, dieselPrice: null, carIds },
     });
-  });
-
-  test("rejects a fractional number of people", () => {
-    const result = parseForm(tourTravelInputSchema, formData({ people: "4,5" }));
-
-    expect(result).toMatchObject({ success: false, errors: { people: "Ganze Zahl angeben" } });
   });
 });

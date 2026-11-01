@@ -11,7 +11,6 @@ describe("settings", () => {
 
     expect(settings).toStrictEqual({
       homeAddress: "",
-      bandSize: 4,
       petrolPrice: 1.8,
       dieselPrice: 1.7,
     });
@@ -33,7 +32,7 @@ describe("settings", () => {
     await updateSettings(db, input);
     await setHomeLocation(db, lat, lon);
 
-    await updateSettings(db, { ...input, bandSize: input.bandSize + 1 });
+    await updateSettings(db, { ...input, petrolPrice: input.petrolPrice + 0.1 });
     const home = await getHome(db);
 
     expect(home).toStrictEqual({ homeAddress: input.homeAddress, homeLat: lat, homeLon: lon });

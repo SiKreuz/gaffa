@@ -12,7 +12,7 @@ describe("settingsInputSchema", () => {
 
     expect(result).toStrictEqual({
       success: true,
-      data: { homeAddress: "", bandSize: 4, petrolPrice: 1.8, dieselPrice: 1.7 },
+      data: { homeAddress: "", petrolPrice: 1.8, dieselPrice: 1.7 },
     });
   });
 
@@ -23,7 +23,6 @@ describe("settingsInputSchema", () => {
       settingsInputSchema,
       formData({
         homeAddress: ` ${homeAddress} `,
-        bandSize: "5",
         petrolPrice: "1,89",
         dieselPrice: "1,69",
       }),
@@ -31,13 +30,7 @@ describe("settingsInputSchema", () => {
 
     expect(result).toStrictEqual({
       success: true,
-      data: { homeAddress, bandSize: 5, petrolPrice: 1.89, dieselPrice: 1.69 },
+      data: { homeAddress, petrolPrice: 1.89, dieselPrice: 1.69 },
     });
-  });
-
-  test("requires at least one band member", () => {
-    const result = parseForm(settingsInputSchema, formData({ bandSize: "0" }));
-
-    expect(result).toMatchObject({ success: false, errors: { bandSize: "Mindestens 1" } });
   });
 });

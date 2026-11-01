@@ -124,16 +124,7 @@
           placeholder="Straße, PLZ Ort"
         />
       </Field>
-      <div class="grid gap-4 sm:grid-cols-3">
-        <Field id="bandSize" label="Personen in der Band" error={errorsFor("settings").bandSize}>
-          <input
-            id="bandSize"
-            name="bandSize"
-            class="input"
-            inputmode="numeric"
-            value={data.settings.bandSize}
-          />
-        </Field>
+      <div class="grid gap-4 sm:grid-cols-2">
         <Field id="dieselPrice" label="Diesel (€/l)" error={errorsFor("settings").dieselPrice}>
           <input
             id="dieselPrice"

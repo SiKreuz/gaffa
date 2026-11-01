@@ -18,7 +18,7 @@ import { updateBasics, updateTimetable } from "./gig.service";
 import { listGigs } from "./gigOverview.service";
 import { answerGig } from "./rsvp.service";
 
-const settings = { bandSize: 4, petrolPrice: 1.8, dieselPrice: 1.7 };
+const settings = { petrolPrice: 1.8, dieselPrice: 1.7 };
 const userId = faker.string.uuid();
 
 describe("gig overview", () => {

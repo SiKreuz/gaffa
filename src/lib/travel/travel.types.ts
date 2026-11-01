@@ -7,7 +7,6 @@ export const gigTravelSchema = z.object({
   durationMin: z.number().nullable(),
   returnKm: z.number().nullable(),
   returnMin: z.number().nullable(),
-  people: z.number().nullable(),
   petrolPrice: z.number().nullable(),
   dieselPrice: z.number().nullable(),
   tolls: z.number().nullable(),
@@ -18,7 +17,6 @@ export const gigTravelSchema = z.object({
 export type GigTravel = z.output<typeof gigTravelSchema>;
 
 export const travelDefaultsSchema = gigTravelSchema.pick({
-  people: true,
   petrolPrice: true,
   dieselPrice: true,
   cars: true,

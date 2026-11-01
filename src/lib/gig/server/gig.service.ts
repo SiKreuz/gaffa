@@ -106,7 +106,7 @@ export function withDetail(db: Reader) {
     )
     .include("tour", (tour) =>
       tour
-        .select("id", "name", "people", "petrolPrice", "dieselPrice")
+        .select("id", "name", "petrolPrice", "dieselPrice")
         .include("cars", (link) => link.include("car"))
         .include("gigs", (stop) =>
           stop

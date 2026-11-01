@@ -186,7 +186,6 @@ export const buildGigTravel = (overrides: Partial<GigTravel> = {}): GigTravel =>
     durationMin: null,
     returnKm: null,
     returnMin: null,
-    people: null,
     petrolPrice: null,
     dieselPrice: null,
     tolls: null,
@@ -197,7 +196,6 @@ export const buildGigTravel = (overrides: Partial<GigTravel> = {}): GigTravel =>
 
 export const buildTravelDefaults = (overrides: Partial<TravelDefaults> = {}): TravelDefaults =>
   travelDefaultsSchema.parse({
-    people: null,
     petrolPrice: null,
     dieselPrice: null,
     cars: [],
@@ -269,7 +267,6 @@ export const buildSong = (overrides: Partial<Song> = {}): Song =>
 export const buildSettings = (overrides: Partial<Settings> = {}): Settings =>
   settingsSchema.parse({
     homeAddress: faker.location.streetAddress(),
-    bandSize: faker.number.int({ min: 2, max: 6 }),
     petrolPrice: faker.number.float({ min: 1.5, max: 2.1, fractionDigits: 2 }),
     dieselPrice: faker.number.float({ min: 1.4, max: 2, fractionDigits: 2 }),
     ...overrides,

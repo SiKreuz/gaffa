@@ -6,7 +6,7 @@ import { test } from "#lib/server/testing.js";
 
 import { countOverdueGigTasks, listGigs, listGigsWithTasks } from "./gigOverview.service";
 
-const settings = { bandSize: 4, petrolPrice: 1.8, dieselPrice: 1.7 };
+const settings = { petrolPrice: 1.8, dieselPrice: 1.7 };
 const today = "2026-10-28";
 const userId = faker.string.uuid();
 

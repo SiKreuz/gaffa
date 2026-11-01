@@ -72,7 +72,7 @@ function breakEven(deal: DealTerms, price: number | null, travel: number): numbe
   }
 }
 
-export function estimate(deal: DealTerms, travel: number | null, bandSize: number): Estimate {
+export function estimate(deal: DealTerms, travel: number | null, people: number): Estimate {
   const price = deal.ticketPresale ?? deal.ticketDoor;
   const revenue =
     price === null || deal.expectedAttendance === null ? null : price * deal.expectedAttendance;
@@ -83,7 +83,7 @@ export function estimate(deal: DealTerms, travel: number | null, bandSize: numbe
     income: value === null ? null : round(value),
     travel,
     net,
-    perPerson: net === null || bandSize <= 0 ? null : round(net / bandSize),
+    perPerson: net === null || people <= 0 ? null : round(net / people),
     breakEven: breakEven(deal, price, travel ?? 0),
   };
 }

@@ -15,7 +15,8 @@
     component: TravelDefaultsFields,
     args: {
       cars: [van, golf],
-      settings: buildSettings({ bandSize: 4, dieselPrice: 1.7 }),
+      settings: buildSettings({ dieselPrice: 1.7 }),
+      people: 5,
       errors: {},
       defaults: buildTravelDefaults({ cars: [van] }),
     },
@@ -31,8 +32,7 @@
     );
     await userEvent.click(canvas.getByRole("button", { name: /Golf/ }));
     await expect(posted(canvasElement, "carIds")).toStrictEqual([van.id, golf.id]);
-    await userEvent.click(canvas.getByRole("button", { name: "Mehr" }));
-    await expect(posted(canvasElement, "people")).toBe(5);
+    await expect(canvas.queryByRole("button", { name: "Mehr" })).toBeNull();
     await expect(canvas.getByText("Nur 3 Sitzplätze für 5 Personen.")).toBeVisible();
     await expect(canvas.getByRole("textbox", { name: "Diesel (€/l)" })).toHaveAttribute(
       "placeholder",
@@ -56,5 +56,13 @@
     await expect(
       canvas.getByRole("link", { name: "in den Einstellungen hinzufügen" }),
     ).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Tour"
+  args={{ people: null, defaults: buildTravelDefaults({ cars: [van] }) }}
+  play={async ({ canvas }) => {
+    await expect(canvas.queryByText(/Sitzplätze für/u)).toBeNull();
   }}
 />

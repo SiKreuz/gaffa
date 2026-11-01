@@ -46,7 +46,7 @@ describe("legOf", () => {
   });
 });
 
-const settings = { bandSize: 4, petrolPrice: 2, dieselPrice: 1.5 };
+const settings = { petrolPrice: 2, dieselPrice: 1.5 };
 const van = buildCar({ consumption: 10, fuel: "diesel" });
 
 const tourStop = (overrides: Stop & Partial<TourStop>): TourStop =>
