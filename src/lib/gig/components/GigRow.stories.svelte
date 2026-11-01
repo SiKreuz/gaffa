@@ -3,13 +3,17 @@
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect } from "storybook/test";
 
+  import { buildGigTasks } from "#lib/testing/checklistFixtures.js";
   import { buildGigSummary } from "#lib/testing/fixtures.js";
+  import { asRole } from "#lib/testing/roles.js";
 
   import GigRow from "./GigRow.svelte";
 
   const gig = buildGigSummary({ getIn: "16:00", tripKm: 459, net: 1240 });
   const onTour = buildGigSummary({ tour: { id: faker.string.uuid(), name: "Frühjahrstour" } });
   const cancelled = buildGigSummary({ status: "cancelled" });
+  const overdue = buildGigSummary({ tasks: buildGigTasks({ open: 3, level: "overdue" }) });
+  const settled = buildGigSummary({ tasks: buildGigTasks({ open: 0, level: null }) });
 
   const { Story } = defineMeta({ title: "Gig/GigRow", component: GigRow, args: { gig } });
 </script>
@@ -41,5 +45,31 @@
   args={{ gig: cancelled }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText(cancelled.title).closest("del")).not.toBeNull();
+  }}
+/>
+
+<Story
+  name="WithOverdueTasks"
+  args={{ gig: overdue }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText("3 offen")).toBeInTheDocument();
+    await expect(canvas.getByText("überfällig")).toBeInTheDocument();
+  }}
+/>
+
+<Story
+  name="WithAllTasksDone"
+  args={{ gig: settled }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText("erledigt")).toBeInTheDocument();
+  }}
+/>
+
+<Story
+  name="Viewer"
+  args={{ gig: overdue }}
+  parameters={asRole("viewer")}
+  play={async ({ canvas }) => {
+    await expect(canvas.queryByText("3 offen")).toBeNull();
   }}
 />

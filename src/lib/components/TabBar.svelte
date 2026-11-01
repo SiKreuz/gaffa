@@ -5,8 +5,10 @@
 
   import { isActive } from "#lib/navigation.js";
 
+  let { overdue = 0 }: { overdue?: number } = $props();
+
   const tabs = [
-    { href: resolve("/"), label: "Gigs", icon: CalendarDays, match: ["/", "/gigs"] },
+    { href: resolve("/"), label: "Gigs", icon: CalendarDays, match: ["/", "/gigs"], gigs: true },
     { href: resolve("/tours"), label: "Touren", icon: Route, match: ["/tours"] },
     { href: resolve("/songs"), label: "Songs", icon: Music, match: ["/songs"] },
     { href: resolve("/venues"), label: "Adressen", icon: Users, match: ["/venues", "/contacts"] },
@@ -36,13 +38,21 @@
     >
       <span
         class={[
-          "flex h-7 w-13 items-center justify-center rounded-full",
+          "relative flex h-7 w-13 items-center justify-center rounded-full",
           active && "bg-accent-soft text-accent",
         ]}
       >
         <Icon class="size-5" aria-hidden="true" />
+        {#if "gigs" in tab && overdue > 0}
+          <span
+            class="absolute -top-1 right-1.5 min-w-4.5 rounded-full bg-danger px-1 text-center text-[0.65rem] leading-4.5 font-semibold text-surface tabular-nums"
+            aria-hidden="true">{overdue}</span
+          >
+        {/if}
       </span>
-      {tab.label}
+      {tab.label}{#if "gigs" in tab && overdue > 0}<span class="sr-only"
+          >, {overdue} überfällig</span
+        >{/if}
     </a>
   {/each}
 </nav>

@@ -3,6 +3,7 @@
   import { page } from "$app/state";
   import { Plus, Route } from "@lucide/svelte";
 
+  import DueTasksPanel from "#lib/checklist/components/DueTasksPanel.svelte";
   import EmptyState from "#lib/components/EmptyState.svelte";
   import { formatMonth, formatNumber, todayIso } from "#lib/format.js";
   import GigCalendar from "#lib/gig/components/GigCalendar.svelte";
@@ -77,6 +78,10 @@
     <NextGigCard gig={next} {today} />
   {/if}
 
+  {#if data.due}
+    <DueTasksPanel due={data.due} {today} />
+  {/if}
+
   <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
     <ViewSwitch view={data.view} />
     <StatusFilter {filter} {counts} />
@@ -105,11 +110,17 @@
     <section aria-labelledby="upcoming" class="flex flex-col">
       <h2 id="upcoming" class="sr-only">Kommende Gigs</h2>
       <div
-        class="hidden grid-cols-[4.5rem_minmax(0,1fr)_8rem_5rem_6rem_6rem] gap-x-4 border-b border-border px-3 pb-2 text-xs font-semibold tracking-wider text-muted uppercase sm:grid"
+        class={[
+          "hidden gap-x-4 border-b border-border px-3 pb-2 text-xs font-semibold tracking-wider text-muted uppercase sm:grid",
+          allowed("edit")
+            ? "grid-cols-[4.5rem_minmax(0,1fr)_8rem_5rem_6rem_6rem_6rem]"
+            : "grid-cols-[4.5rem_minmax(0,1fr)_8rem_5rem_6rem_6rem]",
+        ]}
         aria-hidden="true"
       >
         <span>Datum</span><span>Gig</span><span>Status</span><span>Get-in</span>
         <span class="text-right">Strecke</span><span class="text-right">Netto</span>
+        {#if allowed("edit")}<span class="text-right">Aufgaben</span>{/if}
       </div>
       {#if upcoming.length === 0}
         <p class="px-3 pt-5 text-sm text-muted">

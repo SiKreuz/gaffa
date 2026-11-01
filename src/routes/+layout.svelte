@@ -13,7 +13,7 @@
 <div class={data.user && "lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]"}>
   {#if data.user}
     <div class="sticky top-0 hidden h-dvh lg:block print:hidden">
-      <Sidebar user={data.user} />
+      <Sidebar user={data.user} overdue={data.overdueTasks} />
     </div>
   {/if}
   <main
@@ -28,6 +28,6 @@
 
 {#if data.user}
   <div class="fixed inset-x-0 bottom-0 z-30 lg:hidden print:hidden">
-    <TabBar />
+    <TabBar overdue={data.overdueTasks} />
   </div>
 {/if}

@@ -157,6 +157,7 @@ export const buildGigSummary = (overrides: Partial<GigSummary> = {}): GigSummary
     hasSetlist: false,
     tripKm: null,
     net: null,
+    tasks: null,
     ...overrides,
   });
 

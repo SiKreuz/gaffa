@@ -1,18 +1,30 @@
+import { toggleChecklistItemAction } from "#lib/checklist/server/toggleAction.js";
 import { todayIso } from "#lib/format.js";
 import { calendarMonth } from "#lib/gig/calendar.js";
 import { gigView, statusFilter } from "#lib/gig/gig.schema.js";
-import { listGigs } from "#lib/gig/server/gigOverview.service.js";
+import { listGigs, listGigsWithTasks } from "#lib/gig/server/gigOverview.service.js";
 import { getDb } from "#lib/server/context.js";
 import { getSettings } from "#lib/settings/server/settings.service.js";
+import { can } from "#lib/user/permissions.js";
 
-import type { PageServerLoad } from "./$types";
+import type { Actions, PageServerLoad } from "./$types";
 
-export const load: PageServerLoad = async ({ url }) => {
+export const load: PageServerLoad = async ({ url, locals }) => {
   const db = getDb();
-  return {
-    gigs: await listGigs(db, await getSettings(db)),
+  const settings = await getSettings(db);
+  const today = todayIso();
+  const view = {
     filter: statusFilter(url.searchParams.get("status")),
     view: gigView(url.searchParams.get("view")),
-    month: calendarMonth(url.searchParams.get("month"), todayIso()),
+    month: calendarMonth(url.searchParams.get("month"), today),
   };
+  if (!can(locals.user?.role, "edit")) {
+    return { gigs: await listGigs(db, settings), due: null, ...view };
+  }
+  const { gigs, due } = await listGigsWithTasks(db, settings, today);
+  return { gigs, due, ...view };
+};
+
+export const actions: Actions = {
+  toggleChecklistItem: toggleChecklistItemAction,
 };

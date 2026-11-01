@@ -1,0 +1,55 @@
+import type { GigDetail } from "#lib/gig/gig.types.js";
+import type { Reader } from "#lib/server/db.js";
+
+import { orderItems } from "../checklist";
+import { dueTasksSchema } from "../checklist.types";
+import type { ChecklistItem, DueTasks, GigTasks } from "../checklist.types";
+import { checklistFacts, resolveChecklist } from "../checks";
+import type { ChecklistGig } from "../checks";
+import { dueTasks, gigTasks } from "../overview";
+import type { ChecklistGigOverview } from "../overview";
+import { toChecklistItem } from "./checklist.mapper";
+
+export type OverviewGig = { gig: ChecklistGig & Pick<GigDetail, "id">; songCount: number };
+
+async function listChecklists(db: Reader): Promise<Map<string, ChecklistItem[]>> {
+  const rows = await db.orm.ChecklistItem.include("doneBy", (user) => user.select("name")).all();
+  const byGig = new Map<string, ChecklistItem[]>();
+  for (const row of orderItems(rows)) {
+    byGig.set(row.gigId, [...(byGig.get(row.gigId) ?? []), toChecklistItem(row)]);
+  }
+  return byGig;
+}
+
+async function checklistGigs(
+  db: Reader,
+  gigs: readonly OverviewGig[],
+): Promise<ChecklistGigOverview[]> {
+  const checklists = await listChecklists(db);
+  return gigs.map(({ gig, songCount }) => {
+    const facts = checklistFacts(gig, songCount);
+    const items = resolveChecklist(checklists.get(gig.id) ?? [], facts);
+    const { title, date, status } = gig.basics;
+    return { id: gig.id, title, date, status, facts, items };
+  });
+}
+
+export async function taskOverview(
+  db: Reader,
+  gigs: readonly OverviewGig[],
+  today: string,
+): Promise<{ tasks: Map<string, GigTasks | null>; due: DueTasks }> {
+  const checklists = await checklistGigs(db, gigs);
+  return {
+    tasks: new Map(checklists.map((gig) => [gig.id, gigTasks(gig, today)])),
+    due: dueTasksSchema.parse(dueTasks(checklists, today)),
+  };
+}
+
+export async function countOverdueTasks(
+  db: Reader,
+  gigs: readonly OverviewGig[],
+  today: string,
+): Promise<number> {
+  return dueTasks(await checklistGigs(db, gigs), today).overdue;
+}

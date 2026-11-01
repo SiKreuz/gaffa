@@ -1,6 +1,6 @@
 <script module lang="ts">
   import { defineMeta } from "@storybook/addon-svelte-csf";
-  import { expect } from "storybook/test";
+  import { expect, fn } from "storybook/test";
 
   import { buildChecklistItem } from "#lib/testing/checklistFixtures.js";
 
@@ -70,5 +70,14 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByText(manual.label)).toBeVisible();
     await expect(canvas.queryByText(/Tagen|heute|morgen|bis/u)).toBeNull();
+  }}
+/>
+
+<Story
+  name="Ticking"
+  args={{ ontoggle: fn() }}
+  play={async ({ args, canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: manual.label }));
+    await expect(args.ontoggle).toHaveBeenCalledWith(true);
   }}
 />

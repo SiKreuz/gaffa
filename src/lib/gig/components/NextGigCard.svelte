@@ -2,9 +2,12 @@
   import { resolve } from "$app/paths";
   import { Printer } from "@lucide/svelte";
 
+  import { dueLabel } from "#lib/checklist/checklist.js";
+  import ChecklistProgress from "#lib/checklist/components/ChecklistProgress.svelte";
   import StatusChip from "#lib/components/StatusChip.svelte";
   import { formatLongDate, formatMoney, formatNumber, relativeDay } from "#lib/format.js";
   import { gigTypes } from "#lib/labels.js";
+  import { allowed } from "#lib/user/access.svelte.js";
 
   import type { GigSummary } from "../gig.types";
 
@@ -54,6 +57,22 @@
           </div>
         {/each}
       </dl>
+    {/if}
+    {#if gig.tasks && allowed("edit")}
+      <div class="flex flex-col gap-2 rounded-xl bg-surface-2 p-3 text-sm">
+        <div class="flex items-baseline justify-between gap-2">
+          <span class="font-semibold">Checkliste</span>
+          <span class="text-muted">{gig.tasks.done} von {gig.tasks.total} erledigt</span>
+        </div>
+        <ChecklistProgress done={gig.tasks.done} total={gig.tasks.total} label="Checkliste" />
+        {#if gig.tasks.next}
+          <div class="flex flex-wrap items-baseline gap-x-2">
+            <span class="text-xs text-muted">Als Nächstes</span>
+            <span class="font-medium">{gig.tasks.next.label}</span>
+            <span class="text-xs text-muted">{dueLabel(gig.tasks.next.dueDate, today)}</span>
+          </div>
+        {/if}
+      </div>
     {/if}
   </div>
 

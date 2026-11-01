@@ -11,12 +11,16 @@
     today,
     details,
     action = "?/toggleChecklistItem",
+    linkBase = "",
+    ontoggle,
   }: {
     item: ResolvedChecklistItem;
     dueDate: string | null;
     today: string;
     details: RowDetails;
     action?: string;
+    linkBase?: string;
+    ontoggle?: (done: boolean) => void;
   } = $props();
 
   const level = $derived(item.done ? null : urgency(dueDate, today));
@@ -36,7 +40,18 @@
       <span class="sr-only">{item.done ? "erledigt" : "offen"}, hakt sich automatisch ab</span>
     </span>
   {:else}
-    <form method="POST" {action} use:enhance class="contents">
+    <form
+      method="POST"
+      {action}
+      class="contents"
+      use:enhance={() => {
+        const done = !item.done;
+        return async ({ result, update }) => {
+          if (result.type === "success") ontoggle?.(done);
+          await update();
+        };
+      }}
+    >
       <input type="hidden" name="id" value={item.id} />
       <input type="hidden" name="done" value={item.done ? "" : "on"} />
       <button
@@ -58,7 +73,7 @@
     <span class={["text-sm", item.done && "text-muted line-through"]}>{item.label}</span>
     {#if details.note}<span class="text-xs text-muted">{details.note}</span>{/if}
     {#if details.link}
-      <a href="#{details.link.section}" class="text-xs text-accent hover:underline">
+      <a href="{linkBase}#{details.link.section}" class="text-xs text-accent hover:underline">
         {details.link.text} →
       </a>
     {/if}

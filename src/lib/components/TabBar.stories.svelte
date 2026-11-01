@@ -33,3 +33,12 @@
     );
   }}
 />
+
+<Story
+  name="WithOverdueTasks"
+  args={{ overdue: 3 }}
+  parameters={atPath("/", "editor")}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("link", { name: /^Gigs\s*, 3 überfällig$/u })).toBeVisible();
+  }}
+/>

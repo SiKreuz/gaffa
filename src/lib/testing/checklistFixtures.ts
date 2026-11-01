@@ -3,8 +3,15 @@ import { faker } from "@faker-js/faker";
 import {
   checklistItemSchema,
   checklistTemplateItemSchema,
+  dueItemSchema,
+  gigTasksSchema,
 } from "#lib/checklist/checklist.types.js";
-import type { ChecklistItem, ChecklistTemplateItem } from "#lib/checklist/checklist.types.js";
+import type {
+  ChecklistItem,
+  ChecklistTemplateItem,
+  DueItem,
+  GigTasks,
+} from "#lib/checklist/checklist.types.js";
 
 export const buildChecklistTemplateItem = (
   overrides: Partial<ChecklistTemplateItem> = {},
@@ -25,5 +32,25 @@ export const buildChecklistItem = (overrides: Partial<ChecklistItem> = {}): Chec
     check: null,
     done: false,
     doneBy: null,
+    ...overrides,
+  });
+
+export const buildDueItem = (overrides: Partial<DueItem> = {}): DueItem =>
+  dueItemSchema.parse({
+    ...buildChecklistItem(),
+    kind: "manual",
+    dueDate: faker.date.soon().toISOString().slice(0, 10),
+    note: null,
+    link: null,
+    ...overrides,
+  });
+
+export const buildGigTasks = (overrides: Partial<GigTasks> = {}): GigTasks =>
+  gigTasksSchema.parse({
+    open: 3,
+    done: 9,
+    total: 12,
+    level: null,
+    next: { label: faker.lorem.words(3), dueDate: faker.date.soon().toISOString().slice(0, 10) },
     ...overrides,
   });

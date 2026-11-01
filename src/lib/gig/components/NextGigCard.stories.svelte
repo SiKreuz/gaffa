@@ -2,7 +2,9 @@
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect } from "storybook/test";
 
+  import { buildGigTasks } from "#lib/testing/checklistFixtures.js";
   import { buildGigSummary } from "#lib/testing/fixtures.js";
+  import { asRole } from "#lib/testing/roles.js";
 
   import NextGigCard from "./NextGigCard.svelte";
 
@@ -14,6 +16,14 @@
     tripKm: 459,
     net: 1240,
   });
+  const withTasks = {
+    ...gig,
+    tasks: buildGigTasks({
+      done: 9,
+      total: 12,
+      next: { label: "Gästeliste schicken", dueDate: "2026-11-18" },
+    }),
+  };
 
   const { Story } = defineMeta({
     title: "Gig/NextGigCard",
@@ -45,5 +55,28 @@
   args={{ today: "2026-11-21" }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText("Heute")).toBeVisible();
+  }}
+/>
+
+<Story
+  name="WithTasks"
+  args={{ gig: withTasks }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText("9 von 12 erledigt")).toBeVisible();
+    await expect(canvas.getByRole("progressbar", { name: "Checkliste" })).toHaveAttribute(
+      "aria-valuenow",
+      "9",
+    );
+    await expect(canvas.getByText("Gästeliste schicken")).toBeVisible();
+    await expect(canvas.getByText("bis 18.11.")).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Viewer"
+  args={{ gig: withTasks }}
+  parameters={asRole("viewer")}
+  play={async ({ canvas }) => {
+    await expect(canvas.queryByText("9 von 12 erledigt")).toBeNull();
   }}
 />

@@ -20,12 +20,12 @@
 
   import ThemeToggle from "./ThemeToggle.svelte";
 
-  let { user }: { user: AuthUser } = $props();
+  let { user, overdue = 0 }: { user: AuthUser; overdue?: number } = $props();
 
   const main = [
-    { href: resolve("/"), label: "Gigs", icon: CalendarDays, match: ["/", "/gigs"] },
-    { href: resolve("/tours"), label: "Touren", icon: Route, match: ["/tours"] },
-    { href: resolve("/songs"), label: "Songs", icon: Music, match: ["/songs"] },
+    { href: resolve("/"), label: "Gigs", icon: CalendarDays, match: ["/", "/gigs"], gigs: true },
+    { href: resolve("/tours"), label: "Touren", icon: Route, match: ["/tours"], gigs: false },
+    { href: resolve("/songs"), label: "Songs", icon: Music, match: ["/songs"], gigs: false },
   ];
   const addressBook = [
     { href: resolve("/venues"), label: "Venues", icon: Building2, match: ["/venues"] },
@@ -42,7 +42,15 @@
   const admin = [{ href: resolve("/users"), label: "Benutzer", icon: UserCog, match: ["/users"] }];
 </script>
 
-{#snippet links(items: typeof main)}
+{#snippet links(
+  items: {
+    href: string;
+    label: string;
+    icon: typeof CalendarDays;
+    match: string[];
+    gigs?: boolean;
+  }[],
+)}
   <ul class="flex flex-col gap-0.5">
     {#each items as item (item.href)}
       {@const Icon = item.icon}
@@ -60,6 +68,13 @@
         >
           <Icon class="size-4.5" aria-hidden="true" />
           {item.label}
+          {#if item.gigs && overdue > 0}
+            <span
+              class="ml-auto min-w-5 rounded-full bg-danger px-1.5 text-center text-xs font-semibold text-surface tabular-nums"
+              aria-hidden="true">{overdue}</span
+            >
+            <span class="sr-only">, {overdue} überfällig</span>
+          {/if}
         </a>
       </li>
     {/each}

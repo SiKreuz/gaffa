@@ -2,8 +2,10 @@
   import { resolve } from "$app/paths";
   import { ChevronRight } from "@lucide/svelte";
 
+  import { tasksLabel } from "#lib/checklist/overview.js";
   import StatusChip from "#lib/components/StatusChip.svelte";
   import { formatMoney, formatNumber } from "#lib/format.js";
+  import { allowed } from "#lib/user/access.svelte.js";
 
   import type { GigSummary } from "../gig.types";
 
@@ -27,7 +29,10 @@
 
 <div
   class={[
-    "group relative grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-3.5 transition-colors hover:bg-surface-2 sm:grid-cols-[4.5rem_minmax(0,1fr)_8rem_5rem_6rem_6rem] sm:px-3",
+    "group relative grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-3.5 transition-colors hover:bg-surface-2 sm:px-3",
+    allowed("edit")
+      ? "sm:grid-cols-[4.5rem_minmax(0,1fr)_8rem_5rem_6rem_6rem_6rem]"
+      : "sm:grid-cols-[4.5rem_minmax(0,1fr)_8rem_5rem_6rem_6rem]",
     cancelled && "text-muted",
   ]}
 >
@@ -67,4 +72,21 @@
   <div class="hidden text-right text-sm font-semibold tabular-nums sm:block">
     <span class="sr-only">Netto</span><span>{gig.net === null ? "–" : formatMoney(gig.net)}</span>
   </div>
+  {#if allowed("edit")}
+    <div
+      class={[
+        "hidden text-right text-sm tabular-nums sm:block",
+        gig.tasks?.level === "overdue" && "font-semibold text-danger",
+        gig.tasks?.level === "soon" && "font-semibold text-warning",
+        (gig.tasks === null || gig.tasks.level === null) && "text-muted",
+      ]}
+    >
+      <span class="sr-only">Aufgaben</span>{tasksLabel(gig.tasks)}
+      {#if gig.tasks?.level === "overdue"}
+        <span class="sr-only">überfällig</span>
+      {:else if gig.tasks?.level === "soon"}
+        <span class="sr-only">bald fällig</span>
+      {/if}
+    </div>
+  {/if}
 </div>

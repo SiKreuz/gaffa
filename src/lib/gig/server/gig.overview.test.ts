@@ -61,6 +61,7 @@ describe("gig overview", () => {
       hasSetlist: false,
       tripKm: null,
       net: null,
+      tasks: null,
     });
   });
 

@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { gigTasksSchema } from "#lib/checklist/checklist.types.js";
 import { gigContactSchema } from "#lib/contact/contact.types.js";
 import { gigDealSchema } from "#lib/deal/deal.types.js";
 import {
@@ -26,6 +27,7 @@ export const gigSummarySchema = z.object({
   hasSetlist: z.boolean(),
   tripKm: z.number().nullable(),
   net: z.number().nullable(),
+  tasks: gigTasksSchema.nullable(),
 });
 
 export type GigSummary = z.output<typeof gigSummarySchema>;
