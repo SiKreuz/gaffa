@@ -1,14 +1,9 @@
 import { transaction } from "#lib/server/db.js";
-import type { Db, Tx } from "#lib/server/db.js";
+import type { Db } from "#lib/server/db.js";
 
 import type { TravelInput } from "../travel.schema";
 
 type Route = { distanceKm: number; durationMin: number };
-
-export async function addStandardCars(tx: Tx, gigId: string) {
-  const cars = await tx.orm.Car.where({ standard: 1 }).select("id").all();
-  await tx.orm.GigCar.createAndCount(cars.map((car) => ({ gigId, carId: car.id })));
-}
 
 export function updateTravel(
   db: Db,

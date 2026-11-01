@@ -8,20 +8,18 @@ import { createCar } from "./car.service";
 import { saveReturnRoute, saveRoute, updateTravel } from "./travel.service";
 
 describe("travel service", () => {
-  test("preselects the standard cars for a new gig", async ({ db, insertGig }) => {
-    const bus = buildCarInput({ standard: true });
-    const busId = await createCar(db, bus);
-    await createCar(db, buildCarInput({ standard: false }));
+  test("starts a new gig without cars", async ({ db, insertGig }) => {
+    await createCar(db, buildCarInput());
     const { id } = await insertGig();
 
     const gig = await getGig(db, id);
 
-    expect(gig?.travel.cars).toStrictEqual([{ id: busId, ...bus }]);
+    expect(gig?.travel.cars).toStrictEqual([]);
   });
 
   test("updates travel with people, fuel prices and cars", async ({ db, insertGig }) => {
-    await createCar(db, buildCarInput({ standard: true }));
-    const kombi = buildCarInput({ standard: false });
+    await createCar(db, buildCarInput());
+    const kombi = buildCarInput();
     const kombiId = await createCar(db, kombi);
     const { id } = await insertGig();
     const { carIds: _, ...travel } = buildTravelInput();

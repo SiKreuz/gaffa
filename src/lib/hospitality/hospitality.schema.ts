@@ -13,7 +13,11 @@ export const hospitalityInputSchema = z.object({
 export type HospitalityInput = z.output<typeof hospitalityInputSchema>;
 
 export const accommodationInputSchema = z.object({
-  accommodationType: oneOf(accommodationTypes),
+  accommodationType: z
+    .string()
+    .default("")
+    .transform((value) => (value === "" ? null : value))
+    .pipe(oneOf(accommodationTypes).nullable()),
   accommodationName: text(200),
   accommodationAddress: text(500),
   accommodationLink: text(500),

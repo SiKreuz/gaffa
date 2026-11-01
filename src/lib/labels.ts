@@ -31,7 +31,7 @@ export const invoiceStatuses = {
 } as const;
 
 export const accommodationTypes = {
-  none: "Keine",
+  none: "Nicht nötig",
   hotel: "Hotel",
   guesthouse: "Pension",
   private: "Privat / Pennplatz",

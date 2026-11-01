@@ -6,7 +6,6 @@
   import Field from "#lib/components/Field.svelte";
   import OutboundLink from "#lib/components/OutboundLink.svelte";
   import Section from "#lib/components/Section.svelte";
-  import Select from "#lib/components/Select.svelte";
   import { formatNumber } from "#lib/format.js";
   import { accommodationTypes } from "#lib/labels.js";
 
@@ -36,7 +35,11 @@
 >
   {#snippet summary()}
     <dl class="grid gap-x-6 gap-y-3 sm:grid-cols-3">
-      <Fact label="Art">{accommodationTypes[accommodation.accommodationType]}</Fact>
+      <Fact label="Art"
+        >{accommodation.accommodationType === null
+          ? "Nicht festgelegt"
+          : accommodationTypes[accommodation.accommodationType]}</Fact
+      >
       {#if accommodation.accommodationName}<Fact label="Bei / Name"
           >{accommodation.accommodationName}</Fact
         >{/if}
@@ -75,13 +78,17 @@
   {#snippet form()}
     <div class="grid gap-4 sm:grid-cols-2">
       <Field id="accommodationType" label="Art">
-        <Select
+        <select
           id="accommodationType"
-          options={accommodationTypes}
-          value={accommodation.accommodationType === "none"
-            ? "hotel"
-            : accommodation.accommodationType}
-        />
+          name="accommodationType"
+          class="input"
+          value={accommodation.accommodationType ?? ""}
+        >
+          <option value="">Nicht festgelegt</option>
+          {#each Object.entries(accommodationTypes) as [key, text] (key)}
+            <option value={key}>{text}</option>
+          {/each}
+        </select>
       </Field>
       <Field id="accommodationName" label="Bei / Name">
         <input

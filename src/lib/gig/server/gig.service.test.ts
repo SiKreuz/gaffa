@@ -80,7 +80,7 @@ describe("gig service", () => {
       },
       hospitality: { catering: false, drinks: "", buyout: null, hospitalityNotes: "" },
       accommodation: {
-        accommodationType: "none",
+        accommodationType: null,
         accommodationName: "",
         accommodationAddress: "",
         accommodationLink: "",

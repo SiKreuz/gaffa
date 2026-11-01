@@ -2,7 +2,6 @@
   import { enhance } from "$app/forms";
   import { Car as CarIcon, Headphones, Plus, Settings, Trash2 } from "@lucide/svelte";
 
-  import Checkbox from "#lib/components/Checkbox.svelte";
   import ConfirmButton from "#lib/components/ConfirmButton.svelte";
   import Field from "#lib/components/Field.svelte";
   import SectionCard from "#lib/components/SectionCard.svelte";
@@ -61,11 +60,6 @@
       />
     </Field>
   </div>
-  <Checkbox
-    name="standard"
-    label="Standardmäßig bei neuen Gigs dabei"
-    checked={car ? car.standard : true}
-  />
 {/snippet}
 
 {#snippet engineerFields(

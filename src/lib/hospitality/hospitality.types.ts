@@ -12,7 +12,7 @@ export const gigHospitalitySchema = z.object({
 export type GigHospitality = z.output<typeof gigHospitalitySchema>;
 
 export const gigAccommodationSchema = z.object({
-  accommodationType: z.enum(keys(accommodationTypes)),
+  accommodationType: z.enum(keys(accommodationTypes)).nullable(),
   accommodationName: z.string(),
   accommodationAddress: z.string(),
   accommodationLink: z.string(),

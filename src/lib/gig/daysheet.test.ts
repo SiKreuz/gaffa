@@ -52,12 +52,12 @@ describe("hasHospitality", () => {
 });
 
 describe("hasAccommodation", () => {
-  test("is empty without accommodation", () => {
-    expect(hasAccommodation({ accommodationType: "none" })).toBe(false);
+  test("is empty while no type is chosen", () => {
+    expect(hasAccommodation({ accommodationType: null })).toBe(false);
   });
 
-  test("is filled with any accommodation type", () => {
-    expect(hasAccommodation({ accommodationType: "hotel" })).toBe(true);
+  test.for(["hotel", "none"] as const)("is filled once %s is chosen", (accommodationType) => {
+    expect(hasAccommodation({ accommodationType })).toBe(true);
   });
 });
 

@@ -2,7 +2,6 @@ import { getContact } from "#lib/contact/server/contact.service.js";
 import { newId, positioned, transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
 import { addDefaultBackline } from "#lib/tech/server/tech.service.js";
-import { addStandardCars } from "#lib/travel/server/travel.service.js";
 
 import { defaultTimetable } from "../gig";
 import type {
@@ -28,7 +27,6 @@ export function createGig(db: Db, gig: NewGig): Promise<string> {
     await tx.orm.Gig.create({ id, ...gig });
     await replaceTimetable(tx, id, defaultTimetable);
     await addDefaultBackline(tx, id);
-    await addStandardCars(tx, id);
     return id;
   });
 }

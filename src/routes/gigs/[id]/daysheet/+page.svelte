@@ -199,7 +199,11 @@
           {@render heading("Übernachtung")}
           <dl class="flex flex-col gap-2">
             <Fact label="Art"
-              >{accommodationTypes[accommodation.accommodationType]}{accommodation.accommodationName
+              >{accommodation.accommodationType === null
+                ? "Übernachtung"
+                : accommodationTypes[
+                    accommodation.accommodationType
+                  ]}{accommodation.accommodationName
                 ? ` · ${accommodation.accommodationName}`
                 : ""}</Fact
             >

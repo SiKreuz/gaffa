@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { checkbox, integer, number, oneOf, required } from "#lib/forms.js";
+import { integer, number, oneOf, required } from "#lib/forms.js";
 import { fuelTypes } from "#lib/labels.js";
 
 export const carInputSchema = z.object({
@@ -10,7 +10,6 @@ export const carInputSchema = z.object({
   ),
   fuel: oneOf(fuelTypes),
   seats: integer,
-  standard: checkbox,
 });
 
 export type CarInput = z.output<typeof carInputSchema>;

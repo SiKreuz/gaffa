@@ -12,22 +12,13 @@ describe("carInputSchema", () => {
 
     const result = parseForm(
       carInputSchema,
-      formData({ name, consumption: "9,5", fuel: "petrol", standard: "on" }),
+      formData({ name, consumption: "9,5", fuel: "petrol" }),
     );
 
     expect(result).toStrictEqual({
       success: true,
-      data: { name, consumption: 9.5, fuel: "petrol", seats: null, standard: true },
+      data: { name, consumption: 9.5, fuel: "petrol", seats: null },
     });
-  });
-
-  test("treats a missing checkbox as not standard", () => {
-    const result = parseForm(
-      carInputSchema,
-      formData({ name: faker.vehicle.model(), consumption: "9", fuel: "diesel" }),
-    );
-
-    expect(result).toMatchObject({ success: true, data: { standard: false } });
   });
 
   test("requires a consumption", () => {

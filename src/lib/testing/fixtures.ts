@@ -118,7 +118,6 @@ export const buildCar = (overrides: Partial<Car> = {}): Car =>
     consumption: faker.number.float({ min: 5, max: 12, fractionDigits: 1 }),
     fuel: "diesel",
     seats: 5,
-    standard: true,
     ...overrides,
   });
 
@@ -218,7 +217,7 @@ export const buildGigAccommodation = (
   overrides: Partial<GigAccommodation> = {},
 ): GigAccommodation =>
   gigAccommodationSchema.parse({
-    accommodationType: "none",
+    accommodationType: null,
     accommodationName: "",
     accommodationAddress: "",
     accommodationLink: "",

@@ -447,13 +447,6 @@
                   "codecId": "sqlite/integer@1",
                   "kind": "scalar"
                 }
-              },
-              "standard": {
-                "nullable": false,
-                "type": {
-                  "codecId": "sqlite/integer@1",
-                  "kind": "scalar"
-                }
               }
             },
             "relations": {
@@ -492,9 +485,6 @@
                 },
                 "seats": {
                   "column": "seats"
-                },
-                "standard": {
-                  "column": "standard"
                 }
               },
               "namespaceId": "__unbound__",
@@ -636,7 +626,7 @@
                 }
               },
               "accommodationType": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "sqlite/text@1",
                   "kind": "scalar"
@@ -2565,15 +2555,6 @@
                   "codecId": "sqlite/integer@1",
                   "dataType": "sqlite/integer",
                   "nullable": true
-                },
-                "standard": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
-                  "default": {
-                    "kind": "literal",
-                    "value": "1"
-                  },
-                  "nullable": false
                 }
               },
               "foreignKeys": [],
@@ -2873,11 +2854,7 @@
                 "accommodation_type": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
-                  "default": {
-                    "kind": "literal",
-                    "value": "none"
-                  },
-                  "nullable": false,
+                  "nullable": true,
                   "valueSet": {
                     "entityKind": "valueSet",
                     "entityName": "AccommodationType",
@@ -4207,7 +4184,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "0e06a9cbaaba41f8c74286f822a3b39efadece7095ebfb8284d6d4aecc521b63"
+    "storageHash": "24f8a40bcde29fd6af81792c73bd2997f1fef413470bccea115111b429c93189"
   },
   "capabilities": {
     "sql": {

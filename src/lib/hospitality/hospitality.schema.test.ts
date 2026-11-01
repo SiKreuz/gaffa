@@ -51,6 +51,12 @@ describe("accommodationInputSchema", () => {
     });
   });
 
+  test("leaves the type unset when none is chosen", () => {
+    const result = parseForm(accommodationInputSchema, formData({ accommodationType: "" }));
+
+    expect(result).toMatchObject({ success: true, data: { accommodationType: null } });
+  });
+
   test("rejects an invalid check-in time and fractional beds", () => {
     const result = parseForm(
       accommodationInputSchema,

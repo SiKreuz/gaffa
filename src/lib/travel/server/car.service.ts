@@ -4,21 +4,18 @@ import { byName } from "#lib/sort.js";
 
 import type { CarInput } from "../car.schema";
 import type { Car } from "../car.types";
-import { toCar, toCarRow } from "./car.mapper";
+import { toCar } from "./car.mapper";
 
 export function createCar(db: Db, input: CarInput): Promise<string> {
   return transaction(db, async (tx) => {
     const id = newId();
-    await tx.orm.Car.create({ id, ...toCarRow(input) });
+    await tx.orm.Car.create({ id, ...input });
     return id;
   });
 }
 
 export function updateCar(db: Db, id: string, input: CarInput): Promise<boolean> {
-  return transaction(
-    db,
-    async (tx) => (await tx.orm.Car.where({ id }).update(toCarRow(input))) !== null,
-  );
+  return transaction(db, async (tx) => (await tx.orm.Car.where({ id }).update(input)) !== null);
 }
 
 export async function deleteCar(db: Db, id: string): Promise<void> {

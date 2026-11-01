@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-sqlite/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'0e06a9cbaaba41f8c74286f822a3b39efadece7095ebfb8284d6d4aecc521b63'>;
+  StorageHashBase<'24f8a40bcde29fd6af81792c73bd2997f1fef413470bccea115111b429c93189'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -327,7 +327,6 @@ export namespace Models {
     id: FieldOutputTypes['__unbound__']['Car']['id'];
     name: FieldOutputTypes['__unbound__']['Car']['name'];
     seats: FieldOutputTypes['__unbound__']['Car']['seats'];
-    standard: FieldOutputTypes['__unbound__']['Car']['standard'];
     gigs: GigCar[];
     readonly [RelationKeys]?: 'gigs';
   };
@@ -697,16 +696,6 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
-                readonly standard: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '1'>;
-                  };
-                  readonly many: false;
-                };
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
@@ -961,11 +950,7 @@ type ContractBase = Omit<
                 readonly accommodation_type: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'none'>;
-                  };
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly beds: {
@@ -2310,10 +2295,6 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
               };
-              readonly standard: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
-              };
             };
             readonly relations: {
               readonly gigs: {
@@ -2338,7 +2319,6 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly name: { readonly column: 'name' };
                 readonly seats: { readonly column: 'seats' };
-                readonly standard: { readonly column: 'standard' };
               };
             };
           };
@@ -2423,7 +2403,7 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
               };
               readonly accommodationType: {
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
               readonly beds: {

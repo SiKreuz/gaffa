@@ -47,7 +47,7 @@ describe("tours", () => {
     const { id: earlierId, ...earlierBasics } = earlier;
     await updateBasics(db, laterId, buildGigBasicsInput({ ...laterBasics, tourId: tour }));
     await updateBasics(db, earlierId, buildGigBasicsInput({ ...earlierBasics, tourId: tour }));
-    const car = buildCarInput({ standard: false });
+    const car = buildCarInput();
     const carId = await createCar(db, car);
     const travel = buildTravelInput({ dieselPrice: null, carIds: [carId] });
     await updateTravel(db, later.id, travel);

@@ -40,8 +40,17 @@
   name="EditingNew"
   args={{ accommodation: buildGigAccommodation(), editing: true }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("combobox", { name: "Art" })).toHaveValue("hotel");
+    await expect(canvas.getByRole("combobox", { name: "Art" })).toHaveValue("");
+    await expect(canvas.getByRole("option", { name: "Nicht nötig" })).toBeInTheDocument();
     await expect(canvas.getByRole("textbox", { name: "Schlafplätze" })).toHaveValue("");
+  }}
+/>
+
+<Story
+  name="NotNeeded"
+  args={{ accommodation: buildGigAccommodation({ accommodationType: "none" }) }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText("Nicht nötig")).toBeVisible();
   }}
 />
 

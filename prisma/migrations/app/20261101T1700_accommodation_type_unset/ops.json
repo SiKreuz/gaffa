@@ -1,0 +1,138 @@
+[
+  {
+    "id": "recreateTable.gigs",
+    "label": "Recreate table gigs",
+    "summary": "Recreates table gigs to apply schema changes: database/gigs/column:accommodation_type; database/gigs/column:accommodation_type/default",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "gigs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"gigs\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "gigs"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"gigs\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_gigs\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_gigs"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_gigs\""
+        }
+      },
+      {
+        "description": "ensure table \"gigs\" has exactly the columns the rebuild copies or leaves out (accommodation_address, accommodation_link, accommodation_name, accommodation_notes, accommodation_paid, accommodation_type, beds, breakfast, buyout, catering, check_in, costs, created_at, date, deal_notes, deal_type, deposit, diesel_price, distance_km, door_percent, drinks, duration_min, expected_attendance, fee, gema_reported, hospitality_notes, house_engineer, id, input_list_sent, invoice_status, notes, people, petrol_price, rent, return_km, return_min, rider_sent, sound_engineer_id, stage_plot_sent, status, tech_notes, ticket_door, ticket_presale, title, tolls, tour_id, type, venue_id)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('gigs')) = 48 AND (SELECT COUNT(*) FROM pragma_table_info('gigs') WHERE name IN ('accommodation_address', 'accommodation_link', 'accommodation_name', 'accommodation_notes', 'accommodation_paid', 'accommodation_type', 'beds', 'breakfast', 'buyout', 'catering', 'check_in', 'costs', 'created_at', 'date', 'deal_notes', 'deal_type', 'deposit', 'diesel_price', 'distance_km', 'door_percent', 'drinks', 'duration_min', 'expected_attendance', 'fee', 'gema_reported', 'hospitality_notes', 'house_engineer', 'id', 'input_list_sent', 'invoice_status', 'notes', 'people', 'petrol_price', 'rent', 'return_km', 'return_min', 'rider_sent', 'sound_engineer_id', 'stage_plot_sent', 'status', 'tech_notes', 'ticket_door', 'ticket_presale', 'title', 'tolls', 'tour_id', 'type', 'venue_id')) = 48"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_gigs\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_gigs\" (\n  \"accommodation_address\" TEXT DEFAULT '' NOT NULL,\n  \"accommodation_link\" TEXT DEFAULT '' NOT NULL,\n  \"accommodation_name\" TEXT DEFAULT '' NOT NULL,\n  \"accommodation_notes\" TEXT DEFAULT '' NOT NULL,\n  \"accommodation_paid\" INTEGER DEFAULT 0 NOT NULL,\n  \"accommodation_type\" TEXT,\n  \"beds\" INTEGER,\n  \"breakfast\" INTEGER DEFAULT 0 NOT NULL,\n  \"buyout\" REAL,\n  \"catering\" INTEGER DEFAULT 0 NOT NULL,\n  \"check_in\" TEXT DEFAULT '' NOT NULL,\n  \"costs\" REAL,\n  \"created_at\" TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL,\n  \"date\" TEXT NOT NULL,\n  \"deal_notes\" TEXT DEFAULT '' NOT NULL,\n  \"deal_type\" TEXT DEFAULT 'fixedFee' NOT NULL,\n  \"deposit\" REAL,\n  \"diesel_price\" REAL,\n  \"distance_km\" REAL,\n  \"door_percent\" REAL,\n  \"drinks\" TEXT DEFAULT '' NOT NULL,\n  \"duration_min\" INTEGER,\n  \"expected_attendance\" INTEGER,\n  \"fee\" REAL,\n  \"gema_reported\" INTEGER DEFAULT 0 NOT NULL,\n  \"hospitality_notes\" TEXT DEFAULT '' NOT NULL,\n  \"house_engineer\" INTEGER DEFAULT 0 NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"input_list_sent\" INTEGER DEFAULT 0 NOT NULL,\n  \"invoice_status\" TEXT DEFAULT 'open' NOT NULL,\n  \"notes\" TEXT DEFAULT '' NOT NULL,\n  \"people\" INTEGER,\n  \"petrol_price\" REAL,\n  \"rent\" REAL,\n  \"return_km\" REAL,\n  \"return_min\" INTEGER,\n  \"rider_sent\" INTEGER DEFAULT 0 NOT NULL,\n  \"sound_engineer_id\" TEXT,\n  \"stage_plot_sent\" INTEGER DEFAULT 0 NOT NULL,\n  \"status\" TEXT DEFAULT 'inquiry' NOT NULL,\n  \"tech_notes\" TEXT DEFAULT '' NOT NULL,\n  \"ticket_door\" REAL,\n  \"ticket_presale\" REAL,\n  \"title\" TEXT NOT NULL,\n  \"tolls\" REAL,\n  \"tour_id\" TEXT,\n  \"type\" TEXT DEFAULT 'club' NOT NULL,\n  \"venue_id\" TEXT,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"venue_id\") REFERENCES \"venues\" (\"id\") ON DELETE SET NULL,\n  FOREIGN KEY (\"tour_id\") REFERENCES \"tours\" (\"id\") ON DELETE SET NULL,\n  FOREIGN KEY (\"sound_engineer_id\") REFERENCES \"sound_engineers\" (\"id\") ON DELETE SET NULL\n)"
+      },
+      {
+        "description": "copy data from \"gigs\" to \"_prisma_new_gigs\"",
+        "sql": "INSERT INTO \"_prisma_new_gigs\" (\"accommodation_address\", \"accommodation_link\", \"accommodation_name\", \"accommodation_notes\", \"accommodation_paid\", \"accommodation_type\", \"beds\", \"breakfast\", \"buyout\", \"catering\", \"check_in\", \"costs\", \"created_at\", \"date\", \"deal_notes\", \"deal_type\", \"deposit\", \"diesel_price\", \"distance_km\", \"door_percent\", \"drinks\", \"duration_min\", \"expected_attendance\", \"fee\", \"gema_reported\", \"hospitality_notes\", \"house_engineer\", \"id\", \"input_list_sent\", \"invoice_status\", \"notes\", \"people\", \"petrol_price\", \"rent\", \"return_km\", \"return_min\", \"rider_sent\", \"sound_engineer_id\", \"stage_plot_sent\", \"status\", \"tech_notes\", \"ticket_door\", \"ticket_presale\", \"title\", \"tolls\", \"tour_id\", \"type\", \"venue_id\") SELECT \"accommodation_address\", \"accommodation_link\", \"accommodation_name\", \"accommodation_notes\", \"accommodation_paid\", \"accommodation_type\", \"beds\", \"breakfast\", \"buyout\", \"catering\", \"check_in\", \"costs\", \"created_at\", \"date\", \"deal_notes\", \"deal_type\", \"deposit\", \"diesel_price\", \"distance_km\", \"door_percent\", \"drinks\", \"duration_min\", \"expected_attendance\", \"fee\", \"gema_reported\", \"hospitality_notes\", \"house_engineer\", \"id\", \"input_list_sent\", \"invoice_status\", \"notes\", \"people\", \"petrol_price\", \"rent\", \"return_km\", \"return_min\", \"rider_sent\", \"sound_engineer_id\", \"stage_plot_sent\", \"status\", \"tech_notes\", \"ticket_door\", \"ticket_presale\", \"title\", \"tolls\", \"tour_id\", \"type\", \"venue_id\" FROM \"gigs\""
+      },
+      {
+        "description": "drop old table \"gigs\"",
+        "sql": "DROP TABLE \"gigs\""
+      },
+      {
+        "description": "rename \"_prisma_new_gigs\" to \"gigs\"",
+        "sql": "ALTER TABLE \"_prisma_new_gigs\" RENAME TO \"gigs\""
+      },
+      {
+        "description": "recreate index \"gigs_date_idx_b4ca319c\" on \"gigs\"",
+        "sql": "CREATE INDEX \"gigs_date_idx_b4ca319c\" ON \"gigs\" (\"date\")"
+      },
+      {
+        "description": "recreate index \"gigs_sound_engineer_id_idx_19ca55aa\" on \"gigs\"",
+        "sql": "CREATE INDEX \"gigs_sound_engineer_id_idx_19ca55aa\" ON \"gigs\" (\"sound_engineer_id\")"
+      },
+      {
+        "description": "recreate index \"gigs_tour_id_idx_be575d54\" on \"gigs\"",
+        "sql": "CREATE INDEX \"gigs_tour_id_idx_be575d54\" ON \"gigs\" (\"tour_id\")"
+      },
+      {
+        "description": "recreate index \"gigs_venue_id_idx_7506cf3f\" on \"gigs\"",
+        "sql": "CREATE INDEX \"gigs_venue_id_idx_7506cf3f\" ON \"gigs\" (\"venue_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"gigs\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "gigs"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"gigs\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_gigs\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_gigs"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_gigs\""
+        }
+      },
+      {
+        "description": "verify \"gigs\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'gigs') = 'CREATE TABLE \"gigs\" (\n  \"accommodation_address\" TEXT DEFAULT '''' NOT NULL,\n  \"accommodation_link\" TEXT DEFAULT '''' NOT NULL,\n  \"accommodation_name\" TEXT DEFAULT '''' NOT NULL,\n  \"accommodation_notes\" TEXT DEFAULT '''' NOT NULL,\n  \"accommodation_paid\" INTEGER DEFAULT 0 NOT NULL,\n  \"accommodation_type\" TEXT,\n  \"beds\" INTEGER,\n  \"breakfast\" INTEGER DEFAULT 0 NOT NULL,\n  \"buyout\" REAL,\n  \"catering\" INTEGER DEFAULT 0 NOT NULL,\n  \"check_in\" TEXT DEFAULT '''' NOT NULL,\n  \"costs\" REAL,\n  \"created_at\" TEXT DEFAULT (strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')) NOT NULL,\n  \"date\" TEXT NOT NULL,\n  \"deal_notes\" TEXT DEFAULT '''' NOT NULL,\n  \"deal_type\" TEXT DEFAULT ''fixedFee'' NOT NULL,\n  \"deposit\" REAL,\n  \"diesel_price\" REAL,\n  \"distance_km\" REAL,\n  \"door_percent\" REAL,\n  \"drinks\" TEXT DEFAULT '''' NOT NULL,\n  \"duration_min\" INTEGER,\n  \"expected_attendance\" INTEGER,\n  \"fee\" REAL,\n  \"gema_reported\" INTEGER DEFAULT 0 NOT NULL,\n  \"hospitality_notes\" TEXT DEFAULT '''' NOT NULL,\n  \"house_engineer\" INTEGER DEFAULT 0 NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"input_list_sent\" INTEGER DEFAULT 0 NOT NULL,\n  \"invoice_status\" TEXT DEFAULT ''open'' NOT NULL,\n  \"notes\" TEXT DEFAULT '''' NOT NULL,\n  \"people\" INTEGER,\n  \"petrol_price\" REAL,\n  \"rent\" REAL,\n  \"return_km\" REAL,\n  \"return_min\" INTEGER,\n  \"rider_sent\" INTEGER DEFAULT 0 NOT NULL,\n  \"sound_engineer_id\" TEXT,\n  \"stage_plot_sent\" INTEGER DEFAULT 0 NOT NULL,\n  \"status\" TEXT DEFAULT ''inquiry'' NOT NULL,\n  \"tech_notes\" TEXT DEFAULT '''' NOT NULL,\n  \"ticket_door\" REAL,\n  \"ticket_presale\" REAL,\n  \"title\" TEXT NOT NULL,\n  \"tolls\" REAL,\n  \"tour_id\" TEXT,\n  \"type\" TEXT DEFAULT ''club'' NOT NULL,\n  \"venue_id\" TEXT,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"venue_id\") REFERENCES \"venues\" (\"id\") ON DELETE SET NULL,\n  FOREIGN KEY (\"tour_id\") REFERENCES \"tours\" (\"id\") ON DELETE SET NULL,\n  FOREIGN KEY (\"sound_engineer_id\") REFERENCES \"sound_engineers\" (\"id\") ON DELETE SET NULL\n)'"
+      },
+      {
+        "description": "verify \"accommodation_type\" nullability on \"gigs\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('gigs') WHERE name = 'accommodation_type' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify \"accommodation_type\" has no default on \"gigs\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('gigs') WHERE name = 'accommodation_type' AND dflt_value IS NULL"
+      }
+    ]
+  },
+  {
+    "id": "unset-accommodation-type",
+    "label": "Unset the default accommodation type",
+    "summary": "Gigs left at the old default \"none\" have not chosen an accommodation yet",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "gigs"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Gigs left at the old default \"none\" have not chosen an accommodation yet",
+        "sql": "UPDATE \"gigs\" SET \"accommodation_type\" = NULL WHERE \"accommodation_type\" = 'none'"
+      }
+    ],
+    "postcheck": []
+  }
+]
