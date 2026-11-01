@@ -274,7 +274,7 @@ model GigContact {
   gig       Gig     @relation(fields: [gigId], references: [id], onDelete: Cascade)
   contactId String  @map("contact_id")
   contact   Contact @relation(fields: [contactId], references: [id], onDelete: Cascade)
-  role      String  @default("")
+  roles     String  @default("[]")
 
   @@id([gigId, contactId])
   @@index([contactId])

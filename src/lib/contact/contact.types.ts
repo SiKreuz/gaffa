@@ -16,8 +16,10 @@ export const contactSchema = contactSummarySchema.extend({
 
 export type Contact = z.output<typeof contactSchema>;
 
+export const rolesSchema = z.array(z.string());
+
 export const gigContactSchema = z.object({
-  role: z.string(),
+  roles: rolesSchema,
   contact: contactSummarySchema,
 });
 

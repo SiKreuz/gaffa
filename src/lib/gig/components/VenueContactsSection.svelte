@@ -6,6 +6,7 @@
   import Fact from "#lib/components/Fact.svelte";
   import OutboundLink from "#lib/components/OutboundLink.svelte";
   import Section from "#lib/components/Section.svelte";
+  import RolesInput from "#lib/contact/components/RolesInput.svelte";
   import type { ContactSummary, GigContact } from "#lib/contact/contact.types.js";
   import type { Venue } from "#lib/venue/venue.types.js";
 
@@ -23,7 +24,6 @@
     editing?: boolean;
   } = $props();
 
-  const roles = ["Veranstalter", "Booker", "Ansprechpartner vor Ort", "Technik", "Promoter"];
   const mapsUrl = $derived(
     venue
       ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
@@ -34,40 +34,28 @@
   const linkedIds = $derived(new Set(linked.map((link) => link.contact.id)));
 </script>
 
-{#snippet contactList(removable: boolean)}
-  {#each linked as link (link.contact.id)}
-    <div class="flex items-center gap-3">
-      <div class="min-w-0 flex-1 text-sm">
-        <div class="flex flex-wrap items-center gap-2">
-          <a
-            href={resolve("/contacts/[id]", { id: link.contact.id })}
-            class="font-medium hover:text-accent">{link.contact.name}</a
-          >
-          {#if link.role}<span class="chip">{link.role}</span>{/if}
-        </div>
-        <div class="mt-0.5 flex flex-wrap gap-x-4 text-muted">
-          {#if link.contact.phone}
-            <a href="tel:{link.contact.phone}" class="flex items-center gap-1 hover:text-accent"
-              ><Phone class="size-3.5" />{link.contact.phone}</a
-            >
-          {/if}
-          {#if link.contact.email}
-            <a href="mailto:{link.contact.email}" class="flex items-center gap-1 hover:text-accent"
-              ><Mail class="size-3.5" />{link.contact.email}</a
-            >
-          {/if}
-        </div>
-      </div>
-      {#if removable}
-        <form method="POST" action="?/unlinkContact" use:enhance>
-          <input type="hidden" name="contactId" value={link.contact.id} />
-          <button type="submit" class="btn-icon hover:text-danger" aria-label="Kontakt entfernen"
-            ><X class="size-4" /></button
-          >
-        </form>
+{#snippet contactDetails(link: GigContact)}
+  <div class="min-w-0 flex-1 text-sm">
+    <div class="flex flex-wrap items-center gap-2">
+      <a
+        href={resolve("/contacts/[id]", { id: link.contact.id })}
+        class="font-medium hover:text-accent">{link.contact.name}</a
+      >
+      {#each link.roles as role (role)}<span class="chip">{role}</span>{/each}
+    </div>
+    <div class="mt-0.5 flex flex-wrap gap-x-4 text-muted">
+      {#if link.contact.phone}
+        <a href="tel:{link.contact.phone}" class="flex items-center gap-1 hover:text-accent"
+          ><Phone class="size-3.5" />{link.contact.phone}</a
+        >
+      {/if}
+      {#if link.contact.email}
+        <a href="mailto:{link.contact.email}" class="flex items-center gap-1 hover:text-accent"
+          ><Mail class="size-3.5" />{link.contact.email}</a
+        >
       {/if}
     </div>
-  {/each}
+  </div>
 {/snippet}
 
 <Section id="contacts" title="Venue & Kontakte" icon={Building2} bind:editing>
@@ -111,14 +99,45 @@
       {/if}
       {#if linked.length > 0}
         <div class={["flex flex-col gap-3", venue && "border-t border-border pt-4"]}>
-          {@render contactList(false)}
+          {#each linked as link (link.contact.id)}
+            <div class="flex items-center gap-3">{@render contactDetails(link)}</div>
+          {/each}
         </div>
       {/if}
     </div>
   {/snippet}
   {#snippet form()}
     <div class="flex flex-col gap-3">
-      {@render contactList(true)}
+      {#each linked as link (link.contact.id)}
+        <div class="flex flex-col gap-2 rounded-lg border border-border p-3">
+          <div class="flex items-center gap-3">
+            <a
+              href={resolve("/contacts/[id]", { id: link.contact.id })}
+              class="min-w-0 flex-1 text-sm font-medium hover:text-accent">{link.contact.name}</a
+            >
+            <form method="POST" action="?/unlinkContact" use:enhance>
+              <input type="hidden" name="contactId" value={link.contact.id} />
+              <button
+                type="submit"
+                class="btn-icon hover:text-danger"
+                aria-label="Kontakt entfernen"><X class="size-4" /></button
+              >
+            </form>
+          </div>
+          <form
+            method="POST"
+            action="?/linkContact"
+            use:enhance={() =>
+              ({ update }) =>
+                update({ reset: false })}
+            class="flex flex-col gap-2 sm:flex-row sm:items-center"
+          >
+            <input type="hidden" name="contactId" value={link.contact.id} />
+            <div class="flex-1"><RolesInput roles={link.roles} /></div>
+            <button type="submit" class="btn btn-ghost">Rollen speichern</button>
+          </form>
+        </div>
+      {/each}
       <form
         method="POST"
         action="?/linkContact"
@@ -133,16 +152,7 @@
             >
           {/each}
         </select>
-        <input
-          name="role"
-          list="contact-roles"
-          class="input sm:w-56"
-          placeholder="Rolle"
-          aria-label="Rolle"
-        />
-        <datalist id="contact-roles">
-          {#each roles as role (role)}<option value={role}></option>{/each}
-        </datalist>
+        {#key linked.length}<div class="sm:flex-1"><RolesInput /></div>{/key}
         <button type="submit" class="btn btn-ghost"><Plus class="size-4" /> Verknüpfen</button>
       </form>
       {#if errors.contactId}<span class="text-sm text-danger">{errors.contactId}</span>{/if}

@@ -1,6 +1,10 @@
 import { z } from "zod";
 
-import { required, text } from "#lib/forms.js";
+import { jsonList, required, text } from "#lib/forms.js";
+
+export const roles = jsonList(text(100)).transform((list) => [
+  ...new Set(list.filter((role) => role !== "")),
+]);
 
 export const contactInputSchema = z.object({
   name: required("Bitte einen Namen angeben"),

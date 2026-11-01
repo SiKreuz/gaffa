@@ -1639,7 +1639,7 @@
                   "kind": "scalar"
                 }
               },
-              "role": {
+              "roles": {
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/text@1",
@@ -1689,8 +1689,8 @@
                 "gigId": {
                   "column": "gig_id"
                 },
-                "role": {
-                  "column": "role"
+                "roles": {
+                  "column": "roles"
                 }
               },
               "namespaceId": "__unbound__",
@@ -3390,12 +3390,12 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
-                "role": {
+                "roles": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
-                    "value": ""
+                    "value": "[]"
                   },
                   "nullable": false
                 }
@@ -5039,7 +5039,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "ddb61224d78514edbe01970c1dd498d3ab31d25d7e89c7faf605936265b8fecc"
+    "storageHash": "134da96eec059161a9ab7fe73ab775bb7531d11216f386df1c09313932233429"
   },
   "capabilities": {
     "sql": {

@@ -1,0 +1,123 @@
+[
+  {
+    "id": "column.gig_contacts.roles",
+    "label": "Add column roles on gig_contacts",
+    "summary": "Adds column roles on gig_contacts",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "roles",
+        "table": "gig_contacts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"roles\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gig_contacts",
+          "roles"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"roles\" on \"gig_contacts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"roles\"",
+        "sql": "ALTER TABLE \"gig_contacts\" ADD COLUMN \"roles\" TEXT DEFAULT '[]' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"roles\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gig_contacts",
+          "roles"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"roles\" on \"gig_contacts\""
+        }
+      },
+      {
+        "description": "verify column \"roles\" on \"gig_contacts\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('gig_contacts') WHERE name = 'roles' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "move-gig-contact-role",
+    "label": "Move the single gig contact role into the roles list",
+    "summary": "A non-empty role becomes a one-element JSON array",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "gig_contacts"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "A non-empty role becomes a one-element JSON array",
+        "sql": "UPDATE \"gig_contacts\" SET \"roles\" = json_array(trim(\"role\")) WHERE trim(\"role\") <> ''"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "dropColumn.gig_contacts.role",
+    "label": "Drop column role on gig_contacts",
+    "summary": "Drops column role on gig_contacts which is not in the contract",
+    "operationClass": "destructive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "role",
+        "table": "gig_contacts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"role\" exists on \"gig_contacts\"",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gig_contacts",
+          "role"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"role\" on \"gig_contacts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"role\" from \"gig_contacts\"",
+        "sql": "ALTER TABLE \"gig_contacts\" DROP COLUMN \"role\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"role\" is gone from \"gig_contacts\"",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gig_contacts",
+          "role"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"role\" on \"gig_contacts\""
+        }
+      }
+    ]
+  }
+]

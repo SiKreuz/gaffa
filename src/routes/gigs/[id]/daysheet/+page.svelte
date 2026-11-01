@@ -152,7 +152,9 @@
             {#each gig.contacts as link (link.contact.id)}
               <div>
                 <span class="font-medium">{link.contact.name}</span>
-                {#if link.role}<span class="text-muted"> · {link.role}</span>{/if}
+                {#if link.roles.length > 0}<span class="text-muted">
+                    · {link.roles.join(", ")}</span
+                  >{/if}
                 <div class="flex flex-wrap gap-x-4 text-muted">
                   {#if link.contact.phone}
                     <a

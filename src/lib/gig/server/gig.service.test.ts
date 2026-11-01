@@ -203,12 +203,12 @@ describe("gig service", () => {
   test("links and unlinks contacts", async ({ db, insertGig, insertContact }) => {
     const { id } = await insertGig();
     const contact = await insertContact();
-    const role = faker.person.jobTitle();
-    await linkContact(db, id, { contactId: contact.id, role: faker.person.jobTitle() });
-    await linkContact(db, id, { contactId: contact.id, role });
+    const roles = ["Booker", "Technik"];
+    await linkContact(db, id, { contactId: contact.id, roles: [faker.person.jobTitle()] });
+    await linkContact(db, id, { contactId: contact.id, roles });
 
     expect((await getGig(db, id))?.contacts).toMatchObject([
-      { role, contact: { name: contact.name } },
+      { roles, contact: { name: contact.name } },
     ]);
     await unlinkContact(db, id, contact.id);
     expect((await getGig(db, id))?.contacts).toStrictEqual([]);
@@ -218,9 +218,9 @@ describe("gig service", () => {
     const { id } = await insertGig();
     const zoe = await insertContact({ name: "zoe" });
     const anna = await insertContact({ name: "Anna" });
-    const role = faker.person.jobTitle();
-    await linkContact(db, id, { contactId: zoe.id, role });
-    await linkContact(db, id, { contactId: anna.id, role: "" });
+    const roles = [faker.person.jobTitle()];
+    await linkContact(db, id, { contactId: zoe.id, roles });
+    await linkContact(db, id, { contactId: anna.id, roles: [] });
     const summary = ({ id: contactId, name, company, phone, email }: typeof zoe) => ({
       id: contactId,
       name,
@@ -232,8 +232,8 @@ describe("gig service", () => {
     const gig = await getGig(db, id);
 
     expect(gig?.contacts).toStrictEqual([
-      { role: "", contact: summary(anna) },
-      { role, contact: summary(zoe) },
+      { roles: [], contact: summary(anna) },
+      { roles, contact: summary(zoe) },
     ]);
   });
 

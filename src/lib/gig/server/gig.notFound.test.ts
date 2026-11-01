@@ -40,7 +40,7 @@ describe("gig writes for unknown ids", () => {
   test("links no contact to an unknown gig", async ({ db, insertContact }) => {
     const contact = await insertContact();
 
-    const found = await linkContact(db, faker.string.uuid(), { contactId: contact.id, role: "" });
+    const found = await linkContact(db, faker.string.uuid(), { contactId: contact.id, roles: [] });
 
     expect(found).toBe(false);
   });
@@ -48,7 +48,7 @@ describe("gig writes for unknown ids", () => {
   test("links no unknown contact", async ({ db, insertGig }) => {
     const { id } = await insertGig();
 
-    const found = await linkContact(db, id, { contactId: faker.string.uuid(), role: "" });
+    const found = await linkContact(db, id, { contactId: faker.string.uuid(), roles: [] });
 
     expect(found).toBe(false);
   });

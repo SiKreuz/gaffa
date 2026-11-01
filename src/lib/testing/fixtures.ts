@@ -106,7 +106,7 @@ export const buildContact = (overrides: Partial<Contact> = {}): Contact =>
 
 export const buildGigContact = (overrides: Partial<GigContact> = {}): GigContact =>
   gigContactSchema.parse({
-    role: faker.person.jobTitle(),
+    roles: [faker.person.jobTitle()],
     contact: buildContact(),
     ...overrides,
   });

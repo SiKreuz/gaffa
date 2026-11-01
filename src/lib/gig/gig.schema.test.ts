@@ -89,13 +89,16 @@ describe("gigBasicsInputSchema", () => {
 });
 
 describe("linkContactInputSchema", () => {
-  test("parses a contact with its role", () => {
+  test("parses a contact with its roles", () => {
     const contactId = faker.string.uuid();
-    const role = faker.person.jobTitle();
+    const roles = ["Booker", "Technik"];
 
-    const result = parseForm(linkContactInputSchema, formData({ contactId, role: ` ${role} ` }));
+    const result = parseForm(
+      linkContactInputSchema,
+      formData({ contactId, roles: JSON.stringify(roles) }),
+    );
 
-    expect(result).toStrictEqual({ success: true, data: { contactId, role } });
+    expect(result).toStrictEqual({ success: true, data: { contactId, roles } });
   });
 
   test("requires a contact", () => {

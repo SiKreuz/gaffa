@@ -48,7 +48,7 @@ describe("checklistFacts", () => {
         buildTimetableEntry({ kind: "getin", start: "16:00" }),
         buildTimetableEntry({ kind: "show", start: "" }),
       ],
-      contacts: [buildGigContact({ role: "Technik" })],
+      contacts: [buildGigContact({ roles: ["Booker", "Technik"] })],
       tech: buildGigTech({ houseEngineer: true }),
       deal: buildGigDeal({
         dealType: "fixedFee",
@@ -79,7 +79,7 @@ describe("checklistFacts", () => {
 
   test("finds no house contact or sound engineer on a bare gig", () => {
     const gig = buildGigDetail({
-      contacts: [buildGigContact({ role: "Booker" })],
+      contacts: [buildGigContact({ roles: ["Booker"] })],
       tech: buildGigTech({ soundEngineer: null, houseEngineer: false }),
     });
 

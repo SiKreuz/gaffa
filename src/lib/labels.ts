@@ -70,6 +70,14 @@ export const roles = {
   viewer: "Nur lesen",
 } as const;
 
+export const contactRoles = [
+  "Veranstalter",
+  "Booker",
+  "Ansprechpartner vor Ort",
+  "Technik",
+  "Promoter",
+] as const;
+
 export const rsvpAnswers = {
   yes: "Zusage",
   no: "Absage",

@@ -1,6 +1,11 @@
 import type { Models, Scalars } from "#lib/server/db.js";
 
-import { contactSchema, contactSummarySchema, gigContactSchema } from "../contact.types";
+import {
+  contactSchema,
+  contactSummarySchema,
+  gigContactSchema,
+  rolesSchema,
+} from "../contact.types";
 import type { Contact, ContactSummary, GigContact } from "../contact.types";
 
 type ContactRow = Scalars<Models.Contact>;
@@ -22,5 +27,12 @@ export function toContact(row: ContactRow): Contact {
 }
 
 export function toGigContact(row: GigContactRow): GigContact {
-  return gigContactSchema.parse({ role: row.role, contact: toContactSummary(row.contact) });
+  return gigContactSchema.parse({
+    roles: toRoles(row.roles),
+    contact: toContactSummary(row.contact),
+  });
+}
+
+function toRoles(column: string): string[] {
+  return rolesSchema.parse(JSON.parse(column));
 }

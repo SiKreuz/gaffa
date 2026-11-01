@@ -40,8 +40,8 @@ export function checklistFacts(gig: ChecklistGig, songCount: number): ChecklistF
     dealType: gig.deal.dealType,
     invoiceStatus: gig.deal.invoiceStatus,
     gemaReported: gig.deal.gemaReported,
-    hasHouseContact: gig.contacts.some(
-      (link) => link.role.trim().toLowerCase() === houseContactRole,
+    hasHouseContact: gig.contacts.some((link) =>
+      link.roles.some((role) => role.toLowerCase() === houseContactRole),
     ),
     hasSoundEngineer: gig.tech.soundEngineer !== null || gig.tech.houseEngineer,
     hasGetIn: hasStart(gig, "getin"),

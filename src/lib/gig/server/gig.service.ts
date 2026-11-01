@@ -72,14 +72,14 @@ export function updateLineup(db: Db, gigId: string, acts: SupportActInput[]): Pr
 export function linkContact(
   db: Db,
   gigId: string,
-  { contactId, role }: LinkContactInput,
+  { contactId, roles }: LinkContactInput,
 ): Promise<boolean> {
   return transaction(db, async (tx) => {
     if (!(await hasGig(tx, gigId)) || (await getContact(tx, contactId)) === undefined) {
       return false;
     }
     await tx.orm.GigContact.where({ gigId, contactId }).delete();
-    await tx.orm.GigContact.create({ gigId, contactId, role });
+    await tx.orm.GigContact.create({ gigId, contactId, roles: JSON.stringify(roles) });
     return true;
   });
 }

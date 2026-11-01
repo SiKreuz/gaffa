@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { roles } from "#lib/contact/contact.schema.js";
 import { isoDate, jsonList, oneOf, optionalId, required, text, time } from "#lib/forms.js";
 import { gigStatuses, gigTypes, keys, timetableKinds } from "#lib/labels.js";
 import type { GigStatus } from "#lib/labels.js";
@@ -55,7 +56,7 @@ export const lineupInputSchema = z.object({ acts: jsonList(supportActInputSchema
 
 export const linkContactInputSchema = z.object({
   contactId: required("Bitte einen Kontakt wählen"),
-  role: text(100),
+  roles,
 });
 
 export type LinkContactInput = z.output<typeof linkContactInputSchema>;
