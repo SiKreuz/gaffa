@@ -5,10 +5,12 @@
 
   import EmptyState from "#lib/components/EmptyState.svelte";
   import { formatMonth, formatNumber, todayIso } from "#lib/format.js";
+  import GigCalendar from "#lib/gig/components/GigCalendar.svelte";
   import GigRow from "#lib/gig/components/GigRow.svelte";
   import NextGigCard from "#lib/gig/components/NextGigCard.svelte";
   import StatusFilter from "#lib/gig/components/StatusFilter.svelte";
-  import { gigOverview, monthGroups, statusCounts } from "#lib/gig/gig.js";
+  import ViewSwitch from "#lib/gig/components/ViewSwitch.svelte";
+  import { byStatus, gigOverview, monthGroups, statusCounts } from "#lib/gig/gig.js";
   import type { GigSummary } from "#lib/gig/gig.types.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
@@ -71,17 +73,26 @@
     {/if}
   </div>
 
-  {#if next}
+  {#if next && data.view === "list"}
     <NextGigCard gig={next} {today} />
   {/if}
 
-  <StatusFilter {filter} {counts} />
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+    <ViewSwitch view={data.view} />
+    <StatusFilter {filter} {counts} />
+  </div>
+
+  {#if data.view === "calendar"}
+    <GigCalendar gigs={byStatus(data.gigs, filter)} month={data.month} {today} />
+  {/if}
 
   {#if data.gigs.length === 0}
     <div class="card">
       <EmptyState
         title="Noch keine Gigs"
-        description="Leg den ersten Gig an – Venue, Zeiten und Deal kannst du danach ergänzen."
+        description={data.view === "calendar"
+          ? "Sobald ihr einen Gig anlegt, erscheint er hier an seinem Datum."
+          : "Leg den ersten Gig an – Venue, Zeiten und Deal kannst du danach ergänzen."}
       >
         {#if allowed("edit")}
           <a href={resolve("/gigs/new")} class="btn btn-primary"
@@ -90,7 +101,7 @@
         {/if}
       </EmptyState>
     </div>
-  {:else}
+  {:else if data.view === "list"}
     <section aria-labelledby="upcoming" class="flex flex-col">
       <h2 id="upcoming" class="sr-only">Kommende Gigs</h2>
       <div

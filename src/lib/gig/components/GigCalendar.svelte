@@ -1,0 +1,176 @@
+<script lang="ts">
+  import { resolve } from "$app/paths";
+  import { page } from "$app/state";
+  import { ChevronLeft, ChevronRight } from "@lucide/svelte";
+
+  import StatusDot from "#lib/components/StatusDot.svelte";
+  import { formatLongDate, formatMonth } from "#lib/format.js";
+
+  import { dayTime, gigLabel, gigsByDate, initialDay, monthGrid, shiftMonth } from "../calendar";
+  import type { GigSummary } from "../gig.types";
+
+  let { gigs, month, today }: { gigs: GigSummary[]; month: string; today: string } = $props();
+
+  const weekdays = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+
+  const weeks = $derived(monthGrid(month));
+  const byDate = $derived(gigsByDate(gigs));
+  let selected = $derived(initialDay(month, today, [...byDate.keys()]));
+  const selectedGigs = $derived(byDate.get(selected) ?? []);
+
+  function monthQuery(target: string | null) {
+    const params = [...page.url.searchParams].filter(([key]) => key === "status");
+    params.push(["view", "calendar"]);
+    if (target) params.push(["month", target]);
+    return `${resolve("/")}?${new URLSearchParams(params)}`;
+  }
+
+  function dayName(date: string) {
+    const count = byDate.get(date)?.length ?? 0;
+    const day = formatLongDate(date)
+      .replace(/^\S+ /u, "")
+      .replace(/ \d{4}$/u, "");
+    return count === 0 ? day : `${day}, ${count} ${count === 1 ? "Gig" : "Gigs"}`;
+  }
+</script>
+
+<section aria-labelledby="calendar-month" class="flex flex-col gap-3 card p-3 sm:p-4">
+  <div class="flex items-center gap-1">
+    <h2 id="calendar-month" class="mr-auto text-lg font-semibold">{formatMonth(`${month}-01`)}</h2>
+    <a href={monthQuery(null)} class="btn h-9 btn-ghost px-3">Heute</a>
+    <a href={monthQuery(shiftMonth(month, -1))} class="btn-icon" aria-label="Vorheriger Monat">
+      <ChevronLeft class="size-4" aria-hidden="true" />
+    </a>
+    <a href={monthQuery(shiftMonth(month, 1))} class="btn-icon" aria-label="Nächster Monat">
+      <ChevronRight class="size-4" aria-hidden="true" />
+    </a>
+  </div>
+
+  <table class="hidden w-full table-fixed border-collapse sm:table">
+    <thead>
+      <tr>
+        {#each weekdays as weekday (weekday)}
+          <th scope="col" class="pb-2 text-left text-xs font-semibold text-muted uppercase">
+            {weekday}
+          </th>
+        {/each}
+      </tr>
+    </thead>
+    <tbody>
+      {#each weeks as week (week[0]?.date)}
+        <tr>
+          {#each week as day (day.date)}
+            <td
+              aria-current={day.date === today ? "date" : undefined}
+              class={[
+                "h-28 border border-border p-1.5 align-top",
+                !day.inMonth && "bg-surface-2/50",
+              ]}
+            >
+              <div class="flex flex-col gap-1">
+                <span
+                  class={[
+                    "flex size-6 items-center justify-center rounded-full text-xs tabular-nums",
+                    day.date === today
+                      ? "bg-accent font-bold text-accent-contrast"
+                      : day.inMonth
+                        ? "text-text"
+                        : "text-muted",
+                  ]}>{Number(day.date.slice(8, 10))}</span
+                >
+                {#each byDate.get(day.date) ?? [] as gig (gig.id)}
+                  {@const time = dayTime(gig)}
+                  <a
+                    href={resolve("/gigs/[id]", { id: gig.id })}
+                    title={gigLabel(gig)}
+                    class={[
+                      "flex min-w-0 items-center gap-1.5 rounded px-1.5 py-1 text-xs hover:bg-surface-2",
+                      gig.tour && "bg-accent-soft",
+                      gig.status === "cancelled" && "text-muted",
+                    ]}
+                  >
+                    <StatusDot status={gig.status} />
+                    {#if time}<span class="shrink-0 text-muted tabular-nums">{time.time}</span>{/if}
+                    <span class="truncate font-medium">
+                      {#if gig.status === "cancelled"}<del>{gigLabel(gig)}</del>{:else}{gigLabel(
+                          gig,
+                        )}{/if}
+                    </span>
+                  </a>
+                {/each}
+              </div>
+            </td>
+          {/each}
+        </tr>
+      {/each}
+    </tbody>
+  </table>
+
+  <div class="grid grid-cols-7 gap-y-1 sm:hidden">
+    {#each weekdays as weekday (weekday)}
+      <span class="pb-1 text-center text-xs font-semibold text-muted" aria-hidden="true"
+        >{weekday}</span
+      >
+    {/each}
+    {#each weeks.flat() as day (day.date)}
+      {@const dayGigs = byDate.get(day.date) ?? []}
+      <button
+        type="button"
+        aria-pressed={selected === day.date}
+        aria-label={dayName(day.date)}
+        onclick={() => (selected = day.date)}
+        class={[
+          "flex h-12 flex-col items-center justify-start gap-1 rounded-lg pt-1.5",
+          selected === day.date && "bg-surface-2 ring-1 ring-border",
+        ]}
+      >
+        <span
+          class={[
+            "flex size-6 items-center justify-center rounded-full text-sm tabular-nums",
+            day.date === today
+              ? "bg-accent font-bold text-accent-contrast"
+              : day.inMonth
+                ? "text-text"
+                : "text-muted",
+          ]}>{Number(day.date.slice(8, 10))}</span
+        >
+        <span class="flex gap-0.5">
+          {#each dayGigs.slice(0, 3) as gig (gig.id)}
+            <StatusDot status={gig.status} />
+          {/each}
+        </span>
+      </button>
+    {/each}
+  </div>
+
+  <section
+    aria-label={formatLongDate(selected)}
+    class="flex flex-col gap-1 border-t border-border pt-3 sm:hidden"
+  >
+    <h3 class="text-sm font-semibold">{formatLongDate(selected)}</h3>
+    {#each selectedGigs as gig (gig.id)}
+      {@const time = dayTime(gig)}
+      <a
+        href={resolve("/gigs/[id]", { id: gig.id })}
+        class={[
+          "flex items-center gap-3 rounded-lg px-2 py-2.5 hover:bg-surface-2",
+          gig.tour && "bg-accent-soft",
+        ]}
+      >
+        <StatusDot status={gig.status} />
+        <span class="flex min-w-0 flex-col">
+          <span class="truncate font-medium">
+            {#if gig.status === "cancelled"}<del>{gigLabel(gig)}</del>{:else}{gigLabel(gig)}{/if}
+          </span>
+          <span class="truncate text-sm text-muted">
+            {[gig.tour?.name, gig.venue?.city, time && `${time.label} ${time.time}`]
+              .filter(Boolean)
+              .join(" · ")}
+          </span>
+        </span>
+      </a>
+    {:else}
+      <p class="px-2 py-2 text-sm text-muted">Keine Gigs an diesem Tag.</p>
+    {/each}
+  </section>
+</section>

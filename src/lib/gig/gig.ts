@@ -36,12 +36,16 @@ export function openItems(gig: OpenItemsGig, today: string): string[] {
 
 type ListedGig = { date: string; status: GigStatus };
 
+export function byStatus<T extends ListedGig>(gigs: readonly T[], status: GigStatus | null): T[] {
+  return gigs.filter((gig) => status === null || gig.status === status);
+}
+
 export function gigOverview<T extends ListedGig>(
   gigs: readonly T[],
   status: GigStatus | null,
   today: string,
 ) {
-  const visible = gigs.filter((gig) => status === null || gig.status === status);
+  const visible = byStatus(gigs, status);
   const upcoming = visible.filter((gig) => gig.date >= today);
   return {
     upcoming,

@@ -9,6 +9,7 @@ import {
   lineupInputSchema,
   linkContactInputSchema,
   newGigInputSchema,
+  gigView,
   statusFilter,
   timetableInputSchema,
 } from "./gig.schema";
@@ -166,5 +167,18 @@ describe("statusFilter", () => {
     const status = statusFilter(param);
 
     expect(status).toBe(expected);
+  });
+});
+
+describe("gigView", () => {
+  test.for([
+    { param: "calendar", expected: "calendar" },
+    { param: "list", expected: "list" },
+    { param: null, expected: "list" },
+    { param: "grid", expected: "list" },
+  ])("reads the view param $param", ({ param, expected }) => {
+    const view = gigView(param);
+
+    expect(view).toBe(expected);
   });
 });

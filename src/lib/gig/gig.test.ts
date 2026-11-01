@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 
 import { buildCar, buildGigDeal, buildGigTravel, buildSettings } from "#lib/testing/fixtures.js";
 
-import { gigFigures, gigOverview, monthGroups, openItems, statusCounts } from "./gig";
+import { byStatus, gigFigures, gigOverview, monthGroups, openItems, statusCounts } from "./gig";
 
 const today = "2026-10-27";
 
@@ -80,6 +80,20 @@ describe("openItems", () => {
     const items = openItems(gig, today);
 
     expect(items).toStrictEqual(expected);
+  });
+});
+
+describe("byStatus", () => {
+  const option = { date: "2026-11-02", status: "option" as const };
+  const confirmed = { date: "2026-11-05", status: "confirmed" as const };
+
+  test.for([
+    { status: null, expected: [option, confirmed] },
+    { status: "option" as const, expected: [option] },
+  ])("keeps the gigs with status $status", ({ status, expected }) => {
+    const visible = byStatus([option, confirmed], status);
+
+    expect(visible).toStrictEqual(expected);
   });
 });
 

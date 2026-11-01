@@ -1,0 +1,87 @@
+<script module lang="ts">
+  import { faker } from "@faker-js/faker";
+  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { expect, within } from "storybook/test";
+  import { page } from "vitest/browser";
+
+  import { buildGigSummary } from "#lib/testing/fixtures.js";
+  import { atPath } from "#lib/testing/roles.js";
+
+  import GigCalendar from "./GigCalendar.svelte";
+
+  const tour = { id: faker.string.uuid(), name: faker.music.album() };
+  const tourStop = buildGigSummary({ date: "2026-11-14", tour, departure: "12:30" });
+  const cancelled = buildGigSummary({ date: "2026-11-21", status: "cancelled", showTime: "20:00" });
+  const sameDay = buildGigSummary({ date: "2026-11-21", status: "inquiry", venue: null });
+  const gigs = [tourStop, cancelled, sameDay];
+
+  const { Story } = defineMeta({
+    title: "Gig/GigCalendar",
+    component: GigCalendar,
+    args: { gigs, month: "2026-11", today: "2026-10-28" },
+  });
+</script>
+
+<Story
+  name="Filled"
+  parameters={atPath("/?view=calendar&month=2026-11&status=confirmed", "viewer")}
+  play={async ({ canvas }) => {
+    await page.viewport(1280, 900);
+    await expect(canvas.getByRole("heading", { name: "November 2026" })).toBeVisible();
+    const stop = canvas.getByRole("link", { name: new RegExp(tourStop.title) });
+    await expect(stop).toHaveAttribute("href", `/gigs/${tourStop.id}`);
+    await expect(stop).toHaveTextContent("12:30");
+    await expect(canvas.getByRole("link", { name: new RegExp(sameDay.title) })).toBeVisible();
+    await expect(canvas.getByRole("deletion")).toHaveTextContent(cancelled.title);
+  }}
+/>
+
+<Story
+  name="Month navigation"
+  parameters={atPath("/?view=calendar&month=2026-11&status=confirmed", "viewer")}
+  play={async ({ canvas }) => {
+    await page.viewport(1280, 900);
+    await expect(canvas.getByRole("link", { name: "Vorheriger Monat" })).toHaveAttribute(
+      "href",
+      "/?status=confirmed&view=calendar&month=2026-10",
+    );
+    await expect(canvas.getByRole("link", { name: "Nächster Monat" })).toHaveAttribute(
+      "href",
+      "/?status=confirmed&view=calendar&month=2026-12",
+    );
+    await expect(canvas.getByRole("link", { name: "Heute" })).toHaveAttribute(
+      "href",
+      "/?status=confirmed&view=calendar",
+    );
+  }}
+/>
+
+<Story
+  name="Empty"
+  args={{ gigs: [], month: "2026-10" }}
+  parameters={atPath("/?view=calendar", "viewer")}
+  play={async ({ canvas }) => {
+    await page.viewport(1280, 900);
+    await expect(canvas.getByRole("heading", { name: "Oktober 2026" })).toBeVisible();
+    await expect(canvas.getAllByRole("columnheader")).toHaveLength(7);
+    await expect(canvas.getAllByRole("link")).toHaveLength(3);
+    await expect(canvas.getByRole("cell", { current: "date" })).toHaveTextContent("28");
+  }}
+/>
+
+<Story
+  name="Mobile"
+  parameters={atPath("/?view=calendar&month=2026-11", "viewer")}
+  play={async ({ canvas, userEvent }) => {
+    await page.viewport(390, 844);
+    const day = canvas.getByRole("button", { name: /^14\. November/ });
+    await userEvent.click(day);
+    await expect(day).toHaveAttribute("aria-pressed", "true");
+    const list = canvas.getByRole("region", { name: "Samstag, 14. November 2026" });
+    await expect(
+      within(list).getByRole("link", { name: new RegExp(tourStop.title) }),
+    ).toBeVisible();
+    await expect(within(list).getByText(/Abfahrt 12:30/)).toBeVisible();
+    await page.viewport(1280, 900);
+  }}
+/>

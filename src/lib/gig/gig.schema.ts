@@ -66,3 +66,12 @@ export function statusFilter(param: string | null): GigStatus | null {
   const result = gigStatusSchema.safeParse(param);
   return result.success ? result.data : null;
 }
+
+const gigViewSchema = z.enum(["list", "calendar"]);
+
+export type GigView = z.output<typeof gigViewSchema>;
+
+export function gigView(param: string | null): GigView {
+  const result = gigViewSchema.safeParse(param);
+  return result.success ? result.data : "list";
+}

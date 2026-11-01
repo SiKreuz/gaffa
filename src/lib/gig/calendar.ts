@@ -1,0 +1,61 @@
+import { z } from "zod";
+
+export type CalendarDay = { date: string; inMonth: boolean };
+
+const monthSchema = z.string().regex(/^\d{4}-(?:0[1-9]|1[0-2])$/u);
+
+const isoDate = (date: Date) => date.toISOString().slice(0, 10);
+
+function monthStart(month: string): Date {
+  return new Date(`${month}-01T00:00:00Z`);
+}
+
+export function calendarMonth(param: string | null, today: string): string {
+  const result = monthSchema.safeParse(param);
+  return result.success ? result.data : today.slice(0, 7);
+}
+
+export function shiftMonth(month: string, delta: number): string {
+  const date = monthStart(month);
+  date.setUTCMonth(date.getUTCMonth() + delta);
+  return isoDate(date).slice(0, 7);
+}
+
+export function monthGrid(month: string): CalendarDay[][] {
+  const first = monthStart(month);
+  const daysBefore = (first.getUTCDay() + 6) % 7;
+  const last = monthStart(shiftMonth(month, 1));
+  last.setUTCDate(0);
+  const daysAfter = (7 - last.getUTCDay()) % 7;
+  const count = daysBefore + last.getUTCDate() + daysAfter;
+  const days = Array.from({ length: count }, (_, index) => {
+    const date = new Date(first);
+    date.setUTCDate(1 - daysBefore + index);
+    return { date: isoDate(date), inMonth: isoDate(date).startsWith(month) };
+  });
+  return Array.from({ length: count / 7 }, (_, week) => days.slice(week * 7, week * 7 + 7));
+}
+
+export function gigsByDate<T extends { date: string }>(gigs: readonly T[]): Map<string, T[]> {
+  return Map.groupBy(gigs, (gig) => gig.date);
+}
+
+type LabelledGig = { title: string; venue: { name: string } | null };
+
+export function gigLabel(gig: LabelledGig): string {
+  return gig.venue && gig.venue.name !== gig.title ? `${gig.title} · ${gig.venue.name}` : gig.title;
+}
+
+export function initialDay(month: string, today: string, gigDates: readonly string[]): string {
+  if (today.startsWith(month)) return today;
+  return gigDates.toSorted().find((date) => date.startsWith(month)) ?? `${month}-01`;
+}
+
+type TimedGig = { departure: string; getIn: string; showTime: string };
+
+export function dayTime(gig: TimedGig): { label: string; time: string } | null {
+  if (gig.departure) return { label: "Abfahrt", time: gig.departure };
+  if (gig.getIn) return { label: "Get-in", time: gig.getIn };
+  if (gig.showTime) return { label: "Show", time: gig.showTime };
+  return null;
+}
