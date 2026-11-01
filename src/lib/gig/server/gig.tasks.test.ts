@@ -8,6 +8,7 @@ import { countOverdueGigTasks, listGigs, listGigsWithTasks } from "./gigOverview
 
 const settings = { bandSize: 4, petrolPrice: 1.8, dieselPrice: 1.7 };
 const today = "2026-10-28";
+const userId = faker.string.uuid();
 
 describe("gig tasks", () => {
   test("adds task counts and the due tasks for editors", async ({ db, insertGig }) => {
@@ -17,7 +18,7 @@ describe("gig tasks", () => {
     await addChecklistItem(db, id, { label: overdue, dueOffsetDays: -14 });
     await addChecklistItem(db, id, { label: faker.lorem.words(), dueOffsetDays: 30 });
 
-    const { gigs, due } = await listGigsWithTasks(db, settings, today);
+    const { gigs, due } = await listGigsWithTasks(db, settings, userId, today);
 
     expect(gigs[0]?.tasks).toStrictEqual({
       open: 2,
@@ -48,7 +49,7 @@ describe("gig tasks", () => {
   test("leaves the tasks out of the plain list", async ({ db, insertGig }) => {
     await insertGig({ status: "confirmed" });
 
-    const [gig] = await listGigs(db, settings);
+    const [gig] = await listGigs(db, settings, userId);
 
     expect(gig?.tasks).toBeNull();
   });

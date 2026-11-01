@@ -28,6 +28,7 @@ export const gigSummarySchema = z.object({
   tripKm: z.number().nullable(),
   net: z.number().nullable(),
   tasks: gigTasksSchema.nullable(),
+  myRsvp: z.enum(keys(rsvpAnswers)).nullable(),
 });
 
 export type GigSummary = z.output<typeof gigSummarySchema>;
@@ -84,6 +85,8 @@ const gigRsvpSchema = z.object({
   userId: z.string(),
   answer: z.enum(keys(rsvpAnswers)),
 });
+
+export type GigRsvp = z.output<typeof gigRsvpSchema>;
 
 export const gigDetailSchema = z.object({
   id: z.string(),

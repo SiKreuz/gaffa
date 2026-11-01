@@ -13,6 +13,9 @@
   const onTour = buildGigSummary({ tour: { id: faker.string.uuid(), name: "Frühjahrstour" } });
   const cancelled = buildGigSummary({ status: "cancelled" });
   const overdue = buildGigSummary({ tasks: buildGigTasks({ open: 3, level: "overdue" }) });
+  const open = buildGigSummary({ date: faker.date.future().toISOString().slice(0, 10) });
+  const answered = buildGigSummary({ myRsvp: "yes" });
+  const declined = buildGigSummary({ myRsvp: "no" });
   const settled = buildGigSummary({ tasks: buildGigTasks({ open: 0, level: null }) });
 
   const { Story } = defineMeta({ title: "Gig/GigRow", component: GigRow, args: { gig } });
@@ -73,3 +76,42 @@
     await expect(canvas.queryByText("3 offen")).toBeNull();
   }}
 />
+
+<Story
+  name="AwaitingMyAnswer"
+  args={{ gig: open }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("img", { name: "Antwort offen" })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Answered"
+  args={{ gig: answered }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("img", { name: "Zusage" })).toBeVisible();
+    await expect(canvas.queryByRole("img", { name: "Antwort offen" })).toBeNull();
+  }}
+/>
+
+<Story
+  name="Declined"
+  args={{ gig: declined }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("img", { name: "Absage" })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="TitlesStayAligned"
+  asChild
+  play={async ({ canvas }) => {
+    const left = (title: string) =>
+      canvas.getByRole("link", { name: title }).getBoundingClientRect().left;
+    await expect(canvas.queryByRole("img", { name: /Zusage|Absage|offen/u })).not.toBeNull();
+    await expect(left(cancelled.title)).toBe(left(open.title));
+  }}
+>
+  <GigRow gig={open} />
+  <GigRow gig={cancelled} />
+</Story>

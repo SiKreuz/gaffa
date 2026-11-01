@@ -24,3 +24,10 @@ export const userSchema = authUserSchema.extend({
 });
 
 export type User = z.output<typeof userSchema>;
+
+export const memberSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+});
+
+export type Member = z.output<typeof memberSchema>;

@@ -1,3 +1,5 @@
+import { error } from "@sveltejs/kit";
+
 import { toggleChecklistItemAction } from "#lib/checklist/server/toggleAction.js";
 import { todayIso } from "#lib/format.js";
 import { calendarMonth } from "#lib/gig/calendar.js";
@@ -18,10 +20,11 @@ export const load: PageServerLoad = async ({ url, locals }) => {
     view: gigView(url.searchParams.get("view")),
     month: calendarMonth(url.searchParams.get("month"), today),
   };
-  if (!can(locals.user?.role, "edit")) {
-    return { gigs: await listGigs(db, settings), due: null, ...view };
+  if (!locals.user) error(401, "Nicht angemeldet");
+  if (!can(locals.user.role, "edit")) {
+    return { gigs: await listGigs(db, settings, locals.user.id), due: null, ...view };
   }
-  const { gigs, due } = await listGigsWithTasks(db, settings, today);
+  const { gigs, due } = await listGigsWithTasks(db, settings, locals.user.id, today);
   return { gigs, due, ...view };
 };
 

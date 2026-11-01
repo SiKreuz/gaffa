@@ -118,6 +118,7 @@ export type BacklineProvider = keyof typeof backlineProviders;
 export type TimetableKind = keyof typeof timetableKinds;
 export type FuelType = keyof typeof fuelTypes;
 export type Role = keyof typeof roles;
+export type RsvpAnswer = keyof typeof rsvpAnswers;
 export type ChecklistCheck = keyof typeof checklistChecks;
 export type DueUnit = keyof typeof dueUnits;
 export type ChecklistPhase = keyof typeof checklistPhases;

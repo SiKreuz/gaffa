@@ -3,8 +3,8 @@ import type { Db, Reader } from "#lib/server/db.js";
 import { byName } from "#lib/sort.js";
 
 import type { UserChangeInput } from "../user.schema";
-import type { User } from "../user.types";
-import { toUser, toUserChangeRow } from "./user.mapper";
+import type { Member, User } from "../user.types";
+import { toMember, toUser, toUserChangeRow } from "./user.mapper";
 
 export type UserClaims = { sub: string; email: string; name: string };
 
@@ -46,6 +46,11 @@ export async function getUser(db: Reader, id: string): Promise<User | undefined>
 export async function listUsers(db: Reader): Promise<User[]> {
   const users = await db.orm.User.select(...fields).all();
   return users.map((user) => toUser(user)).toSorted(byName);
+}
+
+export async function listMembers(db: Reader): Promise<Member[]> {
+  const users = await db.orm.User.where({ active: 1 }).select("id", "name", "email").all();
+  return users.map((user) => toMember(user)).toSorted(byName);
 }
 
 export async function getCalendarToken(db: Reader, id: string): Promise<string | undefined> {

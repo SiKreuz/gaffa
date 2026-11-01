@@ -4,11 +4,11 @@ import {
   taskOverview,
 } from "#lib/checklist/server/checklistOverview.service.js";
 import type { Reader } from "#lib/server/db.js";
-import { compareText } from "#lib/sort.js";
 import type { TravelSettings } from "#lib/travel/travel.js";
 
-import { gigFigures } from "../gig";
+import { byDateAndTitle, gigFigures } from "../gig";
 import type { GigSummary } from "../gig.types";
+import { answerOf } from "../rsvp";
 import { toGigSummary } from "./gig.mapper";
 import { withDetail } from "./gig.service";
 import { toGigDetail } from "./gigDetail.mapper";
@@ -20,26 +20,34 @@ async function overviewRows(db: Reader) {
   return rows.map((row) => ({ row, gig: toGigDetail(row), songCount: row.setlist.length }));
 }
 
-function byDateAndTitle(a: GigSummary, b: GigSummary): number {
-  return a.date.localeCompare(b.date) || compareText(a.title, b.title);
-}
-
-export async function listGigs(db: Reader, settings: TravelSettings): Promise<GigSummary[]> {
+export async function listGigs(
+  db: Reader,
+  settings: TravelSettings,
+  userId: string,
+): Promise<GigSummary[]> {
   const gigs = await overviewRows(db);
   return gigs
-    .map(({ row, gig }) => toGigSummary(row, gigFigures(gig, settings)))
+    .map(({ row, gig }) =>
+      toGigSummary(row, gigFigures(gig, settings), answerOf(gig.rsvps, userId)),
+    )
     .toSorted(byDateAndTitle);
 }
 
 export async function listGigsWithTasks(
   db: Reader,
   settings: TravelSettings,
+  userId: string,
   today: string,
 ): Promise<{ gigs: GigSummary[]; due: DueTasks }> {
   const gigs = await overviewRows(db);
   const { tasks, due } = await taskOverview(db, gigs, today);
   const summaries = gigs.map(({ row, gig }) =>
-    toGigSummary(row, gigFigures(gig, settings), tasks.get(gig.id) ?? null),
+    toGigSummary(
+      row,
+      gigFigures(gig, settings),
+      answerOf(gig.rsvps, userId),
+      tasks.get(gig.id) ?? null,
+    ),
   );
   return { gigs: summaries.toSorted(byDateAndTitle), due };
 }

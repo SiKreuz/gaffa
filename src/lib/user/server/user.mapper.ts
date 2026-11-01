@@ -1,8 +1,8 @@
 import type { Models, Scalars } from "#lib/server/db.js";
 
 import type { UserChangeInput } from "../user.schema";
-import { authSchema, userSchema } from "../user.types";
-import type { Auth, User } from "../user.types";
+import { authSchema, memberSchema, userSchema } from "../user.types";
+import type { Auth, Member, User } from "../user.types";
 
 type UserRow = Pick<
   Scalars<Models.User>,
@@ -20,6 +20,10 @@ export function toUser(row: UserRow): User {
     active: row.active === 1,
     lastLoginAt: row.lastLoginAt,
   });
+}
+
+export function toMember(row: Pick<UserRow, "id" | "name" | "email">): Member {
+  return memberSchema.parse({ id: row.id, name: row.name || row.email });
 }
 
 export function toAuth(user: AuthUserRow, session: SessionRow): Auth {

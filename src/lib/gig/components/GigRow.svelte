@@ -1,17 +1,19 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
-  import { ChevronRight } from "@lucide/svelte";
+  import { Check, ChevronRight, X } from "@lucide/svelte";
 
   import { tasksLabel } from "#lib/checklist/overview.js";
   import StatusChip from "#lib/components/StatusChip.svelte";
-  import { formatMoney, formatNumber } from "#lib/format.js";
+  import { formatMoney, formatNumber, todayIso } from "#lib/format.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
   import type { GigSummary } from "../gig.types";
+  import { rsvpMarker } from "../rsvp";
 
   let { gig }: { gig: GigSummary } = $props();
 
   const cancelled = $derived(gig.status === "cancelled");
+  const marker = $derived(rsvpMarker(gig, todayIso()));
   const venue = $derived(
     gig.venue ? [gig.venue.name, gig.venue.city].filter(Boolean).join(", ") : "",
   );
@@ -29,10 +31,10 @@
 
 <div
   class={[
-    "group relative grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-3.5 transition-colors hover:bg-surface-2 sm:px-3",
+    "group relative grid grid-cols-[3rem_1.25rem_minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-3.5 transition-colors hover:bg-surface-2 sm:px-3",
     allowed("edit")
-      ? "sm:grid-cols-[4.5rem_minmax(0,1fr)_8rem_5rem_6rem_6rem_6rem]"
-      : "sm:grid-cols-[4.5rem_minmax(0,1fr)_8rem_5rem_6rem_6rem]",
+      ? "sm:grid-cols-[4.5rem_1.25rem_minmax(0,1fr)_8rem_5rem_6rem_6rem_6rem]"
+      : "sm:grid-cols-[4.5rem_1.25rem_minmax(0,1fr)_8rem_5rem_6rem_6rem]",
     cancelled && "text-muted",
   ]}
 >
@@ -41,6 +43,19 @@
     <span class="text-xs text-muted">{weekday.replace(".", "")}</span>
   </div>
 
+  <span class="flex justify-center">
+    {#if marker === "yes"}
+      <Check class="size-4 text-success" role="img" aria-label="Zusage" />
+    {:else if marker === "no"}
+      <X class="size-4 text-danger" role="img" aria-label="Absage" />
+    {:else if marker === "open"}
+      <span
+        role="img"
+        aria-label="Antwort offen"
+        class="size-2.5 rounded-full border-2 border-warning"
+      ></span>
+    {/if}
+  </span>
   <div class="flex min-w-0 flex-col gap-0.5">
     <a
       href={resolve("/gigs/[id]", { id: gig.id })}

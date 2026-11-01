@@ -113,12 +113,12 @@
         class={[
           "hidden gap-x-4 border-b border-border px-3 pb-2 text-xs font-semibold tracking-wider text-muted uppercase sm:grid",
           allowed("edit")
-            ? "grid-cols-[4.5rem_minmax(0,1fr)_8rem_5rem_6rem_6rem_6rem]"
-            : "grid-cols-[4.5rem_minmax(0,1fr)_8rem_5rem_6rem_6rem]",
+            ? "grid-cols-[4.5rem_1.25rem_minmax(0,1fr)_8rem_5rem_6rem_6rem_6rem]"
+            : "grid-cols-[4.5rem_1.25rem_minmax(0,1fr)_8rem_5rem_6rem_6rem]",
         ]}
         aria-hidden="true"
       >
-        <span>Datum</span><span>Gig</span><span>Status</span><span>Get-in</span>
+        <span>Datum</span><span></span><span>Gig</span><span>Status</span><span>Get-in</span>
         <span class="text-right">Strecke</span><span class="text-right">Netto</span>
         {#if allowed("edit")}<span class="text-right">Aufgaben</span>{/if}
       </div>

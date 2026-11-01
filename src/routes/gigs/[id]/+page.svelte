@@ -1,12 +1,12 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
-  import { Eye, Pencil, Plus, Printer, Route } from "@lucide/svelte";
+  import { Plus } from "@lucide/svelte";
 
   import ChecklistSection from "#lib/checklist/components/ChecklistSection.svelte";
   import DealSection from "#lib/deal/components/DealSection.svelte";
   import { timeNow, todayIso } from "#lib/format.js";
   import BasicsForm from "#lib/gig/components/BasicsForm.svelte";
-  import GigMetaLine from "#lib/gig/components/GigMetaLine.svelte";
+  import GigHeader from "#lib/gig/components/GigHeader.svelte";
   import GigSummaryBar from "#lib/gig/components/GigSummaryBar.svelte";
   import LineupSection from "#lib/gig/components/LineupSection.svelte";
   import NextUpCard from "#lib/gig/components/NextUpCard.svelte";
@@ -68,17 +68,6 @@
   const callable = $derived(
     gig.contacts.find((link) => link.contact.phone !== "")?.contact ?? null,
   );
-  const dateTile = $derived(
-    new Date(`${gig.basics.date}T00:00:00Z`)
-      .toLocaleDateString("de-DE", {
-        weekday: "short",
-        day: "2-digit",
-        month: "short",
-        timeZone: "UTC",
-      })
-      .replaceAll(".", "")
-      .split(/[\s,]+/u),
-  );
 </script>
 
 <svelte:head>
@@ -95,59 +84,18 @@
       </ol>
     </nav>
 
-    <div class="flex flex-wrap items-start gap-4">
-      <div
-        class="hidden w-20 shrink-0 flex-col items-center rounded-2xl bg-accent-soft py-2 text-accent sm:flex"
-        aria-hidden="true"
-      >
-        <span class="text-xs font-semibold uppercase">{dateTile[0]}</span>
-        <span class="text-3xl leading-none font-bold">{dateTile[1]}</span>
-        <span class="text-xs font-semibold uppercase">{dateTile[2]}</span>
-      </div>
-      <div class="flex min-w-0 flex-1 flex-col gap-1">
-        <GigMetaLine basics={gig.basics} {today} />
-        <h1 class="text-3xl font-bold tracking-tight">{gig.basics.title}</h1>
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-muted">
-          {#if gig.venue}
-            <span>{gig.venue.name}{gig.venue.city ? `, ${gig.venue.city}` : ""}</span>
-          {/if}
-          {#if gig.tourLeg}
-            <a
-              href={resolve("/tours/[id]", { id: gig.tourLeg.tour.id })}
-              class="flex items-center gap-1 text-sm text-accent hover:underline"
-            >
-              <Route class="size-3.5" aria-hidden="true" />{gig.tourLeg.tour.name}
-            </a>
-          {/if}
-        </div>
-      </div>
-      <div class="order-first flex w-full items-center justify-end gap-2 sm:order-none sm:w-auto">
-        {#if !allowed("edit")}
-          <span class="chip bg-surface-2 text-muted"
-            ><Eye class="size-3.5" aria-hidden="true" /> Nur lesen</span
-          >
-        {/if}
-        <a
-          href={resolve("/gigs/[id]/daysheet", { id: gig.id })}
-          class="btn h-9 bg-surface-2 px-3 hover:bg-border"
-          aria-label="Tagesplan"
-        >
-          <Printer class="size-3.5" aria-hidden="true" />
-          <span class="hidden sm:inline">Tagesplan</span>
-        </a>
-        {#if !editingBasics && allowed("edit")}
-          <button
-            type="button"
-            class="btn h-9 bg-surface-2 px-3 hover:bg-border"
-            aria-label="Gig bearbeiten"
-            onclick={() => (editingBasics = true)}
-          >
-            <Pencil class="size-3.5" aria-hidden="true" />
-            <span class="hidden sm:inline">Gig bearbeiten</span>
-          </button>
-        {/if}
-      </div>
-    </div>
+    <GigHeader
+      id={gig.id}
+      basics={gig.basics}
+      venue={gig.venue}
+      tourLeg={gig.tourLeg}
+      {today}
+      members={data.members}
+      rsvps={gig.rsvps}
+      userId={data.user?.id}
+      editing={editingBasics}
+      onedit={() => (editingBasics = true)}
+    />
 
     {#if upNext}
       <div class="sm:hidden">

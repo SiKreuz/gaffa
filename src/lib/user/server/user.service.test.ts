@@ -8,12 +8,35 @@ import {
   changeUser,
   deleteUser,
   getUser,
+  listMembers,
   listUsers,
   upsertUserFromClaims,
   UserChangeRefusedError,
 } from "./user.service";
 
 describe("users", () => {
+  test("lists the active users as members sorted by name", async ({ db, insertUser }) => {
+    const admin = await insertUser({ name: "Zora" });
+    const member = await insertUser({ name: "Anna" });
+    const gone = await insertUser();
+    await changeUser(db, admin.id, { id: gone.id, active: false });
+
+    const members = await listMembers(db);
+
+    expect(members).toStrictEqual([
+      { id: member.id, name: "Anna" },
+      { id: admin.id, name: "Zora" },
+    ]);
+  });
+
+  test("names a member without a name by their email", async ({ db, insertUser }) => {
+    const user = await insertUser({ name: "" });
+
+    const [member] = await listMembers(db);
+
+    expect(member).toStrictEqual({ id: user.id, name: user.email });
+  });
+
   test("creates a user on first login and updates it on the next", async ({ db }) => {
     const first = userClaims();
     const { id } = await upsertUserFromClaims(db, first);

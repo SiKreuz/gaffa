@@ -1,3 +1,4 @@
+import { faker } from "@faker-js/faker";
 import { assert, describe, expect } from "vitest";
 
 import { updateDeal } from "#lib/deal/server/deal.service.js";
@@ -15,8 +16,10 @@ import { updateTravel } from "#lib/travel/server/travel.service.js";
 
 import { updateBasics, updateTimetable } from "./gig.service";
 import { listGigs } from "./gigOverview.service";
+import { answerGig } from "./rsvp.service";
 
 const settings = { bandSize: 4, petrolPrice: 1.8, dieselPrice: 1.7 };
+const userId = faker.string.uuid();
 
 describe("gig overview", () => {
   test("names the tour of a tour stop", async ({ db, insertGig }) => {
@@ -25,7 +28,7 @@ describe("gig overview", () => {
     const { id, ...basics } = await insertGig();
     await updateBasics(db, id, buildGigBasicsInput({ ...basics, tourId }));
 
-    const [gig] = await listGigs(db, settings);
+    const [gig] = await listGigs(db, settings, userId);
 
     expect(gig?.tour).toStrictEqual({ id: tourId, name: tourInput.name });
   });
@@ -44,7 +47,7 @@ describe("gig overview", () => {
       { kind: "show", start: "21:00", end: "", label: "", fixed: false },
     ]);
 
-    const gigs = await listGigs(db, settings);
+    const gigs = await listGigs(db, settings, userId);
 
     expect(gigs.map((gig) => gig.id)).toStrictEqual([early.id, late.id]);
     expect(gigs[0]).toStrictEqual({
@@ -62,6 +65,7 @@ describe("gig overview", () => {
       tripKm: null,
       net: null,
       tasks: null,
+      myRsvp: null,
     });
   });
 
@@ -70,20 +74,32 @@ describe("gig overview", () => {
     await updateDeal(db, id, buildDealInput({ dealType: "fixedFee", fee: 600 }));
     await updateTravel(db, id, buildTravelInput({ distanceKm: 100, tolls: 10, carIds: [] }));
 
-    const [gig] = await listGigs(db, settings);
+    const [gig] = await listGigs(db, settings, userId);
 
     expect(gig).toMatchObject({ tripKm: 200, net: 590 });
   });
 
   test("marks gigs with a setlist in the overview", async ({ db, insertGig }) => {
     const { id } = await insertGig();
-    expect((await listGigs(db, settings))[0]?.hasSetlist).toBe(false);
+    expect((await listGigs(db, settings, userId))[0]?.hasSetlist).toBe(false);
     const songId = await createSong(db, buildSongInput());
 
     await updateSetlist(db, id, { songs: [{ songId }] });
-    const [gig] = await listGigs(db, settings);
+    const [gig] = await listGigs(db, settings, userId);
 
     assert(gig);
     expect(gig.hasSetlist).toBe(true);
+  });
+
+  test("adds the viewer's own answer to the overview", async ({ db, insertGig, insertUser }) => {
+    const { id } = await insertGig();
+    const me = await insertUser();
+    const other = await insertUser();
+    await answerGig(db, { gigId: id, userId: other.id, answer: "no" });
+    await answerGig(db, { gigId: id, userId: me.id, answer: "yes" });
+
+    const [gig] = await listGigs(db, settings, me.id);
+
+    expect(gig?.myRsvp).toBe("yes");
   });
 });

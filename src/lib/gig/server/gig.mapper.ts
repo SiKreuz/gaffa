@@ -1,4 +1,5 @@
 import type { GigTasks } from "#lib/checklist/checklist.types.js";
+import type { RsvpAnswer } from "#lib/labels.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 
 import type { GigFigures } from "../gig";
@@ -19,6 +20,7 @@ const startOf = (row: GigSummaryRow, kind: string) =>
 export function toGigSummary(
   row: GigSummaryRow,
   { tripKm, net }: Pick<GigFigures, "tripKm" | "net">,
+  myRsvp: RsvpAnswer | null,
   tasks: GigTasks | null = null,
 ): GigSummary {
   return gigSummarySchema.parse({
@@ -36,6 +38,7 @@ export function toGigSummary(
     tripKm,
     net,
     tasks,
+    myRsvp,
   });
 }
 

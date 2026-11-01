@@ -1,6 +1,7 @@
 import { estimate } from "#lib/deal/deal.js";
 import type { GigDeal } from "#lib/deal/deal.types.js";
 import type { GigStatus } from "#lib/labels.js";
+import { compareText } from "#lib/sort.js";
 import { effectiveTravelSettings, travelCost, tripOf } from "#lib/travel/travel.js";
 import type { FuelPrices, TravelSettings } from "#lib/travel/travel.js";
 import type { GigTravel } from "#lib/travel/travel.types.js";
@@ -15,6 +16,13 @@ export const defaultTimetable: TimetableEntryInput[] = [
 ];
 
 type ListedGig = { date: string; status: GigStatus };
+
+export function byDateAndTitle(
+  a: { date: string; title: string },
+  b: { date: string; title: string },
+): number {
+  return a.date.localeCompare(b.date) || compareText(a.title, b.title);
+}
 
 export function byStatus<T extends ListedGig>(gigs: readonly T[], status: GigStatus | null): T[] {
   return gigs.filter((gig) => status === null || gig.status === status);

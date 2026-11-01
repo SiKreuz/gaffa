@@ -35,6 +35,8 @@ import { carSchema } from "#lib/travel/car.types.js";
 import type { Car } from "#lib/travel/car.types.js";
 import { gigTravelSchema, travelDefaultsSchema } from "#lib/travel/travel.types.js";
 import type { GigTravel, TravelDefaults } from "#lib/travel/travel.types.js";
+import { memberSchema } from "#lib/user/user.types.js";
+import type { Member } from "#lib/user/user.types.js";
 import { venueSchema } from "#lib/venue/venue.types.js";
 import type { Venue } from "#lib/venue/venue.types.js";
 
@@ -156,6 +158,7 @@ export const buildGigSummary = (overrides: Partial<GigSummary> = {}): GigSummary
     tripKm: null,
     net: null,
     tasks: null,
+    myRsvp: null,
     ...overrides,
   });
 
@@ -278,3 +281,6 @@ export const buildSetlistEntry = (song: Song = buildSong()): SetlistEntry =>
     title: song.title,
     durationSec: song.durationSec,
   });
+
+export const buildMember = (overrides: Partial<Member> = {}): Member =>
+  memberSchema.parse({ id: faker.string.uuid(), name: faker.person.fullName(), ...overrides });
