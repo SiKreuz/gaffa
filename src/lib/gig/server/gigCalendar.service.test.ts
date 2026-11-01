@@ -5,21 +5,25 @@ import { createTour } from "#lib/tour/server/tour.service.js";
 
 import { deleteGig, updateBasics, updateTimetable } from "./gig.service";
 import { listCalendarGigs } from "./gigCalendar.service";
+import { answerGig } from "./rsvp.service";
 
 describe("calendar gigs", () => {
   test("lists a gig with its venue and timetable in order", async ({
     db,
     insertGig,
     insertVenue,
+    insertUser,
   }) => {
+    const user = await insertUser();
     const venue = await insertVenue();
     const gig = await insertGig({ venueId: venue.id, status: "option" });
+    await answerGig(db, { gigId: gig.id, userId: user.id, answer: "yes" });
     await updateTimetable(db, gig.id, [
       { kind: "getin", start: "16:00", end: "", label: "", fixed: true },
       { kind: "show", start: "21:30", end: "23:00", label: "", fixed: false },
     ]);
 
-    const [event] = await listCalendarGigs(db);
+    const [event] = await listCalendarGigs(db, user.id);
 
     expect(event).toStrictEqual({
       id: gig.id,
@@ -35,7 +39,12 @@ describe("calendar gigs", () => {
     });
   });
 
-  test("numbers a tour stop by date within its tour", async ({ db, insertGig }) => {
+  test("numbers a tour stop by date within its whole tour", async ({
+    db,
+    insertGig,
+    insertUser,
+  }) => {
+    const user = await insertUser();
     const tourInput = buildTourInput();
     const tourId = await createTour(db, tourInput);
     const late = await insertGig({ date: "2027-03-02" });
@@ -43,20 +52,40 @@ describe("calendar gigs", () => {
     for (const { id, ...basics } of [late, early]) {
       await updateBasics(db, id, buildGigBasicsInput({ ...basics, tourId }));
     }
+    await answerGig(db, { gigId: late.id, userId: user.id, answer: "yes" });
 
-    const events = await listCalendarGigs(db);
-    const stop = events.find((event) => event.id === late.id);
+    const [stop] = await listCalendarGigs(db, user.id);
 
     assert(stop);
     expect(stop.tour).toStrictEqual({ name: tourInput.name, position: 2, count: 2 });
   });
 
-  test("leaves out deleted gigs", async ({ db, insertGig }) => {
+  test("holds only the gigs the user said yes to", async ({ db, insertGig, insertUser }) => {
+    const user = await insertUser();
+    const other = await insertUser();
+    const yes = await insertGig({ status: "cancelled" });
+    const no = await insertGig();
+    const othersYes = await insertGig();
+    await insertGig();
+    await answerGig(db, { gigId: yes.id, userId: user.id, answer: "yes" });
+    await answerGig(db, { gigId: no.id, userId: user.id, answer: "no" });
+    await answerGig(db, { gigId: othersYes.id, userId: other.id, answer: "yes" });
+
+    const events = await listCalendarGigs(db, user.id);
+
+    expect(events.map((event) => event.id)).toStrictEqual([yes.id]);
+  });
+
+  test("leaves out deleted gigs", async ({ db, insertGig, insertUser }) => {
+    const user = await insertUser();
     const kept = await insertGig();
     const removed = await insertGig();
+    for (const gig of [kept, removed]) {
+      await answerGig(db, { gigId: gig.id, userId: user.id, answer: "yes" });
+    }
 
     await deleteGig(db, removed.id);
-    const events = await listCalendarGigs(db);
+    const events = await listCalendarGigs(db, user.id);
 
     expect(events.map((event) => event.id)).toStrictEqual([kept.id]);
   });

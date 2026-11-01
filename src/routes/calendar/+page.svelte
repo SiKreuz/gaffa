@@ -21,8 +21,8 @@
   <div class="flex flex-col gap-1">
     <h1 class="text-3xl font-bold tracking-tight">Kalender-Abo</h1>
     <p class="text-muted">
-      Alle Gigs automatisch in deinem Kalender – mit Venue, Adresse und Zeitplan. Änderungen kommen
-      beim nächsten Abgleich an.
+      Deine Gigs automatisch in deinem Kalender – mit Venue, Adresse und Zeitplan. Enthält nur Gigs,
+      für die du zugesagt hast. Änderungen kommen beim nächsten Abgleich an.
     </p>
   </div>
   <CalendarSubscription feedUrl={data.feedUrl} />

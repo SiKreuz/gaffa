@@ -11,9 +11,10 @@ import type { RequestHandler } from "./$types";
 
 export const GET: RequestHandler = async ({ params, url }) => {
   const db = getDb();
-  if (!(await findCalendarUser(db, params.token))) error(404, "Kalender nicht gefunden");
+  const user = await findCalendarUser(db, params.token);
+  if (!user) error(404, "Kalender nicht gefunden");
   const here = new URL(url.pathname, config.origin);
-  const feed = toICalendar(await listCalendarGigs(db), {
+  const feed = toICalendar(await listCalendarGigs(db, user.id), {
     now: new Date(),
     gigUrl: (id) => new URL(resolve("/gigs/[id]", { id }), here).href,
   });

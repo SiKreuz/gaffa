@@ -3,15 +3,20 @@ import type { Reader } from "#lib/server/db.js";
 import type { GigCalendarEvent } from "../gig.types";
 import { toGigCalendarEvent } from "./gigCalendar.mapper";
 
-export async function listCalendarGigs(db: Reader): Promise<GigCalendarEvent[]> {
-  const gigs = await db.orm.Gig.select("id", "title", "date", "status")
-    .include("venue", (venue) => venue.select("name", "address", "city"))
-    .include("tour", (tour) =>
-      tour.select("name").include("gigs", (stop) => stop.select("id", "date")),
+export async function listCalendarGigs(db: Reader, userId: string): Promise<GigCalendarEvent[]> {
+  const rsvps = await db.orm.GigRsvp.where({ userId, answer: "yes" })
+    .select("gigId")
+    .include("gig", (gig) =>
+      gig
+        .select("id", "title", "date", "status")
+        .include("venue", (venue) => venue.select("name", "address", "city"))
+        .include("tour", (tour) =>
+          tour.select("name").include("gigs", (stop) => stop.select("id", "date")),
+        )
+        .include("timetable", (entry) => entry.select("position", "kind", "start", "end", "label")),
     )
-    .include("timetable", (entry) => entry.select("position", "kind", "start", "end", "label"))
     .all();
-  return gigs
-    .map((gig) => toGigCalendarEvent(gig))
+  return rsvps
+    .flatMap(({ gig }) => (gig ? [toGigCalendarEvent(gig)] : []))
     .toSorted((a, b) => a.date.localeCompare(b.date));
 }
