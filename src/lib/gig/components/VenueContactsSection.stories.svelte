@@ -3,14 +3,14 @@
   import { expect } from "storybook/test";
 
   import { posted } from "#lib/testing/dom.js";
-  import { buildGigContact, buildVenue } from "#lib/testing/fixtures.js";
+  import { buildContact, buildGigContact, buildVenue } from "#lib/testing/fixtures.js";
   import { asRole } from "#lib/testing/roles.js";
 
   import VenueContactsSection from "./VenueContactsSection.svelte";
 
   const venue = buildVenue({ stage: "6 × 4 m" });
   const booker = buildGigContact({ roles: ["Booker", "Technik"] });
-  const other = buildGigContact();
+  const other = buildGigContact({ contact: buildContact({ roles: ["Veranstalter"] }) });
   const contacts = [booker, other].map(({ contact }) => contact);
 
   const { Story } = defineMeta({
@@ -59,5 +59,19 @@
   parameters={asRole("viewer")}
   play={async ({ canvas }) => {
     await expect(canvas.queryByRole("button", { name: /bearbeiten$/ })).toBeNull();
+  }}
+/>
+
+<Story
+  name="Prefills the roles of the picked contact"
+  args={{ editing: true }}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.selectOptions(
+      canvas.getByRole("combobox", { name: "Kontakt" }),
+      other.contact.id,
+    );
+
+    const linkForm = canvas.getByRole("button", { name: "Verknüpfen" }).closest("form");
+    await expect(linkForm).toHaveFormValues({ roles: JSON.stringify(["Veranstalter"]) });
   }}
 />

@@ -221,12 +221,20 @@ describe("gig service", () => {
     const roles = [faker.person.jobTitle()];
     await linkContact(db, id, { contactId: zoe.id, roles });
     await linkContact(db, id, { contactId: anna.id, roles: [] });
-    const summary = ({ id: contactId, name, company, phone, email }: typeof zoe) => ({
+    const summary = ({
       id: contactId,
       name,
       company,
       phone,
       email,
+      roles: defaults,
+    }: typeof zoe) => ({
+      id: contactId,
+      name,
+      company,
+      phone,
+      email,
+      roles: defaults,
     });
 
     const gig = await getGig(db, id);

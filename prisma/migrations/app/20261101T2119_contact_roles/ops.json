@@ -1,0 +1,54 @@
+[
+  {
+    "id": "column.contacts.roles",
+    "label": "Add column roles on contacts",
+    "summary": "Adds column roles on contacts",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "roles",
+        "table": "contacts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"roles\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "contacts",
+          "roles"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"roles\" on \"contacts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"roles\"",
+        "sql": "ALTER TABLE \"contacts\" ADD COLUMN \"roles\" TEXT DEFAULT '[]' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"roles\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "contacts",
+          "roles"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"roles\" on \"contacts\""
+        }
+      },
+      {
+        "description": "verify column \"roles\" on \"contacts\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('contacts') WHERE name = 'roles' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  }
+]

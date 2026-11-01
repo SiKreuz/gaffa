@@ -827,6 +827,13 @@
                   "codecId": "sqlite/text@1",
                   "kind": "scalar"
                 }
+              },
+              "roles": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
@@ -868,6 +875,9 @@
                 },
                 "phone": {
                   "column": "phone"
+                },
+                "roles": {
+                  "column": "roles"
                 }
               },
               "namespaceId": "__unbound__",
@@ -3286,6 +3296,15 @@
                     "value": ""
                   },
                   "nullable": false
+                },
+                "roles": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "[]"
+                  },
+                  "nullable": false
                 }
               },
               "foreignKeys": [],
@@ -5039,7 +5058,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "134da96eec059161a9ab7fe73ab775bb7531d11216f386df1c09313932233429"
+    "storageHash": "77751c5fae2a463680a9af99711755654e887eb4d1b72cca7e28b6b08266447d"
   },
   "capabilities": {
     "sql": {

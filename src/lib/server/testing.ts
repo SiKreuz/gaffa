@@ -71,6 +71,7 @@ export const buildContactInput = (overrides: Partial<ContactInput> = {}): Contac
   phone: faker.phone.number(),
   email: faker.internet.email(),
   notes: "",
+  roles: [faker.person.jobTitle()],
   ...overrides,
 });
 

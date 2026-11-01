@@ -1,11 +1,14 @@
 import { z } from "zod";
 
+export const rolesSchema = z.array(z.string());
+
 export const contactSummarySchema = z.object({
   id: z.string(),
   name: z.string(),
   company: z.string(),
   phone: z.string(),
   email: z.string(),
+  roles: rolesSchema,
 });
 
 export type ContactSummary = z.output<typeof contactSummarySchema>;
@@ -15,8 +18,6 @@ export const contactSchema = contactSummarySchema.extend({
 });
 
 export type Contact = z.output<typeof contactSchema>;
-
-export const rolesSchema = z.array(z.string());
 
 export const gigContactSchema = z.object({
   roles: rolesSchema,

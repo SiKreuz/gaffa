@@ -101,6 +101,7 @@ export const buildContact = (overrides: Partial<Contact> = {}): Contact =>
     phone: faker.phone.number(),
     email: faker.internet.email(),
     notes: "",
+    roles: [faker.person.jobTitle()],
     ...overrides,
   });
 

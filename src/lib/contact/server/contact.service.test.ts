@@ -46,12 +46,13 @@ describe("contacts", () => {
     const contacts = await listContacts(db);
 
     expect(contacts).toStrictEqual(
-      [anna, zoe].map(({ id, name, company, phone, email }) => ({
+      [anna, zoe].map(({ id, name, company, phone, email, roles }) => ({
         id,
         name,
         company,
         phone,
         email,
+        roles,
       })),
     );
   });

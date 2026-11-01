@@ -1,5 +1,6 @@
 import type { Models, Scalars } from "#lib/server/db.js";
 
+import type { ContactInput } from "../contact.schema";
 import {
   contactSchema,
   contactSummarySchema,
@@ -9,7 +10,7 @@ import {
 import type { Contact, ContactSummary, GigContact } from "../contact.types";
 
 type ContactRow = Scalars<Models.Contact>;
-type ContactSummaryRow = Pick<ContactRow, "id" | "name" | "company" | "phone" | "email">;
+type ContactSummaryRow = Pick<ContactRow, "id" | "name" | "company" | "phone" | "email" | "roles">;
 type GigContactRow = Scalars<Models.GigContact> & { contact: ContactRow };
 
 export function toContactSummary(row: ContactSummaryRow): ContactSummary {
@@ -19,6 +20,7 @@ export function toContactSummary(row: ContactSummaryRow): ContactSummary {
     company: row.company,
     phone: row.phone,
     email: row.email,
+    roles: toRoles(row.roles),
   });
 }
 
@@ -35,4 +37,12 @@ export function toGigContact(row: GigContactRow): GigContact {
 
 function toRoles(column: string): string[] {
   return rolesSchema.parse(JSON.parse(column));
+}
+
+function toRolesColumn(roles: string[]): string {
+  return JSON.stringify(roles);
+}
+
+export function toContactRow(input: ContactInput) {
+  return { ...input, roles: toRolesColumn(input.roles) };
 }

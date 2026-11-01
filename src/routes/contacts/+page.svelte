@@ -49,7 +49,10 @@
             {contact.name.slice(0, 1).toUpperCase()}
           </span>
           <a href={resolve("/contacts/[id]", { id: contact.id })} class="min-w-0 flex-1">
-            <div class="font-medium">{contact.name}</div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-medium">{contact.name}</span>
+              {#each contact.roles as role (role)}<span class="chip">{role}</span>{/each}
+            </div>
             {#if contact.company}<div class="text-sm text-muted">{contact.company}</div>{/if}
           </a>
           {#if contact.phone}

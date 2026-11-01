@@ -14,12 +14,12 @@ describe("contactInputSchema", () => {
 
     const result = parseForm(
       contactInputSchema,
-      formData({ name: ` ${name} `, email: `${email} ` }),
+      formData({ name: ` ${name} `, email: `${email} `, roles: JSON.stringify(["Booker"]) }),
     );
 
     expect(result).toStrictEqual({
       success: true,
-      data: { name, company: "", phone: "", email, notes: "" },
+      data: { name, company: "", phone: "", email, notes: "", roles: ["Booker"] },
     });
   });
 

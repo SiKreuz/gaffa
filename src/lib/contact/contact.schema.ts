@@ -12,6 +12,7 @@ export const contactInputSchema = z.object({
   phone: text(100),
   email: text(200),
   notes: text(5000),
+  roles,
 });
 
 export type ContactInput = z.output<typeof contactInputSchema>;

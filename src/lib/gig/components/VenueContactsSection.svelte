@@ -32,6 +32,8 @@
       : "",
   );
   const linkedIds = $derived(new Set(linked.map((link) => link.contact.id)));
+  let pickedId = $state("");
+  const pickedRoles = $derived(contacts.find((contact) => contact.id === pickedId)?.roles ?? []);
 </script>
 
 {#snippet contactDetails(link: GigContact)}
@@ -144,7 +146,7 @@
         use:enhance
         class="flex flex-col gap-2 sm:flex-row"
       >
-        <select name="contactId" class="input sm:flex-1" aria-label="Kontakt">
+        <select name="contactId" bind:value={pickedId} class="input sm:flex-1" aria-label="Kontakt">
           <option value="">Kontakt wählen …</option>
           {#each contacts.filter((contact) => !linkedIds.has(contact.id)) as contact (contact.id)}
             <option value={contact.id}
@@ -152,7 +154,7 @@
             >
           {/each}
         </select>
-        {#key linked.length}<div class="sm:flex-1"><RolesInput /></div>{/key}
+        {#key linked.length}<div class="sm:flex-1"><RolesInput roles={pickedRoles} /></div>{/key}
         <button type="submit" class="btn btn-ghost"><Plus class="size-4" /> Verknüpfen</button>
       </form>
       {#if errors.contactId}<span class="text-sm text-danger">{errors.contactId}</span>{/if}

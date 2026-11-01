@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-sqlite/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'134da96eec059161a9ab7fe73ab775bb7531d11216f386df1c09313932233429'>;
+  StorageHashBase<'77751c5fae2a463680a9af99711755654e887eb4d1b72cca7e28b6b08266447d'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -470,6 +470,7 @@ export namespace Models {
     name: FieldOutputTypes['__unbound__']['Contact']['name'];
     notes: FieldOutputTypes['__unbound__']['Contact']['notes'];
     phone: FieldOutputTypes['__unbound__']['Contact']['phone'];
+    roles: FieldOutputTypes['__unbound__']['Contact']['roles'];
     gigs: GigContact[];
     readonly [RelationKeys]?: 'gigs';
   };
@@ -1050,6 +1051,16 @@ type ContractBase = Omit<
                   readonly default: {
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'sqlite/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
+                readonly roles: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', '[]'>;
                   };
                   readonly many: false;
                 };
@@ -2915,6 +2926,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly roles: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
             };
             readonly relations: {
               readonly gigs: {
@@ -2940,6 +2955,7 @@ type ContractBase = Omit<
                 readonly name: { readonly column: 'name' };
                 readonly notes: { readonly column: 'notes' };
                 readonly phone: { readonly column: 'phone' };
+                readonly roles: { readonly column: 'roles' };
               };
             };
           };
