@@ -1,6 +1,7 @@
 import type { Models, Scalars } from "#lib/server/db.js";
-import { byName } from "#lib/sort.js";
-import { toCar } from "#lib/travel/server/car.mapper.js";
+import { toGigTravel, toTravelDefaults } from "#lib/travel/server/travel.mapper.js";
+import type { TravelDefaultsRow } from "#lib/travel/server/travel.mapper.js";
+import type { TravelDefaults } from "#lib/travel/travel.types.js";
 import { toVenueSummary } from "#lib/venue/server/venue.mapper.js";
 
 import { legOf, orderStops } from "../tour";
@@ -8,9 +9,6 @@ import { tourDetailSchema, tourLegSchema, tourSummarySchema } from "../tour.type
 import type { TourDetail, TourLeg, TourSummary } from "../tour.types";
 
 type TourRow = Pick<Scalars<Models.Tour>, "id" | "name">;
-type TravelDefaultsRow = Pick<Scalars<Models.Tour>, "people" | "petrolPrice" | "dieselPrice"> & {
-  cars: { car: Scalars<Models.Car> }[];
-};
 type StopRow = Scalars<Models.Gig> & {
   venue: Scalars<Models.Venue> | null;
   cars: { car: Scalars<Models.Car> }[];
@@ -30,45 +28,44 @@ export function toTourSummary(row: TourRow, dates: string[]): TourSummary {
   });
 }
 
-function toTourStop(row: StopRow) {
+function toTourStop(row: StopRow, defaults: TravelDefaults) {
+  const travel = toGigTravel(row, defaults);
   return {
     id: row.id,
     title: row.title,
     date: row.date,
     status: row.status,
     venue: row.venue ? toVenueSummary(row.venue) : null,
-    distanceKm: row.distanceKm,
-    returnKm: row.returnKm,
-    tolls: row.tolls,
-    petrolPrice: row.petrolPrice,
-    dieselPrice: row.dieselPrice,
-    cars: row.cars.map((link) => toCar(link.car)),
-  };
-}
-
-function toTravelDefaults(row: TravelDefaultsRow) {
-  return {
-    people: row.people,
-    petrolPrice: row.petrolPrice,
-    dieselPrice: row.dieselPrice,
-    cars: row.cars.map((link) => toCar(link.car)).toSorted(byName),
+    distanceKm: travel.distanceKm,
+    returnKm: travel.returnKm,
+    tolls: travel.tolls,
+    petrolPrice: travel.petrolPrice,
+    dieselPrice: travel.dieselPrice,
+    cars: travel.cars,
+    ownTravel: travel.ownTravel,
   };
 }
 
 export function toTourDetail(row: TourRow & TravelDefaultsRow, stops: StopRow[]): TourDetail {
+  const travel = toTravelDefaults(row);
   return tourDetailSchema.parse({
     id: row.id,
     name: row.name,
-    travel: toTravelDefaults(row),
-    stops: orderStops(stops).map((stop) => toTourStop(stop)),
+    travel,
+    stops: orderStops(stops).map((stop) => toTourStop(stop, travel)),
   });
 }
 
-export function toTourLeg(row: TourRow & { gigs: LegStopRow[] }, gigId: string): TourLeg {
+export function toTourLeg(
+  row: TourRow & { gigs: LegStopRow[] },
+  gigId: string,
+  travel: TravelDefaults,
+): TourLeg {
   const { from, returnsHome } = legOf(row.gigs, gigId);
   return tourLegSchema.parse({
     tour: { id: row.id, name: row.name },
     from: from === null ? null : { id: from.id, title: from.title, venue: from.venue },
     returnsHome,
+    travel,
   });
 }

@@ -2,14 +2,17 @@
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect } from "storybook/test";
 
+  import { posted } from "#lib/testing/dom.js";
   import {
     buildCar,
     buildGigDetail,
     buildGigTravel,
     buildSettings,
+    buildTravelDefaults,
     buildVenue,
   } from "#lib/testing/fixtures.js";
   import { asRole } from "#lib/testing/roles.js";
+  import { buildTourLeg } from "#lib/testing/tourFixtures.js";
 
   import TravelSection from "./TravelSection.svelte";
 
@@ -21,6 +24,11 @@
     travel: buildGigTravel({ distanceKm: 100, durationMin: 75, cars: [van] }),
   });
   const filledArgs = { travel: filled.travel, venue: filled.venue, leg: filled.tourLeg };
+  const golf = buildCar({ name: "Golf", consumption: 6, fuel: "petrol", seats: 5 });
+  const tourTravel = buildTravelDefaults({ people: 5, cars: [van] });
+  const leg = buildTourLeg({ returnsHome: true, travel: tourTravel });
+  const inherited = buildGigTravel({ distanceKm: 100, returnKm: 100, ...tourTravel });
+  const tourArgs = { travel: inherited, venue: filled.venue, leg, cars: [van, golf] };
 
   const { Story } = defineMeta({
     title: "Travel/TravelSection",
@@ -109,5 +117,53 @@
   play={async ({ canvas }) => {
     await expect(canvas.queryByRole("button", { name: /bearbeiten$/ })).toBeNull();
     await expect(canvas.getByRole("button", { name: "Route berechnen" })).toBeDisabled();
+  }}
+/>
+
+<Story
+  name="InheritedFromTour"
+  args={{ ...tourArgs, cost: 32 }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(/Von Tour/)).toBeVisible();
+    await expect(canvas.getByRole("link", { name: leg.tour.name })).toBeVisible();
+    await expect(canvas.getByText("Bandbus")).toBeVisible();
+  }}
+/>
+
+<Story
+  name="OverrideForGig"
+  args={{ ...tourArgs, editing: true }}
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    const ownTravel = () =>
+      canvasElement.querySelector<HTMLInputElement>('input[name="ownTravel"]');
+    await expect(canvas.queryByRole("button", { name: /Golf/ })).toBeNull();
+    await expect(ownTravel()).toHaveValue("");
+    await expect(canvas.getByText(/^27,2\s€$/)).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Für diesen Gig anpassen" }));
+    await expect(ownTravel()).toHaveValue("on");
+    await userEvent.click(canvas.getByRole("button", { name: /Golf/ }));
+    await expect(posted(canvasElement, "carIds")).toStrictEqual([van.id, golf.id]);
+    await expect(canvas.getByText(/^48,8\s€$/)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="RevertToTour"
+  args={{
+    ...tourArgs,
+    travel: buildGigTravel({ distanceKm: 100, returnKm: 100, cars: [golf], ownTravel: true }),
+    editing: true,
+  }}
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    await expect(canvas.getByRole("button", { name: /Golf/ })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await userEvent.click(canvas.getByRole("button", { name: "Wieder von Tour übernehmen" }));
+    await expect(canvas.queryByRole("button", { name: /Golf/ })).toBeNull();
+    await expect(
+      canvasElement.querySelector<HTMLInputElement>('input[name="ownTravel"]'),
+    ).toHaveValue("");
+    await expect(canvas.getByText("Bandbus")).toBeVisible();
   }}
 />

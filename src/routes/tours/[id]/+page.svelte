@@ -120,6 +120,11 @@
               href={resolve("/gigs/[id]", { id: leg.stop.id })}
               class="min-w-0 flex-1 truncate font-medium hover:underline">{leg.stop.title}</a
             >
+            {#if leg.stop.ownTravel}
+              <span class="rounded-full bg-surface-2 px-2 py-0.5 text-xs text-muted"
+                >eigene Fahrt</span
+              >
+            {/if}
             <StatusChip status={leg.stop.status} />
           </div>
           <div class="flex flex-wrap gap-x-4 text-sm text-muted sm:pl-27">

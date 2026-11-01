@@ -30,6 +30,7 @@ export const tourStopSchema = z.object({
   petrolPrice: z.number().nullable(),
   dieselPrice: z.number().nullable(),
   cars: z.array(carSchema),
+  ownTravel: z.boolean(),
 });
 
 export type TourStop = z.output<typeof tourStopSchema>;
@@ -53,6 +54,7 @@ export const tourLegSchema = z.object({
   tour: tourSchema,
   from: legOriginSchema.nullable(),
   returnsHome: z.boolean(),
+  travel: travelDefaultsSchema,
 });
 
 export type TourLeg = z.output<typeof tourLegSchema>;

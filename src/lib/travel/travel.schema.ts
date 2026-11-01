@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { integer, jsonList, number } from "#lib/forms.js";
+import { checkbox, integer, jsonList, number } from "#lib/forms.js";
 
 export const travelInputSchema = z.object({
   distanceKm: number,
@@ -12,6 +12,7 @@ export const travelInputSchema = z.object({
   dieselPrice: number,
   tolls: number,
   carIds: jsonList(z.string()),
+  ownTravel: checkbox,
 });
 
 export type TravelInput = z.output<typeof travelInputSchema>;

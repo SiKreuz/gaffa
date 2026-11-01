@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 
-import { buildCar, buildTourStop } from "#lib/testing/fixtures.js";
+import { buildCar } from "#lib/testing/fixtures.js";
+import { buildTourStop } from "#lib/testing/tourFixtures.js";
 
 import { legOf, orderStops, tourLegs, tourTotals } from "./tour";
 import type { Stop } from "./tour";

@@ -3,7 +3,7 @@ import { fuelTypes, keys } from "#lib/labels.js";
 import type { FuelType } from "#lib/labels.js";
 import type { Settings } from "#lib/settings/settings.types.js";
 
-import type { TravelDefaults } from "./travel.types";
+import type { GigTravel, TravelDefaults } from "./travel.types";
 
 type Trip = { distanceKm: number | null; returnKm: number | null; tolls: number | null };
 export type FuelPrices = Record<FuelType, number>;
@@ -78,5 +78,16 @@ export function travelDefaultsDraft(
     carIds: defaults.cars.map((car) => car.id),
     petrolPrice: formatNumber(defaults.petrolPrice),
     dieselPrice: formatNumber(defaults.dieselPrice),
+  };
+}
+
+export function inheritTravel(own: GigTravel, tour: TravelDefaults | null): GigTravel {
+  if (tour === null || own.ownTravel) return own;
+  return {
+    ...own,
+    people: tour.people,
+    petrolPrice: tour.petrolPrice,
+    dieselPrice: tour.dieselPrice,
+    cars: tour.cars,
   };
 }

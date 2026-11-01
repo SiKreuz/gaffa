@@ -1,8 +1,18 @@
 import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
-import { getGig } from "#lib/gig/server/gig.service.js";
-import { buildCarInput, buildTravelInput, test } from "#lib/server/testing.js";
+import type { GigBasicsInput } from "#lib/gig/gig.schema.js";
+import { getGig, updateBasics } from "#lib/gig/server/gig.service.js";
+import type { Db } from "#lib/server/db.js";
+import {
+  buildCarInput,
+  buildGigBasicsInput,
+  buildTourInput,
+  buildTourTravelInput,
+  buildTravelInput,
+  test,
+} from "#lib/server/testing.js";
+import { createTour, updateTourTravel } from "#lib/tour/server/tour.service.js";
 
 import { createCar } from "./car.service";
 import { saveReturnRoute, saveRoute, updateTravel } from "./travel.service";
@@ -54,6 +64,66 @@ describe("travel service", () => {
       returnMin: back.durationMin,
       cars: [],
     });
+  });
+});
+
+async function insertTourStop(
+  db: Db,
+  insertGig: () => Promise<{ id: string } & Partial<GigBasicsInput>>,
+) {
+  const tourId = await createTour(db, buildTourInput());
+  const carId = await createCar(db, buildCarInput());
+  const tour = buildTourTravelInput({ carIds: [carId] });
+  await updateTourTravel(db, tourId, tour);
+  const { id, ...basics } = await insertGig();
+  await updateBasics(db, id, buildGigBasicsInput({ ...basics, tourId }));
+  return { id, tour };
+}
+
+describe("travel on a tour", () => {
+  test("takes cars, people and prices from the tour and keeps the leg", async ({
+    db,
+    insertGig,
+  }) => {
+    const { id, tour } = await insertTourStop(db, insertGig);
+    const ownCarId = await createCar(db, buildCarInput());
+    const travel = buildTravelInput({ carIds: [ownCarId], ownTravel: false });
+
+    await updateTravel(db, id, travel);
+    const gig = await getGig(db, id);
+
+    expect(gig?.travel).toMatchObject({
+      distanceKm: travel.distanceKm,
+      tolls: travel.tolls,
+      people: tour.people,
+      petrolPrice: tour.petrolPrice,
+      dieselPrice: tour.dieselPrice,
+      ownTravel: false,
+    });
+    expect(gig?.travel.cars.map((car) => car.id)).toStrictEqual(tour.carIds);
+  });
+
+  test("keeps the gig's own values when it overrides the tour", async ({ db, insertGig }) => {
+    const { id } = await insertTourStop(db, insertGig);
+    const ownCar = buildCarInput();
+    const ownCarId = await createCar(db, ownCar);
+    const { carIds: _, ...travel } = buildTravelInput({ ownTravel: true });
+
+    await updateTravel(db, id, { ...travel, carIds: [ownCarId] });
+    const gig = await getGig(db, id);
+
+    expect(gig?.travel).toStrictEqual({ ...travel, cars: [{ id: ownCarId, ...ownCar }] });
+  });
+
+  test("clears the gig's own values while it follows the tour", async ({ db, insertGig }) => {
+    const { id } = await insertTourStop(db, insertGig);
+    const ownCarId = await createCar(db, buildCarInput());
+    await updateTravel(db, id, buildTravelInput({ carIds: [ownCarId], ownTravel: true }));
+
+    await updateTravel(db, id, buildTravelInput({ carIds: [ownCarId], ownTravel: false }));
+    const row = await db.orm.Gig.where({ id }).include("cars").first();
+
+    expect(row).toMatchObject({ people: null, petrolPrice: null, dieselPrice: null, cars: [] });
   });
 });
 

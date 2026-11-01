@@ -197,6 +197,7 @@ export const buildTravelInput = (overrides: Partial<TravelInput> = {}): TravelIn
   dieselPrice: faker.number.float({ min: 1.4, max: 2, fractionDigits: 2 }),
   tolls: faker.number.float({ min: 0, max: 40, fractionDigits: 2 }),
   carIds: [],
+  ownTravel: false,
   ...overrides,
 });
 

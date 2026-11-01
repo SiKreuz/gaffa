@@ -1,10 +1,11 @@
 import { describe, expect, test } from "vitest";
 
-import { buildCar, buildTravelDefaults } from "#lib/testing/fixtures.js";
+import { buildCar, buildGigTravel, buildTravelDefaults } from "#lib/testing/fixtures.js";
 
 import {
   effectiveTravelSettings,
   fuelsInUse,
+  inheritTravel,
   scarceSeats,
   travelCost,
   travelDefaultsDraft,
@@ -165,5 +166,28 @@ describe("travelDefaultsDraft", () => {
       petrolPrice: "",
       dieselPrice: "1,65",
     });
+  });
+});
+
+describe("inheritTravel", () => {
+  const own = buildGigTravel({ distanceKm: 120, people: 3, dieselPrice: 1.5, cars: [buildCar()] });
+  const tour = buildTravelDefaults({ people: 5, petrolPrice: 1.9, cars: [buildCar()] });
+
+  test("takes cars, people and prices from the tour and keeps the leg", () => {
+    const travel = inheritTravel(own, tour);
+
+    expect(travel).toStrictEqual({ ...own, ...tour });
+  });
+
+  test("keeps the gig's own values when it overrides the tour", () => {
+    const travel = inheritTravel({ ...own, ownTravel: true }, tour);
+
+    expect(travel).toStrictEqual({ ...own, ownTravel: true });
+  });
+
+  test("keeps the gig's own values without a tour", () => {
+    const travel = inheritTravel(own, null);
+
+    expect(travel).toStrictEqual(own);
   });
 });

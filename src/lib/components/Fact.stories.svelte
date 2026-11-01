@@ -19,3 +19,15 @@
     <Fact label="Kapazität">350</Fact>
   </dl>
 </Story>
+
+<Story
+  name="Muted"
+  asChild
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("definition")).toHaveTextContent("4");
+  }}
+>
+  <dl class="grid gap-4 sm:grid-cols-2">
+    <Fact label="Personen" muted>4</Fact>
+  </dl>
+</Story>

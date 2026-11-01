@@ -59,7 +59,7 @@ describe("tours", () => {
     await updateBasics(db, earlierId, buildGigBasicsInput({ ...earlierBasics, tourId: tour }));
     const car = buildCarInput();
     const carId = await createCar(db, car);
-    const travel = buildTravelInput({ dieselPrice: null, carIds: [carId] });
+    const travel = buildTravelInput({ dieselPrice: null, carIds: [carId], ownTravel: true });
     await updateTravel(db, later.id, travel);
 
     const detail = await getTour(db, tour);
@@ -81,6 +81,7 @@ describe("tours", () => {
           petrolPrice: null,
           dieselPrice: null,
           cars: [],
+          ownTravel: false,
         },
         {
           id: later.id,
@@ -94,6 +95,7 @@ describe("tours", () => {
           petrolPrice: travel.petrolPrice,
           dieselPrice: null,
           cars: [{ id: carId, ...car }],
+          ownTravel: true,
         },
       ],
     });
@@ -131,6 +133,24 @@ describe("tours", () => {
 });
 
 describe("tour travel", () => {
+  test("gives every stop that follows the tour its cars and prices", async ({ db, insertGig }) => {
+    const tour = await createTour(db, buildTourInput());
+    const carId = await createCar(db, buildCarInput());
+    const travel = buildTourTravelInput({ carIds: [carId] });
+    await updateTourTravel(db, tour, travel);
+    const { id, ...basics } = await insertGig();
+    await updateBasics(db, id, buildGigBasicsInput({ ...basics, tourId: tour }));
+
+    const detail = await getTour(db, tour);
+
+    expect(detail?.stops[0]).toMatchObject({
+      petrolPrice: travel.petrolPrice,
+      dieselPrice: travel.dieselPrice,
+      cars: [{ id: carId }],
+      ownTravel: false,
+    });
+  });
+
   test("stores people, fuel prices and the cars sorted by name", async ({ db }) => {
     const tour = await createTour(db, buildTourInput());
     const bus = buildCarInput({ name: "Bus" });

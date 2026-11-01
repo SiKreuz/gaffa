@@ -12,6 +12,7 @@ export const gigTravelSchema = z.object({
   dieselPrice: z.number().nullable(),
   tolls: z.number().nullable(),
   cars: z.array(carSchema),
+  ownTravel: z.boolean(),
 });
 
 export type GigTravel = z.output<typeof gigTravelSchema>;

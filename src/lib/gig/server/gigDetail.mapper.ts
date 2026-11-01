@@ -8,7 +8,8 @@ import type { Models, Scalars } from "#lib/server/db.js";
 import { byPosition, compareText } from "#lib/sort.js";
 import { toGigTech } from "#lib/tech/server/tech.mapper.js";
 import { toTourLeg } from "#lib/tour/server/tour.mapper.js";
-import { toGigTravel } from "#lib/travel/server/travel.mapper.js";
+import { toGigTravel, toTravelDefaults } from "#lib/travel/server/travel.mapper.js";
+import type { TravelDefaultsRow } from "#lib/travel/server/travel.mapper.js";
 import { toVenue } from "#lib/venue/server/venue.mapper.js";
 
 import { gigDetailSchema } from "../gig.types";
@@ -20,9 +21,10 @@ type VenueLabelRow = Pick<Scalars<Models.Venue>, "name" | "city">;
 type GigRow = GigScalars & {
   venue: Scalars<Models.Venue> | null;
   tour:
-    | (Pick<Scalars<Models.Tour>, "id" | "name"> & {
-        gigs: (Pick<GigScalars, "id" | "title" | "date"> & { venue: VenueLabelRow | null })[];
-      })
+    | (Pick<Scalars<Models.Tour>, "id" | "name"> &
+        TravelDefaultsRow & {
+          gigs: (Pick<GigScalars, "id" | "title" | "date"> & { venue: VenueLabelRow | null })[];
+        })
     | null;
   contacts: (Scalars<Models.GigContact> & { contact: Scalars<Models.Contact> })[];
   cars: { car: Scalars<Models.Car> }[];
@@ -68,18 +70,19 @@ function toLineup(row: GigRow) {
 }
 
 export function toGigDetail(row: GigRow): GigDetail {
+  const tourTravel = row.tour ? toTravelDefaults(row.tour) : null;
   return gigDetailSchema.parse({
     id: row.id,
     basics: toBasics(row),
     venue: row.venue ? toVenue(row.venue) : null,
-    tourLeg: row.tour ? toTourLeg(row.tour, row.id) : null,
+    tourLeg: row.tour && tourTravel ? toTourLeg(row.tour, row.id, tourTravel) : null,
     timetable: toTimetable(row),
     lineup: toLineup(row),
     contacts: row.contacts
       .map((link) => toGigContact(link))
       .toSorted((a, b) => compareText(a.contact.name, b.contact.name)),
     deal: toGigDeal(row),
-    travel: toGigTravel(row),
+    travel: toGigTravel(row, tourTravel),
     tech: toGigTech(row),
     hospitality: toGigHospitality(row),
     accommodation: toGigAccommodation(row),

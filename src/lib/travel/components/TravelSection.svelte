@@ -56,6 +56,7 @@
     `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}`,
   );
   const customPrice = $derived(travel.petrolPrice !== null || travel.dieselPrice !== null);
+  const inherited = $derived(leg !== null && !travel.ownTravel);
 </script>
 
 <Section id="travel" title="Fahrt" icon={CarIcon} action="?/travel" bind:editing>
@@ -125,8 +126,17 @@
           >.
         </p>
       {/if}
+      {#if leg && inherited}
+        <p class="text-xs text-muted">
+          Autos, Personen und Spritpreis: Von Tour
+          <a
+            href={resolve("/tours/[id]", { id: leg.tour.id })}
+            class="text-accent underline underline-offset-2">{leg.tour.name}</a
+          > übernommen
+        </p>
+      {/if}
       <dl class="grid gap-x-6 gap-y-3 sm:grid-cols-4">
-        <TravelDefaultsFacts cars={travel.cars} {people} {prices} {customPrice} />
+        <TravelDefaultsFacts cars={travel.cars} {people} {prices} {customPrice} muted={inherited} />
         <Fact label="Fahrtkosten">
           <span class="font-semibold">{formatMoney(cost)}</span>
           {#if travel.tolls}<span class="text-xs text-muted">

@@ -33,8 +33,15 @@ describe("travelInputSchema", () => {
         dieselPrice: 1.69,
         tolls: null,
         carIds,
+        ownTravel: false,
       },
     });
+  });
+
+  test("parses whether the gig overrides its tour", () => {
+    const result = parseForm(travelInputSchema, formData({ ownTravel: "on" }));
+
+    expect(result).toMatchObject({ success: true, data: { ownTravel: true } });
   });
 
   test("rejects a fractional duration", () => {

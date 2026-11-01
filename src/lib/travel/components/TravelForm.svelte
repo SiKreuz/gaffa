@@ -9,6 +9,7 @@
   import { effectiveTravelSettings, travelCost, travelDefaultsDraft, tripOf } from "../travel";
   import type { TravelSettings } from "../travel";
   import type { GigTravel } from "../travel.types";
+  import TravelDefaultsFacts from "./TravelDefaultsFacts.svelte";
   import TravelDefaultsFields from "./TravelDefaultsFields.svelte";
 
   let {
@@ -33,8 +34,13 @@
     })),
   );
   let defaults = $state(untrack(() => travelDefaultsDraft(travel, settings)));
+  let ownTravel = $state(untrack(() => travel.ownTravel));
 
-  const selected = $derived(cars.filter((car) => defaults.carIds.includes(car.id)));
+  const tourTravel = $derived(ownTravel ? null : (leg?.travel ?? null));
+  const tourSettings = $derived(tourTravel && effectiveTravelSettings(tourTravel, settings));
+  const selected = $derived(
+    tourTravel ? tourTravel.cars : cars.filter((car) => defaults.carIds.includes(car.id)),
+  );
   const cost = $derived(
     travelCost(
       tripOf(
@@ -46,18 +52,55 @@
         leg,
       ),
       selected,
-      effectiveTravelSettings(
-        {
-          petrolPrice: parseNumber(defaults.petrolPrice),
-          dieselPrice: parseNumber(defaults.dieselPrice),
-        },
-        settings,
-      ).prices,
+      tourSettings?.prices ??
+        effectiveTravelSettings(
+          {
+            petrolPrice: parseNumber(defaults.petrolPrice),
+            dieselPrice: parseNumber(defaults.dieselPrice),
+          },
+          settings,
+        ).prices,
     ),
   );
 </script>
 
-<TravelDefaultsFields defaults={travel} {cars} {settings} {errors} bind:values={defaults} />
+{#if leg}
+  <input type="hidden" name="ownTravel" value={ownTravel ? "on" : ""} />
+{/if}
+
+{#if leg && tourTravel && tourSettings}
+  <div class="flex flex-col gap-3 rounded-xl border border-border p-4">
+    <div class="flex flex-wrap items-center gap-3">
+      <p class="flex-1 text-sm text-muted">
+        Autos, Personen und Spritpreis kommen von der Tour „{leg.tour.name}“.
+      </p>
+      <button type="button" class="btn h-9 btn-ghost px-3" onclick={() => (ownTravel = true)}>
+        Für diesen Gig anpassen
+      </button>
+    </div>
+    <dl class="grid gap-x-6 gap-y-3 sm:grid-cols-3">
+      <TravelDefaultsFacts
+        cars={tourTravel.cars}
+        people={tourSettings.people}
+        prices={tourSettings.prices}
+        customPrice={tourTravel.petrolPrice !== null || tourTravel.dieselPrice !== null}
+        muted
+      />
+    </dl>
+  </div>
+{:else}
+  {#if leg}
+    <div class="flex flex-wrap items-center gap-3">
+      <p class="flex-1 text-sm text-muted">
+        Eigene Autos, Personen und Spritpreise für diesen Gig.
+      </p>
+      <button type="button" class="btn h-9 btn-ghost px-3" onclick={() => (ownTravel = false)}>
+        Wieder von Tour übernehmen
+      </button>
+    </div>
+  {/if}
+  <TravelDefaultsFields defaults={travel} {cars} {settings} {errors} bind:values={defaults} />
+{/if}
 
 <div class="grid gap-4 sm:grid-cols-3">
   <Field

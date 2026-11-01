@@ -5,10 +5,13 @@
     label,
     children,
     wide = false,
-  }: { label: string; children: Snippet; wide?: boolean } = $props();
+    muted = false,
+  }: { label: string; children: Snippet; wide?: boolean; muted?: boolean } = $props();
 </script>
 
 <div class={[wide && "sm:col-span-2"]}>
   <dt class="text-xs text-muted">{label}</dt>
-  <dd class="mt-0.5 text-sm whitespace-pre-line">{@render children()}</dd>
+  <dd class={["mt-0.5 text-sm whitespace-pre-line", muted && "text-muted"]}>
+    {@render children()}
+  </dd>
 </div>

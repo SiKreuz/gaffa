@@ -96,7 +96,8 @@ export function withDetail(db: Reader) {
     .include("soundEngineer", (engineer) => engineer.select("id", "name", "phone", "email"))
     .include("tour", (tour) =>
       tour
-        .select("id", "name")
+        .select("id", "name", "people", "petrolPrice", "dieselPrice")
+        .include("cars", (link) => link.include("car"))
         .include("gigs", (stop) =>
           stop
             .select("id", "title", "date")
