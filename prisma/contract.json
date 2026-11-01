@@ -12,6 +12,14 @@
       "model": "Car",
       "namespace": "__unbound__"
     },
+    "checklist_items": {
+      "model": "ChecklistItem",
+      "namespace": "__unbound__"
+    },
+    "checklist_template_items": {
+      "model": "ChecklistTemplateItem",
+      "namespace": "__unbound__"
+    },
     "contacts": {
       "model": "Contact",
       "namespace": "__unbound__"
@@ -120,6 +128,51 @@
               {
                 "name": "support",
                 "value": "support"
+              }
+            ]
+          },
+          "ChecklistCheck": {
+            "codecId": "sqlite/text@1",
+            "members": [
+              {
+                "name": "deal",
+                "value": "deal"
+              },
+              {
+                "name": "houseContact",
+                "value": "houseContact"
+              },
+              {
+                "name": "soundEngineer",
+                "value": "soundEngineer"
+              },
+              {
+                "name": "times",
+                "value": "times"
+              },
+              {
+                "name": "setlist",
+                "value": "setlist"
+              },
+              {
+                "name": "accommodation",
+                "value": "accommodation"
+              },
+              {
+                "name": "travel",
+                "value": "travel"
+              },
+              {
+                "name": "invoice",
+                "value": "invoice"
+              },
+              {
+                "name": "rentPaid",
+                "value": "rentPaid"
+              },
+              {
+                "name": "gema",
+                "value": "gema"
               }
             ]
           },
@@ -489,6 +542,203 @@
               },
               "namespaceId": "__unbound__",
               "table": "cars"
+            }
+          },
+          "ChecklistItem": {
+            "fields": {
+              "check": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ChecklistCheck",
+                  "namespaceId": "__unbound__",
+                  "plane": "domain"
+                }
+              },
+              "doneAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "doneById": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "dueOffsetDays": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "gigId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "label": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "position": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "doneBy": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "doneById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "__unbound__"
+                }
+              },
+              "gig": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "gigId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Gig",
+                  "namespace": "__unbound__"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "check": {
+                  "column": "check_kind"
+                },
+                "doneAt": {
+                  "column": "done_at"
+                },
+                "doneById": {
+                  "column": "done_by_id"
+                },
+                "dueOffsetDays": {
+                  "column": "due_offset_days"
+                },
+                "gigId": {
+                  "column": "gig_id"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "label": {
+                  "column": "label"
+                },
+                "position": {
+                  "column": "position"
+                }
+              },
+              "namespaceId": "__unbound__",
+              "table": "checklist_items"
+            }
+          },
+          "ChecklistTemplateItem": {
+            "fields": {
+              "check": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ChecklistCheck",
+                  "namespaceId": "__unbound__",
+                  "plane": "domain"
+                }
+              },
+              "dueOffsetDays": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "label": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "position": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "check": {
+                  "column": "check_kind"
+                },
+                "dueOffsetDays": {
+                  "column": "due_offset_days"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "label": {
+                  "column": "label"
+                },
+                "position": {
+                  "column": "position"
+                }
+              },
+              "namespaceId": "__unbound__",
+              "table": "checklist_template_items"
             }
           },
           "Contact": {
@@ -985,6 +1235,21 @@
                 },
                 "to": {
                   "model": "GigCar",
+                  "namespace": "__unbound__"
+                }
+              },
+              "checklist": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "gigId"
+                  ]
+                },
+                "to": {
+                  "model": "ChecklistItem",
                   "namespace": "__unbound__"
                 }
               },
@@ -2218,6 +2483,21 @@
               }
             },
             "relations": {
+              "checklistItemsDone": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "doneById"
+                  ]
+                },
+                "to": {
+                  "model": "ChecklistItem",
+                  "namespace": "__unbound__"
+                }
+              },
               "sessions": {
                 "cardinality": "1:N",
                 "on": {
@@ -2555,6 +2835,165 @@
                   "codecId": "sqlite/integer@1",
                   "dataType": "sqlite/integer",
                   "nullable": true
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "checklist_items": {
+              "columns": {
+                "check_kind": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ChecklistCheck",
+                    "namespaceId": "__unbound__",
+                    "plane": "storage"
+                  }
+                },
+                "done_at": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "done_by_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "due_offset_days": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
+                },
+                "gig_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "label": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "position": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "checklist_items_gig_id_idx_f99649af"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "gig_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "checklist_items"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "gigs"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "checklist_items_done_by_id_idx_5d18767d"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "done_by_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "checklist_items"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "users"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "done_by_id"
+                  ],
+                  "name": "checklist_items_done_by_id_idx_5d18767d",
+                  "prefix": "checklist_items_done_by_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "gig_id"
+                  ],
+                  "name": "checklist_items_gig_id_idx_f99649af",
+                  "prefix": "checklist_items_gig_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "checklist_template_items": {
+              "columns": {
+                "check_kind": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ChecklistCheck",
+                    "namespaceId": "__unbound__",
+                    "plane": "storage"
+                  }
+                },
+                "due_offset_days": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "label": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "position": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": false
                 }
               },
               "foreignKeys": [],
@@ -4108,6 +4547,21 @@
                 "support"
               ]
             },
+            "ChecklistCheck": {
+              "kind": "valueSet",
+              "values": [
+                "deal",
+                "houseContact",
+                "soundEngineer",
+                "times",
+                "setlist",
+                "accommodation",
+                "travel",
+                "invoice",
+                "rentPaid",
+                "gema"
+              ]
+            },
             "DealType": {
               "kind": "valueSet",
               "values": [
@@ -4184,7 +4638,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "24f8a40bcde29fd6af81792c73bd2997f1fef413470bccea115111b429c93189"
+    "storageHash": "e080bc578daafb3f3c5a79aef0f45da21100f20b3fd4f9e214cb0cdb2b690f1c"
   },
   "capabilities": {
     "sql": {

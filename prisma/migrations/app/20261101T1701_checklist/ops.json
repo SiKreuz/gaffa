@@ -1,0 +1,231 @@
+[
+  {
+    "id": "table.checklist_items",
+    "label": "Create table checklist_items",
+    "summary": "Creates table checklist_items with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "checklist_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"checklist_items\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "checklist_items"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"checklist_items\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"checklist_items\"",
+        "sql": "CREATE TABLE \"checklist_items\" (\n  \"check_kind\" TEXT,\n  \"done_at\" TEXT,\n  \"done_by_id\" TEXT,\n  \"due_offset_days\" INTEGER,\n  \"gig_id\" TEXT NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"label\" TEXT NOT NULL,\n  \"position\" INTEGER NOT NULL,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"gig_id\") REFERENCES \"gigs\" (\"id\") ON DELETE CASCADE,\n  FOREIGN KEY (\"done_by_id\") REFERENCES \"users\" (\"id\") ON DELETE SET NULL\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"checklist_items\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "checklist_items"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"checklist_items\""
+        }
+      },
+      {
+        "description": "verify table \"checklist_items\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('checklist_items')) = 8 AND (SELECT COUNT(*) FROM pragma_table_info('checklist_items') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('check_kind', 'text', 0, 0), ('done_at', 'text', 0, 0), ('done_by_id', 'text', 0, 0), ('due_offset_days', 'integer', 0, 0), ('gig_id', 'text', 1, 0), ('id', 'text', 1, 1), ('label', 'text', 1, 0), ('position', 'integer', 1, 0))) = 8"
+      }
+    ]
+  },
+  {
+    "id": "table.checklist_template_items",
+    "label": "Create table checklist_template_items",
+    "summary": "Creates table checklist_template_items with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "checklist_template_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"checklist_template_items\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "checklist_template_items"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"checklist_template_items\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"checklist_template_items\"",
+        "sql": "CREATE TABLE \"checklist_template_items\" (\n  \"check_kind\" TEXT,\n  \"due_offset_days\" INTEGER,\n  \"id\" TEXT NOT NULL,\n  \"label\" TEXT NOT NULL,\n  \"position\" INTEGER NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"checklist_template_items\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "checklist_template_items"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"checklist_template_items\""
+        }
+      },
+      {
+        "description": "verify table \"checklist_template_items\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('checklist_template_items')) = 5 AND (SELECT COUNT(*) FROM pragma_table_info('checklist_template_items') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('check_kind', 'text', 0, 0), ('due_offset_days', 'integer', 0, 0), ('id', 'text', 1, 1), ('label', 'text', 1, 0), ('position', 'integer', 1, 0))) = 5"
+      }
+    ]
+  },
+  {
+    "id": "index.checklist_items.checklist_items_done_by_id_idx_5d18767d",
+    "label": "Create index checklist_items_done_by_id_idx_5d18767d on checklist_items",
+    "summary": "Creates index checklist_items_done_by_id_idx_5d18767d on checklist_items",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "checklist_items_done_by_id_idx_5d18767d",
+        "table": "checklist_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"checklist_items_done_by_id_idx_5d18767d\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "checklist_items_done_by_id_idx_5d18767d"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"checklist_items_done_by_id_idx_5d18767d\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"checklist_items_done_by_id_idx_5d18767d\"",
+        "sql": "CREATE INDEX \"checklist_items_done_by_id_idx_5d18767d\" ON \"checklist_items\" (\"done_by_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"checklist_items_done_by_id_idx_5d18767d\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "checklist_items_done_by_id_idx_5d18767d"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"checklist_items_done_by_id_idx_5d18767d\""
+        }
+      },
+      {
+        "description": "verify index \"checklist_items_done_by_id_idx_5d18767d\" on \"checklist_items\" covers (done_by_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('checklist_items') WHERE name = 'checklist_items_done_by_id_idx_5d18767d' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('checklist_items_done_by_id_idx_5d18767d')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('checklist_items_done_by_id_idx_5d18767d') WHERE (seqno, name) IN (VALUES (0, 'done_by_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.checklist_items.checklist_items_gig_id_idx_f99649af",
+    "label": "Create index checklist_items_gig_id_idx_f99649af on checklist_items",
+    "summary": "Creates index checklist_items_gig_id_idx_f99649af on checklist_items",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "checklist_items_gig_id_idx_f99649af",
+        "table": "checklist_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"checklist_items_gig_id_idx_f99649af\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "checklist_items_gig_id_idx_f99649af"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"checklist_items_gig_id_idx_f99649af\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"checklist_items_gig_id_idx_f99649af\"",
+        "sql": "CREATE INDEX \"checklist_items_gig_id_idx_f99649af\" ON \"checklist_items\" (\"gig_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"checklist_items_gig_id_idx_f99649af\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "checklist_items_gig_id_idx_f99649af"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"checklist_items_gig_id_idx_f99649af\""
+        }
+      },
+      {
+        "description": "verify index \"checklist_items_gig_id_idx_f99649af\" on \"checklist_items\" covers (gig_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('checklist_items') WHERE name = 'checklist_items_gig_id_idx_f99649af' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('checklist_items_gig_id_idx_f99649af')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('checklist_items_gig_id_idx_f99649af') WHERE (seqno, name) IN (VALUES (0, 'gig_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "seed-checklist-template",
+    "label": "Seed the default checklist template",
+    "summary": "Insert the default checklist template items",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "checklist_template_items"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Insert the default checklist template items",
+        "sql": "INSERT INTO \"checklist_template_items\" (\"id\", \"position\", \"label\", \"due_offset_days\", \"check_kind\") VALUES\n            ('019a3f00-0000-7000-8000-000000000000', 0, 'Konditionen klären', -84, 'deal'),\n            ('019a3f00-0000-7000-8000-000000000001', 1, 'Tontechnik festlegen', -28, 'soundEngineer'),\n            ('019a3f00-0000-7000-8000-000000000002', 2, 'Zeitplan festlegen', -28, 'times'),\n            ('019a3f00-0000-7000-8000-000000000003', 3, 'Übernachtung klären', -28, 'accommodation'),\n            ('019a3f00-0000-7000-8000-000000000004', 4, 'Anfahrt planen', -28, 'travel'),\n            ('019a3f00-0000-7000-8000-000000000005', 5, 'Haustechnik-Kontakt holen', -14, 'houseContact'),\n            ('019a3f00-0000-7000-8000-000000000006', 6, 'Setlist festlegen', -7, 'setlist'),\n            ('019a3f00-0000-7000-8000-000000000007', 7, 'Rechnung stellen', 1, 'invoice'),\n            ('019a3f00-0000-7000-8000-000000000008', 8, 'Saalmiete bezahlen', 7, 'rentPaid'),\n            ('019a3f00-0000-7000-8000-000000000009', 9, 'GEMA melden', 7, 'gema')"
+      }
+    ],
+    "postcheck": []
+  }
+]

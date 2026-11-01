@@ -1,6 +1,15 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
-  import { Car as CarIcon, Headphones, Plus, Settings, Trash2 } from "@lucide/svelte";
+  import { resolve } from "$app/paths";
+  import {
+    Car as CarIcon,
+    ChevronRight,
+    Headphones,
+    ListChecks,
+    Plus,
+    Settings,
+    Trash2,
+  } from "@lucide/svelte";
 
   import ConfirmButton from "#lib/components/ConfirmButton.svelte";
   import Field from "#lib/components/Field.svelte";
@@ -146,6 +155,20 @@
       </div>
     </SectionForm>
   </SectionCard>
+
+  {#if allowed("edit")}
+    <SectionCard
+      id="checklist"
+      title="Checkliste"
+      icon={ListChecks}
+      description="Aufgaben, die jeder neue Gig bekommt."
+    >
+      <a href={resolve("/settings/checklist")} class="btn self-start btn-ghost px-3">
+        Vorlage bearbeiten
+        <ChevronRight class="size-4" />
+      </a>
+    </SectionCard>
+  {/if}
 
   <SectionCard
     id="cars"

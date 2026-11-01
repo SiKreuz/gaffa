@@ -70,12 +70,43 @@ export const roles = {
   viewer: "Nur lesen",
 } as const;
 
+export const checklistChecks = {
+  deal: "Konditionen eingetragen",
+  soundEngineer: "Tontechnik eingetragen",
+  times: "Get-in und Show eingetragen",
+  accommodation: "Übernachtung ausgewählt",
+  travel: "Auto ausgewählt",
+  houseContact: "Kontakt mit Rolle „Technik“",
+  setlist: "Setlist hat Songs",
+  invoice: "Rechnung gestellt oder bezahlt",
+  rentPaid: "Rechnung bezahlt",
+  gema: "GEMA gemeldet",
+} as const;
+
+export const dueUnits = {
+  weeksBefore: "Wochen vorher",
+  daysBefore: "Tage vorher",
+  gigDay: "am Gig-Tag",
+  daysAfter: "Tage danach",
+  weeksAfter: "Wochen danach",
+  none: "ohne Termin",
+} as const;
+
+export const checklistPhases = {
+  preparation: "Vorbereitung",
+  gigWeek: "Gig-Woche",
+  after: "Nach dem Gig",
+} as const;
+
 export type GigStatus = keyof typeof gigStatuses;
 export type DealType = keyof typeof dealTypes;
 export type BacklineProvider = keyof typeof backlineProviders;
 export type TimetableKind = keyof typeof timetableKinds;
 export type FuelType = keyof typeof fuelTypes;
 export type Role = keyof typeof roles;
+export type ChecklistCheck = keyof typeof checklistChecks;
+export type DueUnit = keyof typeof dueUnits;
+export type ChecklistPhase = keyof typeof checklistPhases;
 
 export const keys = <T extends Record<string, string>>(labels: T) =>
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Object.keys loses the key type

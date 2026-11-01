@@ -20,7 +20,7 @@ export function isPublicPath(path: string): boolean {
 
 export function requiredAction(method: string, path: string): Action | null {
   if (path === "/users" || path.startsWith("/users/")) return "manageUsers";
-  if (path === "/gigs/new") return "edit";
+  if (path === "/gigs/new" || path === "/settings/checklist") return "edit";
   if (method === "GET" || method === "HEAD" || path === "/login" || path === "/calendar") {
     return null;
   }

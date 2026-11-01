@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-sqlite/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'24f8a40bcde29fd6af81792c73bd2997f1fef413470bccea115111b429c93189'>;
+  StorageHashBase<'e080bc578daafb3f3c5a79aef0f45da21100f20b3fd4f9e214cb0cdb2b690f1c'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -148,6 +148,58 @@ type FieldTypeOverrides = {
           readonly input: 'petrol' | 'diesel';
         };
       };
+      readonly ChecklistItem: {
+        readonly check: {
+          readonly output:
+            | 'deal'
+            | 'houseContact'
+            | 'soundEngineer'
+            | 'times'
+            | 'setlist'
+            | 'accommodation'
+            | 'travel'
+            | 'invoice'
+            | 'rentPaid'
+            | 'gema';
+          readonly input:
+            | 'deal'
+            | 'houseContact'
+            | 'soundEngineer'
+            | 'times'
+            | 'setlist'
+            | 'accommodation'
+            | 'travel'
+            | 'invoice'
+            | 'rentPaid'
+            | 'gema';
+        };
+      };
+      readonly ChecklistTemplateItem: {
+        readonly check: {
+          readonly output:
+            | 'deal'
+            | 'houseContact'
+            | 'soundEngineer'
+            | 'times'
+            | 'setlist'
+            | 'accommodation'
+            | 'travel'
+            | 'invoice'
+            | 'rentPaid'
+            | 'gema';
+          readonly input:
+            | 'deal'
+            | 'houseContact'
+            | 'soundEngineer'
+            | 'times'
+            | 'setlist'
+            | 'accommodation'
+            | 'travel'
+            | 'invoice'
+            | 'rentPaid'
+            | 'gema';
+        };
+      };
       readonly Gig: {
         readonly accommodationType: {
           readonly output: 'none' | 'hotel' | 'guesthouse' | 'private' | 'promoter';
@@ -235,6 +287,58 @@ type ColumnTypeOverrides = {
     };
     readonly cars: {
       readonly fuel: { readonly output: 'petrol' | 'diesel'; readonly input: 'petrol' | 'diesel' };
+    };
+    readonly checklist_items: {
+      readonly check_kind: {
+        readonly output:
+          | 'deal'
+          | 'houseContact'
+          | 'soundEngineer'
+          | 'times'
+          | 'setlist'
+          | 'accommodation'
+          | 'travel'
+          | 'invoice'
+          | 'rentPaid'
+          | 'gema';
+        readonly input:
+          | 'deal'
+          | 'houseContact'
+          | 'soundEngineer'
+          | 'times'
+          | 'setlist'
+          | 'accommodation'
+          | 'travel'
+          | 'invoice'
+          | 'rentPaid'
+          | 'gema';
+      };
+    };
+    readonly checklist_template_items: {
+      readonly check_kind: {
+        readonly output:
+          | 'deal'
+          | 'houseContact'
+          | 'soundEngineer'
+          | 'times'
+          | 'setlist'
+          | 'accommodation'
+          | 'travel'
+          | 'invoice'
+          | 'rentPaid'
+          | 'gema';
+        readonly input:
+          | 'deal'
+          | 'houseContact'
+          | 'soundEngineer'
+          | 'times'
+          | 'setlist'
+          | 'accommodation'
+          | 'travel'
+          | 'invoice'
+          | 'rentPaid'
+          | 'gema';
+      };
     };
     readonly gigs: {
       readonly accommodation_type: {
@@ -330,6 +434,27 @@ export namespace Models {
     gigs: GigCar[];
     readonly [RelationKeys]?: 'gigs';
   };
+  export type ChecklistItem = {
+    check: FieldOutputTypes['__unbound__']['ChecklistItem']['check'];
+    doneAt: FieldOutputTypes['__unbound__']['ChecklistItem']['doneAt'];
+    doneById: FieldOutputTypes['__unbound__']['ChecklistItem']['doneById'];
+    dueOffsetDays: FieldOutputTypes['__unbound__']['ChecklistItem']['dueOffsetDays'];
+    gigId: FieldOutputTypes['__unbound__']['ChecklistItem']['gigId'];
+    id: FieldOutputTypes['__unbound__']['ChecklistItem']['id'];
+    label: FieldOutputTypes['__unbound__']['ChecklistItem']['label'];
+    position: FieldOutputTypes['__unbound__']['ChecklistItem']['position'];
+    doneBy: User | null;
+    gig: Gig;
+    readonly [RelationKeys]?: 'doneBy' | 'gig';
+  };
+  export type ChecklistTemplateItem = {
+    check: FieldOutputTypes['__unbound__']['ChecklistTemplateItem']['check'];
+    dueOffsetDays: FieldOutputTypes['__unbound__']['ChecklistTemplateItem']['dueOffsetDays'];
+    id: FieldOutputTypes['__unbound__']['ChecklistTemplateItem']['id'];
+    label: FieldOutputTypes['__unbound__']['ChecklistTemplateItem']['label'];
+    position: FieldOutputTypes['__unbound__']['ChecklistTemplateItem']['position'];
+    readonly [RelationKeys]?: never;
+  };
   export type Contact = {
     company: FieldOutputTypes['__unbound__']['Contact']['company'];
     createdAt: FieldOutputTypes['__unbound__']['Contact']['createdAt'];
@@ -392,6 +517,7 @@ export namespace Models {
     venueId: FieldOutputTypes['__unbound__']['Gig']['venueId'];
     backline: BacklineItem[];
     cars: GigCar[];
+    checklist: ChecklistItem[];
     contacts: GigContact[];
     presaleLinks: PresaleLink[];
     setlist: SetlistEntry[];
@@ -403,6 +529,7 @@ export namespace Models {
     readonly [RelationKeys]?:
       | 'backline'
       | 'cars'
+      | 'checklist'
       | 'contacts'
       | 'presaleLinks'
       | 'setlist'
@@ -522,8 +649,9 @@ export namespace Models {
     name: FieldOutputTypes['__unbound__']['User']['name'];
     role: FieldOutputTypes['__unbound__']['User']['role'];
     subject: FieldOutputTypes['__unbound__']['User']['subject'];
+    checklistItemsDone: ChecklistItem[];
     sessions: Session[];
-    readonly [RelationKeys]?: 'sessions';
+    readonly [RelationKeys]?: 'checklistItemsDone' | 'sessions';
   };
   export type Venue = {
     address: FieldOutputTypes['__unbound__']['Venue']['address'];
@@ -546,6 +674,8 @@ export namespace Models {
 export declare const models: {
   BacklineItem: Models.BacklineItem;
   Car: Models.Car;
+  ChecklistItem: Models.ChecklistItem;
+  ChecklistTemplateItem: Models.ChecklistTemplateItem;
   Contact: Models.Contact;
   Gig: Models.Gig;
   GigCar: Models.GigCar;
@@ -694,6 +824,138 @@ type ContractBase = Omit<
                   readonly dataType: 'sqlite/integer';
                   readonly codecId: 'sqlite/integer@1';
                   readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
+            readonly checklist_items: {
+              columns: {
+                readonly check_kind: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly done_at: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly done_by_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly due_offset_days: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly gig_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly label: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly position: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'checklist_items_done_by_id_idx_5d18767d';
+                  readonly prefix: 'checklist_items_done_by_id_idx';
+                  readonly columns: readonly ['done_by_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'checklist_items_gig_id_idx_f99649af';
+                  readonly prefix: 'checklist_items_gig_id_idx';
+                  readonly columns: readonly ['gig_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'checklist_items';
+                    readonly columns: readonly ['gig_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'gigs';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'checklist_items';
+                    readonly columns: readonly ['done_by_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly checklist_template_items: {
+              columns: {
+                readonly check_kind: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly due_offset_days: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly label: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly position: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
                   readonly many: false;
                 };
               };
@@ -2095,6 +2357,21 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['unclear', 'venue', 'band', 'support'];
             };
+            readonly ChecklistCheck: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'deal',
+                'houseContact',
+                'soundEngineer',
+                'times',
+                'setlist',
+                'accommodation',
+                'travel',
+                'invoice',
+                'rentPaid',
+                'gema',
+              ];
+            };
             readonly DealType: {
               readonly kind: 'valueSet';
               readonly values: readonly [
@@ -2165,6 +2442,14 @@ type ContractBase = Omit<
       readonly model: 'BacklineItem';
     };
     readonly cars: { readonly namespace: '__unbound__' & NamespaceId; readonly model: 'Car' };
+    readonly checklist_items: {
+      readonly namespace: '__unbound__' & NamespaceId;
+      readonly model: 'ChecklistItem';
+    };
+    readonly checklist_template_items: {
+      readonly namespace: '__unbound__' & NamespaceId;
+      readonly model: 'ChecklistTemplateItem';
+    };
     readonly contacts: {
       readonly namespace: '__unbound__' & NamespaceId;
       readonly model: 'Contact';
@@ -2319,6 +2604,118 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly name: { readonly column: 'name' };
                 readonly seats: { readonly column: 'seats' };
+              };
+            };
+          };
+          readonly ChecklistItem: {
+            readonly fields: {
+              readonly check: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly doneAt: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
+              readonly doneById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly dueOffsetDays: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+              readonly gigId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly label: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly position: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+            };
+            readonly relations: {
+              readonly doneBy: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'User';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['doneById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly gig: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'Gig';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['gigId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'checklist_items';
+              readonly namespaceId: '__unbound__';
+              readonly fields: {
+                readonly check: { readonly column: 'check_kind' };
+                readonly doneAt: { readonly column: 'done_at' };
+                readonly doneById: { readonly column: 'done_by_id' };
+                readonly dueOffsetDays: { readonly column: 'due_offset_days' };
+                readonly gigId: { readonly column: 'gig_id' };
+                readonly id: { readonly column: 'id' };
+                readonly label: { readonly column: 'label' };
+                readonly position: { readonly column: 'position' };
+              };
+            };
+          };
+          readonly ChecklistTemplateItem: {
+            readonly fields: {
+              readonly check: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly dueOffsetDays: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly label: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly position: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'checklist_template_items';
+              readonly namespaceId: '__unbound__';
+              readonly fields: {
+                readonly check: { readonly column: 'check_kind' };
+                readonly dueOffsetDays: { readonly column: 'due_offset_days' };
+                readonly id: { readonly column: 'id' };
+                readonly label: { readonly column: 'label' };
+                readonly position: { readonly column: 'position' };
               };
             };
           };
@@ -2591,6 +2988,17 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: '__unbound__' & NamespaceId;
                   readonly model: 'GigCar';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['gigId'];
+                };
+              };
+              readonly checklist: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'ChecklistItem';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -3339,6 +3747,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly checklistItemsDone: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'ChecklistItem';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['doneById'];
+                };
+              };
               readonly sessions: {
                 readonly to: {
                   readonly namespace: '__unbound__' & NamespaceId;
@@ -3471,6 +3890,21 @@ type ContractBase = Omit<
               { readonly name: 'support'; readonly value: 'support' },
             ];
           };
+          readonly ChecklistCheck: {
+            readonly codecId: 'sqlite/text@1';
+            readonly members: readonly [
+              { readonly name: 'deal'; readonly value: 'deal' },
+              { readonly name: 'houseContact'; readonly value: 'houseContact' },
+              { readonly name: 'soundEngineer'; readonly value: 'soundEngineer' },
+              { readonly name: 'times'; readonly value: 'times' },
+              { readonly name: 'setlist'; readonly value: 'setlist' },
+              { readonly name: 'accommodation'; readonly value: 'accommodation' },
+              { readonly name: 'travel'; readonly value: 'travel' },
+              { readonly name: 'invoice'; readonly value: 'invoice' },
+              { readonly name: 'rentPaid'; readonly value: 'rentPaid' },
+              { readonly name: 'gema'; readonly value: 'gema' },
+            ];
+          };
           readonly DealType: {
             readonly codecId: 'sqlite/text@1';
             readonly members: readonly [
@@ -3556,6 +3990,18 @@ type ContractBase = Omit<
             { readonly name: 'venue'; readonly value: 'venue' },
             { readonly name: 'band'; readonly value: 'band' },
             { readonly name: 'support'; readonly value: 'support' },
+          ];
+          readonly ChecklistCheck: readonly [
+            { readonly name: 'deal'; readonly value: 'deal' },
+            { readonly name: 'houseContact'; readonly value: 'houseContact' },
+            { readonly name: 'soundEngineer'; readonly value: 'soundEngineer' },
+            { readonly name: 'times'; readonly value: 'times' },
+            { readonly name: 'setlist'; readonly value: 'setlist' },
+            { readonly name: 'accommodation'; readonly value: 'accommodation' },
+            { readonly name: 'travel'; readonly value: 'travel' },
+            { readonly name: 'invoice'; readonly value: 'invoice' },
+            { readonly name: 'rentPaid'; readonly value: 'rentPaid' },
+            { readonly name: 'gema'; readonly value: 'gema' },
           ];
           readonly DealType: readonly [
             { readonly name: 'fixedFee'; readonly value: 'fixedFee' },

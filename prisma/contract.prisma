@@ -74,6 +74,20 @@ enum FuelType {
   diesel = "diesel"
 }
 
+enum ChecklistCheck {
+  @@type("sqlite/text@1")
+  deal          = "deal"
+  houseContact  = "houseContact"
+  soundEngineer = "soundEngineer"
+  times         = "times"
+  setlist       = "setlist"
+  accommodation = "accommodation"
+  travel        = "travel"
+  invoice       = "invoice"
+  rentPaid      = "rentPaid"
+  gema          = "gema"
+}
+
 enum Role {
   @@type("sqlite/text@1")
   admin  = "admin"
@@ -227,6 +241,7 @@ model Gig {
   backline           BacklineItem[]
   presaleLinks       PresaleLink[]
   setlist            SetlistEntry[]
+  checklist          ChecklistItem[]
 
   @@index([venueId])
   @@index([tourId])
@@ -337,6 +352,7 @@ model User {
   lastLoginAt DateTime  @default(now()) @map("last_login_at")
   calendarToken String? @unique @map("calendar_token")
   sessions    Session[]
+  checklistItemsDone ChecklistItem[]
 
   @@map("users")
 }
@@ -349,4 +365,31 @@ model Session {
 
   @@index([userId])
   @@map("sessions")
+}
+
+model ChecklistTemplateItem {
+  id            String          @id
+  position      Int
+  label         String
+  dueOffsetDays Int?            @map("due_offset_days")
+  check         ChecklistCheck? @map("check_kind")
+
+  @@map("checklist_template_items")
+}
+
+model ChecklistItem {
+  id            String          @id
+  gigId         String          @map("gig_id")
+  gig           Gig             @relation(fields: [gigId], references: [id], onDelete: Cascade)
+  position      Int
+  label         String
+  dueOffsetDays Int?            @map("due_offset_days")
+  check         ChecklistCheck? @map("check_kind")
+  doneAt        DateTime?       @map("done_at")
+  doneById      String?         @map("done_by_id")
+  doneBy        User?           @relation(fields: [doneById], references: [id], onDelete: SetNull)
+
+  @@index([gigId])
+  @@index([doneById])
+  @@map("checklist_items")
 }
