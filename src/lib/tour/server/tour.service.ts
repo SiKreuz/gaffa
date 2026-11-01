@@ -1,6 +1,8 @@
 import { newId, transaction } from "#lib/server/db.js";
-import type { Db, Reader } from "#lib/server/db.js";
+import type { Db, Reader, Tx } from "#lib/server/db.js";
 import { compareText } from "#lib/sort.js";
+import { setGigTravel } from "#lib/travel/server/travel.service.js";
+import type { TravelValues } from "#lib/travel/travel.js";
 
 import type { TourInput, TourTravelInput } from "../tour.schema";
 import type { TourDetail, TourSummary } from "../tour.types";
@@ -18,22 +20,40 @@ export function updateTour(db: Db, id: string, input: TourInput): Promise<boolea
   return transaction(db, async (tx) => (await tx.orm.Tour.where({ id }).update(input)) !== null);
 }
 
-export function updateTourTravel(
-  db: Db,
+export async function readTourTravel(tx: Tx, tourId: string): Promise<TravelValues | undefined> {
+  const tour = await tx.orm.Tour.where({ id: tourId })
+    .select("people", "petrolPrice", "dieselPrice")
+    .include("cars", (link) => link.select("carId"))
+    .first();
+  if (!tour) return;
+  const { cars, ...values } = tour;
+  return { ...values, carIds: cars.map((link) => link.carId) };
+}
+
+export async function setTourTravel(
+  tx: Tx,
   tourId: string,
   { carIds, ...travel }: TourTravelInput,
 ): Promise<boolean> {
-  return transaction(db, async (tx) => {
-    const tour = await tx.orm.Tour.where({ id: tourId }).update(travel);
-    if (tour === null) return false;
-    await tx.orm.TourCar.where({ tourId }).deleteAll();
-    await tx.orm.TourCar.createAndCount([...new Set(carIds)].map((carId) => ({ tourId, carId })));
-    return true;
-  });
+  if ((await tx.orm.Tour.where({ id: tourId }).update(travel)) === null) return false;
+  await tx.orm.TourCar.where({ tourId }).deleteAll();
+  await tx.orm.TourCar.createAndCount([...new Set(carIds)].map((carId) => ({ tourId, carId })));
+  return true;
+}
+
+export function updateTourTravel(db: Db, tourId: string, input: TourTravelInput): Promise<boolean> {
+  return transaction(db, (tx) => setTourTravel(tx, tourId, input));
 }
 
 export async function deleteTour(db: Db, id: string): Promise<void> {
-  await transaction(db, (tx) => tx.orm.Tour.where({ id }).delete());
+  await transaction(db, async (tx) => {
+    const travel = await readTourTravel(tx, id);
+    if (travel) {
+      const stops = await tx.orm.Gig.where({ tourId: id, ownTravel: 0 }).select("id").all();
+      await Promise.all(stops.map((stop) => setGigTravel(tx, stop.id, travel, false)));
+    }
+    await tx.orm.Tour.where({ id }).delete();
+  });
 }
 
 function byStart(a: TourSummary, b: TourSummary): number {

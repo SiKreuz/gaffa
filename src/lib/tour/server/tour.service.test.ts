@@ -183,6 +183,27 @@ describe("tour travel", () => {
   });
 });
 
+describe("deleting a tour", () => {
+  test("keeps the tour's travel on the gigs that followed it", async ({ db, insertGig }) => {
+    const tour = await createTour(db, buildTourInput());
+    const carId = await createCar(db, buildCarInput());
+    const travel = buildTourTravelInput({ carIds: [carId] });
+    await updateTourTravel(db, tour, travel);
+    const { id, ...basics } = await insertGig();
+    await updateBasics(db, id, buildGigBasicsInput({ ...basics, tourId: tour }));
+
+    await deleteTour(db, tour);
+    const gig = await getGig(db, id);
+
+    expect(gig?.travel).toMatchObject({
+      people: travel.people,
+      petrolPrice: travel.petrolPrice,
+      dieselPrice: travel.dieselPrice,
+      cars: [{ id: carId }],
+    });
+  });
+});
+
 describe("tours with unknown ids", () => {
   test("reports whether the tour exists", async ({ db }) => {
     const id = await createTour(db, buildTourInput());

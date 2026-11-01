@@ -14,6 +14,7 @@ import type {
 import type { GigDetail } from "../gig.types";
 import { toSupportActRows, toTimetableRows } from "./gig.mapper";
 import { toGigDetail } from "./gigDetail.mapper";
+import { changeTour } from "./gigTour.service";
 
 export type NewGig = Pick<GigBasicsInput, "title" | "date" | "status" | "venueId">;
 
@@ -38,7 +39,13 @@ export async function hasGig(tx: Tx, id: string): Promise<boolean> {
 }
 
 export function updateBasics(db: Db, id: string, input: GigBasicsInput): Promise<boolean> {
-  return transaction(db, async (tx) => (await tx.orm.Gig.where({ id }).update(input)) !== null);
+  return transaction(db, async (tx) => {
+    const before = await tx.orm.Gig.where({ id }).select("tourId", "ownTravel").first();
+    if (!before) return false;
+    if (before.tourId !== input.tourId) await changeTour(tx, id, before, input.tourId);
+    await tx.orm.Gig.where({ id }).update(input);
+    return true;
+  });
 }
 
 export function updateTimetable(

@@ -91,3 +91,37 @@ export function inheritTravel(own: GigTravel, tour: TravelDefaults | null): GigT
     cars: tour.cars,
   };
 }
+
+export type TravelValues = {
+  people: number | null;
+  petrolPrice: number | null;
+  dieselPrice: number | null;
+  carIds: string[];
+};
+
+export const noTravel: TravelValues = {
+  people: null,
+  petrolPrice: null,
+  dieselPrice: null,
+  carIds: [],
+};
+
+export function hasTravel(values: TravelValues): boolean {
+  return (
+    values.people !== null ||
+    values.petrolPrice !== null ||
+    values.dieselPrice !== null ||
+    values.carIds.length > 0
+  );
+}
+
+export function sameTravel(a: TravelValues, b: TravelValues): boolean {
+  const carIds = new Set(a.carIds);
+  return (
+    a.people === b.people &&
+    a.petrolPrice === b.petrolPrice &&
+    a.dieselPrice === b.dieselPrice &&
+    carIds.size === new Set(b.carIds).size &&
+    b.carIds.every((id) => carIds.has(id))
+  );
+}
