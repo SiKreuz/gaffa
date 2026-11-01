@@ -1,6 +1,6 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
-  import { ChevronRight, LogOut, SlidersHorizontal, UserCog } from "@lucide/svelte";
+  import { ChevronRight, LogOut, Rss, SlidersHorizontal, UserCog } from "@lucide/svelte";
 
   import ThemeToggle from "#lib/components/ThemeToggle.svelte";
   import { roles } from "#lib/labels.js";
@@ -9,6 +9,7 @@
 
   let { data } = $props();
 
+  const subscription = { href: resolve("/calendar"), label: "Kalender-Abo", icon: Rss };
   const settings = { href: resolve("/settings"), label: "Einstellungen", icon: SlidersHorizontal };
   const admin = { href: resolve("/users"), label: "Benutzer", icon: UserCog };
 </script>
@@ -43,7 +44,7 @@
 
   <nav aria-label="Weitere Seiten" class="card px-3">
     <ul class="divide-y divide-border">
-      {#each allowed("manageUsers") ? [settings, admin] : [settings] as link (link.href)}
+      {#each allowed("manageUsers") ? [subscription, settings, admin] : [subscription, settings] as link (link.href)}
         {@const Icon = link.icon}
         <li>
           <a href={link.href} class="flex min-h-13 items-center gap-3 px-1 font-medium">

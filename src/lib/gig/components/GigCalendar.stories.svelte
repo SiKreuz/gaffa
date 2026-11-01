@@ -53,6 +53,10 @@
       "href",
       "/?status=confirmed&view=calendar",
     );
+    await expect(canvas.getByRole("link", { name: "Abonnieren" })).toHaveAttribute(
+      "href",
+      "/calendar",
+    );
   }}
 />
 
@@ -64,7 +68,7 @@
     await page.viewport(1280, 900);
     await expect(canvas.getByRole("heading", { name: "Oktober 2026" })).toBeVisible();
     await expect(canvas.getAllByRole("columnheader")).toHaveLength(7);
-    await expect(canvas.getAllByRole("link")).toHaveLength(3);
+    await expect(canvas.getAllByRole("link")).toHaveLength(4);
     await expect(canvas.getByRole("cell", { current: "date" })).toHaveTextContent("28");
   }}
 />

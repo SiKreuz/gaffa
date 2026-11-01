@@ -1,7 +1,7 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
-  import { ChevronLeft, ChevronRight } from "@lucide/svelte";
+  import { ChevronLeft, ChevronRight, Rss } from "@lucide/svelte";
 
   import StatusDot from "#lib/components/StatusDot.svelte";
   import { formatLongDate, formatMonth } from "#lib/format.js";
@@ -43,6 +43,9 @@
     </a>
     <a href={monthQuery(shiftMonth(month, 1))} class="btn-icon" aria-label="Nächster Monat">
       <ChevronRight class="size-4" aria-hidden="true" />
+    </a>
+    <a href={resolve("/calendar")} class="ml-2 btn hidden h-9 btn-ghost px-3 sm:inline-flex">
+      <Rss class="size-4" aria-hidden="true" /> Abonnieren
     </a>
   </div>
 
@@ -173,4 +176,8 @@
       <p class="px-2 py-2 text-sm text-muted">Keine Gigs an diesem Tag.</p>
     {/each}
   </section>
+
+  <a href={resolve("/calendar")} class="btn btn-ghost sm:hidden">
+    <Rss class="size-4" aria-hidden="true" /> Im eigenen Kalender abonnieren
+  </a>
 </section>

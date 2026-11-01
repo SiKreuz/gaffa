@@ -11,7 +11,25 @@ import {
   initialDay,
   monthGrid,
   shiftMonth,
+  webcalUrl,
 } from "./calendar";
+
+describe("webcalUrl", () => {
+  test.for([
+    {
+      feed: "https://gigs.example.org/calendar/abc.ics",
+      expected: "webcal://gigs.example.org/calendar/abc.ics",
+    },
+    {
+      feed: "http://localhost:5173/calendar/abc.ics",
+      expected: "webcal://localhost:5173/calendar/abc.ics",
+    },
+  ])("turns $feed into a webcal link", ({ feed, expected }) => {
+    const url = webcalUrl(feed);
+
+    expect(url).toBe(expected);
+  });
+});
 
 describe("calendarMonth", () => {
   test.for([

@@ -40,6 +40,10 @@ export function gigsByDate<T extends { date: string }>(gigs: readonly T[]): Map<
   return Map.groupBy(gigs, (gig) => gig.date);
 }
 
+export function webcalUrl(feedUrl: string): string {
+  return feedUrl.replace(/^https?:/u, "webcal:");
+}
+
 type LabelledGig = { title: string; venue: { name: string } | null };
 
 export function gigLabel(gig: LabelledGig): string {
