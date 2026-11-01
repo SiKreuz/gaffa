@@ -12,9 +12,17 @@ export function can(role: Role | undefined, action: Action): boolean {
   return role !== undefined && allowed[role].includes(action);
 }
 
+const publicPaths = new Set(["/login", "/auth/callback", "/healthz"]);
+
+export function isPublicPath(path: string): boolean {
+  return publicPaths.has(path) || /^\/calendar\/[^/]+$/u.test(path);
+}
+
 export function requiredAction(method: string, path: string): Action | null {
   if (path === "/users" || path.startsWith("/users/")) return "manageUsers";
   if (path === "/gigs/new") return "edit";
-  if (method === "GET" || method === "HEAD" || path === "/login") return null;
+  if (method === "GET" || method === "HEAD" || path === "/login" || path === "/calendar") {
+    return null;
+  }
   return "edit";
 }

@@ -53,6 +53,20 @@ export const timetableEntrySchema = z.object({
 
 export type TimetableEntry = z.output<typeof timetableEntrySchema>;
 
+export const gigCalendarEventSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  date: z.string(),
+  status: z.enum(keys(gigStatuses)),
+  tour: z.object({ name: z.string(), position: z.number(), count: z.number() }).nullable(),
+  venue: z.object({ name: z.string(), address: z.string(), city: z.string() }).nullable(),
+  timetable: z.array(
+    timetableEntrySchema.pick({ kind: true, start: true, end: true, label: true }),
+  ),
+});
+
+export type GigCalendarEvent = z.output<typeof gigCalendarEventSchema>;
+
 export const supportActSchema = z.object({
   id: z.string(),
   name: z.string(),

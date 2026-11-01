@@ -2164,6 +2164,13 @@
                   "kind": "scalar"
                 }
               },
+              "calendarToken": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -2241,6 +2248,9 @@
               "fields": {
                 "active": {
                   "column": "active"
+                },
+                "calendarToken": {
+                  "column": "calendar_token"
                 },
                 "createdAt": {
                   "column": "created_at"
@@ -3913,6 +3923,11 @@
                   },
                   "nullable": false
                 },
+                "calendar_token": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
                 "created_at": {
                   "codecId": "sqlite/datetime@1",
                   "dataType": "sqlite/datetime",
@@ -3986,6 +4001,11 @@
                 {
                   "columns": [
                     "subject"
+                  ]
+                },
+                {
+                  "columns": [
+                    "calendar_token"
                   ]
                 }
               ]
@@ -4187,7 +4207,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "30e11bd7cac3c5efa0c672ecc69e9121f9de1191fc4dccc15082615bbb2f8560"
+    "storageHash": "0e06a9cbaaba41f8c74286f822a3b39efadece7095ebfb8284d6d4aecc521b63"
   },
   "capabilities": {
     "sql": {

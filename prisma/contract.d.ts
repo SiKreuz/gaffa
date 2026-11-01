@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-sqlite/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'30e11bd7cac3c5efa0c672ecc69e9121f9de1191fc4dccc15082615bbb2f8560'>;
+  StorageHashBase<'0e06a9cbaaba41f8c74286f822a3b39efadece7095ebfb8284d6d4aecc521b63'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -515,6 +515,7 @@ export namespace Models {
   };
   export type User = {
     active: FieldOutputTypes['__unbound__']['User']['active'];
+    calendarToken: FieldOutputTypes['__unbound__']['User']['calendarToken'];
     createdAt: FieldOutputTypes['__unbound__']['User']['createdAt'];
     email: FieldOutputTypes['__unbound__']['User']['email'];
     id: FieldOutputTypes['__unbound__']['User']['id'];
@@ -1923,6 +1924,12 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly calendar_token: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly created_at: {
                   readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
@@ -1981,7 +1988,10 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['subject'] }];
+              uniques: readonly [
+                { readonly columns: readonly ['subject'] },
+                { readonly columns: readonly ['calendar_token'] },
+              ];
               indexes: readonly [];
               foreignKeys: readonly [];
             };
@@ -3315,6 +3325,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
               };
+              readonly calendarToken: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
@@ -3362,6 +3376,7 @@ type ContractBase = Omit<
               readonly namespaceId: '__unbound__';
               readonly fields: {
                 readonly active: { readonly column: 'active' };
+                readonly calendarToken: { readonly column: 'calendar_token' };
                 readonly createdAt: { readonly column: 'created_at' };
                 readonly email: { readonly column: 'email' };
                 readonly id: { readonly column: 'id' };

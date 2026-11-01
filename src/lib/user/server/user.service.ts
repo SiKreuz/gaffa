@@ -1,4 +1,4 @@
-import { newId, transaction } from "#lib/server/db.js";
+import { newId, newToken, transaction } from "#lib/server/db.js";
 import type { Db, Reader } from "#lib/server/db.js";
 import { byName } from "#lib/sort.js";
 
@@ -46,6 +46,25 @@ export async function getUser(db: Reader, id: string): Promise<User | undefined>
 export async function listUsers(db: Reader): Promise<User[]> {
   const users = await db.orm.User.select(...fields).all();
   return users.map((user) => toUser(user)).toSorted(byName);
+}
+
+export async function getCalendarToken(db: Reader, id: string): Promise<string | undefined> {
+  const user = await db.orm.User.where({ id }).select("calendarToken").first();
+  return user?.calendarToken ?? undefined;
+}
+
+export function rotateCalendarToken(db: Db, id: string): Promise<boolean> {
+  return transaction(
+    db,
+    async (tx) => (await tx.orm.User.where({ id }).update({ calendarToken: newToken() })) !== null,
+  );
+}
+
+export async function findCalendarUser(db: Reader, token: string): Promise<User | undefined> {
+  const user = await db.orm.User.where({ calendarToken: token, active: 1 })
+    .select(...fields)
+    .first();
+  return user ? toUser(user) : undefined;
 }
 
 function refuseSelf(actorId: string, id: string) {

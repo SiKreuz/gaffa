@@ -135,4 +135,4 @@ export const actions: Actions = {
 - List sections post one JSON hidden field, which a `jsonList(...)` field in the input schema parses.
 - Redirects and internal links use `resolve()` from `$app/paths` (`redirect(303, resolve("/gigs/[id]", { id }))`), never a hand-built path. Append a query string to the resolved path: `` `${resolve("/login")}?fehler` ``.
 - Validate query params with a schema too: `z.enum(keys(gigStatuses)).safeParse(url.searchParams.get("status"))`, never `as`.
-- Mutations are form actions with `use:enhance`. `+server.ts` is only for `/healthz` and `/auth/callback`. Remote functions stay off until they leave `experimental`.
+- Mutations are form actions with `use:enhance`. `+server.ts` is only for `/healthz`, `/auth/callback` and the iCal feed `/calendar/[token].ics`. Remote functions stay off until they leave `experimental`.

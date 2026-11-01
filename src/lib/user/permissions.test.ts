@@ -1,6 +1,21 @@
 import { describe, expect, test } from "vitest";
 
-import { can, requiredAction } from "./permissions";
+import { can, isPublicPath, requiredAction } from "./permissions";
+
+describe("isPublicPath", () => {
+  test.for([
+    ["/login", true],
+    ["/auth/callback", true],
+    ["/healthz", true],
+    ["/calendar/abc.ics", true],
+    ["/calendar", false],
+    ["/calendar/", false],
+    ["/", false],
+    ["/gigs/123", false],
+  ] as const)("%s is public: %s", ([path, expected]) => {
+    expect(isPublicPath(path)).toBe(expected);
+  });
+});
 
 describe("can", () => {
   test.for([
@@ -27,6 +42,8 @@ describe("requiredAction", () => {
     ["POST", "/users", "manageUsers"],
     ["GET", "/usersdefiniert", null],
     ["GET", "/gigs/new", "edit"],
+    ["POST", "/calendar", null],
+    ["POST", "/calendar/other", "edit"],
   ] as const)("%s %s needs %s", ([method, path, expected]) => {
     expect(requiredAction(method, path)).toBe(expected);
   });

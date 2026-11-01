@@ -30,6 +30,10 @@ export function newId(): string {
   return Bun.randomUUIDv7();
 }
 
+export function newToken(): string {
+  return Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("base64url");
+}
+
 export function positioned<Parent extends object, R extends object>(
   parent: Parent,
   rows: readonly R[],

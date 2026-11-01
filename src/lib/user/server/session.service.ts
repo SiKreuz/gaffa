@@ -1,4 +1,4 @@
-import { transaction } from "#lib/server/db.js";
+import { newToken, transaction } from "#lib/server/db.js";
 import type { Db } from "#lib/server/db.js";
 
 import type { Auth } from "../user.types";
@@ -11,7 +11,7 @@ function hashToken(token: string) {
 }
 
 export function createSession(db: Db, userId: string, now = new Date()) {
-  const token = Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("base64url");
+  const token = newToken();
   const expiresAt = new Date(now.getTime() + lifetime);
   const id = hashToken(token);
   return transaction(db, async (tx) => {
