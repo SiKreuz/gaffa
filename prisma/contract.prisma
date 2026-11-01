@@ -88,6 +88,12 @@ enum ChecklistCheck {
   gema          = "gema"
 }
 
+enum RsvpAnswer {
+  @@type("sqlite/text@1")
+  yes = "yes"
+  no  = "no"
+}
+
 enum Role {
   @@type("sqlite/text@1")
   admin  = "admin"
@@ -257,6 +263,7 @@ model Gig {
   presaleLinks       PresaleLink[]
   setlist            SetlistEntry[]
   checklist          ChecklistItem[]
+  rsvps              GigRsvp[]
 
   @@index([venueId])
   @@index([tourId])
@@ -368,6 +375,7 @@ model User {
   calendarToken String? @unique @map("calendar_token")
   sessions    Session[]
   checklistItemsDone ChecklistItem[]
+  rsvps       GigRsvp[]
 
   @@map("users")
 }
@@ -407,4 +415,17 @@ model ChecklistItem {
   @@index([gigId])
   @@index([doneById])
   @@map("checklist_items")
+}
+
+model GigRsvp {
+  gigId      String     @map("gig_id")
+  gig        Gig        @relation(fields: [gigId], references: [id], onDelete: Cascade)
+  userId     String     @map("user_id")
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  answer     RsvpAnswer
+  answeredAt DateTime   @default(now()) @map("answered_at")
+
+  @@id([gigId, userId])
+  @@index([userId])
+  @@map("gig_rsvps")
 }

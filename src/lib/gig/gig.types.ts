@@ -7,7 +7,7 @@ import {
   gigAccommodationSchema,
   gigHospitalitySchema,
 } from "#lib/hospitality/hospitality.types.js";
-import { gigStatuses, gigTypes, keys, timetableKinds } from "#lib/labels.js";
+import { gigStatuses, gigTypes, keys, rsvpAnswers, timetableKinds } from "#lib/labels.js";
 import { gigTechSchema } from "#lib/tech/tech.types.js";
 import { tourLegSchema } from "#lib/tour/tour.types.js";
 import { gigTravelSchema } from "#lib/travel/travel.types.js";
@@ -80,6 +80,11 @@ export const supportActSchema = z.object({
 
 export type SupportAct = z.output<typeof supportActSchema>;
 
+const gigRsvpSchema = z.object({
+  userId: z.string(),
+  answer: z.enum(keys(rsvpAnswers)),
+});
+
 export const gigDetailSchema = z.object({
   id: z.string(),
   basics: gigBasicsSchema,
@@ -93,6 +98,7 @@ export const gigDetailSchema = z.object({
   tech: gigTechSchema,
   hospitality: gigHospitalitySchema,
   accommodation: gigAccommodationSchema,
+  rsvps: z.array(gigRsvpSchema),
 });
 
 export type GigDetail = z.output<typeof gigDetailSchema>;

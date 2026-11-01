@@ -9,6 +9,7 @@ import { toggleChecklistItemAction } from "#lib/checklist/server/toggleAction.js
 import { listContacts } from "#lib/contact/server/contact.service.js";
 import { failure, postedId } from "#lib/forms.js";
 import { deleteGig, getGig, unlinkContact } from "#lib/gig/server/gig.service.js";
+import { rsvpAction } from "#lib/gig/server/rsvpAction.js";
 import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
 import { getSettings } from "#lib/settings/server/settings.service.js";
@@ -60,6 +61,7 @@ export const actions: Actions = {
     if (!result.ok) return fail(400, failure(result.message, "travel"));
     return { section: "travel", success: true as const };
   },
+  rsvp: rsvpAction,
   toggleChecklistItem: toggleChecklistItemAction,
   applyChecklistTemplate: async ({ params }) => {
     if (!(await applyChecklistTemplate(getDb(), params.id))) error(404, "Gig nicht gefunden");

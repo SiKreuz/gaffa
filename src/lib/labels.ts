@@ -70,6 +70,11 @@ export const roles = {
   viewer: "Nur lesen",
 } as const;
 
+export const rsvpAnswers = {
+  yes: "Zusage",
+  no: "Absage",
+} as const;
+
 export const checklistChecks = {
   deal: "Konditionen eingetragen",
   soundEngineer: "Tontechnik eingetragen",

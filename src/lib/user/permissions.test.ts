@@ -46,6 +46,15 @@ describe("requiredAction", () => {
     ["POST", "/calendar/other", "edit"],
     ["GET", "/settings/checklist", "edit"],
   ] as const)("%s %s needs %s", ([method, path, expected]) => {
-    expect(requiredAction(method, path)).toBe(expected);
+    expect(requiredAction(method, path, "")).toBe(expected);
+  });
+
+  test.for([
+    ["/gigs/123", "?/rsvp", null],
+    ["/gigs/123", "?/deal", "edit"],
+    ["/gigs/123/setlist", "?/rsvp", "edit"],
+    ["/settings", "?/rsvp", "edit"],
+  ] as const)("a post to %s%s needs %s", ([path, search, expected]) => {
+    expect(requiredAction("POST", path, search)).toBe(expected);
   });
 });

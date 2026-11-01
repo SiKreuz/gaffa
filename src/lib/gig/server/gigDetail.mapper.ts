@@ -33,6 +33,9 @@ type GigRow = GigScalars & {
   backline: Scalars<Models.BacklineItem>[];
   presaleLinks: Scalars<Models.PresaleLink>[];
   soundEngineer: Pick<Scalars<Models.SoundEngineer>, "id" | "name" | "phone" | "email"> | null;
+  rsvps: (Pick<Scalars<Models.GigRsvp>, "userId" | "answer"> & {
+    user: Pick<Scalars<Models.User>, "active"> | null;
+  })[];
 };
 
 function toBasics(row: GigRow) {
@@ -69,6 +72,12 @@ function toLineup(row: GigRow) {
   }));
 }
 
+function toRsvps(row: GigRow) {
+  return row.rsvps
+    .filter((rsvp) => rsvp.user?.active === 1)
+    .map((rsvp) => ({ userId: rsvp.userId, answer: rsvp.answer }));
+}
+
 export function toGigDetail(row: GigRow): GigDetail {
   const tourTravel = row.tour ? toTravelDefaults(row.tour) : null;
   return gigDetailSchema.parse({
@@ -86,5 +95,6 @@ export function toGigDetail(row: GigRow): GigDetail {
     tech: toGigTech(row),
     hospitality: toGigHospitality(row),
     accommodation: toGigAccommodation(row),
+    rsvps: toRsvps(row),
   });
 }

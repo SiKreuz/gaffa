@@ -89,6 +89,7 @@ describe("gig service", () => {
         accommodationPaid: false,
         accommodationNotes: "",
       },
+      rsvps: [],
     });
   });
 

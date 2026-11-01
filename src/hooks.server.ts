@@ -26,7 +26,7 @@ export const handle: Handle = async ({ event, resolve }) => {
       event.request.method === "GET" ? event.url.pathname + event.url.search : event.url.pathname;
     redirect(303, `${resolveRoute("/login")}?redirectTo=${encodeURIComponent(target)}`);
   }
-  const action = requiredAction(event.request.method, event.url.pathname);
+  const action = requiredAction(event.request.method, event.url.pathname, event.url.search);
   if (action && !can(auth?.user.role, action)) {
     return new Response("Keine Berechtigung", { status: 403 });
   }

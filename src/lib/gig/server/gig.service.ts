@@ -101,6 +101,9 @@ export function withDetail(db: Reader) {
     .include("backline")
     .include("presaleLinks")
     .include("soundEngineer", (engineer) => engineer.select("id", "name", "phone", "email"))
+    .include("rsvps", (rsvp) =>
+      rsvp.select("userId", "answer").include("user", (user) => user.select("active")),
+    )
     .include("tour", (tour) =>
       tour
         .select("id", "name", "people", "petrolPrice", "dieselPrice")

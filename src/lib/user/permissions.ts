@@ -18,11 +18,14 @@ export function isPublicPath(path: string): boolean {
   return publicPaths.has(path) || /^\/calendar\/[^/]+$/u.test(path);
 }
 
-export function requiredAction(method: string, path: string): Action | null {
+const isRsvp = (path: string, search: string) =>
+  /^\/gigs\/[^/]+$/u.test(path) && path !== "/gigs/new" && search === "?/rsvp";
+
+export function requiredAction(method: string, path: string, search: string): Action | null {
   if (path === "/users" || path.startsWith("/users/")) return "manageUsers";
   if (path === "/gigs/new" || path === "/settings/checklist") return "edit";
   if (method === "GET" || method === "HEAD" || path === "/login" || path === "/calendar") {
     return null;
   }
-  return "edit";
+  return isRsvp(path, search) ? null : "edit";
 }

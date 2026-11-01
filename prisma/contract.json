@@ -32,6 +32,10 @@
       "model": "GigContact",
       "namespace": "__unbound__"
     },
+    "gig_rsvps": {
+      "model": "GigRsvp",
+      "namespace": "__unbound__"
+    },
     "gigs": {
       "model": "Gig",
       "namespace": "__unbound__"
@@ -307,6 +311,19 @@
               {
                 "name": "viewer",
                 "value": "viewer"
+              }
+            ]
+          },
+          "RsvpAnswer": {
+            "codecId": "sqlite/text@1",
+            "members": [
+              {
+                "name": "yes",
+                "value": "yes"
+              },
+              {
+                "name": "no",
+                "value": "no"
               }
             ]
           },
@@ -1295,6 +1312,21 @@
                   "namespace": "__unbound__"
                 }
               },
+              "rsvps": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "gigId"
+                  ]
+                },
+                "to": {
+                  "model": "GigRsvp",
+                  "namespace": "__unbound__"
+                }
+              },
               "setlist": {
                 "cardinality": "1:N",
                 "on": {
@@ -1673,6 +1705,96 @@
               },
               "namespaceId": "__unbound__",
               "table": "gig_contacts"
+            }
+          },
+          "GigRsvp": {
+            "fields": {
+              "answer": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "RsvpAnswer",
+                  "namespaceId": "__unbound__",
+                  "plane": "domain"
+                }
+              },
+              "answeredAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "gigId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "gig": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "gigId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Gig",
+                  "namespace": "__unbound__"
+                }
+              },
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "__unbound__"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "answer": {
+                  "column": "answer"
+                },
+                "answeredAt": {
+                  "column": "answered_at"
+                },
+                "gigId": {
+                  "column": "gig_id"
+                },
+                "userId": {
+                  "column": "user_id"
+                }
+              },
+              "namespaceId": "__unbound__",
+              "table": "gig_rsvps"
             }
           },
           "PresaleLink": {
@@ -2616,6 +2738,21 @@
                   "namespace": "__unbound__"
                 }
               },
+              "rsvps": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "GigRsvp",
+                  "namespace": "__unbound__"
+                }
+              },
               "sessions": {
                 "cardinality": "1:N",
                 "on": {
@@ -3357,6 +3494,107 @@
                 "columns": [
                   "gig_id",
                   "contact_id"
+                ]
+              },
+              "uniques": []
+            },
+            "gig_rsvps": {
+              "columns": {
+                "answer": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "RsvpAnswer",
+                    "namespaceId": "__unbound__",
+                    "plane": "storage"
+                  }
+                },
+                "answered_at": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "gig_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "user_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "gig_rsvps_gig_id_idx_f99649af"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "gig_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "gig_rsvps"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "gigs"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "gig_rsvps_user_id_idx_6c952402"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "user_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "gig_rsvps"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "users"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "gig_id"
+                  ],
+                  "name": "gig_rsvps_gig_id_idx_f99649af",
+                  "prefix": "gig_rsvps_gig_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "user_id"
+                  ],
+                  "name": "gig_rsvps_user_id_idx_6c952402",
+                  "prefix": "gig_rsvps_user_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "gig_id",
+                  "user_id"
                 ]
               },
               "uniques": []
@@ -4822,6 +5060,13 @@
                 "viewer"
               ]
             },
+            "RsvpAnswer": {
+              "kind": "valueSet",
+              "values": [
+                "yes",
+                "no"
+              ]
+            },
             "TimetableKind": {
               "kind": "valueSet",
               "values": [
@@ -4843,7 +5088,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "98a6c20c4011cf79c7b6f2c4e7edcea03a86ba37ed9685ad7639d07c78c150bf"
+    "storageHash": "4a2dcb1b2716c3ddf746f42e9e78dc96a4be897d2a241d55ac60ba5e877bef7a"
   },
   "capabilities": {
     "sql": {

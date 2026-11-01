@@ -250,6 +250,7 @@ export const buildGigDetail = (overrides: Partial<GigDetail> = {}): GigDetail =>
     tech: buildGigTech(),
     hospitality: buildGigHospitality(),
     accommodation: buildGigAccommodation(),
+    rsvps: [],
     ...overrides,
   });
 
