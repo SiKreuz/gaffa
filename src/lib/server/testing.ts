@@ -67,7 +67,6 @@ export const buildVenueInput = (overrides: Partial<VenueInput> = {}): VenueInput
 
 export const buildContactInput = (overrides: Partial<ContactInput> = {}): ContactInput => ({
   name: faker.person.fullName(),
-  company: faker.company.name(),
   phone: faker.phone.number(),
   email: faker.internet.email(),
   notes: "",
@@ -230,10 +229,20 @@ export const test = base
     const input = buildVenueInput(overrides);
     return { id: await createVenue(db, input), ...input };
   })
-  .extend("insertContact", ({ db }) => async (overrides: Partial<ContactInput> = {}) => {
-    const input = buildContactInput(overrides);
-    return { id: await createContact(db, input), ...input };
-  })
+  .extend(
+    "insertContact",
+    ({ db }) =>
+      async ({
+        venueId: givenVenueId,
+        ...overrides
+      }: Partial<ContactInput> & { venueId?: string } = {}) => {
+        const venueId = givenVenueId ?? (await createVenue(db, buildVenueInput()));
+        const input = buildContactInput(overrides);
+        const id = await createContact(db, venueId, input);
+        if (id === undefined) throw new Error("insertContact needs an existing venue");
+        return { id, venueId, ...input };
+      },
+  )
   .extend("insertGig", ({ db }) => async (overrides: Partial<NewGig> = {}) => {
     const { title, date, status, venueId } = buildGigBasicsInput(overrides);
     const input = { title, date, status, venueId };

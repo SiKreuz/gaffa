@@ -9,15 +9,9 @@ import { failure, invalid, parseForm } from "#lib/forms.js";
 import {
   gigBasicsInputSchema,
   lineupInputSchema,
-  linkContactInputSchema,
   timetableInputSchema,
 } from "#lib/gig/gig.schema.js";
-import {
-  linkContact,
-  updateBasics,
-  updateLineup,
-  updateTimetable,
-} from "#lib/gig/server/gig.service.js";
+import { updateBasics, updateLineup, updateTimetable } from "#lib/gig/server/gig.service.js";
 import {
   accommodationInputSchema,
   hospitalityInputSchema,
@@ -81,11 +75,5 @@ export const sectionActions = {
   ),
   addChecklistItem: section("checklist", checklistItemInputSchema, (id, data) =>
     addChecklistItem(getDb(), id, data),
-  ),
-  linkContact: section(
-    "contacts",
-    linkContactInputSchema,
-    (id, data) => linkContact(getDb(), id, data),
-    "Gig oder Kontakt nicht gefunden",
   ),
 };

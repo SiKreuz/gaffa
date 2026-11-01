@@ -40,7 +40,10 @@
   <div class="min-w-0 flex-1 text-sm">
     <div class="flex flex-wrap items-center gap-2">
       <a
-        href={resolve("/contacts/[id]", { id: link.contact.id })}
+        href={resolve("/venues/[id]/contacts/[contactId]", {
+          id: link.contact.venueId,
+          contactId: link.contact.id,
+        })}
         class="font-medium hover:text-accent">{link.contact.name}</a
       >
       {#each link.roles as role (role)}<span class="chip">{role}</span>{/each}
@@ -114,7 +117,10 @@
         <div class="flex flex-col gap-2 rounded-lg border border-border p-3">
           <div class="flex items-center gap-3">
             <a
-              href={resolve("/contacts/[id]", { id: link.contact.id })}
+              href={resolve("/venues/[id]/contacts/[contactId]", {
+                id: link.contact.venueId,
+                contactId: link.contact.id,
+              })}
               class="min-w-0 flex-1 text-sm font-medium hover:text-accent">{link.contact.name}</a
             >
             <form method="POST" action="?/unlinkContact" use:enhance>
@@ -140,35 +146,39 @@
           </form>
         </div>
       {/each}
-      <form
-        method="POST"
-        action="?/linkContact"
-        use:enhance
-        class="flex flex-col gap-2 sm:flex-row"
-      >
-        <select name="contactId" bind:value={pickedId} class="input sm:flex-1" aria-label="Kontakt">
-          <option value="">Kontakt wählen …</option>
-          {#each contacts.filter((contact) => !linkedIds.has(contact.id)) as contact (contact.id)}
-            <option value={contact.id}
-              >{contact.name}{contact.company ? ` (${contact.company})` : ""}</option
-            >
-          {/each}
-        </select>
-        {#key linked.length}<div class="sm:flex-1"><RolesInput roles={pickedRoles} /></div>{/key}
-        <button type="submit" class="btn btn-ghost"><Plus class="size-4" /> Verknüpfen</button>
-      </form>
-      {#if errors.contactId}<span class="text-sm text-danger">{errors.contactId}</span>{/if}
-      <p class="text-xs text-muted">
-        Neuer Kontakt? <a
-          href={resolve("/contacts")}
-          class="text-accent underline underline-offset-2">Im Adressbuch anlegen</a
+      {#if venue}
+        <form
+          method="POST"
+          action="?/linkContact"
+          use:enhance
+          class="flex flex-col gap-2 sm:flex-row"
         >
-        {#if venue}
-          · <a
+          <select
+            name="contactId"
+            bind:value={pickedId}
+            class="input sm:flex-1"
+            aria-label="Kontakt"
+          >
+            <option value="">Kontakt wählen …</option>
+            {#each contacts.filter((contact) => !linkedIds.has(contact.id)) as contact (contact.id)}
+              <option value={contact.id}>{contact.name}</option>
+            {/each}
+          </select>
+          {#key linked.length}<div class="sm:flex-1"><RolesInput roles={pickedRoles} /></div>{/key}
+          <button type="submit" class="btn btn-ghost"><Plus class="size-4" /> Verknüpfen</button>
+        </form>
+        {#if errors.contactId}<span class="text-sm text-danger">{errors.contactId}</span>{/if}
+        <p class="text-xs text-muted">
+          Neuer Kontakt? <a
             href={resolve("/venues/[id]", { id: venue.id })}
-            class="text-accent underline underline-offset-2">Venue bearbeiten</a
-          >{/if}
-      </p>
+            class="text-accent underline underline-offset-2">Bei der Venue anlegen</a
+          >
+        </p>
+      {:else}
+        <p class="text-sm text-muted">
+          Wähle zuerst eine Venue, dann kannst du ihre Kontakte verknüpfen.
+        </p>
+      {/if}
     </div>
   {/snippet}
 </Section>

@@ -185,14 +185,16 @@ model Venue {
   lon       Float?
   createdAt DateTime @default(now()) @map("created_at")
   gigs      Gig[]
+  contacts  Contact[]
 
   @@map("venues")
 }
 
 model Contact {
   id        String       @id
+  venueId   String       @map("venue_id")
+  venue     Venue        @relation(fields: [venueId], references: [id], onDelete: Cascade)
   name      String
-  company   String       @default("")
   phone     String       @default("")
   email     String       @default("")
   notes     String       @default("")
@@ -200,6 +202,7 @@ model Contact {
   createdAt DateTime     @default(now()) @map("created_at")
   gigs      GigContact[]
 
+  @@index([venueId])
   @@map("contacts")
 }
 

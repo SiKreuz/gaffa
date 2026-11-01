@@ -10,14 +10,14 @@ import {
 import type { Contact, ContactSummary, GigContact } from "../contact.types";
 
 type ContactRow = Scalars<Models.Contact>;
-type ContactSummaryRow = Pick<ContactRow, "id" | "name" | "company" | "phone" | "email" | "roles">;
+type ContactSummaryRow = Pick<ContactRow, "id" | "venueId" | "name" | "phone" | "email" | "roles">;
 type GigContactRow = Scalars<Models.GigContact> & { contact: ContactRow };
 
 export function toContactSummary(row: ContactSummaryRow): ContactSummary {
   return contactSummarySchema.parse({
     id: row.id,
+    venueId: row.venueId,
     name: row.name,
-    company: row.company,
     phone: row.phone,
     email: row.email,
     roles: toRoles(row.roles),
@@ -39,7 +39,7 @@ function toRoles(column: string): string[] {
   return rolesSchema.parse(JSON.parse(column));
 }
 
-function toRolesColumn(roles: string[]): string {
+export function toRolesColumn(roles: string[]): string {
   return JSON.stringify(roles);
 }
 

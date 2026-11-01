@@ -16,9 +16,9 @@
 <div class="mx-auto flex max-w-3xl flex-col gap-6">
   <div>
     <a
-      href={resolve("/contacts")}
+      href={resolve("/venues/[id]", { id: data.venue.id })}
       class="mb-3 inline-flex items-center gap-1 text-sm text-muted hover:text-text"
-      ><ArrowLeft class="size-4" /> Alle Kontakte</a
+      ><ArrowLeft class="size-4" /> {data.venue.name}</a
     >
     <h1 class="text-2xl font-semibold tracking-tight">{data.contact.name}</h1>
   </div>

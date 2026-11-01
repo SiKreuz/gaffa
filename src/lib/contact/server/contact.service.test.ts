@@ -2,8 +2,15 @@ import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
 import { buildContactInput, test } from "#lib/server/testing.js";
+import { deleteVenue } from "#lib/venue/server/venue.service.js";
 
-import { deleteContact, getContact, listContacts, updateContact } from "./contact.service";
+import {
+  createContact,
+  deleteContact,
+  getContact,
+  listContacts,
+  updateContact,
+} from "./contact.service";
 
 describe("contacts", () => {
   test("returns a contact as a DTO", async ({ db, insertContact }) => {
@@ -15,13 +22,13 @@ describe("contacts", () => {
   });
 
   test("updates a contact", async ({ db, insertContact }) => {
-    const { id } = await insertContact();
+    const { id, venueId } = await insertContact();
     const input = buildContactInput();
 
     await updateContact(db, id, input);
     const contact = await getContact(db, id);
 
-    expect(contact).toStrictEqual({ id, ...input });
+    expect(contact).toStrictEqual({ id, venueId, ...input });
   });
 
   test("deletes a contact", async ({ db, insertContact }) => {
@@ -39,28 +46,49 @@ describe("contacts", () => {
     expect(contact).toBeUndefined();
   });
 
-  test("lists contacts by name as summaries", async ({ db, insertContact }) => {
-    const zoe = await insertContact({ name: "zoe" });
-    const anna = await insertContact({ name: "Anna" });
+  test("lists the contacts of a venue by name as summaries", async ({
+    db,
+    insertVenue,
+    insertContact,
+  }) => {
+    const venue = await insertVenue();
+    const zoe = await insertContact({ name: "zoe", venueId: venue.id });
+    const anna = await insertContact({ name: "Anna", venueId: venue.id });
+    await insertContact();
 
-    const contacts = await listContacts(db);
+    const contacts = await listContacts(db, venue.id);
 
     expect(contacts).toStrictEqual(
-      [anna, zoe].map(({ id, name, company, phone, email, roles }) => ({
+      [anna, zoe].map(({ id, venueId, name, phone, email, roles }) => ({
         id,
+        venueId,
         name,
-        company,
         phone,
         email,
         roles,
       })),
     );
   });
+
+  test("creates no contact for an unknown venue", async ({ db }) => {
+    const id = await createContact(db, faker.string.uuid(), buildContactInput());
+
+    expect(id).toBeUndefined();
+  });
+
+  test("deletes the contacts together with their venue", async ({ db, insertContact }) => {
+    const { id, venueId } = await insertContact();
+
+    await deleteVenue(db, venueId);
+    const contact = await getContact(db, id);
+
+    expect(contact).toBeUndefined();
+  });
 });
 
 describe("contacts with unknown ids", () => {
   test("reports whether the contact exists", async ({ db, insertContact }) => {
-    const { id, ...input } = await insertContact();
+    const { id, venueId: _venueId, ...input } = await insertContact();
     const unknown = faker.string.uuid();
 
     const found = [await updateContact(db, id, input), await updateContact(db, unknown, input)];

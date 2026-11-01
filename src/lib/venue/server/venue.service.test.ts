@@ -30,7 +30,30 @@ describe("venues", () => {
 
     const venue = await getVenue(db, id);
 
-    expect(venue).toStrictEqual({ id, ...input, gigs: [] });
+    expect(venue).toStrictEqual({ id, ...input, gigs: [], contacts: [] });
+  });
+
+  test("returns the venue's contacts by name as summaries", async ({
+    db,
+    insertVenue,
+    insertContact,
+  }) => {
+    const { id } = await insertVenue();
+    const zoe = await insertContact({ name: "zoe", venueId: id });
+    const anna = await insertContact({ name: "Anna", venueId: id });
+
+    const venue = await getVenue(db, id);
+
+    expect(venue?.contacts).toStrictEqual(
+      [anna, zoe].map(({ id: contactId, venueId, name, phone, email, roles }) => ({
+        id: contactId,
+        venueId,
+        name,
+        phone,
+        email,
+        roles,
+      })),
+    );
   });
 
   test("returns undefined for an unknown venue", async ({ db }) => {
@@ -62,6 +85,7 @@ describe("venues", () => {
       stage: "",
       notes: "",
       gigs: [],
+      contacts: [],
     });
   });
 

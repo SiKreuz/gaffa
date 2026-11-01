@@ -10,7 +10,6 @@
     Route,
     SlidersHorizontal,
     UserCog,
-    Users,
   } from "@lucide/svelte";
 
   import { roles } from "#lib/labels.js";
@@ -26,10 +25,7 @@
     { href: resolve("/"), label: "Gigs", icon: CalendarDays, match: ["/", "/gigs"], gigs: true },
     { href: resolve("/tours"), label: "Touren", icon: Route, match: ["/tours"], gigs: false },
     { href: resolve("/songs"), label: "Songs", icon: Music, match: ["/songs"], gigs: false },
-  ];
-  const addressBook = [
-    { href: resolve("/venues"), label: "Venues", icon: Building2, match: ["/venues"] },
-    { href: resolve("/contacts"), label: "Kontakte", icon: Users, match: ["/contacts"] },
+    { href: resolve("/venues"), label: "Venues", icon: Building2, match: ["/venues"], gigs: false },
   ];
   const settings = [
     {
@@ -89,12 +85,6 @@
 
   <nav aria-label="Hauptnavigation" class="flex flex-1 flex-col gap-6">
     {@render links(main)}
-    <div class="flex flex-col gap-1.5">
-      <span class="px-3 text-[0.7rem] font-semibold tracking-wider text-side-muted uppercase">
-        Adressbuch
-      </span>
-      {@render links(addressBook)}
-    </div>
     <div class="mt-auto">
       {@render links(allowed("manageUsers") ? [...settings, ...admin] : settings)}
     </div>

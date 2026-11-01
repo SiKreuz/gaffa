@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { contactSummarySchema } from "#lib/contact/contact.types.js";
 import { gigStatuses, keys } from "#lib/labels.js";
 
 export const venueSchema = z.object({
@@ -34,6 +35,7 @@ const venueGigSchema = z.object({
 
 export const venueDetailSchema = venueSchema.extend({
   gigs: z.array(venueGigSchema),
+  contacts: z.array(contactSummarySchema),
 });
 
 export type VenueDetail = z.output<typeof venueDetailSchema>;

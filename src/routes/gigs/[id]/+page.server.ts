@@ -7,8 +7,8 @@ import {
 } from "#lib/checklist/server/gigChecklist.service.js";
 import { toggleChecklistItemAction } from "#lib/checklist/server/toggleAction.js";
 import { listContacts } from "#lib/contact/server/contact.service.js";
-import { postedId } from "#lib/forms.js";
-import { deleteGig, getGig, unlinkContact } from "#lib/gig/server/gig.service.js";
+import { deleteGig, getGig } from "#lib/gig/server/gig.service.js";
+import { linkContactAction, unlinkContactAction } from "#lib/gig/server/gigContactActions.js";
 import { rsvpAction } from "#lib/gig/server/rsvpAction.js";
 import { getDb } from "#lib/server/context.js";
 import { getSettings } from "#lib/settings/server/settings.service.js";
@@ -40,7 +40,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
     checklist,
   ] = await Promise.all([
     listVenues(db),
-    listContacts(db),
+    gig.venue ? listContacts(db, gig.venue.id) : [],
     listCars(db),
     getSettings(db),
     listTours(db),
@@ -73,11 +73,8 @@ export const actions: Actions = {
     if (!(await applyChecklistTemplate(getDb(), params.id))) error(404, "Gig nicht gefunden");
     return { section: "checklist", success: true as const };
   },
-  unlinkContact: async ({ params, request }) => {
-    const contactId = postedId(await request.formData(), "contactId");
-    await unlinkContact(getDb(), params.id, contactId);
-    return { section: "contacts", success: true as const };
-  },
+  linkContact: linkContactAction,
+  unlinkContact: unlinkContactAction,
   delete: async ({ params }) => {
     await deleteGig(getDb(), params.id);
     redirect(303, resolve("/"));

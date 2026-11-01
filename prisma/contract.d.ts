@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-sqlite/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'77751c5fae2a463680a9af99711755654e887eb4d1b72cca7e28b6b08266447d'>;
+  StorageHashBase<'eb3a06e0394e64839efd93e720f0a9cff444572dc2184cb9b1d2bacd72b401b2'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -463,7 +463,6 @@ export namespace Models {
     readonly [RelationKeys]?: never;
   };
   export type Contact = {
-    company: FieldOutputTypes['__unbound__']['Contact']['company'];
     createdAt: FieldOutputTypes['__unbound__']['Contact']['createdAt'];
     email: FieldOutputTypes['__unbound__']['Contact']['email'];
     id: FieldOutputTypes['__unbound__']['Contact']['id'];
@@ -471,8 +470,10 @@ export namespace Models {
     notes: FieldOutputTypes['__unbound__']['Contact']['notes'];
     phone: FieldOutputTypes['__unbound__']['Contact']['phone'];
     roles: FieldOutputTypes['__unbound__']['Contact']['roles'];
+    venueId: FieldOutputTypes['__unbound__']['Contact']['venueId'];
     gigs: GigContact[];
-    readonly [RelationKeys]?: 'gigs';
+    venue: Venue;
+    readonly [RelationKeys]?: 'gigs' | 'venue';
   };
   export type Gig = {
     accommodationAddress: FieldOutputTypes['__unbound__']['Gig']['accommodationAddress'];
@@ -693,8 +694,9 @@ export namespace Models {
     notes: FieldOutputTypes['__unbound__']['Venue']['notes'];
     stage: FieldOutputTypes['__unbound__']['Venue']['stage'];
     website: FieldOutputTypes['__unbound__']['Venue']['website'];
+    contacts: Contact[];
     gigs: Gig[];
-    readonly [RelationKeys]?: 'gigs';
+    readonly [RelationKeys]?: 'contacts' | 'gigs';
   };
 }
 
@@ -995,16 +997,6 @@ type ContractBase = Omit<
             };
             readonly contacts: {
               columns: {
-                readonly company: {
-                  readonly dataType: 'sqlite/text';
-                  readonly codecId: 'sqlite/text@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/text@1', ''>;
-                  };
-                  readonly many: false;
-                };
                 readonly created_at: {
                   readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
@@ -1064,11 +1056,37 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly venue_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'contacts_venue_id_idx_7506cf3f';
+                  readonly prefix: 'contacts_venue_id_idx';
+                  readonly columns: readonly ['venue_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'contacts';
+                    readonly columns: readonly ['venue_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'venues';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly gig_cars: {
               columns: {
@@ -2898,10 +2916,6 @@ type ContractBase = Omit<
           };
           readonly Contact: {
             readonly fields: {
-              readonly company: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
-              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
@@ -2930,6 +2944,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly venueId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
             };
             readonly relations: {
               readonly gigs: {
@@ -2943,12 +2961,23 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['contactId'];
                 };
               };
+              readonly venue: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'Venue';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['venueId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'contacts';
               readonly namespaceId: '__unbound__';
               readonly fields: {
-                readonly company: { readonly column: 'company' };
                 readonly createdAt: { readonly column: 'created_at' };
                 readonly email: { readonly column: 'email' };
                 readonly id: { readonly column: 'id' };
@@ -2956,6 +2985,7 @@ type ContractBase = Omit<
                 readonly notes: { readonly column: 'notes' };
                 readonly phone: { readonly column: 'phone' };
                 readonly roles: { readonly column: 'roles' };
+                readonly venueId: { readonly column: 'venue_id' };
               };
             };
           };
@@ -4150,6 +4180,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly contacts: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'Contact';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['venueId'];
+                };
+              };
               readonly gigs: {
                 readonly to: {
                   readonly namespace: '__unbound__' & NamespaceId;

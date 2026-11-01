@@ -26,9 +26,6 @@
   <Field id="name" label="Name" error={errors.name}>
     <input id="name" name="name" class="input" value={value("name")} required />
   </Field>
-  <Field id="company" label="Firma / Band / Venue">
-    <input id="company" name="company" class="input" value={value("company")} />
-  </Field>
   <Field id="phone" label="Telefon">
     <input id="phone" name="phone" type="tel" class="input" value={value("phone")} />
   </Field>

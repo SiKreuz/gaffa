@@ -19,7 +19,7 @@ describe("contactInputSchema", () => {
 
     expect(result).toStrictEqual({
       success: true,
-      data: { name, company: "", phone: "", email, notes: "", roles: ["Booker"] },
+      data: { name, phone: "", email, notes: "", roles: ["Booker"] },
     });
   });
 

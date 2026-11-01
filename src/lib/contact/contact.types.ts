@@ -4,8 +4,8 @@ export const rolesSchema = z.array(z.string());
 
 export const contactSummarySchema = z.object({
   id: z.string(),
+  venueId: z.string(),
   name: z.string(),
-  company: z.string(),
   phone: z.string(),
   email: z.string(),
   roles: rolesSchema,

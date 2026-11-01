@@ -75,3 +75,25 @@
     await expect(linkForm).toHaveFormValues({ roles: JSON.stringify(["Veranstalter"]) });
   }}
 />
+
+<Story
+  name="Without venue"
+  args={{ editing: true, venue: null, linked: [], contacts: [] }}
+  play={async ({ canvas }) => {
+    await expect(
+      canvas.getByText("Wähle zuerst eine Venue, dann kannst du ihre Kontakte verknüpfen."),
+    ).toBeVisible();
+    await expect(canvas.queryByRole("combobox", { name: "Kontakt" })).toBeNull();
+  }}
+/>
+
+<Story
+  name="Points new contacts to the venue"
+  args={{ editing: true }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("link", { name: "Bei der Venue anlegen" })).toHaveAttribute(
+      "href",
+      `/venues/${venue.id}`,
+    );
+  }}
+/>

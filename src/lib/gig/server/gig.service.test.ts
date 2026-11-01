@@ -5,15 +5,7 @@ import { buildGigBasicsInput, buildTourInput, test } from "#lib/server/testing.j
 import { createTour } from "#lib/tour/server/tour.service.js";
 import { deleteVenue } from "#lib/venue/server/venue.service.js";
 
-import {
-  deleteGig,
-  getGig,
-  linkContact,
-  unlinkContact,
-  updateBasics,
-  updateLineup,
-  updateTimetable,
-} from "./gig.service";
+import { deleteGig, getGig, updateBasics, updateLineup, updateTimetable } from "./gig.service";
 
 const anyId: unknown = expect.any(String);
 const withId = <T extends object>(row: T) => ({ id: anyId, ...row });
@@ -198,51 +190,6 @@ describe("gig service", () => {
     const gig = await getGig(db, id);
 
     expect(gig?.lineup).toStrictEqual(acts.map((row) => withId(row)));
-  });
-
-  test("links and unlinks contacts", async ({ db, insertGig, insertContact }) => {
-    const { id } = await insertGig();
-    const contact = await insertContact();
-    const roles = ["Booker", "Technik"];
-    await linkContact(db, id, { contactId: contact.id, roles: [faker.person.jobTitle()] });
-    await linkContact(db, id, { contactId: contact.id, roles });
-
-    expect((await getGig(db, id))?.contacts).toMatchObject([
-      { roles, contact: { name: contact.name } },
-    ]);
-    await unlinkContact(db, id, contact.id);
-    expect((await getGig(db, id))?.contacts).toStrictEqual([]);
-  });
-
-  test("loads linked contacts by name as DTOs", async ({ db, insertGig, insertContact }) => {
-    const { id } = await insertGig();
-    const zoe = await insertContact({ name: "zoe" });
-    const anna = await insertContact({ name: "Anna" });
-    const roles = [faker.person.jobTitle()];
-    await linkContact(db, id, { contactId: zoe.id, roles });
-    await linkContact(db, id, { contactId: anna.id, roles: [] });
-    const summary = ({
-      id: contactId,
-      name,
-      company,
-      phone,
-      email,
-      roles: defaults,
-    }: typeof zoe) => ({
-      id: contactId,
-      name,
-      company,
-      phone,
-      email,
-      roles: defaults,
-    });
-
-    const gig = await getGig(db, id);
-
-    expect(gig?.contacts).toStrictEqual([
-      { roles: [], contact: summary(anna) },
-      { roles, contact: summary(zoe) },
-    ]);
   });
 
   test("deletes a gig", async ({ db, insertGig }) => {

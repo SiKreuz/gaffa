@@ -6,6 +6,8 @@
   import SectionForm from "#lib/components/SectionForm.svelte";
   import StatusChip from "#lib/components/StatusChip.svelte";
   import { formatDate } from "#lib/format.js";
+  import { sectionErrors } from "#lib/forms.js";
+  import VenueContactsCard from "#lib/venue/components/VenueContactsCard.svelte";
   import VenueFields from "#lib/venue/components/VenueFields.svelte";
 
   let { data, form } = $props();
@@ -26,11 +28,11 @@
   </div>
   <div class="card p-5 sm:p-6">
     <SectionForm action="?/update">
-      <VenueFields venue={data.venue} errors={form?.errors} />
+      <VenueFields venue={data.venue} errors={sectionErrors(form, "venue")} />
       {#snippet extra()}
         <div class="mr-auto">
           <ConfirmButton
-            message="Venue löschen? Die Gigs bleiben erhalten."
+            message="Venue löschen? Ihre Kontakte werden mitgelöscht, die Gigs bleiben erhalten."
             label="Venue löschen"
             formaction="?/delete"
           />
@@ -38,6 +40,12 @@
       {/snippet}
     </SectionForm>
   </div>
+  <VenueContactsCard
+    venueId={data.venue.id}
+    contacts={data.venue.contacts}
+    values={form?.section === "contacts" ? form.values : undefined}
+    errors={sectionErrors(form, "contacts")}
+  />
   {#if data.venue.gigs.length > 0}
     <section>
       <h2 class="mb-2 px-1 text-sm font-semibold text-muted">Gigs hier</h2>

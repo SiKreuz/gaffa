@@ -1,5 +1,6 @@
+import { toContactSummary } from "#lib/contact/server/contact.mapper.js";
 import { newId, transaction } from "#lib/server/db.js";
-import type { Db, Models, Reader, Scalars } from "#lib/server/db.js";
+import type { Db, Models, Reader, Scalars, Tx } from "#lib/server/db.js";
 import { byName } from "#lib/sort.js";
 
 import { findByName } from "../venue";
@@ -37,6 +38,10 @@ export async function findOrCreateVenue(db: Db, name: string): Promise<string> {
   });
 }
 
+export async function hasVenue(tx: Tx, id: string): Promise<boolean> {
+  return (await tx.orm.Venue.where({ id }).select("id").first()) !== null;
+}
+
 export function updateVenue(db: Db, id: string, input: VenueInput): Promise<boolean> {
   return transaction(db, async (tx) => {
     const current = await tx.orm.Venue.where({ id }).select("address", "city").first();
@@ -63,12 +68,14 @@ export async function listVenues(db: Reader): Promise<VenueSummary[]> {
 export async function getVenue(db: Reader, id: string): Promise<VenueDetail | undefined> {
   const venue = await db.orm.Venue.where({ id })
     .include("gigs", (gig) => gig.select("id", "title", "date", "status"))
+    .include("contacts")
     .first();
   if (!venue) return;
-  const { gigs, ...row } = venue;
+  const { gigs, contacts, ...row } = venue;
   return toVenueDetail(
     row,
     gigs.toSorted((a, b) => b.date.localeCompare(a.date)),
+    contacts.map((contact) => toContactSummary(contact)).toSorted(byName),
   );
 }
 

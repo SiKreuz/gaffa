@@ -1,7 +1,7 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
-  import { CalendarDays, Menu, Music, Route, Users } from "@lucide/svelte";
+  import { Building2, CalendarDays, Menu, Music, Route } from "@lucide/svelte";
 
   import { isActive } from "#lib/navigation.js";
 
@@ -11,7 +11,7 @@
     { href: resolve("/"), label: "Gigs", icon: CalendarDays, match: ["/", "/gigs"], gigs: true },
     { href: resolve("/tours"), label: "Touren", icon: Route, match: ["/tours"] },
     { href: resolve("/songs"), label: "Songs", icon: Music, match: ["/songs"] },
-    { href: resolve("/venues"), label: "Adressen", icon: Users, match: ["/venues", "/contacts"] },
+    { href: resolve("/venues"), label: "Venues", icon: Building2, match: ["/venues"] },
     {
       href: resolve("/more"),
       label: "Mehr",

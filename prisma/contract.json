@@ -779,13 +779,6 @@
           },
           "Contact": {
             "fields": {
-              "company": {
-                "nullable": false,
-                "type": {
-                  "codecId": "sqlite/text@1",
-                  "kind": "scalar"
-                }
-              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -834,6 +827,13 @@
                   "codecId": "sqlite/text@1",
                   "kind": "scalar"
                 }
+              },
+              "venueId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
@@ -851,13 +851,26 @@
                   "model": "GigContact",
                   "namespace": "__unbound__"
                 }
+              },
+              "venue": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "venueId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Venue",
+                  "namespace": "__unbound__"
+                }
               }
             },
             "storage": {
               "fields": {
-                "company": {
-                  "column": "company"
-                },
                 "createdAt": {
                   "column": "created_at"
                 },
@@ -878,6 +891,9 @@
                 },
                 "roles": {
                   "column": "roles"
+                },
+                "venueId": {
+                  "column": "venue_id"
                 }
               },
               "namespaceId": "__unbound__",
@@ -2871,6 +2887,21 @@
               }
             },
             "relations": {
+              "contacts": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "venueId"
+                  ]
+                },
+                "to": {
+                  "model": "Contact",
+                  "namespace": "__unbound__"
+                }
+              },
               "gigs": {
                 "cardinality": "1:N",
                 "on": {
@@ -3242,15 +3273,6 @@
             },
             "contacts": {
               "columns": {
-                "company": {
-                  "codecId": "sqlite/text@1",
-                  "dataType": "sqlite/text",
-                  "default": {
-                    "kind": "literal",
-                    "value": ""
-                  },
-                  "nullable": false
-                },
                 "created_at": {
                   "codecId": "sqlite/datetime@1",
                   "dataType": "sqlite/datetime",
@@ -3305,10 +3327,45 @@
                     "value": "[]"
                   },
                   "nullable": false
+                },
+                "venue_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "contacts_venue_id_idx_7506cf3f"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "venue_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "contacts"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "venues"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "venue_id"
+                  ],
+                  "name": "contacts_venue_id_idx_7506cf3f",
+                  "prefix": "contacts_venue_id_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -5058,7 +5115,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "77751c5fae2a463680a9af99711755654e887eb4d1b72cca7e28b6b08266447d"
+    "storageHash": "eb3a06e0394e64839efd93e720f0a9cff444572dc2184cb9b1d2bacd72b401b2"
   },
   "capabilities": {
     "sql": {

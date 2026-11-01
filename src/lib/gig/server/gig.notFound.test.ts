@@ -4,14 +4,8 @@ import { describe, expect } from "vitest";
 import type { Db } from "#lib/server/db.js";
 import { buildGigBasicsInput, test } from "#lib/server/testing.js";
 
-import {
-  deleteGig,
-  linkContact,
-  unlinkContact,
-  updateBasics,
-  updateLineup,
-  updateTimetable,
-} from "./gig.service";
+import { deleteGig, updateBasics, updateLineup, updateTimetable } from "./gig.service";
+import { linkContact, unlinkContact } from "./gigContact.service";
 
 const writes: { name: string; write: (db: Db, id: string) => Promise<boolean> }[] = [
   { name: "updateBasics", write: (db, id) => updateBasics(db, id, buildGigBasicsInput()) },

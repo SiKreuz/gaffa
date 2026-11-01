@@ -7,8 +7,8 @@ describe("navigation", () => {
     { pathname: "/", match: ["/", "/gigs"], active: true },
     { pathname: "/gigs/42", match: ["/", "/gigs"], active: true },
     { pathname: "/tours", match: ["/", "/gigs"], active: false },
-    { pathname: "/contacts/7", match: ["/venues", "/contacts"], active: true },
-    { pathname: "/venues", match: ["/venues", "/contacts"], active: true },
+    { pathname: "/settings/checklist", match: ["/more", "/settings"], active: true },
+    { pathname: "/more", match: ["/more", "/settings"], active: true },
     { pathname: "/songsheet", match: ["/songs"], active: false },
   ])("marks $pathname active for $match: $active", ({ pathname, match, active }) => {
     const result = isActive(pathname, match);

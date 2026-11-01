@@ -1,3 +1,4 @@
+import type { ContactSummary } from "#lib/contact/contact.types.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 
 import { venueDetailSchema, venueSchema, venueSummarySchema } from "../venue.types";
@@ -30,9 +31,14 @@ export function toVenueSummary(row: VenueSummaryRow): VenueSummary {
   });
 }
 
-export function toVenueDetail(row: VenueRow, gigs: VenueGigRow[]): VenueDetail {
+export function toVenueDetail(
+  row: VenueRow,
+  gigs: VenueGigRow[],
+  contacts: ContactSummary[],
+): VenueDetail {
   return venueDetailSchema.parse({
     ...toVenue(row),
     gigs: gigs.map((gig) => ({ id: gig.id, title: gig.title, date: gig.date, status: gig.status })),
+    contacts,
   });
 }

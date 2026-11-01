@@ -10,13 +10,13 @@
 </script>
 
 <Story
-  name="Contacts"
-  parameters={atPath("/contacts/1", "editor")}
+  name="Venue"
+  parameters={atPath("/venues/1", "editor")}
   play={async ({ canvas }) => {
-    for (const name of ["Gigs", "Touren", "Songs", "Adressen", "Mehr"]) {
+    for (const name of ["Gigs", "Touren", "Songs", "Venues", "Mehr"]) {
       await expect(canvas.getByRole("link", { name })).toBeVisible();
     }
-    await expect(canvas.getByRole("link", { name: "Adressen" })).toHaveAttribute(
+    await expect(canvas.getByRole("link", { name: "Venues" })).toHaveAttribute(
       "aria-current",
       "page",
     );

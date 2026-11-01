@@ -1,16 +1,10 @@
 import { copyChecklistTemplate } from "#lib/checklist/server/checklist.service.js";
-import { getContact } from "#lib/contact/server/contact.service.js";
 import { newId, positioned, transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
 import { addDefaultBackline } from "#lib/tech/server/tech.service.js";
 
 import { defaultTimetable } from "../gig";
-import type {
-  GigBasicsInput,
-  LinkContactInput,
-  SupportActInput,
-  TimetableEntryInput,
-} from "../gig.schema";
+import type { GigBasicsInput, SupportActInput, TimetableEntryInput } from "../gig.schema";
 import type { GigDetail } from "../gig.types";
 import { toSupportActRows, toTimetableRows } from "./gig.mapper";
 import { toGigDetail } from "./gigDetail.mapper";
@@ -67,25 +61,6 @@ export function updateLineup(db: Db, gigId: string, acts: SupportActInput[]): Pr
     await tx.orm.SupportAct.createAndCount(positioned({ gigId }, toSupportActRows(acts)));
     return true;
   });
-}
-
-export function linkContact(
-  db: Db,
-  gigId: string,
-  { contactId, roles }: LinkContactInput,
-): Promise<boolean> {
-  return transaction(db, async (tx) => {
-    if (!(await hasGig(tx, gigId)) || (await getContact(tx, contactId)) === undefined) {
-      return false;
-    }
-    await tx.orm.GigContact.where({ gigId, contactId }).delete();
-    await tx.orm.GigContact.create({ gigId, contactId, roles: JSON.stringify(roles) });
-    return true;
-  });
-}
-
-export async function unlinkContact(db: Db, gigId: string, contactId: string): Promise<void> {
-  await transaction(db, (tx) => tx.orm.GigContact.where({ gigId, contactId }).delete());
 }
 
 export async function deleteGig(db: Db, id: string): Promise<void> {
