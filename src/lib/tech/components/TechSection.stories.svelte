@@ -30,7 +30,7 @@
   name="Empty"
   play={async ({ canvas }) => {
     await expect(canvas.getByText("Tontechnik offen")).toBeVisible();
-    await expect(canvas.getByText(/Tech Rider\s+offen/)).toBeVisible();
+    await expect(canvas.getByText(/Techrider\s+offen/)).toBeVisible();
   }}
 />
 
@@ -40,7 +40,7 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByText(engineer.name)).toBeVisible();
     await expect(canvas.getByText("Drumset")).toBeVisible();
-    await expect(canvas.getByText(/Tech Rider\s+verschickt/)).toBeVisible();
+    await expect(canvas.getByText(/Techrider\s+verschickt/)).toBeVisible();
     await expect(canvas.getByText("Zwei Monitorwege")).toBeVisible();
   }}
 />
@@ -52,6 +52,8 @@
     await expect(canvas.getByRole("combobox", { name: "Tontechnik (FOH)" })).toHaveValue(
       engineer.id,
     );
+    await expect(canvas.getByRole("checkbox", { name: "Techrider verschickt" })).toBeChecked();
+    await expect(canvas.queryByRole("checkbox", { name: /Stageplot|Inputliste/ })).toBeNull();
     const providers = canvas.getAllByRole("combobox", { name: "Wer stellt" });
     const bass = providers.at(-1);
     if (bass) await userEvent.selectOptions(bass, "band");

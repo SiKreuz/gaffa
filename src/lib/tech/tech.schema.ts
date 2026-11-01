@@ -16,8 +16,6 @@ export type BacklineItemInput = z.output<typeof backlineItemInputSchema>;
 export const techInputSchema = z.object({
   soundEngineer: z.string().default(""),
   riderSent: checkbox,
-  stagePlotSent: checkbox,
-  inputListSent: checkbox,
   techNotes: text(5000),
   backline: jsonList(backlineItemInputSchema),
 });

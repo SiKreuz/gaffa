@@ -17,8 +17,6 @@ export const gigTechSchema = z.object({
   soundEngineer: soundEngineerSchema.nullable(),
   houseEngineer: z.boolean(),
   riderSent: z.boolean(),
-  stagePlotSent: z.boolean(),
-  inputListSent: z.boolean(),
   techNotes: z.string(),
   backline: z.array(backlineItemSchema),
 });

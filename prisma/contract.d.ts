@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-sqlite/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'e080bc578daafb3f3c5a79aef0f45da21100f20b3fd4f9e214cb0cdb2b690f1c'>;
+  StorageHashBase<'cbc0559178416ad163319d3547b42d2400cce4d5e3048bae1b41d7b8167db5ab'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -495,7 +495,6 @@ export namespace Models {
     hospitalityNotes: FieldOutputTypes['__unbound__']['Gig']['hospitalityNotes'];
     houseEngineer: FieldOutputTypes['__unbound__']['Gig']['houseEngineer'];
     id: FieldOutputTypes['__unbound__']['Gig']['id'];
-    inputListSent: FieldOutputTypes['__unbound__']['Gig']['inputListSent'];
     invoiceStatus: FieldOutputTypes['__unbound__']['Gig']['invoiceStatus'];
     notes: FieldOutputTypes['__unbound__']['Gig']['notes'];
     people: FieldOutputTypes['__unbound__']['Gig']['people'];
@@ -505,7 +504,6 @@ export namespace Models {
     returnMin: FieldOutputTypes['__unbound__']['Gig']['returnMin'];
     riderSent: FieldOutputTypes['__unbound__']['Gig']['riderSent'];
     soundEngineerId: FieldOutputTypes['__unbound__']['Gig']['soundEngineerId'];
-    stagePlotSent: FieldOutputTypes['__unbound__']['Gig']['stagePlotSent'];
     status: FieldOutputTypes['__unbound__']['Gig']['status'];
     techNotes: FieldOutputTypes['__unbound__']['Gig']['techNotes'];
     ticketDoor: FieldOutputTypes['__unbound__']['Gig']['ticketDoor'];
@@ -1384,16 +1382,6 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
-                readonly input_list_sent: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '0'>;
-                  };
-                  readonly many: false;
-                };
                 readonly invoice_status: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -1458,16 +1446,6 @@ type ContractBase = Omit<
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
                   readonly nullable: true;
-                  readonly many: false;
-                };
-                readonly stage_plot_sent: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '0'>;
-                  };
                   readonly many: false;
                 };
                 readonly status: {
@@ -2891,10 +2869,6 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
-              readonly inputListSent: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
-              };
               readonly invoiceStatus: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -2930,10 +2904,6 @@ type ContractBase = Omit<
               readonly soundEngineerId: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
-              };
-              readonly stagePlotSent: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
               };
               readonly status: {
                 readonly nullable: false;
@@ -3130,7 +3100,6 @@ type ContractBase = Omit<
                 readonly hospitalityNotes: { readonly column: 'hospitality_notes' };
                 readonly houseEngineer: { readonly column: 'house_engineer' };
                 readonly id: { readonly column: 'id' };
-                readonly inputListSent: { readonly column: 'input_list_sent' };
                 readonly invoiceStatus: { readonly column: 'invoice_status' };
                 readonly notes: { readonly column: 'notes' };
                 readonly people: { readonly column: 'people' };
@@ -3140,7 +3109,6 @@ type ContractBase = Omit<
                 readonly returnMin: { readonly column: 'return_min' };
                 readonly riderSent: { readonly column: 'rider_sent' };
                 readonly soundEngineerId: { readonly column: 'sound_engineer_id' };
-                readonly stagePlotSent: { readonly column: 'stage_plot_sent' };
                 readonly status: { readonly column: 'status' };
                 readonly techNotes: { readonly column: 'tech_notes' };
                 readonly ticketDoor: { readonly column: 'ticket_door' };

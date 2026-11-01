@@ -217,8 +217,6 @@ model Gig {
   dieselPrice        Float?            @map("diesel_price")
   tolls              Float?
   riderSent          Int               @default(0) @map("rider_sent")
-  stagePlotSent      Int               @default(0) @map("stage_plot_sent")
-  inputListSent      Int               @default(0) @map("input_list_sent")
   techNotes          String            @default("") @map("tech_notes")
   catering           Int               @default(0)
   drinks             String            @default("")

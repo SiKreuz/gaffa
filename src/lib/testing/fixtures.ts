@@ -198,8 +198,6 @@ export const buildGigTech = (overrides: Partial<GigTech> = {}): GigTech =>
     soundEngineer: null,
     houseEngineer: false,
     riderSent: false,
-    stagePlotSent: false,
-    inputListSent: false,
     techNotes: "",
     backline: [],
     ...overrides,

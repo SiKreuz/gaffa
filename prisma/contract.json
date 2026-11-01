@@ -1048,13 +1048,6 @@
                   "kind": "scalar"
                 }
               },
-              "inputListSent": {
-                "nullable": false,
-                "type": {
-                  "codecId": "sqlite/integer@1",
-                  "kind": "scalar"
-                }
-              },
               "invoiceStatus": {
                 "nullable": false,
                 "type": {
@@ -1121,13 +1114,6 @@
                 "nullable": true,
                 "type": {
                   "codecId": "sqlite/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "stagePlotSent": {
-                "nullable": false,
-                "type": {
-                  "codecId": "sqlite/integer@1",
                   "kind": "scalar"
                 }
               },
@@ -1463,9 +1449,6 @@
                 "id": {
                   "column": "id"
                 },
-                "inputListSent": {
-                  "column": "input_list_sent"
-                },
                 "invoiceStatus": {
                   "column": "invoice_status"
                 },
@@ -1492,9 +1475,6 @@
                 },
                 "soundEngineerId": {
                   "column": "sound_engineer_id"
-                },
-                "stagePlotSent": {
-                  "column": "stage_plot_sent"
                 },
                 "status": {
                   "column": "status"
@@ -3457,15 +3437,6 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
-                "input_list_sent": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
-                  "default": {
-                    "kind": "literal",
-                    "value": "0"
-                  },
-                  "nullable": false
-                },
                 "invoice_status": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -3528,15 +3499,6 @@
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": true
-                },
-                "stage_plot_sent": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
-                  "default": {
-                    "kind": "literal",
-                    "value": "0"
-                  },
-                  "nullable": false
                 },
                 "status": {
                   "codecId": "sqlite/text@1",
@@ -4638,7 +4600,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "e080bc578daafb3f3c5a79aef0f45da21100f20b3fd4f9e214cb0cdb2b690f1c"
+    "storageHash": "cbc0559178416ad163319d3547b42d2400cce4d5e3048bae1b41d7b8167db5ab"
   },
   "capabilities": {
     "sql": {

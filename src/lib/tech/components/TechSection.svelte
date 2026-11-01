@@ -43,11 +43,7 @@
   const engineerChoice = $derived(
     tech.soundEngineer?.id ?? (tech.houseEngineer ? houseEngineer : ""),
   );
-  const checks = $derived([
-    { label: "Tech Rider", done: tech.riderSent },
-    { label: "Stageplot", done: tech.stagePlotSent },
-    { label: "Inputliste", done: tech.inputListSent },
-  ]);
+  const checks = $derived([{ label: "Techrider", done: tech.riderSent }]);
 </script>
 
 <Section id="tech" title="Technik & Backline" icon={Drum} action="?/tech" bind:editing>
@@ -145,11 +141,7 @@
         <Select id="soundEngineer" options={engineerOptions} value={engineerChoice} />
       </Field>
     </div>
-    <div class="grid gap-3 sm:grid-cols-2">
-      <Checkbox name="riderSent" label="Tech Rider verschickt" checked={tech.riderSent} />
-      <Checkbox name="stagePlotSent" label="Stageplot verschickt" checked={tech.stagePlotSent} />
-      <Checkbox name="inputListSent" label="Inputliste verschickt" checked={tech.inputListSent} />
-    </div>
+    <Checkbox name="riderSent" label="Techrider verschickt" checked={tech.riderSent} />
     <Field id="techNotes" label="Technik-Notizen">
       <textarea
         id="techNotes"

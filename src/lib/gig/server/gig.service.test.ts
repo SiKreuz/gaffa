@@ -70,8 +70,6 @@ describe("gig service", () => {
         soundEngineer: null,
         houseEngineer: false,
         riderSent: false,
-        stagePlotSent: false,
-        inputListSent: false,
         techNotes: "",
         backline: [
           { name: "Drumset", provider: "unclear", note: "" },

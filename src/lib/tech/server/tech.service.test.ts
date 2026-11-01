@@ -27,7 +27,6 @@ describe("tech service", () => {
       ...flags
     } = buildTechInput({
       riderSent: true,
-      stagePlotSent: false,
       backline: [buildBacklineItemInput(), buildBacklineItemInput()],
     });
 

@@ -17,8 +17,6 @@ describe("techInputSchema", () => {
       data: {
         soundEngineer: "",
         riderSent: false,
-        stagePlotSent: false,
-        inputListSent: false,
         techNotes: "",
         backline: [item],
       },
@@ -26,14 +24,11 @@ describe("techInputSchema", () => {
   });
 
   test("parses checked checkboxes and the sound engineer choice", () => {
-    const result = parseForm(
-      techInputSchema,
-      formData({ soundEngineer: "haus", riderSent: "on", inputListSent: "on" }),
-    );
+    const result = parseForm(techInputSchema, formData({ soundEngineer: "haus", riderSent: "on" }));
 
     expect(result).toMatchObject({
       success: true,
-      data: { soundEngineer: "haus", riderSent: true, stagePlotSent: false, inputListSent: true },
+      data: { soundEngineer: "haus", riderSent: true },
     });
   });
 
