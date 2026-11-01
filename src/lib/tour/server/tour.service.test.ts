@@ -6,13 +6,23 @@ import {
   buildCarInput,
   buildGigBasicsInput,
   buildTourInput,
+  buildTourTravelInput,
   buildTravelInput,
   test,
 } from "#lib/server/testing.js";
 import { createCar } from "#lib/travel/server/car.service.js";
 import { updateTravel } from "#lib/travel/server/travel.service.js";
 
-import { createTour, deleteTour, getTour, listTours, updateTour } from "./tour.service";
+import {
+  createTour,
+  deleteTour,
+  getTour,
+  listTours,
+  updateTour,
+  updateTourTravel,
+} from "./tour.service";
+
+const noTravel = { people: null, petrolPrice: null, dieselPrice: null, cars: [] };
 
 describe("tours", () => {
   test("lists tours with their dates and number of gigs", async ({ db, insertGig }) => {
@@ -57,6 +67,7 @@ describe("tours", () => {
     expect(detail).toStrictEqual({
       id: tour,
       ...tourInput,
+      travel: noTravel,
       stops: [
         {
           id: earlier.id,
@@ -101,7 +112,7 @@ describe("tours", () => {
     await updateTour(db, tour, renamed);
     const detail = await getTour(db, tour);
 
-    expect(detail).toStrictEqual({ id: tour, ...renamed, stops: [] });
+    expect(detail).toStrictEqual({ id: tour, ...renamed, travel: noTravel, stops: [] });
   });
 
   test("deletes a tour but keeps its gigs", async ({ db, insertGig }) => {
@@ -119,6 +130,39 @@ describe("tours", () => {
   });
 });
 
+describe("tour travel", () => {
+  test("stores people, fuel prices and the cars sorted by name", async ({ db }) => {
+    const tour = await createTour(db, buildTourInput());
+    const bus = buildCarInput({ name: "Bus" });
+    const auto = buildCarInput({ name: "Auto" });
+    const busId = await createCar(db, bus);
+    const autoId = await createCar(db, auto);
+    const { carIds: _, ...travel } = buildTourTravelInput();
+
+    await updateTourTravel(db, tour, { ...travel, carIds: [busId, autoId, busId] });
+    const detail = await getTour(db, tour);
+
+    expect(detail?.travel).toStrictEqual({
+      ...travel,
+      cars: [
+        { id: autoId, ...auto },
+        { id: busId, ...bus },
+      ],
+    });
+  });
+
+  test("replaces the cars wholesale", async ({ db }) => {
+    const tour = await createTour(db, buildTourInput());
+    const carId = await createCar(db, buildCarInput());
+    await updateTourTravel(db, tour, buildTourTravelInput({ carIds: [carId] }));
+
+    await updateTourTravel(db, tour, buildTourTravelInput({ carIds: [] }));
+    const detail = await getTour(db, tour);
+
+    expect(detail?.travel.cars).toStrictEqual([]);
+  });
+});
+
 describe("tours with unknown ids", () => {
   test("reports whether the tour exists", async ({ db }) => {
     const id = await createTour(db, buildTourInput());
@@ -126,6 +170,18 @@ describe("tours with unknown ids", () => {
     const renamed = buildTourInput();
 
     const found = [await updateTour(db, id, renamed), await updateTour(db, unknown, renamed)];
+
+    expect(found).toStrictEqual([true, false]);
+  });
+
+  test("reports whether the tour exists when storing its travel", async ({ db }) => {
+    const id = await createTour(db, buildTourInput());
+    const travel = buildTourTravelInput();
+
+    const found = [
+      await updateTourTravel(db, id, travel),
+      await updateTourTravel(db, faker.string.uuid(), travel),
+    ];
 
     expect(found).toStrictEqual([true, false]);
   });

@@ -9,6 +9,7 @@
   import StatusChip from "#lib/components/StatusChip.svelte";
   import { formatDate, formatMoney, formatNumber } from "#lib/format.js";
   import { sectionErrors } from "#lib/forms.js";
+  import TourTravelSection from "#lib/tour/components/TourTravelSection.svelte";
   import { tourLegs, tourTotals } from "#lib/tour/tour.js";
   import type { TourStop } from "#lib/tour/tour.types.js";
   import { allowed } from "#lib/user/access.svelte.js";
@@ -17,6 +18,7 @@
 
   let editing = $state(false);
   let routing = $state(false);
+  let editingTravel = $state(false);
 
   const tour = $derived(data.tour);
   const originName = (stop: TourStop | null) =>
@@ -25,6 +27,7 @@
   const totals = $derived(tourTotals(legs));
   const routeError = $derived(sectionErrors(form, "route")._);
   const nameError = $derived(sectionErrors(form, "update").name);
+  const travelErrors = $derived(sectionErrors(form, "travel"));
 </script>
 
 <svelte:head>
@@ -70,6 +73,14 @@
       </div>
     {/if}
   </div>
+
+  <TourTravelSection
+    travel={tour.travel}
+    cars={data.cars}
+    settings={data.settings}
+    errors={travelErrors}
+    bind:editing={editingTravel}
+  />
 
   {#if tour.stops.length > 0}
     <div class="flex flex-wrap items-center gap-3 rounded-xl bg-accent-soft p-4">

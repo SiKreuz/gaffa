@@ -1,4 +1,5 @@
 import type { Models, Scalars } from "#lib/server/db.js";
+import { byName } from "#lib/sort.js";
 import { toCar } from "#lib/travel/server/car.mapper.js";
 import { toVenueSummary } from "#lib/venue/server/venue.mapper.js";
 
@@ -7,6 +8,9 @@ import { tourDetailSchema, tourLegSchema, tourSummarySchema } from "../tour.type
 import type { TourDetail, TourLeg, TourSummary } from "../tour.types";
 
 type TourRow = Pick<Scalars<Models.Tour>, "id" | "name">;
+type TravelDefaultsRow = Pick<Scalars<Models.Tour>, "people" | "petrolPrice" | "dieselPrice"> & {
+  cars: { car: Scalars<Models.Car> }[];
+};
 type StopRow = Scalars<Models.Gig> & {
   venue: Scalars<Models.Venue> | null;
   cars: { car: Scalars<Models.Car> }[];
@@ -42,10 +46,20 @@ function toTourStop(row: StopRow) {
   };
 }
 
-export function toTourDetail(row: TourRow, stops: StopRow[]): TourDetail {
+function toTravelDefaults(row: TravelDefaultsRow) {
+  return {
+    people: row.people,
+    petrolPrice: row.petrolPrice,
+    dieselPrice: row.dieselPrice,
+    cars: row.cars.map((link) => toCar(link.car)).toSorted(byName),
+  };
+}
+
+export function toTourDetail(row: TourRow & TravelDefaultsRow, stops: StopRow[]): TourDetail {
   return tourDetailSchema.parse({
     id: row.id,
     name: row.name,
+    travel: toTravelDefaults(row),
     stops: orderStops(stops).map((stop) => toTourStop(stop)),
   });
 }

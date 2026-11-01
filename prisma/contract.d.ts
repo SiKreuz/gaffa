@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-sqlite/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'cbc0559178416ad163319d3547b42d2400cce4d5e3048bae1b41d7b8167db5ab'>;
+  StorageHashBase<'98a6c20c4011cf79c7b6f2c4e7edcea03a86ba37ed9685ad7639d07c78c150bf'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -432,7 +432,8 @@ export namespace Models {
     name: FieldOutputTypes['__unbound__']['Car']['name'];
     seats: FieldOutputTypes['__unbound__']['Car']['seats'];
     gigs: GigCar[];
-    readonly [RelationKeys]?: 'gigs';
+    tours: TourCar[];
+    readonly [RelationKeys]?: 'gigs' | 'tours';
   };
   export type ChecklistItem = {
     check: FieldOutputTypes['__unbound__']['ChecklistItem']['check'];
@@ -497,6 +498,7 @@ export namespace Models {
     id: FieldOutputTypes['__unbound__']['Gig']['id'];
     invoiceStatus: FieldOutputTypes['__unbound__']['Gig']['invoiceStatus'];
     notes: FieldOutputTypes['__unbound__']['Gig']['notes'];
+    ownTravel: FieldOutputTypes['__unbound__']['Gig']['ownTravel'];
     people: FieldOutputTypes['__unbound__']['Gig']['people'];
     petrolPrice: FieldOutputTypes['__unbound__']['Gig']['petrolPrice'];
     rent: FieldOutputTypes['__unbound__']['Gig']['rent'];
@@ -632,10 +634,21 @@ export namespace Models {
   };
   export type Tour = {
     createdAt: FieldOutputTypes['__unbound__']['Tour']['createdAt'];
+    dieselPrice: FieldOutputTypes['__unbound__']['Tour']['dieselPrice'];
     id: FieldOutputTypes['__unbound__']['Tour']['id'];
     name: FieldOutputTypes['__unbound__']['Tour']['name'];
+    people: FieldOutputTypes['__unbound__']['Tour']['people'];
+    petrolPrice: FieldOutputTypes['__unbound__']['Tour']['petrolPrice'];
+    cars: TourCar[];
     gigs: Gig[];
-    readonly [RelationKeys]?: 'gigs';
+    readonly [RelationKeys]?: 'cars' | 'gigs';
+  };
+  export type TourCar = {
+    carId: FieldOutputTypes['__unbound__']['TourCar']['carId'];
+    tourId: FieldOutputTypes['__unbound__']['TourCar']['tourId'];
+    car: Car;
+    tour: Tour;
+    readonly [RelationKeys]?: 'car' | 'tour';
   };
   export type User = {
     active: FieldOutputTypes['__unbound__']['User']['active'];
@@ -687,6 +700,7 @@ export declare const models: {
   SupportAct: Models.SupportAct;
   TimetableEntry: Models.TimetableEntry;
   Tour: Models.Tour;
+  TourCar: Models.TourCar;
   User: Models.User;
   Venue: Models.Venue;
 };
@@ -1402,6 +1416,16 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly own_travel: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '0'>;
+                  };
+                  readonly many: false;
+                };
                 readonly people: {
                   readonly dataType: 'sqlite/integer';
                   readonly codecId: 'sqlite/integer@1';
@@ -2110,6 +2134,64 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly tour_cars: {
+              columns: {
+                readonly car_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly tour_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['tour_id', 'car_id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'tour_cars_car_id_idx_4e7b9f04';
+                  readonly prefix: 'tour_cars_car_id_idx';
+                  readonly columns: readonly ['car_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'tour_cars_tour_id_idx_be575d54';
+                  readonly prefix: 'tour_cars_tour_id_idx';
+                  readonly columns: readonly ['tour_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'tour_cars';
+                    readonly columns: readonly ['tour_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'tours';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'tour_cars';
+                    readonly columns: readonly ['car_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'cars';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly tours: {
               columns: {
                 readonly created_at: {
@@ -2117,6 +2199,12 @@ type ContractBase = Omit<
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly diesel_price: {
+                  readonly dataType: 'sqlite/real';
+                  readonly codecId: 'sqlite/real@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly id: {
@@ -2129,6 +2217,18 @@ type ContractBase = Omit<
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly people: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly petrol_price: {
+                  readonly dataType: 'sqlite/real';
+                  readonly codecId: 'sqlite/real@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
               };
@@ -2470,6 +2570,10 @@ type ContractBase = Omit<
       readonly namespace: '__unbound__' & NamespaceId;
       readonly model: 'TimetableEntry';
     };
+    readonly tour_cars: {
+      readonly namespace: '__unbound__' & NamespaceId;
+      readonly model: 'TourCar';
+    };
     readonly tours: { readonly namespace: '__unbound__' & NamespaceId; readonly model: 'Tour' };
     readonly users: { readonly namespace: '__unbound__' & NamespaceId; readonly model: 'User' };
     readonly venues: { readonly namespace: '__unbound__' & NamespaceId; readonly model: 'Venue' };
@@ -2564,6 +2668,17 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: '__unbound__' & NamespaceId;
                   readonly model: 'GigCar';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['carId'];
+                };
+              };
+              readonly tours: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'TourCar';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -2877,6 +2992,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly ownTravel: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
               readonly people: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
@@ -3102,6 +3221,7 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly invoiceStatus: { readonly column: 'invoice_status' };
                 readonly notes: { readonly column: 'notes' };
+                readonly ownTravel: { readonly column: 'own_travel' };
                 readonly people: { readonly column: 'people' };
                 readonly petrolPrice: { readonly column: 'petrol_price' };
                 readonly rent: { readonly column: 'rent' };
@@ -3643,6 +3763,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
               };
+              readonly dieselPrice: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -3651,8 +3775,27 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly people: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+              readonly petrolPrice: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
+              };
             };
             readonly relations: {
+              readonly cars: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'TourCar';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['tourId'];
+                };
+              };
               readonly gigs: {
                 readonly to: {
                   readonly namespace: '__unbound__' & NamespaceId;
@@ -3670,8 +3813,57 @@ type ContractBase = Omit<
               readonly namespaceId: '__unbound__';
               readonly fields: {
                 readonly createdAt: { readonly column: 'created_at' };
+                readonly dieselPrice: { readonly column: 'diesel_price' };
                 readonly id: { readonly column: 'id' };
                 readonly name: { readonly column: 'name' };
+                readonly people: { readonly column: 'people' };
+                readonly petrolPrice: { readonly column: 'petrol_price' };
+              };
+            };
+          };
+          readonly TourCar: {
+            readonly fields: {
+              readonly carId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly tourId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly car: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'Car';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['carId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly tour: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'Tour';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['tourId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'tour_cars';
+              readonly namespaceId: '__unbound__';
+              readonly fields: {
+                readonly carId: { readonly column: 'car_id' };
+                readonly tourId: { readonly column: 'tour_id' };
               };
             };
           };

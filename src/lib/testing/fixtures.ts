@@ -35,8 +35,8 @@ import { tourStopSchema } from "#lib/tour/tour.types.js";
 import type { TourStop } from "#lib/tour/tour.types.js";
 import { carSchema } from "#lib/travel/car.types.js";
 import type { Car } from "#lib/travel/car.types.js";
-import { gigTravelSchema } from "#lib/travel/travel.types.js";
-import type { GigTravel } from "#lib/travel/travel.types.js";
+import { gigTravelSchema, travelDefaultsSchema } from "#lib/travel/travel.types.js";
+import type { GigTravel, TravelDefaults } from "#lib/travel/travel.types.js";
 import { venueSchema } from "#lib/venue/venue.types.js";
 import type { Venue } from "#lib/venue/venue.types.js";
 
@@ -189,6 +189,15 @@ export const buildGigTravel = (overrides: Partial<GigTravel> = {}): GigTravel =>
     petrolPrice: null,
     dieselPrice: null,
     tolls: null,
+    cars: [],
+    ...overrides,
+  });
+
+export const buildTravelDefaults = (overrides: Partial<TravelDefaults> = {}): TravelDefaults =>
+  travelDefaultsSchema.parse({
+    people: null,
+    petrolPrice: null,
+    dieselPrice: null,
     cars: [],
     ...overrides,
   });

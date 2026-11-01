@@ -25,7 +25,7 @@ import type { SettingsInput } from "#lib/settings/settings.schema.js";
 import type { SongInput } from "#lib/song/song.schema.js";
 import type { SoundEngineerInput } from "#lib/tech/soundEngineer.schema.js";
 import type { BacklineItemInput, TechInput } from "#lib/tech/tech.schema.js";
-import type { TourInput } from "#lib/tour/tour.schema.js";
+import type { TourInput, TourTravelInput } from "#lib/tour/tour.schema.js";
 import type { CarInput } from "#lib/travel/car.schema.js";
 import type { TravelInput } from "#lib/travel/travel.schema.js";
 import { upsertUserFromClaims } from "#lib/user/server/user.service.js";
@@ -87,6 +87,16 @@ export const buildGigBasicsInput = (overrides: Partial<GigBasicsInput> = {}): Gi
 
 export const buildTourInput = (overrides: Partial<TourInput> = {}): TourInput => ({
   name: `${faker.location.city()} ${faker.date.future().getFullYear()}`,
+  ...overrides,
+});
+
+export const buildTourTravelInput = (
+  overrides: Partial<TourTravelInput> = {},
+): TourTravelInput => ({
+  people: faker.number.int({ min: 2, max: 8 }),
+  petrolPrice: faker.number.float({ min: 1.5, max: 2.1, fractionDigits: 2 }),
+  dieselPrice: faker.number.float({ min: 1.4, max: 2, fractionDigits: 2 }),
+  carIds: [],
   ...overrides,
 });
 

@@ -1,16 +1,15 @@
 <script lang="ts">
-  import { resolve } from "$app/paths";
-  import { Check, Minus, Plus } from "@lucide/svelte";
   import { untrack } from "svelte";
 
   import Field from "#lib/components/Field.svelte";
   import { formatMoney, formatNumber, parseNumber } from "#lib/format.js";
-  import { fuelTypes } from "#lib/labels.js";
   import type { TourLeg } from "#lib/tour/tour.types.js";
 
   import type { Car } from "../car.types";
-  import { effectiveTravelSettings, scarceSeats, travelCost, tripOf } from "../travel";
+  import { effectiveTravelSettings, travelCost, travelDefaultsDraft, tripOf } from "../travel";
+  import type { TravelSettings } from "../travel";
   import type { GigTravel } from "../travel.types";
+  import TravelDefaultsFields from "./TravelDefaultsFields.svelte";
 
   let {
     travel,
@@ -22,7 +21,7 @@
     travel: GigTravel;
     leg: TourLeg | null;
     cars: Car[];
-    settings: { bandSize: number; petrolPrice: number; dieselPrice: number };
+    settings: TravelSettings;
     errors: Record<string, string>;
   } = $props();
 
@@ -31,15 +30,11 @@
       distanceKm: formatNumber(travel.distanceKm),
       returnKm: formatNumber(travel.returnKm),
       tolls: formatNumber(travel.tolls),
-      petrolPrice: formatNumber(travel.petrolPrice),
-      dieselPrice: formatNumber(travel.dieselPrice),
-      people: effectiveTravelSettings(travel, settings).people,
-      carIds: travel.cars.map((car) => car.id),
     })),
   );
+  let defaults = $state(untrack(() => travelDefaultsDraft(travel, settings)));
 
-  const selected = $derived(cars.filter((car) => trip.carIds.includes(car.id)));
-  const seats = $derived(scarceSeats(selected, trip.people));
+  const selected = $derived(cars.filter((car) => defaults.carIds.includes(car.id)));
   const cost = $derived(
     travelCost(
       tripOf(
@@ -52,94 +47,17 @@
       ),
       selected,
       effectiveTravelSettings(
-        { petrolPrice: parseNumber(trip.petrolPrice), dieselPrice: parseNumber(trip.dieselPrice) },
+        {
+          petrolPrice: parseNumber(defaults.petrolPrice),
+          dieselPrice: parseNumber(defaults.dieselPrice),
+        },
         settings,
       ).prices,
     ),
   );
-
-  function toggle(id: string) {
-    trip.carIds = trip.carIds.includes(id)
-      ? trip.carIds.filter((carId) => carId !== id)
-      : [...trip.carIds, id];
-  }
 </script>
 
-<input type="hidden" name="carIds" value={JSON.stringify(trip.carIds)} />
-<input type="hidden" name="people" value={trip.people} />
-
-<div class="grid gap-5 sm:grid-cols-[auto_1fr]">
-  <div class="flex flex-col gap-1.5">
-    <span class="label">Personen</span>
-    <div class="flex items-center gap-2">
-      <button
-        type="button"
-        class="btn w-10 btn-ghost px-0"
-        onclick={() => (trip.people = Math.max(1, trip.people - 1))}
-        aria-label="Weniger"
-      >
-        <Minus class="size-4" />
-      </button>
-      <span class="w-8 text-center text-lg font-semibold tabular-nums">{trip.people}</span>
-      <button
-        type="button"
-        class="btn w-10 btn-ghost px-0"
-        onclick={() => (trip.people += 1)}
-        aria-label="Mehr"
-      >
-        <Plus class="size-4" />
-      </button>
-    </div>
-    <span class="text-xs text-muted">Band: {settings.bandSize}</span>
-  </div>
-
-  <div class="flex flex-col gap-1.5">
-    <span class="label">Autos</span>
-    {#if cars.length > 0}
-      <div class="flex flex-wrap gap-2">
-        {#each cars as car (car.id)}
-          {@const active = trip.carIds.includes(car.id)}
-          <button
-            type="button"
-            class={[
-              "flex items-center gap-2 rounded-lg border px-3 py-2 text-left text-sm transition-colors",
-              active ? "border-accent bg-accent-soft" : "border-border hover:bg-surface-2",
-            ]}
-            onclick={() => toggle(car.id)}
-            aria-pressed={active}
-          >
-            <span
-              class={[
-                "flex size-4 items-center justify-center rounded border",
-                active ? "border-accent bg-accent text-accent-contrast" : "border-border",
-              ]}
-            >
-              {#if active}<Check class="size-3" />{/if}
-            </span>
-            <span>
-              <span class="font-medium">{car.name}</span>
-              <span class="block text-xs text-muted">
-                {fuelTypes[car.fuel]} · {formatNumber(car.consumption)} l/100 km{car.seats
-                  ? ` · ${car.seats} Plätze`
-                  : ""}
-              </span>
-            </span>
-          </button>
-        {/each}
-      </div>
-      {#if seats !== null}
-        <span class="text-xs text-warning">Nur {seats} Sitzplätze für {trip.people} Personen.</span>
-      {/if}
-    {:else}
-      <p class="text-sm text-muted">
-        Noch keine Autos angelegt – <a
-          href={resolve("/settings")}
-          class="text-accent underline underline-offset-2">in den Einstellungen hinzufügen</a
-        >.
-      </p>
-    {/if}
-  </div>
-</div>
+<TravelDefaultsFields defaults={travel} {cars} {settings} {errors} bind:values={defaults} />
 
 <div class="grid gap-4 sm:grid-cols-3">
   <Field
@@ -187,26 +105,6 @@
   {/if}
   <Field id="tolls" label="Maut / Parken (€)" error={errors.tolls}>
     <input id="tolls" name="tolls" class="input" inputmode="decimal" bind:value={trip.tolls} />
-  </Field>
-  <Field id="dieselPrice" label="Diesel (€/l)" error={errors.dieselPrice} hint="Leer = Standard">
-    <input
-      id="dieselPrice"
-      name="dieselPrice"
-      class="input"
-      inputmode="decimal"
-      bind:value={trip.dieselPrice}
-      placeholder={formatNumber(settings.dieselPrice)}
-    />
-  </Field>
-  <Field id="petrolPrice" label="Benzin (€/l)" error={errors.petrolPrice} hint="Leer = Standard">
-    <input
-      id="petrolPrice"
-      name="petrolPrice"
-      class="input"
-      inputmode="decimal"
-      bind:value={trip.petrolPrice}
-      placeholder={formatNumber(settings.petrolPrice)}
-    />
   </Field>
 </div>
 

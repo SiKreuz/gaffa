@@ -2,7 +2,7 @@ import { newId, transaction } from "#lib/server/db.js";
 import type { Db, Reader } from "#lib/server/db.js";
 import { compareText } from "#lib/sort.js";
 
-import type { TourInput } from "../tour.schema";
+import type { TourInput, TourTravelInput } from "../tour.schema";
 import type { TourDetail, TourSummary } from "../tour.types";
 import { toTourDetail, toTourSummary } from "./tour.mapper";
 
@@ -16,6 +16,20 @@ export function createTour(db: Db, input: TourInput): Promise<string> {
 
 export function updateTour(db: Db, id: string, input: TourInput): Promise<boolean> {
   return transaction(db, async (tx) => (await tx.orm.Tour.where({ id }).update(input)) !== null);
+}
+
+export function updateTourTravel(
+  db: Db,
+  tourId: string,
+  { carIds, ...travel }: TourTravelInput,
+): Promise<boolean> {
+  return transaction(db, async (tx) => {
+    const tour = await tx.orm.Tour.where({ id: tourId }).update(travel);
+    if (tour === null) return false;
+    await tx.orm.TourCar.where({ tourId }).deleteAll();
+    await tx.orm.TourCar.createAndCount([...new Set(carIds)].map((carId) => ({ tourId, carId })));
+    return true;
+  });
 }
 
 export async function deleteTour(db: Db, id: string): Promise<void> {
@@ -45,6 +59,7 @@ export async function listTours(db: Reader): Promise<TourSummary[]> {
 
 export async function getTour(db: Reader, id: string): Promise<TourDetail | undefined> {
   const tour = await db.orm.Tour.where({ id })
+    .include("cars", (link) => link.include("car"))
     .include("gigs", (gig) => gig.include("venue").include("cars", (link) => link.include("car")))
     .first();
   if (!tour) return;

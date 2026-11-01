@@ -7,16 +7,15 @@
   import OutboundLink from "#lib/components/OutboundLink.svelte";
   import Section from "#lib/components/Section.svelte";
   import { formatDuration, formatMoney, formatNumber } from "#lib/format.js";
-  import { fuelTypes } from "#lib/labels.js";
   import type { Settings } from "#lib/settings/settings.types.js";
   import type { TourLeg } from "#lib/tour/tour.types.js";
   import { allowed } from "#lib/user/access.svelte.js";
   import type { Venue } from "#lib/venue/venue.types.js";
 
   import type { Car } from "../car.types";
-  import { fuelsInUse, scarceSeats } from "../travel";
   import type { FuelPrices } from "../travel";
   import type { GigTravel } from "../travel.types";
+  import TravelDefaultsFacts from "./TravelDefaultsFacts.svelte";
   import TravelForm from "./TravelForm.svelte";
 
   let {
@@ -56,8 +55,6 @@
   const mapsUrl = $derived(
     `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}`,
   );
-  const seats = $derived(scarceSeats(travel.cars, people));
-  const fuels = $derived(fuelsInUse(travel.cars));
   const customPrice = $derived(travel.petrolPrice !== null || travel.dieselPrice !== null);
 </script>
 
@@ -129,18 +126,7 @@
         </p>
       {/if}
       <dl class="grid gap-x-6 gap-y-3 sm:grid-cols-4">
-        <Fact label="Personen">{people}</Fact>
-        <Fact label="Autos">
-          {travel.cars.length > 0 ? travel.cars.map((car) => car.name).join(", ") : "keine"}
-          {#if seats !== null}
-            <span class="block text-xs text-warning">nur {seats} Sitzplätze</span>
-          {/if}
-        </Fact>
-        <Fact label="Spritpreis">
-          {fuels.map((fuel) => `${fuelTypes[fuel]} ${formatNumber(prices[fuel])}`).join(" · ")} €/l{customPrice
-            ? " (angepasst)"
-            : ""}
-        </Fact>
+        <TravelDefaultsFacts cars={travel.cars} {people} {prices} {customPrice} />
         <Fact label="Fahrtkosten">
           <span class="font-semibold">{formatMoney(cost)}</span>
           {#if travel.tolls}<span class="text-xs text-muted">

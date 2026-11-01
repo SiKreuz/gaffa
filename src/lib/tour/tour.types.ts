@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { gigStatuses, keys } from "#lib/labels.js";
 import { carSchema } from "#lib/travel/car.types.js";
+import { travelDefaultsSchema } from "#lib/travel/travel.types.js";
 import { venueSummarySchema } from "#lib/venue/venue.types.js";
 
 const tourSchema = z.object({
@@ -34,6 +35,7 @@ export const tourStopSchema = z.object({
 export type TourStop = z.output<typeof tourStopSchema>;
 
 export const tourDetailSchema = tourSchema.extend({
+  travel: travelDefaultsSchema,
   stops: z.array(tourStopSchema),
 });
 

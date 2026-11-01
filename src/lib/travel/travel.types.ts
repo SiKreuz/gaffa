@@ -15,3 +15,12 @@ export const gigTravelSchema = z.object({
 });
 
 export type GigTravel = z.output<typeof gigTravelSchema>;
+
+export const travelDefaultsSchema = gigTravelSchema.pick({
+  people: true,
+  petrolPrice: true,
+  dieselPrice: true,
+  cars: true,
+});
+
+export type TravelDefaults = z.output<typeof travelDefaultsSchema>;

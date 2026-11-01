@@ -1,6 +1,9 @@
+import { formatNumber } from "#lib/format.js";
 import { fuelTypes, keys } from "#lib/labels.js";
 import type { FuelType } from "#lib/labels.js";
 import type { Settings } from "#lib/settings/settings.types.js";
+
+import type { TravelDefaults } from "./travel.types";
 
 type Trip = { distanceKm: number | null; returnKm: number | null; tolls: number | null };
 export type FuelPrices = Record<FuelType, number>;
@@ -57,4 +60,23 @@ export function scarceSeats(
 ): number | null {
   const seats = cars.reduce((sum, car) => sum + (car.seats ?? 0), 0);
   return seats > 0 && seats < people ? seats : null;
+}
+
+export type TravelDefaultsDraft = {
+  people: number;
+  carIds: string[];
+  petrolPrice: string;
+  dieselPrice: string;
+};
+
+export function travelDefaultsDraft(
+  defaults: TravelDefaults,
+  settings: TravelSettings,
+): TravelDefaultsDraft {
+  return {
+    people: effectiveTravelSettings(defaults, settings).people,
+    carIds: defaults.cars.map((car) => car.id),
+    petrolPrice: formatNumber(defaults.petrolPrice),
+    dieselPrice: formatNumber(defaults.dieselPrice),
+  };
 }

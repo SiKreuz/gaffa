@@ -68,6 +68,10 @@
       "model": "TimetableEntry",
       "namespace": "__unbound__"
     },
+    "tour_cars": {
+      "model": "TourCar",
+      "namespace": "__unbound__"
+    },
     "tours": {
       "model": "Tour",
       "namespace": "__unbound__"
@@ -515,6 +519,21 @@
                 },
                 "to": {
                   "model": "GigCar",
+                  "namespace": "__unbound__"
+                }
+              },
+              "tours": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "carId"
+                  ]
+                },
+                "to": {
+                  "model": "TourCar",
                   "namespace": "__unbound__"
                 }
               }
@@ -1068,6 +1087,13 @@
                   "kind": "scalar"
                 }
               },
+              "ownTravel": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
               "people": {
                 "nullable": true,
                 "type": {
@@ -1454,6 +1480,9 @@
                 },
                 "notes": {
                   "column": "notes"
+                },
+                "ownTravel": {
+                  "column": "own_travel"
                 },
                 "people": {
                   "column": "people"
@@ -2342,6 +2371,13 @@
                   "kind": "scalar"
                 }
               },
+              "dieselPrice": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/real@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -2355,9 +2391,38 @@
                   "codecId": "sqlite/text@1",
                   "kind": "scalar"
                 }
+              },
+              "people": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "petrolPrice": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/real@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
+              "cars": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "tourId"
+                  ]
+                },
+                "to": {
+                  "model": "TourCar",
+                  "namespace": "__unbound__"
+                }
+              },
               "gigs": {
                 "cardinality": "1:N",
                 "on": {
@@ -2379,15 +2444,88 @@
                 "createdAt": {
                   "column": "created_at"
                 },
+                "dieselPrice": {
+                  "column": "diesel_price"
+                },
                 "id": {
                   "column": "id"
                 },
                 "name": {
                   "column": "name"
+                },
+                "people": {
+                  "column": "people"
+                },
+                "petrolPrice": {
+                  "column": "petrol_price"
                 }
               },
               "namespaceId": "__unbound__",
               "table": "tours"
+            }
+          },
+          "TourCar": {
+            "fields": {
+              "carId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tourId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "car": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "carId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Car",
+                  "namespace": "__unbound__"
+                }
+              },
+              "tour": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "tourId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Tour",
+                  "namespace": "__unbound__"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "carId": {
+                  "column": "car_id"
+                },
+                "tourId": {
+                  "column": "tour_id"
+                }
+              },
+              "namespaceId": "__unbound__",
+              "table": "tour_cars"
             }
           },
           "User": {
@@ -3461,6 +3599,15 @@
                   },
                   "nullable": false
                 },
+                "own_travel": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0"
+                  },
+                  "nullable": false
+                },
                 "people": {
                   "codecId": "sqlite/integer@1",
                   "dataType": "sqlite/integer",
@@ -4259,6 +4406,87 @@
               },
               "uniques": []
             },
+            "tour_cars": {
+              "columns": {
+                "car_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "tour_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "tour_cars_tour_id_idx_be575d54"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "tour_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "tour_cars"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "tours"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "tour_cars_car_id_idx_4e7b9f04"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "car_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "tour_cars"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "cars"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "car_id"
+                  ],
+                  "name": "tour_cars_car_id_idx_4e7b9f04",
+                  "prefix": "tour_cars_car_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "tour_id"
+                  ],
+                  "name": "tour_cars_tour_id_idx_be575d54",
+                  "prefix": "tour_cars_tour_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "tour_id",
+                  "car_id"
+                ]
+              },
+              "uniques": []
+            },
             "tours": {
               "columns": {
                 "created_at": {
@@ -4270,6 +4498,11 @@
                   },
                   "nullable": false
                 },
+                "diesel_price": {
+                  "codecId": "sqlite/real@1",
+                  "dataType": "sqlite/real",
+                  "nullable": true
+                },
                 "id": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -4279,6 +4512,16 @@
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
+                },
+                "people": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
+                },
+                "petrol_price": {
+                  "codecId": "sqlite/real@1",
+                  "dataType": "sqlite/real",
+                  "nullable": true
                 }
               },
               "foreignKeys": [],
@@ -4600,7 +4843,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "cbc0559178416ad163319d3547b42d2400cce4d5e3048bae1b41d7b8167db5ab"
+    "storageHash": "98a6c20c4011cf79c7b6f2c4e7edcea03a86ba37ed9685ad7639d07c78c150bf"
   },
   "capabilities": {
     "sql": {

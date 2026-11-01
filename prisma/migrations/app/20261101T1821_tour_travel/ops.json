@@ -1,0 +1,429 @@
+[
+  {
+    "id": "table.tour_cars",
+    "label": "Create table tour_cars",
+    "summary": "Creates table tour_cars with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "tour_cars"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"tour_cars\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "tour_cars"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"tour_cars\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"tour_cars\"",
+        "sql": "CREATE TABLE \"tour_cars\" (\n  \"car_id\" TEXT NOT NULL,\n  \"tour_id\" TEXT NOT NULL,\n  PRIMARY KEY (\"tour_id\", \"car_id\"),\n  FOREIGN KEY (\"tour_id\") REFERENCES \"tours\" (\"id\") ON DELETE CASCADE,\n  FOREIGN KEY (\"car_id\") REFERENCES \"cars\" (\"id\") ON DELETE CASCADE\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"tour_cars\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "tour_cars"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"tour_cars\""
+        }
+      },
+      {
+        "description": "verify table \"tour_cars\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('tour_cars')) = 2 AND (SELECT COUNT(*) FROM pragma_table_info('tour_cars') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('car_id', 'text', 1, 2), ('tour_id', 'text', 1, 1))) = 2"
+      }
+    ]
+  },
+  {
+    "id": "column.gigs.own_travel",
+    "label": "Add column own_travel on gigs",
+    "summary": "Adds column own_travel on gigs",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "own_travel",
+        "table": "gigs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"own_travel\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "own_travel"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"own_travel\" on \"gigs\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"own_travel\"",
+        "sql": "ALTER TABLE \"gigs\" ADD COLUMN \"own_travel\" INTEGER DEFAULT 0 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"own_travel\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "own_travel"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"own_travel\" on \"gigs\""
+        }
+      },
+      {
+        "description": "verify column \"own_travel\" on \"gigs\" has type INTEGER and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('gigs') WHERE name = 'own_travel' AND LOWER(type) = 'integer' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.tours.diesel_price",
+    "label": "Add column diesel_price on tours",
+    "summary": "Adds column diesel_price on tours",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "diesel_price",
+        "table": "tours"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"diesel_price\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "tours",
+          "diesel_price"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"diesel_price\" on \"tours\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"diesel_price\"",
+        "sql": "ALTER TABLE \"tours\" ADD COLUMN \"diesel_price\" REAL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"diesel_price\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "tours",
+          "diesel_price"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"diesel_price\" on \"tours\""
+        }
+      },
+      {
+        "description": "verify column \"diesel_price\" on \"tours\" has type REAL and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('tours') WHERE name = 'diesel_price' AND LOWER(type) = 'real' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.tours.people",
+    "label": "Add column people on tours",
+    "summary": "Adds column people on tours",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "people",
+        "table": "tours"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"people\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "tours",
+          "people"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"people\" on \"tours\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"people\"",
+        "sql": "ALTER TABLE \"tours\" ADD COLUMN \"people\" INTEGER"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"people\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "tours",
+          "people"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"people\" on \"tours\""
+        }
+      },
+      {
+        "description": "verify column \"people\" on \"tours\" has type INTEGER and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('tours') WHERE name = 'people' AND LOWER(type) = 'integer' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.tours.petrol_price",
+    "label": "Add column petrol_price on tours",
+    "summary": "Adds column petrol_price on tours",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "petrol_price",
+        "table": "tours"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"petrol_price\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "tours",
+          "petrol_price"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"petrol_price\" on \"tours\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"petrol_price\"",
+        "sql": "ALTER TABLE \"tours\" ADD COLUMN \"petrol_price\" REAL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"petrol_price\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "tours",
+          "petrol_price"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"petrol_price\" on \"tours\""
+        }
+      },
+      {
+        "description": "verify column \"petrol_price\" on \"tours\" has type REAL and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('tours') WHERE name = 'petrol_price' AND LOWER(type) = 'real' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "index.tour_cars.tour_cars_car_id_idx_4e7b9f04",
+    "label": "Create index tour_cars_car_id_idx_4e7b9f04 on tour_cars",
+    "summary": "Creates index tour_cars_car_id_idx_4e7b9f04 on tour_cars",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "tour_cars_car_id_idx_4e7b9f04",
+        "table": "tour_cars"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"tour_cars_car_id_idx_4e7b9f04\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "tour_cars_car_id_idx_4e7b9f04"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"tour_cars_car_id_idx_4e7b9f04\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"tour_cars_car_id_idx_4e7b9f04\"",
+        "sql": "CREATE INDEX \"tour_cars_car_id_idx_4e7b9f04\" ON \"tour_cars\" (\"car_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"tour_cars_car_id_idx_4e7b9f04\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "tour_cars_car_id_idx_4e7b9f04"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"tour_cars_car_id_idx_4e7b9f04\""
+        }
+      },
+      {
+        "description": "verify index \"tour_cars_car_id_idx_4e7b9f04\" on \"tour_cars\" covers (car_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('tour_cars') WHERE name = 'tour_cars_car_id_idx_4e7b9f04' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('tour_cars_car_id_idx_4e7b9f04')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('tour_cars_car_id_idx_4e7b9f04') WHERE (seqno, name) IN (VALUES (0, 'car_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.tour_cars.tour_cars_tour_id_idx_be575d54",
+    "label": "Create index tour_cars_tour_id_idx_be575d54 on tour_cars",
+    "summary": "Creates index tour_cars_tour_id_idx_be575d54 on tour_cars",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "tour_cars_tour_id_idx_be575d54",
+        "table": "tour_cars"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"tour_cars_tour_id_idx_be575d54\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "tour_cars_tour_id_idx_be575d54"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"tour_cars_tour_id_idx_be575d54\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"tour_cars_tour_id_idx_be575d54\"",
+        "sql": "CREATE INDEX \"tour_cars_tour_id_idx_be575d54\" ON \"tour_cars\" (\"tour_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"tour_cars_tour_id_idx_be575d54\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "tour_cars_tour_id_idx_be575d54"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"tour_cars_tour_id_idx_be575d54\""
+        }
+      },
+      {
+        "description": "verify index \"tour_cars_tour_id_idx_be575d54\" on \"tour_cars\" covers (tour_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('tour_cars') WHERE name = 'tour_cars_tour_id_idx_be575d54' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('tour_cars_tour_id_idx_be575d54')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('tour_cars_tour_id_idx_be575d54') WHERE (seqno, name) IN (VALUES (0, 'tour_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "seed-tour-travel",
+    "label": "Seed tour travel from its first stop",
+    "summary": "Each tour takes the people and fuel prices of its first gig by date",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "tours"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Each tour takes the people and fuel prices of its first gig by date",
+        "sql": "WITH \"first_stops\" AS (SELECT \"id\", \"tour_id\", \"people\", \"petrol_price\", \"diesel_price\" FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY \"tour_id\" ORDER BY \"date\", \"id\") AS \"position\" FROM \"gigs\" WHERE \"tour_id\" IS NOT NULL) WHERE \"position\" = 1) UPDATE \"tours\" SET \"people\" = \"first_stops\".\"people\", \"petrol_price\" = \"first_stops\".\"petrol_price\", \"diesel_price\" = \"first_stops\".\"diesel_price\" FROM \"first_stops\" WHERE \"first_stops\".\"tour_id\" = \"tours\".\"id\""
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "seed-tour-cars",
+    "label": "Seed tour cars from its first stop",
+    "summary": "Each tour takes the cars of its first gig by date",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "tour_cars"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Each tour takes the cars of its first gig by date",
+        "sql": "INSERT INTO \"tour_cars\" (\"tour_id\", \"car_id\") WITH \"first_stops\" AS (SELECT \"id\", \"tour_id\", \"people\", \"petrol_price\", \"diesel_price\" FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY \"tour_id\" ORDER BY \"date\", \"id\") AS \"position\" FROM \"gigs\" WHERE \"tour_id\" IS NOT NULL) WHERE \"position\" = 1) SELECT \"first_stops\".\"tour_id\", \"gig_cars\".\"car_id\" FROM \"first_stops\" JOIN \"gig_cars\" ON \"gig_cars\".\"gig_id\" = \"first_stops\".\"id\""
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "mark-own-travel",
+    "label": "Mark tour stops whose travel differs from the tour",
+    "summary": "Stops with other cars, people or fuel prices than their tour keep them as an override",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "gigs"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Stops with other cars, people or fuel prices than their tour keep them as an override",
+        "sql": "UPDATE \"gigs\" SET \"own_travel\" = 1 WHERE \"tour_id\" IS NOT NULL AND EXISTS (SELECT 1 FROM \"tours\" WHERE \"tours\".\"id\" = \"gigs\".\"tour_id\" AND (\"tours\".\"people\" IS NOT \"gigs\".\"people\" OR \"tours\".\"petrol_price\" IS NOT \"gigs\".\"petrol_price\" OR \"tours\".\"diesel_price\" IS NOT \"gigs\".\"diesel_price\" OR EXISTS (SELECT 1 FROM \"gig_cars\" WHERE \"gig_cars\".\"gig_id\" = \"gigs\".\"id\" AND NOT EXISTS (SELECT 1 FROM \"tour_cars\" WHERE \"tour_cars\".\"tour_id\" = \"gigs\".\"tour_id\" AND \"tour_cars\".\"car_id\" = \"gig_cars\".\"car_id\")) OR EXISTS (SELECT 1 FROM \"tour_cars\" WHERE \"tour_cars\".\"tour_id\" = \"gigs\".\"tour_id\" AND NOT EXISTS (SELECT 1 FROM \"gig_cars\" WHERE \"gig_cars\".\"gig_id\" = \"gigs\".\"id\" AND \"gig_cars\".\"car_id\" = \"tour_cars\".\"car_id\"))))"
+      }
+    ],
+    "postcheck": []
+  }
+]

@@ -115,6 +115,7 @@ model Car {
   seats       Int?
   createdAt   DateTime     @default(now()) @map("created_at")
   gigs        GigCar[]
+  tours       TourCar[]
 
   @@map("cars")
 }
@@ -130,6 +131,17 @@ model GigCar {
   @@map("gig_cars")
 }
 
+model TourCar {
+  tourId String @map("tour_id")
+  tour   Tour   @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  carId  String @map("car_id")
+  car    Car    @relation(fields: [carId], references: [id], onDelete: Cascade)
+
+  @@id([tourId, carId])
+  @@index([carId])
+  @@map("tour_cars")
+}
+
 model SoundEngineer {
   id        String   @id
   name      String
@@ -143,10 +155,14 @@ model SoundEngineer {
 }
 
 model Tour {
-  id        String   @id
-  name      String
-  createdAt DateTime @default(now()) @map("created_at")
-  gigs      Gig[]
+  id          String    @id
+  name        String
+  people      Int?
+  petrolPrice Float?    @map("petrol_price")
+  dieselPrice Float?    @map("diesel_price")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  gigs        Gig[]
+  cars        TourCar[]
 
   @@map("tours")
 }
@@ -216,6 +232,7 @@ model Gig {
   petrolPrice        Float?            @map("petrol_price")
   dieselPrice        Float?            @map("diesel_price")
   tolls              Float?
+  ownTravel          Int               @default(0) @map("own_travel")
   riderSent          Int               @default(0) @map("rider_sent")
   techNotes          String            @default("") @map("tech_notes")
   catering           Int               @default(0)

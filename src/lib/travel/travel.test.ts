@@ -1,6 +1,15 @@
 import { describe, expect, test } from "vitest";
 
-import { effectiveTravelSettings, fuelsInUse, scarceSeats, travelCost, tripOf } from "./travel";
+import { buildCar, buildTravelDefaults } from "#lib/testing/fixtures.js";
+
+import {
+  effectiveTravelSettings,
+  fuelsInUse,
+  scarceSeats,
+  travelCost,
+  travelDefaultsDraft,
+  tripOf,
+} from "./travel";
 
 const prices = { petrol: 2, diesel: 2 };
 
@@ -132,5 +141,29 @@ describe("scarceSeats", () => {
     );
 
     expect(result).toBe(expected);
+  });
+});
+
+describe("travelDefaultsDraft", () => {
+  const settings = { bandSize: 4, petrolPrice: 1.8, dieselPrice: 1.7 };
+
+  test("starts with the band size and empty prices when nothing is set", () => {
+    const draft = travelDefaultsDraft(buildTravelDefaults(), settings);
+
+    expect(draft).toStrictEqual({ people: 4, carIds: [], petrolPrice: "", dieselPrice: "" });
+  });
+
+  test("formats the stored values for the form", () => {
+    const car = buildCar();
+    const defaults = buildTravelDefaults({ people: 6, dieselPrice: 1.65, cars: [car] });
+
+    const draft = travelDefaultsDraft(defaults, settings);
+
+    expect(draft).toStrictEqual({
+      people: 6,
+      carIds: [car.id],
+      petrolPrice: "",
+      dieselPrice: "1,65",
+    });
   });
 });
