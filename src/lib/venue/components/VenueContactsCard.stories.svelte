@@ -28,6 +28,9 @@
     await expect(canvas.getByText("Booker")).toBeVisible();
     await expect(canvas.getByText("Technik")).toBeVisible();
     await expect(canvas.getByRole("link", { name: `${booker.name} anrufen` })).toBeVisible();
+    await expect(
+      canvas.getByText("Gigs bei dieser Venue übernehmen die Kontakte mit ihren Rollen."),
+    ).toBeVisible();
   }}
 />
 

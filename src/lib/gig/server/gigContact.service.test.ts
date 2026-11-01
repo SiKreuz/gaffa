@@ -1,9 +1,9 @@
 import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
-import { test } from "#lib/server/testing.js";
+import { buildGigBasicsInput, test } from "#lib/server/testing.js";
 
-import { getGig } from "./gig.service";
+import { getGig, updateBasics } from "./gig.service";
 import { linkContact, unlinkContact } from "./gigContact.service";
 
 describe("gig contacts", () => {
@@ -70,5 +70,79 @@ describe("gig contacts", () => {
     const found = await linkContact(db, id, { contactId: contact.id, roles: [] });
 
     expect(found).toBe(false);
+  });
+});
+
+describe("venue contacts on a gig", () => {
+  test("links the venue's contacts with their roles to a new gig", async ({
+    db,
+    insertContact,
+    insertGig,
+  }) => {
+    const contact = await insertContact({ roles: ["Booker", "Technik"] });
+
+    const { id } = await insertGig({ venueId: contact.venueId });
+    const gig = await getGig(db, id);
+
+    expect(gig?.contacts).toMatchObject([
+      { roles: ["Booker", "Technik"], contact: { id: contact.id } },
+    ]);
+  });
+
+  test("links no contacts to a gig without a venue", async ({ db, insertContact, insertGig }) => {
+    await insertContact();
+
+    const { id } = await insertGig({ venueId: null });
+    const gig = await getGig(db, id);
+
+    expect(gig?.contacts).toStrictEqual([]);
+  });
+
+  test("replaces the contacts when the venue changes", async ({
+    db,
+    insertVenue,
+    insertContact,
+    insertGig,
+  }) => {
+    const [first, second] = [await insertVenue(), await insertVenue()];
+    await insertContact({ venueId: first.id });
+    const next = await insertContact({ venueId: second.id, roles: ["Technik"] });
+    const { id } = await insertGig({ venueId: first.id });
+
+    await updateBasics(db, id, buildGigBasicsInput({ venueId: second.id }));
+    const gig = await getGig(db, id);
+
+    expect(gig?.contacts).toMatchObject([{ roles: ["Technik"], contact: { id: next.id } }]);
+  });
+
+  test("removes the contacts when the venue is cleared", async ({
+    db,
+    insertContact,
+    insertGig,
+  }) => {
+    const contact = await insertContact();
+    const { id } = await insertGig({ venueId: contact.venueId });
+
+    await updateBasics(db, id, buildGigBasicsInput({ venueId: null }));
+    const gig = await getGig(db, id);
+
+    expect(gig?.contacts).toStrictEqual([]);
+  });
+
+  test("keeps the gig's own changes when the venue stays", async ({
+    db,
+    insertContact,
+    insertGig,
+  }) => {
+    const kept = await insertContact();
+    const removed = await insertContact({ venueId: kept.venueId });
+    const { id } = await insertGig({ venueId: kept.venueId });
+    await linkContact(db, id, { contactId: kept.id, roles: ["Promoter"] });
+    await unlinkContact(db, id, removed.id);
+
+    await updateBasics(db, id, buildGigBasicsInput({ venueId: kept.venueId }));
+    const gig = await getGig(db, id);
+
+    expect(gig?.contacts).toMatchObject([{ roles: ["Promoter"], contact: { id: kept.id } }]);
   });
 });

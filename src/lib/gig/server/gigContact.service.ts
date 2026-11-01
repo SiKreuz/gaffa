@@ -1,7 +1,7 @@
 import { toRolesColumn } from "#lib/contact/server/contact.mapper.js";
-import { getContact } from "#lib/contact/server/contact.service.js";
+import { getContact, listContacts } from "#lib/contact/server/contact.service.js";
 import { transaction } from "#lib/server/db.js";
-import type { Db } from "#lib/server/db.js";
+import type { Db, Tx } from "#lib/server/db.js";
 
 import type { LinkContactInput } from "../gig.schema";
 
@@ -22,4 +22,18 @@ export function linkContact(
 
 export async function unlinkContact(db: Db, gigId: string, contactId: string): Promise<void> {
   await transaction(db, (tx) => tx.orm.GigContact.where({ gigId, contactId }).delete());
+}
+
+export async function linkVenueContacts(tx: Tx, gigId: string, venueId: string | null) {
+  await tx.orm.GigContact.where({ gigId }).deleteAll();
+  if (venueId === null) return;
+  const contacts = await listContacts(tx, venueId);
+  if (contacts.length === 0) return;
+  await tx.orm.GigContact.createAndCount(
+    contacts.map((contact) => ({
+      gigId,
+      contactId: contact.id,
+      roles: toRolesColumn(contact.roles),
+    })),
+  );
 }

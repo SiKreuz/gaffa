@@ -59,6 +59,11 @@
   {:else}
     {#if !open}<p class="text-sm text-muted">Noch keine Kontakte für diese Venue.</p>{/if}
   {/each}
+  {#if contacts.length > 0}
+    <p class="text-xs text-muted">
+      Gigs bei dieser Venue übernehmen die Kontakte mit ihren Rollen.
+    </p>
+  {/if}
 
   {#if open}
     <form

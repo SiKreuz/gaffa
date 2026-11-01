@@ -7,6 +7,7 @@ import { defaultTimetable } from "../gig";
 import type { GigBasicsInput, SupportActInput, TimetableEntryInput } from "../gig.schema";
 import type { GigDetail } from "../gig.types";
 import { toSupportActRows, toTimetableRows } from "./gig.mapper";
+import { linkVenueContacts } from "./gigContact.service";
 import { toGigDetail } from "./gigDetail.mapper";
 import { changeTour } from "./gigTour.service";
 
@@ -24,6 +25,7 @@ export function createGig(db: Db, gig: NewGig): Promise<string> {
     await replaceTimetable(tx, id, defaultTimetable);
     await addDefaultBackline(tx, id);
     await copyChecklistTemplate(tx, id);
+    await linkVenueContacts(tx, id, gig.venueId);
     return id;
   });
 }
@@ -34,10 +36,11 @@ export async function hasGig(tx: Tx, id: string): Promise<boolean> {
 
 export function updateBasics(db: Db, id: string, input: GigBasicsInput): Promise<boolean> {
   return transaction(db, async (tx) => {
-    const before = await tx.orm.Gig.where({ id }).select("tourId", "ownTravel").first();
+    const before = await tx.orm.Gig.where({ id }).select("tourId", "ownTravel", "venueId").first();
     if (!before) return false;
     if (before.tourId !== input.tourId) await changeTour(tx, id, before, input.tourId);
     await tx.orm.Gig.where({ id }).update(input);
+    if (before.venueId !== input.venueId) await linkVenueContacts(tx, id, input.venueId);
     return true;
   });
 }
