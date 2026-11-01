@@ -1,6 +1,8 @@
 import { error, fail } from "@sveltejs/kit";
 import type { z } from "zod";
 
+import { checklistInputSchema, checklistItemInputSchema } from "#lib/checklist/checklist.schema.js";
+import { addChecklistItem, updateChecklist } from "#lib/checklist/server/gigChecklist.service.js";
 import { dealInputSchema } from "#lib/deal/deal.schema.js";
 import { updateDeal } from "#lib/deal/server/deal.service.js";
 import { invalid, parseForm } from "#lib/forms.js";
@@ -63,6 +65,15 @@ export const sectionActions = {
   ),
   accommodation: section("accommodation", accommodationInputSchema, (id, data) =>
     updateAccommodation(getDb(), id, data),
+  ),
+  checklist: section(
+    "checklist",
+    checklistInputSchema,
+    (id, data) => updateChecklist(getDb(), id, data),
+    "Gig oder Aufgabe nicht gefunden",
+  ),
+  addChecklistItem: section("checklist", checklistItemInputSchema, (id, data) =>
+    addChecklistItem(getDb(), id, data),
   ),
   linkContact: section(
     "contacts",

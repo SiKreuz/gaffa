@@ -1,0 +1,115 @@
+<script lang="ts">
+  import { enhance } from "$app/forms";
+  import { ListChecks, Plus } from "@lucide/svelte";
+
+  import Section from "#lib/components/Section.svelte";
+  import Select from "#lib/components/Select.svelte";
+  import { checklistPhases, checklistQuickDues } from "#lib/labels.js";
+  import { allowed } from "#lib/user/access.svelte.js";
+
+  import { dueDate, groupByPhase } from "../checklist";
+  import type { ChecklistItem } from "../checklist.types";
+  import { checklistFacts, progress, resolveChecklist, rowDetails } from "../checks";
+  import type { ChecklistGig } from "../checks";
+  import ChecklistEditor from "./ChecklistEditor.svelte";
+  import ChecklistProgress from "./ChecklistProgress.svelte";
+  import ChecklistRow from "./ChecklistRow.svelte";
+
+  let {
+    items,
+    gig,
+    songCount,
+    today,
+    errors,
+    editing = $bindable(false),
+  }: {
+    items: ChecklistItem[];
+    gig: ChecklistGig;
+    songCount: number;
+    today: string;
+    errors: Record<string, string>;
+    editing?: boolean;
+  } = $props();
+
+  const facts = $derived(checklistFacts(gig, songCount));
+  const resolved = $derived(resolveChecklist(items, facts));
+  const total = $derived(progress(resolved));
+  const phases = $derived(groupByPhase(resolved, (item) => item.dueOffsetDays));
+</script>
+
+{#if allowed("edit")}
+  {#if items.length === 0}
+    <form method="POST" action="?/applyChecklistTemplate" use:enhance>
+      <button type="submit" class="chip gap-1.5 hover:text-accent">
+        <Plus class="size-3.5" />
+        Checkliste: Vorlage übernehmen
+      </button>
+    </form>
+  {:else}
+    <Section id="checklist" title="Checkliste" icon={ListChecks} action="?/checklist" bind:editing>
+      {#snippet meta()}
+        {total.done} von {total.total} erledigt
+      {/snippet}
+      {#snippet summary()}
+        <div class="flex flex-col gap-4">
+          <ChecklistProgress done={total.done} total={total.total} label="Checkliste" />
+          <div class="grid gap-x-8 gap-y-4 lg:grid-cols-3">
+            {#each phases as group (group.phase)}
+              {@const count = progress(group.items)}
+              <div class="flex flex-col">
+                <h3 class="flex items-baseline justify-between text-sm font-semibold">
+                  <span>{checklistPhases[group.phase]}</span>
+                  <span class="text-xs font-normal text-muted tabular-nums">
+                    {count.done}/{count.total}
+                  </span>
+                </h3>
+                {#each group.items as item (item.id)}
+                  <ChecklistRow
+                    {item}
+                    dueDate={dueDate(gig.basics.date, item.dueOffsetDays)}
+                    {today}
+                    details={rowDetails(item, facts)}
+                  />
+                {/each}
+              </div>
+            {/each}
+          </div>
+          <form
+            method="POST"
+            action="?/addChecklistItem"
+            use:enhance
+            class="flex flex-wrap items-start gap-2 border-t border-border pt-4"
+          >
+            <label for="checklist-new" class="sr-only">Neue Aufgabe</label>
+            <input
+              id="checklist-new"
+              name="label"
+              class="input min-w-48 flex-1"
+              placeholder="Aufgabe hinzufügen …"
+              aria-invalid={errors.label ? "true" : undefined}
+              aria-describedby={errors.label ? "checklist-new-error" : undefined}
+            />
+            <label for="checklist-due" class="sr-only">Fällig</label>
+            <div class="w-40">
+              <Select
+                id="checklist-due"
+                name="due"
+                options={checklistQuickDues}
+                value="weekBefore"
+              />
+            </div>
+            <button type="submit" class="btn btn-ghost">Hinzufügen</button>
+            {#if errors.label}
+              <span id="checklist-new-error" class="w-full text-sm text-danger">
+                {errors.label}
+              </span>
+            {/if}
+          </form>
+        </div>
+      {/snippet}
+      {#snippet form()}
+        <ChecklistEditor {items} {errors} />
+      {/snippet}
+    </Section>
+  {/if}
+{/if}

@@ -92,6 +92,15 @@ export const dueUnits = {
   none: "ohne Termin",
 } as const;
 
+export const checklistQuickDues = {
+  weekBefore: "1 Woche vorher",
+  threeDaysBefore: "3 Tage vorher",
+  dayBefore: "1 Tag vorher",
+  gigDay: "am Gig-Tag",
+  threeDaysAfter: "3 Tage danach",
+  none: "ohne Termin",
+} as const;
+
 export const checklistPhases = {
   preparation: "Vorbereitung",
   gigWeek: "Gig-Woche",
@@ -107,6 +116,7 @@ export type Role = keyof typeof roles;
 export type ChecklistCheck = keyof typeof checklistChecks;
 export type DueUnit = keyof typeof dueUnits;
 export type ChecklistPhase = keyof typeof checklistPhases;
+export type QuickDue = keyof typeof checklistQuickDues;
 
 export const keys = <T extends Record<string, string>>(labels: T) =>
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Object.keys loses the key type

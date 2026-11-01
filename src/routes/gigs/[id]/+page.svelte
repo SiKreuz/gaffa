@@ -2,20 +2,20 @@
   import { resolve } from "$app/paths";
   import { Eye, Pencil, Plus, Printer, Route } from "@lucide/svelte";
 
-  import StatusChip from "#lib/components/StatusChip.svelte";
+  import ChecklistSection from "#lib/checklist/components/ChecklistSection.svelte";
   import DealSection from "#lib/deal/components/DealSection.svelte";
-  import { formatLongDate, relativeDay, timeNow, todayIso } from "#lib/format.js";
+  import { timeNow, todayIso } from "#lib/format.js";
   import BasicsForm from "#lib/gig/components/BasicsForm.svelte";
+  import GigMetaLine from "#lib/gig/components/GigMetaLine.svelte";
   import GigSummaryBar from "#lib/gig/components/GigSummaryBar.svelte";
   import LineupSection from "#lib/gig/components/LineupSection.svelte";
   import NextUpCard from "#lib/gig/components/NextUpCard.svelte";
   import TimetableSection from "#lib/gig/components/TimetableSection.svelte";
   import VenueContactsSection from "#lib/gig/components/VenueContactsSection.svelte";
   import { hasAccommodation, hasContacts, hasHospitality, nextUp } from "#lib/gig/daysheet.js";
-  import { gigFigures, openItems } from "#lib/gig/gig.js";
+  import { gigFigures } from "#lib/gig/gig.js";
   import AccommodationSection from "#lib/hospitality/components/AccommodationSection.svelte";
   import HospitalitySection from "#lib/hospitality/components/HospitalitySection.svelte";
-  import { gigTypes } from "#lib/labels.js";
   import SetlistSection from "#lib/song/components/SetlistSection.svelte";
   import TechSection from "#lib/tech/components/TechSection.svelte";
   import TravelSection from "#lib/travel/components/TravelSection.svelte";
@@ -27,6 +27,7 @@
   const { people, prices, cost, net, perPerson, tripKm } = $derived(gigFigures(gig, data.settings));
 
   let editingBasics = $state(false);
+  let editingChecklist = $state(false);
   const editing = $state({
     timetable: false,
     setlist: false,
@@ -56,7 +57,6 @@
 
   const errorsFor = (section: string) => (form?.section === section ? (form.errors ?? {}) : {});
   const today = todayIso();
-  const open = $derived(openItems(gig, today));
   const upNext = $derived(gig.basics.date === today ? nextUp(gig.timetable, timeNow()) : undefined);
   const navigationUrl = $derived(
     gig.venue?.address
@@ -105,11 +105,7 @@
         <span class="text-xs font-semibold uppercase">{dateTile[2]}</span>
       </div>
       <div class="flex min-w-0 flex-1 flex-col gap-1">
-        <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
-          <StatusChip status={gig.basics.status} />
-          <span>· {gigTypes[gig.basics.type]}</span>
-          <span>· {formatLongDate(gig.basics.date)} · {relativeDay(gig.basics.date, today)}</span>
-        </div>
+        <GigMetaLine basics={gig.basics} {today} />
         <h1 class="text-3xl font-bold tracking-tight">{gig.basics.title}</h1>
         <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-muted">
           {#if gig.venue}
@@ -172,12 +168,15 @@
       roundTrip={gig.tourLeg === null}
     />
 
-    {#if open.length > 0}
-      <ul aria-label="Offene Punkte" class="flex flex-wrap gap-2 text-sm">
-        {#each open as item (item)}
-          <li class="rounded-full bg-warning-soft px-3 py-1 font-medium text-warning">{item}</li>
-        {/each}
-      </ul>
+    {#if data.checklist}
+      <ChecklistSection
+        items={data.checklist}
+        {gig}
+        songCount={data.setlist.length}
+        {today}
+        errors={errorsFor("checklist")}
+        bind:editing={editingChecklist}
+      />
     {/if}
 
     {#if editingBasics}

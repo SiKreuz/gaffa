@@ -1,6 +1,61 @@
 import { describe, expect, test } from "vitest";
 
-import { dueToOffset, offsetToDue, orderItems, phaseOf } from "./checklist";
+import {
+  dueDate,
+  dueLabel,
+  dueToOffset,
+  groupByPhase,
+  hasAmount,
+  offsetToDue,
+  orderItems,
+  phaseOf,
+  postedDue,
+  urgency,
+} from "./checklist";
+
+const today = "2026-10-28";
+
+describe("dueDate", () => {
+  test.for([
+    { offset: null, expected: null },
+    { offset: -28, expected: "2026-10-31" },
+    { offset: 0, expected: "2026-11-28" },
+    { offset: 7, expected: "2026-12-05" },
+  ] as const)("moves the gig date by $offset days", ({ offset, expected }) => {
+    const due = dueDate("2026-11-28", offset);
+
+    expect(due).toBe(expected);
+  });
+});
+
+describe("urgency", () => {
+  test.for([
+    { due: null, expected: null },
+    { due: "2026-10-27", expected: "overdue" },
+    { due: "2026-10-28", expected: "soon" },
+    { due: "2026-11-04", expected: "soon" },
+    { due: "2026-11-05", expected: "later" },
+  ] as const)("rates a due date of $due as $expected", ({ due, expected }) => {
+    const level = urgency(due, today);
+
+    expect(level).toBe(expected);
+  });
+});
+
+describe("dueLabel", () => {
+  test.for([
+    { due: "2026-10-27", expected: "seit gestern" },
+    { due: "2026-10-24", expected: "seit 4 Tagen" },
+    { due: "2026-10-28", expected: "heute" },
+    { due: "2026-10-29", expected: "morgen" },
+    { due: "2026-11-11", expected: "in 14 Tagen" },
+    { due: "2026-11-12", expected: "bis 12.11." },
+  ] as const)("labels $due as $expected", ({ due, expected }) => {
+    const label = dueLabel(due, today);
+
+    expect(label).toBe(expected);
+  });
+});
 
 describe("offsetToDue", () => {
   test.for([
@@ -32,6 +87,17 @@ describe("dueToOffset", () => {
   });
 });
 
+describe("hasAmount", () => {
+  test.for([
+    { unit: "weeksBefore", expected: true },
+    { unit: "daysAfter", expected: true },
+    { unit: "gigDay", expected: false },
+    { unit: "none", expected: false },
+  ] as const)("asks for an amount with $unit: $expected", ({ unit, expected }) => {
+    expect(hasAmount(unit)).toBe(expected);
+  });
+});
+
 describe("phaseOf", () => {
   test.for([
     { offset: null, expected: "preparation" },
@@ -58,5 +124,30 @@ describe("orderItems", () => {
     const ordered = orderItems(items).map(({ label }) => label);
 
     expect(ordered).toStrictEqual(["d", "c", "b", "a"]);
+  });
+});
+
+describe("groupByPhase", () => {
+  test("groups items by phase in phase order and leaves out empty phases", () => {
+    const after = { label: "after", dueOffsetDays: 3 };
+    const undated = { label: "undated", dueOffsetDays: null };
+    const early = { label: "early", dueOffsetDays: -28 };
+
+    const groups = groupByPhase([after, undated, early], (item) => item.dueOffsetDays);
+
+    expect(groups).toStrictEqual([
+      { phase: "preparation", items: [undated, early] },
+      { phase: "after", items: [after] },
+    ]);
+  });
+});
+
+describe("postedDue", () => {
+  test.for([
+    { row: { amount: 3, unit: "daysBefore" }, expected: { amount: 3, unit: "daysBefore" } },
+    { row: { amount: 3, unit: "none" }, expected: { amount: null, unit: "none" } },
+    { row: { amount: 1, unit: "gigDay" }, expected: { amount: null, unit: "gigDay" } },
+  ] as const)("posts $row as $expected", ({ row, expected }) => {
+    expect(postedDue(row)).toStrictEqual(expected);
   });
 });

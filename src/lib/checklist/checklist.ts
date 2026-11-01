@@ -1,4 +1,6 @@
-import type { ChecklistPhase, DueUnit } from "#lib/labels.js";
+import { daysUntil } from "#lib/format.js";
+import { checklistPhases, keys } from "#lib/labels.js";
+import type { ChecklistPhase, DueUnit, QuickDue } from "#lib/labels.js";
 
 export type Due = { amount: number | null; unit: DueUnit };
 
@@ -14,6 +16,19 @@ export function offsetToDue(offset: number | null): Due {
       : { amount: -offset, unit: "daysBefore" };
   }
   return weeks ? { amount: offset / 7, unit: "weeksAfter" } : { amount: offset, unit: "daysAfter" };
+}
+
+export const quickDueOffsets: Record<QuickDue, number | null> = {
+  weekBefore: -7,
+  threeDaysBefore: -3,
+  dayBefore: -1,
+  gigDay: 0,
+  threeDaysAfter: 3,
+  none: null,
+};
+
+export function hasAmount(unit: DueUnit): boolean {
+  return unit !== "none" && unit !== "gigDay";
 }
 
 export function dueToOffset(amount: number | null, unit: DueUnit): number | null {
@@ -38,4 +53,47 @@ function byDue(a: Ordered, b: Ordered): number {
 
 export function orderItems<T extends Ordered>(items: readonly T[]): T[] {
   return items.toSorted(byDue);
+}
+
+export function groupByPhase<T>(
+  items: readonly T[],
+  offsetOf: (item: T) => number | null,
+): { phase: ChecklistPhase; items: T[] }[] {
+  return keys(checklistPhases)
+    .map((phase) => ({ phase, items: items.filter((item) => phaseOf(offsetOf(item)) === phase) }))
+    .filter((group) => group.items.length > 0);
+}
+
+export function postedDue<T extends Due>(row: T): T {
+  return hasAmount(row.unit) ? row : { ...row, amount: null };
+}
+
+export type Urgency = "overdue" | "soon" | "later";
+
+const soonDays = 7;
+const countdownDays = 14;
+
+export function dueDate(gigDate: string, offset: number | null): string | null {
+  if (offset === null) return null;
+  const date = new Date(`${gigDate}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + offset);
+  return date.toISOString().slice(0, 10);
+}
+
+export function urgency(due: string | null, today: string): Urgency | null {
+  if (due === null) return null;
+  const days = daysUntil(due, today);
+  if (days < 0) return "overdue";
+  return days <= soonDays ? "soon" : "later";
+}
+
+export function dueLabel(due: string, today: string): string {
+  const days = daysUntil(due, today);
+  if (days === -1) return "seit gestern";
+  if (days < 0) return `seit ${-days} Tagen`;
+  if (days === 0) return "heute";
+  if (days === 1) return "morgen";
+  if (days <= countdownDays) return `in ${days} Tagen`;
+  const [, month, day] = due.split("-");
+  return `bis ${day}.${month}.`;
 }

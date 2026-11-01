@@ -1,5 +1,5 @@
 import { positioned, transaction } from "#lib/server/db.js";
-import type { Db, Reader } from "#lib/server/db.js";
+import type { Db, Reader, Tx } from "#lib/server/db.js";
 
 import { orderItems } from "../checklist";
 import type { ChecklistTemplateInput } from "../checklist.schema";
@@ -19,4 +19,14 @@ export async function updateChecklistTemplate(
     await tx.orm.ChecklistTemplateItem.where((item) => item.position.gte(0)).deleteAll();
     await tx.orm.ChecklistTemplateItem.createAndCount(positioned({}, input.items));
   });
+}
+
+export async function copyChecklistTemplate(tx: Tx, gigId: string): Promise<void> {
+  const template = orderItems(await tx.orm.ChecklistTemplateItem.all());
+  await tx.orm.ChecklistItem.createAndCount(
+    positioned(
+      { gigId },
+      template.map(({ label, dueOffsetDays, check }) => ({ label, dueOffsetDays, check })),
+    ),
+  );
 }

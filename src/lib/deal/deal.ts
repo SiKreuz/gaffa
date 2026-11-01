@@ -105,3 +105,12 @@ export function dealFields(dealType: DealType): DealFields {
     tickets: dealType !== "fixedFee" && dealType !== "unpaid",
   };
 }
+
+export function dealSpecified(deal: Pick<DealTerms, "dealType" | "fee" | "doorPercent" | "rent">) {
+  const uses = dealFields(deal.dealType);
+  return (
+    (!uses.fee || deal.fee !== null) &&
+    (!uses.percent || deal.doorPercent !== null) &&
+    (!uses.rent || deal.rent !== null)
+  );
+}

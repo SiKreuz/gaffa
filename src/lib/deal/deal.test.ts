@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 
 import { buildDealTerms as terms } from "#lib/testing/inputs.js";
 
-import { dealFields, estimate } from "./deal";
+import { dealFields, dealSpecified, estimate } from "./deal";
 
 describe("estimate", () => {
   test("pays the fixed fee", () => {
@@ -115,5 +115,46 @@ describe("dealFields", () => {
     const fields = dealFields(dealType);
 
     expect(fields).toStrictEqual(expected);
+  });
+});
+
+describe("dealSpecified", () => {
+  test.for([
+    { name: "a fixed fee without an amount", deal: { dealType: "fixedFee" }, expected: false },
+    {
+      name: "a fixed fee with an amount",
+      deal: { dealType: "fixedFee", fee: 500 },
+      expected: true,
+    },
+    {
+      name: "a donation with an expected amount",
+      deal: { dealType: "donation", fee: 200 },
+      expected: true,
+    },
+    { name: "a door deal without a share", deal: { dealType: "doorDeal" }, expected: false },
+    {
+      name: "a door deal with a share",
+      deal: { dealType: "doorDeal", doorPercent: 70 },
+      expected: true,
+    },
+    {
+      name: "a versus deal with only a fee",
+      deal: { dealType: "versus", fee: 300 },
+      expected: false,
+    },
+    {
+      name: "a versus deal with fee and share",
+      deal: { dealType: "versus", fee: 300, doorPercent: 80 },
+      expected: true,
+    },
+    { name: "a venue rental without rent", deal: { dealType: "venueRental" }, expected: false },
+    {
+      name: "a venue rental with rent",
+      deal: { dealType: "venueRental", rent: 400 },
+      expected: true,
+    },
+    { name: "an unpaid gig", deal: { dealType: "unpaid" }, expected: true },
+  ] as const)("is $expected for $name", ({ deal, expected }) => {
+    expect(dealSpecified(terms(deal))).toBe(expected);
   });
 });

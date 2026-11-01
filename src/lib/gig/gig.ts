@@ -1,13 +1,11 @@
 import { estimate } from "#lib/deal/deal.js";
 import type { GigDeal } from "#lib/deal/deal.types.js";
 import type { GigStatus } from "#lib/labels.js";
-import type { BacklineItem, GigTech } from "#lib/tech/tech.types.js";
 import { effectiveTravelSettings, travelCost, tripOf } from "#lib/travel/travel.js";
 import type { FuelPrices, TravelSettings } from "#lib/travel/travel.js";
 import type { GigTravel } from "#lib/travel/travel.types.js";
 
 import type { TimetableEntryInput } from "./gig.schema";
-import type { GigBasics } from "./gig.types";
 
 export const defaultTimetable: TimetableEntryInput[] = [
   { kind: "getin", start: "", end: "", label: "", fixed: true },
@@ -15,24 +13,6 @@ export const defaultTimetable: TimetableEntryInput[] = [
   { kind: "doors", start: "", end: "", label: "", fixed: false },
   { kind: "show", start: "", end: "", label: "", fixed: false },
 ];
-
-type OpenItemsGig = {
-  basics: Pick<GigBasics, "date">;
-  venue: object | null;
-  tech: Pick<GigTech, "riderSent"> & { backline: Pick<BacklineItem, "provider">[] };
-  deal: Pick<GigDeal, "invoiceStatus" | "dealType">;
-};
-
-export function openItems(gig: OpenItemsGig, today: string): string[] {
-  const invoiceDue =
-    gig.basics.date < today && gig.deal.invoiceStatus === "open" && gig.deal.dealType !== "unpaid";
-  return [
-    gig.tech.backline.some((item) => item.provider === "unclear") && "Backline klären",
-    !gig.tech.riderSent && "Tech Rider schicken",
-    gig.venue === null && "Venue fehlt",
-    invoiceDue && "Rechnung stellen",
-  ].filter((item) => typeof item === "string");
-}
 
 type ListedGig = { date: string; status: GigStatus };
 

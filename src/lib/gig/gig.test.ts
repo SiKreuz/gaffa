@@ -3,85 +3,9 @@ import { describe, expect, test } from "vitest";
 
 import { buildCar, buildGigDeal, buildGigTravel, buildSettings } from "#lib/testing/fixtures.js";
 
-import { byStatus, gigFigures, gigOverview, monthGroups, openItems, statusCounts } from "./gig";
+import { byStatus, gigFigures, gigOverview, monthGroups, statusCounts } from "./gig";
 
 const today = "2026-10-27";
-
-const settled = {
-  basics: { date: "2026-11-01" },
-  venue: { name: faker.company.name() },
-  tech: { riderSent: true, backline: [{ provider: "band" as const }] },
-  deal: { invoiceStatus: "open" as const, dealType: "fixedFee" as const },
-};
-
-describe("openItems", () => {
-  test.for([
-    { name: "lists nothing for a settled upcoming gig", gig: settled, expected: [] },
-    {
-      name: "asks to clear up backline with an unclear provider",
-      gig: {
-        ...settled,
-        tech: {
-          riderSent: true,
-          backline: [{ provider: "band" as const }, { provider: "unclear" as const }],
-        },
-      },
-      expected: ["Backline klären"],
-    },
-    {
-      name: "asks to send the tech rider",
-      gig: { ...settled, tech: { riderSent: false, backline: [] } },
-      expected: ["Tech Rider schicken"],
-    },
-    {
-      name: "reports a missing venue",
-      gig: { ...settled, venue: null },
-      expected: ["Venue fehlt"],
-    },
-    {
-      name: "asks for an invoice after a paid gig",
-      gig: { ...settled, basics: { date: "2026-10-26" } },
-      expected: ["Rechnung stellen"],
-    },
-    {
-      name: "asks for no invoice on the day of the gig",
-      gig: { ...settled, basics: { date: today } },
-      expected: [],
-    },
-    {
-      name: "asks for no invoice after an unpaid gig",
-      gig: {
-        ...settled,
-        basics: { date: "2026-10-26" },
-        deal: { invoiceStatus: "open" as const, dealType: "unpaid" as const },
-      },
-      expected: [],
-    },
-    {
-      name: "asks for no invoice once it is sent",
-      gig: {
-        ...settled,
-        basics: { date: "2026-10-26" },
-        deal: { invoiceStatus: "invoiced" as const, dealType: "fixedFee" as const },
-      },
-      expected: [],
-    },
-    {
-      name: "lists every open item in order",
-      gig: {
-        basics: { date: "2026-10-26" },
-        venue: null,
-        tech: { riderSent: false, backline: [{ provider: "unclear" as const }] },
-        deal: { invoiceStatus: "open" as const, dealType: "doorDeal" as const },
-      },
-      expected: ["Backline klären", "Tech Rider schicken", "Venue fehlt", "Rechnung stellen"],
-    },
-  ])("$name", ({ gig, expected }) => {
-    const items = openItems(gig, today);
-
-    expect(items).toStrictEqual(expected);
-  });
-});
 
 describe("byStatus", () => {
   const option = { date: "2026-11-02", status: "option" as const };

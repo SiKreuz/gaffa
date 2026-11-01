@@ -1,0 +1,42 @@
+<script lang="ts">
+  import { Trash2 } from "@lucide/svelte";
+  import { untrack } from "svelte";
+
+  import type { DueUnit } from "#lib/labels.js";
+
+  import { offsetToDue, postedDue } from "../checklist";
+  import type { ChecklistItem } from "../checklist.types";
+  import DueInput from "./DueInput.svelte";
+
+  let { items, errors }: { items: ChecklistItem[]; errors: Record<string, string> } = $props();
+
+  type Row = { id: string; label: string; amount: number | null; unit: DueUnit };
+
+  const rows: Row[] = $state(
+    untrack(() =>
+      items.map(({ id, label, dueOffsetDays }) => ({ id, label, ...offsetToDue(dueOffsetDays) })),
+    ),
+  );
+  const posted = $derived(rows.map((row) => postedDue(row)));
+</script>
+
+<input type="hidden" name="items" value={JSON.stringify(posted)} />
+<div class="flex flex-col gap-2">
+  {#each rows as row (row.id)}
+    <div
+      class="grid items-center gap-2 rounded-lg border border-border bg-bg p-2 sm:grid-cols-[minmax(0,1fr)_auto_auto]"
+    >
+      <input class="input" bind:value={row.label} aria-label="Aufgabe" required />
+      <DueInput bind:amount={row.amount} bind:unit={row.unit} />
+      <button
+        type="button"
+        class="btn-icon hover:text-danger"
+        onclick={() => rows.splice(rows.indexOf(row), 1)}
+        aria-label="{row.label || 'Aufgabe'} entfernen"
+      >
+        <Trash2 class="size-4" />
+      </button>
+    </div>
+  {/each}
+</div>
+{#if errors.items}<span class="text-sm text-danger" role="alert">{errors.items}</span>{/if}

@@ -3,11 +3,12 @@
   import { untrack } from "svelte";
 
   import SectionForm from "#lib/components/SectionForm.svelte";
-  import { checklistChecks, checklistPhases, dueUnits, keyOf, keys } from "#lib/labels.js";
+  import { checklistChecks, checklistPhases, keyOf } from "#lib/labels.js";
   import type { ChecklistCheck, DueUnit } from "#lib/labels.js";
 
-  import { dueToOffset, offsetToDue, phaseOf } from "../checklist";
+  import { dueToOffset, groupByPhase, offsetToDue, postedDue } from "../checklist";
   import type { ChecklistTemplateItem } from "../checklist.types";
+  import DueInput from "./DueInput.svelte";
 
   let { items, errors }: { items: ChecklistTemplateItem[]; errors: Record<string, string> } =
     $props();
@@ -24,20 +25,8 @@
     ),
   );
 
-  const phases = $derived(
-    keys(checklistPhases)
-      .map((phase) => ({
-        phase,
-        rows: rows.filter((row) => phaseOf(dueToOffset(row.amount, row.unit)) === phase),
-      }))
-      .filter((group) => group.rows.length > 0),
-  );
-
-  const withoutAmount = new Set<DueUnit>(["none", "gigDay"]);
-
-  const posted = $derived(
-    rows.map((row) => (withoutAmount.has(row.unit) ? { ...row, amount: null } : row)),
-  );
+  const phases = $derived(groupByPhase(rows, (row) => dueToOffset(row.amount, row.unit)));
+  const posted = $derived(rows.map((row) => postedDue(row)));
 
   function add() {
     rows.push({ label: "", amount: 1, unit: "weeksBefore", check: null });
@@ -45,10 +34,6 @@
 
   function remove(row: Row) {
     rows.splice(rows.indexOf(row), 1);
-  }
-
-  function setAmount(row: Row, value: unknown) {
-    row.amount = typeof value === "number" && Number.isFinite(value) ? value : null;
   }
 
   function setCheck(row: Row, value: string) {
@@ -64,27 +49,12 @@
         <h2 id="phase-{group.phase}" class="text-sm font-semibold text-muted">
           {checklistPhases[group.phase]}
         </h2>
-        {#each group.rows as row (row)}
+        {#each group.items as row (row)}
           <div
             class="grid items-center gap-2 rounded-lg border border-border bg-bg p-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,14rem)_auto]"
           >
             <input class="input" bind:value={row.label} aria-label="Aufgabe" required />
-            <div class="flex gap-2">
-              {#if !withoutAmount.has(row.unit)}
-                <input
-                  type="number"
-                  min="0"
-                  class="input w-16"
-                  bind:value={() => row.amount, (value) => setAmount(row, value)}
-                  aria-label="Anzahl"
-                />
-              {/if}
-              <select class="input" bind:value={row.unit} aria-label="Fällig">
-                {#each Object.entries(dueUnits) as [unit, text] (unit)}
-                  <option value={unit}>{text}</option>
-                {/each}
-              </select>
-            </div>
+            <DueInput bind:amount={row.amount} bind:unit={row.unit} />
             <select
               class="input"
               bind:value={() => row.check ?? "", (value) => setCheck(row, value)}

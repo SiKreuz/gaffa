@@ -1,3 +1,4 @@
+import { copyChecklistTemplate } from "#lib/checklist/server/checklist.service.js";
 import { getContact } from "#lib/contact/server/contact.service.js";
 import { newId, positioned, transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
@@ -27,6 +28,7 @@ export function createGig(db: Db, gig: NewGig): Promise<string> {
     await tx.orm.Gig.create({ id, ...gig });
     await replaceTimetable(tx, id, defaultTimetable);
     await addDefaultBackline(tx, id);
+    await copyChecklistTemplate(tx, id);
     return id;
   });
 }
