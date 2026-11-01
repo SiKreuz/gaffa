@@ -37,6 +37,7 @@ There are no `package.json` scripts; tasks live in `vite.config.ts` under `run.t
 - `bunx vp run dev`: apply migrations, then start the dev server (Vite on Bun)
 - `bunx vp run test`: unit tests (Vitest on Bun) and story tests (Vitest browser mode in Chromium; run `bunx playwright install chromium` once)
 - `bunx vp run test:unit`: only the unit tests, no browser needed
+- `bunx vp run test:stories`: only the story tests
 - `bunx vp run storybook`: start Storybook on port 6006
 - `bunx vp run build-storybook`: static Storybook build in `storybook-static/`
 - `bunx vp run check`: format check, lint and type check (`vp check` + `svelte-check --tsgo`)

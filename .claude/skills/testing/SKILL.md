@@ -95,5 +95,6 @@ When a service test file grows too long, move one behaviour group into a second 
 ## Running
 
 - `bunx vp run test:unit`: the unit project only, no browser.
+- `bunx vp run test:stories`: the story tests only.
 - One file: `bun --bun vp test run --project unit src/lib/deal/deal.test.ts` (`--bun` runs Vitest on Bun, which `newId()` needs).
 - Everything, stories included: `bunx vp run test`.

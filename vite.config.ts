@@ -14,6 +14,8 @@ const generated = [
   "!build/**",
   "!build",
   "!node_modules/.vite/**",
+  "!node_modules/.cache/**",
+  "!node_modules/$app/types/**",
   "!storybook-static/**",
   "!storybook-static",
 ];
@@ -28,6 +30,10 @@ export default defineConfig({
       test: { command: "bun --bun vp test run", cache: { input: generated } },
       "test:unit": {
         command: "bun --bun vp test run --project unit",
+        cache: { input: generated },
+      },
+      "test:stories": {
+        command: "bun --bun vp test run --project storybook",
         cache: { input: generated },
       },
       check: {
