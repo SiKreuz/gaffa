@@ -1,5 +1,6 @@
 <script module lang="ts">
   import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
   import { buildGigAccommodation } from "#lib/testing/fixtures.js";
@@ -17,6 +18,9 @@
     accommodationPaid: true,
   });
 
+  const de = getIntlayer("AccommodationSection", "de");
+  const en = getIntlayer("AccommodationSection", "en");
+
   const { Story } = defineMeta({
     title: "Hospitality/AccommodationSection",
     component: AccommodationSection,
@@ -32,7 +36,7 @@
       "href",
       expect.stringContaining("Lindenweg%203%2C%20Jena"),
     );
-    await expect(canvas.getByText("mit Frühstück · zahlt Veranstalter")).toBeVisible();
+    await expect(canvas.getByText(`${de.withBreakfast} · ${de.promoterPays}`)).toBeVisible();
   }}
 />
 
@@ -40,9 +44,11 @@
   name="EditingNew"
   args={{ accommodation: buildGigAccommodation(), editing: true }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("combobox", { name: "Art" })).toHaveValue("");
-    await expect(canvas.getByRole("option", { name: "Nicht nötig" })).toBeInTheDocument();
-    await expect(canvas.getByRole("textbox", { name: "Schlafplätze" })).toHaveValue("");
+    await expect(canvas.getByRole("combobox", { name: de.type })).toHaveValue("");
+    await expect(
+      canvas.getByRole("option", { name: de.accommodationType.none }),
+    ).toBeInTheDocument();
+    await expect(canvas.getByRole("textbox", { name: de.beds })).toHaveValue("");
   }}
 />
 
@@ -50,7 +56,7 @@
   name="NotNeeded"
   args={{ accommodation: buildGigAccommodation({ accommodationType: "none" }) }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByText("Nicht nötig")).toBeVisible();
+    await expect(canvas.getByText(de.accommodationType.none)).toBeVisible();
   }}
 />
 
@@ -59,5 +65,26 @@
   parameters={asRole("viewer")}
   play={async ({ canvas }) => {
     await expect(canvas.queryByRole("button", { name: /bearbeiten$/ })).toBeNull();
+  }}
+/>
+
+<Story
+  name="English"
+  globals={{ locale: "en" }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { name: en.title })).toBeVisible();
+    await expect(canvas.getByText(en.accommodationType.guesthouse)).toBeVisible();
+    await expect(canvas.getByText(`${en.withBreakfast} · ${en.promoterPays}`)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="EnglishEditing"
+  globals={{ locale: "en" }}
+  args={{ editing: true }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("combobox", { name: en.type })).toHaveValue("guesthouse");
+    await expect(canvas.getByRole("option", { name: en.notSet })).toBeInTheDocument();
+    await expect(canvas.getByRole("checkbox", { name: en.breakfastIncluded })).toBeChecked();
   }}
 />

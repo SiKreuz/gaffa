@@ -1,6 +1,7 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { Music, Plus, Trash2 } from "@lucide/svelte";
+  import { useIntlayer } from "svelte-intlayer";
 
   import ConfirmButton from "#lib/components/ConfirmButton.svelte";
   import Field from "#lib/components/Field.svelte";
@@ -15,18 +16,20 @@
 
   const errorsFor = (name: string) => sectionErrors(form, name);
   let adding = $state(false);
+
+  const content = useIntlayer("SongsPage");
 </script>
 
 <svelte:head>
-  <title>Songs · GigOrga</title>
+  <title>{$content.songs} · GigOrga</title>
 </svelte:head>
 
 {#snippet songFields(song: Song | undefined, errors: Record<string, string>, prefix: string)}
   <div class="grid gap-3 sm:grid-cols-[1fr_6rem]">
-    <Field id="{prefix}-title" label="Titel" error={errors.title}>
+    <Field id="{prefix}-title" label={$content.title} error={errors.title}>
       <input id="{prefix}-title" name="title" class="input" value={song?.title ?? ""} required />
     </Field>
-    <Field id="{prefix}-duration" label="Dauer (m:ss)" error={errors.duration}>
+    <Field id="{prefix}-duration" label={$content.duration} error={errors.duration}>
       <input
         id="{prefix}-duration"
         name="duration"
@@ -38,19 +41,19 @@
       />
     </Field>
   </div>
-  <Field id="{prefix}-notes" label="Notiz" error={errors.notes}>
+  <Field id="{prefix}-notes" label={$content.note} error={errors.notes}>
     <input id="{prefix}-notes" name="notes" class="input" value={song?.notes ?? ""} />
   </Field>
 {/snippet}
 
 <div class="mx-auto flex max-w-3xl flex-col gap-6">
-  <h1 class="text-2xl font-semibold tracking-tight">Songs</h1>
+  <h1 class="text-2xl font-semibold tracking-tight">{$content.songs}</h1>
 
   <SectionCard
     id="songs"
-    title="Repertoire"
+    title={$content.repertoire}
     icon={Music}
-    description="Aus diesen Songs stellst du die Setlist pro Gig zusammen."
+    description={$content.description}
   >
     <div class="flex flex-col gap-4">
       {#each data.songs as song (song.id)}
@@ -61,8 +64,8 @@
             {#snippet extra()}
               <div class="mr-auto">
                 <ConfirmButton
-                  message="Song „{song.title}“ löschen? Er verschwindet auch aus allen Setlists."
-                  label="Löschen"
+                  message={$content.confirmDelete({ title: song.title })}
+                  label={$content.delete}
                   formaction="?/delete"
                 >
                   <Trash2 class="size-4" />
@@ -72,7 +75,7 @@
           </SectionForm>
         </div>
       {:else}
-        {#if !adding}<p class="text-sm text-muted">Noch keine Songs angelegt.</p>{/if}
+        {#if !adding}<p class="text-sm text-muted">{$content.noSongs}</p>{/if}
       {/each}
 
       {#if allowed("edit")}
@@ -90,15 +93,15 @@
             {@render songFields(undefined, errorsFor("new"), "new")}
             <div class="flex justify-end gap-2">
               <button type="button" class="btn btn-ghost" onclick={() => (adding = false)}
-                >Abbrechen</button
+                >{$content.cancel}</button
               >
-              <button type="submit" class="btn btn-primary">Song anlegen</button>
+              <button type="submit" class="btn btn-primary">{$content.createSong}</button>
             </div>
           </form>
         {:else}
           <div>
             <button type="button" class="btn btn-ghost" onclick={() => (adding = true)}
-              ><Plus class="size-4" /> Song hinzufügen</button
+              ><Plus class="size-4" /> {$content.addSong}</button
             >
           </div>
         {/if}

@@ -1,6 +1,7 @@
 <script module lang="ts">
   import { faker } from "@faker-js/faker";
   import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
   import { posted } from "#lib/testing/dom.js";
@@ -15,6 +16,10 @@
   const timetable = [buildTimetableEntry({ kind: "show", start: "21:00", end: "21:08" })];
   const setlist = [opener, closer].map((song) => buildSetlistEntry(song));
 
+  const de = getIntlayer("SetlistSection", "de");
+  const en = getIntlayer("SetlistSection", "en");
+  const listEditor = getIntlayer("ListEditor", "de");
+
   const { Story } = defineMeta({
     title: "Song/SetlistSection",
     component: SetlistSection,
@@ -27,7 +32,7 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByText("Opener")).toBeVisible();
     await expect(canvas.getByText("9:00")).toBeVisible();
-    await expect(canvas.getByText("über dem Slot")).toBeVisible();
+    await expect(canvas.getByText(de.overSlot)).toBeVisible();
   }}
 />
 
@@ -35,10 +40,10 @@
   name="Editing"
   args={{ editing: true }}
   play={async ({ canvas, canvasElement, userEvent }) => {
-    const [first] = canvas.getAllByRole("button", { name: "Entfernen" });
+    const [first] = canvas.getAllByRole("button", { name: listEditor.remove });
     if (first) await userEvent.click(first);
     await expect(posted(canvasElement, "songs")).toEqual([{ songId: closer.id }]);
-    await expect(canvas.queryByText("über dem Slot")).toBeNull();
+    await expect(canvas.queryByText(de.overSlot)).toBeNull();
   }}
 />
 
@@ -46,7 +51,7 @@
   name="NoSongs"
   args={{ songs: [], setlist: [], editing: true }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("link", { name: "Songs anlegen" })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: de.createSongs })).toBeVisible();
   }}
 />
 
@@ -55,5 +60,25 @@
   parameters={asRole("viewer")}
   play={async ({ canvas }) => {
     await expect(canvas.queryByRole("button", { name: /bearbeiten$/ })).toBeNull();
+  }}
+/>
+
+<Story
+  name="English"
+  globals={{ locale: "en" }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(en.overSlot)).toBeVisible();
+    await expect(canvas.getByText(en.total)).toBeVisible();
+    await expect(canvas.getByRole("link", { name: en.print })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="EnglishNoSongs"
+  globals={{ locale: "en" }}
+  args={{ songs: [], setlist: [], editing: true }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(en.noSongs)).toBeVisible();
+    await expect(canvas.getByRole("link", { name: en.createSongs })).toBeVisible();
   }}
 />

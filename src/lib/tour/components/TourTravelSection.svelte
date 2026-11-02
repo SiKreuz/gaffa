@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Car as CarIcon } from "@lucide/svelte";
+  import { useIntlayer } from "svelte-intlayer";
 
   import Section from "#lib/components/Section.svelte";
   import type { Car } from "#lib/travel/car.types.js";
@@ -23,16 +24,17 @@
     editing?: boolean;
   } = $props();
 
+  const content = useIntlayer("TourTravelSection");
   const prices = $derived(fuelPrices(travel, settings));
   const customPrice = $derived(travel.petrolPrice !== null || travel.dieselPrice !== null);
 </script>
 
-<Section id="travel" title="Fahrt" icon={CarIcon} action="?/travel" bind:editing>
+<Section id="travel" title={$content.title} icon={CarIcon} action="?/travel" bind:editing>
   {#snippet summary()}
     <div class="flex flex-col gap-3">
-      <p class="text-xs text-muted">Gilt für alle Gigs der Tour, außer sie haben eigene Werte.</p>
+      <p class="text-xs text-muted">{$content.appliesToAllGigs}</p>
       {#if travel.cars.length === 0}
-        <p class="text-sm text-warning">Noch keine Autos für die Tour.</p>
+        <p class="text-sm text-warning">{$content.noCars}</p>
       {/if}
       <dl class="grid gap-x-6 gap-y-3 sm:grid-cols-3">
         <TravelDefaultsFacts cars={travel.cars} people={null} {prices} {customPrice} />

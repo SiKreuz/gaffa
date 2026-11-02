@@ -1,12 +1,13 @@
 <script lang="ts">
   import { Check, Drum, Headphones, Mail, Phone, X } from "@lucide/svelte";
+  import { useIntlayer } from "svelte-intlayer";
 
   import Checkbox from "#lib/components/Checkbox.svelte";
   import Field from "#lib/components/Field.svelte";
   import ListEditor from "#lib/components/ListEditor.svelte";
   import Section from "#lib/components/Section.svelte";
   import Select from "#lib/components/Select.svelte";
-  import { backlineProviders } from "#lib/labels.js";
+  import { backlineProviders, keys } from "#lib/labels.js";
   import type { BacklineProvider } from "#lib/labels.js";
 
   import type { SoundEngineer } from "../soundEngineer.types";
@@ -27,6 +28,8 @@
 
   type BacklineItemInput = Omit<BacklineItem, "id">;
 
+  const content = useIntlayer("TechSection");
+
   const blank = (): BacklineItemInput => ({ name: "", provider: "unclear", note: "" });
   const tone: Record<BacklineProvider, string> = {
     unclear: "bg-warning-soft text-warning",
@@ -35,18 +38,18 @@
     support: "bg-surface-2 text-text",
   };
   const engineerOptions = $derived({
-    "": "– offen –",
-    [houseEngineer]: "Haustechniker",
+    "": $content.unassigned.value,
+    [houseEngineer]: $content.houseEngineer.value,
     ...(tech.soundEngineer && { [tech.soundEngineer.id]: tech.soundEngineer.name }),
     ...Object.fromEntries(soundEngineers.map((engineer) => [engineer.id, engineer.name])),
   });
   const engineerChoice = $derived(
     tech.soundEngineer?.id ?? (tech.houseEngineer ? houseEngineer : ""),
   );
-  const checks = $derived([{ label: "Techrider", done: tech.riderSent }]);
+  const checks = $derived([{ label: $content.techRider.value, done: tech.riderSent }]);
 </script>
 
-<Section id="tech" title="Technik & Backline" icon={Drum} action="?/tech" bind:editing>
+<Section id="tech" title={$content.title} icon={Drum} action="?/tech" bind:editing>
   {#snippet summary()}
     <div class="flex flex-col gap-4">
       <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
@@ -55,9 +58,9 @@
           {#if tech.soundEngineer}
             <span class="font-medium">{tech.soundEngineer.name}</span>
           {:else if tech.houseEngineer}
-            Haustechniker
+            {$content.houseEngineer}
           {:else}
-            <span class="text-warning">Tontechnik offen</span>
+            <span class="text-warning">{$content.soundEngineerOpen}</span>
           {/if}
         </span>
         {#if tech.soundEngineer?.phone}
@@ -83,7 +86,7 @@
               title={item.note || undefined}
             >
               <span class="font-medium">{item.name}</span>
-              · {backlineProviders[item.provider]}{item.note ? ` (${item.note})` : ""}
+              · {$content.backlineProvider[item.provider]}{item.note ? ` (${item.note})` : ""}
             </span>
           {/each}
         </div>
@@ -93,7 +96,7 @@
           <span class={["flex items-center gap-1", check.done ? "text-success" : "text-muted"]}>
             {#if check.done}<Check class="size-3.5" />{:else}<X class="size-3.5" />{/if}
             {check.label}
-            {check.done ? "verschickt" : "offen"}
+            {check.done ? $content.sent : $content.open}
           </span>
         {/each}
       </div>
@@ -101,30 +104,30 @@
     </div>
   {/snippet}
   {#snippet form()}
-    <ListEditor name="backline" initial={tech.backline} {blank} addLabel="Position hinzufügen">
+    <ListEditor name="backline" initial={tech.backline} {blank} addLabel={$content.addItem.value}>
       {#snippet row(item: BacklineItemInput)}
         <div class="grid gap-2 sm:grid-cols-[11rem_11rem_1fr]">
           <input
             class="input font-medium"
             bind:value={item.name}
-            placeholder="z. B. Drumset"
-            aria-label="Bezeichnung"
+            placeholder={$content.itemPlaceholder}
+            aria-label={$content.item}
             required
           />
           <select
             class={["input font-medium", tone[item.provider]]}
             bind:value={item.provider}
-            aria-label="Wer stellt"
+            aria-label={$content.provider}
           >
-            {#each Object.entries(backlineProviders) as [key, text] (key)}
-              <option value={key}>{text}</option>
+            {#each keys(backlineProviders) as key (key)}
+              <option value={key}>{$content.backlineProvider[key]}</option>
             {/each}
           </select>
           <input
             class="input"
             bind:value={item.note}
-            placeholder="Notiz (z. B. ohne Becken)"
-            aria-label="Notiz"
+            placeholder={$content.notePlaceholder}
+            aria-label={$content.note}
           />
         </div>
       {/snippet}
@@ -133,22 +136,20 @@
     <div class="border-t border-border pt-5">
       <Field
         id="soundEngineer"
-        label="Tontechnik (FOH)"
-        hint={soundEngineers.length === 0
-          ? "Eigene Tontechniker legst du in den Einstellungen an."
-          : undefined}
+        label={$content.soundEngineer}
+        hint={soundEngineers.length === 0 ? $content.noSoundEngineers : undefined}
       >
         <Select id="soundEngineer" options={engineerOptions} value={engineerChoice} />
       </Field>
     </div>
-    <Checkbox name="riderSent" label="Techrider verschickt" checked={tech.riderSent} />
-    <Field id="techNotes" label="Technik-Notizen">
+    <Checkbox name="riderSent" label={$content.riderSent} checked={tech.riderSent} />
+    <Field id="techNotes" label={$content.techNotes}>
       <textarea
         id="techNotes"
         name="techNotes"
         rows="3"
         class="input"
-        placeholder="Monitoring, Strom, Licht …">{tech.techNotes}</textarea
+        placeholder={$content.techNotesPlaceholder}>{tech.techNotes}</textarea
       >
     </Field>
   {/snippet}

@@ -2,46 +2,50 @@
   import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
   import { ChevronRight, Plus, Route } from "@lucide/svelte";
+  import { useIntlayer } from "svelte-intlayer";
 
   import Field from "#lib/components/Field.svelte";
-  import { formatDate } from "#lib/format.js";
+  import { useFormat } from "#lib/i18n/context.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
   let { data, form } = $props();
   let creating = $state(false);
+
+  const content = useIntlayer("ToursPage");
+  const format = useFormat();
 </script>
 
 <svelte:head>
-  <title>Touren · GigOrga</title>
+  <title>{$content.tours} · GigOrga</title>
 </svelte:head>
 
 <div class="flex flex-col gap-6">
   <div class="flex items-center justify-between gap-4">
-    <h1 class="text-2xl font-semibold tracking-tight">Touren</h1>
+    <h1 class="text-2xl font-semibold tracking-tight">{$content.tours}</h1>
     {#if !creating && !form && allowed("edit")}
       <button type="button" class="btn btn-primary" onclick={() => (creating = true)}
-        ><Plus class="size-4" /> Neue Tour</button
+        ><Plus class="size-4" /> {$content.newTour}</button
       >
     {/if}
   </div>
 
   {#if creating || form}
     <form method="POST" use:enhance class="flex flex-col gap-4 card p-5 sm:p-6">
-      <Field id="name" label="Name der Tour" error={form?.errors.name}>
+      <Field id="name" label={$content.tourName} error={form?.errors.name}>
         <input
           id="name"
           name="name"
           class="input"
           value={form?.values.name ?? ""}
-          placeholder="z. B. Herbsttour 2026"
+          placeholder={$content.namePlaceholder}
           required
         />
       </Field>
       <div class="flex justify-end gap-2">
         <a href={resolve("/tours")} class="btn btn-ghost" onclick={() => (creating = false)}
-          >Abbrechen</a
+          >{$content.cancel}</a
         >
-        <button type="submit" class="btn btn-primary">Anlegen</button>
+        <button type="submit" class="btn btn-primary">{$content.create}</button>
       </div>
     </form>
   {/if}
@@ -61,13 +65,12 @@
             <div class="font-medium">{tour.name}</div>
             <div class="text-sm text-muted">
               {#if tour.start && tour.end}
-                {formatDate(tour.start)}{tour.end === tour.start
+                {format.date(tour.start)}{tour.end === tour.start
                   ? ""
-                  : ` – ${formatDate(tour.end)}`}
-                · {tour.gigCount}
-                {tour.gigCount === 1 ? "Gig" : "Gigs"}
+                  : ` – ${format.date(tour.end)}`}
+                · {$content.gigCount(tour.gigCount)}
               {:else}
-                Noch keine Gigs
+                {$content.noGigs}
               {/if}
             </div>
           </div>
@@ -77,7 +80,7 @@
     </div>
   {:else if !creating}
     <p class="text-sm text-muted">
-      Noch keine Touren. Eine Tour fasst Gigs zusammen, zwischen denen ihr direkt weiterfahrt.
+      {$content.noTours}
     </p>
   {/if}
 </div>

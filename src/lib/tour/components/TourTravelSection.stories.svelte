@@ -1,5 +1,6 @@
 <script module lang="ts">
   import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
   import { posted } from "#lib/testing/dom.js";
@@ -11,6 +12,9 @@
   const van = buildCar({ name: "Bandbus", fuel: "diesel" });
   const golf = buildCar({ name: "Golf", fuel: "petrol" });
   const filled = buildTravelDefaults({ dieselPrice: 1.65, cars: [van] });
+
+  const de = getIntlayer("TourTravelSection", "de");
+  const en = getIntlayer("TourTravelSection", "en");
 
   const { Story } = defineMeta({
     title: "Tour/TourTravelSection",
@@ -27,7 +31,7 @@
 <Story
   name="Empty"
   play={async ({ canvas }) => {
-    await expect(canvas.getByText("Noch keine Autos für die Tour.")).toBeVisible();
+    await expect(canvas.getByText(de.noCars)).toBeVisible();
     await expect(canvas.queryByText("Personen")).toBeNull();
   }}
 />
@@ -65,5 +69,15 @@
   parameters={asRole("viewer")}
   play={async ({ canvas }) => {
     await expect(canvas.queryByRole("button", { name: /bearbeiten$/ })).toBeNull();
+  }}
+/>
+
+<Story
+  name="English"
+  globals={{ locale: "en" }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { name: en.title })).toBeVisible();
+    await expect(canvas.getByText(en.appliesToAllGigs)).toBeVisible();
+    await expect(canvas.getByText(en.noCars)).toBeVisible();
   }}
 />

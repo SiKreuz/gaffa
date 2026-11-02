@@ -1,6 +1,7 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import { ListMusic, Printer } from "@lucide/svelte";
+  import { useIntlayer } from "svelte-intlayer";
 
   import ListEditor from "#lib/components/ListEditor.svelte";
   import Section from "#lib/components/Section.svelte";
@@ -27,6 +28,8 @@
 
   type Row = { songId: string };
 
+  const content = useIntlayer("SetlistSection");
+
   const slot = $derived(slotOf({ timetable }));
   const durations = $derived(new Map(songs.map((song) => [song.id, song.durationSec])));
   const blank = (): Row => ({ songId: songs[0]?.id ?? "" });
@@ -35,21 +38,22 @@
 {#snippet totals(total: number)}
   {@const over = overrun(total, slot)}
   <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-t border-border pt-3 text-sm">
-    <span>Gesamt <strong class="tabular-nums">{formatSongDuration(total)}</strong></span>
+    <span>{$content.total} <strong class="tabular-nums">{formatSongDuration(total)}</strong></span>
     {#if slot !== null}
       <span class="text-muted"
-        >Slot <span class="tabular-nums">{formatSongDuration(slot)}</span></span
+        >{$content.slot} <span class="tabular-nums">{formatSongDuration(slot)}</span></span
       >
     {/if}
     {#if over !== null}
       <span class="font-semibold text-danger">
-        <span class="tabular-nums">+{formatSongDuration(over)}</span> über dem Slot
+        <span class="tabular-nums">+{formatSongDuration(over)}</span>
+        {$content.overSlot}
       </span>
     {/if}
   </div>
 {/snippet}
 
-<Section id="setlist" title="Setlist" icon={ListMusic} action="?/setlist" bind:editing>
+<Section id="setlist" title={$content.title} icon={ListMusic} action="?/setlist" bind:editing>
   {#snippet summary()}
     <ol class="flex flex-col gap-1.5 text-sm">
       {#each setlist as entry, index (index)}
@@ -62,15 +66,16 @@
     </ol>
     <div class="mt-3">{@render totals(setlistDuration(setlist, songs))}</div>
     <a href={resolve("/gigs/[id]/setlist", { id: gigId })} class="mt-3 btn h-9 btn-ghost px-3">
-      <Printer class="size-4" /> Drucken
+      <Printer class="size-4" />
+      {$content.print}
     </a>
   {/snippet}
   {#snippet form()}
     {#if songs.length === 0}
       <p class="text-sm text-muted">
-        Noch keine Songs angelegt. <a
-          href={resolve("/songs")}
-          class="text-accent underline underline-offset-2">Songs anlegen</a
+        {$content.noSongs}
+        <a href={resolve("/songs")} class="text-accent underline underline-offset-2"
+          >{$content.createSongs}</a
         >
       </p>
     {:else}
@@ -78,11 +83,15 @@
         name="songs"
         initial={setlist.map(({ songId }) => ({ songId }))}
         {blank}
-        addLabel="Song hinzufügen"
+        addLabel={$content.addSong.value}
       >
         {#snippet row(item: Row)}
           <div class="flex items-center gap-3">
-            <select class="input min-w-0 flex-1" bind:value={item.songId} aria-label="Song">
+            <select
+              class="input min-w-0 flex-1"
+              bind:value={item.songId}
+              aria-label={$content.song}
+            >
               {#each songs as song (song.id)}
                 <option value={song.id}>{song.title}</option>
               {/each}

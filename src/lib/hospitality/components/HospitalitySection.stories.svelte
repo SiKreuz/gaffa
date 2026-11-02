@@ -1,5 +1,6 @@
 <script module lang="ts">
   import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
   import { buildGigHospitality } from "#lib/testing/fixtures.js";
@@ -14,6 +15,9 @@
     hospitalityNotes: "Eine Person vegan",
   });
 
+  const de = getIntlayer("HospitalitySection", "de");
+  const en = getIntlayer("HospitalitySection", "en");
+
   const { Story } = defineMeta({
     title: "Hospitality/HospitalitySection",
     component: HospitalitySection,
@@ -24,7 +28,7 @@
 <Story
   name="Filled"
   play={async ({ canvas }) => {
-    await expect(canvas.getByText("Catering vor Ort")).toBeVisible();
+    await expect(canvas.getByText(de.cateringOnSite)).toBeVisible();
     await expect(canvas.getByText(/^62,5\s€$/)).toBeVisible();
     await expect(canvas.getByText("5 Bons p. P.")).toBeVisible();
   }}
@@ -34,10 +38,8 @@
   name="Editing"
   args={{ editing: true }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("checkbox", { name: "Catering / Essen vor Ort" })).toBeChecked();
-    await expect(canvas.getByRole("textbox", { name: "Essensgeld / Buyout (€)" })).toHaveValue(
-      "62,5",
-    );
+    await expect(canvas.getByRole("checkbox", { name: de.catering })).toBeChecked();
+    await expect(canvas.getByRole("textbox", { name: de.buyout })).toHaveValue("62,5");
   }}
 />
 
@@ -54,5 +56,25 @@
   parameters={asRole("viewer")}
   play={async ({ canvas }) => {
     await expect(canvas.queryByRole("button", { name: /bearbeiten$/ })).toBeNull();
+  }}
+/>
+
+<Story
+  name="English"
+  globals={{ locale: "en" }}
+  args={{ hospitality: buildGigHospitality({ catering: false, buyout: 62.5 }) }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { name: en.title })).toBeVisible();
+    await expect(canvas.getByText(en.noCatering)).toBeVisible();
+    await expect(canvas.getByText(/^€62\.5$/)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="EnglishEditing"
+  globals={{ locale: "en" }}
+  args={{ editing: true }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("textbox", { name: en.buyout })).toHaveValue("62.5");
   }}
 />

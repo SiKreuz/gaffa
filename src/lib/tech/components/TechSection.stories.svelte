@@ -1,5 +1,6 @@
 <script module lang="ts">
   import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
   import { posted } from "#lib/testing/dom.js";
@@ -9,15 +10,16 @@
   import TechSection from "./TechSection.svelte";
 
   const engineer = buildSoundEngineer();
+  const drums = buildBacklineItem({ name: "Drumset", provider: "venue", note: "ohne Becken" });
   const filled = buildGigTech({
     soundEngineer: engineer,
     riderSent: true,
-    backline: [
-      buildBacklineItem({ name: "Drumset", provider: "venue", note: "ohne Becken" }),
-      buildBacklineItem({ name: "Bassamp", provider: "unclear" }),
-    ],
+    backline: [drums, buildBacklineItem({ name: "Bassamp", provider: "unclear" })],
     techNotes: "Zwei Monitorwege",
   });
+
+  const de = getIntlayer("TechSection", "de");
+  const en = getIntlayer("TechSection", "en");
 
   const { Story } = defineMeta({
     title: "Tech/TechSection",
@@ -29,8 +31,8 @@
 <Story
   name="Empty"
   play={async ({ canvas }) => {
-    await expect(canvas.getByText("Tontechnik offen")).toBeVisible();
-    await expect(canvas.getByText(/Techrider\s+offen/)).toBeVisible();
+    await expect(canvas.getByText(de.soundEngineerOpen)).toBeVisible();
+    await expect(canvas.getByText(new RegExp(`${de.techRider}\\s+${de.open}`))).toBeVisible();
   }}
 />
 
@@ -40,7 +42,7 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByText(engineer.name)).toBeVisible();
     await expect(canvas.getByText("Drumset")).toBeVisible();
-    await expect(canvas.getByText(/Techrider\s+verschickt/)).toBeVisible();
+    await expect(canvas.getByText(new RegExp(`${de.techRider}\\s+${de.sent}`))).toBeVisible();
     await expect(canvas.getByText("Zwei Monitorwege")).toBeVisible();
   }}
 />
@@ -49,12 +51,10 @@
   name="Editing"
   args={{ tech: filled, editing: true }}
   play={async ({ canvas, canvasElement, userEvent }) => {
-    await expect(canvas.getByRole("combobox", { name: "Tontechnik (FOH)" })).toHaveValue(
-      engineer.id,
-    );
-    await expect(canvas.getByRole("checkbox", { name: "Techrider verschickt" })).toBeChecked();
+    await expect(canvas.getByRole("combobox", { name: de.soundEngineer })).toHaveValue(engineer.id);
+    await expect(canvas.getByRole("checkbox", { name: de.riderSent })).toBeChecked();
     await expect(canvas.queryByRole("checkbox", { name: /Stageplot|Inputliste/ })).toBeNull();
-    const providers = canvas.getAllByRole("combobox", { name: "Wer stellt" });
+    const providers = canvas.getAllByRole("combobox", { name: de.provider });
     const bass = providers.at(-1);
     if (bass) await userEvent.selectOptions(bass, "band");
     await expect(posted(canvasElement, "backline")).toMatchObject([
@@ -70,5 +70,29 @@
   parameters={asRole("viewer")}
   play={async ({ canvas }) => {
     await expect(canvas.queryByRole("button", { name: /bearbeiten$/ })).toBeNull();
+  }}
+/>
+
+<Story
+  name="English"
+  globals={{ locale: "en" }}
+  args={{ tech: buildGigTech({ houseEngineer: true, backline: [drums] }) }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { name: en.title })).toBeVisible();
+    await expect(canvas.getByText(en.houseEngineer)).toBeVisible();
+    await expect(canvas.getByText(new RegExp(en.backlineProvider.venue))).toBeVisible();
+    await expect(canvas.getByText(new RegExp(`${en.techRider}\\s+${en.open}`))).toBeVisible();
+  }}
+/>
+
+<Story
+  name="EnglishEditing"
+  globals={{ locale: "en" }}
+  args={{ tech: filled, editing: true, soundEngineers: [] }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("checkbox", { name: en.riderSent })).toBeChecked();
+    await expect(canvas.getAllByRole("combobox", { name: en.provider })).toHaveLength(2);
+    await expect(canvas.getByText(en.noSoundEngineers)).toBeVisible();
+    await expect(canvas.getByRole("button", { name: en.addItem })).toBeVisible();
   }}
 />
