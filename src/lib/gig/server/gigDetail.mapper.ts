@@ -96,5 +96,6 @@ export function toGigDetail(row: GigRow): GigDetail {
     hospitality: toGigHospitality(row),
     accommodation: toGigAccommodation(row),
     rsvps: toRsvps(row),
+    announcedAt: row.announcedAt,
   });
 }

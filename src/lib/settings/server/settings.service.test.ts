@@ -13,6 +13,7 @@ describe("settings", () => {
       homeAddress: "",
       petrolPrice: 1.8,
       dieselPrice: 1.7,
+      discordLocale: "de",
     });
   });
 
@@ -22,7 +23,7 @@ describe("settings", () => {
     await updateSettings(db, input);
     const settings = await getSettings(db);
 
-    expect(settings).toStrictEqual(input);
+    expect(settings).toStrictEqual({ ...input, discordLocale: "de" });
   });
 
   test("keeps the home location while the address stays", async ({ db }) => {

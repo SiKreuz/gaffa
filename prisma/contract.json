@@ -963,6 +963,13 @@
                   "plane": "domain"
                 }
               },
+              "announcedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
               "beds": {
                 "nullable": true,
                 "type": {
@@ -1472,6 +1479,9 @@
                 },
                 "accommodationType": {
                   "column": "accommodation_type"
+                },
+                "announcedAt": {
+                  "column": "announced_at"
                 },
                 "beds": {
                   "column": "beds"
@@ -2055,6 +2065,26 @@
                   "kind": "scalar"
                 }
               },
+              "discordLocale": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "Locale",
+                  "namespaceId": "__unbound__",
+                  "plane": "domain"
+                }
+              },
+              "discordWebhookUrl": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "homeAddress": {
                 "nullable": false,
                 "type": {
@@ -2096,6 +2126,12 @@
               "fields": {
                 "dieselPrice": {
                   "column": "diesel_price"
+                },
+                "discordLocale": {
+                  "column": "discord_locale"
+                },
+                "discordWebhookUrl": {
+                  "column": "discord_webhook_url"
                 },
                 "homeAddress": {
                   "column": "home_address"
@@ -3732,6 +3768,11 @@
                     "plane": "storage"
                   }
                 },
+                "announced_at": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
                 "beds": {
                   "codecId": "sqlite/integer@1",
                   "dataType": "sqlite/integer",
@@ -4354,6 +4395,30 @@
                   "default": {
                     "kind": "literal",
                     "value": 1.7
+                  },
+                  "nullable": false
+                },
+                "discord_locale": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "de"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "Locale",
+                    "namespaceId": "__unbound__",
+                    "plane": "storage"
+                  }
+                },
+                "discord_webhook_url": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
                   },
                   "nullable": false
                 },
@@ -5162,7 +5227,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "7bc26af0723e003ba6166f0646a650bf34feff703a0b89600093f78ca8d404a0"
+    "storageHash": "f6d245d7342851f2c1f3cb475cc601316866ef5e3352e27522ace9bb10ef6d52"
   },
   "capabilities": {
     "sql": {

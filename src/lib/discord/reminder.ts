@@ -1,0 +1,165 @@
+import { getIntlayer } from "intlayer";
+
+import type { GigStatus } from "#lib/enums.js";
+import { daysUntil, formatter } from "#lib/format.js";
+import { gigLabel } from "#lib/gig/calendar.js";
+import { timesOf } from "#lib/gig/daysheet.js";
+import type { GigDetail, TimetableEntry } from "#lib/gig/gig.types.js";
+import { rsvpRoster } from "#lib/gig/rsvp.js";
+import type { Locale } from "#lib/i18n/locale.js";
+import type { Member } from "#lib/user/user.types.js";
+
+const reminderDays = 7;
+
+const brandColor = 9_649_539;
+
+const reminderStatuses: ReadonlySet<GigStatus> = new Set(["confirmed", "contracted"]);
+
+type DiscordField = { name: string; value: string; inline: boolean };
+
+type DiscordEmbed = {
+  title: string;
+  url: string;
+  color: number;
+  fields: DiscordField[];
+  footer: { text: string };
+};
+
+export type DiscordMessage = {
+  content: string;
+  embeds: DiscordEmbed[];
+  allowed_mentions: { parse: string[] };
+};
+
+export type ReminderOptions = {
+  locale: Locale;
+  today: string;
+  gigUrl: string;
+  members: readonly Member[];
+  test: boolean;
+};
+
+type Texts = ReturnType<typeof textsOf>;
+
+type DueCandidate = { date: string; status: GigStatus; announcedAt: Date | null };
+
+function textsOf(locale: Locale) {
+  return getIntlayer("discord", locale);
+}
+
+function isReminded(status: GigStatus): boolean {
+  return reminderStatuses.has(status);
+}
+
+export function isDue(gig: DueCandidate, today: string): boolean {
+  const days = daysUntil(gig.date, today);
+  return isReminded(gig.status) && gig.announcedAt === null && days >= 0 && days <= reminderDays;
+}
+
+function when(days: number, texts: Texts): string {
+  if (days === 0) return texts.today;
+  if (days === 1) return texts.tomorrow;
+  return days === reminderDays ? texts.inAWeek : texts.inDays({ count: days });
+}
+
+const field = (name: string, value: string, inline = true): DiscordField => ({
+  name,
+  value,
+  inline,
+});
+
+function venueField(gig: GigDetail, texts: Texts): DiscordField | null {
+  if (!gig.venue) return null;
+  const { name, address, city } = gig.venue;
+  const place = [name, address, city].filter((part) => part !== "").join(", ");
+  const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`;
+  return field(texts.venue, `${place} · [${texts.map}](${mapUrl})`);
+}
+
+function entryText({ kind, label }: TimetableEntry, texts: Texts): string {
+  const kindText = texts.timetableKind[kind];
+  if (kind === "other") return label === "" ? kindText : label;
+  return kind === "support" && label !== "" ? `${kindText} · ${label}` : kindText;
+}
+
+function timetableField(gig: GigDetail, texts: Texts): DiscordField | null {
+  const rows = timesOf(gig.timetable).map((entry) => ({
+    entry,
+    text: entryText(entry, texts).replaceAll("`", "'"),
+  }));
+  if (rows.length === 0) return null;
+  const width = Math.max(...rows.map((row) => row.text.length));
+  const lines = rows.map(({ entry, text }) =>
+    `${entry.start}  ${text.padEnd(width)}${entry.fixed ? "  📌" : ""}`.trimEnd(),
+  );
+  return field(texts.timetable, ["```", ...lines, "```"].join("\n"), false);
+}
+
+function driveField(gig: GigDetail, texts: Texts, locale: Locale): DiscordField | null {
+  const { distanceKm, durationMin } = gig.travel;
+  if (distanceKm === null) return null;
+  const parts = [`${Math.round(distanceKm)} km`];
+  if (durationMin !== null) parts.push(formatter(locale).duration(durationMin));
+  return field(texts.drive, parts.join(" · "));
+}
+
+function accommodationField(gig: GigDetail, texts: Texts): DiscordField | null {
+  const { accommodationType, accommodationName } = gig.accommodation;
+  if (accommodationType === null || accommodationType === "none") return null;
+  const value =
+    accommodationName === "" ? texts.accommodationType[accommodationType] : accommodationName;
+  return field(texts.accommodation, value);
+}
+
+function cateringField(gig: GigDetail, texts: Texts): DiscordField | null {
+  return gig.hospitality.catering ? field(texts.catering, texts.cateringIncluded) : null;
+}
+
+function rsvpField(gig: GigDetail, members: readonly Member[], texts: Texts): DiscordField | null {
+  const roster = rsvpRoster(members, gig.rsvps);
+  const groups = [
+    ["✅", "yes"],
+    ["❌", "no"],
+    ["❔", null],
+  ] as const;
+  const value = groups
+    .map(([icon, answer]) => ({
+      icon,
+      names: roster.filter((entry) => entry.answer === answer).map((entry) => entry.name),
+    }))
+    .filter(({ names }) => names.length > 0)
+    .map(({ icon, names }) => `${icon} ${names.join(", ")}`)
+    .join("   ");
+  return value === "" ? null : field(texts.whoIsIn, value, false);
+}
+
+function fieldsOf(gig: GigDetail, { locale, members }: ReminderOptions, texts: Texts) {
+  return [
+    field(texts.date, formatter(locale).date(gig.basics.date)),
+    venueField(gig, texts),
+    timetableField(gig, texts),
+    driveField(gig, texts, locale),
+    accommodationField(gig, texts),
+    cateringField(gig, texts),
+    rsvpField(gig, members, texts),
+  ].filter((entry): entry is DiscordField => entry !== null);
+}
+
+export function toDiscordMessage(gig: GigDetail, options: ReminderOptions): DiscordMessage {
+  const texts = textsOf(options.locale);
+  const title = gigLabel({ title: gig.basics.title, venue: gig.venue });
+  const lead = `**${when(daysUntil(gig.basics.date, options.today), texts)}:** ${title}`;
+  return {
+    content: options.test ? `${texts.test} · ${lead}` : lead,
+    embeds: [
+      {
+        title,
+        url: options.gigUrl,
+        color: brandColor,
+        fields: fieldsOf(gig, options, texts),
+        footer: { text: `GigOrga · ${texts.gigStatus[gig.basics.status]}` },
+      },
+    ],
+    allowed_mentions: { parse: [] },
+  };
+}

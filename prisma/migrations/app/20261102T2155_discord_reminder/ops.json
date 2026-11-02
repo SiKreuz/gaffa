@@ -1,0 +1,158 @@
+[
+  {
+    "id": "column.gigs.announced_at",
+    "label": "Add column announced_at on gigs",
+    "summary": "Adds column announced_at on gigs",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "announced_at",
+        "table": "gigs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"announced_at\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "announced_at"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"announced_at\" on \"gigs\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"announced_at\"",
+        "sql": "ALTER TABLE \"gigs\" ADD COLUMN \"announced_at\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"announced_at\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "announced_at"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"announced_at\" on \"gigs\""
+        }
+      },
+      {
+        "description": "verify column \"announced_at\" on \"gigs\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('gigs') WHERE name = 'announced_at' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.settings.discord_locale",
+    "label": "Add column discord_locale on settings",
+    "summary": "Adds column discord_locale on settings",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "discord_locale",
+        "table": "settings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"discord_locale\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "settings",
+          "discord_locale"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"discord_locale\" on \"settings\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"discord_locale\"",
+        "sql": "ALTER TABLE \"settings\" ADD COLUMN \"discord_locale\" TEXT DEFAULT 'de' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"discord_locale\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "settings",
+          "discord_locale"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"discord_locale\" on \"settings\""
+        }
+      },
+      {
+        "description": "verify column \"discord_locale\" on \"settings\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('settings') WHERE name = 'discord_locale' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.settings.discord_webhook_url",
+    "label": "Add column discord_webhook_url on settings",
+    "summary": "Adds column discord_webhook_url on settings",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "discord_webhook_url",
+        "table": "settings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"discord_webhook_url\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "settings",
+          "discord_webhook_url"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"discord_webhook_url\" on \"settings\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"discord_webhook_url\"",
+        "sql": "ALTER TABLE \"settings\" ADD COLUMN \"discord_webhook_url\" TEXT DEFAULT '' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"discord_webhook_url\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "settings",
+          "discord_webhook_url"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"discord_webhook_url\" on \"settings\""
+        }
+      },
+      {
+        "description": "verify column \"discord_webhook_url\" on \"settings\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('settings') WHERE name = 'discord_webhook_url' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  }
+]

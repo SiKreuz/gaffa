@@ -81,6 +81,7 @@ describe("gig service", () => {
         accommodationNotes: "",
       },
       rsvps: [],
+      announcedAt: null,
     });
   });
 

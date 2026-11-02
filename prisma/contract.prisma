@@ -114,6 +114,8 @@ model Settings {
   homeLon     Float? @map("home_lon")
   petrolPrice Float  @default(1.8) @map("petrol_price")
   dieselPrice Float  @default(1.7) @map("diesel_price")
+  discordLocale Locale @default(de) @map("discord_locale")
+  discordWebhookUrl String @default("") @map("discord_webhook_url")
 
   @@map("settings")
 }
@@ -261,6 +263,7 @@ model Gig {
   breakfast          Int               @default(0)
   accommodationPaid  Int               @default(0) @map("accommodation_paid")
   accommodationNotes String            @default("") @map("accommodation_notes")
+  announcedAt        DateTime?         @map("announced_at")
   createdAt          DateTime          @default(now()) @map("created_at")
   contacts           GigContact[]
   cars               GigCar[]

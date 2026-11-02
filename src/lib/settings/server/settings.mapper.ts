@@ -8,5 +8,6 @@ export function toSettings(row: Scalars<Models.Settings>): Settings {
     homeAddress: row.homeAddress,
     petrolPrice: row.petrolPrice,
     dieselPrice: row.dieselPrice,
+    discordLocale: row.discordLocale,
   });
 }

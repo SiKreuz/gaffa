@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-sqlite/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'7bc26af0723e003ba6166f0646a650bf34feff703a0b89600093f78ca8d404a0'>;
+  StorageHashBase<'f6d245d7342851f2c1f3cb475cc601316866ef5e3352e27522ace9bb10ef6d52'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -229,6 +229,9 @@ type FieldTypeOverrides = {
       readonly GigRsvp: {
         readonly answer: { readonly output: 'yes' | 'no'; readonly input: 'yes' | 'no' };
       };
+      readonly Settings: {
+        readonly discordLocale: { readonly output: 'de' | 'en'; readonly input: 'de' | 'en' };
+      };
       readonly TimetableEntry: {
         readonly kind: {
           readonly output:
@@ -369,6 +372,9 @@ type ColumnTypeOverrides = {
         readonly input: 'club' | 'festival' | 'private' | 'support' | 'headliner';
       };
     };
+    readonly settings: {
+      readonly discord_locale: { readonly output: 'de' | 'en'; readonly input: 'de' | 'en' };
+    };
     readonly timetable_entries: {
       readonly kind: {
         readonly output:
@@ -484,6 +490,7 @@ export namespace Models {
     accommodationNotes: FieldOutputTypes['__unbound__']['Gig']['accommodationNotes'];
     accommodationPaid: FieldOutputTypes['__unbound__']['Gig']['accommodationPaid'];
     accommodationType: FieldOutputTypes['__unbound__']['Gig']['accommodationType'];
+    announcedAt: FieldOutputTypes['__unbound__']['Gig']['announcedAt'];
     beds: FieldOutputTypes['__unbound__']['Gig']['beds'];
     breakfast: FieldOutputTypes['__unbound__']['Gig']['breakfast'];
     buyout: FieldOutputTypes['__unbound__']['Gig']['buyout'];
@@ -601,6 +608,8 @@ export namespace Models {
   };
   export type Settings = {
     dieselPrice: FieldOutputTypes['__unbound__']['Settings']['dieselPrice'];
+    discordLocale: FieldOutputTypes['__unbound__']['Settings']['discordLocale'];
+    discordWebhookUrl: FieldOutputTypes['__unbound__']['Settings']['discordWebhookUrl'];
     homeAddress: FieldOutputTypes['__unbound__']['Settings']['homeAddress'];
     homeLat: FieldOutputTypes['__unbound__']['Settings']['homeLat'];
     homeLon: FieldOutputTypes['__unbound__']['Settings']['homeLon'];
@@ -1346,6 +1355,12 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly announced_at: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly beds: {
                   readonly dataType: 'sqlite/integer';
                   readonly codecId: 'sqlite/integer@1';
@@ -1906,6 +1921,26 @@ type ContractBase = Omit<
                   readonly default: {
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'sqlite/real@1', 1.7>;
+                  };
+                  readonly many: false;
+                };
+                readonly discord_locale: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'de'>;
+                  };
+                  readonly many: false;
+                };
+                readonly discord_webhook_url: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', ''>;
                   };
                   readonly many: false;
                 };
@@ -3025,6 +3060,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly announcedAt: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
               readonly beds: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
@@ -3333,6 +3372,7 @@ type ContractBase = Omit<
                 readonly accommodationNotes: { readonly column: 'accommodation_notes' };
                 readonly accommodationPaid: { readonly column: 'accommodation_paid' };
                 readonly accommodationType: { readonly column: 'accommodation_type' };
+                readonly announcedAt: { readonly column: 'announced_at' };
                 readonly beds: { readonly column: 'beds' };
                 readonly breakfast: { readonly column: 'breakfast' };
                 readonly buyout: { readonly column: 'buyout' };
@@ -3679,6 +3719,14 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
               };
+              readonly discordLocale: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly discordWebhookUrl: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly homeAddress: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -3706,6 +3754,8 @@ type ContractBase = Omit<
               readonly namespaceId: '__unbound__';
               readonly fields: {
                 readonly dieselPrice: { readonly column: 'diesel_price' };
+                readonly discordLocale: { readonly column: 'discord_locale' };
+                readonly discordWebhookUrl: { readonly column: 'discord_webhook_url' };
                 readonly homeAddress: { readonly column: 'home_address' };
                 readonly homeLat: { readonly column: 'home_lat' };
                 readonly homeLon: { readonly column: 'home_lon' };

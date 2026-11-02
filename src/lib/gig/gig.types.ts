@@ -102,6 +102,7 @@ export const gigDetailSchema = z.object({
   hospitality: gigHospitalitySchema,
   accommodation: gigAccommodationSchema,
   rsvps: z.array(gigRsvpSchema),
+  announcedAt: z.date().nullable(),
 });
 
 export type GigDetail = z.output<typeof gigDetailSchema>;
