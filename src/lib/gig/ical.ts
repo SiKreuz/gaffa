@@ -1,4 +1,6 @@
-import { gigStatuses, timetableKinds } from "#lib/labels.js";
+import { getIntlayer } from "intlayer";
+
+import type { Locale } from "#lib/i18n/locale.js";
 import type { GigStatus } from "#lib/labels.js";
 
 import { gigLabel } from "./calendar";
@@ -8,7 +10,11 @@ type Entry = Pick<TimetableEntry, "kind" | "start" | "end" | "label">;
 
 export type EventTimes = { start: string; end: string; nextDay: boolean };
 
-export type ICalendarOptions = { now: Date; gigUrl: (id: string) => string };
+export type ICalendarOptions = { now: Date; gigUrl: (id: string) => string; locale: Locale };
+
+const textsOf = (locale: Locale) => getIntlayer("ical", locale);
+
+type Texts = ReturnType<typeof textsOf>;
 
 const minutesPerDay = 24 * 60;
 const maxLineOctets = 75;
@@ -42,14 +48,11 @@ const icalStatus: Record<GigStatus, string> = {
   cancelled: "CANCELLED",
 };
 
-const summaryPrefix: Record<GigStatus, string> = {
-  inquiry: "Option: ",
-  option: "Option: ",
-  confirmed: "",
-  contracted: "",
-  played: "",
-  cancelled: "Abgesagt: ",
-};
+function summary(gig: GigCalendarEvent, texts: Texts): string {
+  const title = gigLabel(gig);
+  if (gig.status === "inquiry" || gig.status === "option") return texts.tentative({ title });
+  return gig.status === "cancelled" ? texts.cancelled({ title }) : title;
+}
 
 const toMinutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
 
@@ -129,26 +132,28 @@ function timeLines(gig: GigCalendarEvent): string[] {
   ];
 }
 
-function entryText({ kind, label }: Entry): string {
-  if (label === "") return timetableKinds[kind];
-  return kind === "other" ? label : `${timetableKinds[kind]}: ${label}`;
+function entryText({ kind, label }: Entry, texts: Texts): string {
+  const kindText = texts.timetableKind[kind];
+  if (label === "") return kindText;
+  return kind === "other" ? label : `${kindText}: ${label}`;
 }
 
-function entryLine(entry: Entry): string {
+function entryLine(entry: Entry, texts: Texts): string {
   const time = entry.end ? `${entry.start}–${entry.end}` : entry.start;
-  return [time, entryText(entry)].filter((part) => part !== "").join(" ");
+  return [time, entryText(entry, texts)].filter((part) => part !== "").join(" ");
 }
 
-function description(gig: GigCalendarEvent): string {
+function description(gig: GigCalendarEvent, texts: Texts): string {
   const head = [
-    `Status: ${gigStatuses[gig.status]}`,
-    ...(gig.tour ? [`Tour: ${gig.tour.name} (${gig.tour.position}/${gig.tour.count})`] : []),
+    texts.status({ status: texts.gigStatus[gig.status] }),
+    ...(gig.tour ? [texts.tour(gig.tour)] : []),
   ];
-  const timetable = gig.timetable.map((entry) => entryLine(entry));
+  const timetable = gig.timetable.map((entry) => entryLine(entry, texts));
   return [...head, ...(timetable.length > 0 ? ["", ...timetable] : [])].join("\n");
 }
 
-function eventLines(gig: GigCalendarEvent, { now, gigUrl }: ICalendarOptions): string[] {
+function eventLines(gig: GigCalendarEvent, { now, gigUrl, locale }: ICalendarOptions): string[] {
+  const texts = textsOf(locale);
   const location = gig.venue
     ? [gig.venue.name, gig.venue.address, gig.venue.city].filter((part) => part !== "").join(", ")
     : "";
@@ -157,11 +162,11 @@ function eventLines(gig: GigCalendarEvent, { now, gigUrl }: ICalendarOptions): s
     `UID:${gig.id}@gigorga`,
     `DTSTAMP:${now.toISOString().replaceAll(/[-:]/gu, "").slice(0, 15)}Z`,
     ...timeLines(gig),
-    `SUMMARY:${escapeText(summaryPrefix[gig.status] + gigLabel(gig))}`,
+    `SUMMARY:${escapeText(summary(gig, texts))}`,
     ...(location === "" ? [] : [`LOCATION:${escapeText(location)}`]),
     `URL:${gigUrl(gig.id)}`,
     `STATUS:${icalStatus[gig.status]}`,
-    `DESCRIPTION:${escapeText(description(gig))}`,
+    `DESCRIPTION:${escapeText(description(gig, texts))}`,
     "END:VEVENT",
   ];
 }

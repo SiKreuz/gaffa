@@ -1,6 +1,7 @@
 <script module lang="ts">
   import { faker } from "@faker-js/faker";
   import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { getIntlayer } from "intlayer";
   import { expect, within } from "storybook/test";
   import { page } from "vitest/browser";
 
@@ -31,6 +32,9 @@
   });
   const gigs = [tourStop, cancelled, sameDay];
 
+  const de = getIntlayer("GigCalendar", "de");
+  const en = getIntlayer("GigCalendar", "en");
+
   const { Story } = defineMeta({
     title: "Gig/GigCalendar",
     component: GigCalendar,
@@ -59,19 +63,19 @@
   parameters={atPath("/?view=calendar&month=2026-11&status=confirmed", "viewer")}
   play={async ({ canvas }) => {
     await page.viewport(1280, 900);
-    await expect(canvas.getByRole("link", { name: "Vorheriger Monat" })).toHaveAttribute(
+    await expect(canvas.getByRole("link", { name: de.previousMonth })).toHaveAttribute(
       "href",
       "/?status=confirmed&view=calendar&month=2026-10",
     );
-    await expect(canvas.getByRole("link", { name: "Nächster Monat" })).toHaveAttribute(
+    await expect(canvas.getByRole("link", { name: de.nextMonth })).toHaveAttribute(
       "href",
       "/?status=confirmed&view=calendar&month=2026-12",
     );
-    await expect(canvas.getByRole("link", { name: "Heute" })).toHaveAttribute(
+    await expect(canvas.getByRole("link", { name: de.today })).toHaveAttribute(
       "href",
       "/?status=confirmed&view=calendar",
     );
-    await expect(canvas.getByRole("link", { name: "Abonnieren" })).toHaveAttribute(
+    await expect(canvas.getByRole("link", { name: de.subscribe })).toHaveAttribute(
       "href",
       "/calendar",
     );
@@ -96,7 +100,7 @@
   parameters={atPath("/?view=calendar&month=2026-11", "viewer")}
   play={async ({ canvas, userEvent }) => {
     await page.viewport(390, 844);
-    const day = canvas.getByRole("button", { name: /^14\. November/ });
+    const day = canvas.getByRole("button", { name: /^Samstag, 14\. November 2026, 1 Gig$/ });
     await userEvent.click(day);
     await expect(day).toHaveAttribute("aria-pressed", "true");
     const list = canvas.getByRole("region", { name: "Samstag, 14. November 2026" });
@@ -105,5 +109,25 @@
     ).toBeVisible();
     await expect(within(list).getByText(/Abfahrt 12:30/)).toBeVisible();
     await page.viewport(1280, 900);
+  }}
+/>
+
+<Story
+  name="English"
+  globals={{ locale: "en" }}
+  parameters={atPath("/?view=calendar&month=2026-11", "viewer")}
+  play={async ({ canvas, userEvent }) => {
+    await page.viewport(390, 844);
+    await expect(canvas.getByRole("heading", { name: "November 2026" })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: en.subscribeOwn })).toBeVisible();
+    const day = canvas.getByRole("button", { name: "Saturday, November 21, 2026, 2 gigs" });
+    await userEvent.click(canvas.getByRole("button", { name: /^Saturday, November 14, 2026/ }));
+    const list = canvas.getByRole("region", { name: "Saturday, November 14, 2026" });
+    await expect(within(list).getByText(/Departure 12:30/)).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Sunday, November 1, 2026" }));
+    await expect(canvas.getByText(en.noGigs)).toBeVisible();
+    await expect(day).toBeVisible();
+    await page.viewport(1280, 900);
+    await expect(canvas.getByRole("columnheader", { name: "Mon" })).toBeVisible();
   }}
 />

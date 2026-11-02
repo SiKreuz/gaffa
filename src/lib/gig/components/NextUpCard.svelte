@@ -1,9 +1,9 @@
 <script lang="ts">
   import { Navigation, Phone } from "@lucide/svelte";
+  import { useIntlayer } from "svelte-intlayer";
 
   import OutboundLink from "#lib/components/OutboundLink.svelte";
-  import { formatDuration } from "#lib/format.js";
-  import { timetableKinds } from "#lib/labels.js";
+  import { useFormat } from "#lib/i18n/context.js";
 
   import type { TimetableEntry } from "../gig.types";
 
@@ -18,6 +18,9 @@
     navigationUrl: string | null;
     contact: { name: string; phone: string } | null;
   } = $props();
+
+  const content = useIntlayer("NextUpCard");
+  const format = useFormat();
 </script>
 
 <section
@@ -27,14 +30,16 @@
   <div class="flex items-end justify-between gap-3">
     <div class="flex flex-col">
       <h2 id="next-up" class="text-sm font-medium">
-        Als Nächstes{entry.fixed ? " · fest" : ""}
+        {$content.upNext}{#if entry.fixed}{" · "}{$content.fixed}{/if}
       </h2>
       <p class="text-2xl font-bold tracking-tight">
-        {entry.label || timetableKinds[entry.kind]}
+        {entry.label || $content.timetableKind[entry.kind]}
         {entry.start}
       </p>
     </div>
-    <p class="text-sm font-semibold">in {formatDuration(minutes)}</p>
+    <p class="text-sm font-semibold">
+      {$content.inDuration({ duration: format.duration(minutes) })}
+    </p>
   </div>
   {#if navigationUrl || contact}
     <div class="grid grid-cols-2 gap-2">
@@ -43,7 +48,8 @@
           href={navigationUrl}
           class="btn h-12 rounded-xl bg-text font-semibold text-bg hover:opacity-90"
         >
-          <Navigation class="size-4" aria-hidden="true" /> Navigation
+          <Navigation class="size-4" aria-hidden="true" />
+          {$content.navigation}
         </OutboundLink>
       {/if}
       {#if contact}
@@ -52,7 +58,7 @@
           class="btn h-12 rounded-xl bg-text/15 font-semibold hover:bg-text/25"
         >
           <Phone class="size-4" aria-hidden="true" />
-          {contact.name} anrufen
+          {$content.call({ name: contact.name })}
         </a>
       {/if}
     </div>

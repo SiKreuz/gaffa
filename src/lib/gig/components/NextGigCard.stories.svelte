@@ -1,5 +1,6 @@
 <script module lang="ts">
   import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
   import { buildGigTasks } from "#lib/testing/checklistFixtures.js";
@@ -25,6 +26,9 @@
     }),
   };
 
+  const de = getIntlayer("NextGigCard", "de");
+  const en = getIntlayer("NextGigCard", "en");
+
   const { Story } = defineMeta({
     title: "Gig/NextGigCard",
     component: NextGigCard,
@@ -35,7 +39,7 @@
 <Story
   name="InDays"
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { name: "Nächster Gig" })).toBeInTheDocument();
+    await expect(canvas.getByRole("heading", { name: de.heading })).toBeInTheDocument();
     await expect(canvas.getByRole("link", { name: gig.title })).toHaveAttribute(
       "href",
       `/gigs/${gig.id}`,
@@ -43,7 +47,7 @@
     await expect(canvas.getByText("in 24 Tagen")).toBeVisible();
     await expect(canvas.getByText("16:00")).toBeVisible();
     await expect(canvas.getByText("459 km")).toBeVisible();
-    await expect(canvas.getByRole("link", { name: "Tagesplan" })).toHaveAttribute(
+    await expect(canvas.getByRole("link", { name: de.daysheet })).toHaveAttribute(
       "href",
       `/gigs/${gig.id}/daysheet`,
     );
@@ -63,7 +67,7 @@
   args={{ gig: withTasks }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText("9 von 12 erledigt")).toBeVisible();
-    await expect(canvas.getByRole("progressbar", { name: "Checkliste" })).toHaveAttribute(
+    await expect(canvas.getByRole("progressbar", { name: de.checklist })).toHaveAttribute(
       "aria-valuenow",
       "9",
     );
@@ -78,5 +82,20 @@
   parameters={asRole("viewer")}
   play={async ({ canvas }) => {
     await expect(canvas.queryByText("9 von 12 erledigt")).toBeNull();
+  }}
+/>
+
+<Story
+  name="English"
+  globals={{ locale: "en" }}
+  args={{ gig: withTasks }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { name: en.heading })).toBeInTheDocument();
+    await expect(canvas.getByText("in 24 days")).toBeVisible();
+    await expect(canvas.getByText(en.timetableKind.departure)).toBeVisible();
+    await expect(canvas.getByText("9 of 12 done")).toBeVisible();
+    await expect(canvas.getByText(en.upNext)).toBeVisible();
+    await expect(canvas.getByText("≈ €1,240")).toBeVisible();
+    await expect(canvas.getByRole("link", { name: en.daysheet })).toBeVisible();
   }}
 />

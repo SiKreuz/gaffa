@@ -2,6 +2,7 @@
   import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
   import { Building2, ExternalLink, Mail, MapPin, Phone, Plus, X } from "@lucide/svelte";
+  import { useIntlayer } from "svelte-intlayer";
 
   import Fact from "#lib/components/Fact.svelte";
   import OutboundLink from "#lib/components/OutboundLink.svelte";
@@ -27,6 +28,8 @@
   } = $props();
 
   const locale = useLocale();
+  const content = useIntlayer("VenueContactsSection");
+
   const mapsUrl = $derived(
     venue
       ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
@@ -67,7 +70,7 @@
   </div>
 {/snippet}
 
-<Section id="contacts" title="Venue & Kontakte" icon={Building2} bind:editing>
+<Section id="contacts" title={$content.title.value} icon={Building2} bind:editing>
   {#snippet summary()}
     <div class="flex flex-col gap-4">
       {#if venue}
@@ -85,24 +88,24 @@
           {:else}
             <a
               href={resolve("/venues/[id]", { id: venue.id })}
-              class="text-xs text-accent hover:underline">Adresse ergänzen</a
+              class="text-xs text-accent hover:underline">{$content.addAddress}</a
             >
           {/if}
         </div>
         {#if venue.capacity || venue.stage || venue.loadIn || venue.website}
           <dl class="grid gap-x-6 gap-y-3 sm:grid-cols-3">
-            {#if venue.capacity}<Fact label="Kapazität">{venue.capacity}</Fact>{/if}
-            {#if venue.stage}<Fact label="Bühne">{venue.stage}</Fact>{/if}
+            {#if venue.capacity}<Fact label={$content.capacity}>{venue.capacity}</Fact>{/if}
+            {#if venue.stage}<Fact label={$content.stage}>{venue.stage}</Fact>{/if}
             {#if venue.website}
-              <Fact label="Website">
+              <Fact label={$content.website}>
                 <OutboundLink
                   href={venue.website}
                   class="inline-flex items-center gap-1 text-accent hover:underline"
-                  >Öffnen<ExternalLink class="size-3" /></OutboundLink
+                  >{$content.open}<ExternalLink class="size-3" /></OutboundLink
                 >
               </Fact>
             {/if}
-            {#if venue.loadIn}<Fact label="Ladezone / Parken" wide>{venue.loadIn}</Fact>{/if}
+            {#if venue.loadIn}<Fact label={$content.loadIn} wide>{venue.loadIn}</Fact>{/if}
           </dl>
         {/if}
       {/if}
@@ -132,7 +135,7 @@
               <button
                 type="submit"
                 class="btn-icon hover:text-danger"
-                aria-label="Kontakt entfernen"><X class="size-4" /></button
+                aria-label={$content.removeContact}><X class="size-4" /></button
               >
             </form>
           </div>
@@ -146,7 +149,7 @@
           >
             <input type="hidden" name="contactId" value={link.contact.id} />
             <div class="flex-1"><RolesInput roles={link.roles} /></div>
-            <button type="submit" class="btn btn-ghost">Rollen speichern</button>
+            <button type="submit" class="btn btn-ghost">{$content.saveRoles}</button>
           </form>
         </div>
       {/each}
@@ -161,26 +164,29 @@
             name="contactId"
             bind:value={pickedId}
             class="input sm:flex-1"
-            aria-label="Kontakt"
+            aria-label={$content.contact}
           >
-            <option value="">Kontakt wählen …</option>
+            <option value="">{$content.chooseContact}</option>
             {#each contacts.filter((contact) => !linkedIds.has(contact.id)) as contact (contact.id)}
               <option value={contact.id}>{contact.name}</option>
             {/each}
           </select>
           {#key linked.length}<div class="sm:flex-1"><RolesInput roles={pickedRoles} /></div>{/key}
-          <button type="submit" class="btn btn-ghost"><Plus class="size-4" /> Verknüpfen</button>
+          <button type="submit" class="btn btn-ghost"
+            ><Plus class="size-4" /> {$content.link}</button
+          >
         </form>
         {#if errors.contactId}<span class="text-sm text-danger">{errors.contactId}</span>{/if}
         <p class="text-xs text-muted">
-          Neuer Kontakt? <a
+          {$content.newContact}
+          <a
             href={resolve("/venues/[id]", { id: venue.id })}
-            class="text-accent underline underline-offset-2">Bei der Venue anlegen</a
+            class="text-accent underline underline-offset-2">{$content.createAtVenue}</a
           >
         </p>
       {:else}
         <p class="text-sm text-muted">
-          Wähle zuerst eine Venue, dann kannst du ihre Kontakte verknüpfen.
+          {$content.venueFirst}
         </p>
       {/if}
     </div>

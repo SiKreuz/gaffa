@@ -1,0 +1,28 @@
+import { t } from "intlayer";
+import type { Dictionary } from "intlayer";
+
+import gigContent from "../gig.content";
+
+export default {
+  key: "VenueContactsSection",
+  content: {
+    title: gigContent.content.contacts,
+    addAddress: t({ de: "Adresse ergänzen", en: "Add address" }),
+    capacity: t({ de: "Kapazität", en: "Capacity" }),
+    stage: t({ de: "Bühne", en: "Stage" }),
+    website: t({ de: "Website", en: "Website" }),
+    open: t({ de: "Öffnen", en: "Open" }),
+    loadIn: gigContent.content.loadIn,
+    removeContact: t({ de: "Kontakt entfernen", en: "Remove contact" }),
+    saveRoles: t({ de: "Rollen speichern", en: "Save roles" }),
+    contact: t({ de: "Kontakt", en: "Contact" }),
+    chooseContact: t({ de: "Kontakt wählen …", en: "Choose a contact …" }),
+    link: t({ de: "Verknüpfen", en: "Link" }),
+    newContact: t({ de: "Neuer Kontakt?", en: "New contact?" }),
+    createAtVenue: t({ de: "Bei der Venue anlegen", en: "Create it at the venue" }),
+    venueFirst: t({
+      de: "Wähle zuerst eine Venue, dann kannst du ihre Kontakte verknüpfen.",
+      en: "Choose a venue first, then you can link its contacts.",
+    }),
+  },
+} satisfies Dictionary;

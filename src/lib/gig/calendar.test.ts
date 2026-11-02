@@ -169,7 +169,7 @@ describe("dayTime", () => {
 
     const shown = dayTime({ departure, getIn: time(), showTime: time() });
 
-    expect(shown).toStrictEqual({ label: "Abfahrt", time: departure });
+    expect(shown).toStrictEqual({ kind: "departure", time: departure });
   });
 
   test("falls back to the get-in, then the show", () => {
@@ -177,11 +177,11 @@ describe("dayTime", () => {
     const showTime = time();
 
     expect(dayTime({ departure: "", getIn, showTime })).toStrictEqual({
-      label: "Get-in",
+      kind: "getin",
       time: getIn,
     });
     expect(dayTime({ departure: "", getIn: "", showTime })).toStrictEqual({
-      label: "Show",
+      kind: "show",
       time: showTime,
     });
   });

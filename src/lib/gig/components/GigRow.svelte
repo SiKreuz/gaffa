@@ -1,16 +1,23 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import { Check, ChevronRight, X } from "@lucide/svelte";
+  import { useIntlayer } from "svelte-intlayer";
 
   import { tasksLabel } from "#lib/checklist/overview.js";
   import StatusChip from "#lib/components/StatusChip.svelte";
-  import { formatMoney, formatNumber, todayIso } from "#lib/format.js";
+  import { todayIso } from "#lib/format.js";
+  import { useFormat, useLocale } from "#lib/i18n/context.js";
+  import { intlLocale } from "#lib/i18n/locale.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
   import type { GigSummary } from "../gig.types";
   import { rsvpMarker } from "../rsvp";
 
   let { gig }: { gig: GigSummary } = $props();
+
+  const content = useIntlayer("GigRow");
+  const format = useFormat();
+  const locale = useLocale();
 
   const cancelled = $derived(gig.status === "cancelled");
   const marker = $derived(rsvpMarker(gig, todayIso()));
@@ -20,9 +27,9 @@
   const phoneLine = $derived(
     gig.tour ? [gig.tour.name, gig.venue?.city].filter(Boolean).join(" · ") : venue,
   );
-  const km = $derived(gig.tripKm === null ? "–" : `${formatNumber(Math.round(gig.tripKm))} km`);
+  const km = $derived(gig.tripKm === null ? "–" : `${format.number(Math.round(gig.tripKm))} km`);
   const weekday = $derived(
-    new Date(`${gig.date}T00:00:00Z`).toLocaleDateString("de-DE", {
+    new Date(`${gig.date}T00:00:00Z`).toLocaleDateString(intlLocale(locale.current), {
       weekday: "short",
       timeZone: "UTC",
     }),
@@ -45,13 +52,13 @@
 
   <span class="flex justify-center">
     {#if marker === "yes"}
-      <Check class="size-4 text-success" role="img" aria-label="Zusage" />
+      <Check class="size-4 text-success" role="img" aria-label={$content.rsvpAnswer.yes.value} />
     {:else if marker === "no"}
-      <X class="size-4 text-danger" role="img" aria-label="Absage" />
+      <X class="size-4 text-danger" role="img" aria-label={$content.rsvpAnswer.no.value} />
     {:else if marker === "open"}
       <span
         role="img"
-        aria-label="Antwort offen"
+        aria-label={$content.awaitingAnswer}
         class="size-2.5 rounded-full border-2 border-warning"
       ></span>
     {/if}
@@ -68,7 +75,7 @@
     <span class="flex items-center gap-1 text-sm text-muted sm:hidden">
       <StatusChip status={gig.status} />
       {#if gig.getIn}
-        <span>· Get-in {gig.getIn}</span>
+        <span>· {$content.timetableKind.getin} {gig.getIn}</span>
       {:else if gig.tripKm !== null}
         <span>· {km}</span>
       {/if}
@@ -79,13 +86,13 @@
 
   <div class="hidden sm:block"><StatusChip status={gig.status} /></div>
   <div class="hidden text-sm tabular-nums sm:block">
-    <span class="sr-only">Get-in</span>{gig.getIn || "–"}
+    <span class="sr-only">{$content.timetableKind.getin}</span>{gig.getIn || "–"}
   </div>
   <div class="hidden text-right text-sm text-muted tabular-nums sm:block">
-    <span class="sr-only">Strecke</span>{km}
+    <span class="sr-only">{$content.distance}</span>{km}
   </div>
   <div class="hidden text-right text-sm font-semibold tabular-nums sm:block">
-    <span class="sr-only">Netto</span><span>{gig.net === null ? "–" : formatMoney(gig.net)}</span>
+    <span class="sr-only">{$content.net}</span><span>{format.money(gig.net)}</span>
   </div>
   {#if allowed("edit")}
     <div
@@ -96,11 +103,11 @@
         (gig.tasks === null || gig.tasks.level === null) && "text-muted",
       ]}
     >
-      <span class="sr-only">Aufgaben</span>{tasksLabel(gig.tasks)}
+      <span class="sr-only">{$content.tasks}</span>{tasksLabel(gig.tasks)}
       {#if gig.tasks?.level === "overdue"}
-        <span class="sr-only">überfällig</span>
+        <span class="sr-only">{$content.overdue}</span>
       {:else if gig.tasks?.level === "soon"}
-        <span class="sr-only">bald fällig</span>
+        <span class="sr-only">{$content.dueSoon}</span>
       {/if}
     </div>
   {/if}

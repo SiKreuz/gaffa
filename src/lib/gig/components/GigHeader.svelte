@@ -1,7 +1,10 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import { Eye, Pencil, Printer, Route } from "@lucide/svelte";
+  import { useIntlayer } from "svelte-intlayer";
 
+  import { useLocale } from "#lib/i18n/context.js";
+  import { intlLocale } from "#lib/i18n/locale.js";
   import type { TourLeg } from "#lib/tour/tour.types.js";
   import { allowed } from "#lib/user/access.svelte.js";
   import type { Member } from "#lib/user/user.types.js";
@@ -35,17 +38,20 @@
     onedit: () => void;
   } = $props();
 
-  const dateTile = $derived(
-    new Date(`${basics.date}T00:00:00Z`)
-      .toLocaleDateString("de-DE", {
-        weekday: "short",
-        day: "2-digit",
-        month: "short",
-        timeZone: "UTC",
-      })
-      .replaceAll(".", "")
-      .split(/[\s,]+/u),
-  );
+  const content = useIntlayer("GigHeader");
+  const locale = useLocale();
+
+  const dateTile = $derived.by(() => {
+    const parts = new Intl.DateTimeFormat(intlLocale(locale.current), {
+      weekday: "short",
+      day: "2-digit",
+      month: "short",
+      timeZone: "UTC",
+    }).formatToParts(new Date(`${basics.date}T00:00:00Z`));
+    const part = (type: Intl.DateTimeFormatPartTypes) =>
+      parts.find((entry) => entry.type === type)?.value.replaceAll(".", "") ?? "";
+    return [part("weekday"), part("day"), part("month")];
+  });
 </script>
 
 <div class="flex flex-col gap-4">
@@ -78,26 +84,26 @@
     <div class="order-first flex w-full items-center justify-end gap-2 sm:order-none sm:w-auto">
       {#if !allowed("edit")}
         <span class="chip bg-surface-2 text-muted"
-          ><Eye class="size-3.5" aria-hidden="true" /> Nur lesen</span
+          ><Eye class="size-3.5" aria-hidden="true" /> {$content.readOnly}</span
         >
       {/if}
       <a
         href={resolve("/gigs/[id]/daysheet", { id })}
         class="btn h-9 bg-surface-2 px-3 hover:bg-border"
-        aria-label="Tagesplan"
+        aria-label={$content.daysheet}
       >
         <Printer class="size-3.5" aria-hidden="true" />
-        <span class="hidden sm:inline">Tagesplan</span>
+        <span class="hidden sm:inline">{$content.daysheet}</span>
       </a>
       {#if !editing && allowed("edit")}
         <button
           type="button"
           class="btn h-9 bg-surface-2 px-3 hover:bg-border"
-          aria-label="Gig bearbeiten"
+          aria-label={$content.editGig}
           onclick={onedit}
         >
           <Pencil class="size-3.5" aria-hidden="true" />
-          <span class="hidden sm:inline">Gig bearbeiten</span>
+          <span class="hidden sm:inline">{$content.editGig}</span>
         </button>
       {/if}
     </div>

@@ -1,0 +1,19 @@
+import { t } from "intlayer";
+import type { Dictionary } from "intlayer";
+
+import enumsContent from "../../enums.content";
+import gigContent from "../gig.content";
+
+export default {
+  key: "GigRow",
+  content: {
+    awaitingAnswer: t({ de: "Antwort offen", en: "Answer pending" }),
+    distance: gigContent.content.distance,
+    net: gigContent.content.net,
+    tasks: gigContent.content.tasks,
+    overdue: t({ de: "überfällig", en: "overdue" }),
+    dueSoon: t({ de: "bald fällig", en: "due soon" }),
+    rsvpAnswer: enumsContent.content.rsvpAnswer,
+    timetableKind: enumsContent.content.timetableKind,
+  },
+} satisfies Dictionary;

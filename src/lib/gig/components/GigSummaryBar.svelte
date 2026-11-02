@@ -1,5 +1,7 @@
 <script lang="ts">
-  import { formatMoney, formatNumber } from "#lib/format.js";
+  import { useIntlayer } from "svelte-intlayer";
+
+  import { useFormat } from "#lib/i18n/context.js";
 
   import type { TimetableEntry } from "../gig.types";
 
@@ -17,6 +19,9 @@
     roundTrip: boolean;
   } = $props();
 
+  const content = useIntlayer("GigSummaryBar");
+  const format = useFormat();
+
   const entry = (kind: TimetableEntry["kind"]) =>
     timetable.find((row) => row.kind === kind && row.start !== "");
 
@@ -25,29 +30,39 @@
     const getIn = entry("getin");
     const show = entry("show");
     return [
-      { label: "Abfahrt", value: departure?.start, note: "", fixed: departure?.fixed },
       {
-        label: "Get-in",
+        id: "departure",
+        label: $content.timetableKind.departure,
+        value: departure?.start,
+        note: "",
+        fixed: departure?.fixed,
+      },
+      {
+        id: "getin",
+        label: $content.timetableKind.getin,
         value: getIn?.start,
-        note: getIn?.fixed ? "fest vereinbart" : "",
+        note: getIn?.fixed ? $content.agreed : "",
         fixed: getIn?.fixed,
       },
       {
-        label: "Show",
+        id: "show",
+        label: $content.timetableKind.show,
         value: show?.start,
-        note: show?.end ? `bis ${show.end}` : "",
+        note: show?.end ? $content.until({ time: show.end }) : "",
         fixed: show?.fixed,
       },
       {
-        label: "Strecke",
-        value: tripKm === null ? undefined : `${formatNumber(Math.round(tripKm))} km`,
-        note: tripKm !== null && roundTrip ? "hin & zurück" : "",
+        id: "distance",
+        label: $content.distance,
+        value: tripKm === null ? undefined : `${format.number(Math.round(tripKm))} km`,
+        note: tripKm !== null && roundTrip ? $content.roundTrip : "",
         fixed: false,
       },
       {
-        label: "Netto",
-        value: net === null ? undefined : formatMoney(net),
-        note: perPerson === null ? "" : `${formatMoney(perPerson)} pro Person`,
+        id: "net",
+        label: $content.net,
+        value: net === null ? undefined : format.money(net),
+        note: perPerson === null ? "" : $content.perPerson({ amount: format.money(perPerson) }),
         fixed: false,
       },
     ];
@@ -57,11 +72,11 @@
 <dl
   class="grid grid-cols-2 gap-2 sm:grid-cols-5 sm:gap-0 sm:divide-x sm:divide-border sm:overflow-hidden sm:rounded-xl sm:border sm:border-border sm:bg-surface"
 >
-  {#each cells as cell (cell.label)}
+  {#each cells as cell (cell.id)}
     <div
       class={[
         "flex flex-col gap-0.5 rounded-xl border border-border bg-surface px-4 py-3 sm:rounded-none sm:border-0",
-        cell.label === "Netto" && "col-span-2 sm:col-span-1",
+        cell.id === "net" && "col-span-2 sm:col-span-1",
       ]}
     >
       <dt class="text-xs font-medium text-muted">{cell.label}</dt>

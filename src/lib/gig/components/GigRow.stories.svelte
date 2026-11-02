@@ -1,6 +1,7 @@
 <script module lang="ts">
   import { faker } from "@faker-js/faker";
   import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
   import { buildGigTasks } from "#lib/testing/checklistFixtures.js";
@@ -17,6 +18,9 @@
   const answered = buildGigSummary({ myRsvp: "yes" });
   const declined = buildGigSummary({ myRsvp: "no" });
   const settled = buildGigSummary({ tasks: buildGigTasks({ open: 0, level: null }) });
+
+  const de = getIntlayer("GigRow", "de");
+  const en = getIntlayer("GigRow", "en");
 
   const { Story } = defineMeta({ title: "Gig/GigRow", component: GigRow, args: { gig } });
 </script>
@@ -56,7 +60,7 @@
   args={{ gig: overdue }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText("3 offen")).toBeInTheDocument();
-    await expect(canvas.getByText("überfällig")).toBeInTheDocument();
+    await expect(canvas.getByText(de.overdue)).toBeInTheDocument();
   }}
 />
 
@@ -81,7 +85,7 @@
   name="AwaitingMyAnswer"
   args={{ gig: open }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("img", { name: "Antwort offen" })).toBeVisible();
+    await expect(canvas.getByRole("img", { name: de.awaitingAnswer })).toBeVisible();
   }}
 />
 
@@ -89,8 +93,8 @@
   name="Answered"
   args={{ gig: answered }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("img", { name: "Zusage" })).toBeVisible();
-    await expect(canvas.queryByRole("img", { name: "Antwort offen" })).toBeNull();
+    await expect(canvas.getByRole("img", { name: de.rsvpAnswer.yes })).toBeVisible();
+    await expect(canvas.queryByRole("img", { name: de.awaitingAnswer })).toBeNull();
   }}
 />
 
@@ -98,7 +102,20 @@
   name="Declined"
   args={{ gig: declined }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("img", { name: "Absage" })).toBeVisible();
+    await expect(canvas.getByRole("img", { name: de.rsvpAnswer.no })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="English"
+  globals={{ locale: "en" }}
+  args={{ gig: { ...gig, date: "2026-11-21", myRsvp: "yes" } }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText("Sat")).toBeInTheDocument();
+    await expect(canvas.getAllByText("Confirmed")).not.toHaveLength(0);
+    await expect(canvas.getByRole("img", { name: en.rsvpAnswer.yes })).toBeVisible();
+    await expect(canvas.getByText(en.distance)).toBeInTheDocument();
+    await expect(canvas.getByText(/^€1,240$/)).toBeInTheDocument();
   }}
 />
 

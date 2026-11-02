@@ -86,7 +86,6 @@ const german = () => formatter("de");
 
 export const formatDate = (isoDate: string) => german().date(isoDate);
 export const formatLongDate = (isoDate: string) => german().longDate(isoDate);
-export const formatMonth = (isoDate: string) => german().month(isoDate);
 export const formatMoney = (value: number | null) => german().money(value);
 export const formatDuration = durationText;
 

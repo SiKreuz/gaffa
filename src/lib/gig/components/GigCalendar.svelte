@@ -2,16 +2,20 @@
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import { ChevronLeft, ChevronRight, Rss } from "@lucide/svelte";
+  import { useIntlayer } from "svelte-intlayer";
 
   import StatusDot from "#lib/components/StatusDot.svelte";
-  import { formatLongDate, formatMonth } from "#lib/format.js";
+  import { useFormat } from "#lib/i18n/context.js";
 
   import { dayTime, gigLabel, gigsByDate, initialDay, monthGrid, shiftMonth } from "../calendar";
   import type { GigSummary } from "../gig.types";
 
   let { gigs, month, today }: { gigs: GigSummary[]; month: string; today: string } = $props();
 
-  const weekdays = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+  const content = useIntlayer("GigCalendar");
+  const format = useFormat();
+
+  const weekdays = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 
   const weeks = $derived(monthGrid(month));
   const byDate = $derived(gigsByDate(gigs));
@@ -27,25 +31,28 @@
 
   function dayName(date: string) {
     const count = byDate.get(date)?.length ?? 0;
-    const day = formatLongDate(date)
-      .replace(/^\S+ /u, "")
-      .replace(/ \d{4}$/u, "");
-    return count === 0 ? day : `${day}, ${count} ${count === 1 ? "Gig" : "Gigs"}`;
+    const day = format.longDate(date);
+    return count === 0 ? day : `${day}, ${$content.gigCount({ count })}`;
   }
 </script>
 
 <section aria-labelledby="calendar-month" class="flex flex-col gap-3 card p-3 sm:p-4">
   <div class="flex items-center gap-1">
-    <h2 id="calendar-month" class="mr-auto text-lg font-semibold">{formatMonth(`${month}-01`)}</h2>
-    <a href={monthQuery(null)} class="btn h-9 btn-ghost px-3">Heute</a>
-    <a href={monthQuery(shiftMonth(month, -1))} class="btn-icon" aria-label="Vorheriger Monat">
+    <h2 id="calendar-month" class="mr-auto text-lg font-semibold">{format.month(`${month}-01`)}</h2>
+    <a href={monthQuery(null)} class="btn h-9 btn-ghost px-3">{$content.today}</a>
+    <a
+      href={monthQuery(shiftMonth(month, -1))}
+      class="btn-icon"
+      aria-label={$content.previousMonth}
+    >
       <ChevronLeft class="size-4" aria-hidden="true" />
     </a>
-    <a href={monthQuery(shiftMonth(month, 1))} class="btn-icon" aria-label="Nächster Monat">
+    <a href={monthQuery(shiftMonth(month, 1))} class="btn-icon" aria-label={$content.nextMonth}>
       <ChevronRight class="size-4" aria-hidden="true" />
     </a>
     <a href={resolve("/calendar")} class="ml-2 btn hidden h-9 btn-ghost px-3 sm:inline-flex">
-      <Rss class="size-4" aria-hidden="true" /> Abonnieren
+      <Rss class="size-4" aria-hidden="true" />
+      {$content.subscribe}
     </a>
   </div>
 
@@ -54,7 +61,7 @@
       <tr>
         {#each weekdays as weekday (weekday)}
           <th scope="col" class="pb-2 text-left text-xs font-semibold text-muted uppercase">
-            {weekday}
+            {$content.weekdays[weekday]}
           </th>
         {/each}
       </tr>
@@ -112,7 +119,7 @@
   <div class="grid grid-cols-7 gap-y-1 sm:hidden">
     {#each weekdays as weekday (weekday)}
       <span class="pb-1 text-center text-xs font-semibold text-muted" aria-hidden="true"
-        >{weekday}</span
+        >{$content.weekdays[weekday]}</span
       >
     {/each}
     {#each weeks.flat() as day (day.date)}
@@ -147,10 +154,10 @@
   </div>
 
   <section
-    aria-label={formatLongDate(selected)}
+    aria-label={format.longDate(selected)}
     class="flex flex-col gap-1 border-t border-border pt-3 sm:hidden"
   >
-    <h3 class="text-sm font-semibold">{formatLongDate(selected)}</h3>
+    <h3 class="text-sm font-semibold">{format.longDate(selected)}</h3>
     {#each selectedGigs as gig (gig.id)}
       {@const time = dayTime(gig)}
       <a
@@ -166,18 +173,23 @@
             {#if gig.status === "cancelled"}<del>{gigLabel(gig)}</del>{:else}{gigLabel(gig)}{/if}
           </span>
           <span class="truncate text-sm text-muted">
-            {[gig.tour?.name, gig.venue?.city, time && `${time.label} ${time.time}`]
+            {[
+              gig.tour?.name,
+              gig.venue?.city,
+              time && `${$content.timetableKind[time.kind]} ${time.time}`,
+            ]
               .filter(Boolean)
               .join(" · ")}
           </span>
         </span>
       </a>
     {:else}
-      <p class="px-2 py-2 text-sm text-muted">Keine Gigs an diesem Tag.</p>
+      <p class="px-2 py-2 text-sm text-muted">{$content.noGigs}</p>
     {/each}
   </section>
 
   <a href={resolve("/calendar")} class="btn btn-ghost sm:hidden">
-    <Rss class="size-4" aria-hidden="true" /> Im eigenen Kalender abonnieren
+    <Rss class="size-4" aria-hidden="true" />
+    {$content.subscribeOwn}
   </a>
 </section>

@@ -1,10 +1,11 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
-  import { Plus } from "@lucide/svelte";
+  import { useIntlayer } from "svelte-intlayer";
 
   import ChecklistSection from "#lib/checklist/components/ChecklistSection.svelte";
   import DealSection from "#lib/deal/components/DealSection.svelte";
   import { timeNow, todayIso } from "#lib/format.js";
+  import AddSectionChips from "#lib/gig/components/AddSectionChips.svelte";
   import BasicsForm from "#lib/gig/components/BasicsForm.svelte";
   import GigHeader from "#lib/gig/components/GigHeader.svelte";
   import GigSummaryBar from "#lib/gig/components/GigSummaryBar.svelte";
@@ -19,9 +20,10 @@
   import SetlistSection from "#lib/song/components/SetlistSection.svelte";
   import TechSection from "#lib/tech/components/TechSection.svelte";
   import TravelSection from "#lib/travel/components/TravelSection.svelte";
-  import { allowed } from "#lib/user/access.svelte.js";
 
   let { data, form } = $props();
+
+  const content = useIntlayer("GigPage");
 
   const gig = $derived(data.gig);
   const { people, prices, cost, net, perPerson, tripKm } = $derived(gigFigures(gig, data.settings));
@@ -42,17 +44,19 @@
 
   type SectionId = keyof typeof editing;
 
-  const optional: { id: SectionId; label: string; empty: boolean }[] = $derived([
-    { id: "contacts", label: "Kontakte", empty: !hasContacts(gig) },
-    { id: "setlist", label: "Setlist", empty: data.setlist.length === 0 },
-    { id: "lineup", label: "Line-up", empty: gig.lineup.length === 0 },
-    { id: "hospitality", label: "Essen & Getränke", empty: !hasHospitality(gig.hospitality) },
-    { id: "accommodation", label: "Übernachtung", empty: !hasAccommodation(gig.accommodation) },
+  const optional = $derived([
+    { id: "contacts" as const, empty: !hasContacts(gig) },
+    { id: "setlist" as const, empty: data.setlist.length === 0 },
+    { id: "lineup" as const, empty: gig.lineup.length === 0 },
+    { id: "hospitality" as const, empty: !hasHospitality(gig.hospitality) },
+    { id: "accommodation" as const, empty: !hasAccommodation(gig.accommodation) },
   ]);
   const shown = (id: SectionId) =>
     editing[id] === true || optional.find((section) => section.id === id)?.empty === false;
   const addable = $derived(
-    optional.filter((section) => section.empty && editing[section.id] !== true),
+    optional
+      .filter((section) => section.empty && editing[section.id] !== true)
+      .map((section) => section.id),
   );
 
   const errorsFor = (section: string) => (form?.section === section ? (form.errors ?? {}) : {});
@@ -71,14 +75,14 @@
 </script>
 
 <svelte:head>
-  <title>{gig.basics.title} · GigOrga</title>
+  <title>{$content.title({ title: gig.basics.title })}</title>
 </svelte:head>
 
 {#key gig.id}
   <div class="flex flex-col gap-5">
-    <nav aria-label="Brotkrumen" class="text-sm text-muted">
+    <nav aria-label={$content.breadcrumbs} class="text-sm text-muted">
       <ol class="flex items-center gap-2">
-        <li><a href={resolve("/")} class="hover:text-text">Gigs</a></li>
+        <li><a href={resolve("/")} class="hover:text-text">{$content.gigs}</a></li>
         <li aria-hidden="true">/</li>
         <li aria-current="page" class="truncate font-medium text-text">{gig.basics.title}</li>
       </ol>
@@ -215,22 +219,6 @@
       {/if}
     </div>
 
-    {#if addable.length > 0 && allowed("edit")}
-      <div
-        class="flex flex-wrap items-center gap-2 rounded-xl border border-dashed border-border p-4"
-      >
-        <span class="mr-1 text-sm text-muted">Hinzufügen:</span>
-        {#each addable as section (section.id)}
-          <button
-            type="button"
-            class="btn h-8 btn-ghost px-3"
-            onclick={() => (editing[section.id] = true)}
-          >
-            <Plus class="size-3.5" />
-            {section.label}
-          </button>
-        {/each}
-      </div>
-    {/if}
+    <AddSectionChips sections={addable} onadd={(section: SectionId) => (editing[section] = true)} />
   </div>
 {/key}

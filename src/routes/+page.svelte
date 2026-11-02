@@ -2,10 +2,11 @@
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import { Plus, Route } from "@lucide/svelte";
+  import { useIntlayer } from "svelte-intlayer";
 
   import DueTasksPanel from "#lib/checklist/components/DueTasksPanel.svelte";
   import EmptyState from "#lib/components/EmptyState.svelte";
-  import { formatMonth, formatNumber, todayIso } from "#lib/format.js";
+  import { todayIso } from "#lib/format.js";
   import GigCalendar from "#lib/gig/components/GigCalendar.svelte";
   import GigRow from "#lib/gig/components/GigRow.svelte";
   import NextGigCard from "#lib/gig/components/NextGigCard.svelte";
@@ -13,9 +14,13 @@
   import ViewSwitch from "#lib/gig/components/ViewSwitch.svelte";
   import { byStatus, gigOverview, monthGroups, statusCounts } from "#lib/gig/gig.js";
   import type { GigSummary } from "#lib/gig/gig.types.js";
+  import { useFormat } from "#lib/i18n/context.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
   let { data } = $props();
+
+  const content = useIntlayer("GigsPage");
+  const format = useFormat();
 
   const today = todayIso();
   const filter = $derived(data.filter);
@@ -27,14 +32,14 @@
 </script>
 
 <svelte:head>
-  <title>Gigs · GigOrga</title>
+  <title>{$content.title}</title>
 </svelte:head>
 
 {#snippet months(gigs: GigSummary[])}
   {#each monthGroups(gigs) as { month, runs } (month)}
-    <section aria-label={formatMonth(`${month}-01`)} class="flex flex-col">
+    <section aria-label={format.month(`${month}-01`)} class="flex flex-col">
       <h3 class="px-3 pt-5 pb-2 text-xs font-semibold tracking-wider text-muted uppercase">
-        {formatMonth(`${month}-01`)}
+        {format.month(`${month}-01`)}
       </h3>
       {#each runs as run, index (run.tour?.id ?? `solo-${index}`)}
         {#if run.tour}
@@ -45,9 +50,9 @@
             <Route class="size-4 text-muted" aria-hidden="true" />
             <span class="font-semibold">{run.tour.name}</span>
             <span class="text-muted">
-              · {run.gigs.length} Stops{run.km === null
+              · {$content.stops({ count: run.gigs.length })}{run.km === null
                 ? ""
-                : ` · ${formatNumber(Math.round(run.km))} km gesamt`}
+                : ` · ${$content.totalKm({ km: format.number(Math.round(run.km)) })}`}
             </span>
           </a>
         {/if}
@@ -64,13 +69,17 @@
 <div class="flex flex-col gap-6">
   <div class="flex items-center justify-between gap-4">
     <div class="flex flex-col gap-0.5">
-      <h1 class="text-3xl font-bold tracking-tight">Gigs</h1>
+      <h1 class="text-3xl font-bold tracking-tight">{$content.heading}</h1>
       <p class="text-sm text-muted">
-        {upcomingCount} kommende Gigs · {counts.played} gespielt
+        {$content.upcomingCount({ count: upcomingCount })} · {$content.playedCount({
+          count: counts.played,
+        })}
       </p>
     </div>
     {#if allowed("edit")}
-      <a href={resolve("/gigs/new")} class="btn btn-primary"><Plus class="size-4" /> Neuer Gig</a>
+      <a href={resolve("/gigs/new")} class="btn btn-primary"
+        ><Plus class="size-4" /> {$content.newGig}</a
+      >
     {/if}
   </div>
 
@@ -94,21 +103,19 @@
   {#if data.gigs.length === 0}
     <div class="card">
       <EmptyState
-        title="Noch keine Gigs"
-        description={data.view === "calendar"
-          ? "Sobald ihr einen Gig anlegt, erscheint er hier an seinem Datum."
-          : "Leg den ersten Gig an – Venue, Zeiten und Deal kannst du danach ergänzen."}
+        title={$content.emptyTitle}
+        description={data.view === "calendar" ? $content.emptyCalendar : $content.emptyList}
       >
         {#if allowed("edit")}
           <a href={resolve("/gigs/new")} class="btn btn-primary"
-            ><Plus class="size-4" /> Neuer Gig</a
+            ><Plus class="size-4" /> {$content.newGig}</a
           >
         {/if}
       </EmptyState>
     </div>
   {:else if data.view === "list"}
     <section aria-labelledby="upcoming" class="flex flex-col">
-      <h2 id="upcoming" class="sr-only">Kommende Gigs</h2>
+      <h2 id="upcoming" class="sr-only">{$content.upcoming}</h2>
       <div
         class={[
           "hidden gap-x-4 border-b border-border px-3 pb-2 text-xs font-semibold tracking-wider text-muted uppercase sm:grid",
@@ -118,13 +125,17 @@
         ]}
         aria-hidden="true"
       >
-        <span>Datum</span><span></span><span>Gig</span><span>Status</span><span>Get-in</span>
-        <span class="text-right">Strecke</span><span class="text-right">Netto</span>
-        {#if allowed("edit")}<span class="text-right">Aufgaben</span>{/if}
+        <span>{$content.date}</span><span></span><span>{$content.gig}</span><span
+          >{$content.status}</span
+        ><span>{$content.timetableKind.getin}</span>
+        <span class="text-right">{$content.distance}</span><span class="text-right"
+          >{$content.net}</span
+        >
+        {#if allowed("edit")}<span class="text-right">{$content.tasks}</span>{/if}
       </div>
       {#if upcoming.length === 0}
         <p class="px-3 pt-5 text-sm text-muted">
-          Keine kommenden Gigs{filter ? " mit diesem Status" : ""}.
+          {filter ? $content.noUpcomingWithStatus : $content.noUpcoming}
         </p>
       {/if}
       {@render months(upcoming)}
@@ -134,16 +145,16 @@
       <section aria-labelledby="past" class="flex flex-col">
         {#if showPast}
           <h2 id="past" class="px-3 pt-2 text-xs font-semibold tracking-wider text-muted uppercase">
-            Vergangen
+            {$content.past}
           </h2>
           {@render months(past)}
         {:else}
-          <h2 id="past" class="sr-only">Vergangen</h2>
+          <h2 id="past" class="sr-only">{$content.past}</h2>
           <a
             href="{resolve('/')}?{new URLSearchParams([...page.url.searchParams, ['past', '1']])}"
             class="btn self-start btn-ghost"
           >
-            {past.length} vergangene Gigs anzeigen
+            {$content.showPast({ count: past.length })}
           </a>
         {/if}
       </section>

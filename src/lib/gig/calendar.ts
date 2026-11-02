@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import type { TimetableKind } from "#lib/labels.js";
+
 export type CalendarDay = { date: string; inMonth: boolean };
 
 const monthSchema = z.string().regex(/^\d{4}-(?:0[1-9]|1[0-2])$/u);
@@ -57,9 +59,9 @@ export function initialDay(month: string, today: string, gigDates: readonly stri
 
 type TimedGig = { departure: string; getIn: string; showTime: string };
 
-export function dayTime(gig: TimedGig): { label: string; time: string } | null {
-  if (gig.departure) return { label: "Abfahrt", time: gig.departure };
-  if (gig.getIn) return { label: "Get-in", time: gig.getIn };
-  if (gig.showTime) return { label: "Show", time: gig.showTime };
+export function dayTime(gig: TimedGig): { kind: TimetableKind; time: string } | null {
+  if (gig.departure) return { kind: "departure", time: gig.departure };
+  if (gig.getIn) return { kind: "getin", time: gig.getIn };
+  if (gig.showTime) return { kind: "show", time: gig.showTime };
   return null;
 }

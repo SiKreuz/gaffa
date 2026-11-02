@@ -1,17 +1,21 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import { ArrowLeft, Printer } from "@lucide/svelte";
+  import { useIntlayer } from "svelte-intlayer";
 
-  import { formatLongDate } from "#lib/format.js";
+  import { useFormat } from "#lib/i18n/context.js";
 
   let { data } = $props();
 
+  const content = useIntlayer("SetlistPage");
+  const format = useFormat();
+
   const gig = $derived(data.gig);
-  const date = $derived(formatLongDate(gig.basics.date));
+  const date = $derived(format.longDate(gig.basics.date));
 </script>
 
 <svelte:head>
-  <title>Setlist {gig.basics.title} · GigOrga</title>
+  <title>{$content.title({ title: gig.basics.title })}</title>
 </svelte:head>
 
 <div class="mx-auto flex max-w-[210mm] flex-col gap-4 print:max-w-none">
@@ -25,17 +29,18 @@
     </a>
     {#if data.setlist.length > 0}
       <button type="button" class="btn btn-primary" onclick={() => print()}>
-        <Printer class="size-4" /> Drucken
+        <Printer class="size-4" />
+        {$content.print}
       </button>
     {/if}
   </div>
 
   {#if data.setlist.length === 0}
     <p class="card p-6 text-sm text-muted">
-      Für diesen Gig gibt es noch keine Setlist.
+      {$content.noSetlist}
       <a
         href="{resolve('/gigs/[id]', { id: gig.id })}#setlist"
-        class="text-accent underline underline-offset-2">Setlist anlegen</a
+        class="text-accent underline underline-offset-2">{$content.createSetlist}</a
       >
     </p>
   {:else}

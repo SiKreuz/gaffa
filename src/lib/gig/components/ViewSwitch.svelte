@@ -2,14 +2,17 @@
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import { CalendarDays, List } from "@lucide/svelte";
+  import { useIntlayer } from "svelte-intlayer";
 
   import type { GigView } from "../gig.schema";
 
   let { view }: { view: GigView } = $props();
 
+  const content = useIntlayer("ViewSwitch");
+
   const views = [
-    { view: "list", label: "Liste", icon: List },
-    { view: "calendar", label: "Kalender", icon: CalendarDays },
+    { view: "list", icon: List },
+    { view: "calendar", icon: CalendarDays },
   ] as const;
 
   function viewQuery(target: GigView) {
@@ -19,7 +22,7 @@
   }
 </script>
 
-<nav aria-label="Ansicht" class="grid grid-cols-2 gap-0.5 rounded-lg bg-surface-2 p-0.5">
+<nav aria-label={$content.view} class="grid grid-cols-2 gap-0.5 rounded-lg bg-surface-2 p-0.5">
   {#each views as item (item.view)}
     {@const active = view === item.view}
     <a
@@ -31,7 +34,7 @@
       ]}
     >
       <item.icon class="hidden size-4 sm:block" aria-hidden="true" />
-      {item.label}
+      {$content[item.view]}
     </a>
   {/each}
 </nav>

@@ -1,9 +1,9 @@
 <script lang="ts">
   import { Clock, Lock, LockOpen } from "@lucide/svelte";
+  import { useIntlayer } from "svelte-intlayer";
 
   import ListEditor from "#lib/components/ListEditor.svelte";
   import Section from "#lib/components/Section.svelte";
-  import { timetableKinds } from "#lib/labels.js";
 
   import { timesOf } from "../daysheet";
   import type { TimetableEntryInput } from "../gig.schema";
@@ -23,9 +23,11 @@
     fixed: false,
   });
   const filled = $derived(timesOf(timetable));
+
+  const content = useIntlayer("TimetableSection");
 </script>
 
-<Section id="timetable" title="Zeitplan" icon={Clock} action="?/timetable" bind:editing>
+<Section id="timetable" title={$content.title.value} icon={Clock} action="?/timetable" bind:editing>
   {#snippet summary()}
     {#if filled.length > 0}
       <ol class="flex flex-col gap-1.5">
@@ -40,7 +42,7 @@
               {entry.start}{entry.end ? `–${entry.end}` : ""}
             </span>
             <span class="flex items-center gap-1.5">
-              {timetableKinds[entry.kind]}
+              {$content.timetableKind[entry.kind]}
               {#if entry.fixed}<Lock class="size-3" />{/if}
             </span>
             {#if entry.label}<span class="font-normal text-muted">{entry.label}</span>{/if}
@@ -48,18 +50,22 @@
         {/each}
       </ol>
     {:else}
-      <p class="text-sm text-muted">Noch keine Zeiten eingetragen.</p>
+      <p class="text-sm text-muted">{$content.empty}</p>
     {/if}
   {/snippet}
   {#snippet form()}
     <p class="text-xs text-muted">
-      Verbindliche Zeiten (Schloss) sind vom Veranstalter fix vorgegeben.
+      {$content.fixedHint}
     </p>
-    <ListEditor name="entries" initial={timetable} {blank} addLabel="Zeile hinzufügen">
+    <ListEditor name="entries" initial={timetable} {blank} addLabel={$content.addRow}>
       {#snippet row(item: TimetableEntryInput)}
         <div class="grid grid-cols-2 gap-2 sm:grid-cols-[10rem_7rem_7rem_1fr_auto]">
-          <select class="col-span-2 input sm:col-span-1" bind:value={item.kind} aria-label="Art">
-            {#each Object.entries(timetableKinds) as [key, text] (key)}
+          <select
+            class="col-span-2 input sm:col-span-1"
+            bind:value={item.kind}
+            aria-label={$content.kind}
+          >
+            {#each Object.entries($content.timetableKind) as [key, text] (key)}
               <option value={key}>{text}</option>
             {/each}
           </select>
@@ -67,14 +73,14 @@
             type="time"
             class={["input", item.fixed && "border-accent font-semibold text-accent"]}
             bind:value={item.start}
-            aria-label="Beginn"
+            aria-label={$content.start}
           />
-          <input type="time" class="input" bind:value={item.end} aria-label="Ende" />
+          <input type="time" class="input" bind:value={item.end} aria-label={$content.end} />
           <input
             class="col-span-2 input sm:col-span-1"
             bind:value={item.label}
-            placeholder="Notiz"
-            aria-label="Notiz"
+            placeholder={$content.note}
+            aria-label={$content.note}
           />
           <button
             type="button"
@@ -84,10 +90,10 @@
             ]}
             onclick={() => (item.fixed = !item.fixed)}
             aria-pressed={item.fixed}
-            title="Verbindlich"
+            title={$content.fixed}
           >
             {#if item.fixed}<Lock class="size-4" />{:else}<LockOpen class="size-4" />{/if}
-            <span class="sm:hidden">{item.fixed ? "Verbindlich" : "Flexibel"}</span>
+            <span class="sm:hidden">{item.fixed ? $content.fixed : $content.flexible}</span>
           </button>
         </div>
       {/snippet}

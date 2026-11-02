@@ -1,11 +1,11 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import { ArrowLeft, AudioLines, Lock, Mail, MapPin, Phone, Printer } from "@lucide/svelte";
+  import { useIntlayer } from "svelte-intlayer";
 
   import Fact from "#lib/components/Fact.svelte";
   import OutboundLink from "#lib/components/OutboundLink.svelte";
   import { roleLabel } from "#lib/contact/contact.js";
-  import { formatDuration, formatLongDate, formatMoney } from "#lib/format.js";
   import {
     hasAccommodation,
     hasContacts,
@@ -13,11 +13,13 @@
     playtime,
     timesOf,
   } from "#lib/gig/daysheet.js";
-  import { useLocale } from "#lib/i18n/context.js";
-  import { accommodationTypes, timetableKinds } from "#lib/labels.js";
+  import { useFormat, useLocale } from "#lib/i18n/context.js";
 
   let { data } = $props();
   const locale = useLocale();
+
+  const content = useIntlayer("DaysheetPage");
+  const format = useFormat();
 
   const gig = $derived(data.gig);
   const venue = $derived(gig.venue);
@@ -32,18 +34,19 @@
   const startOf = (kind: string) => times.find((entry) => entry.kind === kind)?.start;
   const highlights = $derived(
     [
-      { label: "Get-in", value: startOf("getin") },
-      { label: "Show", value: startOf("show") },
+      { id: "getin", label: $content.timetableKind.getin, value: startOf("getin") },
+      { id: "show", label: $content.timetableKind.show, value: startOf("show") },
       {
-        label: "Spielzeit",
-        value: playtime(gig) === null ? undefined : formatDuration(playtime(gig)),
+        id: "playtime",
+        label: $content.playtime,
+        value: playtime(gig) === null ? undefined : format.duration(playtime(gig)),
       },
     ].filter((item) => item.value),
   );
   const accommodationExtras = $derived(
     [
-      accommodation.breakfast ? "mit Frühstück" : "",
-      accommodation.accommodationPaid ? "zahlt Veranstalter" : "",
+      accommodation.breakfast ? $content.withBreakfast : "",
+      accommodation.accommodationPaid ? $content.paidByPromoter : "",
     ]
       .filter(Boolean)
       .join(" · "),
@@ -51,7 +54,7 @@
 </script>
 
 <svelte:head>
-  <title>myband · Tagesplan · {gig.basics.title}</title>
+  <title>{$content.title({ title: gig.basics.title })}</title>
 </svelte:head>
 
 {#snippet heading(title: string)}
@@ -70,10 +73,12 @@
       href={resolve("/gigs/[id]", { id: gig.id })}
       class="inline-flex items-center gap-1 text-sm text-muted hover:text-text"
     >
-      <ArrowLeft class="size-4" /> Zum Gig
+      <ArrowLeft class="size-4" />
+      {$content.backToGig}
     </a>
     <button type="button" class="btn h-9 btn-ghost px-3" onclick={() => window.print()}>
-      <Printer class="size-3.5" /> Drucken
+      <Printer class="size-3.5" />
+      {$content.print}
     </button>
   </div>
 
@@ -85,17 +90,17 @@
         class="flex items-center gap-1.5 text-xs font-semibold tracking-widest text-accent uppercase"
       >
         <AudioLines class="size-3.5" /> myband
-        <span class="font-medium text-muted">· Tagesplan</span>
+        <span class="font-medium text-muted">· {$content.daysheet}</span>
       </div>
       <h1 class="mt-1.5 text-2xl font-bold tracking-tight">{gig.basics.title}</h1>
       <p class="mt-0.5 text-sm text-muted">
-        {formatLongDate(gig.basics.date)}
+        {format.longDate(gig.basics.date)}
         {#if venue}· {venue.name}{venue.city ? `, ${venue.city}` : ""}{/if}
       </p>
     </div>
     {#if highlights.length > 0}
       <dl class="flex shrink-0 gap-6">
-        {#each highlights as item (item.label)}
+        {#each highlights as item (item.id)}
           <div>
             <dt class="text-[0.65rem] font-semibold tracking-widest text-muted uppercase">
               {item.label}
@@ -111,7 +116,7 @@
     <div class="grid gap-6 sm:grid-cols-2 print:grid-cols-2 print:gap-8">
       {#if times.length > 0}
         <section class="break-inside-avoid">
-          {@render heading("Zeitplan")}
+          {@render heading($content.timetable)}
           <ol class="flex flex-col gap-1">
             {#each times as entry (entry.id)}
               <li class={["flex items-baseline gap-3 text-sm", entry.fixed && "font-semibold"]}>
@@ -119,7 +124,7 @@
                   {entry.start}{entry.end ? `–${entry.end}` : ""}
                 </span>
                 <span class="flex items-center gap-1.5">
-                  {timetableKinds[entry.kind]}
+                  {$content.timetableKind[entry.kind]}
                   {#if entry.fixed}<Lock class="size-3" />{/if}
                 </span>
                 {#if entry.label}<span class="font-normal text-muted">{entry.label}</span>{/if}
@@ -131,7 +136,7 @@
 
       {#if hasContacts(gig)}
         <section class="break-inside-avoid">
-          {@render heading("Venue & Kontakte")}
+          {@render heading($content.contacts)}
           <div class="flex flex-col gap-3 text-sm">
             {#if venue}
               <div>
@@ -146,7 +151,7 @@
                 {/if}
                 {#if venue.loadIn}
                   <p class="mt-1 whitespace-pre-line">
-                    <span class="text-muted">Ladezone / Parken:</span>
+                    <span class="text-muted">{$content.loadIn}:</span>
                     {venue.loadIn}
                   </p>
                 {/if}
@@ -186,14 +191,16 @@
     <div class="grid gap-6 sm:grid-cols-2 print:grid-cols-2 print:gap-8">
       {#if hasHospitality(hospitality)}
         <section class="break-inside-avoid">
-          {@render heading("Essen & Getränke")}
+          {@render heading($content.hospitality)}
           <dl class="flex flex-col gap-2">
-            <Fact label="Essen">{hospitality.catering ? "Catering vor Ort" : "kein Catering"}</Fact>
-            {#if hospitality.buyout !== null}<Fact label="Essensgeld (Buyout)"
-                >{formatMoney(hospitality.buyout)}</Fact
+            <Fact label={$content.food}
+              >{hospitality.catering ? $content.catering : $content.noCatering}</Fact
+            >
+            {#if hospitality.buyout !== null}<Fact label={$content.buyout}
+                >{format.money(hospitality.buyout)}</Fact
               >{/if}
-            {#if hospitality.drinks}<Fact label="Getränke">{hospitality.drinks}</Fact>{/if}
-            {#if hospitality.hospitalityNotes}<Fact label="Notizen"
+            {#if hospitality.drinks}<Fact label={$content.drinks}>{hospitality.drinks}</Fact>{/if}
+            {#if hospitality.hospitalityNotes}<Fact label={$content.notes}
                 >{hospitality.hospitalityNotes}</Fact
               >{/if}
           </dl>
@@ -201,19 +208,19 @@
       {/if}
       {#if hasAccommodation(accommodation)}
         <section class="break-inside-avoid">
-          {@render heading("Übernachtung")}
+          {@render heading($content.accommodation)}
           <dl class="flex flex-col gap-2">
-            <Fact label="Art"
+            <Fact label={$content.type}
               >{accommodation.accommodationType === null
-                ? "Übernachtung"
-                : accommodationTypes[
+                ? $content.accommodation
+                : $content.accommodationType[
                     accommodation.accommodationType
                   ]}{accommodation.accommodationName
                 ? ` · ${accommodation.accommodationName}`
                 : ""}</Fact
             >
             {#if accommodation.accommodationAddress}
-              <Fact label="Adresse">
+              <Fact label={$content.address}>
                 <OutboundLink
                   href={mapsUrl(accommodation.accommodationAddress)}
                   class="inline-flex items-center gap-1 hover:text-accent"
@@ -222,11 +229,12 @@
                 </OutboundLink>
               </Fact>
             {/if}
-            {#if accommodation.checkIn}<Fact label="Check-in ab">{accommodation.checkIn}</Fact>{/if}
-            {#if accommodation.beds !== null}<Fact label="Schlafplätze">{accommodation.beds}</Fact
+            {#if accommodation.checkIn}<Fact label={$content.checkIn}>{accommodation.checkIn}</Fact
               >{/if}
-            {#if accommodationExtras}<Fact label="Extras">{accommodationExtras}</Fact>{/if}
-            {#if accommodation.accommodationNotes}<Fact label="Notizen"
+            {#if accommodation.beds !== null}<Fact label={$content.beds}>{accommodation.beds}</Fact
+              >{/if}
+            {#if accommodationExtras}<Fact label={$content.extras}>{accommodationExtras}</Fact>{/if}
+            {#if accommodation.accommodationNotes}<Fact label={$content.notes}
                 >{accommodation.accommodationNotes}</Fact
               >{/if}
           </dl>

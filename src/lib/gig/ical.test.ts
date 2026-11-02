@@ -7,7 +7,11 @@ import { buildGigCalendarEvent } from "#lib/testing/calendarFixtures.js";
 import { eventTimes, toICalendar } from "./ical";
 
 const now = new Date("2026-10-28T12:00:00Z");
-const options = { now, gigUrl: (id: string) => `https://gigs.example.org/gigs/${id}` };
+const options = {
+  now,
+  gigUrl: (id: string) => `https://gigs.example.org/gigs/${id}`,
+  locale: "de",
+} as const;
 
 const unfold = (feed: string) => feed.replaceAll("\r\n ", "").split("\r\n");
 
@@ -78,6 +82,23 @@ describe("toICalendar", () => {
 
     expect(lines).toContain(
       String.raw`DESCRIPTION:Status: Bestätigt\nTour: Winter Run (2/3)\n\n12:30 Abfahrt\n20:30 Support: Nachtfalter\n21:30–23:00 Show`,
+    );
+  });
+
+  test("describes a gig in English for an English feed", () => {
+    const gig = buildGigCalendarEvent({
+      status: "cancelled",
+      title: faker.string.alpha(12),
+      venue: null,
+      tour: { name: "Winter Run", position: 2, count: 3 },
+      timetable: [entry("departure", "12:30"), entry("support", "20:30", "", "Nachtfalter")],
+    });
+
+    const lines = eventLines(toICalendar([gig], { ...options, locale: "en" }));
+
+    expect(lines).toContain(`SUMMARY:Cancelled: ${gig.title}`);
+    expect(lines).toContain(
+      String.raw`DESCRIPTION:Status: Cancelled\nTour: Winter Run (2/3)\n\n12:30 Departure\n20:30 Support: Nachtfalter`,
     );
   });
 

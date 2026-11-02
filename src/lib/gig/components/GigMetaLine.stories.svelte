@@ -24,3 +24,13 @@
     await expect(canvas.getByText(/Samstag, 21\. November 2026 · in 24 Tagen/u)).toBeVisible();
   }}
 />
+
+<Story
+  name="English"
+  globals={{ locale: "en" }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText("Confirmed")).toBeVisible();
+    await expect(canvas.getByText("· Headliner")).toBeVisible();
+    await expect(canvas.getByText(/Saturday, November 21, 2026 · in 24 days/u)).toBeVisible();
+  }}
+/>

@@ -1,5 +1,6 @@
 <script module lang="ts">
   import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
   import { posted } from "#lib/testing/dom.js";
@@ -12,6 +13,9 @@
   const booker = buildGigContact({ roles: ["booker", "tech"] });
   const other = buildGigContact({ contact: buildContact({ roles: ["organizer"] }) });
   const contacts = [booker, other].map(({ contact }) => contact);
+
+  const de = getIntlayer("VenueContactsSection", "de");
+  const en = getIntlayer("VenueContactsSection", "en");
 
   const { Story } = defineMeta({
     title: "Gig/VenueContactsSection",
@@ -35,8 +39,8 @@
   name="Editing"
   args={{ editing: true }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("button", { name: "Kontakt entfernen" })).toBeVisible();
-    const picker = canvas.getByRole("combobox", { name: "Kontakt" });
+    await expect(canvas.getByRole("button", { name: de.removeContact })).toBeVisible();
+    const picker = canvas.getByRole("combobox", { name: de.contact });
     await expect(picker).toHaveTextContent(other.contact.name);
     await expect(picker).not.toHaveTextContent(booker.contact.name);
   }}
@@ -48,7 +52,7 @@
   play={async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Technik entfernen" }));
 
-    const rolesForm = canvas.getByRole("button", { name: "Rollen speichern" }).closest("form");
+    const rolesForm = canvas.getByRole("button", { name: de.saveRoles }).closest("form");
     await expect(rolesForm).toHaveAttribute("action", "?/linkContact");
     await expect(posted(canvasElement, "roles")).toStrictEqual(["booker"]);
   }}
@@ -67,11 +71,11 @@
   args={{ editing: true }}
   play={async ({ canvas, userEvent }) => {
     await userEvent.selectOptions(
-      canvas.getByRole("combobox", { name: "Kontakt" }),
+      canvas.getByRole("combobox", { name: de.contact }),
       other.contact.id,
     );
 
-    const linkForm = canvas.getByRole("button", { name: "Verknüpfen" }).closest("form");
+    const linkForm = canvas.getByRole("button", { name: de.link }).closest("form");
     await expect(linkForm).toHaveFormValues({ roles: JSON.stringify(["organizer"]) });
   }}
 />
@@ -80,10 +84,8 @@
   name="Without venue"
   args={{ editing: true, venue: null, linked: [], contacts: [] }}
   play={async ({ canvas }) => {
-    await expect(
-      canvas.getByText("Wähle zuerst eine Venue, dann kannst du ihre Kontakte verknüpfen."),
-    ).toBeVisible();
-    await expect(canvas.queryByRole("combobox", { name: "Kontakt" })).toBeNull();
+    await expect(canvas.getByText(de.venueFirst)).toBeVisible();
+    await expect(canvas.queryByRole("combobox", { name: de.contact })).toBeNull();
   }}
 />
 
@@ -91,9 +93,25 @@
   name="Points new contacts to the venue"
   args={{ editing: true }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("link", { name: "Bei der Venue anlegen" })).toHaveAttribute(
+    await expect(canvas.getByRole("link", { name: de.createAtVenue })).toHaveAttribute(
       "href",
       `/venues/${venue.id}`,
     );
+  }}
+/>
+
+<Story
+  name="English"
+  globals={{ locale: "en" }}
+  play={async ({ canvas, userEvent }) => {
+    await expect(canvas.getByRole("heading", { name: en.title })).toBeVisible();
+    await expect(canvas.getByText(en.stage)).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: `Edit ${en.title}` }));
+    await expect(canvas.getByRole("button", { name: en.removeContact })).toBeVisible();
+    await expect(canvas.getByRole("combobox", { name: en.contact })).toHaveTextContent(
+      en.chooseContact,
+    );
+    await expect(canvas.getByRole("button", { name: en.saveRoles })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: en.createAtVenue })).toBeVisible();
   }}
 />

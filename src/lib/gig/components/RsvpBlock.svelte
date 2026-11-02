@@ -1,8 +1,8 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { Check, X } from "@lucide/svelte";
+  import { useIntlayer } from "svelte-intlayer";
 
-  import { rsvpAnswers } from "#lib/labels.js";
   import type { RsvpAnswer } from "#lib/labels.js";
   import type { Member } from "#lib/user/user.types.js";
 
@@ -19,6 +19,8 @@
     userId: string;
   } = $props();
 
+  const content = useIntlayer("RsvpBlock");
+
   let answers = $derived(rsvps);
   const mine = $derived(answerOf(answers, userId));
   const roster = $derived(rsvpRoster(members, answers));
@@ -31,8 +33,10 @@
 <section aria-labelledby="rsvp" class="flex flex-col gap-3 rounded-2xl bg-surface p-4">
   <div class="flex flex-wrap items-center justify-between gap-3">
     <div class="flex flex-col">
-      <h2 id="rsvp" class="font-semibold">Dabei?</h2>
-      <p class="text-sm text-muted">{yesCount(answers)} von {members.length} dabei</p>
+      <h2 id="rsvp" class="font-semibold">{$content.heading}</h2>
+      <p class="text-sm text-muted">
+        {$content.inCount({ yes: yesCount(answers), total: members.length })}
+      </p>
     </div>
     <form
       method="POST"
@@ -60,12 +64,12 @@
           ]}
         >
           <Icon class="size-4" aria-hidden="true" />
-          {rsvpAnswers[answer]}
+          {$content.rsvpAnswer[answer]}
         </button>
       {/each}
     </form>
   </div>
-  <ul aria-label="Antworten" class="flex flex-wrap gap-2">
+  <ul aria-label={$content.answers} class="flex flex-wrap gap-2">
     {#each roster as member (member.id)}
       <li
         class={[
@@ -76,7 +80,7 @@
         ]}
       >
         <span class="font-medium">{member.name}</span>
-        <span>· {member.answer === null ? "offen" : rsvpAnswers[member.answer]}</span>
+        <span>· {member.answer === null ? $content.open : $content.rsvpAnswer[member.answer]}</span>
       </li>
     {/each}
   </ul>

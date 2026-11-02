@@ -1,5 +1,6 @@
 <script module lang="ts">
   import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
   import { posted } from "#lib/testing/dom.js";
@@ -13,6 +14,9 @@
     buildTimetableEntry({ kind: "show", start: "21:00", end: "22:15", label: "Hauptset" }),
   ];
 
+  const de = getIntlayer("TimetableSection", "de");
+  const en = getIntlayer("TimetableSection", "en");
+
   const { Story } = defineMeta({
     title: "Gig/TimetableSection",
     component: TimetableSection,
@@ -23,7 +27,7 @@
 <Story
   name="Empty"
   play={async ({ canvas }) => {
-    await expect(canvas.getByText("Noch keine Zeiten eingetragen.")).toBeVisible();
+    await expect(canvas.getByText(de.empty)).toBeVisible();
   }}
 />
 
@@ -41,13 +45,13 @@
   name="Editing"
   args={{ timetable: filled, editing: true }}
   play={async ({ canvas, canvasElement, userEvent }) => {
-    const [getIn] = canvas.getAllByRole("button", { name: "Verbindlich" });
+    const [getIn] = canvas.getAllByRole("button", { name: de.fixed });
     await expect(getIn).toHaveAttribute("aria-pressed", "true");
-    await userEvent.click(canvas.getByRole("button", { name: "Zeile hinzufügen" }));
-    const kinds = canvas.getAllByRole("combobox", { name: "Art" });
+    await userEvent.click(canvas.getByRole("button", { name: de.addRow }));
+    const kinds = canvas.getAllByRole("combobox", { name: de.kind });
     const added = kinds.at(-1);
     if (added) await userEvent.selectOptions(added, "soundcheck");
-    const starts = canvas.getAllByLabelText("Beginn");
+    const starts = canvas.getAllByLabelText(de.start);
     const start = starts.at(-1);
     if (start) await userEvent.type(start, "1800");
     await expect(posted(canvasElement, "entries")).toMatchObject([
@@ -76,5 +80,19 @@
   parameters={asRole("viewer")}
   play={async ({ canvas }) => {
     await expect(canvas.queryByRole("button", { name: /bearbeiten$/ })).toBeNull();
+  }}
+/>
+
+<Story
+  name="English"
+  globals={{ locale: "en" }}
+  args={{ timetable: filled }}
+  play={async ({ canvas, userEvent }) => {
+    await expect(canvas.getByRole("heading", { name: en.title })).toBeVisible();
+    await expect(canvas.getByText(en.timetableKind.getin)).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: `Edit ${en.title}` }));
+    await expect(canvas.getAllByRole("combobox", { name: en.kind })).toHaveLength(2);
+    await expect(canvas.getByRole("button", { name: en.addRow })).toBeVisible();
+    await expect(canvas.getAllByRole("option", { name: en.timetableKind.doors })).toHaveLength(2);
   }}
 />

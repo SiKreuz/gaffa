@@ -1,6 +1,7 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
+  import { useIntlayer } from "svelte-intlayer";
 
   import StatusDot from "#lib/components/StatusDot.svelte";
   import { gigStatuses, keys } from "#lib/labels.js";
@@ -8,6 +9,8 @@
 
   let { filter, counts }: { filter: GigStatus | null; counts: Record<GigStatus, number> } =
     $props();
+
+  const content = useIntlayer("StatusFilter");
 
   const total = $derived(Object.values(counts).reduce((sum, count) => sum + count, 0));
 
@@ -37,9 +40,12 @@
   </a>
 {/snippet}
 
-<nav aria-label="Status" class="-mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
-  {@render chip(null, "Alle", total)}
+<nav
+  aria-label={$content.status}
+  class="-mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0"
+>
+  {@render chip(null, $content.all, total)}
   {#each keys(gigStatuses) as status (status)}
-    {@render chip(status, gigStatuses[status], counts[status])}
+    {@render chip(status, $content.gigStatus[status], counts[status])}
   {/each}
 </nav>
