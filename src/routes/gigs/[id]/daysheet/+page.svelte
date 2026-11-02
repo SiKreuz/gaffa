@@ -13,9 +13,11 @@
     playtime,
     timesOf,
   } from "#lib/gig/daysheet.js";
+  import { useLocale } from "#lib/i18n/context.js";
   import { accommodationTypes, timetableKinds } from "#lib/labels.js";
 
   let { data } = $props();
+  const locale = useLocale();
 
   const gig = $derived(data.gig);
   const venue = $derived(gig.venue);
@@ -154,7 +156,7 @@
               <div>
                 <span class="font-medium">{link.contact.name}</span>
                 {#if link.roles.length > 0}<span class="text-muted">
-                    · {link.roles.map((role) => roleLabel(role)).join(", ")}</span
+                    · {link.roles.map((role) => roleLabel(role, locale.current)).join(", ")}</span
                   >{/if}
                 <div class="flex flex-wrap gap-x-4 text-muted">
                   {#if link.contact.phone}

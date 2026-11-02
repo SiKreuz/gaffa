@@ -1,21 +1,29 @@
+import { getIntlayer } from "intlayer";
+
+import { locales } from "#lib/i18n/locale.js";
+import type { Locale } from "#lib/i18n/locale.js";
 import { contactRoles, keys } from "#lib/labels.js";
 
 import { rolesSchema } from "./contact.types";
 
 const knownRoles = keys(contactRoles);
 
+const roleLabels = (locale: Locale) => getIntlayer("enums", locale).contactRole;
+
 export function toRole(text: string): string {
   const role = text.trim();
   const typed = role.toLowerCase();
-  const known = knownRoles.find(
-    (key) => key.toLowerCase() === typed || contactRoles[key].toLowerCase() === typed,
-  );
+  const names = (key: (typeof knownRoles)[number]) => [
+    key,
+    ...locales.map((locale) => roleLabels(locale)[key]),
+  ];
+  const known = knownRoles.find((key) => names(key).some((name) => name.toLowerCase() === typed));
   return known ?? role;
 }
 
-export function roleLabel(role: string): string {
+export function roleLabel(role: string, locale: Locale): string {
   const known = knownRoles.find((key) => key === role);
-  return known === undefined ? role : contactRoles[known];
+  return known === undefined ? role : roleLabels(locale)[known];
 }
 
 export function addRole(roles: string[], draft: string): string[] {

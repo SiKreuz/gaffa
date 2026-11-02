@@ -1,11 +1,14 @@
 <script lang="ts">
   import { Plus, X } from "@lucide/svelte";
+  import { useIntlayer } from "svelte-intlayer";
 
   import { addRole, roleLabel } from "#lib/contact/contact.js";
-  import { contactRoles } from "#lib/labels.js";
+  import { useLocale } from "#lib/i18n/context.js";
 
   let { roles = $bindable([]) }: { roles?: string[] } = $props();
 
+  const content = useIntlayer("RolesInput");
+  const locale = useLocale();
   const suggestions = $props.id();
   let draft = $state("");
   const posted = $derived(JSON.stringify(addRole(roles, draft)));
@@ -27,10 +30,10 @@
 <div class="flex flex-wrap items-center gap-2">
   {#each roles as role, index (index)}
     <span class="chip gap-1"
-      >{roleLabel(role)}<button
+      >{roleLabel(role, locale.current)}<button
         type="button"
         class="hover:text-danger"
-        aria-label="{roleLabel(role)} entfernen"
+        aria-label={$content.removeRole({ role: roleLabel(role, locale.current) })}
         onclick={() => (roles = roles.toSpliced(index, 1))}><X class="size-3" /></button
       ></span
     >
@@ -41,14 +44,15 @@
       {onkeydown}
       list={suggestions}
       class="input"
-      placeholder="Rolle"
-      aria-label="Rolle"
+      placeholder={$content.role}
+      aria-label={$content.role}
     />
-    <button type="button" class="btn-icon" aria-label="Rolle hinzufügen" onclick={add}
+    <button type="button" class="btn-icon" aria-label={$content.addRole} onclick={add}
       ><Plus class="size-4" /></button
     >
   </div>
   <datalist id={suggestions}>
-    {#each Object.values(contactRoles) as label (label)}<option value={label}></option>{/each}
+    {#each Object.values($content.contactRole) as label (label)}<option value={label}
+      ></option>{/each}
   </datalist>
 </div>

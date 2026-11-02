@@ -1,5 +1,6 @@
 <script module lang="ts">
   import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
   import { buildVenue } from "#lib/testing/fixtures.js";
@@ -9,12 +10,15 @@
   const venue = buildVenue();
 
   const { Story } = defineMeta({ title: "Venue/VenueFields", component: VenueFields });
+
+  const de = getIntlayer("VenueFields", "de");
+  const en = getIntlayer("VenueFields", "en");
 </script>
 
 <Story
   name="Empty"
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("textbox", { name: "Name" })).toHaveValue("");
+    await expect(canvas.getByRole("textbox", { name: de.name })).toHaveValue("");
   }}
 />
 
@@ -22,8 +26,8 @@
   name="Filled"
   args={{ venue }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("textbox", { name: "Name" })).toHaveValue(venue.name);
-    await expect(canvas.getByRole("textbox", { name: "Kapazität" })).toHaveValue(
+    await expect(canvas.getByRole("textbox", { name: de.name })).toHaveValue(venue.name);
+    await expect(canvas.getByRole("textbox", { name: de.capacity })).toHaveValue(
       String(venue.capacity),
     );
   }}
@@ -33,7 +37,21 @@
   name="Invalid"
   args={{ values: { capacity: "viele" }, errors: { capacity: "Bitte eine Zahl angeben" } }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("textbox", { name: "Kapazität" })).toHaveValue("viele");
+    await expect(canvas.getByRole("textbox", { name: de.capacity })).toHaveValue("viele");
     await expect(canvas.getByText("Bitte eine Zahl angeben")).toBeVisible();
+  }}
+/>
+
+<Story
+  name="English"
+  args={{ venue }}
+  globals={{ locale: "en" }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("textbox", { name: en.city })).toHaveValue(venue.city);
+    await expect(canvas.getByRole("textbox", { name: en.address })).toHaveValue(venue.address);
+    await expect(canvas.getByRole("textbox", { name: en.stage })).toHaveAttribute(
+      "placeholder",
+      en.stagePlaceholder,
+    );
   }}
 />

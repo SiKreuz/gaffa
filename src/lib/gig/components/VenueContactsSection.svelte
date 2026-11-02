@@ -9,6 +9,7 @@
   import RolesInput from "#lib/contact/components/RolesInput.svelte";
   import { roleLabel } from "#lib/contact/contact.js";
   import type { ContactSummary, GigContact } from "#lib/contact/contact.types.js";
+  import { useLocale } from "#lib/i18n/context.js";
   import type { Venue } from "#lib/venue/venue.types.js";
 
   let {
@@ -25,6 +26,7 @@
     editing?: boolean;
   } = $props();
 
+  const locale = useLocale();
   const mapsUrl = $derived(
     venue
       ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
@@ -47,7 +49,8 @@
         })}
         class="font-medium hover:text-accent">{link.contact.name}</a
       >
-      {#each link.roles as role (role)}<span class="chip">{roleLabel(role)}</span>{/each}
+      {#each link.roles as role (role)}<span class="chip">{roleLabel(role, locale.current)}</span
+        >{/each}
     </div>
     <div class="mt-0.5 flex flex-wrap gap-x-4 text-muted">
       {#if link.contact.phone}

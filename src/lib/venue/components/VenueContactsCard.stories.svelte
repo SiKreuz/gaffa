@@ -1,5 +1,6 @@
 <script module lang="ts">
   import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
   import { buildContact } from "#lib/testing/fixtures.js";
@@ -15,22 +16,24 @@
     component: VenueContactsCard,
     args: { venueId, contacts: [booker], errors: {} },
   });
+
+  const de = getIntlayer("VenueContactsCard", "de");
+  const en = getIntlayer("VenueContactsCard", "en");
+  const enums = { de: getIntlayer("enums", "de"), en: getIntlayer("enums", "en") };
 </script>
 
 <Story
   name="Filled"
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { name: "Kontakte" })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: de.contacts })).toBeVisible();
     await expect(canvas.getByRole("link", { name: booker.name })).toHaveAttribute(
       "href",
       `/venues/${venueId}/contacts/${booker.id}`,
     );
-    await expect(canvas.getByText("Booker")).toBeVisible();
-    await expect(canvas.getByText("Technik")).toBeVisible();
-    await expect(canvas.getByRole("link", { name: `${booker.name} anrufen` })).toBeVisible();
-    await expect(
-      canvas.getByText("Gigs bei dieser Venue übernehmen die Kontakte mit ihren Rollen."),
-    ).toBeVisible();
+    await expect(canvas.getByText(enums.de.contactRole.booker)).toBeVisible();
+    await expect(canvas.getByText(enums.de.contactRole.tech)).toBeVisible();
+    await expect(canvas.getByRole("link", { name: de.call({ name: booker.name }) })).toBeVisible();
+    await expect(canvas.getByText(de.inherited)).toBeVisible();
   }}
 />
 
@@ -38,18 +41,19 @@
   name="Empty"
   args={{ contacts: [] }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByText("Noch keine Kontakte für diese Venue.")).toBeVisible();
+    await expect(canvas.getByText(de.empty)).toBeVisible();
   }}
 />
 
 <Story
   name="Creating"
   play={async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Neuer Kontakt" }));
+    await userEvent.click(canvas.getByRole("button", { name: de.newContact }));
 
-    const name = canvas.getByRole("textbox", { name: "Name" });
+    const name = canvas.getByRole("textbox", { name: getIntlayer("ContactFields", "de").name });
     await expect(name).toBeVisible();
     await expect(name.closest("form")).toHaveAttribute("action", "?/createContact");
+    await expect(canvas.getByRole("button", { name: de.create })).toBeVisible();
   }}
 />
 
@@ -66,6 +70,22 @@
   parameters={asRole("viewer")}
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("link", { name: booker.name })).toBeVisible();
-    await expect(canvas.queryByRole("button", { name: "Neuer Kontakt" })).toBeNull();
+    await expect(canvas.queryByRole("button", { name: de.newContact })).toBeNull();
+  }}
+/>
+
+<Story
+  name="English"
+  globals={{ locale: "en" }}
+  play={async ({ canvas, userEvent }) => {
+    await expect(canvas.getByRole("heading", { name: en.contacts })).toBeVisible();
+    await expect(canvas.getByText(enums.en.contactRole.tech)).toBeVisible();
+    await expect(canvas.getByRole("link", { name: en.write({ name: booker.name }) })).toBeVisible();
+    await expect(canvas.getByText(en.inherited)).toBeVisible();
+
+    await userEvent.click(canvas.getByRole("button", { name: en.newContact }));
+
+    await expect(canvas.getByRole("button", { name: en.cancel })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: en.create })).toBeVisible();
   }}
 />

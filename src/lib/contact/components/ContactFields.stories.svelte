@@ -1,5 +1,6 @@
 <script module lang="ts">
   import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
   import { posted } from "#lib/testing/dom.js";
@@ -10,13 +11,17 @@
   const contact = buildContact({ roles: ["booker", "tech"] });
 
   const { Story } = defineMeta({ title: "Contact/ContactFields", component: ContactFields });
+
+  const de = getIntlayer("ContactFields", "de");
+  const en = getIntlayer("ContactFields", "en");
+  const roles = { de: getIntlayer("RolesInput", "de"), en: getIntlayer("RolesInput", "en") };
 </script>
 
 <Story
   name="Empty"
   play={async ({ canvas, canvasElement }) => {
-    await expect(canvas.getByRole("textbox", { name: "Name" })).toHaveValue("");
-    await expect(canvas.getByRole("textbox", { name: "Name" })).toBeRequired();
+    await expect(canvas.getByRole("textbox", { name: de.name })).toHaveValue("");
+    await expect(canvas.getByRole("textbox", { name: de.name })).toBeRequired();
     await expect(posted(canvasElement, "roles")).toStrictEqual([]);
   }}
 />
@@ -25,10 +30,10 @@
   name="Filled"
   args={{ contact }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("textbox", { name: "Name" })).toHaveValue(contact.name);
-    await expect(canvas.getByRole("textbox", { name: "E-Mail" })).toHaveValue(contact.email);
-    await expect(canvas.getByText("Booker")).toBeVisible();
-    await expect(canvas.getByText("Technik")).toBeVisible();
+    await expect(canvas.getByRole("textbox", { name: de.name })).toHaveValue(contact.name);
+    await expect(canvas.getByRole("textbox", { name: de.email })).toHaveValue(contact.email);
+    await expect(canvas.getByText(roles.de.contactRole.booker)).toBeVisible();
+    await expect(canvas.getByText(roles.de.contactRole.tech)).toBeVisible();
   }}
 />
 
@@ -41,7 +46,19 @@
   }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText("Bitte einen Namen angeben")).toBeVisible();
-    await expect(canvas.getByText("Promoter")).toBeVisible();
-    await expect(canvas.queryByText("Booker")).toBeNull();
+    await expect(canvas.getByText(roles.de.contactRole.promoter)).toBeVisible();
+    await expect(canvas.queryByText(roles.de.contactRole.booker)).toBeNull();
+  }}
+/>
+
+<Story
+  name="English"
+  args={{ contact }}
+  globals={{ locale: "en" }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("textbox", { name: en.phone })).toHaveValue(contact.phone);
+    await expect(canvas.getByRole("textbox", { name: en.email })).toHaveValue(contact.email);
+    await expect(canvas.getByRole("group", { name: en.roles })).toBeVisible();
+    await expect(canvas.getByText(roles.en.contactRole.tech)).toBeVisible();
   }}
 />

@@ -1,12 +1,15 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import { ArrowLeft } from "@lucide/svelte";
+  import { useIntlayer } from "svelte-intlayer";
 
   import ConfirmButton from "#lib/components/ConfirmButton.svelte";
   import SectionForm from "#lib/components/SectionForm.svelte";
   import ContactFields from "#lib/contact/components/ContactFields.svelte";
 
   let { data, form } = $props();
+
+  const content = useIntlayer("ContactPage");
 </script>
 
 <svelte:head>
@@ -27,7 +30,11 @@
       <ContactFields contact={data.contact} errors={form?.errors} />
       {#snippet extra()}
         <div class="mr-auto">
-          <ConfirmButton message="Kontakt löschen?" label="Kontakt löschen" formaction="?/delete" />
+          <ConfirmButton
+            message={$content.deleteConfirm}
+            label={$content.deleteContact}
+            formaction="?/delete"
+          />
         </div>
       {/snippet}
     </SectionForm>

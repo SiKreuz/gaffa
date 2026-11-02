@@ -1,5 +1,6 @@
 <script module lang="ts">
   import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
   import { posted } from "#lib/testing/dom.js";
@@ -11,13 +12,16 @@
     component: RolesInput,
     args: { roles: ["booker", "tech"] },
   });
+
+  const de = getIntlayer("RolesInput", "de");
+  const en = getIntlayer("RolesInput", "en");
 </script>
 
 <Story
   name="Filled"
   play={async ({ canvas, canvasElement }) => {
-    await expect(canvas.getByText("Booker")).toBeVisible();
-    await expect(canvas.getByText("Technik")).toBeVisible();
+    await expect(canvas.getByText(de.contactRole.booker)).toBeVisible();
+    await expect(canvas.getByText(de.contactRole.tech)).toBeVisible();
     await expect(posted(canvasElement, "roles")).toStrictEqual(["booker", "tech"]);
   }}
 />
@@ -46,23 +50,18 @@
       option.getAttribute("value"),
     );
 
-    await expect(options).toStrictEqual([
-      "Veranstalter",
-      "Booker",
-      "Ansprechpartner vor Ort",
-      "Technik",
-      "Promoter",
-    ]);
+    await expect(options).toStrictEqual(Object.values(de.contactRole));
   }}
 />
 
 <Story
   name="Adds a role"
   play={async ({ canvas, canvasElement, userEvent }) => {
-    await userEvent.type(canvas.getByRole("combobox", { name: "Rolle" }), "Promoter{Enter}");
+    const input = canvas.getByRole("combobox", { name: de.role });
+    await userEvent.type(input, `${de.contactRole.promoter}{Enter}`);
 
-    await expect(canvas.getByText("Promoter")).toBeVisible();
-    await expect(canvas.getByRole("combobox", { name: "Rolle" })).toHaveValue("");
+    await expect(canvas.getByText(de.contactRole.promoter)).toBeVisible();
+    await expect(input).toHaveValue("");
     await expect(posted(canvasElement, "roles")).toStrictEqual(["booker", "tech", "promoter"]);
   }}
 />
@@ -70,7 +69,7 @@
 <Story
   name="Adds a custom role"
   play={async ({ canvas, canvasElement, userEvent }) => {
-    await userEvent.type(canvas.getByRole("combobox", { name: "Rolle" }), "Merch{Enter}");
+    await userEvent.type(canvas.getByRole("combobox", { name: de.role }), "Merch{Enter}");
 
     await expect(canvas.getByText("Merch")).toBeVisible();
     await expect(posted(canvasElement, "roles")).toStrictEqual(["booker", "tech", "Merch"]);
@@ -80,7 +79,7 @@
 <Story
   name="Posts a role that is still typed"
   play={async ({ canvas, canvasElement, userEvent }) => {
-    await userEvent.type(canvas.getByRole("combobox", { name: "Rolle" }), "Promoter");
+    await userEvent.type(canvas.getByRole("combobox", { name: de.role }), "Promoter");
 
     await expect(posted(canvasElement, "roles")).toStrictEqual(["booker", "tech", "promoter"]);
   }}
@@ -89,9 +88,30 @@
 <Story
   name="Removes a role"
   play={async ({ canvas, canvasElement, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Booker entfernen" }));
+    await userEvent.click(
+      canvas.getByRole("button", { name: de.removeRole({ role: de.contactRole.booker }) }),
+    );
 
-    await expect(canvas.queryByText("Booker")).toBeNull();
+    await expect(canvas.queryByText(de.contactRole.booker)).toBeNull();
     await expect(posted(canvasElement, "roles")).toStrictEqual(["tech"]);
+  }}
+/>
+
+<Story
+  name="English"
+  globals={{ locale: "en" }}
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    await expect(canvas.getByText(en.contactRole.tech)).toBeVisible();
+    await expect(
+      canvas.getByRole("button", { name: en.removeRole({ role: en.contactRole.booker }) }),
+    ).toBeVisible();
+
+    await userEvent.type(
+      canvas.getByRole("combobox", { name: en.role }),
+      `${en.contactRole.onSite}{Enter}`,
+    );
+
+    await expect(canvas.getByText(en.contactRole.onSite)).toBeVisible();
+    await expect(posted(canvasElement, "roles")).toStrictEqual(["booker", "tech", "onSite"]);
   }}
 />
