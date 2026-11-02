@@ -71,7 +71,7 @@
     await expect(canvas.queryByRole("button")).toBeNull();
     await expect(canvas.getByText(de.openChecksItself)).toBeInTheDocument();
     await expect(
-      canvas.getByRole("link", { name: `${de.hint.noCar} · ${de.section.travel} →` }),
+      canvas.getByRole("link", { name: `${de.hint.noCar} · ${de.section.travel}` }),
     ).toHaveAttribute("href", "#travel");
     await expect(canvas.getByText("in 3 Tagen")).toBeVisible();
   }}
@@ -88,7 +88,7 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByText(en.openChecksItself)).toBeInTheDocument();
     await expect(
-      canvas.getByRole("link", { name: `${en.hint.noCar} · ${en.section.travel} →` }),
+      canvas.getByRole("link", { name: `${en.hint.noCar} · ${en.section.travel}` }),
     ).toBeVisible();
     await expect(canvas.getByText("in 3 days")).toBeVisible();
   }}

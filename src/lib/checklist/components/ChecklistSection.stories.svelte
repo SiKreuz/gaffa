@@ -64,7 +64,7 @@
     await expect(canvas.getByText(row.doneBy({ name: "Max" }))).toBeVisible();
     await expect(canvas.getByText(row.effect.invoice)).toBeVisible();
     await expect(
-      canvas.getByRole("link", { name: `${row.hint.noCar} · ${row.section.travel} →` }),
+      canvas.getByRole("link", { name: `${row.hint.noCar} · ${row.section.travel}` }),
     ).toBeVisible();
   }}
 />

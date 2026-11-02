@@ -1,6 +1,6 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
-  import { Check } from "@lucide/svelte";
+  import { ArrowRight, Check } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import { useLocale } from "#lib/i18n/context.js";
@@ -88,8 +88,12 @@
       <span class="text-xs text-muted">{$content.effect[details.effect]}</span>
     {/if}
     {#if details.link}
-      <a href="{linkBase}#{details.link.section}" class="text-xs text-accent hover:underline">
-        {$content.hint[details.link.hint]} · {$content.section[details.link.section]} →
+      <a
+        href="{linkBase}#{details.link.section}"
+        class="inline-flex items-center gap-1 text-xs text-accent hover:underline"
+      >
+        {$content.hint[details.link.hint]} · {$content.section[details.link.section]}
+        <ArrowRight class="size-3" aria-hidden="true" />
       </a>
     {/if}
   </span>
