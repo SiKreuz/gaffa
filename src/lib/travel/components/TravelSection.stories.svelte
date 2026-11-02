@@ -1,5 +1,6 @@
 <script module lang="ts">
   import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
   import { posted } from "#lib/testing/dom.js";
@@ -30,6 +31,14 @@
   const inherited = buildGigTravel({ distanceKm: 100, returnKm: 100, ...tourTravel });
   const tourArgs = { travel: inherited, venue: filled.venue, leg, cars: [van, golf] };
 
+  const de = getIntlayer("TravelSection", "de");
+  const en = getIntlayer("TravelSection", "en");
+  const deForm = getIntlayer("TravelForm", "de");
+  const enForm = getIntlayer("TravelForm", "en");
+  const deFacts = getIntlayer("TravelDefaultsFacts", "de");
+  const enFacts = getIntlayer("TravelDefaultsFacts", "en");
+  const deFields = getIntlayer("TravelDefaultsFields", "de");
+
   const { Story } = defineMeta({
     title: "Travel/TravelSection",
     component: TravelSection,
@@ -50,8 +59,8 @@
 <Story
   name="Empty"
   play={async ({ canvas }) => {
-    await expect(canvas.getByText("Noch keine Strecke.")).toBeVisible();
-    await expect(canvas.getByRole("button", { name: "Route berechnen" })).toBeDisabled();
+    await expect(canvas.getByText(de.noRoute)).toBeVisible();
+    await expect(canvas.getByRole("button", { name: de.calculateRoute })).toBeDisabled();
   }}
 />
 
@@ -60,9 +69,9 @@
   args={{ ...filledArgs, cost: 27.2 }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText(/100 km · 1 h 15 min/)).toBeVisible();
-    await expect(canvas.getByText("nur 3 Sitzplätze")).toBeVisible();
+    await expect(canvas.getByText(deFacts.onlySeats({ seats: 3 }))).toBeVisible();
     await expect(canvas.getByText(/^27,2\s€$/)).toBeVisible();
-    await expect(canvas.getByRole("button", { name: "Route berechnen" })).toBeEnabled();
+    await expect(canvas.getByRole("button", { name: de.calculateRoute })).toBeEnabled();
   }}
 />
 
@@ -70,10 +79,10 @@
   name="DecimalComma"
   args={{ ...filledArgs, editing: true }}
   play={async ({ canvas, canvasElement, userEvent }) => {
-    const distance = canvas.getByRole("textbox", { name: "Strecke (km, einfach)" });
+    const distance = canvas.getByRole("textbox", { name: deForm.distance });
     await userEvent.clear(distance);
     await userEvent.type(distance, "100,5");
-    await userEvent.type(canvas.getByRole("textbox", { name: "Diesel (€/l)" }), "1,5");
+    await userEvent.type(canvas.getByRole("textbox", { name: deFields.dieselPrice }), "1,5");
     await expect(canvas.getByText(/^24,12\s€$/)).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: /Bandbus/ }));
     await expect(canvas.getByText(/^0\s€$/)).toBeVisible();
@@ -86,9 +95,7 @@
   name="Unconfigured"
   args={{ cars: [], settings: { ...settings, homeAddress: "" }, editing: true }}
   play={async ({ canvas }) => {
-    await expect(
-      canvas.getByRole("link", { name: "in den Einstellungen hinzufügen" }),
-    ).toBeVisible();
+    await expect(canvas.getByRole("link", { name: deFields.addInSettings })).toBeVisible();
   }}
 />
 
@@ -96,9 +103,7 @@
   name="NoHomeAddress"
   args={{ settings: { ...settings, homeAddress: "" } }}
   play={async ({ canvas }) => {
-    await expect(
-      canvas.getByRole("link", { name: "in den Einstellungen eintragen" }),
-    ).toBeVisible();
+    await expect(canvas.getByRole("link", { name: de.enterInSettings })).toBeVisible();
   }}
 />
 
@@ -116,7 +121,7 @@
   parameters={asRole("viewer")}
   play={async ({ canvas }) => {
     await expect(canvas.queryByRole("button", { name: /bearbeiten$/ })).toBeNull();
-    await expect(canvas.getByRole("button", { name: "Route berechnen" })).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: de.calculateRoute })).toBeDisabled();
   }}
 />
 
@@ -139,7 +144,7 @@
     await expect(canvas.queryByRole("button", { name: /Golf/ })).toBeNull();
     await expect(ownTravel()).toHaveValue("");
     await expect(canvas.getByText(/^27,2\s€$/)).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Für diesen Gig anpassen" }));
+    await userEvent.click(canvas.getByRole("button", { name: deForm.override }));
     await expect(ownTravel()).toHaveValue("on");
     await userEvent.click(canvas.getByRole("button", { name: /Golf/ }));
     await expect(posted(canvasElement, "carIds")).toStrictEqual([van.id, golf.id]);
@@ -159,7 +164,7 @@
       "aria-pressed",
       "true",
     );
-    await userEvent.click(canvas.getByRole("button", { name: "Wieder von Tour übernehmen" }));
+    await userEvent.click(canvas.getByRole("button", { name: deForm.revert }));
     await expect(canvas.queryByRole("button", { name: /Golf/ })).toBeNull();
     await expect(
       canvasElement.querySelector<HTMLInputElement>('input[name="ownTravel"]'),
@@ -172,7 +177,39 @@
   name="EditingWarnsAboutSeats"
   args={{ ...filledArgs, editing: true }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByText("Nur 3 Sitzplätze für 4 Personen.")).toBeVisible();
+    await expect(canvas.getByText(deFields.scarceSeats({ seats: 3, people: 4 }))).toBeVisible();
     await expect(canvas.queryByRole("button", { name: "Mehr" })).toBeNull();
+  }}
+/>
+
+<Story
+  name="English"
+  globals={{ locale: "en" }}
+  args={{ ...filledArgs, cost: 27.2 }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { name: en.title })).toBeVisible();
+    await expect(canvas.getByText(/^100 km · 1 h 15 min$/)).toBeVisible();
+    await expect(canvas.getByText(en.oneWay)).toBeVisible();
+    await expect(canvas.getByText(enFacts.onlySeats({ seats: 3 }))).toBeVisible();
+    await expect(canvas.getByText("Diesel 1.7 €/l")).toBeVisible();
+    await expect(canvas.getByText(/^€27\.2$/)).toBeVisible();
+    await expect(canvas.getByRole("button", { name: en.calculateRoute })).toBeEnabled();
+  }}
+/>
+
+<Story
+  name="EnglishEditing"
+  globals={{ locale: "en" }}
+  args={{ ...tourArgs, editing: true }}
+  play={async ({ canvas, userEvent }) => {
+    await expect(canvas.getByText(enForm.fromTour({ tour: leg.tour.name }))).toBeVisible();
+    await expect(canvas.getByText(enForm.thereAndHome)).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: enForm.override }));
+    await expect(canvas.getByText(enForm.own)).toBeVisible();
+    const distance = canvas.getByRole("textbox", { name: enForm.legDistance });
+    await expect(distance).toHaveValue("100");
+    await userEvent.clear(distance);
+    await userEvent.type(distance, "100.5");
+    await expect(canvas.getByText(/^€27\.27$/)).toBeVisible();
   }}
 />

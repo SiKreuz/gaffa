@@ -1,8 +1,10 @@
 <script lang="ts">
   import { untrack } from "svelte";
+  import { useIntlayer } from "svelte-intlayer";
 
   import Field from "#lib/components/Field.svelte";
-  import { formatMoney, formatNumber, parseNumber } from "#lib/format.js";
+  import { parseNumber } from "#lib/format.js";
+  import { useFormat } from "#lib/i18n/context.js";
   import type { TourLeg } from "#lib/tour/tour.types.js";
 
   import type { Car } from "../car.types";
@@ -28,14 +30,17 @@
     errors: Record<string, string>;
   } = $props();
 
+  const content = useIntlayer("TravelForm");
+  const format = useFormat();
+
   const trip = $state(
     untrack(() => ({
-      distanceKm: formatNumber(travel.distanceKm),
-      returnKm: formatNumber(travel.returnKm),
-      tolls: formatNumber(travel.tolls),
+      distanceKm: format.number(travel.distanceKm),
+      returnKm: format.number(travel.returnKm),
+      tolls: format.number(travel.tolls),
     })),
   );
-  let defaults = $state(untrack(() => travelDefaultsDraft(travel)));
+  let defaults = $state(untrack(() => travelDefaultsDraft(travel, format.number)));
   let ownTravel = $state(untrack(() => travel.ownTravel));
 
   const tourTravel = $derived(ownTravel ? null : (leg?.travel ?? null));
@@ -74,10 +79,10 @@
   <div class="flex flex-col gap-3 rounded-xl border border-border p-4">
     <div class="flex flex-wrap items-center gap-3">
       <p class="flex-1 text-sm text-muted">
-        Autos und Spritpreis kommen von der Tour „{leg.tour.name}“.
+        {$content.fromTour({ tour: leg.tour.name })}
       </p>
       <button type="button" class="btn h-9 btn-ghost px-3" onclick={() => (ownTravel = true)}>
-        Für diesen Gig anpassen
+        {$content.override}
       </button>
     </div>
     <dl class="grid gap-x-6 gap-y-3 sm:grid-cols-3">
@@ -93,9 +98,9 @@
 {:else}
   {#if leg}
     <div class="flex flex-wrap items-center gap-3">
-      <p class="flex-1 text-sm text-muted">Eigene Autos und Spritpreise für diesen Gig.</p>
+      <p class="flex-1 text-sm text-muted">{$content.own}</p>
       <button type="button" class="btn h-9 btn-ghost px-3" onclick={() => (ownTravel = false)}>
-        Wieder von Tour übernehmen
+        {$content.revert}
       </button>
     </div>
   {/if}
@@ -112,9 +117,9 @@
 <div class="grid gap-4 sm:grid-cols-3">
   <Field
     id="distanceKm"
-    label={leg ? "Anfahrt (km)" : "Strecke (km, einfach)"}
+    label={leg ? $content.legDistance : $content.distance}
     error={errors.distanceKm}
-    hint={leg ? `von ${leg.from?.title ?? "zu Hause"}` : undefined}
+    hint={leg ? $content.from({ origin: leg.from?.title ?? $content.home }) : undefined}
   >
     <input
       id="distanceKm"
@@ -124,17 +129,17 @@
       bind:value={trip.distanceKm}
     />
   </Field>
-  <Field id="durationMin" label="Fahrzeit (min)" error={errors.durationMin}>
+  <Field id="durationMin" label={$content.duration} error={errors.durationMin}>
     <input
       id="durationMin"
       name="durationMin"
       class="input"
       inputmode="numeric"
-      value={formatNumber(travel.durationMin)}
+      value={format.number(travel.durationMin)}
     />
   </Field>
   {#if leg?.returnsHome}
-    <Field id="returnKm" label="Heimfahrt (km)" error={errors.returnKm}>
+    <Field id="returnKm" label={$content.returnKm} error={errors.returnKm}>
       <input
         id="returnKm"
         name="returnKm"
@@ -143,17 +148,17 @@
         bind:value={trip.returnKm}
       />
     </Field>
-    <Field id="returnMin" label="Heimfahrt (min)" error={errors.returnMin}>
+    <Field id="returnMin" label={$content.returnMin} error={errors.returnMin}>
       <input
         id="returnMin"
         name="returnMin"
         class="input"
         inputmode="numeric"
-        value={formatNumber(travel.returnMin)}
+        value={format.number(travel.returnMin)}
       />
     </Field>
   {/if}
-  <Field id="tolls" label="Maut / Parken (€)" error={errors.tolls}>
+  <Field id="tolls" label={$content.tolls} error={errors.tolls}>
     <input id="tolls" name="tolls" class="input" inputmode="decimal" bind:value={trip.tolls} />
   </Field>
 </div>
@@ -161,12 +166,12 @@
 <div class="flex flex-wrap items-baseline justify-between gap-2 rounded-xl bg-accent-soft p-4">
   <span class="text-xs text-muted">
     {#if !leg}
-      Hin & zurück, je Auto mit eigenem Verbrauch
+      {$content.roundTrip}
     {:else if leg.returnsHome}
-      Anfahrt und Heimfahrt, je Auto mit eigenem Verbrauch
+      {$content.thereAndHome}
     {:else}
-      Nur Anfahrt – danach geht es zum nächsten Tour-Gig
+      {$content.onlyThere}
     {/if}
   </span>
-  <span class="text-lg font-semibold">{formatMoney(cost)}</span>
+  <span class="text-lg font-semibold">{format.money(cost)}</span>
 </div>

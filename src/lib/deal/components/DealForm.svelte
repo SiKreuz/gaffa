@@ -1,13 +1,14 @@
 <script lang="ts">
   import { untrack } from "svelte";
+  import { useIntlayer } from "svelte-intlayer";
 
   import Checkbox from "#lib/components/Checkbox.svelte";
   import Field from "#lib/components/Field.svelte";
   import ListEditor from "#lib/components/ListEditor.svelte";
   import Select from "#lib/components/Select.svelte";
-  import { formatMoney, formatNumber, parseNumber } from "#lib/format.js";
-  import { dealTypes, invoiceStatuses, keyOf } from "#lib/labels.js";
-  import type { DealType } from "#lib/labels.js";
+  import { parseNumber } from "#lib/format.js";
+  import { useFormat } from "#lib/i18n/context.js";
+  import { dealTypes, keyOf } from "#lib/labels.js";
 
   import { dealFields, estimate } from "../deal";
   import type { GigDeal, PresaleLink } from "../deal.types";
@@ -26,16 +27,19 @@
     errors: Record<string, string>;
   } = $props();
 
+  const content = useIntlayer("DealForm");
+  const format = useFormat();
+
   const terms = $state(
     untrack(() => ({
       dealType: deal.dealType,
-      fee: formatNumber(deal.fee),
-      doorPercent: formatNumber(deal.doorPercent),
-      costs: formatNumber(deal.costs),
-      rent: formatNumber(deal.rent),
-      ticketPresale: formatNumber(deal.ticketPresale),
-      ticketDoor: formatNumber(deal.ticketDoor),
-      expectedAttendance: formatNumber(deal.expectedAttendance),
+      fee: format.number(deal.fee),
+      doorPercent: format.number(deal.doorPercent),
+      costs: format.number(deal.costs),
+      rent: format.number(deal.rent),
+      ticketPresale: format.number(deal.ticketPresale),
+      ticketDoor: format.number(deal.ticketDoor),
+      expectedAttendance: format.number(deal.expectedAttendance),
     })),
   );
 
@@ -63,20 +67,11 @@
     ),
   );
 
-  const feeLabels: Partial<Record<DealType, string>> = {
-    versus: "Garantie (€)",
-    donation: "Erwartet im Hut (€)",
-  };
-  const feeLabel = $derived(feeLabels[dealType] ?? "Gage (€)");
-
-  const descriptions: Record<DealType, string> = {
-    fixedFee: "Fester Betrag, unabhängig vom Ticketverkauf.",
-    doorDeal: "Wir bekommen einen Prozentsatz der Ticketeinnahmen, ggf. nach Abzug der Kosten.",
-    versus: "Garantie oder Prozent der Tür – je nachdem, was höher ist.",
-    venueRental: "Wir zahlen Miete und behalten dafür alle Ticketeinnahmen.",
-    donation: "Keine feste Gage, Einnahmen über Hut oder Spenden.",
-    unpaid: "Kein Geld – z. B. Promo- oder Benefiz-Gig.",
-  };
+  const feeLabel = $derived.by(() => {
+    if (dealType === "versus") return $content.guarantee;
+    if (dealType === "donation") return $content.hat;
+    return $content.fee;
+  });
 
   type PresaleLinkInput = Omit<PresaleLink, "id">;
 
@@ -96,26 +91,30 @@
 
 <div class="grid gap-6 lg:grid-cols-[1fr_17rem]">
   <div class="flex flex-col gap-4">
-    <Field id="dealType" label="Deal" hint={descriptions[dealType]}>
-      <Select id="dealType" options={dealTypes} bind:value={() => terms.dealType, selectDealType} />
+    <Field id="dealType" label={$content.deal} hint={$content.descriptions[dealType]}>
+      <Select
+        id="dealType"
+        options={$content.dealType}
+        bind:value={() => terms.dealType, selectDealType}
+      />
     </Field>
     <div class="grid gap-4 sm:grid-cols-2">
       {#if uses.fee}{@render money("fee", feeLabel, "fee")}{/if}
-      {#if uses.percent}{@render money("doorPercent", "Anteil Tür (%)", "doorPercent")}{/if}
-      {#if uses.rent}{@render money("rent", "Miete (€)", "rent")}{/if}
+      {#if uses.percent}{@render money("doorPercent", $content.doorPercent, "doorPercent")}{/if}
+      {#if uses.rent}{@render money("rent", $content.rent, "rent")}{/if}
       {#if uses.costs}
-        {@render money("costs", "Abzüge / Kosten (€)", "costs", "z. B. Technik, Personal")}
+        {@render money("costs", $content.costs, "costs", $content.costsHint)}
       {/if}
     </div>
     <div class="grid gap-4 border-t border-border pt-4 sm:grid-cols-3">
-      {@render money("ticketPresale", "Ticket VVK (€)", "ticketPresale")}
-      {@render money("ticketDoor", "Ticket AK (€)", "ticketDoor")}
+      {@render money("ticketPresale", $content.ticketPresale, "ticketPresale")}
+      {@render money("ticketDoor", $content.ticketDoor, "ticketDoor")}
       {#if uses.tickets}
         <Field
           id="expectedAttendance"
-          label="Erwartete Besucher"
+          label={$content.expectedAttendance}
           error={errors.expectedAttendance}
-          hint={capacity ? `Kapazität ${capacity}` : undefined}
+          hint={capacity ? $content.capacity({ capacity }) : undefined}
         >
           <input
             id="expectedAttendance"
@@ -130,59 +129,60 @@
   </div>
 
   <aside class="flex flex-col gap-2 self-start rounded-xl bg-accent-soft p-4 text-sm">
-    <div class="mb-1 text-xs font-semibold tracking-wide text-accent uppercase">Kalkulation</div>
+    <div class="mb-1 text-xs font-semibold tracking-wide text-accent uppercase">
+      {$content.calculation}
+    </div>
     {#if result.revenue !== null && uses.tickets}
       <div class="flex justify-between">
-        <span class="text-muted">Ticketumsatz</span><span>{formatMoney(result.revenue)}</span>
+        <span class="text-muted">{$content.revenue}</span><span>{format.money(result.revenue)}</span
+        >
       </div>
     {/if}
     <div class="flex justify-between">
-      <span class="text-muted">Unsere Einnahmen</span><span>{formatMoney(result.income)}</span>
+      <span class="text-muted">{$content.income}</span><span>{format.money(result.income)}</span>
     </div>
     <div class="flex justify-between">
-      <span class="text-muted">Fahrtkosten</span>
-      <span>{result.travel === null ? "–" : `− ${formatMoney(result.travel)}`}</span>
+      <span class="text-muted">{$content.travel}</span>
+      <span>{result.travel === null ? "–" : `− ${format.money(result.travel)}`}</span>
     </div>
     <div class="mt-1 flex justify-between border-t border-accent/20 pt-2 text-base font-semibold">
-      <span>Netto</span>
+      <span>{$content.net}</span>
       <span class={result.net !== null && result.net < 0 ? "text-danger" : ""}
-        >{formatMoney(result.net)}</span
+        >{format.money(result.net)}</span
       >
     </div>
     <div class="flex justify-between">
-      <span class="text-muted">pro Person ({people})</span><span
-        >{formatMoney(result.perPerson)}</span
+      <span class="text-muted">{$content.perPerson({ people })}</span><span
+        >{format.money(result.perPerson)}</span
       >
     </div>
     {#if result.breakEven !== null}
       <div class="mt-2 rounded-lg bg-surface/70 p-2.5 text-xs">
-        {#if dealType === "versus"}
-          Ab <strong>{result.breakEven} Tickets</strong> liegt der Prozentanteil über der Garantie.
-        {:else}
-          Ab <strong>{result.breakEven} Tickets</strong> sind Kosten und Fahrt gedeckt.
-        {/if}
+        {$content.breakEven.from}
+        <strong>{$content.breakEven.tickets({ count: result.breakEven })}</strong>
+        {dealType === "versus" ? $content.breakEven.versus : $content.breakEven.covered}
       </div>
     {/if}
   </aside>
 </div>
 
 <div class="flex flex-col gap-2 border-t border-border pt-5">
-  <span class="label">Vorverkaufs-Links</span>
-  <ListEditor name="presaleLinks" initial={deal.presaleLinks} {blank} addLabel="Link hinzufügen">
+  <span class="label">{$content.presaleLinks}</span>
+  <ListEditor name="presaleLinks" initial={deal.presaleLinks} {blank} addLabel={$content.addLink}>
     {#snippet row(item: PresaleLinkInput)}
       <div class="grid gap-2 sm:grid-cols-[10rem_1fr]">
         <input
           class="input"
           bind:value={item.label}
-          placeholder="z. B. Eventim"
-          aria-label="Bezeichnung"
+          placeholder={$content.linkLabelPlaceholder}
+          aria-label={$content.linkLabel}
         />
         <input
           class="input"
           type="url"
           bind:value={item.url}
           placeholder="https://…"
-          aria-label="URL"
+          aria-label={$content.url}
           required
         />
       </div>
@@ -192,28 +192,28 @@
 </div>
 
 <div class="grid gap-4 border-t border-border pt-5 sm:grid-cols-3">
-  <Field id="deposit" label="Anzahlung (€)" error={errors.deposit}>
+  <Field id="deposit" label={$content.deposit} error={errors.deposit}>
     <input
       id="deposit"
       name="deposit"
       class="input"
       inputmode="decimal"
-      value={formatNumber(deal.deposit)}
+      value={format.number(deal.deposit)}
     />
   </Field>
-  <Field id="invoiceStatus" label="Rechnung">
-    <Select id="invoiceStatus" options={invoiceStatuses} value={deal.invoiceStatus} />
+  <Field id="invoiceStatus" label={$content.invoice}>
+    <Select id="invoiceStatus" options={$content.invoiceStatus} value={deal.invoiceStatus} />
   </Field>
   <div class="flex items-end pb-2.5">
-    <Checkbox name="gemaReported" label="GEMA-Setliste gemeldet" checked={deal.gemaReported} />
+    <Checkbox name="gemaReported" label={$content.gemaReported} checked={deal.gemaReported} />
   </div>
 </div>
-<Field id="dealNotes" label="Notizen zum Deal">
+<Field id="dealNotes" label={$content.notes}>
   <textarea
     id="dealNotes"
     name="dealNotes"
     rows="2"
     class="input"
-    placeholder="Merch-Provision, Gästeliste, Sonderabsprachen …">{deal.dealNotes}</textarea
+    placeholder={$content.notesPlaceholder}>{deal.dealNotes}</textarea
   >
 </Field>

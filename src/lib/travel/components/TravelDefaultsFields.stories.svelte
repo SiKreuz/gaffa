@@ -1,11 +1,15 @@
 <script module lang="ts">
   import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
   import { posted } from "#lib/testing/dom.js";
   import { buildCar, buildSettings, buildTravelDefaults } from "#lib/testing/fixtures.js";
 
   import TravelDefaultsFields from "./TravelDefaultsFields.svelte";
+
+  const de = getIntlayer("TravelDefaultsFields", "de");
+  const en = getIntlayer("TravelDefaultsFields", "en");
 
   const van = buildCar({ name: "Bandbus", seats: 3 });
   const golf = buildCar({ name: "Golf", seats: null });
@@ -33,8 +37,8 @@
     await userEvent.click(canvas.getByRole("button", { name: /Golf/ }));
     await expect(posted(canvasElement, "carIds")).toStrictEqual([van.id, golf.id]);
     await expect(canvas.queryByRole("button", { name: "Mehr" })).toBeNull();
-    await expect(canvas.getByText("Nur 3 Sitzplätze für 5 Personen.")).toBeVisible();
-    await expect(canvas.getByRole("textbox", { name: "Diesel (€/l)" })).toHaveAttribute(
+    await expect(canvas.getByText(de.scarceSeats({ seats: 3, people: 5 }))).toBeVisible();
+    await expect(canvas.getByRole("textbox", { name: de.dieselPrice })).toHaveAttribute(
       "placeholder",
       "1,7",
     );
@@ -53,9 +57,7 @@
   name="NoCars"
   args={{ cars: [], defaults: buildTravelDefaults() }}
   play={async ({ canvas }) => {
-    await expect(
-      canvas.getByRole("link", { name: "in den Einstellungen hinzufügen" }),
-    ).toBeVisible();
+    await expect(canvas.getByRole("link", { name: de.addInSettings })).toBeVisible();
   }}
 />
 
@@ -64,5 +66,21 @@
   args={{ people: null, defaults: buildTravelDefaults({ cars: [van] }) }}
   play={async ({ canvas }) => {
     await expect(canvas.queryByText(/Sitzplätze für/u)).toBeNull();
+  }}
+/>
+
+<Story
+  name="English"
+  globals={{ locale: "en" }}
+  args={{ defaults: buildTravelDefaults({ cars: [van], petrolPrice: 1.85 }) }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(en.cars)).toBeVisible();
+    await expect(canvas.getByText(/^Diesel · .+ l\/100 km · 3 seats$/)).toBeVisible();
+    await expect(canvas.getByText(en.scarceSeats({ seats: 3, people: 5 }))).toBeVisible();
+    await expect(canvas.getByRole("textbox", { name: en.dieselPrice })).toHaveAttribute(
+      "placeholder",
+      "1.7",
+    );
+    await expect(canvas.getByRole("textbox", { name: en.petrolPrice })).toHaveValue("1.85");
   }}
 />

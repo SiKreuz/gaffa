@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 
+import { formatter } from "#lib/format.js";
 import { buildCar, buildGigTravel, buildTravelDefaults } from "#lib/testing/fixtures.js";
 
 import {
@@ -145,22 +146,21 @@ describe("scarceSeats", () => {
 
 describe("travelDefaultsDraft", () => {
   test("starts with no cars and empty prices when nothing is set", () => {
-    const draft = travelDefaultsDraft(buildTravelDefaults());
+    const draft = travelDefaultsDraft(buildTravelDefaults(), formatter("de").number);
 
     expect(draft).toStrictEqual({ carIds: [], petrolPrice: "", dieselPrice: "" });
   });
 
-  test("formats the stored values for the form", () => {
+  test.for([
+    ["de", "1,65"],
+    ["en", "1.65"],
+  ] as const)("formats the stored values for the form in %s", ([locale, dieselPrice]) => {
     const car = buildCar();
     const defaults = buildTravelDefaults({ dieselPrice: 1.65, cars: [car] });
 
-    const draft = travelDefaultsDraft(defaults);
+    const draft = travelDefaultsDraft(defaults, formatter(locale).number);
 
-    expect(draft).toStrictEqual({
-      carIds: [car.id],
-      petrolPrice: "",
-      dieselPrice: "1,65",
-    });
+    expect(draft).toStrictEqual({ carIds: [car.id], petrolPrice: "", dieselPrice });
   });
 });
 

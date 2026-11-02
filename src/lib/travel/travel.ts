@@ -1,4 +1,4 @@
-import { formatNumber } from "#lib/format.js";
+import type { Formatter } from "#lib/format.js";
 import { fuelTypes, keys } from "#lib/labels.js";
 import type { FuelType } from "#lib/labels.js";
 import type { Settings } from "#lib/settings/settings.types.js";
@@ -58,11 +58,14 @@ export type TravelDefaultsDraft = {
   dieselPrice: string;
 };
 
-export function travelDefaultsDraft(defaults: TravelDefaults): TravelDefaultsDraft {
+export function travelDefaultsDraft(
+  defaults: TravelDefaults,
+  number: Formatter["number"],
+): TravelDefaultsDraft {
   return {
     carIds: defaults.cars.map((car) => car.id),
-    petrolPrice: formatNumber(defaults.petrolPrice),
-    dieselPrice: formatNumber(defaults.dieselPrice),
+    petrolPrice: number(defaults.petrolPrice),
+    dieselPrice: number(defaults.dieselPrice),
   };
 }
 

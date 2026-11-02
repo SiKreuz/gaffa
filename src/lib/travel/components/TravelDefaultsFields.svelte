@@ -2,15 +2,18 @@
   import { resolve } from "$app/paths";
   import { Check } from "@lucide/svelte";
   import { untrack } from "svelte";
+  import { useIntlayer } from "svelte-intlayer";
 
   import Field from "#lib/components/Field.svelte";
-  import { formatNumber } from "#lib/format.js";
-  import { fuelTypes } from "#lib/labels.js";
+  import { useFormat } from "#lib/i18n/context.js";
 
   import type { Car } from "../car.types";
   import { scarceSeats, travelDefaultsDraft } from "../travel";
   import type { TravelDefaultsDraft, TravelSettings } from "../travel";
   import type { TravelDefaults } from "../travel.types";
+
+  const content = useIntlayer("TravelDefaultsFields");
+  const format = useFormat();
 
   let {
     defaults,
@@ -18,7 +21,7 @@
     settings,
     people,
     errors,
-    values = $bindable(untrack(() => travelDefaultsDraft(defaults))),
+    values = $bindable(untrack(() => travelDefaultsDraft(defaults, format.number))),
   }: {
     defaults: TravelDefaults;
     cars: Car[];
@@ -42,7 +45,7 @@
 <input type="hidden" name="carIds" value={JSON.stringify(values.carIds)} />
 
 <div class="flex flex-col gap-1.5">
-  <span class="label">Autos</span>
+  <span class="label">{$content.cars}</span>
   {#if cars.length > 0}
     <div class="flex flex-wrap gap-2">
       {#each cars as car (car.id)}
@@ -67,8 +70,8 @@
           <span>
             <span class="font-medium">{car.name}</span>
             <span class="block text-xs text-muted">
-              {fuelTypes[car.fuel]} · {formatNumber(car.consumption)} l/100 km{car.seats
-                ? ` · ${car.seats} Plätze`
+              {$content.fuelType[car.fuel]} · {format.number(car.consumption)} l/100 km{car.seats
+                ? ` · ${$content.seats({ seats: car.seats })}`
                 : ""}
             </span>
           </span>
@@ -76,37 +79,47 @@
       {/each}
     </div>
     {#if seats !== null}
-      <span class="text-xs text-warning">Nur {seats} Sitzplätze für {people} Personen.</span>
+      <span class="text-xs text-warning">{$content.scarceSeats({ seats, people })}</span>
     {/if}
   {:else}
     <p class="text-sm text-muted">
-      Noch keine Autos angelegt – <a
-        href={resolve("/settings")}
-        class="text-accent underline underline-offset-2">in den Einstellungen hinzufügen</a
+      {$content.noCars}
+      <a href={resolve("/settings")} class="text-accent underline underline-offset-2"
+        >{$content.addInSettings}</a
       >.
     </p>
   {/if}
 </div>
 
 <div class="grid gap-4 sm:grid-cols-2">
-  <Field id="dieselPrice" label="Diesel (€/l)" error={errors.dieselPrice} hint="Leer = Standard">
+  <Field
+    id="dieselPrice"
+    label={$content.dieselPrice}
+    error={errors.dieselPrice}
+    hint={$content.emptyIsDefault}
+  >
     <input
       id="dieselPrice"
       name="dieselPrice"
       class="input"
       inputmode="decimal"
       bind:value={() => values.dieselPrice, (dieselPrice) => (values = { ...values, dieselPrice })}
-      placeholder={formatNumber(settings.dieselPrice)}
+      placeholder={format.number(settings.dieselPrice)}
     />
   </Field>
-  <Field id="petrolPrice" label="Benzin (€/l)" error={errors.petrolPrice} hint="Leer = Standard">
+  <Field
+    id="petrolPrice"
+    label={$content.petrolPrice}
+    error={errors.petrolPrice}
+    hint={$content.emptyIsDefault}
+  >
     <input
       id="petrolPrice"
       name="petrolPrice"
       class="input"
       inputmode="decimal"
       bind:value={() => values.petrolPrice, (petrolPrice) => (values = { ...values, petrolPrice })}
-      placeholder={formatNumber(settings.petrolPrice)}
+      placeholder={format.number(settings.petrolPrice)}
     />
   </Field>
 </div>

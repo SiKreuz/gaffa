@@ -1,7 +1,8 @@
 <script lang="ts">
+  import { useIntlayer } from "svelte-intlayer";
+
   import Fact from "#lib/components/Fact.svelte";
-  import { formatNumber } from "#lib/format.js";
-  import { fuelTypes } from "#lib/labels.js";
+  import { useFormat } from "#lib/i18n/context.js";
 
   import type { Car } from "../car.types";
   import { fuelsInUse, scarceSeats } from "../travel";
@@ -21,21 +22,24 @@
     muted?: boolean;
   } = $props();
 
+  const content = useIntlayer("TravelDefaultsFacts");
+  const format = useFormat();
+
   const seats = $derived(people === null ? null : scarceSeats(cars, people));
   const fuels = $derived(fuelsInUse(cars));
 </script>
 
 {#if people !== null}
-  <Fact label="Personen" {muted}>{people}</Fact>
+  <Fact label={$content.people} {muted}>{people}</Fact>
 {/if}
-<Fact label="Autos" {muted}>
-  {cars.length > 0 ? cars.map((car) => car.name).join(", ") : "keine"}
+<Fact label={$content.cars} {muted}>
+  {cars.length > 0 ? cars.map((car) => car.name).join(", ") : $content.noCars}
   {#if seats !== null}
-    <span class="block text-xs text-warning">nur {seats} Sitzplätze</span>
+    <span class="block text-xs text-warning">{$content.onlySeats({ seats })}</span>
   {/if}
 </Fact>
-<Fact label="Spritpreis" {muted}>
-  {fuels.map((fuel) => `${fuelTypes[fuel]} ${formatNumber(prices[fuel])}`).join(" · ")} €/l{customPrice
-    ? " (angepasst)"
+<Fact label={$content.fuelPrice} {muted}>
+  {fuels.map((fuel) => `${$content.fuelType[fuel]} ${format.number(prices[fuel])}`).join(" · ")} €/l{customPrice
+    ? ` ${$content.customPrice}`
     : ""}
 </Fact>
