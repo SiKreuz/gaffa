@@ -97,11 +97,16 @@ describe("gigTasks", () => {
 
 describe("tasksLabel", () => {
   test.for([
-    { tasks: null, expected: "–" },
-    { tasks: { open: 0, done: 4, total: 4, level: null, next: null }, expected: "erledigt" },
-    { tasks: { open: 3, done: 1, total: 4, level: "overdue", next: null }, expected: "3 offen" },
-  ] as const)("labels the tasks as $expected", ({ tasks, expected }) => {
-    expect(tasksLabel(tasks)).toBe(expected);
+    { tasks: null, de: "–", en: "–" },
+    { tasks: { open: 0, done: 4, total: 4, level: null, next: null }, de: "erledigt", en: "done" },
+    {
+      tasks: { open: 3, done: 1, total: 4, level: "overdue", next: null },
+      de: "3 offen",
+      en: "3 open",
+    },
+  ] as const)("labels the tasks as $de and $en", ({ tasks, de, en }) => {
+    expect(tasksLabel(tasks, "de")).toBe(de);
+    expect(tasksLabel(tasks, "en")).toBe(en);
   });
 });
 

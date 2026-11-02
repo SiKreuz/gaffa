@@ -40,7 +40,7 @@ export const buildDueItem = (overrides: Partial<DueItem> = {}): DueItem =>
     ...buildChecklistItem(),
     kind: "manual",
     dueDate: faker.date.soon().toISOString().slice(0, 10),
-    note: null,
+    effect: null,
     link: null,
     ...overrides,
   });

@@ -19,7 +19,6 @@ import {
   checkTarget,
   derivedHint,
   kindOf,
-  linkedEffect,
   nextOpen,
   progress,
   resolveChecklist,
@@ -214,29 +213,18 @@ describe("nextOpen", () => {
 
 describe("derivedHint", () => {
   test.for([
-    { check: "deal", facts: {}, expected: "Konditionen unvollständig" },
-    { check: "houseContact", facts: {}, expected: "Kein Kontakt mit Rolle „Technik“" },
-    { check: "soundEngineer", facts: {}, expected: "Noch niemand eingetragen" },
-    { check: "times", facts: {}, expected: "Get-in und Show fehlen" },
-    { check: "times", facts: { hasGetIn: true }, expected: "Show fehlt" },
-    { check: "times", facts: { hasShowStart: true }, expected: "Get-in fehlt" },
-    { check: "setlist", facts: {}, expected: "Noch keine Songs" },
-    { check: "accommodation", facts: {}, expected: "Noch nichts ausgewählt" },
-    { check: "travel", facts: {}, expected: "Noch kein Auto ausgewählt" },
+    { check: "deal", facts: {}, expected: "dealIncomplete" },
+    { check: "houseContact", facts: {}, expected: "noTechContact" },
+    { check: "soundEngineer", facts: {}, expected: "noSoundEngineer" },
+    { check: "times", facts: {}, expected: "getInAndShowMissing" },
+    { check: "times", facts: { hasGetIn: true }, expected: "showMissing" },
+    { check: "times", facts: { hasShowStart: true }, expected: "getInMissing" },
+    { check: "setlist", facts: {}, expected: "noSongs" },
+    { check: "accommodation", facts: {}, expected: "noAccommodation" },
+    { check: "travel", facts: {}, expected: "noCar" },
     { check: "gema", facts: {}, expected: null },
-  ] as const)("explains an open $check check", ({ check, facts, expected }) => {
+  ] as const)("explains an open $check check as $expected", ({ check, facts, expected }) => {
     expect(derivedHint(check, { ...open, ...facts })).toBe(expected);
-  });
-});
-
-describe("linkedEffect", () => {
-  test.for([
-    { check: "invoice", expected: "setzt Rechnung auf „Gestellt“" },
-    { check: "rentPaid", expected: "setzt Rechnung auf „Bezahlt“" },
-    { check: "gema", expected: "setzt GEMA auf „Gemeldet“" },
-    { check: "deal", expected: null },
-  ] as const)("describes what ticking $check sets", ({ check, expected }) => {
-    expect(linkedEffect(check)).toBe(expected);
   });
 });
 
@@ -245,17 +233,18 @@ describe("rowDetails", () => {
     const [item] = resolveChecklist([buildChecklistItem({ done: true, doneBy: "Max" })], open);
     assert(item);
 
-    expect(rowDetails(item, open)).toStrictEqual({ note: "erledigt von Max", link: null });
+    expect(rowDetails(item, open)).toStrictEqual({ doneBy: "Max", effect: null, link: null });
   });
 
-  test("tells what a linked item sets", () => {
-    const [item] = resolveChecklist([buildChecklistItem({ check: "invoice" })], open);
+  test.for([
+    { check: "invoice", dealType: "fixedFee" },
+    { check: "rentPaid", dealType: "venueRental" },
+    { check: "gema", dealType: "fixedFee" },
+  ] as const)("tells what ticking the linked $check item sets", ({ check, dealType }) => {
+    const [item] = resolveChecklist([buildChecklistItem({ check })], { ...open, dealType });
     assert(item);
 
-    expect(rowDetails(item, open)).toStrictEqual({
-      note: "setzt Rechnung auf „Gestellt“",
-      link: null,
-    });
+    expect(rowDetails(item, open)).toStrictEqual({ doneBy: null, effect: check, link: null });
   });
 
   test("links an open derived item to the section that resolves it", () => {
@@ -263,8 +252,9 @@ describe("rowDetails", () => {
     assert(item);
 
     expect(rowDetails(item, open)).toStrictEqual({
-      note: null,
-      link: { text: "Noch kein Auto ausgewählt · Fahrt", section: "travel" },
+      doneBy: null,
+      effect: null,
+      link: { hint: "noCar", section: "travel" },
     });
   });
 
@@ -273,21 +263,21 @@ describe("rowDetails", () => {
     const [item] = resolveChecklist([buildChecklistItem({ check: "travel" })], facts);
     assert(item);
 
-    expect(rowDetails(item, facts)).toStrictEqual({ note: null, link: null });
+    expect(rowDetails(item, facts)).toStrictEqual({ doneBy: null, effect: null, link: null });
   });
 });
 
 describe("checkTarget", () => {
   test.for([
-    { check: "deal", expected: { section: "deal", title: "Deal" } },
-    { check: "houseContact", expected: { section: "contacts", title: "Kontakte" } },
-    { check: "soundEngineer", expected: { section: "tech", title: "Technik" } },
-    { check: "times", expected: { section: "timetable", title: "Zeitplan" } },
-    { check: "setlist", expected: { section: "setlist", title: "Setlist" } },
-    { check: "accommodation", expected: { section: "accommodation", title: "Übernachtung" } },
-    { check: "travel", expected: { section: "travel", title: "Fahrt" } },
+    { check: "deal", expected: "deal" },
+    { check: "houseContact", expected: "contacts" },
+    { check: "soundEngineer", expected: "tech" },
+    { check: "times", expected: "timetable" },
+    { check: "setlist", expected: "setlist" },
+    { check: "accommodation", expected: "accommodation" },
+    { check: "travel", expected: "travel" },
     { check: "gema", expected: null },
-  ] as const)("links $check to the section that resolves it", ({ check, expected }) => {
-    expect(checkTarget(check)).toStrictEqual(expected);
+  ] as const)("links $check to the section $expected", ({ check, expected }) => {
+    expect(checkTarget(check)).toBe(expected);
   });
 });

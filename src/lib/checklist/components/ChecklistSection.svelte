@@ -1,10 +1,11 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { ListChecks, Plus } from "@lucide/svelte";
+  import { useIntlayer } from "svelte-intlayer";
 
   import Section from "#lib/components/Section.svelte";
   import Select from "#lib/components/Select.svelte";
-  import { checklistPhases, checklistQuickDues } from "#lib/labels.js";
+  import { checklistQuickDues, keys } from "#lib/labels.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
   import { dueDate, groupByPhase } from "../checklist";
@@ -31,6 +32,11 @@
     editing?: boolean;
   } = $props();
 
+  const content = useIntlayer("ChecklistSection");
+
+  const quickDueOptions = $derived(
+    Object.fromEntries(keys(checklistQuickDues).map((key) => [key, $content.quickDue[key]])),
+  );
   const facts = $derived(checklistFacts(gig, songCount));
   const resolved = $derived(resolveChecklist(items, facts));
   const total = $derived(progress(resolved));
@@ -42,23 +48,29 @@
     <form method="POST" action="?/applyChecklistTemplate" use:enhance>
       <button type="submit" class="chip gap-1.5 hover:text-accent">
         <Plus class="size-3.5" />
-        Checkliste: Vorlage übernehmen
+        {$content.applyTemplate}
       </button>
     </form>
   {:else}
-    <Section id="checklist" title="Checkliste" icon={ListChecks} action="?/checklist" bind:editing>
+    <Section
+      id="checklist"
+      title={$content.title}
+      icon={ListChecks}
+      action="?/checklist"
+      bind:editing
+    >
       {#snippet meta()}
-        {total.done} von {total.total} erledigt
+        {$content.progress({ done: total.done, total: total.total })}
       {/snippet}
       {#snippet summary()}
         <div class="flex flex-col gap-4">
-          <ChecklistProgress done={total.done} total={total.total} label="Checkliste" />
+          <ChecklistProgress done={total.done} total={total.total} label={$content.title} />
           <div class="grid gap-x-8 gap-y-4 lg:grid-cols-3">
             {#each phases as group (group.phase)}
               {@const count = progress(group.items)}
               <div class="flex flex-col">
                 <h3 class="flex items-baseline justify-between text-sm font-semibold">
-                  <span>{checklistPhases[group.phase]}</span>
+                  <span>{$content.phase[group.phase]}</span>
                   <span class="text-xs font-normal text-muted tabular-nums">
                     {count.done}/{count.total}
                   </span>
@@ -80,25 +92,20 @@
             use:enhance
             class="flex flex-wrap items-start gap-2 border-t border-border pt-4"
           >
-            <label for="checklist-new" class="sr-only">Neue Aufgabe</label>
+            <label for="checklist-new" class="sr-only">{$content.newTask}</label>
             <input
               id="checklist-new"
               name="label"
               class="input min-w-48 flex-1"
-              placeholder="Aufgabe hinzufügen …"
+              placeholder={$content.newTaskPlaceholder}
               aria-invalid={errors.label ? "true" : undefined}
               aria-describedby={errors.label ? "checklist-new-error" : undefined}
             />
-            <label for="checklist-due" class="sr-only">Fällig</label>
+            <label for="checklist-due" class="sr-only">{$content.due}</label>
             <div class="w-40">
-              <Select
-                id="checklist-due"
-                name="due"
-                options={checklistQuickDues}
-                value="weekBefore"
-              />
+              <Select id="checklist-due" name="due" options={quickDueOptions} value="weekBefore" />
             </div>
-            <button type="submit" class="btn btn-ghost">Hinzufügen</button>
+            <button type="submit" class="btn btn-ghost">{$content.add}</button>
             {#if errors.label}
               <span id="checklist-new-error" class="w-full text-sm text-danger">
                 {errors.label}

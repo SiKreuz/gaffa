@@ -1,3 +1,6 @@
+import { getIntlayer } from "intlayer";
+
+import type { Locale } from "#lib/i18n/locale.js";
 import type { GigStatus } from "#lib/labels.js";
 
 import { dueDate, urgency } from "./checklist";
@@ -50,9 +53,10 @@ export function gigTasks(
   };
 }
 
-export function tasksLabel(tasks: GigTasks | null): string {
+export function tasksLabel(tasks: GigTasks | null, locale: Locale = "de"): string {
   if (tasks === null) return "–";
-  return tasks.open === 0 ? "erledigt" : `${tasks.open} offen`;
+  const texts = getIntlayer("checklist", locale).tasks;
+  return tasks.open === 0 ? texts.done : texts.open({ count: tasks.open });
 }
 
 function dueItems(gig: ChecklistGigOverview, today: string): DueItem[] {

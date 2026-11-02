@@ -1,0 +1,45 @@
+import { insert, t } from "intlayer";
+import type { Dictionary } from "intlayer";
+
+import type { CheckSection, DerivedHint, LinkedCheck } from "../checklist.types";
+
+export default {
+  key: "ChecklistRow",
+  content: {
+    checksItself: t({ de: "Hakt sich automatisch ab", en: "Checks itself" }),
+    doneChecksItself: t({
+      de: "erledigt, hakt sich automatisch ab",
+      en: "done, checks itself",
+    }),
+    openChecksItself: t({ de: "offen, hakt sich automatisch ab", en: "open, checks itself" }),
+    doneBy: insert(t({ de: "erledigt von {{name}}", en: "done by {{name}}" })),
+    effect: {
+      invoice: t({ de: "setzt Rechnung auf „Gestellt“", en: "sets the invoice to “Invoiced”" }),
+      rentPaid: t({ de: "setzt Rechnung auf „Bezahlt“", en: "sets the invoice to “Paid”" }),
+      gema: t({ de: "setzt GEMA auf „Gemeldet“", en: "sets GEMA to “Reported”" }),
+    } satisfies Record<LinkedCheck, unknown>,
+    hint: {
+      dealIncomplete: t({ de: "Konditionen unvollständig", en: "Terms incomplete" }),
+      noTechContact: t({
+        de: "Kein Kontakt mit Rolle „Technik“",
+        en: "No contact with the role “Tech”",
+      }),
+      noSoundEngineer: t({ de: "Noch niemand eingetragen", en: "Nobody entered yet" }),
+      getInAndShowMissing: t({ de: "Get-in und Show fehlen", en: "Get-in and show missing" }),
+      showMissing: t({ de: "Show fehlt", en: "Show missing" }),
+      getInMissing: t({ de: "Get-in fehlt", en: "Get-in missing" }),
+      noSongs: t({ de: "Noch keine Songs", en: "No songs yet" }),
+      noAccommodation: t({ de: "Noch nichts ausgewählt", en: "Nothing chosen yet" }),
+      noCar: t({ de: "Noch kein Auto ausgewählt", en: "No car chosen yet" }),
+    } satisfies Record<DerivedHint, unknown>,
+    section: {
+      deal: t({ de: "Deal", en: "Deal" }),
+      contacts: t({ de: "Kontakte", en: "Contacts" }),
+      tech: t({ de: "Technik", en: "Tech" }),
+      timetable: t({ de: "Zeitplan", en: "Timetable" }),
+      setlist: t({ de: "Setlist", en: "Setlist" }),
+      accommodation: t({ de: "Übernachtung", en: "Accommodation" }),
+      travel: t({ de: "Fahrt", en: "Travel" }),
+    } satisfies Record<CheckSection, unknown>,
+  },
+} satisfies Dictionary;

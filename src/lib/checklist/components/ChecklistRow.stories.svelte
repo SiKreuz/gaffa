@@ -1,5 +1,6 @@
 <script module lang="ts">
   import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { getIntlayer } from "intlayer";
   import { expect, fn } from "storybook/test";
 
   import { buildChecklistItem } from "#lib/testing/checklistFixtures.js";
@@ -8,6 +9,8 @@
 
   const today = "2026-10-28";
   const manual = { ...buildChecklistItem(), kind: "manual" as const };
+  const de = getIntlayer("ChecklistRow", "de");
+  const en = getIntlayer("ChecklistRow", "en");
 
   const { Story } = defineMeta({
     title: "Checklist/ChecklistRow",
@@ -16,7 +19,7 @@
       item: manual,
       dueDate: "2026-10-24",
       today,
-      details: { note: null, link: null },
+      details: { doneBy: null, effect: null, link: null },
     },
   });
 </script>
@@ -34,15 +37,26 @@
   name="Done"
   args={{
     item: { ...manual, done: true, doneBy: "Max" },
-    details: { note: "erledigt von Max", link: null },
+    details: { doneBy: "Max", effect: null, link: null },
   }}
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("button", { name: manual.label })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
-    await expect(canvas.getByText("erledigt von Max")).toBeVisible();
+    await expect(canvas.getByText(de.doneBy({ name: "Max" }))).toBeVisible();
     await expect(canvas.queryByText("seit 4 Tagen")).toBeNull();
+  }}
+/>
+
+<Story
+  name="Linked"
+  args={{
+    item: { ...manual, check: "invoice", kind: "linked" },
+    details: { doneBy: null, effect: "invoice", link: null },
+  }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.effect.invoice)).toBeVisible();
   }}
 />
 
@@ -51,16 +65,32 @@
   args={{
     item: { ...manual, check: "travel", kind: "derived" },
     dueDate: "2026-10-31",
-    details: { note: null, link: { text: "Noch kein Auto ausgewählt · Fahrt", section: "travel" } },
+    details: { doneBy: null, effect: null, link: { hint: "noCar", section: "travel" } },
   }}
   play={async ({ canvas }) => {
     await expect(canvas.queryByRole("button")).toBeNull();
-    await expect(canvas.getByText("offen, hakt sich automatisch ab")).toBeInTheDocument();
-    await expect(canvas.getByRole("link", { name: /Noch kein Auto/u })).toHaveAttribute(
-      "href",
-      "#travel",
-    );
+    await expect(canvas.getByText(de.openChecksItself)).toBeInTheDocument();
+    await expect(
+      canvas.getByRole("link", { name: `${de.hint.noCar} · ${de.section.travel} →` }),
+    ).toHaveAttribute("href", "#travel");
     await expect(canvas.getByText("in 3 Tagen")).toBeVisible();
+  }}
+/>
+
+<Story
+  name="English"
+  globals={{ locale: "en" }}
+  args={{
+    item: { ...manual, check: "travel", kind: "derived" },
+    dueDate: "2026-10-31",
+    details: { doneBy: null, effect: null, link: { hint: "noCar", section: "travel" } },
+  }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(en.openChecksItself)).toBeInTheDocument();
+    await expect(
+      canvas.getByRole("link", { name: `${en.hint.noCar} · ${en.section.travel} →` }),
+    ).toBeVisible();
+    await expect(canvas.getByText("in 3 days")).toBeVisible();
   }}
 />
 

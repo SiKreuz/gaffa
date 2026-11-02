@@ -2,6 +2,43 @@ import { z } from "zod";
 
 import { checklistChecks, keys } from "#lib/labels.js";
 
+export const linkedChecks = ["invoice", "rentPaid", "gema"] as const;
+
+export type LinkedCheck = (typeof linkedChecks)[number];
+
+const derivedHints = [
+  "dealIncomplete",
+  "noTechContact",
+  "noSoundEngineer",
+  "getInAndShowMissing",
+  "showMissing",
+  "getInMissing",
+  "noSongs",
+  "noAccommodation",
+  "noCar",
+] as const;
+
+export type DerivedHint = (typeof derivedHints)[number];
+
+const checkSections = [
+  "deal",
+  "contacts",
+  "tech",
+  "timetable",
+  "setlist",
+  "accommodation",
+  "travel",
+] as const;
+
+export type CheckSection = (typeof checkSections)[number];
+
+const checkLinkSchema = z.object({
+  hint: z.enum(derivedHints),
+  section: z.enum(checkSections),
+});
+
+export type CheckLink = z.output<typeof checkLinkSchema>;
+
 export const checklistTemplateItemSchema = z.object({
   id: z.string(),
   label: z.string(),
@@ -35,8 +72,8 @@ export type GigTasks = z.output<typeof gigTasksSchema>;
 export const dueItemSchema = checklistItemSchema.extend({
   kind: z.enum(["manual", "linked", "derived"]),
   dueDate: z.string(),
-  note: z.string().nullable(),
-  link: z.object({ text: z.string(), section: z.string() }).nullable(),
+  effect: z.enum(linkedChecks).nullable(),
+  link: checkLinkSchema.nullable(),
 });
 
 export type DueItem = z.output<typeof dueItemSchema>;

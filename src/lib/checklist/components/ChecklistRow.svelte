@@ -1,6 +1,9 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { Check } from "@lucide/svelte";
+  import { useIntlayer } from "svelte-intlayer";
+
+  import { useLocale } from "#lib/i18n/context.js";
 
   import { dueLabel, urgency } from "../checklist";
   import type { ResolvedChecklistItem, RowDetails } from "../checks";
@@ -23,8 +26,13 @@
     ontoggle?: (done: boolean) => void;
   } = $props();
 
+  const content = useIntlayer("ChecklistRow");
+  const locale = useLocale();
+
   const level = $derived(item.done ? null : urgency(dueDate, today));
-  const due = $derived(item.done || dueDate === null ? null : dueLabel(dueDate, today));
+  const due = $derived(
+    item.done || dueDate === null ? null : dueLabel(dueDate, today, locale.current),
+  );
 </script>
 
 <div class="flex items-start gap-3 py-1.5">
@@ -34,10 +42,12 @@
         "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md border-2 border-dashed",
         item.done ? "border-success text-success" : "border-border",
       ]}
-      title="Hakt sich automatisch ab"
+      title={$content.checksItself}
     >
       {#if item.done}<Check class="size-3.5" aria-hidden="true" />{/if}
-      <span class="sr-only">{item.done ? "erledigt" : "offen"}, hakt sich automatisch ab</span>
+      <span class="sr-only">
+        {item.done ? $content.doneChecksItself : $content.openChecksItself}
+      </span>
     </span>
   {:else}
     <form
@@ -71,10 +81,15 @@
   {/if}
   <span class="flex min-w-0 flex-1 flex-col">
     <span class={["text-sm", item.done && "text-muted line-through"]}>{item.label}</span>
-    {#if details.note}<span class="text-xs text-muted">{details.note}</span>{/if}
+    {#if details.doneBy}
+      <span class="text-xs text-muted">{$content.doneBy({ name: details.doneBy })}</span>
+    {/if}
+    {#if details.effect}
+      <span class="text-xs text-muted">{$content.effect[details.effect]}</span>
+    {/if}
     {#if details.link}
       <a href="{linkBase}#{details.link.section}" class="text-xs text-accent hover:underline">
-        {details.link.text} →
+        {$content.hint[details.link.hint]} · {$content.section[details.link.section]} →
       </a>
     {/if}
   </span>

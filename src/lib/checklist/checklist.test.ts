@@ -44,16 +44,15 @@ describe("urgency", () => {
 
 describe("dueLabel", () => {
   test.for([
-    { due: "2026-10-27", expected: "seit gestern" },
-    { due: "2026-10-24", expected: "seit 4 Tagen" },
-    { due: "2026-10-28", expected: "heute" },
-    { due: "2026-10-29", expected: "morgen" },
-    { due: "2026-11-11", expected: "in 14 Tagen" },
-    { due: "2026-11-12", expected: "bis 12.11." },
-  ] as const)("labels $due as $expected", ({ due, expected }) => {
-    const label = dueLabel(due, today);
-
-    expect(label).toBe(expected);
+    { due: "2026-10-27", de: "seit gestern", en: "yesterday" },
+    { due: "2026-10-24", de: "seit 4 Tagen", en: "4 days ago" },
+    { due: "2026-10-28", de: "heute", en: "today" },
+    { due: "2026-10-29", de: "morgen", en: "tomorrow" },
+    { due: "2026-11-11", de: "in 14 Tagen", en: "in 14 days" },
+    { due: "2026-11-12", de: "bis 12.11.", en: "by 11/12" },
+  ] as const)("labels $due as $de and $en", ({ due, de, en }) => {
+    expect(dueLabel(due, today, "de")).toBe(de);
+    expect(dueLabel(due, today, "en")).toBe(en);
   });
 });
 

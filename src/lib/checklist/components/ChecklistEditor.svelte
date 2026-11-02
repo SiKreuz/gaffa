@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Trash2 } from "@lucide/svelte";
   import { untrack } from "svelte";
+  import { useIntlayer } from "svelte-intlayer";
 
   import type { DueUnit } from "#lib/labels.js";
 
@@ -9,6 +10,8 @@
   import DueInput from "./DueInput.svelte";
 
   let { items, errors }: { items: ChecklistItem[]; errors: Record<string, string> } = $props();
+
+  const content = useIntlayer("ChecklistEditor");
 
   type Row = { id: string; label: string; amount: number | null; unit: DueUnit };
 
@@ -26,13 +29,13 @@
     <div
       class="grid items-center gap-2 rounded-lg border border-border bg-bg p-2 sm:grid-cols-[minmax(0,1fr)_auto_auto]"
     >
-      <input class="input" bind:value={row.label} aria-label="Aufgabe" required />
+      <input class="input" bind:value={row.label} aria-label={$content.task} required />
       <DueInput bind:amount={row.amount} bind:unit={row.unit} />
       <button
         type="button"
         class="btn-icon hover:text-danger"
         onclick={() => rows.splice(rows.indexOf(row), 1)}
-        aria-label="{row.label || 'Aufgabe'} entfernen"
+        aria-label={$content.removeTask({ task: row.label || $content.task })}
       >
         <Trash2 class="size-4" />
       </button>

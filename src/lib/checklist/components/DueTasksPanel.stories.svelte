@@ -1,6 +1,7 @@
 <script module lang="ts">
   import { faker } from "@faker-js/faker";
   import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
   import { buildDueItem } from "#lib/testing/checklistFixtures.js";
@@ -13,11 +14,15 @@
     dueDate: "2026-10-31",
     kind: "derived",
     check: "travel",
-    link: { text: "Noch kein Auto ausgewählt · Fahrt", section: "travel" },
+    link: { hint: "noCar", section: "travel" },
   });
   const guests = buildDueItem({ dueDate: "2026-11-02" });
   const release = { gigId: faker.string.uuid(), title: "Release-Show", date: "2026-11-21" };
   const club = { gigId: faker.string.uuid(), title: "Clubshow", date: "2026-11-05" };
+
+  const de = getIntlayer("DueTasksPanel", "de");
+  const en = getIntlayer("DueTasksPanel", "en");
+  const row = getIntlayer("ChecklistRow", "de");
 
   const { Story } = defineMeta({
     title: "Checklist/DueTasksPanel",
@@ -40,13 +45,15 @@
 <Story
   name="Filled"
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { name: "Zu erledigen" })).toBeVisible();
-    await expect(canvas.getByText("1 überfällig")).toBeVisible();
-    await expect(canvas.getByText("2 in den nächsten 7 Tagen")).toBeVisible();
-    await expect(canvas.getByText("23 weitere Aufgaben später fällig")).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: de.title })).toBeVisible();
+    await expect(canvas.getByText(de.overdue({ count: 1 }))).toBeVisible();
+    await expect(canvas.getByText(de.soon({ count: 2 }))).toBeVisible();
+    await expect(canvas.getByText(de.later({ count: 23 }))).toBeVisible();
     await expect(canvas.getByRole("link", { name: /Release-Show/u })).toBeVisible();
     await expect(canvas.getByText("seit 4 Tagen")).toBeVisible();
-    await expect(canvas.getByRole("link", { name: /Noch kein Auto/u })).toHaveAttribute(
+    await expect(
+      canvas.getByRole("link", { name: new RegExp(row.hint.noCar, "u") }),
+    ).toHaveAttribute(
       "href",
       expect.stringMatching(new RegExp(`/gigs/${release.gigId}#travel$`, "u")),
     );
@@ -69,7 +76,19 @@
   name="Nothing due"
   args={{ due: { overdue: 0, soon: 0, later: 4, groups: [] } }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByText("Nichts fällig in den nächsten 7 Tagen.")).toBeVisible();
+    await expect(canvas.getByText(de.nothingDue)).toBeVisible();
     await expect(canvas.queryByText(/überfällig/u)).toBeNull();
+  }}
+/>
+
+<Story
+  name="English"
+  globals={{ locale: "en" }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { name: en.title })).toBeVisible();
+    await expect(canvas.getByText(en.overdue({ count: 1 }))).toBeVisible();
+    await expect(canvas.getByText(en.later({ count: 23 }))).toBeVisible();
+    await expect(canvas.getByText("4 days ago")).toBeVisible();
+    await expect(canvas.getByText("Thu, 11/05/2026")).toBeVisible();
   }}
 />

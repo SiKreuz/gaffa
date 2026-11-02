@@ -1,5 +1,6 @@
 <script module lang="ts">
   import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
   import { buildChecklistItem } from "#lib/testing/checklistFixtures.js";
@@ -26,6 +27,11 @@
   const guests = buildChecklistItem({ dueOffsetDays: -3 });
   const invoice = buildChecklistItem({ dueOffsetDays: 1, check: "invoice" });
 
+  const de = getIntlayer("ChecklistSection", "de");
+  const en = getIntlayer("ChecklistSection", "en");
+  const row = getIntlayer("ChecklistRow", "de");
+  const editor = getIntlayer("ChecklistEditor", "de");
+
   const { Story } = defineMeta({
     title: "Checklist/ChecklistSection",
     component: ChecklistSection,
@@ -42,20 +48,22 @@
 <Story
   name="Filled"
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { name: "Checkliste" })).toBeVisible();
-    await expect(canvas.getByText("1 von 5 erledigt")).toBeVisible();
-    await expect(canvas.getByRole("progressbar", { name: "Checkliste" })).toHaveAttribute(
+    await expect(canvas.getByRole("heading", { name: de.title })).toBeVisible();
+    await expect(canvas.getByText(de.progress({ done: 1, total: 5 }))).toBeVisible();
+    await expect(canvas.getByRole("progressbar", { name: de.title })).toHaveAttribute(
       "aria-valuenow",
       "1",
     );
-    await expect(canvas.getByRole("heading", { name: "Vorbereitung 1/3" })).toBeVisible();
-    await expect(canvas.getByRole("heading", { name: "Gig-Woche 0/1" })).toBeVisible();
-    await expect(canvas.getByRole("heading", { name: "Nach dem Gig 0/1" })).toBeVisible();
-    await expect(canvas.getByText("seit 4 Tagen")).toBeVisible();
-    await expect(canvas.getByText("erledigt von Max")).toBeVisible();
-    await expect(canvas.getByText("setzt Rechnung auf „Gestellt“")).toBeVisible();
     await expect(
-      canvas.getByRole("link", { name: /Noch kein Auto ausgewählt · Fahrt/u }),
+      canvas.getByRole("heading", { name: `${de.phase.preparation} 1/3` }),
+    ).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: `${de.phase.gigWeek} 0/1` })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: `${de.phase.after} 0/1` })).toBeVisible();
+    await expect(canvas.getByText("seit 4 Tagen")).toBeVisible();
+    await expect(canvas.getByText(row.doneBy({ name: "Max" }))).toBeVisible();
+    await expect(canvas.getByText(row.effect.invoice)).toBeVisible();
+    await expect(
+      canvas.getByRole("link", { name: `${row.hint.noCar} · ${row.section.travel} →` }),
     ).toBeVisible();
   }}
 />
@@ -65,17 +73,20 @@
   args={{ gig: { ...gig, deal: buildGigDeal({ dealType: "unpaid" }) } }}
   play={async ({ canvas }) => {
     await expect(canvas.queryByText(invoice.label)).toBeNull();
-    await expect(canvas.getByText("1 von 4 erledigt")).toBeVisible();
+    await expect(canvas.getByText(de.progress({ done: 1, total: 4 }))).toBeVisible();
   }}
 />
 
 <Story
   name="Adding"
   play={async ({ canvas, userEvent }) => {
-    const field = canvas.getByRole("textbox", { name: "Neue Aufgabe" });
+    const field = canvas.getByRole("textbox", { name: de.newTask });
     await userEvent.type(field, "Plakate drucken");
-    await userEvent.selectOptions(canvas.getByRole("combobox", { name: "Fällig" }), "am Gig-Tag");
-    await expect(canvas.getByRole("button", { name: "Hinzufügen" })).toBeEnabled();
+    await userEvent.selectOptions(
+      canvas.getByRole("combobox", { name: de.due }),
+      de.quickDue.gigDay,
+    );
+    await expect(canvas.getByRole("button", { name: de.add })).toBeEnabled();
   }}
 />
 
@@ -92,7 +103,9 @@
   args={{ editing: true }}
   play={async ({ canvas, canvasElement, userEvent }) => {
     await expect(canvas.getByDisplayValue(hotel.label)).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: `${guests.label} entfernen` }));
+    await userEvent.click(
+      canvas.getByRole("button", { name: editor.removeTask({ task: guests.label }) }),
+    );
     const items = posted(canvasElement, "items");
     await expect(items).toHaveLength(4);
     await expect(items).toContainEqual({
@@ -108,10 +121,8 @@
   name="Empty"
   args={{ items: [] }}
   play={async ({ canvas }) => {
-    await expect(
-      canvas.getByRole("button", { name: "Checkliste: Vorlage übernehmen" }),
-    ).toBeVisible();
-    await expect(canvas.queryByRole("heading", { name: "Checkliste" })).toBeNull();
+    await expect(canvas.getByRole("button", { name: de.applyTemplate })).toBeVisible();
+    await expect(canvas.queryByRole("heading", { name: de.title })).toBeNull();
   }}
 />
 
@@ -119,7 +130,19 @@
   name="Viewer"
   parameters={asRole("viewer")}
   play={async ({ canvas }) => {
-    await expect(canvas.queryByRole("heading", { name: "Checkliste" })).toBeNull();
+    await expect(canvas.queryByRole("heading", { name: de.title })).toBeNull();
     await expect(canvas.queryByText(hotel.label)).toBeNull();
+  }}
+/>
+
+<Story
+  name="English"
+  globals={{ locale: "en" }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { name: en.title })).toBeVisible();
+    await expect(canvas.getByText(en.progress({ done: 1, total: 5 }))).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: `${en.phase.after} 0/1` })).toBeVisible();
+    await expect(canvas.getByRole("textbox", { name: en.newTask })).toBeVisible();
+    await expect(canvas.getByText("4 days ago")).toBeVisible();
   }}
 />

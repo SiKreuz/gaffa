@@ -1,5 +1,6 @@
 <script module lang="ts">
   import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
   import { buildChecklistItem } from "#lib/testing/checklistFixtures.js";
@@ -9,6 +10,9 @@
 
   const hotel = buildChecklistItem({ dueOffsetDays: -28 });
   const thanks = buildChecklistItem({ dueOffsetDays: null });
+
+  const de = getIntlayer("ChecklistEditor", "de");
+  const en = getIntlayer("ChecklistEditor", "en");
 
   const { Story } = defineMeta({
     title: "Checklist/ChecklistEditor",
@@ -33,7 +37,9 @@
 <Story
   name="Removing"
   play={async ({ canvas, canvasElement, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: `${thanks.label} entfernen` }));
+    await userEvent.click(
+      canvas.getByRole("button", { name: de.removeTask({ task: thanks.label }) }),
+    );
     await expect(posted(canvasElement, "items")).toHaveLength(1);
   }}
 />
@@ -43,5 +49,16 @@
   args={{ errors: { items: "Aufgabe fehlt" } }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText("Aufgabe fehlt")).toBeVisible();
+  }}
+/>
+
+<Story
+  name="English"
+  globals={{ locale: "en" }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getAllByRole("textbox", { name: en.task })).toHaveLength(2);
+    await expect(
+      canvas.getByRole("button", { name: en.removeTask({ task: thanks.label }) }),
+    ).toBeVisible();
   }}
 />

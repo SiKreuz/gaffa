@@ -4,7 +4,14 @@ import { hasAccommodation } from "#lib/gig/daysheet.js";
 import type { GigDetail } from "#lib/gig/gig.types.js";
 import type { ChecklistCheck, ContactRole, DealType } from "#lib/labels.js";
 
-import type { ChecklistItem } from "./checklist.types";
+import { linkedChecks } from "./checklist.types";
+import type {
+  CheckLink,
+  ChecklistItem,
+  CheckSection,
+  DerivedHint,
+  LinkedCheck,
+} from "./checklist.types";
 
 export type ChecklistFacts = {
   dealSpecified: boolean;
@@ -53,11 +60,13 @@ export function checklistFacts(gig: ChecklistGig, songCount: number): ChecklistF
   };
 }
 
-const linkedChecks = new Set<ChecklistCheck>(["invoice", "rentPaid", "gema"]);
+function isLinked(check: ChecklistCheck): check is LinkedCheck {
+  return linkedChecks.some((linked) => linked === check);
+}
 
 export function kindOf(check: ChecklistCheck | null): CheckKind {
   if (check === null) return "manual";
-  return linkedChecks.has(check) ? "linked" : "derived";
+  return isLinked(check) ? "linked" : "derived";
 }
 
 const doneWhen: Record<ChecklistCheck, (facts: ChecklistFacts) => boolean> = {
@@ -111,68 +120,56 @@ export function nextOpen<T extends { done: boolean; dueOffsetDays: number | null
     .at(0);
 }
 
-function missingTimes(facts: ChecklistFacts): string {
-  if (!facts.hasGetIn && !facts.hasShowStart) return "Get-in und Show fehlen";
-  return facts.hasGetIn ? "Show fehlt" : "Get-in fehlt";
+function missingTimes(facts: ChecklistFacts): DerivedHint {
+  if (!facts.hasGetIn && !facts.hasShowStart) return "getInAndShowMissing";
+  return facts.hasGetIn ? "showMissing" : "getInMissing";
 }
 
-const derivedHints: Partial<Record<ChecklistCheck, (facts: ChecklistFacts) => string>> = {
-  deal: () => "Konditionen unvollständig",
-  houseContact: () => "Kein Kontakt mit Rolle „Technik“",
-  soundEngineer: () => "Noch niemand eingetragen",
+const derivedHintOf: Partial<Record<ChecklistCheck, (facts: ChecklistFacts) => DerivedHint>> = {
+  deal: () => "dealIncomplete",
+  houseContact: () => "noTechContact",
+  soundEngineer: () => "noSoundEngineer",
   times: missingTimes,
-  setlist: () => "Noch keine Songs",
-  accommodation: () => "Noch nichts ausgewählt",
-  travel: () => "Noch kein Auto ausgewählt",
+  setlist: () => "noSongs",
+  accommodation: () => "noAccommodation",
+  travel: () => "noCar",
 };
 
-export function derivedHint(check: ChecklistCheck, facts: ChecklistFacts): string | null {
-  return derivedHints[check]?.(facts) ?? null;
+export function derivedHint(check: ChecklistCheck, facts: ChecklistFacts): DerivedHint | null {
+  return derivedHintOf[check]?.(facts) ?? null;
 }
 
-const linkedEffects: Partial<Record<ChecklistCheck, string>> = {
-  invoice: "setzt Rechnung auf „Gestellt“",
-  rentPaid: "setzt Rechnung auf „Bezahlt“",
-  gema: "setzt GEMA auf „Gemeldet“",
+const targets: Partial<Record<ChecklistCheck, CheckSection>> = {
+  deal: "deal",
+  houseContact: "contacts",
+  soundEngineer: "tech",
+  times: "timetable",
+  setlist: "setlist",
+  accommodation: "accommodation",
+  travel: "travel",
 };
 
-export function linkedEffect(check: ChecklistCheck): string | null {
-  return linkedEffects[check] ?? null;
-}
-
-export type CheckTarget = { section: string; title: string };
-
-const targets: Partial<Record<ChecklistCheck, CheckTarget>> = {
-  deal: { section: "deal", title: "Deal" },
-  houseContact: { section: "contacts", title: "Kontakte" },
-  soundEngineer: { section: "tech", title: "Technik" },
-  times: { section: "timetable", title: "Zeitplan" },
-  setlist: { section: "setlist", title: "Setlist" },
-  accommodation: { section: "accommodation", title: "Übernachtung" },
-  travel: { section: "travel", title: "Fahrt" },
-};
-
-export function checkTarget(check: ChecklistCheck): CheckTarget | null {
+export function checkTarget(check: ChecklistCheck): CheckSection | null {
   return targets[check] ?? null;
 }
 
 export type RowDetails = {
-  note: string | null;
-  link: { text: string; section: string } | null;
+  doneBy: string | null;
+  effect: LinkedCheck | null;
+  link: CheckLink | null;
 };
 
-function derivedLink(check: ChecklistCheck, facts: ChecklistFacts): RowDetails["link"] {
+function derivedLink(check: ChecklistCheck, facts: ChecklistFacts): CheckLink | null {
   const hint = derivedHint(check, facts);
-  const target = checkTarget(check);
-  if (hint === null || target === null) return null;
-  return { text: `${hint} · ${target.title}`, section: target.section };
+  const section = checkTarget(check);
+  if (hint === null || section === null) return null;
+  return { hint, section };
 }
 
+const noDetails: RowDetails = { doneBy: null, effect: null, link: null };
+
 export function rowDetails(item: ResolvedChecklistItem, facts: ChecklistFacts): RowDetails {
-  if (item.check === null) {
-    const note = item.done && item.doneBy !== null ? `erledigt von ${item.doneBy}` : null;
-    return { note, link: null };
-  }
-  if (item.kind === "linked") return { note: linkedEffect(item.check), link: null };
-  return { note: null, link: item.done ? null : derivedLink(item.check, facts) };
+  if (item.check === null) return { ...noDetails, doneBy: item.done ? item.doneBy : null };
+  if (isLinked(item.check)) return { ...noDetails, effect: item.check };
+  return { ...noDetails, link: item.done ? null : derivedLink(item.check, facts) };
 }

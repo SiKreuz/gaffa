@@ -10,20 +10,28 @@
     Settings,
     Trash2,
   } from "@lucide/svelte";
+  import { useIntlayer } from "svelte-intlayer";
 
   import ConfirmButton from "#lib/components/ConfirmButton.svelte";
   import Field from "#lib/components/Field.svelte";
   import SectionCard from "#lib/components/SectionCard.svelte";
   import SectionForm from "#lib/components/SectionForm.svelte";
   import Select from "#lib/components/Select.svelte";
-  import { formatNumber } from "#lib/format.js";
   import { sectionErrors } from "#lib/forms.js";
-  import { fuelTypes } from "#lib/labels.js";
+  import { useFormat } from "#lib/i18n/context.js";
+  import { fuelTypes, keys } from "#lib/labels.js";
   import type { SoundEngineer } from "#lib/tech/soundEngineer.types.js";
   import type { Car } from "#lib/travel/car.types.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
   let { data, form } = $props();
+
+  const content = useIntlayer("SettingsPage");
+  const format = useFormat();
+
+  const fuelOptions = $derived(
+    Object.fromEntries(keys(fuelTypes).map((key) => [key, $content.fuelType[key]])),
+  );
 
   const errorsFor = (name: string) => sectionErrors(form, name);
   let adding = $state(false);
@@ -31,41 +39,41 @@
 </script>
 
 <svelte:head>
-  <title>Einstellungen · GigOrga</title>
+  <title>{$content.pageTitle}</title>
 </svelte:head>
 
 {#snippet carFields(car: Car | undefined, errors: Record<string, string>, prefix: string)}
   <div class="grid gap-3 sm:grid-cols-[1fr_7rem_9rem_6rem]">
-    <Field id="{prefix}-name" label="Name" error={errors.name}>
+    <Field id="{prefix}-name" label={$content.name} error={errors.name}>
       <input
         id="{prefix}-name"
         name="name"
         class="input"
         value={car?.name ?? ""}
-        placeholder="z. B. Bandbus"
+        placeholder={$content.carPlaceholder}
         required
       />
     </Field>
-    <Field id="{prefix}-fuel" label="Kraftstoff">
-      <Select id="{prefix}-fuel" name="fuel" options={fuelTypes} value={car?.fuel ?? "diesel"} />
+    <Field id="{prefix}-fuel" label={$content.fuel}>
+      <Select id="{prefix}-fuel" name="fuel" options={fuelOptions} value={car?.fuel ?? "diesel"} />
     </Field>
-    <Field id="{prefix}-consumption" label="Verbrauch (l/100 km)" error={errors.consumption}>
+    <Field id="{prefix}-consumption" label={$content.consumption} error={errors.consumption}>
       <input
         id="{prefix}-consumption"
         name="consumption"
         class="input"
         inputmode="decimal"
-        value={formatNumber(car?.consumption ?? null)}
+        value={format.number(car?.consumption ?? null)}
         required
       />
     </Field>
-    <Field id="{prefix}-seats" label="Sitze" error={errors.seats}>
+    <Field id="{prefix}-seats" label={$content.seats} error={errors.seats}>
       <input
         id="{prefix}-seats"
         name="seats"
         class="input"
         inputmode="numeric"
-        value={formatNumber(car?.seats ?? null)}
+        value={format.number(car?.seats ?? null)}
       />
     </Field>
   </div>
@@ -77,10 +85,10 @@
   prefix: string,
 )}
   <div class="grid gap-3 sm:grid-cols-3">
-    <Field id="{prefix}-name" label="Name" error={errors.name}>
+    <Field id="{prefix}-name" label={$content.name} error={errors.name}>
       <input id="{prefix}-name" name="name" class="input" value={engineer?.name ?? ""} required />
     </Field>
-    <Field id="{prefix}-phone" label="Telefon">
+    <Field id="{prefix}-phone" label={$content.phone}>
       <input
         id="{prefix}-phone"
         name="phone"
@@ -89,7 +97,7 @@
         value={engineer?.phone ?? ""}
       />
     </Field>
-    <Field id="{prefix}-email" label="E-Mail">
+    <Field id="{prefix}-email" label={$content.email}>
       <input
         id="{prefix}-email"
         name="email"
@@ -102,45 +110,49 @@
 {/snippet}
 
 <div class="mx-auto flex max-w-3xl flex-col gap-6">
-  <h1 class="text-2xl font-semibold tracking-tight">Einstellungen</h1>
+  <h1 class="text-2xl font-semibold tracking-tight">{$content.title}</h1>
 
   <SectionCard
     id="band"
-    title="Band"
+    title={$content.band}
     icon={Settings}
-    description="Standardwerte – pro Gig anpassbar."
+    description={$content.bandDescription}
   >
     <SectionForm action="?/settings">
-      <Field
-        id="homeAddress"
-        label="Startadresse (Proberaum)"
-        hint="Von hier aus wird die Route zur Venue berechnet."
-      >
+      <Field id="homeAddress" label={$content.homeAddress} hint={$content.homeAddressHint}>
         <input
           id="homeAddress"
           name="homeAddress"
           class="input"
           value={data.settings.homeAddress}
-          placeholder="Straße, PLZ Ort"
+          placeholder={$content.homeAddressPlaceholder}
         />
       </Field>
       <div class="grid gap-4 sm:grid-cols-2">
-        <Field id="dieselPrice" label="Diesel (€/l)" error={errorsFor("settings").dieselPrice}>
+        <Field
+          id="dieselPrice"
+          label={$content.dieselPrice}
+          error={errorsFor("settings").dieselPrice}
+        >
           <input
             id="dieselPrice"
             name="dieselPrice"
             class="input"
             inputmode="decimal"
-            value={formatNumber(data.settings.dieselPrice)}
+            value={format.number(data.settings.dieselPrice)}
           />
         </Field>
-        <Field id="petrolPrice" label="Benzin (€/l)" error={errorsFor("settings").petrolPrice}>
+        <Field
+          id="petrolPrice"
+          label={$content.petrolPrice}
+          error={errorsFor("settings").petrolPrice}
+        >
           <input
             id="petrolPrice"
             name="petrolPrice"
             class="input"
             inputmode="decimal"
-            value={formatNumber(data.settings.petrolPrice)}
+            value={format.number(data.settings.petrolPrice)}
           />
         </Field>
       </div>
@@ -150,12 +162,12 @@
   {#if allowed("edit")}
     <SectionCard
       id="checklist"
-      title="Checkliste"
+      title={$content.checklist}
       icon={ListChecks}
-      description="Aufgaben, die jeder neue Gig bekommt."
+      description={$content.checklistDescription}
     >
       <a href={resolve("/settings/checklist")} class="btn self-start btn-ghost px-3">
-        Vorlage bearbeiten
+        {$content.editTemplate}
         <ChevronRight class="size-4" />
       </a>
     </SectionCard>
@@ -163,9 +175,9 @@
 
   <SectionCard
     id="cars"
-    title="Autos"
+    title={$content.cars}
     icon={CarIcon}
-    description="Pro Gig wählst du aus, welche Autos fahren."
+    description={$content.carsDescription}
   >
     <div class="flex flex-col gap-4">
       {#each data.cars as car (car.id)}
@@ -176,8 +188,8 @@
             {#snippet extra()}
               <div class="mr-auto">
                 <ConfirmButton
-                  message="Auto „{car.name}“ löschen?"
-                  label="Löschen"
+                  message={$content.deleteCar({ name: car.name })}
+                  label={$content.delete}
                   formaction="?/deleteCar"
                 >
                   <Trash2 class="size-4" />
@@ -187,7 +199,7 @@
           </SectionForm>
         </div>
       {:else}
-        {#if !adding}<p class="text-sm text-muted">Noch keine Autos angelegt.</p>{/if}
+        {#if !adding}<p class="text-sm text-muted">{$content.noCars}</p>{/if}
       {/each}
 
       {#if allowed("edit")}
@@ -205,15 +217,15 @@
             {@render carFields(undefined, errorsFor("new"), "new")}
             <div class="flex justify-end gap-2">
               <button type="button" class="btn btn-ghost" onclick={() => (adding = false)}
-                >Abbrechen</button
+                >{$content.cancel}</button
               >
-              <button type="submit" class="btn btn-primary">Auto anlegen</button>
+              <button type="submit" class="btn btn-primary">{$content.createCar}</button>
             </div>
           </form>
         {:else}
           <div>
             <button type="button" class="btn btn-ghost" onclick={() => (adding = true)}
-              ><Plus class="size-4" /> Auto hinzufügen</button
+              ><Plus class="size-4" /> {$content.addCar}</button
             >
           </div>
         {/if}
@@ -223,9 +235,9 @@
 
   <SectionCard
     id="sound-engineers"
-    title="Tontechniker"
+    title={$content.soundEngineers}
     icon={Headphones}
-    description="Pro Gig wählst du aus, wer mischt."
+    description={$content.soundEngineersDescription}
   >
     <div class="flex flex-col gap-4">
       {#each data.soundEngineers as engineer (engineer.id)}
@@ -236,8 +248,8 @@
             {#snippet extra()}
               <div class="mr-auto">
                 <ConfirmButton
-                  message="Tontechniker „{engineer.name}“ entfernen? Vergangene Gigs behalten den Namen."
-                  label="Entfernen"
+                  message={$content.removeSoundEngineer({ name: engineer.name })}
+                  label={$content.remove}
                   formaction="?/archiveSoundEngineer"
                 >
                   <Trash2 class="size-4" />
@@ -248,7 +260,7 @@
         </div>
       {:else}
         {#if !addingEngineer}<p class="text-sm text-muted">
-            Noch keine Tontechniker angelegt.
+            {$content.noSoundEngineers}
           </p>{/if}
       {/each}
 
@@ -267,15 +279,15 @@
             {@render engineerFields(undefined, errorsFor("newEngineer"), "newEngineer")}
             <div class="flex justify-end gap-2">
               <button type="button" class="btn btn-ghost" onclick={() => (addingEngineer = false)}
-                >Abbrechen</button
+                >{$content.cancel}</button
               >
-              <button type="submit" class="btn btn-primary">Tontechniker anlegen</button>
+              <button type="submit" class="btn btn-primary">{$content.createSoundEngineer}</button>
             </div>
           </form>
         {:else}
           <div>
             <button type="button" class="btn btn-ghost" onclick={() => (addingEngineer = true)}
-              ><Plus class="size-4" /> Tontechniker hinzufügen</button
+              ><Plus class="size-4" /> {$content.addSoundEngineer}</button
             >
           </div>
         {/if}

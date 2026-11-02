@@ -1,4 +1,8 @@
+import { getIntlayer } from "intlayer";
+
 import { daysUntil } from "#lib/format.js";
+import { intlLocale } from "#lib/i18n/locale.js";
+import type { Locale } from "#lib/i18n/locale.js";
 import { checklistPhases, keys } from "#lib/labels.js";
 import type { ChecklistPhase, DueUnit, QuickDue } from "#lib/labels.js";
 
@@ -87,13 +91,21 @@ export function urgency(due: string | null, today: string): Urgency | null {
   return days <= soonDays ? "soon" : "later";
 }
 
-export function dueLabel(due: string, today: string): string {
+function dayAndMonth(isoDate: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
+    timeZone: "UTC",
+    day: "2-digit",
+    month: "2-digit",
+  }).format(new Date(`${isoDate}T00:00:00Z`));
+}
+
+export function dueLabel(due: string, today: string, locale: Locale = "de"): string {
+  const texts = getIntlayer("checklist", locale).due;
   const days = daysUntil(due, today);
-  if (days === -1) return "seit gestern";
-  if (days < 0) return `seit ${-days} Tagen`;
-  if (days === 0) return "heute";
-  if (days === 1) return "morgen";
-  if (days <= countdownDays) return `in ${days} Tagen`;
-  const [, month, day] = due.split("-");
-  return `bis ${day}.${month}.`;
+  if (days === -1) return texts.yesterday;
+  if (days < 0) return texts.daysAgo({ days: -days });
+  if (days === 0) return texts.today;
+  if (days === 1) return texts.tomorrow;
+  if (days <= countdownDays) return texts.inDays({ days });
+  return texts.until({ date: dayAndMonth(due, locale) });
 }
