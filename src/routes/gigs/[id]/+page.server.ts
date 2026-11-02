@@ -1,5 +1,5 @@
 import { resolve } from "$app/paths";
-import { error, redirect } from "@sveltejs/kit";
+import { redirect } from "@sveltejs/kit";
 
 import {
   applyChecklistTemplate,
@@ -11,6 +11,7 @@ import { deleteGig, getGig } from "#lib/gig/server/gig.service.js";
 import { linkContactAction, unlinkContactAction } from "#lib/gig/server/gigContactActions.js";
 import { rsvpAction } from "#lib/gig/server/rsvpAction.js";
 import { getDb } from "#lib/server/context.js";
+import { notFound } from "#lib/server/forms.js";
 import { getSettings } from "#lib/settings/server/settings.service.js";
 import { getSetlist, listSongs } from "#lib/song/server/song.service.js";
 import { listSoundEngineers } from "#lib/tech/server/soundEngineer.service.js";
@@ -26,7 +27,7 @@ import { sectionActions } from "./sections.server";
 export const load: PageServerLoad = async ({ params, locals }) => {
   const db = getDb();
   const gig = await getGig(db, params.id);
-  if (gig === undefined) error(404, "Gig nicht gefunden");
+  if (gig === undefined) notFound("gig");
   const [
     venues,
     contacts,
@@ -70,7 +71,7 @@ export const actions: Actions = {
   rsvp: rsvpAction,
   toggleChecklistItem: toggleChecklistItemAction,
   applyChecklistTemplate: async ({ params }) => {
-    if (!(await applyChecklistTemplate(getDb(), params.id))) error(404, "Gig nicht gefunden");
+    if (!(await applyChecklistTemplate(getDb(), params.id))) notFound("gig");
     return { section: "checklist", success: true as const };
   },
   linkContact: linkContactAction,

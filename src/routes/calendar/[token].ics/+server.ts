@@ -1,10 +1,10 @@
 import { resolve } from "$app/paths";
-import { error } from "@sveltejs/kit";
 
 import { toICalendar } from "#lib/gig/ical.js";
 import { listCalendarGigs } from "#lib/gig/server/gigCalendar.service.js";
 import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
+import { notFound } from "#lib/server/forms.js";
 import { findCalendarUser } from "#lib/user/server/user.service.js";
 
 import type { RequestHandler } from "./$types";
@@ -12,7 +12,7 @@ import type { RequestHandler } from "./$types";
 export const GET: RequestHandler = async ({ params, url }) => {
   const db = getDb();
   const user = await findCalendarUser(db, params.token);
-  if (!user) error(404, "Kalender nicht gefunden");
+  if (!user) notFound("calendar");
   const here = new URL(url.pathname, config.origin);
   const feed = toICalendar(await listCalendarGigs(db, user.id), {
     now: new Date(),

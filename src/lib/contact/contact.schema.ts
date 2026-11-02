@@ -7,7 +7,7 @@ export const roles = jsonList(text(100)).transform((list) => [
 ]);
 
 export const contactInputSchema = z.object({
-  name: required("Bitte einen Namen angeben"),
+  name: required("nameRequired"),
   phone: text(100),
   email: text(200),
   notes: text(5000),

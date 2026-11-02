@@ -1,7 +1,16 @@
 import { z } from "zod";
 
 import { roles } from "#lib/contact/contact.schema.js";
-import { isoDate, jsonList, oneOf, optionalId, required, text, time } from "#lib/forms.js";
+import {
+  isoDate,
+  jsonList,
+  oneOf,
+  optionalId,
+  required,
+  text,
+  time,
+  validationMessage,
+} from "#lib/forms.js";
 import { gigStatuses, gigTypes, keys, timetableKinds } from "#lib/labels.js";
 import type { GigStatus } from "#lib/labels.js";
 
@@ -13,13 +22,13 @@ export const newGigInputSchema = z
     venueName: text(200),
   })
   .refine((gig) => gig.title !== "" || gig.venueName !== "", {
-    message: "Bitte Venue oder Namen angeben",
+    message: validationMessage("venueOrName"),
     path: ["venueName"],
     when: ({ issues }) => issues.length === 0,
   });
 
 export const gigBasicsInputSchema = z.object({
-  title: required("Bitte einen Namen angeben"),
+  title: required("nameRequired"),
   date: isoDate,
   status: oneOf(gigStatuses),
   type: oneOf(gigTypes),
@@ -43,7 +52,7 @@ export type TimetableEntryInput = z.output<typeof timetableEntryInputSchema>;
 export const timetableInputSchema = z.object({ entries: jsonList(timetableEntryInputSchema) });
 
 const supportActInputSchema = z.object({
-  name: required("Name fehlt"),
+  name: required("nameMissing"),
   link: text(500),
   contact: text(500),
   stageTime: time,
@@ -55,7 +64,7 @@ export type SupportActInput = z.output<typeof supportActInputSchema>;
 export const lineupInputSchema = z.object({ acts: jsonList(supportActInputSchema) });
 
 export const linkContactInputSchema = z.object({
-  contactId: required("Bitte einen Kontakt wählen"),
+  contactId: required("contactRequired"),
   roles,
 });
 

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { jsonList, number, required } from "#lib/forms.js";
 
 export const tourInputSchema = z.object({
-  name: required("Bitte einen Namen angeben"),
+  name: required("nameRequired"),
 });
 
 export type TourInput = z.output<typeof tourInputSchema>;

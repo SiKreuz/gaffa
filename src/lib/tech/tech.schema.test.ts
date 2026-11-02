@@ -38,6 +38,6 @@ describe("techInputSchema", () => {
       formData({ backline: '[{"name":"","provider":"venue","note":""}]' }),
     );
 
-    expect(result).toMatchObject({ success: false, errors: { backline: "Bezeichnung fehlt" } });
+    expect(result).toMatchObject({ success: false, errors: { backline: "labelMissing" } });
   });
 });

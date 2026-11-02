@@ -5,8 +5,9 @@ import {
   listChecklistTemplate,
   updateChecklistTemplate,
 } from "#lib/checklist/server/checklist.service.js";
-import { invalid, parseForm } from "#lib/forms.js";
+import { parseForm } from "#lib/forms.js";
 import { getDb } from "#lib/server/context.js";
+import { invalid } from "#lib/server/forms.js";
 
 import type { Actions, PageServerLoad } from "./$types";
 

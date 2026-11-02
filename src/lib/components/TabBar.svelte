@@ -2,27 +2,30 @@
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import { Building2, CalendarDays, Menu, Music, Route } from "@lucide/svelte";
+  import { useIntlayer } from "svelte-intlayer";
 
   import { isActive } from "#lib/navigation.js";
 
   let { overdue = 0 }: { overdue?: number } = $props();
 
   const tabs = [
-    { href: resolve("/"), label: "Gigs", icon: CalendarDays, match: ["/", "/gigs"], gigs: true },
-    { href: resolve("/tours"), label: "Touren", icon: Route, match: ["/tours"] },
-    { href: resolve("/songs"), label: "Songs", icon: Music, match: ["/songs"] },
-    { href: resolve("/venues"), label: "Venues", icon: Building2, match: ["/venues"] },
+    { href: resolve("/"), label: "gigs", icon: CalendarDays, match: ["/", "/gigs"], gigs: true },
+    { href: resolve("/tours"), label: "tours", icon: Route, match: ["/tours"] },
+    { href: resolve("/songs"), label: "songs", icon: Music, match: ["/songs"] },
+    { href: resolve("/venues"), label: "venues", icon: Building2, match: ["/venues"] },
     {
       href: resolve("/more"),
-      label: "Mehr",
+      label: "more",
       icon: Menu,
       match: ["/more", "/settings", "/users"],
     },
-  ];
+  ] as const;
+
+  const content = useIntlayer("TabBar");
 </script>
 
 <nav
-  aria-label="Hauptnavigation"
+  aria-label={$content.mainNavigation}
   class="grid grid-cols-5 border-t border-border bg-surface/90 px-1 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md"
 >
   {#each tabs as tab (tab.href)}
@@ -50,8 +53,8 @@
           >
         {/if}
       </span>
-      {tab.label}{#if "gigs" in tab && overdue > 0}<span class="sr-only"
-          >, {overdue} überfällig</span
+      {$content[tab.label]}{#if "gigs" in tab && overdue > 0}<span class="sr-only"
+          >, {overdue} {$content.overdue}</span
         >{/if}
     </a>
   {/each}

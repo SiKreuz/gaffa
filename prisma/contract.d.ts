@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-sqlite/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'eb3a06e0394e64839efd93e720f0a9cff444572dc2184cb9b1d2bacd72b401b2'>;
+  StorageHashBase<'7bc26af0723e003ba6166f0646a650bf34feff703a0b89600093f78ca8d404a0'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -258,6 +258,7 @@ type FieldTypeOverrides = {
         };
       };
       readonly User: {
+        readonly locale: { readonly output: 'de' | 'en'; readonly input: 'de' | 'en' };
         readonly role: {
           readonly output: 'admin' | 'editor' | 'viewer';
           readonly input: 'admin' | 'editor' | 'viewer';
@@ -397,6 +398,7 @@ type ColumnTypeOverrides = {
       };
     };
     readonly users: {
+      readonly locale: { readonly output: 'de' | 'en'; readonly input: 'de' | 'en' };
       readonly role: {
         readonly output: 'admin' | 'editor' | 'viewer';
         readonly input: 'admin' | 'editor' | 'viewer';
@@ -673,6 +675,7 @@ export namespace Models {
     email: FieldOutputTypes['__unbound__']['User']['email'];
     id: FieldOutputTypes['__unbound__']['User']['id'];
     lastLoginAt: FieldOutputTypes['__unbound__']['User']['lastLoginAt'];
+    locale: FieldOutputTypes['__unbound__']['User']['locale'];
     name: FieldOutputTypes['__unbound__']['User']['name'];
     role: FieldOutputTypes['__unbound__']['User']['role'];
     subject: FieldOutputTypes['__unbound__']['User']['subject'];
@@ -2379,6 +2382,12 @@ type ContractBase = Omit<
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
                 };
+                readonly locale: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly name: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -2578,6 +2587,7 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['open', 'invoiced', 'paid'];
             };
+            readonly Locale: { readonly kind: 'valueSet'; readonly values: readonly ['de', 'en'] };
             readonly Role: {
               readonly kind: 'valueSet';
               readonly values: readonly ['admin', 'editor', 'viewer'];
@@ -4064,6 +4074,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
               };
+              readonly locale: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly name: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -4122,6 +4136,7 @@ type ContractBase = Omit<
                 readonly email: { readonly column: 'email' };
                 readonly id: { readonly column: 'id' };
                 readonly lastLoginAt: { readonly column: 'last_login_at' };
+                readonly locale: { readonly column: 'locale' };
                 readonly name: { readonly column: 'name' };
                 readonly role: { readonly column: 'role' };
                 readonly subject: { readonly column: 'subject' };
@@ -4305,6 +4320,13 @@ type ContractBase = Omit<
               { readonly name: 'paid'; readonly value: 'paid' },
             ];
           };
+          readonly Locale: {
+            readonly codecId: 'sqlite/text@1';
+            readonly members: readonly [
+              { readonly name: 'de'; readonly value: 'de' },
+              { readonly name: 'en'; readonly value: 'en' },
+            ];
+          };
           readonly Role: {
             readonly codecId: 'sqlite/text@1';
             readonly members: readonly [
@@ -4394,6 +4416,10 @@ type ContractBase = Omit<
             { readonly name: 'open'; readonly value: 'open' },
             { readonly name: 'invoiced'; readonly value: 'invoiced' },
             { readonly name: 'paid'; readonly value: 'paid' },
+          ];
+          readonly Locale: readonly [
+            { readonly name: 'de'; readonly value: 'de' },
+            { readonly name: 'en'; readonly value: 'en' },
           ];
           readonly Role: readonly [
             { readonly name: 'admin'; readonly value: 'admin' },

@@ -45,6 +45,6 @@ describe("travelInputSchema", () => {
   test("rejects a fractional duration", () => {
     const result = parseForm(travelInputSchema, formData({ durationMin: "90,5" }));
 
-    expect(result).toMatchObject({ success: false, errors: { durationMin: "Ganze Zahl angeben" } });
+    expect(result).toMatchObject({ success: false, errors: { durationMin: "wholeNumber" } });
   });
 });

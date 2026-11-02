@@ -5,7 +5,9 @@ import {
   formatDuration,
   formatLongDate,
   formatMoney,
+  formatter,
   daysUntil,
+  parseNumber,
   relativeDay,
   timeNow,
   todayIso,
@@ -57,7 +59,7 @@ describe("format", () => {
 
 describe("numbers", () => {
   test("round-trips German decimals", async () => {
-    const { formatNumber, parseNumber } = await import("./format");
+    const { formatNumber } = await import("./format");
     expect(formatNumber(12.5)).toBe("12,5");
     expect(formatNumber(null)).toBe("");
     expect(formatNumber(1925.1999999999998)).toBe("1925,2");
@@ -65,5 +67,50 @@ describe("numbers", () => {
     expect(parseNumber("12,5")).toBe(12.5);
     expect(parseNumber(" ")).toBeNull();
     expect(parseNumber("abc")).toBeNull();
+  });
+});
+
+describe("formatter", () => {
+  const de = formatter("de");
+  const en = formatter("en");
+
+  test.for([
+    ["de", "Fr. 11.12.2026", "Freitag, 11. Dezember 2026", "Dezember 2026"],
+    ["en", "Fri, 12/11/2026", "Friday, December 11, 2026", "December 2026"],
+  ] as const)("writes dates in %s", ([locale, date, longDate, month]) => {
+    const format = formatter(locale);
+
+    expect([
+      format.date("2026-12-11"),
+      format.longDate("2026-12-11"),
+      format.month("2026-12-11"),
+    ]).toStrictEqual([date, longDate, month]);
+  });
+
+  test("writes money and input numbers per locale", () => {
+    expect(de.money(1234.5)).toBe("1.234,5\u00A0€");
+    expect(en.money(1234.5)).toBe("€1,234.5");
+    expect(en.money(null)).toBe("–");
+    expect(de.number(12.5)).toBe("12,5");
+    expect(en.number(12.5)).toBe("12.5");
+    expect(en.number(1925.1999999999998)).toBe("1925.2");
+  });
+
+  test.for([
+    ["2026-10-17", "Heute", "Today"],
+    ["2026-10-18", "Morgen", "Tomorrow"],
+    ["2026-10-16", "Gestern", "Yesterday"],
+    ["2026-10-19", "in 2 Tagen", "in 2 days"],
+    ["2026-10-15", "vor 2 Tagen", "2 days ago"],
+  ] as const)("describes %s relative to 2026-10-17", ([isoDate, german, english]) => {
+    expect([
+      de.relativeDay(isoDate, "2026-10-17"),
+      en.relativeDay(isoDate, "2026-10-17"),
+    ]).toStrictEqual([german, english]);
+  });
+
+  test("reads back what it writes in either locale", () => {
+    expect(parseNumber(en.number(12.5))).toBe(12.5);
+    expect(parseNumber(de.number(12.5))).toBe(12.5);
   });
 });

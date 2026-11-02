@@ -7,5 +7,5 @@
     "noFallthroughCasesInSwitch": true,
     "types": ["$app/types", "bun"]
   },
-  "include": ["src", ".storybook/**/*.ts", "vite.config.ts"]
+  "include": ["src", ".intlayer/types/**/*.ts", ".storybook/**/*.ts", "vite.config.ts"]
 }

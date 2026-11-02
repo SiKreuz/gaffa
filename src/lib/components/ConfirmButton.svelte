@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import { useIntlayer } from "svelte-intlayer";
 
   let {
     message,
@@ -14,6 +15,8 @@
   function closeOnBackdrop(event: MouseEvent) {
     if (event.target === dialog) dialog.close();
   }
+
+  const content = useIntlayer("ConfirmButton");
 </script>
 
 <button
@@ -38,7 +41,9 @@
   <div class="flex flex-col gap-5 p-5">
     <p id={messageId} class="text-base font-medium">{message}</p>
     <div class="flex justify-end gap-2">
-      <button type="button" class="btn btn-ghost" onclick={() => dialog.close()}>Abbrechen</button>
+      <button type="button" class="btn btn-ghost" onclick={() => dialog.close()}
+        >{$content.cancel}</button
+      >
       <button type="submit" class="btn btn-danger" {formaction} onclick={() => dialog.close()}>
         {label}
       </button>

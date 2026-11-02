@@ -1,10 +1,11 @@
 import { resolve } from "$app/paths";
 import { fail, redirect } from "@sveltejs/kit";
 
-import { invalid, parseForm } from "#lib/forms.js";
+import { parseForm } from "#lib/forms.js";
 import { newGigInputSchema } from "#lib/gig/gig.schema.js";
 import { createGig } from "#lib/gig/server/gig.service.js";
 import { getDb } from "#lib/server/context.js";
+import { invalid } from "#lib/server/forms.js";
 import { findOrCreateVenue, listVenues } from "#lib/venue/server/venue.service.js";
 
 import type { Actions, PageServerLoad } from "./$types";

@@ -11,8 +11,9 @@
     SlidersHorizontal,
     UserCog,
   } from "@lucide/svelte";
+  import { useIntlayer } from "svelte-intlayer";
 
-  import { roles } from "#lib/labels.js";
+  import LanguageToggle from "#lib/i18n/components/LanguageToggle.svelte";
   import { initials, isActive } from "#lib/navigation.js";
   import { allowed } from "#lib/user/access.svelte.js";
   import type { AuthUser } from "#lib/user/user.types.js";
@@ -21,32 +22,36 @@
 
   let { user, overdue = 0 }: { user: AuthUser; overdue?: number } = $props();
 
-  const main = [
-    { href: resolve("/"), label: "Gigs", icon: CalendarDays, match: ["/", "/gigs"], gigs: true },
-    { href: resolve("/tours"), label: "Touren", icon: Route, match: ["/tours"], gigs: false },
-    { href: resolve("/songs"), label: "Songs", icon: Music, match: ["/songs"], gigs: false },
-    { href: resolve("/venues"), label: "Venues", icon: Building2, match: ["/venues"], gigs: false },
+  type NavLink = {
+    href: string;
+    label: "gigs" | "tours" | "songs" | "venues" | "settings" | "users";
+    icon: typeof CalendarDays;
+    match: string[];
+    gigs?: boolean;
+  };
+
+  const main: NavLink[] = [
+    { href: resolve("/"), label: "gigs", icon: CalendarDays, match: ["/", "/gigs"], gigs: true },
+    { href: resolve("/tours"), label: "tours", icon: Route, match: ["/tours"], gigs: false },
+    { href: resolve("/songs"), label: "songs", icon: Music, match: ["/songs"], gigs: false },
+    { href: resolve("/venues"), label: "venues", icon: Building2, match: ["/venues"], gigs: false },
   ];
-  const settings = [
+  const settings: NavLink[] = [
     {
       href: resolve("/settings"),
-      label: "Einstellungen",
+      label: "settings",
       icon: SlidersHorizontal,
       match: ["/settings"],
     },
   ];
-  const admin = [{ href: resolve("/users"), label: "Benutzer", icon: UserCog, match: ["/users"] }];
+  const admin: NavLink[] = [
+    { href: resolve("/users"), label: "users", icon: UserCog, match: ["/users"] },
+  ];
+
+  const content = useIntlayer("Sidebar");
 </script>
 
-{#snippet links(
-  items: {
-    href: string;
-    label: string;
-    icon: typeof CalendarDays;
-    match: string[];
-    gigs?: boolean;
-  }[],
-)}
+{#snippet links(items: NavLink[])}
   <ul class="flex flex-col gap-0.5">
     {#each items as item (item.href)}
       {@const Icon = item.icon}
@@ -63,13 +68,13 @@
           ]}
         >
           <Icon class="size-4.5" aria-hidden="true" />
-          {item.label}
+          {$content[item.label]}
           {#if item.gigs && overdue > 0}
             <span
               class="ml-auto min-w-5 rounded-full bg-danger px-1.5 text-center text-xs font-semibold text-surface tabular-nums"
               aria-hidden="true">{overdue}</span
             >
-            <span class="sr-only">, {overdue} überfällig</span>
+            <span class="sr-only">, {overdue} {$content.overdue}</span>
           {/if}
         </a>
       </li>
@@ -83,7 +88,7 @@
     myband
   </a>
 
-  <nav aria-label="Hauptnavigation" class="flex flex-1 flex-col gap-6">
+  <nav aria-label={$content.mainNavigation} class="flex flex-1 flex-col gap-6">
     {@render links(main)}
     <div class="mt-auto">
       {@render links(allowed("manageUsers") ? [...settings, ...admin] : settings)}
@@ -91,7 +96,10 @@
   </nav>
 
   <div class="flex flex-col gap-3 border-t border-side-line pt-3">
-    <ThemeToggle compact tone="side" />
+    <div class="grid grid-cols-[1fr_auto] gap-2">
+      <ThemeToggle compact tone="side" />
+      <LanguageToggle compact tone="side" />
+    </div>
     <div class="flex items-center gap-3 px-1">
       <span
         class="flex size-9 shrink-0 items-center justify-center rounded-full bg-side-active text-xs font-bold"
@@ -99,14 +107,14 @@
       >
       <span class="flex min-w-0 flex-1 flex-col">
         <span class="truncate text-sm font-semibold">{user.name || user.email}</span>
-        <span class="text-xs text-side-muted">{roles[user.role]}</span>
+        <span class="text-xs text-side-muted">{$content.role[user.role]}</span>
       </span>
       <form method="POST" action="{resolve('/login')}?/logout">
         <button
           type="submit"
           class="inline-flex size-9 cursor-pointer items-center justify-center rounded-lg text-side-muted transition-colors hover:bg-side-active hover:text-side-text"
-          aria-label="Abmelden"
-          title="Abmelden"
+          aria-label={$content.signOut}
+          title={$content.signOut}
         >
           <LogOut class="size-4" aria-hidden="true" />
         </button>

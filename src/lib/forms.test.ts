@@ -7,11 +7,9 @@ import {
   checkbox,
   failure,
   integer,
-  invalid,
   jsonList,
   number,
   parseForm,
-  postedId,
   sectionErrors,
   text,
   time,
@@ -47,9 +45,9 @@ describe("parseForm", () => {
     expect(result).toMatchObject({
       success: false,
       errors: {
-        price: "Keine gültige Zahl",
-        count: "Ganze Zahl angeben",
-        start: "Ungültige Uhrzeit",
+        price: "invalidNumber",
+        count: "wholeNumber",
+        start: "invalidTime",
       },
       values,
     });
@@ -58,27 +56,11 @@ describe("parseForm", () => {
   test("rejects negative numbers", () => {
     const result = parseForm(sampleSchema, formData({ price: "-1" }));
 
-    expect(result).toMatchObject({ success: false, errors: { price: "Darf nicht negativ sein" } });
+    expect(result).toMatchObject({ success: false, errors: { price: "notNegative" } });
   });
 });
 
 describe("form failures", () => {
-  test("keeps the field errors and posted values of an invalid form under its section", () => {
-    const parsed = { errors: { price: "Keine gültige Zahl" }, values: { price: "abc" } };
-
-    const result = invalid(parsed, "deal");
-
-    expect(result).toStrictEqual({ section: "deal", ...parsed });
-  });
-
-  test("leaves out the section when a page has a single form", () => {
-    const parsed = { errors: { name: "Bitte einen Namen angeben" }, values: { name: "" } };
-
-    const result = invalid(parsed);
-
-    expect(result).toStrictEqual(parsed);
-  });
-
   test("puts a message that belongs to no field under _", () => {
     const message = "Es konnte keine Route berechnet werden.";
 
@@ -88,31 +70,8 @@ describe("form failures", () => {
   });
 });
 
-describe("postedId", () => {
-  const id = "0199f3a4-5b6c-7d8e-9f01-23456789abcd";
-
-  test("returns the posted id", () => {
-    const result = postedId(formData({ id }));
-
-    expect(result).toBe(id);
-  });
-
-  test("reads the id from another field", () => {
-    const result = postedId(formData({ contactId: id }), "contactId");
-
-    expect(result).toBe(id);
-  });
-
-  test.for<Record<string, string>>([{}, { id: "" }, { id: "not-an-id" }])(
-    "answers %o with a 400",
-    (values) => {
-      expect(() => postedId(formData(values))).toThrow(expect.objectContaining({ status: 400 }));
-    },
-  );
-});
-
 describe("sectionErrors", () => {
-  const errors = { price: "Keine gültige Zahl" };
+  const errors = { price: "invalidNumber" };
 
   test.for([
     { form: { section: "deal", errors, values: {} }, section: "deal", expected: errors },

@@ -2,7 +2,7 @@
 
 Gig planner for the band. Each gig holds everything around it: venue, contacts, timetable (with fixed times such as get-in), support acts, tech/backline, deal & tickets with a live income estimate, travel cost (route via Nominatim + OSRM, also across tours of several gigs), hospitality and accommodation. Band members log in through Pocket ID (OIDC, deployed separately); Pocket ID decides who may use the app at all.
 
-Only visible text is German (hardcoded strings, labels in `src/lib/labels.ts`). Everything else is English: code, identifiers, routes, query params, element ids, enum and database values, and commits.
+The UI speaks German (default) and English through Intlayer dictionaries (`*.content.ts`, `de` + `en`); no visible text is hard-coded. Everything else is English: code, identifiers, routes, query params, element ids, enum and database values, and commits.
 
 This file holds what applies everywhere. Area rules live in `.claude/rules/` (injected by path) and the detail in `.claude/skills/`. A PreToolUse hook blocks editing a file until the skills whose `paths` cover it are loaded.
 
@@ -13,6 +13,7 @@ This file holds what applies everywhere. Area rules live in `.claude/rules/` (in
 | TypeScript, Zod, naming, comments                         | `typescript`                                                      |
 | Unit and service tests                                    | `testing`                                                         |
 | Stories (component tests)                                 | `writing-stories`                                                 |
+| Visible text, dictionaries, formatting per locale         | `intlayer-i18n`                                                   |
 | Contract, migrations, Prisma upgrades                     | `prisma-migrations` (+ `prisma-8` for the API)                    |
 | Building a feature end to end                             | `feature-workflow`                                                |
 | Restructuring without behaviour change                    | `refactor`                                                        |
@@ -64,8 +65,8 @@ There are no `package.json` scripts; tasks live in `vite.config.ts` under `run.t
 - Data flows one way: form action → Zod input schema → service → mapper → Zod-validated DTO → `load` → component props. Prisma rows never leave `server/`.
 - Import from `src/lib` via the `#lib/*` subpath import with an explicit extension (`#lib/format.js`).
 - Mutations use SvelteKit form actions with `use:enhance`. `+server.ts` is only for `/healthz`, `/auth/callback` and the iCal feed `/calendar/[token].ics`.
-- Action failures are `fail(400, { section?, errors, values })`, built with `invalid()`/`failure()` from `#lib/forms.js`; a message for no field goes into `errors._`. On the gig page the section id, the action name and `section` are the same English word.
-- Not found is a 404: lookups return `undefined`, updates by id return `false`, and the route calls `error(404, "… nicht gefunden")`. Deletes, archives and unlinks are idempotent and never 404. Ids posted in form data are parsed with `postedId()`.
+- Action failures are `fail(400, { section?, errors, values })`, built with `invalid()` from `#lib/server/forms.js` and `failure()` from `#lib/forms.js`; a message for no field goes into `errors._`. Schemas and services return message ids that these helpers translate. On the gig page the section id, the action name and `section` are the same English word.
+- Not found is a 404: lookups return `undefined`, updates by id return `false`, and the route calls `notFound("<subject>")` from `#lib/server/forms.js`. Deletes, archives and unlinks are idempotent and never 404. Ids posted in form data are parsed with `postedId()`.
 - Redirects and internal links go through `resolve()` from `$app/paths`; external links use `OutboundLink`.
 - Environment variables are declared in `src/env.ts` (`defineEnvVars`) and read through `$app/env/private` in `src/lib/server/config.ts`.
 - Auth: `hooks.server.ts` validates the session cookie and sets `locals.user`. Every route except `/login`, `/auth/callback`, `/healthz` and the iCal feed `/calendar/[token].ics` (secret per-user token, `isPublicPath()` in `src/lib/user/permissions.ts`) requires a session. Sessions live in SQLite and store only the SHA-256 hash of the token. The OIDC flow (`openid-client`) is wrapped in `src/lib/server/oidc.ts`. Pocket ID is hosted separately and is not part of this repo, not even for development.
@@ -74,7 +75,7 @@ There are no `package.json` scripts; tasks live in `vite.config.ts` under `run.t
 
 ## Domain rules
 
-- Money is stored as euros (`Float`). Number inputs accept a German decimal comma.
+- Money is stored as euros (`Float`). Number inputs accept a decimal comma or point in both languages.
 - List sections (timetable, setlist, support acts, backline, presale links) post as one JSON hidden field and are replaced wholesale by the service.
 - Travel cost: per selected car with its own consumption and fuel type (diesel or petrol); people and both fuel prices fall back to the settings when a gig leaves them empty.
 - Tours group gigs, ordered by date. A gig without a tour is a round trip from home. On a tour each gig arrives from the previous stop (the first from home) and only the last stop adds the drive home (`returnKm`).

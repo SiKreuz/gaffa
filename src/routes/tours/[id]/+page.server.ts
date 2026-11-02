@@ -1,9 +1,10 @@
 import { resolve } from "$app/paths";
-import { error, fail, redirect } from "@sveltejs/kit";
+import { fail, redirect } from "@sveltejs/kit";
 
-import { failure, invalid, parseForm } from "#lib/forms.js";
+import { failure, parseForm } from "#lib/forms.js";
 import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
+import { invalid, notFound, message } from "#lib/server/forms.js";
 import { getSettings } from "#lib/settings/server/settings.service.js";
 import {
   deleteTour,
@@ -20,7 +21,7 @@ import type { Actions, PageServerLoad } from "./$types";
 export const load: PageServerLoad = async ({ params }) => {
   const db = getDb();
   const tour = await getTour(db, params.id);
-  if (tour === undefined) error(404, "Tour nicht gefunden");
+  if (tour === undefined) notFound("tour");
   return { tour, cars: await listCars(db), settings: await getSettings(db) };
 };
 
@@ -28,21 +29,23 @@ export const actions: Actions = {
   update: async ({ params, request }) => {
     const result = parseForm(tourInputSchema, await request.formData());
     if (!result.success) return fail(400, invalid(result, "update"));
-    if (!(await updateTour(getDb(), params.id, result.data))) error(404, "Tour nicht gefunden");
+    if (!(await updateTour(getDb(), params.id, result.data))) notFound("tour");
     return { section: "update", success: true as const };
   },
   travel: async ({ params, request }) => {
     const result = parseForm(tourTravelInputSchema, await request.formData());
     if (!result.success) return fail(400, invalid(result, "travel"));
     if (!(await updateTourTravel(getDb(), params.id, result.data))) {
-      error(404, "Tour nicht gefunden");
+      notFound("tour");
     }
     return { section: "travel", success: true as const };
   },
   route: async ({ params }) => {
     const result = await routeTour(getDb(), { ...config, fetch }, params.id);
-    if (result === undefined) error(404, "Tour nicht gefunden");
-    if (!result.ok) return fail(400, failure(result.message, "route"));
+    if (result === undefined) notFound("tour");
+    if (!result.ok) {
+      return fail(400, failure(`${result.stop}: ${message(result.message)}`, "route"));
+    }
     return { section: "route", success: true as const };
   },
   delete: async ({ params }) => {

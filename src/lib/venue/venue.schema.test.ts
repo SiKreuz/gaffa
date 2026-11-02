@@ -39,7 +39,7 @@ describe("venueInputSchema", () => {
   test("requires a name", () => {
     const result = parseForm(venueInputSchema, formData({ name: "  " }));
 
-    expect(result).toMatchObject({ success: false, errors: { name: "Bitte einen Namen angeben" } });
+    expect(result).toMatchObject({ success: false, errors: { name: "nameRequired" } });
   });
 
   test("rejects a fractional capacity", () => {
@@ -48,6 +48,6 @@ describe("venueInputSchema", () => {
       formData({ name: faker.company.name(), capacity: "12,5" }),
     );
 
-    expect(result).toMatchObject({ success: false, errors: { capacity: "Ganze Zahl angeben" } });
+    expect(result).toMatchObject({ success: false, errors: { capacity: "wholeNumber" } });
   });
 });

@@ -94,6 +94,12 @@ enum RsvpAnswer {
   no  = "no"
 }
 
+enum Locale {
+  @@type("sqlite/text@1")
+  de = "de"
+  en = "en"
+}
+
 enum Role {
   @@type("sqlite/text@1")
   admin  = "admin"
@@ -374,6 +380,7 @@ model User {
   createdAt   DateTime  @default(now()) @map("created_at")
   lastLoginAt DateTime  @default(now()) @map("last_login_at")
   calendarToken String? @unique @map("calendar_token")
+  locale      Locale?
   sessions    Session[]
   checklistItemsDone ChecklistItem[]
   rsvps       GigRsvp[]

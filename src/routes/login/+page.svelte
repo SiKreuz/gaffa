@@ -2,6 +2,8 @@
   import { page } from "$app/state";
   import { AudioLines, KeyRound } from "@lucide/svelte";
 
+  import LanguageToggle from "#lib/i18n/components/LanguageToggle.svelte";
+
   let { data } = $props();
 
   const action = $derived(`?/login${page.url.search.replace("?", "&")}`);
@@ -10,6 +12,10 @@
 <svelte:head>
   <title>Anmelden · GigOrga</title>
 </svelte:head>
+
+<div class="flex justify-end">
+  <LanguageToggle compact />
+</div>
 
 <div class="mx-auto flex max-w-sm flex-col items-center py-16 text-center">
   <span

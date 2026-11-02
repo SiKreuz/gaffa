@@ -2,6 +2,7 @@
   import { enhance } from "$app/forms";
   import { LoaderCircle } from "@lucide/svelte";
   import type { Snippet } from "svelte";
+  import { useIntlayer } from "svelte-intlayer";
 
   import { allowed } from "#lib/user/access.svelte.js";
 
@@ -9,7 +10,7 @@
     action,
     children,
     extra,
-    label = "Speichern",
+    label,
     onsaved,
     oncancel,
   }: {
@@ -23,6 +24,8 @@
 
   let state = $state<"idle" | "saving" | "saved" | "error">("idle");
   let timer: ReturnType<typeof setTimeout> | undefined;
+
+  const content = useIntlayer("SectionForm");
 </script>
 
 <form
@@ -46,21 +49,21 @@
   {#if allowed("edit")}
     <div class="flex flex-wrap items-center justify-end gap-3 border-t border-border pt-4">
       {#if state === "saved" && !onsaved}
-        <span class="text-sm text-success">Gespeichert</span>
+        <span class="text-sm text-success">{$content.saved}</span>
       {:else if state === "error"}
-        <span class="text-sm text-danger">Bitte Eingaben prüfen</span>
+        <span class="text-sm text-danger">{$content.checkInput}</span>
       {/if}
       {#if extra}
         {@render extra()}
       {/if}
       {#if oncancel}
-        <button type="button" class="btn btn-ghost" onclick={oncancel}>Abbrechen</button>
+        <button type="button" class="btn btn-ghost" onclick={oncancel}>{$content.cancel}</button>
       {/if}
       <button type="submit" class="btn btn-primary" disabled={state === "saving"}>
         {#if state === "saving"}
           <LoaderCircle class="size-4 animate-spin" />
         {/if}
-        {label}
+        {label ?? $content.save}
       </button>
     </div>
   {/if}

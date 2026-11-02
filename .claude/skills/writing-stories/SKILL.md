@@ -70,7 +70,7 @@ Every story is a test. `@storybook/addon-vitest` runs it in Chromium as part of 
 ## play functions
 
 - Get `canvas`, `canvasElement`, `userEvent` and `args` from the context; get `expect`, `fn` and `spyOn` from `storybook/test`.
-- Query the way a user sees the page: `getByRole` with the German accessible name (`{ name: "Speichern" }`), `getByLabelText`, `getByText`. Assert what the user perceives (`toBeVisible`, `toHaveValue`, `toBeDisabled`, `aria-pressed`, `aria-current`), never CSS classes.
+- Query the way a user sees the page: `getByRole` with the accessible name from the component's dictionary (`const de = getIntlayer("Foo", "de")`, then `{ name: de.save }`), `getByLabelText`, `getByText`. Stories render German by default; add an English story with `globals={{ locale: "en" }}` (the `intlayer-i18n` skill). Assert what the user perceives (`toBeVisible`, `toHaveValue`, `toBeDisabled`, `aria-pressed`, `aria-current`), never CSS classes.
 - `findBy…` for anything that appears after a submit. No fixed sleeps.
 - List sections post one JSON hidden field: check it with `posted(canvasElement, "entries")` from `#lib/testing/dom.js`.
 - Number inputs: type a German decimal comma (`"1250,5"`) and assert the live result as the user sees it, e.g. `/^1\.250,5\s€$/` (`Intl` uses a non-breaking space). Parsing itself is unit-tested in the domain schema tests (`deal.schema.test.ts`, `travel.schema.test.ts`, …).

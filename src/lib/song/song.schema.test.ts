@@ -26,7 +26,7 @@ describe("songInputSchema", () => {
 
     expect(result).toMatchObject({
       success: false,
-      errors: { duration: "Dauer als m:ss angeben" },
+      errors: { duration: "durationFormat" },
     });
   });
 });

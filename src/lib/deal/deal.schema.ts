@@ -1,16 +1,18 @@
 import { z } from "zod";
 
-import { checkbox, integer, jsonList, number, oneOf, text } from "#lib/forms.js";
+import { checkbox, integer, jsonList, number, oneOf, text, validationMessage } from "#lib/forms.js";
 import { dealTypes, invoiceStatuses } from "#lib/labels.js";
 
-const percent = number.pipe(z.number().max(100, "Höchstens 100 %").nullable());
+const percent = number.pipe(
+  z.number().max(100, validationMessage("atMostHundredPercent")).nullable(),
+);
 
 const presaleLinkInputSchema = z.object({
   label: text(100),
   url: z
     .string()
     .trim()
-    .pipe(z.url({ error: "Ungültiger Link" })),
+    .pipe(z.url({ error: validationMessage("invalidLink") })),
 });
 
 export const dealInputSchema = z.object({

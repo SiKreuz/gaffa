@@ -297,6 +297,19 @@
               }
             ]
           },
+          "Locale": {
+            "codecId": "sqlite/text@1",
+            "members": [
+              {
+                "name": "de",
+                "value": "de"
+              },
+              {
+                "name": "en",
+                "value": "en"
+              }
+            ]
+          },
           "Role": {
             "codecId": "sqlite/text@1",
             "members": [
@@ -2690,6 +2703,19 @@
                   "kind": "scalar"
                 }
               },
+              "locale": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "Locale",
+                  "namespaceId": "__unbound__",
+                  "plane": "domain"
+                }
+              },
               "name": {
                 "nullable": false,
                 "type": {
@@ -2784,6 +2810,9 @@
                 },
                 "lastLoginAt": {
                   "column": "last_login_at"
+                },
+                "locale": {
+                  "column": "locale"
                 },
                 "name": {
                   "column": "name"
@@ -4846,6 +4875,17 @@
                   },
                   "nullable": false
                 },
+                "locale": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "Locale",
+                    "namespaceId": "__unbound__",
+                    "plane": "storage"
+                  }
+                },
                 "name": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -5079,6 +5119,13 @@
                 "paid"
               ]
             },
+            "Locale": {
+              "kind": "valueSet",
+              "values": [
+                "de",
+                "en"
+              ]
+            },
             "Role": {
               "kind": "valueSet",
               "values": [
@@ -5115,7 +5162,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "eb3a06e0394e64839efd93e720f0a9cff444572dc2184cb9b1d2bacd72b401b2"
+    "storageHash": "7bc26af0723e003ba6166f0646a650bf34feff703a0b89600093f78ca8d404a0"
   },
   "capabilities": {
     "sql": {

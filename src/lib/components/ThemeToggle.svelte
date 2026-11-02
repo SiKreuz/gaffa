@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Monitor, Moon, Sun } from "@lucide/svelte";
+  import { useIntlayer } from "svelte-intlayer";
 
   type Mode = "system" | "light" | "dark";
 
@@ -7,9 +8,9 @@
     $props();
 
   const modes = [
-    { mode: "system", label: "System", Icon: Monitor },
-    { mode: "light", label: "Hell", Icon: Sun },
-    { mode: "dark", label: "Dunkel", Icon: Moon },
+    { mode: "system", Icon: Monitor },
+    { mode: "light", Icon: Sun },
+    { mode: "dark", Icon: Moon },
   ] as const;
 
   let current = $state<Mode>("system");
@@ -39,21 +40,23 @@
       }
     } catch {}
   }
+
+  const content = useIntlayer("ThemeToggle");
 </script>
 
 <div
   role="group"
-  aria-label="Darstellung"
+  aria-label={$content.label}
   class={[
     "grid grid-cols-3 gap-0.5 rounded-lg p-0.5",
     tone === "side" ? "bg-side-track" : "bg-surface-2",
   ]}
 >
-  {#each modes as { mode, label, Icon } (mode)}
+  {#each modes as { mode, Icon } (mode)}
     <button
       type="button"
       aria-pressed={current === mode}
-      title={compact ? label : undefined}
+      title={compact ? $content[mode] : undefined}
       onclick={() => pick(mode)}
       class={[
         "inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-md px-2 text-xs font-medium transition-colors",
@@ -67,7 +70,7 @@
       ]}
     >
       <Icon class="size-4" aria-hidden="true" />
-      <span class={compact ? "sr-only" : ""}>{label}</span>
+      <span class={compact ? "sr-only" : ""}>{$content[mode]}</span>
     </button>
   {/each}
 </div>

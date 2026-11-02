@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Check, Pencil } from "@lucide/svelte";
   import type { Component, Snippet } from "svelte";
+  import { useIntlayer } from "svelte-intlayer";
 
   import { allowed } from "#lib/user/access.svelte.js";
 
@@ -35,6 +36,8 @@
     saved = true;
     setTimeout(() => (saved = false), 2500);
   }
+
+  const content = useIntlayer("Section");
 </script>
 
 <section {id} class="scroll-mt-24 card">
@@ -57,8 +60,8 @@
       <button
         type="button"
         class="btn-icon"
-        aria-label="{title} bearbeiten"
-        title="Bearbeiten"
+        aria-label={$content.editTitle({ title })}
+        title={$content.edit}
         onclick={() => (editing = true)}
       >
         <Pencil class="size-4" aria-hidden="true" />

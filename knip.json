@@ -1,6 +1,8 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": [
+    "intlayer.config.ts",
+    "src/**/*.content.ts",
     ".claude/hooks/*.ts",
     "prisma/migrations/app/*/migration.ts",
     "prisma.config.ts",

@@ -4,7 +4,7 @@ import { oneOf, required } from "#lib/forms.js";
 import { roles } from "#lib/labels.js";
 
 export const userChangeInputSchema = z.object({
-  id: required("Benutzer fehlt"),
+  id: required("userMissing"),
   role: oneOf(roles).optional(),
   active: z
     .enum(["0", "1"])

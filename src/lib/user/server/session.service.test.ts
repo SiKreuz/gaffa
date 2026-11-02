@@ -14,7 +14,7 @@ describe("sessions", () => {
     const auth = await validateSession(db, token);
 
     expect(auth).toStrictEqual({
-      user: { id: user.id, email: user.email, name: user.name, role: "viewer" },
+      user: { id: user.id, email: user.email, name: user.name, role: "viewer", locale: null },
       session: { id, expiresAt },
     });
   });

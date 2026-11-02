@@ -7,6 +7,7 @@ import type { LayoutServerLoad } from "./$types";
 
 export const load: LayoutServerLoad = async ({ locals }) => ({
   user: locals.user,
+  locale: locals.locale,
   overdueTasks: can(locals.user?.role, "edit")
     ? await countOverdueGigTasks(getDb(), todayIso())
     : 0,

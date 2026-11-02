@@ -66,6 +66,7 @@ describe("users", () => {
       email,
       name,
       role: "viewer",
+      locale: null,
       active: true,
       lastLoginAt: user.lastLoginAt,
     });
@@ -119,6 +120,7 @@ describe("users", () => {
         email: anna.email,
         name: "anna",
         role: "viewer",
+        locale: null,
         active: true,
         lastLoginAt: users[0]?.lastLoginAt,
       },
@@ -127,6 +129,7 @@ describe("users", () => {
         email: zoe.email,
         name: "Zoe",
         role: "viewer",
+        locale: null,
         active: true,
         lastLoginAt: users[1]?.lastLoginAt,
       },

@@ -6,7 +6,7 @@ import { backlineProviders } from "#lib/labels.js";
 export const houseEngineer = "haus";
 
 const backlineItemInputSchema = z.object({
-  name: required("Bezeichnung fehlt"),
+  name: required("labelMissing"),
   provider: oneOf(backlineProviders),
   note: text(500),
 });

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { integer, required, text } from "#lib/forms.js";
 
 export const venueInputSchema = z.object({
-  name: required("Bitte einen Namen angeben"),
+  name: required("nameRequired"),
   address: text(500),
   city: text(200),
   capacity: integer,

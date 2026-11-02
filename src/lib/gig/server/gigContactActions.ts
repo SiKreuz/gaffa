@@ -1,8 +1,9 @@
-import { error, fail } from "@sveltejs/kit";
+import { fail } from "@sveltejs/kit";
 import type { RequestEvent } from "@sveltejs/kit";
 
-import { invalid, parseForm, postedId } from "#lib/forms.js";
+import { parseForm } from "#lib/forms.js";
 import { getDb } from "#lib/server/context.js";
+import { invalid, notFound, postedId } from "#lib/server/forms.js";
 
 import { linkContactInputSchema } from "../gig.schema";
 import { linkContact, unlinkContact } from "./gigContact.service";
@@ -11,7 +12,7 @@ export async function linkContactAction({ params, request }: RequestEvent<{ id: 
   const result = parseForm(linkContactInputSchema, await request.formData());
   if (!result.success) return fail(400, invalid(result, "contacts"));
   if (!(await linkContact(getDb(), params.id, result.data))) {
-    error(404, "Gig oder Kontakt nicht gefunden");
+    notFound("gigOrContact");
   }
   return { section: "contacts", success: true as const };
 }

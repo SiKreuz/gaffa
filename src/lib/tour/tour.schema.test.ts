@@ -16,7 +16,7 @@ describe("tourInputSchema", () => {
   test("requires a name", () => {
     const result = parseForm(tourInputSchema, formData({ name: " " }));
 
-    expect(result).toMatchObject({ success: false, errors: { name: "Bitte einen Namen angeben" } });
+    expect(result).toMatchObject({ success: false, errors: { name: "nameRequired" } });
   });
 });
 

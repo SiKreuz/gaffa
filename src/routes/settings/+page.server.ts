@@ -1,7 +1,8 @@
-import { error, fail } from "@sveltejs/kit";
+import { fail } from "@sveltejs/kit";
 
-import { invalid, parseForm, postedId } from "#lib/forms.js";
+import { parseForm } from "#lib/forms.js";
 import { getDb } from "#lib/server/context.js";
+import { invalid, notFound, postedId } from "#lib/server/forms.js";
 import { getSettings, updateSettings } from "#lib/settings/server/settings.service.js";
 import { settingsInputSchema } from "#lib/settings/settings.schema.js";
 import {
@@ -43,7 +44,7 @@ export const actions: Actions = {
     const id = postedId(formData);
     const result = parseForm(carInputSchema, formData);
     if (!result.success) return fail(400, invalid(result, id));
-    if (!(await updateCar(getDb(), id, result.data))) error(404, "Auto nicht gefunden");
+    if (!(await updateCar(getDb(), id, result.data))) notFound("car");
     return { section: id, success: true as const };
   },
   deleteCar: async ({ request }) => {
@@ -63,7 +64,7 @@ export const actions: Actions = {
     const result = parseForm(soundEngineerInputSchema, formData);
     if (!result.success) return fail(400, invalid(result, id));
     const updated = await updateSoundEngineer(getDb(), id, result.data);
-    if (!updated) error(404, "Tontechniker nicht gefunden");
+    if (!updated) notFound("soundEngineer");
     return { section: id, success: true as const };
   },
   archiveSoundEngineer: async ({ request }) => {

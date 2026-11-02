@@ -1,14 +1,18 @@
 import { z } from "zod";
 
-import { checkbox, jsonList, oneOf, required } from "#lib/forms.js";
+import { checkbox, jsonList, oneOf, required, validationMessage } from "#lib/forms.js";
 import { checklistChecks, checklistQuickDues, dueUnits } from "#lib/labels.js";
 
 import { dueToOffset, hasAmount, quickDueOffsets } from "./checklist";
 import type { Due } from "./checklist";
 
 const dueFields = {
-  label: required("Aufgabe fehlt"),
-  amount: z.number().int("Ganze Zahl angeben").min(0, "Darf nicht negativ sein").nullable(),
+  label: required("taskMissing"),
+  amount: z
+    .number()
+    .int(validationMessage("wholeNumber"))
+    .min(0, validationMessage("notNegative"))
+    .nullable(),
   unit: oneOf(dueUnits),
 };
 
@@ -16,7 +20,7 @@ const amountGiven = ({ amount, unit }: Due) => amount !== null || !hasAmount(uni
 
 const templateItemInputSchema = z
   .object({ ...dueFields, check: oneOf(checklistChecks).nullable() })
-  .refine(amountGiven, "Anzahl fehlt")
+  .refine(amountGiven, validationMessage("countMissing"))
   .transform(({ label, amount, unit, check }) => ({
     label,
     dueOffsetDays: dueToOffset(amount, unit),
@@ -27,14 +31,14 @@ export const checklistTemplateInputSchema = z.object({
   items: jsonList(templateItemInputSchema).refine((items) => {
     const checks = items.flatMap(({ check }) => (check === null ? [] : [check]));
     return new Set(checks).size === checks.length;
-  }, "Jede Prüfung darf nur einmal vorkommen"),
+  }, validationMessage("duplicateCheck")),
 });
 
 export type ChecklistTemplateInput = z.output<typeof checklistTemplateInputSchema>;
 
 const checklistItemEditSchema = z
-  .object({ id: z.uuid("Ungültige Aufgabe"), ...dueFields })
-  .refine(amountGiven, "Anzahl fehlt")
+  .object({ id: z.uuid(validationMessage("invalidTask")), ...dueFields })
+  .refine(amountGiven, validationMessage("countMissing"))
   .transform(({ id, label, amount, unit }) => ({
     id,
     label,
@@ -46,7 +50,7 @@ export const checklistInputSchema = z.object({ items: jsonList(checklistItemEdit
 export type ChecklistInput = z.output<typeof checklistInputSchema>;
 
 export const checklistItemInputSchema = z
-  .object({ label: required("Bitte eine Aufgabe angeben"), due: oneOf(checklistQuickDues) })
+  .object({ label: required("taskRequired"), due: oneOf(checklistQuickDues) })
   .transform(({ label, due }) => ({
     label,
     dueOffsetDays: quickDueOffsets[due],

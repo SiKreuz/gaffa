@@ -3,7 +3,7 @@ import { z } from "zod";
 import { required, text } from "#lib/forms.js";
 
 export const soundEngineerInputSchema = z.object({
-  name: required("Bitte einen Namen angeben", 100),
+  name: required("nameRequired", 100),
   phone: text(100),
   email: text(200),
 });

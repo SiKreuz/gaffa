@@ -1,7 +1,8 @@
-import { error, fail } from "@sveltejs/kit";
+import { fail } from "@sveltejs/kit";
 
-import { invalid, parseForm, postedId } from "#lib/forms.js";
+import { parseForm } from "#lib/forms.js";
 import { getDb } from "#lib/server/context.js";
+import { invalid, notFound, postedId } from "#lib/server/forms.js";
 import { createSong, deleteSong, listSongs, updateSong } from "#lib/song/server/song.service.js";
 import { songInputSchema } from "#lib/song/song.schema.js";
 
@@ -21,7 +22,7 @@ export const actions: Actions = {
     const id = postedId(formData);
     const result = parseForm(songInputSchema, formData);
     if (!result.success) return fail(400, invalid(result, id));
-    if (!(await updateSong(getDb(), id, result.data))) error(404, "Song nicht gefunden");
+    if (!(await updateSong(getDb(), id, result.data))) notFound("song");
     return { section: id, success: true as const };
   },
   delete: async ({ request }) => {

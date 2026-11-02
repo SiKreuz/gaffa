@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { jsonList, required, text } from "#lib/forms.js";
+import { jsonList, required, text, validationMessage } from "#lib/forms.js";
 
 import { parseSongDuration } from "./song";
 
@@ -8,11 +8,11 @@ const songDuration = z
   .string()
   .default("")
   .transform(parseSongDuration)
-  .pipe(z.number({ error: "Dauer als m:ss angeben" }));
+  .pipe(z.number({ error: validationMessage("durationFormat") }));
 
 export const songInputSchema = z
   .object({
-    title: required("Bitte einen Titel angeben"),
+    title: required("titleRequired"),
     duration: songDuration,
     notes: text(2000),
   })
@@ -21,7 +21,7 @@ export const songInputSchema = z
 export type SongInput = z.output<typeof songInputSchema>;
 
 export const setlistInputSchema = z.object({
-  songs: jsonList(z.object({ songId: required("Song fehlt") })),
+  songs: jsonList(z.object({ songId: required("songMissing") })),
 });
 
 export type SetlistInput = z.output<typeof setlistInputSchema>;

@@ -11,3 +11,4 @@ vite.config.*.timestamp-*
 .playwright-mcp
 storybook-static
 debug-storybook.log
+/.intlayer

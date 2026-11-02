@@ -3,6 +3,7 @@
   import { ChevronRight, LogOut, Rss, SlidersHorizontal, UserCog } from "@lucide/svelte";
 
   import ThemeToggle from "#lib/components/ThemeToggle.svelte";
+  import LanguageToggle from "#lib/i18n/components/LanguageToggle.svelte";
   import { roles } from "#lib/labels.js";
   import { initials } from "#lib/navigation.js";
   import { allowed } from "#lib/user/access.svelte.js";
@@ -36,9 +37,10 @@
 
   <section aria-labelledby="appearance" class="flex flex-col gap-2">
     <h2 id="appearance" class="px-1 text-xs font-semibold tracking-wider text-muted uppercase">
-      Darstellung
+      Darstellung & Sprache
     </h2>
     <ThemeToggle />
+    <LanguageToggle />
     <p class="px-1 text-sm text-muted">System folgt der Einstellung des Geräts.</p>
   </section>
 

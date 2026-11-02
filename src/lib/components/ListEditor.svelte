@@ -2,6 +2,7 @@
   import { ArrowDown, ArrowUp, Plus, Trash2 } from "@lucide/svelte";
   import { untrack } from "svelte";
   import type { Snippet } from "svelte";
+  import { useIntlayer } from "svelte-intlayer";
 
   let {
     name,
@@ -31,6 +32,8 @@
     rows[index] = other;
     rows[target] = current;
   }
+
+  const content = useIntlayer("ListEditor");
 </script>
 
 <input type="hidden" {name} value={JSON.stringify(rows)} />
@@ -44,7 +47,7 @@
           type="button"
           class="btn-icon"
           onclick={() => move(index, -1)}
-          aria-label="Nach oben"
+          aria-label={$content.moveUp}
           disabled={index === 0}
         >
           <ArrowUp class="size-4" />
@@ -53,7 +56,7 @@
           type="button"
           class="btn-icon"
           onclick={() => move(index, 1)}
-          aria-label="Nach unten"
+          aria-label={$content.moveDown}
           disabled={index === rows.length - 1}
         >
           <ArrowDown class="size-4" />
@@ -62,7 +65,7 @@
           type="button"
           class="btn-icon hover:text-danger"
           onclick={() => rows.splice(index, 1)}
-          aria-label="Entfernen"
+          aria-label={$content.remove}
         >
           <Trash2 class="size-4" />
         </button>

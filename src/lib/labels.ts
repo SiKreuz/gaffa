@@ -121,6 +121,9 @@ export const checklistPhases = {
 } as const;
 
 export type GigStatus = keyof typeof gigStatuses;
+export type GigType = keyof typeof gigTypes;
+export type InvoiceStatus = keyof typeof invoiceStatuses;
+export type AccommodationType = keyof typeof accommodationTypes;
 export type DealType = keyof typeof dealTypes;
 export type BacklineProvider = keyof typeof backlineProviders;
 export type TimetableKind = keyof typeof timetableKinds;

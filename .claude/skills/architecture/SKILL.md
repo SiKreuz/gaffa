@@ -29,9 +29,12 @@ src/lib/
   components/              domain-free primitives (Field, Select, Section, ListEditor …)
   server/                  db.ts, context.ts, config.ts, oidc.ts, authCookies.ts, testing.ts
   testing/                 browser-safe fixtures and story helpers
-  forms.ts                 Zod field helpers, parseForm, FormFailure helpers, postedId
-  format.ts, labels.ts,    German formatting, display labels, German sorting
-  sort.ts
+  forms.ts                 Zod field helpers, parseForm, failure, sectionErrors
+  server/forms.ts          invalid, message, notFound, postedId, sectionAction (translate per request)
+  format.ts                formatter(locale): dates, money, numbers
+  *.content.ts             common, enums, messages, navigation dictionaries
+  i18n/                    locale resolution, LocaleProvider, LanguageToggle, useFormat
+  labels.ts, sort.ts       enum keys, German sorting
 src/routes/<path>/
   +page.server.ts          load and actions
   <name>.server.ts         route-only server code split out of +page.server.ts
@@ -107,7 +110,7 @@ export function toCar(row: Scalars<Models.Car>): Car {
 - Not found is a value, never a silent no-op and never a thrown error:
   - A lookup that finds nothing returns `undefined`.
   - A write by id (update, link, list replacement) returns `Promise<boolean>`: `true` when the target row existed. The ORM's `update()` resolves to the row or `null`, so `(await tx.orm.Car.where({ id }).update(input)) !== null`. A list replacement checks its parent first (`if (!(await hasGig(tx, gigId))) return false;`).
-  - The route turns `undefined`/`false` into `error(404, "… nicht gefunden")`.
+  - The route turns `undefined`/`false` into `notFound("<subject>")` (`#lib/server/forms.js`).
   - Removals (delete, archive, unlink) are idempotent and return `Promise<void>`: removing what is already gone does nothing, so a double submit lands where the first one did.
 - Sort names with `byName` from `#lib/sort.js` (German collation), never an inline `localeCompare`.
 
@@ -118,20 +121,20 @@ export const actions: Actions = {
   deal: async ({ params, request }) => {
     const result = parseForm(dealInputSchema, await request.formData());
     if (!result.success) return fail(400, invalid(result, "deal"));
-    if (!(await updateDeal(getDb(), params.id, result.data))) error(404, "Gig nicht gefunden");
+    if (!(await updateDeal(getDb(), params.id, result.data))) notFound("gig");
     return { section: "deal", success: true as const };
   },
   route: async ({ params }) => {
     const result = await routeToGig(getDb(), { ...config, fetch }, params.id);
-    if (!result.ok) return fail(400, failure(result.message, "travel"));
+    if (!result.ok) return fail(400, failure(message(result.message), "travel"));
     return { section: "travel", success: true as const };
   },
 };
 ```
 
-- Every failure is `fail(400, FormFailure)`, shaped `{ section?, errors, values }` (`#lib/forms.js`). Build it with `invalid(result, section?)` from a failed `parseForm`, or `failure(message, section?)` for a message that belongs to no field; that message lands in `errors._`.
+- Every failure is `fail(400, FormFailure)`, shaped `{ section?, errors, values }`. Build it with `invalid(result, section?)` (`#lib/server/forms.js`, translates the field errors) from a failed `parseForm`, or `failure(message(id), section?)` for a message that belongs to no field; that message lands in `errors._`.
 - `section` names the form when a page has several. On the gig page it equals the action name and the section's element id (`timetable`, `travel`, `tech`, `accommodation`, …). Success results carry the same `section`. Pages read their errors with `sectionErrors(form, section)`.
-- An id posted in form data (a hidden `id`, `contactId`) is read with `postedId(formData, field?)`, which parses a UUID and answers 400 otherwise. Never fall back to `""`.
+- An id posted in form data (a hidden `id`, `contactId`) is read with `postedId(formData, field?)` (`#lib/server/forms.js`), which parses a UUID and answers 400 otherwise. Never fall back to `""`.
 - List sections post one JSON hidden field, which a `jsonList(...)` field in the input schema parses.
 - Redirects and internal links use `resolve()` from `$app/paths` (`redirect(303, resolve("/gigs/[id]", { id }))`), never a hand-built path. Append a query string to the resolved path: `` `${resolve("/login")}?fehler` ``.
 - Validate query params with a schema too: `z.enum(keys(gigStatuses)).safeParse(url.searchParams.get("status"))`, never `as`.

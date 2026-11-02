@@ -10,6 +10,7 @@ export const buildAuthUser = (role: Role): AuthUser =>
     email: faker.internet.email(),
     name: faker.person.fullName(),
     role,
+    locale: null,
   });
 
 export const asRole = (role: Role) => ({

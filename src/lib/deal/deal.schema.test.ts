@@ -52,7 +52,7 @@ describe("dealInputSchema", () => {
 
     expect(result).toMatchObject({
       success: false,
-      errors: { doorPercent: "Höchstens 100 %", fee: "Keine gültige Zahl" },
+      errors: { doorPercent: "atMostHundredPercent", fee: "invalidNumber" },
     });
   });
 
@@ -66,6 +66,6 @@ describe("dealInputSchema", () => {
       }),
     );
 
-    expect(result).toMatchObject({ success: false, errors: { presaleLinks: "Ungültiger Link" } });
+    expect(result).toMatchObject({ success: false, errors: { presaleLinks: "invalidLink" } });
   });
 });

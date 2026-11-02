@@ -6,6 +6,7 @@ import { calendarMonth } from "#lib/gig/calendar.js";
 import { gigView, statusFilter } from "#lib/gig/gig.schema.js";
 import { listGigs, listGigsWithTasks } from "#lib/gig/server/gigOverview.service.js";
 import { getDb } from "#lib/server/context.js";
+import { message } from "#lib/server/forms.js";
 import { getSettings } from "#lib/settings/server/settings.service.js";
 import { can } from "#lib/user/permissions.js";
 
@@ -20,7 +21,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
     view: gigView(url.searchParams.get("view")),
     month: calendarMonth(url.searchParams.get("month"), today),
   };
-  if (!locals.user) error(401, "Nicht angemeldet");
+  if (!locals.user) error(401, message("notSignedIn"));
   if (!can(locals.user.role, "edit")) {
     return { gigs: await listGigs(db, settings, locals.user.id), due: null, ...view };
   }

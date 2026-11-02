@@ -65,7 +65,7 @@ describe("accommodationInputSchema", () => {
 
     expect(result).toMatchObject({
       success: false,
-      errors: { beds: "Ganze Zahl angeben", checkIn: "Ungültige Uhrzeit" },
+      errors: { beds: "wholeNumber", checkIn: "invalidTime" },
     });
   });
 });

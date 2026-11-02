@@ -72,7 +72,7 @@ describe("routeToGig", () => {
     const withVenue = await insertGig({ venueId: venue.id });
     expect(await routeToGig(db, config, withVenue.id)).toStrictEqual({
       ok: false,
-      message: "Bitte zuerst die Startadresse in den Einstellungen eintragen.",
+      message: "noHome",
     });
   });
 
@@ -83,7 +83,7 @@ describe("routeToGig", () => {
     const { config } = fakeServices({ [settings.homeAddress]: [48.1, 11.5] });
     expect(await routeToGig(db, config, id)).toStrictEqual({
       ok: false,
-      message: "Die Adresse der Venue wurde nicht gefunden.",
+      message: "venueAddressNotFound",
     });
   });
 
@@ -149,7 +149,7 @@ describe("routeToGig", () => {
     const { config } = fakeServices({});
     expect(await routeToGig(db, config, second.id)).toStrictEqual({
       ok: false,
-      message: "Der vorherige Gig der Tour hat keine Venue.",
+      message: "previousGigNoVenue",
     });
   });
 

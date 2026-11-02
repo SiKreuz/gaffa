@@ -1,0 +1,90 @@
+import { t } from "intlayer";
+import type { Dictionary } from "intlayer";
+
+export default {
+  key: "messages",
+  content: {
+    validation: {
+      invalid: t({ de: "Ungültige Eingabe", en: "Invalid input" }),
+      nameRequired: t({ de: "Bitte einen Namen angeben", en: "Please enter a name" }),
+      titleRequired: t({ de: "Bitte einen Titel angeben", en: "Please enter a title" }),
+      taskRequired: t({ de: "Bitte eine Aufgabe angeben", en: "Please enter a task" }),
+      dateRequired: t({ de: "Bitte ein Datum angeben", en: "Please enter a date" }),
+      contactRequired: t({ de: "Bitte einen Kontakt wählen", en: "Please choose a contact" }),
+      venueOrName: t({
+        de: "Bitte Venue oder Namen angeben",
+        en: "Please choose a venue or enter a name",
+      }),
+      consumptionRequired: t({
+        de: "Bitte den Verbrauch angeben",
+        en: "Please enter the consumption",
+      }),
+      nameMissing: t({ de: "Name fehlt", en: "Name missing" }),
+      labelMissing: t({ de: "Bezeichnung fehlt", en: "Label missing" }),
+      songMissing: t({ de: "Song fehlt", en: "Song missing" }),
+      userMissing: t({ de: "Benutzer fehlt", en: "User missing" }),
+      taskMissing: t({ de: "Aufgabe fehlt", en: "Task missing" }),
+      countMissing: t({ de: "Anzahl fehlt", en: "Count missing" }),
+      invalidNumber: t({ de: "Keine gültige Zahl", en: "Not a valid number" }),
+      notNegative: t({ de: "Darf nicht negativ sein", en: "Must not be negative" }),
+      wholeNumber: t({ de: "Ganze Zahl angeben", en: "Enter a whole number" }),
+      atMostHundredPercent: t({ de: "Höchstens 100 %", en: "At most 100 %" }),
+      unrealisticConsumption: t({ de: "Unrealistischer Verbrauch", en: "Unrealistic consumption" }),
+      invalidTime: t({ de: "Ungültige Uhrzeit", en: "Invalid time" }),
+      invalidLink: t({ de: "Ungültiger Link", en: "Invalid link" }),
+      invalidTask: t({ de: "Ungültige Aufgabe", en: "Invalid task" }),
+      durationFormat: t({ de: "Dauer als m:ss angeben", en: "Enter the duration as m:ss" }),
+      duplicateCheck: t({
+        de: "Jede Prüfung darf nur einmal vorkommen",
+        en: "Each check may appear only once",
+      }),
+    },
+    errors: {
+      invalidRequest: t({ de: "Ungültige Anfrage", en: "Invalid request" }),
+      invalidAnswer: t({ de: "Ungültige Antwort", en: "Invalid answer" }),
+      invalidChange: t({ de: "Ungültige Änderung", en: "Invalid change" }),
+      notSignedIn: t({ de: "Nicht angemeldet", en: "Not signed in" }),
+      forbidden: t({ de: "Keine Berechtigung", en: "Not allowed" }),
+      checksItself: t({ de: "Hakt sich automatisch ab", en: "Ticks itself off automatically" }),
+      ownAccount: t({
+        de: "Dein eigenes Konto kannst du hier nicht ändern.",
+        en: "You can't change your own account here.",
+      }),
+      noHome: t({
+        de: "Bitte zuerst die Startadresse in den Einstellungen eintragen.",
+        en: "Please enter the home address in the settings first.",
+      }),
+      homeNotFound: t({
+        de: "Die Startadresse wurde nicht gefunden.",
+        en: "The home address could not be found.",
+      }),
+      previousGigNoVenue: t({
+        de: "Der vorherige Gig der Tour hat keine Venue.",
+        en: "The tour's previous gig has no venue.",
+      }),
+      noVenue: t({ de: "Dem Gig ist keine Venue zugeordnet.", en: "The gig has no venue." }),
+      venueAddressNotFound: t({
+        de: "Die Adresse der Venue wurde nicht gefunden.",
+        en: "The venue's address could not be found.",
+      }),
+      noRoute: t({
+        de: "Es konnte keine Route berechnet werden.",
+        en: "No route could be calculated.",
+      }),
+    },
+    notFound: {
+      gig: t({ de: "Gig nicht gefunden", en: "Gig not found" }),
+      gigOrContact: t({ de: "Gig oder Kontakt nicht gefunden", en: "Gig or contact not found" }),
+      gigOrTask: t({ de: "Gig oder Aufgabe nicht gefunden", en: "Gig or task not found" }),
+      task: t({ de: "Aufgabe nicht gefunden", en: "Task not found" }),
+      tour: t({ de: "Tour nicht gefunden", en: "Tour not found" }),
+      venue: t({ de: "Venue nicht gefunden", en: "Venue not found" }),
+      contact: t({ de: "Kontakt nicht gefunden", en: "Contact not found" }),
+      song: t({ de: "Song nicht gefunden", en: "Song not found" }),
+      car: t({ de: "Auto nicht gefunden", en: "Car not found" }),
+      soundEngineer: t({ de: "Tontechniker nicht gefunden", en: "Sound engineer not found" }),
+      user: t({ de: "Benutzer nicht gefunden", en: "User not found" }),
+      calendar: t({ de: "Kalender nicht gefunden", en: "Calendar not found" }),
+    },
+  },
+} satisfies Dictionary;

@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { localeSchema } from "#lib/i18n/locale.js";
 import { keys, roles } from "#lib/labels.js";
 
 export const authUserSchema = z.object({
@@ -7,6 +8,7 @@ export const authUserSchema = z.object({
   email: z.string(),
   name: z.string(),
   role: z.enum(keys(roles)),
+  locale: localeSchema.nullable(),
 });
 
 export type AuthUser = z.output<typeof authUserSchema>;

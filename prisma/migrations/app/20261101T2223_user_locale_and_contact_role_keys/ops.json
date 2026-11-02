@@ -1,0 +1,96 @@
+[
+  {
+    "id": "column.users.locale",
+    "label": "Add column locale on users",
+    "summary": "Adds column locale on users",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "locale",
+        "table": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"locale\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "users",
+          "locale"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"locale\" on \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"locale\"",
+        "sql": "ALTER TABLE \"users\" ADD COLUMN \"locale\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"locale\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "users",
+          "locale"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"locale\" on \"users\""
+        }
+      },
+      {
+        "description": "verify column \"locale\" on \"users\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('users') WHERE name = 'locale' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "contact-roles-to-keys",
+    "label": "Store known contact roles as keys",
+    "summary": "Default roles equal to a German label become their English key",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "contacts"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Default roles equal to a German label become their English key",
+        "sql": "UPDATE \"contacts\" SET \"roles\" = (SELECT json_group_array(CASE lower(trim(\"value\")) WHEN 'veranstalter' THEN 'organizer' WHEN 'booker' THEN 'booker' WHEN 'ansprechpartner vor ort' THEN 'onSite' WHEN 'technik' THEN 'tech' WHEN 'promoter' THEN 'promoter' ELSE \"value\" END) FROM (SELECT \"value\" FROM json_each(\"contacts\".\"roles\") ORDER BY \"key\")) WHERE json_array_length(\"roles\") > 0"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "gig-contact-roles-to-keys",
+    "label": "Store known gig contact roles as keys",
+    "summary": "Gig contact roles equal to a German label become their English key",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "gig_contacts"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Gig contact roles equal to a German label become their English key",
+        "sql": "UPDATE \"gig_contacts\" SET \"roles\" = (SELECT json_group_array(CASE lower(trim(\"value\")) WHEN 'veranstalter' THEN 'organizer' WHEN 'booker' THEN 'booker' WHEN 'ansprechpartner vor ort' THEN 'onSite' WHEN 'technik' THEN 'tech' WHEN 'promoter' THEN 'promoter' ELSE \"value\" END) FROM (SELECT \"value\" FROM json_each(\"gig_contacts\".\"roles\") ORDER BY \"key\")) WHERE json_array_length(\"roles\") > 0"
+      }
+    ],
+    "postcheck": []
+  }
+]

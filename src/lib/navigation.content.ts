@@ -1,0 +1,18 @@
+import { t } from "intlayer";
+import type { Dictionary } from "intlayer";
+
+export default {
+  key: "navigation",
+  content: {
+    mainNavigation: t({ de: "Hauptnavigation", en: "Main navigation" }),
+    gigs: t({ de: "Gigs", en: "Gigs" }),
+    tours: t({ de: "Touren", en: "Tours" }),
+    songs: t({ de: "Songs", en: "Songs" }),
+    venues: t({ de: "Venues", en: "Venues" }),
+    settings: t({ de: "Einstellungen", en: "Settings" }),
+    users: t({ de: "Benutzer", en: "Users" }),
+    more: t({ de: "Mehr", en: "More" }),
+    signOut: t({ de: "Abmelden", en: "Sign out" }),
+    overdue: t({ de: "überfällig", en: "overdue" }),
+  },
+} satisfies Dictionary;

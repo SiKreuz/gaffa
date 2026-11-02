@@ -1,5 +1,7 @@
+import type { Locale } from "#lib/i18n/locale.js";
 import { newId, newToken, transaction } from "#lib/server/db.js";
 import type { Db, Reader } from "#lib/server/db.js";
+import type { ErrorMessage } from "#lib/server/forms.js";
 import { byName } from "#lib/sort.js";
 
 import type { UserChangeInput } from "../user.schema";
@@ -10,6 +12,7 @@ export type UserClaims = { sub: string; email: string; name: string };
 
 export class UserChangeRefusedError extends Error {
   override name = "UserChangeRefusedError";
+  readonly reason: ErrorMessage = "ownAccount";
 }
 
 const isAdminEmail = (email: string, adminEmail: string) =>
@@ -34,7 +37,7 @@ export function upsertUserFromClaims(db: Db, { sub, email, name }: UserClaims, a
   });
 }
 
-const fields = ["id", "email", "name", "role", "active", "lastLoginAt"] as const;
+const fields = ["id", "email", "name", "role", "locale", "active", "lastLoginAt"] as const;
 
 export async function getUser(db: Reader, id: string): Promise<User | undefined> {
   const user = await db.orm.User.where({ id })
@@ -58,6 +61,10 @@ export async function getCalendarToken(db: Reader, id: string): Promise<string |
   return user?.calendarToken ?? undefined;
 }
 
+export async function setUserLocale(db: Db, id: string, locale: Locale): Promise<void> {
+  await transaction(db, (tx) => tx.orm.User.where({ id }).update({ locale }));
+}
+
 export function rotateCalendarToken(db: Db, id: string): Promise<boolean> {
   return transaction(
     db,
@@ -74,7 +81,7 @@ export async function findCalendarUser(db: Reader, token: string): Promise<User 
 
 function refuseSelf(actorId: string, id: string) {
   if (actorId === id) {
-    throw new UserChangeRefusedError("Dein eigenes Konto kannst du hier nicht ändern.");
+    throw new UserChangeRefusedError("Refused to change the own account");
   }
 }
 

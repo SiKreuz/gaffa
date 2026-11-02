@@ -1,3 +1,4 @@
+import type { Locale } from "#lib/i18n/locale.js";
 import type { Auth } from "#lib/user/user.types.js";
 
 declare global {
@@ -5,9 +6,11 @@ declare global {
     interface Locals {
       user: Auth["user"] | null;
       session: Auth["session"] | null;
+      locale: Locale;
     }
     interface PageData {
       user: Auth["user"] | null;
+      locale: Locale;
     }
   }
 }

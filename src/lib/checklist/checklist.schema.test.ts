@@ -35,7 +35,7 @@ describe("checklistInputSchema", () => {
       items([{ id: "", label: faker.lorem.words(), amount: null, unit: "none" }]),
     );
 
-    expect(result).toMatchObject({ success: false, errors: { items: "Ungültige Aufgabe" } });
+    expect(result).toMatchObject({ success: false, errors: { items: "invalidTask" } });
   });
 });
 
@@ -60,7 +60,7 @@ describe("checklistItemInputSchema", () => {
 
     expect(result).toMatchObject({
       success: false,
-      errors: { label: "Bitte eine Aufgabe angeben" },
+      errors: { label: "taskRequired" },
     });
   });
 });
@@ -111,7 +111,7 @@ describe("checklistTemplateInputSchema", () => {
       items([{ label: " ", amount: null, unit: "none", check: null }]),
     );
 
-    expect(result).toMatchObject({ success: false, errors: { items: "Aufgabe fehlt" } });
+    expect(result).toMatchObject({ success: false, errors: { items: "taskMissing" } });
   });
 
   test("requires an amount for a due date before or after the gig", () => {
@@ -120,7 +120,7 @@ describe("checklistTemplateInputSchema", () => {
       items([{ label: faker.lorem.words(), amount: null, unit: "daysBefore", check: null }]),
     );
 
-    expect(result).toMatchObject({ success: false, errors: { items: "Anzahl fehlt" } });
+    expect(result).toMatchObject({ success: false, errors: { items: "countMissing" } });
   });
 
   test("rejects a check used twice", () => {
@@ -136,7 +136,7 @@ describe("checklistTemplateInputSchema", () => {
 
     expect(result).toMatchObject({
       success: false,
-      errors: { items: "Jede Prüfung darf nur einmal vorkommen" },
+      errors: { items: "duplicateCheck" },
     });
   });
 });

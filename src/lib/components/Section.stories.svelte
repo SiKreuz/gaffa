@@ -1,6 +1,7 @@
 <script module lang="ts">
   import { Clock } from "@lucide/svelte";
   import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
   import { asRole } from "#lib/testing/roles.js";
@@ -8,6 +9,8 @@
   import Section from "./Section.svelte";
 
   const { Story } = defineMeta({ title: "Components/Section" });
+
+  const en = getIntlayer("Section", "en");
 </script>
 
 {#snippet template(args: { action?: string })}
@@ -80,5 +83,18 @@
   {template}
   play={async ({ canvas }) => {
     await expect(canvas.queryByRole("button", { name: "Zeitplan bearbeiten" })).toBeNull();
+  }}
+/>
+
+<Story
+  name="English"
+  globals={{ locale: "en" }}
+  args={{ action: "?/timetable" }}
+  {template}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: "Edit Zeitplan" })).toHaveAttribute(
+      "title",
+      en.edit,
+    );
   }}
 />

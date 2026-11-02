@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { getGig } from "#lib/gig/server/gig.service.js";
 import type { Db } from "#lib/server/db.js";
+import type { ErrorMessage } from "#lib/server/forms.js";
 import { getHome, setHomeLocation } from "#lib/settings/server/settings.service.js";
 import { getTour } from "#lib/tour/server/tour.service.js";
 import { getVenueLocation, setVenueLocation } from "#lib/venue/server/venue.service.js";
@@ -13,7 +14,7 @@ type Point = { lat: number; lon: number };
 export type RoutingConfig = { geocoderUrl: string; routerUrl: string; fetch: typeof fetch };
 export type RouteResult =
   | { ok: true; distanceKm: number; durationMin: number }
-  | { ok: false; message: string };
+  | { ok: false; message: ErrorMessage };
 
 const geocodeResponse = z.array(z.object({ lat: z.string(), lon: z.string() }));
 const routeLeg = z.object({ distance: z.number(), duration: z.number() });
@@ -46,16 +47,16 @@ async function drivingRoute(config: RoutingConfig, from: Point, to: Point) {
   };
 }
 
-async function locateHome(db: Db, config: RoutingConfig): Promise<Point | string> {
+async function locateHome(db: Db, config: RoutingConfig): Promise<Point | ErrorMessage> {
   const settings = await getHome(db);
   if (!settings.homeAddress) {
-    return "Bitte zuerst die Startadresse in den Einstellungen eintragen.";
+    return "noHome";
   }
   if (settings.homeLat !== null && settings.homeLon !== null) {
     return { lat: settings.homeLat, lon: settings.homeLon };
   }
   const home = await geocode(config, settings.homeAddress);
-  if (!home) return "Die Startadresse wurde nicht gefunden.";
+  if (!home) return "homeNotFound";
   await setHomeLocation(db, home.lat, home.lon);
   return home;
 }
@@ -64,11 +65,11 @@ async function locateVenue(
   db: Db,
   config: RoutingConfig,
   venue: VenueLocation,
-): Promise<Point | string> {
+): Promise<Point | ErrorMessage> {
   if (venue.lat !== null && venue.lon !== null) return { lat: venue.lat, lon: venue.lon };
   const query = [venue.address, venue.city].filter(Boolean).join(", ") || venue.name;
   const point = await geocode(config, query);
-  if (!point) return `Die Adresse der Venue ${venue.name} wurde nicht gefunden.`;
+  if (!point) return "venueAddressNotFound";
   await setVenueLocation(db, venue.id, point.lat, point.lon);
   return point;
 }
@@ -77,11 +78,11 @@ async function locateOrigin(db: Db, config: RoutingConfig, fromGigId: string | u
   if (fromGigId === undefined) return locateHome(db, config);
   const previous = await getGig(db, fromGigId);
   const venue = previous?.venue ? await getVenueLocation(db, previous.venue.id) : undefined;
-  if (!venue) return "Der vorherige Gig der Tour hat keine Venue.";
+  if (!venue) return "previousGigNoVenue";
   return locateVenue(db, config, venue);
 }
 
-const noRoute = { ok: false, message: "Es konnte keine Route berechnet werden." } as const;
+const noRoute = { ok: false, message: "noRoute" } as const;
 
 export async function routeToGig(
   db: Db,
@@ -90,15 +91,13 @@ export async function routeToGig(
 ): Promise<RouteResult> {
   const gig = await getGig(db, gigId);
   const venue = gig?.venue ? await getVenueLocation(db, gig.venue.id) : undefined;
-  if (!gig || !venue) return { ok: false, message: "Dem Gig ist keine Venue zugeordnet." };
+  if (!gig || !venue) return { ok: false, message: "noVenue" };
   const leg = gig.tourLeg;
 
   const origin = await locateOrigin(db, config, leg?.from?.id);
   if (typeof origin === "string") return { ok: false, message: origin };
   const target = await locateVenue(db, config, venue);
-  if (typeof target === "string") {
-    return { ok: false, message: "Die Adresse der Venue wurde nicht gefunden." };
-  }
+  if (typeof target === "string") return { ok: false, message: target };
 
   const route = await drivingRoute(config, origin, target);
   if (!route) return noRoute;
@@ -118,13 +117,13 @@ export async function routeTour(
   db: Db,
   config: RoutingConfig,
   tourId: string,
-): Promise<{ ok: true } | { ok: false; message: string } | undefined> {
+): Promise<{ ok: true } | { ok: false; message: ErrorMessage; stop: string } | undefined> {
   const tour = await getTour(db, tourId);
   if (!tour) return;
   for (const stop of tour.stops) {
     // oxlint-disable-next-line no-await-in-loop -- each stop starts at the previous one; geocoder allows 1 req/s
     const result = await routeToGig(db, config, stop.id);
-    if (!result.ok) return { ok: false, message: `${stop.title}: ${result.message}` };
+    if (!result.ok) return { ok: false, message: result.message, stop: stop.title };
   }
   return { ok: true };
 }

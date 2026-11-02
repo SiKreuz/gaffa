@@ -4,6 +4,7 @@ import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import adapter from "@sveltejs/adapter-bun";
 import { sveltekit } from "@sveltejs/kit/vite";
 import tailwindcss from "@tailwindcss/vite";
+import { intlayer } from "vite-intlayer";
 import { defineConfig } from "vite-plus";
 import { playwright } from "vite-plus/test/browser-playwright";
 
@@ -18,10 +19,12 @@ const generated = [
   "!node_modules/$app/types/**",
   "!storybook-static/**",
   "!storybook-static",
+  "!.intlayer/**",
+  "!.intlayer",
 ];
 
 export default defineConfig({
-  plugins: [tailwindcss(), sveltekit({ adapter: adapter() })],
+  plugins: [intlayer(), tailwindcss(), sveltekit({ adapter: adapter() })],
   run: {
     tasks: {
       dev: { command: "bun --bun vp dev", cache: false, dependsOn: ["migrate"] },
@@ -36,7 +39,9 @@ export default defineConfig({
         command: "bun --bun vp test run --project storybook",
         cache: { input: generated },
       },
+      intlayer: { command: "intlayer build", cache: { input: generated } },
       check: {
+        dependsOn: ["intlayer"],
         command:
           "svelte-kit sync && vp check && svelte-check --tsgo --fail-on-warnings --tsconfig ./tsconfig.json && knip --no-progress",
         cache: { input: generated },
@@ -57,6 +62,7 @@ export default defineConfig({
       "build/**",
       ".svelte-kit/**",
       "storybook-static/**",
+      ".intlayer/**",
       ".claude/skills/prisma-8/**",
       "prisma/contract.*",
       "prisma/migrations/**",
@@ -195,6 +201,7 @@ export default defineConfig({
       "build/**",
       ".svelte-kit/**",
       "storybook-static/**",
+      ".intlayer/**",
       ".claude/skills/prisma-8/**",
       "prisma/contract.*",
       "prisma/migrations/**",

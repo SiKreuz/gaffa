@@ -22,7 +22,7 @@ describe("newGigInputSchema", () => {
 
     expect(result).toMatchObject({
       success: false,
-      errors: { venueName: "Bitte Venue oder Namen angeben" },
+      errors: { venueName: "venueOrName" },
     });
   });
 
@@ -31,7 +31,7 @@ describe("newGigInputSchema", () => {
 
     expect(result).toStrictEqual({
       success: false,
-      errors: { date: "Bitte ein Datum angeben" },
+      errors: { date: "dateRequired" },
       values: { date: "", status: "inquiry" },
     });
   });
@@ -83,7 +83,7 @@ describe("gigBasicsInputSchema", () => {
 
     expect(result).toMatchObject({
       success: false,
-      errors: { title: "Bitte einen Namen angeben", date: "Bitte ein Datum angeben" },
+      errors: { title: "nameRequired", date: "dateRequired" },
     });
   });
 });
@@ -106,7 +106,7 @@ describe("linkContactInputSchema", () => {
 
     expect(result).toMatchObject({
       success: false,
-      errors: { contactId: "Bitte einen Kontakt wählen" },
+      errors: { contactId: "contactRequired" },
     });
   });
 });
@@ -155,7 +155,7 @@ describe("lineupInputSchema", () => {
 
     const result = parseForm(lineupInputSchema, formData({ acts: JSON.stringify(acts) }));
 
-    expect(result).toMatchObject({ success: false, errors: { acts: "Name fehlt" } });
+    expect(result).toMatchObject({ success: false, errors: { acts: "nameMissing" } });
   });
 });
 

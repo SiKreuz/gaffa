@@ -26,7 +26,7 @@ describe("carInputSchema", () => {
 
     expect(result).toMatchObject({
       success: false,
-      errors: { consumption: "Bitte den Verbrauch angeben" },
+      errors: { consumption: "consumptionRequired" },
     });
   });
 });

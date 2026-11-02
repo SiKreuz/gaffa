@@ -20,14 +20,14 @@ The must-follow rules are injected from `.claude/rules/typescript.md`; this skil
   - a DTO type from its Zod DTO schema;
   - a row type from the Prisma contract;
   - an enum union from `keyof typeof labels` or the contract (the `architecture` skill has the table).
-- Enum keys are the English DB values (`confirmed`, `petrol`). The German labels for display come from `src/lib/labels.ts`.
+- Enum keys are the English DB values (`confirmed`, `petrol`). Their display labels come from `src/lib/enums.content.ts`.
 - Money is `number` in euros, and so are distances (km) and durations (minutes). Name the unit in the field when it isn't obvious: `durationMin`, `returnKm`.
 
 ## Zod
 
 ```ts
 export const venueInputSchema = z.object({
-  name: required("Bitte einen Namen angeben"),
+  name: required("nameRequired"),
   capacity: integer,
   website: text(500),
 });
@@ -35,14 +35,14 @@ export type VenueInput = z.output<typeof venueInputSchema>;
 ```
 
 - Zod 4 (`import { z } from "zod"`). Build input schemas from the field helpers in `#lib/forms.js` (`text`, `required`, `time`, `checkbox`, `number`, `integer`, `requiredNumber`, `isoDate`, `jsonList`, `oneOf`, `optionalId`). They handle trimming, the German decimal comma and empty strings.
-- Validation messages are German and user-facing.
+- Validation messages are ids from `src/lib/messages.content.ts` (`required("nameRequired")`, `validationMessage("invalidNumber")`); `invalid()` translates them on the server.
 - A checkbox that is always posted with its form uses `checkbox` (missing means `false`). A flag a form may leave out, where missing means "unchanged", is `.optional()` instead.
 - A schema reshapes only what the form needs to look like. Converting to DB columns is the write mapper's job.
 
 ## Naming and files
 
 - Files are camelCase or PascalCase (`unicorn/filename-case`), with role suffixes after a dot: `deal.schema.ts`, `deal.types.ts`, `deal.service.ts`, `deal.mapper.ts`, `deal.test.ts`.
-- Name things for domain meaning in English. German appears only in UI strings, enum values and route segments.
+- Name things for domain meaning in English. Visible text lives only in `*.content.ts` dictionaries.
 - Functions are declarations (`func-style`). Arrow functions are fine for small inline helpers and callbacks.
 - At most 4 parameters and 20 statements per function (lint). Past that, pass a parameter object or extract named steps.
 - No barrel files (`oxc/no-barrel-file`). Inside a domain folder, import siblings relatively (`./car.mapper`, `../car.types`). Across domains and from routes, import the defining module through `#lib/…` with an explicit `.js` extension.

@@ -24,7 +24,7 @@ describe("soundEngineerInputSchema", () => {
 
     expect(result).toMatchObject({
       success: false,
-      errors: { name: "Bitte einen Namen angeben" },
+      errors: { name: "nameRequired" },
     });
   });
 });
