@@ -18,6 +18,7 @@ This file holds what applies everywhere. Area rules live in `.claude/rules/` (in
 | Building a feature end to end                             | `feature-workflow`                                                |
 | Restructuring without behaviour change                    | `refactor`                                                        |
 | Stacked PRs                                               | `gh-stack`                                                        |
+| Architecture decisions (why, options, superseding)        | `adr`                                                             |
 
 ## Stack
 
@@ -57,6 +58,7 @@ There are no `package.json` scripts; tasks live in `vite.config.ts` under `run.t
 - 2-space indentation everywhere (Oxfmt + `.editorconfig`).
 - Run `bunx vp run test` and `bunx vp run check` before every commit; both must pass.
 - Commit per feature in small, logical steps, in a useful order. Never one big commit. Larger work goes out as a stack of PRs (`gh-stack` skill).
+- Significant decisions (hard to reverse, a dependency or tool, cross-domain) get an ADR in `docs/adr/`; rules cite it as `(ADR-NNNN)`. Check the index before changing a rule, and supersede an accepted ADR rather than editing it (ADR-0001).
 - Conventional commit messages: `feat:`, `fix:`, `test:`, `refactor:`, `chore:`, `docs:`, `build:`, `style:`.
 
 ## Architecture in brief

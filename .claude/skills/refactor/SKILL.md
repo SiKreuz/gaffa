@@ -13,7 +13,8 @@ Improve structure without changing behaviour.
 2. **Small steps, green after each.** Without tests you are editing, not refactoring, so add the missing test first.
 3. **Checkpoint each green state** with a commit, or a `gh stack add` layer when stacked.
 4. **One thing at a time.** Never mix a refactor with a feature or a bug fix. Note a bug you find and fix it in its own commit.
-5. **Move with `git mv`**, then edit in a separate step, so the review shows renames.
+5. **Decisions hold.** A refactor never goes against an accepted ADR in `docs/adr/`. If the structure an ADR prescribes is the problem, propose a superseding ADR first (the `adr` skill).
+6. **Move with `git mv`**, then edit in a separate step, so the review shows renames.
 
 ## Smells → fixes
 

@@ -7,6 +7,7 @@ description: "Use when building a new feature or gig section end to end in GigOr
 
 Build only what is asked, in the order below. Each step starts with its test, and each finished step is a small conventional commit (or a `gh stack add` layer when the work is stacked).
 
+0. **Decisions.** Scan `docs/adr/README.md` for decisions that touch the feature and follow them. If the feature needs a new significant decision, write a `proposed` ADR in the same PR (the `adr` skill).
 1. **Contract.** If the data model changes, edit `prisma/contract.prisma`, then emit and plan a migration (the `prisma-migrations` skill).
 2. **Input schema.** Add `<domain>/<domain>.schema.ts` with the form's Zod schema and its `XInput` type. Test the parsing edge cases.
 3. **DTO schema.** Add `<domain>/<domain>.types.ts` with exactly what the UI shows: booleans, enum unions and nested sections.
