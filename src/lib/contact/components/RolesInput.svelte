@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Plus, X } from "@lucide/svelte";
 
-  import { addRole } from "#lib/contact/contact.js";
+  import { addRole, roleLabel } from "#lib/contact/contact.js";
   import { contactRoles } from "#lib/labels.js";
 
   let { roles = $bindable([]) }: { roles?: string[] } = $props();
@@ -27,10 +27,10 @@
 <div class="flex flex-wrap items-center gap-2">
   {#each roles as role, index (index)}
     <span class="chip gap-1"
-      >{role}<button
+      >{roleLabel(role)}<button
         type="button"
         class="hover:text-danger"
-        aria-label="{role} entfernen"
+        aria-label="{roleLabel(role)} entfernen"
         onclick={() => (roles = roles.toSpliced(index, 1))}><X class="size-3" /></button
       ></span
     >
@@ -49,6 +49,6 @@
     >
   </div>
   <datalist id={suggestions}>
-    {#each contactRoles as role (role)}<option value={role}></option>{/each}
+    {#each Object.values(contactRoles) as label (label)}<option value={label}></option>{/each}
   </datalist>
 </div>

@@ -4,6 +4,7 @@
   import { Mail, Phone, Plus } from "@lucide/svelte";
 
   import ContactFields from "#lib/contact/components/ContactFields.svelte";
+  import { roleLabel } from "#lib/contact/contact.js";
   import type { ContactSummary } from "#lib/contact/contact.types.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
@@ -43,7 +44,7 @@
           })}
           class="font-medium hover:text-accent">{contact.name}</a
         >
-        {#each contact.roles as role (role)}<span class="chip">{role}</span>{/each}
+        {#each contact.roles as role (role)}<span class="chip">{roleLabel(role)}</span>{/each}
       </div>
       {#if contact.phone}
         <a href="tel:{contact.phone}" class="btn-icon" aria-label="{contact.name} anrufen"

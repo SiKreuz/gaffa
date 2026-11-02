@@ -9,8 +9,8 @@
   import VenueContactsSection from "./VenueContactsSection.svelte";
 
   const venue = buildVenue({ stage: "6 × 4 m" });
-  const booker = buildGigContact({ roles: ["Booker", "Technik"] });
-  const other = buildGigContact({ contact: buildContact({ roles: ["Veranstalter"] }) });
+  const booker = buildGigContact({ roles: ["booker", "tech"] });
+  const other = buildGigContact({ contact: buildContact({ roles: ["organizer"] }) });
   const contacts = [booker, other].map(({ contact }) => contact);
 
   const { Story } = defineMeta({
@@ -50,7 +50,7 @@
 
     const rolesForm = canvas.getByRole("button", { name: "Rollen speichern" }).closest("form");
     await expect(rolesForm).toHaveAttribute("action", "?/linkContact");
-    await expect(posted(canvasElement, "roles")).toStrictEqual(["Booker"]);
+    await expect(posted(canvasElement, "roles")).toStrictEqual(["booker"]);
   }}
 />
 
@@ -72,7 +72,7 @@
     );
 
     const linkForm = canvas.getByRole("button", { name: "Verknüpfen" }).closest("form");
-    await expect(linkForm).toHaveFormValues({ roles: JSON.stringify(["Veranstalter"]) });
+    await expect(linkForm).toHaveFormValues({ roles: JSON.stringify(["organizer"]) });
   }}
 />
 

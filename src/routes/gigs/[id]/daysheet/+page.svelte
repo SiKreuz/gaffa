@@ -4,6 +4,7 @@
 
   import Fact from "#lib/components/Fact.svelte";
   import OutboundLink from "#lib/components/OutboundLink.svelte";
+  import { roleLabel } from "#lib/contact/contact.js";
   import { formatDuration, formatLongDate, formatMoney } from "#lib/format.js";
   import {
     hasAccommodation,
@@ -153,7 +154,7 @@
               <div>
                 <span class="font-medium">{link.contact.name}</span>
                 {#if link.roles.length > 0}<span class="text-muted">
-                    · {link.roles.join(", ")}</span
+                    · {link.roles.map((role) => roleLabel(role)).join(", ")}</span
                   >{/if}
                 <div class="flex flex-wrap gap-x-4 text-muted">
                   {#if link.contact.phone}

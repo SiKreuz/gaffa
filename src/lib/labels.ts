@@ -70,13 +70,13 @@ export const roles = {
   viewer: "Nur lesen",
 } as const;
 
-export const contactRoles = [
-  "Veranstalter",
-  "Booker",
-  "Ansprechpartner vor Ort",
-  "Technik",
-  "Promoter",
-] as const;
+export const contactRoles = {
+  organizer: "Veranstalter",
+  booker: "Booker",
+  onSite: "Ansprechpartner vor Ort",
+  tech: "Technik",
+  promoter: "Promoter",
+} as const;
 
 export const rsvpAnswers = {
   yes: "Zusage",
@@ -126,6 +126,7 @@ export type BacklineProvider = keyof typeof backlineProviders;
 export type TimetableKind = keyof typeof timetableKinds;
 export type FuelType = keyof typeof fuelTypes;
 export type Role = keyof typeof roles;
+export type ContactRole = keyof typeof contactRoles;
 export type RsvpAnswer = keyof typeof rsvpAnswers;
 export type ChecklistCheck = keyof typeof checklistChecks;
 export type DueUnit = keyof typeof dueUnits;

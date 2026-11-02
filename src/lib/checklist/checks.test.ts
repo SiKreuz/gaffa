@@ -48,7 +48,7 @@ describe("checklistFacts", () => {
         buildTimetableEntry({ kind: "getin", start: "16:00" }),
         buildTimetableEntry({ kind: "show", start: "" }),
       ],
-      contacts: [buildGigContact({ roles: ["Booker", "Technik"] })],
+      contacts: [buildGigContact({ roles: ["booker", "tech"] })],
       tech: buildGigTech({ houseEngineer: true }),
       deal: buildGigDeal({
         dealType: "fixedFee",
@@ -79,13 +79,25 @@ describe("checklistFacts", () => {
 
   test("finds no house contact or sound engineer on a bare gig", () => {
     const gig = buildGigDetail({
-      contacts: [buildGigContact({ roles: ["Booker"] })],
+      contacts: [buildGigContact({ roles: ["booker"] })],
       tech: buildGigTech({ soundEngineer: null, houseEngineer: false }),
     });
 
     const facts = checklistFacts(gig, 0);
 
     expect(facts).toMatchObject({ hasHouseContact: false, hasSoundEngineer: false });
+  });
+
+  test.for([
+    { roles: ["tech"], expected: true },
+    { roles: ["Technik"], expected: true },
+    { roles: ["Haustechnik"], expected: false },
+  ])("decides the house contact from the roles $roles", ({ roles, expected }) => {
+    const gig = buildGigDetail({ contacts: [buildGigContact({ roles })] });
+
+    const facts = checklistFacts(gig, 0);
+
+    expect(facts.hasHouseContact).toBe(expected);
   });
 });
 

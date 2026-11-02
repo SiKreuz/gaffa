@@ -9,7 +9,7 @@
   const { Story } = defineMeta({
     title: "Contact/RolesInput",
     component: RolesInput,
-    args: { roles: ["Booker", "Technik"] },
+    args: { roles: ["booker", "tech"] },
   });
 </script>
 
@@ -18,7 +18,16 @@
   play={async ({ canvas, canvasElement }) => {
     await expect(canvas.getByText("Booker")).toBeVisible();
     await expect(canvas.getByText("Technik")).toBeVisible();
-    await expect(posted(canvasElement, "roles")).toStrictEqual(["Booker", "Technik"]);
+    await expect(posted(canvasElement, "roles")).toStrictEqual(["booker", "tech"]);
+  }}
+/>
+
+<Story
+  name="Custom role"
+  args={{ roles: ["Merch"] }}
+  play={async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByText("Merch")).toBeVisible();
+    await expect(posted(canvasElement, "roles")).toStrictEqual(["Merch"]);
   }}
 />
 
@@ -31,13 +40,40 @@
 />
 
 <Story
+  name="Suggests the role labels"
+  play={async ({ canvasElement }) => {
+    const options = [...canvasElement.querySelectorAll("datalist option")].map((option) =>
+      option.getAttribute("value"),
+    );
+
+    await expect(options).toStrictEqual([
+      "Veranstalter",
+      "Booker",
+      "Ansprechpartner vor Ort",
+      "Technik",
+      "Promoter",
+    ]);
+  }}
+/>
+
+<Story
   name="Adds a role"
   play={async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.type(canvas.getByRole("combobox", { name: "Rolle" }), "Promoter{Enter}");
 
     await expect(canvas.getByText("Promoter")).toBeVisible();
     await expect(canvas.getByRole("combobox", { name: "Rolle" })).toHaveValue("");
-    await expect(posted(canvasElement, "roles")).toStrictEqual(["Booker", "Technik", "Promoter"]);
+    await expect(posted(canvasElement, "roles")).toStrictEqual(["booker", "tech", "promoter"]);
+  }}
+/>
+
+<Story
+  name="Adds a custom role"
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.type(canvas.getByRole("combobox", { name: "Rolle" }), "Merch{Enter}");
+
+    await expect(canvas.getByText("Merch")).toBeVisible();
+    await expect(posted(canvasElement, "roles")).toStrictEqual(["booker", "tech", "Merch"]);
   }}
 />
 
@@ -46,7 +82,7 @@
   play={async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.type(canvas.getByRole("combobox", { name: "Rolle" }), "Promoter");
 
-    await expect(posted(canvasElement, "roles")).toStrictEqual(["Booker", "Technik", "Promoter"]);
+    await expect(posted(canvasElement, "roles")).toStrictEqual(["booker", "tech", "promoter"]);
   }}
 />
 
@@ -56,6 +92,6 @@
     await userEvent.click(canvas.getByRole("button", { name: "Booker entfernen" }));
 
     await expect(canvas.queryByText("Booker")).toBeNull();
-    await expect(posted(canvasElement, "roles")).toStrictEqual(["Technik"]);
+    await expect(posted(canvasElement, "roles")).toStrictEqual(["tech"]);
   }}
 />

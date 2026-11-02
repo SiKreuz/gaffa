@@ -7,6 +7,7 @@
   import OutboundLink from "#lib/components/OutboundLink.svelte";
   import Section from "#lib/components/Section.svelte";
   import RolesInput from "#lib/contact/components/RolesInput.svelte";
+  import { roleLabel } from "#lib/contact/contact.js";
   import type { ContactSummary, GigContact } from "#lib/contact/contact.types.js";
   import type { Venue } from "#lib/venue/venue.types.js";
 
@@ -46,7 +47,7 @@
         })}
         class="font-medium hover:text-accent">{link.contact.name}</a
       >
-      {#each link.roles as role (role)}<span class="chip">{role}</span>{/each}
+      {#each link.roles as role (role)}<span class="chip">{roleLabel(role)}</span>{/each}
     </div>
     <div class="mt-0.5 flex flex-wrap gap-x-4 text-muted">
       {#if link.contact.phone}

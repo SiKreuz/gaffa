@@ -8,7 +8,7 @@
   import VenueContactsCard from "./VenueContactsCard.svelte";
 
   const venueId = "0195f0a4-7b3c-7d2e-9f10-2a3b4c5d6e7f";
-  const booker = buildContact({ venueId, roles: ["Booker", "Technik"] });
+  const booker = buildContact({ venueId, roles: ["booker", "tech"] });
 
   const { Story } = defineMeta({
     title: "Venue/VenueContactsCard",

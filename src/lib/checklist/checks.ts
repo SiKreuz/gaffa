@@ -1,7 +1,8 @@
+import { toRole } from "#lib/contact/contact.js";
 import { dealSpecified } from "#lib/deal/deal.js";
 import { hasAccommodation } from "#lib/gig/daysheet.js";
 import type { GigDetail } from "#lib/gig/gig.types.js";
-import type { ChecklistCheck, DealType } from "#lib/labels.js";
+import type { ChecklistCheck, ContactRole, DealType } from "#lib/labels.js";
 
 import type { ChecklistItem } from "./checklist.types";
 
@@ -28,7 +29,7 @@ export type ChecklistGig = Pick<
   "basics" | "timetable" | "contacts" | "tech" | "deal" | "accommodation" | "travel"
 >;
 
-const houseContactRole = "technik";
+const houseContactRole: ContactRole = "tech";
 
 function hasStart(gig: ChecklistGig, kind: "getin" | "show"): boolean {
   return gig.timetable.some((entry) => entry.kind === kind && entry.start !== "");
@@ -41,7 +42,7 @@ export function checklistFacts(gig: ChecklistGig, songCount: number): ChecklistF
     invoiceStatus: gig.deal.invoiceStatus,
     gemaReported: gig.deal.gemaReported,
     hasHouseContact: gig.contacts.some((link) =>
-      link.roles.some((role) => role.toLowerCase() === houseContactRole),
+      link.roles.some((role) => toRole(role) === houseContactRole),
     ),
     hasSoundEngineer: gig.tech.soundEngineer !== null || gig.tech.houseEngineer,
     hasGetIn: hasStart(gig, "getin"),

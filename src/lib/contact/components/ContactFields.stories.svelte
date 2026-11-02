@@ -7,7 +7,7 @@
 
   import ContactFields from "./ContactFields.svelte";
 
-  const contact = buildContact({ roles: ["Booker", "Technik"] });
+  const contact = buildContact({ roles: ["booker", "tech"] });
 
   const { Story } = defineMeta({ title: "Contact/ContactFields", component: ContactFields });
 </script>
@@ -36,7 +36,7 @@
   name="Invalid"
   args={{
     contact,
-    values: { name: "", roles: JSON.stringify(["Promoter"]) },
+    values: { name: "", roles: JSON.stringify(["promoter"]) },
     errors: { name: "Bitte einen Namen angeben" },
   }}
   play={async ({ canvas }) => {

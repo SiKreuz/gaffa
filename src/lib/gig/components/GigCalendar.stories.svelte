@@ -10,9 +10,25 @@
   import GigCalendar from "./GigCalendar.svelte";
 
   const tour = { id: faker.string.uuid(), name: faker.music.album() };
-  const tourStop = buildGigSummary({ date: "2026-11-14", tour, departure: "12:30" });
-  const cancelled = buildGigSummary({ date: "2026-11-21", status: "cancelled", showTime: "20:00" });
-  const sameDay = buildGigSummary({ date: "2026-11-21", status: "inquiry", venue: null });
+  const titles = faker.helpers.uniqueArray(faker.music.songName, 3);
+  const tourStop = buildGigSummary({
+    title: titles[0],
+    date: "2026-11-14",
+    tour,
+    departure: "12:30",
+  });
+  const cancelled = buildGigSummary({
+    title: titles[1],
+    date: "2026-11-21",
+    status: "cancelled",
+    showTime: "20:00",
+  });
+  const sameDay = buildGigSummary({
+    title: titles[2],
+    date: "2026-11-21",
+    status: "inquiry",
+    venue: null,
+  });
   const gigs = [tourStop, cancelled, sameDay];
 
   const { Story } = defineMeta({
@@ -28,10 +44,12 @@
   play={async ({ canvas }) => {
     await page.viewport(1280, 900);
     await expect(canvas.getByRole("heading", { name: "November 2026" })).toBeVisible();
-    const stop = canvas.getByRole("link", { name: new RegExp(tourStop.title) });
+    const stop = canvas.getByRole("link", { name: (name) => name.includes(tourStop.title) });
     await expect(stop).toHaveAttribute("href", `/gigs/${tourStop.id}`);
     await expect(stop).toHaveTextContent("12:30");
-    await expect(canvas.getByRole("link", { name: new RegExp(sameDay.title) })).toBeVisible();
+    await expect(
+      canvas.getByRole("link", { name: (name) => name.includes(sameDay.title) }),
+    ).toBeVisible();
     await expect(canvas.getByRole("deletion")).toHaveTextContent(cancelled.title);
   }}
 />
@@ -83,7 +101,7 @@
     await expect(day).toHaveAttribute("aria-pressed", "true");
     const list = canvas.getByRole("region", { name: "Samstag, 14. November 2026" });
     await expect(
-      within(list).getByRole("link", { name: new RegExp(tourStop.title) }),
+      within(list).getByRole("link", { name: (name) => name.includes(tourStop.title) }),
     ).toBeVisible();
     await expect(within(list).getByText(/Abfahrt 12:30/)).toBeVisible();
     await page.viewport(1280, 900);
