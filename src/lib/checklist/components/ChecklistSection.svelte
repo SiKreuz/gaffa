@@ -57,6 +57,7 @@
       title={$content.title}
       icon={ListChecks}
       action="?/checklist"
+      collapsible
       bind:editing
     >
       {#snippet meta()}

@@ -1,0 +1,40 @@
+<script module lang="ts">
+  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { getIntlayer } from "intlayer";
+  import { expect } from "storybook/test";
+
+  import CollapseToggle from "./CollapseToggle.svelte";
+
+  const de = getIntlayer("CollapseToggle", "de");
+  const en = getIntlayer("CollapseToggle", "en");
+
+  const { Story } = defineMeta({
+    title: "Components/CollapseToggle",
+    component: CollapseToggle,
+    args: { title: "Zeitplan", controls: "timetable-body" },
+  });
+</script>
+
+<Story
+  name="Toggling"
+  play={async ({ canvas, userEvent }) => {
+    const collapse = canvas.getByRole("button", { name: de.collapseTitle({ title: "Zeitplan" }) });
+    await expect(collapse).toHaveAttribute("aria-expanded", "true");
+    await expect(collapse).toHaveAttribute("aria-controls", "timetable-body");
+    await userEvent.click(collapse);
+    await expect(
+      canvas.getByRole("button", { name: de.expandTitle({ title: "Zeitplan" }) }),
+    ).toHaveAttribute("aria-expanded", "false");
+  }}
+/>
+
+<Story
+  name="English"
+  globals={{ locale: "en" }}
+  args={{ collapsed: true }}
+  play={async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("button", { name: en.expandTitle({ title: "Zeitplan" }) }),
+    ).toBeVisible();
+  }}
+/>

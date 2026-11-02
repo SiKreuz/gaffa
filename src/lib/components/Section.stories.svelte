@@ -13,7 +13,7 @@
   const en = getIntlayer("Section", "en");
 </script>
 
-{#snippet template(args: { action?: string })}
+{#snippet template(args: { action?: string; collapsible?: boolean })}
   <Section id="timetable" title="Zeitplan" icon={Clock} {...args}>
     {#snippet meta()}
       <span>2 fest</span>
@@ -77,6 +77,35 @@
 />
 
 <Story
+  name="Collapsible"
+  args={{ action: "?/timetable", collapsible: true }}
+  {template}
+  play={async ({ canvas, userEvent }) => {
+    const collapse = canvas.getByRole("button", { name: "Zeitplan einklappen" });
+    await expect(collapse).toHaveAttribute("aria-expanded", "true");
+    await expect(canvas.getByText("Get-in 16:00")).toBeVisible();
+
+    await userEvent.click(collapse);
+    await expect(canvas.queryByText("Get-in 16:00")).toBeNull();
+    await expect(canvas.getByText("2 fest")).toBeVisible();
+    const expand = canvas.getByRole("button", { name: "Zeitplan ausklappen" });
+    await expect(expand).toHaveAttribute("aria-expanded", "false");
+
+    await userEvent.click(expand);
+    await expect(canvas.getByText("Get-in 16:00")).toBeVisible();
+  }}
+/>
+
+<Story
+  name="NotCollapsible"
+  args={{ action: "?/timetable" }}
+  {template}
+  play={async ({ canvas }) => {
+    await expect(canvas.queryByRole("button", { name: "Zeitplan einklappen" })).toBeNull();
+  }}
+/>
+
+<Story
   name="Viewer"
   args={{ action: "?/timetable" }}
   parameters={asRole("viewer")}
@@ -96,5 +125,16 @@
       "title",
       en.edit,
     );
+  }}
+/>
+
+<Story
+  name="English collapsible"
+  globals={{ locale: "en" }}
+  args={{ action: "?/timetable", collapsible: true }}
+  {template}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Collapse Zeitplan" }));
+    await expect(canvas.getByRole("button", { name: "Expand Zeitplan" })).toBeVisible();
   }}
 />

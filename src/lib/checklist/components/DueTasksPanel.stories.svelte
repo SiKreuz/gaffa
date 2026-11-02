@@ -23,6 +23,7 @@
   const de = getIntlayer("DueTasksPanel", "de");
   const en = getIntlayer("DueTasksPanel", "en");
   const row = getIntlayer("ChecklistRow", "de");
+  const toggle = getIntlayer("CollapseToggle", "de");
 
   const { Story } = defineMeta({
     title: "Checklist/DueTasksPanel",
@@ -69,6 +70,22 @@
       "aria-pressed",
       "true",
     );
+  }}
+/>
+
+<Story
+  name="Collapsed"
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: toggle.collapseTitle({ title: de.title }) }),
+    );
+    await expect(canvas.queryByText(hotel.label)).toBeNull();
+    await expect(canvas.queryByText(de.later({ count: 23 }))).toBeNull();
+    await expect(canvas.getByText(de.overdue({ count: 1 }))).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole("button", { name: toggle.expandTitle({ title: de.title }) }),
+    );
+    await expect(canvas.getByText(hotel.label)).toBeVisible();
   }}
 />
 

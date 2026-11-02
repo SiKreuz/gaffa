@@ -5,6 +5,7 @@
 
   import { allowed } from "#lib/user/access.svelte.js";
 
+  import CollapseToggle from "./CollapseToggle.svelte";
   import SectionForm from "./SectionForm.svelte";
 
   let {
@@ -17,6 +18,7 @@
     form,
     formExtra,
     meta,
+    collapsible = false,
   }: {
     id: string;
     title: string;
@@ -27,9 +29,12 @@
     form: Snippet;
     formExtra?: Snippet;
     meta?: Snippet;
+    collapsible?: boolean;
   } = $props();
 
   let saved = $state(false);
+  let collapsed = $state(false);
+  const bodyId = $derived(`${id}-body`);
 
   function onsaved() {
     editing = false;
@@ -68,6 +73,9 @@
         <Pencil class="size-4" aria-hidden="true" />
       </button>
     {/if}
+    {#if collapsible && !editing}
+      <CollapseToggle {title} controls={bodyId} bind:collapsed />
+    {/if}
   </div>
   {#if editing}
     <div class="p-5 sm:p-6">
@@ -87,8 +95,10 @@
       {/if}
     </div>
   {:else}
-    <div class="px-5 pb-5 sm:px-6">
-      {@render summary()}
+    <div id={bodyId} class="px-5 pb-5 sm:px-6" hidden={collapsed}>
+      {#if !collapsed}
+        {@render summary()}
+      {/if}
     </div>
   {/if}
 </section>

@@ -31,6 +31,7 @@
   const en = getIntlayer("ChecklistSection", "en");
   const row = getIntlayer("ChecklistRow", "de");
   const editor = getIntlayer("ChecklistEditor", "de");
+  const toggle = getIntlayer("CollapseToggle", "de");
 
   const { Story } = defineMeta({
     title: "Checklist/ChecklistSection",
@@ -65,6 +66,18 @@
     await expect(
       canvas.getByRole("link", { name: `${row.hint.noCar} · ${row.section.travel} →` }),
     ).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Collapsed"
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: toggle.collapseTitle({ title: de.title }) }),
+    );
+    await expect(canvas.queryByText(hotel.label)).toBeNull();
+    await expect(canvas.queryByRole("textbox", { name: de.newTask })).toBeNull();
+    await expect(canvas.getByText(de.progress({ done: 1, total: 5 }))).toBeVisible();
   }}
 />
 

@@ -3,6 +3,7 @@
   import { untrack } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import CollapseToggle from "#lib/components/CollapseToggle.svelte";
   import { useFormat } from "#lib/i18n/context.js";
 
   import type { DueTasks } from "../checklist.types";
@@ -14,6 +15,7 @@
   const format = useFormat();
 
   const groups = $state(untrack(() => due.groups));
+  let collapsed = $state(false);
 </script>
 
 <section aria-labelledby="due-tasks" class="flex flex-col gap-4 card p-5 sm:p-6">
@@ -29,7 +31,16 @@
         {$content.soon({ count: due.soon })}
       </span>
     {/if}
+    <CollapseToggle title={$content.title.value} controls="due-tasks-body" bind:collapsed />
   </div>
+  <div id="due-tasks-body" class="flex flex-col gap-4" hidden={collapsed}>
+    {#if !collapsed}
+      {@render body()}
+    {/if}
+  </div>
+</section>
+
+{#snippet body()}
   {#if groups.length === 0}
     <p class="text-sm text-muted">{$content.nothingDue}</p>
   {:else}
@@ -60,4 +71,4 @@
       {$content.later({ count: due.later })}
     </p>
   {/if}
-</section>
+{/snippet}
