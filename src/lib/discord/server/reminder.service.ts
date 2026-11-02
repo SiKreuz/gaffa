@@ -1,0 +1,77 @@
+import { todayIso } from "#lib/format.js";
+import type { GigDetail } from "#lib/gig/gig.types.js";
+import { withDetail } from "#lib/gig/server/gig.service.js";
+import { toGigDetail } from "#lib/gig/server/gigDetail.mapper.js";
+import { transaction } from "#lib/server/db.js";
+import type { Db, Reader } from "#lib/server/db.js";
+import { getDiscordWebhookUrl, getSettings } from "#lib/settings/server/settings.service.js";
+import { listMembers } from "#lib/user/server/user.service.js";
+
+import { isDue, reminderWindowEnd, toDiscordMessage } from "../reminder";
+import { postWebhook } from "./webhook";
+import type { WebhookClient } from "./webhook";
+
+export type ReminderContext = {
+  client: WebhookClient;
+  now: Date;
+  gigUrl: (id: string) => string;
+};
+
+export type ReminderRun = { sent: number; failed: number };
+
+export async function listDueGigs(db: Reader, today: string): Promise<GigDetail[]> {
+  const rows = await withDetail(db)
+    .where((gig) => gig.announcedAt.isNull())
+    .where((gig) => gig.date.gte(today))
+    .where((gig) => gig.date.lte(reminderWindowEnd(today)))
+    .all();
+  return rows
+    .map((row) => toGigDetail(row))
+    .filter((gig) => isDue({ ...gig.basics, announcedAt: gig.announcedAt }, today));
+}
+
+async function markAnnounced(db: Db, id: string, at: Date): Promise<void> {
+  await transaction(db, (tx) => tx.orm.Gig.where({ id }).update({ announcedAt: at }));
+}
+
+type Delivery = { url: string; test: boolean };
+
+async function postReminder(
+  db: Db,
+  gig: GigDetail,
+  context: ReminderContext,
+  { url, test }: Delivery,
+): Promise<boolean> {
+  const [{ discordLocale }, members] = await Promise.all([getSettings(db), listMembers(db)]);
+  const message = toDiscordMessage(gig, {
+    locale: discordLocale,
+    today: todayIso(context.now),
+    gigUrl: context.gigUrl(gig.id),
+    members,
+    test,
+  });
+  return postWebhook(url, message, context.client);
+}
+
+async function announce(
+  db: Db,
+  gig: GigDetail,
+  context: ReminderContext,
+  url: string,
+): Promise<boolean> {
+  const sent = await postReminder(db, gig, context, { url, test: false });
+  if (sent) await markAnnounced(db, gig.id, context.now);
+  return sent;
+}
+
+export async function sendReminders(
+  db: Db,
+  context: ReminderContext,
+): Promise<ReminderRun | undefined> {
+  const url = await getDiscordWebhookUrl(db);
+  if (url === "") return undefined;
+  const gigs = await listDueGigs(db, todayIso(context.now));
+  const results = await Promise.all(gigs.map((gig) => announce(db, gig, context, url)));
+  const sent = results.filter(Boolean).length;
+  return { sent, failed: results.length - sent };
+}

@@ -14,7 +14,7 @@ import {
   buildVenue,
 } from "#lib/testing/fixtures.js";
 
-import { isDue, toDiscordMessage } from "./reminder";
+import { isDue, isRunTime, reminderWindowEnd, toDiscordMessage } from "./reminder";
 import type { ReminderOptions } from "./reminder";
 
 const today = "2026-11-07";
@@ -74,6 +74,24 @@ describe("isDue", () => {
     const gig = { date: inDays(3), status: "confirmed" as const, announcedAt: new Date() };
 
     expect(isDue(gig, today)).toBe(false);
+  });
+});
+
+describe("reminderWindowEnd", () => {
+  test("ends a week after today", () => {
+    expect(reminderWindowEnd("2026-12-28")).toBe("2027-01-04");
+  });
+});
+
+describe("isRunTime", () => {
+  test.for([
+    ["before 10:00 in Berlin", "2026-11-07T08:59:00Z", null, false],
+    ["at 10:00 in Berlin", "2026-11-07T09:00:00Z", null, true],
+    ["at 10:00 in Berlin in summer", "2026-07-07T08:00:00Z", null, true],
+    ["after a run today", "2026-11-07T15:00:00Z", "2026-11-07", false],
+    ["after a run yesterday", "2026-11-07T15:00:00Z", "2026-11-06", true],
+  ] as const)("runs %s: %s", ([, now, lastRun, expected]) => {
+    expect(isRunTime(new Date(now), lastRun)).toBe(expected);
   });
 });
 

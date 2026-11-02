@@ -1,7 +1,7 @@
 import { getIntlayer } from "intlayer";
 
 import type { GigStatus } from "#lib/enums.js";
-import { daysUntil, formatter } from "#lib/format.js";
+import { daysUntil, formatter, timeNow, todayIso } from "#lib/format.js";
 import { gigLabel } from "#lib/gig/calendar.js";
 import { timesOf } from "#lib/gig/daysheet.js";
 import type { GigDetail, TimetableEntry } from "#lib/gig/gig.types.js";
@@ -10,6 +10,8 @@ import type { Locale } from "#lib/i18n/locale.js";
 import type { Member } from "#lib/user/user.types.js";
 
 const reminderDays = 7;
+
+const runTime = "10:00";
 
 const brandColor = 9_649_539;
 
@@ -54,6 +56,16 @@ function isReminded(status: GigStatus): boolean {
 export function isDue(gig: DueCandidate, today: string): boolean {
   const days = daysUntil(gig.date, today);
   return isReminded(gig.status) && gig.announcedAt === null && days >= 0 && days <= reminderDays;
+}
+
+export function reminderWindowEnd(today: string): string {
+  const end = new Date(`${today}T00:00:00Z`);
+  end.setUTCDate(end.getUTCDate() + reminderDays);
+  return end.toISOString().slice(0, 10);
+}
+
+export function isRunTime(now: Date, lastRunDay: string | null): boolean {
+  return todayIso(now) !== lastRunDay && timeNow(now) >= runTime;
 }
 
 function when(days: number, texts: Texts): string {

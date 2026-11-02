@@ -1,0 +1,162 @@
+import { faker } from "@faker-js/faker";
+import { assert, describe, expect, vi } from "vitest";
+import { z } from "zod";
+
+import { getGig, updateBasics } from "#lib/gig/server/gig.service.js";
+import type { Db } from "#lib/server/db.js";
+import { buildGigBasicsInput, test } from "#lib/server/testing.js";
+import { setDiscordLocale, setDiscordWebhookUrl } from "#lib/settings/server/settings.service.js";
+
+import { listDueGigs, sendReminders } from "./reminder.service";
+import type { ReminderContext } from "./reminder.service";
+import type { WebhookFetch } from "./webhook";
+
+const now = new Date("2026-11-07T09:30:00Z");
+const today = "2026-11-07";
+
+function inDays(days: number): string {
+  const date = new Date(`${today}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+const fieldSchema = z.object({ name: z.string(), value: z.string() });
+
+const postedSchema = z.object({
+  content: z.string(),
+  embeds: z.array(z.object({ url: z.string(), fields: z.array(fieldSchema) })),
+});
+
+function fakeClient(status = 204) {
+  const posted: z.output<typeof postedSchema>[] = [];
+  const fetch = vi.fn<WebhookFetch>((_url, init) => {
+    posted.push(postedSchema.parse(JSON.parse(z.string().parse(init.body))));
+    return Promise.resolve(new Response(null, { status }));
+  });
+  const context: ReminderContext = {
+    client: { fetch, wait: () => Promise.resolve() },
+    now,
+    gigUrl: (id) => `https://gigs.example.org/gigs/${id}`,
+  };
+  return { context, posted, fetch };
+}
+
+async function fakeDiscord(db: Db, status = 204) {
+  const url = faker.internet.url();
+  await setDiscordWebhookUrl(db, url);
+  return { ...fakeClient(status), url };
+}
+
+describe("listDueGigs", () => {
+  test("lists confirmed and contracted gigs of the coming week that are not announced", async ({
+    db,
+    insertGig,
+  }) => {
+    const confirmed = await insertGig({ status: "confirmed", date: inDays(7) });
+    const contracted = await insertGig({ status: "contracted", date: today });
+    await insertGig({ status: "confirmed", date: inDays(8) });
+    await insertGig({ status: "confirmed", date: inDays(-1) });
+    await insertGig({ status: "option", date: inDays(3) });
+    await insertGig({ status: "inquiry", date: inDays(3) });
+    await insertGig({ status: "cancelled", date: inDays(3) });
+
+    const due = await listDueGigs(db, today);
+
+    expect(due.map((gig) => gig.id).toSorted()).toStrictEqual(
+      [confirmed.id, contracted.id].toSorted(),
+    );
+  });
+});
+
+describe("sendReminders", () => {
+  test("posts a due gig to the stored webhook and marks it announced", async ({
+    db,
+    insertGig,
+  }) => {
+    const gig = await insertGig({ status: "confirmed", date: inDays(7) });
+    const { context, posted, fetch, url } = await fakeDiscord(db);
+
+    const result = await sendReminders(db, context);
+
+    expect(fetch).toHaveBeenCalledWith(url, expect.anything());
+    expect(result).toStrictEqual({ sent: 1, failed: 0 });
+    expect(posted[0]?.content).toBe(`**In einer Woche:** ${gig.title}`);
+    expect(posted[0]?.embeds[0]?.url).toBe(`https://gigs.example.org/gigs/${gig.id}`);
+    expect((await getGig(db, gig.id))?.announcedAt).toStrictEqual(now);
+  });
+
+  test("sends nothing while no webhook is stored", async ({ db, insertGig }) => {
+    await insertGig({ status: "confirmed", date: inDays(3) });
+    const { context, fetch } = fakeClient();
+
+    const result = await sendReminders(db, context);
+
+    expect(result).toBeUndefined();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  test("does not post an announced gig again", async ({ db, insertGig }) => {
+    await insertGig({ status: "confirmed", date: inDays(3) });
+    await sendReminders(db, (await fakeDiscord(db)).context);
+    const again = await fakeDiscord(db);
+
+    const result = await sendReminders(db, again.context);
+
+    expect(result).toStrictEqual({ sent: 0, failed: 0 });
+    expect(again.fetch).not.toHaveBeenCalled();
+  });
+
+  test("leaves a gig unannounced when Discord rejects the post", async ({ db, insertGig }) => {
+    const gig = await insertGig({ status: "confirmed", date: inDays(3) });
+    const { context } = await fakeDiscord(db, 500);
+
+    const result = await sendReminders(db, context);
+
+    expect(result).toStrictEqual({ sent: 0, failed: 1 });
+    expect((await getGig(db, gig.id))?.announcedAt).toBeNull();
+  });
+
+  test("writes in the Discord language from the settings", async ({ db, insertGig }) => {
+    const gig = await insertGig({ status: "confirmed", date: inDays(7) });
+    await setDiscordLocale(db, "en");
+    const { context, posted } = await fakeDiscord(db);
+
+    await sendReminders(db, context);
+
+    expect(posted[0]?.content).toBe(`**In one week:** ${gig.title}`);
+  });
+
+  test("lists the active members under who's in", async ({ db, insertGig, insertUser }) => {
+    await insertGig({ status: "confirmed", date: inDays(7) });
+    const member = await insertUser();
+    const { context, posted } = await fakeDiscord(db);
+
+    await sendReminders(db, context);
+
+    const fields = posted[0]?.embeds[0]?.fields;
+    assert(fields);
+    expect(fields.find((field) => field.name === "Dabei?")?.value).toBe(`❔ ${member.name}`);
+  });
+
+  test("announces a gig again after its date changes", async ({ db, insertGig }) => {
+    const gig = await insertGig({ status: "confirmed", date: inDays(3) });
+    const { context, fetch } = await fakeDiscord(db);
+    await sendReminders(db, context);
+    await updateBasics(db, gig.id, buildGigBasicsInput({ status: gig.status, date: inDays(5) }));
+
+    const result = await sendReminders(db, context);
+
+    expect(result).toStrictEqual({ sent: 1, failed: 0 });
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  test("keeps the announcement when other basics change", async ({ db, insertGig }) => {
+    const gig = await insertGig({ status: "confirmed", date: inDays(3) });
+    const { context } = await fakeDiscord(db);
+    await sendReminders(db, context);
+
+    await updateBasics(db, gig.id, buildGigBasicsInput({ status: gig.status, date: gig.date }));
+
+    expect((await getGig(db, gig.id))?.announcedAt).toStrictEqual(now);
+  });
+});

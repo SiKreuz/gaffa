@@ -3,7 +3,15 @@ import { describe, expect } from "vitest";
 
 import { buildSettingsInput, test } from "#lib/server/testing.js";
 
-import { getHome, getSettings, setHomeLocation, updateSettings } from "./settings.service";
+import {
+  getHome,
+  getDiscordWebhookUrl,
+  getSettings,
+  setDiscordLocale,
+  setDiscordWebhookUrl,
+  setHomeLocation,
+  updateSettings,
+} from "./settings.service";
 
 describe("settings", () => {
   test("starts with defaults", async ({ db }) => {
@@ -24,6 +32,22 @@ describe("settings", () => {
     const settings = await getSettings(db);
 
     expect(settings).toStrictEqual({ ...input, discordLocale: "de" });
+  });
+
+  test("stores the Discord language", async ({ db }) => {
+    await setDiscordLocale(db, "en");
+    const settings = await getSettings(db);
+
+    expect(settings.discordLocale).toBe("en");
+  });
+
+  test("keeps the Discord webhook out of the settings DTO", async ({ db }) => {
+    const url = faker.internet.url();
+
+    await setDiscordWebhookUrl(db, url);
+
+    expect(await getDiscordWebhookUrl(db)).toBe(url);
+    expect(await getSettings(db)).not.toHaveProperty("discordWebhookUrl");
   });
 
   test("keeps the home location while the address stays", async ({ db }) => {

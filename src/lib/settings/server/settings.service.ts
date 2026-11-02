@@ -1,3 +1,4 @@
+import type { Locale } from "#lib/i18n/locale.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Models, Scalars } from "#lib/server/db.js";
 
@@ -40,4 +41,18 @@ export async function updateSettings(db: Db, input: SettingsInput) {
 
 export async function setHomeLocation(db: Db, homeLat: number, homeLon: number) {
   await transaction(db, (tx) => tx.orm.Settings.where({ id }).update({ homeLat, homeLon }));
+}
+
+export async function setDiscordLocale(db: Db, discordLocale: Locale) {
+  await settingsRow(db);
+  await transaction(db, (tx) => tx.orm.Settings.where({ id }).update({ discordLocale }));
+}
+
+export async function getDiscordWebhookUrl(db: Db): Promise<string> {
+  return (await settingsRow(db)).discordWebhookUrl;
+}
+
+export async function setDiscordWebhookUrl(db: Db, discordWebhookUrl: string) {
+  await settingsRow(db);
+  await transaction(db, (tx) => tx.orm.Settings.where({ id }).update({ discordWebhookUrl }));
 }

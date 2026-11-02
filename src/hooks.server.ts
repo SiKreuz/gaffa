@@ -2,6 +2,7 @@ import { resolve as resolveRoute } from "$app/paths";
 import { redirect } from "@sveltejs/kit";
 import type { Handle, ServerInit } from "@sveltejs/kit/hooks";
 
+import { startReminderSchedule } from "#lib/discord/server/schedule.js";
 import { localeCookie, resolveLocale } from "#lib/i18n/locale.js";
 import { deleteSessionCookie, getSessionToken, setSessionCookie } from "#lib/server/authCookies.js";
 import { getDb } from "#lib/server/context.js";
@@ -11,6 +12,7 @@ import { validateSession } from "#lib/user/server/session.service.js";
 
 export const init: ServerInit = () => {
   getDb();
+  startReminderSchedule();
 };
 
 export const handle: Handle = async ({ event, resolve }) => {

@@ -36,10 +36,13 @@ export async function hasGig(tx: Tx, id: string): Promise<boolean> {
 
 export function updateBasics(db: Db, id: string, input: GigBasicsInput): Promise<boolean> {
   return transaction(db, async (tx) => {
-    const before = await tx.orm.Gig.where({ id }).select("tourId", "ownTravel", "venueId").first();
+    const before = await tx.orm.Gig.where({ id })
+      .select("tourId", "ownTravel", "venueId", "date")
+      .first();
     if (!before) return false;
     if (before.tourId !== input.tourId) await changeTour(tx, id, before, input.tourId);
-    await tx.orm.Gig.where({ id }).update(input);
+    const moved = before.date !== input.date;
+    await tx.orm.Gig.where({ id }).update(moved ? { ...input, announcedAt: null } : input);
     if (before.venueId !== input.venueId) await linkVenueContacts(tx, id, input.venueId);
     return true;
   });
