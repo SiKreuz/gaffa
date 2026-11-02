@@ -2,6 +2,11 @@
 
 Each file here records one significant decision: its context, the options considered, the choice and its consequences. Rules in CLAUDE.md, `.claude/rules/` and the skills cite the decision they come from as `(ADR-NNNN)`. An accepted ADR is never edited; a new one supersedes it. How to write and supersede them: the `adr` skill (`.claude/skills/adr/SKILL.md`), template in [0000-template.md](0000-template.md).
 
-| ADR                                           | Title                         | Status   |
-| --------------------------------------------- | ----------------------------- | -------- |
-| [0001](0001-record-architecture-decisions.md) | Record architecture decisions | accepted |
+| ADR                                           | Title                                                             | Status   |
+| --------------------------------------------- | ----------------------------------------------------------------- | -------- |
+| [0001](0001-record-architecture-decisions.md) | Record architecture decisions                                     | accepted |
+| [0002](0002-pocket-id-for-identity.md)        | Pocket ID for identity, sessions in SQLite                        | accepted |
+| [0003](0003-roles-in-the-app.md)              | Roles live in the app and are enforced in the hook                | accepted |
+| [0004](0004-sqlite-with-queued-writes.md)     | SQLite via Prisma 8, with all writes queued through transaction() | accepted |
+| [0005](0005-oxlint-only.md)                   | Lint with Oxlint only, no ESLint                                  | accepted |
+| [0006](0006-stories-instead-of-e2e.md)        | Component tests as Storybook stories, no E2E tests                | accepted |

@@ -23,9 +23,9 @@ This file holds what applies everywhere. Area rules live in `.claude/rules/` (in
 ## Stack
 
 - Bun for everything: package manager and runtime (dev, tests, production). Never use npm, npx, yarn, pnpm or node.
-- Vite+ (`vp`) as the toolchain: Vite for dev/build, Vitest for tests, Oxlint for linting (type-aware), Oxfmt for formatting. Config lives in `vite.config.ts`.
+- Vite+ (`vp`) as the toolchain: Vite for dev/build, Vitest for tests, Oxlint for linting (type-aware), Oxfmt for formatting. Config lives in `vite.config.ts`. No ESLint (ADR-0005).
 - SvelteKit 3 + Svelte 5 (runes) + TypeScript 7 (`@typescript/native`; TypeScript 6 stays installed for the Svelte tooling), `@sveltejs/adapter-bun`. SvelteKit config is passed to `sveltekit()` in `vite.config.ts` (there is no `svelte.config.js`).
-- SQLite via Prisma 8 (`@prisma/orm-sqlite`). The data contract and migrations live in `prisma/`. The database lives under `DATA_DIR`.
+- SQLite via Prisma 8 (`@prisma/orm-sqlite`). The data contract and migrations live in `prisma/`. The database lives under `DATA_DIR` (ADR-0004).
 - Zod for every schema: form inputs and the DTOs sent to the client.
 - Tailwind CSS v4.
 - Storybook 10 (`@storybook/sveltekit`, Svelte CSF via `@storybook/addon-svelte-csf`). `@storybook/addon-vitest` runs every story as a test in Chromium (Playwright), with an axe check. Config lives in `.storybook/`.
@@ -51,7 +51,7 @@ There are no `package.json` scripts; tasks live in `vite.config.ts` under `run.t
 ## Working rules
 
 - Keep it simple. Build only what is asked, no speculative features or abstractions. Iterate later.
-- Tests first: write the test, see it fail, then implement until it passes. A new or changed component gets a story with a `play` function, written before the component. No E2E tests.
+- Tests first: write the test, see it fail, then implement until it passes. A new or changed component gets a story with a `play` function, written before the component. No E2E tests (ADR-0006).
 - Tests live next to the module under test (`foo.ts` → `foo.test.ts`, importing from `vitest`; `Foo.svelte` → `Foo.stories.svelte`).
 - Incidental test data comes from the shared faker factories. Hard-code only the values the test is about.
 - Avoid comments unless absolutely necessary. Prefer clear names.
@@ -71,9 +71,9 @@ There are no `package.json` scripts; tasks live in `vite.config.ts` under `run.t
 - Not found is a 404: lookups return `undefined`, updates by id return `false`, and the route calls `notFound("<subject>")` from `#lib/server/forms.js`. Deletes, archives and unlinks are idempotent and never 404. Ids posted in form data are parsed with `postedId()`.
 - Redirects and internal links go through `resolve()` from `$app/paths`; external links use `OutboundLink`.
 - Environment variables are declared in `src/env.ts` (`defineEnvVars`) and read through `$app/env/private` in `src/lib/server/config.ts`.
-- Auth: `hooks.server.ts` validates the session cookie and sets `locals.user`. Every route except `/login`, `/auth/callback`, `/healthz` and the iCal feed `/calendar/[token].ics` (secret per-user token, `isPublicPath()` in `src/lib/user/permissions.ts`) requires a session. Sessions live in SQLite and store only the SHA-256 hash of the token. The OIDC flow (`openid-client`) is wrapped in `src/lib/server/oidc.ts`. Pocket ID is hosted separately and is not part of this repo, not even for development.
-- Roles (`admin`, `editor`, `viewer`) live in the app, not in Pocket ID. `requiredAction` in `src/lib/user/permissions.ts` decides centrally in the hook which request needs which permission (every non-GET needs `edit`, `/users` needs `manageUsers`). Components hide editing UI with `allowed()` from `src/lib/user/access.svelte.ts`. New users start as `viewer`; `ADMIN_EMAIL` becomes `admin` on login.
-- Database: the file is put into WAL mode once at startup. Prisma's SQLite driver opens a connection per transaction with `foreign_keys=ON` and `busy_timeout=5000`, so all writes go through `transaction()` in `src/lib/server/db.ts`, which queues them. Multi-row deletes need `deleteAll()`; `delete()` removes a single row.
+- Auth: `hooks.server.ts` validates the session cookie and sets `locals.user`. Every route except `/login`, `/auth/callback`, `/healthz` and the iCal feed `/calendar/[token].ics` (secret per-user token, `isPublicPath()` in `src/lib/user/permissions.ts`) requires a session. Sessions live in SQLite and store only the SHA-256 hash of the token. The OIDC flow (`openid-client`) is wrapped in `src/lib/server/oidc.ts`. Pocket ID is hosted separately and is not part of this repo, not even for development (ADR-0002).
+- Roles (`admin`, `editor`, `viewer`) live in the app, not in Pocket ID. `requiredAction` in `src/lib/user/permissions.ts` decides centrally in the hook which request needs which permission (every non-GET needs `edit`, `/users` needs `manageUsers`). Components hide editing UI with `allowed()` from `src/lib/user/access.svelte.ts`. New users start as `viewer`; `ADMIN_EMAIL` becomes `admin` on login (ADR-0003).
+- Database: the file is put into WAL mode once at startup. Prisma's SQLite driver opens a connection per transaction with `foreign_keys=ON` and `busy_timeout=5000`, so all writes go through `transaction()` in `src/lib/server/db.ts`, which queues them. Multi-row deletes need `deleteAll()`; `delete()` removes a single row (ADR-0004).
 
 ## Domain rules
 
