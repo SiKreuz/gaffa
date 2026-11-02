@@ -1,0 +1,26 @@
+import { t } from "intlayer";
+import type { Dictionary } from "intlayer";
+
+import enumsContent from "#lib/enums.content.js";
+import navigationContent from "#lib/navigation.content.js";
+
+const { more, settings, users, signOut } = navigationContent.content;
+
+export default {
+  key: "MorePage",
+  content: {
+    title: more,
+    signedInAs: t({ de: "Angemeldet als", en: "Signed in as" }),
+    appearance: t({ de: "Darstellung & Sprache", en: "Appearance & language" }),
+    systemHint: t({
+      de: "System folgt der Einstellung des Geräts.",
+      en: "System follows your device's setting.",
+    }),
+    morePages: t({ de: "Weitere Seiten", en: "More pages" }),
+    calendar: t({ de: "Kalender-Abo", en: "Calendar subscription" }),
+    settings,
+    users,
+    signOut,
+    role: enumsContent.content.role,
+  },
+} satisfies Dictionary;

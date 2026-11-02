@@ -1,13 +1,16 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
+  import { useIntlayer } from "svelte-intlayer";
 
   import EmptyState from "#lib/components/EmptyState.svelte";
+
+  const content = useIntlayer("ErrorPage");
 </script>
 
 <EmptyState
-  title={page.status === 404 ? "Nicht gefunden" : "Da ist etwas schiefgelaufen"}
+  title={page.status === 404 ? $content.notFound : $content.failed}
   description={page.error?.message}
 >
-  <a href={resolve("/")} class="btn btn-ghost">Zurück zur Übersicht</a>
+  <a href={resolve("/")} class="btn btn-ghost">{$content.back}</a>
 </EmptyState>

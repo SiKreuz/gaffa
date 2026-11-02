@@ -1,16 +1,19 @@
 <script lang="ts">
   import { page } from "$app/state";
   import { AudioLines, KeyRound } from "@lucide/svelte";
+  import { useIntlayer } from "svelte-intlayer";
 
   import LanguageToggle from "#lib/i18n/components/LanguageToggle.svelte";
 
   let { data } = $props();
 
+  const content = useIntlayer("LoginPage");
+
   const action = $derived(`?/login${page.url.search.replace("?", "&")}`);
 </script>
 
 <svelte:head>
-  <title>Anmelden · GigOrga</title>
+  <title>{$content.title} · GigOrga</title>
 </svelte:head>
 
 <div class="flex justify-end">
@@ -23,17 +26,15 @@
   >
     <AudioLines class="size-6" />
   </span>
-  <h1 class="text-xl font-semibold tracking-tight">Willkommen bei GigOrga</h1>
-  <p class="mt-2 text-sm text-muted">Melde dich mit deinem myband-Konto an.</p>
+  <h1 class="text-xl font-semibold tracking-tight">{$content.welcome}</h1>
+  <p class="mt-2 text-sm text-muted">{$content.intro}</p>
   {#if data.failed}
-    <p class="mt-4 text-sm text-danger">
-      Anmeldung fehlgeschlagen. Bist du für GigOrga freigeschaltet?
-    </p>
+    <p class="mt-4 text-sm text-danger">{$content.failed}</p>
   {/if}
   <form method="POST" {action} class="mt-8 w-full">
     <button type="submit" class="btn w-full btn-primary">
       <KeyRound class="size-4" />
-      Mit Pocket ID anmelden
+      {$content.signIn}
     </button>
   </form>
 </div>
