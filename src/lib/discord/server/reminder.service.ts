@@ -4,10 +4,11 @@ import { withDetail } from "#lib/gig/server/gig.service.js";
 import { toGigDetail } from "#lib/gig/server/gigDetail.mapper.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Reader } from "#lib/server/db.js";
+import type { ErrorMessage } from "#lib/server/forms.js";
 import { getDiscordWebhookUrl, getSettings } from "#lib/settings/server/settings.service.js";
 import { listMembers } from "#lib/user/server/user.service.js";
 
-import { isDue, reminderWindowEnd, toDiscordMessage } from "../reminder";
+import { isDue, remindedStatuses, reminderWindowEnd, toDiscordMessage } from "../reminder";
 import { postWebhook } from "./webhook";
 import type { WebhookClient } from "./webhook";
 
@@ -18,6 +19,8 @@ export type ReminderContext = {
 };
 
 export type ReminderRun = { sent: number; failed: number };
+
+export type TestResult = { ok: true } | { ok: false; message: ErrorMessage };
 
 export async function listDueGigs(db: Reader, today: string): Promise<GigDetail[]> {
   const rows = await withDetail(db)
@@ -74,4 +77,21 @@ export async function sendReminders(
   const results = await Promise.all(gigs.map((gig) => announce(db, gig, context, url)));
   const sent = results.filter(Boolean).length;
   return { sent, failed: results.length - sent };
+}
+
+async function nextRemindedGig(db: Reader, today: string): Promise<GigDetail | undefined> {
+  const row = await withDetail(db)
+    .where((gig) => gig.status.in([...remindedStatuses]))
+    .where((gig) => gig.date.gte(today))
+    .orderBy((gig) => gig.date.asc())
+    .first();
+  return row ? toGigDetail(row) : undefined;
+}
+
+export async function sendTestReminder(db: Db, context: ReminderContext): Promise<TestResult> {
+  const gig = await nextRemindedGig(db, todayIso(context.now));
+  if (!gig) return { ok: false, message: "noUpcomingGig" };
+  const url = await getDiscordWebhookUrl(db);
+  const sent = await postReminder(db, gig, context, { url, test: true });
+  return sent ? { ok: true } : { ok: false, message: "discordFailed" };
 }

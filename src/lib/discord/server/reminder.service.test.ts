@@ -7,7 +7,7 @@ import type { Db } from "#lib/server/db.js";
 import { buildGigBasicsInput, test } from "#lib/server/testing.js";
 import { setDiscordLocale, setDiscordWebhookUrl } from "#lib/settings/server/settings.service.js";
 
-import { listDueGigs, sendReminders } from "./reminder.service";
+import { listDueGigs, sendReminders, sendTestReminder } from "./reminder.service";
 import type { ReminderContext } from "./reminder.service";
 import type { WebhookFetch } from "./webhook";
 
@@ -158,5 +158,43 @@ describe("sendReminders", () => {
     await updateBasics(db, gig.id, buildGigBasicsInput({ status: gig.status, date: gig.date }));
 
     expect((await getGig(db, gig.id))?.announcedAt).toStrictEqual(now);
+  });
+});
+
+describe("sendTestReminder", () => {
+  test("posts the next confirmed gig as a test without marking it announced", async ({
+    db,
+    insertGig,
+  }) => {
+    await insertGig({ status: "confirmed", date: inDays(30) });
+    await insertGig({ status: "option", date: inDays(2) });
+    await insertGig({ status: "confirmed", date: inDays(-2) });
+    const next = await insertGig({ status: "contracted", date: inDays(12) });
+    const { context, posted } = await fakeDiscord(db);
+
+    const result = await sendTestReminder(db, context);
+
+    expect(result).toStrictEqual({ ok: true });
+    expect(posted[0]?.content).toBe(`🧪 Test · **In 12 Tagen:** ${next.title}`);
+    expect((await getGig(db, next.id))?.announcedAt).toBeNull();
+  });
+
+  test("reports when no confirmed gig lies ahead", async ({ db, insertGig }) => {
+    await insertGig({ status: "inquiry", date: inDays(3) });
+    const { context, fetch } = await fakeDiscord(db);
+
+    const result = await sendTestReminder(db, context);
+
+    expect(result).toStrictEqual({ ok: false, message: "noUpcomingGig" });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  test("reports when Discord rejects the post", async ({ db, insertGig }) => {
+    await insertGig({ status: "confirmed", date: inDays(3) });
+    const { context } = await fakeDiscord(db, 401);
+
+    const result = await sendTestReminder(db, context);
+
+    expect(result).toStrictEqual({ ok: false, message: "discordFailed" });
   });
 });

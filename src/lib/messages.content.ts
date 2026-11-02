@@ -32,6 +32,10 @@ export default {
       unrealisticConsumption: t({ de: "Unrealistischer Verbrauch", en: "Unrealistic consumption" }),
       invalidTime: t({ de: "Ungültige Uhrzeit", en: "Invalid time" }),
       invalidLink: t({ de: "Ungültiger Link", en: "Invalid link" }),
+      invalidWebhook: t({
+        de: "Bitte eine Discord-Webhook-URL angeben (https://discord.com/api/webhooks/…)",
+        en: "Please enter a Discord webhook URL (https://discord.com/api/webhooks/…)",
+      }),
       invalidTask: t({ de: "Ungültige Aufgabe", en: "Invalid task" }),
       durationFormat: t({ de: "Dauer als m:ss angeben", en: "Enter the duration as m:ss" }),
       duplicateCheck: t({
@@ -70,6 +74,14 @@ export default {
       noRoute: t({
         de: "Es konnte keine Route berechnet werden.",
         en: "No route could be calculated.",
+      }),
+      noUpcomingGig: t({
+        de: "Es steht kein bestätigter Gig an.",
+        en: "There is no upcoming confirmed gig.",
+      }),
+      discordFailed: t({
+        de: "Discord hat die Nachricht nicht angenommen.",
+        en: "Discord did not accept the message.",
       }),
     },
     notFound: {

@@ -15,7 +15,9 @@ const runTime = "10:00";
 
 const brandColor = 9_649_539;
 
-const reminderStatuses: ReadonlySet<GigStatus> = new Set(["confirmed", "contracted"]);
+export const remindedStatuses = ["confirmed", "contracted"] as const satisfies GigStatus[];
+
+const reminderStatuses: ReadonlySet<GigStatus> = new Set(remindedStatuses);
 
 type DiscordField = { name: string; value: string; inline: boolean };
 

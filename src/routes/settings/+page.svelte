@@ -17,6 +17,7 @@
   import SectionCard from "#lib/components/SectionCard.svelte";
   import SectionForm from "#lib/components/SectionForm.svelte";
   import Select from "#lib/components/Select.svelte";
+  import DiscordCard from "#lib/discord/components/DiscordCard.svelte";
   import { fuelTypes } from "#lib/enums.js";
   import { sectionErrors } from "#lib/forms.js";
   import { useFormat } from "#lib/i18n/context.js";
@@ -158,6 +159,14 @@
       </div>
     </SectionForm>
   </SectionCard>
+
+  <DiscordCard
+    configured={data.discordConfigured}
+    discordLocale={data.settings.discordLocale}
+    webhookUrl={data.discordWebhookUrl}
+    errors={{ ...errorsFor("discord"), ...errorsFor("discordWebhook") }}
+    testError={errorsFor("discordTest")._}
+  />
 
   {#if allowed("edit")}
     <SectionCard

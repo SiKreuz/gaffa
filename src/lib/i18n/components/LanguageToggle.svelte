@@ -5,12 +5,10 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import { useLocale } from "#lib/i18n/context.js";
-  import { locales } from "#lib/i18n/locale.js";
+  import { localeNames, locales } from "#lib/i18n/locale.js";
 
   let { compact = false, tone = "surface" }: { compact?: boolean; tone?: "surface" | "side" } =
     $props();
-
-  const names = { de: "Deutsch", en: "English" } as const;
 
   const content = useIntlayer("LanguageToggle");
   const locale = useLocale();
@@ -32,7 +30,7 @@
         name="locale"
         value={code}
         lang={code}
-        title={compact ? names[code] : undefined}
+        title={compact ? localeNames[code] : undefined}
         aria-pressed={locale.current === code}
         class={[
           "inline-flex h-8 cursor-pointer items-center justify-center rounded-md px-2 text-xs font-medium transition-colors",
@@ -47,9 +45,9 @@
       >
         {#if compact}
           <span aria-hidden="true">{code.toUpperCase()}</span>
-          <span class="sr-only">{names[code]}</span>
+          <span class="sr-only">{localeNames[code]}</span>
         {:else}
-          {names[code]}
+          {localeNames[code]}
         {/if}
       </button>
     {/each}

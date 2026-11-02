@@ -6,6 +6,8 @@ export const localeSchema = z.enum(locales);
 
 export type Locale = z.output<typeof localeSchema>;
 
+export const localeNames: Record<Locale, string> = { de: "Deutsch", en: "English" };
+
 const defaultLocale: Locale = "de";
 
 export const localeCookie = "locale";

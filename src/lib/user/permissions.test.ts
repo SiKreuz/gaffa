@@ -56,6 +56,13 @@ describe("requiredAction", () => {
     ["/gigs/123", "?/deal", "edit"],
     ["/gigs/123/setlist", "?/rsvp", "edit"],
     ["/settings", "?/rsvp", "edit"],
+    ["/settings", "?/discord", "edit"],
+    ["/settings", "?/discordTest", "edit"],
+    ["/settings", "?/discordWebhook", "manageUsers"],
+    ["/settings", "?x=1&/discordWebhook", "manageUsers"],
+    ["/settings", "?/discordWebhook=", "manageUsers"],
+    ["/settings", "?/discordWebhook&/discord", "manageUsers"],
+    ["/gigs/123", "?/discordWebhook", "edit"],
   ] as const)("a post to %s%s needs %s", ([path, search, expected]) => {
     expect(requiredAction("POST", path, search)).toBe(expected);
   });
