@@ -1,6 +1,6 @@
 import { todayIso } from "#lib/format.js";
 import type { GigDetail } from "#lib/gig/gig.types.js";
-import { withDetail } from "#lib/gig/server/gig.service.js";
+import { getGig, withDetail } from "#lib/gig/server/gig.service.js";
 import { toGigDetail } from "#lib/gig/server/gigDetail.mapper.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Reader } from "#lib/server/db.js";
@@ -20,7 +20,7 @@ export type ReminderContext = {
 
 export type ReminderRun = { sent: number; failed: number };
 
-export type TestResult = { ok: true } | { ok: false; message: ErrorMessage };
+export type SendResult = { ok: true } | { ok: false; message: ErrorMessage };
 
 export async function listDueGigs(db: Reader, today: string): Promise<GigDetail[]> {
   const rows = await withDetail(db)
@@ -88,10 +88,23 @@ async function nextRemindedGig(db: Reader, today: string): Promise<GigDetail | u
   return row ? toGigDetail(row) : undefined;
 }
 
-export async function sendTestReminder(db: Db, context: ReminderContext): Promise<TestResult> {
+export async function sendTestReminder(db: Db, context: ReminderContext): Promise<SendResult> {
   const gig = await nextRemindedGig(db, todayIso(context.now));
   if (!gig) return { ok: false, message: "noUpcomingGig" };
   const url = await getDiscordWebhookUrl(db);
   const sent = await postReminder(db, gig, context, { url, test: true });
   return sent ? { ok: true } : { ok: false, message: "discordFailed" };
+}
+
+export async function announceGig(
+  db: Db,
+  id: string,
+  context: ReminderContext,
+): Promise<SendResult | undefined> {
+  const gig = await getGig(db, id);
+  if (!gig) return undefined;
+  const url = await getDiscordWebhookUrl(db);
+  return (await announce(db, gig, context, url))
+    ? { ok: true }
+    : { ok: false, message: "discordFailed" };
 }

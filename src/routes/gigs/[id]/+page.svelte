@@ -99,6 +99,9 @@
       userId={data.user?.id}
       editing={editingBasics}
       onedit={() => (editingBasics = true)}
+      announcedAt={gig.announcedAt}
+      discordConfigured={data.discordConfigured}
+      discordError={errorsFor("announce")._}
     />
 
     {#if upNext}

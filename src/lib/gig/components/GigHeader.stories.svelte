@@ -15,6 +15,7 @@
   const tourLeg = buildTourLeg();
 
   const de = getIntlayer("GigHeader", "de");
+  const discord = getIntlayer("DiscordStatus", "de");
   const en = getIntlayer("GigHeader", "en");
 
   const { Story } = defineMeta({
@@ -82,5 +83,26 @@
     await expect(canvas.getByText(en.readOnly)).toBeVisible();
     await expect(canvas.getByRole("link", { name: en.daysheet })).toBeVisible();
     await expect(canvas.getByRole("button", { name: "Yes" })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Discord reminded"
+  args={{
+    basics: buildGigBasics({ status: "confirmed" }),
+    discordConfigured: true,
+    announcedAt: new Date("2026-11-14T09:00:00Z"),
+  }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText("In Discord erinnert am Sa. 14.11.2026")).toBeVisible();
+    await expect(canvas.getByRole("button", { name: discord.resend })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Discord not set up"
+  args={{ basics: buildGigBasics({ status: "confirmed" }), announcedAt: new Date() }}
+  play={async ({ canvas }) => {
+    await expect(canvas.queryByRole("button", { name: discord.resend })).toBeNull();
   }}
 />

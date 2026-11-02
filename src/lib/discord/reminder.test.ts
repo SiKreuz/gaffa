@@ -1,7 +1,6 @@
 import { faker } from "@faker-js/faker";
 import { assert, describe, expect, test } from "vitest";
 
-import type { GigStatus } from "#lib/enums.js";
 import type { GigDetail } from "#lib/gig/gig.types.js";
 import {
   buildGigAccommodation,
@@ -14,7 +13,7 @@ import {
   buildVenue,
 } from "#lib/testing/fixtures.js";
 
-import { isDue, isRunTime, reminderWindowEnd, toDiscordMessage } from "./reminder";
+import { toDiscordMessage } from "./reminder";
 import type { ReminderOptions } from "./reminder";
 
 const today = "2026-11-07";
@@ -49,51 +48,6 @@ function embedOf(gig: GigDetail, overrides: Partial<ReminderOptions> = {}) {
 function fieldOf(gig: GigDetail, name: string, overrides: Partial<ReminderOptions> = {}) {
   return embedOf(gig, overrides).fields.find((field) => field.name === name)?.value;
 }
-
-describe("isDue", () => {
-  test.for([
-    ["confirmed", 7, true],
-    ["contracted", 0, true],
-    ["confirmed", 3, true],
-    ["confirmed", 8, false],
-    ["confirmed", -1, false],
-    ["inquiry", 7, false],
-    ["option", 7, false],
-    ["cancelled", 7, false],
-    ["played", 0, false],
-  ] as const satisfies [GigStatus, number, boolean][])(
-    "%s in %i days is due: %s",
-    ([status, days, due]) => {
-      const gig = { date: inDays(days), status, announcedAt: null };
-
-      expect(isDue(gig, today)).toBe(due);
-    },
-  );
-
-  test("is not due once announced", () => {
-    const gig = { date: inDays(3), status: "confirmed" as const, announcedAt: new Date() };
-
-    expect(isDue(gig, today)).toBe(false);
-  });
-});
-
-describe("reminderWindowEnd", () => {
-  test("ends a week after today", () => {
-    expect(reminderWindowEnd("2026-12-28")).toBe("2027-01-04");
-  });
-});
-
-describe("isRunTime", () => {
-  test.for([
-    ["before 10:00 in Berlin", "2026-11-07T08:59:00Z", null, false],
-    ["at 10:00 in Berlin", "2026-11-07T09:00:00Z", null, true],
-    ["at 10:00 in Berlin in summer", "2026-07-07T08:00:00Z", null, true],
-    ["after a run today", "2026-11-07T15:00:00Z", "2026-11-07", false],
-    ["after a run yesterday", "2026-11-07T15:00:00Z", "2026-11-06", true],
-  ] as const)("runs %s: %s", ([, now, lastRun, expected]) => {
-    expect(isRunTime(new Date(now), lastRun)).toBe(expected);
-  });
-});
 
 describe("toDiscordMessage", () => {
   test.for([

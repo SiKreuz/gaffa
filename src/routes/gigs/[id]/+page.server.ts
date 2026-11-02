@@ -1,15 +1,9 @@
 import { resolve } from "$app/paths";
 import { redirect } from "@sveltejs/kit";
 
-import {
-  applyChecklistTemplate,
-  getChecklist,
-} from "#lib/checklist/server/gigChecklist.service.js";
-import { toggleChecklistItemAction } from "#lib/checklist/server/toggleAction.js";
+import { getChecklist } from "#lib/checklist/server/gigChecklist.service.js";
 import { listContacts } from "#lib/contact/server/contact.service.js";
 import { deleteGig, getGig } from "#lib/gig/server/gig.service.js";
-import { linkContactAction, unlinkContactAction } from "#lib/gig/server/gigContactActions.js";
-import { rsvpAction } from "#lib/gig/server/rsvpAction.js";
 import { getDb } from "#lib/server/context.js";
 import { notFound } from "#lib/server/forms.js";
 import { getSettings } from "#lib/settings/server/settings.service.js";
@@ -22,6 +16,7 @@ import { listMembers } from "#lib/user/server/user.service.js";
 import { listVenues } from "#lib/venue/server/venue.service.js";
 
 import type { Actions, PageServerLoad } from "./$types";
+import { gigActions } from "./actions.server";
 import { sectionActions } from "./sections.server";
 
 export const load: PageServerLoad = async ({ params, locals }) => {
@@ -68,14 +63,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 
 export const actions: Actions = {
   ...sectionActions,
-  rsvp: rsvpAction,
-  toggleChecklistItem: toggleChecklistItemAction,
-  applyChecklistTemplate: async ({ params }) => {
-    if (!(await applyChecklistTemplate(getDb(), params.id))) notFound("gig");
-    return { section: "checklist", success: true as const };
-  },
-  linkContact: linkContactAction,
-  unlinkContact: unlinkContactAction,
+  ...gigActions,
   delete: async ({ params }) => {
     await deleteGig(getDb(), params.id);
     redirect(303, resolve("/"));

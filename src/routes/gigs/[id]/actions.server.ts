@@ -1,0 +1,21 @@
+import { applyChecklistTemplate } from "#lib/checklist/server/gigChecklist.service.js";
+import { toggleChecklistItemAction } from "#lib/checklist/server/toggleAction.js";
+import { announceAction } from "#lib/discord/server/announceAction.js";
+import { linkContactAction, unlinkContactAction } from "#lib/gig/server/gigContactActions.js";
+import { rsvpAction } from "#lib/gig/server/rsvpAction.js";
+import { getDb } from "#lib/server/context.js";
+import { notFound } from "#lib/server/forms.js";
+
+import type { Actions } from "./$types";
+
+export const gigActions = {
+  rsvp: rsvpAction,
+  toggleChecklistItem: toggleChecklistItemAction,
+  applyChecklistTemplate: async ({ params }) => {
+    if (!(await applyChecklistTemplate(getDb(), params.id))) notFound("gig");
+    return { section: "checklist", success: true as const };
+  },
+  linkContact: linkContactAction,
+  unlinkContact: unlinkContactAction,
+  announce: announceAction,
+} satisfies Actions;

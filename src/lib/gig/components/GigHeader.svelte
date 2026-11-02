@@ -3,6 +3,8 @@
   import { Eye, Pencil, Printer, Route } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import DiscordStatus from "#lib/discord/components/DiscordStatus.svelte";
+  import { reminderStatus } from "#lib/discord/reminder.js";
   import { useLocale } from "#lib/i18n/context.js";
   import { intlLocale } from "#lib/i18n/locale.js";
   import type { TourLeg } from "#lib/tour/tour.types.js";
@@ -25,6 +27,9 @@
     userId,
     editing,
     onedit,
+    announcedAt = null,
+    discordConfigured = false,
+    discordError,
   }: {
     id: string;
     basics: GigBasics;
@@ -36,7 +41,14 @@
     userId: string | undefined;
     editing: boolean;
     onedit: () => void;
+    announcedAt?: Date | null;
+    discordConfigured?: boolean;
+    discordError?: string;
   } = $props();
+
+  const reminder = $derived(
+    discordConfigured ? reminderStatus({ ...basics, announcedAt }, new Date()) : null,
+  );
 
   const content = useIntlayer("GigHeader");
   const locale = useLocale();
@@ -80,6 +92,9 @@
           </a>
         {/if}
       </div>
+      {#if reminder}
+        <DiscordStatus status={reminder} error={discordError} />
+      {/if}
     </div>
     <div class="order-first flex w-full items-center justify-end gap-2 sm:order-none sm:w-auto">
       {#if !allowed("edit")}

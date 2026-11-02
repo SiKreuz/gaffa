@@ -7,7 +7,7 @@ import type { Db } from "#lib/server/db.js";
 import { buildGigBasicsInput, test } from "#lib/server/testing.js";
 import { setDiscordLocale, setDiscordWebhookUrl } from "#lib/settings/server/settings.service.js";
 
-import { listDueGigs, sendReminders, sendTestReminder } from "./reminder.service";
+import { announceGig, listDueGigs, sendReminders, sendTestReminder } from "./reminder.service";
 import type { ReminderContext } from "./reminder.service";
 import type { WebhookFetch } from "./webhook";
 
@@ -196,5 +196,41 @@ describe("sendTestReminder", () => {
     const result = await sendTestReminder(db, context);
 
     expect(result).toStrictEqual({ ok: false, message: "discordFailed" });
+  });
+});
+
+describe("announceGig", () => {
+  test("posts an announced gig again and moves its mark", async ({ db, insertGig }) => {
+    const gig = await insertGig({ status: "confirmed", date: inDays(3) });
+    await sendReminders(db, {
+      ...(await fakeDiscord(db)).context,
+      now: new Date("2026-11-06T09:00:00Z"),
+    });
+    const { context, posted } = await fakeDiscord(db);
+
+    const result = await announceGig(db, gig.id, context);
+
+    expect(result).toStrictEqual({ ok: true });
+    expect(posted[0]?.content).toBe(`**In 3 Tagen:** ${gig.title}`);
+    expect((await getGig(db, gig.id))?.announcedAt).toStrictEqual(now);
+  });
+
+  test("reports when Discord rejects the post", async ({ db, insertGig }) => {
+    const gig = await insertGig({ status: "confirmed", date: inDays(3) });
+    const { context } = await fakeDiscord(db, 500);
+
+    const result = await announceGig(db, gig.id, context);
+
+    expect(result).toStrictEqual({ ok: false, message: "discordFailed" });
+    expect((await getGig(db, gig.id))?.announcedAt).toBeNull();
+  });
+
+  test("returns undefined for an unknown gig", async ({ db }) => {
+    const { context, fetch } = await fakeDiscord(db);
+
+    const result = await announceGig(db, faker.string.uuid(), context);
+
+    expect(result).toBeUndefined();
+    expect(fetch).not.toHaveBeenCalled();
   });
 });

@@ -1,0 +1,100 @@
+import { describe, expect, test } from "vitest";
+
+import type { GigStatus } from "#lib/enums.js";
+
+import { isDue, isRunTime, reminderStatus, reminderWindowEnd } from "./reminder";
+
+const today = "2026-11-07";
+
+function inDays(days: number): string {
+  const date = new Date(`${today}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+describe("isDue", () => {
+  test.for([
+    ["confirmed", 7, true],
+    ["contracted", 0, true],
+    ["confirmed", 3, true],
+    ["confirmed", 8, false],
+    ["confirmed", -1, false],
+    ["inquiry", 7, false],
+    ["option", 7, false],
+    ["cancelled", 7, false],
+    ["played", 0, false],
+  ] as const satisfies [GigStatus, number, boolean][])(
+    "%s in %i days is due: %s",
+    ([status, days, due]) => {
+      const gig = { date: inDays(days), status, announcedAt: null };
+
+      expect(isDue(gig, today)).toBe(due);
+    },
+  );
+
+  test("is not due once announced", () => {
+    const gig = { date: inDays(3), status: "confirmed" as const, announcedAt: new Date() };
+
+    expect(isDue(gig, today)).toBe(false);
+  });
+});
+
+describe("reminderWindowEnd", () => {
+  test("ends a week after today", () => {
+    expect(reminderWindowEnd("2026-12-28")).toBe("2027-01-04");
+  });
+});
+
+describe("isRunTime", () => {
+  test.for([
+    ["before 10:00 in Berlin", "2026-11-07T08:59:00Z", null, false],
+    ["at 10:00 in Berlin", "2026-11-07T09:00:00Z", null, true],
+    ["at 10:00 in Berlin in summer", "2026-07-07T08:00:00Z", null, true],
+    ["after a run today", "2026-11-07T15:00:00Z", "2026-11-07", false],
+    ["after a run yesterday", "2026-11-07T15:00:00Z", "2026-11-06", true],
+  ] as const)("runs %s: %s", ([, now, lastRun, expected]) => {
+    expect(isRunTime(new Date(now), lastRun)).toBe(expected);
+  });
+});
+
+describe("reminderStatus", () => {
+  const morning = new Date("2026-11-07T08:00:00Z");
+  const evening = new Date("2026-11-07T18:00:00Z");
+
+  test("plans the reminder a week before a gig further away", () => {
+    const gig = { date: "2026-11-20", status: "confirmed" as const, announcedAt: null };
+
+    expect(reminderStatus(gig, morning)).toStrictEqual({ kind: "planned", on: "2026-11-13" });
+  });
+
+  test.for([
+    ["before", morning, true],
+    ["after", evening, false],
+  ] as const)("expects a due reminder %s today's run: today %s", ([, now, beforeRun]) => {
+    const gig = { date: "2026-11-10", status: "contracted" as const, announcedAt: null };
+
+    expect(reminderStatus(gig, now)).toStrictEqual({ kind: "due", today: beforeRun });
+  });
+
+  test("reports the Berlin day it was sent", () => {
+    const announcedAt = new Date("2026-11-06T23:30:00Z");
+    const gig = { date: "2026-11-10", status: "confirmed" as const, announcedAt };
+
+    expect(reminderStatus(gig, evening)).toStrictEqual({ kind: "sent", on: "2026-11-07" });
+  });
+
+  test.for(["inquiry", "option", "cancelled", "played"] as const)(
+    "shows nothing for a gig that is %s",
+    (status) => {
+      const gig = { date: "2026-11-10", status, announcedAt: null };
+
+      expect(reminderStatus(gig, morning)).toBeNull();
+    },
+  );
+
+  test("shows nothing for a past gig that was never announced", () => {
+    const gig = { date: "2026-11-06", status: "confirmed" as const, announcedAt: null };
+
+    expect(reminderStatus(gig, morning)).toBeNull();
+  });
+});

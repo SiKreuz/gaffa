@@ -60,10 +60,28 @@ export function isDue(gig: DueCandidate, today: string): boolean {
   return isReminded(gig.status) && gig.announcedAt === null && days >= 0 && days <= reminderDays;
 }
 
+function shiftDays(date: string, days: number): string {
+  const shifted = new Date(`${date}T00:00:00Z`);
+  shifted.setUTCDate(shifted.getUTCDate() + days);
+  return shifted.toISOString().slice(0, 10);
+}
+
 export function reminderWindowEnd(today: string): string {
-  const end = new Date(`${today}T00:00:00Z`);
-  end.setUTCDate(end.getUTCDate() + reminderDays);
-  return end.toISOString().slice(0, 10);
+  return shiftDays(today, reminderDays);
+}
+
+export type ReminderStatus =
+  | { kind: "planned"; on: string }
+  | { kind: "due"; today: boolean }
+  | { kind: "sent"; on: string };
+
+export function reminderStatus(gig: DueCandidate, now: Date): ReminderStatus | null {
+  if (!isReminded(gig.status)) return null;
+  if (gig.announcedAt !== null) return { kind: "sent", on: todayIso(gig.announcedAt) };
+  const days = daysUntil(gig.date, todayIso(now));
+  if (days < 0) return null;
+  if (days > reminderDays) return { kind: "planned", on: shiftDays(gig.date, -reminderDays) };
+  return { kind: "due", today: timeNow(now) < runTime };
 }
 
 export function isRunTime(now: Date, lastRunDay: string | null): boolean {
