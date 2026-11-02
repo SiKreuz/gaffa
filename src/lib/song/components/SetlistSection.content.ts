@@ -1,12 +1,14 @@
 import { t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
+import commonContent from "#lib/common.content.js";
+
 import songContent from "../song.content";
 
 export default {
   key: "SetlistSection",
   content: {
-    title: t({ de: "Setlist", en: "Setlist" }),
+    title: commonContent.content.setlist,
     total: t({ de: "Gesamt", en: "Total" }),
     slot: t({ de: "Slot", en: "Slot" }),
     overSlot: t({ de: "über dem Slot", en: "over the slot" }),

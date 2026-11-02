@@ -1,12 +1,14 @@
 import { insert, t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
+import commonContent from "#lib/common.content.js";
+
 import travelContent from "../travel.content";
 
 export default {
   key: "TravelSection",
   content: {
-    title: t({ de: "Fahrt", en: "Travel" }),
+    title: commonContent.content.travel,
     home: travelContent.content.home,
     from: insert(t({ de: "Anfahrt von {{origin}}", en: "Drive from {{origin}}" })),
     oneWay: t({ de: "einfache Strecke", en: "one way" }),

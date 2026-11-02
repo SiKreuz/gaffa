@@ -1,8 +1,8 @@
 <script lang="ts">
   import { useIntlayer } from "svelte-intlayer";
 
-  import { dueUnits, keys } from "#lib/labels.js";
-  import type { DueUnit } from "#lib/labels.js";
+  import { dueUnits } from "#lib/enums.js";
+  import type { DueUnit } from "#lib/enums.js";
 
   import { hasAmount } from "../checklist";
 
@@ -27,7 +27,7 @@
     />
   {/if}
   <select class="input" bind:value={unit} aria-label={$content.due}>
-    {#each keys(dueUnits) as key (key)}
+    {#each dueUnits as key (key)}
       <option value={key}>{$content.unit[key]}</option>
     {/each}
   </select>

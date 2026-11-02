@@ -1,7 +1,7 @@
 import { z } from "zod";
 
+import { fuelTypes } from "#lib/enums.js";
 import { integer, number, oneOf, required, validationMessage } from "#lib/forms.js";
-import { fuelTypes } from "#lib/labels.js";
 
 export const carInputSchema = z.object({
   name: required("nameRequired", 100),

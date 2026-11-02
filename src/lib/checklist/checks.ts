@@ -1,8 +1,8 @@
 import { toRole } from "#lib/contact/contact.js";
 import { dealSpecified } from "#lib/deal/deal.js";
+import type { ChecklistCheck, ContactRole, DealType } from "#lib/enums.js";
 import { hasAccommodation } from "#lib/gig/daysheet.js";
 import type { GigDetail } from "#lib/gig/gig.types.js";
-import type { ChecklistCheck, ContactRole, DealType } from "#lib/labels.js";
 
 import { linkedChecks } from "./checklist.types";
 import type {

@@ -1,10 +1,10 @@
 import { getIntlayer } from "intlayer";
 
+import { checklistPhases } from "#lib/enums.js";
+import type { ChecklistPhase, DueUnit, QuickDue } from "#lib/enums.js";
 import { daysUntil } from "#lib/format.js";
 import { intlLocale } from "#lib/i18n/locale.js";
 import type { Locale } from "#lib/i18n/locale.js";
-import { checklistPhases, keys } from "#lib/labels.js";
-import type { ChecklistPhase, DueUnit, QuickDue } from "#lib/labels.js";
 
 export type Due = { amount: number | null; unit: DueUnit };
 
@@ -63,7 +63,7 @@ export function groupByPhase<T>(
   items: readonly T[],
   offsetOf: (item: T) => number | null,
 ): { phase: ChecklistPhase; items: T[] }[] {
-  return keys(checklistPhases)
+  return checklistPhases
     .map((phase) => ({ phase, items: items.filter((item) => phaseOf(offsetOf(item)) === phase) }))
     .filter((group) => group.items.length > 0);
 }
@@ -99,7 +99,7 @@ function dayAndMonth(isoDate: string, locale: Locale): string {
   }).format(new Date(`${isoDate}T00:00:00Z`));
 }
 
-export function dueLabel(due: string, today: string, locale: Locale = "de"): string {
+export function dueLabel(due: string, today: string, locale: Locale): string {
   const texts = getIntlayer("checklist", locale).due;
   const days = daysUntil(due, today);
   if (days === -1) return texts.yesterday;

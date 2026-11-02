@@ -3,11 +3,11 @@ import { z } from "zod";
 import { gigTasksSchema } from "#lib/checklist/checklist.types.js";
 import { gigContactSchema } from "#lib/contact/contact.types.js";
 import { gigDealSchema } from "#lib/deal/deal.types.js";
+import { gigStatuses, gigTypes, rsvpAnswers, timetableKinds } from "#lib/enums.js";
 import {
   gigAccommodationSchema,
   gigHospitalitySchema,
 } from "#lib/hospitality/hospitality.types.js";
-import { gigStatuses, gigTypes, keys, rsvpAnswers, timetableKinds } from "#lib/labels.js";
 import { gigTechSchema } from "#lib/tech/tech.types.js";
 import { tourLegSchema } from "#lib/tour/tour.types.js";
 import { gigTravelSchema } from "#lib/travel/travel.types.js";
@@ -17,8 +17,8 @@ export const gigSummarySchema = z.object({
   id: z.string(),
   title: z.string(),
   date: z.string(),
-  status: z.enum(keys(gigStatuses)),
-  type: z.enum(keys(gigTypes)),
+  status: z.enum(gigStatuses),
+  type: z.enum(gigTypes),
   venue: z.object({ name: z.string(), city: z.string() }).nullable(),
   tour: z.object({ id: z.string(), name: z.string() }).nullable(),
   departure: z.string(),
@@ -28,7 +28,7 @@ export const gigSummarySchema = z.object({
   tripKm: z.number().nullable(),
   net: z.number().nullable(),
   tasks: gigTasksSchema.nullable(),
-  myRsvp: z.enum(keys(rsvpAnswers)).nullable(),
+  myRsvp: z.enum(rsvpAnswers).nullable(),
 });
 
 export type GigSummary = z.output<typeof gigSummarySchema>;
@@ -36,8 +36,8 @@ export type GigSummary = z.output<typeof gigSummarySchema>;
 export const gigBasicsSchema = z.object({
   title: z.string(),
   date: z.string(),
-  status: z.enum(keys(gigStatuses)),
-  type: z.enum(keys(gigTypes)),
+  status: z.enum(gigStatuses),
+  type: z.enum(gigTypes),
   notes: z.string(),
   venueId: z.string().nullable(),
   tourId: z.string().nullable(),
@@ -47,7 +47,7 @@ export type GigBasics = z.output<typeof gigBasicsSchema>;
 
 export const timetableEntrySchema = z.object({
   id: z.string(),
-  kind: z.enum(keys(timetableKinds)),
+  kind: z.enum(timetableKinds),
   start: z.string(),
   end: z.string(),
   label: z.string(),
@@ -60,7 +60,7 @@ export const gigCalendarEventSchema = z.object({
   id: z.string(),
   title: z.string(),
   date: z.string(),
-  status: z.enum(keys(gigStatuses)),
+  status: z.enum(gigStatuses),
   tour: z.object({ name: z.string(), position: z.number(), count: z.number() }).nullable(),
   venue: z.object({ name: z.string(), address: z.string(), city: z.string() }).nullable(),
   timetable: z.array(
@@ -83,7 +83,7 @@ export type SupportAct = z.output<typeof supportActSchema>;
 
 const gigRsvpSchema = z.object({
   userId: z.string(),
-  answer: z.enum(keys(rsvpAnswers)),
+  answer: z.enum(rsvpAnswers),
 });
 
 export type GigRsvp = z.output<typeof gigRsvpSchema>;

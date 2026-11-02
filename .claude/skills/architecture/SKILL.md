@@ -34,7 +34,7 @@ src/lib/
   format.ts                formatter(locale): dates, money, numbers
   *.content.ts             common, enums, messages, navigation dictionaries
   i18n/                    locale resolution, LocaleProvider, LanguageToggle, useFormat
-  labels.ts, sort.ts       enum keys, German sorting
+  enums.ts, sort.ts        enum keys as tuples, German sorting
 src/routes/<path>/
   +page.server.ts          load and actions
   <name>.server.ts         route-only server code split out of +page.server.ts
@@ -64,7 +64,7 @@ Domains: `gig`, `deal`, `travel`, `tech`, `hospitality`, `tour`, `venue`, `conta
 
 ### DTO schemas
 
-- Shape the DTO for the UI: booleans instead of 0/1 flags, `z.enum(keys(labels))` for enums, only the fields the UI reads, and gig sections as nested objects.
+- Shape the DTO for the UI: booleans instead of 0/1 flags, `z.enum(gigStatuses)` (a tuple from `enums.ts`) for enums, only the fields the UI reads, and gig sections as nested objects.
 - Naming:
   - `xSchema` → `X`: the entity itself, also when it is embedded in another DTO.
   - `xSummarySchema` → `XSummary`: a list row or picker entry.
@@ -137,5 +137,5 @@ export const actions: Actions = {
 - An id posted in form data (a hidden `id`, `contactId`) is read with `postedId(formData, field?)` (`#lib/server/forms.js`), which parses a UUID and answers 400 otherwise. Never fall back to `""`.
 - List sections post one JSON hidden field, which a `jsonList(...)` field in the input schema parses.
 - Redirects and internal links use `resolve()` from `$app/paths` (`redirect(303, resolve("/gigs/[id]", { id }))`), never a hand-built path. Append a query string to the resolved path: `` `${resolve("/login")}?fehler` ``.
-- Validate query params with a schema too: `z.enum(keys(gigStatuses)).safeParse(url.searchParams.get("status"))`, never `as`.
+- Validate query params with a schema too: `z.enum(gigStatuses).safeParse(url.searchParams.get("status"))`, never `as`.
 - Mutations are form actions with `use:enhance`. `+server.ts` is only for `/healthz`, `/auth/callback` and the iCal feed `/calendar/[token].ics`. Remote functions stay off until they leave `experimental`.

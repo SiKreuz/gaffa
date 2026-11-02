@@ -7,8 +7,8 @@
   import Field from "#lib/components/Field.svelte";
   import OutboundLink from "#lib/components/OutboundLink.svelte";
   import Section from "#lib/components/Section.svelte";
+  import { accommodationTypes } from "#lib/enums.js";
   import { useFormat } from "#lib/i18n/context.js";
-  import { accommodationTypes, keys } from "#lib/labels.js";
 
   import type { GigAccommodation } from "../hospitality.types";
 
@@ -89,7 +89,7 @@
           value={accommodation.accommodationType ?? ""}
         >
           <option value="">{$content.notSet}</option>
-          {#each keys(accommodationTypes) as key (key)}
+          {#each accommodationTypes as key (key)}
             <option value={key}>{$content.accommodationType[key]}</option>
           {/each}
         </select>

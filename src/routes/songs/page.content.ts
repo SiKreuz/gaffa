@@ -11,7 +11,7 @@ export default {
     songs: navigationContent.content.songs,
     title: t({ de: "Titel", en: "Title" }),
     duration: t({ de: "Dauer (m:ss)", en: "Duration (m:ss)" }),
-    note: t({ de: "Notiz", en: "Note" }),
+    note: commonContent.content.note,
     repertoire: t({ de: "Repertoire", en: "Repertoire" }),
     description: t({
       de: "Aus diesen Songs stellst du die Setlist pro Gig zusammen.",

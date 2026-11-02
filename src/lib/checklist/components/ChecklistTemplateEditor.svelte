@@ -4,8 +4,8 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import SectionForm from "#lib/components/SectionForm.svelte";
-  import { checklistChecks, keyOf, keys } from "#lib/labels.js";
-  import type { ChecklistCheck, DueUnit } from "#lib/labels.js";
+  import { checklistChecks, keyOf } from "#lib/enums.js";
+  import type { ChecklistCheck, DueUnit } from "#lib/enums.js";
 
   import { dueToOffset, groupByPhase, offsetToDue, postedDue } from "../checklist";
   import type { ChecklistTemplateItem } from "../checklist.types";
@@ -64,7 +64,7 @@
               aria-label={$content.checksWhen}
             >
               <option value="">{$content.byHand}</option>
-              {#each keys(checklistChecks) as check (check)}
+              {#each checklistChecks as check (check)}
                 <option value={check}>{$content.check[check]}</option>
               {/each}
             </select>

@@ -1,9 +1,10 @@
-import { t } from "intlayer";
 import type { Dictionary } from "intlayer";
+
+import commonContent from "#lib/common.content.js";
 
 export default {
   key: "hospitality",
   content: {
-    notes: t({ de: "Notizen", en: "Notes" }),
+    notes: commonContent.content.notes,
   },
 } satisfies Dictionary;

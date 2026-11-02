@@ -1,4 +1,4 @@
-import type { Role } from "#lib/labels.js";
+import type { Role } from "#lib/enums.js";
 
 export type Action = "edit" | "manageUsers";
 

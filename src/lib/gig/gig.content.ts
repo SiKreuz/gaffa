@@ -1,6 +1,8 @@
 import { t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
+import commonContent from "#lib/common.content.js";
+
 export default {
   key: "gig",
   content: {
@@ -13,8 +15,8 @@ export default {
     lineup: t({ de: "Line-up", en: "Line-up" }),
     contacts: t({ de: "Venue & Kontakte", en: "Venue & contacts" }),
     hospitality: t({ de: "Essen & Getränke", en: "Food & drinks" }),
-    accommodation: t({ de: "Übernachtung", en: "Accommodation" }),
-    notes: t({ de: "Notizen", en: "Notes" }),
+    accommodation: commonContent.content.accommodation,
+    notes: commonContent.content.notes,
     loadIn: t({ de: "Ladezone / Parken", en: "Loading / parking" }),
     print: t({ de: "Drucken", en: "Print" }),
   },

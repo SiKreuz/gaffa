@@ -12,14 +12,14 @@ The must-follow rules are injected from `.claude/rules/typescript.md`; this skil
 ## Types
 
 - No `as`, except `as const`. Narrow with a type guard, a discriminated union or a Zod parse instead. Untrusted strings (form data, URL params, env, JSON) are parsed, never cast.
-- The one `as` that exists, in `keys()` in `labels.ts`, carries a justified `oxlint-disable-next-line`. A new disable needs a reason after `--`, or it fails `reportUnusedDisableDirectives` review.
+- A disable comment needs a reason after `--`, or it fails `reportUnusedDisableDirectives` review.
 - No `!` and no `any`. `unknown` plus narrowing.
 - `type`, never `interface` (`consistent-type-definitions`). Annotate by default. Use `satisfies` only when a consumer needs the narrower literal type.
 - Types come from their source, never a hand-written copy:
   - an input type from its Zod input schema;
   - a DTO type from its Zod DTO schema;
   - a row type from the Prisma contract;
-  - an enum union from `keyof typeof labels` or the contract (the `architecture` skill has the table).
+  - an enum union from `(typeof gigStatuses)[number]` in `src/lib/enums.ts` or the contract (the `architecture` skill has the table).
 - Enum keys are the English DB values (`confirmed`, `petrol`). Their display labels come from `src/lib/enums.content.ts`.
 - Money is `number` in euros, and so are distances (km) and durations (minutes). Name the unit in the field when it isn't obvious: `durationMin`, `returnKm`.
 

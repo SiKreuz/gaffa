@@ -1,13 +1,13 @@
 import { z } from "zod";
 
+import { roles } from "#lib/enums.js";
 import { localeSchema } from "#lib/i18n/locale.js";
-import { keys, roles } from "#lib/labels.js";
 
 export const authUserSchema = z.object({
   id: z.string(),
   email: z.string(),
   name: z.string(),
-  role: z.enum(keys(roles)),
+  role: z.enum(roles),
   locale: localeSchema.nullable(),
 });
 

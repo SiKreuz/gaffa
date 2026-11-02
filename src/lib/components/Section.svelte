@@ -53,14 +53,15 @@
     {/if}
     {#if saved && !editing}
       <span class="flex items-center gap-1 text-sm text-success">
-        <Check class="size-4" /> Gespeichert
+        <Check class="size-4" />
+        {$content.saved}
       </span>
     {/if}
     {#if !editing && allowed("edit")}
       <button
         type="button"
         class="btn-icon"
-        aria-label={$content.editTitle({ title })}
+        aria-label={$content.editTitle({ title: String(title) })}
         title={$content.edit}
         onclick={() => (editing = true)}
       >
@@ -79,7 +80,7 @@
           {@render form()}
           <div class="flex justify-end border-t border-border pt-4">
             <button type="button" class="btn btn-primary" onclick={() => (editing = false)}>
-              Fertig
+              {$content.done}
             </button>
           </div>
         </div>

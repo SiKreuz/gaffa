@@ -1,6 +1,8 @@
 import { z } from "zod";
 
 import { roles } from "#lib/contact/contact.schema.js";
+import { gigStatuses, gigTypes, timetableKinds } from "#lib/enums.js";
+import type { GigStatus } from "#lib/enums.js";
 import {
   isoDate,
   jsonList,
@@ -11,8 +13,6 @@ import {
   time,
   validationMessage,
 } from "#lib/forms.js";
-import { gigStatuses, gigTypes, keys, timetableKinds } from "#lib/labels.js";
-import type { GigStatus } from "#lib/labels.js";
 
 export const newGigInputSchema = z
   .object({
@@ -70,7 +70,7 @@ export const linkContactInputSchema = z.object({
 
 export type LinkContactInput = z.output<typeof linkContactInputSchema>;
 
-const gigStatusSchema = z.enum(keys(gigStatuses));
+const gigStatusSchema = z.enum(gigStatuses);
 
 export function statusFilter(param: string | null): GigStatus | null {
   const result = gigStatusSchema.safeParse(param);

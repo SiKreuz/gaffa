@@ -1,7 +1,7 @@
 import { z } from "zod";
 
+import { accommodationTypes } from "#lib/enums.js";
 import { checkbox, integer, number, oneOf, text, time } from "#lib/forms.js";
-import { accommodationTypes } from "#lib/labels.js";
 
 export const hospitalityInputSchema = z.object({
   catering: checkbox,

@@ -1,6 +1,8 @@
 import { insert, t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
+import commonContent from "#lib/common.content.js";
+
 import dealContent from "../deal.content";
 
 const { dealType, invoiceStatus, invoice, breakEven } = dealContent.content;
@@ -35,6 +37,6 @@ export default {
     gemaReported: t({ de: "gemeldet", en: "reported" }),
     gemaOpen: t({ de: "offen", en: "open" }),
     presaleLinks: t({ de: "Vorverkauf", en: "Presale" }),
-    notes: t({ de: "Notizen", en: "Notes" }),
+    notes: commonContent.content.notes,
   },
 } satisfies Dictionary;

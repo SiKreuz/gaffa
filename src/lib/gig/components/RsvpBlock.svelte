@@ -3,7 +3,7 @@
   import { Check, X } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
-  import type { RsvpAnswer } from "#lib/labels.js";
+  import type { RsvpAnswer } from "#lib/enums.js";
   import type { Member } from "#lib/user/user.types.js";
 
   import type { GigRsvp } from "../gig.types";

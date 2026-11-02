@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { keyOf, roles } from "./labels";
+import { keyOf, roles } from "./enums";
 
 describe("keyOf", () => {
   test("returns a known key", () => {

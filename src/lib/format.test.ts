@@ -1,51 +1,10 @@
 import { describe, expect, test } from "vitest";
 
-import {
-  formatDate,
-  formatDuration,
-  formatLongDate,
-  formatMoney,
-  formatter,
-  daysUntil,
-  parseNumber,
-  relativeDay,
-  timeNow,
-  todayIso,
-} from "./format";
+import { daysUntil, formatter, parseNumber, timeNow, todayIso } from "./format";
 
-describe("formatLongDate", () => {
-  test.for([
-    { isoDate: "2026-12-11", expected: "Freitag, 11. Dezember 2026" },
-    { isoDate: "2027-01-03", expected: "Sonntag, 3. Januar 2027" },
-  ])("writes $isoDate out in full", ({ isoDate, expected }) => {
-    const text = formatLongDate(isoDate);
-
-    expect(text).toBe(expected);
-  });
-});
-
-describe("format", () => {
-  test("formats dates in German", () => {
-    expect(formatDate("2026-12-11")).toBe("Fr. 11.12.2026");
-  });
-
-  test("formats money in euros", () => {
-    expect(formatMoney(1234.5).replaceAll(" ", " ")).toBe("1.234,5 €");
-    expect(formatMoney(null)).toBe("–");
-  });
-
-  test("formats durations", () => {
-    expect(formatDuration(45)).toBe("45 min");
-    expect(formatDuration(120)).toBe("2 h");
-    expect(formatDuration(91)).toBe("1 h 31 min");
-  });
-
-  test("describes days relative to today", () => {
+describe("calendar", () => {
+  test("counts the days between two dates", () => {
     expect(daysUntil("2026-11-21", "2026-10-28")).toBe(24);
-    expect(relativeDay("2026-10-17", "2026-10-17")).toBe("Heute");
-    expect(relativeDay("2026-10-18", "2026-10-17")).toBe("Morgen");
-    expect(relativeDay("2026-10-27", "2026-10-17")).toBe("in 10 Tagen");
-    expect(relativeDay("2026-10-15", "2026-10-17")).toBe("vor 2 Tagen");
   });
 
   test("uses the Berlin calendar day", () => {
@@ -57,16 +16,14 @@ describe("format", () => {
   });
 });
 
-describe("numbers", () => {
-  test("round-trips German decimals", async () => {
-    const { formatNumber } = await import("./format");
-    expect(formatNumber(12.5)).toBe("12,5");
-    expect(formatNumber(null)).toBe("");
-    expect(formatNumber(1925.1999999999998)).toBe("1925,2");
-    expect(formatNumber(1.659)).toBe("1,659");
-    expect(parseNumber("12,5")).toBe(12.5);
-    expect(parseNumber(" ")).toBeNull();
-    expect(parseNumber("abc")).toBeNull();
+describe("parseNumber", () => {
+  test.for([
+    ["12,5", 12.5],
+    ["12.5", 12.5],
+    [" ", null],
+    ["abc", null],
+  ] as const)("reads %o as %o", ([input, expected]) => {
+    expect(parseNumber(input)).toBe(expected);
   });
 });
 
@@ -85,6 +42,28 @@ describe("formatter", () => {
       format.longDate("2026-12-11"),
       format.month("2026-12-11"),
     ]).toStrictEqual([date, longDate, month]);
+  });
+
+  test.for([
+    { isoDate: "2026-12-11", expected: "Freitag, 11. Dezember 2026" },
+    { isoDate: "2027-01-03", expected: "Sonntag, 3. Januar 2027" },
+  ])("writes $isoDate out in full in German", ({ isoDate, expected }) => {
+    expect(de.longDate(isoDate)).toBe(expected);
+  });
+
+  test.for([
+    [45, "45 min"],
+    [120, "2 h"],
+    [91, "1 h 31 min"],
+    [null, "–"],
+  ] as const)("writes %o minutes as %s", ([minutes, expected]) => {
+    expect(en.duration(minutes)).toBe(expected);
+  });
+
+  test("writes input numbers without grouping and rounding noise", () => {
+    expect(de.number(1925.1999999999998)).toBe("1925,2");
+    expect(de.number(1.659)).toBe("1,659");
+    expect(de.number(null)).toBe("");
   });
 
   test("writes money and input numbers per locale", () => {

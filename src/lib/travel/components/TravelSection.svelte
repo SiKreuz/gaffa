@@ -115,7 +115,7 @@
           <OutboundLink
             href={mapsUrl}
             class="btn-icon"
-            aria-label={$content.openInMaps}
+            aria-label={$content.openInMaps.value}
             title={$content.openInMaps}
           >
             <ExternalLink class="size-4" />

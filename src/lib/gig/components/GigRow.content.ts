@@ -1,6 +1,8 @@
 import { t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
+import navigationContent from "#lib/navigation.content.js";
+
 import enumsContent from "../../enums.content";
 import gigContent from "../gig.content";
 
@@ -11,7 +13,7 @@ export default {
     distance: gigContent.content.distance,
     net: gigContent.content.net,
     tasks: gigContent.content.tasks,
-    overdue: t({ de: "überfällig", en: "overdue" }),
+    overdue: navigationContent.content.overdue,
     dueSoon: t({ de: "bald fällig", en: "due soon" }),
     rsvpAnswer: enumsContent.content.rsvpAnswer,
     timetableKind: enumsContent.content.timetableKind,

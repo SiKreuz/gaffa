@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { GigStatus } from "#lib/labels.js";
+  import type { GigStatus } from "#lib/enums.js";
 
   let { status }: { status: GigStatus } = $props();
 

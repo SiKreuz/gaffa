@@ -15,7 +15,6 @@ export function useLocale(): { readonly current: Locale } {
   };
 }
 
-/** @public used by the domain components translated in the layers above */
 export function useFormat(): Formatter {
   const locale = useLocale();
   const current = () => formatter(locale.current);

@@ -1,6 +1,8 @@
 import { insert, t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
+import commonContent from "#lib/common.content.js";
+
 import enumsContent from "../../../../lib/enums.content";
 import gigContent from "../../../../lib/gig/gig.content";
 
@@ -27,7 +29,7 @@ export default {
     drinks: t({ de: "Getränke", en: "Drinks" }),
     notes: gigContent.content.notes,
     accommodation: gigContent.content.accommodation,
-    type: t({ de: "Art", en: "Type" }),
+    type: commonContent.content.type,
     address: t({ de: "Adresse", en: "Address" }),
     checkIn: t({ de: "Check-in ab", en: "Check-in from" }),
     beds: t({ de: "Schlafplätze", en: "Beds" }),

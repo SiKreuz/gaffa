@@ -1,0 +1,88 @@
+export const gigStatuses = [
+  "inquiry",
+  "option",
+  "confirmed",
+  "contracted",
+  "played",
+  "cancelled",
+] as const;
+export const gigTypes = ["club", "festival", "private", "support", "headliner"] as const;
+export const dealTypes = [
+  "fixedFee",
+  "doorDeal",
+  "versus",
+  "venueRental",
+  "donation",
+  "unpaid",
+] as const;
+export const invoiceStatuses = ["open", "invoiced", "paid"] as const;
+export const accommodationTypes = ["none", "hotel", "guesthouse", "private", "promoter"] as const;
+export const timetableKinds = [
+  "departure",
+  "getin",
+  "setup",
+  "soundcheck",
+  "doors",
+  "support",
+  "show",
+  "changeover",
+  "curfew",
+  "teardown",
+  "other",
+] as const;
+export const backlineProviders = ["unclear", "venue", "band", "support"] as const;
+export const fuelTypes = ["diesel", "petrol"] as const;
+export const roles = ["admin", "editor", "viewer"] as const;
+export const contactRoles = ["organizer", "booker", "onSite", "tech", "promoter"] as const;
+export const rsvpAnswers = ["yes", "no"] as const;
+export const checklistChecks = [
+  "deal",
+  "soundEngineer",
+  "times",
+  "accommodation",
+  "travel",
+  "houseContact",
+  "setlist",
+  "invoice",
+  "rentPaid",
+  "gema",
+] as const;
+export const dueUnits = [
+  "weeksBefore",
+  "daysBefore",
+  "gigDay",
+  "daysAfter",
+  "weeksAfter",
+  "none",
+] as const;
+export const checklistQuickDues = [
+  "weekBefore",
+  "threeDaysBefore",
+  "dayBefore",
+  "gigDay",
+  "threeDaysAfter",
+  "none",
+] as const;
+export const checklistPhases = ["preparation", "gigWeek", "after"] as const;
+
+export type GigStatus = (typeof gigStatuses)[number];
+export type GigType = (typeof gigTypes)[number];
+export type InvoiceStatus = (typeof invoiceStatuses)[number];
+export type AccommodationType = (typeof accommodationTypes)[number];
+export type DealType = (typeof dealTypes)[number];
+export type BacklineProvider = (typeof backlineProviders)[number];
+export type TimetableKind = (typeof timetableKinds)[number];
+export type FuelType = (typeof fuelTypes)[number];
+export type Role = (typeof roles)[number];
+export type ContactRole = (typeof contactRoles)[number];
+export type RsvpAnswer = (typeof rsvpAnswers)[number];
+export type ChecklistCheck = (typeof checklistChecks)[number];
+export type DueUnit = (typeof dueUnits)[number];
+export type ChecklistPhase = (typeof checklistPhases)[number];
+export type QuickDue = (typeof checklistQuickDues)[number];
+
+export function keyOf<K extends string>(values: readonly K[], value: string): K {
+  const found = values.find((candidate) => candidate === value);
+  if (found === undefined) throw new Error(`Unknown value: ${value}`);
+  return found;
+}

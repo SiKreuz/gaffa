@@ -1,6 +1,8 @@
 import { insert, t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
+import commonContent from "#lib/common.content.js";
+
 import type { CheckSection, DerivedHint, LinkedCheck } from "../checklist.types";
 
 export default {
@@ -34,12 +36,12 @@ export default {
     } satisfies Record<DerivedHint, unknown>,
     section: {
       deal: t({ de: "Deal", en: "Deal" }),
-      contacts: t({ de: "Kontakte", en: "Contacts" }),
+      contacts: commonContent.content.contacts,
       tech: t({ de: "Technik", en: "Tech" }),
       timetable: t({ de: "Zeitplan", en: "Timetable" }),
-      setlist: t({ de: "Setlist", en: "Setlist" }),
-      accommodation: t({ de: "Übernachtung", en: "Accommodation" }),
-      travel: t({ de: "Fahrt", en: "Travel" }),
+      setlist: commonContent.content.setlist,
+      accommodation: commonContent.content.accommodation,
+      travel: commonContent.content.travel,
     } satisfies Record<CheckSection, unknown>,
   },
 } satisfies Dictionary;

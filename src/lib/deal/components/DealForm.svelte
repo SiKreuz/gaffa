@@ -6,9 +6,9 @@
   import Field from "#lib/components/Field.svelte";
   import ListEditor from "#lib/components/ListEditor.svelte";
   import Select from "#lib/components/Select.svelte";
+  import { dealTypes, keyOf } from "#lib/enums.js";
   import { parseNumber } from "#lib/format.js";
   import { useFormat } from "#lib/i18n/context.js";
-  import { dealTypes, keyOf } from "#lib/labels.js";
 
   import { dealFields, estimate } from "../deal";
   import type { GigDeal, PresaleLink } from "../deal.types";

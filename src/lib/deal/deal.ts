@@ -1,4 +1,4 @@
-import type { DealType } from "#lib/labels.js";
+import type { DealType } from "#lib/enums.js";
 
 export type DealTerms = {
   dealType: DealType;

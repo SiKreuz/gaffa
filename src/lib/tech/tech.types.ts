@@ -1,13 +1,13 @@
 import { z } from "zod";
 
-import { backlineProviders, keys } from "#lib/labels.js";
+import { backlineProviders } from "#lib/enums.js";
 
 import { soundEngineerSchema } from "./soundEngineer.types";
 
 export const backlineItemSchema = z.object({
   id: z.string(),
   name: z.string(),
-  provider: z.enum(keys(backlineProviders)),
+  provider: z.enum(backlineProviders),
   note: z.string(),
 });
 

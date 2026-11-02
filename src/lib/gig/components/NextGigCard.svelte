@@ -6,7 +6,7 @@
   import { dueLabel } from "#lib/checklist/checklist.js";
   import ChecklistProgress from "#lib/checklist/components/ChecklistProgress.svelte";
   import StatusChip from "#lib/components/StatusChip.svelte";
-  import { useFormat } from "#lib/i18n/context.js";
+  import { useFormat, useLocale } from "#lib/i18n/context.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
   import type { GigSummary } from "../gig.types";
@@ -15,6 +15,7 @@
 
   const content = useIntlayer("NextGigCard");
   const format = useFormat();
+  const locale = useLocale();
 
   const times = $derived(
     [
@@ -80,7 +81,9 @@
           <div class="flex flex-wrap items-baseline gap-x-2">
             <span class="text-xs text-muted">{$content.upNext}</span>
             <span class="font-medium">{gig.tasks.next.label}</span>
-            <span class="text-xs text-muted">{dueLabel(gig.tasks.next.dueDate, today)}</span>
+            <span class="text-xs text-muted"
+              >{dueLabel(gig.tasks.next.dueDate, today, locale.current)}</span
+            >
           </div>
         {/if}
       </div>

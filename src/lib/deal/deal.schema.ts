@@ -1,7 +1,7 @@
 import { z } from "zod";
 
+import { dealTypes, invoiceStatuses } from "#lib/enums.js";
 import { checkbox, integer, jsonList, number, oneOf, text, validationMessage } from "#lib/forms.js";
-import { dealTypes, invoiceStatuses } from "#lib/labels.js";
 
 const percent = number.pipe(
   z.number().max(100, validationMessage("atMostHundredPercent")).nullable(),

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
+import { backlineProviders } from "#lib/enums.js";
 import { checkbox, jsonList, oneOf, required, text } from "#lib/forms.js";
-import { backlineProviders } from "#lib/labels.js";
 
 export const houseEngineer = "haus";
 

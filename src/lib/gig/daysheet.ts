@@ -1,5 +1,5 @@
+import type { TimetableKind } from "#lib/enums.js";
 import type { GigAccommodation, GigHospitality } from "#lib/hospitality/hospitality.types.js";
-import type { TimetableKind } from "#lib/labels.js";
 
 export function timesOf<T extends { start: string }>(timetable: T[]): T[] {
   return timetable.filter((entry) => entry.start);

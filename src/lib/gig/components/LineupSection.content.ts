@@ -1,6 +1,8 @@
 import { t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
+import commonContent from "#lib/common.content.js";
+
 import gigContent from "../gig.content";
 
 export default {
@@ -12,7 +14,7 @@ export default {
     sharesBackline: t({ de: "teilt Backline", en: "shares backline" }),
     sharesBacklineWithUs: t({ de: "Teilt Backline mit uns", en: "Shares backline with us" }),
     addAct: t({ de: "Support Act hinzufügen", en: "Add support act" }),
-    name: t({ de: "Name", en: "Name" }),
+    name: commonContent.content.name,
     stageTime: t({ de: "Spielzeit", en: "Stage time" }),
     contact: t({ de: "Kontakt", en: "Contact" }),
   },

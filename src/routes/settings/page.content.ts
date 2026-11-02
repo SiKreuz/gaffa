@@ -10,13 +10,13 @@ export default {
   content: {
     title: navigationContent.content.settings,
     pageTitle: t({ de: "Einstellungen · GigOrga", en: "Settings · GigOrga" }),
-    name: t({ de: "Name", en: "Name" }),
+    name: commonContent.content.name,
     carPlaceholder: t({ de: "z. B. Bandbus", en: "e.g. band van" }),
     fuel: t({ de: "Kraftstoff", en: "Fuel" }),
     fuelType: enumsContent.content.fuelType,
     consumption: t({ de: "Verbrauch (l/100 km)", en: "Consumption (l/100 km)" }),
     seats: t({ de: "Sitze", en: "Seats" }),
-    phone: t({ de: "Telefon", en: "Phone" }),
+    phone: commonContent.content.phone,
     email: t({ de: "E-Mail", en: "Email" }),
     band: t({ de: "Band", en: "Band" }),
     bandDescription: t({
@@ -31,7 +31,7 @@ export default {
     homeAddressPlaceholder: t({ de: "Straße, PLZ Ort", en: "Street, postcode, city" }),
     dieselPrice: t({ de: "Diesel (€/l)", en: "Diesel (€/l)" }),
     petrolPrice: t({ de: "Benzin (€/l)", en: "Petrol (€/l)" }),
-    checklist: t({ de: "Checkliste", en: "Checklist" }),
+    checklist: commonContent.content.checklist,
     checklistDescription: t({
       de: "Aufgaben, die jeder neue Gig bekommt.",
       en: "Tasks every new gig gets.",

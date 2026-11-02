@@ -1,4 +1,4 @@
-import type { GigStatus, RsvpAnswer } from "#lib/labels.js";
+import type { GigStatus, RsvpAnswer } from "#lib/enums.js";
 import type { Member } from "#lib/user/user.types.js";
 
 import type { GigRsvp } from "./gig.types";

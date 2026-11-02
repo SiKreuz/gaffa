@@ -7,8 +7,8 @@
   import ListEditor from "#lib/components/ListEditor.svelte";
   import Section from "#lib/components/Section.svelte";
   import Select from "#lib/components/Select.svelte";
-  import { backlineProviders, keys } from "#lib/labels.js";
-  import type { BacklineProvider } from "#lib/labels.js";
+  import { backlineProviders } from "#lib/enums.js";
+  import type { BacklineProvider } from "#lib/enums.js";
 
   import type { SoundEngineer } from "../soundEngineer.types";
   import { houseEngineer } from "../tech.schema";
@@ -119,7 +119,7 @@
             bind:value={item.provider}
             aria-label={$content.provider}
           >
-            {#each keys(backlineProviders) as key (key)}
+            {#each backlineProviders as key (key)}
               <option value={key}>{$content.backlineProvider[key]}</option>
             {/each}
           </select>

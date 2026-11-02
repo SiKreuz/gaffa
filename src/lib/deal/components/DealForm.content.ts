@@ -1,7 +1,7 @@
 import { insert, t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
-import type { DealType } from "#lib/labels.js";
+import type { DealType } from "#lib/enums.js";
 
 import dealContent from "../deal.content";
 

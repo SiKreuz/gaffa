@@ -103,7 +103,7 @@
         (gig.tasks === null || gig.tasks.level === null) && "text-muted",
       ]}
     >
-      <span class="sr-only">{$content.tasks}</span>{tasksLabel(gig.tasks)}
+      <span class="sr-only">{$content.tasks}</span>{tasksLabel(gig.tasks, locale.current)}
       {#if gig.tasks?.level === "overdue"}
         <span class="sr-only">{$content.overdue}</span>
       {:else if gig.tasks?.level === "soon"}

@@ -17,7 +17,7 @@ import type {
   Role,
   RsvpAnswer,
   TimetableKind,
-} from "./labels";
+} from "./enums";
 
 export default {
   key: "enums",

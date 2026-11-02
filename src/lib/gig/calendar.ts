@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { TimetableKind } from "#lib/labels.js";
+import type { TimetableKind } from "#lib/enums.js";
 
 export type CalendarDay = { date: string; inMonth: boolean };
 

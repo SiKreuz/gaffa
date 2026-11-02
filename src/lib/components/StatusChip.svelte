@@ -1,7 +1,7 @@
 <script lang="ts">
   import { useIntlayer } from "svelte-intlayer";
 
-  import type { GigStatus } from "#lib/labels.js";
+  import type { GigStatus } from "#lib/enums.js";
 
   import StatusDot from "./StatusDot.svelte";
 

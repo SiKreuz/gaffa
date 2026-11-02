@@ -8,7 +8,7 @@ import checklistContent from "../checklist.content";
 export default {
   key: "ChecklistSection",
   content: {
-    title: t({ de: "Checkliste", en: "Checklist" }),
+    title: commonContent.content.checklist,
     applyTemplate: t({ de: "Checkliste: Vorlage übernehmen", en: "Checklist: apply template" }),
     progress: insert(
       t({ de: "{{done}} von {{total}} erledigt", en: "{{done}} of {{total}} done" }),

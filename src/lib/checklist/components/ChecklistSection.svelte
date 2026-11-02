@@ -5,7 +5,7 @@
 
   import Section from "#lib/components/Section.svelte";
   import Select from "#lib/components/Select.svelte";
-  import { checklistQuickDues, keys } from "#lib/labels.js";
+  import { checklistQuickDues } from "#lib/enums.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
   import { dueDate, groupByPhase } from "../checklist";
@@ -35,7 +35,7 @@
   const content = useIntlayer("ChecklistSection");
 
   const quickDueOptions = $derived(
-    Object.fromEntries(keys(checklistQuickDues).map((key) => [key, $content.quickDue[key]])),
+    Object.fromEntries(checklistQuickDues.map((key) => [key, $content.quickDue[key]])),
   );
   const facts = $derived(checklistFacts(gig, songCount));
   const resolved = $derived(resolveChecklist(items, facts));

@@ -5,9 +5,9 @@
 
   import ConfirmButton from "#lib/components/ConfirmButton.svelte";
   import OutboundLink from "#lib/components/OutboundLink.svelte";
+  import { roles } from "#lib/enums.js";
   import { useLocale } from "#lib/i18n/context.js";
   import { intlLocale } from "#lib/i18n/locale.js";
-  import { keys, roles } from "#lib/labels.js";
 
   let { data, form } = $props();
 
@@ -65,7 +65,7 @@
               value={user.role}
               onchange={(event) => event.currentTarget.form?.requestSubmit()}
             >
-              {#each keys(roles) as role (role)}
+              {#each roles as role (role)}
                 <option value={role}>{$content.role[role]}</option>
               {/each}
             </select>

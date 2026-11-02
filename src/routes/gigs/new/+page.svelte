@@ -4,7 +4,7 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import Field from "#lib/components/Field.svelte";
-  import type { GigStatus } from "#lib/labels.js";
+  import type { GigStatus } from "#lib/enums.js";
   import { findByName } from "#lib/venue/venue.js";
 
   let { data, form } = $props();

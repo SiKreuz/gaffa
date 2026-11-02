@@ -1,6 +1,8 @@
 import { insert, t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
+import commonContent from "#lib/common.content.js";
+
 import enumsContent from "../../enums.content";
 import gigContent from "../gig.content";
 
@@ -8,7 +10,7 @@ export default {
   key: "NextGigCard",
   content: {
     heading: t({ de: "Nächster Gig", en: "Next gig" }),
-    checklist: t({ de: "Checkliste", en: "Checklist" }),
+    checklist: commonContent.content.checklist,
     doneOf: insert(t({ de: "{{done}} von {{total}} erledigt", en: "{{done}} of {{total}} done" })),
     upNext: gigContent.content.upNext,
     distance: gigContent.content.distance,

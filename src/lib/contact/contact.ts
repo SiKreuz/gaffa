@@ -1,12 +1,12 @@
 import { getIntlayer } from "intlayer";
 
+import { contactRoles } from "#lib/enums.js";
 import { locales } from "#lib/i18n/locale.js";
 import type { Locale } from "#lib/i18n/locale.js";
-import { contactRoles, keys } from "#lib/labels.js";
 
 import { rolesSchema } from "./contact.types";
 
-const knownRoles = keys(contactRoles);
+const knownRoles = contactRoles;
 
 const roleLabels = (locale: Locale) => getIntlayer("enums", locale).contactRole;
 

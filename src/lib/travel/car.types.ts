@@ -1,12 +1,12 @@
 import { z } from "zod";
 
-import { fuelTypes, keys } from "#lib/labels.js";
+import { fuelTypes } from "#lib/enums.js";
 
 export const carSchema = z.object({
   id: z.string(),
   name: z.string(),
   consumption: z.number(),
-  fuel: z.enum(keys(fuelTypes)),
+  fuel: z.enum(fuelTypes),
   seats: z.number().nullable(),
 });
 

@@ -1,6 +1,8 @@
 import { t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
+import commonContent from "#lib/common.content.js";
+
 import enumsContent from "../../enums.content";
 import gigContent from "../gig.content";
 
@@ -14,10 +16,10 @@ export default {
       en: "Fixed times (lock) are set by the promoter.",
     }),
     addRow: t({ de: "Zeile hinzufügen", en: "Add row" }),
-    kind: t({ de: "Art", en: "Type" }),
+    kind: commonContent.content.type,
     start: t({ de: "Beginn", en: "Start" }),
     end: t({ de: "Ende", en: "End" }),
-    note: t({ de: "Notiz", en: "Note" }),
+    note: commonContent.content.note,
     fixed: t({ de: "Verbindlich", en: "Fixed" }),
     flexible: t({ de: "Flexibel", en: "Flexible" }),
     timetableKind: enumsContent.content.timetableKind,

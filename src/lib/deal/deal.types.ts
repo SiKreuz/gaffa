@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { dealTypes, invoiceStatuses, keys } from "#lib/labels.js";
+import { dealTypes, invoiceStatuses } from "#lib/enums.js";
 
 export const presaleLinkSchema = z.object({
   id: z.string(),
@@ -11,7 +11,7 @@ export const presaleLinkSchema = z.object({
 export type PresaleLink = z.output<typeof presaleLinkSchema>;
 
 export const gigDealSchema = z.object({
-  dealType: z.enum(keys(dealTypes)),
+  dealType: z.enum(dealTypes),
   fee: z.number().nullable(),
   doorPercent: z.number().nullable(),
   costs: z.number().nullable(),
@@ -20,7 +20,7 @@ export const gigDealSchema = z.object({
   ticketPresale: z.number().nullable(),
   ticketDoor: z.number().nullable(),
   expectedAttendance: z.number().nullable(),
-  invoiceStatus: z.enum(keys(invoiceStatuses)),
+  invoiceStatus: z.enum(invoiceStatuses),
   gemaReported: z.boolean(),
   dealNotes: z.string(),
   presaleLinks: z.array(presaleLinkSchema),

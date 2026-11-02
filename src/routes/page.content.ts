@@ -1,6 +1,9 @@
 import { insert, plural, t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
+import commonContent from "#lib/common.content.js";
+import navigationContent from "#lib/navigation.content.js";
+
 import enumsContent from "../lib/enums.content";
 import gigContent from "../lib/gig/gig.content";
 
@@ -8,7 +11,7 @@ export default {
   key: "GigsPage",
   content: {
     title: t({ de: "Gigs · GigOrga", en: "Gigs · GigOrga" }),
-    heading: t({ de: "Gigs", en: "Gigs" }),
+    heading: navigationContent.content.gigs,
     upcomingCount: t({
       de: plural({ one: "{{count}} kommender Gig", other: "{{count}} kommende Gigs" }),
       en: plural({ one: "{{count}} upcoming gig", other: "{{count}} upcoming gigs" }),
@@ -32,7 +35,7 @@ export default {
     upcoming: t({ de: "Kommende Gigs", en: "Upcoming gigs" }),
     date: t({ de: "Datum", en: "Date" }),
     gig: t({ de: "Gig", en: "Gig" }),
-    status: t({ de: "Status", en: "Status" }),
+    status: commonContent.content.status,
     timetableKind: enumsContent.content.timetableKind,
     distance: gigContent.content.distance,
     net: gigContent.content.net,

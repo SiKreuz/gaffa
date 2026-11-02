@@ -1,6 +1,8 @@
 import { t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
+import commonContent from "#lib/common.content.js";
+
 import enumsContent from "../../enums.content";
 import gigContent from "../gig.content";
 
@@ -11,8 +13,8 @@ export default {
     date: t({ de: "Datum", en: "Date" }),
     venue: t({ de: "Venue", en: "Venue" }),
     venueOpen: t({ de: "– noch offen –", en: "– still open –" }),
-    status: t({ de: "Status", en: "Status" }),
-    type: t({ de: "Art", en: "Type" }),
+    status: commonContent.content.status,
+    type: commonContent.content.type,
     tour: t({ de: "Tour", en: "Tour" }),
     tourHint: t({
       de: "Auf Tour fährt ihr von Gig zu Gig statt nach Hause.",

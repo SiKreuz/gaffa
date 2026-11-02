@@ -1,6 +1,8 @@
 import { t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
+import commonContent from "#lib/common.content.js";
+
 import enumsContent from "../../enums.content";
 
 export default {
@@ -18,7 +20,7 @@ export default {
     item: t({ de: "Bezeichnung", en: "Item" }),
     itemPlaceholder: t({ de: "z. B. Drumset", en: "e.g. drum kit" }),
     provider: t({ de: "Wer stellt", en: "Provided by" }),
-    note: t({ de: "Notiz", en: "Note" }),
+    note: commonContent.content.note,
     notePlaceholder: t({ de: "Notiz (z. B. ohne Becken)", en: "Note (e.g. without cymbals)" }),
     soundEngineer: t({ de: "Tontechnik (FOH)", en: "Sound engineer (FOH)" }),
     noSoundEngineers: t({

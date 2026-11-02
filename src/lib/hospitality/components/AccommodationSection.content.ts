@@ -1,14 +1,16 @@
 import { t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
+import commonContent from "#lib/common.content.js";
+
 import enumsContent from "../../enums.content";
 import hospitalityContent from "../hospitality.content";
 
 export default {
   key: "AccommodationSection",
   content: {
-    title: t({ de: "Übernachtung", en: "Accommodation" }),
-    type: t({ de: "Art", en: "Type" }),
+    title: commonContent.content.accommodation,
+    type: commonContent.content.type,
     notSet: t({ de: "Nicht festgelegt", en: "Not set" }),
     accommodationType: enumsContent.content.accommodationType,
     name: t({ de: "Bei / Name", en: "Host / name" }),

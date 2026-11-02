@@ -3,15 +3,13 @@
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
-  import { gigStatuses } from "#lib/labels.js";
-  import type { GigStatus } from "#lib/labels.js";
+  import { gigStatuses } from "#lib/enums.js";
 
   import StatusChip from "./StatusChip.svelte";
 
-  const statuses = Object.keys(gigStatuses) as GigStatus[];
-
   const { Story } = defineMeta({ title: "Components/StatusChip" });
 
+  const de = getIntlayer("StatusChip", "de");
   const en = getIntlayer("StatusChip", "en");
 </script>
 
@@ -19,14 +17,14 @@
   name="AllStatuses"
   asChild
   play={async ({ canvas }) => {
-    for (const label of Object.values(gigStatuses)) {
-      await expect(canvas.getByText(label)).toBeVisible();
+    for (const status of gigStatuses) {
+      await expect(canvas.getByText(de.status[status])).toBeVisible();
     }
-    await expect(canvas.getByText(gigStatuses.cancelled).closest("del")).not.toBeNull();
+    await expect(canvas.getByText(de.status.cancelled).closest("del")).not.toBeNull();
   }}
 >
   <div class="flex flex-wrap gap-4">
-    {#each statuses as status (status)}
+    {#each gigStatuses as status (status)}
       <StatusChip {status} />
     {/each}
   </div>
@@ -37,13 +35,13 @@
   globals={{ locale: "en" }}
   asChild
   play={async ({ canvas }) => {
-    for (const status of statuses) {
+    for (const status of gigStatuses) {
       await expect(canvas.getByText(en.status[status])).toBeVisible();
     }
   }}
 >
   <div class="flex flex-wrap gap-4">
-    {#each statuses as status (status)}
+    {#each gigStatuses as status (status)}
       <StatusChip {status} />
     {/each}
   </div>

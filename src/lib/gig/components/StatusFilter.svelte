@@ -4,8 +4,8 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import StatusDot from "#lib/components/StatusDot.svelte";
-  import { gigStatuses, keys } from "#lib/labels.js";
-  import type { GigStatus } from "#lib/labels.js";
+  import { gigStatuses } from "#lib/enums.js";
+  import type { GigStatus } from "#lib/enums.js";
 
   let { filter, counts }: { filter: GigStatus | null; counts: Record<GigStatus, number> } =
     $props();
@@ -45,7 +45,7 @@
   class="-mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0"
 >
   {@render chip(null, $content.all, total)}
-  {#each keys(gigStatuses) as status (status)}
+  {#each gigStatuses as status (status)}
     {@render chip(status, $content.gigStatus[status], counts[status])}
   {/each}
 </nav>

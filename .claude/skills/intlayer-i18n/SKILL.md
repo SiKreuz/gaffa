@@ -53,8 +53,8 @@ The UI speaks German (default) and English. Every visible string lives in a `*.c
 <time>{format.date(gig.date)}</time>
 ```
 
-- `$content.x` is a store value that renders as text and works in attributes (`aria-label`, `title`, `placeholder`).
-- Enum labels: `$content.<enum>[value]` through the component's own dictionary.
+- `$content.x` is a node: a function carrying `.value`. It renders as text and works in plain attributes (`aria-label`, `title`, `placeholder`) and in our own string props (`Field`, `ConfirmButton`, `Section`). Pass `$content.x.value` where a consumer needs a real string: Lucide icons, `OutboundLink` attributes, values handed to an insertion (`$content.y({ name: $content.x.value })`), and code that computes with the text.
+- Enum labels: `$content.<enum>[value]` through the component's own dictionary. Enum keys are tuples in `src/lib/enums.ts` (`gigStatuses`, `oneOf(gigStatuses)`).
 - Dates, money and numbers: `useFormat()` (`date`, `longDate`, `month`, `money`, `number`, `duration`, `relativeDay`). `useLocale().current` when a component needs the locale itself. Server code calls `formatter(locale)` from `#lib/format.js`.
 - Language names in `LanguageToggle` are autonyms and stay untranslated.
 
@@ -73,7 +73,7 @@ The UI speaks German (default) and English. Every visible string lives in a `*.c
 
 ## Removing strings
 
-Delete a key once its last use is gone, and the dictionary once it is empty. `src/lib/i18n/audit.ts` (run by its test over `src/`) reports unused dictionaries and keys. Mark a key read only through computed access the audit can't see with `/** @intlayer-keep */` on its own line.
+Delete a key once its last use is gone, and the dictionary once it is empty. `src/lib/i18n/sources.test.ts` fails on any unused dictionary or key (via `audit.ts`) and on literal text in a `.svelte` file (text nodes and `aria-label`/`title`/`placeholder`/`alt`; brand names and units are allowed). Mark a key read only through computed access the audit can't see with `/** @intlayer-keep */` on its own line.
 
 ## Checklist
 

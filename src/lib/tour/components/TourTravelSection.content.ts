@@ -1,10 +1,12 @@
 import { t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
+import commonContent from "#lib/common.content.js";
+
 export default {
   key: "TourTravelSection",
   content: {
-    title: t({ de: "Fahrt", en: "Travel" }),
+    title: commonContent.content.travel,
     appliesToAllGigs: t({
       de: "Gilt für alle Gigs der Tour, außer sie haben eigene Werte.",
       en: "Applies to every gig on the tour unless it has its own values.",

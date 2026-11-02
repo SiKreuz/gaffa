@@ -1,6 +1,6 @@
+import { fuelTypes } from "#lib/enums.js";
+import type { FuelType } from "#lib/enums.js";
 import type { Formatter } from "#lib/format.js";
-import { fuelTypes, keys } from "#lib/labels.js";
-import type { FuelType } from "#lib/labels.js";
 import type { Settings } from "#lib/settings/settings.types.js";
 
 import type { GigTravel, TravelDefaults } from "./travel.types";
@@ -40,7 +40,7 @@ export function fuelPrices(travel: PriceOverrides, settings: TravelSettings): Fu
 }
 
 export function fuelsInUse(cars: readonly { fuel: FuelType }[]): FuelType[] {
-  if (cars.length === 0) return keys(fuelTypes);
+  if (cars.length === 0) return [...fuelTypes];
   return [...new Set(cars.map((car) => car.fuel))];
 }
 

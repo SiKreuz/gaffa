@@ -17,9 +17,9 @@
   import SectionCard from "#lib/components/SectionCard.svelte";
   import SectionForm from "#lib/components/SectionForm.svelte";
   import Select from "#lib/components/Select.svelte";
+  import { fuelTypes } from "#lib/enums.js";
   import { sectionErrors } from "#lib/forms.js";
   import { useFormat } from "#lib/i18n/context.js";
-  import { fuelTypes, keys } from "#lib/labels.js";
   import type { SoundEngineer } from "#lib/tech/soundEngineer.types.js";
   import type { Car } from "#lib/travel/car.types.js";
   import { allowed } from "#lib/user/access.svelte.js";
@@ -30,7 +30,7 @@
   const format = useFormat();
 
   const fuelOptions = $derived(
-    Object.fromEntries(keys(fuelTypes).map((key) => [key, $content.fuelType[key]])),
+    Object.fromEntries(fuelTypes.map((key) => [key, $content.fuelType[key]])),
   );
 
   const errorsFor = (name: string) => sectionErrors(form, name);

@@ -1,7 +1,7 @@
 import { getIntlayer } from "intlayer";
 
+import type { GigStatus } from "#lib/enums.js";
 import type { Locale } from "#lib/i18n/locale.js";
-import type { GigStatus } from "#lib/labels.js";
 
 import { gigLabel } from "./calendar";
 import type { GigCalendarEvent, TimetableEntry } from "./gig.types";

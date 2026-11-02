@@ -7,7 +7,7 @@ import venueContent from "../venue.content";
 export default {
   key: "VenueContactsCard",
   content: {
-    contacts: t({ de: "Kontakte", en: "Contacts" }),
+    contacts: commonContent.content.contacts,
     newContact: t({ de: "Neuer Kontakt", en: "New contact" }),
     call: insert(t({ de: "{{name}} anrufen", en: "Call {{name}}" })),
     write: insert(t({ de: "{{name}} schreiben", en: "Email {{name}}" })),

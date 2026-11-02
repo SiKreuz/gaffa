@@ -1,6 +1,8 @@
 import { t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
+import commonContent from "#lib/common.content.js";
+
 import gigContent from "../gig.content";
 
 export default {
@@ -10,7 +12,7 @@ export default {
     addAddress: t({ de: "Adresse ergänzen", en: "Add address" }),
     capacity: t({ de: "Kapazität", en: "Capacity" }),
     stage: t({ de: "Bühne", en: "Stage" }),
-    website: t({ de: "Website", en: "Website" }),
+    website: commonContent.content.website,
     open: t({ de: "Öffnen", en: "Open" }),
     loadIn: gigContent.content.loadIn,
     removeContact: t({ de: "Kontakt entfernen", en: "Remove contact" }),

@@ -3,7 +3,7 @@
   import { untrack } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
 
-  import type { DueUnit } from "#lib/labels.js";
+  import type { DueUnit } from "#lib/enums.js";
 
   import { offsetToDue, postedDue } from "../checklist";
   import type { ChecklistItem } from "../checklist.types";

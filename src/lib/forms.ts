@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-import { keys } from "./labels";
 import type messagesContent from "./messages.content";
 
 export type ValidationMessage = keyof (typeof messagesContent)["content"]["validation"];
@@ -42,7 +41,7 @@ export const integer = number.pipe(z.number().int(validationMessage("wholeNumber
 export const requiredNumber = (fallback: number) => number.transform((value) => value ?? fallback);
 export const jsonList = <T extends z.ZodType>(item: T) =>
   z.string().default("[]").transform(parseJson).pipe(z.array(item));
-export const oneOf = <K extends string>(labels: Record<K, string>) => z.enum(keys(labels));
+export const oneOf = <K extends string>(values: readonly [K, ...K[]]) => z.enum(values);
 export const optionalId = z
   .string()
   .default("")

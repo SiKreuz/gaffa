@@ -1,7 +1,7 @@
 import { getIntlayer } from "intlayer";
 
+import type { GigStatus } from "#lib/enums.js";
 import type { Locale } from "#lib/i18n/locale.js";
-import type { GigStatus } from "#lib/labels.js";
 
 import { dueDate, urgency } from "./checklist";
 import type { Urgency } from "./checklist";
@@ -53,7 +53,7 @@ export function gigTasks(
   };
 }
 
-export function tasksLabel(tasks: GigTasks | null, locale: Locale = "de"): string {
+export function tasksLabel(tasks: GigTasks | null, locale: Locale): string {
   if (tasks === null) return "–";
   const texts = getIntlayer("checklist", locale).tasks;
   return tasks.open === 0 ? texts.done : texts.open({ count: tasks.open });

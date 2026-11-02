@@ -82,18 +82,9 @@ export function formatter(locale: Locale): Formatter {
   return created;
 }
 
-const german = () => formatter("de");
-
-export const formatDate = (isoDate: string) => german().date(isoDate);
-export const formatLongDate = (isoDate: string) => german().longDate(isoDate);
-export const formatMoney = (value: number | null) => german().money(value);
-export const formatDuration = durationText;
-
 export function daysUntil(isoDate: string, today: string): number {
   return Math.round((parse(isoDate).getTime() - parse(today).getTime()) / 86_400_000);
 }
-
-export const relativeDay = (isoDate: string, today: string) => german().relativeDay(isoDate, today);
 
 export function todayIso(now = new Date()): string {
   return now.toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
@@ -106,8 +97,6 @@ export function timeNow(now = new Date()): string {
     timeZone: "Europe/Berlin",
   });
 }
-
-export const formatNumber = (value: number | null) => german().number(value);
 
 export function parseNumber(value: string): number | null {
   const trimmed = value.trim();

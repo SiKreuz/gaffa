@@ -15,7 +15,7 @@ The must-follow rules are injected from `.claude/rules/prisma.md`. For anything 
 1. Edit `prisma/contract.prisma` (PSL, `// use prisma-8`).
    - IDs are `String @id`, filled with `newId()` (UUIDv7) in the service.
    - Flags are `Int` (0/1), because SQLite PSL has no `Boolean`.
-   - Enums are `enum X { @@type("sqlite/text@1") … }`; keep their labels in `src/lib/labels.ts` in sync.
+   - Enums are `enum X { @@type("sqlite/text@1") … }`; keep their keys in `src/lib/enums.ts` and their labels in `src/lib/enums.content.ts` in sync.
    - Money is `Float` in euros.
 2. `bunx --bun prisma contract emit`. This writes `contract.json` and `contract.d.ts`; never edit those by hand.
 3. `bunx --bun prisma migration plan --name <snake_slug>`. It writes `prisma/migrations/app/<timestamp>_<slug>/` (`migration.ts`, `ops.json`, `migration.json`) plus a snapshot.

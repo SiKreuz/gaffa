@@ -1,5 +1,5 @@
 import type { GigTasks } from "#lib/checklist/checklist.types.js";
-import type { RsvpAnswer } from "#lib/labels.js";
+import type { RsvpAnswer } from "#lib/enums.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 
 import type { GigFigures } from "../gig";

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
+import { checklistChecks, checklistQuickDues, dueUnits } from "#lib/enums.js";
 import { checkbox, jsonList, oneOf, required, validationMessage } from "#lib/forms.js";
-import { checklistChecks, checklistQuickDues, dueUnits } from "#lib/labels.js";
 
 import { dueToOffset, hasAmount, quickDueOffsets } from "./checklist";
 import type { Due } from "./checklist";

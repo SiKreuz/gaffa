@@ -1,6 +1,6 @@
 import { estimate } from "#lib/deal/deal.js";
 import type { GigDeal } from "#lib/deal/deal.types.js";
-import type { GigStatus } from "#lib/labels.js";
+import type { GigStatus } from "#lib/enums.js";
 import { compareText } from "#lib/sort.js";
 import type { GigTech } from "#lib/tech/tech.types.js";
 import { fuelPrices, travelCost, tripOf } from "#lib/travel/travel.js";
