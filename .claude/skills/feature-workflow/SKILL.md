@@ -13,7 +13,7 @@ Build only what is asked, in the order below. Each step starts with its test, an
 3. **DTO schema.** Add `<domain>/<domain>.types.ts` with exactly what the UI shows: booleans, enum unions and nested sections.
 4. **Pure logic.** Totals, fallbacks, derived flags and rules go in `<domain>/<domain>.ts`, tested with `test.for` tables.
 5. **Service and mapper.** Add `<domain>/server/<domain>.service.ts` and `<domain>.mapper.ts`. Test the service against the temp DB, asserting on the returned DTO.
-6. **Route.** In `+page.server.ts`, `load` returns DTOs, and actions do `parseForm` → service → `{ section, success }`, `fail(400, invalid(result, section))`, or `error(404, …)` when the service reports an unknown id. A gig section's action name, element id and `section` are the same English word.
+6. **Route.** In `+page.server.ts`, `load` returns DTOs, and actions do `parseForm` → service → `{ section, success }`, `fail(400, invalid(result, section))`, or `error(404, …)` when the service reports an unknown id. A gig section's action name, element id and `section` are the same English word. Add each new route and action to the access table in `src/lib/user/permissions.routes.test.ts` (the `architecture` skill says how to choose the access).
 7. **Component.** Write the story with `play` functions first, covering the states empty, filled, editing, invalid and viewer. Then build the component until the stories pass (the `writing-stories` and `svelte-conventions` skills).
 8. **Wire up.** Use the component in the page. Editing UI is hidden behind `allowed("edit")`.
 9. **Check.** Run `bunx vp run test` and `bunx vp run check`. For UI changes, also run the app (`bunx vp run dev`) and look at the change in light and dark mode.

@@ -89,6 +89,7 @@ export default defineConfig({
       "typescript/consistent-type-definitions": ["error", "type"],
       "unicorn/filename-case": ["error", { cases: { camelCase: true, pascalCase: true } }],
       "vitest/consistent-test-it": ["error", { fn: "test", withinDescribe: "test" }],
+      "vitest/valid-expect": ["error", { maxArgs: 2 }],
       "typescript/no-explicit-any": "error",
       "typescript/no-non-null-assertion": "error",
       "typescript/no-non-null-asserted-nullish-coalescing": "error",

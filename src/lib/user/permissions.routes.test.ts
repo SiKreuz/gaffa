@@ -1,0 +1,152 @@
+import { faker } from "@faker-js/faker";
+import { describe, expect, test } from "vitest";
+
+import type { Action } from "./permissions";
+import { isPublicPath, requiredAction } from "./permissions";
+
+type Access = Action | "anyone" | "signedIn";
+
+const pageServers = import.meta.glob<{ actions?: Record<string, unknown> }>(
+  "/src/routes/**/+page.server.ts",
+);
+const endpoints = import.meta.glob<Record<string, unknown>>("/src/routes/**/+server.ts");
+const routeFiles = import.meta.glob("/src/routes/**/+{page.svelte,page.server.ts,server.ts}");
+
+function routeOf(file: string): string {
+  return file.slice("/src/routes".length).replace(/\/\+[^/]+$/u, "") || "/";
+}
+
+function accessOf(method: string, route: string, search = ""): Access {
+  const path = route.replaceAll(/\[\w+\]/gu, () => faker.string.uuid());
+  return requiredAction(method, path, search) ?? (isPublicPath(path) ? "anyone" : "signedIn");
+}
+
+async function formActionAccess(): Promise<Record<string, Access>> {
+  const perRoute = await Promise.all(
+    Object.entries(pageServers).map(async ([file, load]) => {
+      const route = routeOf(file);
+      const { actions = {} } = await load();
+      return Object.keys(actions).map((name) => {
+        const search = name === "default" ? "" : `?/${name}`;
+        return [`${route}${search}`, accessOf("POST", route, search)] as const;
+      });
+    }),
+  );
+  return Object.fromEntries(perRoute.flat());
+}
+
+const newActionHelp =
+  "A form action was added, renamed or changed its access. Decide who may call it. If requiredAction() or isPublicPath() in permissions.ts gives the wrong access, fix it there with a case in permissions.test.ts. Then list the action in this table.";
+
+const newRouteHelp =
+  "A route was added, renamed or changed its access. Decide who may open it. Every path under /calendar/ is public by pattern, so keep non-feed pages elsewhere. If requiredAction() or isPublicPath() in permissions.ts gives the wrong access, fix it there with a case in permissions.test.ts. Then list the route in this table.";
+
+const endpointHelp =
+  "Mutations are form actions, which get SvelteKit's CSRF origin check. Only add a +server.ts endpoint when a form action can't work (feeds, health checks, the OIDC callback), make it GET-only, and list it here.";
+
+describe("route permissions", () => {
+  test("gives every form action the expected access", async () => {
+    const access = await formActionAccess();
+
+    expect(access, newActionHelp).toStrictEqual({
+      "/?/toggleChecklistItem": "edit",
+      "/calendar?/token": "signedIn",
+      "/gigs/[id]?/basics": "edit",
+      "/gigs/[id]?/timetable": "edit",
+      "/gigs/[id]?/setlist": "edit",
+      "/gigs/[id]?/lineup": "edit",
+      "/gigs/[id]?/tech": "edit",
+      "/gigs/[id]?/deal": "edit",
+      "/gigs/[id]?/travel": "edit",
+      "/gigs/[id]?/route": "edit",
+      "/gigs/[id]?/hospitality": "edit",
+      "/gigs/[id]?/accommodation": "edit",
+      "/gigs/[id]?/checklist": "edit",
+      "/gigs/[id]?/addChecklistItem": "edit",
+      "/gigs/[id]?/rsvp": "signedIn",
+      "/gigs/[id]?/toggleChecklistItem": "edit",
+      "/gigs/[id]?/applyChecklistTemplate": "edit",
+      "/gigs/[id]?/linkContact": "edit",
+      "/gigs/[id]?/unlinkContact": "edit",
+      "/gigs/[id]?/announce": "edit",
+      "/gigs/[id]?/delete": "edit",
+      "/gigs/new": "edit",
+      "/locale": "anyone",
+      "/login?/login": "anyone",
+      "/login?/logout": "anyone",
+      "/settings?/settings": "edit",
+      "/settings?/discord": "edit",
+      "/settings?/discordWebhook": "manageUsers",
+      "/settings?/discordTest": "edit",
+      "/settings?/createCar": "edit",
+      "/settings?/updateCar": "edit",
+      "/settings?/deleteCar": "edit",
+      "/settings?/createSoundEngineer": "edit",
+      "/settings?/updateSoundEngineer": "edit",
+      "/settings?/archiveSoundEngineer": "edit",
+      "/settings/checklist?/checklist": "edit",
+      "/songs?/create": "edit",
+      "/songs?/update": "edit",
+      "/songs?/delete": "edit",
+      "/tours": "edit",
+      "/tours/[id]?/update": "edit",
+      "/tours/[id]?/travel": "edit",
+      "/tours/[id]?/route": "edit",
+      "/tours/[id]?/delete": "edit",
+      "/users?/change": "manageUsers",
+      "/users?/delete": "manageUsers",
+      "/venues": "edit",
+      "/venues/[id]?/update": "edit",
+      "/venues/[id]?/createContact": "edit",
+      "/venues/[id]?/delete": "edit",
+      "/venues/[id]/contacts/[contactId]?/update": "edit",
+      "/venues/[id]/contacts/[contactId]?/delete": "edit",
+    });
+  });
+
+  test("gives every route the expected access on GET", () => {
+    const routes = new Set(Object.keys(routeFiles).map((file) => routeOf(file)));
+
+    const access = Object.fromEntries([...routes].map((route) => [route, accessOf("GET", route)]));
+
+    expect(access, newRouteHelp).toStrictEqual({
+      "/": "signedIn",
+      "/auth/callback": "anyone",
+      "/calendar": "signedIn",
+      "/calendar/[token].ics": "anyone",
+      "/gigs/[id]": "signedIn",
+      "/gigs/[id]/daysheet": "signedIn",
+      "/gigs/[id]/setlist": "signedIn",
+      "/gigs/new": "edit",
+      "/healthz": "anyone",
+      "/locale": "anyone",
+      "/login": "anyone",
+      "/more": "signedIn",
+      "/settings": "signedIn",
+      "/settings/checklist": "edit",
+      "/songs": "signedIn",
+      "/tours": "signedIn",
+      "/tours/[id]": "signedIn",
+      "/users": "manageUsers",
+      "/venues": "signedIn",
+      "/venues/[id]": "signedIn",
+      "/venues/[id]/contacts/[contactId]": "signedIn",
+    });
+  });
+
+  test("serves only GET from endpoints", async () => {
+    const methods = Object.fromEntries(
+      await Promise.all(
+        Object.entries(endpoints).map(
+          async ([file, load]) => [routeOf(file), Object.keys(await load())] as const,
+        ),
+      ),
+    );
+
+    expect(methods, endpointHelp).toStrictEqual({
+      "/auth/callback": ["GET"],
+      "/calendar/[token].ics": ["GET"],
+      "/healthz": ["GET"],
+    });
+  });
+});
