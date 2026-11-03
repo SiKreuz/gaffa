@@ -1,6 +1,7 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
+  import Button from "@gigorga/ui/Button.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import Field from "#lib/components/Field.svelte";
@@ -82,8 +83,8 @@
       </div>
     </fieldset>
     <div class="flex justify-end gap-2 border-t border-border pt-4">
-      <a href={resolve("/")} class="btn btn-ghost">{$content.cancel}</a>
-      <button type="submit" class="btn btn-primary">{$content.create}</button>
+      <Button href={resolve("/")}>{$content.cancel}</Button>
+      <Button type="submit" variant="primary">{$content.create}</Button>
     </div>
   </form>
 </div>

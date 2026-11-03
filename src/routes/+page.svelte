@@ -1,6 +1,7 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
+  import Button from "@gigorga/ui/Button.svelte";
   import { Plus, Route } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -77,9 +78,7 @@
       </p>
     </div>
     {#if allowed("edit")}
-      <a href={resolve("/gigs/new")} class="btn btn-primary"
-        ><Plus class="size-4" /> {$content.newGig}</a
-      >
+      <Button href={resolve("/gigs/new")} variant="primary"><Plus /> {$content.newGig}</Button>
     {/if}
   </div>
 
@@ -107,9 +106,7 @@
         description={data.view === "calendar" ? $content.emptyCalendar : $content.emptyList}
       >
         {#if allowed("edit")}
-          <a href={resolve("/gigs/new")} class="btn btn-primary"
-            ><Plus class="size-4" /> {$content.newGig}</a
-          >
+          <Button href={resolve("/gigs/new")} variant="primary"><Plus /> {$content.newGig}</Button>
         {/if}
       </EmptyState>
     </div>
@@ -150,12 +147,12 @@
           {@render months(past)}
         {:else}
           <h2 id="past" class="sr-only">{$content.past}</h2>
-          <a
+          <Button
             href="{resolve('/')}?{new URLSearchParams([...page.url.searchParams, ['past', '1']])}"
-            class="btn self-start btn-ghost"
+            class="self-start"
           >
             {$content.showPast({ count: past.length })}
-          </a>
+          </Button>
         {/if}
       </section>
     {/if}

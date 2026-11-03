@@ -1,6 +1,7 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
+  import Button from "@gigorga/ui/Button.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import EmptyState from "#lib/components/EmptyState.svelte";
@@ -12,5 +13,5 @@
   title={page.status === 404 ? $content.notFound : $content.failed}
   description={page.error?.message}
 >
-  <a href={resolve("/")} class="btn btn-ghost">{$content.back}</a>
+  <Button href={resolve("/")}>{$content.back}</Button>
 </EmptyState>

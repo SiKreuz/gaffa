@@ -1,5 +1,6 @@
 <script lang="ts">
   import { page } from "$app/state";
+  import Button from "@gigorga/ui/Button.svelte";
   import { AudioLines, KeyRound } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -32,9 +33,9 @@
     <p class="mt-4 text-sm text-danger">{$content.failed}</p>
   {/if}
   <form method="POST" {action} class="mt-8 w-full">
-    <button type="submit" class="btn w-full btn-primary">
-      <KeyRound class="size-4" />
+    <Button type="submit" variant="primary" class="w-full">
+      <KeyRound />
       {$content.signIn}
-    </button>
+    </Button>
   </form>
 </div>

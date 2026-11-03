@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import Button from "@gigorga/ui/Button.svelte";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect } from "storybook/test";
 
@@ -26,6 +27,6 @@
   }}
 >
   <EmptyState title="Noch keine Gigs" description="Leg den ersten Gig an.">
-    <button type="button" class="btn btn-primary">Neuer Gig</button>
+    <Button variant="primary">Neuer Gig</Button>
   </EmptyState>
 </Story>

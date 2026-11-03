@@ -1,5 +1,6 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
+  import Button from "@gigorga/ui/Button.svelte";
   import { Music, Plus, Trash2 } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -92,17 +93,13 @@
           >
             {@render songFields(undefined, errorsFor("new"), "new")}
             <div class="flex justify-end gap-2">
-              <button type="button" class="btn btn-ghost" onclick={() => (adding = false)}
-                >{$content.cancel}</button
-              >
-              <button type="submit" class="btn btn-primary">{$content.createSong}</button>
+              <Button onclick={() => (adding = false)}>{$content.cancel}</Button>
+              <Button type="submit" variant="primary">{$content.createSong}</Button>
             </div>
           </form>
         {:else}
           <div>
-            <button type="button" class="btn btn-ghost" onclick={() => (adding = true)}
-              ><Plus class="size-4" /> {$content.addSong}</button
-            >
+            <Button onclick={() => (adding = true)}><Plus /> {$content.addSong}</Button>
           </div>
         {/if}
       {/if}

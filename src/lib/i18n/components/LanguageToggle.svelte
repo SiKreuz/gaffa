@@ -2,6 +2,8 @@
   import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
+  import SegmentedControl from "@gigorga/ui/SegmentedControl.svelte";
+  import SegmentedItem from "@gigorga/ui/SegmentedItem.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import { useLocale } from "#lib/i18n/context.js";
@@ -16,32 +18,15 @@
 
 <form method="POST" action={resolve("/locale")} use:enhance>
   <input type="hidden" name="redirectTo" value={page.url.pathname + page.url.search} />
-  <div
-    role="group"
-    aria-label={$content.label}
-    class={[
-      "grid grid-cols-2 gap-0.5 rounded-lg p-0.5",
-      tone === "side" ? "bg-side-track" : "bg-surface-2",
-    ]}
-  >
+  <SegmentedControl label={$content.label} {tone}>
     {#each locales as code (code)}
-      <button
+      <SegmentedItem
         type="submit"
         name="locale"
         value={code}
         lang={code}
         title={compact ? localeNames[code] : undefined}
-        aria-pressed={locale.current === code}
-        class={[
-          "inline-flex h-8 cursor-pointer items-center justify-center rounded-md px-2 text-xs font-medium transition-colors",
-          tone === "side"
-            ? locale.current === code
-              ? "bg-side-active text-side-text"
-              : "text-side-muted hover:text-side-text"
-            : locale.current === code
-              ? "bg-surface text-text shadow-sm"
-              : "text-muted hover:text-text",
-        ]}
+        active={locale.current === code}
       >
         {#if compact}
           <span aria-hidden="true">{code.toUpperCase()}</span>
@@ -49,7 +34,7 @@
         {:else}
           {localeNames[code]}
         {/if}
-      </button>
+      </SegmentedItem>
     {/each}
-  </div>
+  </SegmentedControl>
 </form>

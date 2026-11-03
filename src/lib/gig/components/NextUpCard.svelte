@@ -1,8 +1,8 @@
 <script lang="ts">
+  import Button from "@gigorga/ui/Button.svelte";
   import { Navigation, Phone } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
-  import OutboundLink from "#lib/components/OutboundLink.svelte";
   import { useFormat } from "#lib/i18n/context.js";
 
   import type { TimetableEntry } from "../gig.types";
@@ -44,22 +44,16 @@
   {#if navigationUrl || contact}
     <div class="grid grid-cols-2 gap-2">
       {#if navigationUrl}
-        <OutboundLink
-          href={navigationUrl}
-          class="btn h-12 rounded-xl bg-text font-semibold text-bg hover:opacity-90"
-        >
-          <Navigation class="size-4" aria-hidden="true" />
+        <Button href={navigationUrl} external variant="contrast" size="xl">
+          <Navigation />
           {$content.navigation}
-        </OutboundLink>
+        </Button>
       {/if}
       {#if contact}
-        <a
-          href="tel:{contact.phone}"
-          class="btn h-12 rounded-xl bg-text/15 font-semibold hover:bg-text/25"
-        >
-          <Phone class="size-4" aria-hidden="true" />
+        <Button href="tel:{contact.phone}" variant="translucent" size="xl">
+          <Phone />
           {$content.call({ name: contact.name })}
-        </a>
+        </Button>
       {/if}
     </div>
   {/if}

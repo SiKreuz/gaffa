@@ -1,10 +1,10 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
+  import Button from "@gigorga/ui/Button.svelte";
   import { CalendarPlus, Copy } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import ConfirmButton from "#lib/components/ConfirmButton.svelte";
-  import OutboundLink from "#lib/components/OutboundLink.svelte";
   import { webcalUrl } from "#lib/gig/calendar.js";
 
   let { feedUrl }: { feedUrl: string | null } = $props();
@@ -36,7 +36,7 @@
     <h2 class="font-semibold">{$content.noLinkTitle}</h2>
     <p class="max-w-sm text-sm text-muted">{$content.noLinkText}</p>
     <form method="POST" action="?/token" use:enhance>
-      <button type="submit" class="btn btn-primary">{$content.createLink}</button>
+      <Button type="submit" variant="primary">{$content.createLink}</Button>
     </form>
   </section>
 {:else}
@@ -54,17 +54,17 @@
         value={feedUrl}
         onfocus={(event) => event.currentTarget.select()}
       />
-      <button type="button" class="btn btn-primary" onclick={() => copy(feedUrl)}>
-        <Copy class="size-4" aria-hidden="true" />
+      <Button variant="primary" onclick={() => copy(feedUrl)}>
+        <Copy />
         {$content.copy}
-      </button>
+      </Button>
     </div>
     <p role="status" class="text-sm text-muted empty:hidden">
       {#if copyStatus}{$content[copyStatus]}{/if}
     </p>
-    <OutboundLink href={webcalUrl(feedUrl)} class="btn self-start btn-ghost">
+    <Button href={webcalUrl(feedUrl)} class="self-start" external>
       {$content.openInApp}
-    </OutboundLink>
+    </Button>
   </section>
 
   <div class="grid gap-4 sm:grid-cols-2">

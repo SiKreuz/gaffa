@@ -1,5 +1,6 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
+  import Button from "@gigorga/ui/Button.svelte";
   import { ListChecks, Plus } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -106,7 +107,7 @@
             <div class="w-40">
               <Select id="checklist-due" name="due" options={quickDueOptions} value="weekBefore" />
             </div>
-            <button type="submit" class="btn btn-ghost">{$content.add}</button>
+            <Button type="submit">{$content.add}</Button>
             {#if errors.label}
               <span id="checklist-new-error" class="w-full text-sm text-danger">
                 {errors.label}

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
+  import Button from "@gigorga/ui/Button.svelte";
   import { ArrowLeft, Printer } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -28,10 +29,10 @@
       {gig.basics.title}
     </a>
     {#if data.setlist.length > 0}
-      <button type="button" class="btn btn-primary" onclick={() => print()}>
-        <Printer class="size-4" />
+      <Button variant="primary" onclick={() => print()}>
+        <Printer />
         {$content.print}
-      </button>
+      </Button>
     {/if}
   </div>
 

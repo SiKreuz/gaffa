@@ -1,11 +1,12 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
-  import { Car as CarIcon, ExternalLink, LoaderCircle, Route } from "@lucide/svelte";
+  import Button from "@gigorga/ui/Button.svelte";
+  import IconButton from "@gigorga/ui/IconButton.svelte";
+  import { Car as CarIcon, ExternalLink, Route } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import Fact from "#lib/components/Fact.svelte";
-  import OutboundLink from "#lib/components/OutboundLink.svelte";
   import Section from "#lib/components/Section.svelte";
   import { useFormat } from "#lib/i18n/context.js";
   import type { Settings } from "#lib/settings/settings.types.js";
@@ -100,26 +101,20 @@
             };
           }}
         >
-          <button
-            type="submit"
-            class="btn h-9 btn-ghost px-3"
-            disabled={!venue || routing || !allowed("edit")}
-          >
-            {#if routing}<LoaderCircle class="size-4 animate-spin" />{:else}<Route
-                class="size-4"
-              />{/if}
+          <Button type="submit" size="md" loading={routing} disabled={!venue || !allowed("edit")}>
+            <Route />
             {$content.calculateRoute}
-          </button>
+          </Button>
         </form>
         {#if venue && origin}
-          <OutboundLink
+          <IconButton
             href={mapsUrl}
-            class="btn-icon"
-            aria-label={$content.openInMaps.value}
+            external
+            label={$content.openInMaps.value}
             title={$content.openInMaps}
           >
-            <ExternalLink class="size-4" />
-          </OutboundLink>
+            <ExternalLink />
+          </IconButton>
         {/if}
       </div>
       {#if errors._}<p class="text-sm text-danger">{errors._}</p>{/if}

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Button from "@gigorga/ui/Button.svelte";
+  import IconButton from "@gigorga/ui/IconButton.svelte";
   import { Check, Pencil } from "@lucide/svelte";
   import type { Component, Snippet } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
@@ -63,15 +65,13 @@
       </span>
     {/if}
     {#if !editing && allowed("edit")}
-      <button
-        type="button"
-        class="btn-icon"
-        aria-label={$content.editTitle({ title: String(title) })}
+      <IconButton
+        label={$content.editTitle({ title: String(title) })}
         title={$content.edit}
         onclick={() => (editing = true)}
       >
-        <Pencil class="size-4" aria-hidden="true" />
-      </button>
+        <Pencil />
+      </IconButton>
     {/if}
     {#if collapsible && !editing}
       <CollapseToggle {title} controls={bodyId} bind:collapsed />
@@ -87,9 +87,9 @@
         <div class="flex flex-col gap-5">
           {@render form()}
           <div class="flex justify-end border-t border-border pt-4">
-            <button type="button" class="btn btn-primary" onclick={() => (editing = false)}>
+            <Button variant="primary" onclick={() => (editing = false)}>
               {$content.done}
-            </button>
+            </Button>
           </div>
         </div>
       {/if}

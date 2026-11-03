@@ -1,6 +1,7 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
+  import Button from "@gigorga/ui/Button.svelte";
   import { Building2, ChevronRight, Plus } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -21,8 +22,8 @@
   <div class="flex items-center justify-between gap-4">
     <h1 class="text-2xl font-semibold tracking-tight">{$content.title}</h1>
     {#if !creating && !form && allowed("edit")}
-      <button type="button" class="btn btn-primary" onclick={() => (creating = true)}
-        ><Plus class="size-4" /> {$content.newVenue}</button
+      <Button variant="primary" onclick={() => (creating = true)}
+        ><Plus /> {$content.newVenue}</Button
       >
     {/if}
   </div>
@@ -32,10 +33,10 @@
       <h2 class="font-semibold">{$content.newVenue}</h2>
       <VenueFields values={form?.values} errors={form?.errors} />
       <div class="flex justify-end gap-2">
-        <a href={resolve("/venues")} class="btn btn-ghost" onclick={() => (creating = false)}
-          >{$content.cancel}</a
+        <Button href={resolve("/venues")} onclick={() => (creating = false)}
+          >{$content.cancel}</Button
         >
-        <button type="submit" class="btn btn-primary">{$content.create}</button>
+        <Button type="submit" variant="primary">{$content.create}</Button>
       </div>
     </form>
   {/if}

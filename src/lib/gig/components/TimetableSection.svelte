@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Button from "@gigorga/ui/Button.svelte";
   import { Clock, Lock, LockOpen } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -82,19 +83,16 @@
             placeholder={$content.note}
             aria-label={$content.note}
           />
-          <button
-            type="button"
-            class={[
-              "col-span-2 btn h-10 px-3 sm:col-span-1",
-              item.fixed ? "bg-accent-soft text-accent" : "btn-ghost text-muted",
-            ]}
+          <Button
+            variant="toggle"
+            class="col-span-2 sm:col-span-1"
             onclick={() => (item.fixed = !item.fixed)}
             aria-pressed={item.fixed}
             title={$content.fixed}
           >
-            {#if item.fixed}<Lock class="size-4" />{:else}<LockOpen class="size-4" />{/if}
+            {#if item.fixed}<Lock />{:else}<LockOpen />{/if}
             <span class="sm:hidden">{item.fixed ? $content.fixed : $content.flexible}</span>
-          </button>
+          </Button>
         </div>
       {/snippet}
     </ListEditor>

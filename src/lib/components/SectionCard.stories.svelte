@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import Button from "@gigorga/ui/Button.svelte";
   import { Settings } from "@lucide/svelte";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect } from "storybook/test";
@@ -19,7 +20,7 @@
 >
   <SectionCard id="band" title="Band" icon={Settings} description="Größe und Spritpreise">
     {#snippet actions()}
-      <button type="button" class="btn h-8 btn-ghost px-3">Hinzufügen</button>
+      <Button size="sm">Hinzufügen</Button>
     {/snippet}
     <p class="text-sm">Vier Leute, zwei Autos.</p>
   </SectionCard>

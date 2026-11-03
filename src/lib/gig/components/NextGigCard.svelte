@@ -1,5 +1,6 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
+  import Button from "@gigorga/ui/Button.svelte";
   import { Printer } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -105,12 +106,13 @@
         </dd>
       </div>
     </dl>
-    <a
+    <Button
       href={resolve("/gigs/[id]/daysheet", { id: gig.id })}
-      class="relative mt-auto btn bg-surface-2 hover:bg-border"
+      variant="subtle"
+      class="relative mt-auto"
     >
-      <Printer class="size-4" aria-hidden="true" />
+      <Printer />
       {$content.daysheet}
-    </a>
+    </Button>
   </div>
 </section>

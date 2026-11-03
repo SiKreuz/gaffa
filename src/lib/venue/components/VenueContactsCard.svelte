@@ -1,6 +1,8 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
+  import Button from "@gigorga/ui/Button.svelte";
+  import IconButton from "@gigorga/ui/IconButton.svelte";
   import { Mail, Phone, Plus } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -33,9 +35,7 @@
   <div class="flex items-center justify-between gap-4">
     <h2 class="font-semibold">{$content.contacts}</h2>
     {#if !open && allowed("edit")}
-      <button type="button" class="btn btn-ghost" onclick={() => (creating = true)}
-        ><Plus class="size-4" /> {$content.newContact}</button
-      >
+      <Button onclick={() => (creating = true)}><Plus /> {$content.newContact}</Button>
     {/if}
   </div>
 
@@ -54,17 +54,13 @@
           >{/each}
       </div>
       {#if contact.phone}
-        <a
-          href="tel:{contact.phone}"
-          class="btn-icon"
-          aria-label={$content.call({ name: contact.name })}><Phone class="size-4" /></a
+        <IconButton href="tel:{contact.phone}" label={$content.call({ name: contact.name })}
+          ><Phone /></IconButton
         >
       {/if}
       {#if contact.email}
-        <a
-          href="mailto:{contact.email}"
-          class="btn-icon"
-          aria-label={$content.write({ name: contact.name })}><Mail class="size-4" /></a
+        <IconButton href="mailto:{contact.email}" label={$content.write({ name: contact.name })}
+          ><Mail /></IconButton
         >
       {/if}
     </div>
@@ -89,10 +85,8 @@
       <h3 class="text-sm font-semibold">{$content.newContact}</h3>
       <ContactFields {values} {errors} />
       <div class="flex justify-end gap-2">
-        <button type="button" class="btn btn-ghost" onclick={() => (creating = false)}
-          >{$content.cancel}</button
-        >
-        <button type="submit" class="btn btn-primary">{$content.create}</button>
+        <Button onclick={() => (creating = false)}>{$content.cancel}</Button>
+        <Button type="submit" variant="primary">{$content.create}</Button>
       </div>
     </form>
   {/if}

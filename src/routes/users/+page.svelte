@@ -1,10 +1,10 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
+  import Button from "@gigorga/ui/Button.svelte";
   import { ExternalLink, Trash2 } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import ConfirmButton from "#lib/components/ConfirmButton.svelte";
-  import OutboundLink from "#lib/components/OutboundLink.svelte";
   import { roles } from "#lib/enums.js";
   import { useLocale } from "#lib/i18n/context.js";
   import { intlLocale } from "#lib/i18n/locale.js";
@@ -30,9 +30,9 @@
   <div class="flex flex-wrap items-center justify-between gap-4">
     <h1 class="text-2xl font-semibold tracking-tight">{$content.title}</h1>
     {#if data.identityProvider}
-      <OutboundLink href={data.identityProvider} class="btn btn-ghost"
-        ><ExternalLink class="size-4" />
-        {$content.invite}</OutboundLink
+      <Button href={data.identityProvider} external
+        ><ExternalLink />
+        {$content.invite}</Button
       >
     {/if}
   </div>
@@ -73,9 +73,9 @@
           <form method="POST" action="?/change" use:enhance>
             <input type="hidden" name="id" value={user.id} />
             <input type="hidden" name="active" value={user.active ? "0" : "1"} />
-            <button type="submit" class="btn h-9 btn-ghost px-3">
+            <Button type="submit" size="md">
               {user.active ? $content.block : $content.activate}
-            </button>
+            </Button>
           </form>
           <form method="POST" action="?/delete" use:enhance>
             <input type="hidden" name="id" value={user.id} />

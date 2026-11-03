@@ -1,6 +1,8 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
+  import Button from "@gigorga/ui/Button.svelte";
+  import IconButton from "@gigorga/ui/IconButton.svelte";
   import { ChevronLeft, ChevronRight, Rss } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -39,21 +41,17 @@
 <section aria-labelledby="calendar-month" class="flex flex-col gap-3 card p-3 sm:p-4">
   <div class="flex items-center gap-1">
     <h2 id="calendar-month" class="mr-auto text-lg font-semibold">{format.month(`${month}-01`)}</h2>
-    <a href={monthQuery(null)} class="btn h-9 btn-ghost px-3">{$content.today}</a>
-    <a
-      href={monthQuery(shiftMonth(month, -1))}
-      class="btn-icon"
-      aria-label={$content.previousMonth}
-    >
-      <ChevronLeft class="size-4" aria-hidden="true" />
-    </a>
-    <a href={monthQuery(shiftMonth(month, 1))} class="btn-icon" aria-label={$content.nextMonth}>
-      <ChevronRight class="size-4" aria-hidden="true" />
-    </a>
-    <a href={resolve("/calendar")} class="ml-2 btn hidden h-9 btn-ghost px-3 sm:inline-flex">
-      <Rss class="size-4" aria-hidden="true" />
+    <Button href={monthQuery(null)} size="md">{$content.today}</Button>
+    <IconButton href={monthQuery(shiftMonth(month, -1))} label={$content.previousMonth}>
+      <ChevronLeft />
+    </IconButton>
+    <IconButton href={monthQuery(shiftMonth(month, 1))} label={$content.nextMonth}>
+      <ChevronRight />
+    </IconButton>
+    <Button href={resolve("/calendar")} size="md" class="ml-2 hidden sm:inline-flex">
+      <Rss />
       {$content.subscribe}
-    </a>
+    </Button>
   </div>
 
   <table class="hidden w-full table-fixed border-collapse sm:table">
@@ -188,8 +186,8 @@
     {/each}
   </section>
 
-  <a href={resolve("/calendar")} class="btn btn-ghost sm:hidden">
-    <Rss class="size-4" aria-hidden="true" />
+  <Button href={resolve("/calendar")} class="sm:hidden">
+    <Rss />
     {$content.subscribeOwn}
-  </a>
+  </Button>
 </section>

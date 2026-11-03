@@ -1,6 +1,8 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
+  import Button from "@gigorga/ui/Button.svelte";
+  import IconButton from "@gigorga/ui/IconButton.svelte";
   import { Building2, ExternalLink, Mail, MapPin, Phone, Plus, X } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -132,10 +134,8 @@
             >
             <form method="POST" action="?/unlinkContact" use:enhance>
               <input type="hidden" name="contactId" value={link.contact.id} />
-              <button
-                type="submit"
-                class="btn-icon hover:text-danger"
-                aria-label={$content.removeContact}><X class="size-4" /></button
+              <IconButton type="submit" tone="danger" label={$content.removeContact}
+                ><X /></IconButton
               >
             </form>
           </div>
@@ -149,7 +149,7 @@
           >
             <input type="hidden" name="contactId" value={link.contact.id} />
             <div class="flex-1"><RolesInput roles={link.roles} /></div>
-            <button type="submit" class="btn btn-ghost">{$content.saveRoles}</button>
+            <Button type="submit">{$content.saveRoles}</Button>
           </form>
         </div>
       {/each}
@@ -172,9 +172,7 @@
             {/each}
           </select>
           {#key linked.length}<div class="sm:flex-1"><RolesInput roles={pickedRoles} /></div>{/key}
-          <button type="submit" class="btn btn-ghost"
-            ><Plus class="size-4" /> {$content.link}</button
-          >
+          <Button type="submit"><Plus /> {$content.link}</Button>
         </form>
         {#if errors.contactId}<span class="text-sm text-danger">{errors.contactId}</span>{/if}
         <p class="text-xs text-muted">

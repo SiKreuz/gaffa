@@ -1,7 +1,8 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
-  import { ArrowLeft, House, LoaderCircle, Pencil, Route } from "@lucide/svelte";
+  import Button from "@gigorga/ui/Button.svelte";
+  import { ArrowLeft, House, Pencil, Route } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import ConfirmButton from "#lib/components/ConfirmButton.svelte";
@@ -70,10 +71,10 @@
       <div class="flex flex-wrap items-center gap-3">
         <h1 class="flex-1 text-2xl font-semibold tracking-tight">{tour.name}</h1>
         {#if allowed("edit")}
-          <button type="button" class="btn h-9 btn-ghost px-3" onclick={() => (editing = true)}>
-            <Pencil class="size-3.5" />
+          <Button size="md" onclick={() => (editing = true)}>
+            <Pencil />
             {$content.edit}
-          </button>
+          </Button>
         {/if}
       </div>
     {/if}
@@ -108,12 +109,10 @@
           };
         }}
       >
-        <button type="submit" class="btn h-9 btn-ghost px-3" disabled={routing || !allowed("edit")}>
-          {#if routing}<LoaderCircle class="size-4 animate-spin" />{:else}<Route
-              class="size-4"
-            />{/if}
+        <Button type="submit" size="md" loading={routing} disabled={!allowed("edit")}>
+          <Route />
           {$content.routeAll}
-        </button>
+        </Button>
       </form>
     </div>
     {#if routeError}<p class="text-sm text-danger">{routeError}</p>{/if}

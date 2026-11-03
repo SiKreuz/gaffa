@@ -1,6 +1,7 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
+  import Button from "@gigorga/ui/Button.svelte";
   import {
     Car as CarIcon,
     ChevronRight,
@@ -175,10 +176,10 @@
       icon={ListChecks}
       description={$content.checklistDescription}
     >
-      <a href={resolve("/settings/checklist")} class="btn self-start btn-ghost px-3">
+      <Button href={resolve("/settings/checklist")} class="self-start">
         {$content.editTemplate}
-        <ChevronRight class="size-4" />
-      </a>
+        <ChevronRight />
+      </Button>
     </SectionCard>
   {/if}
 
@@ -225,17 +226,13 @@
           >
             {@render carFields(undefined, errorsFor("new"), "new")}
             <div class="flex justify-end gap-2">
-              <button type="button" class="btn btn-ghost" onclick={() => (adding = false)}
-                >{$content.cancel}</button
-              >
-              <button type="submit" class="btn btn-primary">{$content.createCar}</button>
+              <Button onclick={() => (adding = false)}>{$content.cancel}</Button>
+              <Button type="submit" variant="primary">{$content.createCar}</Button>
             </div>
           </form>
         {:else}
           <div>
-            <button type="button" class="btn btn-ghost" onclick={() => (adding = true)}
-              ><Plus class="size-4" /> {$content.addCar}</button
-            >
+            <Button onclick={() => (adding = true)}><Plus /> {$content.addCar}</Button>
           </div>
         {/if}
       {/if}
@@ -287,16 +284,14 @@
           >
             {@render engineerFields(undefined, errorsFor("newEngineer"), "newEngineer")}
             <div class="flex justify-end gap-2">
-              <button type="button" class="btn btn-ghost" onclick={() => (addingEngineer = false)}
-                >{$content.cancel}</button
-              >
-              <button type="submit" class="btn btn-primary">{$content.createSoundEngineer}</button>
+              <Button onclick={() => (addingEngineer = false)}>{$content.cancel}</Button>
+              <Button type="submit" variant="primary">{$content.createSoundEngineer}</Button>
             </div>
           </form>
         {:else}
           <div>
-            <button type="button" class="btn btn-ghost" onclick={() => (addingEngineer = true)}
-              ><Plus class="size-4" /> {$content.addSoundEngineer}</button
+            <Button onclick={() => (addingEngineer = true)}
+              ><Plus /> {$content.addSoundEngineer}</Button
             >
           </div>
         {/if}

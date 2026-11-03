@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Button from "@gigorga/ui/Button.svelte";
   import { untrack } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -81,9 +82,9 @@
       <p class="flex-1 text-sm text-muted">
         {$content.fromTour({ tour: leg.tour.name })}
       </p>
-      <button type="button" class="btn h-9 btn-ghost px-3" onclick={() => (ownTravel = true)}>
+      <Button size="md" onclick={() => (ownTravel = true)}>
         {$content.override}
-      </button>
+      </Button>
     </div>
     <dl class="grid gap-x-6 gap-y-3 sm:grid-cols-3">
       <TravelDefaultsFacts
@@ -99,9 +100,9 @@
   {#if leg}
     <div class="flex flex-wrap items-center gap-3">
       <p class="flex-1 text-sm text-muted">{$content.own}</p>
-      <button type="button" class="btn h-9 btn-ghost px-3" onclick={() => (ownTravel = false)}>
+      <Button size="md" onclick={() => (ownTravel = false)}>
         {$content.revert}
-      </button>
+      </Button>
     </div>
   {/if}
   <TravelDefaultsFields

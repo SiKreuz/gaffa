@@ -1,6 +1,6 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
-  import { LoaderCircle } from "@lucide/svelte";
+  import Button from "@gigorga/ui/Button.svelte";
   import type { Snippet } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -57,14 +57,11 @@
         {@render extra()}
       {/if}
       {#if oncancel}
-        <button type="button" class="btn btn-ghost" onclick={oncancel}>{$content.cancel}</button>
+        <Button onclick={oncancel}>{$content.cancel}</Button>
       {/if}
-      <button type="submit" class="btn btn-primary" disabled={state === "saving"}>
-        {#if state === "saving"}
-          <LoaderCircle class="size-4 animate-spin" />
-        {/if}
+      <Button type="submit" variant="primary" loading={state === "saving"}>
         {label ?? $content.save}
-      </button>
+      </Button>
     </div>
   {/if}
 </form>

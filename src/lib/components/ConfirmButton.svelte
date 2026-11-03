@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Button from "@gigorga/ui/Button.svelte";
   import type { Snippet } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -19,18 +20,13 @@
   const content = useIntlayer("ConfirmButton");
 </script>
 
-<button
-  type="button"
-  class="btn h-9 btn-danger px-3"
-  onclick={() => dialog.showModal()}
-  aria-label={label}
->
+<Button variant="danger" size="md" onclick={() => dialog.showModal()} aria-label={label}>
   {#if children}
     {@render children()}
   {:else}
     {label}
   {/if}
-</button>
+</Button>
 
 <dialog
   bind:this={dialog}
@@ -41,12 +37,10 @@
   <div class="flex flex-col gap-5 p-5">
     <p id={messageId} class="text-base font-medium">{message}</p>
     <div class="flex justify-end gap-2">
-      <button type="button" class="btn btn-ghost" onclick={() => dialog.close()}
-        >{$content.cancel}</button
-      >
-      <button type="submit" class="btn btn-danger" {formaction} onclick={() => dialog.close()}>
+      <Button onclick={() => dialog.close()}>{$content.cancel}</Button>
+      <Button type="submit" variant="danger" {formaction} onclick={() => dialog.close()}>
         {label}
-      </button>
+      </Button>
     </div>
   </div>
 </dialog>

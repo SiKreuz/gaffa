@@ -26,26 +26,6 @@
   }
 }
 
-@utility btn {
-  @apply inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium whitespace-nowrap transition-colors select-none disabled:cursor-not-allowed disabled:opacity-50;
-}
-
-@utility btn-primary {
-  @apply bg-accent text-accent-contrast hover:bg-accent-hover;
-}
-
-@utility btn-ghost {
-  @apply border border-border bg-transparent text-text hover:bg-surface-2;
-}
-
-@utility btn-danger {
-  @apply border border-border bg-transparent text-danger hover:border-danger hover:bg-surface-2;
-}
-
-@utility btn-icon {
-  @apply inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-text;
-}
-
 @utility input {
   @apply w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm leading-6 text-text transition-colors outline-none placeholder:text-muted focus:border-accent focus:ring-3 focus:ring-accent/25;
 }

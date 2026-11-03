@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Button from "@gigorga/ui/Button.svelte";
   import { Plus } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -18,10 +19,10 @@
   <div class="flex flex-wrap items-center gap-2 rounded-xl border border-dashed border-border p-4">
     <span class="mr-1 text-sm text-muted">{$content.add}:</span>
     {#each sections as section (section)}
-      <button type="button" class="btn h-8 btn-ghost px-3" onclick={() => onadd(section)}>
-        <Plus class="size-3.5" />
+      <Button size="sm" onclick={() => onadd(section)}>
+        <Plus />
         {$content[section]}
-      </button>
+      </Button>
     {/each}
   </div>
 {/if}

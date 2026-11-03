@@ -1,6 +1,8 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
-  import { Eye, EyeOff, LoaderCircle, MessageCircle, Pencil, Send } from "@lucide/svelte";
+  import Button from "@gigorga/ui/Button.svelte";
+  import IconButton from "@gigorga/ui/IconButton.svelte";
+  import { Eye, EyeOff, MessageCircle, Pencil, Send } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import Fact from "#lib/components/Fact.svelte";
@@ -111,19 +113,17 @@
               <code class="min-w-0 truncate"
                 >{revealed ? webhookUrl : maskWebhookUrl(webhookUrl)}</code
               >
-              <button
-                type="button"
-                class="btn-icon"
-                aria-label={revealed ? $content.hideWebhook : $content.showWebhook}
+              <IconButton
+                label={revealed ? $content.hideWebhook : $content.showWebhook}
                 aria-pressed={revealed}
                 onclick={() => (revealed = !revealed)}
               >
                 {#if revealed}
-                  <EyeOff class="size-4" aria-hidden="true" />
+                  <EyeOff />
                 {:else}
-                  <Eye class="size-4" aria-hidden="true" />
+                  <Eye />
                 {/if}
-              </button>
+              </IconButton>
             </dd>
           </div>
         {/if}
@@ -141,18 +141,14 @@
             };
           }}
         >
-          <button type="button" class="btn bg-surface-2 px-3" onclick={() => (editing = true)}>
-            <Pencil class="size-4" aria-hidden="true" />
+          <Button variant="subtle" onclick={() => (editing = true)}>
+            <Pencil />
             {$content.edit}
-          </button>
-          <button type="submit" class="btn btn-ghost px-3" disabled={testState === "sending"}>
-            {#if testState === "sending"}
-              <LoaderCircle class="size-4 animate-spin" aria-hidden="true" />
-            {:else}
-              <Send class="size-4" aria-hidden="true" />
-            {/if}
+          </Button>
+          <Button type="submit" loading={testState === "sending"}>
+            <Send />
             {$content.sendTest}
-          </button>
+          </Button>
           <span role="status" class="text-sm">
             {#if testState === "sent"}
               <span class="text-success">{$content.testSent}</span>

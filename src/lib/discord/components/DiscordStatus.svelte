@@ -1,6 +1,7 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
-  import { LoaderCircle, MessageCircle } from "@lucide/svelte";
+  import Button from "@gigorga/ui/Button.svelte";
+  import { MessageCircle } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import { useFormat } from "#lib/i18n/context.js";
@@ -39,16 +40,9 @@
     {/if}
   </span>
   {#if status.kind !== "planned" && allowed("edit")}
-    <button
-      type="submit"
-      class="btn h-7 bg-surface-2 px-2.5 text-xs text-text hover:bg-border"
-      disabled={sendState === "sending"}
-    >
-      {#if sendState === "sending"}
-        <LoaderCircle class="size-3.5 animate-spin" aria-hidden="true" />
-      {/if}
+    <Button type="submit" variant="subtle" size="xs" loading={sendState === "sending"}>
       {status.kind === "sent" ? $content.resend : $content.sendNow}
-    </button>
+    </Button>
   {/if}
   <span role="status">
     {#if sendState === "sent"}

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
+  import Button from "@gigorga/ui/Button.svelte";
   import { Check, X } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -51,21 +52,18 @@
       }}
     >
       {#each choices as { answer, icon: Icon } (answer)}
-        <button
+        <Button
           type="submit"
           name="answer"
           value={answer}
           aria-pressed={mine === answer}
-          class={[
-            "btn h-9 px-3",
-            mine === answer && answer === "yes" && "bg-success text-surface",
-            mine === answer && answer === "no" && "bg-danger text-surface",
-            mine !== answer && "bg-surface-2 hover:bg-border",
-          ]}
+          variant="toggle"
+          tone={answer === "yes" ? "success" : "danger"}
+          size="md"
         >
-          <Icon class="size-4" aria-hidden="true" />
+          <Icon />
           {$content.rsvpAnswer[answer]}
-        </button>
+        </Button>
       {/each}
     </form>
   </div>

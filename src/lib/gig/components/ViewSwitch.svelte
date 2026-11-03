@@ -1,6 +1,8 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
+  import SegmentedControl from "@gigorga/ui/SegmentedControl.svelte";
+  import SegmentedItem from "@gigorga/ui/SegmentedItem.svelte";
   import { CalendarDays, List } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -22,19 +24,11 @@
   }
 </script>
 
-<nav aria-label={$content.view} class="grid grid-cols-2 gap-0.5 rounded-lg bg-surface-2 p-0.5">
+<SegmentedControl as="nav" label={$content.view} size="md">
   {#each views as item (item.view)}
-    {@const active = view === item.view}
-    <a
-      href="{resolve('/')}{viewQuery(item.view)}"
-      aria-current={active ? "page" : undefined}
-      class={[
-        "flex h-9 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium transition-colors",
-        active ? "bg-surface text-text shadow-sm" : "text-muted hover:text-text",
-      ]}
-    >
-      <item.icon class="hidden size-4 sm:block" aria-hidden="true" />
+    <SegmentedItem href="{resolve('/')}{viewQuery(item.view)}" active={view === item.view}>
+      <item.icon class="hidden sm:block" />
       {$content[item.view]}
-    </a>
+    </SegmentedItem>
   {/each}
-</nav>
+</SegmentedControl>

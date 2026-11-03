@@ -1,5 +1,6 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
+  import Button from "@gigorga/ui/Button.svelte";
   import { ArrowLeft, AudioLines, Lock, Mail, MapPin, Phone, Printer } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -76,10 +77,10 @@
       <ArrowLeft class="size-4" />
       {$content.backToGig}
     </a>
-    <button type="button" class="btn h-9 btn-ghost px-3" onclick={() => window.print()}>
-      <Printer class="size-3.5" />
+    <Button size="md" onclick={() => window.print()}>
+      <Printer />
       {$content.print}
-    </button>
+    </Button>
   </div>
 
   <header

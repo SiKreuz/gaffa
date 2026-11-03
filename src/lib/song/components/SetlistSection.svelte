@@ -1,5 +1,6 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
+  import Button from "@gigorga/ui/Button.svelte";
   import { ListMusic, Printer } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -65,10 +66,10 @@
       {/each}
     </ol>
     <div class="mt-3">{@render totals(setlistDuration(setlist, songs))}</div>
-    <a href={resolve("/gigs/[id]/setlist", { id: gigId })} class="mt-3 btn h-9 btn-ghost px-3">
-      <Printer class="size-4" />
+    <Button href={resolve("/gigs/[id]/setlist", { id: gigId })} size="md" class="mt-3">
+      <Printer />
       {$content.print}
-    </a>
+    </Button>
   {/snippet}
   {#snippet form()}
     {#if songs.length === 0}

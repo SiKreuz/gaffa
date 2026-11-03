@@ -1,5 +1,6 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
+  import Button from "@gigorga/ui/Button.svelte";
   import { ChevronRight, LogOut, Rss, SlidersHorizontal, UserCog } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -68,9 +69,9 @@
   </nav>
 
   <form method="POST" action="{resolve('/login')}?/logout">
-    <button type="submit" class="btn h-12 w-full rounded-xl btn-danger">
-      <LogOut class="size-4" aria-hidden="true" />
+    <Button type="submit" variant="danger" size="xl" class="w-full">
+      <LogOut />
       {$content.signOut}
-    </button>
+    </Button>
   </form>
 </div>

@@ -1,4 +1,6 @@
 <script lang="ts" generics="T extends object">
+  import Button from "@gigorga/ui/Button.svelte";
+  import IconButton from "@gigorga/ui/IconButton.svelte";
   import { ArrowDown, ArrowUp, Plus, Trash2 } from "@lucide/svelte";
   import { untrack } from "svelte";
   import type { Snippet } from "svelte";
@@ -43,32 +45,19 @@
     <div class="flex items-start gap-1 rounded-lg border border-border bg-bg p-2 sm:gap-2">
       <div class="min-w-0 flex-1">{@render row(item, index)}</div>
       <div class="flex shrink-0 flex-col sm:flex-row">
-        <button
-          type="button"
-          class="btn-icon"
-          onclick={() => move(index, -1)}
-          aria-label={$content.moveUp}
-          disabled={index === 0}
-        >
-          <ArrowUp class="size-4" />
-        </button>
-        <button
-          type="button"
-          class="btn-icon"
+        <IconButton onclick={() => move(index, -1)} label={$content.moveUp} disabled={index === 0}>
+          <ArrowUp />
+        </IconButton>
+        <IconButton
           onclick={() => move(index, 1)}
-          aria-label={$content.moveDown}
+          label={$content.moveDown}
           disabled={index === rows.length - 1}
         >
-          <ArrowDown class="size-4" />
-        </button>
-        <button
-          type="button"
-          class="btn-icon hover:text-danger"
-          onclick={() => rows.splice(index, 1)}
-          aria-label={$content.remove}
-        >
+          <ArrowDown />
+        </IconButton>
+        <IconButton tone="danger" onclick={() => rows.splice(index, 1)} label={$content.remove}>
           <Trash2 class="size-4" />
-        </button>
+        </IconButton>
       </div>
     </div>
   {:else}
@@ -81,10 +70,10 @@
     {/if}
   {/each}
   <div>
-    <button type="button" class="btn h-9 btn-ghost px-3" onclick={() => rows.push(blank())}>
-      <Plus class="size-4" />
+    <Button size="md" onclick={() => rows.push(blank())}>
+      <Plus />
       {addLabel}
-    </button>
+    </Button>
   </div>
   {@render footer?.(rows)}
 </div>

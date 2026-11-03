@@ -1,5 +1,6 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
+  import Button from "@gigorga/ui/Button.svelte";
   import { Eye, Pencil, Printer, Route } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -102,24 +103,20 @@
           ><Eye class="size-3.5" aria-hidden="true" /> {$content.readOnly}</span
         >
       {/if}
-      <a
+      <Button
         href={resolve("/gigs/[id]/daysheet", { id })}
-        class="btn h-9 bg-surface-2 px-3 hover:bg-border"
+        variant="subtle"
+        size="md"
         aria-label={$content.daysheet}
       >
-        <Printer class="size-3.5" aria-hidden="true" />
+        <Printer />
         <span class="hidden sm:inline">{$content.daysheet}</span>
-      </a>
+      </Button>
       {#if !editing && allowed("edit")}
-        <button
-          type="button"
-          class="btn h-9 bg-surface-2 px-3 hover:bg-border"
-          aria-label={$content.editGig}
-          onclick={onedit}
-        >
-          <Pencil class="size-3.5" aria-hidden="true" />
+        <Button variant="subtle" size="md" aria-label={$content.editGig} onclick={onedit}>
+          <Pencil />
           <span class="hidden sm:inline">{$content.editGig}</span>
-        </button>
+        </Button>
       {/if}
     </div>
   </div>

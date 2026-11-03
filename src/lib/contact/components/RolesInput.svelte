@@ -1,4 +1,5 @@
 <script lang="ts">
+  import IconButton from "@gigorga/ui/IconButton.svelte";
   import { Plus, X } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -47,9 +48,7 @@
       placeholder={$content.role}
       aria-label={$content.role}
     />
-    <button type="button" class="btn-icon" aria-label={$content.addRole} onclick={add}
-      ><Plus class="size-4" /></button
-    >
+    <IconButton label={$content.addRole} onclick={add}><Plus /></IconButton>
   </div>
   <datalist id={suggestions}>
     {#each Object.values($content.contactRole) as label (label)}<option value={label}

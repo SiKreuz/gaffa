@@ -1,4 +1,6 @@
 <script lang="ts">
+  import SegmentedControl from "@gigorga/ui/SegmentedControl.svelte";
+  import SegmentedItem from "@gigorga/ui/SegmentedItem.svelte";
   import { Monitor, Moon, Sun } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -44,33 +46,15 @@
   const content = useIntlayer("ThemeToggle");
 </script>
 
-<div
-  role="group"
-  aria-label={$content.label}
-  class={[
-    "grid grid-cols-3 gap-0.5 rounded-lg p-0.5",
-    tone === "side" ? "bg-side-track" : "bg-surface-2",
-  ]}
->
+<SegmentedControl label={$content.label} {tone}>
   {#each modes as { mode, Icon } (mode)}
-    <button
-      type="button"
-      aria-pressed={current === mode}
+    <SegmentedItem
+      active={current === mode}
       title={compact ? $content[mode] : undefined}
       onclick={() => pick(mode)}
-      class={[
-        "inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-md px-2 text-xs font-medium transition-colors",
-        tone === "side"
-          ? current === mode
-            ? "bg-side-active text-side-text"
-            : "text-side-muted hover:text-side-text"
-          : current === mode
-            ? "bg-surface text-text shadow-sm"
-            : "text-muted hover:text-text",
-      ]}
     >
-      <Icon class="size-4" aria-hidden="true" />
+      <Icon />
       <span class={compact ? "sr-only" : ""}>{$content[mode]}</span>
-    </button>
+    </SegmentedItem>
   {/each}
-</div>
+</SegmentedControl>

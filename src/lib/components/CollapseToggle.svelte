@@ -1,4 +1,5 @@
 <script lang="ts">
+  import IconButton from "@gigorga/ui/IconButton.svelte";
   import { ChevronDown } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -15,18 +16,15 @@
   const content = useIntlayer("CollapseToggle");
 </script>
 
-<button
-  type="button"
-  class="btn-icon"
+<IconButton
   aria-expanded={!collapsed}
   aria-controls={controls}
-  aria-label={collapsed
+  label={collapsed
     ? $content.expandTitle({ title: String(title) })
     : $content.collapseTitle({ title: String(title) })}
   onclick={() => (collapsed = !collapsed)}
 >
   <ChevronDown
-    class={["size-4 transition-transform motion-reduce:transition-none", collapsed && "-rotate-90"]}
-    aria-hidden="true"
+    class={["transition-transform motion-reduce:transition-none", collapsed && "-rotate-90"]}
   />
-</button>
+</IconButton>

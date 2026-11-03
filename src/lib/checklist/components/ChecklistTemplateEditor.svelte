@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Button from "@gigorga/ui/Button.svelte";
+  import IconButton from "@gigorga/ui/IconButton.svelte";
   import { Plus, Trash2 } from "@lucide/svelte";
   import { untrack } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
@@ -68,14 +70,13 @@
                 <option value={check}>{$content.check[check]}</option>
               {/each}
             </select>
-            <button
-              type="button"
-              class="btn-icon hover:text-danger"
+            <IconButton
+              tone="danger"
               onclick={() => remove(row)}
-              aria-label={$content.removeTask({ task: row.label || $content.task })}
+              label={$content.removeTask({ task: row.label || $content.task })}
             >
               <Trash2 class="size-4" />
-            </button>
+            </IconButton>
           </div>
         {/each}
       </div>
@@ -87,10 +88,10 @@
       </p>
     {/each}
     <div>
-      <button type="button" class="btn h-9 btn-ghost px-3" onclick={add}>
-        <Plus class="size-4" />
+      <Button size="md" onclick={add}>
+        <Plus />
         {$content.addTask}
-      </button>
+      </Button>
     </div>
     {#if errors.items}<span class="text-sm text-danger" role="alert">{errors.items}</span>{/if}
   </div>

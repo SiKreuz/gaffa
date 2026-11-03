@@ -1,4 +1,5 @@
 <script lang="ts">
+  import IconButton from "@gigorga/ui/IconButton.svelte";
   import { Trash2 } from "@lucide/svelte";
   import { untrack } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
@@ -31,14 +32,13 @@
     >
       <input class="input" bind:value={row.label} aria-label={$content.task} required />
       <DueInput bind:amount={row.amount} bind:unit={row.unit} />
-      <button
-        type="button"
-        class="btn-icon hover:text-danger"
+      <IconButton
+        tone="danger"
         onclick={() => rows.splice(rows.indexOf(row), 1)}
-        aria-label={$content.removeTask({ task: row.label || $content.task })}
+        label={$content.removeTask({ task: row.label || $content.task })}
       >
         <Trash2 class="size-4" />
-      </button>
+      </IconButton>
     </div>
   {/each}
 </div>
