@@ -5,7 +5,7 @@ paths:
 
 # Architecture
 
-- Code lives in a domain folder `src/lib/<domain>/`. Server-only code goes in `src/lib/<domain>/server/`, domain-free UI primitives in `src/lib/components/`, and infrastructure in `src/lib/server/`.
+- Code lives in a domain folder `src/lib/<domain>/`. Server-only code goes in `src/lib/<domain>/server/`, UI primitives in `packages/ui` (`@gigorga/ui`), domain-free app components in `src/lib/components/`, and infrastructure in `src/lib/server/`.
 - Data flows one way: action → `parseForm(inputSchema)` → service(Input) → mapper → DTO → `load` → props.
 - Client code (components, `+page.svelte`, shared modules) never imports from a `server/` folder, not even `import type`.
 - Input types and DTO types are `z.output` of a Zod schema. Never hand-write them or derive them with `ReturnType`.

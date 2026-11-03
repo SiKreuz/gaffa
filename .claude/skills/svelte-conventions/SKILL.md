@@ -64,13 +64,13 @@ A `.svelte` file renders and wires events. Rules (fallbacks, totals, which field
 
 - `<form method="POST" action="?/deal" use:enhance={…}>`. The action name equals the section id and the failure's `section` (English: `timetable`, `travel`, `tech`, `accommodation`, …).
 - Field errors come from `sectionErrors(form, section)` (`#lib/forms.js`), or `form?.errors` on a single-form page, and show through `Field`'s `error` prop, which sets `aria-invalid` and `aria-describedby`. A message that belongs to no field arrives as `errors._`.
-- Internal links use `resolve()` from `$app/paths` (`href={resolve("/gigs/[id]", { id })}`); external links use `OutboundLink`.
+- Internal links use `resolve()` from `$app/paths` (`href={resolve("/gigs/[id]", { id })}`); external links use `Link external` from `@gigorga/ui`.
 - Boolean DTO fields bind directly (`checked={deal.gemaReported}`). There are no `=== 1` checks: the mapper already turned 0/1 into booleans.
 - Never use native `alert`/`confirm`. Use `ConfirmButton`, which confirms in an in-app `<dialog>`.
 
 ## Accessibility (WCAG 2.2 AA; the story axe check enforces part of it)
 
-- Prefer semantic elements over `div`/`span`. Every control has an accessible name, and icon-only buttons get `aria-label`.
+- Prefer semantic elements over `div`/`span`. Every control has an accessible name, and icon-only buttons get a label (`IconButton`'s `label`).
 - The heading outline follows the page: one `h1`, an `h2` per section, no skipped levels.
 - Keyboard: visible focus, logical order. Move focus deliberately when an editor opens or closes.
 - Async results and errors reach assistive tech through a live region or a focus move.
@@ -78,7 +78,7 @@ A `.svelte` file renders and wires events. Rules (fallbacks, totals, which field
 
 ## Styling
 
-- Tailwind with the tokens from `src/app.css`. Never hard-code colours. Every fill pairs with its `-foreground` token.
+- Buttons, controls, cards, badges, icon tiles and dialogs come from `@gigorga/ui` (the `design-system` skill). Everything else is Tailwind with the tokens from `packages/ui/src/theme.css`. Never hard-code colours. A fill pairs with the text token meant for it (`bg-accent text-accent-contrast`, `bg-success-soft text-success`).
 - Spacing comes from `gap-*` on the parent, not `space-*` or margins on children.
 - Motion stays at or under 200 ms and respects `prefers-reduced-motion`.
 - Icons come from `@lucide/svelte`.

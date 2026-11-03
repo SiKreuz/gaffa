@@ -12,7 +12,7 @@ paths:
 - `$app/state`, never `$app/stores`. Share state through `createContext()`, never module globals.
 - No `as` in components. Validate URL params with a schema.
 - Never use native `alert`/`confirm`; use `ConfirmButton`.
-- Colours come from the tokens in `src/app.css`. Spacing uses `gap-*`.
+- Build UI from the `@gigorga/ui` primitives (`.claude/rules/design-system.md`). Colours come from the tokens in `packages/ui/src/theme.css`. Spacing uses `gap-*`.
 - Accessibility: semantic elements, accessible names, a heading outline, live regions for async feedback.
 
 Detail ($effect anti-pattern table, forms, a11y checklist): the `svelte-conventions` skill. Svelte 5 API: the official `svelte:svelte-code-writer` skill and autofixer.

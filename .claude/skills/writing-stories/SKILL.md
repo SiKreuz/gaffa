@@ -14,7 +14,8 @@ Every story is a test. `@storybook/addon-vitest` runs it in Chromium as part of 
 
 - The story sits next to its component: `Foo.svelte` → `Foo.stories.svelte`.
 - Titles mirror the folder:
-  - `Components/<Name>` for the domain-free primitives in `src/lib/components/`
+  - `UI/<Name>` for the primitives in `packages/ui/src/`
+  - `Components/<Name>` for the domain-free components in `src/lib/components/`
   - `<Domain>/<Name>` for `src/lib/<domain>/components/` (`Deal/DealSection`, `Gig/TimetableSection`)
 - Write the story with its `play` function before the component, or before the change. Watch it fail first.
 - Svelte CSF (v5): `defineMeta` in `<script module>`, then one `<Story>` per state.
@@ -80,6 +81,6 @@ Every story is a test. `@storybook/addon-vitest` runs it in Chromium as part of 
 ## Running
 
 - All story tests: `bunx vp test run --project storybook`
-- One file: `bunx vp test run --project storybook src/lib/components/Field.stories.svelte`
+- One file: `bunx vp test run --project storybook packages/ui/src/Field.stories.svelte`
 - Interactively: `bunx vp run storybook` and open the Interactions and Accessibility panels.
 - First run on a new machine: `bunx playwright install chromium`.

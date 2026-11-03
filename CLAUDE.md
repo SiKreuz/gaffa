@@ -10,6 +10,7 @@ This file holds what applies everywhere. Area rules live in `.claude/rules/` (in
 | --------------------------------------------------------- | ----------------------------------------------------------------- |
 | Domain folders, schemas, DTOs, mappers, services, actions | `architecture`                                                    |
 | Svelte components and pages                               | `svelte-conventions` (+ the official `svelte:svelte-code-writer`) |
+| UI primitives and design tokens (`packages/ui`)           | `design-system`                                                   |
 | TypeScript, Zod, naming, comments                         | `typescript`                                                      |
 | Unit and service tests                                    | `testing`                                                         |
 | Stories (component tests)                                 | `writing-stories`                                                 |
@@ -28,6 +29,7 @@ This file holds what applies everywhere. Area rules live in `.claude/rules/` (in
 - SQLite via Prisma 8 (`@prisma/orm-sqlite`). The data contract and migrations live in `prisma/`. The database lives under `DATA_DIR` (ADR-0004).
 - Zod for every schema: form inputs and the DTOs sent to the client.
 - Tailwind CSS v4.
+- `@gigorga/ui` (`packages/ui`, a Bun workspace consumed as source) holds the UI primitives and design tokens, with variants from `tailwind-variants`. The app builds every button, control, card and badge from it (ADR-0007).
 - Storybook 10 (`@storybook/sveltekit`, Svelte CSF via `@storybook/addon-svelte-csf`). `@storybook/addon-vitest` runs every story as a test in Chromium (Playwright), with an axe check. Config lives in `.storybook/`.
 - All dependencies are pinned to exact versions (`bunfig.toml` sets `exact = true`).
 
@@ -69,7 +71,7 @@ There are no `package.json` scripts; tasks live in `vite.config.ts` under `run.t
 - Mutations use SvelteKit form actions with `use:enhance`. `+server.ts` is only for `/healthz`, `/auth/callback` and the iCal feed `/calendar/[token].ics`.
 - Action failures are `fail(400, { section?, errors, values })`, built with `invalid()` from `#lib/server/forms.js` and `failure()` from `#lib/forms.js`; a message for no field goes into `errors._`. Schemas and services return message ids that these helpers translate. On the gig page the section id, the action name and `section` are the same English word.
 - Not found is a 404: lookups return `undefined`, updates by id return `false`, and the route calls `notFound("<subject>")` from `#lib/server/forms.js`. Deletes, archives and unlinks are idempotent and never 404. Ids posted in form data are parsed with `postedId()`.
-- Redirects and internal links go through `resolve()` from `$app/paths`; external links use `OutboundLink`.
+- Redirects and internal links go through `resolve()` from `$app/paths`; external links use `Link external` from `@gigorga/ui`.
 - Environment variables are declared in `src/env.ts` (`defineEnvVars`) and read through `$app/env/private` in `src/lib/server/config.ts`.
 - Auth: `hooks.server.ts` validates the session cookie and sets `locals.user`. Every route except `/login`, `/auth/callback`, `/healthz` and the iCal feed `/calendar/[token].ics` (secret per-user token, `isPublicPath()` in `src/lib/user/permissions.ts`) requires a session. Sessions live in SQLite and store only the SHA-256 hash of the token. The OIDC flow (`openid-client`) is wrapped in `src/lib/server/oidc.ts`. Pocket ID is hosted separately and is not part of this repo, not even for development (ADR-0002).
 - Roles (`admin`, `editor`, `viewer`) live in the app, not in Pocket ID. `requiredAction` in `src/lib/user/permissions.ts` decides centrally in the hook which request needs which permission (every non-GET needs `edit`, `/users` needs `manageUsers`). Components hide editing UI with `allowed()` from `src/lib/user/access.svelte.ts`. New users start as `viewer`; `ADMIN_EMAIL` becomes `admin` on login (ADR-0003).
@@ -87,4 +89,4 @@ There are no `package.json` scripts; tasks live in `vite.config.ts` under `run.t
 
 - Clean, modern and minimal. Show only what is essential.
 - Light and dark mode: follow `prefers-color-scheme`, with a manual toggle.
-- The accent is the myband brand purple (#933D83 ≈ `oklch(0.5 0.144 335)`, deep #5A1F52; neutrals carry a faint tint of the same hue). Define colors as design tokens in `src/app.css` and don't hard-code colors in components.
+- The accent is the myband brand purple (#933D83 ≈ `oklch(0.5 0.144 335)`, deep #5A1F52; neutrals carry a faint tint of the same hue). Colors are design tokens in `packages/ui/src/theme.css`; don't hard-code colors in components.

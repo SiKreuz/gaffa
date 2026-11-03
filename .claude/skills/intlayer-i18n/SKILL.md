@@ -53,7 +53,7 @@ The UI speaks German (default) and English. Every visible string lives in a `*.c
 <time>{format.date(gig.date)}</time>
 ```
 
-- `$content.x` is a node: a function carrying `.value`. It renders as text and works in plain attributes (`aria-label`, `title`, `placeholder`) and in our own string props (`Field`, `ConfirmButton`, `Section`). Pass `$content.x.value` where a consumer needs a real string: Lucide icons, `OutboundLink` attributes, values handed to an insertion (`$content.y({ name: $content.x.value })`), and code that computes with the text.
+- `$content.x` is a node: a function carrying `.value`. It renders as text and works in plain attributes (`aria-label`, `title`, `placeholder`) and in our own string props and attributes (`Field`, `IconButton`'s `label`, any attribute on a `@gigorga/ui` primitive, `ConfirmButton`, `Section`). Pass `$content.x.value` where a consumer needs a real string: Lucide icons, values handed to an insertion (`$content.y({ name: $content.x.value })`), and code that computes with the text.
 - Enum labels: `$content.<enum>[value]` through the component's own dictionary. Enum keys are tuples in `src/lib/enums.ts` (`gigStatuses`, `oneOf(gigStatuses)`).
 - Dates, money and numbers: `useFormat()` (`date`, `longDate`, `month`, `money`, `number`, `duration`, `relativeDay`). `useLocale().current` when a component needs the locale itself. Server code calls `formatter(locale)` from `#lib/format.js`.
 - Language names in `LanguageToggle` are autonyms and stay untranslated.
