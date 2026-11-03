@@ -5,8 +5,10 @@ import type { Handle, ServerInit } from "@sveltejs/kit/hooks";
 import { startReminderSchedule } from "#lib/discord/server/schedule.js";
 import { localeCookie, resolveLocale } from "#lib/i18n/locale.js";
 import { deleteSessionCookie, getSessionToken, setSessionCookie } from "#lib/server/authCookies.js";
+import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
 import { message } from "#lib/server/forms.js";
+import { applySecurityHeaders } from "#lib/server/securityHeaders.js";
 import { can, isPublicPath, requiredAction } from "#lib/user/permissions.js";
 import { validateSession } from "#lib/user/server/session.service.js";
 
@@ -38,7 +40,13 @@ export const handle: Handle = async ({ event, resolve }) => {
   }
   const action = requiredAction(event.request.method, event.url.pathname, event.url.search);
   if (action && !can(auth?.user.role, action)) {
-    return new Response(message("forbidden", locale), { status: 403 });
+    const forbidden = new Response(message("forbidden", locale), { status: 403 });
+    applySecurityHeaders(forbidden.headers, config);
+    return forbidden;
   }
-  return resolve(event, { transformPageChunk: ({ html }) => html.replace("%lang%", locale) });
+  const response = await resolve(event, {
+    transformPageChunk: ({ html }) => html.replace("%lang%", locale),
+  });
+  applySecurityHeaders(response.headers, config);
+  return response;
 };

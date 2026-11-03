@@ -25,7 +25,26 @@ const generated = [
 
 export default defineConfig({
   defaultPackage: ".",
-  plugins: [intlayer(), tailwindcss(), sveltekit({ adapter: adapter() })],
+  plugins: [
+    intlayer(),
+    tailwindcss(),
+    sveltekit({
+      adapter: adapter(),
+      csp: {
+        mode: "auto",
+        directives: {
+          "default-src": ["self"],
+          "script-src": ["self"],
+          "style-src": ["self", "unsafe-inline"],
+          "img-src": ["self", "data:"],
+          "connect-src": ["self"],
+          "frame-ancestors": ["none"],
+          "base-uri": ["self"],
+          "object-src": ["none"],
+        },
+      },
+    }),
+  ],
   run: {
     tasks: {
       dev: { command: "bun --bun vp dev", cache: false, dependsOn: ["migrate"] },
@@ -195,7 +214,7 @@ export default defineConfig({
         rules: { "import/max-dependencies": "off" },
       },
       {
-        files: ["**/*.svelte", "src/routes/**/*.server.ts"],
+        files: ["**/*.svelte", "src/routes/**/*.server.ts", "src/hooks.server.ts"],
         rules: { "import/max-dependencies": ["error", { max: 20 }] },
       },
     ],
