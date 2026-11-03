@@ -1,5 +1,6 @@
 <script lang="ts">
   import Button from "@gigorga/ui/Button.svelte";
+  import Dialog from "@gigorga/ui/Dialog.svelte";
   import type { Snippet } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -10,17 +11,12 @@
     children,
   }: { message: string; label: string; formaction?: string; children?: Snippet } = $props();
 
-  const messageId = $props.id();
-  let dialog: HTMLDialogElement;
-
-  function closeOnBackdrop(event: MouseEvent) {
-    if (event.target === dialog) dialog.close();
-  }
+  let open = $state(false);
 
   const content = useIntlayer("ConfirmButton");
 </script>
 
-<Button variant="danger" size="md" onclick={() => dialog.showModal()} aria-label={label}>
+<Button variant="danger" size="md" onclick={() => (open = true)} aria-label={label}>
   {#if children}
     {@render children()}
   {:else}
@@ -28,19 +24,11 @@
   {/if}
 </Button>
 
-<dialog
-  bind:this={dialog}
-  aria-labelledby={messageId}
-  class="m-auto w-full max-w-sm card bg-surface text-text backdrop:bg-overlay"
-  onclick={closeOnBackdrop}
->
-  <div class="flex flex-col gap-5 p-5">
-    <p id={messageId} class="text-base font-medium">{message}</p>
-    <div class="flex justify-end gap-2">
-      <Button onclick={() => dialog.close()}>{$content.cancel}</Button>
-      <Button type="submit" variant="danger" {formaction} onclick={() => dialog.close()}>
-        {label}
-      </Button>
-    </div>
-  </div>
-</dialog>
+<Dialog bind:open title={message}>
+  {#snippet actions()}
+    <Button onclick={() => (open = false)}>{$content.cancel}</Button>
+    <Button type="submit" variant="danger" {formaction} onclick={() => (open = false)}>
+      {label}
+    </Button>
+  {/snippet}
+</Dialog>

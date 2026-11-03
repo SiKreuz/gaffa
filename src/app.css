@@ -25,7 +25,3 @@
     @apply min-h-dvh;
   }
 }
-
-@utility card {
-  @apply rounded-xl border border-border bg-surface;
-}
