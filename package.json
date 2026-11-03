@@ -12,10 +12,10 @@
     "@fontsource-variable/inter": "5.3.0",
     "@lucide/svelte": "1.64.0",
     "@prisma/orm-sqlite": "8.0.0-rc.21",
-    "intlayer": "9.7.0",
+    "intlayer": "9.7.1",
     "openid-client": "6.8.8",
     "prisma": "8.0.0-rc.28",
-    "svelte-intlayer": "9.7.0",
+    "svelte-intlayer": "9.7.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
@@ -41,10 +41,14 @@
     "tailwindcss": "4.3.3",
     "typescript": "6.0.3",
     "vite": "npm:@voidzero-dev/vite-plus-core@1.4.0",
-    "vite-intlayer": "9.7.0",
+    "vite-intlayer": "9.7.1",
     "vite-plus": "1.4.0"
   },
   "overrides": {
+    "@hono/node-server": "1.19.18",
+    "hono": "4.13.16",
+    "lodash": "4.18.1",
+    "valibot": "1.4.2",
     "vitest": "5.0.5"
   },
   "packageManager": "bun@1.4.4"

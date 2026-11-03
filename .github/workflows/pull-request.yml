@@ -56,6 +56,9 @@ jobs:
       - name: Format, lint and types
         if: needs.changes.outputs.code == 'true'
         run: bun vp run check
+      - name: Audit production dependencies
+        if: needs.changes.outputs.code == 'true'
+        run: bun audit --prod --audit-level=high
       - name: Build
         if: needs.changes.outputs.code == 'true'
         run: bun vp run build
