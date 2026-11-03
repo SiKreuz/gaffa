@@ -1,11 +1,15 @@
 <script lang="ts">
+  import Checkbox from "@gigorga/ui/Checkbox.svelte";
+  import Field from "@gigorga/ui/Field.svelte";
+  import Input from "@gigorga/ui/Input.svelte";
+  import Label from "@gigorga/ui/Label.svelte";
+  import Message from "@gigorga/ui/Message.svelte";
+  import Select from "@gigorga/ui/Select.svelte";
+  import Textarea from "@gigorga/ui/Textarea.svelte";
   import { untrack } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
 
-  import Checkbox from "#lib/components/Checkbox.svelte";
-  import Field from "#lib/components/Field.svelte";
   import ListEditor from "#lib/components/ListEditor.svelte";
-  import Select from "#lib/components/Select.svelte";
   import { dealTypes, keyOf } from "#lib/enums.js";
   import { parseNumber } from "#lib/format.js";
   import { useFormat } from "#lib/i18n/context.js";
@@ -84,16 +88,16 @@
   key: Exclude<keyof typeof terms, "dealType">,
   hint?: string,
 )}
-  <Field {id} {label} error={errors[id]} {hint}>
-    <input {id} name={id} class="input" inputmode="decimal" bind:value={terms[key]} />
+  <Field {label} error={errors[id]} {hint}>
+    <Input name={id} inputmode="decimal" bind:value={terms[key]} />
   </Field>
 {/snippet}
 
 <div class="grid gap-6 lg:grid-cols-[1fr_17rem]">
   <div class="flex flex-col gap-4">
-    <Field id="dealType" label={$content.deal} hint={$content.descriptions[dealType]}>
+    <Field label={$content.deal} hint={$content.descriptions[dealType]}>
       <Select
-        id="dealType"
+        name="dealType"
         options={$content.dealType}
         bind:value={() => terms.dealType, selectDealType}
       />
@@ -111,15 +115,12 @@
       {@render money("ticketDoor", $content.ticketDoor, "ticketDoor")}
       {#if uses.tickets}
         <Field
-          id="expectedAttendance"
           label={$content.expectedAttendance}
           error={errors.expectedAttendance}
           hint={capacity ? $content.capacity({ capacity }) : undefined}
         >
-          <input
-            id="expectedAttendance"
+          <Input
             name="expectedAttendance"
-            class="input"
             inputmode="numeric"
             bind:value={terms.expectedAttendance}
           />
@@ -167,18 +168,16 @@
 </div>
 
 <div class="flex flex-col gap-2 border-t border-border pt-5">
-  <span class="label">{$content.presaleLinks}</span>
+  <Label>{$content.presaleLinks}</Label>
   <ListEditor name="presaleLinks" initial={deal.presaleLinks} {blank} addLabel={$content.addLink}>
     {#snippet row(item: PresaleLinkInput)}
       <div class="grid gap-2 sm:grid-cols-[10rem_1fr]">
-        <input
-          class="input"
+        <Input
           bind:value={item.label}
           placeholder={$content.linkLabelPlaceholder}
           aria-label={$content.linkLabel}
         />
-        <input
-          class="input"
+        <Input
           type="url"
           bind:value={item.url}
           placeholder="https://…"
@@ -188,32 +187,20 @@
       </div>
     {/snippet}
   </ListEditor>
-  {#if errors.presaleLinks}<span class="text-sm text-danger">{errors.presaleLinks}</span>{/if}
+  {#if errors.presaleLinks}<Message tone="danger">{errors.presaleLinks}</Message>{/if}
 </div>
 
 <div class="grid gap-4 border-t border-border pt-5 sm:grid-cols-3">
-  <Field id="deposit" label={$content.deposit} error={errors.deposit}>
-    <input
-      id="deposit"
-      name="deposit"
-      class="input"
-      inputmode="decimal"
-      value={format.number(deal.deposit)}
-    />
+  <Field label={$content.deposit} error={errors.deposit}>
+    <Input name="deposit" inputmode="decimal" value={format.number(deal.deposit)} />
   </Field>
-  <Field id="invoiceStatus" label={$content.invoice}>
-    <Select id="invoiceStatus" options={$content.invoiceStatus} value={deal.invoiceStatus} />
+  <Field label={$content.invoice}>
+    <Select name="invoiceStatus" options={$content.invoiceStatus} value={deal.invoiceStatus} />
   </Field>
   <div class="flex items-end pb-2.5">
     <Checkbox name="gemaReported" label={$content.gemaReported} checked={deal.gemaReported} />
   </div>
 </div>
-<Field id="dealNotes" label={$content.notes}>
-  <textarea
-    id="dealNotes"
-    name="dealNotes"
-    rows="2"
-    class="input"
-    placeholder={$content.notesPlaceholder}>{deal.dealNotes}</textarea
-  >
+<Field label={$content.notes}>
+  <Textarea name="dealNotes" placeholder={$content.notesPlaceholder} value={deal.dealNotes} />
 </Field>

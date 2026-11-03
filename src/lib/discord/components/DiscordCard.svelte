@@ -1,15 +1,17 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import Button from "@gigorga/ui/Button.svelte";
+  import Field from "@gigorga/ui/Field.svelte";
   import IconButton from "@gigorga/ui/IconButton.svelte";
+  import Input from "@gigorga/ui/Input.svelte";
+  import Message from "@gigorga/ui/Message.svelte";
+  import Select from "@gigorga/ui/Select.svelte";
   import { Eye, EyeOff, MessageCircle, Pencil, Send } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import Fact from "#lib/components/Fact.svelte";
-  import Field from "#lib/components/Field.svelte";
   import SectionCard from "#lib/components/SectionCard.svelte";
   import SectionForm from "#lib/components/SectionForm.svelte";
-  import Select from "#lib/components/Select.svelte";
   import { localeNames } from "#lib/i18n/locale.js";
   import type { Locale } from "#lib/i18n/locale.js";
   import { allowed } from "#lib/user/access.svelte.js";
@@ -48,16 +50,13 @@
   >
     {#if admin}
       <Field
-        id="discordWebhookUrl"
         label={$content.webhookLabel}
         hint={$content.webhookHint}
         error={errors.discordWebhookUrl}
       >
-        <input
-          id="discordWebhookUrl"
+        <Input
           name="discordWebhookUrl"
           type="url"
-          class="input"
           autocomplete="off"
           spellcheck="false"
           value={webhookUrl}
@@ -65,13 +64,8 @@
         />
       </Field>
     {/if}
-    <Field
-      id="discordLocale"
-      label={$content.localeLabel}
-      hint={$content.localeHint}
-      error={errors.discordLocale}
-    >
-      <Select id="discordLocale" options={localeNames} value={discordLocale} />
+    <Field label={$content.localeLabel} hint={$content.localeHint} error={errors.discordLocale}>
+      <Select name="discordLocale" options={localeNames} value={discordLocale} />
     </Field>
   </SectionForm>
 {/snippet}
@@ -149,11 +143,11 @@
             <Send />
             {$content.sendTest}
           </Button>
-          <span role="status" class="text-sm">
+          <span role="status">
             {#if testState === "sent"}
-              <span class="text-success">{$content.testSent}</span>
+              <Message tone="success" live={false}>{$content.testSent}</Message>
             {:else if testState === "failed"}
-              <span class="text-danger">{testError ?? $content.testFailed}</span>
+              <Message tone="danger" live={false}>{testError ?? $content.testFailed}</Message>
             {/if}
           </span>
         </form>

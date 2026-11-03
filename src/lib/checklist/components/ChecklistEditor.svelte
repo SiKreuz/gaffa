@@ -1,5 +1,7 @@
 <script lang="ts">
   import IconButton from "@gigorga/ui/IconButton.svelte";
+  import Input from "@gigorga/ui/Input.svelte";
+  import Message from "@gigorga/ui/Message.svelte";
   import { Trash2 } from "@lucide/svelte";
   import { untrack } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
@@ -30,7 +32,7 @@
     <div
       class="grid items-center gap-2 rounded-lg border border-border bg-bg p-2 sm:grid-cols-[minmax(0,1fr)_auto_auto]"
     >
-      <input class="input" bind:value={row.label} aria-label={$content.task} required />
+      <Input bind:value={row.label} aria-label={$content.task} required />
       <DueInput bind:amount={row.amount} bind:unit={row.unit} />
       <IconButton
         tone="danger"
@@ -42,4 +44,4 @@
     </div>
   {/each}
 </div>
-{#if errors.items}<span class="text-sm text-danger" role="alert">{errors.items}</span>{/if}
+{#if errors.items}<Message tone="danger">{errors.items}</Message>{/if}

@@ -1,12 +1,16 @@
 <script lang="ts">
+  import Checkbox from "@gigorga/ui/Checkbox.svelte";
+  import type { ControlVariants } from "@gigorga/ui/control.js";
+  import Field from "@gigorga/ui/Field.svelte";
+  import Input from "@gigorga/ui/Input.svelte";
+  import Message from "@gigorga/ui/Message.svelte";
+  import Select from "@gigorga/ui/Select.svelte";
+  import Textarea from "@gigorga/ui/Textarea.svelte";
   import { Check, Drum, Headphones, Mail, Phone, X } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
-  import Checkbox from "#lib/components/Checkbox.svelte";
-  import Field from "#lib/components/Field.svelte";
   import ListEditor from "#lib/components/ListEditor.svelte";
   import Section from "#lib/components/Section.svelte";
-  import Select from "#lib/components/Select.svelte";
   import { backlineProviders } from "#lib/enums.js";
   import type { BacklineProvider } from "#lib/enums.js";
 
@@ -36,6 +40,12 @@
     venue: "bg-success-soft text-success",
     band: "bg-accent-soft text-accent",
     support: "bg-surface-2 text-text",
+  };
+  const controlTone: Record<BacklineProvider, ControlVariants["tone"]> = {
+    unclear: "warning",
+    venue: "success",
+    band: "accent",
+    support: "neutral",
   };
   const engineerOptions = $derived({
     "": $content.unassigned.value,
@@ -107,24 +117,24 @@
     <ListEditor name="backline" initial={tech.backline} {blank} addLabel={$content.addItem.value}>
       {#snippet row(item: BacklineItemInput)}
         <div class="grid gap-2 sm:grid-cols-[11rem_11rem_1fr]">
-          <input
-            class="input font-medium"
+          <Input
+            class="font-medium"
             bind:value={item.name}
             placeholder={$content.itemPlaceholder}
             aria-label={$content.item}
             required
           />
-          <select
-            class={["input font-medium", tone[item.provider]]}
+          <Select
+            class="font-medium"
+            tone={controlTone[item.provider]}
             bind:value={item.provider}
             aria-label={$content.provider}
           >
             {#each backlineProviders as key (key)}
               <option value={key}>{$content.backlineProvider[key]}</option>
             {/each}
-          </select>
-          <input
-            class="input"
+          </Select>
+          <Input
             bind:value={item.note}
             placeholder={$content.notePlaceholder}
             aria-label={$content.note}
@@ -132,25 +142,23 @@
         </div>
       {/snippet}
     </ListEditor>
-    {#if errors.backline}<span class="text-sm text-danger">{errors.backline}</span>{/if}
+    {#if errors.backline}<Message tone="danger">{errors.backline}</Message>{/if}
     <div class="border-t border-border pt-5">
       <Field
-        id="soundEngineer"
         label={$content.soundEngineer}
         hint={soundEngineers.length === 0 ? $content.noSoundEngineers : undefined}
       >
-        <Select id="soundEngineer" options={engineerOptions} value={engineerChoice} />
+        <Select name="soundEngineer" options={engineerOptions} value={engineerChoice} />
       </Field>
     </div>
     <Checkbox name="riderSent" label={$content.riderSent} checked={tech.riderSent} />
-    <Field id="techNotes" label={$content.techNotes}>
-      <textarea
-        id="techNotes"
+    <Field label={$content.techNotes}>
+      <Textarea
         name="techNotes"
-        rows="3"
-        class="input"
-        placeholder={$content.techNotesPlaceholder}>{tech.techNotes}</textarea
-      >
+        rows={3}
+        placeholder={$content.techNotesPlaceholder}
+        value={tech.techNotes}
+      />
     </Field>
   {/snippet}
 </Section>

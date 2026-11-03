@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import Input from "@gigorga/ui/Input.svelte";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect } from "storybook/test";
 
@@ -14,7 +15,7 @@
 {#snippet template(args: { initial: Row[]; emptyText?: string })}
   <ListEditor name="rows" blank={() => ({ name: "" })} addLabel="Zeile hinzufügen" {...args}>
     {#snippet row(item: Row)}
-      <input class="input" bind:value={item.name} aria-label="Name" />
+      <Input bind:value={item.name} aria-label="Name" />
     {/snippet}
   </ListEditor>
 {/snippet}

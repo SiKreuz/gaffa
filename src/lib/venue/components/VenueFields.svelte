@@ -1,7 +1,9 @@
 <script lang="ts">
+  import Field from "@gigorga/ui/Field.svelte";
+  import Input from "@gigorga/ui/Input.svelte";
+  import Textarea from "@gigorga/ui/Textarea.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
-  import Field from "#lib/components/Field.svelte";
   import type { VenueInput } from "#lib/venue/venue.schema.js";
   import type { Venue } from "#lib/venue/venue.types.js";
 
@@ -18,47 +20,35 @@
 
 <div class="grid gap-4 sm:grid-cols-2">
   <div class="sm:col-span-2">
-    <Field id="name" label={$content.name} error={errors.name}>
-      <input id="name" name="name" class="input" value={value("name")} required />
+    <Field label={$content.name} error={errors.name}>
+      <Input name="name" value={value("name")} required />
     </Field>
   </div>
-  <Field id="address" label={$content.address}>
-    <input id="address" name="address" class="input" value={value("address")} />
+  <Field label={$content.address}>
+    <Input name="address" value={value("address")} />
   </Field>
-  <Field id="city" label={$content.city}>
-    <input id="city" name="city" class="input" value={value("city")} />
+  <Field label={$content.city}>
+    <Input name="city" value={value("city")} />
   </Field>
-  <Field id="capacity" label={$content.capacity} error={errors.capacity}>
-    <input
-      id="capacity"
-      name="capacity"
-      class="input"
-      inputmode="numeric"
-      value={value("capacity")}
-    />
+  <Field label={$content.capacity} error={errors.capacity}>
+    <Input name="capacity" inputmode="numeric" value={value("capacity")} />
   </Field>
-  <Field id="stage" label={$content.stage}>
-    <input
-      id="stage"
-      name="stage"
-      class="input"
-      value={value("stage")}
-      placeholder={$content.stagePlaceholder}
-    />
+  <Field label={$content.stage}>
+    <Input name="stage" value={value("stage")} placeholder={$content.stagePlaceholder} />
   </Field>
   <div class="sm:col-span-2">
-    <Field id="website" label={$content.website}>
-      <input id="website" name="website" class="input" value={value("website")} />
+    <Field label={$content.website}>
+      <Input name="website" value={value("website")} />
     </Field>
   </div>
   <div class="sm:col-span-2">
-    <Field id="loadIn" label={$content.loadIn}>
-      <textarea id="loadIn" name="loadIn" rows="2" class="input">{value("loadIn")}</textarea>
+    <Field label={$content.loadIn}>
+      <Textarea name="loadIn" value={value("loadIn")} />
     </Field>
   </div>
   <div class="sm:col-span-2">
-    <Field id="notes" label={$content.notes}>
-      <textarea id="notes" name="notes" rows="2" class="input">{value("notes")}</textarea>
+    <Field label={$content.notes}>
+      <Textarea name="notes" value={value("notes")} />
     </Field>
   </div>
 </div>

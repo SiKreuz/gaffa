@@ -1,6 +1,7 @@
 <script lang="ts">
   import Button from "@gigorga/ui/Button.svelte";
   import IconButton from "@gigorga/ui/IconButton.svelte";
+  import Message from "@gigorga/ui/Message.svelte";
   import { Check, Pencil } from "@lucide/svelte";
   import type { Component, Snippet } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
@@ -59,10 +60,10 @@
       <span class="text-sm text-muted">{@render meta()}</span>
     {/if}
     {#if saved && !editing}
-      <span class="flex items-center gap-1 text-sm text-success">
-        <Check class="size-4" />
+      <Message tone="success"
+        ><Check />
         {$content.saved}
-      </span>
+      </Message>
     {/if}
     {#if !editing && allowed("edit")}
       <IconButton

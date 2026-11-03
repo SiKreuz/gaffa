@@ -1,10 +1,12 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
+  import Field from "@gigorga/ui/Field.svelte";
+  import Input from "@gigorga/ui/Input.svelte";
+  import Label from "@gigorga/ui/Label.svelte";
   import { Check } from "@lucide/svelte";
   import { untrack } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
 
-  import Field from "#lib/components/Field.svelte";
   import { useFormat } from "#lib/i18n/context.js";
 
   import type { Car } from "../car.types";
@@ -45,7 +47,7 @@
 <input type="hidden" name="carIds" value={JSON.stringify(values.carIds)} />
 
 <div class="flex flex-col gap-1.5">
-  <span class="label">{$content.cars}</span>
+  <Label>{$content.cars}</Label>
   {#if cars.length > 0}
     <div class="flex flex-wrap gap-2">
       {#each cars as car (car.id)}
@@ -92,31 +94,17 @@
 </div>
 
 <div class="grid gap-4 sm:grid-cols-2">
-  <Field
-    id="dieselPrice"
-    label={$content.dieselPrice}
-    error={errors.dieselPrice}
-    hint={$content.emptyIsDefault}
-  >
-    <input
-      id="dieselPrice"
+  <Field label={$content.dieselPrice} error={errors.dieselPrice} hint={$content.emptyIsDefault}>
+    <Input
       name="dieselPrice"
-      class="input"
       inputmode="decimal"
       bind:value={() => values.dieselPrice, (dieselPrice) => (values = { ...values, dieselPrice })}
       placeholder={format.number(settings.dieselPrice)}
     />
   </Field>
-  <Field
-    id="petrolPrice"
-    label={$content.petrolPrice}
-    error={errors.petrolPrice}
-    hint={$content.emptyIsDefault}
-  >
-    <input
-      id="petrolPrice"
+  <Field label={$content.petrolPrice} error={errors.petrolPrice} hint={$content.emptyIsDefault}>
+    <Input
       name="petrolPrice"
-      class="input"
       inputmode="decimal"
       bind:value={() => values.petrolPrice, (petrolPrice) => (values = { ...values, petrolPrice })}
       placeholder={format.number(settings.petrolPrice)}

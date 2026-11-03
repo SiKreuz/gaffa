@@ -1,11 +1,12 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import Button from "@gigorga/ui/Button.svelte";
+  import Field from "@gigorga/ui/Field.svelte";
+  import Input from "@gigorga/ui/Input.svelte";
   import { Music, Plus, Trash2 } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import ConfirmButton from "#lib/components/ConfirmButton.svelte";
-  import Field from "#lib/components/Field.svelte";
   import SectionCard from "#lib/components/SectionCard.svelte";
   import SectionForm from "#lib/components/SectionForm.svelte";
   import { sectionErrors } from "#lib/forms.js";
@@ -25,16 +26,15 @@
   <title>{$content.songs} · GigOrga</title>
 </svelte:head>
 
-{#snippet songFields(song: Song | undefined, errors: Record<string, string>, prefix: string)}
+{#snippet songFields(song: Song | undefined, errors: Record<string, string>)}
   <div class="grid gap-3 sm:grid-cols-[1fr_6rem]">
-    <Field id="{prefix}-title" label={$content.title} error={errors.title}>
-      <input id="{prefix}-title" name="title" class="input" value={song?.title ?? ""} required />
+    <Field label={$content.title} error={errors.title}>
+      <Input name="title" value={song?.title ?? ""} required />
     </Field>
-    <Field id="{prefix}-duration" label={$content.duration} error={errors.duration}>
-      <input
-        id="{prefix}-duration"
+    <Field label={$content.duration} error={errors.duration}>
+      <Input
         name="duration"
-        class="input tabular-nums"
+        class="tabular-nums"
         inputmode="numeric"
         value={song ? formatSongDuration(song.durationSec) : ""}
         placeholder="3:45"
@@ -42,8 +42,8 @@
       />
     </Field>
   </div>
-  <Field id="{prefix}-notes" label={$content.note} error={errors.notes}>
-    <input id="{prefix}-notes" name="notes" class="input" value={song?.notes ?? ""} />
+  <Field label={$content.note} error={errors.notes}>
+    <Input name="notes" value={song?.notes ?? ""} />
   </Field>
 {/snippet}
 
@@ -61,7 +61,7 @@
         <div class="rounded-xl border border-border bg-bg p-4">
           <SectionForm action="?/update">
             <input type="hidden" name="id" value={song.id} />
-            {@render songFields(song, errorsFor(song.id), song.id)}
+            {@render songFields(song, errorsFor(song.id))}
             {#snippet extra()}
               <div class="mr-auto">
                 <ConfirmButton
@@ -91,7 +91,7 @@
                 if (result.type === "success") adding = false;
               }}
           >
-            {@render songFields(undefined, errorsFor("new"), "new")}
+            {@render songFields(undefined, errorsFor("new"))}
             <div class="flex justify-end gap-2">
               <Button onclick={() => (adding = false)}>{$content.cancel}</Button>
               <Button type="submit" variant="primary">{$content.createSong}</Button>

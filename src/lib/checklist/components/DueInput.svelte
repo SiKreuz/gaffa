@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Input from "@gigorga/ui/Input.svelte";
+  import Select from "@gigorga/ui/Select.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import { dueUnits } from "#lib/enums.js";
@@ -18,17 +20,17 @@
 
 <div class="flex gap-2">
   {#if hasAmount(unit)}
-    <input
+    <Input
       type="number"
       min="0"
-      class="input w-16"
+      class="w-16"
       bind:value={() => amount, setAmount}
       aria-label={$content.amount}
     />
   {/if}
-  <select class="input" bind:value={unit} aria-label={$content.due}>
+  <Select bind:value={unit} aria-label={$content.due}>
     {#each dueUnits as key (key)}
       <option value={key}>{$content.unit[key]}</option>
     {/each}
-  </select>
+  </Select>
 </div>

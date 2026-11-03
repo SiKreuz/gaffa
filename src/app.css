@@ -26,18 +26,10 @@
   }
 }
 
-@utility input {
-  @apply w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm leading-6 text-text transition-colors outline-none placeholder:text-muted focus:border-accent focus:ring-3 focus:ring-accent/25;
-}
-
 @utility card {
   @apply rounded-xl border border-border bg-surface;
 }
 
 @utility chip {
   @apply inline-flex items-center gap-1 rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-text;
-}
-
-@utility label {
-  @apply text-sm font-medium;
 }

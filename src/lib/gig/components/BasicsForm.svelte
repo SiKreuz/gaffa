@@ -1,10 +1,12 @@
 <script lang="ts">
+  import Field from "@gigorga/ui/Field.svelte";
+  import Input from "@gigorga/ui/Input.svelte";
+  import Select from "@gigorga/ui/Select.svelte";
+  import Textarea from "@gigorga/ui/Textarea.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import ConfirmButton from "#lib/components/ConfirmButton.svelte";
-  import Field from "#lib/components/Field.svelte";
   import SectionForm from "#lib/components/SectionForm.svelte";
-  import Select from "#lib/components/Select.svelte";
 
   import type { GigBasics } from "../gig.types";
 
@@ -29,38 +31,38 @@
   <SectionForm action="?/basics" onsaved={onclose} oncancel={onclose}>
     <div class="grid gap-4 sm:grid-cols-2">
       <div class="sm:col-span-2">
-        <Field id="title" label={$content.title} error={errors.title}>
-          <input id="title" name="title" class="input" value={basics.title} required />
+        <Field label={$content.title} error={errors.title}>
+          <Input name="title" value={basics.title} required />
         </Field>
       </div>
-      <Field id="date" label={$content.date} error={errors.date}>
-        <input id="date" name="date" type="date" class="input" value={basics.date} required />
+      <Field label={$content.date} error={errors.date}>
+        <Input name="date" type="date" value={basics.date} required />
       </Field>
-      <Field id="venueId" label={$content.venue}>
-        <select id="venueId" name="venueId" class="input" value={basics.venueId ?? ""}>
+      <Field label={$content.venue}>
+        <Select name="venueId" value={basics.venueId ?? ""}>
           <option value="">{$content.venueOpen}</option>
           {#each venues as venue (venue.id)}
             <option value={venue.id}>{venue.name}{venue.city ? ` (${venue.city})` : ""}</option>
           {/each}
-        </select>
+        </Select>
       </Field>
-      <Field id="status" label={$content.status}>
-        <Select id="status" options={$content.gigStatus} value={basics.status} />
+      <Field label={$content.status}>
+        <Select name="status" options={$content.gigStatus} value={basics.status} />
       </Field>
-      <Field id="type" label={$content.type}>
-        <Select id="type" options={$content.gigType} value={basics.type} />
+      <Field label={$content.type}>
+        <Select name="type" options={$content.gigType} value={basics.type} />
       </Field>
-      <Field id="tourId" label={$content.tour} hint={$content.tourHint}>
-        <select id="tourId" name="tourId" class="input" value={basics.tourId ?? ""}>
+      <Field label={$content.tour} hint={$content.tourHint}>
+        <Select name="tourId" value={basics.tourId ?? ""}>
           <option value="">{$content.noTour}</option>
           {#each tours as tour (tour.id)}
             <option value={tour.id}>{tour.name}</option>
           {/each}
-        </select>
+        </Select>
       </Field>
       <div class="sm:col-span-2">
-        <Field id="notes" label={$content.notes}>
-          <textarea id="notes" name="notes" rows="3" class="input">{basics.notes}</textarea>
+        <Field label={$content.notes}>
+          <Textarea name="notes" rows={3} value={basics.notes} />
         </Field>
       </div>
     </div>

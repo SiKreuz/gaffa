@@ -1,5 +1,6 @@
 <script lang="ts">
   import IconButton from "@gigorga/ui/IconButton.svelte";
+  import Input from "@gigorga/ui/Input.svelte";
   import { Plus, X } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -40,11 +41,10 @@
     >
   {/each}
   <div class="flex min-w-40 flex-1 items-center gap-1">
-    <input
+    <Input
       bind:value={draft}
       {onkeydown}
       list={suggestions}
-      class="input"
       placeholder={$content.role}
       aria-label={$content.role}
     />

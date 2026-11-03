@@ -1,6 +1,9 @@
 <script lang="ts">
   import Button from "@gigorga/ui/Button.svelte";
   import IconButton from "@gigorga/ui/IconButton.svelte";
+  import Input from "@gigorga/ui/Input.svelte";
+  import Message from "@gigorga/ui/Message.svelte";
+  import Select from "@gigorga/ui/Select.svelte";
   import { Plus, Trash2 } from "@lucide/svelte";
   import { untrack } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
@@ -58,18 +61,17 @@
           <div
             class="grid items-center gap-2 rounded-lg border border-border bg-bg p-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,14rem)_auto]"
           >
-            <input class="input" bind:value={row.label} aria-label={$content.task} required />
+            <Input bind:value={row.label} aria-label={$content.task} required />
             <DueInput bind:amount={row.amount} bind:unit={row.unit} />
-            <select
-              class="input"
-              bind:value={() => row.check ?? "", (value) => setCheck(row, value)}
+            <Select
+              bind:value={() => row.check ?? "", (value) => setCheck(row, String(value))}
               aria-label={$content.checksWhen}
             >
               <option value="">{$content.byHand}</option>
               {#each checklistChecks as check (check)}
                 <option value={check}>{$content.check[check]}</option>
               {/each}
-            </select>
+            </Select>
             <IconButton
               tone="danger"
               onclick={() => remove(row)}
@@ -93,6 +95,6 @@
         {$content.addTask}
       </Button>
     </div>
-    {#if errors.items}<span class="text-sm text-danger" role="alert">{errors.items}</span>{/if}
+    {#if errors.items}<Message tone="danger">{errors.items}</Message>{/if}
   </div>
 </SectionForm>

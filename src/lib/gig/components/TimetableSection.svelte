@@ -1,5 +1,8 @@
 <script lang="ts">
   import Button from "@gigorga/ui/Button.svelte";
+  import Input from "@gigorga/ui/Input.svelte";
+  import Message from "@gigorga/ui/Message.svelte";
+  import Select from "@gigorga/ui/Select.svelte";
   import { Clock, Lock, LockOpen } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -61,24 +64,25 @@
     <ListEditor name="entries" initial={timetable} {blank} addLabel={$content.addRow}>
       {#snippet row(item: TimetableEntryInput)}
         <div class="grid grid-cols-2 gap-2 sm:grid-cols-[10rem_7rem_7rem_1fr_auto]">
-          <select
-            class="col-span-2 input sm:col-span-1"
+          <Select
+            class="col-span-2 sm:col-span-1"
             bind:value={item.kind}
             aria-label={$content.kind}
           >
             {#each Object.entries($content.timetableKind) as [key, text] (key)}
               <option value={key}>{text}</option>
             {/each}
-          </select>
-          <input
+          </Select>
+          <Input
             type="time"
-            class={["input", item.fixed && "border-accent font-semibold text-accent"]}
+            tone={item.fixed ? "accent" : "default"}
+            class={item.fixed ? "font-semibold" : undefined}
             bind:value={item.start}
             aria-label={$content.start}
           />
-          <input type="time" class="input" bind:value={item.end} aria-label={$content.end} />
-          <input
-            class="col-span-2 input sm:col-span-1"
+          <Input type="time" bind:value={item.end} aria-label={$content.end} />
+          <Input
+            class="col-span-2 sm:col-span-1"
             bind:value={item.label}
             placeholder={$content.note}
             aria-label={$content.note}
@@ -96,6 +100,6 @@
         </div>
       {/snippet}
     </ListEditor>
-    {#if errors.entries}<span class="text-sm text-danger">{errors.entries}</span>{/if}
+    {#if errors.entries}<Message tone="danger">{errors.entries}</Message>{/if}
   {/snippet}
 </Section>

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { page } from "$app/state";
   import Button from "@gigorga/ui/Button.svelte";
+  import Message from "@gigorga/ui/Message.svelte";
   import { AudioLines, KeyRound } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -30,7 +31,7 @@
   <h1 class="text-xl font-semibold tracking-tight">{$content.welcome}</h1>
   <p class="mt-2 text-sm text-muted">{$content.intro}</p>
   {#if data.failed}
-    <p class="mt-4 text-sm text-danger">{$content.failed}</p>
+    <Message tone="danger" class="mt-4">{$content.failed}</Message>
   {/if}
   <form method="POST" {action} class="mt-8 w-full">
     <Button type="submit" variant="primary" class="w-full">

@@ -1,6 +1,8 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import Button from "@gigorga/ui/Button.svelte";
+  import Message from "@gigorga/ui/Message.svelte";
+  import Select from "@gigorga/ui/Select.svelte";
   import { ExternalLink, Trash2 } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -39,7 +41,7 @@
   <p class="text-sm text-muted">
     {$content.intro}
   </p>
-  {#if form?.errors?._}<p class="text-sm text-danger">{form.errors._}</p>{/if}
+  {#if form?.errors?._}<Message tone="danger">{form.errors._}</Message>{/if}
 
   <div class="divide-y divide-border overflow-hidden card">
     {#each data.users as user (user.id)}
@@ -58,17 +60,19 @@
         {:else}
           <form method="POST" action="?/change" use:enhance class="flex items-center gap-2">
             <input type="hidden" name="id" value={user.id} />
-            <select
+            <Select
               name="role"
-              class="h-9 input w-36"
+              size="sm"
+              class="w-36"
               aria-label={$content.roleLabel}
               value={user.role}
-              onchange={(event) => event.currentTarget.form?.requestSubmit()}
+              onchange={(event: Event & { currentTarget: HTMLSelectElement }) =>
+                event.currentTarget.form?.requestSubmit()}
             >
               {#each roles as role (role)}
                 <option value={role}>{$content.role[role]}</option>
               {/each}
-            </select>
+            </Select>
           </form>
           <form method="POST" action="?/change" use:enhance>
             <input type="hidden" name="id" value={user.id} />

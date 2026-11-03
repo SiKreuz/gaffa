@@ -1,10 +1,13 @@
 <script lang="ts">
+  import Checkbox from "@gigorga/ui/Checkbox.svelte";
+  import Field from "@gigorga/ui/Field.svelte";
+  import Input from "@gigorga/ui/Input.svelte";
+  import Select from "@gigorga/ui/Select.svelte";
+  import Textarea from "@gigorga/ui/Textarea.svelte";
   import { BedDouble, ExternalLink, MapPin } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
-  import Checkbox from "#lib/components/Checkbox.svelte";
   import Fact from "#lib/components/Fact.svelte";
-  import Field from "#lib/components/Field.svelte";
   import OutboundLink from "#lib/components/OutboundLink.svelte";
   import Section from "#lib/components/Section.svelte";
   import { accommodationTypes } from "#lib/enums.js";
@@ -81,60 +84,28 @@
   {/snippet}
   {#snippet form()}
     <div class="grid gap-4 sm:grid-cols-2">
-      <Field id="accommodationType" label={$content.type}>
-        <select
-          id="accommodationType"
-          name="accommodationType"
-          class="input"
-          value={accommodation.accommodationType ?? ""}
-        >
+      <Field label={$content.type}>
+        <Select name="accommodationType" value={accommodation.accommodationType ?? ""}>
           <option value="">{$content.notSet}</option>
           {#each accommodationTypes as key (key)}
             <option value={key}>{$content.accommodationType[key]}</option>
           {/each}
-        </select>
+        </Select>
       </Field>
-      <Field id="accommodationName" label={$content.name}>
-        <input
-          id="accommodationName"
-          name="accommodationName"
-          class="input"
-          value={accommodation.accommodationName}
-        />
+      <Field label={$content.name}>
+        <Input name="accommodationName" value={accommodation.accommodationName} />
       </Field>
-      <Field id="accommodationAddress" label={$content.address}>
-        <input
-          id="accommodationAddress"
-          name="accommodationAddress"
-          class="input"
-          value={accommodation.accommodationAddress}
-        />
+      <Field label={$content.address}>
+        <Input name="accommodationAddress" value={accommodation.accommodationAddress} />
       </Field>
-      <Field id="accommodationLink" label={$content.linkOrBooking}>
-        <input
-          id="accommodationLink"
-          name="accommodationLink"
-          class="input"
-          value={accommodation.accommodationLink}
-        />
+      <Field label={$content.linkOrBooking}>
+        <Input name="accommodationLink" value={accommodation.accommodationLink} />
       </Field>
-      <Field id="beds" label={$content.beds} error={errors.beds}>
-        <input
-          id="beds"
-          name="beds"
-          class="input"
-          inputmode="numeric"
-          value={format.number(accommodation.beds)}
-        />
+      <Field label={$content.beds} error={errors.beds}>
+        <Input name="beds" inputmode="numeric" value={format.number(accommodation.beds)} />
       </Field>
-      <Field id="checkIn" label={$content.checkIn} error={errors.checkIn}>
-        <input
-          id="checkIn"
-          name="checkIn"
-          type="time"
-          class="input"
-          value={accommodation.checkIn}
-        />
+      <Field label={$content.checkIn} error={errors.checkIn}>
+        <Input name="checkIn" type="time" value={accommodation.checkIn} />
       </Field>
       <div class="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:gap-8">
         <Checkbox
@@ -149,14 +120,12 @@
         />
       </div>
       <div class="sm:col-span-2">
-        <Field id="accommodationNotes" label={$content.notes}>
-          <textarea
-            id="accommodationNotes"
+        <Field label={$content.notes}>
+          <Textarea
             name="accommodationNotes"
-            rows="2"
-            class="input"
-            placeholder={$content.notesPlaceholder}>{accommodation.accommodationNotes}</textarea
-          >
+            placeholder={$content.notesPlaceholder}
+            value={accommodation.accommodationNotes}
+          />
         </Field>
       </div>
     </div>

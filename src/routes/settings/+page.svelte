@@ -2,6 +2,9 @@
   import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
   import Button from "@gigorga/ui/Button.svelte";
+  import Field from "@gigorga/ui/Field.svelte";
+  import Input from "@gigorga/ui/Input.svelte";
+  import Select from "@gigorga/ui/Select.svelte";
   import {
     Car as CarIcon,
     ChevronRight,
@@ -14,10 +17,8 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import ConfirmButton from "#lib/components/ConfirmButton.svelte";
-  import Field from "#lib/components/Field.svelte";
   import SectionCard from "#lib/components/SectionCard.svelte";
   import SectionForm from "#lib/components/SectionForm.svelte";
-  import Select from "#lib/components/Select.svelte";
   import DiscordCard from "#lib/discord/components/DiscordCard.svelte";
   import { fuelTypes } from "#lib/enums.js";
   import { sectionErrors } from "#lib/forms.js";
@@ -44,69 +45,38 @@
   <title>{$content.pageTitle}</title>
 </svelte:head>
 
-{#snippet carFields(car: Car | undefined, errors: Record<string, string>, prefix: string)}
+{#snippet carFields(car: Car | undefined, errors: Record<string, string>)}
   <div class="grid gap-3 sm:grid-cols-[1fr_7rem_9rem_6rem]">
-    <Field id="{prefix}-name" label={$content.name} error={errors.name}>
-      <input
-        id="{prefix}-name"
-        name="name"
-        class="input"
-        value={car?.name ?? ""}
-        placeholder={$content.carPlaceholder}
-        required
-      />
+    <Field label={$content.name} error={errors.name}>
+      <Input name="name" value={car?.name ?? ""} placeholder={$content.carPlaceholder} required />
     </Field>
-    <Field id="{prefix}-fuel" label={$content.fuel}>
-      <Select id="{prefix}-fuel" name="fuel" options={fuelOptions} value={car?.fuel ?? "diesel"} />
+    <Field label={$content.fuel}>
+      <Select name="fuel" options={fuelOptions} value={car?.fuel ?? "diesel"} />
     </Field>
-    <Field id="{prefix}-consumption" label={$content.consumption} error={errors.consumption}>
-      <input
-        id="{prefix}-consumption"
+    <Field label={$content.consumption} error={errors.consumption}>
+      <Input
         name="consumption"
-        class="input"
         inputmode="decimal"
         value={format.number(car?.consumption ?? null)}
         required
       />
     </Field>
-    <Field id="{prefix}-seats" label={$content.seats} error={errors.seats}>
-      <input
-        id="{prefix}-seats"
-        name="seats"
-        class="input"
-        inputmode="numeric"
-        value={format.number(car?.seats ?? null)}
-      />
+    <Field label={$content.seats} error={errors.seats}>
+      <Input name="seats" inputmode="numeric" value={format.number(car?.seats ?? null)} />
     </Field>
   </div>
 {/snippet}
 
-{#snippet engineerFields(
-  engineer: SoundEngineer | undefined,
-  errors: Record<string, string>,
-  prefix: string,
-)}
+{#snippet engineerFields(engineer: SoundEngineer | undefined, errors: Record<string, string>)}
   <div class="grid gap-3 sm:grid-cols-3">
-    <Field id="{prefix}-name" label={$content.name} error={errors.name}>
-      <input id="{prefix}-name" name="name" class="input" value={engineer?.name ?? ""} required />
+    <Field label={$content.name} error={errors.name}>
+      <Input name="name" value={engineer?.name ?? ""} required />
     </Field>
-    <Field id="{prefix}-phone" label={$content.phone}>
-      <input
-        id="{prefix}-phone"
-        name="phone"
-        type="tel"
-        class="input"
-        value={engineer?.phone ?? ""}
-      />
+    <Field label={$content.phone}>
+      <Input name="phone" type="tel" value={engineer?.phone ?? ""} />
     </Field>
-    <Field id="{prefix}-email" label={$content.email}>
-      <input
-        id="{prefix}-email"
-        name="email"
-        type="email"
-        class="input"
-        value={engineer?.email ?? ""}
-      />
+    <Field label={$content.email}>
+      <Input name="email" type="email" value={engineer?.email ?? ""} />
     </Field>
   </div>
 {/snippet}
@@ -121,38 +91,24 @@
     description={$content.bandDescription}
   >
     <SectionForm action="?/settings">
-      <Field id="homeAddress" label={$content.homeAddress} hint={$content.homeAddressHint}>
-        <input
-          id="homeAddress"
+      <Field label={$content.homeAddress} hint={$content.homeAddressHint}>
+        <Input
           name="homeAddress"
-          class="input"
           value={data.settings.homeAddress}
           placeholder={$content.homeAddressPlaceholder}
         />
       </Field>
       <div class="grid gap-4 sm:grid-cols-2">
-        <Field
-          id="dieselPrice"
-          label={$content.dieselPrice}
-          error={errorsFor("settings").dieselPrice}
-        >
-          <input
-            id="dieselPrice"
+        <Field label={$content.dieselPrice} error={errorsFor("settings").dieselPrice}>
+          <Input
             name="dieselPrice"
-            class="input"
             inputmode="decimal"
             value={format.number(data.settings.dieselPrice)}
           />
         </Field>
-        <Field
-          id="petrolPrice"
-          label={$content.petrolPrice}
-          error={errorsFor("settings").petrolPrice}
-        >
-          <input
-            id="petrolPrice"
+        <Field label={$content.petrolPrice} error={errorsFor("settings").petrolPrice}>
+          <Input
             name="petrolPrice"
-            class="input"
             inputmode="decimal"
             value={format.number(data.settings.petrolPrice)}
           />
@@ -194,7 +150,7 @@
         <div class="rounded-xl border border-border bg-bg p-4">
           <SectionForm action="?/updateCar">
             <input type="hidden" name="id" value={car.id} />
-            {@render carFields(car, errorsFor(car.id), car.id)}
+            {@render carFields(car, errorsFor(car.id))}
             {#snippet extra()}
               <div class="mr-auto">
                 <ConfirmButton
@@ -224,7 +180,7 @@
                 if (result.type === "success") adding = false;
               }}
           >
-            {@render carFields(undefined, errorsFor("new"), "new")}
+            {@render carFields(undefined, errorsFor("new"))}
             <div class="flex justify-end gap-2">
               <Button onclick={() => (adding = false)}>{$content.cancel}</Button>
               <Button type="submit" variant="primary">{$content.createCar}</Button>
@@ -250,7 +206,7 @@
         <div class="rounded-xl border border-border bg-bg p-4">
           <SectionForm action="?/updateSoundEngineer">
             <input type="hidden" name="id" value={engineer.id} />
-            {@render engineerFields(engineer, errorsFor(engineer.id), engineer.id)}
+            {@render engineerFields(engineer, errorsFor(engineer.id))}
             {#snippet extra()}
               <div class="mr-auto">
                 <ConfirmButton
@@ -282,7 +238,7 @@
                 if (result.type === "success") addingEngineer = false;
               }}
           >
-            {@render engineerFields(undefined, errorsFor("newEngineer"), "newEngineer")}
+            {@render engineerFields(undefined, errorsFor("newEngineer"))}
             <div class="flex justify-end gap-2">
               <Button onclick={() => (addingEngineer = false)}>{$content.cancel}</Button>
               <Button type="submit" variant="primary">{$content.createSoundEngineer}</Button>

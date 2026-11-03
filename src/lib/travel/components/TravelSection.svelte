@@ -3,6 +3,7 @@
   import { resolve } from "$app/paths";
   import Button from "@gigorga/ui/Button.svelte";
   import IconButton from "@gigorga/ui/IconButton.svelte";
+  import Message from "@gigorga/ui/Message.svelte";
   import { Car as CarIcon, ExternalLink, Route } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -117,7 +118,7 @@
           </IconButton>
         {/if}
       </div>
-      {#if errors._}<p class="text-sm text-danger">{errors._}</p>{/if}
+      {#if errors._}<Message tone="danger">{errors._}</Message>{/if}
       {#if !settings.homeAddress}
         <p class="text-xs text-muted">
           {$content.noHomeAddress}

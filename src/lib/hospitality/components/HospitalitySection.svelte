@@ -1,10 +1,12 @@
 <script lang="ts">
+  import Checkbox from "@gigorga/ui/Checkbox.svelte";
+  import Field from "@gigorga/ui/Field.svelte";
+  import Input from "@gigorga/ui/Input.svelte";
+  import Textarea from "@gigorga/ui/Textarea.svelte";
   import { UtensilsCrossed } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
-  import Checkbox from "#lib/components/Checkbox.svelte";
   import Fact from "#lib/components/Fact.svelte";
-  import Field from "#lib/components/Field.svelte";
   import Section from "#lib/components/Section.svelte";
   import { useFormat } from "#lib/i18n/context.js";
 
@@ -46,33 +48,19 @@
       <div class="flex items-end pb-2.5">
         <Checkbox name="catering" label={$content.catering} checked={hospitality.catering} />
       </div>
-      <Field id="buyout" label={$content.buyout} error={errors.buyout} hint={$content.buyoutHint}>
-        <input
-          id="buyout"
-          name="buyout"
-          class="input"
-          inputmode="decimal"
-          value={format.number(hospitality.buyout)}
-        />
+      <Field label={$content.buyout} error={errors.buyout} hint={$content.buyoutHint}>
+        <Input name="buyout" inputmode="decimal" value={format.number(hospitality.buyout)} />
       </Field>
-      <Field id="drinks" label={$content.drinks}>
-        <input
-          id="drinks"
-          name="drinks"
-          class="input"
-          value={hospitality.drinks}
-          placeholder={$content.drinksPlaceholder}
-        />
+      <Field label={$content.drinks}>
+        <Input name="drinks" value={hospitality.drinks} placeholder={$content.drinksPlaceholder} />
       </Field>
     </div>
-    <Field id="hospitalityNotes" label={$content.notes}>
-      <textarea
-        id="hospitalityNotes"
+    <Field label={$content.notes}>
+      <Textarea
         name="hospitalityNotes"
-        rows="2"
-        class="input"
-        placeholder={$content.notesPlaceholder}>{hospitality.hospitalityNotes}</textarea
-      >
+        placeholder={$content.notesPlaceholder}
+        value={hospitality.hospitalityNotes}
+      />
     </Field>
   {/snippet}
 </Section>

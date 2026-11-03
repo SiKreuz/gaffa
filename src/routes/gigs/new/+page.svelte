@@ -2,9 +2,11 @@
   import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
   import Button from "@gigorga/ui/Button.svelte";
+  import Field from "@gigorga/ui/Field.svelte";
+  import Input from "@gigorga/ui/Input.svelte";
+  import Label from "@gigorga/ui/Label.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
-  import Field from "#lib/components/Field.svelte";
   import type { GigStatus } from "#lib/enums.js";
   import { findByName } from "#lib/venue/venue.js";
 
@@ -25,26 +27,16 @@
 <div class="mx-auto max-w-lg">
   <h1 class="mb-6 text-2xl font-semibold tracking-tight">{$content.heading}</h1>
   <form method="POST" use:enhance class="flex flex-col gap-5 card p-5 sm:p-6">
-    <Field id="date" label={$content.when} error={form?.errors?.date}>
-      <input
-        id="date"
-        name="date"
-        type="date"
-        class="input"
-        value={form?.values?.date ?? ""}
-        required
-      />
+    <Field label={$content.when} error={form?.errors?.date}>
+      <Input name="date" type="date" value={form?.values?.date ?? ""} required />
     </Field>
     <Field
-      id="venueName"
       label={$content.where}
       error={form?.errors?.venueName}
       hint={venueName.trim() && !known ? $content.newVenue : undefined}
     >
-      <input
-        id="venueName"
+      <Input
         name="venueName"
-        class="input"
         list="venues"
         placeholder={$content.venue}
         autocomplete="off"
@@ -55,17 +47,15 @@
           >{/each}
       </datalist>
     </Field>
-    <Field id="title" label={$content.name} hint={$content.nameHint}>
-      <input
-        id="title"
+    <Field label={$content.name} hint={$content.nameHint}>
+      <Input
         name="title"
-        class="input"
         value={form?.values?.title ?? ""}
         placeholder={$content.namePlaceholder}
       />
     </Field>
     <fieldset class="flex flex-col gap-1.5">
-      <legend class="mb-1.5 label">{$content.status}</legend>
+      <Label as="legend" class="mb-1.5">{$content.status}</Label>
       <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {#each statuses as key (key)}
           <label

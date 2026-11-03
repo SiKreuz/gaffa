@@ -1,4 +1,7 @@
 <script lang="ts">
+  import Checkbox from "@gigorga/ui/Checkbox.svelte";
+  import Input from "@gigorga/ui/Input.svelte";
+  import Message from "@gigorga/ui/Message.svelte";
   import { ExternalLink, Mic } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -52,42 +55,31 @@
     <ListEditor name="acts" initial={lineup} {blank} addLabel={$content.addAct}>
       {#snippet row(item: SupportActInput)}
         <div class="grid gap-2 sm:grid-cols-[1fr_7rem]">
-          <input
-            class="input"
+          <Input
             bind:value={item.name}
             placeholder={$content.name}
             aria-label={$content.name}
             required
           />
-          <input
-            type="time"
-            class="input"
-            bind:value={item.stageTime}
-            aria-label={$content.stageTime}
-          />
-          <input
-            class="input"
+          <Input type="time" bind:value={item.stageTime} aria-label={$content.stageTime} />
+          <Input
             bind:value={item.link}
             placeholder={$content.linkPlaceholder}
             aria-label={$content.link}
           />
-          <input
-            class="input"
+          <Input
             bind:value={item.contact}
             placeholder={$content.contact}
             aria-label={$content.contact}
           />
-          <label class="flex items-center gap-2 text-sm sm:col-span-2">
-            <input
-              type="checkbox"
-              class="size-4 accent-(--accent)"
-              bind:checked={item.sharesBackline}
-            />
-            {$content.sharesBacklineWithUs}
-          </label>
+          <Checkbox
+            class="sm:col-span-2"
+            label={$content.sharesBacklineWithUs}
+            bind:checked={item.sharesBackline}
+          />
         </div>
       {/snippet}
     </ListEditor>
-    {#if errors.acts}<span class="text-sm text-danger">{errors.acts}</span>{/if}
+    {#if errors.acts}<Message tone="danger">{errors.acts}</Message>{/if}
   {/snippet}
 </Section>

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import Button from "@gigorga/ui/Button.svelte";
+  import Input from "@gigorga/ui/Input.svelte";
   import { CalendarPlus, Copy } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -46,13 +47,13 @@
       <p class="text-sm text-muted">{$content.keepSecret}</p>
     </div>
     <div class="flex gap-2">
-      <input
-        bind:this={input}
+      <Input
+        bind:ref={input}
         id="feed-url"
-        class="input min-w-0 font-mono text-xs"
+        class="min-w-0 font-mono text-xs"
         readonly
         value={feedUrl}
-        onfocus={(event) => event.currentTarget.select()}
+        onfocus={() => input?.select()}
       />
       <Button variant="primary" onclick={() => copy(feedUrl)}>
         <Copy />

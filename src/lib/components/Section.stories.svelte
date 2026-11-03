@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import Input from "@gigorga/ui/Input.svelte";
   import { Clock } from "@lucide/svelte";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
@@ -24,7 +25,7 @@
     {#snippet form()}
       <label class="flex flex-col gap-1.5 text-sm">
         Get-in
-        <input name="getin" class="input" value="16:00" />
+        <Input name="getin" value="16:00" />
       </label>
     {/snippet}
   </Section>

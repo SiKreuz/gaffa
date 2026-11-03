@@ -1,9 +1,10 @@
 <script lang="ts">
   import Button from "@gigorga/ui/Button.svelte";
+  import Field from "@gigorga/ui/Field.svelte";
+  import Input from "@gigorga/ui/Input.svelte";
   import { untrack } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
 
-  import Field from "#lib/components/Field.svelte";
   import { parseNumber } from "#lib/format.js";
   import { useFormat } from "#lib/i18n/context.js";
   import type { TourLeg } from "#lib/tour/tour.types.js";
@@ -117,50 +118,25 @@
 
 <div class="grid gap-4 sm:grid-cols-3">
   <Field
-    id="distanceKm"
     label={leg ? $content.legDistance : $content.distance}
     error={errors.distanceKm}
     hint={leg ? $content.from({ origin: leg.from?.title ?? $content.home }) : undefined}
   >
-    <input
-      id="distanceKm"
-      name="distanceKm"
-      class="input"
-      inputmode="decimal"
-      bind:value={trip.distanceKm}
-    />
+    <Input name="distanceKm" inputmode="decimal" bind:value={trip.distanceKm} />
   </Field>
-  <Field id="durationMin" label={$content.duration} error={errors.durationMin}>
-    <input
-      id="durationMin"
-      name="durationMin"
-      class="input"
-      inputmode="numeric"
-      value={format.number(travel.durationMin)}
-    />
+  <Field label={$content.duration} error={errors.durationMin}>
+    <Input name="durationMin" inputmode="numeric" value={format.number(travel.durationMin)} />
   </Field>
   {#if leg?.returnsHome}
-    <Field id="returnKm" label={$content.returnKm} error={errors.returnKm}>
-      <input
-        id="returnKm"
-        name="returnKm"
-        class="input"
-        inputmode="decimal"
-        bind:value={trip.returnKm}
-      />
+    <Field label={$content.returnKm} error={errors.returnKm}>
+      <Input name="returnKm" inputmode="decimal" bind:value={trip.returnKm} />
     </Field>
-    <Field id="returnMin" label={$content.returnMin} error={errors.returnMin}>
-      <input
-        id="returnMin"
-        name="returnMin"
-        class="input"
-        inputmode="numeric"
-        value={format.number(travel.returnMin)}
-      />
+    <Field label={$content.returnMin} error={errors.returnMin}>
+      <Input name="returnMin" inputmode="numeric" value={format.number(travel.returnMin)} />
     </Field>
   {/if}
-  <Field id="tolls" label={$content.tolls} error={errors.tolls}>
-    <input id="tolls" name="tolls" class="input" inputmode="decimal" bind:value={trip.tolls} />
+  <Field label={$content.tolls} error={errors.tolls}>
+    <Input name="tolls" inputmode="decimal" bind:value={trip.tolls} />
   </Field>
 </div>
 

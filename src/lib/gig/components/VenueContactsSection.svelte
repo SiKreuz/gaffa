@@ -3,6 +3,8 @@
   import { resolve } from "$app/paths";
   import Button from "@gigorga/ui/Button.svelte";
   import IconButton from "@gigorga/ui/IconButton.svelte";
+  import Message from "@gigorga/ui/Message.svelte";
+  import Select from "@gigorga/ui/Select.svelte";
   import { Building2, ExternalLink, Mail, MapPin, Phone, Plus, X } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -160,21 +162,21 @@
           use:enhance
           class="flex flex-col gap-2 sm:flex-row"
         >
-          <select
+          <Select
             name="contactId"
             bind:value={pickedId}
-            class="input sm:flex-1"
+            class="sm:flex-1"
             aria-label={$content.contact}
           >
             <option value="">{$content.chooseContact}</option>
             {#each contacts.filter((contact) => !linkedIds.has(contact.id)) as contact (contact.id)}
               <option value={contact.id}>{contact.name}</option>
             {/each}
-          </select>
+          </Select>
           {#key linked.length}<div class="sm:flex-1"><RolesInput roles={pickedRoles} /></div>{/key}
           <Button type="submit"><Plus /> {$content.link}</Button>
         </form>
-        {#if errors.contactId}<span class="text-sm text-danger">{errors.contactId}</span>{/if}
+        {#if errors.contactId}<Message tone="danger">{errors.contactId}</Message>{/if}
         <p class="text-xs text-muted">
           {$content.newContact}
           <a

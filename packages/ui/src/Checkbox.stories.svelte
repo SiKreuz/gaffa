@@ -5,7 +5,7 @@
   import Checkbox from "./Checkbox.svelte";
 
   const { Story } = defineMeta({
-    title: "Components/Checkbox",
+    title: "UI/Checkbox",
     component: Checkbox,
     args: { name: "riderSent", label: "Tech Rider geschickt" },
   });

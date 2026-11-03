@@ -1,6 +1,7 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import Button from "@gigorga/ui/Button.svelte";
+  import Message from "@gigorga/ui/Message.svelte";
   import type { Snippet } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -49,9 +50,9 @@
   {#if allowed("edit")}
     <div class="flex flex-wrap items-center justify-end gap-3 border-t border-border pt-4">
       {#if state === "saved" && !onsaved}
-        <span class="text-sm text-success">{$content.saved}</span>
+        <Message tone="success">{$content.saved}</Message>
       {:else if state === "error"}
-        <span class="text-sm text-danger">{$content.checkInput}</span>
+        <Message tone="danger">{$content.checkInput}</Message>
       {/if}
       {#if extra}
         {@render extra()}

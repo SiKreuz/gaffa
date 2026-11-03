@@ -1,6 +1,7 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import Button from "@gigorga/ui/Button.svelte";
+  import Message from "@gigorga/ui/Message.svelte";
   import { MessageCircle } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -46,9 +47,9 @@
   {/if}
   <span role="status">
     {#if sendState === "sent"}
-      <span class="text-success">{$content.sent}</span>
+      <Message tone="success" live={false}>{$content.sent}</Message>
     {:else if sendState === "failed"}
-      <span class="text-danger">{error ?? $content.failed}</span>
+      <Message tone="danger" live={false}>{error ?? $content.failed}</Message>
     {/if}
   </span>
 </form>

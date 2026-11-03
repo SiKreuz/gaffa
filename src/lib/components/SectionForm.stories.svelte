@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import Input from "@gigorga/ui/Input.svelte";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, fn } from "storybook/test";
 
@@ -14,7 +15,7 @@
   <SectionForm action="?/save" {...args}>
     <label class="flex flex-col gap-1.5 text-sm">
       Notizen
-      <input name="notes" class="input" />
+      <Input name="notes" />
     </label>
   </SectionForm>
 {/snippet}

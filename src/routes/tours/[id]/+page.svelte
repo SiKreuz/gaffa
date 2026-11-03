@@ -2,11 +2,13 @@
   import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
   import Button from "@gigorga/ui/Button.svelte";
+  import Field from "@gigorga/ui/Field.svelte";
+  import Input from "@gigorga/ui/Input.svelte";
+  import Message from "@gigorga/ui/Message.svelte";
   import { ArrowLeft, House, Pencil, Route } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import ConfirmButton from "#lib/components/ConfirmButton.svelte";
-  import Field from "#lib/components/Field.svelte";
   import SectionForm from "#lib/components/SectionForm.svelte";
   import StatusChip from "#lib/components/StatusChip.svelte";
   import { sectionErrors } from "#lib/forms.js";
@@ -53,8 +55,8 @@
           onsaved={() => (editing = false)}
           oncancel={() => (editing = false)}
         >
-          <Field id="name" label={$content.tourName} error={nameError}>
-            <input id="name" name="name" class="input" value={tour.name} required />
+          <Field label={$content.tourName} error={nameError}>
+            <Input name="name" value={tour.name} required />
           </Field>
           {#snippet extra()}
             <div class="mr-auto">
@@ -115,7 +117,7 @@
         </Button>
       </form>
     </div>
-    {#if routeError}<p class="text-sm text-danger">{routeError}</p>{/if}
+    {#if routeError}<Message tone="danger">{routeError}</Message>{/if}
 
     <ol class="divide-y divide-border overflow-hidden card">
       {#each legs as leg (leg.stop.id)}

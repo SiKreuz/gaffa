@@ -2,10 +2,11 @@
   import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
   import Button from "@gigorga/ui/Button.svelte";
+  import Field from "@gigorga/ui/Field.svelte";
+  import Input from "@gigorga/ui/Input.svelte";
   import { ChevronRight, Plus, Route } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
-  import Field from "#lib/components/Field.svelte";
   import { useFormat } from "#lib/i18n/context.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
@@ -32,11 +33,9 @@
 
   {#if creating || form}
     <form method="POST" use:enhance class="flex flex-col gap-4 card p-5 sm:p-6">
-      <Field id="name" label={$content.tourName} error={form?.errors.name}>
-        <input
-          id="name"
+      <Field label={$content.tourName} error={form?.errors.name}>
+        <Input
           name="name"
-          class="input"
           value={form?.values.name ?? ""}
           placeholder={$content.namePlaceholder}
           required

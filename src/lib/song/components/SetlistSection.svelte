@@ -1,6 +1,8 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import Button from "@gigorga/ui/Button.svelte";
+  import Message from "@gigorga/ui/Message.svelte";
+  import Select from "@gigorga/ui/Select.svelte";
   import { ListMusic, Printer } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -88,15 +90,11 @@
       >
         {#snippet row(item: Row)}
           <div class="flex items-center gap-3">
-            <select
-              class="input min-w-0 flex-1"
-              bind:value={item.songId}
-              aria-label={$content.song}
-            >
+            <Select class="min-w-0 flex-1" bind:value={item.songId} aria-label={$content.song}>
               {#each songs as song (song.id)}
                 <option value={song.id}>{song.title}</option>
               {/each}
-            </select>
+            </Select>
             <span class="w-12 shrink-0 text-right text-sm text-muted tabular-nums">
               {formatSongDuration(durations.get(item.songId) ?? 0)}
             </span>
@@ -107,6 +105,6 @@
         {/snippet}
       </ListEditor>
     {/if}
-    {#if errors.songs}<span class="text-sm text-danger">{errors.songs}</span>{/if}
+    {#if errors.songs}<Message tone="danger">{errors.songs}</Message>{/if}
   {/snippet}
 </Section>

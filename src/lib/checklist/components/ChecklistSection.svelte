@@ -1,11 +1,13 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import Button from "@gigorga/ui/Button.svelte";
+  import Input from "@gigorga/ui/Input.svelte";
+  import Message from "@gigorga/ui/Message.svelte";
+  import Select from "@gigorga/ui/Select.svelte";
   import { ListChecks, Plus } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import Section from "#lib/components/Section.svelte";
-  import Select from "#lib/components/Select.svelte";
   import { checklistQuickDues } from "#lib/enums.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
@@ -95,10 +97,10 @@
             class="flex flex-wrap items-start gap-2 border-t border-border pt-4"
           >
             <label for="checklist-new" class="sr-only">{$content.newTask}</label>
-            <input
+            <Input
               id="checklist-new"
               name="label"
-              class="input min-w-48 flex-1"
+              class="min-w-48 flex-1"
               placeholder={$content.newTaskPlaceholder}
               aria-invalid={errors.label ? "true" : undefined}
               aria-describedby={errors.label ? "checklist-new-error" : undefined}
@@ -109,9 +111,9 @@
             </div>
             <Button type="submit">{$content.add}</Button>
             {#if errors.label}
-              <span id="checklist-new-error" class="w-full text-sm text-danger">
+              <Message tone="danger" id="checklist-new-error" class="w-full">
                 {errors.label}
-              </span>
+              </Message>
             {/if}
           </form>
         </div>
