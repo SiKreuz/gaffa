@@ -85,6 +85,8 @@ export function eventTimes(timetable: readonly Entry[]): EventTimes | null {
 
 function escapeText(text: string): string {
   return text
+    .replaceAll(/\r\n?/gu, "\n")
+    .replaceAll(/(?![\t\n])\p{Cc}/gu, "")
     .replaceAll("\\", String.raw`\\`)
     .replaceAll(";", String.raw`\;`)
     .replaceAll(",", String.raw`\,`)

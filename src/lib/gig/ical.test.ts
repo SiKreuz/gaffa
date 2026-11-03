@@ -136,6 +136,36 @@ describe("toICalendar", () => {
     expect(feed).not.toContain("�");
   });
 
+  test.for([
+    {
+      name: "a carriage return",
+      title: "Bühne\rX-INJECTED:1",
+      summary: String.raw`Bühne\nX-INJECTED:1`,
+    },
+    { name: "CRLF", title: "Bühne\r\nX-INJECTED:1", summary: String.raw`Bühne\nX-INJECTED:1` },
+    { name: "other control characters", title: "Bühne\u0000\u0007\u007F", summary: "Bühne" },
+  ])("escapes line breaks and drops control characters in $name", ({ title, summary }) => {
+    const gig = buildGigCalendarEvent({ status: "confirmed", title, venue: null });
+
+    const lines = unfold(toICalendar([gig], options));
+
+    expect(lines).toContain(`SUMMARY:${summary}`);
+    expect(lines.filter((line) => line.startsWith("X-INJECTED"))).toStrictEqual([]);
+  });
+
+  test("escapes a carriage return in a timetable label", () => {
+    const gig = buildGigCalendarEvent({
+      status: "confirmed",
+      tour: null,
+      timetable: [entry("other", "18:00", "", "Bühne\rX-INJECTED:1")],
+    });
+
+    const lines = unfold(toICalendar([gig], options));
+
+    expect(lines).toContain(String.raw`DESCRIPTION:Status: Bestätigt\n\n18:00 Bühne\nX-INJECTED:1`);
+    expect(lines.filter((line) => line.startsWith("X-INJECTED"))).toStrictEqual([]);
+  });
+
   test("ends every line with CRLF", () => {
     const feed = toICalendar([buildGigCalendarEvent({ title: faker.lorem.words() })], options);
 
