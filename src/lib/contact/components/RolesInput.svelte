@@ -1,7 +1,8 @@
 <script lang="ts">
+  import Badge from "@gigorga/ui/Badge.svelte";
   import IconButton from "@gigorga/ui/IconButton.svelte";
   import Input from "@gigorga/ui/Input.svelte";
-  import { Plus, X } from "@lucide/svelte";
+  import { Plus } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import { addRole, roleLabel } from "#lib/contact/contact.js";
@@ -31,13 +32,9 @@
 
 <div class="flex flex-wrap items-center gap-2">
   {#each roles as role, index (index)}
-    <span class="chip gap-1"
-      >{roleLabel(role, locale.current)}<button
-        type="button"
-        class="hover:text-danger"
-        aria-label={$content.removeRole({ role: roleLabel(role, locale.current) })}
-        onclick={() => (roles = roles.toSpliced(index, 1))}><X class="size-3" /></button
-      ></span
+    <Badge
+      removeLabel={$content.removeRole({ role: roleLabel(role, locale.current) })}
+      onremove={() => (roles = roles.toSpliced(index, 1))}>{roleLabel(role, locale.current)}</Badge
     >
   {/each}
   <div class="flex min-w-40 flex-1 items-center gap-1">

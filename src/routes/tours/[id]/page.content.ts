@@ -23,12 +23,6 @@ export default {
       }),
     ),
     routeAll: t({ de: "Alle Routen berechnen", en: "Calculate all routes" }),
-    ownTravel: t({ de: "eigene Fahrt", en: "own travel" }),
-    from: insert(t({ de: "von {{origin}}", en: "from {{origin}}" })),
-    home: t({ de: "zu Hause", en: "home" }),
-    distanceMissing: t({ de: "Strecke fehlt", en: "distance missing" }),
-    returnMissing: t({ de: "Heimfahrt fehlt", en: "drive home missing" }),
-    kmHome: insert(t({ de: "{{km}} km heim", en: "{{km}} km home" })),
     noGigs: t({
       de: "Noch keine Gigs auf dieser Tour. Ordne Gigs über „Bearbeiten“ auf der Gig-Seite der Tour zu.",
       en: "No gigs on this tour yet. Assign gigs to the tour with “Edit” on the gig page.",

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import FactList from "@gigorga/ui/FactList.svelte";
   import { Car as CarIcon } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -36,9 +37,9 @@
       {#if travel.cars.length === 0}
         <p class="text-sm text-warning">{$content.noCars}</p>
       {/if}
-      <dl class="grid gap-x-6 gap-y-3 sm:grid-cols-3">
+      <FactList>
         <TravelDefaultsFacts cars={travel.cars} people={null} {prices} {customPrice} />
-      </dl>
+      </FactList>
     </div>
   {/snippet}
   {#snippet form()}

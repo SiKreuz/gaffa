@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { resolve } from "$app/paths";
   import { useIntlayer } from "svelte-intlayer";
 
   import ChecklistSection from "#lib/checklist/components/ChecklistSection.svelte";
@@ -80,14 +79,6 @@
 
 {#key gig.id}
   <div class="flex flex-col gap-5">
-    <nav aria-label={$content.breadcrumbs} class="text-sm text-muted">
-      <ol class="flex items-center gap-2">
-        <li><a href={resolve("/")} class="hover:text-text">{$content.gigs}</a></li>
-        <li aria-hidden="true">/</li>
-        <li aria-current="page" class="truncate font-medium text-text">{gig.basics.title}</li>
-      </ol>
-    </nav>
-
     <GigHeader
       id={gig.id}
       basics={gig.basics}

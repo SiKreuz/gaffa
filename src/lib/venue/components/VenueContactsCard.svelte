@@ -1,8 +1,11 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
+  import Badge from "@gigorga/ui/Badge.svelte";
   import Button from "@gigorga/ui/Button.svelte";
+  import Card from "@gigorga/ui/Card.svelte";
   import IconButton from "@gigorga/ui/IconButton.svelte";
+  import Link from "@gigorga/ui/Link.svelte";
   import { Mail, Phone, Plus } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -31,7 +34,7 @@
   const open = $derived(creating || values !== undefined);
 </script>
 
-<section class="flex flex-col gap-4 card p-5 sm:p-6">
+<Card as="section" padding="lg" class="flex flex-col gap-4">
   <div class="flex items-center justify-between gap-4">
     <h2 class="font-semibold">{$content.contacts}</h2>
     {#if !open && allowed("edit")}
@@ -42,16 +45,15 @@
   {#each contacts as contact (contact.id)}
     <div class="flex items-center gap-3">
       <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-sm">
-        <a
+        <Link
           href={resolve("/venues/[id]/contacts/[contactId]", {
             id: venueId,
             contactId: contact.id,
           })}
-          class="font-medium hover:text-accent">{contact.name}</a
+          variant="quiet"
+          class="font-medium">{contact.name}</Link
         >
-        {#each contact.roles as role (role)}<span class="chip"
-            >{roleLabel(role, locale.current)}</span
-          >{/each}
+        {#each contact.roles as role (role)}<Badge>{roleLabel(role, locale.current)}</Badge>{/each}
       </div>
       {#if contact.phone}
         <IconButton href="tel:{contact.phone}" label={$content.call({ name: contact.name })}
@@ -90,4 +92,4 @@
       </div>
     </form>
   {/if}
-</section>
+</Card>

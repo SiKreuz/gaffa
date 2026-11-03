@@ -1,5 +1,6 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
+  import Badge from "@gigorga/ui/Badge.svelte";
   import Button from "@gigorga/ui/Button.svelte";
   import { Check, X } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
@@ -69,16 +70,15 @@
   </div>
   <ul aria-label={$content.answers} class="flex flex-wrap gap-2">
     {#each roster as member (member.id)}
-      <li
-        class={[
-          "chip",
-          member.answer === "yes" && "bg-success-soft text-success",
-          member.answer === "no" && "bg-danger-soft text-danger",
-          member.answer === null && "bg-surface-2 text-muted",
-        ]}
-      >
-        <span class="font-medium">{member.name}</span>
-        <span>· {member.answer === null ? $content.open : $content.rsvpAnswer[member.answer]}</span>
+      <li>
+        <Badge
+          tone={member.answer === "yes" ? "success" : member.answer === "no" ? "danger" : "neutral"}
+        >
+          <span class="font-medium">{member.name}</span>
+          <span
+            >· {member.answer === null ? $content.open : $content.rsvpAnswer[member.answer]}</span
+          >
+        </Badge>
       </li>
     {/each}
   </ul>

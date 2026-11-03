@@ -2,6 +2,7 @@
   import { page } from "$app/state";
   import Button from "@gigorga/ui/Button.svelte";
   import Message from "@gigorga/ui/Message.svelte";
+  import PageTitle from "@gigorga/ui/PageTitle.svelte";
   import { AudioLines, KeyRound } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -28,7 +29,7 @@
   >
     <AudioLines class="size-6" />
   </span>
-  <h1 class="text-xl font-semibold tracking-tight">{$content.welcome}</h1>
+  <PageTitle>{$content.welcome}</PageTitle>
   <p class="mt-2 text-sm text-muted">{$content.intro}</p>
   {#if data.failed}
     <Message tone="danger" class="mt-4">{$content.failed}</Message>

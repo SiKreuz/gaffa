@@ -1,6 +1,9 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import Button from "@gigorga/ui/Button.svelte";
+  import Card from "@gigorga/ui/Card.svelte";
+  import IconTile from "@gigorga/ui/IconTile.svelte";
+  import PageTitle from "@gigorga/ui/PageTitle.svelte";
   import { ChevronRight, LogOut, Rss, SlidersHorizontal, UserCog } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -27,21 +30,18 @@
 </svelte:head>
 
 <div class="mx-auto flex max-w-lg flex-col gap-6">
-  <h1 class="text-3xl font-bold tracking-tight">{$content.title}</h1>
+  <PageTitle>{$content.title}</PageTitle>
 
   {#if data.user}
-    <section aria-label={$content.signedInAs} class="flex items-center gap-4 card p-4">
-      <span
-        class="flex size-12 shrink-0 items-center justify-center rounded-full bg-accent-soft font-bold text-accent"
-        aria-hidden="true">{initials(data.user.name, data.user.email)}</span
-      >
+    <Card as="section" aria-label={$content.signedInAs} class="flex items-center gap-4 p-4">
+      <IconTile size="lg" class="font-bold">{initials(data.user.name, data.user.email)}</IconTile>
       <span class="flex min-w-0 flex-col">
         <span class="truncate font-semibold">{data.user.name || data.user.email}</span>
         <span class="truncate text-sm text-muted"
           >{$content.role[data.user.role]} · {data.user.email}</span
         >
       </span>
-    </section>
+    </Card>
   {/if}
 
   <section aria-labelledby="appearance" class="flex flex-col gap-2">
@@ -53,8 +53,8 @@
     <p class="px-1 text-sm text-muted">{$content.systemHint}</p>
   </section>
 
-  <nav aria-label={$content.morePages} class="card px-3">
-    <ul class="divide-y divide-border">
+  <nav aria-label={$content.morePages}>
+    <Card as="ul" divided class="px-3">
       {#each allowed("manageUsers") ? [subscription, settings, admin] : [subscription, settings] as link (link.href)}
         {@const Icon = link.icon}
         <li>
@@ -65,7 +65,7 @@
           </a>
         </li>
       {/each}
-    </ul>
+    </Card>
   </nav>
 
   <form method="POST" action="{resolve('/login')}?/logout">

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
+  import Link from "@gigorga/ui/Link.svelte";
   import { ArrowRight, Check } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -88,13 +89,14 @@
       <span class="text-xs text-muted">{$content.effect[details.effect]}</span>
     {/if}
     {#if details.link}
-      <a
+      <Link
         href="{linkBase}#{details.link.section}"
-        class="inline-flex items-center gap-1 text-xs text-accent hover:underline"
+        variant="accent"
+        class="inline-flex items-center gap-1 text-xs"
       >
         {$content.hint[details.link.hint]} · {$content.section[details.link.section]}
         <ArrowRight class="size-3" aria-hidden="true" />
-      </a>
+      </Link>
     {/if}
   </span>
   {#if due}

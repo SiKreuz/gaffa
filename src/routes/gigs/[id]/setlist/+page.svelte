@@ -1,6 +1,8 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import Button from "@gigorga/ui/Button.svelte";
+  import Card from "@gigorga/ui/Card.svelte";
+  import Link from "@gigorga/ui/Link.svelte";
   import { ArrowLeft, Printer } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -21,13 +23,15 @@
 
 <div class="mx-auto flex max-w-[210mm] flex-col gap-4 print:max-w-none">
   <div class="flex items-center justify-between gap-3 print:hidden">
-    <a
+    <Link
       href={resolve("/gigs/[id]", { id: gig.id })}
-      class="inline-flex items-center gap-1 text-sm text-muted hover:text-text"
+      variant="quiet"
+      muted
+      class="inline-flex items-center gap-1 text-sm"
     >
       <ArrowLeft class="size-4" />
       {gig.basics.title}
-    </a>
+    </Link>
     {#if data.setlist.length > 0}
       <Button variant="primary" onclick={() => print()}>
         <Printer />
@@ -37,13 +41,10 @@
   </div>
 
   {#if data.setlist.length === 0}
-    <p class="card p-6 text-sm text-muted">
+    <Card class="p-6 text-sm text-muted">
       {$content.noSetlist}
-      <a
-        href="{resolve('/gigs/[id]', { id: gig.id })}#setlist"
-        class="text-accent underline underline-offset-2">{$content.createSetlist}</a
-      >
-    </p>
+      <Link href="{resolve('/gigs/[id]', { id: gig.id })}#setlist">{$content.createSetlist}</Link>
+    </Card>
   {:else}
     <article
       class="sheet flex aspect-[210/297] w-full flex-col overflow-hidden rounded-sm bg-surface text-text shadow-lg print:aspect-auto print:h-screen print:break-inside-avoid print:rounded-none print:shadow-none"

@@ -49,10 +49,10 @@
 {#if allowed("edit")}
   {#if items.length === 0}
     <form method="POST" action="?/applyChecklistTemplate" use:enhance>
-      <button type="submit" class="chip gap-1.5 hover:text-accent">
-        <Plus class="size-3.5" />
+      <Button type="submit" size="sm">
+        <Plus />
         {$content.applyTemplate}
-      </button>
+      </Button>
     </form>
   {:else}
     <Section

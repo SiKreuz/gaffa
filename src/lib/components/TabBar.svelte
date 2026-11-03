@@ -1,6 +1,7 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
+  import Badge from "@gigorga/ui/Badge.svelte";
   import { Building2, CalendarDays, Menu, Music, Route } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -47,9 +48,12 @@
       >
         <Icon class="size-5" aria-hidden="true" />
         {#if "gigs" in tab && overdue > 0}
-          <span
-            class="absolute -top-1 right-1.5 min-w-4.5 rounded-full bg-danger px-1 text-center text-[0.65rem] leading-4.5 font-semibold text-surface tabular-nums"
-            aria-hidden="true">{overdue}</span
+          <Badge
+            variant="solid"
+            tone="danger"
+            size="sm"
+            class="absolute -top-1 right-1.5"
+            aria-hidden="true">{overdue}</Badge
           >
         {/if}
       </span>

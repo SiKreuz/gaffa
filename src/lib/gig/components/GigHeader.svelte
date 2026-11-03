@@ -1,6 +1,10 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
+  import Badge from "@gigorga/ui/Badge.svelte";
+  import Breadcrumbs from "@gigorga/ui/Breadcrumbs.svelte";
   import Button from "@gigorga/ui/Button.svelte";
+  import Link from "@gigorga/ui/Link.svelte";
+  import PageTitle from "@gigorga/ui/PageTitle.svelte";
   import { Eye, Pencil, Printer, Route } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -68,6 +72,11 @@
 </script>
 
 <div class="flex flex-col gap-4">
+  <Breadcrumbs
+    label={$content.breadcrumbs}
+    items={[{ label: $content.gigs, href: resolve("/") }]}
+    current={basics.title}
+  />
   <div class="flex flex-wrap items-start gap-4">
     <div
       class="hidden w-20 shrink-0 flex-col items-center rounded-2xl bg-accent-soft py-2 text-accent sm:flex"
@@ -79,18 +88,19 @@
     </div>
     <div class="flex min-w-0 flex-1 flex-col gap-1">
       <GigMetaLine {basics} {today} />
-      <h1 class="text-3xl font-bold tracking-tight">{basics.title}</h1>
+      <PageTitle>{basics.title}</PageTitle>
       <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-muted">
         {#if venue}
           <span>{venue.name}{venue.city ? `, ${venue.city}` : ""}</span>
         {/if}
         {#if tourLeg}
-          <a
+          <Link
             href={resolve("/tours/[id]", { id: tourLeg.tour.id })}
-            class="flex items-center gap-1 text-sm text-accent hover:underline"
+            variant="accent"
+            class="flex items-center gap-1 text-sm"
           >
             <Route class="size-3.5" aria-hidden="true" />{tourLeg.tour.name}
-          </a>
+          </Link>
         {/if}
       </div>
       {#if reminder}
@@ -99,9 +109,7 @@
     </div>
     <div class="order-first flex w-full items-center justify-end gap-2 sm:order-none sm:w-auto">
       {#if !allowed("edit")}
-        <span class="chip bg-surface-2 text-muted"
-          ><Eye class="size-3.5" aria-hidden="true" /> {$content.readOnly}</span
-        >
+        <Badge tone="neutral"><Eye /> {$content.readOnly}</Badge>
       {/if}
       <Button
         href={resolve("/gigs/[id]/daysheet", { id })}

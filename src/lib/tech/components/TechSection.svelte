@@ -3,6 +3,7 @@
   import type { ControlVariants } from "@gigorga/ui/control.js";
   import Field from "@gigorga/ui/Field.svelte";
   import Input from "@gigorga/ui/Input.svelte";
+  import Link from "@gigorga/ui/Link.svelte";
   import Message from "@gigorga/ui/Message.svelte";
   import Select from "@gigorga/ui/Select.svelte";
   import Textarea from "@gigorga/ui/Textarea.svelte";
@@ -74,17 +75,21 @@
           {/if}
         </span>
         {#if tech.soundEngineer?.phone}
-          <a
+          <Link
             href="tel:{tech.soundEngineer.phone}"
-            class="flex items-center gap-1 text-muted hover:text-accent"
-            ><Phone class="size-3.5" />{tech.soundEngineer.phone}</a
+            variant="quiet"
+            muted
+            class="flex items-center gap-1"
+            ><Phone class="size-3.5" />{tech.soundEngineer.phone}</Link
           >
         {/if}
         {#if tech.soundEngineer?.email}
-          <a
+          <Link
             href="mailto:{tech.soundEngineer.email}"
-            class="flex items-center gap-1 text-muted hover:text-accent"
-            ><Mail class="size-3.5" />{tech.soundEngineer.email}</a
+            variant="quiet"
+            muted
+            class="flex items-center gap-1"
+            ><Mail class="size-3.5" />{tech.soundEngineer.email}</Link
           >
         {/if}
       </div>

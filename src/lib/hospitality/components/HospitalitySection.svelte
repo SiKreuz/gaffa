@@ -1,12 +1,13 @@
 <script lang="ts">
   import Checkbox from "@gigorga/ui/Checkbox.svelte";
+  import Fact from "@gigorga/ui/Fact.svelte";
+  import FactList from "@gigorga/ui/FactList.svelte";
   import Field from "@gigorga/ui/Field.svelte";
   import Input from "@gigorga/ui/Input.svelte";
   import Textarea from "@gigorga/ui/Textarea.svelte";
   import { UtensilsCrossed } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
-  import Fact from "#lib/components/Fact.svelte";
   import Section from "#lib/components/Section.svelte";
   import { useFormat } from "#lib/i18n/context.js";
 
@@ -30,7 +31,7 @@
   bind:editing
 >
   {#snippet summary()}
-    <dl class="grid gap-x-6 gap-y-3 sm:grid-cols-3">
+    <FactList>
       <Fact label={$content.food}
         >{hospitality.catering ? $content.cateringOnSite : $content.noCatering}</Fact
       >
@@ -41,7 +42,7 @@
       {#if hospitality.hospitalityNotes}<Fact label={$content.notes} wide
           >{hospitality.hospitalityNotes}</Fact
         >{/if}
-    </dl>
+    </FactList>
   {/snippet}
   {#snippet form()}
     <div class="grid gap-4 sm:grid-cols-3">

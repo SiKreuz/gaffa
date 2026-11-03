@@ -9,7 +9,7 @@
   }: { label: string; children: Snippet; wide?: boolean; muted?: boolean } = $props();
 </script>
 
-<div class={[wide && "sm:col-span-2"]}>
+<div data-slot="fact" class={[wide && "sm:col-span-2"]}>
   <dt class="text-xs text-muted">{label}</dt>
   <dd class={["mt-0.5 text-sm whitespace-pre-line", muted && "text-muted"]}>
     {@render children()}

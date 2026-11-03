@@ -1,6 +1,9 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
+  import Badge from "@gigorga/ui/Badge.svelte";
   import Button from "@gigorga/ui/Button.svelte";
+  import Fact from "@gigorga/ui/Fact.svelte";
+  import FactList from "@gigorga/ui/FactList.svelte";
   import Field from "@gigorga/ui/Field.svelte";
   import IconButton from "@gigorga/ui/IconButton.svelte";
   import Input from "@gigorga/ui/Input.svelte";
@@ -9,7 +12,6 @@
   import { Eye, EyeOff, MessageCircle, Pencil, Send } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
-  import Fact from "#lib/components/Fact.svelte";
   import SectionCard from "#lib/components/SectionCard.svelte";
   import SectionForm from "#lib/components/SectionForm.svelte";
   import { localeNames } from "#lib/i18n/locale.js";
@@ -78,9 +80,9 @@
 >
   {#snippet actions()}
     {#if configured}
-      <span class="chip bg-success-soft text-success">{$content.connected}</span>
+      <Badge tone="success">{$content.connected}</Badge>
     {:else}
-      <span class="chip bg-warning-soft text-warning">{$content.notConfigured}</span>
+      <Badge tone="warning">{$content.notConfigured}</Badge>
     {/if}
   {/snippet}
   {#if !configured}
@@ -96,7 +98,7 @@
     {@render settingsForm()}
   {:else}
     <div class="flex flex-col gap-5">
-      <dl class="grid gap-x-6 gap-y-3 sm:grid-cols-3">
+      <FactList>
         <Fact label={$content.reminder}>{$content.schedule}</Fact>
         <Fact label={$content.for}>{$content.forConfirmed}</Fact>
         <Fact label={$content.language}>{localeNames[discordLocale]}</Fact>
@@ -121,7 +123,7 @@
             </dd>
           </div>
         {/if}
-      </dl>
+      </FactList>
       {#if allowed("edit")}
         <form
           method="POST"

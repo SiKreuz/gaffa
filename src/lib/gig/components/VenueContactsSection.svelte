@@ -1,15 +1,17 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
+  import Badge from "@gigorga/ui/Badge.svelte";
   import Button from "@gigorga/ui/Button.svelte";
+  import Fact from "@gigorga/ui/Fact.svelte";
+  import FactList from "@gigorga/ui/FactList.svelte";
   import IconButton from "@gigorga/ui/IconButton.svelte";
+  import Link from "@gigorga/ui/Link.svelte";
   import Message from "@gigorga/ui/Message.svelte";
   import Select from "@gigorga/ui/Select.svelte";
   import { Building2, ExternalLink, Mail, MapPin, Phone, Plus, X } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
-  import Fact from "#lib/components/Fact.svelte";
-  import OutboundLink from "#lib/components/OutboundLink.svelte";
   import Section from "#lib/components/Section.svelte";
   import RolesInput from "#lib/contact/components/RolesInput.svelte";
   import { roleLabel } from "#lib/contact/contact.js";
@@ -49,25 +51,25 @@
 {#snippet contactDetails(link: GigContact)}
   <div class="min-w-0 flex-1 text-sm">
     <div class="flex flex-wrap items-center gap-2">
-      <a
+      <Link
         href={resolve("/venues/[id]/contacts/[contactId]", {
           id: link.contact.venueId,
           contactId: link.contact.id,
         })}
-        class="font-medium hover:text-accent">{link.contact.name}</a
+        variant="quiet"
+        class="font-medium">{link.contact.name}</Link
       >
-      {#each link.roles as role (role)}<span class="chip">{roleLabel(role, locale.current)}</span
-        >{/each}
+      {#each link.roles as role (role)}<Badge>{roleLabel(role, locale.current)}</Badge>{/each}
     </div>
     <div class="mt-0.5 flex flex-wrap gap-x-4 text-muted">
       {#if link.contact.phone}
-        <a href="tel:{link.contact.phone}" class="flex items-center gap-1 hover:text-accent"
-          ><Phone class="size-3.5" />{link.contact.phone}</a
+        <Link href="tel:{link.contact.phone}" variant="quiet" class="flex items-center gap-1"
+          ><Phone class="size-3.5" />{link.contact.phone}</Link
         >
       {/if}
       {#if link.contact.email}
-        <a href="mailto:{link.contact.email}" class="flex items-center gap-1 hover:text-accent"
-          ><Mail class="size-3.5" />{link.contact.email}</a
+        <Link href="mailto:{link.contact.email}" variant="quiet" class="flex items-center gap-1"
+          ><Mail class="size-3.5" />{link.contact.email}</Link
         >
       {/if}
     </div>
@@ -79,38 +81,42 @@
     <div class="flex flex-col gap-4">
       {#if venue}
         <div>
-          <a href={resolve("/venues/[id]", { id: venue.id })} class="font-medium hover:text-accent"
-            >{venue.name}</a
+          <Link href={resolve("/venues/[id]", { id: venue.id })} variant="quiet" class="font-medium"
+            >{venue.name}</Link
           >
           {#if venue.address || venue.city}
-            <OutboundLink
+            <Link
               href={mapsUrl}
-              class="flex items-center gap-1 text-sm text-muted hover:text-accent"
+              external
+              variant="quiet"
+              muted
+              class="flex items-center gap-1 text-sm"
             >
               <MapPin class="size-3.5" />{[venue.address, venue.city].filter(Boolean).join(", ")}
-            </OutboundLink>
+            </Link>
           {:else}
-            <a
-              href={resolve("/venues/[id]", { id: venue.id })}
-              class="text-xs text-accent hover:underline">{$content.addAddress}</a
+            <Link href={resolve("/venues/[id]", { id: venue.id })} variant="accent" class="text-xs"
+              >{$content.addAddress}</Link
             >
           {/if}
         </div>
         {#if venue.capacity || venue.stage || venue.loadIn || venue.website}
-          <dl class="grid gap-x-6 gap-y-3 sm:grid-cols-3">
+          <FactList>
             {#if venue.capacity}<Fact label={$content.capacity}>{venue.capacity}</Fact>{/if}
             {#if venue.stage}<Fact label={$content.stage}>{venue.stage}</Fact>{/if}
             {#if venue.website}
               <Fact label={$content.website}>
-                <OutboundLink
+                <Link
                   href={venue.website}
-                  class="inline-flex items-center gap-1 text-accent hover:underline"
-                  >{$content.open}<ExternalLink class="size-3" /></OutboundLink
+                  external
+                  variant="accent"
+                  class="inline-flex items-center gap-1"
+                  >{$content.open}<ExternalLink class="size-3" /></Link
                 >
               </Fact>
             {/if}
             {#if venue.loadIn}<Fact label={$content.loadIn} wide>{venue.loadIn}</Fact>{/if}
-          </dl>
+          </FactList>
         {/if}
       {/if}
       {#if linked.length > 0}
@@ -127,12 +133,13 @@
       {#each linked as link (link.contact.id)}
         <div class="flex flex-col gap-2 rounded-lg border border-border p-3">
           <div class="flex items-center gap-3">
-            <a
+            <Link
               href={resolve("/venues/[id]/contacts/[contactId]", {
                 id: link.contact.venueId,
                 contactId: link.contact.id,
               })}
-              class="min-w-0 flex-1 text-sm font-medium hover:text-accent">{link.contact.name}</a
+              variant="quiet"
+              class="min-w-0 flex-1 text-sm font-medium">{link.contact.name}</Link
             >
             <form method="POST" action="?/unlinkContact" use:enhance>
               <input type="hidden" name="contactId" value={link.contact.id} />
@@ -179,10 +186,7 @@
         {#if errors.contactId}<Message tone="danger">{errors.contactId}</Message>{/if}
         <p class="text-xs text-muted">
           {$content.newContact}
-          <a
-            href={resolve("/venues/[id]", { id: venue.id })}
-            class="text-accent underline underline-offset-2">{$content.createAtVenue}</a
-          >
+          <Link href={resolve("/venues/[id]", { id: venue.id })}>{$content.createAtVenue}</Link>
         </p>
       {:else}
         <p class="text-sm text-muted">

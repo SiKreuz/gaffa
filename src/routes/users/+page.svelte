@@ -1,7 +1,10 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
+  import Badge from "@gigorga/ui/Badge.svelte";
   import Button from "@gigorga/ui/Button.svelte";
+  import Card from "@gigorga/ui/Card.svelte";
   import Message from "@gigorga/ui/Message.svelte";
+  import PageTitle from "@gigorga/ui/PageTitle.svelte";
   import Select from "@gigorga/ui/Select.svelte";
   import { ExternalLink, Trash2 } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
@@ -30,7 +33,7 @@
 
 <div class="flex flex-col gap-6">
   <div class="flex flex-wrap items-center justify-between gap-4">
-    <h1 class="text-2xl font-semibold tracking-tight">{$content.title}</h1>
+    <PageTitle>{$content.title}</PageTitle>
     {#if data.identityProvider}
       <Button href={data.identityProvider} external
         ><ExternalLink />
@@ -43,7 +46,7 @@
   </p>
   {#if form?.errors?._}<Message tone="danger">{form.errors._}</Message>{/if}
 
-  <div class="divide-y divide-border overflow-hidden card">
+  <Card divided>
     {#each data.users as user (user.id)}
       {@const self = user.id === data.user?.id}
       <div class="flex flex-wrap items-center gap-4 px-5 py-3.5">
@@ -56,7 +59,7 @@
           </div>
         </div>
         {#if self}
-          <span class="chip">{$content.role[user.role]}</span>
+          <Badge>{$content.role[user.role]}</Badge>
         {:else}
           <form method="POST" action="?/change" use:enhance class="flex items-center gap-2">
             <input type="hidden" name="id" value={user.id} />
@@ -93,5 +96,5 @@
         {/if}
       </div>
     {/each}
-  </div>
+  </Card>
 </div>

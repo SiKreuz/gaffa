@@ -29,7 +29,3 @@
 @utility card {
   @apply rounded-xl border border-border bg-surface;
 }
-
-@utility chip {
-  @apply inline-flex items-center gap-1 rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-text;
-}

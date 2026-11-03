@@ -1,6 +1,8 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import Button from "@gigorga/ui/Button.svelte";
+  import Card from "@gigorga/ui/Card.svelte";
+  import IconTile from "@gigorga/ui/IconTile.svelte";
   import Input from "@gigorga/ui/Input.svelte";
   import { CalendarPlus, Copy } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
@@ -27,21 +29,18 @@
 </script>
 
 {#if feedUrl === null}
-  <section class="flex flex-col items-center gap-3 card px-6 py-12 text-center">
-    <span
-      class="flex size-12 items-center justify-center rounded-full bg-accent-soft text-accent"
-      aria-hidden="true"
-    >
-      <CalendarPlus class="size-5" />
-    </span>
+  <Card as="section" class="flex flex-col items-center gap-3 px-6 py-12 text-center">
+    <IconTile size="lg">
+      <CalendarPlus />
+    </IconTile>
     <h2 class="font-semibold">{$content.noLinkTitle}</h2>
     <p class="max-w-sm text-sm text-muted">{$content.noLinkText}</p>
     <form method="POST" action="?/token" use:enhance>
       <Button type="submit" variant="primary">{$content.createLink}</Button>
     </form>
-  </section>
+  </Card>
 {:else}
-  <section class="flex flex-col gap-4 card p-4 sm:p-5">
+  <Card as="section" padding="md" class="flex flex-col gap-4">
     <div class="flex flex-col gap-1">
       <label for="feed-url" class="font-semibold">{$content.yourLink}</label>
       <p class="text-sm text-muted">{$content.keepSecret}</p>
@@ -66,25 +65,25 @@
     <Button href={webcalUrl(feedUrl)} class="self-start" external>
       {$content.openInApp}
     </Button>
-  </section>
+  </Card>
 
   <div class="grid gap-4 sm:grid-cols-2">
-    <section class="flex flex-col gap-2 card p-4 sm:p-5">
+    <Card as="section" padding="md" class="flex flex-col gap-2">
       <h2 class="font-semibold">{$content.apple}</h2>
       <ol class="list-decimal pl-5 text-sm text-muted">
         <li>{$content.appleSteps.open}</li>
         <li>{$content.appleSteps.confirm}</li>
         <li>{$content.appleSteps.refresh}</li>
       </ol>
-    </section>
-    <section class="flex flex-col gap-2 card p-4 sm:p-5">
+    </Card>
+    <Card as="section" padding="md" class="flex flex-col gap-2">
       <h2 class="font-semibold">{$content.google}</h2>
       <ol class="list-decimal pl-5 text-sm text-muted">
         <li>{$content.googleSteps.copy}</li>
         <li>{$content.googleSteps.add}</li>
         <li>{$content.googleSteps.paste}</li>
       </ol>
-    </section>
+    </Card>
   </div>
 
   <section

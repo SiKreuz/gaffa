@@ -1,5 +1,8 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
+  import Card from "@gigorga/ui/Card.svelte";
+  import Link from "@gigorga/ui/Link.svelte";
+  import PageTitle from "@gigorga/ui/PageTitle.svelte";
   import { ArrowLeft } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -18,14 +21,16 @@
 
 <div class="mx-auto flex max-w-3xl flex-col gap-6">
   <div>
-    <a
+    <Link
       href={resolve("/venues/[id]", { id: data.venue.id })}
-      class="mb-3 inline-flex items-center gap-1 text-sm text-muted hover:text-text"
-      ><ArrowLeft class="size-4" /> {data.venue.name}</a
+      variant="quiet"
+      muted
+      class="mb-3 inline-flex items-center gap-1 text-sm"
+      ><ArrowLeft class="size-4" /> {data.venue.name}</Link
     >
-    <h1 class="text-2xl font-semibold tracking-tight">{data.contact.name}</h1>
+    <PageTitle>{data.contact.name}</PageTitle>
   </div>
-  <div class="card p-5 sm:p-6">
+  <Card padding="lg">
     <SectionForm action="?/update">
       <ContactFields contact={data.contact} errors={form?.errors} />
       {#snippet extra()}
@@ -38,5 +43,5 @@
         </div>
       {/snippet}
     </SectionForm>
-  </div>
+  </Card>
 </div>

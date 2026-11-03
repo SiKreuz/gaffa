@@ -4,6 +4,7 @@
   import Button from "@gigorga/ui/Button.svelte";
   import Field from "@gigorga/ui/Field.svelte";
   import Input from "@gigorga/ui/Input.svelte";
+  import PageTitle from "@gigorga/ui/PageTitle.svelte";
   import Select from "@gigorga/ui/Select.svelte";
   import {
     Car as CarIcon,
@@ -82,7 +83,7 @@
 {/snippet}
 
 <div class="mx-auto flex max-w-3xl flex-col gap-6">
-  <h1 class="text-2xl font-semibold tracking-tight">{$content.title}</h1>
+  <PageTitle>{$content.title}</PageTitle>
 
   <SectionCard
     id="band"

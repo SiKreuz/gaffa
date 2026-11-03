@@ -1,5 +1,7 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
+  import Link from "@gigorga/ui/Link.svelte";
+  import PageTitle from "@gigorga/ui/PageTitle.svelte";
   import { ChevronLeft } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -15,15 +17,17 @@
 </svelte:head>
 
 <div class="mx-auto flex max-w-2xl flex-col gap-6">
-  <a
+  <Link
     href="{resolve('/')}?view=calendar"
-    class="flex items-center gap-1 self-start text-sm text-muted hover:text-text"
+    variant="quiet"
+    muted
+    class="flex items-center gap-1 self-start text-sm"
   >
     <ChevronLeft class="size-4" aria-hidden="true" />
     {$content.back}
-  </a>
+  </Link>
   <div class="flex flex-col gap-1">
-    <h1 class="text-3xl font-bold tracking-tight">{$content.title}</h1>
+    <PageTitle>{$content.title}</PageTitle>
     <p class="text-muted">{$content.intro}</p>
   </div>
   <CalendarSubscription feedUrl={data.feedUrl} />

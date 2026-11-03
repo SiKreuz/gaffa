@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Card from "@gigorga/ui/Card.svelte";
   import Field from "@gigorga/ui/Field.svelte";
   import Input from "@gigorga/ui/Input.svelte";
   import Select from "@gigorga/ui/Select.svelte";
@@ -27,7 +28,7 @@
   const content = useIntlayer("BasicsForm");
 </script>
 
-<div id="basics" class="card p-5 sm:p-6">
+<Card id="basics" padding="lg">
   <SectionForm action="?/basics" onsaved={onclose} oncancel={onclose}>
     <div class="grid gap-4 sm:grid-cols-2">
       <div class="sm:col-span-2">
@@ -76,4 +77,4 @@
       </div>
     {/snippet}
   </SectionForm>
-</div>
+</Card>

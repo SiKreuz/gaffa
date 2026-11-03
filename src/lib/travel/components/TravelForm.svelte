@@ -1,5 +1,6 @@
 <script lang="ts">
   import Button from "@gigorga/ui/Button.svelte";
+  import FactList from "@gigorga/ui/FactList.svelte";
   import Field from "@gigorga/ui/Field.svelte";
   import Input from "@gigorga/ui/Input.svelte";
   import { untrack } from "svelte";
@@ -87,7 +88,7 @@
         {$content.override}
       </Button>
     </div>
-    <dl class="grid gap-x-6 gap-y-3 sm:grid-cols-3">
+    <FactList>
       <TravelDefaultsFacts
         cars={tourTravel.cars}
         {people}
@@ -95,7 +96,7 @@
         customPrice={tourTravel.petrolPrice !== null || tourTravel.dieselPrice !== null}
         muted
       />
-    </dl>
+    </FactList>
   </div>
 {:else}
   {#if leg}

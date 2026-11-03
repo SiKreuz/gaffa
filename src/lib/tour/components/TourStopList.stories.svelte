@@ -1,0 +1,44 @@
+<script module lang="ts">
+  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { getIntlayer } from "intlayer";
+  import { expect } from "storybook/test";
+
+  import { buildTourStop } from "#lib/testing/tourFixtures.js";
+
+  import TourStopList from "./TourStopList.svelte";
+
+  const first = buildTourStop({ distanceKm: 120 });
+  const last = buildTourStop({ ownTravel: true, returnKm: 80 });
+  const legs = [
+    { stop: first, from: null, returnsHome: false, cost: 42 },
+    { stop: last, from: first, returnsHome: true, cost: null },
+  ];
+
+  const de = getIntlayer("TourStopList", "de");
+  const en = getIntlayer("TourStopList", "en");
+
+  const { Story } = defineMeta({
+    title: "Tour/TourStopList",
+    component: TourStopList,
+    args: { legs },
+  });
+</script>
+
+<Story
+  name="Stops"
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("link", { name: first.title })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: last.title })).toBeVisible();
+    await expect(canvas.getByText(de.ownTravel)).toBeVisible();
+    await expect(canvas.getByText(de.distanceMissing, { exact: false })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="English"
+  globals={{ locale: "en" }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(en.ownTravel)).toBeVisible();
+    await expect(canvas.getByText(en.distanceMissing, { exact: false })).toBeVisible();
+  }}
+/>

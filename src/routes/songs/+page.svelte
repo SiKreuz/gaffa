@@ -3,6 +3,7 @@
   import Button from "@gigorga/ui/Button.svelte";
   import Field from "@gigorga/ui/Field.svelte";
   import Input from "@gigorga/ui/Input.svelte";
+  import PageTitle from "@gigorga/ui/PageTitle.svelte";
   import { Music, Plus, Trash2 } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -48,7 +49,7 @@
 {/snippet}
 
 <div class="mx-auto flex max-w-3xl flex-col gap-6">
-  <h1 class="text-2xl font-semibold tracking-tight">{$content.songs}</h1>
+  <PageTitle>{$content.songs}</PageTitle>
 
   <SectionCard
     id="songs"

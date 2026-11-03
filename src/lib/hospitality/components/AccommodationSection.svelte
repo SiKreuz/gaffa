@@ -1,14 +1,15 @@
 <script lang="ts">
   import Checkbox from "@gigorga/ui/Checkbox.svelte";
+  import Fact from "@gigorga/ui/Fact.svelte";
+  import FactList from "@gigorga/ui/FactList.svelte";
   import Field from "@gigorga/ui/Field.svelte";
   import Input from "@gigorga/ui/Input.svelte";
+  import Link from "@gigorga/ui/Link.svelte";
   import Select from "@gigorga/ui/Select.svelte";
   import Textarea from "@gigorga/ui/Textarea.svelte";
   import { BedDouble, ExternalLink, MapPin } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
-  import Fact from "#lib/components/Fact.svelte";
-  import OutboundLink from "#lib/components/OutboundLink.svelte";
   import Section from "#lib/components/Section.svelte";
   import { accommodationTypes } from "#lib/enums.js";
   import { useFormat } from "#lib/i18n/context.js";
@@ -41,7 +42,7 @@
   bind:editing
 >
   {#snippet summary()}
-    <dl class="grid gap-x-6 gap-y-3 sm:grid-cols-3">
+    <FactList>
       <Fact label={$content.type}
         >{accommodation.accommodationType === null
           ? $content.notSet
@@ -53,9 +54,9 @@
       {#if accommodation.beds !== null}<Fact label={$content.beds}>{accommodation.beds}</Fact>{/if}
       {#if accommodation.accommodationAddress}
         <Fact label={$content.address} wide>
-          <OutboundLink href={mapsUrl} class="inline-flex items-center gap-1 hover:text-accent">
+          <Link href={mapsUrl} external variant="quiet" class="inline-flex items-center gap-1">
             <MapPin class="size-3.5" />{accommodation.accommodationAddress}
-          </OutboundLink>
+          </Link>
         </Fact>
       {/if}
       {#if accommodation.checkIn}<Fact label={$content.checkIn}>{accommodation.checkIn}</Fact>{/if}
@@ -69,18 +70,20 @@
       </Fact>
       {#if accommodation.accommodationLink}
         <Fact label={$content.link}>
-          <OutboundLink
+          <Link
             href={accommodation.accommodationLink}
-            class="inline-flex items-center gap-1 text-accent hover:underline"
+            external
+            variant="accent"
+            class="inline-flex items-center gap-1"
           >
             {$content.open}<ExternalLink class="size-3" />
-          </OutboundLink>
+          </Link>
         </Fact>
       {/if}
       {#if accommodation.accommodationNotes}<Fact label={$content.notes} wide
           >{accommodation.accommodationNotes}</Fact
         >{/if}
-    </dl>
+    </FactList>
   {/snippet}
   {#snippet form()}
     <div class="grid gap-4 sm:grid-cols-2">

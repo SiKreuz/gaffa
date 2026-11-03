@@ -1,6 +1,7 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
+  import Badge from "@gigorga/ui/Badge.svelte";
   import {
     AudioLines,
     Building2,
@@ -70,9 +71,7 @@
           <Icon class="size-4.5" aria-hidden="true" />
           {$content[item.label]}
           {#if item.gigs && overdue > 0}
-            <span
-              class="ml-auto min-w-5 rounded-full bg-danger px-1.5 text-center text-xs font-semibold text-surface tabular-nums"
-              aria-hidden="true">{overdue}</span
+            <Badge variant="solid" tone="danger" class="ml-auto" aria-hidden="true">{overdue}</Badge
             >
             <span class="sr-only">, {overdue} {$content.overdue}</span>
           {/if}

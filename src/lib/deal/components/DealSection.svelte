@@ -1,9 +1,10 @@
 <script lang="ts">
+  import Fact from "@gigorga/ui/Fact.svelte";
+  import FactList from "@gigorga/ui/FactList.svelte";
+  import Link from "@gigorga/ui/Link.svelte";
   import { Banknote, ExternalLink } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
-  import Fact from "#lib/components/Fact.svelte";
-  import OutboundLink from "#lib/components/OutboundLink.svelte";
   import Section from "#lib/components/Section.svelte";
   import { useFormat } from "#lib/i18n/context.js";
 
@@ -108,7 +109,7 @@
           </div>
         {/if}
       </div>
-      <dl class="grid gap-x-6 gap-y-3 sm:grid-cols-3">
+      <FactList>
         {#if tickets.length > 0}
           <Fact label={$content.tickets}>{tickets.join(" · ")}</Fact>
         {/if}
@@ -124,18 +125,20 @@
           <Fact label={$content.presaleLinks} wide>
             <span class="flex flex-wrap gap-x-4">
               {#each deal.presaleLinks as link (link.id)}
-                <OutboundLink
+                <Link
                   href={link.url}
-                  class="inline-flex items-center gap-1 text-accent hover:underline"
+                  external
+                  variant="accent"
+                  class="inline-flex items-center gap-1"
                 >
                   {link.label || new URL(link.url).hostname}<ExternalLink class="size-3" />
-                </OutboundLink>
+                </Link>
               {/each}
             </span>
           </Fact>
         {/if}
         {#if deal.dealNotes}<Fact label={$content.notes} wide>{deal.dealNotes}</Fact>{/if}
-      </dl>
+      </FactList>
       {#if result.breakEven !== null}
         <p class="rounded-lg bg-accent-soft px-3 py-2 text-xs">
           {$content.breakEven.from}

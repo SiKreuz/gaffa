@@ -1,5 +1,8 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
+  import Card from "@gigorga/ui/Card.svelte";
+  import Link from "@gigorga/ui/Link.svelte";
+  import PageTitle from "@gigorga/ui/PageTitle.svelte";
   import { ArrowLeft } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -23,14 +26,16 @@
 
 <div class="mx-auto flex max-w-3xl flex-col gap-6">
   <div>
-    <a
+    <Link
       href={resolve("/venues")}
-      class="mb-3 inline-flex items-center gap-1 text-sm text-muted hover:text-text"
-      ><ArrowLeft class="size-4" /> {$content.allVenues}</a
+      variant="quiet"
+      muted
+      class="mb-3 inline-flex items-center gap-1 text-sm"
+      ><ArrowLeft class="size-4" /> {$content.allVenues}</Link
     >
-    <h1 class="text-2xl font-semibold tracking-tight">{data.venue.name}</h1>
+    <PageTitle>{data.venue.name}</PageTitle>
   </div>
-  <div class="card p-5 sm:p-6">
+  <Card padding="lg">
     <SectionForm action="?/update">
       <VenueFields venue={data.venue} errors={sectionErrors(form, "venue")} />
       {#snippet extra()}
@@ -43,7 +48,7 @@
         </div>
       {/snippet}
     </SectionForm>
-  </div>
+  </Card>
   <VenueContactsCard
     venueId={data.venue.id}
     contacts={data.venue.contacts}
@@ -53,7 +58,7 @@
   {#if data.venue.gigs.length > 0}
     <section>
       <h2 class="mb-2 px-1 text-sm font-semibold text-muted">{$content.gigsHere}</h2>
-      <div class="divide-y divide-border overflow-hidden card">
+      <Card divided>
         {#each data.venue.gigs as gig (gig.id)}
           <a
             href={resolve("/gigs/[id]", { id: gig.id })}
@@ -64,7 +69,7 @@
             <StatusChip status={gig.status} />
           </a>
         {/each}
-      </div>
+      </Card>
     </section>
   {/if}
 </div>

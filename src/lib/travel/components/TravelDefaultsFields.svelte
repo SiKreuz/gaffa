@@ -3,6 +3,7 @@
   import Field from "@gigorga/ui/Field.svelte";
   import Input from "@gigorga/ui/Input.svelte";
   import Label from "@gigorga/ui/Label.svelte";
+  import Link from "@gigorga/ui/Link.svelte";
   import { Check } from "@lucide/svelte";
   import { untrack } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
@@ -86,9 +87,7 @@
   {:else}
     <p class="text-sm text-muted">
       {$content.noCars}
-      <a href={resolve("/settings")} class="text-accent underline underline-offset-2"
-        >{$content.addInSettings}</a
-      >.
+      <Link href={resolve("/settings")}>{$content.addInSettings}</Link>.
     </p>
   {/if}
 </div>

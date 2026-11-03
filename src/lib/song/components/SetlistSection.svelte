@@ -1,6 +1,7 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import Button from "@gigorga/ui/Button.svelte";
+  import Link from "@gigorga/ui/Link.svelte";
   import Message from "@gigorga/ui/Message.svelte";
   import Select from "@gigorga/ui/Select.svelte";
   import { ListMusic, Printer } from "@lucide/svelte";
@@ -77,9 +78,7 @@
     {#if songs.length === 0}
       <p class="text-sm text-muted">
         {$content.noSongs}
-        <a href={resolve("/songs")} class="text-accent underline underline-offset-2"
-          >{$content.createSongs}</a
-        >
+        <Link href={resolve("/songs")}>{$content.createSongs}</Link>
       </p>
     {:else}
       <ListEditor

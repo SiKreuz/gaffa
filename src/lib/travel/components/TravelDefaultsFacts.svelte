@@ -1,7 +1,7 @@
 <script lang="ts">
+  import Fact from "@gigorga/ui/Fact.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
-  import Fact from "#lib/components/Fact.svelte";
   import { useFormat } from "#lib/i18n/context.js";
 
   import type { Car } from "../car.types";

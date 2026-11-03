@@ -2,6 +2,8 @@
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import Button from "@gigorga/ui/Button.svelte";
+  import Card from "@gigorga/ui/Card.svelte";
+  import PageTitle from "@gigorga/ui/PageTitle.svelte";
   import { Plus, Route } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -70,7 +72,7 @@
 <div class="flex flex-col gap-6">
   <div class="flex items-center justify-between gap-4">
     <div class="flex flex-col gap-0.5">
-      <h1 class="text-3xl font-bold tracking-tight">{$content.heading}</h1>
+      <PageTitle>{$content.heading}</PageTitle>
       <p class="text-sm text-muted">
         {$content.upcomingCount({ count: upcomingCount })} · {$content.playedCount({
           count: counts.played,
@@ -100,7 +102,7 @@
   {/if}
 
   {#if data.gigs.length === 0}
-    <div class="card">
+    <Card>
       <EmptyState
         title={$content.emptyTitle}
         description={data.view === "calendar" ? $content.emptyCalendar : $content.emptyList}
@@ -109,7 +111,7 @@
           <Button href={resolve("/gigs/new")} variant="primary"><Plus /> {$content.newGig}</Button>
         {/if}
       </EmptyState>
-    </div>
+    </Card>
   {:else if data.view === "list"}
     <section aria-labelledby="upcoming" class="flex flex-col">
       <h2 id="upcoming" class="sr-only">{$content.upcoming}</h2>

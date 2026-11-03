@@ -1,5 +1,8 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
+  import Breadcrumbs from "@gigorga/ui/Breadcrumbs.svelte";
+  import Card from "@gigorga/ui/Card.svelte";
+  import PageTitle from "@gigorga/ui/PageTitle.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import ChecklistTemplateEditor from "#lib/checklist/components/ChecklistTemplateEditor.svelte";
@@ -15,20 +18,18 @@
 </svelte:head>
 
 <div class="mx-auto flex max-w-4xl flex-col gap-6">
-  <nav aria-label={$content.breadcrumbs} class="text-sm text-muted">
-    <ol class="flex items-center gap-2">
-      <li><a href={resolve("/settings")} class="hover:text-text">{$content.settings}</a></li>
-      <li aria-hidden="true">/</li>
-      <li aria-current="page" class="font-medium text-text">{$content.checklist}</li>
-    </ol>
-  </nav>
+  <Breadcrumbs
+    label={$content.breadcrumbs}
+    items={[{ label: $content.settings, href: resolve("/settings") }]}
+    current={$content.checklist}
+  />
 
   <header class="flex flex-col gap-1">
-    <h1 class="text-2xl font-semibold tracking-tight">{$content.title}</h1>
+    <PageTitle>{$content.title}</PageTitle>
     <p class="text-sm text-muted">{$content.intro}</p>
   </header>
 
-  <section class="card p-5 sm:p-6" aria-label={$content.templateTasks}>
+  <Card as="section" padding="lg" aria-label={$content.templateTasks}>
     <ChecklistTemplateEditor items={data.template} errors={sectionErrors(form, "checklist")} />
-  </section>
+  </Card>
 </div>

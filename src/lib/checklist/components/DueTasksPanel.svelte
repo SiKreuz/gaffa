@@ -1,5 +1,8 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
+  import Badge from "@gigorga/ui/Badge.svelte";
+  import Card from "@gigorga/ui/Card.svelte";
+  import Link from "@gigorga/ui/Link.svelte";
   import { untrack } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -18,18 +21,16 @@
   let collapsed = $state(false);
 </script>
 
-<section aria-labelledby="due-tasks" class="flex flex-col gap-4 card p-5 sm:p-6">
+<Card as="section" aria-labelledby="due-tasks" padding="lg" class="flex flex-col gap-4">
   <div class="flex flex-wrap items-center gap-2">
     <h2 id="due-tasks" class="flex-1 text-lg font-semibold tracking-tight">{$content.title}</h2>
     {#if due.overdue > 0}
-      <span class="chip bg-danger-soft font-semibold text-danger"
-        >{$content.overdue({ count: due.overdue })}</span
-      >
+      <Badge tone="danger" class="font-semibold">{$content.overdue({ count: due.overdue })}</Badge>
     {/if}
     {#if due.soon > 0}
-      <span class="chip bg-warning-soft font-semibold text-warning">
+      <Badge tone="warning" class="font-semibold">
         {$content.soon({ count: due.soon })}
-      </span>
+      </Badge>
     {/if}
     <CollapseToggle title={$content.title.value} controls="due-tasks-body" bind:collapsed />
   </div>
@@ -38,7 +39,7 @@
       {@render body()}
     {/if}
   </div>
-</section>
+</Card>
 
 {#snippet body()}
   {#if groups.length === 0}
@@ -48,10 +49,10 @@
       {#each groups as group (group.gigId)}
         {@const href = resolve("/gigs/[id]", { id: group.gigId })}
         <div class="flex flex-col">
-          <a {href} class="flex items-baseline justify-between gap-2 hover:text-accent">
+          <Link {href} variant="quiet" class="flex items-baseline justify-between gap-2">
             <span class="truncate text-sm font-semibold">{group.title}</span>
             <span class="shrink-0 text-xs text-muted">{format.date(group.date)}</span>
-          </a>
+          </Link>
           {#each group.items as item (item.id)}
             <ChecklistRow
               {item}

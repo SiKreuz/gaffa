@@ -1,12 +1,13 @@
 <script lang="ts">
+  import Badge from "@gigorga/ui/Badge.svelte";
   import Checkbox from "@gigorga/ui/Checkbox.svelte";
   import Input from "@gigorga/ui/Input.svelte";
+  import Link from "@gigorga/ui/Link.svelte";
   import Message from "@gigorga/ui/Message.svelte";
   import { ExternalLink, Mic } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import ListEditor from "#lib/components/ListEditor.svelte";
-  import OutboundLink from "#lib/components/OutboundLink.svelte";
   import Section from "#lib/components/Section.svelte";
 
   import type { SupportActInput } from "../gig.schema";
@@ -37,15 +38,11 @@
           <span class="w-12 text-muted tabular-nums">{act.stageTime || "–"}</span>
           <span class="font-medium">{act.name}</span>
           {#if act.link}
-            <OutboundLink
-              href={act.link}
-              class="text-muted hover:text-accent"
-              aria-label={$content.link.value}
-            >
+            <Link href={act.link} external variant="quiet" muted aria-label={$content.link}>
               <ExternalLink class="size-3.5" />
-            </OutboundLink>
+            </Link>
           {/if}
-          {#if act.sharesBackline}<span class="chip">{$content.sharesBackline}</span>{/if}
+          {#if act.sharesBackline}<Badge>{$content.sharesBackline}</Badge>{/if}
           {#if act.contact}<span class="text-muted">{act.contact}</span>{/if}
         </li>
       {/each}

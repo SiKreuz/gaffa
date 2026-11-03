@@ -2,6 +2,7 @@
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import Button from "@gigorga/ui/Button.svelte";
+  import Card from "@gigorga/ui/Card.svelte";
   import IconButton from "@gigorga/ui/IconButton.svelte";
   import { ChevronLeft, ChevronRight, Rss } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
@@ -38,7 +39,7 @@
   }
 </script>
 
-<section aria-labelledby="calendar-month" class="flex flex-col gap-3 card p-3 sm:p-4">
+<Card as="section" aria-labelledby="calendar-month" padding="sm" class="flex flex-col gap-3">
   <div class="flex items-center gap-1">
     <h2 id="calendar-month" class="mr-auto text-lg font-semibold">{format.month(`${month}-01`)}</h2>
     <Button href={monthQuery(null)} size="md">{$content.today}</Button>
@@ -190,4 +191,4 @@
     <Rss />
     {$content.subscribeOwn}
   </Button>
-</section>
+</Card>

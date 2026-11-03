@@ -4,7 +4,7 @@
 
   import Fact from "./Fact.svelte";
 
-  const { Story } = defineMeta({ title: "Components/Fact" });
+  const { Story } = defineMeta({ title: "UI/Fact" });
 </script>
 
 <Story

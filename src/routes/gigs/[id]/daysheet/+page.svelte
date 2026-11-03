@@ -1,11 +1,12 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import Button from "@gigorga/ui/Button.svelte";
+  import Fact from "@gigorga/ui/Fact.svelte";
+  import Link from "@gigorga/ui/Link.svelte";
+  import PageTitle from "@gigorga/ui/PageTitle.svelte";
   import { ArrowLeft, AudioLines, Lock, Mail, MapPin, Phone, Printer } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
-  import Fact from "#lib/components/Fact.svelte";
-  import OutboundLink from "#lib/components/OutboundLink.svelte";
   import { roleLabel } from "#lib/contact/contact.js";
   import {
     hasAccommodation,
@@ -70,13 +71,15 @@
   class="mx-auto flex max-w-2xl flex-col gap-6 print:max-w-none print:gap-5 print:box-decoration-clone print:px-[16mm] print:py-[14mm]"
 >
   <div class="flex items-center justify-between gap-3 print:hidden">
-    <a
+    <Link
       href={resolve("/gigs/[id]", { id: gig.id })}
-      class="inline-flex items-center gap-1 text-sm text-muted hover:text-text"
+      variant="quiet"
+      muted
+      class="inline-flex items-center gap-1 text-sm"
     >
       <ArrowLeft class="size-4" />
       {$content.backToGig}
-    </a>
+    </Link>
     <Button size="md" onclick={() => window.print()}>
       <Printer />
       {$content.print}
@@ -93,7 +96,7 @@
         <AudioLines class="size-3.5" /> myband
         <span class="font-medium text-muted">· {$content.daysheet}</span>
       </div>
-      <h1 class="mt-1.5 text-2xl font-bold tracking-tight">{gig.basics.title}</h1>
+      <PageTitle class="mt-1.5">{gig.basics.title}</PageTitle>
       <p class="mt-0.5 text-sm text-muted">
         {format.longDate(gig.basics.date)}
         {#if venue}· {venue.name}{venue.city ? `, ${venue.city}` : ""}{/if}
@@ -143,12 +146,15 @@
               <div>
                 <div class="font-medium">{venue.name}</div>
                 {#if venueAddress}
-                  <OutboundLink
+                  <Link
+                    external
                     href={mapsUrl([venue.name, venueAddress].join(", "))}
-                    class="flex items-center gap-1 text-muted hover:text-accent"
+                    variant="quiet"
+                    muted
+                    class="flex items-center gap-1"
                   >
                     <MapPin class="size-3.5" />{venueAddress}
-                  </OutboundLink>
+                  </Link>
                 {/if}
                 {#if venue.loadIn}
                   <p class="mt-1 whitespace-pre-line">
@@ -166,17 +172,19 @@
                   >{/if}
                 <div class="flex flex-wrap gap-x-4 text-muted">
                   {#if link.contact.phone}
-                    <a
+                    <Link
                       href="tel:{link.contact.phone}"
-                      class="flex items-center gap-1 hover:text-accent"
-                      ><Phone class="size-3.5" />{link.contact.phone}</a
+                      variant="quiet"
+                      class="flex items-center gap-1"
+                      ><Phone class="size-3.5" />{link.contact.phone}</Link
                     >
                   {/if}
                   {#if link.contact.email}
-                    <a
+                    <Link
                       href="mailto:{link.contact.email}"
-                      class="flex items-center gap-1 hover:text-accent"
-                      ><Mail class="size-3.5" />{link.contact.email}</a
+                      variant="quiet"
+                      class="flex items-center gap-1"
+                      ><Mail class="size-3.5" />{link.contact.email}</Link
                     >
                   {/if}
                 </div>
@@ -222,12 +230,14 @@
             >
             {#if accommodation.accommodationAddress}
               <Fact label={$content.address}>
-                <OutboundLink
+                <Link
+                  external
                   href={mapsUrl(accommodation.accommodationAddress)}
-                  class="inline-flex items-center gap-1 hover:text-accent"
+                  variant="quiet"
+                  class="inline-flex items-center gap-1"
                 >
                   <MapPin class="size-3.5" />{accommodation.accommodationAddress}
-                </OutboundLink>
+                </Link>
               </Fact>
             {/if}
             {#if accommodation.checkIn}<Fact label={$content.checkIn}>{accommodation.checkIn}</Fact

@@ -1,13 +1,13 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
-  import Button from "@gigorga/ui/Button.svelte";
+  import Fact from "@gigorga/ui/Fact.svelte";
+  import FactList from "@gigorga/ui/FactList.svelte";
   import IconButton from "@gigorga/ui/IconButton.svelte";
+  import Link from "@gigorga/ui/Link.svelte";
   import Message from "@gigorga/ui/Message.svelte";
-  import { Car as CarIcon, ExternalLink, Route } from "@lucide/svelte";
+  import { Car as CarIcon, ExternalLink } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
-  import Fact from "#lib/components/Fact.svelte";
   import Section from "#lib/components/Section.svelte";
   import { useFormat } from "#lib/i18n/context.js";
   import type { Settings } from "#lib/settings/settings.types.js";
@@ -18,6 +18,7 @@
   import type { Car } from "../car.types";
   import type { FuelPrices } from "../travel";
   import type { GigTravel } from "../travel.types";
+  import RouteButton from "./RouteButton.svelte";
   import TravelDefaultsFacts from "./TravelDefaultsFacts.svelte";
   import TravelForm from "./TravelForm.svelte";
 
@@ -47,8 +48,6 @@
 
   const content = useIntlayer("TravelSection");
   const format = useFormat();
-
-  let routing = $state(false);
 
   const destination = $derived(
     venue ? [venue.name, venue.address, venue.city].filter(Boolean).join(", ") : "",
@@ -91,22 +90,7 @@
             <div class="text-sm text-muted">{$content.noRoute}</div>
           {/if}
         </div>
-        <form
-          method="POST"
-          action="?/route"
-          use:enhance={() => {
-            routing = true;
-            return async ({ update }) => {
-              await update();
-              routing = false;
-            };
-          }}
-        >
-          <Button type="submit" size="md" loading={routing} disabled={!venue || !allowed("edit")}>
-            <Route />
-            {$content.calculateRoute}
-          </Button>
-        </form>
+        <RouteButton label={$content.calculateRoute.value} disabled={!venue || !allowed("edit")} />
         {#if venue && origin}
           <IconButton
             href={mapsUrl}
@@ -122,22 +106,17 @@
       {#if !settings.homeAddress}
         <p class="text-xs text-muted">
           {$content.noHomeAddress}
-          <a href={resolve("/settings")} class="text-accent underline underline-offset-2"
-            >{$content.enterInSettings}</a
-          >.
+          <Link href={resolve("/settings")}>{$content.enterInSettings}</Link>.
         </p>
       {/if}
       {#if leg && inherited}
         <p class="text-xs text-muted">
           {$content.inheritedBefore}
-          <a
-            href={resolve("/tours/[id]", { id: leg.tour.id })}
-            class="text-accent underline underline-offset-2">{leg.tour.name}</a
-          >
+          <Link href={resolve("/tours/[id]", { id: leg.tour.id })}>{leg.tour.name}</Link>
           {$content.inheritedAfter}
         </p>
       {/if}
-      <dl class="grid gap-x-6 gap-y-3 sm:grid-cols-4">
+      <FactList columns={4}>
         <TravelDefaultsFacts cars={travel.cars} {people} {prices} {customPrice} muted={inherited} />
         <Fact label={$content.travelCost}>
           <span class="font-semibold">{format.money(cost)}</span>
@@ -145,7 +124,7 @@
               {$content.includingTolls({ tolls: format.money(travel.tolls) })}</span
             >{/if}
         </Fact>
-      </dl>
+      </FactList>
     </div>
   {/snippet}
   {#snippet form()}

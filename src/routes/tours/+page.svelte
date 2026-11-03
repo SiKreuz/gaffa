@@ -2,8 +2,11 @@
   import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
   import Button from "@gigorga/ui/Button.svelte";
+  import Card from "@gigorga/ui/Card.svelte";
   import Field from "@gigorga/ui/Field.svelte";
+  import IconTile from "@gigorga/ui/IconTile.svelte";
   import Input from "@gigorga/ui/Input.svelte";
+  import PageTitle from "@gigorga/ui/PageTitle.svelte";
   import { ChevronRight, Plus, Route } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -23,7 +26,7 @@
 
 <div class="flex flex-col gap-6">
   <div class="flex items-center justify-between gap-4">
-    <h1 class="text-2xl font-semibold tracking-tight">{$content.tours}</h1>
+    <PageTitle>{$content.tours}</PageTitle>
     {#if !creating && !form && allowed("edit")}
       <Button variant="primary" onclick={() => (creating = true)}
         ><Plus /> {$content.newTour}</Button
@@ -32,35 +35,34 @@
   </div>
 
   {#if creating || form}
-    <form method="POST" use:enhance class="flex flex-col gap-4 card p-5 sm:p-6">
-      <Field label={$content.tourName} error={form?.errors.name}>
-        <Input
-          name="name"
-          value={form?.values.name ?? ""}
-          placeholder={$content.namePlaceholder}
-          required
-        />
-      </Field>
-      <div class="flex justify-end gap-2">
-        <Button href={resolve("/tours")} onclick={() => (creating = false)}
-          >{$content.cancel}</Button
-        >
-        <Button type="submit" variant="primary">{$content.create}</Button>
-      </div>
-    </form>
+    <Card padding="lg">
+      <form method="POST" use:enhance class="flex flex-col gap-4">
+        <Field label={$content.tourName} error={form?.errors.name}>
+          <Input
+            name="name"
+            value={form?.values.name ?? ""}
+            placeholder={$content.namePlaceholder}
+            required
+          />
+        </Field>
+        <div class="flex justify-end gap-2">
+          <Button href={resolve("/tours")} onclick={() => (creating = false)}
+            >{$content.cancel}</Button
+          >
+          <Button type="submit" variant="primary">{$content.create}</Button>
+        </div>
+      </form>
+    </Card>
   {/if}
 
   {#if data.tours.length > 0}
-    <div class="divide-y divide-border overflow-hidden card">
+    <Card divided>
       {#each data.tours as tour (tour.id)}
         <a
           href={resolve("/tours/[id]", { id: tour.id })}
           class="flex items-center gap-4 px-5 py-3.5 hover:bg-surface-2"
         >
-          <span
-            class="flex size-9 items-center justify-center rounded-lg bg-accent-soft text-accent"
-            ><Route class="size-4" /></span
-          >
+          <IconTile size="md"><Route /></IconTile>
           <div class="min-w-0 flex-1">
             <div class="font-medium">{tour.name}</div>
             <div class="text-sm text-muted">
@@ -77,7 +79,7 @@
           <ChevronRight class="size-4 text-muted" />
         </a>
       {/each}
-    </div>
+    </Card>
   {:else if !creating}
     <p class="text-sm text-muted">
       {$content.noTours}
