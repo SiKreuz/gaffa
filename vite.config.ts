@@ -24,6 +24,7 @@ const generated = [
 ];
 
 export default defineConfig({
+  defaultPackage: ".",
   plugins: [intlayer(), tailwindcss(), sveltekit({ adapter: adapter() })],
   run: {
     tasks: {
@@ -215,7 +216,10 @@ export default defineConfig({
   },
   test: {
     projects: [
-      { extends: true, test: { name: "unit", include: ["src/**/*.test.ts"] } },
+      {
+        extends: true,
+        test: { name: "unit", include: ["src/**/*.test.ts", "packages/*/src/**/*.test.ts"] },
+      },
       {
         plugins: [storybookTest({ configDir: join(import.meta.dirname, ".storybook") })],
         test: {

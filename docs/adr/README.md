@@ -10,3 +10,4 @@ Each file here records one significant decision: its context, the options consid
 | [0004](0004-sqlite-with-queued-writes.md)     | SQLite via Prisma 8, with all writes queued through transaction() | accepted |
 | [0005](0005-oxlint-only.md)                   | Lint with Oxlint only, no ESLint                                  | accepted |
 | [0006](0006-stories-instead-of-e2e.md)        | Component tests as Storybook stories, no E2E tests                | accepted |
+| [0007](0007-ui-primitives-package.md)         | UI primitives in a workspace package                              | accepted |

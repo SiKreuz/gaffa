@@ -4,7 +4,7 @@ import { defineMain } from "@storybook/sveltekit/node";
 
 export default defineMain({
   framework: "@storybook/sveltekit",
-  stories: ["../src/**/*.stories.svelte"],
+  stories: ["../src/**/*.stories.svelte", "../packages/*/src/**/*.stories.svelte"],
   addons: [
     "@storybook/addon-svelte-csf",
     "@storybook/addon-vitest",

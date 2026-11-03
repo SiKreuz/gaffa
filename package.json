@@ -1,6 +1,9 @@
 {
   "name": "gigorga",
   "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
   "type": "module",
   "imports": {
     "#lib/*": "./src/lib/*"
@@ -17,6 +20,7 @@
   },
   "devDependencies": {
     "@faker-js/faker": "10.6.0",
+    "@gigorga/ui": "workspace:*",
     "@storybook/addon-a11y": "10.6.5",
     "@storybook/addon-svelte-csf": "5.1.6",
     "@storybook/addon-themes": "10.6.5",

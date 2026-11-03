@@ -1,6 +1,7 @@
 FROM --platform=$BUILDPLATFORM oven/bun:1.4.4@sha256:1d22548f177f4ff38e0c15baa3c2c46c6c2060ba2d1bc573bb4720b407548f1d AS build
 WORKDIR /app
-COPY package.json bun.lock ./
+COPY package.json bun.lock bunfig.toml ./
+COPY packages/ui/package.json ./packages/ui/
 RUN bun install --frozen-lockfile
 COPY . .
 RUN bunx vp run build
@@ -8,7 +9,8 @@ RUN bunx vp run build
 FROM --platform=$BUILDPLATFORM oven/bun:1.4.4@sha256:1d22548f177f4ff38e0c15baa3c2c46c6c2060ba2d1bc573bb4720b407548f1d AS deps
 ARG TARGETARCH
 WORKDIR /app
-COPY package.json bun.lock ./
+COPY package.json bun.lock bunfig.toml ./
+COPY packages/ui/package.json ./packages/ui/
 RUN bun install --frozen-lockfile --production --ignore-scripts --os=linux \
   --cpu=$([ "$TARGETARCH" = amd64 ] && echo x64 || echo "$TARGETARCH")
 RUN mkdir /data

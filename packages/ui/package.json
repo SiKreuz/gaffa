@@ -1,0 +1,19 @@
+{
+  "name": "@gigorga/ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    "./theme.css": "./src/theme.css",
+    "./*": {
+      "svelte": "./src/*",
+      "default": "./src/*"
+    }
+  },
+  "peerDependencies": {
+    "svelte": "5.57.3"
+  }
+}
