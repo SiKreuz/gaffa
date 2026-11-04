@@ -1,6 +1,8 @@
 <script module lang="ts">
+  import { faker } from "@faker-js/faker";
   import Input from "@gigorga/ui/Input.svelte";
   import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
   import { posted } from "#lib/testing/dom.js";
@@ -10,46 +12,51 @@
   type Row = { name: string };
 
   const { Story } = defineMeta({ title: "Components/ListEditor" });
+
+  const de = getIntlayer("ListEditor", "de");
+  const addLabel = faker.lorem.words(2);
+  const emptyText = faker.lorem.sentence();
+  const rowLabel = faker.lorem.word();
+  const typed = faker.lorem.word();
+  const [first, second, third] = faker.helpers
+    .uniqueArray(faker.lorem.word, 3)
+    .map((name) => ({ name }));
 </script>
 
 {#snippet template(args: { initial: Row[]; emptyText?: string })}
-  <ListEditor name="rows" blank={() => ({ name: "" })} addLabel="Zeile hinzufügen" {...args}>
+  <ListEditor name="rows" blank={() => ({ name: "" })} {addLabel} {...args}>
     {#snippet row(item: Row)}
-      <Input bind:value={item.name} aria-label="Name" />
+      <Input bind:value={item.name} aria-label={rowLabel} />
     {/snippet}
   </ListEditor>
 {/snippet}
 
 <Story
   name="Empty"
-  args={{ initial: [], emptyText: "Noch nichts eingetragen." }}
+  args={{ initial: [], emptyText }}
   {template}
   play={async ({ canvas, canvasElement, userEvent }) => {
-    await expect(canvas.getByText("Noch nichts eingetragen.")).toBeVisible();
+    await expect(canvas.getByText(emptyText)).toBeVisible();
     await expect(posted(canvasElement, "rows")).toEqual([]);
-    await userEvent.click(canvas.getByRole("button", { name: "Zeile hinzufügen" }));
-    await userEvent.type(canvas.getByRole("textbox", { name: "Name" }), "Soundcheck");
-    await expect(posted(canvasElement, "rows")).toEqual([{ name: "Soundcheck" }]);
+    await userEvent.click(canvas.getByRole("button", { name: addLabel }));
+    await userEvent.type(canvas.getByRole("textbox", { name: rowLabel }), typed);
+    await expect(posted(canvasElement, "rows")).toEqual([{ name: typed }]);
   }}
 />
 
 <Story
   name="Filled"
-  args={{ initial: [{ name: "Erste" }, { name: "Zweite" }, { name: "Dritte" }] }}
+  args={{ initial: [first, second, third] }}
   {template}
   play={async ({ canvas, canvasElement, userEvent }) => {
-    const [firstUp] = canvas.getAllByRole("button", { name: "Nach oben" });
+    const [firstUp] = canvas.getAllByRole("button", { name: de.moveUp });
     await expect(firstUp).toBeDisabled();
-    const [moveDown] = canvas.getAllByRole("button", { name: "Nach unten" });
+    const [moveDown] = canvas.getAllByRole("button", { name: de.moveDown });
     if (moveDown) await userEvent.click(moveDown);
-    await expect(posted(canvasElement, "rows")).toEqual([
-      { name: "Zweite" },
-      { name: "Erste" },
-      { name: "Dritte" },
-    ]);
-    const removes = canvas.getAllByRole("button", { name: "Entfernen" });
+    await expect(posted(canvasElement, "rows")).toEqual([second, first, third]);
+    const removes = canvas.getAllByRole("button", { name: de.remove });
     const last = removes.at(-1);
     if (last) await userEvent.click(last);
-    await expect(posted(canvasElement, "rows")).toEqual([{ name: "Zweite" }, { name: "Erste" }]);
+    await expect(posted(canvasElement, "rows")).toEqual([second, first]);
   }}
 />

@@ -8,7 +8,9 @@
   import Sidebar from "./Sidebar.svelte";
 
   const user = buildAuthUser("editor");
+  const de = getIntlayer("Sidebar", "de");
   const en = getIntlayer("Sidebar", "en");
+  const theme = getIntlayer("ThemeToggle", "de");
 
   const { Story } = defineMeta({
     title: "Components/Sidebar",
@@ -21,17 +23,17 @@
   name="Editor"
   parameters={atPath("/venues/3", "editor")}
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("link", { name: "Venues" })).toHaveAttribute(
+    await expect(canvas.getByRole("link", { name: de.venues })).toHaveAttribute(
       "aria-current",
       "page",
     );
-    await expect(canvas.getByRole("link", { name: "Gigs" })).not.toHaveAttribute("aria-current");
-    await expect(canvas.getByRole("link", { name: "Einstellungen" })).toBeVisible();
-    await expect(canvas.queryByRole("link", { name: "Benutzer" })).toBeNull();
+    await expect(canvas.getByRole("link", { name: de.gigs })).not.toHaveAttribute("aria-current");
+    await expect(canvas.getByRole("link", { name: de.settings })).toBeVisible();
+    await expect(canvas.queryByRole("link", { name: de.users })).toBeNull();
     await expect(canvas.getByText(user.name)).toBeVisible();
-    await expect(canvas.getByText("Bearbeiten")).toBeVisible();
-    await expect(canvas.getByRole("button", { name: "Abmelden" })).toBeVisible();
-    await expect(canvas.getByRole("group", { name: "Darstellung" })).toBeVisible();
+    await expect(canvas.getByText(de.role.editor)).toBeVisible();
+    await expect(canvas.getByRole("button", { name: de.signOut })).toBeVisible();
+    await expect(canvas.getByRole("group", { name: theme.label })).toBeVisible();
   }}
 />
 
@@ -39,11 +41,11 @@
   name="Admin"
   parameters={atPath("/gigs/1", "admin")}
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("link", { name: "Gigs" })).toHaveAttribute(
+    await expect(canvas.getByRole("link", { name: de.gigs })).toHaveAttribute(
       "aria-current",
       "page",
     );
-    await expect(canvas.getByRole("link", { name: "Benutzer" })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: de.users })).toBeVisible();
   }}
 />
 
@@ -52,7 +54,9 @@
   args={{ overdue: 3 }}
   parameters={atPath("/", "editor")}
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("link", { name: /^Gigs\s*, 3 überfällig$/u })).toBeVisible();
+    await expect(
+      canvas.getByRole("link", { name: new RegExp(`^${de.gigs}\\s*, 3 ${de.overdue}$`, "u") }),
+    ).toBeVisible();
   }}
 />
 

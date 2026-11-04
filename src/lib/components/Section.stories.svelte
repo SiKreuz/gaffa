@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { faker } from "@faker-js/faker";
   import Input from "@gigorga/ui/Input.svelte";
   import { Clock } from "@lucide/svelte";
   import { defineMeta } from "@storybook/addon-svelte-csf";
@@ -11,21 +12,32 @@
 
   const { Story } = defineMeta({ title: "Components/Section" });
 
+  const de = getIntlayer("Section", "de");
   const en = getIntlayer("Section", "en");
+  const sectionForm = getIntlayer("SectionForm", "de");
+  const toggle = {
+    de: getIntlayer("CollapseToggle", "de"),
+    en: getIntlayer("CollapseToggle", "en"),
+  };
+
+  const title = faker.lorem.word();
+  const metaText = faker.lorem.words(2);
+  const summaryText = faker.lorem.sentence();
+  const fieldLabel = faker.lorem.word();
 </script>
 
 {#snippet template(args: { action?: string; collapsible?: boolean })}
-  <Section id="timetable" title="Zeitplan" icon={Clock} {...args}>
+  <Section id="timetable" {title} icon={Clock} {...args}>
     {#snippet meta()}
-      <span>2 fest</span>
+      <span>{metaText}</span>
     {/snippet}
     {#snippet summary()}
-      <p>Get-in 16:00</p>
+      <p>{summaryText}</p>
     {/snippet}
     {#snippet form()}
       <label class="flex flex-col gap-1.5 text-sm">
-        Get-in
-        <Input name="getin" value="16:00" />
+        {fieldLabel}
+        <Input name="field" />
       </label>
     {/snippet}
   </Section>
@@ -36,10 +48,10 @@
   args={{ action: "?/timetable" }}
   {template}
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { name: "Zeitplan" })).toBeVisible();
-    await expect(canvas.getByText("Get-in 16:00")).toBeVisible();
-    await expect(canvas.getByText("2 fest")).toBeVisible();
-    await expect(canvas.queryByRole("textbox", { name: "Get-in" })).toBeNull();
+    await expect(canvas.getByRole("heading", { name: title })).toBeVisible();
+    await expect(canvas.getByText(summaryText)).toBeVisible();
+    await expect(canvas.getByText(metaText)).toBeVisible();
+    await expect(canvas.queryByRole("textbox", { name: fieldLabel })).toBeNull();
   }}
 />
 
@@ -48,10 +60,10 @@
   args={{ action: "?/timetable" }}
   {template}
   play={async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Zeitplan bearbeiten" }));
-    await expect(canvas.getByRole("textbox", { name: "Get-in" })).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Abbrechen" }));
-    await expect(canvas.getByText("Get-in 16:00")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: de.editTitle({ title }) }));
+    await expect(canvas.getByRole("textbox", { name: fieldLabel })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: sectionForm.cancel }));
+    await expect(canvas.getByText(summaryText)).toBeVisible();
   }}
 />
 
@@ -60,10 +72,10 @@
   args={{ action: "?/timetable" }}
   {template}
   play={async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Zeitplan bearbeiten" }));
-    await userEvent.click(canvas.getByRole("button", { name: "Speichern" }));
-    await expect(await canvas.findByText("Gespeichert")).toBeVisible();
-    await expect(canvas.getByText("Get-in 16:00")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: de.editTitle({ title }) }));
+    await userEvent.click(canvas.getByRole("button", { name: sectionForm.save }));
+    await expect(await canvas.findByText(de.saved)).toBeVisible();
+    await expect(canvas.getByText(summaryText)).toBeVisible();
   }}
 />
 
@@ -71,9 +83,9 @@
   name="WithoutAction"
   {template}
   play={async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Zeitplan bearbeiten" }));
-    await userEvent.click(canvas.getByRole("button", { name: "Fertig" }));
-    await expect(canvas.getByText("Get-in 16:00")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: de.editTitle({ title }) }));
+    await userEvent.click(canvas.getByRole("button", { name: de.done }));
+    await expect(canvas.getByText(summaryText)).toBeVisible();
   }}
 />
 
@@ -82,18 +94,18 @@
   args={{ action: "?/timetable", collapsible: true }}
   {template}
   play={async ({ canvas, userEvent }) => {
-    const collapse = canvas.getByRole("button", { name: "Zeitplan einklappen" });
+    const collapse = canvas.getByRole("button", { name: toggle.de.collapseTitle({ title }) });
     await expect(collapse).toHaveAttribute("aria-expanded", "true");
-    await expect(canvas.getByText("Get-in 16:00")).toBeVisible();
+    await expect(canvas.getByText(summaryText)).toBeVisible();
 
     await userEvent.click(collapse);
-    await expect(canvas.queryByText("Get-in 16:00")).toBeNull();
-    await expect(canvas.getByText("2 fest")).toBeVisible();
-    const expand = canvas.getByRole("button", { name: "Zeitplan ausklappen" });
+    await expect(canvas.queryByText(summaryText)).toBeNull();
+    await expect(canvas.getByText(metaText)).toBeVisible();
+    const expand = canvas.getByRole("button", { name: toggle.de.expandTitle({ title }) });
     await expect(expand).toHaveAttribute("aria-expanded", "false");
 
     await userEvent.click(expand);
-    await expect(canvas.getByText("Get-in 16:00")).toBeVisible();
+    await expect(canvas.getByText(summaryText)).toBeVisible();
   }}
 />
 
@@ -102,7 +114,9 @@
   args={{ action: "?/timetable" }}
   {template}
   play={async ({ canvas }) => {
-    await expect(canvas.queryByRole("button", { name: "Zeitplan einklappen" })).toBeNull();
+    await expect(
+      canvas.queryByRole("button", { name: toggle.de.collapseTitle({ title }) }),
+    ).toBeNull();
   }}
 />
 
@@ -112,7 +126,7 @@
   parameters={asRole("viewer")}
   {template}
   play={async ({ canvas }) => {
-    await expect(canvas.queryByRole("button", { name: "Zeitplan bearbeiten" })).toBeNull();
+    await expect(canvas.queryByRole("button", { name: de.editTitle({ title }) })).toBeNull();
   }}
 />
 
@@ -122,7 +136,7 @@
   args={{ action: "?/timetable" }}
   {template}
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("button", { name: "Edit Zeitplan" })).toHaveAttribute(
+    await expect(canvas.getByRole("button", { name: en.editTitle({ title }) })).toHaveAttribute(
       "title",
       en.edit,
     );
@@ -135,7 +149,9 @@
   args={{ action: "?/timetable", collapsible: true }}
   {template}
   play={async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Collapse Zeitplan" }));
-    await expect(canvas.getByRole("button", { name: "Expand Zeitplan" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: toggle.en.collapseTitle({ title }) }));
+    await expect(
+      canvas.getByRole("button", { name: toggle.en.expandTitle({ title }) }),
+    ).toBeVisible();
   }}
 />

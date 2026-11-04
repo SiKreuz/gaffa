@@ -1,6 +1,8 @@
 <script module lang="ts">
+  import { faker } from "@faker-js/faker";
   import Input from "@gigorga/ui/Input.svelte";
   import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { getIntlayer } from "intlayer";
   import { expect, fn } from "storybook/test";
 
   import { setActionResult } from "#lib/testing/forms.js";
@@ -9,12 +11,15 @@
   import SectionForm from "./SectionForm.svelte";
 
   const { Story } = defineMeta({ title: "Components/SectionForm" });
+
+  const de = getIntlayer("SectionForm", "de");
+  const fieldLabel = faker.lorem.word();
 </script>
 
 {#snippet template(args: { oncancel?: () => void })}
   <SectionForm action="?/save" {...args}>
     <label class="flex flex-col gap-1.5 text-sm">
-      Notizen
+      {fieldLabel}
       <Input name="notes" />
     </label>
   </SectionForm>
@@ -24,9 +29,9 @@
   name="Saved"
   {template}
   play={async ({ canvas, userEvent }) => {
-    await userEvent.type(canvas.getByRole("textbox", { name: "Notizen" }), "Parkplatz hinten");
-    await userEvent.click(canvas.getByRole("button", { name: "Speichern" }));
-    await expect(await canvas.findByText("Gespeichert")).toBeVisible();
+    await userEvent.type(canvas.getByRole("textbox", { name: fieldLabel }), faker.lorem.sentence());
+    await userEvent.click(canvas.getByRole("button", { name: de.save }));
+    await expect(await canvas.findByText(de.saved)).toBeVisible();
   }}
 />
 
@@ -37,8 +42,8 @@
     setActionResult({ type: "failure", status: 400 });
   }}
   play={async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Speichern" }));
-    await expect(await canvas.findByText("Bitte Eingaben prüfen")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: de.save }));
+    await expect(await canvas.findByText(de.checkInput)).toBeVisible();
   }}
 />
 
@@ -47,7 +52,7 @@
   args={{ oncancel: fn() }}
   {template}
   play={async ({ args, canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Abbrechen" }));
+    await userEvent.click(canvas.getByRole("button", { name: de.cancel }));
     await expect(args.oncancel).toHaveBeenCalledOnce();
   }}
 />
@@ -57,7 +62,7 @@
   parameters={asRole("viewer")}
   {template}
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("textbox", { name: "Notizen" })).toBeDisabled();
-    await expect(canvas.queryByRole("button", { name: "Speichern" })).toBeNull();
+    await expect(canvas.getByRole("textbox", { name: fieldLabel })).toBeDisabled();
+    await expect(canvas.queryByRole("button", { name: de.save })).toBeNull();
   }}
 />

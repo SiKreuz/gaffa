@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { faker } from "@faker-js/faker";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
@@ -11,12 +12,14 @@
   const filled = buildGigHospitality({
     catering: true,
     buyout: 62.5,
-    drinks: "5 Bons p. P.",
-    hospitalityNotes: "Eine Person vegan",
+    drinks: faker.lorem.words(3),
+    hospitalityNotes: faker.lorem.sentence(),
   });
 
   const de = getIntlayer("HospitalitySection", "de");
   const en = getIntlayer("HospitalitySection", "en");
+  const deSection = getIntlayer("Section", "de");
+  const { validation } = getIntlayer("messages", "de");
 
   const { Story } = defineMeta({
     title: "Hospitality/HospitalitySection",
@@ -30,7 +33,7 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByText(de.cateringOnSite)).toBeVisible();
     await expect(canvas.getByText(/^62,5\s€$/)).toBeVisible();
-    await expect(canvas.getByText("5 Bons p. P.")).toBeVisible();
+    await expect(canvas.getByText(filled.drinks)).toBeVisible();
   }}
 />
 
@@ -45,9 +48,9 @@
 
 <Story
   name="Invalid"
-  args={{ editing: true, errors: { buyout: "Bitte eine Zahl angeben" } }}
+  args={{ editing: true, errors: { buyout: validation.invalidNumber } }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByText("Bitte eine Zahl angeben")).toBeVisible();
+    await expect(canvas.getByText(validation.invalidNumber)).toBeVisible();
   }}
 />
 
@@ -55,7 +58,9 @@
   name="Viewer"
   parameters={asRole("viewer")}
   play={async ({ canvas }) => {
-    await expect(canvas.queryByRole("button", { name: /bearbeiten$/ })).toBeNull();
+    await expect(
+      canvas.queryByRole("button", { name: String(deSection.editTitle({ title: de.title })) }),
+    ).toBeNull();
   }}
 />
 

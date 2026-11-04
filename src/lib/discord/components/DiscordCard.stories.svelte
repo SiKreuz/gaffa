@@ -1,8 +1,10 @@
 <script module lang="ts">
+  import { faker } from "@faker-js/faker";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
+  import { localeNames } from "#lib/i18n/locale.js";
   import { setActionResult } from "#lib/testing/forms.js";
   import { asRole } from "#lib/testing/roles.js";
 
@@ -10,7 +12,9 @@
 
   const de = getIntlayer("DiscordCard", "de");
   const en = getIntlayer("DiscordCard", "en");
-  const failed = "Discord hat die Nachricht nicht angenommen.";
+  const form = getIntlayer("SectionForm", "de");
+  const failed = faker.lorem.sentence();
+  const invalidUrl = faker.lorem.sentence();
   const webhookUrl = "https://discord.com/api/webhooks/1234567890/secret-token";
   const masked = "https://discord.com/api/webhooks/1234567890/••••••••";
 
@@ -30,11 +34,11 @@
 <Story
   name="Connected"
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { name: "Discord" })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: de.title })).toBeVisible();
     await expect(canvas.getByText(de.connected)).toBeVisible();
     await expect(canvas.getByText(de.schedule)).toBeVisible();
     await expect(canvas.getByText(de.forConfirmed)).toBeVisible();
-    await expect(canvas.getByText("Deutsch")).toBeVisible();
+    await expect(canvas.getByText(localeNames.de)).toBeVisible();
     await expect(canvas.getByRole("button", { name: de.edit })).toBeVisible();
     await expect(canvas.getByRole("button", { name: de.sendTest })).toBeVisible();
   }}
@@ -49,7 +53,7 @@
     await expect(select).toHaveValue("de");
     await expect(canvas.getByText(de.localeHint)).toBeVisible();
     await userEvent.selectOptions(select, "en");
-    await userEvent.click(canvas.getByRole("button", { name: "Speichern" }));
+    await userEvent.click(canvas.getByRole("button", { name: form.save }));
 
     await expect(await canvas.findByRole("button", { name: de.edit })).toBeVisible();
   }}
@@ -99,7 +103,7 @@
     await expect(input).toHaveValue("");
 
     await userEvent.type(input, webhookUrl);
-    await userEvent.click(canvas.getByRole("button", { name: "Speichern" }));
+    await userEvent.click(canvas.getByRole("button", { name: form.save }));
 
     await expect(input).toHaveValue(webhookUrl);
   }}
@@ -137,11 +141,11 @@
   args={{
     configured: false,
     webhookUrl: "",
-    errors: { discordWebhookUrl: "Bitte eine Discord-Webhook-URL angeben" },
+    errors: { discordWebhookUrl: invalidUrl },
   }}
   parameters={asRole("admin")}
   play={async ({ canvas }) => {
-    await expect(canvas.getByText("Bitte eine Discord-Webhook-URL angeben")).toBeVisible();
+    await expect(canvas.getByText(invalidUrl)).toBeVisible();
   }}
 />
 
@@ -163,6 +167,6 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByText(en.connected)).toBeVisible();
     await expect(canvas.getByText(en.schedule)).toBeVisible();
-    await expect(canvas.getByText("English")).toBeVisible();
+    await expect(canvas.getByText(localeNames.en)).toBeVisible();
   }}
 />

@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { faker } from "@faker-js/faker";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
@@ -11,6 +12,9 @@
   const travel = buildChecklistTemplateItem({ dueOffsetDays: -28, check: "travel" });
   const guests = buildChecklistTemplateItem({ dueOffsetDays: -3 });
   const thanks = buildChecklistTemplateItem({ dueOffsetDays: 3 });
+
+  const newTask = faker.lorem.words(2);
+  const error = faker.lorem.sentence();
 
   const de = getIntlayer("ChecklistTemplateEditor", "de");
   const en = getIntlayer("ChecklistTemplateEditor", "en");
@@ -46,7 +50,7 @@
   play={async ({ canvas, canvasElement, userEvent }) => {
     await expect(canvas.getByText(de.empty)).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: de.addTask }));
-    await userEvent.type(canvas.getByRole("textbox", { name: de.task }), "Plakate drucken");
+    await userEvent.type(canvas.getByRole("textbox", { name: de.task }), newTask);
     await userEvent.selectOptions(canvas.getByRole("combobox", { name: due.due }), due.unit.none);
     await expect(canvas.queryByRole("spinbutton", { name: due.amount })).toBeNull();
     await userEvent.selectOptions(
@@ -54,7 +58,7 @@
       de.check.gema,
     );
     await expect(posted(canvasElement, "items")).toEqual([
-      { label: "Plakate drucken", amount: null, unit: "none", check: "gema" },
+      { label: newTask, amount: null, unit: "none", check: "gema" },
     ]);
   }}
 />
@@ -71,9 +75,9 @@
 
 <Story
   name="Invalid"
-  args={{ errors: { items: "Jede Prüfung darf nur einmal vorkommen" } }}
+  args={{ errors: { items: error } }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByText("Jede Prüfung darf nur einmal vorkommen")).toBeVisible();
+    await expect(canvas.getByText(error)).toBeVisible();
   }}
 />
 

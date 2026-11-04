@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { faker } from "@faker-js/faker";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect, fn } from "storybook/test";
@@ -11,6 +12,8 @@
   const manual = { ...buildChecklistItem(), kind: "manual" as const };
   const de = getIntlayer("ChecklistRow", "de");
   const en = getIntlayer("ChecklistRow", "en");
+  const due = { de: getIntlayer("checklist", "de").due, en: getIntlayer("checklist", "en").due };
+  const doneBy = faker.person.firstName();
 
   const { Story } = defineMeta({
     title: "Checklist/ChecklistRow",
@@ -29,23 +32,23 @@
   play={async ({ canvas }) => {
     const toggle = canvas.getByRole("button", { name: manual.label });
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
-    await expect(canvas.getByText("seit 4 Tagen")).toBeVisible();
+    await expect(canvas.getByText(due.de.daysAgo({ days: 4 }))).toBeVisible();
   }}
 />
 
 <Story
   name="Done"
   args={{
-    item: { ...manual, done: true, doneBy: "Max" },
-    details: { doneBy: "Max", effect: null, link: null },
+    item: { ...manual, done: true, doneBy },
+    details: { doneBy, effect: null, link: null },
   }}
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("button", { name: manual.label })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
-    await expect(canvas.getByText(de.doneBy({ name: "Max" }))).toBeVisible();
-    await expect(canvas.queryByText("seit 4 Tagen")).toBeNull();
+    await expect(canvas.getByText(de.doneBy({ name: doneBy }))).toBeVisible();
+    await expect(canvas.queryByText(due.de.daysAgo({ days: 4 }))).toBeNull();
   }}
 />
 
@@ -73,7 +76,7 @@
     await expect(
       canvas.getByRole("link", { name: `${de.hint.noCar} · ${de.section.travel}` }),
     ).toHaveAttribute("href", "#travel");
-    await expect(canvas.getByText("in 3 Tagen")).toBeVisible();
+    await expect(canvas.getByText(due.de.inDays({ days: 3 }))).toBeVisible();
   }}
 />
 
@@ -90,7 +93,7 @@
     await expect(
       canvas.getByRole("link", { name: `${en.hint.noCar} · ${en.section.travel}` }),
     ).toBeVisible();
-    await expect(canvas.getByText("in 3 days")).toBeVisible();
+    await expect(canvas.getByText(due.en.inDays({ days: 3 }))).toBeVisible();
   }}
 />
 
@@ -99,7 +102,8 @@
   args={{ dueDate: null }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText(manual.label)).toBeVisible();
-    await expect(canvas.queryByText(/Tagen|heute|morgen|bis/u)).toBeNull();
+    await expect(canvas.queryByText(due.de.daysAgo({ days: 4 }))).toBeNull();
+    await expect(canvas.queryByText(due.de.today)).toBeNull();
   }}
 />
 

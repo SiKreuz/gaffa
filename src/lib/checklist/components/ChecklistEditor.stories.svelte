@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { faker } from "@faker-js/faker";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
@@ -10,6 +11,9 @@
 
   const hotel = buildChecklistItem({ dueOffsetDays: -28 });
   const thanks = buildChecklistItem({ dueOffsetDays: null });
+
+  const renamed = faker.lorem.words(2);
+  const error = faker.lorem.sentence();
 
   const de = getIntlayer("ChecklistEditor", "de");
   const en = getIntlayer("ChecklistEditor", "en");
@@ -26,9 +30,9 @@
   play={async ({ canvas, canvasElement, userEvent }) => {
     const label = canvas.getByDisplayValue(hotel.label);
     await userEvent.clear(label);
-    await userEvent.type(label, "Hotel buchen");
+    await userEvent.type(label, renamed);
     await expect(posted(canvasElement, "items")).toEqual([
-      { id: hotel.id, label: "Hotel buchen", amount: 4, unit: "weeksBefore" },
+      { id: hotel.id, label: renamed, amount: 4, unit: "weeksBefore" },
       { id: thanks.id, label: thanks.label, amount: null, unit: "none" },
     ]);
   }}
@@ -46,9 +50,9 @@
 
 <Story
   name="Invalid"
-  args={{ errors: { items: "Aufgabe fehlt" } }}
+  args={{ errors: { items: error } }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByText("Aufgabe fehlt")).toBeVisible();
+    await expect(canvas.getByText(error)).toBeVisible();
   }}
 />
 

@@ -17,7 +17,7 @@
 
   import TravelSection from "./TravelSection.svelte";
 
-  const van = buildCar({ name: "Bandbus", consumption: 8, fuel: "diesel", seats: 3 });
+  const van = buildCar({ consumption: 8, fuel: "diesel", seats: 3 });
   const settings = buildSettings({ petrolPrice: 1.8, dieselPrice: 1.7 });
   const prices = { petrol: 1.8, diesel: 1.7 };
   const filled = buildGigDetail({
@@ -25,7 +25,7 @@
     travel: buildGigTravel({ distanceKm: 100, durationMin: 75, cars: [van] }),
   });
   const filledArgs = { travel: filled.travel, venue: filled.venue, leg: filled.tourLeg };
-  const golf = buildCar({ name: "Golf", consumption: 6, fuel: "petrol", seats: 5 });
+  const golf = buildCar({ consumption: 6, fuel: "petrol", seats: 5 });
   const tourTravel = buildTravelDefaults({ cars: [van] });
   const leg = buildTourLeg({ returnsHome: true, travel: tourTravel });
   const inherited = buildGigTravel({ distanceKm: 100, returnKm: 100, ...tourTravel });
@@ -35,6 +35,8 @@
   const en = getIntlayer("TravelSection", "en");
   const deForm = getIntlayer("TravelForm", "de");
   const enForm = getIntlayer("TravelForm", "en");
+  const deSection = getIntlayer("Section", "de");
+  const failures = getIntlayer("messages", "de").errors;
   const deFacts = getIntlayer("TravelDefaultsFacts", "de");
   const enFacts = getIntlayer("TravelDefaultsFacts", "en");
   const deFields = getIntlayer("TravelDefaultsFields", "de");
@@ -84,7 +86,7 @@
     await userEvent.type(distance, "100,5");
     await userEvent.type(canvas.getByRole("textbox", { name: deFields.dieselPrice }), "1,5");
     await expect(canvas.getByText(/^24,12\s€$/)).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: /Bandbus/ }));
+    await userEvent.click(canvas.getByRole("button", { name: (name) => name.includes(van.name) }));
     await expect(canvas.getByText(/^0\s€$/)).toBeVisible();
     const carIds = canvasElement.querySelector<HTMLInputElement>('input[name="carIds"]');
     await expect(carIds).toHaveValue("[]");
@@ -109,9 +111,9 @@
 
 <Story
   name="RouteError"
-  args={{ ...filledArgs, errors: { _: "Route konnte nicht berechnet werden" } }}
+  args={{ ...filledArgs, errors: { _: failures.noRoute } }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByText("Route konnte nicht berechnet werden")).toBeVisible();
+    await expect(canvas.getByText(failures.noRoute)).toBeVisible();
   }}
 />
 
@@ -120,7 +122,9 @@
   args={{ ...filledArgs }}
   parameters={asRole("viewer")}
   play={async ({ canvas }) => {
-    await expect(canvas.queryByRole("button", { name: /bearbeiten$/ })).toBeNull();
+    await expect(
+      canvas.queryByRole("button", { name: String(deSection.editTitle({ title: de.title })) }),
+    ).toBeNull();
     await expect(canvas.getByRole("button", { name: de.calculateRoute })).toBeDisabled();
   }}
 />
@@ -129,9 +133,9 @@
   name="InheritedFromTour"
   args={{ ...tourArgs, cost: 32 }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByText(/Von Tour/)).toBeVisible();
+    await expect(canvas.getByText((text) => text.includes(de.inheritedBefore))).toBeVisible();
     await expect(canvas.getByRole("link", { name: leg.tour.name })).toBeVisible();
-    await expect(canvas.getByText("Bandbus")).toBeVisible();
+    await expect(canvas.getByText(van.name)).toBeVisible();
   }}
 />
 
@@ -141,12 +145,14 @@
   play={async ({ canvas, canvasElement, userEvent }) => {
     const ownTravel = () =>
       canvasElement.querySelector<HTMLInputElement>('input[name="ownTravel"]');
-    await expect(canvas.queryByRole("button", { name: /Golf/ })).toBeNull();
+    await expect(
+      canvas.queryByRole("button", { name: (name) => name.includes(golf.name) }),
+    ).toBeNull();
     await expect(ownTravel()).toHaveValue("");
     await expect(canvas.getByText(/^27,2\s€$/)).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: deForm.override }));
     await expect(ownTravel()).toHaveValue("on");
-    await userEvent.click(canvas.getByRole("button", { name: /Golf/ }));
+    await userEvent.click(canvas.getByRole("button", { name: (name) => name.includes(golf.name) }));
     await expect(posted(canvasElement, "carIds")).toStrictEqual([van.id, golf.id]);
     await expect(canvas.getByText(/^48,8\s€$/)).toBeVisible();
   }}
@@ -160,16 +166,17 @@
     editing: true,
   }}
   play={async ({ canvas, canvasElement, userEvent }) => {
-    await expect(canvas.getByRole("button", { name: /Golf/ })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    await expect(
+      canvas.getByRole("button", { name: (name) => name.includes(golf.name) }),
+    ).toHaveAttribute("aria-pressed", "true");
     await userEvent.click(canvas.getByRole("button", { name: deForm.revert }));
-    await expect(canvas.queryByRole("button", { name: /Golf/ })).toBeNull();
+    await expect(
+      canvas.queryByRole("button", { name: (name) => name.includes(golf.name) }),
+    ).toBeNull();
     await expect(
       canvasElement.querySelector<HTMLInputElement>('input[name="ownTravel"]'),
     ).toHaveValue("");
-    await expect(canvas.getByText("Bandbus")).toBeVisible();
+    await expect(canvas.getByText(van.name)).toBeVisible();
   }}
 />
 
@@ -178,7 +185,9 @@
   args={{ ...filledArgs, editing: true }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText(deFields.scarceSeats({ seats: 3, people: 4 }))).toBeVisible();
-    await expect(canvas.queryByRole("button", { name: "Mehr" })).toBeNull();
+    await expect(
+      canvas.queryByRole("button", { name: getIntlayer("navigation", "de").more }),
+    ).toBeNull();
   }}
 />
 

@@ -115,7 +115,7 @@ export const buildGigContact = (overrides: Partial<GigContact> = {}): GigContact
 export const buildCar = (overrides: Partial<Car> = {}): Car =>
   carSchema.parse({
     id: faker.string.uuid(),
-    name: faker.vehicle.model(),
+    name: faker.vehicle.vehicle(),
     consumption: faker.number.float({ min: 5, max: 12, fractionDigits: 1 }),
     fuel: "diesel",
     seats: 5,

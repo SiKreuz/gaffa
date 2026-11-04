@@ -1,4 +1,5 @@
 import { faker } from "@faker-js/faker";
+import { getIntlayer } from "intlayer";
 import { describe, expect, test } from "vitest";
 
 import type { TimetableEntry } from "#lib/gig/gig.types.js";
@@ -12,6 +13,13 @@ const options = {
   gigUrl: (id: string) => `https://gigs.example.org/gigs/${id}`,
   locale: "de",
 } as const;
+
+const de = getIntlayer("ical", "de");
+const en = getIntlayer("ical", "en");
+const newline = String.raw`\n`;
+const tentative = (title: string) => de.tentative({ title });
+const cancelled = (title: string) => de.cancelled({ title });
+const plain = (title: string) => title;
 
 const unfold = (feed: string) => feed.replaceAll("\r\n ", "").split("\r\n");
 
@@ -69,53 +77,68 @@ describe("toICalendar", () => {
   });
 
   test("describes the status, the tour and every timetable entry", () => {
+    const tour = faker.lorem.words(2);
+    const act = faker.lorem.words(2);
     const gig = buildGigCalendarEvent({
-      tour: { name: "Winter Run", position: 2, count: 3 },
+      tour: { name: tour, position: 2, count: 3 },
       timetable: [
         entry("departure", "12:30"),
-        entry("support", "20:30", "", "Nachtfalter"),
+        entry("support", "20:30", "", act),
         entry("show", "21:30", "23:00"),
       ],
     });
 
     const lines = eventLines(toICalendar([gig], options));
 
-    expect(lines).toContain(
-      String.raw`DESCRIPTION:Status: Bestätigt\nTour: Winter Run (2/3)\n\n12:30 Abfahrt\n20:30 Support: Nachtfalter\n21:30–23:00 Show`,
-    );
+    const description = [
+      de.status({ status: de.gigStatus[gig.status] }),
+      de.tour({ name: tour, position: 2, count: 3 }),
+      "",
+      `12:30 ${de.timetableKind.departure}`,
+      `20:30 ${de.timetableKind.support}: ${act}`,
+      `21:30–23:00 ${de.timetableKind.show}`,
+    ].join(newline);
+    expect(lines).toContain(`DESCRIPTION:${description}`);
   });
 
   test("describes a gig in English for an English feed", () => {
+    const tour = faker.lorem.words(2);
+    const act = faker.lorem.words(2);
     const gig = buildGigCalendarEvent({
       status: "cancelled",
       title: faker.string.alpha(12),
       venue: null,
-      tour: { name: "Winter Run", position: 2, count: 3 },
-      timetable: [entry("departure", "12:30"), entry("support", "20:30", "", "Nachtfalter")],
+      tour: { name: tour, position: 2, count: 3 },
+      timetable: [entry("departure", "12:30"), entry("support", "20:30", "", act)],
     });
 
     const lines = eventLines(toICalendar([gig], { ...options, locale: "en" }));
 
-    expect(lines).toContain(`SUMMARY:Cancelled: ${gig.title}`);
-    expect(lines).toContain(
-      String.raw`DESCRIPTION:Status: Cancelled\nTour: Winter Run (2/3)\n\n12:30 Departure\n20:30 Support: Nachtfalter`,
-    );
+    expect(lines).toContain(`SUMMARY:${en.cancelled({ title: gig.title })}`);
+    const description = [
+      en.status({ status: en.gigStatus.cancelled }),
+      en.tour({ name: tour, position: 2, count: 3 }),
+      "",
+      `12:30 ${en.timetableKind.departure}`,
+      `20:30 ${en.timetableKind.support}: ${act}`,
+    ].join(newline);
+    expect(lines).toContain(`DESCRIPTION:${description}`);
   });
 
   test.for([
-    { status: "inquiry", summary: "Option: ", ical: "TENTATIVE" },
-    { status: "option", summary: "Option: ", ical: "TENTATIVE" },
-    { status: "confirmed", summary: "", ical: "CONFIRMED" },
-    { status: "contracted", summary: "", ical: "CONFIRMED" },
-    { status: "played", summary: "", ical: "CONFIRMED" },
-    { status: "cancelled", summary: "Abgesagt: ", ical: "CANCELLED" },
+    { status: "inquiry", summary: tentative, ical: "TENTATIVE" },
+    { status: "option", summary: tentative, ical: "TENTATIVE" },
+    { status: "confirmed", summary: plain, ical: "CONFIRMED" },
+    { status: "contracted", summary: plain, ical: "CONFIRMED" },
+    { status: "played", summary: plain, ical: "CONFIRMED" },
+    { status: "cancelled", summary: cancelled, ical: "CANCELLED" },
   ] as const)("marks a $status gig as $ical", ({ status, summary, ical }) => {
     const gig = buildGigCalendarEvent({ status, title: faker.string.alpha(12), venue: null });
 
     const lines = eventLines(toICalendar([gig], options));
 
     expect(lines).toContain(`STATUS:${ical}`);
-    expect(lines).toContain(`SUMMARY:${summary}${gig.title}`);
+    expect(lines).toContain(`SUMMARY:${summary(gig.title)}`);
   });
 
   test("escapes text and folds long lines without splitting characters", () => {
@@ -136,14 +159,16 @@ describe("toICalendar", () => {
     expect(feed).not.toContain("�");
   });
 
+  const word = faker.lorem.word();
+
   test.for([
     {
       name: "a carriage return",
-      title: "Bühne\rX-INJECTED:1",
-      summary: String.raw`Bühne\nX-INJECTED:1`,
+      title: `${word}\rX-INJECTED:1`,
+      summary: `${word}${newline}X-INJECTED:1`,
     },
-    { name: "CRLF", title: "Bühne\r\nX-INJECTED:1", summary: String.raw`Bühne\nX-INJECTED:1` },
-    { name: "other control characters", title: "Bühne\u0000\u0007\u007F", summary: "Bühne" },
+    { name: "CRLF", title: `${word}\r\nX-INJECTED:1`, summary: `${word}${newline}X-INJECTED:1` },
+    { name: "other control characters", title: `${word}\u0000\u0007\u007F`, summary: word },
   ])("escapes line breaks and drops control characters in $name", ({ title, summary }) => {
     const gig = buildGigCalendarEvent({ status: "confirmed", title, venue: null });
 
@@ -157,12 +182,18 @@ describe("toICalendar", () => {
     const gig = buildGigCalendarEvent({
       status: "confirmed",
       tour: null,
-      timetable: [entry("other", "18:00", "", "Bühne\rX-INJECTED:1")],
+      timetable: [entry("other", "18:00", "", `${word}\rX-INJECTED:1`)],
     });
 
     const lines = unfold(toICalendar([gig], options));
 
-    expect(lines).toContain(String.raw`DESCRIPTION:Status: Bestätigt\n\n18:00 Bühne\nX-INJECTED:1`);
+    const description = [
+      de.status({ status: de.gigStatus.confirmed }),
+      "",
+      `18:00 ${word}`,
+      "X-INJECTED:1",
+    ].join(newline);
+    expect(lines).toContain(`DESCRIPTION:${description}`);
     expect(lines.filter((line) => line.startsWith("X-INJECTED"))).toStrictEqual([]);
   });
 

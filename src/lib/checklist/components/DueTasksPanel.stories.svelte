@@ -17,13 +17,14 @@
     link: { hint: "noCar", section: "travel" },
   });
   const guests = buildDueItem({ dueDate: "2026-11-02" });
-  const release = { gigId: faker.string.uuid(), title: "Release-Show", date: "2026-11-21" };
-  const club = { gigId: faker.string.uuid(), title: "Clubshow", date: "2026-11-05" };
+  const release = { gigId: faker.string.uuid(), title: faker.lorem.words(2), date: "2026-11-21" };
+  const club = { gigId: faker.string.uuid(), title: faker.lorem.words(2), date: "2026-11-05" };
 
   const de = getIntlayer("DueTasksPanel", "de");
   const en = getIntlayer("DueTasksPanel", "en");
   const row = getIntlayer("ChecklistRow", "de");
   const toggle = getIntlayer("CollapseToggle", "de");
+  const due = { de: getIntlayer("checklist", "de").due, en: getIntlayer("checklist", "en").due };
 
   const { Story } = defineMeta({
     title: "Checklist/DueTasksPanel",
@@ -50,8 +51,8 @@
     await expect(canvas.getByText(de.overdue({ count: 1 }))).toBeVisible();
     await expect(canvas.getByText(de.soon({ count: 2 }))).toBeVisible();
     await expect(canvas.getByText(de.later({ count: 23 }))).toBeVisible();
-    await expect(canvas.getByRole("link", { name: /Release-Show/u })).toBeVisible();
-    await expect(canvas.getByText("seit 4 Tagen")).toBeVisible();
+    await expect(canvas.getByRole("link", { name: new RegExp(release.title, "u") })).toBeVisible();
+    await expect(canvas.getByText(due.de.daysAgo({ days: 4 }))).toBeVisible();
     await expect(
       canvas.getByRole("link", { name: new RegExp(row.hint.noCar, "u") }),
     ).toHaveAttribute(
@@ -94,7 +95,7 @@
   args={{ due: { overdue: 0, soon: 0, later: 4, groups: [] } }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText(de.nothingDue)).toBeVisible();
-    await expect(canvas.queryByText(/überfällig/u)).toBeNull();
+    await expect(canvas.queryByText(de.overdue({ count: 0 }))).toBeNull();
   }}
 />
 
@@ -105,7 +106,7 @@
     await expect(canvas.getByRole("heading", { name: en.title })).toBeVisible();
     await expect(canvas.getByText(en.overdue({ count: 1 }))).toBeVisible();
     await expect(canvas.getByText(en.later({ count: 23 }))).toBeVisible();
-    await expect(canvas.getByText("4 days ago")).toBeVisible();
+    await expect(canvas.getByText(due.en.daysAgo({ days: 4 }))).toBeVisible();
     await expect(canvas.getByText("Thu, 11/05/2026")).toBeVisible();
   }}
 />

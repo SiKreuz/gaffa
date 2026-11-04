@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { faker } from "@faker-js/faker";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
@@ -9,13 +10,16 @@
 
   import TimetableSection from "./TimetableSection.svelte";
 
+  const mainSet = faker.lorem.words(2);
   const filled = [
     buildTimetableEntry({ kind: "getin", start: "16:00", fixed: true }),
-    buildTimetableEntry({ kind: "show", start: "21:00", end: "22:15", label: "Hauptset" }),
+    buildTimetableEntry({ kind: "show", start: "21:00", end: "22:15", label: mainSet }),
   ];
 
   const de = getIntlayer("TimetableSection", "de");
   const en = getIntlayer("TimetableSection", "en");
+  const deSection = getIntlayer("Section", "de");
+  const { validation } = getIntlayer("messages", "de");
 
   const { Story } = defineMeta({
     title: "Gig/TimetableSection",
@@ -37,7 +41,7 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByText("16:00")).toBeVisible();
     await expect(canvas.getByText("21:00–22:15")).toBeVisible();
-    await expect(canvas.getByText("Hauptset")).toBeVisible();
+    await expect(canvas.getByText(mainSet)).toBeVisible();
   }}
 />
 
@@ -67,10 +71,10 @@
   args={{
     timetable: filled,
     editing: true,
-    errors: { entries: "Bitte gültige Uhrzeiten angeben" },
+    errors: { entries: validation.invalidTime },
   }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByText("Bitte gültige Uhrzeiten angeben")).toBeVisible();
+    await expect(canvas.getByText(validation.invalidTime)).toBeVisible();
   }}
 />
 
@@ -79,7 +83,9 @@
   args={{ timetable: filled }}
   parameters={asRole("viewer")}
   play={async ({ canvas }) => {
-    await expect(canvas.queryByRole("button", { name: /bearbeiten$/ })).toBeNull();
+    await expect(
+      canvas.queryByRole("button", { name: String(deSection.editTitle({ title: de.title })) }),
+    ).toBeNull();
   }}
 />
 

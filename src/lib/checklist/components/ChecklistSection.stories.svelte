@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { faker } from "@faker-js/faker";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
@@ -21,17 +22,21 @@
     deal: buildGigDeal({ dealType: "fixedFee" }),
   });
 
+  const doneBy = faker.person.firstName();
   const hotel = buildChecklistItem({ dueOffsetDays: -28 });
-  const shirts = buildChecklistItem({ dueOffsetDays: -21, done: true, doneBy: "Max" });
+  const shirts = buildChecklistItem({ dueOffsetDays: -21, done: true, doneBy });
   const travel = buildChecklistItem({ dueOffsetDays: -21, check: "travel" });
   const guests = buildChecklistItem({ dueOffsetDays: -3 });
   const invoice = buildChecklistItem({ dueOffsetDays: 1, check: "invoice" });
+
+  const error = faker.lorem.sentence();
 
   const de = getIntlayer("ChecklistSection", "de");
   const en = getIntlayer("ChecklistSection", "en");
   const row = getIntlayer("ChecklistRow", "de");
   const editor = getIntlayer("ChecklistEditor", "de");
   const toggle = getIntlayer("CollapseToggle", "de");
+  const due = { de: getIntlayer("checklist", "de").due, en: getIntlayer("checklist", "en").due };
 
   const { Story } = defineMeta({
     title: "Checklist/ChecklistSection",
@@ -60,8 +65,8 @@
     ).toBeVisible();
     await expect(canvas.getByRole("heading", { name: `${de.phase.gigWeek} 0/1` })).toBeVisible();
     await expect(canvas.getByRole("heading", { name: `${de.phase.after} 0/1` })).toBeVisible();
-    await expect(canvas.getByText("seit 4 Tagen")).toBeVisible();
-    await expect(canvas.getByText(row.doneBy({ name: "Max" }))).toBeVisible();
+    await expect(canvas.getByText(due.de.daysAgo({ days: 4 }))).toBeVisible();
+    await expect(canvas.getByText(row.doneBy({ name: doneBy }))).toBeVisible();
     await expect(canvas.getByText(row.effect.invoice)).toBeVisible();
     await expect(
       canvas.getByRole("link", { name: `${row.hint.noCar} · ${row.section.travel}` }),
@@ -94,7 +99,7 @@
   name="Adding"
   play={async ({ canvas, userEvent }) => {
     const field = canvas.getByRole("textbox", { name: de.newTask });
-    await userEvent.type(field, "Plakate drucken");
+    await userEvent.type(field, faker.lorem.words(2));
     await userEvent.selectOptions(
       canvas.getByRole("combobox", { name: de.due }),
       de.quickDue.gigDay,
@@ -105,9 +110,9 @@
 
 <Story
   name="Invalid"
-  args={{ errors: { label: "Bitte eine Aufgabe angeben" } }}
+  args={{ errors: { label: error } }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByText("Bitte eine Aufgabe angeben")).toBeVisible();
+    await expect(canvas.getByText(error)).toBeVisible();
   }}
 />
 
@@ -156,6 +161,6 @@
     await expect(canvas.getByText(en.progress({ done: 1, total: 5 }))).toBeVisible();
     await expect(canvas.getByRole("heading", { name: `${en.phase.after} 0/1` })).toBeVisible();
     await expect(canvas.getByRole("textbox", { name: en.newTask })).toBeVisible();
-    await expect(canvas.getByText("4 days ago")).toBeVisible();
+    await expect(canvas.getByText(due.en.daysAgo({ days: 4 }))).toBeVisible();
   }}
 />

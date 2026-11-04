@@ -10,9 +10,11 @@
 
   const de = getIntlayer("TravelDefaultsFields", "de");
   const en = getIntlayer("TravelDefaultsFields", "en");
+  const { validation } = getIntlayer("messages", "de");
+  const navigation = getIntlayer("navigation", "de");
 
-  const van = buildCar({ name: "Bandbus", seats: 3 });
-  const golf = buildCar({ name: "Golf", seats: null });
+  const van = buildCar({ seats: 3 });
+  const golf = buildCar({ seats: null });
 
   const { Story } = defineMeta({
     title: "Travel/TravelDefaultsFields",
@@ -30,13 +32,12 @@
 <Story
   name="Filled"
   play={async ({ canvas, canvasElement, userEvent }) => {
-    await expect(canvas.getByRole("button", { name: /Bandbus/ })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    await userEvent.click(canvas.getByRole("button", { name: /Golf/ }));
+    await expect(
+      canvas.getByRole("button", { name: (name) => name.includes(van.name) }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(canvas.getByRole("button", { name: (name) => name.includes(golf.name) }));
     await expect(posted(canvasElement, "carIds")).toStrictEqual([van.id, golf.id]);
-    await expect(canvas.queryByRole("button", { name: "Mehr" })).toBeNull();
+    await expect(canvas.queryByRole("button", { name: navigation.more })).toBeNull();
     await expect(canvas.getByText(de.scarceSeats({ seats: 3, people: 5 }))).toBeVisible();
     await expect(canvas.getByRole("textbox", { name: de.dieselPrice })).toHaveAttribute(
       "placeholder",
@@ -47,9 +48,9 @@
 
 <Story
   name="Invalid"
-  args={{ errors: { dieselPrice: "Zahl angeben" } }}
+  args={{ errors: { dieselPrice: validation.invalidNumber } }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByText("Zahl angeben")).toBeVisible();
+    await expect(canvas.getByText(validation.invalidNumber)).toBeVisible();
   }}
 />
 
@@ -65,7 +66,7 @@
   name="Tour"
   args={{ people: null, defaults: buildTravelDefaults({ cars: [van] }) }}
   play={async ({ canvas }) => {
-    await expect(canvas.queryByText(/Sitzplätze für/u)).toBeNull();
+    await expect(canvas.queryByText(de.scarceSeats({ seats: 3, people: 5 }))).toBeNull();
   }}
 />
 

@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { faker } from "@faker-js/faker";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
@@ -12,16 +13,17 @@
   const de = getIntlayer("DealSection", "de");
   const en = getIntlayer("DealSection", "en");
   const deForm = getIntlayer("DealForm", "de");
+  const deSection = getIntlayer("Section", "de");
   const enForm = getIntlayer("DealForm", "en");
 
-  const link = buildPresaleLink({ label: "Eventim" });
+  const link = buildPresaleLink();
   const filled = buildGigDeal({
     dealType: "fixedFee",
     fee: 800,
     ticketPresale: 15,
     deposit: 200,
     presaleLinks: [link],
-    dealNotes: "Merch ohne Provision",
+    dealNotes: faker.lorem.sentence(),
   });
   const versus = buildGigDeal({
     dealType: "versus",
@@ -52,11 +54,17 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByText(de.dealType.fixedFee)).toBeVisible();
     await expect(canvas.getByText(/^680\s€$/)).toBeVisible();
-    await expect(canvas.getByText(/170\s€ p\. P\. \(4\)/)).toBeVisible();
-    await expect(canvas.getByText(/^VVK 15\s€$/)).toBeVisible();
-    await expect(canvas.getByText(/^Offen · 200\s€ Anzahlung$/)).toBeVisible();
-    await expect(canvas.getByRole("link", { name: "Eventim" })).toHaveAttribute("href", link.url);
-    await expect(canvas.getByText("Merch ohne Provision")).toBeVisible();
+    await expect(
+      canvas.getByText(String(de.netPerPerson({ perPerson: "170 €", people: 4 }))),
+    ).toBeVisible();
+    await expect(canvas.getByText(String(de.presale({ price: "15 €" })))).toBeVisible();
+    await expect(
+      canvas.getByText(
+        `${de.invoiceStatus[filled.invoiceStatus]} · ${de.deposit({ amount: "200 €" })}`,
+      ),
+    ).toBeVisible();
+    await expect(canvas.getByRole("link", { name: link.label })).toHaveAttribute("href", link.url);
+    await expect(canvas.getByText(filled.dealNotes)).toBeVisible();
   }}
 />
 
@@ -65,7 +73,13 @@
   args={{ deal: versus }}
   play={async ({ canvas }) => {
     await expect(
-      canvas.getByText(/^300\s€ Garantie vs\. 70 % der Tür nach 100\s€ Kosten$/),
+      canvas.getByText(
+        [
+          de.guarantee({ fee: "300 €" }),
+          de.versus({ percent: String(de.percentOfDoor({ percent: "70" })) }),
+          de.afterCosts({ costs: "100 €" }),
+        ].join(" "),
+      ),
     ).toBeVisible();
     await expect(canvas.getByText(de.breakEven.tickets({ count: 53 }))).toBeVisible();
   }}
@@ -79,9 +93,17 @@
     await expect(canvas.getByRole("heading", { name: en.title })).toBeVisible();
     await expect(canvas.getByText(en.dealType.versus)).toBeVisible();
     await expect(
-      canvas.getByText(/^€300 guarantee vs\. 70 % of the door after €100 costs$/),
+      canvas.getByText(
+        [
+          en.guarantee({ fee: "€300" }),
+          en.versus({ percent: String(en.percentOfDoor({ percent: "70" })) }),
+          en.afterCosts({ costs: "€100" }),
+        ].join(" "),
+      ),
     ).toBeVisible();
-    await expect(canvas.getByText(/net · €92\.5 per person \(4\)/)).toBeVisible();
+    await expect(
+      canvas.getByText(String(en.netPerPerson({ perPerson: "€92.5", people: 4 }))),
+    ).toBeVisible();
     await expect(canvas.getByText(en.breakEven.tickets({ count: 53 }))).toBeVisible();
     await expect(canvas.getByText(en.gemaOpen)).toBeVisible();
   }}
@@ -137,7 +159,7 @@
     const added = urls.at(-1);
     if (added) await userEvent.type(added, "https://tickets.example.org");
     await expect(posted(canvasElement, "presaleLinks")).toMatchObject([
-      { label: "Eventim", url: link.url },
+      { label: link.label, url: link.url },
       { label: "", url: "https://tickets.example.org" },
     ]);
   }}
@@ -148,6 +170,8 @@
   args={{ deal: filled }}
   parameters={asRole("viewer")}
   play={async ({ canvas }) => {
-    await expect(canvas.queryByRole("button", { name: /bearbeiten$/ })).toBeNull();
+    await expect(
+      canvas.queryByRole("button", { name: String(deSection.editTitle({ title: de.title })) }),
+    ).toBeNull();
   }}
 />

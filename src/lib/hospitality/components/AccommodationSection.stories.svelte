@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { faker } from "@faker-js/faker";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
@@ -8,10 +9,12 @@
 
   import AccommodationSection from "./AccommodationSection.svelte";
 
+  const name = faker.company.name();
+  const address = `${faker.location.streetAddress()}, ${faker.location.city()}`;
   const filled = buildGigAccommodation({
     accommodationType: "guesthouse",
-    accommodationName: "Pension Lindenhof",
-    accommodationAddress: "Lindenweg 3, Jena",
+    accommodationName: name,
+    accommodationAddress: address,
     beds: 5,
     checkIn: "14:00",
     breakfast: true,
@@ -20,6 +23,8 @@
 
   const de = getIntlayer("AccommodationSection", "de");
   const en = getIntlayer("AccommodationSection", "en");
+  const deSection = getIntlayer("Section", "de");
+  const { validation } = getIntlayer("messages", "de");
 
   const { Story } = defineMeta({
     title: "Hospitality/AccommodationSection",
@@ -31,10 +36,10 @@
 <Story
   name="Filled"
   play={async ({ canvas }) => {
-    await expect(canvas.getByText("Pension Lindenhof")).toBeVisible();
-    await expect(canvas.getByRole("link", { name: "Lindenweg 3, Jena" })).toHaveAttribute(
+    await expect(canvas.getByText(name)).toBeVisible();
+    await expect(canvas.getByRole("link", { name: address })).toHaveAttribute(
       "href",
-      expect.stringContaining("Lindenweg%203%2C%20Jena"),
+      expect.stringContaining(encodeURIComponent(address)),
     );
     await expect(canvas.getByText(`${de.withBreakfast} · ${de.promoterPays}`)).toBeVisible();
   }}
@@ -54,11 +59,11 @@
 
 <Story
   name="InvalidLink"
-  args={{ editing: true, errors: { accommodationLink: "Ungültiger Link" } }}
+  args={{ editing: true, errors: { accommodationLink: validation.invalidLink } }}
   play={async ({ canvas }) => {
     const link = canvas.getByRole("textbox", { name: de.linkOrBooking });
     await expect(link).toHaveAttribute("aria-invalid", "true");
-    await expect(link).toHaveAccessibleDescription("Ungültiger Link");
+    await expect(link).toHaveAccessibleDescription(validation.invalidLink);
   }}
 />
 
@@ -74,7 +79,9 @@
   name="Viewer"
   parameters={asRole("viewer")}
   play={async ({ canvas }) => {
-    await expect(canvas.queryByRole("button", { name: /bearbeiten$/ })).toBeNull();
+    await expect(
+      canvas.queryByRole("button", { name: String(deSection.editTitle({ title: de.title })) }),
+    ).toBeNull();
   }}
 />
 

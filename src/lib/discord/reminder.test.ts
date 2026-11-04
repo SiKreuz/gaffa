@@ -1,4 +1,5 @@
 import { faker } from "@faker-js/faker";
+import { getIntlayer } from "intlayer";
 import { assert, describe, expect, test } from "vitest";
 
 import type { GigDetail } from "#lib/gig/gig.types.js";
@@ -17,6 +18,8 @@ import { toDiscordMessage } from "./reminder";
 import type { ReminderOptions } from "./reminder";
 
 const today = "2026-11-07";
+const de = getIntlayer("discord", "de");
+const en = getIntlayer("discord", "en");
 
 function inDays(days: number): string {
   const date = new Date(`${today}T00:00:00Z`);
@@ -50,20 +53,20 @@ function fieldOf(gig: GigDetail, name: string, overrides: Partial<ReminderOption
 }
 
 describe("toDiscordMessage", () => {
-  test.for([
-    [7, "de", "**In einer Woche:**"],
-    [4, "de", "**In 4 Tagen:**"],
-    [1, "de", "**Morgen:**"],
-    [0, "de", "**Heute:**"],
-    [7, "en", "**In one week:**"],
-    [4, "en", "**In 4 days:**"],
-    [1, "en", "**Tomorrow:**"],
-  ] as const)("counts %i days in %s", ([days, locale, lead]) => {
+  test.for<[number, ReminderOptions["locale"], string]>([
+    [7, "de", de.inAWeek],
+    [4, "de", de.inDays({ count: 4 })],
+    [1, "de", de.tomorrow],
+    [0, "de", de.today],
+    [7, "en", en.inAWeek],
+    [4, "en", en.inDays({ count: 4 })],
+    [1, "en", en.tomorrow],
+  ])("counts %i days in %s", ([days, locale, lead]) => {
     const gig = gigIn(days);
 
     const message = toDiscordMessage(gig, options({ locale }));
 
-    expect(message.content).toBe(`${lead} ${gig.basics.title}`);
+    expect(message.content).toBe(`**${lead}:** ${gig.basics.title}`);
   });
 
   test("marks a test message", () => {
@@ -71,7 +74,7 @@ describe("toDiscordMessage", () => {
 
     const message = toDiscordMessage(gig, options({ test: true }));
 
-    expect(message.content).toBe(`🧪 Test · **In einer Woche:** ${gig.basics.title}`);
+    expect(message.content).toBe(`${de.test} · **${de.inAWeek}:** ${gig.basics.title}`);
   });
 
   test("links the title to the gig in the brand colour and mentions nobody", () => {
@@ -86,7 +89,7 @@ describe("toDiscordMessage", () => {
       title: `${gig.basics.title} · ${venue.name}`,
       url: gigUrl,
       color: 9_649_539,
-      footer: { text: "GigOrga · Bestätigt" },
+      footer: { text: `GigOrga · ${de.gigStatus.confirmed}` },
     });
   });
 
@@ -95,7 +98,7 @@ describe("toDiscordMessage", () => {
 
     const names = embedOf(gig).fields.map((field) => field.name);
 
-    expect(names).toStrictEqual(["Datum"]);
+    expect(names).toStrictEqual([de.date]);
   });
 
   test("lists every section of a filled gig in order", () => {
@@ -113,13 +116,13 @@ describe("toDiscordMessage", () => {
     const names = embedOf(gig, { members: [buildMember()] }).fields.map((field) => field.name);
 
     expect(names).toStrictEqual([
-      "Datum",
-      "Venue",
-      "Ablauf",
-      "Fahrt",
-      "Übernachtung",
-      "Catering",
-      "Dabei?",
+      de.date,
+      de.venue,
+      de.timetable,
+      de.drive,
+      de.accommodation,
+      de.catering,
+      de.whoIsIn,
     ]);
   });
 
@@ -135,22 +138,22 @@ describe("toDiscordMessage", () => {
     const embed = embedOf(gig, { locale: "en", members: [buildMember()] });
 
     expect(embed.fields.map((field) => field.name)).toStrictEqual([
-      "Date",
-      "Venue",
-      "Schedule",
-      "Drive",
-      "Accommodation",
-      "Catering",
-      "Who's in?",
+      en.date,
+      en.venue,
+      en.timetable,
+      en.drive,
+      en.accommodation,
+      en.catering,
+      en.whoIsIn,
     ]);
-    expect(embed.footer.text).toBe("GigOrga · Confirmed");
+    expect(embed.footer.text).toBe(`GigOrga · ${en.gigStatus.confirmed}`);
   });
 
   test("formats the date for the locale", () => {
     const gig = buildGigDetail({ basics: buildGigBasics({ date: "2026-11-14" }) });
 
-    expect(fieldOf(gig, "Datum")).toBe("Sa. 14.11.2026");
-    expect(fieldOf(gig, "Date", { locale: "en" })).toBe("Sat, 11/14/2026");
+    expect(fieldOf(gig, de.date)).toBe("Sa. 14.11.2026");
+    expect(fieldOf(gig, en.date, { locale: "en" })).toBe("Sat, 11/14/2026");
   });
 
   test("shows the venue address with a map link", () => {
@@ -158,10 +161,10 @@ describe("toDiscordMessage", () => {
     const gig = gigIn(7, { venue });
     const place = `${venue.name}, ${venue.address}, ${venue.city}`;
 
-    const value = fieldOf(gig, "Venue");
+    const value = fieldOf(gig, de.venue);
 
     expect(value).toBe(
-      `${place} · [Karte](https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)})`,
+      `${place} · [${de.map}](https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)})`,
     );
   });
 
@@ -177,16 +180,16 @@ describe("toDiscordMessage", () => {
       ],
     });
 
-    const value = fieldOf(gig, "Ablauf");
+    const value = fieldOf(gig, de.timetable);
 
-    const width = `Support · ${act}`.length;
+    const width = `${de.timetableKind.support} · ${act}`.length;
     expect(value).toBe(
       [
         "```",
-        `14:00  ${"Abfahrt".padEnd(width)}`,
-        `16:30  ${"Get-in".padEnd(width)}  📌`,
-        `20:15  Support · ${act}`,
-        `21:30  ${"Show".padEnd(width)}`,
+        `14:00  ${de.timetableKind.departure.padEnd(width)}`,
+        `16:30  ${de.timetableKind.getin.padEnd(width)}  📌`,
+        `20:15  ${de.timetableKind.support} · ${act}`,
+        `21:30  ${de.timetableKind.show.padEnd(width)}`,
         "```",
       ]
         .map((line) => line.trimEnd())
@@ -197,18 +200,27 @@ describe("toDiscordMessage", () => {
   test("shows the drive with distance and duration", () => {
     const gig = gigIn(7, { travel: buildGigTravel({ distanceKm: 184.6, durationMin: 130 }) });
 
-    expect(fieldOf(gig, "Fahrt")).toBe("185 km · 2 h 10 min");
+    expect(fieldOf(gig, de.drive)).toBe("185 km · 2 h 10 min");
   });
 
-  test.for([
-    ["hotel", "Ibis Aachen", "Ibis Aachen"],
-    ["guesthouse", "", "Pension"],
-  ] as const)("shows %s accommodation as %s", ([accommodationType, name, expected]) => {
+  test("shows a named accommodation by its name", () => {
+    const name = faker.company.name();
     const gig = gigIn(7, {
-      accommodation: buildGigAccommodation({ accommodationType, accommodationName: name }),
+      accommodation: buildGigAccommodation({ accommodationType: "hotel", accommodationName: name }),
     });
 
-    expect(fieldOf(gig, "Übernachtung")).toBe(expected);
+    expect(fieldOf(gig, de.accommodation)).toBe(name);
+  });
+
+  test("shows an unnamed accommodation by its type", () => {
+    const gig = gigIn(7, {
+      accommodation: buildGigAccommodation({
+        accommodationType: "guesthouse",
+        accommodationName: "",
+      }),
+    });
+
+    expect(fieldOf(gig, de.accommodation)).toBe(de.accommodationType.guesthouse);
   });
 
   test("leaves out accommodation that is not needed", () => {
@@ -216,7 +228,7 @@ describe("toDiscordMessage", () => {
       accommodation: buildGigAccommodation({ accommodationType: "none" }),
     });
 
-    expect(fieldOf(gig, "Übernachtung")).toBeUndefined();
+    expect(fieldOf(gig, de.accommodation)).toBeUndefined();
   });
 
   test("groups the members by their answer and leaves out empty groups", () => {
@@ -228,7 +240,7 @@ describe("toDiscordMessage", () => {
       ],
     });
 
-    const value = fieldOf(gig, "Dabei?", { members: [yes, alsoYes, open] });
+    const value = fieldOf(gig, de.whoIsIn, { members: [yes, alsoYes, open] });
 
     expect(value).toBe(`✅ ${yes.name}, ${alsoYes.name}   ❔ ${open.name}`);
   });
@@ -237,6 +249,6 @@ describe("toDiscordMessage", () => {
     const [no] = [buildMember()];
     const gig = gigIn(7, { rsvps: [{ userId: no.id, answer: "no" }] });
 
-    expect(fieldOf(gig, "Dabei?", { members: [no] })).toBe(`❌ ${no.name}`);
+    expect(fieldOf(gig, de.whoIsIn, { members: [no] })).toBe(`❌ ${no.name}`);
   });
 });

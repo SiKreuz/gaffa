@@ -11,7 +11,7 @@
   import GigRow from "./GigRow.svelte";
 
   const gig = buildGigSummary({ getIn: "16:00", tripKm: 459, net: 1240 });
-  const onTour = buildGigSummary({ tour: { id: faker.string.uuid(), name: "Frühjahrstour" } });
+  const onTour = buildGigSummary({ tour: { id: faker.string.uuid(), name: faker.lorem.words(2) } });
   const cancelled = buildGigSummary({ status: "cancelled" });
   const overdue = buildGigSummary({ tasks: buildGigTasks({ open: 3, level: "overdue" }) });
   const open = buildGigSummary({ date: faker.date.future().toISOString().slice(0, 10) });
@@ -21,6 +21,8 @@
 
   const de = getIntlayer("GigRow", "de");
   const en = getIntlayer("GigRow", "en");
+  const { status } = getIntlayer("StatusChip", "de");
+  const enStatus = getIntlayer("StatusChip", "en").status;
 
   const { Story } = defineMeta({ title: "Gig/GigRow", component: GigRow, args: { gig } });
 </script>
@@ -32,7 +34,7 @@
       "href",
       `/gigs/${gig.id}`,
     );
-    await expect(canvas.getAllByText("Bestätigt")).not.toHaveLength(0);
+    await expect(canvas.getAllByText(status[gig.status])).not.toHaveLength(0);
     await expect(canvas.getByText("· Get-in 16:00")).toBeInTheDocument();
     await expect(canvas.getAllByText(`${gig.venue?.name}, ${gig.venue?.city}`)).not.toHaveLength(0);
     await expect(canvas.getByText(/^1\.240\s€$/)).toBeInTheDocument();
@@ -43,7 +45,9 @@
   name="OnTour"
   args={{ gig: onTour }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByText(`Frühjahrstour · ${onTour.venue?.city}`)).toBeInTheDocument();
+    await expect(
+      canvas.getByText(`${onTour.tour?.name} · ${onTour.venue?.city}`),
+    ).toBeInTheDocument();
   }}
 />
 
@@ -112,7 +116,7 @@
   args={{ gig: { ...gig, date: "2026-11-21", myRsvp: "yes" } }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText("Sat")).toBeInTheDocument();
-    await expect(canvas.getAllByText("Confirmed")).not.toHaveLength(0);
+    await expect(canvas.getAllByText(enStatus.confirmed)).not.toHaveLength(0);
     await expect(canvas.getByRole("img", { name: en.rsvpAnswer.yes })).toBeVisible();
     await expect(canvas.getByText(en.distance)).toBeInTheDocument();
     await expect(canvas.getByText(/^€1,240$/)).toBeInTheDocument();
@@ -125,7 +129,12 @@
   play={async ({ canvas }) => {
     const left = (title: string) =>
       canvas.getByRole("link", { name: title }).getBoundingClientRect().left;
-    await expect(canvas.queryByRole("img", { name: /Zusage|Absage|offen/u })).not.toBeNull();
+    await expect(
+      canvas.queryByRole("img", {
+        name: (name) =>
+          [de.rsvpAnswer.yes, de.rsvpAnswer.no, de.awaitingAnswer].map(String).includes(name),
+      }),
+    ).not.toBeNull();
     await expect(left(cancelled.title)).toBe(left(open.title));
   }}
 >

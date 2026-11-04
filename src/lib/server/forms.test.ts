@@ -1,8 +1,12 @@
+import { getIntlayer } from "intlayer";
 import { describe, expect, test } from "vitest";
 
 import { formData } from "#lib/testing/formData.js";
 
 import { invalid, message, postedId } from "./forms";
+
+const de = getIntlayer("messages", "de");
+const en = getIntlayer("messages", "en");
 
 describe("invalid", () => {
   test("translates the field errors and keeps the posted values under the section", () => {
@@ -12,7 +16,7 @@ describe("invalid", () => {
 
     expect(result).toStrictEqual({
       section: "deal",
-      errors: { price: "Not a valid number" },
+      errors: { price: en.validation.invalidNumber },
       values: { price: "abc" },
     });
   });
@@ -23,7 +27,7 @@ describe("invalid", () => {
     const result = invalid(parsed, undefined, "de");
 
     expect(result).toStrictEqual({
-      errors: { name: "Bitte einen Namen angeben" },
+      errors: { name: de.validation.nameRequired },
       values: { name: "" },
     });
   });
@@ -33,14 +37,14 @@ describe("invalid", () => {
 
     const result = invalid(parsed, undefined, "de");
 
-    expect(result.errors).toStrictEqual({ kind: "Ungültige Eingabe" });
+    expect(result.errors).toStrictEqual({ kind: de.validation.invalid });
   });
 });
 
 describe("message", () => {
   test.for([
-    ["de", "Es konnte keine Route berechnet werden."],
-    ["en", "No route could be calculated."],
+    ["de", de.errors.noRoute],
+    ["en", en.errors.noRoute],
   ] as const)("translates an error into %s", ([locale, expected]) => {
     expect(message("noRoute", locale)).toBe(expected);
   });

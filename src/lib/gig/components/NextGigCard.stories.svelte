@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { faker } from "@faker-js/faker";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
@@ -17,17 +18,19 @@
     tripKm: 459,
     net: 1240,
   });
+  const nextTask = faker.lorem.words(3);
   const withTasks = {
     ...gig,
     tasks: buildGigTasks({
       done: 9,
       total: 12,
-      next: { label: "Gästeliste schicken", dueDate: "2026-11-18" },
+      next: { label: nextTask, dueDate: "2026-11-18" },
     }),
   };
 
   const de = getIntlayer("NextGigCard", "de");
   const en = getIntlayer("NextGigCard", "en");
+  const checklist = getIntlayer("checklist", "de");
 
   const { Story } = defineMeta({
     title: "Gig/NextGigCard",
@@ -66,13 +69,13 @@
   name="WithTasks"
   args={{ gig: withTasks }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByText("9 von 12 erledigt")).toBeVisible();
+    await expect(canvas.getByText(String(de.doneOf({ done: 9, total: 12 })))).toBeVisible();
     await expect(canvas.getByRole("progressbar", { name: de.checklist })).toHaveAttribute(
       "aria-valuenow",
       "9",
     );
-    await expect(canvas.getByText("Gästeliste schicken")).toBeVisible();
-    await expect(canvas.getByText("bis 18.11.")).toBeVisible();
+    await expect(canvas.getByText(nextTask)).toBeVisible();
+    await expect(canvas.getByText(String(checklist.due.until({ date: "18.11." })))).toBeVisible();
   }}
 />
 
@@ -81,7 +84,7 @@
   args={{ gig: withTasks }}
   parameters={asRole("viewer")}
   play={async ({ canvas }) => {
-    await expect(canvas.queryByText("9 von 12 erledigt")).toBeNull();
+    await expect(canvas.queryByText(String(de.doneOf({ done: 9, total: 12 })))).toBeNull();
   }}
 />
 
@@ -93,7 +96,7 @@
     await expect(canvas.getByRole("heading", { name: en.heading })).toBeInTheDocument();
     await expect(canvas.getByText("in 24 days")).toBeVisible();
     await expect(canvas.getByText(en.timetableKind.departure)).toBeVisible();
-    await expect(canvas.getByText("9 of 12 done")).toBeVisible();
+    await expect(canvas.getByText(String(en.doneOf({ done: 9, total: 12 })))).toBeVisible();
     await expect(canvas.getByText(en.upNext)).toBeVisible();
     await expect(canvas.getByText("≈ €1,240")).toBeVisible();
     await expect(canvas.getByRole("link", { name: en.daysheet })).toBeVisible();

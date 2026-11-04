@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { faker } from "@faker-js/faker";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
@@ -13,6 +14,8 @@
 
   const de = getIntlayer("VenueFields", "de");
   const en = getIntlayer("VenueFields", "en");
+  const notANumber = faker.lorem.word();
+  const { validation } = getIntlayer("messages", "de");
 </script>
 
 <Story
@@ -35,20 +38,20 @@
 
 <Story
   name="Invalid"
-  args={{ values: { capacity: "viele" }, errors: { capacity: "Bitte eine Zahl angeben" } }}
+  args={{ values: { capacity: notANumber }, errors: { capacity: validation.invalidNumber } }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("textbox", { name: de.capacity })).toHaveValue("viele");
-    await expect(canvas.getByText("Bitte eine Zahl angeben")).toBeVisible();
+    await expect(canvas.getByRole("textbox", { name: de.capacity })).toHaveValue(notANumber);
+    await expect(canvas.getByText(validation.invalidNumber)).toBeVisible();
   }}
 />
 
 <Story
   name="InvalidWebsite"
-  args={{ values: { website: "ftp://venue" }, errors: { website: "Ungültiger Link" } }}
+  args={{ values: { website: "ftp://venue" }, errors: { website: validation.invalidLink } }}
   play={async ({ canvas }) => {
     const website = canvas.getByRole("textbox", { name: de.website });
     await expect(website).toHaveValue("ftp://venue");
-    await expect(website).toHaveAccessibleDescription("Ungültiger Link");
+    await expect(website).toHaveAccessibleDescription(validation.invalidLink);
   }}
 />
 

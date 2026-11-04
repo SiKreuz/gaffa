@@ -13,6 +13,8 @@
 
   const de = getIntlayer("BasicsForm", "de");
   const en = getIntlayer("BasicsForm", "en");
+  const { validation } = getIntlayer("messages", "de");
+  const common = getIntlayer("common", "de");
 
   const { Story } = defineMeta({
     title: "Gig/BasicsForm",
@@ -33,16 +35,16 @@
 <Story
   name="SaveCloses"
   play={async ({ args, canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Speichern" }));
+    await userEvent.click(canvas.getByRole("button", { name: common.save }));
     await expect(args.onclose).toHaveBeenCalledOnce();
   }}
 />
 
 <Story
   name="Invalid"
-  args={{ errors: { title: "Bitte einen Namen angeben" } }}
+  args={{ errors: { title: validation.titleRequired } }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByText("Bitte einen Namen angeben")).toBeVisible();
+    await expect(canvas.getByText(validation.titleRequired)).toBeVisible();
   }}
 />
 

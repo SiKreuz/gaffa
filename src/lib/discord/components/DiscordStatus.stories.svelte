@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { faker } from "@faker-js/faker";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
@@ -10,7 +11,8 @@
 
   const de = getIntlayer("DiscordStatus", "de");
   const en = getIntlayer("DiscordStatus", "en");
-  const failed = "Discord hat die Nachricht nicht angenommen.";
+  const failed = faker.lorem.sentence();
+  const formattedDate = "Sa. 07.11.2026";
 
   const { Story } = defineMeta({
     title: "Discord/DiscordStatus",
@@ -22,7 +24,7 @@
 <Story
   name="Planned"
   play={async ({ canvas }) => {
-    await expect(canvas.getByText("Discord-Erinnerung am Sa. 07.11.2026")).toBeVisible();
+    await expect(canvas.getByText(de.planned({ date: formattedDate }))).toBeVisible();
     await expect(canvas.queryByRole("button")).toBeNull();
   }}
 />
@@ -48,7 +50,7 @@
   name="Sent"
   args={{ status: { kind: "sent", on: "2026-11-07" } }}
   play={async ({ canvas, userEvent }) => {
-    await expect(canvas.getByText("In Discord erinnert am Sa. 07.11.2026")).toBeVisible();
+    await expect(canvas.getByText(de.reminded({ date: formattedDate }))).toBeVisible();
 
     await userEvent.click(canvas.getByRole("button", { name: de.resend }));
 
@@ -74,7 +76,7 @@
   args={{ status: { kind: "sent", on: "2026-11-07" } }}
   parameters={asRole("viewer")}
   play={async ({ canvas }) => {
-    await expect(canvas.getByText("In Discord erinnert am Sa. 07.11.2026")).toBeVisible();
+    await expect(canvas.getByText(de.reminded({ date: formattedDate }))).toBeVisible();
     await expect(canvas.queryByRole("button")).toBeNull();
   }}
 />

@@ -1,10 +1,14 @@
 <script module lang="ts">
   import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
   import { buildGigBasics } from "#lib/testing/fixtures.js";
 
   import GigMetaLine from "./GigMetaLine.svelte";
+
+  const de = getIntlayer("StatusChip", "de");
+  const en = getIntlayer("StatusChip", "en");
 
   const { Story } = defineMeta({
     title: "Gig/GigMetaLine",
@@ -19,7 +23,7 @@
 <Story
   name="Upcoming"
   play={async ({ canvas }) => {
-    await expect(canvas.getByText("Bestätigt")).toBeVisible();
+    await expect(canvas.getByText(de.status.confirmed)).toBeVisible();
     await expect(canvas.getByText("· Headliner")).toBeVisible();
     await expect(canvas.getByText(/Samstag, 21\. November 2026 · in 24 Tagen/u)).toBeVisible();
   }}
@@ -29,7 +33,7 @@
   name="English"
   globals={{ locale: "en" }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByText("Confirmed")).toBeVisible();
+    await expect(canvas.getByText(en.status.confirmed)).toBeVisible();
     await expect(canvas.getByText("· Headliner")).toBeVisible();
     await expect(canvas.getByText(/Saturday, November 21, 2026 · in 24 days/u)).toBeVisible();
   }}
