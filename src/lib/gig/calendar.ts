@@ -12,9 +12,13 @@ function monthStart(month: string): Date {
   return new Date(`${month}-01T00:00:00Z`);
 }
 
-export function calendarMonth(param: string | null, today: string): string {
+export function monthParam(param: string | null): string | null {
   const result = monthSchema.safeParse(param);
-  return result.success ? result.data : today.slice(0, 7);
+  return result.success ? result.data : null;
+}
+
+export function calendarMonth(param: string | null, today: string): string {
+  return monthParam(param) ?? today.slice(0, 7);
 }
 
 export function shiftMonth(month: string, delta: number): string {

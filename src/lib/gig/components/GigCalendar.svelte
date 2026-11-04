@@ -1,6 +1,5 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
-  import { page } from "$app/state";
   import Button from "@gigorga/ui/Button.svelte";
   import Card from "@gigorga/ui/Card.svelte";
   import IconButton from "@gigorga/ui/IconButton.svelte";
@@ -12,8 +11,15 @@
 
   import { dayTime, gigLabel, gigsByDate, initialDay, monthGrid, shiftMonth } from "../calendar";
   import type { GigSummary } from "../gig.types";
+  import { gigListSearch } from "../listQuery";
+  import type { GigListQuery } from "../listQuery";
 
-  let { gigs, month, today }: { gigs: GigSummary[]; month: string; today: string } = $props();
+  let {
+    gigs,
+    query,
+    month,
+    today,
+  }: { gigs: GigSummary[]; query: GigListQuery; month: string; today: string } = $props();
 
   const content = useIntlayer("GigCalendar");
   const format = useFormat();
@@ -26,12 +32,7 @@
   const selectedGigs = $derived(byDate.get(selected) ?? []);
 
   function monthQuery(target: string | null) {
-    const params = [...page.url.searchParams].filter(([key]) => key === "status");
-    params.push(["view", "calendar"]);
-    if (target) {
-      params.push(["month", target]);
-    }
-    return `${resolve("/")}?${new URLSearchParams(params)}`;
+    return `${resolve("/")}${gigListSearch({ ...query, view: "calendar", month: target })}`;
   }
 
   function dayName(date: string) {
@@ -44,11 +45,23 @@
 <Card as="section" aria-labelledby="calendar-month" padding="sm" class="flex flex-col gap-3">
   <div class="flex items-center gap-1">
     <h2 id="calendar-month" class="mr-auto text-lg font-semibold">{format.month(`${month}-01`)}</h2>
-    <Button href={monthQuery(null)} size="md">{$content.today}</Button>
-    <IconButton href={monthQuery(shiftMonth(month, -1))} label={$content.previousMonth}>
+    <Button href={monthQuery(null)} size="md" data-sveltekit-noscroll data-sveltekit-keepfocus
+      >{$content.today}</Button
+    >
+    <IconButton
+      href={monthQuery(shiftMonth(month, -1))}
+      label={$content.previousMonth}
+      data-sveltekit-noscroll
+      data-sveltekit-keepfocus
+    >
       <ChevronLeft />
     </IconButton>
-    <IconButton href={monthQuery(shiftMonth(month, 1))} label={$content.nextMonth}>
+    <IconButton
+      href={monthQuery(shiftMonth(month, 1))}
+      label={$content.nextMonth}
+      data-sveltekit-noscroll
+      data-sveltekit-keepfocus
+    >
       <ChevronRight />
     </IconButton>
     <Button href={resolve("/calendar")} size="md" class="ml-2 hidden sm:inline-flex">

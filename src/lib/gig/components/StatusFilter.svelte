@@ -1,35 +1,34 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
-  import { page } from "$app/state";
   import { useIntlayer } from "svelte-intlayer";
 
   import StatusDot from "#lib/components/StatusDot.svelte";
   import { gigStatuses } from "#lib/enums.js";
   import type { GigStatus } from "#lib/enums.js";
 
-  let { filter, counts }: { filter: GigStatus | null; counts: Record<GigStatus, number> } =
-    $props();
+  import { gigListSearch } from "../listQuery";
+  import type { GigListQuery } from "../listQuery";
+
+  let { query, counts }: { query: GigListQuery; counts: Record<GigStatus, number> } = $props();
 
   const content = useIntlayer("StatusFilter");
 
   const total = $derived(Object.values(counts).reduce((sum, count) => sum + count, 0));
 
   function filterQuery(status: GigStatus | null) {
-    const params = [...page.url.searchParams].filter(([key]) => key !== "status");
-    if (status) {
-      params.push(["status", status]);
-    }
-    return params.length > 0 ? `?${new URLSearchParams(params)}` : "";
+    return gigListSearch({ ...query, status });
   }
 </script>
 
 {#snippet chip(status: GigStatus | null, label: string, count: number)}
   <a
     href="{resolve('/')}{filterQuery(status)}"
-    aria-current={filter === status ? "page" : undefined}
+    data-sveltekit-noscroll
+    data-sveltekit-keepfocus
+    aria-current={query.status === status ? "page" : undefined}
     class={[
       "inline-flex h-9 shrink-0 items-center gap-2 rounded-full border px-3.5 text-sm font-semibold transition-colors",
-      filter === status
+      query.status === status
         ? "border-text bg-surface text-text ring-1 ring-text"
         : "border-border bg-surface text-text hover:bg-surface-2",
     ]}

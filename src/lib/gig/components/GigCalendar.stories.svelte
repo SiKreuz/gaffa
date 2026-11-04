@@ -6,7 +6,6 @@
   import { page } from "vitest/browser";
 
   import { buildGigSummary } from "#lib/testing/fixtures.js";
-  import { atPath } from "#lib/testing/roles.js";
 
   import GigCalendar from "./GigCalendar.svelte";
 
@@ -38,13 +37,17 @@
   const { Story } = defineMeta({
     title: "Gig/GigCalendar",
     component: GigCalendar,
-    args: { gigs, month: "2026-11", today: "2026-10-28" },
+    args: {
+      gigs,
+      query: { status: "confirmed", view: "calendar", month: "2026-11", past: false },
+      month: "2026-11",
+      today: "2026-10-28",
+    },
   });
 </script>
 
 <Story
   name="Filled"
-  parameters={atPath("/?view=calendar&month=2026-11&status=confirmed", "viewer")}
   play={async ({ canvas }) => {
     await page.viewport(1280, 900);
     await expect(canvas.getByRole("heading", { name: "November 2026" })).toBeVisible();
@@ -60,7 +63,6 @@
 
 <Story
   name="Month navigation"
-  parameters={atPath("/?view=calendar&month=2026-11&status=confirmed", "viewer")}
   play={async ({ canvas }) => {
     await page.viewport(1280, 900);
     await expect(canvas.getByRole("link", { name: de.previousMonth })).toHaveAttribute(
@@ -79,13 +81,17 @@
       "href",
       "/calendar",
     );
+    for (const name of [de.previousMonth, de.nextMonth, de.today]) {
+      const link = canvas.getByRole("link", { name });
+      await expect(link).toHaveAttribute("data-sveltekit-noscroll");
+      await expect(link).toHaveAttribute("data-sveltekit-keepfocus");
+    }
   }}
 />
 
 <Story
   name="Empty"
   args={{ gigs: [], month: "2026-10" }}
-  parameters={atPath("/?view=calendar", "viewer")}
   play={async ({ canvas }) => {
     await page.viewport(1280, 900);
     await expect(canvas.getByRole("heading", { name: "Oktober 2026" })).toBeVisible();
@@ -97,7 +103,6 @@
 
 <Story
   name="Mobile"
-  parameters={atPath("/?view=calendar&month=2026-11", "viewer")}
   play={async ({ canvas, userEvent }) => {
     await page.viewport(390, 844);
     const day = canvas.getByRole("button", { name: /^Samstag, 14\. November 2026, 1 Gig$/ });
@@ -115,7 +120,6 @@
 <Story
   name="English"
   globals={{ locale: "en" }}
-  parameters={atPath("/?view=calendar&month=2026-11", "viewer")}
   play={async ({ canvas, userEvent }) => {
     await page.viewport(390, 844);
     await expect(canvas.getByRole("heading", { name: "November 2026" })).toBeVisible();

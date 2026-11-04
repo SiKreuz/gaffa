@@ -12,7 +12,7 @@ import type { RequestHandler } from "./$types";
 export const GET: RequestHandler = async ({ cookies, url }) => {
   const login = takeLoginCookie(cookies);
   if (!login) {
-    redirect(303, `${resolve("/login")}?fehler`);
+    redirect(303, `${resolve("/login")}?error`);
   }
 
   let claims;
@@ -20,13 +20,13 @@ export const GET: RequestHandler = async ({ cookies, url }) => {
     claims = await getOidc().finish(new URL(redirectUri + url.search), login);
   } catch (error) {
     console.warn("Login failed", error);
-    redirect(303, `${resolve("/login")}?fehler`);
+    redirect(303, `${resolve("/login")}?error`);
   }
 
   const db = getDb();
   const user = await upsertUserFromClaims(db, claims, config.adminEmail);
   if (user.active === 0) {
-    redirect(303, `${resolve("/login")}?fehler`);
+    redirect(303, `${resolve("/login")}?error`);
   }
   const { token, expiresAt } = await createSession(db, user.id);
   setSessionCookie(cookies, token, expiresAt);

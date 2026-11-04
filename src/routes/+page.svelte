@@ -1,6 +1,5 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
-  import { page } from "$app/state";
   import Button from "@gigorga/ui/Button.svelte";
   import Card from "@gigorga/ui/Card.svelte";
   import PageTitle from "@gigorga/ui/PageTitle.svelte";
@@ -17,6 +16,7 @@
   import ViewSwitch from "#lib/gig/components/ViewSwitch.svelte";
   import { byStatus, gigOverview, monthGroups, statusCounts } from "#lib/gig/gig.js";
   import type { GigSummary } from "#lib/gig/gig.types.js";
+  import { gigListSearch } from "#lib/gig/listQuery.js";
   import { useFormat } from "#lib/i18n/context.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
@@ -26,8 +26,7 @@
   const format = useFormat();
 
   const today = todayIso();
-  const filter = $derived(data.filter);
-  const showPast = $derived(page.url.searchParams.has("past"));
+  const filter = $derived(data.query.status);
 
   const { upcoming, past, next } = $derived(gigOverview(data.gigs, filter, today));
   const counts = $derived(statusCounts(data.gigs));
@@ -84,7 +83,7 @@
     {/if}
   </div>
 
-  {#if next && data.view === "list"}
+  {#if next && data.query.view === "list"}
     <NextGigCard gig={next} {today} />
   {/if}
 
@@ -93,26 +92,26 @@
   {/if}
 
   <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
-    <ViewSwitch view={data.view} />
-    <StatusFilter {filter} {counts} />
+    <ViewSwitch query={data.query} />
+    <StatusFilter query={data.query} {counts} />
   </div>
 
-  {#if data.view === "calendar"}
-    <GigCalendar gigs={byStatus(data.gigs, filter)} month={data.month} {today} />
+  {#if data.query.view === "calendar"}
+    <GigCalendar gigs={byStatus(data.gigs, filter)} query={data.query} month={data.month} {today} />
   {/if}
 
   {#if data.gigs.length === 0}
     <Card>
       <EmptyState
         title={$content.emptyTitle}
-        description={data.view === "calendar" ? $content.emptyCalendar : $content.emptyList}
+        description={data.query.view === "calendar" ? $content.emptyCalendar : $content.emptyList}
       >
         {#if allowed("edit")}
           <Button href={resolve("/gigs/new")} variant="primary"><Plus /> {$content.newGig}</Button>
         {/if}
       </EmptyState>
     </Card>
-  {:else if data.view === "list"}
+  {:else if data.query.view === "list"}
     <section aria-labelledby="upcoming" class="flex flex-col">
       <h2 id="upcoming" class="sr-only">{$content.upcoming}</h2>
       <div
@@ -142,7 +141,7 @@
 
     {#if past.length > 0}
       <section aria-labelledby="past" class="flex flex-col">
-        {#if showPast}
+        {#if data.query.past}
           <h2 id="past" class="px-3 pt-2 text-xs font-semibold tracking-wider text-muted uppercase">
             {$content.past}
           </h2>
@@ -150,7 +149,8 @@
         {:else}
           <h2 id="past" class="sr-only">{$content.past}</h2>
           <Button
-            href="{resolve('/')}?{new URLSearchParams([...page.url.searchParams, ['past', '1']])}"
+            href="{resolve('/')}{gigListSearch({ ...data.query, past: true })}"
+            data-sveltekit-noscroll
             class="self-start"
           >
             {$content.showPast({ count: past.length })}

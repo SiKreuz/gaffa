@@ -13,7 +13,7 @@ export const load: PageServerLoad = ({ locals, url }) => {
   if (locals.user) {
     redirect(303, safeRedirect(url.searchParams.get("redirectTo")));
   }
-  return { failed: url.searchParams.has("fehler") };
+  return { failed: url.searchParams.has("error") };
 };
 
 export const actions: Actions = {
