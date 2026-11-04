@@ -2,7 +2,7 @@ import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
 import { test } from "#lib/server/testing.js";
-import { changeUser } from "#lib/user/server/user.service.js";
+import { deleteUser } from "#lib/user/server/user.service.js";
 
 import { getGig } from "./gig.service";
 import { answerGig } from "./rsvp.service";
@@ -30,13 +30,13 @@ describe("rsvp service", () => {
     expect(gig?.rsvps).toStrictEqual([{ userId: user.id, answer: "no" }]);
   });
 
-  test("leaves out answers of deactivated users", async ({ db, insertGig, insertUser }) => {
+  test("leaves out answers of deleted users", async ({ db, insertGig, insertUser }) => {
     const { id } = await insertGig();
     const admin = await insertUser();
     const user = await insertUser();
     await answerGig(db, { gigId: id, userId: user.id, answer: "yes" });
 
-    await changeUser(db, admin.id, { id: user.id, active: false });
+    await deleteUser(db, admin.id, user.id);
     const gig = await getGig(db, id);
 
     expect(gig?.rsvps).toStrictEqual([]);

@@ -1,3 +1,5 @@
+import { or } from "@prisma/orm-sqlite/orm-client";
+
 import type { Locale } from "#lib/i18n/locale.js";
 import { newId, newToken, transaction } from "#lib/server/db.js";
 import type { Db, Reader } from "#lib/server/db.js";
@@ -6,7 +8,7 @@ import { byName } from "#lib/sort.js";
 
 import type { UserChangeInput } from "../user.schema";
 import type { Member, User } from "../user.types";
-import { toMember, toUser, toUserChangeRow } from "./user.mapper";
+import { toMember, toUser } from "./user.mapper";
 
 export type UserClaims = { sub: string; email: string; name: string };
 
@@ -15,13 +17,23 @@ export class UserChangeRefusedError extends Error {
   readonly reason: ErrorMessage = "ownAccount";
 }
 
+function withDeleted(db: Reader) {
+  return db.orm.User.where((user) => or(user.deletedAt.isNull(), user.deletedAt.isNotNull()));
+}
+
 const isAdminSubject = (sub: string, adminSubject: string) =>
   adminSubject !== "" && sub === adminSubject;
 
 export function upsertUserFromClaims(db: Db, { sub, email, name }: UserClaims, adminSubject = "") {
   return transaction(db, async (tx) => {
     const promote = isAdminSubject(sub, adminSubject) ? { role: "admin" as const } : {};
-    const existing = await tx.orm.User.where({ subject: sub }).select("id", "active").first();
+    const existing = await withDeleted(tx)
+      .where({ subject: sub })
+      .select("id", "deletedAt")
+      .first();
+    if (existing?.deletedAt) {
+      return { id: existing.id, deleted: true };
+    }
     if (existing) {
       await tx.orm.User.where({ id: existing.id }).update({
         email,
@@ -29,30 +41,33 @@ export function upsertUserFromClaims(db: Db, { sub, email, name }: UserClaims, a
         lastLoginAt: new Date(),
         ...promote,
       });
-      return existing;
+      return { id: existing.id, deleted: false };
     }
     const id = newId();
     await tx.orm.User.create({ id, subject: sub, email, name, ...promote });
-    return { id, active: 1 };
+    return { id, deleted: false };
   });
 }
 
-const fields = ["id", "email", "name", "role", "locale", "active", "lastLoginAt"] as const;
+const fields = ["id", "email", "name", "role", "locale", "deletedAt", "lastLoginAt"] as const;
 
 export async function getUser(db: Reader, id: string): Promise<User | undefined> {
-  const user = await db.orm.User.where({ id })
+  const user = await withDeleted(db)
+    .where({ id })
     .select(...fields)
     .first();
   return user ? toUser(user) : undefined;
 }
 
 export async function listUsers(db: Reader): Promise<User[]> {
-  const users = await db.orm.User.select(...fields).all();
+  const users = await withDeleted(db)
+    .select(...fields)
+    .all();
   return users.map((user) => toUser(user)).toSorted(byName);
 }
 
 export async function listMembers(db: Reader): Promise<Member[]> {
-  const users = await db.orm.User.where({ active: 1 }).select("id", "name", "email").all();
+  const users = await db.orm.User.select("id", "name", "email").all();
   return users.map((user) => toMember(user)).toSorted(byName);
 }
 
@@ -73,7 +88,7 @@ export function rotateCalendarToken(db: Db, id: string): Promise<boolean> {
 }
 
 export async function findCalendarUser(db: Reader, token: string): Promise<User | undefined> {
-  const user = await db.orm.User.where({ calendarToken: token, active: 1 })
+  const user = await db.orm.User.where({ calendarToken: token })
     .select(...fields)
     .first();
   return user ? toUser(user) : undefined;
@@ -88,18 +103,11 @@ function refuseSelf(actorId: string, id: string) {
 export function changeUser(
   db: Db,
   actorId: string,
-  { id, ...change }: UserChangeInput,
+  { id, role }: UserChangeInput,
 ): Promise<boolean> {
   return transaction(db, async (tx) => {
     refuseSelf(actorId, id);
-    const user = await tx.orm.User.where({ id }).update(toUserChangeRow(change));
-    if (user === null) {
-      return false;
-    }
-    if (change.active === false) {
-      await tx.orm.Session.where({ userId: id }).deleteAll();
-    }
-    return true;
+    return (await tx.orm.User.where({ id }).update({ role })) !== null;
   });
 }
 
@@ -107,5 +115,13 @@ export function deleteUser(db: Db, actorId: string, id: string): Promise<void> {
   return transaction(db, async (tx) => {
     refuseSelf(actorId, id);
     await tx.orm.User.where({ id }).delete();
+    await tx.orm.Session.where({ userId: id }).deleteAll();
   });
+}
+
+export function restoreUser(db: Db, id: string): Promise<boolean> {
+  return transaction(
+    db,
+    async (tx) => (await withDeleted(tx).where({ id }).update({ deletedAt: null })) !== null,
+  );
 }

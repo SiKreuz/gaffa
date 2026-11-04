@@ -3,11 +3,12 @@ import { fail } from "@sveltejs/kit";
 import { failure, parseForm } from "#lib/forms.js";
 import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
-import { message, notFound } from "#lib/server/forms.js";
+import { message, notFound, postedId } from "#lib/server/forms.js";
 import {
   changeUser,
   deleteUser,
   listUsers,
+  restoreUser,
   UserChangeRefusedError,
 } from "#lib/user/server/user.service.js";
 import { userChangeInputSchema } from "#lib/user/user.schema.js";
@@ -44,13 +45,17 @@ export const actions: Actions = {
     return refusable(() => changeUser(getDb(), locals.user?.id ?? "", result.data));
   },
   delete: async ({ request, locals }) => {
-    const result = parseForm(userChangeInputSchema, await request.formData());
-    if (!result.success) {
-      return fail(400, failure(message("invalidChange")));
-    }
+    const id = postedId(await request.formData());
     return refusable(async () => {
-      await deleteUser(getDb(), locals.user?.id ?? "", result.data.id);
+      await deleteUser(getDb(), locals.user?.id ?? "", id);
       return true;
     });
+  },
+  restore: async ({ request }) => {
+    const id = postedId(await request.formData());
+    if (!(await restoreUser(getDb(), id))) {
+      notFound("user");
+    }
+    return { success: true as const };
   },
 };

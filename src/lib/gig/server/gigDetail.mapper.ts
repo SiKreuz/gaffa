@@ -34,7 +34,7 @@ type GigRow = GigScalars & {
   presaleLinks: Scalars<Models.PresaleLink>[];
   soundEngineer: Pick<Scalars<Models.SoundEngineer>, "id" | "name" | "phone" | "email"> | null;
   rsvps: (Pick<Scalars<Models.GigRsvp>, "userId" | "answer"> & {
-    user: Pick<Scalars<Models.User>, "active"> | null;
+    user: Pick<Scalars<Models.User>, "id"> | null;
   })[];
 };
 
@@ -74,7 +74,7 @@ function toLineup(row: GigRow) {
 
 function toRsvps(row: GigRow) {
   return row.rsvps
-    .filter((rsvp) => rsvp.user?.active === 1)
+    .filter((rsvp) => rsvp.user !== null)
     .map((rsvp) => ({ userId: rsvp.userId, answer: rsvp.answer }));
 }
 

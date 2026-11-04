@@ -12,3 +12,4 @@ Each file here records one significant decision: its context, the options consid
 | [0006](0006-stories-instead-of-e2e.md)        | Component tests as Storybook stories, no E2E tests                | accepted           |
 | [0007](0007-ui-primitives-package.md)         | UI primitives in a workspace package                              | accepted           |
 | [0008](0008-admin-pinned-by-subject.md)       | Roles live in the app; the first admin is pinned by OIDC subject  | accepted           |
+| [0009](0009-soft-delete-middleware.md)        | Soft delete through a Prisma middleware                           | accepted           |

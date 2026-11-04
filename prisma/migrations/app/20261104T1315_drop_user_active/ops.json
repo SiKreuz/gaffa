@@ -1,0 +1,71 @@
+[
+  {
+    "id": "blocked-users-to-deleted",
+    "label": "Mark blocked users as deleted",
+    "summary": "A user with active = 0 gets deleted_at, which now locks them out",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "users"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "A user with active = 0 gets deleted_at, which now locks them out",
+        "sql": "UPDATE \"users\" SET \"deleted_at\" = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE \"active\" = 0 AND \"deleted_at\" IS NULL"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "dropColumn.users.active",
+    "label": "Drop column active on users",
+    "summary": "Drops column active on users which is not in the contract",
+    "operationClass": "destructive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "active",
+        "table": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"active\" exists on \"users\"",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "users",
+          "active"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"active\" on \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"active\" from \"users\"",
+        "sql": "ALTER TABLE \"users\" DROP COLUMN \"active\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"active\" is gone from \"users\"",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "users",
+          "active"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"active\" on \"users\""
+        }
+      }
+    ]
+  }
+]

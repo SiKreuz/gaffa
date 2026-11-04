@@ -39,13 +39,19 @@ describe("sessions", () => {
     expect(await db.orm.Session.where({ userId: user.id }).first()).toBeNull();
   });
 
-  test("extends a session that is past half its lifetime", async ({ db, insertUser }) => {
+  test("ends a session 30 days after login however often it is used", async ({
+    db,
+    insertUser,
+  }) => {
     const user = await insertUser();
-    const { token, expiresAt } = await createSession(db, user.id);
-    const later = new Date(Date.now() + 20 * day);
-    const result = await validateSession(db, token, later);
-    expect(result?.session.expiresAt.getTime()).toBeGreaterThan(expiresAt.getTime());
-    expect(await validateSession(db, token, new Date(Date.now() + 40 * day))).not.toBeNull();
+    const login = new Date();
+    const { token, expiresAt } = await createSession(db, user.id, login);
+
+    const used = await validateSession(db, token, new Date(login.getTime() + 20 * day));
+    const after = await validateSession(db, token, new Date(login.getTime() + 30 * day));
+
+    expect(used?.session.expiresAt).toStrictEqual(expiresAt);
+    expect(after).toBeNull();
   });
 
   test("invalidates a session", async ({ db, insertUser }) => {

@@ -5,6 +5,7 @@ import { contractFromJson } from "@prisma/orm-sqlite/static";
 
 import type { Contract } from "../../../prisma/contract";
 import contractJson from "../../../prisma/contract.json" with { type: "json" };
+import { softDeleteMiddleware } from "./softDelete";
 
 const contract = contractFromJson<Contract>(contractJson);
 
@@ -12,7 +13,7 @@ export function createDb(path: string) {
   const setup = new DatabaseSync(path);
   setup.exec("PRAGMA journal_mode = WAL");
   setup.close();
-  return sqlite({ contract, path });
+  return sqlite({ contract, path, middleware: [softDeleteMiddleware(contract)] });
 }
 
 export type Db = ReturnType<typeof createDb>;

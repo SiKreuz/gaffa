@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-sqlite/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'f6d245d7342851f2c1f3cb475cc601316866ef5e3352e27522ace9bb10ef6d52'>;
+  StorageHashBase<'cb45c2f952a809640c13c375028fae0c253a4ddfb2c9d79e0f69f7e44bbfd9bf'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -678,9 +678,9 @@ export namespace Models {
     readonly [RelationKeys]?: 'car' | 'tour';
   };
   export type User = {
-    active: FieldOutputTypes['__unbound__']['User']['active'];
     calendarToken: FieldOutputTypes['__unbound__']['User']['calendarToken'];
     createdAt: FieldOutputTypes['__unbound__']['User']['createdAt'];
+    deletedAt: FieldOutputTypes['__unbound__']['User']['deletedAt'];
     email: FieldOutputTypes['__unbound__']['User']['email'];
     id: FieldOutputTypes['__unbound__']['User']['id'];
     lastLoginAt: FieldOutputTypes['__unbound__']['User']['lastLoginAt'];
@@ -2371,16 +2371,6 @@ type ContractBase = Omit<
             };
             readonly users: {
               columns: {
-                readonly active: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '1'>;
-                  };
-                  readonly many: false;
-                };
                 readonly calendar_token: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -2392,6 +2382,12 @@ type ContractBase = Omit<
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly deleted_at: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly email: {
@@ -4100,16 +4096,16 @@ type ContractBase = Omit<
           };
           readonly User: {
             readonly fields: {
-              readonly active: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
-              };
               readonly calendarToken: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
               readonly createdAt: {
                 readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
+              readonly deletedAt: {
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
               };
               readonly email: {
@@ -4180,9 +4176,9 @@ type ContractBase = Omit<
               readonly table: 'users';
               readonly namespaceId: '__unbound__';
               readonly fields: {
-                readonly active: { readonly column: 'active' };
                 readonly calendarToken: { readonly column: 'calendar_token' };
                 readonly createdAt: { readonly column: 'created_at' };
+                readonly deletedAt: { readonly column: 'deleted_at' };
                 readonly email: { readonly column: 'email' };
                 readonly id: { readonly column: 'id' };
                 readonly lastLoginAt: { readonly column: 'last_login_at' };

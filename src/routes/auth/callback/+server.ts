@@ -25,7 +25,7 @@ export const GET: RequestHandler = async ({ cookies, url }) => {
 
   const db = getDb();
   const user = await upsertUserFromClaims(db, claims, config.adminSubject);
-  if (user.active === 0) {
+  if (user.deleted) {
     redirect(303, `${resolve("/login")}?error`);
   }
   const { token, expiresAt } = await createSession(db, user.id);

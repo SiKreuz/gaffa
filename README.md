@@ -36,6 +36,10 @@ Pocket ID ist nicht Teil dieses Repos und läuft separat, z. B. neben dem Revers
 4. `ORIGIN`, `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` und `ADMIN_SUBJECT` setzen. `ADMIN_SUBJECT` ist die ID deines Benutzers in Pocket ID (steht in Pocket ID in der Adresse der Benutzerseite, `/settings/admin/users/<id>`).
 5. Die Basic Auth am Reverse Proxy entfernen; sie stört den Login-Redirect.
 
+Schritte 2 und 3 sind Pflicht: Jedes Pocket-ID-Konto, das den GigOrga-Client nutzen darf, meldet sich mit Leserechten an und sieht alle Gigs, Gagen und Kontakte.
+
+Eine Anmeldung gilt 30 Tage und verlängert sich nicht. Wer in Pocket ID gesperrt oder gelöscht wird, verliert den Zugang zu GigOrga also spätestens 30 Tage nach der letzten Anmeldung. Damit es sofort wirkt, das Mitglied zusätzlich in GigOrga entfernen.
+
 ## Rollen
 
 | Rolle      | Darf                                      |
@@ -44,7 +48,7 @@ Pocket ID ist nicht Teil dieses Repos und läuft separat, z. B. neben dem Revers
 | Bearbeiten | Gigs, Touren, Venues, Kontakte bearbeiten |
 | Nur lesen  | alles ansehen, nichts ändern              |
 
-Neue Mitglieder starten nach ihrer ersten Anmeldung mit „Nur lesen“. Der Pocket-ID-Benutzer aus `ADMIN_SUBJECT` wird bei der Anmeldung Admin; die E-Mail-Adresse spielt dafür keine Rolle. Unter „Benutzer“ ändern Admins die Rollen, sperren Mitglieder für GigOrga oder entfernen sie. Eingeladen wird weiterhin in Pocket ID.
+Neue Mitglieder starten nach ihrer ersten Anmeldung mit „Nur lesen“. Der Pocket-ID-Benutzer aus `ADMIN_SUBJECT` wird bei der Anmeldung Admin; die E-Mail-Adresse spielt dafür keine Rolle. Unter „Benutzer“ ändern Admins die Rollen und entfernen Mitglieder. Entfernen beendet die laufenden Anmeldungen sofort, blendet das Mitglied aus den Gigs aus und sperrt es aus, auch wenn es sich wieder über Pocket ID anmeldet. Entfernte Mitglieder bleiben in der Liste und lassen sich dort wiederherstellen. Eingeladen wird weiterhin in Pocket ID.
 
 ## Umgebungsvariablen
 

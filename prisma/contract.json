@@ -2697,13 +2697,6 @@
           },
           "User": {
             "fields": {
-              "active": {
-                "nullable": false,
-                "type": {
-                  "codecId": "sqlite/integer@1",
-                  "kind": "scalar"
-                }
-              },
               "calendarToken": {
                 "nullable": true,
                 "type": {
@@ -2713,6 +2706,13 @@
               },
               "createdAt": {
                 "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "deletedAt": {
+                "nullable": true,
                 "type": {
                   "codecId": "sqlite/datetime@1",
                   "kind": "scalar"
@@ -2829,14 +2829,14 @@
             },
             "storage": {
               "fields": {
-                "active": {
-                  "column": "active"
-                },
                 "calendarToken": {
                   "column": "calendar_token"
                 },
                 "createdAt": {
                   "column": "created_at"
+                },
+                "deletedAt": {
+                  "column": "deleted_at"
                 },
                 "email": {
                   "column": "email"
@@ -4894,15 +4894,6 @@
             },
             "users": {
               "columns": {
-                "active": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
-                  "default": {
-                    "kind": "literal",
-                    "value": "1"
-                  },
-                  "nullable": false
-                },
                 "calendar_token": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -4916,6 +4907,11 @@
                     "kind": "function"
                   },
                   "nullable": false
+                },
+                "deleted_at": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
                 },
                 "email": {
                   "codecId": "sqlite/text@1",
@@ -5227,7 +5223,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "f6d245d7342851f2c1f3cb475cc601316866ef5e3352e27522ace9bb10ef6d52"
+    "storageHash": "cb45c2f952a809640c13c375028fae0c253a4ddfb2c9d79e0f69f7e44bbfd9bf"
   },
   "capabilities": {
     "sql": {

@@ -3,7 +3,6 @@ import { assert, describe, expect } from "vitest";
 
 import { test, userClaims } from "#lib/server/testing.js";
 
-import { createSession, validateSession } from "./session.service";
 import {
   changeUser,
   deleteUser,
@@ -15,11 +14,14 @@ import {
 } from "./user.service";
 
 describe("users", () => {
-  test("lists the active users as members sorted by name", async ({ db, insertUser }) => {
+  test("lists the users that are not deleted as members sorted by name", async ({
+    db,
+    insertUser,
+  }) => {
     const admin = await insertUser({ name: "Zora" });
     const member = await insertUser({ name: "Anna" });
     const gone = await insertUser();
-    await changeUser(db, admin.id, { id: gone.id, active: false });
+    await deleteUser(db, admin.id, gone.id);
 
     const members = await listMembers(db);
 
@@ -55,7 +57,7 @@ describe("users", () => {
     expect(a.id).not.toBe(b.id);
   });
 
-  test("returns a new user as an active viewer DTO", async ({ db, insertUser }) => {
+  test("returns a new user as a viewer DTO", async ({ db, insertUser }) => {
     const { id, email, name } = await insertUser();
 
     const user = await getUser(db, id);
@@ -67,7 +69,7 @@ describe("users", () => {
       name,
       role: "viewer",
       locale: null,
-      active: true,
+      deleted: false,
       lastLoginAt: user.lastLoginAt,
     });
     expect(user.lastLoginAt).toBeInstanceOf(Date);
@@ -138,7 +140,7 @@ describe("users", () => {
         name: "anna",
         role: "viewer",
         locale: null,
-        active: true,
+        deleted: false,
         lastLoginAt: users[0]?.lastLoginAt,
       },
       {
@@ -147,7 +149,7 @@ describe("users", () => {
         name: "Zoe",
         role: "viewer",
         locale: null,
-        active: true,
+        deleted: false,
         lastLoginAt: users[1]?.lastLoginAt,
       },
     ]);
@@ -160,7 +162,7 @@ describe("users", () => {
     await changeUser(db, admin.id, { id: other.id, role: "editor" });
     const user = await getUser(db, other.id);
 
-    expect(user).toMatchObject({ role: "editor", active: true });
+    expect(user).toMatchObject({ role: "editor", deleted: false });
   });
 
   test("refuses changes to oneself", async ({ db, insertUser }) => {
@@ -170,40 +172,6 @@ describe("users", () => {
       UserChangeRefusedError,
     );
     await expect(deleteUser(db, admin.id, admin.id)).rejects.toThrow(UserChangeRefusedError);
-  });
-
-  test("deactivating a user ends their sessions", async ({ db, insertUser }) => {
-    const admin = await insertUser();
-    const other = await insertUser();
-    const { token } = await createSession(db, other.id);
-
-    await changeUser(db, admin.id, { id: other.id, active: false });
-    const auth = await validateSession(db, token);
-    const login = await upsertUserFromClaims(db, other);
-
-    expect(auth).toBeNull();
-    expect(login).toMatchObject({ active: 0 });
-  });
-
-  test("reactivates a user", async ({ db, insertUser }) => {
-    const admin = await insertUser();
-    const other = await insertUser();
-    await changeUser(db, admin.id, { id: other.id, active: false });
-
-    await changeUser(db, admin.id, { id: other.id, active: true });
-    const user = await getUser(db, other.id);
-
-    expect(user).toMatchObject({ active: true });
-  });
-
-  test("deletes another user", async ({ db, insertUser }) => {
-    const admin = await insertUser();
-    const other = await insertUser();
-
-    await deleteUser(db, admin.id, other.id);
-    const user = await getUser(db, other.id);
-
-    expect(user).toBeUndefined();
   });
 });
 

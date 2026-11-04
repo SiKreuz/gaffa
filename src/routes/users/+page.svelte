@@ -6,7 +6,7 @@
   import Message from "@gigorga/ui/Message.svelte";
   import PageTitle from "@gigorga/ui/PageTitle.svelte";
   import Select from "@gigorga/ui/Select.svelte";
-  import { ExternalLink, Trash2 } from "@lucide/svelte";
+  import { ExternalLink, Trash2, Undo2 } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import ConfirmButton from "#lib/components/ConfirmButton.svelte";
@@ -51,7 +51,7 @@
       {@const self = user.id === data.user?.id}
       <div class="flex flex-wrap items-center gap-4 px-5 py-3.5">
         <div class="min-w-0 flex-1">
-          <div class={["truncate font-medium", !user.active && "text-muted line-through"]}>
+          <div class={["truncate font-medium", user.deleted && "text-muted line-through"]}>
             {user.name || user.email}{#if self}{" "}{$content.you}{/if}
           </div>
           <div class="truncate text-xs text-muted">
@@ -60,6 +60,12 @@
         </div>
         {#if self}
           <Badge>{$content.role[user.role]}</Badge>
+        {:else if user.deleted}
+          <Badge>{$content.removed}</Badge>
+          <form method="POST" action="?/restore" use:enhance>
+            <input type="hidden" name="id" value={user.id} />
+            <Button type="submit" size="md"><Undo2 />{$content.restore}</Button>
+          </form>
         {:else}
           <form method="POST" action="?/change" use:enhance class="flex items-center gap-2">
             <input type="hidden" name="id" value={user.id} />
@@ -76,13 +82,6 @@
                 <option value={role}>{$content.role[role]}</option>
               {/each}
             </Select>
-          </form>
-          <form method="POST" action="?/change" use:enhance>
-            <input type="hidden" name="id" value={user.id} />
-            <input type="hidden" name="active" value={user.active ? "0" : "1"} />
-            <Button type="submit" size="md">
-              {user.active ? $content.block : $content.activate}
-            </Button>
           </form>
           <form method="POST" action="?/delete" use:enhance>
             <input type="hidden" name="id" value={user.id} />

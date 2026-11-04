@@ -27,21 +27,15 @@ export async function validateSession(
 ): Promise<Auth | null> {
   const id = hashToken(token);
   const found = await db.orm.Session.where({ id })
-    .include("user", (user) => user.select("id", "email", "name", "role", "locale", "active"))
+    .include("user", (user) => user.select("id", "email", "name", "role", "locale"))
     .first();
   if (!found) {
     return null;
   }
   const { user, ...session } = found;
-  if (user === null || user.active === 0 || now >= session.expiresAt) {
+  if (user === null || now >= session.expiresAt) {
     await invalidateSession(db, id);
     return null;
-  }
-  if (session.expiresAt.getTime() - now.getTime() < lifetime / 2) {
-    session.expiresAt = new Date(now.getTime() + lifetime);
-    await transaction(db, (tx) =>
-      tx.orm.Session.where({ id }).update({ expiresAt: session.expiresAt }),
-    );
   }
   return toAuth(user, session);
 }

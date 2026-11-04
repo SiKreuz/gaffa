@@ -95,6 +95,7 @@ describe("route permissions", () => {
       "/tours/[id]?/delete": "edit",
       "/users?/change": "manageUsers",
       "/users?/delete": "manageUsers",
+      "/users?/restore": "manageUsers",
       "/venues": "edit",
       "/venues/[id]?/update": "edit",
       "/venues/[id]?/createContact": "edit",

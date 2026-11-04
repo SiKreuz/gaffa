@@ -1,0 +1,54 @@
+[
+  {
+    "id": "column.users.deleted_at",
+    "label": "Add column deleted_at on users",
+    "summary": "Adds column deleted_at on users",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deleted_at",
+        "table": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deleted_at\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "users",
+          "deleted_at"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deleted_at\" on \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deleted_at\"",
+        "sql": "ALTER TABLE \"users\" ADD COLUMN \"deleted_at\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deleted_at\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "users",
+          "deleted_at"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deleted_at\" on \"users\""
+        }
+      },
+      {
+        "description": "verify column \"deleted_at\" on \"users\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('users') WHERE name = 'deleted_at' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  }
+]

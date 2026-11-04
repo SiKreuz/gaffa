@@ -9,9 +9,7 @@ import { userChangeInputSchema } from "./user.schema";
 describe("userChangeInputSchema", () => {
   test.for([
     [{ role: "editor" }, { role: "editor" }],
-    [{ active: "0" }, { active: false }],
-    [{ active: "1" }, { active: true }],
-    [{}, {}],
+    [{ role: "admin" }, { role: "admin" }],
   ] as const)("parses %o", ([fields, data]) => {
     const id = faker.string.uuid();
 
@@ -20,7 +18,7 @@ describe("userChangeInputSchema", () => {
     expect(result).toStrictEqual({ success: true, data: { id, ...data } });
   });
 
-  test.for<Record<string, string>>([{ role: "chef" }, { active: "ja" }])("rejects %o", (fields) => {
+  test.for<Record<string, string>>([{ role: "chef" }, {}])("rejects %o", (fields) => {
     const result = parseForm(
       userChangeInputSchema,
       formData({ id: faker.string.uuid(), ...fields }),
@@ -30,7 +28,7 @@ describe("userChangeInputSchema", () => {
   });
 
   test("rejects a blank id", () => {
-    const result = parseForm(userChangeInputSchema, formData({ id: " " }));
+    const result = parseForm(userChangeInputSchema, formData({ id: " ", role: "editor" }));
 
     expect(result.success).toBe(false);
   });

@@ -4,7 +4,7 @@ import { assert, describe, expect } from "vitest";
 import { test } from "#lib/server/testing.js";
 
 import {
-  changeUser,
+  deleteUser,
   findCalendarUser,
   getCalendarToken,
   rotateCalendarToken,
@@ -45,14 +45,14 @@ describe("calendar token", () => {
     expect(await findCalendarUser(db, old)).toBeUndefined();
   });
 
-  test("finds no deactivated user", async ({ db, insertUser }) => {
+  test("finds no deleted user", async ({ db, insertUser }) => {
     const admin = await insertUser();
     const { id } = await insertUser();
     await rotateCalendarToken(db, id);
     const token = await getCalendarToken(db, id);
     assert(token !== undefined);
 
-    await changeUser(db, admin.id, { id, active: false });
+    await deleteUser(db, admin.id, id);
     const user = await findCalendarUser(db, token);
 
     expect(user).toBeUndefined();

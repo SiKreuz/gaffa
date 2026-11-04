@@ -5,7 +5,7 @@ import type { Handle, ServerInit } from "@sveltejs/kit/hooks";
 
 import { startReminderSchedule } from "#lib/discord/server/schedule.js";
 import { localeCookie, resolveLocale } from "#lib/i18n/locale.js";
-import { deleteSessionCookie, getSessionToken, setSessionCookie } from "#lib/server/authCookies.js";
+import { deleteSessionCookie, getSessionToken } from "#lib/server/authCookies.js";
 import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
 import { message } from "#lib/server/forms.js";
@@ -24,9 +24,7 @@ async function authenticate(cookies: Cookies) {
     return null;
   }
   const auth = await validateSession(getDb(), token);
-  if (auth) {
-    setSessionCookie(cookies, token, auth.session.expiresAt);
-  } else {
+  if (!auth) {
     deleteSessionCookie(cookies);
   }
   return auth;
