@@ -1,5 +1,5 @@
 import {
-  ADMIN_EMAIL,
+  ADMIN_SUBJECT,
   DATA_DIR,
   GEOCODER_URL,
   OIDC_CLIENT_ID,
@@ -17,5 +17,5 @@ export const config = {
   oidcIssuer: OIDC_ISSUER,
   oidcClientId: OIDC_CLIENT_ID,
   oidcClientSecret: OIDC_CLIENT_SECRET,
-  adminEmail: ADMIN_EMAIL,
+  adminSubject: ADMIN_SUBJECT,
 };

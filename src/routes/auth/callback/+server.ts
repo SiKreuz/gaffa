@@ -24,7 +24,7 @@ export const GET: RequestHandler = async ({ cookies, url }) => {
   }
 
   const db = getDb();
-  const user = await upsertUserFromClaims(db, claims, config.adminEmail);
+  const user = await upsertUserFromClaims(db, claims, config.adminSubject);
   if (user.active === 0) {
     redirect(303, `${resolve("/login")}?error`);
   }

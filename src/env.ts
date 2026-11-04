@@ -12,5 +12,5 @@ export const variables = defineEnvVars({
   OIDC_ISSUER: withFallback(""),
   OIDC_CLIENT_ID: withFallback(""),
   OIDC_CLIENT_SECRET: withFallback(""),
-  ADMIN_EMAIL: withFallback(""),
+  ADMIN_SUBJECT: withFallback(""),
 });

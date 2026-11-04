@@ -33,7 +33,7 @@ Pocket ID ist nicht Teil dieses Repos und läuft separat, z. B. neben dem Revers
 1. In Pocket ID eine Gruppe `myband` anlegen und die Bandmitglieder hinzufügen.
 2. Einen OIDC-Client für GigOrga mit der Callback-URL `https://<deine-domain>/auth/callback` anlegen und unter „Allowed User Groups“ auf `myband` beschränken.
 3. Die Selbstregistrierung in Pocket ID ausgeschaltet lassen. Neue Mitglieder lädst du als Admin ein: Benutzer anlegen und den Einmal-Login-Link schicken, damit sie einen Passkey registrieren.
-4. `ORIGIN`, `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` und `ADMIN_EMAIL` setzen.
+4. `ORIGIN`, `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` und `ADMIN_SUBJECT` setzen. `ADMIN_SUBJECT` ist die ID deines Benutzers in Pocket ID (steht in Pocket ID in der Adresse der Benutzerseite, `/settings/admin/users/<id>`).
 5. Die Basic Auth am Reverse Proxy entfernen; sie stört den Login-Redirect.
 
 ## Rollen
@@ -44,21 +44,21 @@ Pocket ID ist nicht Teil dieses Repos und läuft separat, z. B. neben dem Revers
 | Bearbeiten | Gigs, Touren, Venues, Kontakte bearbeiten |
 | Nur lesen  | alles ansehen, nichts ändern              |
 
-Neue Mitglieder starten nach ihrer ersten Anmeldung mit „Nur lesen“. Wer sich mit der Adresse aus `ADMIN_EMAIL` anmeldet, wird Admin. Unter „Benutzer“ ändern Admins die Rollen, sperren Mitglieder für GigOrga oder entfernen sie. Eingeladen wird weiterhin in Pocket ID.
+Neue Mitglieder starten nach ihrer ersten Anmeldung mit „Nur lesen“. Der Pocket-ID-Benutzer aus `ADMIN_SUBJECT` wird bei der Anmeldung Admin; die E-Mail-Adresse spielt dafür keine Rolle. Unter „Benutzer“ ändern Admins die Rollen, sperren Mitglieder für GigOrga oder entfernen sie. Eingeladen wird weiterhin in Pocket ID.
 
 ## Umgebungsvariablen
 
-| Variable             | Standard                              | Zweck                                                 |
-| -------------------- | ------------------------------------- | ----------------------------------------------------- |
-| `DATA_DIR`           | `data`                                | Ordner für die SQLite-Datenbank                       |
-| `PORT`               | `3000`                                | Port des Servers                                      |
-| `ORIGIN`             | `http://localhost:5173`               | Öffentliche URL der App (Basis der OIDC-Callback-URL) |
-| `OIDC_ISSUER`        | –                                     | URL des Pocket ID                                     |
-| `OIDC_CLIENT_ID`     | –                                     | Client-ID des GigOrga-Clients in Pocket ID            |
-| `OIDC_CLIENT_SECRET` | –                                     | Client-Secret dazu                                    |
-| `ADMIN_EMAIL`        | –                                     | Diese Adresse wird bei der Anmeldung Admin            |
-| `GEOCODER_URL`       | `https://nominatim.openstreetmap.org` | Geocoding für die Routenberechnung                    |
-| `ROUTER_URL`         | `https://router.project-osrm.org`     | Routing (OSRM) für Entfernung und Fahrzeit            |
+| Variable             | Standard                              | Zweck                                                   |
+| -------------------- | ------------------------------------- | ------------------------------------------------------- |
+| `DATA_DIR`           | `data`                                | Ordner für die SQLite-Datenbank                         |
+| `PORT`               | `3000`                                | Port des Servers                                        |
+| `ORIGIN`             | `http://localhost:5173`               | Öffentliche URL der App (Basis der OIDC-Callback-URL)   |
+| `OIDC_ISSUER`        | –                                     | URL des Pocket ID                                       |
+| `OIDC_CLIENT_ID`     | –                                     | Client-ID des GigOrga-Clients in Pocket ID              |
+| `OIDC_CLIENT_SECRET` | –                                     | Client-Secret dazu                                      |
+| `ADMIN_SUBJECT`      | –                                     | Pocket-ID-Benutzer-ID, die bei der Anmeldung Admin wird |
+| `GEOCODER_URL`       | `https://nominatim.openstreetmap.org` | Geocoding für die Routenberechnung                      |
+| `ROUTER_URL`         | `https://router.project-osrm.org`     | Routing (OSRM) für Entfernung und Fahrzeit              |
 
 Die öffentlichen Nominatim- und OSRM-Server sind für gelegentliche Abfragen gedacht. Koordinaten werden pro Venue und für die Startadresse zwischengespeichert.
 

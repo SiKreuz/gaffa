@@ -1,3 +1,4 @@
+import { faker } from "@faker-js/faker";
 import { beforeAll, describe, expect, test } from "vitest";
 
 import { createOidc } from "#lib/server/oidc.js";
@@ -5,6 +6,7 @@ import { createOidc } from "#lib/server/oidc.js";
 const issuer = "https://id.example.com";
 const clientId = "gigorga";
 const redirectUri = "https://gigs.example.com/auth/callback";
+const email = faker.internet.email();
 
 let keys: CryptoKeyPair;
 let jwk: JsonWebKey;
@@ -19,7 +21,7 @@ async function idToken(nonce: string) {
       iss: issuer,
       aud: clientId,
       sub: "pocket-1",
-      email: "max@example.org",
+      email,
       name: "Max",
       nonce,
       iat: now,
@@ -110,7 +112,7 @@ describe("oidc", () => {
     const callback = new URL(`${redirectUri}?code=abc&state=${checks.state}`);
     expect(await oidc.finish(callback, checks)).toStrictEqual({
       sub: "pocket-1",
-      email: "max@example.org",
+      email,
       name: "Max",
     });
   });

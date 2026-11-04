@@ -79,30 +79,47 @@ describe("users", () => {
     expect(user).toBeUndefined();
   });
 
-  test("makes the configured admin email an admin", async ({ db }) => {
-    const claims = userClaims({ email: "Simon@Example.org" });
+  test("makes the configured admin subject an admin", async ({ db }) => {
+    const claims = userClaims();
 
-    const { id } = await upsertUserFromClaims(db, claims, "simon@example.org");
+    const { id } = await upsertUserFromClaims(db, claims, claims.sub);
     const user = await getUser(db, id);
 
     expect(user).toMatchObject({ role: "admin" });
   });
 
-  test("promotes an existing user to admin once the email matches", async ({ db }) => {
-    const claims = userClaims({ email: "simon@example.org" });
+  test("does not promote a user whose email matches but whose subject does not", async ({ db }) => {
+    const admin = userClaims();
+    const intruder = userClaims({ email: admin.email });
+
+    const { id } = await upsertUserFromClaims(db, intruder, admin.sub);
+    const user = await getUser(db, id);
+
+    expect(user).toMatchObject({ role: "viewer" });
+  });
+
+  test("promotes nobody when no admin subject is configured", async ({ db }) => {
+    const { id } = await upsertUserFromClaims(db, userClaims(), "");
+    const user = await getUser(db, id);
+
+    expect(user).toMatchObject({ role: "viewer" });
+  });
+
+  test("promotes an existing user to admin once the subject is configured", async ({ db }) => {
+    const claims = userClaims();
     const { id } = await upsertUserFromClaims(db, claims);
 
-    await upsertUserFromClaims(db, claims, "simon@example.org");
+    await upsertUserFromClaims(db, claims, claims.sub);
     const user = await getUser(db, id);
 
     expect(user).toMatchObject({ role: "admin" });
   });
 
-  test("does not demote an admin whose email no longer matches", async ({ db }) => {
-    const claims = userClaims({ email: "simon@example.org" });
-    const { id } = await upsertUserFromClaims(db, claims, "simon@example.org");
+  test("does not demote an admin who is no longer the configured subject", async ({ db }) => {
+    const claims = userClaims();
+    const { id } = await upsertUserFromClaims(db, claims, claims.sub);
 
-    await upsertUserFromClaims(db, claims, "someone@else.de");
+    await upsertUserFromClaims(db, claims, faker.string.uuid());
     const user = await getUser(db, id);
 
     expect(user).toMatchObject({ role: "admin" });

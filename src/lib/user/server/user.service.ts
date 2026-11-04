@@ -15,12 +15,12 @@ export class UserChangeRefusedError extends Error {
   readonly reason: ErrorMessage = "ownAccount";
 }
 
-const isAdminEmail = (email: string, adminEmail: string) =>
-  adminEmail !== "" && email.toLowerCase() === adminEmail.toLowerCase();
+const isAdminSubject = (sub: string, adminSubject: string) =>
+  adminSubject !== "" && sub === adminSubject;
 
-export function upsertUserFromClaims(db: Db, { sub, email, name }: UserClaims, adminEmail = "") {
+export function upsertUserFromClaims(db: Db, { sub, email, name }: UserClaims, adminSubject = "") {
   return transaction(db, async (tx) => {
-    const promote = isAdminEmail(email, adminEmail) ? { role: "admin" as const } : {};
+    const promote = isAdminSubject(sub, adminSubject) ? { role: "admin" as const } : {};
     const existing = await tx.orm.User.where({ subject: sub }).select("id", "active").first();
     if (existing) {
       await tx.orm.User.where({ id: existing.id }).update({
