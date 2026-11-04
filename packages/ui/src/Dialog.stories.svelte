@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { faker } from "@faker-js/faker";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, within } from "storybook/test";
   import { userEvent as browserUserEvent } from "vitest/browser";
@@ -14,14 +15,19 @@
       open = false;
     },
   });
+
+  const trigger = faker.lorem.words(1);
+  const cancel = faker.lorem.words(2);
+  const title = faker.lorem.sentence(3);
+  const body = faker.lorem.sentence(6);
 </script>
 
 {#snippet template()}
-  <Button onclick={() => (open = true)}>Öffnen</Button>
-  <Dialog bind:open title="Gig wirklich löschen?">
-    <p class="text-sm text-muted">Das lässt sich nicht rückgängig machen.</p>
+  <Button onclick={() => (open = true)}>{trigger}</Button>
+  <Dialog bind:open {title}>
+    <p class="text-sm text-muted">{body}</p>
     {#snippet actions()}
-      <Button onclick={() => (open = false)}>Abbrechen</Button>
+      <Button onclick={() => (open = false)}>{cancel}</Button>
     {/snippet}
   </Dialog>
 {/snippet}
@@ -30,10 +36,10 @@
   name="Opened"
   {template}
   play={async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Öffnen" }));
-    const dialog = canvas.getByRole("dialog", { name: "Gig wirklich löschen?" });
+    await userEvent.click(canvas.getByRole("button", { name: trigger }));
+    const dialog = canvas.getByRole("dialog", { name: title });
     await expect(dialog).toBeVisible();
-    await expect(within(dialog).getByText("Das lässt sich nicht rückgängig machen.")).toBeVisible();
+    await expect(within(dialog).getByText(body)).toBeVisible();
   }}
 />
 
@@ -41,12 +47,12 @@
   name="ClosedByAction"
   {template}
   play={async ({ canvas, userEvent }) => {
-    const trigger = canvas.getByRole("button", { name: "Öffnen" });
-    await userEvent.click(trigger);
+    const triggerButton = canvas.getByRole("button", { name: trigger });
+    await userEvent.click(triggerButton);
     const dialog = canvas.getByRole("dialog");
-    await userEvent.click(within(dialog).getByRole("button", { name: "Abbrechen" }));
+    await userEvent.click(within(dialog).getByRole("button", { name: cancel }));
     await expect(dialog).not.toBeVisible();
-    await expect(trigger).toHaveFocus();
+    await expect(triggerButton).toHaveFocus();
   }}
 />
 
@@ -54,11 +60,11 @@
   name="Escaped"
   {template}
   play={async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Öffnen" }));
+    await userEvent.click(canvas.getByRole("button", { name: trigger }));
     const dialog = canvas.getByRole("dialog");
     await browserUserEvent.keyboard("{Escape}");
     await expect(dialog).not.toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Öffnen" }));
+    await userEvent.click(canvas.getByRole("button", { name: trigger }));
     await expect(dialog).toBeVisible();
   }}
 />
@@ -67,7 +73,7 @@
   name="BackdropClicked"
   {template}
   play={async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Öffnen" }));
+    await userEvent.click(canvas.getByRole("button", { name: trigger }));
     const dialog = canvas.getByRole("dialog");
     await userEvent.click(dialog);
     await expect(dialog).not.toBeVisible();

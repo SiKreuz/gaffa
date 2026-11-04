@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { faker } from "@faker-js/faker";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, fn } from "storybook/test";
 
@@ -7,33 +8,45 @@
   const { Story } = defineMeta({ title: "UI/Input" });
 
   let linkInput: HTMLInputElement | undefined = $state();
+
+  const cityLabel = faker.lorem.words(1);
+  const linkLabel = faker.lorem.words(2);
+  const focus = faker.lorem.words(3);
+  const searchLabel = faker.lorem.words(4);
+  const warning = faker.lorem.words(5);
+  const success = faker.lorem.words(6);
+  const accent = faker.lorem.words(7);
+  const neutral = faker.lorem.words(8);
+  const city = faker.location.city();
+  const url = faker.internet.url();
+  const search = faker.lorem.word();
 </script>
 
 <Story
   name="Default"
   args={{ oninput: fn() }}
   play={async ({ args, canvas, userEvent }) => {
-    const input = canvas.getByRole("textbox", { name: "Ort" });
-    await userEvent.type(input, "Köln");
-    await expect(input).toHaveValue("Köln");
+    const input = canvas.getByRole("textbox", { name: cityLabel });
+    await userEvent.type(input, city);
+    await expect(input).toHaveValue(city);
     await expect(args.oninput).toHaveBeenCalled();
   }}
 >
   {#snippet template(args)}
-    <Input aria-label="Ort" name="city" oninput={args.oninput} />
+    <Input aria-label={cityLabel} name="city" oninput={args.oninput} />
   {/snippet}
 </Story>
 
 <Story
   name="Ref"
   play={async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Markieren" }));
-    await expect(canvas.getByRole("textbox", { name: "Link" })).toHaveFocus();
+    await userEvent.click(canvas.getByRole("button", { name: focus }));
+    await expect(canvas.getByRole("textbox", { name: linkLabel })).toHaveFocus();
   }}
 >
   {#snippet template()}
-    <Input aria-label="Link" value="https://example.org" bind:ref={linkInput} />
-    <button type="button" onclick={() => linkInput?.focus()}>Markieren</button>
+    <Input aria-label={linkLabel} value={url} bind:ref={linkInput} />
+    <button type="button" onclick={() => linkInput?.focus()}>{focus}</button>
   {/snippet}
 </Story>
 
@@ -41,23 +54,23 @@
   name="Small"
   asChild
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("textbox", { name: "Suche" })).toHaveValue("Lux");
+    await expect(canvas.getByRole("textbox", { name: searchLabel })).toHaveValue(search);
   }}
 >
-  <Input aria-label="Suche" size="sm" value="Lux" />
+  <Input aria-label={searchLabel} size="sm" value={search} />
 </Story>
 
 <Story
   name="Tones"
   asChild
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("textbox", { name: "Offen" })).toBeVisible();
+    await expect(canvas.getByRole("textbox", { name: warning })).toBeVisible();
   }}
 >
   <div class="flex flex-col gap-2">
-    <Input aria-label="Offen" tone="warning" value="Offen" />
-    <Input aria-label="Venue" tone="success" value="Venue" />
-    <Input aria-label="Band" tone="accent" value="Band" />
-    <Input aria-label="Support" tone="neutral" value="Support" />
+    <Input aria-label={warning} tone="warning" value={warning} />
+    <Input aria-label={success} tone="success" value={success} />
+    <Input aria-label={accent} tone="accent" value={accent} />
+    <Input aria-label={neutral} tone="neutral" value={neutral} />
   </div>
 </Story>

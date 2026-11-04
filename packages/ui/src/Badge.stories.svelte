@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { faker } from "@faker-js/faker";
   import { Eye } from "@lucide/svelte";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, fn } from "storybook/test";
@@ -7,6 +8,10 @@
   import Badge from "./Badge.svelte";
 
   const { Story } = defineMeta({ title: "UI/Badge" });
+
+  const iconLabel = faker.lorem.words(1);
+  const removable = faker.lorem.words(2);
+  const removeLabel = faker.lorem.words(3);
 </script>
 
 <Story
@@ -27,23 +32,23 @@
   name="SizesItsIcon"
   asChild
   play={async ({ canvas }) => {
-    const icon = canvas.getByText("Nur lesen").querySelector("svg");
+    const icon = canvas.getByText(iconLabel).querySelector("svg");
     await expect(icon?.getBoundingClientRect().width).toBe(14);
   }}
 >
-  <Badge tone="neutral"><Eye />Nur lesen</Badge>
+  <Badge tone="neutral"><Eye />{iconLabel}</Badge>
 </Story>
 
 <Story
   name="Removable"
   args={{ onremove: fn() }}
   play={async ({ args, canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Tontechnik entfernen" }));
+    await userEvent.click(canvas.getByRole("button", { name: removeLabel }));
     await expect(args.onremove).toHaveBeenCalledOnce();
   }}
 >
   {#snippet template(args)}
-    <Badge removeLabel="Tontechnik entfernen" onremove={args.onremove}>Tontechnik</Badge>
+    <Badge {removeLabel} onremove={args.onremove}>{removable}</Badge>
   {/snippet}
 </Story>
 

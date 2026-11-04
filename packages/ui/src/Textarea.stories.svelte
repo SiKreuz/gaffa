@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { faker } from "@faker-js/faker";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect } from "storybook/test";
 
@@ -6,17 +7,21 @@
   import Textarea from "./Textarea.svelte";
 
   const { Story } = defineMeta({ title: "UI/Textarea" });
+
+  const label = faker.lorem.words(2);
+  const value = faker.lorem.words(3);
+  const added = ` ${faker.lorem.words(2)}`;
 </script>
 
 <Story
   name="Default"
   asChild
   play={async ({ canvas, userEvent }) => {
-    const textarea = canvas.getByRole("textbox", { name: "Notizen" });
-    await expect(textarea).toHaveValue("Bühne links");
-    await userEvent.type(textarea, ", Rampe");
-    await expect(textarea).toHaveValue("Bühne links, Rampe");
+    const textarea = canvas.getByRole("textbox", { name: label });
+    await expect(textarea).toHaveValue(value);
+    await userEvent.type(textarea, added);
+    await expect(textarea).toHaveValue(`${value}${added}`);
   }}
 >
-  <Field label="Notizen"><Textarea name="notes" value="Bühne links" /></Field>
+  <Field {label}><Textarea name="notes" {value} /></Field>
 </Story>

@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { faker } from "@faker-js/faker";
   import { CalendarX, Settings } from "@lucide/svelte";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect } from "storybook/test";
@@ -6,6 +7,8 @@
   import IconTile from "./IconTile.svelte";
 
   const { Story } = defineMeta({ title: "UI/IconTile" });
+
+  const initials = faker.string.alpha({ length: 2, casing: "upper" });
 </script>
 
 <Story
@@ -26,8 +29,8 @@
   name="Initials"
   asChild
   play={async ({ canvas }) => {
-    await expect(canvas.getByText("SK")).toBeVisible();
+    await expect(canvas.getByText(initials)).toBeVisible();
   }}
 >
-  <IconTile size="lg" class="font-bold">SK</IconTile>
+  <IconTile size="lg" class="font-bold">{initials}</IconTile>
 </Story>

@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { faker } from "@faker-js/faker";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect } from "storybook/test";
 
@@ -6,6 +7,17 @@
   import FactList from "./FactList.svelte";
 
   const { Story } = defineMeta({ title: "UI/FactList" });
+
+  const first = faker.lorem.words(1);
+  const second = faker.lorem.words(2);
+  const third = faker.lorem.words(3);
+  const fourth = faker.lorem.words(4);
+  const fifth = faker.lorem.words(5);
+  const firstValue = faker.lorem.words(6);
+  const secondValue = faker.lorem.words(7);
+  const thirdValue = faker.lorem.words(8);
+  const fourthValue = faker.lorem.words(9);
+  const count = String(faker.number.int({ min: 1, max: 9 }));
 </script>
 
 <Story
@@ -13,14 +25,14 @@
   asChild
   play={async ({ canvas }) => {
     await expect(canvas.getAllByRole("term")).toHaveLength(3);
-    await expect(canvas.getByText("Gage")).toBeVisible();
-    await expect(canvas.getByText("800 €")).toBeVisible();
+    await expect(canvas.getByText(first)).toBeVisible();
+    await expect(canvas.getByText(firstValue)).toBeVisible();
   }}
 >
   <FactList>
-    <Fact label="Gage">800 €</Fact>
-    <Fact label="Deal">Festgage</Fact>
-    <Fact label="Notizen" wide muted>Keine</Fact>
+    <Fact label={first}>{firstValue}</Fact>
+    <Fact label={second}>{secondValue}</Fact>
+    <Fact label={third} wide muted>{thirdValue}</Fact>
   </FactList>
 </Story>
 
@@ -28,11 +40,11 @@
   name="TwoColumns"
   asChild
   play={async ({ canvas }) => {
-    await expect(canvas.getByText("Hotel")).toBeVisible();
+    await expect(canvas.getByText(fourthValue)).toBeVisible();
   }}
 >
   <FactList columns={2}>
-    <Fact label="Unterkunft">Hotel</Fact>
-    <Fact label="Zimmer">2</Fact>
+    <Fact label={fourth}>{fourthValue}</Fact>
+    <Fact label={fifth}>{count}</Fact>
   </FactList>
 </Story>
