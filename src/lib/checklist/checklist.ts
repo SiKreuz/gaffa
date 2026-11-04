@@ -11,8 +11,12 @@ export type Due = { amount: number | null; unit: DueUnit };
 const daysPerUnit = { weeksBefore: -7, daysBefore: -1, daysAfter: 1, weeksAfter: 7 } as const;
 
 export function offsetToDue(offset: number | null): Due {
-  if (offset === null) return { amount: null, unit: "none" };
-  if (offset === 0) return { amount: null, unit: "gigDay" };
+  if (offset === null) {
+    return { amount: null, unit: "none" };
+  }
+  if (offset === 0) {
+    return { amount: null, unit: "gigDay" };
+  }
   const weeks = offset % 7 === 0;
   if (offset < 0) {
     return weeks
@@ -36,13 +40,19 @@ export function hasAmount(unit: DueUnit): boolean {
 }
 
 export function dueToOffset(amount: number | null, unit: DueUnit): number | null {
-  if (unit === "none") return null;
-  if (unit === "gigDay") return 0;
+  if (unit === "none") {
+    return null;
+  }
+  if (unit === "gigDay") {
+    return 0;
+  }
   return (amount ?? 0) * daysPerUnit[unit];
 }
 
 export function phaseOf(offset: number | null): ChecklistPhase {
-  if (offset === null || offset < -7) return "preparation";
+  if (offset === null || offset < -7) {
+    return "preparation";
+  }
   return offset <= 0 ? "gigWeek" : "after";
 }
 
@@ -51,7 +61,9 @@ type Ordered = { dueOffsetDays: number | null; position: number };
 function byDue(a: Ordered, b: Ordered): number {
   const offsetA = a.dueOffsetDays ?? Number.POSITIVE_INFINITY;
   const offsetB = b.dueOffsetDays ?? Number.POSITIVE_INFINITY;
-  if (offsetA !== offsetB) return offsetA < offsetB ? -1 : 1;
+  if (offsetA !== offsetB) {
+    return offsetA < offsetB ? -1 : 1;
+  }
   return a.position - b.position;
 }
 
@@ -78,16 +90,22 @@ const soonDays = 7;
 const countdownDays = 14;
 
 export function dueDate(gigDate: string, offset: number | null): string | null {
-  if (offset === null) return null;
+  if (offset === null) {
+    return null;
+  }
   const date = new Date(`${gigDate}T00:00:00Z`);
   date.setUTCDate(date.getUTCDate() + offset);
   return date.toISOString().slice(0, 10);
 }
 
 export function urgency(due: string | null, today: string): Urgency | null {
-  if (due === null) return null;
+  if (due === null) {
+    return null;
+  }
   const days = daysUntil(due, today);
-  if (days < 0) return "overdue";
+  if (days < 0) {
+    return "overdue";
+  }
   return days <= soonDays ? "soon" : "later";
 }
 
@@ -102,10 +120,20 @@ function dayAndMonth(isoDate: string, locale: Locale): string {
 export function dueLabel(due: string, today: string, locale: Locale): string {
   const texts = getIntlayer("checklist", locale).due;
   const days = daysUntil(due, today);
-  if (days === -1) return texts.yesterday;
-  if (days < 0) return texts.daysAgo({ days: -days });
-  if (days === 0) return texts.today;
-  if (days === 1) return texts.tomorrow;
-  if (days <= countdownDays) return texts.inDays({ days });
+  if (days === -1) {
+    return texts.yesterday;
+  }
+  if (days < 0) {
+    return texts.daysAgo({ days: -days });
+  }
+  if (days === 0) {
+    return texts.today;
+  }
+  if (days === 1) {
+    return texts.tomorrow;
+  }
+  if (days <= countdownDays) {
+    return texts.inDays({ days });
+  }
   return texts.until({ date: dayAndMonth(due, locale) });
 }

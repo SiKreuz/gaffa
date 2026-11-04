@@ -9,7 +9,9 @@ import type { Actions, PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async ({ locals, url }) => {
   const token = await getCalendarToken(getDb(), locals.user?.id ?? "");
-  if (token === undefined) return { feedUrl: null };
+  if (token === undefined) {
+    return { feedUrl: null };
+  }
   const here = new URL(url.pathname, config.origin);
   return { feedUrl: new URL(resolve("/calendar/[token].ics", { token }), here).href };
 };

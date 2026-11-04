@@ -44,19 +44,25 @@ export const load: PageServerLoad = async ({ locals }) => {
 export const actions: Actions = {
   settings: async ({ request }) => {
     const result = parseForm(settingsInputSchema, await request.formData());
-    if (!result.success) return fail(400, invalid(result, "settings"));
+    if (!result.success) {
+      return fail(400, invalid(result, "settings"));
+    }
     await updateSettings(getDb(), result.data);
     return { section: "settings", success: true as const };
   },
   discord: async ({ request }) => {
     const result = parseForm(discordInputSchema, await request.formData());
-    if (!result.success) return fail(400, invalid(result, "discord"));
+    if (!result.success) {
+      return fail(400, invalid(result, "discord"));
+    }
     await setDiscordLocale(getDb(), result.data.discordLocale);
     return { section: "discord", success: true as const };
   },
   discordWebhook: async ({ request }) => {
     const result = parseForm(discordWebhookInputSchema, await request.formData());
-    if (!result.success) return fail(400, invalid(result, "discordWebhook"));
+    if (!result.success) {
+      return fail(400, invalid(result, "discordWebhook"));
+    }
     const db = getDb();
     await setDiscordLocale(db, result.data.discordLocale);
     await setDiscordWebhookUrl(db, result.data.discordWebhookUrl);
@@ -64,12 +70,16 @@ export const actions: Actions = {
   },
   discordTest: async () => {
     const result = await sendTestReminder(getDb(), reminderContext(new Date()));
-    if (!result.ok) return fail(400, failure(message(result.message), "discordTest"));
+    if (!result.ok) {
+      return fail(400, failure(message(result.message), "discordTest"));
+    }
     return { section: "discordTest", success: true as const };
   },
   createCar: async ({ request }) => {
     const result = parseForm(carInputSchema, await request.formData());
-    if (!result.success) return fail(400, invalid(result, "new"));
+    if (!result.success) {
+      return fail(400, invalid(result, "new"));
+    }
     await createCar(getDb(), result.data);
     return { section: "new", success: true as const };
   },
@@ -77,8 +87,12 @@ export const actions: Actions = {
     const formData = await request.formData();
     const id = postedId(formData);
     const result = parseForm(carInputSchema, formData);
-    if (!result.success) return fail(400, invalid(result, id));
-    if (!(await updateCar(getDb(), id, result.data))) notFound("car");
+    if (!result.success) {
+      return fail(400, invalid(result, id));
+    }
+    if (!(await updateCar(getDb(), id, result.data))) {
+      notFound("car");
+    }
     return { section: id, success: true as const };
   },
   deleteCar: async ({ request }) => {
@@ -88,7 +102,9 @@ export const actions: Actions = {
   },
   createSoundEngineer: async ({ request }) => {
     const result = parseForm(soundEngineerInputSchema, await request.formData());
-    if (!result.success) return fail(400, invalid(result, "newEngineer"));
+    if (!result.success) {
+      return fail(400, invalid(result, "newEngineer"));
+    }
     await createSoundEngineer(getDb(), result.data);
     return { section: "newEngineer", success: true as const };
   },
@@ -96,9 +112,13 @@ export const actions: Actions = {
     const formData = await request.formData();
     const id = postedId(formData);
     const result = parseForm(soundEngineerInputSchema, formData);
-    if (!result.success) return fail(400, invalid(result, id));
+    if (!result.success) {
+      return fail(400, invalid(result, id));
+    }
     const updated = await updateSoundEngineer(getDb(), id, result.data);
-    if (!updated) notFound("soundEngineer");
+    if (!updated) {
+      notFound("soundEngineer");
+    }
     return { section: id, success: true as const };
   },
   archiveSoundEngineer: async ({ request }) => {

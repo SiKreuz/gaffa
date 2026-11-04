@@ -42,7 +42,9 @@ export const sectionActions = {
   travel: section("travel", travelInputSchema, (id, data) => updateTravel(getDb(), id, data)),
   route: async ({ params }: { params: { id: string } }) => {
     const result = await routeToGig(getDb(), { ...config, fetch }, params.id);
-    if (!result.ok) return fail(400, failure(message(result.message), "travel"));
+    if (!result.ok) {
+      return fail(400, failure(message(result.message), "travel"));
+    }
     return { section: "travel", success: true as const };
   },
   hospitality: section("hospitality", hospitalityInputSchema, (id, data) =>

@@ -39,11 +39,17 @@ export function updateBasics(db: Db, id: string, input: GigBasicsInput): Promise
     const before = await tx.orm.Gig.where({ id })
       .select("tourId", "ownTravel", "venueId", "date")
       .first();
-    if (!before) return false;
-    if (before.tourId !== input.tourId) await changeTour(tx, id, before, input.tourId);
+    if (!before) {
+      return false;
+    }
+    if (before.tourId !== input.tourId) {
+      await changeTour(tx, id, before, input.tourId);
+    }
     const moved = before.date !== input.date;
     await tx.orm.Gig.where({ id }).update(moved ? { ...input, announcedAt: null } : input);
-    if (before.venueId !== input.venueId) await linkVenueContacts(tx, id, input.venueId);
+    if (before.venueId !== input.venueId) {
+      await linkVenueContacts(tx, id, input.venueId);
+    }
     return true;
   });
 }
@@ -54,7 +60,9 @@ export function updateTimetable(
   entries: TimetableEntryInput[],
 ): Promise<boolean> {
   return transaction(db, async (tx) => {
-    if (!(await hasGig(tx, id))) return false;
+    if (!(await hasGig(tx, id))) {
+      return false;
+    }
     await replaceTimetable(tx, id, entries);
     return true;
   });
@@ -62,7 +70,9 @@ export function updateTimetable(
 
 export function updateLineup(db: Db, gigId: string, acts: SupportActInput[]): Promise<boolean> {
   return transaction(db, async (tx) => {
-    if (!(await hasGig(tx, gigId))) return false;
+    if (!(await hasGig(tx, gigId))) {
+      return false;
+    }
     await tx.orm.SupportAct.where({ gigId }).deleteAll();
     await tx.orm.SupportAct.createAndCount(positioned({ gigId }, toSupportActRows(acts)));
     return true;
@@ -99,6 +109,8 @@ export function withDetail(db: Reader) {
 
 export async function getGig(db: Reader, id: string): Promise<GigDetail | undefined> {
   const gig = await withDetail(db).where({ id }).first();
-  if (!gig) return;
+  if (!gig) {
+    return;
+  }
   return toGigDetail(gig);
 }

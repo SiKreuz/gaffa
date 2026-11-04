@@ -35,7 +35,9 @@ export async function getSetlist(db: Reader, gigId: string): Promise<SetlistEntr
 
 export function updateSetlist(db: Db, gigId: string, input: SetlistInput): Promise<boolean> {
   return transaction(db, async (tx) => {
-    if (!(await hasGig(tx, gigId))) return false;
+    if (!(await hasGig(tx, gigId))) {
+      return false;
+    }
     await tx.orm.SetlistEntry.where({ gigId }).deleteAll();
     await tx.orm.SetlistEntry.createAndCount(
       positioned(

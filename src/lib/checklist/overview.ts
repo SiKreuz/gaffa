@@ -31,7 +31,9 @@ function urgencies(gig: Pick<ChecklistGigOverview, "date" | "items">, today: str
 }
 
 function worstLevel(levels: readonly (Urgency | null)[]): GigTasks["level"] {
-  if (levels.includes("overdue")) return "overdue";
+  if (levels.includes("overdue")) {
+    return "overdue";
+  }
   return levels.includes("soon") ? "soon" : null;
 }
 
@@ -39,7 +41,9 @@ export function gigTasks(
   gig: Pick<ChecklistGigOverview, "date" | "status" | "items">,
   today: string,
 ): GigTasks | null {
-  if (!countsGig(gig.status)) return null;
+  if (!countsGig(gig.status)) {
+    return null;
+  }
   const levels = urgencies(gig, today);
   const next = nextOpen(gig.items);
   const nextDue = next ? dueDate(gig.date, next.dueOffsetDays) : null;
@@ -54,7 +58,9 @@ export function gigTasks(
 }
 
 export function tasksLabel(tasks: GigTasks | null, locale: Locale): string {
-  if (tasks === null) return "–";
+  if (tasks === null) {
+    return "–";
+  }
   const texts = getIntlayer("checklist", locale).tasks;
   return tasks.open === 0 ? texts.done : texts.open({ count: tasks.open });
 }
@@ -65,7 +71,9 @@ function dueItems(gig: ChecklistGigOverview, today: string): DueItem[] {
     .flatMap((item) => {
       const due = dueDate(gig.date, item.dueOffsetDays);
       const level = urgency(due, today);
-      if (due === null || level === null || level === "later") return [];
+      if (due === null || level === null || level === "later") {
+        return [];
+      }
       return [{ ...item, dueDate: due, ...rowDetails(item, gig.facts) }];
     })
     .toSorted((a, b) => a.dueDate.localeCompare(b.dueDate));

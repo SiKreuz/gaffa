@@ -12,6 +12,23 @@ export type LoginChecks = { state: string; nonce: string; codeVerifier: string }
 
 const text = (value: unknown) => (typeof value === "string" ? value : "");
 
+async function startLogin(config: client.Configuration, redirectUri: string) {
+  const checks: LoginChecks = {
+    state: client.randomState(),
+    nonce: client.randomNonce(),
+    codeVerifier: client.randomPKCECodeVerifier(),
+  };
+  const url = client.buildAuthorizationUrl(config, {
+    redirect_uri: redirectUri,
+    scope: "openid profile email",
+    state: checks.state,
+    nonce: checks.nonce,
+    code_challenge: await client.calculatePKCECodeChallenge(checks.codeVerifier),
+    code_challenge_method: "S256",
+  });
+  return { url, checks };
+}
+
 export function createOidc({ issuer, clientId, clientSecret, redirectUri, fetch }: OidcSettings) {
   let configuration: Promise<client.Configuration> | undefined;
 
@@ -32,21 +49,7 @@ export function createOidc({ issuer, clientId, clientSecret, redirectUri, fetch 
 
   return {
     async start() {
-      const config = await discover();
-      const checks: LoginChecks = {
-        state: client.randomState(),
-        nonce: client.randomNonce(),
-        codeVerifier: client.randomPKCECodeVerifier(),
-      };
-      const url = client.buildAuthorizationUrl(config, {
-        redirect_uri: redirectUri,
-        scope: "openid profile email",
-        state: checks.state,
-        nonce: checks.nonce,
-        code_challenge: await client.calculatePKCECodeChallenge(checks.codeVerifier),
-        code_challenge_method: "S256",
-      });
-      return { url, checks };
+      return startLogin(await discover(), redirectUri);
     },
 
     async finish(url: URL, checks: LoginChecks) {
@@ -57,7 +60,9 @@ export function createOidc({ issuer, clientId, clientSecret, redirectUri, fetch 
         idTokenExpected: true,
       });
       const claims = tokens.claims();
-      if (!claims) throw new Error("ID token missing");
+      if (!claims) {
+        throw new Error("ID token missing");
+      }
       return { sub: claims.sub, email: text(claims.email), name: text(claims.name) };
     },
   };

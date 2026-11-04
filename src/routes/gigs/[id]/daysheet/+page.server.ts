@@ -6,6 +6,8 @@ import type { PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async ({ params }) => {
   const gig = await getGig(getDb(), params.id);
-  if (gig === undefined) notFound("gig");
+  if (gig === undefined) {
+    notFound("gig");
+  }
   return { gig };
 };

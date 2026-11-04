@@ -65,7 +65,9 @@ function isLinked(check: ChecklistCheck): check is LinkedCheck {
 }
 
 export function kindOf(check: ChecklistCheck | null): CheckKind {
-  if (check === null) return "manual";
+  if (check === null) {
+    return "manual";
+  }
   return isLinked(check) ? "linked" : "derived";
 }
 
@@ -89,8 +91,12 @@ export function checkDone(check: ChecklistCheck, facts: ChecklistFacts): boolean
 const invoicedDeals = new Set<DealType>(["fixedFee", "donation"]);
 
 export function applies(check: ChecklistCheck | null, facts: ChecklistFacts): boolean {
-  if (check === "invoice") return invoicedDeals.has(facts.dealType);
-  if (check === "rentPaid") return facts.dealType === "venueRental";
+  if (check === "invoice") {
+    return invoicedDeals.has(facts.dealType);
+  }
+  if (check === "rentPaid") {
+    return facts.dealType === "venueRental";
+  }
   return true;
 }
 
@@ -121,7 +127,9 @@ export function nextOpen<T extends { done: boolean; dueOffsetDays: number | null
 }
 
 function missingTimes(facts: ChecklistFacts): DerivedHint {
-  if (!facts.hasGetIn && !facts.hasShowStart) return "getInAndShowMissing";
+  if (!facts.hasGetIn && !facts.hasShowStart) {
+    return "getInAndShowMissing";
+  }
   return facts.hasGetIn ? "showMissing" : "getInMissing";
 }
 
@@ -162,14 +170,20 @@ export type RowDetails = {
 function derivedLink(check: ChecklistCheck, facts: ChecklistFacts): CheckLink | null {
   const hint = derivedHint(check, facts);
   const section = checkTarget(check);
-  if (hint === null || section === null) return null;
+  if (hint === null || section === null) {
+    return null;
+  }
   return { hint, section };
 }
 
 const noDetails: RowDetails = { doneBy: null, effect: null, link: null };
 
 export function rowDetails(item: ResolvedChecklistItem, facts: ChecklistFacts): RowDetails {
-  if (item.check === null) return { ...noDetails, doneBy: item.done ? item.doneBy : null };
-  if (isLinked(item.check)) return { ...noDetails, effect: item.check };
+  if (item.check === null) {
+    return { ...noDetails, doneBy: item.done ? item.doneBy : null };
+  }
+  if (isLinked(item.check)) {
+    return { ...noDetails, effect: item.check };
+  }
   return { ...noDetails, link: item.done ? null : derivedLink(item.check, facts) };
 }

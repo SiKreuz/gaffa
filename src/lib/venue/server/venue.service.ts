@@ -25,7 +25,9 @@ export async function findOrCreateVenue(db: Db, name: string): Promise<string> {
   // SQLite cannot compare with German collation (case and accents), so the match runs in JS.
   const venues = await db.orm.Venue.select("id", "name").all();
   const existing = findByName(venues, name);
-  if (existing) return existing.id;
+  if (existing) {
+    return existing.id;
+  }
   return createVenue(db, {
     name,
     address: "",
@@ -45,7 +47,9 @@ export async function hasVenue(tx: Tx, id: string): Promise<boolean> {
 export function updateVenue(db: Db, id: string, input: VenueInput): Promise<boolean> {
   return transaction(db, async (tx) => {
     const current = await tx.orm.Venue.where({ id }).select("address", "city").first();
-    if (current === null) return false;
+    if (current === null) {
+      return false;
+    }
     const moved = current.address !== input.address || current.city !== input.city;
     await tx.orm.Venue.where({ id }).update(moved ? { ...input, lat: null, lon: null } : input);
     return true;
@@ -70,7 +74,9 @@ export async function getVenue(db: Reader, id: string): Promise<VenueDetail | un
     .include("gigs", (gig) => gig.select("id", "title", "date", "status"))
     .include("contacts")
     .first();
-  if (!venue) return;
+  if (!venue) {
+    return;
+  }
   const { gigs, contacts, ...row } = venue;
   return toVenueDetail(
     row,

@@ -21,14 +21,20 @@ export function reminderContext(now: Date): ReminderContext {
 }
 
 export function startReminderSchedule(): void {
-  if (Reflect.has(globalThis, timerKey)) return;
+  if (Reflect.has(globalThis, timerKey)) {
+    return;
+  }
   let lastRunDay: string | null = null;
   async function run() {
     const now = new Date();
-    if (!isRunTime(now, lastRunDay)) return;
+    if (!isRunTime(now, lastRunDay)) {
+      return;
+    }
     try {
       const result = await sendReminders(getDb(), reminderContext(now));
-      if (result?.failed === 0) lastRunDay = todayIso(now);
+      if (result?.failed === 0) {
+        lastRunDay = todayIso(now);
+      }
     } catch (error: unknown) {
       console.error("Discord reminder run failed", error);
     }

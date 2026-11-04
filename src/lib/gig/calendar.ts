@@ -53,15 +53,23 @@ export function gigLabel(gig: LabelledGig): string {
 }
 
 export function initialDay(month: string, today: string, gigDates: readonly string[]): string {
-  if (today.startsWith(month)) return today;
+  if (today.startsWith(month)) {
+    return today;
+  }
   return gigDates.toSorted().find((date) => date.startsWith(month)) ?? `${month}-01`;
 }
 
 type TimedGig = { departure: string; getIn: string; showTime: string };
 
 export function dayTime(gig: TimedGig): { kind: TimetableKind; time: string } | null {
-  if (gig.departure) return { kind: "departure", time: gig.departure };
-  if (gig.getIn) return { kind: "getin", time: gig.getIn };
-  if (gig.showTime) return { kind: "show", time: gig.showTime };
+  if (gig.departure) {
+    return { kind: "departure", time: gig.departure };
+  }
+  if (gig.getIn) {
+    return { kind: "getin", time: gig.getIn };
+  }
+  if (gig.showTime) {
+    return { kind: "show", time: gig.showTime };
+  }
   return null;
 }

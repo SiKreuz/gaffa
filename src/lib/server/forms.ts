@@ -50,7 +50,9 @@ const idSchema = z.uuid();
 
 export function postedId(formData: FormData, field = "id", locale?: Locale): string {
   const result = idSchema.safeParse(formData.get(field));
-  if (!result.success) error(400, message("invalidRequest", locale));
+  if (!result.success) {
+    error(400, message("invalidRequest", locale));
+  }
   return result.data;
 }
 
@@ -64,8 +66,12 @@ export function sectionAction<S extends Schema>(
 ) {
   return async ({ params, request }: { params: { id: string }; request: Request }) => {
     const result = parseForm(schema, await request.formData());
-    if (!result.success) return fail(400, invalid(result, section));
-    if (!(await save(params.id, result.data))) notFound(subject);
+    if (!result.success) {
+      return fail(400, invalid(result, section));
+    }
+    if (!(await save(params.id, result.data))) {
+      notFound(subject);
+    }
     return { section, success: true as const };
   };
 }

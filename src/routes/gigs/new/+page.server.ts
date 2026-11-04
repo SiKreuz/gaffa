@@ -15,7 +15,9 @@ export const load: PageServerLoad = async () => ({ venues: await listVenues(getD
 export const actions: Actions = {
   default: async ({ request }) => {
     const result = parseForm(newGigInputSchema, await request.formData());
-    if (!result.success) return fail(400, invalid(result));
+    if (!result.success) {
+      return fail(400, invalid(result));
+    }
     const { title, date, status, venueName } = result.data;
     const db = getDb();
     const venueId = venueName === "" ? null : await findOrCreateVenue(db, venueName);

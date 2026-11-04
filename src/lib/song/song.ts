@@ -2,7 +2,9 @@ import { playtime } from "#lib/gig/daysheet.js";
 
 export function parseSongDuration(value: string): number | null {
   const groups = /^(?<minutes>\d+)(?::(?<seconds>[0-5]\d))?$/u.exec(value.trim())?.groups;
-  if (!groups) return null;
+  if (!groups) {
+    return null;
+  }
   const seconds = Number(groups.minutes) * 60 + Number(groups.seconds ?? 0);
   return seconds > 0 ? seconds : null;
 }

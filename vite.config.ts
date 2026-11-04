@@ -104,7 +104,7 @@ export default defineConfig({
       "import/no-unassigned-import": ["error", { allow: ["**/*.css"] }],
       "eslint/one-var": ["error", "never"],
       "eslint/no-duplicate-imports": ["error", { allowSeparateTypeImports: true }],
-      "eslint/curly": ["error", "multi-line"],
+      "eslint/curly": ["error", "all"],
       "typescript/consistent-type-definitions": ["error", "type"],
       "unicorn/filename-case": ["error", { cases: { camelCase: true, pascalCase: true } }],
       "vitest/consistent-test-it": ["error", { fn: "test", withinDescribe: "test" }],

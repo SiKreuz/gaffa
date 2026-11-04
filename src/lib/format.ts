@@ -6,10 +6,14 @@ const parse = (isoDate: string) => new Date(`${isoDate}T00:00:00Z`);
 const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 function durationText(minutes: number | null): string {
-  if (minutes === null) return "–";
+  if (minutes === null) {
+    return "–";
+  }
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
-  if (hours === 0) return `${rest} min`;
+  if (hours === 0) {
+    return `${rest} min`;
+  }
   return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
 }
 
@@ -76,7 +80,9 @@ const formatters = new Map<Locale, Formatter>();
 
 export function formatter(locale: Locale): Formatter {
   const cached = formatters.get(locale);
-  if (cached) return cached;
+  if (cached) {
+    return cached;
+  }
   const created = createFormatter(locale);
   formatters.set(locale, created);
   return created;
@@ -100,7 +106,9 @@ export function timeNow(now = new Date()): string {
 
 export function parseNumber(value: string): number | null {
   const trimmed = value.trim();
-  if (trimmed === "") return null;
+  if (trimmed === "") {
+    return null;
+  }
   const number = Number(trimmed.replace(",", "."));
   return Number.isFinite(number) ? number : null;
 }

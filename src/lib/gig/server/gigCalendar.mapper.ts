@@ -17,7 +17,9 @@ export type CalendarGigRow = Pick<GigScalars, "id" | "title" | "date" | "status"
 };
 
 function toCalendarTour(row: CalendarGigRow) {
-  if (!row.tour) return null;
+  if (!row.tour) {
+    return null;
+  }
   const stops = orderStops(row.tour.gigs);
   const position = stops.findIndex((stop) => stop.id === row.id) + 1;
   return { name: row.tour.name, position, count: stops.length };

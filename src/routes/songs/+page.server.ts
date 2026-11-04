@@ -13,7 +13,9 @@ export const load: PageServerLoad = async () => ({ songs: await listSongs(getDb(
 export const actions: Actions = {
   create: async ({ request }) => {
     const result = parseForm(songInputSchema, await request.formData());
-    if (!result.success) return fail(400, invalid(result, "new"));
+    if (!result.success) {
+      return fail(400, invalid(result, "new"));
+    }
     await createSong(getDb(), result.data);
     return { section: "new", success: true as const };
   },
@@ -21,8 +23,12 @@ export const actions: Actions = {
     const formData = await request.formData();
     const id = postedId(formData);
     const result = parseForm(songInputSchema, formData);
-    if (!result.success) return fail(400, invalid(result, id));
-    if (!(await updateSong(getDb(), id, result.data))) notFound("song");
+    if (!result.success) {
+      return fail(400, invalid(result, id));
+    }
+    if (!(await updateSong(getDb(), id, result.data))) {
+      notFound("song");
+    }
     return { section: id, success: true as const };
   },
   delete: async ({ request }) => {

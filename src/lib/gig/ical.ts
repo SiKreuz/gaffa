@@ -50,7 +50,9 @@ const icalStatus: Record<GigStatus, string> = {
 
 function summary(gig: GigCalendarEvent, texts: Texts): string {
   const title = gigLabel(gig);
-  if (gig.status === "inquiry" || gig.status === "option") return texts.tentative({ title });
+  if (gig.status === "inquiry" || gig.status === "option") {
+    return texts.tentative({ title });
+  }
   return gig.status === "cancelled" ? texts.cancelled({ title }) : title;
 }
 
@@ -63,7 +65,9 @@ const toTime = (minutes: number) => {
 
 export function eventTimes(timetable: readonly Entry[]): EventTimes | null {
   const first = timetable.find((entry) => entry.start !== "");
-  if (!first) return null;
+  if (!first) {
+    return null;
+  }
   const start = toMinutes(first.start);
   const afterStart = (time: string) =>
     (toMinutes(time) - start + minutesPerDay) % minutesPerDay || minutesPerDay;
@@ -136,7 +140,9 @@ function timeLines(gig: GigCalendarEvent): string[] {
 
 function entryText({ kind, label }: Entry, texts: Texts): string {
   const kindText = texts.timetableKind[kind];
-  if (label === "") return kindText;
+  if (label === "") {
+    return kindText;
+  }
   return kind === "other" ? label : `${kindText}: ${label}`;
 }
 

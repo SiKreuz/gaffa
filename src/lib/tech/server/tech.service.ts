@@ -21,7 +21,9 @@ export function updateTech(
 ): Promise<boolean> {
   return transaction(db, async (tx) => {
     const gig = await tx.orm.Gig.where({ id: gigId }).update(toTechRow(tech));
-    if (gig === null) return false;
+    if (gig === null) {
+      return false;
+    }
     await replaceBackline(tx, gigId, backline);
     return true;
   });

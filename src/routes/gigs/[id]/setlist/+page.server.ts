@@ -8,6 +8,8 @@ import type { PageServerLoad } from "./$types";
 export const load: PageServerLoad = async ({ params }) => {
   const db = getDb();
   const gig = await getGig(db, params.id);
-  if (gig === undefined) notFound("gig");
+  if (gig === undefined) {
+    notFound("gig");
+  }
   return { gig, setlist: await getSetlist(db, gig.id) };
 };

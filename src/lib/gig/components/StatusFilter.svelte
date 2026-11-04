@@ -16,7 +16,9 @@
 
   function filterQuery(status: GigStatus | null) {
     const params = [...page.url.searchParams].filter(([key]) => key !== "status");
-    if (status) params.push(["status", status]);
+    if (status) {
+      params.push(["status", status]);
+    }
     return params.length > 0 ? `?${new URLSearchParams(params)}` : "";
   }
 </script>

@@ -24,7 +24,9 @@ export function updateDeal(
 ): Promise<boolean> {
   return transaction(db, async (tx) => {
     const gig = await tx.orm.Gig.where({ id: gigId }).update(toDealRow(deal));
-    if (gig === null) return false;
+    if (gig === null) {
+      return false;
+    }
     await tx.orm.PresaleLink.where({ gigId }).deleteAll();
     await tx.orm.PresaleLink.createAndCount(positioned({ gigId }, presaleLinks));
     return true;

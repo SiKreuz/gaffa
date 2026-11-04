@@ -13,10 +13,14 @@ const id = "default";
 
 async function settingsRow(db: Db): Promise<SettingsRow> {
   const existing = await db.orm.Settings.where({ id }).first();
-  if (existing) return existing;
+  if (existing) {
+    return existing;
+  }
   await transaction(db, (tx) => tx.orm.Settings.create({ id }));
   const created = await db.orm.Settings.where({ id }).first();
-  if (!created) throw new Error("Settings could not be created");
+  if (!created) {
+    throw new Error("Settings could not be created");
+  }
   return created;
 }
 

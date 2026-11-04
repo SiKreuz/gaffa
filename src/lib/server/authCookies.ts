@@ -37,7 +37,9 @@ export function setLoginCookie(cookies: Cookies, state: LoginState) {
 export function takeLoginCookie(cookies: Cookies): LoginState | undefined {
   const value = cookies.get(loginCookie);
   cookies.delete(loginCookie, { path: "/auth/callback" });
-  if (value === undefined) return;
+  if (value === undefined) {
+    return;
+  }
   try {
     const parsed = loginState.safeParse(JSON.parse(value));
     return parsed.success ? parsed.data : undefined;

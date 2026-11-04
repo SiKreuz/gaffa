@@ -93,8 +93,12 @@ export function changeUser(
   return transaction(db, async (tx) => {
     refuseSelf(actorId, id);
     const user = await tx.orm.User.where({ id }).update(toUserChangeRow(change));
-    if (user === null) return false;
-    if (change.active === false) await tx.orm.Session.where({ userId: id }).deleteAll();
+    if (user === null) {
+      return false;
+    }
+    if (change.active === false) {
+      await tx.orm.Session.where({ userId: id }).deleteAll();
+    }
     return true;
   });
 }

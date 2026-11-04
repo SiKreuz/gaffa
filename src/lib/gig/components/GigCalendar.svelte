@@ -28,7 +28,9 @@
   function monthQuery(target: string | null) {
     const params = [...page.url.searchParams].filter(([key]) => key === "status");
     params.push(["view", "calendar"]);
-    if (target) params.push(["month", target]);
+    if (target) {
+      params.push(["month", target]);
+    }
     return `${resolve("/")}?${new URLSearchParams(params)}`;
   }
 

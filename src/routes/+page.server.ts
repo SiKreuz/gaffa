@@ -21,7 +21,9 @@ export const load: PageServerLoad = async ({ url, locals }) => {
     view: gigView(url.searchParams.get("view")),
     month: calendarMonth(url.searchParams.get("month"), today),
   };
-  if (!locals.user) error(401, message("notSignedIn"));
+  if (!locals.user) {
+    error(401, message("notSignedIn"));
+  }
   if (!can(locals.user.role, "edit")) {
     return { gigs: await listGigs(db, settings, locals.user.id), due: null, ...view };
   }

@@ -13,20 +13,28 @@ import type { Actions, PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async ({ params }) => {
   const venue = await getVenue(getDb(), params.id);
-  if (venue === undefined) notFound("venue");
+  if (venue === undefined) {
+    notFound("venue");
+  }
   return { venue };
 };
 
 export const actions: Actions = {
   update: async ({ params, request }) => {
     const result = parseForm(venueInputSchema, await request.formData());
-    if (!result.success) return fail(400, invalid(result, "venue"));
-    if (!(await updateVenue(getDb(), params.id, result.data))) notFound("venue");
+    if (!result.success) {
+      return fail(400, invalid(result, "venue"));
+    }
+    if (!(await updateVenue(getDb(), params.id, result.data))) {
+      notFound("venue");
+    }
     return { section: "venue", success: true as const };
   },
   createContact: async ({ params, request }) => {
     const result = parseForm(contactInputSchema, await request.formData());
-    if (!result.success) return fail(400, invalid(result, "contacts"));
+    if (!result.success) {
+      return fail(400, invalid(result, "contacts"));
+    }
     if ((await createContact(getDb(), params.id, result.data)) === undefined) {
       notFound("venue");
     }

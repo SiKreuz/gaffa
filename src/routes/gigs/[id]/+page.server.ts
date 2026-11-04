@@ -22,7 +22,9 @@ import { sectionActions } from "./sections.server";
 export const load: PageServerLoad = async ({ params, locals }) => {
   const db = getDb();
   const gig = await getGig(db, params.id);
-  if (gig === undefined) notFound("gig");
+  if (gig === undefined) {
+    notFound("gig");
+  }
   const [
     venues,
     contacts,

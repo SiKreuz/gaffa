@@ -12,7 +12,9 @@ export async function readGigTravel(tx: Tx, gigId: string): Promise<TravelValues
     .select("petrolPrice", "dieselPrice")
     .include("cars", (link) => link.select("carId"))
     .first();
-  if (!gig) return;
+  if (!gig) {
+    return;
+  }
   const { cars, ...values } = gig;
   return { ...values, carIds: cars.map((link) => link.carId) };
 }
@@ -35,7 +37,9 @@ export function updateTravel(
 ): Promise<boolean> {
   return transaction(db, async (tx) => {
     const gig = await tx.orm.Gig.where({ id: gigId }).update(leg);
-    if (gig === null) return false;
+    if (gig === null) {
+      return false;
+    }
     const inherits = gig.tourId !== null && !ownTravel;
     const own = { petrolPrice, dieselPrice, carIds };
     await setGigTravel(tx, gigId, inherits ? noTravel : own, ownTravel);

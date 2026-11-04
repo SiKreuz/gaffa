@@ -24,22 +24,30 @@ async function refusable(change: () => Promise<boolean>) {
   try {
     found = await change();
   } catch (error_) {
-    if (error_ instanceof UserChangeRefusedError) return fail(400, failure(message(error_.reason)));
+    if (error_ instanceof UserChangeRefusedError) {
+      return fail(400, failure(message(error_.reason)));
+    }
     throw error_;
   }
-  if (!found) notFound("user");
+  if (!found) {
+    notFound("user");
+  }
   return { success: true as const };
 }
 
 export const actions: Actions = {
   change: async ({ request, locals }) => {
     const result = parseForm(userChangeInputSchema, await request.formData());
-    if (!result.success) return fail(400, failure(message("invalidChange")));
+    if (!result.success) {
+      return fail(400, failure(message("invalidChange")));
+    }
     return refusable(() => changeUser(getDb(), locals.user?.id ?? "", result.data));
   },
   delete: async ({ request, locals }) => {
     const result = parseForm(userChangeInputSchema, await request.formData());
-    if (!result.success) return fail(400, failure(message("invalidChange")));
+    if (!result.success) {
+      return fail(400, failure(message("invalidChange")));
+    }
     return refusable(async () => {
       await deleteUser(getDb(), locals.user?.id ?? "", result.data.id);
       return true;

@@ -29,8 +29,12 @@ function firstLanguage(acceptLanguage: string | null): string | undefined {
 
 export function resolveLocale({ cookie, saved, acceptLanguage }: LocaleSources): Locale {
   const fromCookie = localeSchema.safeParse(cookie);
-  if (fromCookie.success) return fromCookie.data;
-  if (saved !== null) return saved;
+  if (fromCookie.success) {
+    return fromCookie.data;
+  }
+  if (saved !== null) {
+    return saved;
+  }
   return firstLanguage(acceptLanguage) === "en" ? "en" : defaultLocale;
 }
 

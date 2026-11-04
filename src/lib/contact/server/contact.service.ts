@@ -13,7 +13,9 @@ export function createContact(
   input: ContactInput,
 ): Promise<string | undefined> {
   return transaction(db, async (tx) => {
-    if (!(await hasVenue(tx, venueId))) return;
+    if (!(await hasVenue(tx, venueId))) {
+      return;
+    }
     const id = newId();
     await tx.orm.Contact.create({ id, venueId, ...toContactRow(input) });
     return id;

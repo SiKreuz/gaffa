@@ -12,7 +12,9 @@ export const gigActions = {
   rsvp: rsvpAction,
   toggleChecklistItem: toggleChecklistItemAction,
   applyChecklistTemplate: async ({ params }) => {
-    if (!(await applyChecklistTemplate(getDb(), params.id))) notFound("gig");
+    if (!(await applyChecklistTemplate(getDb(), params.id))) {
+      notFound("gig");
+    }
     return { section: "checklist", success: true as const };
   },
   linkContact: linkContactAction,

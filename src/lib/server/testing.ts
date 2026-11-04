@@ -46,7 +46,9 @@ async function migrate(path: string) {
       connection: path,
       invocation: { cwd: process.cwd(), configPath: undefined, dbGiven: false },
     });
-    if (!result.ok) throw result.failure;
+    if (!result.ok) {
+      throw result.failure;
+    }
   } finally {
     await client.close();
   }
@@ -238,7 +240,9 @@ export const test = base
         const venueId = givenVenueId ?? (await createVenue(db, buildVenueInput()));
         const input = buildContactInput(overrides);
         const id = await createContact(db, venueId, input);
-        if (id === undefined) throw new Error("insertContact needs an existing venue");
+        if (id === undefined) {
+          throw new Error("insertContact needs an existing venue");
+        }
         return { id, venueId, ...input };
       },
   )

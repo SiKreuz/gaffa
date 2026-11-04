@@ -16,14 +16,18 @@ export const load: PageServerLoad = async ({ params }) => {
     getVenue(db, params.id),
     getContact(db, params.contactId),
   ]);
-  if (venue === undefined || contact?.venueId !== venue.id) notFound("contact");
+  if (venue === undefined || contact?.venueId !== venue.id) {
+    notFound("contact");
+  }
   return { venue: { id: venue.id, name: venue.name }, contact };
 };
 
 export const actions: Actions = {
   update: async ({ params, request }) => {
     const result = parseForm(contactInputSchema, await request.formData());
-    if (!result.success) return fail(400, invalid(result));
+    if (!result.success) {
+      return fail(400, invalid(result));
+    }
     if (!(await updateContact(getDb(), params.contactId, result.data))) {
       notFound("contact");
     }

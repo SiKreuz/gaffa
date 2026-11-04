@@ -74,14 +74,20 @@ export function parseForm<S extends Schema>(
 ): FormResult<z.output<S>> {
   const values: Record<string, string> = {};
   for (const [key, value] of formData) {
-    if (typeof value === "string") values[key] = value;
+    if (typeof value === "string") {
+      values[key] = value;
+    }
   }
   const result = schema.safeParse(values);
-  if (result.success) return { success: true, data: result.data };
+  if (result.success) {
+    return { success: true, data: result.data };
+  }
   const errors: Record<string, string> = {};
   for (const issue of result.error.issues) {
     const [key] = issue.path;
-    if (typeof key === "string" && !(key in errors)) errors[key] = issue.message;
+    if (typeof key === "string" && !(key in errors)) {
+      errors[key] = issue.message;
+    }
   }
   return { success: false, errors, values };
 }

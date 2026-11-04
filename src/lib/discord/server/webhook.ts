@@ -30,7 +30,9 @@ export async function postWebhook(
     });
   try {
     const first = await post();
-    if (first.status !== tooManyRequests) return first.ok;
+    if (first.status !== tooManyRequests) {
+      return first.ok;
+    }
     await wait(await retryAfterMs(first));
     return (await post()).ok;
   } catch (error: unknown) {

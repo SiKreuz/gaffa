@@ -30,7 +30,9 @@
     const target = index + offset;
     const current = rows[index];
     const other = rows[target];
-    if (current === undefined || other === undefined) return;
+    if (current === undefined || other === undefined) {
+      return;
+    }
     rows[index] = other;
     rows[target] = current;
   }

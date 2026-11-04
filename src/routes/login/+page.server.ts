@@ -10,7 +10,9 @@ import { invalidateSession } from "#lib/user/server/session.service.js";
 import type { Actions, PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = ({ locals, url }) => {
-  if (locals.user) redirect(303, safeRedirect(url.searchParams.get("redirectTo")));
+  if (locals.user) {
+    redirect(303, safeRedirect(url.searchParams.get("redirectTo")));
+  }
   return { failed: url.searchParams.has("fehler") };
 };
 
@@ -24,7 +26,9 @@ export const actions: Actions = {
     redirect(303, authorizationUrl, { external: [new URL(config.oidcIssuer).origin] });
   },
   logout: async ({ cookies, locals }) => {
-    if (locals.session) await invalidateSession(getDb(), locals.session.id);
+    if (locals.session) {
+      await invalidateSession(getDb(), locals.session.id);
+    }
     deleteSessionCookie(cookies);
     redirect(303, resolve("/login"));
   },

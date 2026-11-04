@@ -9,7 +9,9 @@ function formAction(oidcIssuer: string): string {
 
 export function applySecurityHeaders(headers: Headers, config: SecurityConfig): void {
   const csp = headers.get(cspHeader);
-  if (csp !== null) headers.set(cspHeader, `${csp}; ${formAction(config.oidcIssuer)}`);
+  if (csp !== null) {
+    headers.set(cspHeader, `${csp}; ${formAction(config.oidcIssuer)}`);
+  }
   headers.set("x-content-type-options", "nosniff");
   headers.set("referrer-policy", "strict-origin-when-cross-origin");
   headers.set("permissions-policy", "camera=(), microphone=(), geolocation=()");

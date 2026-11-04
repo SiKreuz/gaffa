@@ -28,7 +28,9 @@ export function enhance(form: HTMLFormElement, submit: SubmitFunction = fn()) {
         controller.abort();
       },
     });
-    if (controller.signal.aborted) return;
+    if (controller.signal.aborted) {
+      return;
+    }
     const result: ActionResult = { ...next, location: action.pathname };
     await after?.({ action, formData, formElement: form, result, update: fn() });
   }

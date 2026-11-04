@@ -76,11 +76,19 @@ export type ReminderStatus =
   | { kind: "sent"; on: string };
 
 export function reminderStatus(gig: DueCandidate, now: Date): ReminderStatus | null {
-  if (!isReminded(gig.status)) return null;
-  if (gig.announcedAt !== null) return { kind: "sent", on: todayIso(gig.announcedAt) };
+  if (!isReminded(gig.status)) {
+    return null;
+  }
+  if (gig.announcedAt !== null) {
+    return { kind: "sent", on: todayIso(gig.announcedAt) };
+  }
   const days = daysUntil(gig.date, todayIso(now));
-  if (days < 0) return null;
-  if (days > reminderDays) return { kind: "planned", on: shiftDays(gig.date, -reminderDays) };
+  if (days < 0) {
+    return null;
+  }
+  if (days > reminderDays) {
+    return { kind: "planned", on: shiftDays(gig.date, -reminderDays) };
+  }
   return { kind: "due", today: timeNow(now) < runTime };
 }
 
@@ -89,8 +97,12 @@ export function isRunTime(now: Date, lastRunDay: string | null): boolean {
 }
 
 function when(days: number, texts: Texts): string {
-  if (days === 0) return texts.today;
-  if (days === 1) return texts.tomorrow;
+  if (days === 0) {
+    return texts.today;
+  }
+  if (days === 1) {
+    return texts.tomorrow;
+  }
   return days === reminderDays ? texts.inAWeek : texts.inDays({ count: days });
 }
 
@@ -101,7 +113,9 @@ const field = (name: string, value: string, inline = true): DiscordField => ({
 });
 
 function venueField(gig: GigDetail, texts: Texts): DiscordField | null {
-  if (!gig.venue) return null;
+  if (!gig.venue) {
+    return null;
+  }
   const { name, address, city } = gig.venue;
   const place = [name, address, city].filter((part) => part !== "").join(", ");
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`;
@@ -110,7 +124,9 @@ function venueField(gig: GigDetail, texts: Texts): DiscordField | null {
 
 function entryText({ kind, label }: TimetableEntry, texts: Texts): string {
   const kindText = texts.timetableKind[kind];
-  if (kind === "other") return label === "" ? kindText : label;
+  if (kind === "other") {
+    return label === "" ? kindText : label;
+  }
   return kind === "support" && label !== "" ? `${kindText} · ${label}` : kindText;
 }
 
@@ -119,7 +135,9 @@ function timetableField(gig: GigDetail, texts: Texts): DiscordField | null {
     entry,
     text: entryText(entry, texts).replaceAll("`", "'"),
   }));
-  if (rows.length === 0) return null;
+  if (rows.length === 0) {
+    return null;
+  }
   const width = Math.max(...rows.map((row) => row.text.length));
   const lines = rows.map(({ entry, text }) =>
     `${entry.start}  ${text.padEnd(width)}${entry.fixed ? "  📌" : ""}`.trimEnd(),
@@ -129,15 +147,21 @@ function timetableField(gig: GigDetail, texts: Texts): DiscordField | null {
 
 function driveField(gig: GigDetail, texts: Texts, locale: Locale): DiscordField | null {
   const { distanceKm, durationMin } = gig.travel;
-  if (distanceKm === null) return null;
+  if (distanceKm === null) {
+    return null;
+  }
   const parts = [`${Math.round(distanceKm)} km`];
-  if (durationMin !== null) parts.push(formatter(locale).duration(durationMin));
+  if (durationMin !== null) {
+    parts.push(formatter(locale).duration(durationMin));
+  }
   return field(texts.drive, parts.join(" · "));
 }
 
 function accommodationField(gig: GigDetail, texts: Texts): DiscordField | null {
   const { accommodationType, accommodationName } = gig.accommodation;
-  if (accommodationType === null || accommodationType === "none") return null;
+  if (accommodationType === null || accommodationType === "none") {
+    return null;
+  }
   const value =
     accommodationName === "" ? texts.accommodationType[accommodationType] : accommodationName;
   return field(texts.accommodation, value);

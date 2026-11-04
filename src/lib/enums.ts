@@ -83,6 +83,8 @@ export type QuickDue = (typeof checklistQuickDues)[number];
 
 export function keyOf<K extends string>(values: readonly K[], value: string): K {
   const found = values.find((candidate) => candidate === value);
-  if (found === undefined) throw new Error(`Unknown value: ${value}`);
+  if (found === undefined) {
+    throw new Error(`Unknown value: ${value}`);
+  }
   return found;
 }

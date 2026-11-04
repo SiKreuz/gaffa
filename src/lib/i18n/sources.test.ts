@@ -14,9 +14,15 @@ const isNode = (value: unknown): value is TemplateNode =>
   typeof value === "object" && value !== null;
 
 function literalTexts(node: unknown): string[] {
-  if (Array.isArray(node)) return node.flatMap((child) => literalTexts(child));
-  if (!isNode(node)) return [];
-  if (node.type === "Text") return hasWords(node.data ?? "") ? [(node.data ?? "").trim()] : [];
+  if (Array.isArray(node)) {
+    return node.flatMap((child) => literalTexts(child));
+  }
+  if (!isNode(node)) {
+    return [];
+  }
+  if (node.type === "Text") {
+    return hasWords(node.data ?? "") ? [(node.data ?? "").trim()] : [];
+  }
   if (node.type === "Attribute") {
     return textAttributes.has(node.name ?? "") ? literalTexts(node.value) : [];
   }

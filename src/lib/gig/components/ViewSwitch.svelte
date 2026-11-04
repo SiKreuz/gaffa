@@ -19,7 +19,9 @@
 
   function viewQuery(target: GigView) {
     const params = [...page.url.searchParams].filter(([key]) => key === "status");
-    if (target === "calendar") params.push(["view", "calendar"]);
+    if (target === "calendar") {
+      params.push(["view", "calendar"]);
+    }
     return params.length > 0 ? `?${new URLSearchParams(params)}` : "";
   }
 </script>

@@ -21,20 +21,28 @@ import type { Actions, PageServerLoad } from "./$types";
 export const load: PageServerLoad = async ({ params }) => {
   const db = getDb();
   const tour = await getTour(db, params.id);
-  if (tour === undefined) notFound("tour");
+  if (tour === undefined) {
+    notFound("tour");
+  }
   return { tour, cars: await listCars(db), settings: await getSettings(db) };
 };
 
 export const actions: Actions = {
   update: async ({ params, request }) => {
     const result = parseForm(tourInputSchema, await request.formData());
-    if (!result.success) return fail(400, invalid(result, "update"));
-    if (!(await updateTour(getDb(), params.id, result.data))) notFound("tour");
+    if (!result.success) {
+      return fail(400, invalid(result, "update"));
+    }
+    if (!(await updateTour(getDb(), params.id, result.data))) {
+      notFound("tour");
+    }
     return { section: "update", success: true as const };
   },
   travel: async ({ params, request }) => {
     const result = parseForm(tourTravelInputSchema, await request.formData());
-    if (!result.success) return fail(400, invalid(result, "travel"));
+    if (!result.success) {
+      return fail(400, invalid(result, "travel"));
+    }
     if (!(await updateTourTravel(getDb(), params.id, result.data))) {
       notFound("tour");
     }
@@ -42,7 +50,9 @@ export const actions: Actions = {
   },
   route: async ({ params }) => {
     const result = await routeTour(getDb(), { ...config, fetch }, params.id);
-    if (result === undefined) notFound("tour");
+    if (result === undefined) {
+      notFound("tour");
+    }
     if (!result.ok) {
       return fail(400, failure(`${result.stop}: ${message(result.message)}`, "route"));
     }

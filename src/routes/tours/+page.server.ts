@@ -14,7 +14,9 @@ export const load: PageServerLoad = async () => ({ tours: await listTours(getDb(
 export const actions: Actions = {
   default: async ({ request }) => {
     const result = parseForm(tourInputSchema, await request.formData());
-    if (!result.success) return fail(400, invalid(result));
+    if (!result.success) {
+      return fail(400, invalid(result));
+    }
     const id = await createTour(getDb(), result.data);
     redirect(303, resolve("/tours/[id]", { id }));
   },

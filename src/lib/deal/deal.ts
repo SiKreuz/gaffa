@@ -41,7 +41,9 @@ function income(deal: DealTerms, revenue: number | null): number | null {
       return revenue === null ? null : doorShare(revenue, deal);
     }
     case "versus": {
-      if (revenue === null) return deal.fee;
+      if (revenue === null) {
+        return deal.fee;
+      }
       return Math.max(deal.fee ?? 0, doorShare(revenue, deal));
     }
     case "venueRental": {
@@ -51,7 +53,9 @@ function income(deal: DealTerms, revenue: number | null): number | null {
 }
 
 function breakEven(deal: DealTerms, price: number | null, travel: number): number | null {
-  if (price === null || price <= 0) return null;
+  if (price === null || price <= 0) {
+    return null;
+  }
   const share = (deal.doorPercent ?? 0) / 100;
   const costs = deal.costs ?? 0;
   switch (deal.dealType) {

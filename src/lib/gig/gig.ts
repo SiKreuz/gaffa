@@ -89,8 +89,11 @@ function runsOf<T extends GroupedGig>(gigs: readonly T[]): TourRun<T>[] {
   const runs: TourRun<T>[] = [];
   for (const gig of gigs) {
     const last = runs.at(-1);
-    if (last && gig.tour !== null && last.tour?.id === gig.tour.id) last.gigs.push(gig);
-    else runs.push({ tour: gig.tour, km: null, gigs: [gig] });
+    if (last && gig.tour !== null && last.tour?.id === gig.tour.id) {
+      last.gigs.push(gig);
+    } else {
+      runs.push({ tour: gig.tour, km: null, gigs: [gig] });
+    }
   }
   return runs.map((run) => {
     const known = run.gigs.flatMap((gig) => (gig.tripKm === null ? [] : [gig.tripKm]));

@@ -15,8 +15,12 @@ type AnswerableGig = { date: string; status: GigStatus; myRsvp: RsvpAnswer | nul
 export type RsvpMarker = RsvpAnswer | "open";
 
 export function rsvpMarker(gig: AnswerableGig, today: string): RsvpMarker | null {
-  if (gig.status === "cancelled") return null;
-  if (gig.myRsvp !== null) return gig.myRsvp;
+  if (gig.status === "cancelled") {
+    return null;
+  }
+  if (gig.myRsvp !== null) {
+    return gig.myRsvp;
+  }
   return gig.date >= today ? "open" : null;
 }
 

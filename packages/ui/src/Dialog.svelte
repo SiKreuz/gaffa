@@ -19,12 +19,18 @@
   let dialog: HTMLDialogElement;
 
   $effect(() => {
-    if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
+    if (open && !dialog.open) {
+      dialog.showModal();
+    }
+    if (!open && dialog.open) {
+      dialog.close();
+    }
   });
 
   function closeOnBackdrop(event: MouseEvent) {
-    if (event.target === dialog) open = false;
+    if (event.target === dialog) {
+      open = false;
+    }
   }
 </script>
 

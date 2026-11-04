@@ -13,7 +13,9 @@ import type { RequestHandler } from "./$types";
 export const GET: RequestHandler = async ({ params, url }) => {
   const db = getDb();
   const user = await findCalendarUser(db, params.token);
-  if (!user) notFound("calendar");
+  if (!user) {
+    notFound("calendar");
+  }
   const here = new URL(url.pathname, config.origin);
   const feed = toICalendar(await listCalendarGigs(db, user.id), {
     now: new Date(),

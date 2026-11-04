@@ -14,7 +14,9 @@ export function travelCost(
   prices: FuelPrices,
 ): number | null {
   const { distanceKm, returnKm } = trip;
-  if (distanceKm === null || returnKm === null) return null;
+  if (distanceKm === null || returnKm === null) {
+    return null;
+  }
   const km = distanceKm + returnKm;
   const fuel = cars.reduce(
     (sum, car) => sum + ((km * car.consumption) / 100) * prices[car.fuel],
@@ -24,7 +26,9 @@ export function travelCost(
 }
 
 export function tripOf(gig: Trip, leg: { returnsHome: boolean } | null): Trip {
-  if (leg === null) return { ...gig, returnKm: gig.distanceKm };
+  if (leg === null) {
+    return { ...gig, returnKm: gig.distanceKm };
+  }
   return leg.returnsHome ? gig : { ...gig, returnKm: 0 };
 }
 
@@ -40,7 +44,9 @@ export function fuelPrices(travel: PriceOverrides, settings: TravelSettings): Fu
 }
 
 export function fuelsInUse(cars: readonly { fuel: FuelType }[]): FuelType[] {
-  if (cars.length === 0) return [...fuelTypes];
+  if (cars.length === 0) {
+    return [...fuelTypes];
+  }
   return [...new Set(cars.map((car) => car.fuel))];
 }
 
@@ -70,7 +76,9 @@ export function travelDefaultsDraft(
 }
 
 export function inheritTravel(own: GigTravel, tour: TravelDefaults | null): GigTravel {
-  if (tour === null || own.ownTravel) return own;
+  if (tour === null || own.ownTravel) {
+    return own;
+  }
   return {
     ...own,
     petrolPrice: tour.petrolPrice,

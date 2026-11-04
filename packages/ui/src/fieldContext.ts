@@ -21,7 +21,9 @@ export function useField(): FieldContext | undefined {
 }
 
 export function controlAttributes(field: FieldContext | undefined): ControlAttributes {
-  if (field === undefined) return {};
+  if (field === undefined) {
+    return {};
+  }
   return {
     id: field.id,
     "aria-describedby": field.describedBy,

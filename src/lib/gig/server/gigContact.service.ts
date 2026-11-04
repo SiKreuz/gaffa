@@ -13,7 +13,9 @@ export function linkContact(
   return transaction(db, async (tx) => {
     const gig = await tx.orm.Gig.where({ id: gigId }).select("venueId").first();
     const contact = await getContact(tx, contactId);
-    if (gig === null || contact === undefined || contact.venueId !== gig.venueId) return false;
+    if (gig === null || contact === undefined || contact.venueId !== gig.venueId) {
+      return false;
+    }
     await tx.orm.GigContact.where({ gigId, contactId }).delete();
     await tx.orm.GigContact.create({ gigId, contactId, roles: toRolesColumn(roles) });
     return true;
@@ -26,9 +28,13 @@ export async function unlinkContact(db: Db, gigId: string, contactId: string): P
 
 export async function linkVenueContacts(tx: Tx, gigId: string, venueId: string | null) {
   await tx.orm.GigContact.where({ gigId }).deleteAll();
-  if (venueId === null) return;
+  if (venueId === null) {
+    return;
+  }
   const contacts = await listContacts(tx, venueId);
-  if (contacts.length === 0) return;
+  if (contacts.length === 0) {
+    return;
+  }
   await tx.orm.GigContact.createAndCount(
     contacts.map((contact) => ({
       gigId,

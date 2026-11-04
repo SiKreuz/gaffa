@@ -63,7 +63,9 @@ async function announce(
   url: string,
 ): Promise<boolean> {
   const sent = await postReminder(db, gig, context, { url, test: false });
-  if (sent) await markAnnounced(db, gig.id, context.now);
+  if (sent) {
+    await markAnnounced(db, gig.id, context.now);
+  }
   return sent;
 }
 
@@ -72,7 +74,9 @@ export async function sendReminders(
   context: ReminderContext,
 ): Promise<ReminderRun | undefined> {
   const url = await getDiscordWebhookUrl(db);
-  if (url === "") return undefined;
+  if (url === "") {
+    return undefined;
+  }
   const gigs = await listDueGigs(db, todayIso(context.now));
   const results = await Promise.all(gigs.map((gig) => announce(db, gig, context, url)));
   const sent = results.filter(Boolean).length;
@@ -90,7 +94,9 @@ async function nextRemindedGig(db: Reader, today: string): Promise<GigDetail | u
 
 export async function sendTestReminder(db: Db, context: ReminderContext): Promise<SendResult> {
   const gig = await nextRemindedGig(db, todayIso(context.now));
-  if (!gig) return { ok: false, message: "noUpcomingGig" };
+  if (!gig) {
+    return { ok: false, message: "noUpcomingGig" };
+  }
   const url = await getDiscordWebhookUrl(db);
   const sent = await postReminder(db, gig, context, { url, test: true });
   return sent ? { ok: true } : { ok: false, message: "discordFailed" };
@@ -102,7 +108,9 @@ export async function announceGig(
   context: ReminderContext,
 ): Promise<SendResult | undefined> {
   const gig = await getGig(db, id);
-  if (!gig) return undefined;
+  if (!gig) {
+    return undefined;
+  }
   const url = await getDiscordWebhookUrl(db);
   return (await announce(db, gig, context, url))
     ? { ok: true }

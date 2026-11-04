@@ -1,5 +1,6 @@
 import { resolve as resolveRoute } from "$app/paths";
 import { redirect } from "@sveltejs/kit";
+import type { Cookies } from "@sveltejs/kit";
 import type { Handle, ServerInit } from "@sveltejs/kit/hooks";
 
 import { startReminderSchedule } from "#lib/discord/server/schedule.js";
@@ -17,13 +18,22 @@ export const init: ServerInit = () => {
   startReminderSchedule();
 };
 
-export const handle: Handle = async ({ event, resolve }) => {
-  const token = getSessionToken(event.cookies);
-  const auth = token === undefined ? null : await validateSession(getDb(), token);
-  if (token !== undefined) {
-    if (auth) setSessionCookie(event.cookies, token, auth.session.expiresAt);
-    else deleteSessionCookie(event.cookies);
+async function authenticate(cookies: Cookies) {
+  const token = getSessionToken(cookies);
+  if (token === undefined) {
+    return null;
   }
+  const auth = await validateSession(getDb(), token);
+  if (auth) {
+    setSessionCookie(cookies, token, auth.session.expiresAt);
+  } else {
+    deleteSessionCookie(cookies);
+  }
+  return auth;
+}
+
+export const handle: Handle = async ({ event, resolve }) => {
+  const auth = await authenticate(event.cookies);
   event.locals.user = auth?.user ?? null;
   event.locals.session = auth?.session ?? null;
   const locale = resolveLocale({

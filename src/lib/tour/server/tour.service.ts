@@ -25,7 +25,9 @@ export async function readTourTravel(tx: Tx, tourId: string): Promise<TravelValu
     .select("petrolPrice", "dieselPrice")
     .include("cars", (link) => link.select("carId"))
     .first();
-  if (!tour) return;
+  if (!tour) {
+    return;
+  }
   const { cars, ...values } = tour;
   return { ...values, carIds: cars.map((link) => link.carId) };
 }
@@ -35,7 +37,9 @@ export async function setTourTravel(
   tourId: string,
   { carIds, ...travel }: TourTravelInput,
 ): Promise<boolean> {
-  if ((await tx.orm.Tour.where({ id: tourId }).update(travel)) === null) return false;
+  if ((await tx.orm.Tour.where({ id: tourId }).update(travel)) === null) {
+    return false;
+  }
   await tx.orm.TourCar.where({ tourId }).deleteAll();
   await tx.orm.TourCar.createAndCount([...new Set(carIds)].map((carId) => ({ tourId, carId })));
   return true;
@@ -57,9 +61,15 @@ export async function deleteTour(db: Db, id: string): Promise<void> {
 }
 
 function byStart(a: TourSummary, b: TourSummary): number {
-  if (a.start === b.start) return compareText(a.name, b.name);
-  if (a.start === null) return 1;
-  if (b.start === null) return -1;
+  if (a.start === b.start) {
+    return compareText(a.name, b.name);
+  }
+  if (a.start === null) {
+    return 1;
+  }
+  if (b.start === null) {
+    return -1;
+  }
   return a.start.localeCompare(b.start);
 }
 
@@ -82,7 +92,9 @@ export async function getTour(db: Reader, id: string): Promise<TourDetail | unde
     .include("cars", (link) => link.include("car"))
     .include("gigs", (gig) => gig.include("venue").include("cars", (link) => link.include("car")))
     .first();
-  if (!tour) return;
+  if (!tour) {
+    return;
+  }
   const { gigs, ...row } = tour;
   return toTourDetail(row, gigs);
 }

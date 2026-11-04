@@ -11,7 +11,9 @@ import type { RequestHandler } from "./$types";
 
 export const GET: RequestHandler = async ({ cookies, url }) => {
   const login = takeLoginCookie(cookies);
-  if (!login) redirect(303, `${resolve("/login")}?fehler`);
+  if (!login) {
+    redirect(303, `${resolve("/login")}?fehler`);
+  }
 
   let claims;
   try {
@@ -23,7 +25,9 @@ export const GET: RequestHandler = async ({ cookies, url }) => {
 
   const db = getDb();
   const user = await upsertUserFromClaims(db, claims, config.adminEmail);
-  if (user.active === 0) redirect(303, `${resolve("/login")}?fehler`);
+  if (user.active === 0) {
+    redirect(303, `${resolve("/login")}?fehler`);
+  }
   const { token, expiresAt } = await createSession(db, user.id);
   setSessionCookie(cookies, token, expiresAt);
   redirect(303, login.redirectTo);

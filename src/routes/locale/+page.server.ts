@@ -15,10 +15,14 @@ const oneYear = 60 * 60 * 24 * 365;
 export const actions: Actions = {
   default: async ({ cookies, locals, request }) => {
     const result = parseForm(localeInputSchema, await request.formData());
-    if (!result.success) error(400, message("invalidRequest"));
+    if (!result.success) {
+      error(400, message("invalidRequest"));
+    }
     const { locale, redirectTo } = result.data;
     cookies.set(localeCookie, locale, { path: "/", sameSite: "lax", maxAge: oneYear });
-    if (locals.user) await setUserLocale(getDb(), locals.user.id, locale);
+    if (locals.user) {
+      await setUserLocale(getDb(), locals.user.id, locale);
+    }
     redirect(303, safeRedirect(redirectTo));
   },
 };

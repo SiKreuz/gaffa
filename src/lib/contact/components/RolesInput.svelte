@@ -22,7 +22,9 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
-    if (event.key !== "Enter") return;
+    if (event.key !== "Enter") {
+      return;
+    }
     event.preventDefault();
     add();
   }

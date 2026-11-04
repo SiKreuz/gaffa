@@ -26,7 +26,9 @@ async function geocode(config: RoutingConfig, query: string): Promise<Point | un
   const url = new URL("/search", config.geocoderUrl);
   url.search = new URLSearchParams({ q: query, format: "jsonv2", limit: "1" }).toString();
   const response = await config.fetch(url, { headers });
-  if (!response.ok) return undefined;
+  if (!response.ok) {
+    return undefined;
+  }
   const body = geocodeResponse.safeParse(await response.json());
   const hit = body.success ? body.data.at(0) : undefined;
   return hit ? { lat: Number(hit.lat), lon: Number(hit.lon) } : undefined;
@@ -37,10 +39,14 @@ async function drivingRoute(config: RoutingConfig, from: Point, to: Point) {
   const url = new URL(path, config.routerUrl);
   url.searchParams.set("overview", "false");
   const response = await config.fetch(url, { headers });
-  if (!response.ok) return;
+  if (!response.ok) {
+    return;
+  }
   const body = routeResponse.safeParse(await response.json());
   const route = body.success ? body.data.routes?.at(0) : undefined;
-  if (!route) return;
+  if (!route) {
+    return;
+  }
   return {
     distanceKm: Math.round(route.distance / 100) / 10,
     durationMin: Math.round(route.duration / 60),
@@ -56,7 +62,9 @@ async function locateHome(db: Db, config: RoutingConfig): Promise<Point | ErrorM
     return { lat: settings.homeLat, lon: settings.homeLon };
   }
   const home = await geocode(config, settings.homeAddress);
-  if (!home) return "homeNotFound";
+  if (!home) {
+    return "homeNotFound";
+  }
   await setHomeLocation(db, home.lat, home.lon);
   return home;
 }
@@ -66,23 +74,51 @@ async function locateVenue(
   config: RoutingConfig,
   venue: VenueLocation,
 ): Promise<Point | ErrorMessage> {
-  if (venue.lat !== null && venue.lon !== null) return { lat: venue.lat, lon: venue.lon };
+  if (venue.lat !== null && venue.lon !== null) {
+    return { lat: venue.lat, lon: venue.lon };
+  }
   const query = [venue.address, venue.city].filter(Boolean).join(", ") || venue.name;
   const point = await geocode(config, query);
-  if (!point) return "venueAddressNotFound";
+  if (!point) {
+    return "venueAddressNotFound";
+  }
   await setVenueLocation(db, venue.id, point.lat, point.lon);
   return point;
 }
 
 async function locateOrigin(db: Db, config: RoutingConfig, fromGigId: string | undefined) {
-  if (fromGigId === undefined) return locateHome(db, config);
+  if (fromGigId === undefined) {
+    return locateHome(db, config);
+  }
   const previous = await getGig(db, fromGigId);
   const venue = previous?.venue ? await getVenueLocation(db, previous.venue.id) : undefined;
-  if (!venue) return "previousGigNoVenue";
+  if (!venue) {
+    return "previousGigNoVenue";
+  }
   return locateVenue(db, config, venue);
 }
 
 const noRoute = { ok: false, message: "noRoute" } as const;
+
+type RouteFailure = Extract<RouteResult, { ok: false }>;
+
+async function routeHome(
+  db: Db,
+  config: RoutingConfig,
+  gigId: string,
+  from: Point,
+): Promise<RouteFailure | undefined> {
+  const home = await locateHome(db, config);
+  if (typeof home === "string") {
+    return { ok: false, message: home };
+  }
+  const back = await drivingRoute(config, from, home);
+  if (!back) {
+    return noRoute;
+  }
+  await saveReturnRoute(db, gigId, back);
+  return undefined;
+}
 
 export async function routeToGig(
   db: Db,
@@ -91,24 +127,31 @@ export async function routeToGig(
 ): Promise<RouteResult> {
   const gig = await getGig(db, gigId);
   const venue = gig?.venue ? await getVenueLocation(db, gig.venue.id) : undefined;
-  if (!gig || !venue) return { ok: false, message: "noVenue" };
+  if (!gig || !venue) {
+    return { ok: false, message: "noVenue" };
+  }
   const leg = gig.tourLeg;
 
   const origin = await locateOrigin(db, config, leg?.from?.id);
-  if (typeof origin === "string") return { ok: false, message: origin };
+  if (typeof origin === "string") {
+    return { ok: false, message: origin };
+  }
   const target = await locateVenue(db, config, venue);
-  if (typeof target === "string") return { ok: false, message: target };
+  if (typeof target === "string") {
+    return { ok: false, message: target };
+  }
 
   const route = await drivingRoute(config, origin, target);
-  if (!route) return noRoute;
+  if (!route) {
+    return noRoute;
+  }
   await saveRoute(db, gigId, route);
 
   if (leg?.returnsHome === true) {
-    const home = await locateHome(db, config);
-    if (typeof home === "string") return { ok: false, message: home };
-    const back = await drivingRoute(config, target, home);
-    if (!back) return noRoute;
-    await saveReturnRoute(db, gigId, back);
+    const failure = await routeHome(db, config, gigId, target);
+    if (failure) {
+      return failure;
+    }
   }
   return { ok: true, ...route };
 }
@@ -119,11 +162,15 @@ export async function routeTour(
   tourId: string,
 ): Promise<{ ok: true } | { ok: false; message: ErrorMessage; stop: string } | undefined> {
   const tour = await getTour(db, tourId);
-  if (!tour) return;
+  if (!tour) {
+    return;
+  }
   for (const stop of tour.stops) {
     // oxlint-disable-next-line no-await-in-loop -- each stop starts at the previous one; geocoder allows 1 req/s
     const result = await routeToGig(db, config, stop.id);
-    if (!result.ok) return { ok: false, message: result.message, stop: stop.title };
+    if (!result.ok) {
+      return { ok: false, message: result.message, stop: stop.title };
+    }
   }
   return { ok: true };
 }

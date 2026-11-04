@@ -51,7 +51,9 @@
   const uses = $derived(dealFields(dealType));
 
   function selectDealType(value: string | undefined) {
-    if (value !== undefined) terms.dealType = keyOf(dealTypes, value);
+    if (value !== undefined) {
+      terms.dealType = keyOf(dealTypes, value);
+    }
   }
 
   const result = $derived(
@@ -72,8 +74,12 @@
   );
 
   const feeLabel = $derived.by(() => {
-    if (dealType === "versus") return $content.guarantee;
-    if (dealType === "donation") return $content.hat;
+    if (dealType === "versus") {
+      return $content.guarantee;
+    }
+    if (dealType === "donation") {
+      return $content.hat;
+    }
     return $content.fee;
   });
 
