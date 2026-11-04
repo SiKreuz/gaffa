@@ -4,9 +4,7 @@ on:
   push:
     branches: [main]
 
-permissions:
-  contents: write
-  pull-requests: read
+permissions: {}
 
 concurrency:
   group: ${{ github.workflow }}
@@ -17,5 +15,8 @@ jobs:
     name: Update release draft
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: write # create and update the draft release
+      pull-requests: read # list the merged pull requests for the notes
     steps:
       - uses: release-drafter/release-drafter@978bb0b30c5ee8cdd332ced253758157150d43f0 # v7.10.0

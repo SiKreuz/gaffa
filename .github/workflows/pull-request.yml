@@ -5,7 +5,7 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
-  contents: read
+  contents: read # check out the code
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
-      pull-requests: read
+      pull-requests: read # list the files the pull request changes
     outputs:
       code: ${{ steps.filter.outputs.code }}
     steps:
@@ -49,7 +49,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/setup
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup # zizmor: ignore[self-repository] $/ breaks on the dangling prisma-8 skill symlink
       - name: Format
         if: needs.changes.outputs.code != 'true'
         run: bun vp fmt --check
@@ -71,7 +73,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/setup
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup # zizmor: ignore[self-repository] $/ breaks on the dangling prisma-8 skill symlink
       - run: bun vp run test:unit
 
   stories:
@@ -83,9 +87,11 @@ jobs:
     container: mcr.microsoft.com/playwright:v1.64.1-noble@sha256:2f05f8a734509a7b3f26a912639488ee08f58a7b292d14d62271bcff9038768f
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Install tools for the Bun setup
         run: apt-get update && apt-get install -y unzip
-      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/setup # zizmor: ignore[self-repository] $/ breaks on the dangling prisma-8 skill symlink
       - run: bun vp run test:stories
 
   all-green:
@@ -96,7 +102,9 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Require every job to succeed or be skipped
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
-          for result in ${{ join(needs.*.result, ' ') }}; do
+          for result in $RESULTS; do
             [[ $result == success || $result == skipped ]] || exit 1
           done
