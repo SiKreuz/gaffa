@@ -57,6 +57,15 @@ describe("accommodationInputSchema", () => {
     expect(result).toMatchObject({ success: true, data: { accommodationType: null } });
   });
 
+  test("rejects a link that is not an http link", () => {
+    const result = parseForm(
+      accommodationInputSchema,
+      formData({ accommodationLink: "data:text/html,<b>hi</b>" }),
+    );
+
+    expect(result).toMatchObject({ success: false, errors: { accommodationLink: "invalidLink" } });
+  });
+
   test("rejects an invalid check-in time and fractional beds", () => {
     const result = parseForm(
       accommodationInputSchema,

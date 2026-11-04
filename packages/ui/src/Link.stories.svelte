@@ -37,3 +37,18 @@
 >
   <Link href="https://maps.example.org" variant="quiet" external>Karte</Link>
 </Story>
+
+<Story
+  name="Unsafe href"
+  asChild
+  play={async ({ canvas }) => {
+    await expect(canvas.queryByRole("link")).toBeNull();
+    await expect(canvas.getByText("Website")).toBeVisible();
+    await expect(canvas.getByText("Ticketshop")).toBeVisible();
+  }}
+>
+  <div class="flex flex-col gap-2 text-sm">
+    <p><Link href="javascript:alert(1)">Website</Link></p>
+    <p><Link href="javascript:alert(1)" external>Ticketshop</Link></p>
+  </div>
+</Story>

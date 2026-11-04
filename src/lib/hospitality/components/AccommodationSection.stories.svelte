@@ -53,6 +53,16 @@
 />
 
 <Story
+  name="InvalidLink"
+  args={{ editing: true, errors: { accommodationLink: "Ungültiger Link" } }}
+  play={async ({ canvas }) => {
+    const link = canvas.getByRole("textbox", { name: de.linkOrBooking });
+    await expect(link).toHaveAttribute("aria-invalid", "true");
+    await expect(link).toHaveAccessibleDescription("Ungültiger Link");
+  }}
+/>
+
+<Story
   name="NotNeeded"
   args={{ accommodation: buildGigAccommodation({ accommodationType: "none" }) }}
   play={async ({ canvas }) => {

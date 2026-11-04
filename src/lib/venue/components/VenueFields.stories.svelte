@@ -43,6 +43,16 @@
 />
 
 <Story
+  name="InvalidWebsite"
+  args={{ values: { website: "ftp://venue" }, errors: { website: "Ungültiger Link" } }}
+  play={async ({ canvas }) => {
+    const website = canvas.getByRole("textbox", { name: de.website });
+    await expect(website).toHaveValue("ftp://venue");
+    await expect(website).toHaveAccessibleDescription("Ungültiger Link");
+  }}
+/>
+
+<Story
   name="English"
   args={{ venue }}
   globals={{ locale: "en" }}

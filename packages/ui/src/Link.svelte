@@ -3,6 +3,7 @@
   import type { HTMLAnchorAttributes } from "svelte/elements";
 
   import { textAttributes } from "./attributes.js";
+  import { isSafeHref } from "./href.js";
   import { link } from "./link.js";
   import type { LinkVariants } from "./link.js";
 
@@ -29,6 +30,10 @@
   );
 </script>
 
-<a {...rest} {...linkTarget} data-slot="link" class={link({ variant, muted, class: className })}>
+{#if isSafeHref(rest.href)}
+  <a {...rest} {...linkTarget} data-slot="link" class={link({ variant, muted, class: className })}>
+    {@render children()}
+  </a>
+{:else}
   {@render children()}
-</a>
+{/if}

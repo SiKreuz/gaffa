@@ -150,6 +150,22 @@ describe("lineupInputSchema", () => {
     expect(result).toStrictEqual({ success: true, data: { acts } });
   });
 
+  test("rejects a link that is not an http link", () => {
+    const acts = [
+      {
+        name: faker.music.artist(),
+        link: "data:text/html,<b>hi</b>",
+        contact: "",
+        stageTime: "",
+        sharesBackline: false,
+      },
+    ];
+
+    const result = parseForm(lineupInputSchema, formData({ acts: JSON.stringify(acts) }));
+
+    expect(result).toMatchObject({ success: false, errors: { acts: "invalidLink" } });
+  });
+
   test("requires a name per act", () => {
     const acts = [{ name: "", link: "", contact: "", stageTime: "", sharesBackline: false }];
 

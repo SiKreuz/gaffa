@@ -37,7 +37,7 @@
     <Input name="stage" value={value("stage")} placeholder={$content.stagePlaceholder} />
   </Field>
   <div class="sm:col-span-2">
-    <Field label={$content.website}>
+    <Field label={$content.website} error={errors.website}>
       <Input name="website" value={value("website")} />
     </Field>
   </div>

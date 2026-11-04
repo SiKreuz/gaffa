@@ -8,8 +8,10 @@ import {
   failure,
   integer,
   jsonList,
+  link,
   number,
   parseForm,
+  requiredLink,
   sectionErrors,
   text,
   time,
@@ -82,5 +84,50 @@ describe("sectionErrors", () => {
     const result = sectionErrors(form, section);
 
     expect(result).toStrictEqual(expected);
+  });
+});
+
+// oxlint-disable-next-line no-script-url -- the scheme under test
+const scriptUrl = "javascript:alert(1)";
+
+describe("link", () => {
+  test.for([
+    { value: "https://venue.example.org", expected: "https://venue.example.org" },
+    { value: " http://venue.example.org/tickets ", expected: "http://venue.example.org/tickets" },
+    { value: "www.venue.example.org", expected: "https://www.venue.example.org" },
+    { value: "", expected: "" },
+  ])("accepts $value", ({ value, expected }) => {
+    const result = link.safeParse(value);
+
+    expect(result).toStrictEqual({ success: true, data: expected });
+  });
+
+  test("treats a missing value as empty", () => {
+    const result = parseForm(z.object({ website: link }), formData({}));
+
+    expect(result).toStrictEqual({ success: true, data: { website: "" } });
+  });
+
+  test.for([scriptUrl, "data:text/html,<b>hi</b>", "ftp://files.example.org", "kein link"])(
+    "rejects %s",
+    (value) => {
+      const result = link.safeParse(value);
+
+      expect(result.error?.issues[0]?.message).toBe("invalidLink");
+    },
+  );
+});
+
+describe("requiredLink", () => {
+  test("adds https to a link without a scheme", () => {
+    const result = requiredLink.safeParse("tickets.example.org");
+
+    expect(result).toStrictEqual({ success: true, data: "https://tickets.example.org" });
+  });
+
+  test.for(["", scriptUrl])("rejects %o", (value) => {
+    const result = requiredLink.safeParse(value);
+
+    expect(result.error?.issues[0]?.message).toBe("invalidLink");
   });
 });

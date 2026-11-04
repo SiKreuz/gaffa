@@ -62,7 +62,7 @@ describe("dealInputSchema", () => {
       formData({
         dealType: "fixedFee",
         invoiceStatus: "open",
-        presaleLinks: '[{"label":"","url":"kein link"}]',
+        presaleLinks: '[{"label":"","url":"data:text/html,<b>hi</b>"}]',
       }),
     );
 

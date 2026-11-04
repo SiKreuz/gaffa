@@ -46,6 +46,14 @@ export const optionalId = z
   .string()
   .default("")
   .transform((value) => (value === "" ? null : value));
+const scheme = /^[a-z][a-z\d+.-]*:/iu;
+const withScheme = (value: string) =>
+  value === "" || scheme.test(value) ? value : `https://${value}`;
+const httpUrl = z.httpUrl({ error: validationMessage("invalidLink") });
+const linkText = z.string().trim().max(500, validationMessage("invalidLink")).transform(withScheme);
+
+export const link = linkText.default("").pipe(z.union([z.literal(""), httpUrl]));
+export const requiredLink = linkText.pipe(httpUrl);
 export const isoDate = z.iso.date({ error: validationMessage("dateRequired") });
 
 type Schema = z.ZodType<Record<string, unknown>>;

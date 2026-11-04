@@ -1,7 +1,16 @@
 import { z } from "zod";
 
 import { dealTypes, invoiceStatuses } from "#lib/enums.js";
-import { checkbox, integer, jsonList, number, oneOf, text, validationMessage } from "#lib/forms.js";
+import {
+  checkbox,
+  integer,
+  jsonList,
+  number,
+  oneOf,
+  requiredLink,
+  text,
+  validationMessage,
+} from "#lib/forms.js";
 
 const percent = number.pipe(
   z.number().max(100, validationMessage("atMostHundredPercent")).nullable(),
@@ -9,10 +18,7 @@ const percent = number.pipe(
 
 const presaleLinkInputSchema = z.object({
   label: text(100),
-  url: z
-    .string()
-    .trim()
-    .pipe(z.url({ error: validationMessage("invalidLink") })),
+  url: requiredLink,
 });
 
 export const dealInputSchema = z.object({

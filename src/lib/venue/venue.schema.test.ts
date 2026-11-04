@@ -27,6 +27,15 @@ describe("venueInputSchema", () => {
     });
   });
 
+  test("rejects a website that is not an http link", () => {
+    const result = parseForm(
+      venueInputSchema,
+      formData({ name: faker.company.name(), website: "data:text/html,<b>hi</b>" }),
+    );
+
+    expect(result).toMatchObject({ success: false, errors: { website: "invalidLink" } });
+  });
+
   test("treats an empty capacity as unknown", () => {
     const result = parseForm(
       venueInputSchema,

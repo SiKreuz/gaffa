@@ -101,7 +101,7 @@
       <Field label={$content.address}>
         <Input name="accommodationAddress" value={accommodation.accommodationAddress} />
       </Field>
-      <Field label={$content.linkOrBooking}>
+      <Field label={$content.linkOrBooking} error={errors.accommodationLink}>
         <Input name="accommodationLink" value={accommodation.accommodationLink} />
       </Field>
       <Field label={$content.beds} error={errors.beds}>
