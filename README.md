@@ -1,75 +1,75 @@
 # GigOrga
 
-Selbst gehostete Gig-Planung für die Band: Venue, Kontakte, Zeitplan (mit verbindlichem Get-in), Support Acts, Technik/Backline, Deal & Tickets mit Live-Kalkulation, Fahrtkosten-Überschlag mit automatischer Route (auch über Touren mit mehreren Gigs, getrennt nach Diesel und Benzin), Hospitality und Übernachtung.
+Self-hosted gig planning for the band: venue, contacts, timetable (with a fixed get-in), support acts, tech/backline, deal & tickets with a live estimate, a rough travel cost with automatic routing (also across tours of several gigs, split by diesel and petrol), hospitality and accommodation.
 
-Die Anmeldung läuft über [Pocket ID](https://pocket-id.org) (OpenID Connect mit Passkeys). Wer GigOrga nutzen darf, legst du in Pocket ID fest.
+Login goes through [Pocket ID](https://pocket-id.org) (OpenID Connect with passkeys). Who may use GigOrga is decided in Pocket ID.
 
-## Schnellstart (Docker)
+## Quick start (Docker)
 
 ```sh
-cp .env.example .env   # ORIGIN und OIDC_* eintragen
+cp .env.example .env   # fill in ORIGIN and OIDC_*
 docker compose up -d --build
 ```
 
-Die App läuft auf http://localhost:3000, die Daten liegen im Volume `gigorga-data` (`/data/gigorga.db`). Migrationen laufen beim Start automatisch.
+The app runs on http://localhost:3000; the data lives in the `gigorga-data` volume (`/data/gigorga.db`). Migrations run automatically on startup.
 
-Der Port ist nur auf dem Host selbst erreichbar (`127.0.0.1:3000`). Auf einem Server stellst du einen Reverse Proxy mit TLS davor (z. B. Caddy oder Traefik) und leitest ihn auf `localhost:3000` weiter.
+The port is only reachable from the host itself (`127.0.0.1:3000`). On a server, put a reverse proxy with TLS in front of it (e.g. Caddy or Traefik) and forward it to `localhost:3000`.
 
-Sichere das Volume regelmäßig, etwa nächtlich mit `sqlite3 gigorga.db ".backup gigorga-backup.db"` (auch im laufenden Betrieb sicher) oder fortlaufend mit [Litestream](https://litestream.io).
+Back up the volume regularly, for example nightly with `sqlite3 gigorga.db ".backup gigorga-backup.db"` (safe while the app is running) or continuously with [Litestream](https://litestream.io).
 
-## Entwicklung
+## Development
 
-Voraussetzung: [Bun](https://bun.sh) 1.4.
+Requires [Bun](https://bun.sh) 1.4.
 
 ```sh
 bun install
-bunx vp run dev      # Migrationen + Dev-Server
-bunx vp run test     # Unit-Tests
-bunx vp run check    # Format, Lint, Typen
+bunx vp run dev      # migrations + dev server
+bunx vp run test     # unit tests
+bunx vp run check    # format, lint, types
 ```
 
-Für die Anmeldung braucht auch die lokale Entwicklung einen Pocket ID (siehe unten). Dort einen eigenen OIDC-Client mit der Callback-URL `http://localhost:5173/auth/callback` anlegen und `cp .env.example .env` ausfüllen.
+Local development needs a Pocket ID for login too (see below). Create a separate OIDC client there with the callback URL `http://localhost:5173/auth/callback`, then `cp .env.example .env` and fill it in.
 
-## Anmeldung mit Pocket ID
+## Login with Pocket ID
 
-Pocket ID ist nicht Teil dieses Repos und läuft separat, z. B. neben dem Reverse Proxy (mit HTTPS, sonst funktionieren Passkeys nicht).
+Pocket ID is not part of this repo and runs separately, e.g. next to the reverse proxy (with HTTPS, otherwise passkeys don't work).
 
-1. In Pocket ID eine Gruppe `myband` anlegen und die Bandmitglieder hinzufügen.
-2. Einen OIDC-Client für GigOrga mit der Callback-URL `https://<deine-domain>/auth/callback` anlegen und unter „Allowed User Groups“ auf `myband` beschränken.
-3. Die Selbstregistrierung in Pocket ID ausgeschaltet lassen. Neue Mitglieder lädst du als Admin ein: Benutzer anlegen und den Einmal-Login-Link schicken, damit sie einen Passkey registrieren.
-4. `ORIGIN`, `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` und `ADMIN_SUBJECT` setzen. `ADMIN_SUBJECT` ist die ID deines Benutzers in Pocket ID (steht in Pocket ID in der Adresse der Benutzerseite, `/settings/admin/users/<id>`).
-5. Die Basic Auth am Reverse Proxy entfernen; sie stört den Login-Redirect.
+1. In Pocket ID, create a group `myband` and add the band members.
+2. Create an OIDC client for GigOrga with the callback URL `https://<your-domain>/auth/callback` and restrict it to `myband` under "Allowed User Groups".
+3. Leave self-registration in Pocket ID turned off. Invite new members as an admin: create the user and send them the one-time login link so they can register a passkey.
+4. Set `ORIGIN`, `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` and `ADMIN_SUBJECT`. `ADMIN_SUBJECT` is the ID of your user in Pocket ID (shown in Pocket ID in the address of the user page, `/settings/admin/users/<id>`).
+5. Remove basic auth from the reverse proxy; it breaks the login redirect.
 
-Schritte 2 und 3 sind Pflicht: Jedes Pocket-ID-Konto, das den GigOrga-Client nutzen darf, meldet sich mit Leserechten an und sieht alle Gigs, Gagen und Kontakte.
+Steps 2 and 3 are mandatory: every Pocket ID account allowed to use the GigOrga client logs in with read access and sees all gigs, fees and contacts.
 
-Eine Anmeldung gilt 30 Tage und verlängert sich nicht. Wer in Pocket ID gesperrt oder gelöscht wird, verliert den Zugang zu GigOrga also spätestens 30 Tage nach der letzten Anmeldung. Damit es sofort wirkt, das Mitglied zusätzlich in GigOrga entfernen.
+A login lasts 30 days and is not extended. Someone who is disabled or deleted in Pocket ID therefore loses access to GigOrga at most 30 days after their last login. To make it take effect immediately, also remove the member in GigOrga.
 
-## Rollen
+## Roles
 
-| Rolle      | Darf                                      |
-| ---------- | ----------------------------------------- |
-| Admin      | alles, plus Benutzer verwalten            |
-| Bearbeiten | Gigs, Touren, Venues, Kontakte bearbeiten |
-| Nur lesen  | alles ansehen, nichts ändern              |
+| Role      | May                                |
+| --------- | ---------------------------------- |
+| Admin     | everything, plus manage users      |
+| Editor    | edit gigs, tours, venues, contacts |
+| Read only | see everything, change nothing     |
 
-Neue Mitglieder starten nach ihrer ersten Anmeldung mit „Nur lesen“. Der Pocket-ID-Benutzer aus `ADMIN_SUBJECT` wird bei der Anmeldung Admin; die E-Mail-Adresse spielt dafür keine Rolle. Unter „Benutzer“ ändern Admins die Rollen und entfernen Mitglieder. Entfernen beendet die laufenden Anmeldungen sofort, blendet das Mitglied aus den Gigs aus und sperrt es aus, auch wenn es sich wieder über Pocket ID anmeldet. Entfernte Mitglieder bleiben in der Liste und lassen sich dort wiederherstellen. Eingeladen wird weiterhin in Pocket ID.
+New members start as "Read only" after their first login. The Pocket ID user from `ADMIN_SUBJECT` becomes admin on login; the email address plays no part in that. Under "Users", admins change roles and remove members. Removing a member ends their running sessions immediately, hides them from the gigs and locks them out, even if they log in again through Pocket ID. Removed members stay in the list and can be restored there. Invitations still happen in Pocket ID.
 
-## Umgebungsvariablen
+## Environment variables
 
-| Variable             | Standard                              | Zweck                                                   |
-| -------------------- | ------------------------------------- | ------------------------------------------------------- |
-| `DATA_DIR`           | `data`                                | Ordner für die SQLite-Datenbank                         |
-| `PORT`               | `3000`                                | Port des Servers                                        |
-| `ORIGIN`             | `http://localhost:5173`               | Öffentliche URL der App (Basis der OIDC-Callback-URL)   |
-| `OIDC_ISSUER`        | –                                     | URL des Pocket ID                                       |
-| `OIDC_CLIENT_ID`     | –                                     | Client-ID des GigOrga-Clients in Pocket ID              |
-| `OIDC_CLIENT_SECRET` | –                                     | Client-Secret dazu                                      |
-| `ADMIN_SUBJECT`      | –                                     | Pocket-ID-Benutzer-ID, die bei der Anmeldung Admin wird |
-| `GEOCODER_URL`       | `https://nominatim.openstreetmap.org` | Geocoding für die Routenberechnung                      |
-| `ROUTER_URL`         | `https://router.project-osrm.org`     | Routing (OSRM) für Entfernung und Fahrzeit              |
+| Variable             | Default                               | Purpose                                               |
+| -------------------- | ------------------------------------- | ----------------------------------------------------- |
+| `DATA_DIR`           | `data`                                | Folder for the SQLite database                        |
+| `PORT`               | `3000`                                | Server port                                           |
+| `ORIGIN`             | `http://localhost:5173`               | Public URL of the app (base of the OIDC callback URL) |
+| `OIDC_ISSUER`        | –                                     | URL of the Pocket ID                                  |
+| `OIDC_CLIENT_ID`     | –                                     | Client ID of the GigOrga client in Pocket ID          |
+| `OIDC_CLIENT_SECRET` | –                                     | Its client secret                                     |
+| `ADMIN_SUBJECT`      | –                                     | Pocket ID user ID that becomes admin on login         |
+| `GEOCODER_URL`       | `https://nominatim.openstreetmap.org` | Geocoding for route calculation                       |
+| `ROUTER_URL`         | `https://router.project-osrm.org`     | Routing (OSRM) for distance and driving time          |
 
-Die öffentlichen Nominatim- und OSRM-Server sind für gelegentliche Abfragen gedacht. Koordinaten werden pro Venue und für die Startadresse zwischengespeichert.
+The public Nominatim and OSRM servers are meant for occasional queries. Coordinates are cached per venue and for the home address.
 
 ## Backup
 
-Die komplette Datenbank ist eine Datei: `gigorga.db` im `DATA_DIR` (im WAL-Modus zusätzlich `-wal`/`-shm`). Zum Sichern den Container stoppen oder `sqlite3 gigorga.db ".backup backup.db"` verwenden.
+The whole database is one file: `gigorga.db` in `DATA_DIR` (in WAL mode plus `-wal`/`-shm`). To back it up, stop the container or use `sqlite3 gigorga.db ".backup backup.db"`.

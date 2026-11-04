@@ -83,7 +83,7 @@ There are no `package.json` scripts; tasks live in `vite.config.ts` under `run.t
 - List sections (timetable, setlist, support acts, backline, presale links) post as one JSON hidden field and are replaced wholesale by the service.
 - Travel cost: per selected car with its own consumption and fuel type (diesel or petrol); people and both fuel prices fall back to the settings when a gig leaves them empty.
 - Tours group gigs, ordered by date. A gig without a tour is a round trip from home. On a tour each gig arrives from the previous stop (the first from home) and only the last stop adds the drive home (`returnKm`).
-- The gig page shows each section as a read-only summary; "Bearbeiten" swaps in the form. Optional sections that are still empty appear only as "Hinzufügen" chips.
+- The gig page shows each section as a read-only summary; "Edit" ("Bearbeiten") swaps in the form. Optional sections that are still empty appear only as "Add" ("Hinzufügen") chips.
 
 ## UI
 
