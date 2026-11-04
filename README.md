@@ -13,6 +13,10 @@ docker compose up -d --build
 
 Die App läuft auf http://localhost:3000, die Daten liegen im Volume `gigorga-data` (`/data/gigorga.db`). Migrationen laufen beim Start automatisch.
 
+Der Port ist nur auf dem Host selbst erreichbar (`127.0.0.1:3000`). Auf einem Server stellst du einen Reverse Proxy mit TLS davor (z. B. Caddy oder Traefik) und leitest ihn auf `localhost:3000` weiter.
+
+Sichere das Volume regelmäßig, etwa nächtlich mit `sqlite3 gigorga.db ".backup gigorga-backup.db"` (auch im laufenden Betrieb sicher) oder fortlaufend mit [Litestream](https://litestream.io).
+
 ## Entwicklung
 
 Voraussetzung: [Bun](https://bun.sh) 1.4.

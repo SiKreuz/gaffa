@@ -3,7 +3,7 @@ services:
     build: .
     image: gigorga
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     environment:
       ORIGIN: ${ORIGIN}
       OIDC_ISSUER: ${OIDC_ISSUER}
