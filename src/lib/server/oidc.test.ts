@@ -13,7 +13,7 @@ let jwk: JsonWebKey;
 
 const base64url = (value: string | Uint8Array) => Buffer.from(value).toString("base64url");
 
-async function idToken(nonce: string) {
+async function idToken(nonce: string, profile: Record<string, string>) {
   const now = Math.floor(Date.now() / 1000);
   const header = base64url(JSON.stringify({ alg: "RS256", kid: "test", typ: "JWT" }));
   const payload = base64url(
@@ -22,7 +22,7 @@ async function idToken(nonce: string) {
       aud: clientId,
       sub: "pocket-1",
       email,
-      name: "Max",
+      ...profile,
       nonce,
       iat: now,
       exp: now + 300,
@@ -36,7 +36,7 @@ async function idToken(nonce: string) {
   return `${header}.${payload}.${base64url(new Uint8Array(signature))}`;
 }
 
-function provider(nonce: () => string) {
+function provider(nonce: () => string, profile: Record<string, string>) {
   return async (url: string) => {
     if (url === `${issuer}/.well-known/openid-configuration`) {
       return Response.json({
@@ -55,21 +55,21 @@ function provider(nonce: () => string) {
         access_token: "access",
         token_type: "Bearer",
         expires_in: 300,
-        id_token: await idToken(nonce()),
+        id_token: await idToken(nonce(), profile),
       });
     }
     return new Response("not found", { status: 404 });
   };
 }
 
-function setup() {
+function setup(profile: Record<string, string> = {}) {
   let nonce = "";
   const oidc = createOidc({
     issuer,
     clientId,
     clientSecret: "secret",
     redirectUri,
-    fetch: provider(() => nonce),
+    fetch: provider(() => nonce, profile),
   });
   return { oidc, setNonce: (value: string) => (nonce = value) };
 }
@@ -105,16 +105,22 @@ describe("oidc", () => {
     expect(url.searchParams.get("code_challenge")).not.toBe(checks.codeVerifier);
   });
 
-  test("exchanges the code for the user's claims", async () => {
-    const { oidc, setNonce } = setup();
+  test("exchanges the code for the user's claims with the display name", async () => {
+    const { oidc, setNonce } = setup({ name: faker.person.fullName(), display_name: "Max" });
     const { checks } = await oidc.start();
     setNonce(checks.nonce);
     const callback = new URL(`${redirectUri}?code=abc&state=${checks.state}`);
-    expect(await oidc.finish(callback, checks)).toStrictEqual({
-      sub: "pocket-1",
-      email,
-      name: "Max",
-    });
+    const claims = await oidc.finish(callback, checks);
+    expect(claims).toStrictEqual({ sub: "pocket-1", email, name: "Max" });
+  });
+
+  test("falls back to the full name without a display name", async () => {
+    const { oidc, setNonce } = setup({ name: "Max Mustermann" });
+    const { checks } = await oidc.start();
+    setNonce(checks.nonce);
+    const callback = new URL(`${redirectUri}?code=abc&state=${checks.state}`);
+    const claims = await oidc.finish(callback, checks);
+    expect(claims.name).toBe("Max Mustermann");
   });
 
   test("rejects a callback with a different state", async () => {
