@@ -29,6 +29,11 @@
       ]
     },
     {
+      "description": "The CI test container ships the browsers for this Playwright version",
+      "groupName": "playwright",
+      "matchPackageNames": ["playwright", "mcr.microsoft.com/playwright"]
+    },
+    {
       "description": "Group Storybook packages; they release in lockstep",
       "groupName": "storybook",
       "matchPackageNames": ["storybook", "@storybook/**"]
