@@ -2,12 +2,16 @@ import type { GigStatus, RsvpAnswer } from "#lib/enums.js";
 import type { Member } from "#lib/user/user.types.js";
 
 import type { GigRsvp } from "./gig.types";
+import type { MemberAnswer } from "./rsvp.schema";
 
-export type RosterEntry = Member & { answer: RsvpAnswer | null };
+export type RosterEntry = Member & { answer: RsvpAnswer | null; answeredBy: string | null };
 
 export function rsvpRoster(members: readonly Member[], rsvps: readonly GigRsvp[]): RosterEntry[] {
-  const answers = new Map(rsvps.map((rsvp) => [rsvp.userId, rsvp.answer]));
-  return members.map((member) => ({ ...member, answer: answers.get(member.id) ?? null }));
+  const answers = new Map(rsvps.map((rsvp) => [rsvp.userId, rsvp]));
+  return members.map((member) => {
+    const rsvp = answers.get(member.id);
+    return { ...member, answer: rsvp?.answer ?? null, answeredBy: rsvp?.answeredBy ?? null };
+  });
 }
 
 type AnswerableGig = { date: string; status: GigStatus; myRsvp: RsvpAnswer | null };
@@ -28,12 +32,14 @@ export function answerOf(rsvps: readonly GigRsvp[], userId: string): RsvpAnswer 
   return rsvps.find((rsvp) => rsvp.userId === userId)?.answer ?? null;
 }
 
+type AnswerChange = { userId: string; answer: MemberAnswer; answeredBy?: string | null };
+
 export function withAnswer(
   rsvps: readonly GigRsvp[],
-  userId: string,
-  answer: RsvpAnswer,
+  { userId, answer, answeredBy = null }: AnswerChange,
 ): GigRsvp[] {
-  return [...rsvps.filter((rsvp) => rsvp.userId !== userId), { userId, answer }];
+  const others = rsvps.filter((rsvp) => rsvp.userId !== userId);
+  return answer === "open" ? others : [...others, { userId, answer, answeredBy }];
 }
 
 export function yesCount(rsvps: readonly GigRsvp[]): number {

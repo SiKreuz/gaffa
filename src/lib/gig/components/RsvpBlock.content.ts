@@ -10,6 +10,10 @@ export default {
     inCount: insert(t({ de: "{{yes}} von {{total}} dabei", en: "{{yes}} of {{total}} in" })),
     answers: t({ de: "Antworten", en: "Answers" }),
     open: t({ de: "offen", en: "open" }),
+    openChoice: t({ de: "Offen", en: "Open" }),
+    answeredBy: insert(t({ de: "von {{name}}", en: "by {{name}}" })),
+    editAnswers: t({ de: "Antworten bearbeiten", en: "Edit answers" }),
+    done: t({ de: "Fertig", en: "Done" }),
     rsvpAnswer: enumsContent.content.rsvpAnswer,
   },
 } satisfies Dictionary;

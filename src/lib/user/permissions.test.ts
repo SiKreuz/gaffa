@@ -22,6 +22,9 @@ describe("can", () => {
   test.for([
     ["admin", "edit", true],
     ["admin", "manageUsers", true],
+    ["admin", "answerForOthers", true],
+    ["editor", "answerForOthers", false],
+    ["viewer", "answerForOthers", false],
     ["editor", "edit", true],
     ["editor", "manageUsers", false],
     ["viewer", "edit", false],
@@ -54,6 +57,11 @@ describe("requiredAction", () => {
   test.for([
     ["/gigs/123", "?/rsvp", null],
     ["/gigs/123", "?/deal", "edit"],
+    ["/gigs/123", "?/memberRsvp", "answerForOthers"],
+    ["/gigs/123", "?x=1&/memberRsvp", "answerForOthers"],
+    ["/gigs/123", "?/memberRsvp=", "answerForOthers"],
+    ["/gigs/new", "?/memberRsvp", "edit"],
+    ["/settings", "?/memberRsvp", "edit"],
     ["/gigs/123/setlist", "?/rsvp", "edit"],
     ["/settings", "?/rsvp", "edit"],
     ["/settings", "?/discord", "edit"],

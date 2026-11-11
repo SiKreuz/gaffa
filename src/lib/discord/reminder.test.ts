@@ -235,8 +235,8 @@ describe("toDiscordMessage", () => {
     const [yes, alsoYes, open] = [buildMember(), buildMember(), buildMember()];
     const gig = gigIn(7, {
       rsvps: [
-        { userId: yes.id, answer: "yes" },
-        { userId: alsoYes.id, answer: "yes" },
+        { userId: yes.id, answer: "yes", answeredBy: null },
+        { userId: alsoYes.id, answer: "yes", answeredBy: null },
       ],
     });
 
@@ -247,7 +247,7 @@ describe("toDiscordMessage", () => {
 
   test("lists declined members", () => {
     const [no] = [buildMember()];
-    const gig = gigIn(7, { rsvps: [{ userId: no.id, answer: "no" }] });
+    const gig = gigIn(7, { rsvps: [{ userId: no.id, answer: "no", answeredBy: null }] });
 
     expect(fieldOf(gig, de.whoIsIn, { members: [no] })).toBe(`❌ ${no.name}`);
   });

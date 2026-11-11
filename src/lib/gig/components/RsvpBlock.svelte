@@ -1,15 +1,21 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
+  import { page } from "$app/state";
   import Badge from "@gigorga/ui/Badge.svelte";
   import Button from "@gigorga/ui/Button.svelte";
-  import { Check, X } from "@lucide/svelte";
+  import SegmentedControl from "@gigorga/ui/SegmentedControl.svelte";
+  import SegmentedItem from "@gigorga/ui/SegmentedItem.svelte";
+  import { Check, Pencil, X } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import type { RsvpAnswer } from "#lib/enums.js";
+  import { allowed } from "#lib/user/access.svelte.js";
   import type { Member } from "#lib/user/user.types.js";
 
   import type { GigRsvp } from "../gig.types";
   import { answerOf, rsvpRoster, withAnswer, yesCount } from "../rsvp";
+  import { memberAnswers } from "../rsvp.schema";
+  import type { MemberAnswer } from "../rsvp.schema";
 
   let {
     members,
@@ -24,12 +30,33 @@
   const content = useIntlayer("RsvpBlock");
 
   let answers = $derived(rsvps);
+  let editing = $state(false);
+  let returnFocus = false;
   const mine = $derived(answerOf(answers, userId));
   const roster = $derived(rsvpRoster(members, answers));
   const choices: { answer: RsvpAnswer; icon: typeof Check }[] = [
     { answer: "yes", icon: Check },
     { answer: "no", icon: X },
   ];
+
+  function isMemberAnswer(value: FormDataEntryValue | null): value is MemberAnswer {
+    return memberAnswers.some((answer) => answer === value);
+  }
+
+  const label = (answer: RsvpAnswer | null) =>
+    answer === null ? $content.open : $content.rsvpAnswer[answer];
+
+  function finishEditing() {
+    returnFocus = true;
+    editing = false;
+  }
+
+  function focusOnReturn(button: HTMLElement) {
+    if (returnFocus) {
+      returnFocus = false;
+      button.focus();
+    }
+  }
 </script>
 
 <section aria-labelledby="rsvp" class="flex flex-col gap-3 rounded-2xl bg-surface p-4">
@@ -40,46 +67,116 @@
         {$content.inCount({ yes: yesCount(answers), total: members.length })}
       </p>
     </div>
-    <form
-      method="POST"
-      action="?/rsvp"
-      class="flex gap-2"
-      use:enhance={({ formData }) => {
-        const answer = formData.get("answer");
-        if (answer === "yes" || answer === "no") answers = withAnswer(answers, userId, answer);
-        return async ({ update }) => {
-          await update({ reset: false });
-        };
-      }}
-    >
-      {#each choices as { answer, icon: Icon } (answer)}
-        <Button
-          type="submit"
-          name="answer"
-          value={answer}
-          aria-pressed={mine === answer}
-          variant="toggle"
-          tone={answer === "yes" ? "success" : "danger"}
-          size="md"
-        >
-          <Icon />
-          {$content.rsvpAnswer[answer]}
-        </Button>
-      {/each}
-    </form>
-  </div>
-  <ul aria-label={$content.answers} class="flex flex-wrap gap-2">
-    {#each roster as member (member.id)}
-      <li>
-        <Badge
-          tone={member.answer === "yes" ? "success" : member.answer === "no" ? "danger" : "neutral"}
-        >
-          <span class="font-medium">{member.name}</span>
-          <span
-            >· {member.answer === null ? $content.open : $content.rsvpAnswer[member.answer]}</span
+    {#if editing}
+      <Button size="md" onclick={finishEditing}>{$content.done}</Button>
+    {:else}
+      <form
+        method="POST"
+        action="?/rsvp"
+        class="flex gap-2"
+        use:enhance={({ formData }) => {
+          const answer = formData.get("answer");
+          if (answer === "yes" || answer === "no") {
+            answers = withAnswer(answers, { userId, answer });
+          }
+          return async ({ update }) => {
+            await update({ reset: false });
+          };
+        }}
+      >
+        {#each choices as { answer, icon: Icon } (answer)}
+          <Button
+            type="submit"
+            name="answer"
+            value={answer}
+            aria-pressed={mine === answer}
+            variant="toggle"
+            tone={answer === "yes" ? "success" : "danger"}
+            size="md"
           >
-        </Badge>
-      </li>
-    {/each}
-  </ul>
+            <Icon />
+            {$content.rsvpAnswer[answer]}
+          </Button>
+        {/each}
+      </form>
+    {/if}
+  </div>
+  {#if editing}
+    <ul aria-label={$content.answers} class="flex flex-col divide-y divide-border">
+      {#each roster as member (member.id)}
+        <li class="flex flex-wrap items-center justify-between gap-2 py-2">
+          <span class="flex min-w-0 flex-col">
+            <span class="font-medium">{member.name}</span>
+            {#if member.answeredBy}
+              <span class="text-xs text-muted">
+                {$content.answeredBy({ name: member.answeredBy })}
+              </span>
+            {/if}
+          </span>
+          <form
+            method="POST"
+            action="?/memberRsvp"
+            use:enhance={({ formData }) => {
+              const answer = formData.get("answer");
+              if (isMemberAnswer(answer)) {
+                const answeredBy = member.id === userId ? null : (page.data.user?.name ?? null);
+                answers = withAnswer(answers, { userId: member.id, answer, answeredBy });
+              }
+              return async ({ update }) => {
+                await update({ reset: false });
+              };
+            }}
+          >
+            <input type="hidden" name="userId" value={member.id} />
+            <SegmentedControl label={member.name}>
+              {#each memberAnswers as answer (answer)}
+                <SegmentedItem
+                  type="submit"
+                  name="answer"
+                  value={answer}
+                  active={(member.answer ?? "open") === answer}
+                >
+                  {answer === "open" ? $content.openChoice : $content.rsvpAnswer[answer]}
+                </SegmentedItem>
+              {/each}
+            </SegmentedControl>
+          </form>
+        </li>
+      {/each}
+    </ul>
+  {:else}
+    <ul aria-label={$content.answers} class="flex flex-wrap gap-2">
+      {#each roster as member (member.id)}
+        <li>
+          <Badge
+            tone={member.answer === "yes"
+              ? "success"
+              : member.answer === "no"
+                ? "danger"
+                : "neutral"}
+          >
+            <span class="font-medium">{member.name}</span>
+            <span>· {label(member.answer)}</span>
+            {#if member.answeredBy}
+              <span class="text-xs">
+                · {$content.answeredBy({ name: member.answeredBy })}
+              </span>
+            {/if}
+          </Badge>
+        </li>
+      {/each}
+    </ul>
+    {#if allowed("answerForOthers")}
+      <Button
+        {@attach focusOnReturn}
+        variant="subtle"
+        size="sm"
+        class="self-end"
+        onclick={() => (editing = true)}
+      >
+        <Pencil />
+        {$content.editAnswers}
+      </Button>
+    {/if}
+  {/if}
 </section>

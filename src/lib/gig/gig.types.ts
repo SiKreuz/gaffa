@@ -84,6 +84,7 @@ export type SupportAct = z.output<typeof supportActSchema>;
 const gigRsvpSchema = z.object({
   userId: z.string(),
   answer: z.enum(rsvpAnswers),
+  answeredBy: z.string().nullable(),
 });
 
 export type GigRsvp = z.output<typeof gigRsvpSchema>;

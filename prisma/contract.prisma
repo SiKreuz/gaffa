@@ -386,7 +386,8 @@ model User {
   locale      Locale?
   sessions    Session[]
   checklistItemsDone ChecklistItem[]
-  rsvps       GigRsvp[]
+  rsvps       GigRsvp[] @relation("RsvpUser")
+  rsvpsAnsweredForOthers GigRsvp[] @relation("RsvpAnsweredBy")
 
   @@map("users")
 }
@@ -432,11 +433,14 @@ model GigRsvp {
   gigId      String     @map("gig_id")
   gig        Gig        @relation(fields: [gigId], references: [id], onDelete: Cascade)
   userId     String     @map("user_id")
-  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user       User       @relation("RsvpUser", fields: [userId], references: [id], onDelete: Cascade)
   answer     RsvpAnswer
   answeredAt DateTime   @default(now()) @map("answered_at")
+  answeredById String? @map("answered_by_id")
+  answeredBy User?     @relation("RsvpAnsweredBy", fields: [answeredById], references: [id], onDelete: SetNull)
 
   @@id([gigId, userId])
   @@index([userId])
+  @@index([answeredById])
   @@map("gig_rsvps")
 }

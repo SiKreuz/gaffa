@@ -67,7 +67,7 @@ describe("gigOverview", () => {
 });
 
 const answers = (...list: ("yes" | "no")[]) =>
-  list.map((answer) => ({ userId: faker.string.uuid(), answer }));
+  list.map((answer) => ({ userId: faker.string.uuid(), answer, answeredBy: null }));
 
 describe("headcount", () => {
   const engineer = buildSoundEngineer();

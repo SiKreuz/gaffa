@@ -8,26 +8,30 @@ import { rsvpMarker, rsvpRoster, withAnswer, yesCount } from "./rsvp";
 describe("rsvpRoster", () => {
   test("lists every member with their answer, null when open", () => {
     const [yes, no, open] = [buildMember(), buildMember(), buildMember()];
+    const admin = faker.person.firstName();
     const rsvps = [
-      { userId: no.id, answer: "no" as const },
-      { userId: yes.id, answer: "yes" as const },
+      { userId: no.id, answer: "no" as const, answeredBy: null },
+      { userId: yes.id, answer: "yes" as const, answeredBy: admin },
     ];
 
     const roster = rsvpRoster([yes, no, open], rsvps);
 
     expect(roster).toStrictEqual([
-      { ...yes, answer: "yes" },
-      { ...no, answer: "no" },
-      { ...open, answer: null },
+      { ...yes, answer: "yes", answeredBy: admin },
+      { ...no, answer: "no", answeredBy: null },
+      { ...open, answer: null, answeredBy: null },
     ]);
   });
 
   test("ignores answers of people who are not members", () => {
     const member = buildMember();
 
-    const roster = rsvpRoster([member], [{ userId: faker.string.uuid(), answer: "yes" }]);
+    const roster = rsvpRoster(
+      [member],
+      [{ userId: faker.string.uuid(), answer: "yes", answeredBy: null }],
+    );
 
-    expect(roster).toStrictEqual([{ ...member, answer: null }]);
+    expect(roster).toStrictEqual([{ ...member, answer: null, answeredBy: null }]);
   });
 });
 
@@ -62,28 +66,45 @@ describe("rsvpMarker", () => {
 });
 
 describe("withAnswer", () => {
-  test("replaces the user's earlier answer and keeps the others", () => {
-    const [me, other] = [faker.string.uuid(), faker.string.uuid()];
-    const rsvps = [
-      { userId: me, answer: "no" as const },
-      { userId: other, answer: "yes" as const },
-    ];
+  const [me, other] = [faker.string.uuid(), faker.string.uuid()];
+  const rsvps = [
+    { userId: me, answer: "no" as const, answeredBy: null },
+    { userId: other, answer: "yes" as const, answeredBy: null },
+  ];
 
-    const changed = withAnswer(rsvps, me, "yes");
+  test("replaces the user's earlier answer and keeps the others", () => {
+    const changed = withAnswer(rsvps, { userId: me, answer: "yes" });
 
     expect(changed).toStrictEqual([
-      { userId: other, answer: "yes" },
-      { userId: me, answer: "yes" },
+      { userId: other, answer: "yes", answeredBy: null },
+      { userId: me, answer: "yes", answeredBy: null },
     ]);
+  });
+
+  test("records who answered for the member", () => {
+    const admin = faker.person.firstName();
+
+    const changed = withAnswer(rsvps, { userId: other, answer: "no", answeredBy: admin });
+
+    expect(changed).toStrictEqual([
+      { userId: me, answer: "no", answeredBy: null },
+      { userId: other, answer: "no", answeredBy: admin },
+    ]);
+  });
+
+  test("removes the answer when it is reset to open", () => {
+    const changed = withAnswer(rsvps, { userId: me, answer: "open" });
+
+    expect(changed).toStrictEqual([{ userId: other, answer: "yes", answeredBy: null }]);
   });
 });
 
 describe("yesCount", () => {
   test("counts only the Zusagen", () => {
     const rsvps = [
-      { userId: faker.string.uuid(), answer: "yes" as const },
-      { userId: faker.string.uuid(), answer: "no" as const },
-      { userId: faker.string.uuid(), answer: "yes" as const },
+      { userId: faker.string.uuid(), answer: "yes" as const, answeredBy: null },
+      { userId: faker.string.uuid(), answer: "no" as const, answeredBy: null },
+      { userId: faker.string.uuid(), answer: "yes" as const, answeredBy: null },
     ];
 
     expect(yesCount(rsvps)).toBe(2);

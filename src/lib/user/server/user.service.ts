@@ -2,7 +2,7 @@ import { or } from "@prisma/orm-sqlite/orm-client";
 
 import type { Locale } from "#lib/i18n/locale.js";
 import { newId, newToken, transaction } from "#lib/server/db.js";
-import type { Db, Reader } from "#lib/server/db.js";
+import type { Db, Reader, Tx } from "#lib/server/db.js";
 import type { ErrorMessage } from "#lib/server/forms.js";
 import { byName } from "#lib/sort.js";
 
@@ -69,6 +69,10 @@ export async function listUsers(db: Reader): Promise<User[]> {
 export async function listMembers(db: Reader): Promise<Member[]> {
   const users = await db.orm.User.select("id", "name", "email").all();
   return users.map((user) => toMember(user)).toSorted(byName);
+}
+
+export async function hasMember(tx: Tx, id: string): Promise<boolean> {
+  return (await tx.orm.User.where({ id }).select("id").first()) !== null;
 }
 
 export async function getCalendarToken(db: Reader, id: string): Promise<string | undefined> {

@@ -1768,6 +1768,13 @@
                   "kind": "scalar"
                 }
               },
+              "answeredById": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "gigId": {
                 "nullable": false,
                 "type": {
@@ -1784,6 +1791,22 @@
               }
             },
             "relations": {
+              "answeredBy": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "answeredById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "__unbound__"
+                }
+              },
               "gig": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -1824,6 +1847,9 @@
                 },
                 "answeredAt": {
                   "column": "answered_at"
+                },
+                "answeredById": {
+                  "column": "answered_by_id"
                 },
                 "gigId": {
                   "column": "gig_id"
@@ -2811,6 +2837,21 @@
                   "namespace": "__unbound__"
                 }
               },
+              "rsvpsAnsweredForOthers": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "answeredById"
+                  ]
+                },
+                "to": {
+                  "model": "GigRsvp",
+                  "namespace": "__unbound__"
+                }
+              },
               "sessions": {
                 "cardinality": "1:N",
                 "on": {
@@ -3631,6 +3672,11 @@
                   },
                   "nullable": false
                 },
+                "answered_by_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
                 "gig_id": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -3682,9 +3728,37 @@
                     "namespaceId": "__unbound__",
                     "tableName": "users"
                   }
+                },
+                {
+                  "index": {
+                    "name": "gig_rsvps_answered_by_id_idx_f515ce81"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "answered_by_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "gig_rsvps"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "users"
+                  }
                 }
               ],
               "indexes": [
+                {
+                  "columns": [
+                    "answered_by_id"
+                  ],
+                  "name": "gig_rsvps_answered_by_id_idx_f515ce81",
+                  "prefix": "gig_rsvps_answered_by_id_idx",
+                  "unique": false
+                },
                 {
                   "columns": [
                     "gig_id"
@@ -5223,7 +5297,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "cb45c2f952a809640c13c375028fae0c253a4ddfb2c9d79e0f69f7e44bbfd9bf"
+    "storageHash": "4d481b7c4d73e133b6ca3422b0e64fec2b5b8e1f8911cbb64256d05e00e0fa8d"
   },
   "capabilities": {
     "sql": {

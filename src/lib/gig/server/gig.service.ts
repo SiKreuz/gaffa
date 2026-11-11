@@ -93,7 +93,10 @@ export function withDetail(db: Reader) {
     .include("presaleLinks")
     .include("soundEngineer", (engineer) => engineer.select("id", "name", "phone", "email"))
     .include("rsvps", (rsvp) =>
-      rsvp.select("userId", "answer").include("user", (user) => user.select("id")),
+      rsvp
+        .select("userId", "answer")
+        .include("user", (user) => user.select("id"))
+        .include("answeredBy", (user) => user.select("name")),
     )
     .include("tour", (tour) =>
       tour

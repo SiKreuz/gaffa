@@ -1,0 +1,125 @@
+[
+  {
+    "id": "recreateTable.gig_rsvps",
+    "label": "Recreate table gig_rsvps",
+    "summary": "Recreates table gig_rsvps to apply schema changes: database/gig_rsvps/foreign-key:answered_by_id->.users(id); database/gig_rsvps/column:answered_by_id",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "gig_rsvps"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"gig_rsvps\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "gig_rsvps"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"gig_rsvps\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_gig_rsvps\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_gig_rsvps"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_gig_rsvps\""
+        }
+      },
+      {
+        "description": "ensure table \"gig_rsvps\" has exactly the columns the rebuild copies or leaves out (answer, answered_at, gig_id, user_id)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('gig_rsvps')) = 4 AND (SELECT COUNT(*) FROM pragma_table_info('gig_rsvps') WHERE name IN ('answer', 'answered_at', 'gig_id', 'user_id')) = 4"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_gig_rsvps\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_gig_rsvps\" (\n  \"answer\" TEXT NOT NULL,\n  \"answered_at\" TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL,\n  \"answered_by_id\" TEXT,\n  \"gig_id\" TEXT NOT NULL,\n  \"user_id\" TEXT NOT NULL,\n  PRIMARY KEY (\"gig_id\", \"user_id\"),\n  FOREIGN KEY (\"gig_id\") REFERENCES \"gigs\" (\"id\") ON DELETE CASCADE,\n  FOREIGN KEY (\"user_id\") REFERENCES \"users\" (\"id\") ON DELETE CASCADE,\n  FOREIGN KEY (\"answered_by_id\") REFERENCES \"users\" (\"id\") ON DELETE SET NULL\n)"
+      },
+      {
+        "description": "copy data from \"gig_rsvps\" to \"_prisma_new_gig_rsvps\"",
+        "sql": "INSERT INTO \"_prisma_new_gig_rsvps\" (\"answer\", \"answered_at\", \"gig_id\", \"user_id\") SELECT \"answer\", \"answered_at\", \"gig_id\", \"user_id\" FROM \"gig_rsvps\""
+      },
+      {
+        "description": "drop old table \"gig_rsvps\"",
+        "sql": "DROP TABLE \"gig_rsvps\""
+      },
+      {
+        "description": "rename \"_prisma_new_gig_rsvps\" to \"gig_rsvps\"",
+        "sql": "ALTER TABLE \"_prisma_new_gig_rsvps\" RENAME TO \"gig_rsvps\""
+      },
+      {
+        "description": "recreate index \"gig_rsvps_answered_by_id_idx_f515ce81\" on \"gig_rsvps\"",
+        "sql": "CREATE INDEX \"gig_rsvps_answered_by_id_idx_f515ce81\" ON \"gig_rsvps\" (\"answered_by_id\")"
+      },
+      {
+        "description": "recreate index \"gig_rsvps_gig_id_idx_f99649af\" on \"gig_rsvps\"",
+        "sql": "CREATE INDEX \"gig_rsvps_gig_id_idx_f99649af\" ON \"gig_rsvps\" (\"gig_id\")"
+      },
+      {
+        "description": "recreate index \"gig_rsvps_user_id_idx_6c952402\" on \"gig_rsvps\"",
+        "sql": "CREATE INDEX \"gig_rsvps_user_id_idx_6c952402\" ON \"gig_rsvps\" (\"user_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"gig_rsvps\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "gig_rsvps"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"gig_rsvps\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_gig_rsvps\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_gig_rsvps"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_gig_rsvps\""
+        }
+      },
+      {
+        "description": "verify \"gig_rsvps\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'gig_rsvps') = 'CREATE TABLE \"gig_rsvps\" (\n  \"answer\" TEXT NOT NULL,\n  \"answered_at\" TEXT DEFAULT (strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')) NOT NULL,\n  \"answered_by_id\" TEXT,\n  \"gig_id\" TEXT NOT NULL,\n  \"user_id\" TEXT NOT NULL,\n  PRIMARY KEY (\"gig_id\", \"user_id\"),\n  FOREIGN KEY (\"gig_id\") REFERENCES \"gigs\" (\"id\") ON DELETE CASCADE,\n  FOREIGN KEY (\"user_id\") REFERENCES \"users\" (\"id\") ON DELETE CASCADE,\n  FOREIGN KEY (\"answered_by_id\") REFERENCES \"users\" (\"id\") ON DELETE SET NULL\n)'"
+      },
+      {
+        "description": "verify \"answered_by_id\" nullability on \"gig_rsvps\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('gig_rsvps') WHERE name = 'answered_by_id' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify foreign key (gig_id) → gigs(id) on \"gig_rsvps\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_foreign_key_list('gig_rsvps') f WHERE f.\"table\" = 'gigs' AND f.on_delete = 'CASCADE' AND f.on_update = 'NO ACTION' GROUP BY f.id HAVING COUNT(*) = 1 AND SUM(CASE WHEN (f.\"from\", f.\"to\") IN (('gig_id', 'id')) THEN 1 ELSE 0 END) = 1)"
+      },
+      {
+        "description": "verify foreign key (user_id) → users(id) on \"gig_rsvps\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_foreign_key_list('gig_rsvps') f WHERE f.\"table\" = 'users' AND f.on_delete = 'CASCADE' AND f.on_update = 'NO ACTION' GROUP BY f.id HAVING COUNT(*) = 1 AND SUM(CASE WHEN (f.\"from\", f.\"to\") IN (('user_id', 'id')) THEN 1 ELSE 0 END) = 1)"
+      },
+      {
+        "description": "verify foreign key (answered_by_id) → users(id) on \"gig_rsvps\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_foreign_key_list('gig_rsvps') f WHERE f.\"table\" = 'users' AND f.on_delete = 'SET NULL' AND f.on_update = 'NO ACTION' GROUP BY f.id HAVING COUNT(*) = 1 AND SUM(CASE WHEN (f.\"from\", f.\"to\") IN (('answered_by_id', 'id')) THEN 1 ELSE 0 END) = 1)"
+      },
+      {
+        "description": "verify \"gig_rsvps\" has exactly 3 foreign keys",
+        "sql": "SELECT (SELECT COUNT(DISTINCT id) FROM pragma_foreign_key_list('gig_rsvps')) = 3"
+      }
+    ]
+  }
+]

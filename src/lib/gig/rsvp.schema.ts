@@ -8,3 +8,11 @@ export const rsvpInputSchema = z.object({
 });
 
 export type RsvpInput = z.output<typeof rsvpInputSchema>;
+
+export const memberAnswers = [...rsvpAnswers, "open"] as const;
+
+export type MemberAnswer = (typeof memberAnswers)[number];
+
+export const memberRsvpInputSchema = z.object({
+  answer: oneOf(memberAnswers),
+});

@@ -64,6 +64,7 @@ describe("route permissions", () => {
       "/gigs/[id]?/checklist": "edit",
       "/gigs/[id]?/addChecklistItem": "edit",
       "/gigs/[id]?/rsvp": "signedIn",
+      "/gigs/[id]?/memberRsvp": "answerForOthers",
       "/gigs/[id]?/toggleChecklistItem": "edit",
       "/gigs/[id]?/applyChecklistTemplate": "edit",
       "/gigs/[id]?/linkContact": "edit",

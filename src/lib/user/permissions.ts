@@ -1,9 +1,9 @@
 import type { Role } from "#lib/enums.js";
 
-export type Action = "edit" | "manageUsers";
+export type Action = "edit" | "manageUsers" | "answerForOthers";
 
 const allowed: Record<Role, Action[]> = {
-  admin: ["edit", "manageUsers"],
+  admin: ["edit", "manageUsers", "answerForOthers"],
   editor: ["edit"],
   viewer: [],
 };
@@ -23,8 +23,7 @@ function actionName(search: string): string | undefined {
   return key?.slice(1);
 }
 
-const isRsvp = (path: string, search: string) =>
-  /^\/gigs\/[^/]+$/u.test(path) && path !== "/gigs/new" && search === "?/rsvp";
+const isGigPage = (path: string) => /^\/gigs\/[^/]+$/u.test(path) && path !== "/gigs/new";
 
 export function requiredAction(method: string, path: string, search: string): Action | null {
   if (path === "/users" || path.startsWith("/users/")) {
@@ -45,5 +44,8 @@ export function requiredAction(method: string, path: string, search: string): Ac
   ) {
     return null;
   }
-  return isRsvp(path, search) ? null : "edit";
+  if (isGigPage(path) && actionName(search) === "memberRsvp") {
+    return "answerForOthers";
+  }
+  return isGigPage(path) && search === "?/rsvp" ? null : "edit";
 }

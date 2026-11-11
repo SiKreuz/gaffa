@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-sqlite/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'cb45c2f952a809640c13c375028fae0c253a4ddfb2c9d79e0f69f7e44bbfd9bf'>;
+  StorageHashBase<'4d481b7c4d73e133b6ca3422b0e64fec2b5b8e1f8911cbb64256d05e00e0fa8d'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -575,11 +575,13 @@ export namespace Models {
   export type GigRsvp = {
     answer: FieldOutputTypes['__unbound__']['GigRsvp']['answer'];
     answeredAt: FieldOutputTypes['__unbound__']['GigRsvp']['answeredAt'];
+    answeredById: FieldOutputTypes['__unbound__']['GigRsvp']['answeredById'];
     gigId: FieldOutputTypes['__unbound__']['GigRsvp']['gigId'];
     userId: FieldOutputTypes['__unbound__']['GigRsvp']['userId'];
+    answeredBy: User | null;
     gig: Gig;
     user: User;
-    readonly [RelationKeys]?: 'gig' | 'user';
+    readonly [RelationKeys]?: 'answeredBy' | 'gig' | 'user';
   };
   export type PresaleLink = {
     gigId: FieldOutputTypes['__unbound__']['PresaleLink']['gigId'];
@@ -690,8 +692,10 @@ export namespace Models {
     subject: FieldOutputTypes['__unbound__']['User']['subject'];
     checklistItemsDone: ChecklistItem[];
     rsvps: GigRsvp[];
+    rsvpsAnsweredForOthers: GigRsvp[];
     sessions: Session[];
-    readonly [RelationKeys]?: 'checklistItemsDone' | 'rsvps' | 'sessions';
+    readonly [RelationKeys]?:
+      'checklistItemsDone' | 'rsvps' | 'rsvpsAnsweredForOthers' | 'sessions';
   };
   export type Venue = {
     address: FieldOutputTypes['__unbound__']['Venue']['address'];
@@ -1241,6 +1245,12 @@ type ContractBase = Omit<
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
                 };
+                readonly answered_by_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly gig_id: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -1257,6 +1267,12 @@ type ContractBase = Omit<
               primaryKey: { readonly columns: readonly ['gig_id', 'user_id'] };
               uniques: readonly [];
               indexes: readonly [
+                {
+                  readonly name: 'gig_rsvps_answered_by_id_idx_f515ce81';
+                  readonly prefix: 'gig_rsvps_answered_by_id_idx';
+                  readonly columns: readonly ['answered_by_id'];
+                  readonly unique: false;
+                },
                 {
                   readonly name: 'gig_rsvps_gig_id_idx_f99649af';
                   readonly prefix: 'gig_rsvps_gig_id_idx';
@@ -1288,6 +1304,18 @@ type ContractBase = Omit<
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'gig_rsvps';
                     readonly columns: readonly ['user_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'gig_rsvps';
+                    readonly columns: readonly ['answered_by_id'];
                   };
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
@@ -3519,6 +3547,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
               };
+              readonly answeredById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly gigId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -3529,6 +3561,18 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly answeredBy: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'User';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['answeredById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly gig: {
                 readonly to: {
                   readonly namespace: '__unbound__' & NamespaceId;
@@ -3560,6 +3604,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly answer: { readonly column: 'answer' };
                 readonly answeredAt: { readonly column: 'answered_at' };
+                readonly answeredById: { readonly column: 'answered_by_id' };
                 readonly gigId: { readonly column: 'gig_id' };
                 readonly userId: { readonly column: 'user_id' };
               };
@@ -4158,6 +4203,17 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['userId'];
+                };
+              };
+              readonly rsvpsAnsweredForOthers: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'GigRsvp';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['answeredById'];
                 };
               };
               readonly sessions: {

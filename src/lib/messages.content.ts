@@ -88,6 +88,7 @@ export default {
       gig: t({ de: "Gig nicht gefunden", en: "Gig not found" }),
       gigOrContact: t({ de: "Gig oder Kontakt nicht gefunden", en: "Gig or contact not found" }),
       gigOrTask: t({ de: "Gig oder Aufgabe nicht gefunden", en: "Gig or task not found" }),
+      gigOrMember: t({ de: "Gig oder Mitglied nicht gefunden", en: "Gig or member not found" }),
       task: t({ de: "Aufgabe nicht gefunden", en: "Task not found" }),
       tour: t({ de: "Tour nicht gefunden", en: "Tour not found" }),
       venue: t({ de: "Venue nicht gefunden", en: "Venue not found" }),

@@ -14,9 +14,11 @@
   const open = buildMember();
   const members = [me, yes, no, open];
   const rsvps = [
-    { userId: yes.id, answer: "yes" as const },
-    { userId: no.id, answer: "no" as const },
+    { userId: yes.id, answer: "yes" as const, answeredBy: null },
+    { userId: no.id, answer: "no" as const, answeredBy: null },
   ];
+  const admin = asRole("admin");
+  const adminName = admin.sveltekit_experimental.state.page.data.user.name;
 
   const de = getIntlayer("RsvpBlock", "de");
   const en = getIntlayer("RsvpBlock", "en");
@@ -68,12 +70,82 @@
 
 <Story
   name="Answered"
-  args={{ rsvps: [...rsvps, { userId: me.id, answer: "no" }] }}
+  args={{ rsvps: [...rsvps, { userId: me.id, answer: "no", answeredBy: null }] }}
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("button", { name: de.rsvpAnswer.no })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
+  }}
+/>
+
+<Story
+  name="Answered by someone else"
+  args={{ rsvps: [{ userId: yes.id, answer: "yes", answeredBy: adminName }] }}
+  play={async ({ canvas }) => {
+    const roster = within(canvas.getByRole("list", { name: de.answers }));
+    await expect(roster.getByText(yes.name).closest("li")).toHaveTextContent(
+      de.answeredBy({ name: adminName }),
+    );
+    await expect(roster.getByText(no.name).closest("li")).not.toHaveTextContent(
+      de.answeredBy({ name: adminName }),
+    );
+  }}
+/>
+
+<Story
+  name="Editor"
+  play={async ({ canvas }) => {
+    await expect(canvas.queryByRole("button", { name: de.editAnswers })).toBeNull();
+  }}
+/>
+
+<Story
+  name="Admin answers for a member"
+  parameters={admin}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: de.editAnswers }));
+    const row = within(canvas.getByRole("group", { name: open.name }));
+
+    await userEvent.click(row.getByRole("button", { name: de.rsvpAnswer.yes }));
+
+    await expect(row.getByRole("button", { name: de.rsvpAnswer.yes })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(canvas.getByText("2 von 4 dabei")).toBeVisible();
+    await expect(canvas.getByText(de.answeredBy({ name: adminName }))).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Admin resets an answer"
+  parameters={admin}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: de.editAnswers }));
+    const row = within(canvas.getByRole("group", { name: yes.name }));
+
+    await userEvent.click(row.getByRole("button", { name: de.openChoice }));
+
+    await expect(row.getByRole("button", { name: de.openChoice })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(canvas.getByText("0 von 4 dabei")).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Admin finishes editing"
+  parameters={admin}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: de.editAnswers }));
+    await expect(canvas.getByRole("group", { name: no.name })).toBeVisible();
+
+    await userEvent.click(canvas.getByRole("button", { name: de.done }));
+
+    await expect(canvas.queryByRole("group", { name: no.name })).toBeNull();
+    await expect(canvas.getByRole("button", { name: de.editAnswers })).toHaveFocus();
   }}
 />
 
@@ -94,5 +166,21 @@
     await expect(canvas.getByText("1 of 4 in")).toBeVisible();
     const roster = within(canvas.getByRole("list", { name: en.answers }));
     await expect(roster.getByText(open.name).closest("li")).toHaveTextContent(en.open);
+  }}
+/>
+
+<Story
+  name="English admin"
+  globals={{ locale: "en" }}
+  parameters={admin}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: en.editAnswers }));
+
+    const row = within(canvas.getByRole("group", { name: me.name }));
+    await expect(row.getByRole("button", { name: en.openChoice })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(canvas.getByRole("button", { name: en.done })).toBeVisible();
   }}
 />
