@@ -11,10 +11,10 @@
   "dependencies": {
     "@fontsource-variable/inter": "5.3.0",
     "@lucide/svelte": "1.69.0",
-    "@prisma/orm-sqlite": "8.0.0-rc.21",
+    "@prisma/orm-sqlite": "8.0.0-rc.23",
     "intlayer": "9.7.1",
     "openid-client": "6.8.9",
-    "prisma": "8.0.0-rc.28",
+    "prisma": "8.0.0-rc.33",
     "svelte-intlayer": "9.7.1",
     "zod": "4.6.7"
   },
