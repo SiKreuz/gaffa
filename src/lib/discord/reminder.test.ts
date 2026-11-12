@@ -56,6 +56,7 @@ describe("toDiscordMessage", () => {
   test.for<[number, ReminderOptions["locale"], string]>([
     [7, "de", de.inAWeek],
     [4, "de", de.inDays({ count: 4 })],
+    [14, "de", de.inDays({ count: 14 })],
     [1, "de", de.tomorrow],
     [0, "de", de.today],
     [7, "en", en.inAWeek],

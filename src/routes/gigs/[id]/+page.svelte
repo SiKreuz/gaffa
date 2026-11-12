@@ -91,7 +91,7 @@
       editing={editingBasics}
       onedit={() => (editingBasics = true)}
       announcedAt={gig.announcedAt}
-      discordConfigured={data.discordConfigured}
+      discordReminderDays={data.discordReminderDays}
       discordError={errorsFor("announce")._}
     />
 

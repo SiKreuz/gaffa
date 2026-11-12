@@ -9,5 +9,6 @@ export function toSettings(row: Scalars<Models.Settings>): Settings {
     petrolPrice: row.petrolPrice,
     dieselPrice: row.dieselPrice,
     discordLocale: row.discordLocale,
+    discordReminderDays: row.discordReminderDays,
   });
 }

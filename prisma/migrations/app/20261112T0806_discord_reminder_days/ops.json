@@ -1,0 +1,54 @@
+[
+  {
+    "id": "column.settings.discord_reminder_days",
+    "label": "Add column discord_reminder_days on settings",
+    "summary": "Adds column discord_reminder_days on settings",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "discord_reminder_days",
+        "table": "settings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"discord_reminder_days\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "settings",
+          "discord_reminder_days"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"discord_reminder_days\" on \"settings\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"discord_reminder_days\"",
+        "sql": "ALTER TABLE \"settings\" ADD COLUMN \"discord_reminder_days\" INTEGER DEFAULT 7 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"discord_reminder_days\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "settings",
+          "discord_reminder_days"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"discord_reminder_days\" on \"settings\""
+        }
+      },
+      {
+        "description": "verify column \"discord_reminder_days\" on \"settings\" has type INTEGER and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('settings') WHERE name = 'discord_reminder_days' AND LOWER(type) = 'integer' AND \"notnull\" = 1"
+      }
+    ]
+  }
+]

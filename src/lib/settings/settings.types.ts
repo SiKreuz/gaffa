@@ -7,6 +7,7 @@ export const settingsSchema = z.object({
   petrolPrice: z.number(),
   dieselPrice: z.number(),
   discordLocale: localeSchema,
+  discordReminderDays: z.number().int(),
 });
 
 export type Settings = z.output<typeof settingsSchema>;

@@ -23,6 +23,7 @@
   let {
     configured,
     discordLocale,
+    reminderDays,
     webhookUrl,
     errors,
     testError,
@@ -30,6 +31,7 @@
   }: {
     configured: boolean;
     discordLocale: Locale;
+    reminderDays: number;
     webhookUrl: string | null;
     errors: Record<string, string>;
     testError: string | undefined;
@@ -63,6 +65,19 @@
           spellcheck="false"
           value={webhookUrl}
           placeholder={$content.webhookPlaceholder}
+        />
+      </Field>
+      <Field
+        label={$content.reminderDaysLabel}
+        hint={$content.reminderDaysHint}
+        error={errors.discordReminderDays}
+      >
+        <Input
+          name="discordReminderDays"
+          inputmode="numeric"
+          value={String(reminderDays)}
+          class="max-w-24"
+          required
         />
       </Field>
     {/if}
@@ -99,7 +114,7 @@
   {:else}
     <div class="flex flex-col gap-5">
       <FactList>
-        <Fact label={$content.reminder}>{$content.schedule}</Fact>
+        <Fact label={$content.reminder}>{$content.schedule({ count: reminderDays })}</Fact>
         <Fact label={$content.for}>{$content.forConfirmed}</Fact>
         <Fact label={$content.language}>{localeNames[discordLocale]}</Fact>
         {#if webhookUrl}

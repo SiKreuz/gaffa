@@ -33,7 +33,7 @@
     editing,
     onedit,
     announcedAt = null,
-    discordConfigured = false,
+    discordReminderDays = null,
     discordError,
   }: {
     id: string;
@@ -47,12 +47,14 @@
     editing: boolean;
     onedit: () => void;
     announcedAt?: Date | null;
-    discordConfigured?: boolean;
+    discordReminderDays?: number | null;
     discordError?: string;
   } = $props();
 
   const reminder = $derived(
-    discordConfigured ? reminderStatus({ ...basics, announcedAt }, new Date()) : null,
+    discordReminderDays === null
+      ? null
+      : reminderStatus({ ...basics, announcedAt }, new Date(), discordReminderDays),
   );
 
   const content = useIntlayer("GigHeader");

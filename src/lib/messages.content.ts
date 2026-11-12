@@ -36,6 +36,10 @@ export default {
         de: "Bitte eine Discord-Webhook-URL angeben (https://discord.com/api/webhooks/…)",
         en: "Please enter a Discord webhook URL (https://discord.com/api/webhooks/…)",
       }),
+      reminderDaysRange: t({
+        de: "Zwischen 1 und 60 Tagen angeben",
+        en: "Enter between 1 and 60 days",
+      }),
       invalidTask: t({ de: "Ungültige Aufgabe", en: "Invalid task" }),
       durationFormat: t({ de: "Dauer als m:ss angeben", en: "Enter the duration as m:ss" }),
       duplicateCheck: t({

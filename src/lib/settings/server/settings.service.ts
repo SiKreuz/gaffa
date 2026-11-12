@@ -56,6 +56,16 @@ export async function getDiscordWebhookUrl(db: Db): Promise<string> {
   return (await settingsRow(db)).discordWebhookUrl;
 }
 
+export async function getDiscordReminderDays(db: Db): Promise<number | null> {
+  const { discordWebhookUrl, discordReminderDays } = await settingsRow(db);
+  return discordWebhookUrl === "" ? null : discordReminderDays;
+}
+
+export async function setDiscordReminderDays(db: Db, discordReminderDays: number) {
+  await settingsRow(db);
+  await transaction(db, (tx) => tx.orm.Settings.where({ id }).update({ discordReminderDays }));
+}
+
 export async function setDiscordWebhookUrl(db: Db, discordWebhookUrl: string) {
   await settingsRow(db);
   await transaction(db, (tx) => tx.orm.Settings.where({ id }).update({ discordWebhookUrl }));

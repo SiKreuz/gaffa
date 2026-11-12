@@ -5,7 +5,11 @@ import { z } from "zod";
 import { getGig, updateBasics } from "#lib/gig/server/gig.service.js";
 import type { Db } from "#lib/server/db.js";
 import { buildGigBasicsInput, test } from "#lib/server/testing.js";
-import { setDiscordLocale, setDiscordWebhookUrl } from "#lib/settings/server/settings.service.js";
+import {
+  setDiscordLocale,
+  setDiscordReminderDays,
+  setDiscordWebhookUrl,
+} from "#lib/settings/server/settings.service.js";
 
 import { announceGig, listDueGigs, sendReminders, sendTestReminder } from "./reminder.service";
 import type { ReminderContext } from "./reminder.service";
@@ -60,7 +64,7 @@ describe("listDueGigs", () => {
     await insertGig({ status: "inquiry", date: inDays(3) });
     await insertGig({ status: "cancelled", date: inDays(3) });
 
-    const due = await listDueGigs(db, today);
+    const due = await listDueGigs(db, today, 7);
 
     expect(due.map((gig) => gig.id).toSorted()).toStrictEqual(
       [confirmed.id, contracted.id].toSorted(),
@@ -83,6 +87,21 @@ describe("sendReminders", () => {
     expect(posted[0]?.content).toBe(`**In einer Woche:** ${gig.title}`);
     expect(posted[0]?.embeds[0]?.url).toBe(`https://gigs.example.org/gigs/${gig.id}`);
     expect((await getGig(db, gig.id))?.announcedAt).toStrictEqual(now);
+  });
+
+  test("posts gigs as far ahead as the reminder days in the settings", async ({
+    db,
+    insertGig,
+  }) => {
+    const gig = await insertGig({ status: "confirmed", date: inDays(14) });
+    await insertGig({ status: "confirmed", date: inDays(15) });
+    await setDiscordReminderDays(db, 14);
+    const { context, posted } = await fakeDiscord(db);
+
+    const result = await sendReminders(db, context);
+
+    expect(result).toStrictEqual({ sent: 1, failed: 0 });
+    expect(posted[0]?.content).toBe(`**In 14 Tagen:** ${gig.title}`);
   });
 
   test("sends nothing while no webhook is stored", async ({ db, insertGig }) => {

@@ -116,6 +116,7 @@ model Settings {
   dieselPrice Float  @default(1.7) @map("diesel_price")
   discordLocale Locale @default(de) @map("discord_locale")
   discordWebhookUrl String @default("") @map("discord_webhook_url")
+  discordReminderDays Int @default(7) @map("discord_reminder_days")
 
   @@map("settings")
 }

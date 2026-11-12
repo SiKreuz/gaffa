@@ -5,9 +5,11 @@ import { buildSettingsInput, test } from "#lib/server/testing.js";
 
 import {
   getHome,
+  getDiscordReminderDays,
   getDiscordWebhookUrl,
   getSettings,
   setDiscordLocale,
+  setDiscordReminderDays,
   setDiscordWebhookUrl,
   setHomeLocation,
   updateSettings,
@@ -22,6 +24,7 @@ describe("settings", () => {
       petrolPrice: 1.8,
       dieselPrice: 1.7,
       discordLocale: "de",
+      discordReminderDays: 7,
     });
   });
 
@@ -31,7 +34,7 @@ describe("settings", () => {
     await updateSettings(db, input);
     const settings = await getSettings(db);
 
-    expect(settings).toStrictEqual({ ...input, discordLocale: "de" });
+    expect(settings).toStrictEqual({ ...input, discordLocale: "de", discordReminderDays: 7 });
   });
 
   test("stores the Discord language", async ({ db }) => {
@@ -39,6 +42,23 @@ describe("settings", () => {
     const settings = await getSettings(db);
 
     expect(settings.discordLocale).toBe("en");
+  });
+
+  test("stores the Discord reminder days", async ({ db }) => {
+    await setDiscordReminderDays(db, 14);
+    const settings = await getSettings(db);
+
+    expect(settings.discordReminderDays).toBe(14);
+  });
+
+  test.for([
+    ["", null],
+    ["https://discord.com/api/webhooks/1/abc", 3],
+  ] as const)("reports the reminder days for the webhook %o as %o", async ([url, days], { db }) => {
+    await setDiscordWebhookUrl(db, url);
+    await setDiscordReminderDays(db, 3);
+
+    expect(await getDiscordReminderDays(db)).toBe(days);
   });
 
   test("keeps the Discord webhook out of the settings DTO", async ({ db }) => {

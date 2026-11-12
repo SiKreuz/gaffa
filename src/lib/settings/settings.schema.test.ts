@@ -61,24 +61,24 @@ describe("discordWebhookInputSchema", () => {
   ])("accepts %s", (url) => {
     const result = parseForm(
       discordWebhookInputSchema,
-      formData({ discordLocale: "en", discordWebhookUrl: ` ${url} ` }),
+      formData({ discordLocale: "en", discordWebhookUrl: ` ${url} `, discordReminderDays: "7" }),
     );
 
     expect(result).toStrictEqual({
       success: true,
-      data: { discordLocale: "en", discordWebhookUrl: url },
+      data: { discordLocale: "en", discordWebhookUrl: url, discordReminderDays: 7 },
     });
   });
 
   test("accepts an empty URL to remove the webhook", () => {
     const result = parseForm(
       discordWebhookInputSchema,
-      formData({ discordLocale: "de", discordWebhookUrl: "" }),
+      formData({ discordLocale: "de", discordWebhookUrl: "", discordReminderDays: "7" }),
     );
 
     expect(result).toStrictEqual({
       success: true,
-      data: { discordLocale: "de", discordWebhookUrl: "" },
+      data: { discordLocale: "de", discordWebhookUrl: "", discordReminderDays: 7 },
     });
   });
 
@@ -90,12 +90,40 @@ describe("discordWebhookInputSchema", () => {
   ])("rejects %s", (url) => {
     const result = parseForm(
       discordWebhookInputSchema,
-      formData({ discordLocale: "de", discordWebhookUrl: url }),
+      formData({ discordLocale: "de", discordWebhookUrl: url, discordReminderDays: "7" }),
     );
 
     expect(result).toMatchObject({
       success: false,
       errors: { discordWebhookUrl: "invalidWebhook" },
     });
+  });
+
+  test.for([
+    ["1", 1],
+    [" 14 ", 14],
+    ["60", 60],
+  ] as const)("accepts a reminder %s days ahead", ([posted, days]) => {
+    const result = parseForm(
+      discordWebhookInputSchema,
+      formData({ discordLocale: "de", discordWebhookUrl: "", discordReminderDays: posted }),
+    );
+
+    expect(result).toMatchObject({ success: true, data: { discordReminderDays: days } });
+  });
+
+  test.for([
+    ["", "reminderDaysRange"],
+    ["0", "reminderDaysRange"],
+    ["61", "reminderDaysRange"],
+    ["2,5", "wholeNumber"],
+    ["abc", "invalidNumber"],
+  ] as const)("rejects a reminder of %o days with %s", ([posted, message]) => {
+    const result = parseForm(
+      discordWebhookInputSchema,
+      formData({ discordLocale: "de", discordWebhookUrl: "", discordReminderDays: posted }),
+    );
+
+    expect(result).toMatchObject({ success: false, errors: { discordReminderDays: message } });
   });
 });

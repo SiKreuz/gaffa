@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-sqlite/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'4d481b7c4d73e133b6ca3422b0e64fec2b5b8e1f8911cbb64256d05e00e0fa8d'>;
+  StorageHashBase<'2d3915aa74ea089d6817dfc0043467fca6106062d122ebae0585d3449b73c960'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -611,6 +611,7 @@ export namespace Models {
   export type Settings = {
     dieselPrice: FieldOutputTypes['__unbound__']['Settings']['dieselPrice'];
     discordLocale: FieldOutputTypes['__unbound__']['Settings']['discordLocale'];
+    discordReminderDays: FieldOutputTypes['__unbound__']['Settings']['discordReminderDays'];
     discordWebhookUrl: FieldOutputTypes['__unbound__']['Settings']['discordWebhookUrl'];
     homeAddress: FieldOutputTypes['__unbound__']['Settings']['homeAddress'];
     homeLat: FieldOutputTypes['__unbound__']['Settings']['homeLat'];
@@ -1959,6 +1960,16 @@ type ContractBase = Omit<
                   readonly default: {
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'sqlite/text@1', 'de'>;
+                  };
+                  readonly many: false;
+                };
+                readonly discord_reminder_days: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '7'>;
                   };
                   readonly many: false;
                 };
@@ -3764,6 +3775,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly discordReminderDays: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
               readonly discordWebhookUrl: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -3796,6 +3811,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly dieselPrice: { readonly column: 'diesel_price' };
                 readonly discordLocale: { readonly column: 'discord_locale' };
+                readonly discordReminderDays: { readonly column: 'discord_reminder_days' };
                 readonly discordWebhookUrl: { readonly column: 'discord_webhook_url' };
                 readonly homeAddress: { readonly column: 'home_address' };
                 readonly homeLat: { readonly column: 'home_lat' };

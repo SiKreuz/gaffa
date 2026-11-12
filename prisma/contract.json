@@ -2104,6 +2104,13 @@
                   "plane": "domain"
                 }
               },
+              "discordReminderDays": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
               "discordWebhookUrl": {
                 "nullable": false,
                 "type": {
@@ -2155,6 +2162,9 @@
                 },
                 "discordLocale": {
                   "column": "discord_locale"
+                },
+                "discordReminderDays": {
+                  "column": "discord_reminder_days"
                 },
                 "discordWebhookUrl": {
                   "column": "discord_webhook_url"
@@ -4487,6 +4497,15 @@
                     "plane": "storage"
                   }
                 },
+                "discord_reminder_days": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "default": {
+                    "kind": "literal",
+                    "value": "7"
+                  },
+                  "nullable": false
+                },
                 "discord_webhook_url": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -5297,7 +5316,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "4d481b7c4d73e133b6ca3422b0e64fec2b5b8e1f8911cbb64256d05e00e0fa8d"
+    "storageHash": "2d3915aa74ea089d6817dfc0043467fca6106062d122ebae0585d3449b73c960"
   },
   "capabilities": {
     "sql": {

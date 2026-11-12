@@ -1,4 +1,4 @@
-import { t } from "intlayer";
+import { plural, t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
 import commonContent from "../../common.content";
@@ -14,8 +14,8 @@ export default {
     connected: t({ de: "Verbunden", en: "Connected" }),
     notConfigured: t({ de: "Nicht eingerichtet", en: "Not set up" }),
     askAdmin: t({
-      de: "Ein Admin kann hier den Discord-Webhook eintragen. Dann erinnert GigOrga eine Woche vor jedem bestätigten Gig im Kanal.",
-      en: "An admin can add the Discord webhook here. GigOrga then reminds the channel a week before every confirmed gig.",
+      de: "Ein Admin kann hier den Discord-Webhook eintragen. Dann erinnert GigOrga vor jedem bestätigten Gig im Kanal.",
+      en: "An admin can add the Discord webhook here. GigOrga then reminds the channel before every confirmed gig.",
     }),
     setupHint: t({
       de: "Lege in Discord unter Kanal bearbeiten → Integrationen → Webhooks einen Webhook an und füge seine URL hier ein.",
@@ -34,7 +34,21 @@ export default {
     showWebhook: t({ de: "URL anzeigen", en: "Show URL" }),
     hideWebhook: t({ de: "URL verbergen", en: "Hide URL" }),
     reminder: t({ de: "Erinnerung", en: "Reminder" }),
-    schedule: t({ de: "Eine Woche vor dem Gig, um 10:00", en: "A week before the gig, at 10:00" }),
+    schedule: t({
+      de: plural({
+        one: "Am Tag vor dem Gig, um 10:00",
+        other: "{{count}} Tage vor dem Gig, um 10:00",
+      }),
+      en: plural({
+        one: "The day before the gig, at 10:00",
+        other: "{{count}} days before the gig, at 10:00",
+      }),
+    }),
+    reminderDaysLabel: t({ de: "Tage vor dem Gig", en: "Days before the gig" }),
+    reminderDaysHint: t({
+      de: "So viele Tage vorher geht die Erinnerung um 10:00 in den Kanal (1 bis 60).",
+      en: "The reminder goes to the channel this many days ahead, at 10:00 (1 to 60).",
+    }),
     for: t({ de: "Für", en: "For" }),
     forConfirmed: t({ de: "Bestätigte Gigs", en: "Confirmed gigs" }),
     language: t({ de: "Sprache", en: "Language" }),

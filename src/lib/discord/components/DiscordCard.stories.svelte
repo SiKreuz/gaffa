@@ -15,6 +15,7 @@
   const form = getIntlayer("SectionForm", "de");
   const failed = faker.lorem.sentence();
   const invalidUrl = faker.lorem.sentence();
+  const invalidDays = faker.lorem.sentence();
   const webhookUrl = "https://discord.com/api/webhooks/1234567890/secret-token";
   const masked = "https://discord.com/api/webhooks/1234567890/••••••••";
 
@@ -24,6 +25,7 @@
     args: {
       configured: true,
       discordLocale: "de",
+      reminderDays: 7,
       webhookUrl: null,
       errors: {},
       testError: undefined,
@@ -36,7 +38,7 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: de.title })).toBeVisible();
     await expect(canvas.getByText(de.connected)).toBeVisible();
-    await expect(canvas.getByText(de.schedule)).toBeVisible();
+    await expect(canvas.getByText(de.schedule({ count: 7 }))).toBeVisible();
     await expect(canvas.getByText(de.forConfirmed)).toBeVisible();
     await expect(canvas.getByText(localeNames.de)).toBeVisible();
     await expect(canvas.getByRole("button", { name: de.edit })).toBeVisible();
@@ -56,6 +58,14 @@
     await userEvent.click(canvas.getByRole("button", { name: form.save }));
 
     await expect(await canvas.findByRole("button", { name: de.edit })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Day before"
+  args={{ reminderDays: 1 }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.schedule({ count: 1 }))).toBeVisible();
   }}
 />
 
@@ -133,6 +143,7 @@
     await expect(canvas.getByLabelText(de.webhookLabel)).toHaveValue(webhookUrl);
     await expect(canvas.getByLabelText(de.localeLabel)).toHaveValue("de");
     await expect(canvas.getByText(de.webhookHint)).toBeVisible();
+    await expect(canvas.getByLabelText(de.reminderDaysLabel)).toHaveValue("7");
   }}
 />
 
@@ -146,6 +157,17 @@
   parameters={asRole("admin")}
   play={async ({ canvas }) => {
     await expect(canvas.getByText(invalidUrl)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Admin, invalid reminder days"
+  args={{ webhookUrl, errors: { discordReminderDays: invalidDays } }}
+  parameters={asRole("admin")}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: de.edit }));
+
+    await expect(canvas.getByText(invalidDays)).toBeVisible();
   }}
 />
 
@@ -166,7 +188,7 @@
   globals={{ locale: "en" }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText(en.connected)).toBeVisible();
-    await expect(canvas.getByText(en.schedule)).toBeVisible();
+    await expect(canvas.getByText(en.schedule({ count: 7 }))).toBeVisible();
     await expect(canvas.getByText(localeNames.en)).toBeVisible();
   }}
 />

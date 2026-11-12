@@ -22,15 +22,19 @@ export type ReminderRun = { sent: number; failed: number };
 
 export type SendResult = { ok: true } | { ok: false; message: ErrorMessage };
 
-export async function listDueGigs(db: Reader, today: string): Promise<GigDetail[]> {
+export async function listDueGigs(
+  db: Reader,
+  today: string,
+  reminderDays: number,
+): Promise<GigDetail[]> {
   const rows = await withDetail(db)
     .where((gig) => gig.announcedAt.isNull())
     .where((gig) => gig.date.gte(today))
-    .where((gig) => gig.date.lte(reminderWindowEnd(today)))
+    .where((gig) => gig.date.lte(reminderWindowEnd(today, reminderDays)))
     .all();
   return rows
     .map((row) => toGigDetail(row))
-    .filter((gig) => isDue({ ...gig.basics, announcedAt: gig.announcedAt }, today));
+    .filter((gig) => isDue({ ...gig.basics, announcedAt: gig.announcedAt }, today, reminderDays));
 }
 
 async function markAnnounced(db: Db, id: string, at: Date): Promise<void> {
@@ -77,7 +81,8 @@ export async function sendReminders(
   if (url === "") {
     return undefined;
   }
-  const gigs = await listDueGigs(db, todayIso(context.now));
+  const { discordReminderDays } = await getSettings(db);
+  const gigs = await listDueGigs(db, todayIso(context.now), discordReminderDays);
   const results = await Promise.all(gigs.map((gig) => announce(db, gig, context, url)));
   const sent = results.filter(Boolean).length;
   return { sent, failed: results.length - sent };

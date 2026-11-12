@@ -90,12 +90,23 @@
   name="Discord reminded"
   args={{
     basics: buildGigBasics({ status: "confirmed" }),
-    discordConfigured: true,
+    discordReminderDays: 7,
     announcedAt: new Date("2026-11-14T09:00:00Z"),
   }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText("In Discord erinnert am Sa. 14.11.2026")).toBeVisible();
     await expect(canvas.getByRole("button", { name: discord.resend })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Discord planned"
+  args={{
+    basics: buildGigBasics({ status: "confirmed", date: "2099-06-20" }),
+    discordReminderDays: 3,
+  }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText("Discord-Erinnerung am Mi. 17.06.2099")).toBeVisible();
   }}
 />
 

@@ -9,7 +9,9 @@ import { rsvpRoster } from "#lib/gig/rsvp.js";
 import type { Locale } from "#lib/i18n/locale.js";
 import type { Member } from "#lib/user/user.types.js";
 
-const reminderDays = 7;
+export const reminderDaysRange = { min: 1, max: 60 } as const;
+
+const daysInAWeek = 7;
 
 const runTime = "10:00";
 
@@ -55,7 +57,7 @@ function isReminded(status: GigStatus): boolean {
   return reminderStatuses.has(status);
 }
 
-export function isDue(gig: DueCandidate, today: string): boolean {
+export function isDue(gig: DueCandidate, today: string, reminderDays: number): boolean {
   const days = daysUntil(gig.date, today);
   return isReminded(gig.status) && gig.announcedAt === null && days >= 0 && days <= reminderDays;
 }
@@ -66,7 +68,7 @@ function shiftDays(date: string, days: number): string {
   return shifted.toISOString().slice(0, 10);
 }
 
-export function reminderWindowEnd(today: string): string {
+export function reminderWindowEnd(today: string, reminderDays: number): string {
   return shiftDays(today, reminderDays);
 }
 
@@ -75,7 +77,11 @@ export type ReminderStatus =
   | { kind: "due"; today: boolean }
   | { kind: "sent"; on: string };
 
-export function reminderStatus(gig: DueCandidate, now: Date): ReminderStatus | null {
+export function reminderStatus(
+  gig: DueCandidate,
+  now: Date,
+  reminderDays: number,
+): ReminderStatus | null {
   if (!isReminded(gig.status)) {
     return null;
   }
@@ -103,7 +109,7 @@ function when(days: number, texts: Texts): string {
   if (days === 1) {
     return texts.tomorrow;
   }
-  return days === reminderDays ? texts.inAWeek : texts.inDays({ count: days });
+  return days === daysInAWeek ? texts.inAWeek : texts.inDays({ count: days });
 }
 
 const field = (name: string, value: string, inline = true): DiscordField => ({

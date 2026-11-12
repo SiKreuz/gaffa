@@ -119,8 +119,9 @@
   </SectionCard>
 
   <DiscordCard
-    configured={data.discordConfigured}
+    configured={data.discordReminderDays !== null}
     discordLocale={data.settings.discordLocale}
+    reminderDays={data.settings.discordReminderDays}
     webhookUrl={data.discordWebhookUrl}
     errors={{ ...errorsFor("discord"), ...errorsFor("discordWebhook") }}
     testError={errorsFor("discordTest")._}
