@@ -84,3 +84,12 @@ Every story is a test. `@storybook/addon-vitest` runs it in Chromium as part of 
 - One file: `bunx vp test run --project storybook packages/ui/src/Field.stories.svelte`
 - Interactively: `bunx vp run storybook` and open the Interactions and Accessibility panels.
 - First run on a new machine: `bunx playwright install chromium`.
+
+## Reviewing
+
+`@storybook/addon-mcp` serves Storybook's MCP server at `http://localhost:6006/mcp` while `bunx vp run storybook` runs; `.mcp.json` registers it as `storybook` (ADR-0010). `features.experimentalReview` turns on its review page.
+
+- After a visual change (component, story, style, token, dictionary), publish a review with the `review-create` tool so the user can spot-check it. Get story ids from `stories-changed` or `stories-find-by-component`, never from file names. Pass the changed files in `changedFiles`.
+- Every story added in the change goes into the review; group the stories from the changed component outwards to the sections and pages that use it.
+- For "show me …" requests, publish exactly the asked-for stories with `changedFiles: []`.
+- End the reply with the review link. If Storybook isn't running, ask the user to start it rather than starting a second instance.

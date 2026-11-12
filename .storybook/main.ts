@@ -10,7 +10,9 @@ export default defineMain({
     "@storybook/addon-vitest",
     "@storybook/addon-a11y",
     "@storybook/addon-themes",
+    "@storybook/addon-mcp",
   ],
+  features: { experimentalReview: true },
   core: { disableTelemetry: true },
   viteFinal: (config) => ({
     ...config,

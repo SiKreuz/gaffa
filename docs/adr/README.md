@@ -13,3 +13,4 @@ Each file here records one significant decision: its context, the options consid
 | [0007](0007-ui-primitives-package.md)         | UI primitives in a workspace package                              | accepted           |
 | [0008](0008-admin-pinned-by-subject.md)       | Roles live in the app; the first admin is pinned by OIDC subject  | accepted           |
 | [0009](0009-soft-delete-middleware.md)        | Soft delete through a Prisma middleware                           | accepted           |
+| [0010](0010-storybook-mcp-review.md)          | Review UI changes through Storybook's MCP review page             | accepted           |

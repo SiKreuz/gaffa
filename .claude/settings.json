@@ -15,7 +15,7 @@
     "commit-commands@claude-plugins-official": true,
     "security-guidance@claude-plugins-official": true
   },
-  "enabledMcpjsonServers": ["deepwiki", "playwright"],
+  "enabledMcpjsonServers": ["deepwiki", "playwright", "storybook"],
   "hooks": {
     "PreToolUse": [
       {

@@ -16,7 +16,7 @@ Build only what is asked, in the order below. Each step starts with its test, an
 6. **Route.** In `+page.server.ts`, `load` returns DTOs, and actions do `parseForm` → service → `{ section, success }`, `fail(400, invalid(result, section))`, or `error(404, …)` when the service reports an unknown id. A gig section's action name, element id and `section` are the same English word. Add each new route and action to the access table in `src/lib/user/permissions.routes.test.ts` (the `architecture` skill says how to choose the access).
 7. **Component.** Write the story with `play` functions first, covering the states empty, filled, editing, invalid and viewer. Then build the component until the stories pass (the `writing-stories` and `svelte-conventions` skills).
 8. **Wire up.** Use the component in the page. Editing UI is hidden behind `allowed("edit")`.
-9. **Check.** Run `bunx vp run test` and `bunx vp run check`. For UI changes, also run the app (`bunx vp run dev`) and look at the change in light and dark mode.
+9. **Check.** Run `bunx vp run test` and `bunx vp run check`. For UI changes, also run the app (`bunx vp run dev`) and look at the change in light and dark mode, and publish a Storybook review of the affected stories (`writing-stories` skill) (ADR-0010).
 
 ## Common mistakes
 
