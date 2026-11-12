@@ -12,6 +12,7 @@
     blank,
     row,
     addLabel,
+    alsoAdd,
     emptyText,
     footer,
   }: {
@@ -20,6 +21,7 @@
     blank: () => T;
     row: Snippet<[T, number]>;
     addLabel: string;
+    alsoAdd?: { label: string; blank: () => T };
     emptyText?: string;
     footer?: Snippet<[T[]]>;
   } = $props();
@@ -71,11 +73,17 @@
       </p>
     {/if}
   {/each}
-  <div>
+  <div class="flex flex-wrap gap-2">
     <Button size="md" onclick={() => rows.push(blank())}>
       <Plus />
       {addLabel}
     </Button>
+    {#if alsoAdd}
+      <Button size="md" onclick={() => rows.push(alsoAdd.blank())}>
+        <Plus />
+        {alsoAdd.label}
+      </Button>
+    {/if}
   </div>
   {@render footer?.(rows)}
 </div>

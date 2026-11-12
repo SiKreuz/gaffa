@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-sqlite/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'2d3915aa74ea089d6817dfc0043467fca6106062d122ebae0585d3449b73c960'>;
+  StorageHashBase<'aa0b2c2ca4ebef8bc505ab169b593bd4080c10a1fad637afaecab46fa3c5391d'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -604,8 +604,9 @@ export namespace Models {
     id: FieldOutputTypes['__unbound__']['SetlistEntry']['id'];
     position: FieldOutputTypes['__unbound__']['SetlistEntry']['position'];
     songId: FieldOutputTypes['__unbound__']['SetlistEntry']['songId'];
+    text: FieldOutputTypes['__unbound__']['SetlistEntry']['text'];
     gig: Gig;
-    song: Song;
+    song: Song | null;
     readonly [RelationKeys]?: 'gig' | 'song';
   };
   export type Settings = {
@@ -1894,7 +1895,17 @@ type ContractBase = Omit<
                 readonly song_id: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly text: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
                   readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', ''>;
+                  };
                   readonly many: false;
                 };
               };
@@ -3724,6 +3735,10 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
               };
               readonly songId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly text: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
@@ -3747,7 +3762,7 @@ type ContractBase = Omit<
                   readonly model: 'Song';
                 };
                 readonly cardinality: 'N:1';
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly on: {
                   readonly localFields: readonly ['songId'];
                   readonly targetFields: readonly ['id'];
@@ -3762,6 +3777,7 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly position: { readonly column: 'position' };
                 readonly songId: { readonly column: 'song_id' };
+                readonly text: { readonly column: 'text' };
               };
             };
           };

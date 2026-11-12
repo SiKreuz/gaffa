@@ -18,6 +18,8 @@
   const emptyText = faker.lorem.sentence();
   const rowLabel = faker.lorem.word();
   const typed = faker.lorem.word();
+  const otherAddLabel = faker.lorem.words(3);
+  const otherBlank = faker.lorem.word();
   const [first, second, third] = faker.helpers
     .uniqueArray(faker.lorem.word, 3)
     .map((name) => ({ name }));
@@ -43,6 +45,27 @@
     await expect(posted(canvasElement, "rows")).toEqual([{ name: typed }]);
   }}
 />
+
+<Story
+  name="SecondAddButton"
+  asChild
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: otherAddLabel }));
+    await expect(posted(canvasElement, "rows")).toEqual([{ name: otherBlank }]);
+  }}
+>
+  <ListEditor
+    name="rows"
+    initial={[]}
+    blank={() => ({ name: "" })}
+    {addLabel}
+    alsoAdd={{ label: otherAddLabel, blank: () => ({ name: otherBlank }) }}
+  >
+    {#snippet row(item: Row)}
+      <Input bind:value={item.name} aria-label={rowLabel} />
+    {/snippet}
+  </ListEditor>
+</Story>
 
 <Story
   name="Filled"

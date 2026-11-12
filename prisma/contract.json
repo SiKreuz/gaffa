@@ -2022,6 +2022,13 @@
                 }
               },
               "songId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "text": {
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/text@1",
@@ -2048,7 +2055,7 @@
               },
               "song": {
                 "cardinality": "N:1",
-                "nullable": false,
+                "nullable": true,
                 "on": {
                   "localFields": [
                     "songId"
@@ -2076,6 +2083,9 @@
                 },
                 "songId": {
                   "column": "song_id"
+                },
+                "text": {
+                  "column": "text"
                 }
               },
               "namespaceId": "__unbound__",
@@ -4401,6 +4411,15 @@
                 "song_id": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "text": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
                   "nullable": false
                 }
               },
@@ -5316,7 +5335,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "2d3915aa74ea089d6817dfc0043467fca6106062d122ebae0585d3449b73c960"
+    "storageHash": "aa0b2c2ca4ebef8bc505ab169b593bd4080c10a1fad637afaecab46fa3c5391d"
   },
   "capabilities": {
     "sql": {

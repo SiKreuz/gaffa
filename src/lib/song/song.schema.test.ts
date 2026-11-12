@@ -32,20 +32,45 @@ describe("songInputSchema", () => {
 });
 
 describe("setlistInputSchema", () => {
-  test("parses a setlist from JSON", () => {
-    const result = parseForm(
-      setlistInputSchema,
-      formData({ songs: '[{"songId":"a"},{"songId":"b"}]' }),
-    );
+  test("parses songs and trimmed transitions from JSON in order", () => {
+    const entries = JSON.stringify([
+      { kind: "song", songId: "a" },
+      { kind: "transition", text: "  straight into  " },
+      { kind: "song", songId: "b" },
+    ]);
+
+    const result = parseForm(setlistInputSchema, formData({ entries }));
 
     expect(result).toStrictEqual({
       success: true,
-      data: { songs: [{ songId: "a" }, { songId: "b" }] },
+      data: {
+        entries: [
+          { kind: "song", songId: "a" },
+          { kind: "transition", text: "straight into" },
+          { kind: "song", songId: "b" },
+        ],
+      },
     });
   });
 
-  test("rejects an entry without a song", () => {
-    const result = parseForm(setlistInputSchema, formData({ songs: '[{"songId":""}]' }));
+  test("drops empty transitions", () => {
+    const entries = JSON.stringify([
+      { kind: "transition", text: "   " },
+      { kind: "song", songId: "a" },
+    ]);
+
+    const result = parseForm(setlistInputSchema, formData({ entries }));
+
+    expect(result).toStrictEqual({
+      success: true,
+      data: { entries: [{ kind: "song", songId: "a" }] },
+    });
+  });
+
+  test("rejects a song entry without a song", () => {
+    const entries = JSON.stringify([{ kind: "song", songId: "" }]);
+
+    const result = parseForm(setlistInputSchema, formData({ entries }));
 
     expect(result.success).toBe(false);
   });

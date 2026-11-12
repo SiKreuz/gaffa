@@ -362,12 +362,13 @@ model Song {
 }
 
 model SetlistEntry {
-  id       String @id
-  gigId    String @map("gig_id")
-  gig      Gig    @relation(fields: [gigId], references: [id], onDelete: Cascade)
-  songId   String @map("song_id")
-  song     Song   @relation(fields: [songId], references: [id], onDelete: Cascade)
+  id       String  @id
+  gigId    String  @map("gig_id")
+  gig      Gig     @relation(fields: [gigId], references: [id], onDelete: Cascade)
+  songId   String? @map("song_id")
+  song     Song?   @relation(fields: [songId], references: [id], onDelete: Cascade)
   position Int
+  text     String  @default("")
 
   @@index([gigId])
   @@index([songId])

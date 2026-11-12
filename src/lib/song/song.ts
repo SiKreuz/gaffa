@@ -1,5 +1,7 @@
 import { playtime } from "#lib/gig/daysheet.js";
 
+import type { SetlistEntry, SetlistSong } from "./song.types";
+
 export function parseSongDuration(value: string): number | null {
   const groups = /^(?<minutes>\d+)(?::(?<seconds>[0-5]\d))?$/u.exec(value.trim())?.groups;
   if (!groups) {
@@ -23,10 +25,36 @@ export function overrun(total: number, slot: number | null): number | null {
   return slot !== null && total > slot ? total - slot : null;
 }
 
+type SetlistItem = { kind: "song"; songId: string } | { kind: "transition" };
+
+export type SetlistLayout = {
+  opening: string[];
+  songs: { number: number; song: SetlistSong; after: string[] }[];
+};
+
 export function setlistDuration(
-  rows: readonly { songId: string }[],
+  rows: readonly SetlistItem[],
   songs: readonly { id: string; durationSec: number }[],
 ): number {
   const durations = new Map(songs.map((song) => [song.id, song.durationSec]));
-  return rows.reduce((sum, row) => sum + (durations.get(row.songId) ?? 0), 0);
+  return rows.reduce(
+    (sum, row) => sum + (row.kind === "song" ? (durations.get(row.songId) ?? 0) : 0),
+    0,
+  );
+}
+
+export function hasTransitions(rows: readonly SetlistItem[]): boolean {
+  return rows.some((row) => row.kind === "transition");
+}
+
+export function setlistLayout(entries: readonly SetlistEntry[]): SetlistLayout {
+  const layout: SetlistLayout = { opening: [], songs: [] };
+  for (const entry of entries) {
+    if (entry.kind === "song") {
+      layout.songs.push({ number: layout.songs.length + 1, song: entry, after: [] });
+    } else {
+      (layout.songs.at(-1)?.after ?? layout.opening).push(entry.text);
+    }
+  }
+  return layout;
 }

@@ -25,8 +25,8 @@ import {
 import type { GigAccommodation, GigHospitality } from "#lib/hospitality/hospitality.types.js";
 import { settingsSchema } from "#lib/settings/settings.types.js";
 import type { Settings } from "#lib/settings/settings.types.js";
-import { setlistEntrySchema, songSchema } from "#lib/song/song.types.js";
-import type { SetlistEntry, Song } from "#lib/song/song.types.js";
+import { setlistSongSchema, setlistTransitionSchema, songSchema } from "#lib/song/song.types.js";
+import type { SetlistSong, SetlistTransition, Song } from "#lib/song/song.types.js";
 import { soundEngineerSchema } from "#lib/tech/soundEngineer.types.js";
 import type { SoundEngineer } from "#lib/tech/soundEngineer.types.js";
 import { backlineItemSchema, gigTechSchema } from "#lib/tech/tech.types.js";
@@ -276,12 +276,16 @@ export const buildSettings = (overrides: Partial<Settings> = {}): Settings =>
     ...overrides,
   });
 
-export const buildSetlistEntry = (song: Song = buildSong()): SetlistEntry =>
-  setlistEntrySchema.parse({
+export const buildSetlistEntry = (song: Song = buildSong()): SetlistSong =>
+  setlistSongSchema.parse({
+    kind: "song",
     songId: song.id,
     title: song.title,
     durationSec: song.durationSec,
   });
+
+export const buildSetlistTransition = (text = faker.lorem.words(3)): SetlistTransition =>
+  setlistTransitionSchema.parse({ kind: "transition", text });
 
 export const buildMember = (overrides: Partial<Member> = {}): Member =>
   memberSchema.parse({ id: faker.string.uuid(), name: faker.person.fullName(), ...overrides });

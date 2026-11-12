@@ -1,8 +1,20 @@
 import { describe, expect, test } from "vitest";
 
-import { formatSongDuration, overrun, parseSongDuration, setlistDuration, slotOf } from "./song";
+import { buildSetlistEntry, buildSong } from "#lib/testing/fixtures.js";
+
+import {
+  formatSongDuration,
+  hasTransitions,
+  overrun,
+  parseSongDuration,
+  setlistDuration,
+  setlistLayout,
+  slotOf,
+} from "./song";
 
 const entry = (kind: string, start: string, end: string) => ({ kind, start, end });
+const song = (songId: string) => ({ kind: "song" as const, songId });
+const transition = (text: string) => ({ kind: "transition" as const, text });
 
 describe("song", () => {
   test("parses song durations as minutes and seconds", () => {
@@ -58,10 +70,62 @@ describe("setlistDuration", () => {
     { name: "counts an unknown song as zero", rows: ["a", "gone"], expected: 200 },
   ])("$name", ({ rows, expected }) => {
     const total = setlistDuration(
-      rows.map((songId) => ({ songId })),
+      rows.map((songId) => song(songId)),
       songs,
     );
 
     expect(total).toBe(expected);
+  });
+
+  test("ignores transitions", () => {
+    const total = setlistDuration([song("a"), transition("segue"), song("b")], songs);
+
+    expect(total).toBe(385);
+  });
+});
+
+describe("hasTransitions", () => {
+  test.for([
+    { name: "is false for an empty setlist", entries: [], expected: false },
+    { name: "is false for songs only", entries: [song("a"), song("b")], expected: false },
+    { name: "is true with one transition", entries: [song("a"), transition("x")], expected: true },
+  ])("$name", ({ entries, expected }) => {
+    const result = hasTransitions(entries);
+
+    expect(result).toBe(expected);
+  });
+});
+
+describe("setlistLayout", () => {
+  const opener = buildSetlistEntry(buildSong());
+  const middle = buildSetlistEntry(buildSong());
+  const closer = buildSetlistEntry(buildSong());
+
+  test("numbers the songs and puts each transition into the gap after the song before it", () => {
+    const layout = setlistLayout([opener, transition("segue"), middle, closer]);
+
+    expect(layout).toStrictEqual({
+      opening: [],
+      songs: [
+        { number: 1, song: opener, after: ["segue"] },
+        { number: 2, song: middle, after: [] },
+        { number: 3, song: closer, after: [] },
+      ],
+    });
+  });
+
+  test("keeps consecutive transitions together in one gap", () => {
+    const layout = setlistLayout([opener, transition("talk"), transition("tune"), middle]);
+
+    expect(layout.songs[0]?.after).toStrictEqual(["talk", "tune"]);
+  });
+
+  test("collects transitions before the first song as the opening", () => {
+    const layout = setlistLayout([transition("intro tape"), opener]);
+
+    expect(layout).toStrictEqual({
+      opening: ["intro tape"],
+      songs: [{ number: 1, song: opener, after: [] }],
+    });
   });
 });

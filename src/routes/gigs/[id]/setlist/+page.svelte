@@ -7,6 +7,7 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import { useFormat } from "#lib/i18n/context.js";
+  import { hasTransitions, setlistLayout } from "#lib/song/song.js";
 
   let { data } = $props();
 
@@ -15,7 +16,15 @@
 
   const gig = $derived(data.gig);
   const date = $derived(format.longDate(gig.basics.date));
+  const withTransitions = $derived(hasTransitions(data.setlist));
+  const layout = $derived(setlistLayout(data.setlist));
 </script>
+
+{#snippet gap(notes: string[])}
+  <p class="gap flex items-center gap-x-[1.5em] overflow-hidden text-muted italic">
+    {#each notes as note, index (index)}<span class="truncate">{note}</span>{/each}
+  </p>
+{/snippet}
 
 <svelte:head>
   <title>{$content.title({ title: gig.basics.title })}</title>
@@ -48,7 +57,6 @@
   {:else}
     <article
       class="sheet flex aspect-[210/297] w-full flex-col overflow-hidden rounded-sm bg-surface text-text shadow-lg print:aspect-auto print:h-screen print:break-inside-avoid print:rounded-none print:shadow-none"
-      style:--count={data.setlist.length}
     >
       <header
         class="flex items-end justify-between gap-[4cqw] bg-linear-to-br from-accent to-brand-deep px-[6cqw] py-[4.5cqw] text-accent-contrast"
@@ -63,18 +71,28 @@
         </div>
       </header>
 
-      <ol class="songs flex flex-1 flex-col px-[6cqw] py-[5cqw]">
-        {#each data.setlist as entry, index (index)}
-          <li class="flex items-baseline gap-[0.5em] leading-[1.25]">
-            <span
-              class="w-[1.6em] shrink-0 text-right text-[0.55em] font-semibold text-accent tabular-nums"
-            >
-              {index + 1}
-            </span>
-            <span class="truncate font-extrabold tracking-tight uppercase">{entry.title}</span>
-          </li>
-        {/each}
-      </ol>
+      <div
+        class="songs flex flex-1 flex-col px-[6cqw] py-[5cqw]"
+        style:--count={layout.songs.length + (layout.opening.length > 0 ? 1 : 0)}
+        style:--row={withTransitions ? 1.95 : 1.25}
+      >
+        {#if layout.opening.length > 0}{@render gap(layout.opening)}{/if}
+        <ol class="flex flex-col">
+          {#each layout.songs as { number, song, after } (number)}
+            <li class="flex flex-col">
+              <div class="flex items-baseline gap-[0.5em] leading-[1.25]">
+                <span
+                  class="w-[1.6em] shrink-0 text-right text-[0.55em] font-semibold text-accent tabular-nums"
+                >
+                  {number}
+                </span>
+                <span class="truncate font-extrabold tracking-tight uppercase">{song.title}</span>
+              </div>
+              {#if withTransitions}{@render gap(after)}{/if}
+            </li>
+          {/each}
+        </ol>
+      </div>
     </article>
   {/if}
 </div>
@@ -87,6 +105,12 @@
   }
 
   .songs {
-    font-size: min(4.5cqh, calc(66cqh / (var(--count) * 1.25)));
+    font-size: min(4.5cqh, calc(66cqh / (var(--count) * var(--row))));
+  }
+
+  .gap {
+    height: calc(0.7em / 0.42);
+    font-size: 0.42em;
+    padding-left: calc(1.38em / 0.42);
   }
 </style>

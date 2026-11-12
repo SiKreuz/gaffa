@@ -12,6 +12,8 @@ import {
   updateSong,
 } from "./song.service";
 
+const song = (songId: string) => ({ kind: "song" as const, songId });
+
 describe("songs", () => {
   test("lists songs by title as DTOs", async ({ db }) => {
     const intro = buildSongInput({ title: "Intro" });
@@ -46,16 +48,18 @@ describe("songs", () => {
     const hit = buildSongInput();
     const first = await createSong(db, intro);
     const second = await createSong(db, hit);
-    await updateSetlist(db, id, {
-      songs: [{ songId: first }, { songId: second }, { songId: first }],
-    });
+    const text = faker.lorem.words(3);
+    await updateSetlist(db, id, { entries: [first, second, first].map((songId) => song(songId)) });
 
-    await updateSetlist(db, id, { songs: [{ songId: second }, { songId: first }] });
+    await updateSetlist(db, id, {
+      entries: [song(second), { kind: "transition", text }, song(first)],
+    });
     const setlist = await getSetlist(db, id);
 
     expect(setlist).toStrictEqual([
-      { songId: second, title: hit.title, durationSec: hit.durationSec },
-      { songId: first, title: intro.title, durationSec: intro.durationSec },
+      { kind: "song", songId: second, title: hit.title, durationSec: hit.durationSec },
+      { kind: "transition", text },
+      { kind: "song", songId: first, title: intro.title, durationSec: intro.durationSec },
     ]);
   });
 
@@ -65,21 +69,24 @@ describe("songs", () => {
     const hit = buildSongInput();
     const first = await createSong(db, intro);
     const second = await createSong(db, hit);
-    await updateSetlist(db, id, { songs: [{ songId: first }, { songId: second }] });
+    await updateSetlist(db, id, { entries: [first, second].map((songId) => song(songId)) });
 
     await deleteSong(db, first);
     const setlist = await getSetlist(db, id);
 
     expect(setlist).toStrictEqual([
-      { songId: second, title: hit.title, durationSec: hit.durationSec },
+      { kind: "song", songId: second, title: hit.title, durationSec: hit.durationSec },
     ]);
   });
 
   test("clears the setlist", async ({ db, insertGig }) => {
     const { id } = await insertGig();
-    await updateSetlist(db, id, { songs: [{ songId: await createSong(db, buildSongInput()) }] });
+    const songId = await createSong(db, buildSongInput());
+    await updateSetlist(db, id, {
+      entries: [song(songId), { kind: "transition", text: faker.lorem.words(2) }],
+    });
 
-    await updateSetlist(db, id, { songs: [] });
+    await updateSetlist(db, id, { entries: [] });
     const setlist = await getSetlist(db, id);
 
     expect(setlist).toStrictEqual([]);
@@ -101,8 +108,8 @@ describe("songs with unknown ids", () => {
     const { id } = await insertGig();
 
     const found = [
-      await updateSetlist(db, id, { songs: [] }),
-      await updateSetlist(db, faker.string.uuid(), { songs: [] }),
+      await updateSetlist(db, id, { entries: [] }),
+      await updateSetlist(db, faker.string.uuid(), { entries: [] }),
     ];
 
     expect(found).toStrictEqual([true, false]);

@@ -20,8 +20,15 @@ export const songInputSchema = z
 
 export type SongInput = z.output<typeof songInputSchema>;
 
+const setlistEntryInput = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("song"), songId: required("songMissing") }),
+  z.object({ kind: z.literal("transition"), text: text(200) }),
+]);
+
 export const setlistInputSchema = z.object({
-  songs: jsonList(z.object({ songId: required("songMissing") })),
+  entries: jsonList(setlistEntryInput).transform((entries) =>
+    entries.filter((entry) => entry.kind === "song" || entry.text !== ""),
+  ),
 });
 
 export type SetlistInput = z.output<typeof setlistInputSchema>;

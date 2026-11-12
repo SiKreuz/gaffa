@@ -9,10 +9,25 @@ export const songSchema = z.object({
 
 export type Song = z.output<typeof songSchema>;
 
-export const setlistEntrySchema = z.object({
+export const setlistSongSchema = z.object({
+  kind: z.literal("song"),
   songId: z.string(),
   title: z.string(),
   durationSec: z.number(),
 });
+
+export type SetlistSong = z.output<typeof setlistSongSchema>;
+
+export const setlistTransitionSchema = z.object({
+  kind: z.literal("transition"),
+  text: z.string(),
+});
+
+export type SetlistTransition = z.output<typeof setlistTransitionSchema>;
+
+export const setlistEntrySchema = z.discriminatedUnion("kind", [
+  setlistSongSchema,
+  setlistTransitionSchema,
+]);
 
 export type SetlistEntry = z.output<typeof setlistEntrySchema>;

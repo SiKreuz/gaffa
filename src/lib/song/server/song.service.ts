@@ -42,7 +42,9 @@ export function updateSetlist(db: Db, gigId: string, input: SetlistInput): Promi
     await tx.orm.SetlistEntry.createAndCount(
       positioned(
         { gigId },
-        input.songs.map(({ songId }) => ({ songId })),
+        input.entries.map((entry) =>
+          entry.kind === "song" ? { songId: entry.songId } : { songId: null, text: entry.text },
+        ),
       ),
     );
     return true;

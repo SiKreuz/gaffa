@@ -84,7 +84,7 @@ describe("gig overview", () => {
     expect((await listGigs(db, settings, userId))[0]?.hasSetlist).toBe(false);
     const songId = await createSong(db, buildSongInput());
 
-    await updateSetlist(db, id, { songs: [{ songId }] });
+    await updateSetlist(db, id, { entries: [{ kind: "song", songId }] });
     const [gig] = await listGigs(db, settings, userId);
 
     assert(gig);

@@ -1,0 +1,109 @@
+[
+  {
+    "id": "recreateTable.setlist_entries",
+    "label": "Recreate table setlist_entries",
+    "summary": "Recreates table setlist_entries to apply schema changes: database/setlist_entries/column:song_id; database/setlist_entries/column:text",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "setlist_entries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"setlist_entries\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "setlist_entries"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"setlist_entries\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_setlist_entries\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_setlist_entries"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_setlist_entries\""
+        }
+      },
+      {
+        "description": "ensure table \"setlist_entries\" has exactly the columns the rebuild copies or leaves out (gig_id, id, position, song_id)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('setlist_entries')) = 4 AND (SELECT COUNT(*) FROM pragma_table_info('setlist_entries') WHERE name IN ('gig_id', 'id', 'position', 'song_id')) = 4"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_setlist_entries\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_setlist_entries\" (\n  \"gig_id\" TEXT NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"position\" INTEGER NOT NULL,\n  \"song_id\" TEXT,\n  \"text\" TEXT DEFAULT '' NOT NULL,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"gig_id\") REFERENCES \"gigs\" (\"id\") ON DELETE CASCADE,\n  FOREIGN KEY (\"song_id\") REFERENCES \"songs\" (\"id\") ON DELETE CASCADE\n)"
+      },
+      {
+        "description": "copy data from \"setlist_entries\" to \"_prisma_new_setlist_entries\"",
+        "sql": "INSERT INTO \"_prisma_new_setlist_entries\" (\"gig_id\", \"id\", \"position\", \"song_id\") SELECT \"gig_id\", \"id\", \"position\", \"song_id\" FROM \"setlist_entries\""
+      },
+      {
+        "description": "drop old table \"setlist_entries\"",
+        "sql": "DROP TABLE \"setlist_entries\""
+      },
+      {
+        "description": "rename \"_prisma_new_setlist_entries\" to \"setlist_entries\"",
+        "sql": "ALTER TABLE \"_prisma_new_setlist_entries\" RENAME TO \"setlist_entries\""
+      },
+      {
+        "description": "recreate index \"setlist_entries_gig_id_idx_f99649af\" on \"setlist_entries\"",
+        "sql": "CREATE INDEX \"setlist_entries_gig_id_idx_f99649af\" ON \"setlist_entries\" (\"gig_id\")"
+      },
+      {
+        "description": "recreate index \"setlist_entries_song_id_idx_2e2805d0\" on \"setlist_entries\"",
+        "sql": "CREATE INDEX \"setlist_entries_song_id_idx_2e2805d0\" ON \"setlist_entries\" (\"song_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"setlist_entries\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "setlist_entries"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"setlist_entries\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_setlist_entries\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_setlist_entries"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_setlist_entries\""
+        }
+      },
+      {
+        "description": "verify \"setlist_entries\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'setlist_entries') = 'CREATE TABLE \"setlist_entries\" (\n  \"gig_id\" TEXT NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"position\" INTEGER NOT NULL,\n  \"song_id\" TEXT,\n  \"text\" TEXT DEFAULT '''' NOT NULL,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"gig_id\") REFERENCES \"gigs\" (\"id\") ON DELETE CASCADE,\n  FOREIGN KEY (\"song_id\") REFERENCES \"songs\" (\"id\") ON DELETE CASCADE\n)'"
+      },
+      {
+        "description": "verify \"song_id\" nullability on \"setlist_entries\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('setlist_entries') WHERE name = 'song_id' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify \"text\" nullability on \"setlist_entries\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('setlist_entries') WHERE name = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  }
+]

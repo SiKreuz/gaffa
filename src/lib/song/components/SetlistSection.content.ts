@@ -17,5 +17,11 @@ export default {
     createSongs: t({ de: "Songs anlegen", en: "Add songs" }),
     addSong: songContent.content.addSong,
     song: t({ de: "Song", en: "Song" }),
+    transition: t({ de: "Übergang", en: "Transition" }),
+    addTransition: t({ de: "Übergang hinzufügen", en: "Add transition" }),
+    transitionPlaceholder: t({
+      de: "Übergang zum nächsten Song",
+      en: "Transition to the next song",
+    }),
   },
 } satisfies Dictionary;
