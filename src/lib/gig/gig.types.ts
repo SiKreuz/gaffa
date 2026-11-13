@@ -56,6 +56,14 @@ export const timetableEntrySchema = z.object({
 
 export type TimetableEntry = z.output<typeof timetableEntrySchema>;
 
+const gigRsvpSchema = z.object({
+  userId: z.string(),
+  answer: z.enum(rsvpAnswers),
+  answeredBy: z.string().nullable(),
+});
+
+export type GigRsvp = z.output<typeof gigRsvpSchema>;
+
 export const gigCalendarEventSchema = z.object({
   id: z.string(),
   title: z.string(),
@@ -66,6 +74,7 @@ export const gigCalendarEventSchema = z.object({
   timetable: z.array(
     timetableEntrySchema.pick({ kind: true, start: true, end: true, label: true }),
   ),
+  rsvps: z.array(gigRsvpSchema.pick({ userId: true, answer: true })),
 });
 
 export type GigCalendarEvent = z.output<typeof gigCalendarEventSchema>;
@@ -80,14 +89,6 @@ export const supportActSchema = z.object({
 });
 
 export type SupportAct = z.output<typeof supportActSchema>;
-
-const gigRsvpSchema = z.object({
-  userId: z.string(),
-  answer: z.enum(rsvpAnswers),
-  answeredBy: z.string().nullable(),
-});
-
-export type GigRsvp = z.output<typeof gigRsvpSchema>;
 
 export const gigDetailSchema = z.object({
   id: z.string(),

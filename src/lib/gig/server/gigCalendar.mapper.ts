@@ -14,6 +14,7 @@ export type CalendarGigRow = Pick<GigScalars, "id" | "title" | "date" | "status"
     Scalars<Models.TimetableEntry>,
     "position" | "kind" | "start" | "end" | "label"
   >[];
+  rsvps: Pick<Scalars<Models.GigRsvp>, "userId" | "answer">[];
 };
 
 function toCalendarTour(row: CalendarGigRow) {
@@ -39,5 +40,6 @@ export function toGigCalendarEvent(row: CalendarGigRow): GigCalendarEvent {
       end: entry.end,
       label: entry.label,
     })),
+    rsvps: row.rsvps.map((rsvp) => ({ userId: rsvp.userId, answer: rsvp.answer })),
   });
 }

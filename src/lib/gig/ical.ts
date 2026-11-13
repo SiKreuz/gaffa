@@ -2,15 +2,22 @@ import { getIntlayer } from "intlayer";
 
 import type { GigStatus } from "#lib/enums.js";
 import type { Locale } from "#lib/i18n/locale.js";
+import type { Member } from "#lib/user/user.types.js";
 
 import { gigLabel } from "./calendar";
 import type { GigCalendarEvent, TimetableEntry } from "./gig.types";
+import { rosterGroups, rosterIcon } from "./rsvp";
 
 type Entry = Pick<TimetableEntry, "kind" | "start" | "end" | "label">;
 
 export type EventTimes = { start: string; end: string; nextDay: boolean };
 
-export type ICalendarOptions = { now: Date; gigUrl: (id: string) => string; locale: Locale };
+export type ICalendarOptions = {
+  now: Date;
+  gigUrl: (id: string) => string;
+  locale: Locale;
+  members: readonly Member[];
+};
 
 const textsOf = (locale: Locale) => getIntlayer("ical", locale);
 
@@ -151,16 +158,31 @@ function entryLine(entry: Entry, texts: Texts): string {
   return [time, entryText(entry, texts)].filter((part) => part !== "").join(" ");
 }
 
-function description(gig: GigCalendarEvent, texts: Texts): string {
+function rosterLines(gig: GigCalendarEvent, members: readonly Member[], texts: Texts): string[] {
+  const groups = rosterGroups(members, gig.rsvps).map(
+    ({ answer, names }) => `${rosterIcon[answer ?? "open"]} ${names.join(", ")}`,
+  );
+  return groups.length > 0 ? [texts.whoIsIn, ...groups] : [];
+}
+
+function description(gig: GigCalendarEvent, members: readonly Member[], texts: Texts): string {
   const head = [
     texts.status({ status: texts.gigStatus[gig.status] }),
     ...(gig.tour ? [texts.tour(gig.tour)] : []),
   ];
-  const timetable = gig.timetable.map((entry) => entryLine(entry, texts));
-  return [...head, ...(timetable.length > 0 ? ["", ...timetable] : [])].join("\n");
+  const blocks = [
+    gig.timetable.map((entry) => entryLine(entry, texts)),
+    rosterLines(gig, members, texts),
+  ];
+  return [...head, ...blocks.flatMap((block) => (block.length > 0 ? ["", ...block] : []))].join(
+    "\n",
+  );
 }
 
-function eventLines(gig: GigCalendarEvent, { now, gigUrl, locale }: ICalendarOptions): string[] {
+function eventLines(
+  gig: GigCalendarEvent,
+  { now, gigUrl, locale, members }: ICalendarOptions,
+): string[] {
   const texts = textsOf(locale);
   const location = gig.venue
     ? [gig.venue.name, gig.venue.address, gig.venue.city].filter((part) => part !== "").join(", ")
@@ -174,7 +196,7 @@ function eventLines(gig: GigCalendarEvent, { now, gigUrl, locale }: ICalendarOpt
     ...(location === "" ? [] : [`LOCATION:${escapeText(location)}`]),
     `URL:${gigUrl(gig.id)}`,
     `STATUS:${icalStatus[gig.status]}`,
-    `DESCRIPTION:${escapeText(description(gig, texts))}`,
+    `DESCRIPTION:${escapeText(description(gig, members, texts))}`,
     "END:VEVENT",
   ];
 }

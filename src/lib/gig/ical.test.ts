@@ -12,6 +12,7 @@ const options = {
   now,
   gigUrl: (id: string) => `https://gigs.example.org/gigs/${id}`,
   locale: "de",
+  members: [],
 } as const;
 
 const de = getIntlayer("ical", "de");

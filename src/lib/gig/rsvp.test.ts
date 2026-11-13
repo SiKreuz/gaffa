@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 
 import { buildMember } from "#lib/testing/fixtures.js";
 
-import { rsvpMarker, rsvpRoster, withAnswer, yesCount } from "./rsvp";
+import { rosterGroups, rsvpMarker, rsvpRoster, withAnswer, yesCount } from "./rsvp";
 
 describe("rsvpRoster", () => {
   test("lists every member with their answer, null when open", () => {
@@ -32,6 +32,39 @@ describe("rsvpRoster", () => {
     );
 
     expect(roster).toStrictEqual([{ ...member, answer: null, answeredBy: null }]);
+  });
+});
+
+describe("rosterGroups", () => {
+  test("groups member names by answer in the order yes, no, open", () => {
+    const [yes, alsoYes, no, open] = [buildMember(), buildMember(), buildMember(), buildMember()];
+    const rsvps = [
+      { userId: no.id, answer: "no" as const },
+      { userId: yes.id, answer: "yes" as const },
+      { userId: alsoYes.id, answer: "yes" as const },
+    ];
+
+    const groups = rosterGroups([yes, alsoYes, no, open], rsvps);
+
+    expect(groups).toStrictEqual([
+      { answer: "yes", names: [yes.name, alsoYes.name] },
+      { answer: "no", names: [no.name] },
+      { answer: null, names: [open.name] },
+    ]);
+  });
+
+  test("leaves out empty groups", () => {
+    const member = buildMember();
+
+    const groups = rosterGroups([member], [{ userId: member.id, answer: "no" }]);
+
+    expect(groups).toStrictEqual([{ answer: "no", names: [member.name] }]);
+  });
+
+  test("returns no groups without members", () => {
+    const groups = rosterGroups([], [{ userId: faker.string.uuid(), answer: "yes" }]);
+
+    expect(groups).toStrictEqual([]);
   });
 });
 

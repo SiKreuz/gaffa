@@ -6,7 +6,7 @@ import { toLocale } from "#lib/i18n/locale.js";
 import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
 import { notFound } from "#lib/server/forms.js";
-import { findCalendarUser } from "#lib/user/server/user.service.js";
+import { findCalendarUser, listMembers } from "#lib/user/server/user.service.js";
 
 import type { RequestHandler } from "./$types";
 
@@ -17,9 +17,11 @@ export const GET: RequestHandler = async ({ params, url }) => {
     notFound("calendar");
   }
   const here = new URL(url.pathname, config.origin);
-  const feed = toICalendar(await listCalendarGigs(db, user.id), {
+  const [gigs, members] = await Promise.all([listCalendarGigs(db, user.id), listMembers(db)]);
+  const feed = toICalendar(gigs, {
     now: new Date(),
     locale: toLocale(user.locale),
+    members,
     gigUrl: (id) => new URL(resolve("/gigs/[id]", { id }), here).href,
   });
   return new Response(feed, {

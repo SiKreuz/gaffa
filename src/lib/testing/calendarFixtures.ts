@@ -18,5 +18,6 @@ export const buildGigCalendarEvent = (
       city: faker.location.city(),
     },
     timetable: [],
+    rsvps: [],
     ...overrides,
   });

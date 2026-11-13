@@ -15,6 +15,7 @@ export default {
         en: "Tour: {{name}} ({{position}}/{{count}})",
       }),
     ),
+    whoIsIn: t({ de: "Dabei?", en: "Who's in?" }),
     gigStatus: enumsContent.content.gigStatus,
     timetableKind: enumsContent.content.timetableKind,
   },

@@ -5,7 +5,7 @@ import { daysUntil, formatter, timeNow, todayIso } from "#lib/format.js";
 import { gigLabel } from "#lib/gig/calendar.js";
 import { timesOf } from "#lib/gig/daysheet.js";
 import type { GigDetail, TimetableEntry } from "#lib/gig/gig.types.js";
-import { rsvpRoster } from "#lib/gig/rsvp.js";
+import { rosterGroups, rosterIcon } from "#lib/gig/rsvp.js";
 import type { Locale } from "#lib/i18n/locale.js";
 import type { Member } from "#lib/user/user.types.js";
 
@@ -178,19 +178,8 @@ function cateringField(gig: GigDetail, texts: Texts): DiscordField | null {
 }
 
 function rsvpField(gig: GigDetail, members: readonly Member[], texts: Texts): DiscordField | null {
-  const roster = rsvpRoster(members, gig.rsvps);
-  const groups = [
-    ["✅", "yes"],
-    ["❌", "no"],
-    ["❔", null],
-  ] as const;
-  const value = groups
-    .map(([icon, answer]) => ({
-      icon,
-      names: roster.filter((entry) => entry.answer === answer).map((entry) => entry.name),
-    }))
-    .filter(({ names }) => names.length > 0)
-    .map(({ icon, names }) => `${icon} ${names.join(", ")}`)
+  const value = rosterGroups(members, gig.rsvps)
+    .map(({ answer, names }) => `${rosterIcon[answer ?? "open"]} ${names.join(", ")}`)
     .join("   ");
   return value === "" ? null : field(texts.whoIsIn, value, false);
 }

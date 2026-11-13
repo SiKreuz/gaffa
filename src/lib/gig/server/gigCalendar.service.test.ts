@@ -36,7 +36,23 @@ describe("calendar gigs", () => {
         { kind: "getin", start: "16:00", end: "", label: "" },
         { kind: "show", start: "21:30", end: "23:00", label: "" },
       ],
+      rsvps: [{ userId: user.id, answer: "yes" }],
     });
+  });
+
+  test("carries every member's answer to the gig", async ({ db, insertGig, insertUser }) => {
+    const [user, declined, open] = [await insertUser(), await insertUser(), await insertUser()];
+    const gig = await insertGig();
+    await answerGig(db, { gigId: gig.id, userId: user.id, answer: "yes" });
+    await answerGig(db, { gigId: gig.id, userId: declined.id, answer: "no" });
+
+    const [event] = await listCalendarGigs(db, user.id);
+
+    assert(event);
+    expect(event.rsvps).toHaveLength(2);
+    expect(event.rsvps).toContainEqual({ userId: user.id, answer: "yes" });
+    expect(event.rsvps).toContainEqual({ userId: declined.id, answer: "no" });
+    expect(event.rsvps.map((rsvp) => rsvp.userId)).not.toContain(open.id);
   });
 
   test("numbers a tour stop by date within its whole tour", async ({
