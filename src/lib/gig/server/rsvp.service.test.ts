@@ -5,6 +5,7 @@ import { test } from "#lib/server/testing.js";
 import { deleteUser } from "#lib/user/server/user.service.js";
 
 import { getGig } from "./gig.service";
+import { changeStatus } from "./gigStatus.service";
 import { answerGig, clearAnswer } from "./rsvp.service";
 
 describe("rsvp service", () => {
@@ -12,10 +13,10 @@ describe("rsvp service", () => {
     const { id } = await insertGig();
     const user = await insertUser();
 
-    const found = await answerGig(db, { gigId: id, userId: user.id, answer: "yes" });
+    const result = await answerGig(db, { gigId: id, userId: user.id, answer: "yes" });
     const gig = await getGig(db, id);
 
-    expect(found).toBe(true);
+    expect(result).toBe("answered");
     expect(gig?.rsvps).toStrictEqual([{ userId: user.id, answer: "yes", answeredBy: null }]);
   });
 
@@ -42,17 +43,31 @@ describe("rsvp service", () => {
     expect(gig?.rsvps).toStrictEqual([]);
   });
 
-  test("returns false for an unknown gig", async ({ db, insertUser }) => {
+  test("reports an unknown gig", async ({ db, insertUser }) => {
     const user = await insertUser();
 
-    const found = await answerGig(db, {
+    const result = await answerGig(db, {
       gigId: faker.string.uuid(),
       userId: user.id,
       answer: "yes",
     });
 
-    expect(found).toBe(false);
+    expect(result).toBe("notFound");
   });
+
+  test.for(["declined", "cancelled"] as const)(
+    "refuses answers on a %s gig",
+    async (status, { db, insertGig, insertUser }) => {
+      const { id } = await insertGig({ status });
+      const user = await insertUser();
+
+      const result = await answerGig(db, { gigId: id, userId: user.id, answer: "yes" });
+      const gig = await getGig(db, id);
+
+      expect(result).toBe("closed");
+      expect(gig?.rsvps).toStrictEqual([]);
+    },
+  );
 
   test("names the admin who answered for a member", async ({ db, insertGig, insertUser }) => {
     const { id } = await insertGig();
@@ -95,12 +110,12 @@ describe("rsvp service", () => {
     expect(gig?.rsvps).toStrictEqual([{ userId: admin.id, answer: "yes", answeredBy: null }]);
   });
 
-  test("returns false for an unknown member", async ({ db, insertGig }) => {
+  test("reports an unknown member", async ({ db, insertGig }) => {
     const { id } = await insertGig();
 
-    const found = await answerGig(db, { gigId: id, userId: faker.string.uuid(), answer: "yes" });
+    const result = await answerGig(db, { gigId: id, userId: faker.string.uuid(), answer: "yes" });
 
-    expect(found).toBe(false);
+    expect(result).toBe("notFound");
   });
 
   test("resets a member's answer to open", async ({ db, insertGig, insertUser }) => {
@@ -112,6 +127,20 @@ describe("rsvp service", () => {
     const gig = await getGig(db, id);
 
     expect(gig?.rsvps).toStrictEqual([]);
+  });
+
+  test("keeps the answers of a closed gig", async ({ db, insertGig, insertUser }) => {
+    const { id } = await insertGig();
+    const user = await insertUser();
+    await answerGig(db, { gigId: id, userId: user.id, answer: "yes" });
+    const today = "2026-11-14";
+    await changeStatus(db, { id, to: "declined", userId: user.id, reason: "", today });
+
+    const result = await clearAnswer(db, { gigId: id, userId: user.id });
+    const gig = await getGig(db, id);
+
+    expect(result).toBe("closed");
+    expect(gig?.rsvps).toHaveLength(1);
   });
 
   test("resetting an open answer does nothing", async ({ db, insertGig, insertUser }) => {

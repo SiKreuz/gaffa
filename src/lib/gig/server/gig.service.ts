@@ -92,6 +92,7 @@ export function withDetail(db: Reader) {
     .include("backline")
     .include("presaleLinks")
     .include("soundEngineer", (engineer) => engineer.select("id", "name", "phone", "email"))
+    .include("closedBy", (user) => user.select("name"))
     .include("rsvps", (rsvp) =>
       rsvp
         .select("userId", "answer")

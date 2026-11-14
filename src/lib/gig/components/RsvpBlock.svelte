@@ -3,9 +3,11 @@
   import { page } from "$app/state";
   import Badge from "@gigorga/ui/Badge.svelte";
   import Button from "@gigorga/ui/Button.svelte";
+  import Message from "@gigorga/ui/Message.svelte";
   import SegmentedControl from "@gigorga/ui/SegmentedControl.svelte";
   import SegmentedItem from "@gigorga/ui/SegmentedItem.svelte";
   import { Check, Pencil, X } from "@lucide/svelte";
+  import type { Snippet } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import type { RsvpAnswer } from "#lib/enums.js";
@@ -22,10 +24,14 @@
     members,
     rsvps,
     userId,
+    footer,
+    error,
   }: {
     members: Member[];
     rsvps: GigRsvp[];
     userId: string;
+    footer?: Snippet;
+    error?: string;
   } = $props();
 
   const content = useIntlayer("RsvpBlock");
@@ -80,8 +86,11 @@
           if (answer === "yes" || answer === "no") {
             answers = withAnswer(answers, { userId, answer });
           }
-          return async ({ update }) => {
+          return async ({ result, update }) => {
             await update({ reset: false });
+            if (result.type === "failure") {
+              answers = rsvps;
+            }
           };
         }}
       >
@@ -123,8 +132,11 @@
                 const answeredBy = member.id === userId ? null : (page.data.user?.name ?? null);
                 answers = withAnswer(answers, { userId: member.id, answer, answeredBy });
               }
-              return async ({ update }) => {
+              return async ({ result, update }) => {
                 await update({ reset: false });
+                if (result.type === "failure") {
+                  answers = rsvps;
+                }
               };
             }}
           >
@@ -180,4 +192,8 @@
       </Button>
     {/if}
   {/if}
+  {#if error}
+    <Message tone="danger">{error}</Message>
+  {/if}
+  {@render footer?.()}
 </section>

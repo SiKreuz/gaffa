@@ -3,6 +3,7 @@ import { toggleChecklistItemAction } from "#lib/checklist/server/toggleAction.js
 import { announceAction } from "#lib/discord/server/announceAction.js";
 import { linkContactAction, unlinkContactAction } from "#lib/gig/server/gigContactActions.js";
 import { memberRsvpAction, rsvpAction } from "#lib/gig/server/rsvpAction.js";
+import { reopenAction, statusAction } from "#lib/gig/server/statusActions.js";
 import { getDb } from "#lib/server/context.js";
 import { notFound } from "#lib/server/forms.js";
 
@@ -21,4 +22,8 @@ export const gigActions = {
   linkContact: linkContactAction,
   unlinkContact: unlinkContactAction,
   announce: announceAction,
+  confirm: statusAction("confirmed"),
+  decline: statusAction("declined"),
+  cancel: statusAction("cancelled"),
+  reopen: reopenAction,
 } satisfies Actions;

@@ -79,7 +79,7 @@ describe("calendar gigs", () => {
   test("holds only the gigs the user said yes to", async ({ db, insertGig, insertUser }) => {
     const user = await insertUser();
     const other = await insertUser();
-    const yes = await insertGig({ status: "cancelled" });
+    const yes = await insertGig();
     const no = await insertGig();
     const othersYes = await insertGig();
     await insertGig();

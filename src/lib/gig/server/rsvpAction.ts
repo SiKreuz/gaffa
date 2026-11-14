@@ -7,10 +7,21 @@ import { getDb } from "#lib/server/context.js";
 import { message, notFound, postedId, signedInUser } from "#lib/server/forms.js";
 
 import { answerGig, clearAnswer } from "./rsvp.service";
+import type { AnswerResult } from "./rsvp.service";
 
 type GigEvent = RequestEvent<{ id: string }>;
 
 const answered = { section: "rsvp", success: true as const };
+
+function answerOutcome(result: AnswerResult, subject: "gig" | "gigOrMember") {
+  if (result === "notFound") {
+    notFound(subject);
+  }
+  if (result === "closed") {
+    return fail(400, failure(message("gigClosed"), "rsvp"));
+  }
+  return answered;
+}
 
 export async function rsvpAction(event: GigEvent) {
   const user = signedInUser(event.locals);
@@ -19,10 +30,7 @@ export async function rsvpAction(event: GigEvent) {
     return fail(400, failure(message("invalidAnswer"), "rsvp"));
   }
   const answer = { gigId: event.params.id, userId: user.id, ...result.data };
-  if (!(await answerGig(getDb(), answer))) {
-    notFound("gig");
-  }
-  return answered;
+  return answerOutcome(await answerGig(getDb(), answer), "gig");
 }
 
 export async function memberRsvpAction(event: GigEvent) {
@@ -35,11 +43,11 @@ export async function memberRsvpAction(event: GigEvent) {
   }
   const { answer } = result.data;
   if (answer === "open") {
-    await clearAnswer(getDb(), member);
-    return answered;
+    const cleared = await clearAnswer(getDb(), member);
+    return cleared === "closed" ? answerOutcome("closed", "gigOrMember") : answered;
   }
-  if (!(await answerGig(getDb(), { ...member, answer, answeredById: admin.id }))) {
-    notFound("gigOrMember");
-  }
-  return answered;
+  return answerOutcome(
+    await answerGig(getDb(), { ...member, answer, answeredById: admin.id }),
+    "gigOrMember",
+  );
 }

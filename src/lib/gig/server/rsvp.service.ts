@@ -3,15 +3,24 @@ import { transaction } from "#lib/server/db.js";
 import type { Db } from "#lib/server/db.js";
 import { hasMember } from "#lib/user/server/user.service.js";
 
-import { hasGig } from "./gig.service";
+import { isClosed } from "../status";
 
 type MemberOfGig = { gigId: string; userId: string };
 type Rsvp = RsvpInput & MemberOfGig & { answeredById?: string };
 
-export function answerGig(db: Db, { gigId, userId, answer, answeredById }: Rsvp): Promise<boolean> {
+export type AnswerResult = "answered" | "notFound" | "closed";
+
+export function answerGig(
+  db: Db,
+  { gigId, userId, answer, answeredById }: Rsvp,
+): Promise<AnswerResult> {
   return transaction(db, async (tx) => {
-    if (!((await hasGig(tx, gigId)) && (await hasMember(tx, userId)))) {
-      return false;
+    const gig = await tx.orm.Gig.where({ id: gigId }).select("status").first();
+    if (!(gig && (await hasMember(tx, userId)))) {
+      return "notFound";
+    }
+    if (isClosed(gig.status)) {
+      return "closed";
     }
     await tx.orm.GigRsvp.where({ gigId, userId }).delete();
     await tx.orm.GigRsvp.create({
@@ -21,10 +30,17 @@ export function answerGig(db: Db, { gigId, userId, answer, answeredById }: Rsvp)
       answeredAt: new Date(),
       answeredById: answeredById === userId ? null : (answeredById ?? null),
     });
-    return true;
+    return "answered";
   });
 }
 
-export async function clearAnswer(db: Db, { gigId, userId }: MemberOfGig): Promise<void> {
-  await transaction(db, (tx) => tx.orm.GigRsvp.where({ gigId, userId }).delete());
+export function clearAnswer(db: Db, { gigId, userId }: MemberOfGig): Promise<"cleared" | "closed"> {
+  return transaction(db, async (tx) => {
+    const gig = await tx.orm.Gig.where({ id: gigId }).select("status").first();
+    if (gig && isClosed(gig.status)) {
+      return "closed";
+    }
+    await tx.orm.GigRsvp.where({ gigId, userId }).delete();
+    return "cleared";
+  });
 }

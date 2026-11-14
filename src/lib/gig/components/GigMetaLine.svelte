@@ -7,6 +7,7 @@
 
   import type { GigBasics } from "../gig.types";
   import { displayStatus } from "../status";
+  import { statusLineId } from "./statusChange";
 
   let {
     basics,
@@ -20,7 +21,11 @@
   const format = useFormat();
 </script>
 
-<div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
+<div
+  id={statusLineId}
+  tabindex="-1"
+  class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted outline-none"
+>
   <StatusChip {status} />
   <span>· {$content.gigType[basics.type]}</span>
   <span>· {format.longDate(basics.date)} · {format.relativeDay(basics.date, today)}</span>

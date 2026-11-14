@@ -10,6 +10,7 @@ import {
   linkContactInputSchema,
   newGigInputSchema,
   gigView,
+  statusChangeInputSchema,
   statusFilter,
   timetableInputSchema,
 } from "./gig.schema";
@@ -193,5 +194,16 @@ describe("gigView", () => {
     const view = gigView(param);
 
     expect(view).toBe(expected);
+  });
+});
+
+describe("statusChangeInputSchema", () => {
+  test.for([
+    { posted: { reason: "  Urlaub  " }, reason: "Urlaub" },
+    { posted: { reason: "" }, reason: "" },
+  ])("reads the reason $posted.reason", ({ posted, reason }) => {
+    const result = parseForm(statusChangeInputSchema, formData(posted));
+
+    expect(result).toStrictEqual({ success: true, data: { reason } });
   });
 });

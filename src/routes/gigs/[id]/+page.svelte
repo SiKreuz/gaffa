@@ -83,6 +83,7 @@
       id={gig.id}
       basics={gig.basics}
       invoiceStatus={gig.deal.invoiceStatus}
+      closure={gig.closure}
       venue={gig.venue}
       tourLeg={gig.tourLeg}
       {today}
@@ -94,6 +95,8 @@
       announcedAt={gig.announcedAt}
       discordReminderDays={data.discordReminderDays}
       discordError={errorsFor("announce")._}
+      statusError={errorsFor("status")._}
+      rsvpError={errorsFor("rsvp")._}
     />
 
     {#if upNext}

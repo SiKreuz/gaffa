@@ -69,6 +69,14 @@ export default {
       invalidRequest: t({ de: "Ungültige Anfrage", en: "Invalid request" }),
       invalidAnswer: t({ de: "Ungültige Antwort", en: "Invalid answer" }),
       invalidChange: t({ de: "Ungültige Änderung", en: "Invalid change" }),
+      gigClosed: t({
+        de: "Der Gig ist abgelehnt oder abgesagt.",
+        en: "The gig is declined or cancelled.",
+      }),
+      statusNotAllowed: t({
+        de: "Dieser Statuswechsel ist nicht möglich.",
+        en: "This status change is not possible.",
+      }),
       notSignedIn: t({ de: "Nicht angemeldet", en: "Not signed in" }),
       forbidden: t({ de: "Keine Berechtigung", en: "Not allowed" }),
       checksItself: t({ de: "Hakt sich automatisch ab", en: "Ticks itself off automatically" }),

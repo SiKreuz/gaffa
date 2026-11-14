@@ -38,6 +38,8 @@ export const gigBasicsInputSchema = z.object({
 
 export type GigBasicsInput = z.output<typeof gigBasicsInputSchema>;
 
+export const statusChangeInputSchema = z.object({ reason: text(5000) });
+
 const timetableEntryInputSchema = z.object({
   kind: oneOf(timetableKinds),
   start: time,

@@ -91,6 +91,14 @@ export const supportActSchema = z.object({
 
 export type SupportAct = z.output<typeof supportActSchema>;
 
+const gigClosureSchema = z.object({
+  at: z.date(),
+  by: z.string().nullable(),
+  reason: z.string(),
+});
+
+export type GigClosure = z.output<typeof gigClosureSchema>;
+
 export const gigDetailSchema = z.object({
   id: z.string(),
   basics: gigBasicsSchema,
@@ -106,6 +114,7 @@ export const gigDetailSchema = z.object({
   accommodation: gigAccommodationSchema,
   rsvps: z.array(gigRsvpSchema),
   announcedAt: z.date().nullable(),
+  closure: gigClosureSchema.nullable(),
 });
 
 export type GigDetail = z.output<typeof gigDetailSchema>;

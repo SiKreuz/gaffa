@@ -1,11 +1,10 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
-  import Badge from "@gigorga/ui/Badge.svelte";
   import Breadcrumbs from "@gigorga/ui/Breadcrumbs.svelte";
-  import Button from "@gigorga/ui/Button.svelte";
   import Link from "@gigorga/ui/Link.svelte";
+  import Message from "@gigorga/ui/Message.svelte";
   import PageTitle from "@gigorga/ui/PageTitle.svelte";
-  import { Eye, Pencil, Printer, Route } from "@lucide/svelte";
+  import { Route } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import DiscordStatus from "#lib/discord/components/DiscordStatus.svelte";
@@ -14,18 +13,19 @@
   import { useLocale } from "#lib/i18n/context.js";
   import { intlLocale } from "#lib/i18n/locale.js";
   import type { TourLeg } from "#lib/tour/tour.types.js";
-  import { allowed } from "#lib/user/access.svelte.js";
   import type { Member } from "#lib/user/user.types.js";
   import type { Venue } from "#lib/venue/venue.types.js";
 
-  import type { GigBasics, GigRsvp } from "../gig.types";
+  import type { GigBasics, GigClosure, GigRsvp } from "../gig.types";
+  import GigActions from "./GigActions.svelte";
+  import GigDecision from "./GigDecision.svelte";
   import GigMetaLine from "./GigMetaLine.svelte";
-  import RsvpBlock from "./RsvpBlock.svelte";
 
   let {
     id,
     basics,
     invoiceStatus,
+    closure,
     venue,
     tourLeg,
     today,
@@ -37,10 +37,13 @@
     announcedAt = null,
     discordReminderDays = null,
     discordError,
+    statusError,
+    rsvpError,
   }: {
     id: string;
     basics: GigBasics;
     invoiceStatus: InvoiceStatus;
+    closure: GigClosure | null;
     venue: Venue | null;
     tourLeg: TourLeg | null;
     today: string;
@@ -52,6 +55,8 @@
     announcedAt?: Date | null;
     discordReminderDays?: number | null;
     discordError?: string;
+    statusError?: string;
+    rsvpError?: string;
   } = $props();
 
   const reminder = $derived(
@@ -112,28 +117,10 @@
         <DiscordStatus status={reminder} error={discordError} />
       {/if}
     </div>
-    <div class="order-first flex w-full items-center justify-end gap-2 sm:order-none sm:w-auto">
-      {#if !allowed("edit")}
-        <Badge tone="neutral"><Eye /> {$content.readOnly}</Badge>
-      {/if}
-      <Button
-        href={resolve("/gigs/[id]/daysheet", { id })}
-        variant="subtle"
-        size="md"
-        aria-label={$content.daysheet}
-      >
-        <Printer />
-        <span class="hidden sm:inline">{$content.daysheet}</span>
-      </Button>
-      {#if !editing && allowed("edit")}
-        <Button variant="subtle" size="md" aria-label={$content.editGig} onclick={onedit}>
-          <Pencil />
-          <span class="hidden sm:inline">{$content.editGig}</span>
-        </Button>
-      {/if}
-    </div>
+    <GigActions {id} {basics} {today} {editing} {onedit} />
   </div>
-  {#if userId}
-    <RsvpBlock {members} {rsvps} {userId} />
+  {#if statusError}
+    <Message tone="danger">{statusError}</Message>
   {/if}
+  <GigDecision status={basics.status} {closure} {members} {rsvps} {userId} {rsvpError} />
 </div>

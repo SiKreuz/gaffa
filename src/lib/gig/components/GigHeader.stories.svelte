@@ -14,9 +14,13 @@
   const venue = buildVenue();
   const tourLeg = buildTourLeg();
 
-  const de = getIntlayer("GigHeader", "de");
+  const de = getIntlayer("GigActions", "de");
   const discord = getIntlayer("DiscordStatus", "de");
-  const en = getIntlayer("GigHeader", "en");
+  const en = getIntlayer("GigActions", "en");
+  const close = getIntlayer("CloseGigButton", "de");
+  const decision = getIntlayer("DecisionFooter", "de");
+  const banner = getIntlayer("ClosedBanner", "de");
+  const rsvp = getIntlayer("RsvpBlock", "de");
 
   const { Story } = defineMeta({
     title: "Gig/GigHeader",
@@ -25,6 +29,7 @@
       id: "019a0000-0000-7000-8000-000000000000",
       basics,
       invoiceStatus: "open",
+      closure: null,
       venue,
       tourLeg: null,
       today: "2026-10-28",
@@ -43,6 +48,54 @@
     await expect(canvas.getByRole("heading", { level: 1, name: basics.title })).toBeVisible();
     await expect(canvas.getByText(`${venue.name}, ${venue.city}`)).toBeVisible();
     await expect(canvas.getByRole("link", { name: de.daysheet })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Confirmed"
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: close.cancel.trigger })).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: decision.confirm })).toBeNull();
+  }}
+/>
+
+<Story
+  name="Played"
+  args={{ today: "2026-11-22" }}
+  play={async ({ canvas }) => {
+    await expect(canvas.queryByRole("button", { name: close.cancel.trigger })).toBeNull();
+  }}
+/>
+
+<Story
+  name="Pending"
+  args={{ basics: { ...basics, status: "pending" } }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: decision.confirm })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: close.decline.trigger })).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: close.cancel.trigger })).toBeNull();
+  }}
+/>
+
+<Story
+  name="Declined"
+  args={{
+    basics: { ...basics, status: "declined" },
+    closure: { at: new Date("2026-10-20T10:00:00Z"), by: me.name, reason: "" },
+  }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: banner.reopen })).toBeVisible();
+    await expect(canvas.queryByRole("heading", { name: rsvp.heading })).toBeNull();
+  }}
+/>
+
+<Story
+  name="StatusFailed"
+  args={{ statusError: "Dieser Statuswechsel ist nicht möglich." }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("alert")).toHaveTextContent(
+      "Dieser Statuswechsel ist nicht möglich.",
+    );
   }}
 />
 
@@ -73,6 +126,7 @@
     await expect(canvas.getByText(de.readOnly)).toBeVisible();
     await expect(canvas.queryByRole("button", { name: de.editGig })).toBeNull();
     await expect(canvas.getByRole("button", { name: "Zusage" })).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: close.cancel.trigger })).toBeNull();
   }}
 />
 

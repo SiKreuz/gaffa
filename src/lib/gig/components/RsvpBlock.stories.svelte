@@ -4,6 +4,7 @@
   import { expect, within } from "storybook/test";
 
   import { buildMember } from "#lib/testing/fixtures.js";
+  import { setActionResult } from "#lib/testing/forms.js";
   import { asRole } from "#lib/testing/roles.js";
 
   import RsvpBlock from "./RsvpBlock.svelte";
@@ -65,6 +66,25 @@
       "true",
     );
     await expect(canvas.getByText("2 von 4 dabei")).toBeVisible();
+  }}
+/>
+
+<Story
+  name="AnswerRejected"
+  args={{ error: "Der Gig ist abgelehnt oder abgesagt." }}
+  beforeEach={() => {
+    setActionResult({ type: "failure", status: 400 });
+  }}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: de.rsvpAnswer.yes }));
+
+    await expect(canvas.getByRole("button", { name: de.rsvpAnswer.yes })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+    await expect(canvas.getByRole("alert")).toHaveTextContent(
+      "Der Gig ist abgelehnt oder abgesagt.",
+    );
   }}
 />
 
