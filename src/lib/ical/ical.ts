@@ -100,7 +100,7 @@ export function calendarFeed(events: readonly string[][]): string {
     "PRODID:-//GigOrga//DE",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
-    "X-WR-CALNAME:myband Gigs",
+    "X-WR-CALNAME:myband",
     "X-WR-TIMEZONE:Europe/Berlin",
     "REFRESH-INTERVAL;VALUE=DURATION:PT1H",
     "X-PUBLISHED-TTL:PT1H",

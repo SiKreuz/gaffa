@@ -3,12 +3,13 @@
   import Button from "@gigorga/ui/Button.svelte";
   import Card from "@gigorga/ui/Card.svelte";
   import IconButton from "@gigorga/ui/IconButton.svelte";
-  import { ChevronLeft, ChevronRight, Rss } from "@lucide/svelte";
+  import { ChevronLeft, ChevronRight, Drum, Rss } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import StatusDot from "#lib/components/StatusDot.svelte";
   import { weekdays } from "#lib/enums.js";
   import { useFormat } from "#lib/i18n/context.js";
+  import type { Rehearsal } from "#lib/rehearsal/rehearsal.types.js";
 
   import { dayTime, gigLabel, gigsByDate, initialDay, monthGrid, shiftMonth } from "../calendar";
   import type { GigSummary } from "../gig.types";
@@ -17,29 +18,64 @@
 
   let {
     gigs,
+    rehearsals = [],
     query,
     month,
     today,
-  }: { gigs: GigSummary[]; query: GigListQuery; month: string; today: string } = $props();
+  }: {
+    gigs: GigSummary[];
+    rehearsals?: Rehearsal[];
+    query: GigListQuery;
+    month: string;
+    today: string;
+  } = $props();
 
   const content = useIntlayer("GigCalendar");
   const format = useFormat();
 
   const weeks = $derived(monthGrid(month));
   const byDate = $derived(gigsByDate(gigs));
-  let selected = $derived(initialDay(month, today, [...byDate.keys()]));
+  const rehearsalsByDate = $derived(gigsByDate(rehearsals));
+  let selected = $derived(initialDay(month, today, [...byDate.keys(), ...rehearsalsByDate.keys()]));
   const selectedGigs = $derived(byDate.get(selected) ?? []);
+  const selectedRehearsals = $derived(rehearsalsByDate.get(selected) ?? []);
 
   function monthQuery(target: string | null) {
     return `${resolve("/")}${gigListSearch({ ...query, view: "calendar", month: target })}`;
   }
 
   function dayName(date: string) {
-    const count = byDate.get(date)?.length ?? 0;
-    const day = format.longDate(date);
-    return count === 0 ? day : `${day}, ${$content.gigCount({ count })}`;
+    const gigCount = byDate.get(date)?.length ?? 0;
+    const rehearsalCount = rehearsalsByDate.get(date)?.length ?? 0;
+    return [
+      format.longDate(date),
+      gigCount > 0 && $content.gigCount({ count: gigCount }),
+      rehearsalCount > 0 && $content.rehearsalCount({ count: rehearsalCount }),
+    ]
+      .filter(Boolean)
+      .join(", ");
   }
+
+  const rehearsalHref = (id: string) => `${resolve("/rehearsals")}#rehearsal-${id}`;
 </script>
+
+{#snippet rehearsalChip(rehearsal: Rehearsal)}
+  <a
+    href={rehearsalHref(rehearsal.id)}
+    class={[
+      "flex min-w-0 items-center gap-1.5 rounded border border-dashed px-1.5 py-1 text-xs hover:bg-surface-2",
+      rehearsal.cancelled ? "border-border text-muted" : "border-accent text-accent",
+    ]}
+  >
+    <Drum class="size-3 shrink-0" />
+    <span class="shrink-0 tabular-nums">{rehearsal.start}</span>
+    <span class="truncate font-medium">
+      {#if rehearsal.cancelled}<del>{$content.rehearsal}</del><span class="sr-only">
+          ({$content.cancelled})</span
+        >{:else}{$content.rehearsal}{/if}
+    </span>
+  </a>
+{/snippet}
 
 <Card as="section" aria-labelledby="calendar-month" padding="sm" class="flex flex-col gap-3">
   <div class="flex items-center gap-1">
@@ -121,6 +157,9 @@
                     </span>
                   </a>
                 {/each}
+                {#each rehearsalsByDate.get(day.date) ?? [] as rehearsal (rehearsal.id)}
+                  {@render rehearsalChip(rehearsal)}
+                {/each}
               </div>
             </td>
           {/each}
@@ -161,6 +200,9 @@
           {#each dayGigs.slice(0, 3) as gig (gig.id)}
             <StatusDot status={gig.status} />
           {/each}
+          {#if rehearsalsByDate.has(day.date)}
+            <span class="size-2 rounded-full border border-dashed border-accent"></span>
+          {/if}
         </span>
       </button>
     {/each}
@@ -196,9 +238,31 @@
           </span>
         </span>
       </a>
-    {:else}
-      <p class="px-2 py-2 text-sm text-muted">{$content.noGigs}</p>
     {/each}
+    {#each selectedRehearsals as rehearsal (rehearsal.id)}
+      <a
+        href={rehearsalHref(rehearsal.id)}
+        class={[
+          "flex items-center gap-3 rounded-lg border border-dashed px-2 py-2.5 hover:bg-surface-2",
+          rehearsal.cancelled ? "border-border text-muted" : "border-accent text-accent",
+        ]}
+      >
+        <Drum class="size-4 shrink-0" />
+        <span class="flex min-w-0 flex-col">
+          <span class="truncate font-medium">
+            {#if rehearsal.cancelled}<del>{$content.rehearsal}</del><span class="sr-only">
+                ({$content.cancelled})</span
+              >{:else}{$content.rehearsal}{/if}
+          </span>
+          <span class="truncate text-sm text-muted">
+            {[`${rehearsal.start}–${rehearsal.end}`, rehearsal.place].filter(Boolean).join(" · ")}
+          </span>
+        </span>
+      </a>
+    {/each}
+    {#if selectedGigs.length === 0 && selectedRehearsals.length === 0}
+      <p class="px-2 py-2 text-sm text-muted">{$content.noGigs}</p>
+    {/if}
   </section>
 
   <Button href={resolve("/calendar")} class="sm:hidden">

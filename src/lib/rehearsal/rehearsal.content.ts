@@ -10,6 +10,7 @@ export default {
     end: t({ de: "Ende", en: "End" }),
     place: t({ de: "Ort", en: "Place" }),
     note: commonContent.content.note,
+    rehearsal: t({ de: "Probe", en: "Rehearsal" }),
     rehearsalCount: t({
       de: plural({ one: "{{count}} Probe", other: "{{count}} Proben" }),
       en: plural({ one: "{{count}} rehearsal", other: "{{count}} rehearsals" }),

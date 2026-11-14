@@ -45,7 +45,7 @@ describe("toICalendar", () => {
     const lines = unfold(feed);
 
     expect(lines[0]).toBe("BEGIN:VCALENDAR");
-    expect(lines).toContain("X-WR-CALNAME:myband Gigs");
+    expect(lines).toContain("X-WR-CALNAME:myband");
     expect(lines).toContain("REFRESH-INTERVAL;VALUE=DURATION:PT1H");
     expect(lines).toContain("TZID:Europe/Berlin");
     expect(lines).not.toContain("BEGIN:VEVENT");

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { page } from "$app/state";
   import Button from "@gigorga/ui/Button.svelte";
   import Card from "@gigorga/ui/Card.svelte";
   import PageTitle from "@gigorga/ui/PageTitle.svelte";
@@ -18,10 +19,19 @@
   let { data, form } = $props();
 
   let adding = $state(false);
-  let pastCollapsed = $state(true);
 
   const userId = $derived(data.user?.id ?? "");
   const split = $derived(splitByDate(data.rehearsals, data.today));
+  const linked = $derived(
+    split.past.find((rehearsal) => page.url.hash === `#rehearsal-${rehearsal.id}`),
+  );
+  let pastCollapsed = $derived(linked === undefined);
+
+  function revealLinked(container: HTMLElement) {
+    if (linked && !pastCollapsed) {
+      container.querySelector(`#rehearsal-${linked.id}`)?.scrollIntoView();
+    }
+  }
   const open = $derived(openCount(data.rehearsals, userId, data.today));
   const errorsFor = (section: string) => sectionErrors(form, section);
 
@@ -97,7 +107,7 @@
           bind:collapsed={pastCollapsed}
         />
       </div>
-      <div id="past-rehearsals" hidden={pastCollapsed}>
+      <div id="past-rehearsals" hidden={pastCollapsed} {@attach revealLinked}>
         {@render list(split.past)}
       </div>
     </section>

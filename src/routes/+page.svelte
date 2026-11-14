@@ -97,7 +97,13 @@
   </div>
 
   {#if data.query.view === "calendar"}
-    <GigCalendar gigs={byStatus(data.gigs, filter)} query={data.query} month={data.month} {today} />
+    <GigCalendar
+      gigs={byStatus(data.gigs, filter)}
+      rehearsals={data.rehearsals}
+      query={data.query}
+      month={data.month}
+      {today}
+    />
   {/if}
 
   {#if data.gigs.length === 0}

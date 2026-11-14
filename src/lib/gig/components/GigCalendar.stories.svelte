@@ -6,6 +6,7 @@
   import { page } from "vitest/browser";
 
   import { buildGigSummary } from "#lib/testing/fixtures.js";
+  import { buildRehearsal } from "#lib/testing/rehearsalFixtures.js";
 
   import GigCalendar from "./GigCalendar.svelte";
 
@@ -30,6 +31,13 @@
     venue: null,
   });
   const gigs = [tourStop, cancelled, sameDay];
+  const rehearsal = buildRehearsal({ date: "2026-11-17", start: "19:00" });
+  const cancelledRehearsal = buildRehearsal({
+    date: "2026-11-24",
+    start: "18:00",
+    cancelled: true,
+  });
+  const rehearsals = [rehearsal, cancelledRehearsal];
 
   const de = getIntlayer("GigCalendar", "de");
   const en = getIntlayer("GigCalendar", "en");
@@ -39,6 +47,7 @@
     component: GigCalendar,
     args: {
       gigs,
+      rehearsals: [],
       query: { status: "confirmed", view: "calendar", month: "2026-11", past: false },
       month: "2026-11",
       today: "2026-10-28",
@@ -58,6 +67,50 @@
       canvas.getByRole("link", { name: (name) => name.includes(sameDay.title) }),
     ).toBeVisible();
     await expect(canvas.getByRole("deletion")).toHaveTextContent(cancelled.title);
+  }}
+/>
+
+<Story
+  name="WithRehearsals"
+  args={{ rehearsals }}
+  play={async ({ canvas }) => {
+    await page.viewport(1280, 900);
+    const link = canvas.getByRole("link", { name: `19:00 ${de.rehearsal}` });
+    await expect(link).toHaveAttribute("href", `/rehearsals#rehearsal-${rehearsal.id}`);
+    const struck = canvas.getAllByRole("deletion").map((element) => element.textContent);
+    await expect(struck).toContain(String(de.rehearsal));
+    await expect(
+      canvas.getByRole("link", { name: `18:00 ${de.rehearsal} (${de.cancelled})` }),
+    ).toBeVisible();
+  }}
+/>
+
+<Story
+  name="OnlyRehearsals"
+  args={{ gigs: [], rehearsals }}
+  play={async ({ canvas }) => {
+    await page.viewport(390, 844);
+    const list = canvas.getByRole("region", { name: "Dienstag, 17. November 2026" });
+    await expect(within(list).getByRole("link", { name: /Probe/u })).toBeVisible();
+    await page.viewport(1280, 900);
+  }}
+/>
+
+<Story
+  name="MobileRehearsal"
+  args={{ rehearsals }}
+  play={async ({ canvas, userEvent }) => {
+    await page.viewport(390, 844);
+    const day = canvas.getByRole("button", {
+      name: `Dienstag, 17. November 2026, ${de.rehearsalCount({ count: 1 })}`,
+    });
+    await userEvent.click(day);
+    const list = canvas.getByRole("region", { name: "Dienstag, 17. November 2026" });
+    await expect(within(list).getByRole("link", { name: /Probe/u })).toHaveAttribute(
+      "href",
+      `/rehearsals#rehearsal-${rehearsal.id}`,
+    );
+    await page.viewport(1280, 900);
   }}
 />
 
@@ -91,7 +144,7 @@
 
 <Story
   name="Empty"
-  args={{ gigs: [], month: "2026-10" }}
+  args={{ gigs: [], rehearsals: [], month: "2026-10" }}
   play={async ({ canvas }) => {
     await page.viewport(1280, 900);
     await expect(canvas.getByRole("heading", { name: "Oktober 2026" })).toBeVisible();

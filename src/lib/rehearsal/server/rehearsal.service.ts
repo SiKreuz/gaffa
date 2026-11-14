@@ -1,3 +1,4 @@
+import { answerOf } from "#lib/rsvp/roster.js";
 import { newId, transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
 
@@ -63,4 +64,9 @@ export async function listRehearsals(db: Reader): Promise<Rehearsal[]> {
     rsvp.select("userId", "answer").include("user", (user) => user.select("id")),
   ).all();
   return rows.map((row) => toRehearsal(row)).toSorted(byStartTime);
+}
+
+export async function listCalendarRehearsals(db: Reader, userId: string): Promise<Rehearsal[]> {
+  const rehearsals = await listRehearsals(db);
+  return rehearsals.filter((rehearsal) => answerOf(rehearsal.rsvps, userId) === "yes");
 }
