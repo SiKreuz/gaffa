@@ -110,6 +110,12 @@ export function daysUntil(isoDate: string, today: string): number {
   return Math.round((parse(isoDate).getTime() - parse(today).getTime()) / 86_400_000);
 }
 
+export function addDays(isoDate: string, days: number): string {
+  const moved = parse(isoDate);
+  moved.setUTCDate(moved.getUTCDate() + days);
+  return moved.toISOString().slice(0, 10);
+}
+
 export function todayIso(now = new Date()): string {
   return now.toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
 }

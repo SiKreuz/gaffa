@@ -51,6 +51,7 @@ function toBasics(row: GigRow) {
     notes: row.notes,
     venueId: row.venueId,
     tourId: row.tourId,
+    answerBy: row.answerBy,
   };
 }
 

@@ -81,6 +81,39 @@ describe("gigBasicsInputSchema", () => {
       errors: { title: "nameRequired", date: "dateRequired" },
     });
   });
+
+  test("maps an empty answer-by date to null", () => {
+    const result = parseForm(gigBasicsInputSchema, formData({ ...basics, answerBy: "" }));
+
+    expect(result).toMatchObject({ success: true, data: { answerBy: null } });
+  });
+
+  test.for([
+    ["2027-06-12", "2027-05-17"],
+    ["2027-06-12", "2027-06-12"],
+  ] as const)("accepts for a gig on %s an answer by %s", ([gigDate, answerBy]) => {
+    const result = parseForm(
+      gigBasicsInputSchema,
+      formData({ ...basics, date: gigDate, answerBy }),
+    );
+
+    expect(result).toMatchObject({ success: true, data: { answerBy } });
+  });
+
+  test("rejects an answer-by date after the gig", () => {
+    const result = parseForm(
+      gigBasicsInputSchema,
+      formData({ ...basics, date: "2027-06-12", answerBy: "2027-06-13" }),
+    );
+
+    expect(result).toMatchObject({ success: false, errors: { answerBy: "answerByAfterGig" } });
+  });
+
+  test("rejects an answer-by date that is no date", () => {
+    const result = parseForm(gigBasicsInputSchema, formData({ ...basics, answerBy: "morgen" }));
+
+    expect(result).toMatchObject({ success: false, errors: { answerBy: "dateRequired" } });
+  });
 });
 
 describe("linkContactInputSchema", () => {

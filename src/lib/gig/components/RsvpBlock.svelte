@@ -11,6 +11,7 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import type { RsvpAnswer } from "#lib/enums.js";
+  import { useFormat } from "#lib/i18n/context.js";
   import { answerOf, rsvpRoster } from "#lib/rsvp/roster.js";
   import { memberAnswers } from "#lib/rsvp/rsvp.schema.js";
   import type { MemberAnswer } from "#lib/rsvp/rsvp.schema.js";
@@ -26,15 +27,18 @@
     userId,
     footer,
     error,
+    answerBy = null,
   }: {
     members: Member[];
     rsvps: GigRsvp[];
     userId: string;
     footer?: Snippet<[GigRsvp[]]>;
     error?: string;
+    answerBy?: string | null;
   } = $props();
 
   const content = useIntlayer("RsvpBlock");
+  const format = useFormat();
 
   let answers = $derived(rsvps);
   let editing = $state(false);
@@ -72,6 +76,9 @@
       <h2 id="rsvp" class="font-semibold">{$content.heading}</h2>
       <p class="text-sm text-muted">
         {$content.inCount({ yes: yesCount(answers), total: members.length })}
+        {#if answerBy}
+          · {$content.answerBy({ date: format.date(answerBy) })}
+        {/if}
       </p>
     </div>
     {#if editing}

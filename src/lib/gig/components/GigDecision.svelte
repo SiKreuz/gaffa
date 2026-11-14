@@ -15,6 +15,7 @@
     rsvps,
     userId,
     rsvpError,
+    answerBy = null,
   }: {
     status: GigStatus;
     closure: GigClosure | null;
@@ -22,6 +23,7 @@
     rsvps: GigRsvp[];
     userId: string | undefined;
     rsvpError?: string;
+    answerBy?: string | null;
   } = $props();
 </script>
 
@@ -37,6 +39,7 @@
     {rsvps}
     {userId}
     error={rsvpError}
+    answerBy={status === "pending" ? answerBy : null}
     footer={status === "pending" && allowed("edit") ? decision : undefined}
   />
 {/if}

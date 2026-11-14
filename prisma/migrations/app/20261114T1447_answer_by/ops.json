@@ -1,0 +1,106 @@
+[
+  {
+    "id": "column.gigs.answer_by",
+    "label": "Add column answer_by on gigs",
+    "summary": "Adds column answer_by on gigs",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "answer_by",
+        "table": "gigs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"answer_by\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "answer_by"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"answer_by\" on \"gigs\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"answer_by\"",
+        "sql": "ALTER TABLE \"gigs\" ADD COLUMN \"answer_by\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"answer_by\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "answer_by"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"answer_by\" on \"gigs\""
+        }
+      },
+      {
+        "description": "verify column \"answer_by\" on \"gigs\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('gigs') WHERE name = 'answer_by' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.settings.answer_days",
+    "label": "Add column answer_days on settings",
+    "summary": "Adds column answer_days on settings",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "answer_days",
+        "table": "settings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"answer_days\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "settings",
+          "answer_days"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"answer_days\" on \"settings\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"answer_days\"",
+        "sql": "ALTER TABLE \"settings\" ADD COLUMN \"answer_days\" INTEGER"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"answer_days\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "settings",
+          "answer_days"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"answer_days\" on \"settings\""
+        }
+      },
+      {
+        "description": "verify column \"answer_days\" on \"settings\" has type INTEGER and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('settings') WHERE name = 'answer_days' AND LOWER(type) = 'integer' AND \"notnull\" = 0"
+      }
+    ]
+  }
+]

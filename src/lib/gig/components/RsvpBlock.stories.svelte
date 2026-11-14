@@ -3,6 +3,7 @@
   import { getIntlayer } from "intlayer";
   import { expect, within } from "storybook/test";
 
+  import { formatter } from "#lib/format.js";
   import { buildMember } from "#lib/testing/fixtures.js";
   import { setActionResult } from "#lib/testing/forms.js";
   import { asRole } from "#lib/testing/roles.js";
@@ -43,6 +44,25 @@
       "false",
     );
     await expect(canvas.getByText("1 von 4 dabei")).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Answer by"
+  args={{ answerBy: "2027-05-17" }}
+  play={async ({ canvas }) => {
+    await expect(
+      canvas.getByText(de.answerBy({ date: formatter("de").date("2027-05-17") }), {
+        exact: false,
+      }),
+    ).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Without answer-by date"
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText("1 von 4 dabei")).toHaveTextContent(/^1 von 4 dabei$/u);
   }}
 />
 
@@ -180,10 +200,16 @@
 <Story
   name="English"
   globals={{ locale: "en" }}
+  args={{ answerBy: "2027-05-17" }}
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: en.heading })).toBeVisible();
     await expect(canvas.getByRole("button", { name: en.rsvpAnswer.yes })).toBeVisible();
-    await expect(canvas.getByText("1 of 4 in")).toBeVisible();
+    await expect(canvas.getByText("1 of 4 in", { exact: false })).toBeVisible();
+    await expect(
+      canvas.getByText(en.answerBy({ date: formatter("en").date("2027-05-17") }), {
+        exact: false,
+      }),
+    ).toBeVisible();
     const roster = within(canvas.getByRole("list", { name: en.answers }));
     await expect(roster.getByText(open.name).closest("li")).toHaveTextContent(en.open);
   }}

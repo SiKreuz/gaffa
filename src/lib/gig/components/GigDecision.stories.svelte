@@ -3,6 +3,7 @@
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
+  import { formatter } from "#lib/format.js";
   import { buildMember } from "#lib/testing/fixtures.js";
   import { asRole } from "#lib/testing/roles.js";
 
@@ -15,6 +16,7 @@
   const rsvp = getIntlayer("RsvpBlock", "de");
   const en = getIntlayer("DecisionFooter", "en");
   const close = getIntlayer("CloseGigButton", "de");
+  const answerByText = rsvp.answerBy({ date: formatter("de").date("2027-05-17") });
 
   const { Story } = defineMeta({
     title: "Gig/GigDecision",
@@ -43,11 +45,20 @@
 />
 
 <Story
+  name="PendingWithAnswerBy"
+  args={{ answerBy: "2027-05-17" }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(answerByText, { exact: false })).toBeVisible();
+  }}
+/>
+
+<Story
   name="Confirmed"
-  args={{ status: "confirmed" }}
+  args={{ status: "confirmed", answerBy: "2027-05-17" }}
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: rsvp.heading })).toBeVisible();
     await expect(canvas.queryByRole("button", { name: decision.confirm })).toBeNull();
+    await expect(canvas.queryByText(answerByText, { exact: false })).toBeNull();
   }}
 />
 

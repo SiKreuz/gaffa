@@ -6,6 +6,7 @@ export const settingsSchema = z.object({
   homeAddress: z.string(),
   petrolPrice: z.number(),
   dieselPrice: z.number(),
+  answerDays: z.number().int().nullable(),
   discordLocale: localeSchema,
   discordReminderDays: z.number().int(),
   discordRequestPing: z.boolean(),

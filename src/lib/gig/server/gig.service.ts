@@ -11,7 +11,7 @@ import { linkVenueContacts } from "./gigContact.service";
 import { toGigDetail } from "./gigDetail.mapper";
 import { changeTour } from "./gigTour.service";
 
-export type NewGig = Pick<GigBasicsInput, "title" | "date" | "venueId">;
+export type NewGig = Pick<GigBasicsInput, "title" | "date" | "venueId" | "answerBy">;
 
 async function replaceTimetable(tx: Tx, gigId: string, entries: TimetableEntryInput[]) {
   await tx.orm.TimetableEntry.where({ gigId }).deleteAll();
@@ -34,10 +34,17 @@ export async function hasGig(tx: Tx, id: string): Promise<boolean> {
   return (await tx.orm.Gig.where({ id }).select("id").first()) !== null;
 }
 
+function keptAnswerBy(input: GigBasicsInput, stored: string | null) {
+  if (input.answerBy !== undefined || stored === null || stored <= input.date) {
+    return {};
+  }
+  return { answerBy: input.date };
+}
+
 export function updateBasics(db: Db, id: string, input: GigBasicsInput): Promise<boolean> {
   return transaction(db, async (tx) => {
     const before = await tx.orm.Gig.where({ id })
-      .select("tourId", "ownTravel", "venueId", "date")
+      .select("tourId", "ownTravel", "venueId", "date", "answerBy")
       .first();
     if (!before) {
       return false;
@@ -46,7 +53,12 @@ export function updateBasics(db: Db, id: string, input: GigBasicsInput): Promise
       await changeTour(tx, id, before, input.tourId);
     }
     const moved = before.date !== input.date;
-    await tx.orm.Gig.where({ id }).update(moved ? { ...input, announcedAt: null } : input);
+    const answerBy = keptAnswerBy(input, before.answerBy);
+    await tx.orm.Gig.where({ id }).update({
+      ...input,
+      ...answerBy,
+      ...(moved ? { announcedAt: null } : {}),
+    });
     if (before.venueId !== input.venueId) {
       await linkVenueContacts(tx, id, input.venueId);
     }

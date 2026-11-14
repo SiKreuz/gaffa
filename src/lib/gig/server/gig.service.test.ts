@@ -5,7 +5,14 @@ import { buildGigBasicsInput, buildTourInput, test } from "#lib/server/testing.j
 import { createTour } from "#lib/tour/server/tour.service.js";
 import { deleteVenue } from "#lib/venue/server/venue.service.js";
 
-import { deleteGig, getGig, updateBasics, updateLineup, updateTimetable } from "./gig.service";
+import {
+  createGig,
+  deleteGig,
+  getGig,
+  updateBasics,
+  updateLineup,
+  updateTimetable,
+} from "./gig.service";
 
 const anyId: unknown = expect.any(String);
 const withId = <T extends object>(row: T) => ({ id: anyId, ...row });
@@ -21,7 +28,7 @@ describe("gig service", () => {
 
     expect(gig).toStrictEqual({
       id,
-      basics: { ...created, type: "club", notes: "", tourId: null },
+      basics: { ...created, type: "club", notes: "", tourId: null, answerBy: null },
       venue: null,
       tourLeg: null,
       timetable: [
@@ -133,6 +140,53 @@ describe("gig service", () => {
 
     expect(gig?.basics).toStrictEqual({ ...basics, status: "pending" });
     expect(gig?.venue).toStrictEqual(venue);
+  });
+
+  test("creates a gig with an answer-by date", async ({ db }) => {
+    const { title, date } = buildGigBasicsInput();
+    const answerBy = date;
+
+    const id = await createGig(db, { title, date, venueId: null, answerBy });
+    const gig = await getGig(db, id);
+
+    expect(gig?.basics.answerBy).toBe(answerBy);
+  });
+
+  test("keeps the answer-by date when the basics leave it out", async ({ db }) => {
+    const { title, date } = buildGigBasicsInput();
+    const id = await createGig(db, { title, date, venueId: null, answerBy: date });
+    const { answerBy: _omitted, ...basics } = buildGigBasicsInput({ date });
+
+    await updateBasics(db, id, basics);
+    const gig = await getGig(db, id);
+
+    expect(gig?.basics.answerBy).toBe(date);
+  });
+
+  test("pulls a hidden answer-by date back to an earlier gig date", async ({ db }) => {
+    const { title } = buildGigBasicsInput();
+    const id = await createGig(db, {
+      title,
+      date: "2027-06-12",
+      venueId: null,
+      answerBy: "2027-05-17",
+    });
+    const { answerBy: _hidden, ...basics } = buildGigBasicsInput({ date: "2027-05-10" });
+
+    await updateBasics(db, id, basics);
+    const gig = await getGig(db, id);
+
+    expect(gig?.basics.answerBy).toBe("2027-05-10");
+  });
+
+  test("clears the answer-by date", async ({ db }) => {
+    const { title, date } = buildGigBasicsInput();
+    const id = await createGig(db, { title, date, venueId: null, answerBy: date });
+
+    await updateBasics(db, id, buildGigBasicsInput({ date, answerBy: null }));
+    const gig = await getGig(db, id);
+
+    expect(gig?.basics.answerBy).toBeNull();
   });
 
   test("keeps the gig when its venue is deleted", async ({ db, insertGig, insertVenue }) => {

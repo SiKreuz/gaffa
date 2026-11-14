@@ -970,6 +970,13 @@
                   "kind": "scalar"
                 }
               },
+              "answerBy": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "beds": {
                 "nullable": true,
                 "type": {
@@ -1519,6 +1526,9 @@
                 },
                 "announcedAt": {
                   "column": "announced_at"
+                },
+                "answerBy": {
+                  "column": "answer_by"
                 },
                 "beds": {
                   "column": "beds"
@@ -2347,6 +2357,13 @@
           },
           "Settings": {
             "fields": {
+              "answerDays": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
               "dieselPrice": {
                 "nullable": false,
                 "type": {
@@ -2448,6 +2465,9 @@
             "relations": {},
             "storage": {
               "fields": {
+                "answerDays": {
+                  "column": "answer_days"
+                },
                 "dieselPrice": {
                   "column": "diesel_price"
                 },
@@ -4190,6 +4210,11 @@
                   "dataType": "sqlite/datetime",
                   "nullable": true
                 },
+                "answer_by": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
                 "beds": {
                   "codecId": "sqlite/integer@1",
                   "dataType": "sqlite/integer",
@@ -5037,6 +5062,11 @@
             },
             "settings": {
               "columns": {
+                "answer_days": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
+                },
                 "diesel_price": {
                   "codecId": "sqlite/real@1",
                   "dataType": "sqlite/real",
@@ -5914,7 +5944,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "e83a69a87c5933248c19c6c2a606c97c4cea0db56afc249dc72f111b3769e1f5"
+    "storageHash": "2a5c72da897bb557040efb23686e290ce8d1cbe6d1f4f8eb84263a4a841dee66"
   },
   "capabilities": {
     "sql": {

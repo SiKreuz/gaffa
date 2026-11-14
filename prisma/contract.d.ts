@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-sqlite/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'e83a69a87c5933248c19c6c2a606c97c4cea0db56afc249dc72f111b3769e1f5'>;
+  StorageHashBase<'2a5c72da897bb557040efb23686e290ce8d1cbe6d1f4f8eb84263a4a841dee66'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -545,6 +545,7 @@ export namespace Models {
     accommodationPaid: FieldOutputTypes['__unbound__']['Gig']['accommodationPaid'];
     accommodationType: FieldOutputTypes['__unbound__']['Gig']['accommodationType'];
     announcedAt: FieldOutputTypes['__unbound__']['Gig']['announcedAt'];
+    answerBy: FieldOutputTypes['__unbound__']['Gig']['answerBy'];
     beds: FieldOutputTypes['__unbound__']['Gig']['beds'];
     breakfast: FieldOutputTypes['__unbound__']['Gig']['breakfast'];
     buyout: FieldOutputTypes['__unbound__']['Gig']['buyout'];
@@ -691,6 +692,7 @@ export namespace Models {
     readonly [RelationKeys]?: 'gig' | 'song';
   };
   export type Settings = {
+    answerDays: FieldOutputTypes['__unbound__']['Settings']['answerDays'];
     dieselPrice: FieldOutputTypes['__unbound__']['Settings']['dieselPrice'];
     discordAnswerReminder: FieldOutputTypes['__unbound__']['Settings']['discordAnswerReminder'];
     discordAnswerReminderDays: FieldOutputTypes['__unbound__']['Settings']['discordAnswerReminderDays'];
@@ -1485,6 +1487,12 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly answer_by: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly beds: {
                   readonly dataType: 'sqlite/integer';
                   readonly codecId: 'sqlite/integer@1';
@@ -2233,6 +2241,12 @@ type ContractBase = Omit<
             };
             readonly settings: {
               columns: {
+                readonly answer_days: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly diesel_price: {
                   readonly dataType: 'sqlite/real';
                   readonly codecId: 'sqlite/real@1';
@@ -3430,6 +3444,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
               };
+              readonly answerBy: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly beds: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
@@ -3763,6 +3781,7 @@ type ContractBase = Omit<
                 readonly accommodationPaid: { readonly column: 'accommodation_paid' };
                 readonly accommodationType: { readonly column: 'accommodation_type' };
                 readonly announcedAt: { readonly column: 'announced_at' };
+                readonly answerBy: { readonly column: 'answer_by' };
                 readonly beds: { readonly column: 'beds' };
                 readonly breakfast: { readonly column: 'breakfast' };
                 readonly buyout: { readonly column: 'buyout' };
@@ -4254,6 +4273,10 @@ type ContractBase = Omit<
           };
           readonly Settings: {
             readonly fields: {
+              readonly answerDays: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
               readonly dieselPrice: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
@@ -4312,6 +4335,7 @@ type ContractBase = Omit<
               readonly table: 'settings';
               readonly namespaceId: '__unbound__';
               readonly fields: {
+                readonly answerDays: { readonly column: 'answer_days' };
                 readonly dieselPrice: { readonly column: 'diesel_price' };
                 readonly discordAnswerReminder: { readonly column: 'discord_answer_reminder' };
                 readonly discordAnswerReminderDays: {

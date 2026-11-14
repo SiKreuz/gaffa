@@ -122,5 +122,13 @@
   {#if statusError}
     <Message tone="danger">{statusError}</Message>
   {/if}
-  <GigDecision status={basics.status} {closure} {members} {rsvps} {userId} {rsvpError} />
+  <GigDecision
+    status={basics.status}
+    {closure}
+    {members}
+    {rsvps}
+    {userId}
+    {rsvpError}
+    answerBy={basics.answerBy}
+  />
 </div>

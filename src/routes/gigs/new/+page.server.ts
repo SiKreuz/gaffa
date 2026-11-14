@@ -1,11 +1,14 @@
 import { resolve } from "$app/paths";
 import { fail, redirect } from "@sveltejs/kit";
 
+import { todayIso } from "#lib/format.js";
 import { parseForm } from "#lib/forms.js";
+import { defaultAnswerBy } from "#lib/gig/gig.js";
 import { newGigInputSchema } from "#lib/gig/gig.schema.js";
 import { createGig } from "#lib/gig/server/gig.service.js";
 import { getDb } from "#lib/server/context.js";
 import { invalid } from "#lib/server/forms.js";
+import { getSettings } from "#lib/settings/server/settings.service.js";
 import { findOrCreateVenue, listVenues } from "#lib/venue/server/venue.service.js";
 
 import type { Actions, PageServerLoad } from "./$types";
@@ -21,7 +24,9 @@ export const actions: Actions = {
     const { title, date, venueName } = result.data;
     const db = getDb();
     const venueId = venueName === "" ? null : await findOrCreateVenue(db, venueName);
-    const id = await createGig(db, { title: title || venueName, date, venueId });
+    const { answerDays } = await getSettings(db);
+    const answerBy = defaultAnswerBy(todayIso(), date, answerDays);
+    const id = await createGig(db, { title: title || venueName, date, venueId, answerBy });
     redirect(303, resolve("/gigs/[id]", { id }));
   },
 };

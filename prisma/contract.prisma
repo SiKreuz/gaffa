@@ -119,6 +119,7 @@ model Settings {
   discordAnswerReminder Int @default(1) @map("discord_answer_reminder")
   discordAnswerReminderDays Int @default(2) @map("discord_answer_reminder_days")
   discordPingEveryone Int @default(0) @map("discord_ping_everyone")
+  answerDays Int? @map("answer_days")
 
   @@map("settings")
 }
@@ -266,6 +267,7 @@ model Gig {
   breakfast          Int               @default(0)
   accommodationPaid  Int               @default(0) @map("accommodation_paid")
   accommodationNotes String            @default("") @map("accommodation_notes")
+  answerBy           String?           @map("answer_by")
   announcedAt        DateTime?         @map("announced_at")
   closedAt           DateTime?         @map("closed_at")
   closedById         String?           @map("closed_by_id")

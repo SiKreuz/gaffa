@@ -37,5 +37,5 @@ export function statusAction(to: GigStatus) {
 }
 
 export async function reopenAction(event: GigEvent) {
-  return statusOutcome(await reopenGig(getDb(), event.params.id));
+  return statusOutcome(await reopenGig(getDb(), event.params.id, todayIso()));
 }

@@ -1,9 +1,9 @@
 import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
-import { test } from "#lib/server/testing.js";
+import { buildGigBasicsInput, test } from "#lib/server/testing.js";
 
-import { getGig } from "./gig.service";
+import { getGig, updateBasics } from "./gig.service";
 import { changeStatus, reopenGig } from "./gigStatus.service";
 
 const today = "2026-11-14";
@@ -117,7 +117,7 @@ describe("gig status", () => {
         today,
       });
 
-      const result = await reopenGig(db, id);
+      const result = await reopenGig(db, id, today);
       const gig = await getGig(db, id);
 
       expect(result).toBe("changed");
@@ -129,8 +129,26 @@ describe("gig status", () => {
   test("does not reopen an open gig", async ({ db, insertGig }) => {
     const { id } = await insertGig({ status: "confirmed" });
 
-    const result = await reopenGig(db, id);
+    const result = await reopenGig(db, id, today);
 
     expect(result).toBe("notAllowed");
   });
+
+  test.for([
+    { answerBy: "2026-11-13", kept: null },
+    { answerBy: "2026-11-14", kept: "2026-11-14" },
+  ])(
+    "reopens a declined request with answer-by $answerBy as $kept",
+    async ({ answerBy, kept }, { db, insertGig, insertUser }) => {
+      const { id } = await insertGig({ status: "pending" });
+      await updateBasics(db, id, buildGigBasicsInput({ date: "2026-12-12", answerBy }));
+      const user = await insertUser();
+      await changeStatus(db, { id, to: "declined", userId: user.id, reason: "", today });
+
+      await reopenGig(db, id, today);
+      const gig = await getGig(db, id);
+
+      expect(gig?.basics.answerBy).toBe(kept);
+    },
+  );
 });

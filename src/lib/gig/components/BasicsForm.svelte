@@ -39,6 +39,11 @@
       <Field label={$content.date} error={errors.date}>
         <Input name="date" type="date" value={basics.date} required />
       </Field>
+      {#if basics.status === "pending"}
+        <Field label={$content.answerBy} hint={$content.answerByHint} error={errors.answerBy}>
+          <Input name="answerBy" type="date" value={basics.answerBy ?? ""} />
+        </Field>
+      {/if}
       <Field label={$content.venue}>
         <Select name="venueId" value={basics.venueId ?? ""}>
           <option value="">{$content.venueOpen}</option>

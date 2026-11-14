@@ -27,14 +27,31 @@ export const newGigInputSchema = z
     when: ({ issues }) => issues.length === 0,
   });
 
-export const gigBasicsInputSchema = z.object({
-  title: required("nameRequired"),
-  date: isoDate,
-  type: oneOf(gigTypes),
-  venueId: optionalId,
-  tourId: optionalId,
-  notes: text(5000),
-});
+const answerBy = z
+  .string()
+  .trim()
+  .transform((value) => (value === "" ? null : value))
+  .pipe(isoDate.nullable())
+  .optional();
+
+export const gigBasicsInputSchema = z
+  .object({
+    title: required("nameRequired"),
+    date: isoDate,
+    type: oneOf(gigTypes),
+    venueId: optionalId,
+    tourId: optionalId,
+    notes: text(5000),
+    answerBy,
+  })
+  .refine(
+    (gig) => gig.answerBy === undefined || gig.answerBy === null || gig.answerBy <= gig.date,
+    {
+      message: validationMessage("answerByAfterGig"),
+      path: ["answerBy"],
+      when: ({ issues }) => issues.length === 0,
+    },
+  );
 
 export type GigBasicsInput = z.output<typeof gigBasicsInputSchema>;
 

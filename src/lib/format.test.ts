@@ -1,10 +1,19 @@
 import { describe, expect, test } from "vitest";
 
-import { daysUntil, formatter, parseNumber, timeNow, todayIso } from "./format";
+import { addDays, daysUntil, formatter, parseNumber, timeNow, todayIso } from "./format";
 
 describe("calendar", () => {
   test("counts the days between two dates", () => {
     expect(daysUntil("2026-11-21", "2026-10-28")).toBe(24);
+  });
+
+  test.for([
+    ["2026-11-14", 3, "2026-11-17"],
+    ["2026-11-30", 1, "2026-12-01"],
+    ["2026-03-01", -1, "2026-02-28"],
+    ["2026-03-28", 2, "2026-03-30"],
+  ] as const)("moves %s by %i days to %s", ([date, days, moved]) => {
+    expect(addDays(date, days)).toBe(moved);
   });
 
   test("uses the Berlin calendar day", () => {

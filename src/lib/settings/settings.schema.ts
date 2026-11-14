@@ -3,12 +3,22 @@ import { z } from "zod";
 import { answerReminderDaysRange, reminderDaysRange } from "#lib/discord/reminder.js";
 import { webhookUrlPattern } from "#lib/discord/webhookUrl.js";
 import { checkbox, integer, oneOf, requiredNumber, text, validationMessage } from "#lib/forms.js";
+import { answerDaysRange } from "#lib/gig/gig.js";
 import { locales } from "#lib/i18n/locale.js";
+
+const answerDaysOutOfRange = validationMessage("answerDaysRange");
 
 export const settingsInputSchema = z.object({
   homeAddress: text(500),
   petrolPrice: requiredNumber(1.8),
   dieselPrice: requiredNumber(1.7),
+  answerDays: integer.pipe(
+    z
+      .number()
+      .min(answerDaysRange.min, answerDaysOutOfRange)
+      .max(answerDaysRange.max, answerDaysOutOfRange)
+      .nullable(),
+  ),
 });
 
 export type SettingsInput = z.output<typeof settingsInputSchema>;

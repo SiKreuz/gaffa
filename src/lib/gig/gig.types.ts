@@ -43,6 +43,7 @@ export const gigBasicsSchema = z.object({
   notes: z.string(),
   venueId: z.string().nullable(),
   tourId: z.string().nullable(),
+  answerBy: z.string().nullable(),
 });
 
 export type GigBasics = z.output<typeof gigBasicsSchema>;

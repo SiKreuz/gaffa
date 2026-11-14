@@ -34,11 +34,12 @@ describe("settings", () => {
       petrolPrice: 1.8,
       dieselPrice: 1.7,
       ...discordDefaults,
+      answerDays: null,
     });
   });
 
   test("returns the saved settings as a DTO", async ({ db }) => {
-    const input = buildSettingsInput();
+    const input = buildSettingsInput({ answerDays: faker.number.int({ min: 1, max: 60 }) });
 
     await updateSettings(db, input);
     const settings = await getSettings(db);

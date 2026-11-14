@@ -12,6 +12,7 @@ import {
 
 import {
   byStatus,
+  defaultAnswerBy,
   gigFigures,
   gigOverview,
   headcount,
@@ -22,6 +23,20 @@ import {
 } from "./gig";
 
 const today = "2026-10-27";
+
+describe("defaultAnswerBy", () => {
+  test.for([
+    ["2026-12-31", 14, "2026-11-10"],
+    ["2026-12-31", 5, "2026-11-01"],
+    ["2026-11-05", 14, "2026-11-05"],
+    ["2026-11-10", 14, "2026-11-10"],
+    ["2026-12-31", null, null],
+  ] as const)("for a gig on %s and %o days answers by %o", ([gigDate, answerDays, expected]) => {
+    const answerBy = defaultAnswerBy(today, gigDate, answerDays);
+
+    expect(answerBy).toBe(expected);
+  });
+});
 
 describe("byStatus", () => {
   const pending = { date: "2026-11-02", status: "pending" as const };

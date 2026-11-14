@@ -13,6 +13,7 @@ export function toSettings(row: SettingsRow): Settings {
     homeAddress: row.homeAddress,
     petrolPrice: row.petrolPrice,
     dieselPrice: row.dieselPrice,
+    answerDays: row.answerDays,
     discordLocale: row.discordLocale,
     discordReminderDays: row.discordReminderDays,
     discordRequestPing: row.discordRequestPing === 1,

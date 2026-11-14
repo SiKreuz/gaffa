@@ -115,6 +115,18 @@
           />
         </Field>
       </div>
+      <Field
+        label={$content.answerDays}
+        hint={$content.answerDaysHint}
+        error={errorsFor("settings").answerDays}
+      >
+        <Input
+          name="answerDays"
+          inputmode="numeric"
+          value={format.number(data.settings.answerDays)}
+          class="max-w-24"
+        />
+      </Field>
     </SectionForm>
   </SectionCard>
 

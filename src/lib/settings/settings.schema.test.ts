@@ -16,8 +16,24 @@ describe("settingsInputSchema", () => {
 
     expect(result).toStrictEqual({
       success: true,
-      data: { homeAddress: "", petrolPrice: 1.8, dieselPrice: 1.7 },
+      data: { homeAddress: "", petrolPrice: 1.8, dieselPrice: 1.7, answerDays: null },
     });
+  });
+
+  test.for([
+    ["1", 1],
+    ["14", 14],
+    ["60", 60],
+  ] as const)("accepts an answer window of %s days", ([answerDays, expected]) => {
+    const result = parseForm(settingsInputSchema, formData({ answerDays }));
+
+    expect(result).toMatchObject({ success: true, data: { answerDays: expected } });
+  });
+
+  test.for(["0", "61", "2,5"])("rejects an answer window of %s days", (answerDays) => {
+    const result = parseForm(settingsInputSchema, formData({ answerDays }));
+
+    expect(result.success).toBe(false);
   });
 
   test("parses prices with a decimal comma", () => {
@@ -34,7 +50,7 @@ describe("settingsInputSchema", () => {
 
     expect(result).toStrictEqual({
       success: true,
-      data: { homeAddress, petrolPrice: 1.89, dieselPrice: 1.69 },
+      data: { homeAddress, petrolPrice: 1.89, dieselPrice: 1.69, answerDays: null },
     });
   });
 });

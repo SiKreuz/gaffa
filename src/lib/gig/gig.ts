@@ -18,6 +18,22 @@ export const defaultTimetable: TimetableEntryInput[] = [
   { kind: "show", start: "", end: "", label: "", fixed: false },
 ];
 
+export const answerDaysRange = { min: 1, max: 60 } as const;
+
+export function defaultAnswerBy(
+  today: string,
+  gigDate: string,
+  answerDays: number | null,
+): string | null {
+  if (answerDays === null) {
+    return null;
+  }
+  const due = new Date(`${today}T00:00:00Z`);
+  due.setUTCDate(due.getUTCDate() + answerDays);
+  const answerBy = due.toISOString().slice(0, 10);
+  return answerBy < gigDate ? answerBy : gigDate;
+}
+
 type ListedGig = { date: string; status: GigStatus };
 
 export function byDateAndTitle(

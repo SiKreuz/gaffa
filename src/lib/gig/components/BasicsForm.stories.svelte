@@ -10,6 +10,7 @@
 
   const venue = buildVenue();
   const basics = buildGigBasics({ venueId: venue.id });
+  const pending = buildGigBasics({ status: "pending", date: "2027-06-12", answerBy: "2027-05-17" });
 
   const de = getIntlayer("BasicsForm", "de");
   const en = getIntlayer("BasicsForm", "en");
@@ -29,6 +30,34 @@
     await expect(canvas.getByRole("textbox", { name: de.title })).toHaveValue(basics.title);
     await expect(canvas.getByRole("combobox", { name: de.venue })).toHaveValue(venue.id);
     await expect(canvas.queryByRole("combobox", { name: common.status })).toBeNull();
+    await expect(canvas.queryByLabelText(de.answerBy)).toBeNull();
+  }}
+/>
+
+<Story
+  name="Pending"
+  args={{ basics: pending }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByLabelText(de.answerBy)).toHaveValue(pending.answerBy);
+    await expect(canvas.getByText(de.answerByHint)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="PendingWithoutAnswerBy"
+  args={{ basics: { ...pending, answerBy: null } }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByLabelText(de.answerBy)).toHaveValue("");
+  }}
+/>
+
+<Story
+  name="InvalidAnswerBy"
+  args={{ basics: pending, errors: { answerBy: validation.answerByAfterGig } }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByLabelText(de.answerBy)).toHaveAccessibleDescription(
+      validation.answerByAfterGig,
+    );
   }}
 />
 

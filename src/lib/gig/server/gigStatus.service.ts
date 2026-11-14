@@ -1,6 +1,6 @@
 import type { GigStatus } from "#lib/enums.js";
 import { transaction } from "#lib/server/db.js";
-import type { Db, Tx } from "#lib/server/db.js";
+import type { Db } from "#lib/server/db.js";
 
 import { canCancel, canChange, isClosed, reopenedStatus } from "../status";
 
@@ -13,10 +13,6 @@ function closureOf({ to, userId, reason }: Omit<StatusChange, "id" | "today">) {
     return { closedAt: null, closedById: null, closeReason: null };
   }
   return { closedAt: new Date(), closedById: userId, closeReason: reason === "" ? null : reason };
-}
-
-async function currentStatus(tx: Tx, id: string): Promise<GigStatus | undefined> {
-  return (await tx.orm.Gig.where({ id }).select("status").first())?.status;
 }
 
 export function changeStatus(db: Db, change: StatusChange): Promise<StatusChangeResult> {
@@ -35,21 +31,23 @@ export function changeStatus(db: Db, change: StatusChange): Promise<StatusChange
   });
 }
 
-export function reopenGig(db: Db, id: string): Promise<StatusChangeResult> {
+export function reopenGig(db: Db, id: string, today: string): Promise<StatusChangeResult> {
   return transaction(db, async (tx) => {
-    const from = await currentStatus(tx, id);
-    if (from === undefined) {
+    const gig = await tx.orm.Gig.where({ id }).select("status", "answerBy").first();
+    if (gig === null) {
       return "notFound";
     }
-    const to = reopenedStatus(from);
+    const to = reopenedStatus(gig.status);
     if (to === undefined) {
       return "notAllowed";
     }
+    const passed = gig.answerBy !== null && gig.answerBy < today;
     await tx.orm.Gig.where({ id }).update({
       status: to,
       closedAt: null,
       closedById: null,
       closeReason: null,
+      ...(passed ? { answerBy: null } : {}),
     });
     return "changed";
   });
