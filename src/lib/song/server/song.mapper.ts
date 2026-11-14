@@ -1,9 +1,12 @@
+import { gigLabel } from "#lib/gig/calendar.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 
-import { setlistEntrySchema, songSchema } from "../song.types";
-import type { SetlistEntry, Song } from "../song.types";
+import { setlistEntrySchema, setlistSourceSchema, songSchema } from "../song.types";
+import type { SetlistEntry, SetlistSource, Song } from "../song.types";
 
 type SetlistEntryRow = Scalars<Models.SetlistEntry> & { song: Scalars<Models.Song> | null };
+
+type SourceGig = { id: string; title: string; date: string; venue: { name: string } | null };
 
 export function toSong(row: Scalars<Models.Song>): Song {
   return songSchema.parse({
@@ -23,5 +26,17 @@ export function toSetlistEntry(row: SetlistEntryRow): SetlistEntry {
     songId: row.song.id,
     title: row.song.title,
     durationSec: row.song.durationSec,
+  });
+}
+
+export function toSetlistSource(
+  gig: SourceGig,
+  entries: readonly SetlistEntryRow[],
+): SetlistSource {
+  return setlistSourceSchema.parse({
+    gigId: gig.id,
+    label: gigLabel(gig),
+    date: gig.date,
+    entries: entries.map((row) => toSetlistEntry(row)),
   });
 }

@@ -25,8 +25,6 @@ import {
 import type { GigAccommodation, GigHospitality } from "#lib/hospitality/hospitality.types.js";
 import { settingsSchema } from "#lib/settings/settings.types.js";
 import type { Settings } from "#lib/settings/settings.types.js";
-import { setlistSongSchema, setlistTransitionSchema, songSchema } from "#lib/song/song.types.js";
-import type { SetlistSong, SetlistTransition, Song } from "#lib/song/song.types.js";
 import { soundEngineerSchema } from "#lib/tech/soundEngineer.types.js";
 import type { SoundEngineer } from "#lib/tech/soundEngineer.types.js";
 import { backlineItemSchema, gigTechSchema } from "#lib/tech/tech.types.js";
@@ -257,15 +255,6 @@ export const buildGigDetail = (overrides: Partial<GigDetail> = {}): GigDetail =>
     ...overrides,
   });
 
-export const buildSong = (overrides: Partial<Song> = {}): Song =>
-  songSchema.parse({
-    id: faker.string.uuid(),
-    title: faker.music.songName(),
-    durationSec: faker.number.int({ min: 150, max: 330 }),
-    notes: "",
-    ...overrides,
-  });
-
 export const buildSettings = (overrides: Partial<Settings> = {}): Settings =>
   settingsSchema.parse({
     homeAddress: faker.location.streetAddress(),
@@ -275,17 +264,6 @@ export const buildSettings = (overrides: Partial<Settings> = {}): Settings =>
     discordReminderDays: 7,
     ...overrides,
   });
-
-export const buildSetlistEntry = (song: Song = buildSong()): SetlistSong =>
-  setlistSongSchema.parse({
-    kind: "song",
-    songId: song.id,
-    title: song.title,
-    durationSec: song.durationSec,
-  });
-
-export const buildSetlistTransition = (text = faker.lorem.words(3)): SetlistTransition =>
-  setlistTransitionSchema.parse({ kind: "transition", text });
 
 export const buildMember = (overrides: Partial<Member> = {}): Member =>
   memberSchema.parse({ id: faker.string.uuid(), name: faker.person.fullName(), ...overrides });

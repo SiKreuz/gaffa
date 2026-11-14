@@ -31,3 +31,12 @@ export const setlistEntrySchema = z.discriminatedUnion("kind", [
 ]);
 
 export type SetlistEntry = z.output<typeof setlistEntrySchema>;
+
+export const setlistSourceSchema = z.object({
+  gigId: z.string(),
+  label: z.string(),
+  date: z.string(),
+  entries: z.array(setlistEntrySchema),
+});
+
+export type SetlistSource = z.output<typeof setlistSourceSchema>;

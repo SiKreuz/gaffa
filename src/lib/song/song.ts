@@ -47,6 +47,10 @@ export function hasTransitions(rows: readonly SetlistItem[]): boolean {
   return rows.some((row) => row.kind === "transition");
 }
 
+export function songCount(rows: readonly SetlistItem[]): number {
+  return rows.filter((row) => row.kind === "song").length;
+}
+
 export function setlistLayout(entries: readonly SetlistEntry[]): SetlistLayout {
   const layout: SetlistLayout = { opening: [], songs: [] };
   for (const entry of entries) {

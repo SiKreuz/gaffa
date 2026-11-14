@@ -149,6 +149,7 @@
           timetable={gig.timetable}
           songs={data.songs}
           setlist={data.setlist}
+          sources={data.setlistSources}
           errors={errorsFor("setlist")}
           bind:editing={editing.setlist}
         />

@@ -1,15 +1,17 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import Button from "@gigorga/ui/Button.svelte";
+  import Dialog from "@gigorga/ui/Dialog.svelte";
   import Input from "@gigorga/ui/Input.svelte";
   import Link from "@gigorga/ui/Link.svelte";
   import Message from "@gigorga/ui/Message.svelte";
   import Select from "@gigorga/ui/Select.svelte";
-  import { CornerDownRight, ListMusic, Printer } from "@lucide/svelte";
+  import { Copy, CornerDownRight, ListMusic, Printer } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import ListEditor from "#lib/components/ListEditor.svelte";
   import Section from "#lib/components/Section.svelte";
+  import { useFormat } from "#lib/i18n/context.js";
   import {
     formatSongDuration,
     hasTransitions,
@@ -17,9 +19,10 @@
     setlistDuration,
     setlistLayout,
     slotOf,
+    songCount,
   } from "#lib/song/song.js";
   import type { SetlistInput } from "#lib/song/song.schema.js";
-  import type { SetlistEntry, Song } from "#lib/song/song.types.js";
+  import type { SetlistEntry, SetlistSource, Song } from "#lib/song/song.types.js";
 
   type Slot = { kind: string; start: string; end: string };
 
@@ -28,6 +31,7 @@
     timetable,
     songs,
     setlist,
+    sources = [],
     errors,
     editing = $bindable(false),
   }: {
@@ -35,6 +39,7 @@
     timetable: Slot[];
     songs: Song[];
     setlist: SetlistEntry[];
+    sources?: SetlistSource[];
     errors: Record<string, string>;
     editing?: boolean;
   } = $props();
@@ -42,6 +47,13 @@
   type Row = SetlistInput["entries"][number];
 
   const content = useIntlayer("SetlistSection");
+  const format = useFormat();
+  const pickerId = $props.id();
+
+  let editor = $state<ListEditor>();
+  let picked = $state("");
+  let confirming = $state(false);
+  const source = $derived(sources.find((candidate) => candidate.gigId === picked));
 
   const slot = $derived(slotOf({ timetable }));
   const durations = $derived(new Map(songs.map((song) => [song.id, song.durationSec])));
@@ -51,6 +63,21 @@
   const blankTransition = (): Row => ({ kind: "transition", text: "" });
   const toRow = (entry: SetlistEntry): Row =>
     entry.kind === "song" ? { kind: "song", songId: entry.songId } : entry;
+
+  function copySource() {
+    confirming = false;
+    if (source) {
+      editor?.replace(source.entries.map(toRow));
+    }
+  }
+
+  function requestCopy() {
+    if (editor?.isEmpty()) {
+      copySource();
+    } else {
+      confirming = true;
+    }
+  }
 </script>
 
 {#snippet gap(notes: string[])}
@@ -105,7 +132,36 @@
         <Link href={resolve("/songs")}>{$content.createSongs}</Link>
       </p>
     {:else}
+      {#if sources.length > 0}
+        <div class="flex flex-wrap items-center gap-2.5 rounded-xl bg-surface-2 p-3">
+          <label for={pickerId} class="flex items-center gap-2 text-sm font-medium text-muted">
+            <Copy class="size-4" />
+            {$content.copyFrom}
+          </label>
+          <Select id={pickerId} class="min-w-52 flex-1" bind:value={picked}>
+            <option value="" disabled>{$content.pickGig}</option>
+            {#each sources as candidate (candidate.gigId)}
+              <option value={candidate.gigId}>
+                {format.date(candidate.date)} · {candidate.label} · {$content.songCount({
+                  count: songCount(candidate.entries),
+                })}
+              </option>
+            {/each}
+          </Select>
+          <Button size="md" disabled={source === undefined} onclick={requestCopy}>
+            {$content.copy}
+          </Button>
+        </div>
+        <Dialog bind:open={confirming} title={$content.replaceTitle.value}>
+          <p class="text-sm text-muted">{$content.replaceText({ gig: source?.label ?? "" })}</p>
+          {#snippet actions()}
+            <Button onclick={() => (confirming = false)}>{$content.cancel}</Button>
+            <Button variant="primary" onclick={copySource}>{$content.replace}</Button>
+          {/snippet}
+        </Dialog>
+      {/if}
       <ListEditor
+        bind:this={editor}
         name="entries"
         initial={setlist.map(toRow)}
         blank={blankSong}

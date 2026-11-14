@@ -4,8 +4,8 @@ import type { Db, Reader } from "#lib/server/db.js";
 import { byPosition, compareText } from "#lib/sort.js";
 
 import type { SetlistInput, SongInput } from "../song.schema";
-import type { SetlistEntry, Song } from "../song.types";
-import { toSetlistEntry, toSong } from "./song.mapper";
+import type { SetlistEntry, SetlistSource, Song } from "../song.types";
+import { toSetlistEntry, toSetlistSource, toSong } from "./song.mapper";
 
 export function createSong(db: Db, input: SongInput): Promise<string> {
   return transaction(db, async (tx) => {
@@ -31,6 +31,24 @@ export async function listSongs(db: Reader): Promise<Song[]> {
 export async function getSetlist(db: Reader, gigId: string): Promise<SetlistEntry[]> {
   const rows = await db.orm.SetlistEntry.where({ gigId }).include("song").all();
   return rows.toSorted(byPosition).map((row) => toSetlistEntry(row));
+}
+
+export async function listSetlistSources(db: Reader, gigId: string): Promise<SetlistSource[]> {
+  const rows = await db.orm.SetlistEntry.include("song")
+    .include("gig", (gig) =>
+      gig.select("id", "title", "date").include("venue", (venue) => venue.select("name")),
+    )
+    .all();
+  const byGig = Map.groupBy(
+    rows.filter((row) => row.gigId !== gigId).toSorted(byPosition),
+    (row) => row.gigId,
+  );
+  return [...byGig.values()]
+    .flatMap((entries) => {
+      const gig = entries[0]?.gig;
+      return gig ? [toSetlistSource(gig, entries)] : [];
+    })
+    .toSorted((a, b) => b.date.localeCompare(a.date));
 }
 
 export function updateSetlist(db: Db, gigId: string, input: SetlistInput): Promise<boolean> {

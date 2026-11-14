@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { buildSetlistEntry, buildSong } from "#lib/testing/fixtures.js";
+import { buildSetlistEntry, buildSong } from "#lib/testing/songFixtures.js";
 
 import {
   formatSongDuration,
@@ -10,6 +10,7 @@ import {
   setlistDuration,
   setlistLayout,
   slotOf,
+  songCount,
 } from "./song";
 
 const entry = (kind: string, start: string, end: string) => ({ kind, start, end });
@@ -91,6 +92,18 @@ describe("hasTransitions", () => {
     { name: "is true with one transition", entries: [song("a"), transition("x")], expected: true },
   ])("$name", ({ entries, expected }) => {
     const result = hasTransitions(entries);
+
+    expect(result).toBe(expected);
+  });
+});
+
+describe("songCount", () => {
+  test.for([
+    { name: "is 0 for an empty setlist", entries: [], expected: 0 },
+    { name: "counts repeated songs", entries: [song("a"), song("a")], expected: 2 },
+    { name: "skips transitions", entries: [transition("x"), song("a")], expected: 1 },
+  ])("$name", ({ entries, expected }) => {
+    const result = songCount(entries);
 
     expect(result).toBe(expected);
   });

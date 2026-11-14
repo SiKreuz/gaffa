@@ -7,7 +7,7 @@ import { deleteGig, getGig } from "#lib/gig/server/gig.service.js";
 import { getDb } from "#lib/server/context.js";
 import { notFound } from "#lib/server/forms.js";
 import { getSettings } from "#lib/settings/server/settings.service.js";
-import { getSetlist, listSongs } from "#lib/song/server/song.service.js";
+import { getSetlist, listSetlistSources, listSongs } from "#lib/song/server/song.service.js";
 import { listSoundEngineers } from "#lib/tech/server/soundEngineer.service.js";
 import { listTours } from "#lib/tour/server/tour.service.js";
 import { listCars } from "#lib/travel/server/car.service.js";
@@ -34,6 +34,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
     soundEngineers,
     songs,
     setlist,
+    setlistSources,
     members,
     checklist,
   ] = await Promise.all([
@@ -45,6 +46,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
     listSoundEngineers(db),
     listSongs(db),
     getSetlist(db, gig.id),
+    can(locals.user?.role, "edit") ? listSetlistSources(db, gig.id) : [],
     listMembers(db),
     can(locals.user?.role, "edit") ? getChecklist(db, gig.id) : null,
   ]);
@@ -58,6 +60,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
     soundEngineers,
     songs,
     setlist,
+    setlistSources,
     members,
     checklist,
   };

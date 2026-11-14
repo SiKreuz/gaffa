@@ -28,6 +28,14 @@
 
   const rows = $state(untrack(() => initial.map((item) => ({ ...item }))));
 
+  export function isEmpty(): boolean {
+    return rows.length === 0;
+  }
+
+  export function replace(items: readonly T[]) {
+    rows.splice(0, rows.length, ...items.map((item) => ({ ...item })));
+  }
+
   function move(index: number, offset: number) {
     const target = index + offset;
     const current = rows[index];

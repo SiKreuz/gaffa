@@ -2,16 +2,17 @@
   import { faker } from "@faker-js/faker";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
-  import { expect } from "storybook/test";
+  import { expect, within } from "storybook/test";
 
   import { posted } from "#lib/testing/dom.js";
+  import { buildTimetableEntry } from "#lib/testing/fixtures.js";
+  import { asRole } from "#lib/testing/roles.js";
   import {
     buildSetlistEntry,
+    buildSetlistSource,
     buildSetlistTransition,
     buildSong,
-    buildTimetableEntry,
-  } from "#lib/testing/fixtures.js";
-  import { asRole } from "#lib/testing/roles.js";
+  } from "#lib/testing/songFixtures.js";
 
   import SetlistSection from "./SetlistSection.svelte";
 
@@ -29,6 +30,21 @@
     buildSetlistEntry(closer),
   ];
   const typed = faker.lorem.words(3);
+  const source = buildSetlistSource([
+    buildSetlistEntry(closer),
+    buildSetlistTransition(segue),
+    buildSetlistEntry(opener),
+  ]);
+  const sources = [source];
+  const copied = [
+    { kind: "song", songId: closer.id },
+    { kind: "transition", text: segue },
+    { kind: "song", songId: opener.id },
+  ];
+  const original = [
+    { kind: "song", songId: opener.id },
+    { kind: "song", songId: closer.id },
+  ];
 
   function gap(above: HTMLElement, below: HTMLElement): number {
     return below.getBoundingClientRect().top - above.getBoundingClientRect().top;
@@ -47,11 +63,12 @@
   const de = getIntlayer("SetlistSection", "de");
   const en = getIntlayer("SetlistSection", "en");
   const listEditor = getIntlayer("ListEditor", "de");
+  const sectionForm = getIntlayer("SectionForm", "de");
 
   const { Story } = defineMeta({
     title: "Song/SetlistSection",
     component: SetlistSection,
-    args: { gigId: faker.string.uuid(), timetable, songs, setlist, errors: {} },
+    args: { gigId: faker.string.uuid(), timetable, songs, setlist, sources: [], errors: {} },
   });
 </script>
 
@@ -121,6 +138,69 @@
 />
 
 <Story
+  name="CopyFromGig"
+  args={{ editing: true, setlist: [], sources }}
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    const copy = canvas.getByRole("button", { name: de.copy });
+    await expect(copy).toBeDisabled();
+    await userEvent.selectOptions(
+      canvas.getByRole("combobox", { name: de.copyFrom }),
+      source.gigId,
+    );
+    await userEvent.click(copy);
+    await expect(canvas.queryByRole("dialog")).toBeNull();
+    await expect(posted(canvasElement, "entries")).toEqual(copied);
+  }}
+/>
+
+<Story
+  name="CopyConfirmsReplace"
+  args={{ editing: true, sources }}
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.selectOptions(
+      canvas.getByRole("combobox", { name: de.copyFrom }),
+      source.gigId,
+    );
+    await userEvent.click(canvas.getByRole("button", { name: de.copy }));
+    await userEvent.click(
+      within(canvas.getByRole("dialog")).getByRole("button", { name: de.cancel }),
+    );
+    await expect(posted(canvasElement, "entries")).toEqual(original);
+    await userEvent.click(canvas.getByRole("button", { name: de.copy }));
+    await userEvent.click(
+      within(canvas.getByRole("dialog")).getByRole("button", { name: de.replace }),
+    );
+    await expect(posted(canvasElement, "entries")).toEqual(copied);
+  }}
+/>
+
+<Story
+  name="CancelDiscardsCopy"
+  args={{ editing: true, sources }}
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.selectOptions(
+      canvas.getByRole("combobox", { name: de.copyFrom }),
+      source.gigId,
+    );
+    await userEvent.click(canvas.getByRole("button", { name: de.copy }));
+    await userEvent.click(
+      within(canvas.getByRole("dialog")).getByRole("button", { name: de.replace }),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: sectionForm.cancel }));
+    await userEvent.click(canvas.getByRole("button", { name: /bearbeiten$/ }));
+    await expect(posted(canvasElement, "entries")).toEqual(original);
+  }}
+/>
+
+<Story
+  name="NoSources"
+  args={{ editing: true }}
+  play={async ({ canvas }) => {
+    await expect(canvas.queryByRole("combobox", { name: de.copyFrom })).toBeNull();
+  }}
+/>
+
+<Story
   name="NoSongs"
   args={{ songs: [], setlist: [], editing: true }}
   play={async ({ canvas }) => {
@@ -152,6 +232,18 @@
   args={{ editing: true }}
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("button", { name: en.addTransition })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="EnglishCopy"
+  globals={{ locale: "en" }}
+  args={{ editing: true, sources }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("combobox", { name: en.copyFrom })).toBeVisible();
+    await expect(
+      canvas.getByRole("option", { name: (name) => name.includes(source.label) }),
+    ).toHaveTextContent("2 songs");
   }}
 />
 

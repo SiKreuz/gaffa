@@ -7,6 +7,7 @@ import {
   createSong,
   deleteSong,
   getSetlist,
+  listSetlistSources,
   listSongs,
   updateSetlist,
   updateSong,
@@ -113,5 +114,43 @@ describe("songs with unknown ids", () => {
     ];
 
     expect(found).toStrictEqual([true, false]);
+  });
+});
+
+describe("setlist sources", () => {
+  test("lists the other gigs with a setlist, newest first", async ({
+    db,
+    insertGig,
+    insertVenue,
+  }) => {
+    const venue = await insertVenue();
+    const current = await insertGig({ date: "2026-12-01" });
+    const older = await insertGig({ date: "2026-03-01" });
+    const newer = await insertGig({ date: "2026-09-01", venueId: venue.id });
+    await insertGig({ date: "2026-10-01" });
+    const hit = buildSongInput();
+    const songId = await createSong(db, hit);
+    const text = faker.lorem.words(3);
+    await updateSetlist(db, current.id, { entries: [song(songId)] });
+    await updateSetlist(db, older.id, { entries: [{ kind: "transition", text }, song(songId)] });
+    await updateSetlist(db, newer.id, { entries: [song(songId)] });
+
+    const sources = await listSetlistSources(db, current.id);
+
+    const entry = { kind: "song", songId, title: hit.title, durationSec: hit.durationSec };
+    expect(sources).toStrictEqual([
+      {
+        gigId: newer.id,
+        label: `${newer.title} · ${venue.name}`,
+        date: newer.date,
+        entries: [entry],
+      },
+      {
+        gigId: older.id,
+        label: older.title,
+        date: older.date,
+        entries: [{ kind: "transition", text }, entry],
+      },
+    ]);
   });
 });
