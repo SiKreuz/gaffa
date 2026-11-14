@@ -2,14 +2,12 @@
   import { resolve } from "$app/paths";
   import Button from "@gigorga/ui/Button.svelte";
   import Dialog from "@gigorga/ui/Dialog.svelte";
-  import Input from "@gigorga/ui/Input.svelte";
   import Link from "@gigorga/ui/Link.svelte";
   import Message from "@gigorga/ui/Message.svelte";
   import Select from "@gigorga/ui/Select.svelte";
-  import { Copy, CornerDownRight, ListMusic, Printer } from "@lucide/svelte";
+  import { Copy, ListMusic, Printer } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
-  import ListEditor from "#lib/components/ListEditor.svelte";
   import Section from "#lib/components/Section.svelte";
   import { useFormat } from "#lib/i18n/context.js";
   import {
@@ -19,10 +17,13 @@
     setlistDuration,
     setlistLayout,
     slotOf,
+    slotShare,
     songCount,
   } from "#lib/song/song.js";
   import type { SetlistInput } from "#lib/song/song.schema.js";
   import type { SetlistEntry, SetlistSource, Song } from "#lib/song/song.types.js";
+
+  import SetlistEditor from "./SetlistEditor.svelte";
 
   type Slot = { kind: string; start: string; end: string };
 
@@ -50,17 +51,14 @@
   const format = useFormat();
   const pickerId = $props.id();
 
-  let editor = $state<ListEditor>();
+  let editor = $state<SetlistEditor>();
   let picked = $state("");
   let confirming = $state(false);
   const source = $derived(sources.find((candidate) => candidate.gigId === picked));
 
   const slot = $derived(slotOf({ timetable }));
-  const durations = $derived(new Map(songs.map((song) => [song.id, song.durationSec])));
   const withTransitions = $derived(hasTransitions(setlist));
   const layout = $derived(setlistLayout(setlist));
-  const blankSong = (): Row => ({ kind: "song", songId: songs[0]?.id ?? "" });
-  const blankTransition = (): Row => ({ kind: "transition", text: "" });
   const toRow = (entry: SetlistEntry): Row =>
     entry.kind === "song" ? { kind: "song", songId: entry.songId } : entry;
 
@@ -88,7 +86,8 @@
 
 {#snippet totals(total: number)}
   {@const over = overrun(total, slot)}
-  <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-t border-border pt-3 text-sm">
+  {@const share = slotShare(total, slot)}
+  <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm">
     <span>{$content.total} <strong class="tabular-nums">{formatSongDuration(total)}</strong></span>
     {#if slot !== null}
       <span class="text-muted"
@@ -102,6 +101,25 @@
       </span>
     {/if}
   </div>
+  {#if slot !== null && share !== null}
+    <div
+      role="meter"
+      aria-label={$content.slot}
+      aria-valuemin={0}
+      aria-valuemax={slot}
+      aria-valuenow={Math.min(total, slot)}
+      aria-valuetext="{formatSongDuration(total)} / {formatSongDuration(slot)}"
+      class="h-1.5 overflow-hidden rounded-full bg-surface-2"
+    >
+      <div
+        class={[
+          "h-full rounded-full transition-[width] motion-reduce:transition-none",
+          over === null ? "bg-accent" : "bg-danger",
+        ]}
+        style:width="{share * 100}%"
+      ></div>
+    </div>
+  {/if}
 {/snippet}
 
 <Section id="setlist" title={$content.title} icon={ListMusic} action="?/setlist" bind:editing>
@@ -119,7 +137,9 @@
         </li>
       {/each}
     </ol>
-    <div class="mt-3">{@render totals(setlistDuration(setlist, songs))}</div>
+    <div class="mt-3 flex flex-col gap-2 border-t border-border pt-3">
+      {@render totals(setlistDuration(setlist, songs))}
+    </div>
     <Button href={resolve("/gigs/[id]/setlist", { id: gigId })} size="md" class="mt-3">
       <Printer />
       {$content.print}
@@ -160,42 +180,11 @@
           {/snippet}
         </Dialog>
       {/if}
-      <ListEditor
-        bind:this={editor}
-        name="entries"
-        initial={setlist.map(toRow)}
-        blank={blankSong}
-        addLabel={$content.addSong.value}
-        alsoAdd={{ label: $content.addTransition.value, blank: blankTransition }}
-      >
-        {#snippet row(item: Row)}
-          {#if item.kind === "song"}
-            <div class="flex items-center gap-3">
-              <Select class="min-w-0 flex-1" bind:value={item.songId} aria-label={$content.song}>
-                {#each songs as song (song.id)}
-                  <option value={song.id}>{song.title}</option>
-                {/each}
-              </Select>
-              <span class="w-12 shrink-0 text-right text-sm text-muted tabular-nums">
-                {formatSongDuration(durations.get(item.songId) ?? 0)}
-              </span>
-            </div>
-          {:else}
-            <div class="flex items-center gap-2 pl-4">
-              <CornerDownRight class="size-4 shrink-0 text-muted" />
-              <Input
-                size="sm"
-                bind:value={item.text}
-                placeholder={$content.transitionPlaceholder}
-                aria-label={$content.transition}
-              />
-            </div>
-          {/if}
+      <SetlistEditor bind:this={editor} name="entries" {songs} initial={setlist.map(toRow)}>
+        {#snippet header(rows: Row[])}
+          <div class="flex flex-col gap-2">{@render totals(setlistDuration(rows, songs))}</div>
         {/snippet}
-        {#snippet footer(rows: Row[])}
-          {@render totals(setlistDuration(rows, songs))}
-        {/snippet}
-      </ListEditor>
+      </SetlistEditor>
     {/if}
     {#if errors.entries}<Message tone="danger">{errors.entries}</Message>{/if}
   {/snippet}

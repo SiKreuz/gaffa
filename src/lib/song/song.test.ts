@@ -10,7 +10,11 @@ import {
   setlistDuration,
   setlistLayout,
   slotOf,
+  slotShare,
   songCount,
+  songIdsIn,
+  songNumbers,
+  songsMatching,
 } from "./song";
 
 const entry = (kind: string, start: string, end: string) => ({ kind, start, end });
@@ -140,5 +144,53 @@ describe("setlistLayout", () => {
       opening: ["intro tape"],
       songs: [{ number: 1, song: opener, after: [] }],
     });
+  });
+});
+
+describe("slotShare", () => {
+  test.for([
+    { name: "is the played part of the slot", total: 1350, slot: 2700, expected: 0.5 },
+    { name: "is zero for an empty setlist", total: 0, slot: 2700, expected: 0 },
+    { name: "caps at a full slot", total: 3000, slot: 2700, expected: 1 },
+    { name: "is null without a slot", total: 1350, slot: null, expected: null },
+    { name: "is null for an empty slot", total: 1350, slot: 0, expected: null },
+  ])("$name", ({ total, slot, expected }) => {
+    const share = slotShare(total, slot);
+
+    expect(share).toBe(expected);
+  });
+});
+
+describe("songsMatching", () => {
+  const songs = [
+    { id: "a", title: "Neon Lights" },
+    { id: "b", title: "Sommer in Beton" },
+  ];
+
+  test.for([
+    { name: "keeps every song for an empty query", query: "  ", expected: ["a", "b"] },
+    { name: "matches ignoring case", query: "NEON", expected: ["a"] },
+    { name: "matches inside the title", query: " in be ", expected: ["b"] },
+    { name: "finds nothing for an unknown title", query: "xyz", expected: [] },
+  ])("$name", ({ query, expected }) => {
+    const matches = songsMatching(songs, query);
+
+    expect(matches.map(({ id }) => id)).toStrictEqual(expected);
+  });
+});
+
+describe("songIdsIn", () => {
+  test("collects the songs of a setlist and skips transitions", () => {
+    const ids = songIdsIn([song("a"), transition("x"), song("b"), song("a")]);
+
+    expect([...ids]).toStrictEqual(["a", "b"]);
+  });
+});
+
+describe("songNumbers", () => {
+  test("numbers the songs and leaves transitions without a number", () => {
+    const numbers = songNumbers([transition("intro"), song("a"), transition("x"), song("b")]);
+
+    expect(numbers).toStrictEqual([null, 1, null, 2]);
   });
 });

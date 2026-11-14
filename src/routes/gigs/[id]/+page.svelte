@@ -144,15 +144,17 @@
         />
       </div>
       {#if shown("setlist")}
-        <SetlistSection
-          gigId={gig.id}
-          timetable={gig.timetable}
-          songs={data.songs}
-          setlist={data.setlist}
-          sources={data.setlistSources}
-          errors={errorsFor("setlist")}
-          bind:editing={editing.setlist}
-        />
+        <div class={[editing.setlist && "lg:col-span-2"]}>
+          <SetlistSection
+            gigId={gig.id}
+            timetable={gig.timetable}
+            songs={data.songs}
+            setlist={data.setlist}
+            sources={data.setlistSources}
+            errors={errorsFor("setlist")}
+            bind:editing={editing.setlist}
+          />
+        </div>
       {/if}
       {#if shown("lineup")}
         <LineupSection

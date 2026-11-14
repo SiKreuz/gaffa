@@ -25,7 +25,28 @@ export function overrun(total: number, slot: number | null): number | null {
   return slot !== null && total > slot ? total - slot : null;
 }
 
+export function slotShare(total: number, slot: number | null): number | null {
+  return slot === null || slot <= 0 ? null : Math.min(total / slot, 1);
+}
+
+export function songsMatching<T extends { title: string }>(
+  songs: readonly T[],
+  query: string,
+): T[] {
+  const needle = query.trim().toLocaleLowerCase();
+  return songs.filter((song) => song.title.toLocaleLowerCase().includes(needle));
+}
+
+export function songIdsIn(rows: readonly SetlistItem[]): Set<string> {
+  return new Set(rows.flatMap((row) => (row.kind === "song" ? [row.songId] : [])));
+}
+
 type SetlistItem = { kind: "song"; songId: string } | { kind: "transition" };
+
+export function songNumbers(rows: readonly SetlistItem[]): (number | null)[] {
+  let count = 0;
+  return rows.map((row) => (row.kind === "song" ? ++count : null));
+}
 
 export type SetlistLayout = {
   opening: string[];

@@ -62,7 +62,8 @@
 
   const de = getIntlayer("SetlistSection", "de");
   const en = getIntlayer("SetlistSection", "en");
-  const listEditor = getIntlayer("ListEditor", "de");
+  const editor = getIntlayer("SetlistEditor", "de");
+  const editorEn = getIntlayer("SetlistEditor", "en");
   const sectionForm = getIntlayer("SectionForm", "de");
 
   const { Story } = defineMeta({
@@ -77,6 +78,7 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByText("Opener")).toBeVisible();
     await expect(canvas.getByText("9:00")).toBeVisible();
+    await expect(canvas.getByRole("meter", { name: de.slot })).toBeVisible();
     await expect(canvas.getByText(de.overSlot)).toBeVisible();
   }}
 />
@@ -100,8 +102,13 @@
   name="Editing"
   args={{ editing: true }}
   play={async ({ canvas, canvasElement, userEvent }) => {
-    const [first] = canvas.getAllByRole("button", { name: listEditor.remove });
-    if (first) await userEvent.click(first);
+    await expect(canvas.getByRole("meter", { name: de.slot })).toHaveAttribute(
+      "aria-valuetext",
+      "9:00 / 8:00",
+    );
+    await userEvent.click(
+      canvas.getByRole("button", { name: String(editor.remove({ title: opener.title })) }),
+    );
     await expect(posted(canvasElement, "entries")).toEqual([{ kind: "song", songId: closer.id }]);
     await expect(canvas.queryByText(de.overSlot)).toBeNull();
   }}
@@ -111,8 +118,8 @@
   name="AddingTransition"
   args={{ editing: true }}
   play={async ({ canvas, canvasElement, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: de.addTransition }));
-    await userEvent.type(canvas.getByRole("textbox", { name: de.transition }), typed);
+    await userEvent.click(canvas.getByRole("button", { name: editor.addTransition }));
+    await userEvent.type(canvas.getByRole("textbox", { name: editor.transition }), typed);
     await expect(posted(canvasElement, "entries")).toEqual([
       { kind: "song", songId: opener.id },
       { kind: "song", songId: closer.id },
@@ -125,9 +132,11 @@
   name="MovingTransition"
   args={{ editing: true, setlist: withTransitions, songs: [...songs, middle] }}
   play={async ({ canvas, canvasElement, userEvent }) => {
-    await expect(canvas.getByRole("textbox", { name: de.transition })).toHaveValue(segue);
-    const moveDown = canvas.getAllByRole("button", { name: listEditor.moveDown })[1];
-    if (moveDown) await userEvent.click(moveDown);
+    await expect(canvas.getByRole("textbox", { name: editor.transition })).toHaveValue(segue);
+    canvas
+      .getByRole("button", { name: String(editor.move({ title: String(editor.transition) })) })
+      .focus();
+    await userEvent.keyboard(" {ArrowDown} ");
     await expect(posted(canvasElement, "entries")).toEqual([
       { kind: "song", songId: opener.id },
       { kind: "song", songId: middle.id },
@@ -231,7 +240,7 @@
   globals={{ locale: "en" }}
   args={{ editing: true }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("button", { name: en.addTransition })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: editorEn.addTransition })).toBeVisible();
   }}
 />
 

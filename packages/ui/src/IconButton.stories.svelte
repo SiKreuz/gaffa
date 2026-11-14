@@ -1,6 +1,6 @@
 <script module lang="ts">
   import { faker } from "@faker-js/faker";
-  import { Pencil, Phone, Trash2 } from "@lucide/svelte";
+  import { GripVertical, Pencil, Phone, Trash2 } from "@lucide/svelte";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, fn } from "storybook/test";
 
@@ -55,6 +55,21 @@
   }}
 >
   <IconButton label={remove} tone="danger"><Trash2 /></IconButton>
+</Story>
+
+<Story
+  name="Grab"
+  args={{ onpointerdown: fn() }}
+  play={async ({ args, canvas }) => {
+    const handle = canvas.getByRole("button", { name: edit });
+    handle.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    await expect(args.onpointerdown).toHaveBeenCalledOnce();
+    await expect(getComputedStyle(handle).touchAction).toBe("none");
+  }}
+>
+  {#snippet template(args)}
+    <IconButton label={edit} grab onpointerdown={args.onpointerdown}><GripVertical /></IconButton>
+  {/snippet}
 </Story>
 
 <Story

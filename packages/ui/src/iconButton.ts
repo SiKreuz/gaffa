@@ -8,6 +8,9 @@ export const iconButton = tv({
       default: "hover:text-text",
       danger: "hover:text-danger",
     },
+    grab: {
+      true: "cursor-grab touch-none hover:text-text active:cursor-grabbing",
+    },
   },
   defaultVariants: { tone: "default" },
 });

@@ -15,14 +15,6 @@ export default {
     print: t({ de: "Drucken", en: "Print" }),
     noSongs: songContent.content.noSongs,
     createSongs: t({ de: "Songs anlegen", en: "Add songs" }),
-    addSong: songContent.content.addSong,
-    song: t({ de: "Song", en: "Song" }),
-    transition: t({ de: "Übergang", en: "Transition" }),
-    addTransition: t({ de: "Übergang hinzufügen", en: "Add transition" }),
-    transitionPlaceholder: t({
-      de: "Übergang zum nächsten Song",
-      en: "Transition to the next song",
-    }),
     copyFrom: t({ de: "Kopieren von", en: "Copy from" }),
     pickGig: t({ de: "Gig auswählen …", en: "Choose a gig …" }),
     songCount: t({
