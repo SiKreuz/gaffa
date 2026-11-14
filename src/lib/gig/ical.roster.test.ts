@@ -2,10 +2,13 @@ import { faker } from "@faker-js/faker";
 import { getIntlayer } from "intlayer";
 import { describe, expect, test } from "vitest";
 
+import { calendarFeed } from "#lib/ical/ical.js";
 import { buildGigCalendarEvent } from "#lib/testing/calendarFixtures.js";
 import { buildMember } from "#lib/testing/fixtures.js";
 
-import { toICalendar } from "./ical";
+import { gigEvents } from "./ical";
+
+const toICalendar = (...args: Parameters<typeof gigEvents>) => calendarFeed(gigEvents(...args));
 
 const options = {
   now: new Date(),

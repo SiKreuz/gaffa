@@ -44,6 +44,8 @@ src/routes/<path>/
 
 Domains: `gig`, `deal`, `travel`, `tech`, `hospitality`, `tour`, `venue`, `contact`, `song`, `user`, `settings`.
 
+Logic that several domains share without owning data lives in a plain module folder with no `server/`: `rsvp/` (answer schema, roster and answer lookup for anything members answer) and `ical/` (feed envelope, line folding, escaping, event time lines). Domains build their own events or rosters on top of them.
+
 - SvelteKit 3 treats any path segment named `server` as server-only, so `<domain>/server/` can never reach the browser bundle. Type-only imports pass that guard, so lint forbids `server/` imports from client code too. The same holds for a `*.server.ts` file next to a route.
 - Cross-domain logic lives in the domain that owns the rule. A domain may import another domain's `*.types.ts`, `*.schema.ts` and `<domain>.ts`. A service may call another domain's service; it never queries another domain's tables. For example, routing asks the venue service to store geocoded coordinates (`setVenueLocation`).
 - When one domain's transaction must write or check another domain's rows, the owning service exports a helper that takes the transaction: `addStandardCars(tx, gigId)` (travel) and `addDefaultBackline(tx, gigId)` (tech) run inside `createGig`, and `hasGig(tx, id)` (gig) guards `updateSetlist`. The caller passes its `tx`, so everything commits or rolls back together.

@@ -1,26 +1,19 @@
-import { error, fail } from "@sveltejs/kit";
+import { fail } from "@sveltejs/kit";
 import type { RequestEvent } from "@sveltejs/kit";
 
 import { failure, parseForm } from "#lib/forms.js";
+import { memberRsvpInputSchema, rsvpInputSchema } from "#lib/rsvp/rsvp.schema.js";
 import { getDb } from "#lib/server/context.js";
-import { message, notFound, postedId } from "#lib/server/forms.js";
+import { message, notFound, postedId, signedInUser } from "#lib/server/forms.js";
 
-import { memberRsvpInputSchema, rsvpInputSchema } from "../rsvp.schema";
 import { answerGig, clearAnswer } from "./rsvp.service";
 
 type GigEvent = RequestEvent<{ id: string }>;
 
-function signedInUser({ locals }: GigEvent) {
-  if (!locals.user) {
-    error(401, message("notSignedIn"));
-  }
-  return locals.user;
-}
-
 const answered = { section: "rsvp", success: true as const };
 
 export async function rsvpAction(event: GigEvent) {
-  const user = signedInUser(event);
+  const user = signedInUser(event.locals);
   const result = parseForm(rsvpInputSchema, await event.request.formData());
   if (!result.success) {
     return fail(400, failure(message("invalidAnswer"), "rsvp"));
@@ -33,7 +26,7 @@ export async function rsvpAction(event: GigEvent) {
 }
 
 export async function memberRsvpAction(event: GigEvent) {
-  const admin = signedInUser(event);
+  const admin = signedInUser(event.locals);
   const formData = await event.request.formData();
   const member = { gigId: event.params.id, userId: postedId(formData, "userId") };
   const result = parseForm(memberRsvpInputSchema, formData);

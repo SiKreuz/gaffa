@@ -42,6 +42,15 @@ export function invalid(
     : { section, errors: translated, values };
 }
 
+type SignedIn = NonNullable<App.Locals["user"]>;
+
+export function signedInUser({ user }: Pick<App.Locals, "user">, locale?: Locale): SignedIn {
+  if (!user) {
+    error(401, message("notSignedIn", locale));
+  }
+  return user;
+}
+
 export function notFound(subject: NotFoundSubject, locale = requestLocale()): never {
   error(404, messages(locale).notFound[subject]);
 }

@@ -5,8 +5,8 @@ import { daysUntil, formatter, timeNow, todayIso } from "#lib/format.js";
 import { gigLabel } from "#lib/gig/calendar.js";
 import { timesOf } from "#lib/gig/daysheet.js";
 import type { GigDetail, TimetableEntry } from "#lib/gig/gig.types.js";
-import { rosterGroups, rosterIcon } from "#lib/gig/rsvp.js";
 import type { Locale } from "#lib/i18n/locale.js";
+import { rosterLines } from "#lib/rsvp/roster.js";
 import type { Member } from "#lib/user/user.types.js";
 
 export const reminderDaysRange = { min: 1, max: 60 } as const;
@@ -178,9 +178,7 @@ function cateringField(gig: GigDetail, texts: Texts): DiscordField | null {
 }
 
 function rsvpField(gig: GigDetail, members: readonly Member[], texts: Texts): DiscordField | null {
-  const value = rosterGroups(members, gig.rsvps)
-    .map(({ answer, names }) => `${rosterIcon[answer ?? "open"]} ${names.join(", ")}`)
-    .join("   ");
+  const value = rosterLines(members, gig.rsvps).join("   ");
   return value === "" ? null : field(texts.whoIsIn, value, false);
 }
 

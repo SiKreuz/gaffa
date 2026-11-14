@@ -3,12 +3,12 @@ import {
   countOverdueTasks,
   taskOverview,
 } from "#lib/checklist/server/checklistOverview.service.js";
+import { answerOf } from "#lib/rsvp/roster.js";
 import type { Reader } from "#lib/server/db.js";
 import type { TravelSettings } from "#lib/travel/travel.js";
 
 import { byDateAndTitle, gigFigures } from "../gig";
 import type { GigSummary } from "../gig.types";
-import { answerOf } from "../rsvp";
 import { toGigSummary } from "./gig.mapper";
 import { withDetail } from "./gig.service";
 import { toGigDetail } from "./gigDetail.mapper";

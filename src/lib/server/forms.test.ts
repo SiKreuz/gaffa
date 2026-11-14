@@ -2,8 +2,9 @@ import { getIntlayer } from "intlayer";
 import { describe, expect, test } from "vitest";
 
 import { formData } from "#lib/testing/formData.js";
+import { buildAuthUser } from "#lib/testing/roles.js";
 
-import { invalid, message, postedId } from "./forms";
+import { invalid, message, postedId, signedInUser } from "./forms";
 
 const de = getIntlayer("messages", "de");
 const en = getIntlayer("messages", "en");
@@ -73,4 +74,20 @@ describe("postedId", () => {
       );
     },
   );
+});
+
+describe("signedInUser", () => {
+  test("returns the signed-in user", () => {
+    const user = buildAuthUser("viewer");
+
+    const result = signedInUser({ user }, "de");
+
+    expect(result).toBe(user);
+  });
+
+  test("answers 401 without a user", () => {
+    expect(() => signedInUser({ user: null }, "de")).toThrow(
+      expect.objectContaining({ status: 401 }),
+    );
+  });
 });

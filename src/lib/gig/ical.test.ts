@@ -3,9 +3,12 @@ import { getIntlayer } from "intlayer";
 import { describe, expect, test } from "vitest";
 
 import type { TimetableEntry } from "#lib/gig/gig.types.js";
+import { calendarFeed } from "#lib/ical/ical.js";
 import { buildGigCalendarEvent } from "#lib/testing/calendarFixtures.js";
 
-import { eventTimes, toICalendar } from "./ical";
+import { eventTimes, gigEvents } from "./ical";
+
+const toICalendar = (...args: Parameters<typeof gigEvents>) => calendarFeed(gigEvents(...args));
 
 const now = new Date("2026-10-28T12:00:00Z");
 const options = {

@@ -1,8 +1,8 @@
+import type { RsvpInput } from "#lib/rsvp/rsvp.schema.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db } from "#lib/server/db.js";
 import { hasMember } from "#lib/user/server/user.service.js";
 
-import type { RsvpInput } from "../rsvp.schema";
 import { hasGig } from "./gig.service";
 
 type MemberOfGig = { gigId: string; userId: string };

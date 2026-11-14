@@ -9,13 +9,14 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import type { RsvpAnswer } from "#lib/enums.js";
+  import { answerOf, rsvpRoster } from "#lib/rsvp/roster.js";
+  import { memberAnswers } from "#lib/rsvp/rsvp.schema.js";
+  import type { MemberAnswer } from "#lib/rsvp/rsvp.schema.js";
   import { allowed } from "#lib/user/access.svelte.js";
   import type { Member } from "#lib/user/user.types.js";
 
   import type { GigRsvp } from "../gig.types";
-  import { answerOf, rsvpRoster, withAnswer, yesCount } from "../rsvp";
-  import { memberAnswers } from "../rsvp.schema";
-  import type { MemberAnswer } from "../rsvp.schema";
+  import { withAnswer, yesCount } from "../rsvp";
 
   let {
     members,
