@@ -2,7 +2,6 @@ import { t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
 import commonContent from "../../../lib/common.content";
-import enumsContent from "../../../lib/enums.content";
 
 export default {
   key: "NewGigPage",
@@ -22,8 +21,6 @@ export default {
       en: "Optional – the venue name is used otherwise.",
     }),
     namePlaceholder: t({ de: "z. B. Release-Show", en: "e.g. release show" }),
-    status: commonContent.content.status,
-    gigStatus: enumsContent.content.gigStatus,
     cancel: commonContent.content.cancel,
     create: t({ de: "Gig anlegen", en: "Create gig" }),
   },

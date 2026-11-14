@@ -19,7 +19,6 @@ export const newGigInputSchema = z
   .object({
     title: text(200),
     date: isoDate,
-    status: oneOf(gigStatuses),
     venueName: text(200),
   })
   .refine((gig) => gig.title !== "" || gig.venueName !== "", {
@@ -31,7 +30,6 @@ export const newGigInputSchema = z
 export const gigBasicsInputSchema = z.object({
   title: required("nameRequired"),
   date: isoDate,
-  status: oneOf(gigStatuses),
   type: oneOf(gigTypes),
   venueId: optionalId,
   tourId: optionalId,

@@ -71,7 +71,7 @@ export async function listVenues(db: Reader): Promise<VenueSummary[]> {
 
 export async function getVenue(db: Reader, id: string): Promise<VenueDetail | undefined> {
   const venue = await db.orm.Venue.where({ id })
-    .include("gigs", (gig) => gig.select("id", "title", "date", "status"))
+    .include("gigs", (gig) => gig.select("id", "title", "date", "status", "invoiceStatus"))
     .include("contacts")
     .first();
   if (!venue) {

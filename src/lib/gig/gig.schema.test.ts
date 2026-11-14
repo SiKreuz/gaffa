@@ -18,7 +18,7 @@ const date = faker.date.future().toISOString().slice(0, 10);
 
 describe("newGigInputSchema", () => {
   test("needs a venue or a title", () => {
-    const result = parseForm(newGigInputSchema, formData({ date, status: "inquiry" }));
+    const result = parseForm(newGigInputSchema, formData({ date }));
 
     expect(result).toMatchObject({
       success: false,
@@ -27,32 +27,29 @@ describe("newGigInputSchema", () => {
   });
 
   test("reports only the date when the date is invalid", () => {
-    const result = parseForm(newGigInputSchema, formData({ date: "", status: "inquiry" }));
+    const result = parseForm(newGigInputSchema, formData({ date: "" }));
 
     expect(result).toStrictEqual({
       success: false,
       errors: { date: "dateRequired" },
-      values: { date: "", status: "inquiry" },
+      values: { date: "" },
     });
   });
 
   test("accepts a venue name without a title", () => {
     const venueName = faker.company.name();
 
-    const result = parseForm(
-      newGigInputSchema,
-      formData({ date, status: "option", venueName: ` ${venueName} ` }),
-    );
+    const result = parseForm(newGigInputSchema, formData({ date, venueName: ` ${venueName} ` }));
 
     expect(result).toStrictEqual({
       success: true,
-      data: { title: "", date, status: "option", venueName },
+      data: { title: "", date, venueName },
     });
   });
 });
 
 describe("gigBasicsInputSchema", () => {
-  const basics = { title: faker.music.album(), date, status: "option", type: "club" };
+  const basics = { title: faker.music.album(), date, type: "club" };
 
   test("trims the title and maps an empty venue and tour to null", () => {
     const result = parseForm(
@@ -76,10 +73,7 @@ describe("gigBasicsInputSchema", () => {
   });
 
   test("reports German errors per field", () => {
-    const result = parseForm(
-      gigBasicsInputSchema,
-      formData({ title: "", date: "", status: "x", type: "club" }),
-    );
+    const result = parseForm(gigBasicsInputSchema, formData({ title: "", date: "", type: "club" }));
 
     expect(result).toMatchObject({
       success: false,

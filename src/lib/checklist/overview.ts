@@ -18,10 +18,8 @@ export type ChecklistGigOverview = {
   items: ResolvedChecklistItem[];
 };
 
-const countedStatuses = new Set<GigStatus>(["option", "confirmed", "contracted", "played"]);
-
 export function countsGig(status: GigStatus): boolean {
-  return countedStatuses.has(status);
+  return status === "confirmed";
 }
 
 function urgencies(gig: Pick<ChecklistGigOverview, "date" | "items">, today: string) {

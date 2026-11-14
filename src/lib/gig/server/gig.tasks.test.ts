@@ -36,7 +36,7 @@ describe("gig tasks", () => {
   });
 
   test("counts the overdue tasks", async ({ db, insertGig }) => {
-    const { id } = await insertGig({ date: "2026-11-07", status: "option" });
+    const { id } = await insertGig({ date: "2026-11-07", status: "confirmed" });
     await updateChecklist(db, id, { items: [] });
     await addChecklistItem(db, id, { label: faker.lorem.words(), dueOffsetDays: -14 });
     await addChecklistItem(db, id, { label: faker.lorem.words(), dueOffsetDays: -20 });

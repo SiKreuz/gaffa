@@ -9,7 +9,9 @@ type GigScalars = Scalars<Models.Gig>;
 
 export type CalendarGigRow = Pick<GigScalars, "id" | "title" | "date" | "status"> & {
   venue: Pick<Scalars<Models.Venue>, "name" | "address" | "city"> | null;
-  tour: (Pick<Scalars<Models.Tour>, "name"> & { gigs: Pick<GigScalars, "id" | "date">[] }) | null;
+  tour:
+    | (Pick<Scalars<Models.Tour>, "name"> & { gigs: Pick<GigScalars, "id" | "date" | "status">[] })
+    | null;
   timetable: Pick<
     Scalars<Models.TimetableEntry>,
     "position" | "kind" | "start" | "end" | "label"
@@ -23,7 +25,7 @@ function toCalendarTour(row: CalendarGigRow) {
   }
   const stops = orderStops(row.tour.gigs);
   const position = stops.findIndex((stop) => stop.id === row.id) + 1;
-  return { name: row.tour.name, position, count: stops.length };
+  return position === 0 ? null : { name: row.tour.name, position, count: stops.length };
 }
 
 export function toGigCalendarEvent(row: CalendarGigRow): GigCalendarEvent {

@@ -105,6 +105,10 @@ export default {
         de: "Discord hat die Nachricht nicht angenommen.",
         en: "Discord did not accept the message.",
       }),
+      notAnnounceable: t({
+        de: "Nur bestätigte Gigs werden angekündigt.",
+        en: "Only confirmed gigs are announced.",
+      }),
     },
     notFound: {
       gig: t({ de: "Gig nicht gefunden", en: "Gig not found" }),

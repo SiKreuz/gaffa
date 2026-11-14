@@ -1,14 +1,14 @@
 <script lang="ts">
-  import type { GigStatus } from "#lib/enums.js";
+  import type { DisplayStatus } from "#lib/enums.js";
 
-  let { status }: { status: GigStatus } = $props();
+  let { status }: { status: DisplayStatus } = $props();
 
-  const dots: Record<GigStatus, string> = {
-    inquiry: "bg-status-neutral",
-    option: "bg-status-option",
+  const dots: Record<DisplayStatus, string> = {
+    pending: "bg-status-option",
     confirmed: "bg-status-confirmed",
-    contracted: "bg-status-contract",
-    played: "border-2 border-status-neutral",
+    played: "border-2 border-status-confirmed",
+    settled: "bg-status-settled",
+    declined: "bg-status-neutral",
     cancelled: "bg-status-cancelled",
   };
 </script>

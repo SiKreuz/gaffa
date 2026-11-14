@@ -2,12 +2,10 @@
 
 enum GigStatus {
   @@type("sqlite/text@1")
-  inquiry    = "inquiry"
-  option     = "option"
-  confirmed  = "confirmed"
-  contracted = "contracted"
-  played     = "played"
-  cancelled  = "cancelled"
+  pending   = "pending"
+  confirmed = "confirmed"
+  declined  = "declined"
+  cancelled = "cancelled"
 }
 
 enum GigType {
@@ -219,7 +217,7 @@ model Gig {
   id                 String            @id
   title              String
   date               String
-  status             GigStatus         @default(inquiry)
+  status             GigStatus         @default(pending) @map("decision")
   type               GigType           @default(club)
   venueId            String?           @map("venue_id")
   venue              Venue?            @relation(fields: [venueId], references: [id], onDelete: SetNull)
@@ -265,6 +263,10 @@ model Gig {
   accommodationPaid  Int               @default(0) @map("accommodation_paid")
   accommodationNotes String            @default("") @map("accommodation_notes")
   announcedAt        DateTime?         @map("announced_at")
+  closedAt           DateTime?         @map("closed_at")
+  closedById         String?           @map("closed_by_id")
+  closedBy           User?             @relation("GigClosedBy", fields: [closedById], references: [id], onDelete: SetNull)
+  closeReason        String?           @map("close_reason")
   createdAt          DateTime          @default(now()) @map("created_at")
   contacts           GigContact[]
   cars               GigCar[]
@@ -280,6 +282,7 @@ model Gig {
   @@index([tourId])
   @@index([soundEngineerId])
   @@index([date])
+  @@index([closedById])
   @@map("gigs")
 }
 
@@ -391,6 +394,7 @@ model User {
   rsvps       GigRsvp[] @relation("RsvpUser")
   rsvpsAnsweredForOthers GigRsvp[] @relation("RsvpAnsweredBy")
   rehearsalRsvps RehearsalRsvp[]
+  closedGigs  Gig[]     @relation("GigClosedBy")
 
   @@map("users")
 }

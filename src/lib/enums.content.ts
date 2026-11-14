@@ -10,7 +10,7 @@ import type {
   DealType,
   DueUnit,
   FuelType,
-  GigStatus,
+  DisplayStatus,
   GigType,
   InvoiceStatus,
   QuickDue,
@@ -24,13 +24,13 @@ export default {
   key: "enums",
   content: {
     gigStatus: {
-      inquiry: t({ de: "Anfrage", en: "Inquiry" }),
-      option: t({ de: "Option", en: "Option" }),
+      pending: t({ de: "Anfrage", en: "Pending" }),
       confirmed: t({ de: "Bestätigt", en: "Confirmed" }),
-      contracted: t({ de: "Vertrag", en: "Contracted" }),
       played: t({ de: "Gespielt", en: "Played" }),
+      settled: t({ de: "Abgerechnet", en: "Settled" }),
+      declined: t({ de: "Abgelehnt", en: "Declined" }),
       cancelled: t({ de: "Abgesagt", en: "Cancelled" }),
-    } satisfies Record<GigStatus, unknown>,
+    } satisfies Record<DisplayStatus, unknown>,
     gigType: {
       club: t({ de: "Club", en: "Club" }),
       festival: t({ de: "Festival", en: "Festival" }),

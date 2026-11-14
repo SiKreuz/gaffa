@@ -1,12 +1,17 @@
+import type { GigStatus } from "#lib/enums.js";
 import { fuelPrices, travelCost, tripOf } from "#lib/travel/travel.js";
 import type { TravelSettings } from "#lib/travel/travel.js";
 
 import type { TourStop } from "./tour.types";
 
-export type Stop = { id: string; date: string };
+export type Stop = { id: string; date: string; status: GigStatus };
+
+const onRoute = (stop: Stop) => stop.status === "pending" || stop.status === "confirmed";
 
 export function orderStops<T extends Stop>(stops: readonly T[]): T[] {
-  return stops.toSorted((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+  return stops
+    .filter((stop) => onRoute(stop))
+    .toSorted((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
 }
 
 export function legOf<T extends Stop>(stops: readonly T[], id: string) {

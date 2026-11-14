@@ -47,9 +47,6 @@
           {/each}
         </Select>
       </Field>
-      <Field label={$content.status}>
-        <Select name="status" options={$content.gigStatus} value={basics.status} />
-      </Field>
       <Field label={$content.type}>
         <Select name="type" options={$content.gigType} value={basics.type} />
       </Field>

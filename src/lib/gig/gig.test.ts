@@ -10,41 +10,54 @@ import {
   buildSoundEngineer,
 } from "#lib/testing/fixtures.js";
 
-import { byStatus, gigFigures, gigOverview, headcount, monthGroups, statusCounts } from "./gig";
+import {
+  byStatus,
+  gigFigures,
+  gigOverview,
+  headcount,
+  monthGroups,
+  playedCount,
+  statusCounts,
+} from "./gig";
 
 const today = "2026-10-27";
 
 describe("byStatus", () => {
-  const option = { date: "2026-11-02", status: "option" as const };
+  const pending = { date: "2026-11-02", status: "pending" as const };
   const confirmed = { date: "2026-11-05", status: "confirmed" as const };
 
   test.for([
-    { status: null, expected: [option, confirmed] },
-    { status: "option" as const, expected: [option] },
+    { status: null, expected: [pending, confirmed] },
+    { status: "pending" as const, expected: [pending] },
   ])("keeps the gigs with status $status", ({ status, expected }) => {
-    const visible = byStatus([option, confirmed], status);
+    const visible = byStatus([pending, confirmed], status);
 
     expect(visible).toStrictEqual(expected);
   });
 });
 
 describe("gigOverview", () => {
-  const played = { id: faker.string.uuid(), date: "2026-10-20", status: "played" as const };
+  const played = { id: faker.string.uuid(), date: "2026-10-20", status: "confirmed" as const };
   const cancelled = { id: faker.string.uuid(), date: "2026-10-27", status: "cancelled" as const };
-  const option = { id: faker.string.uuid(), date: "2026-11-02", status: "option" as const };
+  const declined = { id: faker.string.uuid(), date: "2026-10-28", status: "declined" as const };
+  const pending = { id: faker.string.uuid(), date: "2026-11-02", status: "pending" as const };
   const confirmed = { id: faker.string.uuid(), date: "2026-11-05", status: "confirmed" as const };
-  const gigs = [played, cancelled, option, confirmed];
+  const gigs = [played, cancelled, declined, pending, confirmed];
 
   test.for([
     {
-      name: "splits at today and skips cancelled gigs for the next one",
+      name: "splits at today and skips cancelled and declined gigs for the next one",
       status: null,
-      expected: { upcoming: [cancelled, option, confirmed], past: [played], next: option },
+      expected: {
+        upcoming: [cancelled, declined, pending, confirmed],
+        past: [played],
+        next: pending,
+      },
     },
     {
-      name: "shows only gigs with the filtered status",
+      name: "shows only gigs with the filtered status, played ones included",
       status: "confirmed" as const,
-      expected: { upcoming: [confirmed], past: [], next: confirmed },
+      expected: { upcoming: [confirmed], past: [played], next: confirmed },
     },
     {
       name: "has no next gig when every upcoming one is cancelled",
@@ -58,7 +71,7 @@ describe("gigOverview", () => {
   });
 
   test("lists past gigs newest first", () => {
-    const older = { id: faker.string.uuid(), date: "2026-09-01", status: "played" as const };
+    const older = { id: faker.string.uuid(), date: "2026-09-01", status: "confirmed" as const };
 
     const overview = gigOverview([older, played], null, today);
 
@@ -189,20 +202,34 @@ describe("monthGroups", () => {
 describe("statusCounts", () => {
   test("counts gigs per status", () => {
     const gigs = [
-      { status: "option" as const },
-      { status: "option" as const },
-      { status: "contracted" as const },
+      { status: "pending" as const },
+      { status: "pending" as const },
+      { status: "declined" as const },
     ];
 
     const counts = statusCounts(gigs);
 
     expect(counts).toStrictEqual({
-      inquiry: 0,
-      option: 2,
+      pending: 2,
       confirmed: 0,
-      contracted: 1,
-      played: 0,
+      declined: 1,
       cancelled: 0,
     });
+  });
+});
+
+describe("playedCount", () => {
+  test("counts confirmed gigs before today", () => {
+    const gigs = [
+      { date: "2026-10-31", status: "confirmed" as const },
+      { date: "2026-10-30", status: "confirmed" as const },
+      { date: "2026-11-01", status: "confirmed" as const },
+      { date: "2026-10-30", status: "cancelled" as const },
+      { date: "2026-10-30", status: "pending" as const },
+    ];
+
+    const count = playedCount(gigs, "2026-11-01");
+
+    expect(count).toBe(2);
   });
 });

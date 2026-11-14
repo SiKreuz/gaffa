@@ -131,14 +131,20 @@ describe("venues", () => {
 
   test("lists the gigs at a venue, newest first", async ({ db, insertVenue, insertGig }) => {
     const venue = await insertVenue();
-    const old = await insertGig({ venueId: venue.id, date: "2025-01-01", status: "inquiry" });
-    const recent = await insertGig({ venueId: venue.id, date: "2026-01-01", status: "contracted" });
+    const old = await insertGig({ venueId: venue.id, date: "2025-01-01", status: "pending" });
+    const recent = await insertGig({ venueId: venue.id, date: "2026-01-01", status: "confirmed" });
 
     const detail = await getVenue(db, venue.id);
 
     expect(detail?.gigs).toStrictEqual([
-      { id: recent.id, title: recent.title, date: recent.date, status: "contracted" },
-      { id: old.id, title: old.title, date: old.date, status: "inquiry" },
+      {
+        id: recent.id,
+        title: recent.title,
+        date: recent.date,
+        status: "confirmed",
+        invoiceStatus: "open",
+      },
+      { id: old.id, title: old.title, date: old.date, status: "pending", invoiceStatus: "open" },
     ]);
   });
 });

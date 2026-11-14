@@ -13,7 +13,6 @@ export default {
     date: t({ de: "Datum", en: "Date" }),
     venue: t({ de: "Venue", en: "Venue" }),
     venueOpen: t({ de: "– noch offen –", en: "– still open –" }),
-    status: commonContent.content.status,
     type: commonContent.content.type,
     tour: t({ de: "Tour", en: "Tour" }),
     tourHint: t({
@@ -24,7 +23,6 @@ export default {
     notes: gigContent.content.notes,
     deleteQuestion: t({ de: "Diesen Gig wirklich löschen?", en: "Really delete this gig?" }),
     deleteGig: t({ de: "Gig löschen", en: "Delete gig" }),
-    gigStatus: enumsContent.content.gigStatus,
     gigType: enumsContent.content.gigType,
   },
 } satisfies Dictionary;

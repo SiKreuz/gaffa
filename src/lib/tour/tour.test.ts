@@ -8,14 +8,26 @@ import type { Stop } from "./tour";
 import type { TourStop } from "./tour.types";
 
 const stops = [
-  { id: "c", date: "2026-11-03" },
-  { id: "a2", date: "2026-11-01" },
-  { id: "a1", date: "2026-11-01" },
+  { id: "c", date: "2026-11-03", status: "confirmed" as const },
+  { id: "a2", date: "2026-11-01", status: "pending" as const },
+  { id: "a1", date: "2026-11-01", status: "confirmed" as const },
 ];
 
 describe("orderStops", () => {
   test("orders by date, then by creation", () => {
     expect(orderStops(stops).map((stop) => stop.id)).toStrictEqual(["a1", "a2", "c"]);
+  });
+
+  test("leaves declined and cancelled gigs off the route", () => {
+    const withClosed = [
+      ...stops,
+      { id: "b", date: "2026-11-02", status: "declined" as const },
+      { id: "d", date: "2026-11-04", status: "cancelled" as const },
+    ];
+
+    const route = orderStops(withClosed).map((stop) => stop.id);
+
+    expect(route).toStrictEqual(["a1", "a2", "c"]);
   });
 });
 
@@ -26,20 +38,28 @@ describe("legOf", () => {
 
   test("arrives from the previous stop", () => {
     expect(legOf(stops, "a2")).toStrictEqual({
-      from: { id: "a1", date: "2026-11-01" },
+      from: { id: "a1", date: "2026-11-01", status: "confirmed" },
       returnsHome: false,
     });
   });
 
+  test("drives home from the last open stop, skipping a cancelled one", () => {
+    const cancelled = { id: "z", date: "2026-11-09", status: "cancelled" as const };
+
+    const leg = legOf([...stops, cancelled], "c");
+
+    expect(leg.returnsHome).toBe(true);
+  });
+
   test("drives home after the last stop", () => {
     expect(legOf(stops, "c")).toStrictEqual({
-      from: { id: "a2", date: "2026-11-01" },
+      from: { id: "a2", date: "2026-11-01", status: "pending" },
       returnsHome: true,
     });
   });
 
   test("drives home after a tour with a single stop", () => {
-    expect(legOf([{ id: "x", date: "2026-11-01" }], "x")).toStrictEqual({
+    expect(legOf([{ id: "x", date: "2026-11-01", status: "confirmed" }], "x")).toStrictEqual({
       from: null,
       returnsHome: true,
     });
@@ -49,7 +69,7 @@ describe("legOf", () => {
 const settings = { petrolPrice: 2, dieselPrice: 1.5 };
 const van = buildCar({ consumption: 10, fuel: "diesel" });
 
-const tourStop = (overrides: Stop & Partial<TourStop>): TourStop =>
+const tourStop = (overrides: Pick<Stop, "id" | "date"> & Partial<TourStop>): TourStop =>
   buildTourStop({ cars: [van], ...overrides });
 
 describe("tourLegs", () => {

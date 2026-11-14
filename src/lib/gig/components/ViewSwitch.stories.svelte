@@ -16,7 +16,7 @@
 
 <Story
   name="List"
-  args={{ query: { status: "option", view: "list", month: null, past: true } }}
+  args={{ query: { status: "pending", view: "list", month: null, past: true } }}
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("navigation", { name: de.view })).toBeVisible();
     await expect(canvas.getByRole("link", { name: de.list })).toHaveAttribute(
@@ -25,7 +25,7 @@
     );
     await expect(canvas.getByRole("link", { name: de.calendar })).toHaveAttribute(
       "href",
-      "/?status=option&view=calendar",
+      "/?status=pending&view=calendar",
     );
     for (const link of canvas.getAllByRole("link")) {
       await expect(link).toHaveAttribute("data-sveltekit-noscroll");
@@ -36,7 +36,7 @@
 
 <Story
   name="Calendar"
-  args={{ query: { status: "option", view: "calendar", month: "2026-11", past: false } }}
+  args={{ query: { status: "pending", view: "calendar", month: "2026-11", past: false } }}
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("link", { name: de.calendar })).toHaveAttribute(
       "aria-current",
@@ -44,7 +44,7 @@
     );
     await expect(canvas.getByRole("link", { name: de.list })).toHaveAttribute(
       "href",
-      "/?status=option",
+      "/?status=pending",
     );
   }}
 />

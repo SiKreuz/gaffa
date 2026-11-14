@@ -9,7 +9,9 @@
   import ConfirmButton from "#lib/components/ConfirmButton.svelte";
   import SectionForm from "#lib/components/SectionForm.svelte";
   import StatusChip from "#lib/components/StatusChip.svelte";
+  import { todayIso } from "#lib/format.js";
   import { sectionErrors } from "#lib/forms.js";
+  import { displayStatus } from "#lib/gig/status.js";
   import { useFormat } from "#lib/i18n/context.js";
   import VenueContactsCard from "#lib/venue/components/VenueContactsCard.svelte";
   import VenueFields from "#lib/venue/components/VenueFields.svelte";
@@ -66,7 +68,7 @@
           >
             <span class="w-28 text-sm text-muted tabular-nums">{format.date(gig.date)}</span>
             <span class="flex-1 font-medium">{gig.title}</span>
-            <StatusChip status={gig.status} />
+            <StatusChip status={displayStatus(gig, todayIso())} />
           </a>
         {/each}
       </Card>

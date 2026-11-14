@@ -24,6 +24,7 @@
     args: {
       id: "019a0000-0000-7000-8000-000000000000",
       basics,
+      invoiceStatus: "open",
       venue,
       tourLeg: null,
       today: "2026-10-28",

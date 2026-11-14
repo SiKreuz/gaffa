@@ -3,7 +3,7 @@
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
-  import { gigStatuses } from "#lib/enums.js";
+  import { displayStatuses } from "#lib/enums.js";
 
   import StatusChip from "./StatusChip.svelte";
 
@@ -17,14 +17,14 @@
   name="AllStatuses"
   asChild
   play={async ({ canvas }) => {
-    for (const status of gigStatuses) {
+    for (const status of displayStatuses) {
       await expect(canvas.getByText(de.status[status])).toBeVisible();
     }
     await expect(canvas.getByText(de.status.cancelled).closest("del")).not.toBeNull();
   }}
 >
   <div class="flex flex-wrap gap-4">
-    {#each gigStatuses as status (status)}
+    {#each displayStatuses as status (status)}
       <StatusChip {status} />
     {/each}
   </div>
@@ -35,13 +35,13 @@
   globals={{ locale: "en" }}
   asChild
   play={async ({ canvas }) => {
-    for (const status of gigStatuses) {
+    for (const status of displayStatuses) {
       await expect(canvas.getByText(en.status[status])).toBeVisible();
     }
   }}
 >
   <div class="flex flex-wrap gap-4">
-    {#each gigStatuses as status (status)}
+    {#each displayStatuses as status (status)}
       <StatusChip {status} />
     {/each}
   </div>

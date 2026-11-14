@@ -6,7 +6,7 @@ import type { Venue, VenueDetail, VenueSummary } from "../venue.types";
 
 type VenueRow = Scalars<Models.Venue>;
 type VenueSummaryRow = Pick<VenueRow, "id" | "name" | "city" | "capacity">;
-type VenueGigRow = Pick<Scalars<Models.Gig>, "id" | "title" | "date" | "status">;
+type VenueGigRow = Pick<Scalars<Models.Gig>, "id" | "title" | "date" | "status" | "invoiceStatus">;
 
 export function toVenue(row: VenueRow): Venue {
   return venueSchema.parse({
@@ -38,7 +38,13 @@ export function toVenueDetail(
 ): VenueDetail {
   return venueDetailSchema.parse({
     ...toVenue(row),
-    gigs: gigs.map((gig) => ({ id: gig.id, title: gig.title, date: gig.date, status: gig.status })),
+    gigs: gigs.map((gig) => ({
+      id: gig.id,
+      title: gig.title,
+      date: gig.date,
+      status: gig.status,
+      invoiceStatus: gig.invoiceStatus,
+    })),
     contacts,
   });
 }

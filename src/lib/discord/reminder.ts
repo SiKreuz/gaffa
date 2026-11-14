@@ -17,7 +17,7 @@ const runTime = "10:00";
 
 const brandColor = 9_649_539;
 
-export const remindedStatuses = ["confirmed", "contracted"] as const satisfies GigStatus[];
+export const remindedStatuses = ["confirmed"] as const satisfies GigStatus[];
 
 const reminderStatuses: ReadonlySet<GigStatus> = new Set(remindedStatuses);
 
@@ -53,7 +53,7 @@ function textsOf(locale: Locale) {
   return getIntlayer("discord", locale);
 }
 
-function isReminded(status: GigStatus): boolean {
+export function isReminded(status: GigStatus): boolean {
   return reminderStatuses.has(status);
 }
 

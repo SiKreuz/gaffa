@@ -125,12 +125,12 @@ describe("gig service", () => {
   test("updates the basics and loads the venue", async ({ db, insertGig, insertVenue }) => {
     const { id } = await insertGig();
     const venue = await insertVenue();
-    const basics = buildGigBasicsInput({ venueId: venue.id, status: "confirmed" });
+    const basics = buildGigBasicsInput({ venueId: venue.id });
 
     await updateBasics(db, id, basics);
     const gig = await getGig(db, id);
 
-    expect(gig?.basics).toStrictEqual(basics);
+    expect(gig?.basics).toStrictEqual({ ...basics, status: "pending" });
     expect(gig?.venue).toStrictEqual(venue);
   });
 

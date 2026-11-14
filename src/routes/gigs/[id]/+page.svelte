@@ -82,6 +82,7 @@
     <GigHeader
       id={gig.id}
       basics={gig.basics}
+      invoiceStatus={gig.deal.invoiceStatus}
       venue={gig.venue}
       tourLeg={gig.tourLeg}
       {today}

@@ -52,22 +52,22 @@ async function fakeDiscord(db: Db, status = 204) {
 }
 
 describe("listDueGigs", () => {
-  test("lists confirmed and contracted gigs of the coming week that are not announced", async ({
+  test("lists confirmed gigs of the coming week that are not announced", async ({
     db,
     insertGig,
   }) => {
     const confirmed = await insertGig({ status: "confirmed", date: inDays(7) });
-    const contracted = await insertGig({ status: "contracted", date: today });
+    const confirmedToday = await insertGig({ status: "confirmed", date: today });
     await insertGig({ status: "confirmed", date: inDays(8) });
     await insertGig({ status: "confirmed", date: inDays(-1) });
-    await insertGig({ status: "option", date: inDays(3) });
-    await insertGig({ status: "inquiry", date: inDays(3) });
+    await insertGig({ status: "pending", date: inDays(3) });
+    await insertGig({ status: "declined", date: inDays(3) });
     await insertGig({ status: "cancelled", date: inDays(3) });
 
     const due = await listDueGigs(db, today, 7);
 
     expect(due.map((gig) => gig.id).toSorted()).toStrictEqual(
-      [confirmed.id, contracted.id].toSorted(),
+      [confirmed.id, confirmedToday.id].toSorted(),
     );
   });
 });
@@ -161,7 +161,7 @@ describe("sendReminders", () => {
     const gig = await insertGig({ status: "confirmed", date: inDays(3) });
     const { context, fetch } = await fakeDiscord(db);
     await sendReminders(db, context);
-    await updateBasics(db, gig.id, buildGigBasicsInput({ status: gig.status, date: inDays(5) }));
+    await updateBasics(db, gig.id, buildGigBasicsInput({ date: inDays(5) }));
 
     const result = await sendReminders(db, context);
 
@@ -174,7 +174,7 @@ describe("sendReminders", () => {
     const { context } = await fakeDiscord(db);
     await sendReminders(db, context);
 
-    await updateBasics(db, gig.id, buildGigBasicsInput({ status: gig.status, date: gig.date }));
+    await updateBasics(db, gig.id, buildGigBasicsInput({ date: gig.date }));
 
     expect((await getGig(db, gig.id))?.announcedAt).toStrictEqual(now);
   });
@@ -186,9 +186,9 @@ describe("sendTestReminder", () => {
     insertGig,
   }) => {
     await insertGig({ status: "confirmed", date: inDays(30) });
-    await insertGig({ status: "option", date: inDays(2) });
+    await insertGig({ status: "pending", date: inDays(2) });
     await insertGig({ status: "confirmed", date: inDays(-2) });
-    const next = await insertGig({ status: "contracted", date: inDays(12) });
+    const next = await insertGig({ status: "confirmed", date: inDays(12) });
     const { context, posted } = await fakeDiscord(db);
 
     const result = await sendTestReminder(db, context);
@@ -199,7 +199,7 @@ describe("sendTestReminder", () => {
   });
 
   test("reports when no confirmed gig lies ahead", async ({ db, insertGig }) => {
-    await insertGig({ status: "inquiry", date: inDays(3) });
+    await insertGig({ status: "pending", date: inDays(3) });
     const { context, fetch } = await fakeDiscord(db);
 
     const result = await sendTestReminder(db, context);
@@ -243,6 +243,19 @@ describe("announceGig", () => {
     expect(result).toStrictEqual({ ok: false, message: "discordFailed" });
     expect((await getGig(db, gig.id))?.announcedAt).toBeNull();
   });
+
+  test.for(["pending", "declined", "cancelled"] as const)(
+    "refuses to announce a %s gig",
+    async (status, { db, insertGig }) => {
+      const gig = await insertGig({ status, date: inDays(3) });
+      const { context, fetch } = await fakeDiscord(db);
+
+      const result = await announceGig(db, gig.id, context);
+
+      expect(result).toStrictEqual({ ok: false, message: "notAnnounceable" });
+      expect(fetch).not.toHaveBeenCalled();
+    },
+  );
 
   test("returns undefined for an unknown gig", async ({ db }) => {
     const { context, fetch } = await fakeDiscord(db);

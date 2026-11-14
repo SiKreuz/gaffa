@@ -18,10 +18,10 @@ export const actions: Actions = {
     if (!result.success) {
       return fail(400, invalid(result));
     }
-    const { title, date, status, venueName } = result.data;
+    const { title, date, venueName } = result.data;
     const db = getDb();
     const venueId = venueName === "" ? null : await findOrCreateVenue(db, venueName);
-    const id = await createGig(db, { title: title || venueName, date, status, venueId });
+    const id = await createGig(db, { title: title || venueName, date, venueId });
     redirect(303, resolve("/gigs/[id]", { id }));
   },
 };

@@ -14,7 +14,7 @@
   import NextGigCard from "#lib/gig/components/NextGigCard.svelte";
   import StatusFilter from "#lib/gig/components/StatusFilter.svelte";
   import ViewSwitch from "#lib/gig/components/ViewSwitch.svelte";
-  import { byStatus, gigOverview, monthGroups, statusCounts } from "#lib/gig/gig.js";
+  import { byStatus, gigOverview, monthGroups, playedCount, statusCounts } from "#lib/gig/gig.js";
   import type { GigSummary } from "#lib/gig/gig.types.js";
   import { gigListSearch } from "#lib/gig/listQuery.js";
   import { useFormat } from "#lib/i18n/context.js";
@@ -74,7 +74,7 @@
       <PageTitle>{$content.heading}</PageTitle>
       <p class="text-sm text-muted">
         {$content.upcomingCount({ count: upcomingCount })} · {$content.playedCount({
-          count: counts.played,
+          count: playedCount(data.gigs, today),
         })}
       </p>
     </div>

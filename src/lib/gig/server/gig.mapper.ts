@@ -7,7 +7,10 @@ import type { SupportActInput, TimetableEntryInput } from "../gig.schema";
 import { gigSummarySchema } from "../gig.types";
 import type { GigSummary } from "../gig.types";
 
-type GigSummaryRow = Pick<Scalars<Models.Gig>, "id" | "title" | "date" | "status" | "type"> & {
+type GigSummaryRow = Pick<
+  Scalars<Models.Gig>,
+  "id" | "title" | "date" | "status" | "invoiceStatus" | "type"
+> & {
   venue: Pick<Scalars<Models.Venue>, "name" | "city"> | null;
   tour: Pick<Scalars<Models.Tour>, "id" | "name"> | null;
   timetable: Pick<Scalars<Models.TimetableEntry>, "kind" | "start">[];
@@ -28,6 +31,7 @@ export function toGigSummary(
     title: row.title,
     date: row.date,
     status: row.status,
+    invoiceStatus: row.invoiceStatus,
     type: row.type,
     venue: row.venue ? { name: row.venue.name, city: row.venue.city } : null,
     tour: row.tour ? { id: row.tour.id, name: row.tour.name } : null,

@@ -11,7 +11,7 @@ export async function listCalendarGigs(db: Reader, userId: string): Promise<GigC
         .select("id", "title", "date", "status")
         .include("venue", (venue) => venue.select("name", "address", "city"))
         .include("tour", (tour) =>
-          tour.select("name").include("gigs", (stop) => stop.select("id", "date")),
+          tour.select("name").include("gigs", (stop) => stop.select("id", "date", "status")),
         )
         .include("timetable", (entry) => entry.select("position", "kind", "start", "end", "label"))
         .include("rsvps", (rsvp) => rsvp.select("userId", "answer")),

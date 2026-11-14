@@ -15,10 +15,27 @@
     component: GigMetaLine,
     args: {
       basics: buildGigBasics({ status: "confirmed", type: "headliner", date: "2026-11-21" }),
+      invoiceStatus: "open",
       today: "2026-10-28",
     },
   });
 </script>
+
+<Story
+  name="Played"
+  args={{ today: "2026-11-22" }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.status.played)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Settled"
+  args={{ today: "2026-11-22", invoiceStatus: "paid" }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.status.settled)).toBeVisible();
+  }}
+/>
 
 <Story
   name="Upcoming"

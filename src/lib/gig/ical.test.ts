@@ -130,11 +130,8 @@ describe("toICalendar", () => {
   });
 
   test.for([
-    { status: "inquiry", summary: tentative, ical: "TENTATIVE" },
-    { status: "option", summary: tentative, ical: "TENTATIVE" },
+    { status: "pending", summary: tentative, ical: "TENTATIVE" },
     { status: "confirmed", summary: plain, ical: "CONFIRMED" },
-    { status: "contracted", summary: plain, ical: "CONFIRMED" },
-    { status: "played", summary: plain, ical: "CONFIRMED" },
     { status: "cancelled", summary: cancelled, ical: "CANCELLED" },
   ] as const)("marks a $status gig as $ical", ({ status, summary, ical }) => {
     const gig = buildGigCalendarEvent({ status, title: faker.string.alpha(12), venue: null });
@@ -143,6 +140,15 @@ describe("toICalendar", () => {
 
     expect(lines).toContain(`STATUS:${ical}`);
     expect(lines).toContain(`SUMMARY:${summary(gig.title)}`);
+  });
+
+  test("leaves declined gigs out", () => {
+    const declined = buildGigCalendarEvent({ status: "declined" });
+    const kept = buildGigCalendarEvent({ status: "confirmed" });
+
+    const events = gigEvents([declined, kept], options);
+
+    expect(events).toStrictEqual(gigEvents([kept], options));
   });
 
   test("escapes text and folds long lines without splitting characters", () => {

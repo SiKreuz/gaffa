@@ -238,24 +238,16 @@
             "codecId": "sqlite/text@1",
             "members": [
               {
-                "name": "inquiry",
-                "value": "inquiry"
-              },
-              {
-                "name": "option",
-                "value": "option"
+                "name": "pending",
+                "value": "pending"
               },
               {
                 "name": "confirmed",
                 "value": "confirmed"
               },
               {
-                "name": "contracted",
-                "value": "contracted"
-              },
-              {
-                "name": "played",
-                "value": "played"
+                "name": "declined",
+                "value": "declined"
               },
               {
                 "name": "cancelled",
@@ -1013,6 +1005,27 @@
                   "kind": "scalar"
                 }
               },
+              "closeReason": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "closedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "closedById": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "costs": {
                 "nullable": true,
                 "type": {
@@ -1329,6 +1342,22 @@
                   "namespace": "__unbound__"
                 }
               },
+              "closedBy": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "closedById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "__unbound__"
+                }
+              },
               "contacts": {
                 "cardinality": "1:N",
                 "on": {
@@ -1506,6 +1535,15 @@
                 "checkIn": {
                   "column": "check_in"
                 },
+                "closeReason": {
+                  "column": "close_reason"
+                },
+                "closedAt": {
+                  "column": "closed_at"
+                },
+                "closedById": {
+                  "column": "closed_by_id"
+                },
                 "costs": {
                   "column": "costs"
                 },
@@ -1585,7 +1623,7 @@
                   "column": "sound_engineer_id"
                 },
                 "status": {
-                  "column": "status"
+                  "column": "decision"
                 },
                 "techNotes": {
                   "column": "tech_notes"
@@ -3057,6 +3095,21 @@
                   "namespace": "__unbound__"
                 }
               },
+              "closedGigs": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "closedById"
+                  ]
+                },
+                "to": {
+                  "model": "Gig",
+                  "namespace": "__unbound__"
+                }
+              },
               "rehearsalRsvps": {
                 "cardinality": "1:N",
                 "on": {
@@ -4134,6 +4187,21 @@
                   },
                   "nullable": false
                 },
+                "close_reason": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "closed_at": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "closed_by_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
                 "costs": {
                   "codecId": "sqlite/real@1",
                   "dataType": "sqlite/real",
@@ -4173,6 +4241,21 @@
                   "valueSet": {
                     "entityKind": "valueSet",
                     "entityName": "DealType",
+                    "namespaceId": "__unbound__",
+                    "plane": "storage"
+                  }
+                },
+                "decision": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "pending"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "GigStatus",
                     "namespaceId": "__unbound__",
                     "plane": "storage"
                   }
@@ -4320,21 +4403,6 @@
                   "dataType": "sqlite/text",
                   "nullable": true
                 },
-                "status": {
-                  "codecId": "sqlite/text@1",
-                  "dataType": "sqlite/text",
-                  "default": {
-                    "kind": "literal",
-                    "value": "inquiry"
-                  },
-                  "nullable": false,
-                  "valueSet": {
-                    "entityKind": "valueSet",
-                    "entityName": "GigStatus",
-                    "namespaceId": "__unbound__",
-                    "plane": "storage"
-                  }
-                },
                 "tech_notes": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -4450,9 +4518,37 @@
                     "namespaceId": "__unbound__",
                     "tableName": "sound_engineers"
                   }
+                },
+                {
+                  "index": {
+                    "name": "gigs_closed_by_id_idx_faa103f9"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "closed_by_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "gigs"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "users"
+                  }
                 }
               ],
               "indexes": [
+                {
+                  "columns": [
+                    "closed_by_id"
+                  ],
+                  "name": "gigs_closed_by_id_idx_faa103f9",
+                  "prefix": "gigs_closed_by_id_idx",
+                  "unique": false
+                },
                 {
                   "columns": [
                     "date"
@@ -5675,11 +5771,9 @@
             "GigStatus": {
               "kind": "valueSet",
               "values": [
-                "inquiry",
-                "option",
+                "pending",
                 "confirmed",
-                "contracted",
-                "played",
+                "declined",
                 "cancelled"
               ]
             },
@@ -5744,7 +5838,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "20a42af60b0e036b84a648eeda529a66b13881a58a724869cdad1a3aae9d3c8a"
+    "storageHash": "2eabc6991db66a0772ba2a4323fbdafc92997fe14eed7be1ddbea6c44e94d6c7"
   },
   "capabilities": {
     "sql": {

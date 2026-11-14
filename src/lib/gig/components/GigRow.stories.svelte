@@ -18,6 +18,9 @@
   const answered = buildGigSummary({ myRsvp: "yes" });
   const declined = buildGigSummary({ myRsvp: "no" });
   const settled = buildGigSummary({ tasks: buildGigTasks({ open: 0, level: null }) });
+  const lastYear = faker.date.past().toISOString().slice(0, 10);
+  const played = buildGigSummary({ date: lastYear, invoiceStatus: "invoiced" });
+  const paid = buildGigSummary({ date: lastYear, invoiceStatus: "paid" });
 
   const de = getIntlayer("GigRow", "de");
   const en = getIntlayer("GigRow", "en");
@@ -48,6 +51,22 @@
     await expect(
       canvas.getByText(`${onTour.tour?.name} · ${onTour.venue?.city}`),
     ).toBeInTheDocument();
+  }}
+/>
+
+<Story
+  name="Played"
+  args={{ gig: played }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getAllByText(status.played)).not.toHaveLength(0);
+  }}
+/>
+
+<Story
+  name="PlayedAndPaid"
+  args={{ gig: paid }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getAllByText(status.settled)).not.toHaveLength(0);
   }}
 />
 

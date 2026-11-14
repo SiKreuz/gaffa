@@ -29,7 +29,7 @@ const items = (...overrides: Parameters<typeof buildChecklistItem>[0][]) =>
     facts,
   );
 
-const gig = (overrides: { date: string; status?: "confirmed" | "inquiry" | "cancelled" }) => ({
+const gig = (overrides: { date: string; status?: "confirmed" | "pending" | "cancelled" }) => ({
   id: faker.string.uuid(),
   title: faker.music.songName(),
   status: "confirmed" as const,
@@ -39,11 +39,9 @@ const gig = (overrides: { date: string; status?: "confirmed" | "inquiry" | "canc
 
 describe("countsGig", () => {
   test.for([
-    { status: "inquiry", expected: false },
-    { status: "option", expected: true },
+    { status: "pending", expected: false },
     { status: "confirmed", expected: true },
-    { status: "contracted", expected: true },
-    { status: "played", expected: true },
+    { status: "declined", expected: false },
     { status: "cancelled", expected: false },
   ] as const)("counts a $status gig: $expected", ({ status, expected }) => {
     expect(countsGig(status)).toBe(expected);
@@ -87,7 +85,7 @@ describe("gigTasks", () => {
 
   test("skips gigs that don't count", () => {
     const tasks = gigTasks(
-      { ...gig({ date: "2026-11-21", status: "inquiry" }), items: items({}) },
+      { ...gig({ date: "2026-11-21", status: "pending" }), items: items({}) },
       today,
     );
 

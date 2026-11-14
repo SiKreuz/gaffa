@@ -7,6 +7,8 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import StatusChip from "#lib/components/StatusChip.svelte";
+  import { todayIso } from "#lib/format.js";
+  import { displayStatus } from "#lib/gig/status.js";
   import { useFormat } from "#lib/i18n/context.js";
 
   import type { PlannedLeg } from "../tour";
@@ -34,7 +36,7 @@
         {#if leg.stop.ownTravel}
           <Badge tone="neutral">{$content.ownTravel}</Badge>
         {/if}
-        <StatusChip status={leg.stop.status} />
+        <StatusChip status={displayStatus(leg.stop, todayIso())} />
       </div>
       <div class="flex flex-wrap gap-x-4 text-sm text-muted sm:pl-27">
         <span>

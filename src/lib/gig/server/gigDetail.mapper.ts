@@ -23,7 +23,9 @@ type GigRow = GigScalars & {
   tour:
     | (Pick<Scalars<Models.Tour>, "id" | "name"> &
         TravelDefaultsRow & {
-          gigs: (Pick<GigScalars, "id" | "title" | "date"> & { venue: VenueLabelRow | null })[];
+          gigs: (Pick<GigScalars, "id" | "title" | "date" | "status"> & {
+            venue: VenueLabelRow | null;
+          })[];
         })
     | null;
   contacts: (Scalars<Models.GigContact> & { contact: Scalars<Models.Contact> })[];

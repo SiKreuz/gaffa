@@ -13,7 +13,7 @@ type StopRow = Scalars<Models.Gig> & {
   venue: Scalars<Models.Venue> | null;
   cars: { car: Scalars<Models.Car> }[];
 };
-type LegStopRow = Pick<Scalars<Models.Gig>, "id" | "title" | "date"> & {
+type LegStopRow = Pick<Scalars<Models.Gig>, "id" | "title" | "date" | "status"> & {
   venue: Pick<Scalars<Models.Venue>, "name" | "city"> | null;
 };
 
@@ -35,6 +35,7 @@ function toTourStop(row: StopRow, defaults: TravelDefaults) {
     title: row.title,
     date: row.date,
     status: row.status,
+    invoiceStatus: row.invoiceStatus,
     venue: row.venue ? toVenueSummary(row.venue) : null,
     distanceKm: travel.distanceKm,
     returnKm: travel.returnKm,

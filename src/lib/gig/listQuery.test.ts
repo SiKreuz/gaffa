@@ -14,11 +14,11 @@ describe("parseGigListQuery", () => {
 
   test("reads every param", () => {
     const query = parseGigListQuery(
-      new URLSearchParams("status=option&view=calendar&month=2026-11&past=1"),
+      new URLSearchParams("status=pending&view=calendar&month=2026-11&past=1"),
     );
 
     expect(query).toStrictEqual({
-      status: "option",
+      status: "pending",
       view: "calendar",
       month: "2026-11",
       past: true,
@@ -39,11 +39,11 @@ describe("gigListSearch", () => {
     ["the calendar view", { view: "calendar" }, "?view=calendar"],
     [
       "the month in calendar view",
-      { status: "option", view: "calendar", month: "2026-11" },
-      "?status=option&view=calendar&month=2026-11",
+      { status: "pending", view: "calendar", month: "2026-11" },
+      "?status=pending&view=calendar&month=2026-11",
     ],
     ["no month in list view", { month: "2026-11" }, ""],
-    ["past gigs in list view", { status: "option", past: true }, "?status=option&past=1"],
+    ["past gigs in list view", { status: "pending", past: true }, "?status=pending&past=1"],
     ["no past gigs in calendar view", { view: "calendar", past: true }, "?view=calendar"],
   ])("writes %s", ([, patch, expected]) => {
     const search = gigListSearch({ ...defaults, ...patch });

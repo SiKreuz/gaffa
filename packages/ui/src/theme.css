@@ -38,7 +38,7 @@
   --status-neutral: light-dark(oklch(0.6 0.02 335), oklch(0.65 0.02 335));
   --status-option: light-dark(oklch(0.66 0.15 65), oklch(0.8 0.14 75));
   --status-confirmed: light-dark(oklch(0.55 0.15 255), oklch(0.72 0.13 250));
-  --status-contract: light-dark(oklch(0.56 0.13 150), oklch(0.76 0.14 150));
+  --status-settled: light-dark(oklch(0.56 0.13 150), oklch(0.76 0.14 150));
   --status-cancelled: light-dark(oklch(0.56 0.2 25), oklch(0.7 0.17 25));
 }
 
@@ -79,7 +79,7 @@
   --color-status-neutral: var(--status-neutral);
   --color-status-option: var(--status-option);
   --color-status-confirmed: var(--status-confirmed);
-  --color-status-contract: var(--status-contract);
+  --color-status-settled: var(--status-settled);
   --color-status-cancelled: var(--status-cancelled);
 }
 

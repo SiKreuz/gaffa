@@ -4,6 +4,7 @@ import { compareText } from "#lib/sort.js";
 import { setGigTravel } from "#lib/travel/server/travel.service.js";
 import type { TravelValues } from "#lib/travel/travel.js";
 
+import { orderStops } from "../tour";
 import type { TourInput, TourTravelInput } from "../tour.schema";
 import type { TourDetail, TourSummary } from "../tour.types";
 import { toTourDetail, toTourSummary } from "./tour.mapper";
@@ -75,13 +76,13 @@ function byStart(a: TourSummary, b: TourSummary): number {
 
 export async function listTours(db: Reader): Promise<TourSummary[]> {
   const tours = await db.orm.Tour.select("id", "name")
-    .include("gigs", (gig) => gig.select("date"))
+    .include("gigs", (gig) => gig.select("id", "date", "status"))
     .all();
   return tours
     .map(({ gigs, ...tour }) =>
       toTourSummary(
         tour,
-        gigs.map((gig) => gig.date),
+        orderStops(gigs).map((gig) => gig.date),
       ),
     )
     .toSorted(byStart);

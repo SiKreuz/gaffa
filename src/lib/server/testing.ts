@@ -17,6 +17,7 @@ import {
   fuelTypes,
   invoiceStatuses,
 } from "#lib/enums.js";
+import type { GigStatus } from "#lib/enums.js";
 import type { GigBasicsInput } from "#lib/gig/gig.schema.js";
 import { createGig } from "#lib/gig/server/gig.service.js";
 import type { NewGig } from "#lib/gig/server/gig.service.js";
@@ -36,7 +37,7 @@ import { createVenue } from "#lib/venue/server/venue.service.js";
 import type { VenueInput } from "#lib/venue/venue.schema.js";
 
 import contractJson from "../../../prisma/contract.json" with { type: "json" };
-import { createDb } from "./db";
+import { createDb, transaction } from "./db";
 
 const migrationsDir = join(process.cwd(), "prisma/migrations");
 
@@ -81,7 +82,6 @@ export const buildContactInput = (overrides: Partial<ContactInput> = {}): Contac
 export const buildGigBasicsInput = (overrides: Partial<GigBasicsInput> = {}): GigBasicsInput => ({
   title: faker.music.album(),
   date: faker.date.future().toISOString().slice(0, 10),
-  status: "inquiry",
   type: "club",
   venueId: null,
   tourId: null,
@@ -258,11 +258,18 @@ export const test = base
         return { id, venueId, ...input };
       },
   )
-  .extend("insertGig", ({ db }) => async (overrides: Partial<NewGig> = {}) => {
-    const { title, date, status, venueId } = buildGigBasicsInput(overrides);
-    const input = { title, date, status, venueId };
-    return { id: await createGig(db, input), ...input };
-  })
+  .extend(
+    "insertGig",
+    ({ db }) =>
+      async (overrides: Partial<NewGig & { status: GigStatus }> = {}) => {
+        const { title, date, venueId } = buildGigBasicsInput(overrides);
+        const input = { title, date, venueId };
+        const { status = "pending" } = overrides;
+        const id = await createGig(db, input);
+        await transaction(db, (tx) => tx.orm.Gig.where({ id }).update({ status }));
+        return { id, status, ...input };
+      },
+  )
   .extend("insertRehearsal", ({ db }) => async (overrides: Partial<RehearsalInput> = {}) => {
     const input = buildRehearsalInput(overrides);
     return { id: await createRehearsal(db, input), ...input };

@@ -15,14 +15,13 @@ function inDays(days: number): string {
 describe("isDue", () => {
   test.for([
     ["confirmed", 7, true],
-    ["contracted", 0, true],
+    ["confirmed", 0, true],
     ["confirmed", 3, true],
     ["confirmed", 8, false],
     ["confirmed", -1, false],
-    ["inquiry", 7, false],
-    ["option", 7, false],
+    ["pending", 7, false],
+    ["declined", 7, false],
     ["cancelled", 7, false],
-    ["played", 0, false],
   ] as const satisfies [GigStatus, number, boolean][])(
     "%s in %i days is due: %s",
     ([status, days, due]) => {
@@ -89,7 +88,7 @@ describe("reminderStatus", () => {
     ["before", morning, true],
     ["after", evening, false],
   ] as const)("expects a due reminder %s today's run: today %s", ([, now, beforeRun]) => {
-    const gig = { date: "2026-11-10", status: "contracted" as const, announcedAt: null };
+    const gig = { date: "2026-11-10", status: "confirmed" as const, announcedAt: null };
 
     expect(reminderStatus(gig, now, 7)).toStrictEqual({ kind: "due", today: beforeRun });
   });
@@ -101,7 +100,7 @@ describe("reminderStatus", () => {
     expect(reminderStatus(gig, evening, 7)).toStrictEqual({ kind: "sent", on: "2026-11-07" });
   });
 
-  test.for(["inquiry", "option", "cancelled", "played"] as const)(
+  test.for(["pending", "declined", "cancelled"] as const)(
     "shows nothing for a gig that is %s",
     (status) => {
       const gig = { date: "2026-11-10", status, announcedAt: null };

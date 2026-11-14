@@ -20,6 +20,7 @@ export const buildTourStop = (overrides: Partial<TourStop> = {}): TourStop =>
     title: faker.music.songName(),
     date: faker.date.future().toISOString().slice(0, 10),
     status: "confirmed",
+    invoiceStatus: "open",
     venue: null,
     distanceKm: null,
     returnKm: null,

@@ -1,11 +1,11 @@
 <script lang="ts">
   import { useIntlayer } from "svelte-intlayer";
 
-  import type { GigStatus } from "#lib/enums.js";
+  import type { DisplayStatus } from "#lib/enums.js";
 
   import StatusDot from "./StatusDot.svelte";
 
-  let { status }: { status: GigStatus } = $props();
+  let { status }: { status: DisplayStatus } = $props();
 
   const content = useIntlayer("StatusChip");
 </script>
@@ -14,6 +14,8 @@
   <StatusDot {status} />
   {#if status === "cancelled"}
     <del class="text-muted">{$content.status[status]}</del>
+  {:else if status === "declined"}
+    <span class="text-muted">{$content.status[status]}</span>
   {:else}
     {$content.status[status]}
   {/if}

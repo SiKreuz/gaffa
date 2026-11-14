@@ -3,7 +3,7 @@ import { z } from "zod";
 import { gigTasksSchema } from "#lib/checklist/checklist.types.js";
 import { gigContactSchema } from "#lib/contact/contact.types.js";
 import { gigDealSchema } from "#lib/deal/deal.types.js";
-import { gigStatuses, gigTypes, rsvpAnswers, timetableKinds } from "#lib/enums.js";
+import { gigStatuses, gigTypes, invoiceStatuses, rsvpAnswers, timetableKinds } from "#lib/enums.js";
 import {
   gigAccommodationSchema,
   gigHospitalitySchema,
@@ -18,6 +18,7 @@ export const gigSummarySchema = z.object({
   title: z.string(),
   date: z.string(),
   status: z.enum(gigStatuses),
+  invoiceStatus: z.enum(invoiceStatuses),
   type: z.enum(gigTypes),
   venue: z.object({ name: z.string(), city: z.string() }).nullable(),
   tour: z.object({ id: z.string(), name: z.string() }).nullable(),

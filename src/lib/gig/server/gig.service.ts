@@ -11,7 +11,7 @@ import { linkVenueContacts } from "./gigContact.service";
 import { toGigDetail } from "./gigDetail.mapper";
 import { changeTour } from "./gigTour.service";
 
-export type NewGig = Pick<GigBasicsInput, "title" | "date" | "status" | "venueId">;
+export type NewGig = Pick<GigBasicsInput, "title" | "date" | "venueId">;
 
 async function replaceTimetable(tx: Tx, gigId: string, entries: TimetableEntryInput[]) {
   await tx.orm.TimetableEntry.where({ gigId }).deleteAll();
@@ -104,7 +104,7 @@ export function withDetail(db: Reader) {
         .include("cars", (link) => link.include("car"))
         .include("gigs", (stop) =>
           stop
-            .select("id", "title", "date")
+            .select("id", "title", "date", "status")
             .include("venue", (venue) => venue.select("name", "city")),
         ),
     );

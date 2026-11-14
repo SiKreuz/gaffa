@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-sqlite/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'20a42af60b0e036b84a648eeda529a66b13881a58a724869cdad1a3aae9d3c8a'>;
+  StorageHashBase<'2eabc6991db66a0772ba2a4323fbdafc92997fe14eed7be1ddbea6c44e94d6c7'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -264,10 +264,8 @@ type FieldTypeOverrides = {
           readonly input: 'open' | 'invoiced' | 'paid';
         };
         readonly status: {
-          readonly output:
-            'inquiry' | 'option' | 'confirmed' | 'contracted' | 'played' | 'cancelled';
-          readonly input:
-            'inquiry' | 'option' | 'confirmed' | 'contracted' | 'played' | 'cancelled';
+          readonly output: 'pending' | 'confirmed' | 'declined' | 'cancelled';
+          readonly input: 'pending' | 'confirmed' | 'declined' | 'cancelled';
         };
         readonly type: {
           readonly output: 'club' | 'festival' | 'private' | 'support' | 'headliner';
@@ -412,13 +410,13 @@ type ColumnTypeOverrides = {
         readonly output: 'fixedFee' | 'doorDeal' | 'versus' | 'venueRental' | 'donation' | 'unpaid';
         readonly input: 'fixedFee' | 'doorDeal' | 'versus' | 'venueRental' | 'donation' | 'unpaid';
       };
+      readonly decision: {
+        readonly output: 'pending' | 'confirmed' | 'declined' | 'cancelled';
+        readonly input: 'pending' | 'confirmed' | 'declined' | 'cancelled';
+      };
       readonly invoice_status: {
         readonly output: 'open' | 'invoiced' | 'paid';
         readonly input: 'open' | 'invoiced' | 'paid';
-      };
-      readonly status: {
-        readonly output: 'inquiry' | 'option' | 'confirmed' | 'contracted' | 'played' | 'cancelled';
-        readonly input: 'inquiry' | 'option' | 'confirmed' | 'contracted' | 'played' | 'cancelled';
       };
       readonly type: {
         readonly output: 'club' | 'festival' | 'private' | 'support' | 'headliner';
@@ -552,6 +550,9 @@ export namespace Models {
     buyout: FieldOutputTypes['__unbound__']['Gig']['buyout'];
     catering: FieldOutputTypes['__unbound__']['Gig']['catering'];
     checkIn: FieldOutputTypes['__unbound__']['Gig']['checkIn'];
+    closeReason: FieldOutputTypes['__unbound__']['Gig']['closeReason'];
+    closedAt: FieldOutputTypes['__unbound__']['Gig']['closedAt'];
+    closedById: FieldOutputTypes['__unbound__']['Gig']['closedById'];
     costs: FieldOutputTypes['__unbound__']['Gig']['costs'];
     createdAt: FieldOutputTypes['__unbound__']['Gig']['createdAt'];
     date: FieldOutputTypes['__unbound__']['Gig']['date'];
@@ -590,6 +591,7 @@ export namespace Models {
     backline: BacklineItem[];
     cars: GigCar[];
     checklist: ChecklistItem[];
+    closedBy: User | null;
     contacts: GigContact[];
     presaleLinks: PresaleLink[];
     rsvps: GigRsvp[];
@@ -603,6 +605,7 @@ export namespace Models {
       | 'backline'
       | 'cars'
       | 'checklist'
+      | 'closedBy'
       | 'contacts'
       | 'presaleLinks'
       | 'rsvps'
@@ -771,12 +774,18 @@ export namespace Models {
     role: FieldOutputTypes['__unbound__']['User']['role'];
     subject: FieldOutputTypes['__unbound__']['User']['subject'];
     checklistItemsDone: ChecklistItem[];
+    closedGigs: Gig[];
     rehearsalRsvps: RehearsalRsvp[];
     rsvps: GigRsvp[];
     rsvpsAnsweredForOthers: GigRsvp[];
     sessions: Session[];
     readonly [RelationKeys]?:
-      'checklistItemsDone' | 'rehearsalRsvps' | 'rsvps' | 'rsvpsAnsweredForOthers' | 'sessions';
+      | 'checklistItemsDone'
+      | 'closedGigs'
+      | 'rehearsalRsvps'
+      | 'rsvps'
+      | 'rsvpsAnsweredForOthers'
+      | 'sessions';
   };
   export type Venue = {
     address: FieldOutputTypes['__unbound__']['Venue']['address'];
@@ -1514,6 +1523,24 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly close_reason: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly closed_at: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly closed_by_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly costs: {
                   readonly dataType: 'sqlite/real';
                   readonly codecId: 'sqlite/real@1';
@@ -1550,6 +1577,16 @@ type ContractBase = Omit<
                   readonly default: {
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'sqlite/text@1', 'fixedFee'>;
+                  };
+                  readonly many: false;
+                };
+                readonly decision: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'pending'>;
                   };
                   readonly many: false;
                 };
@@ -1711,16 +1748,6 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
-                readonly status: {
-                  readonly dataType: 'sqlite/text';
-                  readonly codecId: 'sqlite/text@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'inquiry'>;
-                  };
-                  readonly many: false;
-                };
                 readonly tech_notes: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -1782,6 +1809,12 @@ type ContractBase = Omit<
               uniques: readonly [];
               indexes: readonly [
                 {
+                  readonly name: 'gigs_closed_by_id_idx_faa103f9';
+                  readonly prefix: 'gigs_closed_by_id_idx';
+                  readonly columns: readonly ['closed_by_id'];
+                  readonly unique: false;
+                },
+                {
                   readonly name: 'gigs_date_idx_b4ca319c';
                   readonly prefix: 'gigs_date_idx';
                   readonly columns: readonly ['date'];
@@ -1840,6 +1873,18 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'sound_engineers';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'gigs';
+                    readonly columns: readonly ['closed_by_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'users';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -2881,14 +2926,7 @@ type ContractBase = Omit<
             };
             readonly GigStatus: {
               readonly kind: 'valueSet';
-              readonly values: readonly [
-                'inquiry',
-                'option',
-                'confirmed',
-                'contracted',
-                'played',
-                'cancelled',
-              ];
+              readonly values: readonly ['pending', 'confirmed', 'declined', 'cancelled'];
             };
             readonly GigType: {
               readonly kind: 'valueSet';
@@ -3368,6 +3406,18 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly closeReason: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly closedAt: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
+              readonly closedById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly costs: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
@@ -3543,6 +3593,18 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['gigId'];
                 };
               };
+              readonly closedBy: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'User';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['closedById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly contacts: {
                 readonly to: {
                   readonly namespace: '__unbound__' & NamespaceId;
@@ -3662,6 +3724,9 @@ type ContractBase = Omit<
                 readonly buyout: { readonly column: 'buyout' };
                 readonly catering: { readonly column: 'catering' };
                 readonly checkIn: { readonly column: 'check_in' };
+                readonly closeReason: { readonly column: 'close_reason' };
+                readonly closedAt: { readonly column: 'closed_at' };
+                readonly closedById: { readonly column: 'closed_by_id' };
                 readonly costs: { readonly column: 'costs' };
                 readonly createdAt: { readonly column: 'created_at' };
                 readonly date: { readonly column: 'date' };
@@ -3688,7 +3753,7 @@ type ContractBase = Omit<
                 readonly returnMin: { readonly column: 'return_min' };
                 readonly riderSent: { readonly column: 'rider_sent' };
                 readonly soundEngineerId: { readonly column: 'sound_engineer_id' };
-                readonly status: { readonly column: 'status' };
+                readonly status: { readonly column: 'decision' };
                 readonly techNotes: { readonly column: 'tech_notes' };
                 readonly ticketDoor: { readonly column: 'ticket_door' };
                 readonly ticketPresale: { readonly column: 'ticket_presale' };
@@ -4588,6 +4653,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['doneById'];
                 };
               };
+              readonly closedGigs: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'Gig';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['closedById'];
+                };
+              };
               readonly rehearsalRsvps: {
                 readonly to: {
                   readonly namespace: '__unbound__' & NamespaceId;
@@ -4801,11 +4877,9 @@ type ContractBase = Omit<
           readonly GigStatus: {
             readonly codecId: 'sqlite/text@1';
             readonly members: readonly [
-              { readonly name: 'inquiry'; readonly value: 'inquiry' },
-              { readonly name: 'option'; readonly value: 'option' },
+              { readonly name: 'pending'; readonly value: 'pending' },
               { readonly name: 'confirmed'; readonly value: 'confirmed' },
-              { readonly name: 'contracted'; readonly value: 'contracted' },
-              { readonly name: 'played'; readonly value: 'played' },
+              { readonly name: 'declined'; readonly value: 'declined' },
               { readonly name: 'cancelled'; readonly value: 'cancelled' },
             ];
           };
@@ -4905,11 +4979,9 @@ type ContractBase = Omit<
             { readonly name: 'diesel'; readonly value: 'diesel' },
           ];
           readonly GigStatus: readonly [
-            { readonly name: 'inquiry'; readonly value: 'inquiry' },
-            { readonly name: 'option'; readonly value: 'option' },
+            { readonly name: 'pending'; readonly value: 'pending' },
             { readonly name: 'confirmed'; readonly value: 'confirmed' },
-            { readonly name: 'contracted'; readonly value: 'contracted' },
-            { readonly name: 'played'; readonly value: 'played' },
+            { readonly name: 'declined'; readonly value: 'declined' },
             { readonly name: 'cancelled'; readonly value: 'cancelled' },
           ];
           readonly GigType: readonly [

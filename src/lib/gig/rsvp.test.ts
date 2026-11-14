@@ -14,20 +14,21 @@ describe("rsvpMarker", () => {
     {
       name: "an open upcoming gig",
       date: upcoming,
-      status: "option",
+      status: "pending",
       myRsvp: null,
       expected: "open",
     },
-    { name: "an open gig today", date: today, status: "option", myRsvp: null, expected: "open" },
+    { name: "an open gig today", date: today, status: "pending", myRsvp: null, expected: "open" },
     {
       name: "a Zusage on a past gig",
       date: past,
-      status: "played",
+      status: "confirmed",
       myRsvp: "yes",
       expected: "yes",
     },
-    { name: "an open past gig", date: past, status: "played", myRsvp: null, expected: null },
+    { name: "an open past gig", date: past, status: "confirmed", myRsvp: null, expected: null },
     { name: "a cancelled gig", date: upcoming, status: "cancelled", myRsvp: "yes", expected: null },
+    { name: "a declined gig", date: upcoming, status: "declined", myRsvp: "yes", expected: null },
   ] as const)("marks $name as $expected", ({ date, status, myRsvp, expected }) => {
     expect(rsvpMarker({ date, status, myRsvp }, today)).toBe(expected);
   });

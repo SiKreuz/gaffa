@@ -1,9 +1,10 @@
-export const gigStatuses = [
-  "inquiry",
-  "option",
+export const gigStatuses = ["pending", "confirmed", "declined", "cancelled"] as const;
+export const displayStatuses = [
+  "pending",
   "confirmed",
-  "contracted",
   "played",
+  "settled",
+  "declined",
   "cancelled",
 ] as const;
 export const gigTypes = ["club", "festival", "private", "support", "headliner"] as const;
@@ -67,6 +68,7 @@ export const checklistQuickDues = [
 export const checklistPhases = ["preparation", "gigWeek", "after"] as const;
 
 export type GigStatus = (typeof gigStatuses)[number];
+export type DisplayStatus = (typeof displayStatuses)[number];
 export type GigType = (typeof gigTypes)[number];
 export type InvoiceStatus = (typeof invoiceStatuses)[number];
 export type AccommodationType = (typeof accommodationTypes)[number];

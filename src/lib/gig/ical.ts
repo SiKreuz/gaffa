@@ -34,17 +34,15 @@ type Texts = ReturnType<typeof textsOf>;
 const minutesPerDay = 24 * 60;
 
 const icalStatus: Record<GigStatus, string> = {
-  inquiry: "TENTATIVE",
-  option: "TENTATIVE",
+  pending: "TENTATIVE",
   confirmed: "CONFIRMED",
-  contracted: "CONFIRMED",
-  played: "CONFIRMED",
+  declined: "CANCELLED",
   cancelled: "CANCELLED",
 };
 
 function summary(gig: GigCalendarEvent, texts: Texts): string {
   const title = gigLabel(gig);
-  if (gig.status === "inquiry" || gig.status === "option") {
+  if (gig.status === "pending") {
     return texts.tentative({ title });
   }
   return gig.status === "cancelled" ? texts.cancelled({ title }) : title;
@@ -141,5 +139,5 @@ export function gigEvents(
   gigs: readonly GigCalendarEvent[],
   options: ICalendarOptions,
 ): string[][] {
-  return gigs.map((gig) => eventLines(gig, options));
+  return gigs.filter((gig) => gig.status !== "declined").map((gig) => eventLines(gig, options));
 }

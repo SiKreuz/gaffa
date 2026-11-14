@@ -12,6 +12,7 @@
 
   import type { GigSummary } from "../gig.types";
   import { rsvpMarker } from "../rsvp";
+  import { displayStatus } from "../status";
 
   let { gig }: { gig: GigSummary } = $props();
 
@@ -21,6 +22,7 @@
 
   const cancelled = $derived(gig.status === "cancelled");
   const marker = $derived(rsvpMarker(gig, todayIso()));
+  const status = $derived(displayStatus(gig, todayIso()));
   const venue = $derived(
     gig.venue ? [gig.venue.name, gig.venue.city].filter(Boolean).join(", ") : "",
   );
@@ -73,7 +75,7 @@
     <span class="hidden truncate text-sm text-muted sm:block">{venue}</span>
     <span class="truncate text-sm text-muted sm:hidden">{phoneLine}</span>
     <span class="flex items-center gap-1 text-sm text-muted sm:hidden">
-      <StatusChip status={gig.status} />
+      <StatusChip {status} />
       {#if gig.getIn}
         <span>· {$content.timetableKind.getin} {gig.getIn}</span>
       {:else if gig.tripKm !== null}
@@ -84,7 +86,7 @@
 
   <ChevronRight class="size-4 text-muted sm:hidden" aria-hidden="true" />
 
-  <div class="hidden sm:block"><StatusChip status={gig.status} /></div>
+  <div class="hidden sm:block"><StatusChip {status} /></div>
   <div class="hidden text-sm tabular-nums sm:block">
     <span class="sr-only">{$content.timetableKind.getin}</span>{gig.getIn || "–"}
   </div>

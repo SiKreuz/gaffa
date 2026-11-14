@@ -41,7 +41,7 @@ export function gigOverview<T extends ListedGig>(
   return {
     upcoming,
     past: visible.filter((gig) => gig.date < today).toReversed(),
-    next: upcoming.find((gig) => gig.status !== "cancelled"),
+    next: upcoming.find((gig) => gig.status === "pending" || gig.status === "confirmed"),
   };
 }
 
@@ -111,11 +111,13 @@ export function monthGroups<T extends GroupedGig>(gigs: readonly T[]) {
 export function statusCounts(gigs: readonly { status: GigStatus }[]): Record<GigStatus, number> {
   const count = (status: GigStatus) => gigs.filter((gig) => gig.status === status).length;
   return {
-    inquiry: count("inquiry"),
-    option: count("option"),
+    pending: count("pending"),
     confirmed: count("confirmed"),
-    contracted: count("contracted"),
-    played: count("played"),
+    declined: count("declined"),
     cancelled: count("cancelled"),
   };
+}
+
+export function playedCount(gigs: readonly ListedGig[], today: string): number {
+  return gigs.filter((gig) => gig.status === "confirmed" && gig.date < today).length;
 }

@@ -27,7 +27,7 @@
   const sameDay = buildGigSummary({
     title: titles[2],
     date: "2026-11-21",
-    status: "inquiry",
+    status: "pending",
     venue: null,
   });
   const gigs = [tourStop, cancelled, sameDay];

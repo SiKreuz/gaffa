@@ -9,7 +9,7 @@
   import BasicsForm from "./BasicsForm.svelte";
 
   const venue = buildVenue();
-  const basics = buildGigBasics({ venueId: venue.id, status: "option" });
+  const basics = buildGigBasics({ venueId: venue.id });
 
   const de = getIntlayer("BasicsForm", "de");
   const en = getIntlayer("BasicsForm", "en");
@@ -28,7 +28,7 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("textbox", { name: de.title })).toHaveValue(basics.title);
     await expect(canvas.getByRole("combobox", { name: de.venue })).toHaveValue(venue.id);
-    await expect(canvas.getByRole("combobox", { name: de.status })).toHaveValue("option");
+    await expect(canvas.queryByRole("combobox", { name: common.status })).toBeNull();
   }}
 />
 
@@ -62,7 +62,6 @@
   globals={{ locale: "en" }}
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("textbox", { name: en.title })).toHaveValue(basics.title);
-    await expect(canvas.getByRole("option", { name: en.gigStatus.option })).toBeInTheDocument();
     await expect(canvas.getByRole("option", { name: en.gigType[basics.type] })).toBeInTheDocument();
     await expect(canvas.getByRole("button", { name: en.deleteGig })).toBeVisible();
   }}

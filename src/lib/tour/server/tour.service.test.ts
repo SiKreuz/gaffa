@@ -43,6 +43,33 @@ describe("tours", () => {
     ]);
   });
 
+  test("leaves declined and cancelled gigs out of the count and the dates", async ({
+    db,
+    insertGig,
+  }) => {
+    const input = buildTourInput();
+    const id = await createTour(db, input);
+    const gigs = [
+      { date: "2026-11-02", status: "confirmed" as const },
+      { date: "2026-11-01", status: "declined" as const },
+      { date: "2026-11-05", status: "cancelled" as const },
+    ];
+    for (const gig of gigs) {
+      const { id: gigId } = await insertGig(gig);
+      await updateBasics(db, gigId, buildGigBasicsInput({ date: gig.date, tourId: id }));
+    }
+
+    const [tour] = await listTours(db);
+
+    expect(tour).toStrictEqual({
+      id,
+      ...input,
+      gigCount: 1,
+      start: "2026-11-02",
+      end: "2026-11-02",
+    });
+  });
+
   test("returns the stops in driving order with venue and cars as DTOs", async ({
     db,
     insertGig,
@@ -51,7 +78,7 @@ describe("tours", () => {
     const tourInput = buildTourInput();
     const tour = await createTour(db, tourInput);
     const venue = await insertVenue();
-    const later = await insertGig({ date: "2026-11-03", status: "contracted" });
+    const later = await insertGig({ date: "2026-11-03", status: "confirmed" });
     const earlier = await insertGig({ date: "2026-11-01", venueId: venue.id });
     const { id: laterId, ...laterBasics } = later;
     const { id: earlierId, ...earlierBasics } = earlier;
@@ -73,7 +100,8 @@ describe("tours", () => {
           id: earlier.id,
           title: earlier.title,
           date: "2026-11-01",
-          status: "inquiry",
+          status: "pending",
+          invoiceStatus: "open",
           venue: { id: venue.id, name: venue.name, city: venue.city, capacity: venue.capacity },
           distanceKm: null,
           returnKm: null,
@@ -87,7 +115,8 @@ describe("tours", () => {
           id: later.id,
           title: later.title,
           date: "2026-11-03",
-          status: "contracted",
+          status: "confirmed",
+          invoiceStatus: "open",
           venue: null,
           distanceKm: travel.distanceKm,
           returnKm: travel.returnKm,

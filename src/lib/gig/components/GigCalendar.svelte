@@ -15,6 +15,7 @@
   import type { GigSummary } from "../gig.types";
   import { gigListSearch } from "../listQuery";
   import type { GigListQuery } from "../listQuery";
+  import { displayStatus } from "../status";
 
   let {
     gigs,
@@ -148,7 +149,7 @@
                       gig.status === "cancelled" && "text-muted",
                     ]}
                   >
-                    <StatusDot status={gig.status} />
+                    <StatusDot status={displayStatus(gig, today)} />
                     {#if time}<span class="shrink-0 text-muted tabular-nums">{time.time}</span>{/if}
                     <span class="truncate font-medium">
                       {#if gig.status === "cancelled"}<del>{gigLabel(gig)}</del>{:else}{gigLabel(
@@ -198,7 +199,7 @@
         >
         <span class="flex gap-0.5">
           {#each dayGigs.slice(0, 3) as gig (gig.id)}
-            <StatusDot status={gig.status} />
+            <StatusDot status={displayStatus(gig, today)} />
           {/each}
           {#if rehearsalsByDate.has(day.date)}
             <span class="size-2 rounded-full border border-dashed border-accent"></span>
@@ -222,7 +223,7 @@
           gig.tour && "bg-accent-soft",
         ]}
       >
-        <StatusDot status={gig.status} />
+        <StatusDot status={displayStatus(gig, today)} />
         <span class="flex min-w-0 flex-col">
           <span class="truncate font-medium">
             {#if gig.status === "cancelled"}<del>{gigLabel(gig)}</del>{:else}{gigLabel(gig)}{/if}

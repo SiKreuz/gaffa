@@ -6,7 +6,7 @@ import enumsContent from "../enums.content";
 export default {
   key: "ical",
   content: {
-    tentative: insert(t({ de: "Option: {{title}}", en: "Option: {{title}}" })),
+    tentative: insert(t({ de: "? {{title}}", en: "? {{title}}" })),
     cancelled: insert(t({ de: "Abgesagt: {{title}}", en: "Cancelled: {{title}}" })),
     status: insert(t({ de: "Status: {{status}}", en: "Status: {{status}}" })),
     tour: insert(

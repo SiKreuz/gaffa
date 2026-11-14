@@ -5,19 +5,15 @@
   import Card from "@gigorga/ui/Card.svelte";
   import Field from "@gigorga/ui/Field.svelte";
   import Input from "@gigorga/ui/Input.svelte";
-  import Label from "@gigorga/ui/Label.svelte";
   import PageTitle from "@gigorga/ui/PageTitle.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
-  import type { GigStatus } from "#lib/enums.js";
   import { findByName } from "#lib/venue/venue.js";
 
   let { data, form } = $props();
 
   const content = useIntlayer("NewGigPage");
 
-  const statuses: GigStatus[] = ["inquiry", "option", "confirmed", "contracted"];
-  let status = $derived(form?.values?.status ?? "confirmed");
   let venueName = $state("");
   const known = $derived(findByName(data.venues, venueName) !== undefined);
 </script>
@@ -57,24 +53,6 @@
           placeholder={$content.namePlaceholder}
         />
       </Field>
-      <fieldset class="flex flex-col gap-1.5">
-        <Label as="legend" class="mb-1.5">{$content.status}</Label>
-        <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {#each statuses as key (key)}
-            <label
-              class={[
-                "cursor-pointer rounded-lg border px-3 py-2 text-center text-sm transition-colors",
-                status === key
-                  ? "border-accent bg-accent-soft font-medium text-accent"
-                  : "border-border hover:bg-surface-2",
-              ]}
-            >
-              <input type="radio" name="status" value={key} class="sr-only" bind:group={status} />
-              {$content.gigStatus[key]}
-            </label>
-          {/each}
-        </div>
-      </fieldset>
       <div class="flex justify-end gap-2 border-t border-border pt-4">
         <Button href={resolve("/")}>{$content.cancel}</Button>
         <Button type="submit" variant="primary">{$content.create}</Button>

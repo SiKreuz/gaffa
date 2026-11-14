@@ -8,7 +8,13 @@ import type { ErrorMessage } from "#lib/server/forms.js";
 import { getDiscordWebhookUrl, getSettings } from "#lib/settings/server/settings.service.js";
 import { listMembers } from "#lib/user/server/user.service.js";
 
-import { isDue, remindedStatuses, reminderWindowEnd, toDiscordMessage } from "../reminder";
+import {
+  isDue,
+  isReminded,
+  remindedStatuses,
+  reminderWindowEnd,
+  toDiscordMessage,
+} from "../reminder";
 import { postWebhook } from "./webhook";
 import type { WebhookClient } from "./webhook";
 
@@ -115,6 +121,9 @@ export async function announceGig(
   const gig = await getGig(db, id);
   if (!gig) {
     return undefined;
+  }
+  if (!isReminded(gig.basics.status)) {
+    return { ok: false, message: "notAnnounceable" };
   }
   const url = await getDiscordWebhookUrl(db);
   return (await announce(db, gig, context, url))

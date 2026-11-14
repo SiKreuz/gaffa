@@ -16,7 +16,7 @@ describe("calendar gigs", () => {
   }) => {
     const user = await insertUser();
     const venue = await insertVenue();
-    const gig = await insertGig({ venueId: venue.id, status: "option" });
+    const gig = await insertGig({ venueId: venue.id, status: "pending" });
     await answerGig(db, { gigId: gig.id, userId: user.id, answer: "yes" });
     await updateTimetable(db, gig.id, [
       { kind: "getin", start: "16:00", end: "", label: "", fixed: true },
@@ -29,7 +29,7 @@ describe("calendar gigs", () => {
       id: gig.id,
       title: gig.title,
       date: gig.date,
-      status: "option",
+      status: "pending",
       tour: null,
       venue: { name: venue.name, address: venue.address, city: venue.city },
       timetable: [
