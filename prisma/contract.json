@@ -1213,6 +1213,13 @@
                   "kind": "scalar"
                 }
               },
+              "requestMessageId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "returnKm": {
                 "nullable": true,
                 "type": {
@@ -1639,6 +1646,9 @@
                 },
                 "requestAnnouncedAt": {
                   "column": "request_announced_at"
+                },
+                "requestMessageId": {
+                  "column": "request_message_id"
                 },
                 "returnKm": {
                   "column": "return_km"
@@ -4474,6 +4484,11 @@
                   "dataType": "sqlite/datetime",
                   "nullable": true
                 },
+                "request_message_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
                 "return_km": {
                   "codecId": "sqlite/real@1",
                   "dataType": "sqlite/real",
@@ -5974,7 +5989,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "79c8fbdc68eb5cb18b720d42858dddedf3a964ee56e2dd9f72e0a58d1a3e6b21"
+    "storageHash": "9ffb568376f009e2d2a480a92575d81c1cb9eb24d1a467f6c95d2afbdf15fc7d"
   },
   "capabilities": {
     "sql": {

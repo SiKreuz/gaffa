@@ -271,6 +271,7 @@ model Gig {
   announcedAt        DateTime?         @map("announced_at")
   requestAnnouncedAt DateTime?         @map("request_announced_at")
   answerReminderSentAt DateTime?       @map("answer_reminder_sent_at")
+  requestMessageId   String?           @map("request_message_id")
   closedAt           DateTime?         @map("closed_at")
   closedById         String?           @map("closed_by_id")
   closedBy           User?             @relation("GigClosedBy", fields: [closedById], references: [id], onDelete: SetNull)

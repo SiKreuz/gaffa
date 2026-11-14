@@ -35,3 +35,16 @@ export async function listPendingWithAnswerByBetween(
 export async function markAnswerReminderSent(db: Db, id: string, at: Date): Promise<void> {
   await transaction(db, (tx) => tx.orm.Gig.where({ id }).update({ answerReminderSentAt: at }));
 }
+
+export async function storeRequestMessage(db: Db, id: string, messageId: string): Promise<void> {
+  await transaction(db, (tx) => tx.orm.Gig.where({ id }).update({ requestMessageId: messageId }));
+}
+
+export async function requestMessageId(db: Db, id: string): Promise<string | null> {
+  const row = await db.orm.Gig.where({ id }).select("requestMessageId").first();
+  return row?.requestMessageId ?? null;
+}
+
+export async function forgetRequestMessage(db: Db, id: string): Promise<void> {
+  await transaction(db, (tx) => tx.orm.Gig.where({ id }).update({ requestMessageId: null }));
+}

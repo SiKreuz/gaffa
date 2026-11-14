@@ -1,23 +1,34 @@
-import { fail, isActionFailure } from "@sveltejs/kit";
+import { fail } from "@sveltejs/kit";
 import type { RequestEvent } from "@sveltejs/kit";
 
 import { failure } from "#lib/forms.js";
 import { getDb } from "#lib/server/context.js";
 import { message, notFound } from "#lib/server/forms.js";
 
-import { announceRequest, sendRequestNow } from "./request.service";
+import { afterSuccess } from "./afterSuccess";
+import { announceRequest, refreshRequestMessage, sendRequestNow } from "./request.service";
 import { reminderContext } from "./schedule";
 
 type GigEvent = RequestEvent<{ id: string }>;
 
-export function withRequestPing<Result>(action: (event: GigEvent) => Promise<Result>) {
-  return async (event: GigEvent): Promise<Result> => {
-    const result = await action(event);
-    if (!isActionFailure(result)) {
-      await announceRequest(getDb(), event.params.id, reminderContext(new Date()));
-    }
-    return result;
-  };
+type ActionEvent = { params: { id: string } };
+
+export function withRequestPing<Event extends ActionEvent, Result>(
+  action: (event: Event) => Promise<Result>,
+) {
+  return afterSuccess(
+    action,
+    (gigId) => announceRequest(getDb(), gigId, reminderContext(new Date())),
+    "wait",
+  );
+}
+
+export function withRequestRefresh<Event extends ActionEvent, Result>(
+  action: (event: Event) => Promise<Result>,
+) {
+  return afterSuccess(action, (gigId) =>
+    refreshRequestMessage(getDb(), gigId, reminderContext(new Date())),
+  );
 }
 
 export async function announceRequestAction({ params }: GigEvent) {

@@ -1,55 +1,12 @@
 import { faker } from "@faker-js/faker";
 import { describe, expect, vi } from "vitest";
-import { z } from "zod";
 
 import { getGig } from "#lib/gig/server/gig.service.js";
-import type { Db } from "#lib/server/db.js";
-import { buildDiscordSettingsInput, test } from "#lib/server/testing.js";
-import { updateDiscordSettings } from "#lib/settings/server/settings.service.js";
+import { test } from "#lib/server/testing.js";
 
+import { discordWith, fakeClient, now } from "./fakeDiscord";
 import type { ReminderContext } from "./reminder.service";
 import { announceRequest, sendRequestNow } from "./request.service";
-import type { WebhookFetch } from "./webhook";
-
-const now = new Date("2027-05-03T16:42:00Z");
-
-const postedSchema = z.object({
-  content: z.string(),
-  embeds: z.array(z.object({ url: z.string() })),
-});
-
-function fakeClient(status = 204) {
-  const posted: z.output<typeof postedSchema>[] = [];
-  const fetch = vi.fn<WebhookFetch>((_url, init) => {
-    posted.push(postedSchema.parse(JSON.parse(z.string().parse(init.body))));
-    return Promise.resolve(new Response(null, { status }));
-  });
-  const context: ReminderContext = {
-    client: { fetch, wait: () => Promise.resolve() },
-    now,
-    gigUrl: (id) => `https://gigs.example.org/gigs/${id}`,
-  };
-  return { context, posted, fetch };
-}
-
-async function discordWith(
-  db: Db,
-  overrides: Parameters<typeof buildDiscordSettingsInput>[0] = {},
-  status = 204,
-) {
-  const url = faker.internet.url();
-  await updateDiscordSettings(
-    db,
-    buildDiscordSettingsInput({
-      discordLocale: "de",
-      discordRequestPing: true,
-      discordPingEveryone: false,
-      discordWebhookUrl: url,
-      ...overrides,
-    }),
-  );
-  return { ...fakeClient(status), url };
-}
 
 describe("announceRequest", () => {
   test("posts a new request and remembers when", async ({ db, insertGig }) => {
@@ -58,7 +15,7 @@ describe("announceRequest", () => {
 
     await announceRequest(db, gig.id, context);
 
-    expect(fetch).toHaveBeenCalledWith(url, expect.anything());
+    expect(fetch).toHaveBeenCalledWith(`${url}?wait=true`, expect.anything());
     expect(posted[0]?.content).toContain(gig.title);
     expect(posted[0]?.embeds[0]?.url).toBe(`https://gigs.example.org/gigs/${gig.id}#rsvp`);
     expect((await getGig(db, gig.id))?.requestAnnouncedAt).toStrictEqual(now);
@@ -156,7 +113,7 @@ describe("sendRequestNow", () => {
     const result = await sendRequestNow(db, gig.id, context);
 
     expect(result).toStrictEqual({ ok: true });
-    expect(fetch).toHaveBeenCalledWith(url, expect.anything());
+    expect(fetch).toHaveBeenCalledWith(`${url}?wait=true`, expect.anything());
     expect((await getGig(db, gig.id))?.requestAnnouncedAt).toStrictEqual(now);
   });
 

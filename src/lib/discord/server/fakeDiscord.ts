@@ -1,0 +1,76 @@
+import { faker } from "@faker-js/faker";
+import { vi } from "vitest";
+import { z } from "zod";
+
+import type { Db } from "#lib/server/db.js";
+import { buildDiscordSettingsInput } from "#lib/server/testing.js";
+import { updateDiscordSettings } from "#lib/settings/server/settings.service.js";
+
+import type { ReminderContext } from "./reminder.service";
+import type { WebhookFetch } from "./webhook";
+
+export const now = new Date("2027-05-03T16:42:00Z");
+
+const fieldSchema = z.object({ name: z.string(), value: z.string() });
+
+const embedSchema = z.object({
+  url: z.string(),
+  fields: z.array(fieldSchema),
+  footer: z.object({ text: z.string() }),
+});
+
+const postedSchema = z.object({
+  content: z.string(),
+  embeds: z.array(embedSchema),
+  allowed_mentions: z.object({ parse: z.array(z.string()) }),
+});
+
+export type Posted = z.output<typeof postedSchema>;
+
+type Edit = { url: string; body: Posted };
+
+function respond(status: number, messageId: string): Response {
+  return status < 300
+    ? Response.json({ id: messageId }, { status })
+    : new Response(null, { status });
+}
+
+export function fakeClient(status = 200, editStatus = 200) {
+  const messageId = faker.string.numeric(19);
+  const posted: Posted[] = [];
+  const edited: Edit[] = [];
+  const fetch = vi.fn<WebhookFetch>((url, init) => {
+    const body = postedSchema.parse(JSON.parse(z.string().parse(init.body)));
+    if (init.method === "PATCH") {
+      edited.push({ url, body });
+      return Promise.resolve(respond(editStatus, messageId));
+    }
+    posted.push(body);
+    return Promise.resolve(respond(status, messageId));
+  });
+  const context: ReminderContext = {
+    client: { fetch, wait: () => Promise.resolve() },
+    now,
+    gigUrl: (id) => `https://gigs.example.org/gigs/${id}`,
+  };
+  return { context, posted, edited, fetch, messageId };
+}
+
+export async function discordWith(
+  db: Db,
+  overrides: Parameters<typeof buildDiscordSettingsInput>[0] = {},
+  status = 200,
+) {
+  const url = faker.internet.url();
+  await updateDiscordSettings(
+    db,
+    buildDiscordSettingsInput({
+      discordLocale: "de",
+      discordRequestPing: true,
+      discordPingEveryone: false,
+      discordWebhookUrl: url,
+      ...overrides,
+    }),
+  );
+  return { ...fakeClient(status), url };
+}

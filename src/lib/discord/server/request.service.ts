@@ -1,6 +1,12 @@
 import type { GigDetail } from "#lib/gig/gig.types.js";
 import { getGig } from "#lib/gig/server/gig.service.js";
-import { claimRequestPost, releaseRequestPost } from "#lib/gig/server/gigNotice.service.js";
+import {
+  claimRequestPost,
+  forgetRequestMessage,
+  releaseRequestPost,
+  requestMessageId,
+  storeRequestMessage,
+} from "#lib/gig/server/gigNotice.service.js";
 import type { Db } from "#lib/server/db.js";
 import type { DiscordConfig } from "#lib/settings/server/discordConfig.js";
 import { getDiscordConfig } from "#lib/settings/server/settings.service.js";
@@ -8,7 +14,21 @@ import { listMembers } from "#lib/user/server/user.service.js";
 
 import { requestStatus, toRequestMessage } from "../request";
 import type { ReminderContext, SendResult } from "./reminder.service";
-import { postWebhook } from "./webhook";
+import { editWebhookMessage, postWebhookMessage } from "./webhook";
+
+async function requestMessage(
+  db: Db,
+  gig: GigDetail,
+  context: ReminderContext,
+  { locale, pingEveryone }: Pick<DiscordConfig, "locale" | "pingEveryone">,
+) {
+  return toRequestMessage(gig, {
+    locale,
+    gigUrl: context.gigUrl(gig.id),
+    members: await listMembers(db),
+    pingEveryone,
+  });
+}
 
 async function postRequest(
   db: Db,
@@ -16,13 +36,12 @@ async function postRequest(
   context: ReminderContext,
   config: DiscordConfig,
 ): Promise<boolean> {
-  const message = toRequestMessage(gig, {
-    locale: config.locale,
-    gigUrl: context.gigUrl(gig.id),
-    members: await listMembers(db),
-    pingEveryone: config.pingEveryone,
-  });
-  return postWebhook(config.webhookUrl, message, context.client);
+  const message = await requestMessage(db, gig, context, config);
+  const posted = await postWebhookMessage(config.webhookUrl, message, context.client);
+  if (posted.ok && posted.messageId !== null) {
+    await storeRequestMessage(db, gig.id, posted.messageId);
+  }
+  return posted.ok;
 }
 
 async function claimAndPost(
@@ -78,4 +97,43 @@ export async function sendRequestNow(
   }
   const outcome = await claimAndPost(db, gig, context, config);
   return outcome === "failed" ? { ok: false, message: "discordFailed" } : { ok: true };
+}
+
+async function editRequestMessage(db: Db, id: string, context: ReminderContext): Promise<void> {
+  const [messageId, config, gig] = await Promise.all([
+    requestMessageId(db, id),
+    getDiscordConfig(db),
+    getGig(db, id),
+  ]);
+  if (messageId === null || config.webhookUrl === "" || gig === undefined) {
+    return;
+  }
+  const message = await requestMessage(db, gig, context, { ...config, pingEveryone: false });
+  const edited = await editWebhookMessage(config.webhookUrl, messageId, message, context.client);
+  if (edited === "gone") {
+    await forgetRequestMessage(db, id);
+  }
+}
+
+const refreshes = new Map<string, Promise<unknown>>();
+
+async function afterPrevious(previous: Promise<unknown> | undefined, edit: () => Promise<unknown>) {
+  await Promise.allSettled(previous === undefined ? [] : [previous]);
+  await edit();
+}
+
+export async function refreshRequestMessage(
+  db: Db,
+  id: string,
+  context: ReminderContext,
+): Promise<void> {
+  const current = afterPrevious(refreshes.get(id), () => editRequestMessage(db, id, context));
+  refreshes.set(id, current);
+  try {
+    await current;
+  } finally {
+    if (refreshes.get(id) === current) {
+      refreshes.delete(id);
+    }
+  }
 }

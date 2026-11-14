@@ -1,7 +1,7 @@
 import { faker } from "@faker-js/faker";
 import { describe, expect, test, vi } from "vitest";
 
-import { postWebhook } from "./webhook";
+import { editWebhookMessage, postWebhook, postWebhookMessage } from "./webhook";
 import type { WebhookFetch } from "./webhook";
 
 const url = faker.internet.url();
@@ -95,5 +95,103 @@ describe("postWebhook", () => {
     const sent = await postWebhook(url, payload, { fetch, wait: noWait });
 
     expect(sent).toBe(false);
+  });
+});
+
+describe("postWebhookMessage", () => {
+  test("waits for the posted message and returns its id", async () => {
+    const id = faker.string.numeric(19);
+    const fetch = fakeFetch(() => Response.json({ id, channel_id: faker.string.numeric(19) }));
+
+    const result = await postWebhookMessage(url, payload, { fetch, wait: noWait });
+
+    expect(result).toStrictEqual({ ok: true, messageId: id });
+    const init = fetch.mock.lastCall?.[1];
+    expect(fetch).toHaveBeenCalledWith(`${url}?wait=true`, init);
+    expect(init).toMatchObject({
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    expect(init?.signal).toBeInstanceOf(AbortSignal);
+  });
+
+  test("retries once after a 429", async () => {
+    const id = faker.string.numeric(19);
+    const fetch = fakeFetch(limited, () => Response.json({ id }));
+
+    const result = await postWebhookMessage(url, payload, { fetch, wait: noWait });
+
+    expect(result).toStrictEqual({ ok: true, messageId: id });
+  });
+
+  test("reports when Discord rejects the post", async () => {
+    const fetch = fakeFetch(() => new Response(null, { status: 400 }));
+
+    const result = await postWebhookMessage(url, payload, { fetch, wait: noWait });
+
+    expect(result).toStrictEqual({ ok: false });
+  });
+
+  test("reports a post without a message id as sent", async () => {
+    const fetch = fakeFetch(() => new Response(null, { status: 204 }));
+
+    const result = await postWebhookMessage(url, payload, { fetch, wait: noWait });
+
+    expect(result).toStrictEqual({ ok: true, messageId: null });
+  });
+});
+
+describe("editWebhookMessage", () => {
+  const messageId = faker.string.numeric(19);
+
+  test("patches the message with the payload", async () => {
+    const fetch = fakeFetch(() => Response.json({ id: messageId }));
+
+    const result = await editWebhookMessage(url, messageId, payload, { fetch, wait: noWait });
+
+    expect(result).toBe("ok");
+    const init = fetch.mock.lastCall?.[1];
+    expect(fetch).toHaveBeenCalledWith(`${url}/messages/${messageId}`, init);
+    expect(init).toMatchObject({
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    expect(init?.signal).toBeInstanceOf(AbortSignal);
+  });
+
+  test("reports a deleted message as gone", async () => {
+    const fetch = fakeFetch(() => new Response(null, { status: 404 }));
+
+    const result = await editWebhookMessage(url, messageId, payload, { fetch, wait: noWait });
+
+    expect(result).toBe("gone");
+  });
+
+  test("retries once after a 429", async () => {
+    const fetch = fakeFetch(limited, () => Response.json({ id: messageId }));
+
+    const result = await editWebhookMessage(url, messageId, payload, { fetch, wait: noWait });
+
+    expect(result).toBe("ok");
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  test("reports any other rejection as failed", async () => {
+    const fetch = fakeFetch(() => new Response(null, { status: 500 }));
+
+    const result = await editWebhookMessage(url, messageId, payload, { fetch, wait: noWait });
+
+    expect(result).toBe("failed");
+  });
+
+  test("reports a network error as failed", async () => {
+    const fetch = vi.fn<WebhookFetch>(() => Promise.reject(new TypeError("fetch failed")));
+    vi.spyOn(console, "error").mockReturnValue();
+
+    const result = await editWebhookMessage(url, messageId, payload, { fetch, wait: noWait });
+
+    expect(result).toBe("failed");
   });
 });

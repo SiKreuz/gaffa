@@ -1,0 +1,54 @@
+[
+  {
+    "id": "column.gigs.request_message_id",
+    "label": "Add column request_message_id on gigs",
+    "summary": "Adds column request_message_id on gigs",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "request_message_id",
+        "table": "gigs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"request_message_id\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "request_message_id"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"request_message_id\" on \"gigs\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"request_message_id\"",
+        "sql": "ALTER TABLE \"gigs\" ADD COLUMN \"request_message_id\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"request_message_id\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "request_message_id"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"request_message_id\" on \"gigs\""
+        }
+      },
+      {
+        "description": "verify column \"request_message_id\" on \"gigs\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('gigs') WHERE name = 'request_message_id' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  }
+]

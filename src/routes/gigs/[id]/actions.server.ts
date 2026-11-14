@@ -1,7 +1,11 @@
 import { applyChecklistTemplate } from "#lib/checklist/server/gigChecklist.service.js";
 import { toggleChecklistItemAction } from "#lib/checklist/server/toggleAction.js";
 import { announceAction } from "#lib/discord/server/announceAction.js";
-import { announceRequestAction, withRequestPing } from "#lib/discord/server/requestActions.js";
+import {
+  announceRequestAction,
+  withRequestPing,
+  withRequestRefresh,
+} from "#lib/discord/server/requestActions.js";
 import { linkContactAction, unlinkContactAction } from "#lib/gig/server/gigContactActions.js";
 import { memberRsvpAction, rsvpAction } from "#lib/gig/server/rsvpAction.js";
 import { reopenAction, statusAction } from "#lib/gig/server/statusActions.js";
@@ -11,8 +15,8 @@ import { notFound } from "#lib/server/forms.js";
 import type { Actions } from "./$types";
 
 export const gigActions = {
-  rsvp: rsvpAction,
-  memberRsvp: memberRsvpAction,
+  rsvp: withRequestRefresh(rsvpAction),
+  memberRsvp: withRequestRefresh(memberRsvpAction),
   toggleChecklistItem: toggleChecklistItemAction,
   applyChecklistTemplate: async ({ params }) => {
     if (!(await applyChecklistTemplate(getDb(), params.id))) {
@@ -24,8 +28,8 @@ export const gigActions = {
   unlinkContact: unlinkContactAction,
   announce: announceAction,
   announceRequest: announceRequestAction,
-  confirm: statusAction("confirmed"),
-  decline: statusAction("declined"),
-  cancel: statusAction("cancelled"),
-  reopen: withRequestPing(reopenAction),
+  confirm: withRequestRefresh(statusAction("confirmed")),
+  decline: withRequestRefresh(statusAction("declined")),
+  cancel: withRequestRefresh(statusAction("cancelled")),
+  reopen: withRequestRefresh(withRequestPing(reopenAction)),
 } satisfies Actions;
