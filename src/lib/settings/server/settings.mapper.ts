@@ -20,6 +20,9 @@ export function toSettings(row: SettingsRow): Settings {
     discordAnswerReminder: row.discordAnswerReminder === 1,
     discordAnswerReminderDays: row.discordAnswerReminderDays,
     discordPingEveryone: row.discordPingEveryone === 1,
+    discordNoticeConfirmed: row.discordNoticeConfirmed === 1,
+    discordNoticeDeclined: row.discordNoticeDeclined === 1,
+    discordNoticeCancelled: row.discordNoticeCancelled === 1,
   });
 }
 
@@ -32,6 +35,11 @@ export function toDiscordConfig(row: SettingsRow): DiscordConfig {
     answerReminder: row.discordAnswerReminder === 1,
     answerReminderDays: row.discordAnswerReminderDays,
     pingEveryone: row.discordPingEveryone === 1,
+    notices: {
+      confirmed: row.discordNoticeConfirmed === 1,
+      declined: row.discordNoticeDeclined === 1,
+      cancelled: row.discordNoticeCancelled === 1,
+    },
   });
 }
 
@@ -44,5 +52,8 @@ export function toDiscordSettingsRow({ discordAnswerReminderDays, ...input }: Di
     discordRequestPing: flag(input.discordRequestPing),
     discordAnswerReminder: flag(input.discordAnswerReminder),
     discordPingEveryone: flag(input.discordPingEveryone),
+    discordNoticeConfirmed: flag(input.discordNoticeConfirmed),
+    discordNoticeDeclined: flag(input.discordNoticeDeclined),
+    discordNoticeCancelled: flag(input.discordNoticeCancelled),
   };
 }

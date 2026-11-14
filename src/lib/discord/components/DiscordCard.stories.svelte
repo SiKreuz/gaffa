@@ -45,6 +45,11 @@
     await expect(canvas.getByText(de.requestsOn)).toBeVisible();
     await expect(canvas.getByText(de.answerSchedule({ count: 2 }))).toBeVisible();
     await expect(canvas.getByText(de.notifyNobody)).toBeVisible();
+    await expect(
+      canvas.getByText(
+        [de.gigStatus.confirmed, de.gigStatus.declined, de.gigStatus.cancelled].join(", "),
+      ),
+    ).toBeVisible();
     await expect(canvas.getByRole("button", { name: de.edit })).toBeVisible();
     await expect(canvas.getByRole("button", { name: de.sendTest })).toBeVisible();
   }}
@@ -72,10 +77,13 @@
       discordRequestPing: false,
       discordAnswerReminder: false,
       discordPingEveryone: true,
+      discordNoticeConfirmed: false,
+      discordNoticeDeclined: false,
+      discordNoticeCancelled: false,
     }),
   }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByText(de.requestsOff)).toBeVisible();
+    await expect(canvas.getAllByText(de.requestsOff)).toHaveLength(2);
     await expect(canvas.getByText(de.answerReminderOff)).toBeVisible();
     await expect(canvas.getByText(de.notifyEveryone)).toBeVisible();
   }}
@@ -143,13 +151,9 @@
   name="Admin, connected"
   args={{ webhookUrl }}
   parameters={asRole("admin")}
-  play={async ({ canvas, userEvent }) => {
+  play={async ({ canvas }) => {
     await expect(canvas.getByText(masked)).toBeVisible();
     await expect(canvas.queryByText(webhookUrl)).toBeNull();
-
-    await userEvent.click(canvas.getByRole("button", { name: de.showWebhook }));
-
-    await expect(canvas.getByText(webhookUrl)).toBeVisible();
   }}
 />
 
@@ -171,6 +175,34 @@
     await expect(
       canvas.getByRole("checkbox", { name: de.requestPingLabel }),
     ).toHaveAccessibleDescription(de.requestPingHint);
+  }}
+/>
+
+<Story
+  name="Admin, status notices"
+  args={{ webhookUrl, settings: buildSettings({ discordNoticeDeclined: false }) }}
+  parameters={asRole("admin")}
+  play={async ({ canvas, userEvent }) => {
+    await expect(
+      canvas.getByText([de.gigStatus.confirmed, de.gigStatus.cancelled].join(", ")),
+    ).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: de.edit }));
+
+    const confirmed = canvas.getByRole("checkbox", { name: de.noticeConfirmedLabel });
+    await expect(confirmed).toBeChecked();
+    await expect(confirmed).toHaveAccessibleDescription(de.noticeConfirmedHint);
+    await expect(canvas.getByRole("checkbox", { name: de.noticeDeclinedLabel })).not.toBeChecked();
+    await expect(canvas.getByRole("checkbox", { name: de.noticeCancelledLabel })).toBeChecked();
+
+    await userEvent.click(confirmed);
+    await userEvent.click(canvas.getByRole("checkbox", { name: de.noticeDeclinedLabel }));
+
+    const posted = Object.fromEntries(new FormData(confirmed.closest("form") ?? undefined));
+    await expect(posted).toMatchObject({
+      discordNoticeDeclined: "on",
+      discordNoticeCancelled: "on",
+    });
+    await expect(posted).not.toHaveProperty("discordNoticeConfirmed");
   }}
 />
 
@@ -258,5 +290,6 @@
     await expect(canvas.getByText(en.requestsOn)).toBeVisible();
     await expect(canvas.getByText(en.answerSchedule({ count: 2 }))).toBeVisible();
     await expect(canvas.getByText(en.notifyEveryone)).toBeVisible();
+    await expect(canvas.getByText(en.notices)).toBeVisible();
   }}
 />

@@ -24,6 +24,9 @@ const discordDefaults = {
   discordAnswerReminder: true,
   discordAnswerReminderDays: 2,
   discordPingEveryone: false,
+  discordNoticeConfirmed: true,
+  discordNoticeDeclined: true,
+  discordNoticeCancelled: true,
 } as const;
 
 describe("settings", () => {
@@ -93,6 +96,11 @@ describe("settings", () => {
       answerReminder: input.discordAnswerReminder,
       answerReminderDays: input.discordAnswerReminderDays,
       pingEveryone: input.discordPingEveryone,
+      notices: {
+        confirmed: input.discordNoticeConfirmed,
+        declined: input.discordNoticeDeclined,
+        cancelled: input.discordNoticeCancelled,
+      },
     });
   });
 

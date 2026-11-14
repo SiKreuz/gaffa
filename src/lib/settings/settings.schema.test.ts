@@ -76,6 +76,9 @@ const discordDefaults = {
   discordAnswerReminder: false,
   discordAnswerReminderDays: 2,
   discordPingEveryone: false,
+  discordNoticeConfirmed: false,
+  discordNoticeDeclined: false,
+  discordNoticeCancelled: false,
 };
 
 function webhookForm(fields: Record<string, string>) {
@@ -169,6 +172,22 @@ describe("discordWebhookInputSchema", () => {
     expect(result).toMatchObject({
       success: true,
       data: { discordRequestPing: true, discordAnswerReminder: true, discordPingEveryone: true },
+    });
+  });
+
+  test("reads the status notice switches as checkboxes", () => {
+    const result = parseForm(
+      discordWebhookInputSchema,
+      webhookForm({ discordNoticeConfirmed: "on", discordNoticeCancelled: "on" }),
+    );
+
+    expect(result).toMatchObject({
+      success: true,
+      data: {
+        discordNoticeConfirmed: true,
+        discordNoticeDeclined: false,
+        discordNoticeCancelled: true,
+      },
     });
   });
 

@@ -50,6 +50,9 @@ export const discordWebhookInputSchema = discordInputSchema
         .nullable(),
     ),
     discordPingEveryone: checkbox,
+    discordNoticeConfirmed: checkbox,
+    discordNoticeDeclined: checkbox,
+    discordNoticeCancelled: checkbox,
   })
   .refine((input) => !input.discordAnswerReminder || input.discordAnswerReminderDays !== null, {
     message: answerReminderDaysOutOfRange,

@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-sqlite/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'9ffb568376f009e2d2a480a92575d81c1cb9eb24d1a467f6c95d2afbdf15fc7d'>;
+  StorageHashBase<'ce50f6729bfef2fa5000bdf05a8430bea90591cabbfff08d15ffe8abc36162a9'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -700,6 +700,9 @@ export namespace Models {
     discordAnswerReminder: FieldOutputTypes['__unbound__']['Settings']['discordAnswerReminder'];
     discordAnswerReminderDays: FieldOutputTypes['__unbound__']['Settings']['discordAnswerReminderDays'];
     discordLocale: FieldOutputTypes['__unbound__']['Settings']['discordLocale'];
+    discordNoticeCancelled: FieldOutputTypes['__unbound__']['Settings']['discordNoticeCancelled'];
+    discordNoticeConfirmed: FieldOutputTypes['__unbound__']['Settings']['discordNoticeConfirmed'];
+    discordNoticeDeclined: FieldOutputTypes['__unbound__']['Settings']['discordNoticeDeclined'];
     discordPingEveryone: FieldOutputTypes['__unbound__']['Settings']['discordPingEveryone'];
     discordReminderDays: FieldOutputTypes['__unbound__']['Settings']['discordReminderDays'];
     discordRequestPing: FieldOutputTypes['__unbound__']['Settings']['discordRequestPing'];
@@ -2305,6 +2308,36 @@ type ContractBase = Omit<
                   readonly default: {
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'sqlite/text@1', 'de'>;
+                  };
+                  readonly many: false;
+                };
+                readonly discord_notice_cancelled: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '1'>;
+                  };
+                  readonly many: false;
+                };
+                readonly discord_notice_confirmed: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '1'>;
+                  };
+                  readonly many: false;
+                };
+                readonly discord_notice_declined: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '1'>;
                   };
                   readonly many: false;
                 };
@@ -4329,6 +4362,18 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly discordNoticeCancelled: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+              readonly discordNoticeConfirmed: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+              readonly discordNoticeDeclined: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
               readonly discordPingEveryone: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
@@ -4378,6 +4423,9 @@ type ContractBase = Omit<
                   readonly column: 'discord_answer_reminder_days';
                 };
                 readonly discordLocale: { readonly column: 'discord_locale' };
+                readonly discordNoticeCancelled: { readonly column: 'discord_notice_cancelled' };
+                readonly discordNoticeConfirmed: { readonly column: 'discord_notice_confirmed' };
+                readonly discordNoticeDeclined: { readonly column: 'discord_notice_declined' };
                 readonly discordPingEveryone: { readonly column: 'discord_ping_everyone' };
                 readonly discordReminderDays: { readonly column: 'discord_reminder_days' };
                 readonly discordRequestPing: { readonly column: 'discord_request_ping' };

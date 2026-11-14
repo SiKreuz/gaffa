@@ -2428,6 +2428,27 @@
                   "plane": "domain"
                 }
               },
+              "discordNoticeCancelled": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "discordNoticeConfirmed": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "discordNoticeDeclined": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
               "discordPingEveryone": {
                 "nullable": false,
                 "type": {
@@ -2509,6 +2530,15 @@
                 },
                 "discordLocale": {
                   "column": "discord_locale"
+                },
+                "discordNoticeCancelled": {
+                  "column": "discord_notice_cancelled"
+                },
+                "discordNoticeConfirmed": {
+                  "column": "discord_notice_confirmed"
+                },
+                "discordNoticeDeclined": {
+                  "column": "discord_notice_declined"
                 },
                 "discordPingEveryone": {
                   "column": "discord_ping_everyone"
@@ -5154,6 +5184,33 @@
                     "plane": "storage"
                   }
                 },
+                "discord_notice_cancelled": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "default": {
+                    "kind": "literal",
+                    "value": "1"
+                  },
+                  "nullable": false
+                },
+                "discord_notice_confirmed": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "default": {
+                    "kind": "literal",
+                    "value": "1"
+                  },
+                  "nullable": false
+                },
+                "discord_notice_declined": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "default": {
+                    "kind": "literal",
+                    "value": "1"
+                  },
+                  "nullable": false
+                },
                 "discord_ping_everyone": {
                   "codecId": "sqlite/integer@1",
                   "dataType": "sqlite/integer",
@@ -5989,7 +6046,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "9ffb568376f009e2d2a480a92575d81c1cb9eb24d1a467f6c95d2afbdf15fc7d"
+    "storageHash": "ce50f6729bfef2fa5000bdf05a8430bea90591cabbfff08d15ffe8abc36162a9"
   },
   "capabilities": {
     "sql": {

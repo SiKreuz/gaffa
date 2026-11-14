@@ -6,12 +6,11 @@
   import Fact from "@gigorga/ui/Fact.svelte";
   import FactList from "@gigorga/ui/FactList.svelte";
   import Field from "@gigorga/ui/Field.svelte";
-  import IconButton from "@gigorga/ui/IconButton.svelte";
   import Input from "@gigorga/ui/Input.svelte";
   import Label from "@gigorga/ui/Label.svelte";
   import Message from "@gigorga/ui/Message.svelte";
   import Select from "@gigorga/ui/Select.svelte";
-  import { Eye, EyeOff, MessageCircle, Pencil, Send } from "@lucide/svelte";
+  import { MessageCircle, Pencil, Send } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import SectionCard from "#lib/components/SectionCard.svelte";
@@ -20,7 +19,8 @@
   import type { Settings } from "#lib/settings/settings.types.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
-  import { maskWebhookUrl } from "../webhookUrl";
+  import { enabledNotices } from "../notices";
+  import WebhookFact from "./WebhookFact.svelte";
 
   let {
     configured,
@@ -39,12 +39,30 @@
   } = $props();
 
   let testState = $state<"idle" | "sending" | "sent" | "failed">("idle");
-  let revealed = $state(false);
 
   const admin = $derived(webhookUrl !== null);
+  const notices = $derived(enabledNotices(settings));
   const hintId = $props.id();
 
   const content = useIntlayer("DiscordCard");
+
+  const noticeSwitches = $derived([
+    {
+      name: "discordNoticeConfirmed",
+      label: $content.noticeConfirmedLabel,
+      hint: $content.noticeConfirmedHint,
+    },
+    {
+      name: "discordNoticeDeclined",
+      label: $content.noticeDeclinedLabel,
+      hint: $content.noticeDeclinedHint,
+    },
+    {
+      name: "discordNoticeCancelled",
+      label: $content.noticeCancelledLabel,
+      hint: $content.noticeCancelledHint,
+    },
+  ] as const);
 </script>
 
 {#snippet settingsForm()}
@@ -138,6 +156,20 @@
           />
         </Field>
       </fieldset>
+      <fieldset class="flex flex-col gap-4 border-t pt-5">
+        <Label as="legend" class="float-left w-full">{$content.noticesGroup}</Label>
+        {#each noticeSwitches as notice (notice.name)}
+          <div class="flex flex-col gap-1.5">
+            <Checkbox
+              name={notice.name}
+              label={notice.label}
+              checked={settings[notice.name]}
+              aria-describedby="{hintId}-{notice.name}"
+            />
+            <p id="{hintId}-{notice.name}" class="pl-6.5 text-sm text-muted">{notice.hint}</p>
+          </div>
+        {/each}
+      </fieldset>
     {/if}
   </SectionForm>
 {/snippet}
@@ -182,29 +214,16 @@
             ? $content.answerSchedule({ count: settings.discordAnswerReminderDays })
             : $content.answerReminderOff}
         </Fact>
+        <Fact label={$content.notices}>
+          {notices.length === 0
+            ? $content.requestsOff
+            : notices.map((status) => $content.gigStatus[status].value).join(", ")}
+        </Fact>
         <Fact label={$content.notify}>
           {settings.discordPingEveryone ? $content.notifyEveryone : $content.notifyNobody}
         </Fact>
         {#if webhookUrl}
-          <div class="sm:col-span-3">
-            <dt class="text-xs text-muted">{$content.webhook}</dt>
-            <dd class="mt-0.5 flex min-w-0 items-center gap-2 text-sm">
-              <code class="min-w-0 truncate"
-                >{revealed ? webhookUrl : maskWebhookUrl(webhookUrl)}</code
-              >
-              <IconButton
-                label={revealed ? $content.hideWebhook : $content.showWebhook}
-                aria-pressed={revealed}
-                onclick={() => (revealed = !revealed)}
-              >
-                {#if revealed}
-                  <EyeOff />
-                {:else}
-                  <Eye />
-                {/if}
-              </IconButton>
-            </dd>
-          </div>
+          <WebhookFact url={webhookUrl} />
         {/if}
       </FactList>
       {#if allowed("edit")}
