@@ -273,7 +273,6 @@ export const buildSettings = (overrides: Partial<Settings> = {}): Settings =>
     discordRequestPing: true,
     discordAnswerReminder: true,
     discordAnswerReminderDays: 2,
-    discordPingEveryone: false,
     discordNoticeConfirmed: true,
     discordNoticeDeclined: true,
     discordNoticeCancelled: true,

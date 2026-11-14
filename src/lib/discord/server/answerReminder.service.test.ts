@@ -32,7 +32,6 @@ async function discordWith(db: Db, overrides: DiscordOverrides = {}, status = 20
     db,
     buildDiscordSettingsInput({
       discordLocale: "de",
-      discordPingEveryone: false,
       discordAnswerReminder: true,
       discordAnswerReminderDays: 2,
       ...overrides,
@@ -131,16 +130,6 @@ describe("sendAnswerReminders", () => {
 
     expect(result).toStrictEqual({ sent: 0, failed: 1 });
     expect((await getGig(db, gig.id))?.answerReminderSentAt).toBeNull();
-  });
-
-  test("pings everyone when the settings ask for it", async ({ db, insertGig, insertUser }) => {
-    await insertUser();
-    await insertGig({ answerBy: inDays(1) });
-    const { context, posted } = await discordWith(db, { discordPingEveryone: true });
-
-    await sendAnswerReminders(db, context);
-
-    expect(posted[0]?.content.startsWith("@everyone ")).toBe(true);
   });
 });
 

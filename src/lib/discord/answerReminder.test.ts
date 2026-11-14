@@ -143,7 +143,6 @@ function messageOptions(overrides: Partial<AnswerReminderOptions> = {}): AnswerR
     locale: "de",
     gigUrl: faker.internet.url(),
     members,
-    pingEveryone: false,
     ...overrides,
   };
 }
@@ -156,13 +155,6 @@ describe("toAnswerReminderMessage", () => {
       `**${de.answerReminder.lead({ date: "Mo. 09.11.2026" })}** ${tim.name}`,
     );
     expect(message.allowed_mentions).toStrictEqual({ parse: [] });
-  });
-
-  test("pings everyone when the settings ask for it", () => {
-    const message = toAnswerReminderMessage(pendingGig(), messageOptions({ pingEveryone: true }));
-
-    expect(message.content.startsWith("@everyone **")).toBe(true);
-    expect(message.allowed_mentions).toStrictEqual({ parse: ["everyone"] });
   });
 
   test("speaks English when the Discord language is English", () => {

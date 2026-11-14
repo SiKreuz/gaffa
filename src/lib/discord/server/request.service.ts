@@ -20,13 +20,12 @@ async function requestMessage(
   db: Db,
   gig: GigDetail,
   context: ReminderContext,
-  { locale, pingEveryone }: Pick<DiscordConfig, "locale" | "pingEveryone">,
+  { locale }: Pick<DiscordConfig, "locale">,
 ) {
   return toRequestMessage(gig, {
     locale,
     gigUrl: context.gigUrl(gig.id),
     members: await listMembers(db),
-    pingEveryone,
   });
 }
 
@@ -108,7 +107,7 @@ async function editRequestMessage(db: Db, id: string, context: ReminderContext):
   if (messageId === null || config.webhookUrl === "" || gig === undefined) {
     return;
   }
-  const message = await requestMessage(db, gig, context, { ...config, pingEveryone: false });
+  const message = await requestMessage(db, gig, context, config);
   const edited = await editWebhookMessage(config.webhookUrl, messageId, message, context.client);
   if (edited === "gone") {
     await forgetRequestMessage(db, id);

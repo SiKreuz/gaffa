@@ -55,17 +55,13 @@ async function postReminder(
   context: ReminderContext,
   { url, test }: Delivery,
 ): Promise<boolean> {
-  const [{ locale, pingEveryone }, members] = await Promise.all([
-    getDiscordConfig(db),
-    listMembers(db),
-  ]);
+  const [{ locale }, members] = await Promise.all([getDiscordConfig(db), listMembers(db)]);
   const message = toDiscordMessage(gig, {
     locale,
     today: todayIso(context.now),
     gigUrl: context.gigUrl(gig.id),
     members,
     test,
-    pingEveryone,
   });
   return postWebhook(url, message, context.client);
 }

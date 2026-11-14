@@ -91,17 +91,6 @@
       <Field label={$content.localeLabel} hint={$content.localeHint} error={errors.discordLocale}>
         <Select name="discordLocale" options={localeNames} value={settings.discordLocale} />
       </Field>
-      {#if admin}
-        <div class="flex flex-col gap-1.5 sm:pt-7">
-          <Checkbox
-            name="discordPingEveryone"
-            label={$content.pingEveryoneLabel}
-            checked={settings.discordPingEveryone}
-            aria-describedby="{hintId}-everyone"
-          />
-          <p id="{hintId}-everyone" class="text-sm text-muted">{$content.pingEveryoneHint}</p>
-        </div>
-      {/if}
     </div>
     {#if admin}
       <fieldset class="flex flex-col gap-4 border-t pt-5">
@@ -218,9 +207,6 @@
           {notices.length === 0
             ? $content.requestsOff
             : notices.map((status) => $content.gigStatus[status].value).join(", ")}
-        </Fact>
-        <Fact label={$content.notify}>
-          {settings.discordPingEveryone ? $content.notifyEveryone : $content.notifyNobody}
         </Fact>
         {#if webhookUrl}
           <WebhookFact url={webhookUrl} />

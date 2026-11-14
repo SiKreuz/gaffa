@@ -44,7 +44,7 @@
     await expect(canvas.getByText(localeNames.de)).toBeVisible();
     await expect(canvas.getByText(de.requestsOn)).toBeVisible();
     await expect(canvas.getByText(de.answerSchedule({ count: 2 }))).toBeVisible();
-    await expect(canvas.getByText(de.notifyNobody)).toBeVisible();
+    await expect(canvas.queryByText(/@everyone/u)).toBeNull();
     await expect(
       canvas.getByText(
         [de.gigStatus.confirmed, de.gigStatus.declined, de.gigStatus.cancelled].join(", "),
@@ -71,12 +71,11 @@
 />
 
 <Story
-  name="Requests off, everyone pinged"
+  name="Everything off"
   args={{
     settings: buildSettings({
       discordRequestPing: false,
       discordAnswerReminder: false,
-      discordPingEveryone: true,
       discordNoticeConfirmed: false,
       discordNoticeDeclined: false,
       discordNoticeCancelled: false,
@@ -85,7 +84,6 @@
   play={async ({ canvas }) => {
     await expect(canvas.getAllByText(de.requestsOff)).toHaveLength(2);
     await expect(canvas.getByText(de.answerReminderOff)).toBeVisible();
-    await expect(canvas.getByText(de.notifyEveryone)).toBeVisible();
   }}
 />
 
@@ -171,7 +169,7 @@
     await expect(canvas.getByRole("checkbox", { name: de.requestPingLabel })).toBeChecked();
     await expect(canvas.getByRole("checkbox", { name: de.answerReminderLabel })).toBeChecked();
     await expect(canvas.getByLabelText(de.answerReminderDaysLabel)).toHaveValue("2");
-    await expect(canvas.getByRole("checkbox", { name: de.pingEveryoneLabel })).not.toBeChecked();
+    await expect(canvas.queryByRole("checkbox", { name: /@everyone/u })).toBeNull();
     await expect(
       canvas.getByRole("checkbox", { name: de.requestPingLabel }),
     ).toHaveAccessibleDescription(de.requestPingHint);
@@ -214,14 +212,11 @@
     await userEvent.click(canvas.getByRole("button", { name: de.edit }));
 
     await userEvent.click(canvas.getByRole("checkbox", { name: de.requestPingLabel }));
-    await userEvent.click(canvas.getByRole("checkbox", { name: de.pingEveryoneLabel }));
 
     const requestPing = canvas.getByRole("checkbox", { name: de.requestPingLabel });
     await expect(requestPing).not.toBeChecked();
-    await expect(canvas.getByRole("checkbox", { name: de.pingEveryoneLabel })).toBeChecked();
     const posted = Object.fromEntries(new FormData(requestPing.closest("form") ?? undefined));
     await expect(posted).toMatchObject({
-      discordPingEveryone: "on",
       discordAnswerReminder: "on",
       discordAnswerReminderDays: "2",
     });
@@ -281,7 +276,7 @@
 
 <Story
   name="English"
-  args={{ settings: buildSettings({ discordLocale: "en", discordPingEveryone: true }) }}
+  args={{ settings: buildSettings({ discordLocale: "en" }) }}
   globals={{ locale: "en" }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText(en.connected)).toBeVisible();
@@ -289,7 +284,6 @@
     await expect(canvas.getByText(localeNames.en)).toBeVisible();
     await expect(canvas.getByText(en.requestsOn)).toBeVisible();
     await expect(canvas.getByText(en.answerSchedule({ count: 2 }))).toBeVisible();
-    await expect(canvas.getByText(en.notifyEveryone)).toBeVisible();
     await expect(canvas.getByText(en.notices)).toBeVisible();
   }}
 />

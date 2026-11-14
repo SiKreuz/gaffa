@@ -67,7 +67,6 @@ export async function discordWith(
     buildDiscordSettingsInput({
       discordLocale: "de",
       discordRequestPing: true,
-      discordPingEveryone: false,
       discordWebhookUrl: url,
       ...overrides,
     }),

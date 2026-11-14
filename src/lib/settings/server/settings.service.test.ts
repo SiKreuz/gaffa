@@ -23,7 +23,6 @@ const discordDefaults = {
   discordRequestPing: true,
   discordAnswerReminder: true,
   discordAnswerReminderDays: 2,
-  discordPingEveryone: false,
   discordNoticeConfirmed: true,
   discordNoticeDeclined: true,
   discordNoticeCancelled: true,
@@ -95,7 +94,6 @@ describe("settings", () => {
       requestPing: input.discordRequestPing,
       answerReminder: input.discordAnswerReminder,
       answerReminderDays: input.discordAnswerReminderDays,
-      pingEveryone: input.discordPingEveryone,
       notices: {
         confirmed: input.discordNoticeConfirmed,
         declined: input.discordNoticeDeclined,

@@ -22,7 +22,6 @@ function options(overrides: Partial<RequestOptions> = {}): RequestOptions {
     locale: "de",
     gigUrl: faker.internet.url(),
     members: [],
-    pingEveryone: false,
     ...overrides,
   };
 }
@@ -65,13 +64,6 @@ describe("toRequestMessage", () => {
     const message = toRequestMessage(gig, options());
 
     expect(message.content).toContain(gigLabel({ title: gig.basics.title, venue }));
-  });
-
-  test("pings everyone when the settings ask for it", () => {
-    const message = toRequestMessage(pendingGig(), options({ pingEveryone: true }));
-
-    expect(message.content.startsWith("@everyone ")).toBe(true);
-    expect(message.allowed_mentions).toStrictEqual({ parse: ["everyone"] });
   });
 
   test("stays silent by default", () => {

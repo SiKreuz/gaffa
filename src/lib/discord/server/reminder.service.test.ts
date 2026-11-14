@@ -58,7 +58,6 @@ async function discordWith(db: Db, overrides: Partial<DiscordWebhookInput>) {
     db,
     buildDiscordSettingsInput({
       discordLocale: "de",
-      discordPingEveryone: false,
       ...overrides,
       discordWebhookUrl: url,
     }),
@@ -147,18 +146,6 @@ describe("sendReminders", () => {
 
     expect(result).toStrictEqual({ sent: 0, failed: 1 });
     expect((await getGig(db, gig.id))?.announcedAt).toBeNull();
-  });
-
-  test("pings everyone when the settings ask for it", async ({ db, insertGig }) => {
-    const gig = await insertGig({ status: "confirmed", date: inDays(7) });
-    const { context, posted } = await discordWith(db, {
-      discordPingEveryone: true,
-      discordReminderDays: 7,
-    });
-
-    await sendReminders(db, context);
-
-    expect(posted[0]?.content).toBe(`@everyone **In einer Woche:** ${gig.title}`);
   });
 
   test("writes in the Discord language from the settings", async ({ db, insertGig }) => {

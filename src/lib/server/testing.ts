@@ -129,7 +129,6 @@ export const buildDiscordSettingsInput = (
   discordRequestPing: faker.datatype.boolean(),
   discordAnswerReminder: faker.datatype.boolean(),
   discordAnswerReminderDays: faker.number.int({ min: 1, max: 14 }),
-  discordPingEveryone: faker.datatype.boolean(),
   discordNoticeConfirmed: faker.datatype.boolean(),
   discordNoticeDeclined: faker.datatype.boolean(),
   discordNoticeCancelled: faker.datatype.boolean(),

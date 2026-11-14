@@ -71,15 +71,6 @@ describe("announceRequest", () => {
     expect((await getGig(db, gig.id))?.requestAnnouncedAt).toBeNull();
   });
 
-  test("pings everyone when the settings ask for it", async ({ db, insertGig }) => {
-    const gig = await insertGig({ status: "pending" });
-    const { context, posted } = await discordWith(db, { discordPingEveryone: true });
-
-    await announceRequest(db, gig.id, context);
-
-    expect(posted[0]?.content.startsWith("@everyone ")).toBe(true);
-  });
-
   test("never throws and releases the claim when posting breaks", async ({ db, insertGig }) => {
     const gig = await insertGig({ status: "pending" });
     const { context } = await discordWith(db);

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "dropColumn.settings.discord_ping_everyone",
+    "label": "Drop column \"discord_ping_everyone\" from \"settings\"",
+    "summary": "Drops column discord_ping_everyone on settings which is not in the contract",
+    "operationClass": "destructive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "discord_ping_everyone",
+        "table": "settings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"discord_ping_everyone\" exists on \"settings\"",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "settings",
+          "discord_ping_everyone"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"discord_ping_everyone\" on \"settings\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"discord_ping_everyone\" from \"settings\"",
+        "sql": "ALTER TABLE \"settings\" DROP COLUMN \"discord_ping_everyone\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"discord_ping_everyone\" is gone from \"settings\"",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "settings",
+          "discord_ping_everyone"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"discord_ping_everyone\" on \"settings\""
+        }
+      }
+    ]
+  }
+]

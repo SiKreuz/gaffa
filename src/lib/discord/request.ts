@@ -5,14 +5,13 @@ import type { GigDetail } from "#lib/gig/gig.types.js";
 import type { Locale } from "#lib/i18n/locale.js";
 import type { Member } from "#lib/user/user.types.js";
 
-import { brandColor, field, mentionOf, rsvpField, rsvpUrl, textsOf, venueField } from "./reminder";
+import { brandColor, field, noMentions, rsvpField, rsvpUrl, textsOf, venueField } from "./reminder";
 import type { DiscordField, DiscordMessage, Texts } from "./reminder";
 
 export type RequestOptions = {
   locale: Locale;
   gigUrl: string;
   members: readonly Member[];
-  pingEveryone: boolean;
 };
 
 export type RequestStatus = { kind: "unsent" } | { kind: "sent"; on: string };
@@ -38,10 +37,9 @@ function fieldsOf(gig: GigDetail, { locale, members }: RequestOptions, texts: Te
 export function toRequestMessage(gig: GigDetail, options: RequestOptions): DiscordMessage {
   const texts = textsOf(options.locale);
   const title = gigLabel({ title: gig.basics.title, venue: gig.venue });
-  const mention = mentionOf(options.pingEveryone);
   const url = rsvpUrl(options.gigUrl);
   return {
-    content: `${mention.prefix}**${texts.request.lead}:** ${texts.request.question({ title })}`,
+    content: `**${texts.request.lead}:** ${texts.request.question({ title })}`,
     embeds: [
       {
         title,
@@ -52,7 +50,7 @@ export function toRequestMessage(gig: GigDetail, options: RequestOptions): Disco
         footer: { text: `GigOrga · ${texts.gigStatus[gig.basics.status]}` },
       },
     ],
-    allowed_mentions: mention.allowedMentions,
+    allowed_mentions: noMentions,
   };
 }
 

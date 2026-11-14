@@ -75,7 +75,6 @@ const discordDefaults = {
   discordRequestPing: false,
   discordAnswerReminder: false,
   discordAnswerReminderDays: 2,
-  discordPingEveryone: false,
   discordNoticeConfirmed: false,
   discordNoticeDeclined: false,
   discordNoticeCancelled: false,
@@ -165,13 +164,12 @@ describe("discordWebhookInputSchema", () => {
       webhookForm({
         discordRequestPing: "on",
         discordAnswerReminder: "on",
-        discordPingEveryone: "on",
       }),
     );
 
     expect(result).toMatchObject({
       success: true,
-      data: { discordRequestPing: true, discordAnswerReminder: true, discordPingEveryone: true },
+      data: { discordRequestPing: true, discordAnswerReminder: true },
     });
   });
 

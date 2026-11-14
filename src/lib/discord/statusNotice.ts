@@ -5,7 +5,7 @@ import type { Locale } from "#lib/i18n/locale.js";
 import type { Member } from "#lib/user/user.types.js";
 
 import type { NoticeStatus } from "./notices";
-import { field, mentionOf, rsvpField, textsOf, venueField } from "./reminder";
+import { field, noMentions, rsvpField, textsOf, venueField } from "./reminder";
 import type { DiscordField, DiscordMessage, Texts } from "./reminder";
 
 export type StatusNoticeOptions = {
@@ -58,6 +58,6 @@ export function toStatusNotice(gig: GigDetail, options: StatusNoticeOptions): Di
         footer: { text: `GigOrga · ${by}` },
       },
     ],
-    allowed_mentions: mentionOf(false).allowedMentions,
+    allowed_mentions: noMentions,
   };
 }

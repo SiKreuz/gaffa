@@ -118,7 +118,6 @@ model Settings {
   discordRequestPing Int @default(1) @map("discord_request_ping")
   discordAnswerReminder Int @default(1) @map("discord_answer_reminder")
   discordAnswerReminderDays Int @default(2) @map("discord_answer_reminder_days")
-  discordPingEveryone Int @default(0) @map("discord_ping_everyone")
   discordNoticeConfirmed Int @default(1) @map("discord_notice_confirmed")
   discordNoticeDeclined Int @default(1) @map("discord_notice_declined")
   discordNoticeCancelled Int @default(1) @map("discord_notice_cancelled")

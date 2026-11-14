@@ -49,7 +49,6 @@ export const discordWebhookInputSchema = discordInputSchema
         .max(answerReminderDaysRange.max, answerReminderDaysOutOfRange)
         .nullable(),
     ),
-    discordPingEveryone: checkbox,
     discordNoticeConfirmed: checkbox,
     discordNoticeDeclined: checkbox,
     discordNoticeCancelled: checkbox,

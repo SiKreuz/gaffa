@@ -12,7 +12,7 @@ import type { Posted } from "./fakeDiscord";
 import { announceRequest, refreshRequestMessage, sendRequestNow } from "./request.service";
 
 async function postedRequest(db: Db, gigId: string) {
-  const discord = await discordWith(db, { discordPingEveryone: true });
+  const discord = await discordWith(db);
   await announceRequest(db, gigId, discord.context);
   return discord;
 }

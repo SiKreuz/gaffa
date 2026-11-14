@@ -9,7 +9,6 @@ export const discordConfigSchema = z.object({
   requestPing: z.boolean(),
   answerReminder: z.boolean(),
   answerReminderDays: z.number().int(),
-  pingEveryone: z.boolean(),
   notices: z.object({ confirmed: z.boolean(), declined: z.boolean(), cancelled: z.boolean() }),
 });
 

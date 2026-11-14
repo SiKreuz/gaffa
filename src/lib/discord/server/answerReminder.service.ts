@@ -65,8 +65,8 @@ export async function sendAnswerReminders(
     config.answerReminderDays,
     members,
   );
-  const { webhookUrl, locale, pingEveryone } = config;
-  const delivery = { webhookUrl, locale, pingEveryone, members };
+  const { webhookUrl, locale } = config;
+  const delivery = { webhookUrl, locale, members };
   const results = await Promise.all(
     gigs.map((gig) => remindOpenAnswers(db, gig, context, delivery)),
   );

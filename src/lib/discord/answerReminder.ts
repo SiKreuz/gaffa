@@ -11,7 +11,7 @@ import type { AnswerReminderSchedule } from "./discord.types";
 import {
   brandColor,
   field,
-  mentionOf,
+  noMentions,
   rsvpField,
   rsvpUrl,
   runTime,
@@ -31,7 +31,6 @@ export type AnswerReminderOptions = {
   locale: Locale;
   gigUrl: string;
   members: readonly Member[];
-  pingEveryone: boolean;
 };
 
 export function openNames(members: readonly Member[], rsvps: readonly MemberRsvp[]): string[] {
@@ -100,20 +99,19 @@ export function answerReminderFor(
 
 export function toAnswerReminderMessage(
   gig: GigDetail,
-  { locale, gigUrl, members, pingEveryone }: AnswerReminderOptions,
+  { locale, gigUrl, members }: AnswerReminderOptions,
 ): DiscordMessage {
   const texts = textsOf(locale);
   const answerUrl = rsvpUrl(gigUrl);
   const date = formatter(locale).date(gig.basics.answerBy ?? gig.basics.date);
   const lead = `**${texts.answerReminder.lead({ date })}** ${openNames(members, gig.rsvps).join(", ")}`;
-  const mention = mentionOf(pingEveryone);
   const fields = [
     field(texts.date, formatter(locale).date(gig.basics.date)),
     venueField(gig, texts),
     rsvpField(gig, members, texts),
   ].filter((entry): entry is DiscordField => entry !== null);
   return {
-    content: `${mention.prefix}${lead}`,
+    content: lead,
     embeds: [
       {
         title: gigLabel({ title: gig.basics.title, venue: gig.venue }),
@@ -124,6 +122,6 @@ export function toAnswerReminderMessage(
         footer: { text: `GigOrga · ${texts.answerReminder.footer}` },
       },
     ],
-    allowed_mentions: mention.allowedMentions,
+    allowed_mentions: noMentions,
   };
 }

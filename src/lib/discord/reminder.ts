@@ -36,7 +36,7 @@ type DiscordEmbed = {
   footer: { text: string };
 };
 
-type AllowedMentions = { parse: "everyone"[] };
+type AllowedMentions = { parse: [] };
 
 export type DiscordMessage = {
   content: string;
@@ -50,16 +50,9 @@ export type ReminderOptions = {
   gigUrl: string;
   members: readonly Member[];
   test: boolean;
-  pingEveryone: boolean;
 };
 
-export type Mention = { prefix: string; allowedMentions: AllowedMentions };
-
-export function mentionOf(pingEveryone: boolean): Mention {
-  return pingEveryone
-    ? { prefix: "@everyone ", allowedMentions: { parse: ["everyone"] } }
-    : { prefix: "", allowedMentions: { parse: [] } };
-}
+export const noMentions: AllowedMentions = { parse: [] };
 
 export type Texts = ReturnType<typeof textsOf>;
 
@@ -218,9 +211,8 @@ export function toDiscordMessage(gig: GigDetail, options: ReminderOptions): Disc
   const texts = textsOf(options.locale);
   const title = gigLabel({ title: gig.basics.title, venue: gig.venue });
   const lead = `**${when(daysUntil(gig.basics.date, options.today), texts)}:** ${title}`;
-  const mention = mentionOf(options.pingEveryone && !options.test);
   return {
-    content: options.test ? `${texts.test} · ${lead}` : `${mention.prefix}${lead}`,
+    content: options.test ? `${texts.test} · ${lead}` : lead,
     embeds: [
       {
         title,
@@ -230,6 +222,6 @@ export function toDiscordMessage(gig: GigDetail, options: ReminderOptions): Disc
         footer: { text: `GigOrga · ${texts.gigStatus[gig.basics.status]}` },
       },
     ],
-    allowed_mentions: mention.allowedMentions,
+    allowed_mentions: noMentions,
   };
 }

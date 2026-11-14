@@ -2449,13 +2449,6 @@
                   "kind": "scalar"
                 }
               },
-              "discordPingEveryone": {
-                "nullable": false,
-                "type": {
-                  "codecId": "sqlite/integer@1",
-                  "kind": "scalar"
-                }
-              },
               "discordReminderDays": {
                 "nullable": false,
                 "type": {
@@ -2539,9 +2532,6 @@
                 },
                 "discordNoticeDeclined": {
                   "column": "discord_notice_declined"
-                },
-                "discordPingEveryone": {
-                  "column": "discord_ping_everyone"
                 },
                 "discordReminderDays": {
                   "column": "discord_reminder_days"
@@ -5211,15 +5201,6 @@
                   },
                   "nullable": false
                 },
-                "discord_ping_everyone": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
-                  "default": {
-                    "kind": "literal",
-                    "value": "0"
-                  },
-                  "nullable": false
-                },
                 "discord_reminder_days": {
                   "codecId": "sqlite/integer@1",
                   "dataType": "sqlite/integer",
@@ -6046,7 +6027,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "ce50f6729bfef2fa5000bdf05a8430bea90591cabbfff08d15ffe8abc36162a9"
+    "storageHash": "3b268cdfe407cba8a14d05df9a59d81f975afd889d368ac2cac76caf30c79c87"
   },
   "capabilities": {
     "sql": {

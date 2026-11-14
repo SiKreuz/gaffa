@@ -12,7 +12,6 @@ export const settingsSchema = z.object({
   discordRequestPing: z.boolean(),
   discordAnswerReminder: z.boolean(),
   discordAnswerReminderDays: z.number().int(),
-  discordPingEveryone: z.boolean(),
   discordNoticeConfirmed: z.boolean(),
   discordNoticeDeclined: z.boolean(),
   discordNoticeCancelled: z.boolean(),
