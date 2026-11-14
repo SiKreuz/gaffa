@@ -25,8 +25,8 @@
   } = $props();
 </script>
 
-{#snippet decision()}
-  <DecisionFooter />
+{#snippet decision(answers: GigRsvp[])}
+  <DecisionFooter {members} rsvps={answers} />
 {/snippet}
 
 {#if status === "declined" || status === "cancelled"}

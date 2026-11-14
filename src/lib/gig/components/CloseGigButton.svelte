@@ -8,17 +8,19 @@
 
   import { statusChange } from "./statusChange";
 
-  let { kind, variant = "danger" }: { kind: "decline" | "cancel"; variant?: "danger" | "subtle" } =
-    $props();
+  let { kind, emphasis = false }: { kind: "decline" | "cancel"; emphasis?: boolean } = $props();
 
   let open = $state(false);
   let pending = $state(false);
 
   const content = useIntlayer("CloseGigButton");
   const texts = $derived($content[kind]);
+  const variant = $derived(kind === "cancel" || emphasis ? "danger" : "subtle");
 </script>
 
-<Button {variant} size="md" onclick={() => (open = true)}>{texts.trigger}</Button>
+<Button {variant} size="md" onclick={() => (open = true)}>
+  {emphasis ? texts.submit : texts.trigger}
+</Button>
 
 <Dialog bind:open title={texts.question.value}>
   <form

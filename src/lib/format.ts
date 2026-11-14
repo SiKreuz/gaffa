@@ -55,6 +55,7 @@ function createFormatter(locale: Locale) {
     minimumFractionDigits: 0,
   });
   const number = new Intl.NumberFormat(tag, { maximumFractionDigits: 3, useGrouping: false });
+  const names = new Intl.ListFormat(tag, { type: "conjunction" });
   const nearDay = new Intl.RelativeTimeFormat(tag, { numeric: "auto" });
   const farDay = new Intl.RelativeTimeFormat(tag, { numeric: "always" });
 
@@ -81,6 +82,7 @@ function createFormatter(locale: Locale) {
     money: (value: number | null) => (value === null ? "–" : money.format(value)),
     number: (value: number | null) => (value === null ? "" : number.format(value)),
     duration: durationText,
+    list: (items: readonly string[]) => names.format(items),
     relativeDay(isoDate: string, today: string) {
       const days = daysUntil(isoDate, today);
       return Math.abs(days) <= 1

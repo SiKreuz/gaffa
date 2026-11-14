@@ -14,6 +14,7 @@
   const banner = getIntlayer("ClosedBanner", "de");
   const rsvp = getIntlayer("RsvpBlock", "de");
   const en = getIntlayer("DecisionFooter", "en");
+  const close = getIntlayer("CloseGigButton", "de");
 
   const { Story } = defineMeta({
     title: "Gig/GigDecision",
@@ -27,6 +28,17 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: rsvp.heading })).toBeVisible();
     await expect(canvas.getByRole("button", { name: decision.confirm })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="SuggestionFollowsAnswer"
+  args={{ rsvps: [{ userId: me.id, answer: "yes", answeredBy: null }] }}
+  play={async ({ canvas, userEvent }) => {
+    await expect(canvas.getByText(decision.allIn)).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: rsvp.rsvpAnswer.no }));
+    await expect(canvas.queryByText(decision.allIn)).toBeNull();
+    await expect(canvas.getByRole("button", { name: close.decline.submit })).toBeVisible();
   }}
 />
 

@@ -26,6 +26,7 @@ export function useFormat(): Formatter {
     money: (value) => current().money(value),
     number: (value) => current().number(value),
     duration: (minutes) => current().duration(minutes),
+    list: (items) => current().list(items),
     relativeDay: (isoDate, today) => current().relativeDay(isoDate, today),
   };
 }

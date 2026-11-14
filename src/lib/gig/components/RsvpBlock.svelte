@@ -30,7 +30,7 @@
     members: Member[];
     rsvps: GigRsvp[];
     userId: string;
-    footer?: Snippet;
+    footer?: Snippet<[GigRsvp[]]>;
     error?: string;
   } = $props();
 
@@ -195,5 +195,5 @@
   {#if error}
     <Message tone="danger">{error}</Message>
   {/if}
-  {@render footer?.()}
+  {@render footer?.(answers)}
 </section>

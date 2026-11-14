@@ -1,6 +1,8 @@
 import { describe, expect, test } from "vitest";
 
-import { canCancel, canChange, displayStatus, reopenedStatus } from "./status";
+import { buildMember } from "#lib/testing/fixtures.js";
+
+import { canCancel, canChange, displayStatus, reopenedStatus, suggestion } from "./status";
 
 describe("displayStatus", () => {
   const today = "2027-05-10";
@@ -72,4 +74,35 @@ describe("canCancel", () => {
       expect(result).toBe(expected);
     },
   );
+});
+
+const said = (member: { id: string }, answer: "yes" | "no") => ({ userId: member.id, answer });
+
+describe("suggestion", () => {
+  const [lena, mara, tim] = [buildMember(), buildMember(), buildMember()];
+  const members = [lena, mara, tim];
+
+  test("suggests confirming when everyone is in", () => {
+    const result = suggestion(members, [said(lena, "yes"), said(mara, "yes"), said(tim, "yes")]);
+
+    expect(result).toStrictEqual({ kind: "allIn" });
+  });
+
+  test("names who cannot make it, even while others are still open", () => {
+    const result = suggestion(members, [said(lena, "yes"), said(mara, "no"), said(tim, "no")]);
+
+    expect(result).toStrictEqual({ kind: "out", names: [mara.name, tim.name] });
+  });
+
+  test("lets a no win over open answers", () => {
+    const result = suggestion(members, [said(mara, "no")]);
+
+    expect(result).toStrictEqual({ kind: "out", names: [mara.name] });
+  });
+
+  test("names who has not answered yet", () => {
+    const result = suggestion(members, [said(lena, "yes")]);
+
+    expect(result).toStrictEqual({ kind: "waiting", names: [mara.name, tim.name] });
+  });
 });

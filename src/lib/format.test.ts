@@ -32,6 +32,19 @@ describe("formatter", () => {
   const en = formatter("en");
 
   test.for([
+    { names: ["Mara"], german: "Mara", english: "Mara" },
+    { names: ["Mara", "Tim"], german: "Mara und Tim", english: "Mara and Tim" },
+    {
+      names: ["Lena", "Mara", "Tim"],
+      german: "Lena, Mara und Tim",
+      english: "Lena, Mara, and Tim",
+    },
+  ])("joins $names into a sentence", ({ names, german, english }) => {
+    expect(de.list(names)).toBe(german);
+    expect(en.list(names)).toBe(english);
+  });
+
+  test.for([
     ["de", "Fr. 11.12.2026", "Freitag, 11. Dezember 2026", "Dezember 2026"],
     ["en", "Fri, 12/11/2026", "Friday, December 11, 2026", "December 2026"],
   ] as const)("writes dates in %s", ([locale, date, longDate, month]) => {

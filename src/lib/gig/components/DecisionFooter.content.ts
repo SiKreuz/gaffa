@@ -1,9 +1,27 @@
-import { t } from "intlayer";
+import { insert, t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
 export default {
   key: "DecisionFooter",
   content: {
+    waiting: insert(t({ de: "Noch offen: {{names}}.", en: "Still open: {{names}}." })),
+    allIn: t({
+      de: "Alle sind dabei. Sag dem Veranstalter zu und bestätige den Gig.",
+      en: "Everyone is in. Accept the offer and confirm the gig.",
+    }),
+    outOne: insert(
+      t({
+        de: "{{names}} kann nicht. Ablehnen, oder ohne {{names}} spielen und bestätigen.",
+        en: "{{names}} can't make it. Decline, or play without {{names}} and confirm.",
+      }),
+    ),
+    outMany: insert(
+      t({
+        de: "{{names}} können nicht. Ablehnen, oder ohne sie spielen und bestätigen.",
+        en: "{{names}} can't make it. Decline, or play without them and confirm.",
+      }),
+    ),
     confirm: t({ de: "Bestätigen", en: "Confirm" }),
+    confirmGig: t({ de: "Gig bestätigen", en: "Confirm gig" }),
   },
 } satisfies Dictionary;

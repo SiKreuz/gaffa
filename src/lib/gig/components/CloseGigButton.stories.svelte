@@ -47,6 +47,15 @@
 />
 
 <Story
+  name="Emphasised"
+  args={{ emphasis: true }}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: de.decline.submit }));
+    await expect(canvas.getByRole("dialog", { name: de.decline.question })).toBeVisible();
+  }}
+/>
+
+<Story
   name="Cancel"
   args={{ kind: "cancel" }}
   play={async ({ canvas, userEvent }) => {
