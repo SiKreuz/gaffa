@@ -76,6 +76,7 @@ describe("route permissions", () => {
       "/login?/login": "anyone",
       "/login?/logout": "anyone",
       "/rehearsals?/create": "edit",
+      "/rehearsals?/createSeries": "edit",
       "/rehearsals?/update": "edit",
       "/rehearsals?/cancel": "edit",
       "/rehearsals?/reinstate": "edit",

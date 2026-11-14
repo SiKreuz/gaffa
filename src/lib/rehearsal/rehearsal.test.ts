@@ -2,7 +2,41 @@ import { describe, expect, test } from "vitest";
 
 import { buildRehearsal } from "#lib/testing/rehearsalFixtures.js";
 
-import { splitByDate } from "./rehearsal";
+import { seriesDates, splitByDate } from "./rehearsal";
+
+describe("seriesDates", () => {
+  test.for([
+    {
+      name: "starts on from when it is the weekday",
+      series: { weekday: "tue", from: "2026-11-17", until: "2026-12-01" },
+      expected: ["2026-11-17", "2026-11-24", "2026-12-01"],
+    },
+    {
+      name: "starts on the next matching day after from",
+      series: { weekday: "tue", from: "2026-11-14", until: "2026-11-30" },
+      expected: ["2026-11-17", "2026-11-24"],
+    },
+    {
+      name: "runs across the turn of the year",
+      series: { weekday: "sun", from: "2026-12-25", until: "2027-01-10" },
+      expected: ["2026-12-27", "2027-01-03", "2027-01-10"],
+    },
+    {
+      name: "is empty when no matching day lies in the range",
+      series: { weekday: "mon", from: "2026-11-17", until: "2026-11-22" },
+      expected: [],
+    },
+    {
+      name: "is empty when until lies before from",
+      series: { weekday: "tue", from: "2026-11-24", until: "2026-11-17" },
+      expected: [],
+    },
+  ] as const)("$name", ({ series, expected }) => {
+    const dates = seriesDates(series);
+
+    expect(dates).toStrictEqual(expected);
+  });
+});
 
 describe("splitByDate", () => {
   const today = "2026-11-14";

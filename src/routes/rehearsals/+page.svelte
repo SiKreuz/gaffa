@@ -52,6 +52,7 @@
 
   {#if adding}
     <RehearsalForm
+      today={data.today}
       errors={errorsFor("new")}
       onsaved={() => (adding = false)}
       oncancel={() => (adding = false)}

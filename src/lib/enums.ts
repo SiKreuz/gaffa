@@ -35,6 +35,7 @@ export const fuelTypes = ["diesel", "petrol"] as const;
 export const roles = ["admin", "editor", "viewer"] as const;
 export const contactRoles = ["organizer", "booker", "onSite", "tech", "promoter"] as const;
 export const rsvpAnswers = ["yes", "no"] as const;
+export const weekdays = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 export const checklistChecks = [
   "deal",
   "soundEngineer",
@@ -76,6 +77,7 @@ export type FuelType = (typeof fuelTypes)[number];
 export type Role = (typeof roles)[number];
 export type ContactRole = (typeof contactRoles)[number];
 export type RsvpAnswer = (typeof rsvpAnswers)[number];
+export type Weekday = (typeof weekdays)[number];
 export type ChecklistCheck = (typeof checklistChecks)[number];
 export type DueUnit = (typeof dueUnits)[number];
 export type ChecklistPhase = (typeof checklistPhases)[number];

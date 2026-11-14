@@ -14,15 +14,7 @@ export default {
       de: "Im eigenen Kalender abonnieren",
       en: "Subscribe in your own calendar",
     }),
-    weekdays: {
-      mon: t({ de: "Mo", en: "Mon" }),
-      tue: t({ de: "Di", en: "Tue" }),
-      wed: t({ de: "Mi", en: "Wed" }),
-      thu: t({ de: "Do", en: "Thu" }),
-      fri: t({ de: "Fr", en: "Fri" }),
-      sat: t({ de: "Sa", en: "Sat" }),
-      sun: t({ de: "So", en: "Sun" }),
-    },
+    weekdays: enumsContent.content.weekday,
     gigCount: t({
       de: plural({ one: "{{count}} Gig", other: "{{count}} Gigs" }),
       en: plural({ one: "{{count}} gig", other: "{{count}} gigs" }),

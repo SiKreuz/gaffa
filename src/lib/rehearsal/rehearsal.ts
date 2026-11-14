@@ -1,3 +1,6 @@
+import { weekdays } from "#lib/enums.js";
+import type { Weekday } from "#lib/enums.js";
+
 type Dated = { date: string; start: string };
 
 export const byStartTime = (a: Dated, b: Dated): number =>
@@ -12,4 +15,27 @@ export function splitByDate<T extends Dated>(
     upcoming: sorted.filter((rehearsal) => rehearsal.date >= today),
     past: sorted.filter((rehearsal) => rehearsal.date < today).toReversed(),
   };
+}
+
+export const maxSeriesDates = 53;
+
+type Series = { weekday: Weekday; from: string; until: string };
+
+const dayMs = 24 * 60 * 60 * 1000;
+
+const isoDate = (date: Date) => date.toISOString().slice(0, 10);
+
+export function seriesDates({ weekday, from, until }: Series): string[] {
+  const first = new Date(`${from}T00:00:00Z`);
+  const mondayBased = (first.getUTCDay() + 6) % 7;
+  const offset = (weekdays.indexOf(weekday) - mondayBased + 7) % 7;
+  const dates: string[] = [];
+  for (
+    let time = first.getTime() + offset * dayMs;
+    isoDate(new Date(time)) <= until && dates.length <= maxSeriesDates;
+    time += 7 * dayMs
+  ) {
+    dates.push(isoDate(new Date(time)));
+  }
+  return dates;
 }

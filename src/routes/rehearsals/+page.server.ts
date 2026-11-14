@@ -2,10 +2,14 @@ import { fail } from "@sveltejs/kit";
 
 import { todayIso } from "#lib/format.js";
 import { parseForm } from "#lib/forms.js";
-import { rehearsalInputSchema } from "#lib/rehearsal/rehearsal.schema.js";
+import {
+  rehearsalInputSchema,
+  rehearsalSeriesInputSchema,
+} from "#lib/rehearsal/rehearsal.schema.js";
 import {
   cancelRehearsal,
   createRehearsal,
+  createRehearsalSeries,
   deleteRehearsal,
   listRehearsals,
   reinstateRehearsal,
@@ -28,6 +32,14 @@ export const actions: Actions = {
       return fail(400, invalid(result, "new"));
     }
     await createRehearsal(getDb(), result.data);
+    return { section: "new", success: true as const };
+  },
+  createSeries: async ({ request }) => {
+    const result = parseForm(rehearsalSeriesInputSchema, await request.formData());
+    if (!result.success) {
+      return fail(400, invalid(result, "new"));
+    }
+    await createRehearsalSeries(getDb(), result.data);
     return { section: "new", success: true as const };
   },
   update: async ({ request }) => {

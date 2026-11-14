@@ -9,11 +9,12 @@
   const en = getIntlayer("RehearsalForm", "en");
   const fields = getIntlayer("RehearsalFields", "de");
   const sectionForm = getIntlayer("SectionForm", "de");
+  const series = getIntlayer("RehearsalSeriesFields", "de");
 
   const { Story } = defineMeta({
     title: "Rehearsal/RehearsalForm",
     component: RehearsalForm,
-    args: { errors: {}, onsaved: fn(), oncancel: fn() },
+    args: { today: "2026-11-14", errors: {}, onsaved: fn(), oncancel: fn() },
   });
 </script>
 
@@ -23,6 +24,18 @@
     await expect(canvas.getByRole("heading", { name: de.newRehearsal })).toBeVisible();
     await expect(canvas.getByLabelText(fields.date)).toHaveValue("");
     await expect(canvas.getByRole("button", { name: sectionForm.save })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Weekly"
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    const weekly = canvas.getByRole("button", { name: de.weekly });
+    await userEvent.click(weekly);
+    await expect(weekly).toHaveAttribute("aria-pressed", "true");
+    await expect(canvas.getByRole("heading", { name: de.newSeries })).toBeVisible();
+    await expect(canvas.getByRole("group", { name: series.weekdayLabel })).toBeVisible();
+    await expect(canvasElement.querySelector("form")).toHaveAttribute("action", "?/createSeries");
   }}
 />
 

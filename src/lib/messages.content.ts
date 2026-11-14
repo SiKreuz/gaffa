@@ -31,6 +31,19 @@ export default {
       atMostHundredPercent: t({ de: "Höchstens 100 %", en: "At most 100 %" }),
       unrealisticConsumption: t({ de: "Unrealistischer Verbrauch", en: "Unrealistic consumption" }),
       invalidTime: t({ de: "Ungültige Uhrzeit", en: "Invalid time" }),
+      weekdayRequired: t({ de: "Bitte einen Wochentag wählen", en: "Please choose a weekday" }),
+      untilAfterFrom: t({
+        de: "„Bis“ darf nicht vor „Ab“ liegen",
+        en: "“Until” must not be before “from”",
+      }),
+      seriesEmpty: t({
+        de: "Der Wochentag kommt in diesem Zeitraum nicht vor",
+        en: "The weekday doesn't occur in this range",
+      }),
+      seriesTooLong: t({
+        de: "Höchstens 53 Termine auf einmal",
+        en: "At most 53 dates at once",
+      }),
       timeRequired: t({ de: "Bitte eine Uhrzeit angeben", en: "Please enter a time" }),
       endAfterStart: t({
         de: "Ende muss nach dem Beginn liegen",

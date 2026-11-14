@@ -4,7 +4,68 @@ import { describe, expect, test } from "vitest";
 import { parseForm } from "#lib/forms.js";
 import { formData } from "#lib/testing/formData.js";
 
-import { rehearsalInputSchema } from "./rehearsal.schema";
+import { rehearsalInputSchema, rehearsalSeriesInputSchema } from "./rehearsal.schema";
+
+const series = {
+  weekday: "tue",
+  from: "2026-11-14",
+  until: "2027-02-02",
+  start: "19:00",
+  end: "22:00",
+};
+
+describe("rehearsalSeriesInputSchema", () => {
+  test("parses a weekly series", () => {
+    const place = faker.location.street();
+
+    const result = parseForm(rehearsalSeriesInputSchema, formData({ ...series, place }));
+
+    expect(result).toStrictEqual({
+      success: true,
+      data: { ...series, place, notes: "" },
+    });
+  });
+
+  test.for([
+    { name: "a missing weekday", fields: { weekday: "" }, errors: { weekday: "weekdayRequired" } },
+    {
+      name: "an unknown weekday",
+      fields: { weekday: "xyz" },
+      errors: { weekday: "weekdayRequired" },
+    },
+    { name: "a missing end date", fields: { until: "" }, errors: { until: "dateRequired" } },
+    { name: "a missing start date", fields: { from: "" }, errors: { from: "dateRequired" } },
+    {
+      name: "an invalid start date",
+      fields: { from: "2026-13-40" },
+      errors: { from: "dateRequired" },
+    },
+    {
+      name: "an end date before the start date",
+      fields: { until: "2026-11-01" },
+      errors: { until: "untilAfterFrom" },
+    },
+    {
+      name: "a range without the weekday",
+      fields: { from: "2026-11-18", until: "2026-11-23" },
+      errors: { until: "seriesEmpty" },
+    },
+    {
+      name: "more than 53 dates",
+      fields: { until: "2027-11-30" },
+      errors: { until: "seriesTooLong" },
+    },
+    {
+      name: "an end before the start time",
+      fields: { end: "18:00" },
+      errors: { end: "endAfterStart" },
+    },
+  ])("rejects $name", ({ fields, errors }) => {
+    const result = parseForm(rehearsalSeriesInputSchema, formData({ ...series, ...fields }));
+
+    expect(result).toMatchObject({ success: false, errors });
+  });
+});
 
 describe("rehearsalInputSchema", () => {
   test("parses a rehearsal with trimmed place and notes", () => {

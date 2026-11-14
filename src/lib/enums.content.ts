@@ -17,6 +17,7 @@ import type {
   Role,
   RsvpAnswer,
   TimetableKind,
+  Weekday,
 } from "./enums";
 
 export default {
@@ -96,6 +97,15 @@ export default {
       yes: t({ de: "Zusage", en: "Yes" }),
       no: t({ de: "Absage", en: "No" }),
     } satisfies Record<RsvpAnswer, unknown>,
+    weekday: {
+      mon: t({ de: "Mo", en: "Mon" }),
+      tue: t({ de: "Di", en: "Tue" }),
+      wed: t({ de: "Mi", en: "Wed" }),
+      thu: t({ de: "Do", en: "Thu" }),
+      fri: t({ de: "Fr", en: "Fri" }),
+      sat: t({ de: "Sa", en: "Sat" }),
+      sun: t({ de: "So", en: "Sun" }),
+    } satisfies Record<Weekday, unknown>,
     checklistCheck: {
       deal: t({ de: "Konditionen eingetragen", en: "Terms entered" }),
       soundEngineer: t({ de: "Tontechnik eingetragen", en: "Sound engineer entered" }),

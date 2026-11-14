@@ -7,6 +7,7 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import StatusDot from "#lib/components/StatusDot.svelte";
+  import { weekdays } from "#lib/enums.js";
   import { useFormat } from "#lib/i18n/context.js";
 
   import { dayTime, gigLabel, gigsByDate, initialDay, monthGrid, shiftMonth } from "../calendar";
@@ -23,8 +24,6 @@
 
   const content = useIntlayer("GigCalendar");
   const format = useFormat();
-
-  const weekdays = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 
   const weeks = $derived(monthGrid(month));
   const byDate = $derived(gigsByDate(gigs));
