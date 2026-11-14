@@ -1,7 +1,7 @@
 import { fail } from "@sveltejs/kit";
 
 import { todayIso } from "#lib/format.js";
-import { parseForm } from "#lib/forms.js";
+import { failure, parseForm } from "#lib/forms.js";
 import {
   rehearsalInputSchema,
   rehearsalSeriesInputSchema,
@@ -15,15 +15,19 @@ import {
   reinstateRehearsal,
   updateRehearsal,
 } from "#lib/rehearsal/server/rehearsal.service.js";
+import { answerAllOpen, answerRehearsal } from "#lib/rehearsal/server/rehearsalRsvp.service.js";
+import { rsvpInputSchema } from "#lib/rsvp/rsvp.schema.js";
 import { getDb } from "#lib/server/context.js";
-import { invalid, notFound, postedId } from "#lib/server/forms.js";
+import { invalid, message, notFound, postedId, signedInUser } from "#lib/server/forms.js";
+import { listMembers } from "#lib/user/server/user.service.js";
 
 import type { Actions, PageServerLoad } from "./$types";
 
-export const load: PageServerLoad = async () => ({
-  rehearsals: await listRehearsals(getDb()),
-  today: todayIso(),
-});
+export const load: PageServerLoad = async () => {
+  const db = getDb();
+  const [rehearsals, members] = await Promise.all([listRehearsals(db), listMembers(db)]);
+  return { rehearsals, members, today: todayIso() };
+};
 
 export const actions: Actions = {
   create: async ({ request }) => {
@@ -67,6 +71,29 @@ export const actions: Actions = {
       notFound("rehearsal");
     }
     return { section: id, success: true as const };
+  },
+  rsvp: async (event) => {
+    const user = signedInUser(event.locals);
+    const formData = await event.request.formData();
+    const rehearsalId = postedId(formData);
+    const result = parseForm(rsvpInputSchema, formData);
+    if (!result.success) {
+      return fail(400, failure(message("invalidAnswer"), rehearsalId));
+    }
+    const answer = { rehearsalId, userId: user.id, ...result.data };
+    if (!(await answerRehearsal(getDb(), answer))) {
+      notFound("rehearsal");
+    }
+    return { section: rehearsalId, success: true as const };
+  },
+  rsvpAll: async (event) => {
+    const user = signedInUser(event.locals);
+    const result = parseForm(rsvpInputSchema, await event.request.formData());
+    if (!result.success) {
+      return fail(400, failure(message("invalidAnswer"), "rsvpAll"));
+    }
+    await answerAllOpen(getDb(), { userId: user.id, today: todayIso(), ...result.data });
+    return { section: "rsvpAll", success: true as const };
   },
   delete: async ({ request }) => {
     await deleteRehearsal(getDb(), postedId(await request.formData()));

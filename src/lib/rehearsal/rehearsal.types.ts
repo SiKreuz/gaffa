@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { rsvpAnswers } from "#lib/enums.js";
+
 export const rehearsalSchema = z.object({
   id: z.string(),
   date: z.string(),
@@ -8,6 +10,7 @@ export const rehearsalSchema = z.object({
   place: z.string(),
   notes: z.string(),
   cancelled: z.boolean(),
+  rsvps: z.array(z.object({ userId: z.string(), answer: z.enum(rsvpAnswers) })),
 });
 
 export type Rehearsal = z.output<typeof rehearsalSchema>;

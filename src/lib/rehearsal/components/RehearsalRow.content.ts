@@ -2,11 +2,20 @@ import { insert, t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
 import commonContent from "../../common.content";
+import enumsContent from "../../enums.content";
 
 export default {
   key: "RehearsalRow",
   content: {
     cancelled: t({ de: "Abgesagt", en: "Cancelled" }),
+    rsvpAnswer: enumsContent.content.rsvpAnswer,
+    answers: t({ de: "Antworten", en: "Answers" }),
+    open: t({ de: "Offen", en: "Open" }),
+    rosterLabel: {
+      yes: t({ de: "Zugesagt:", en: "Yes:" }),
+      no: t({ de: "Abgesagt:", en: "No:" }),
+      open: t({ de: "Offen:", en: "Open:" }),
+    },
     editRehearsal: insert(
       t({ de: "Probe am {{date}} bearbeiten", en: "Edit rehearsal on {{date}}" }),
     ),

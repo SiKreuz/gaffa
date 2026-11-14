@@ -47,5 +47,8 @@ export function requiredAction(method: string, path: string, search: string): Ac
   if (isGigPage(path) && actionName(search) === "memberRsvp") {
     return "answerForOthers";
   }
+  if (path === "/rehearsals" && (search === "?/rsvp" || search === "?/rsvpAll")) {
+    return null;
+  }
   return isGigPage(path) && search === "?/rsvp" ? null : "edit";
 }

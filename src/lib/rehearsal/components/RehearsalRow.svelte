@@ -3,28 +3,56 @@
   import Badge from "@gigorga/ui/Badge.svelte";
   import Button from "@gigorga/ui/Button.svelte";
   import IconButton from "@gigorga/ui/IconButton.svelte";
-  import { FileText, MapPin, Pencil, RotateCcw, Trash2 } from "@lucide/svelte";
+  import Message from "@gigorga/ui/Message.svelte";
+  import { Check, FileText, MapPin, Pencil, RotateCcw, Trash2, X } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import ConfirmButton from "#lib/components/ConfirmButton.svelte";
   import SectionForm from "#lib/components/SectionForm.svelte";
+  import type { RsvpAnswer } from "#lib/enums.js";
   import { useFormat } from "#lib/i18n/context.js";
+  import { answerOf, rosterGroups, rosterIcon } from "#lib/rsvp/roster.js";
   import { allowed } from "#lib/user/access.svelte.js";
+  import type { Member } from "#lib/user/user.types.js";
 
+  import { isOpenFor } from "../rehearsal";
   import type { Rehearsal } from "../rehearsal.types";
   import RehearsalFields from "./RehearsalFields.svelte";
 
   let {
     rehearsal,
+    members,
+    userId,
+    today,
     errors,
     editing = $bindable(false),
-  }: { rehearsal: Rehearsal; errors: Record<string, string>; editing?: boolean } = $props();
+  }: {
+    rehearsal: Rehearsal;
+    members: Member[];
+    userId: string;
+    today: string;
+    errors: Record<string, string>;
+    editing?: boolean;
+  } = $props();
 
   const content = useIntlayer("RehearsalRow");
   const format = useFormat();
 
   const tile = $derived(format.dateTile(rehearsal.date));
   const longDate = $derived(format.longDate(rehearsal.date));
+  let rsvps = $derived(rehearsal.rsvps);
+  const mine = $derived(answerOf(rsvps, userId));
+  const roster = $derived(rosterGroups(members, rsvps));
+  const open = $derived(isOpenFor({ ...rehearsal, rsvps }, userId, today));
+  const titleId = $derived(`rehearsal-${rehearsal.id}-title`);
+  const choices: { answer: RsvpAnswer; icon: typeof Check }[] = [
+    { answer: "yes", icon: Check },
+    { answer: "no", icon: X },
+  ];
+
+  function answered(answer: RsvpAnswer) {
+    rsvps = [...rsvps.filter((rsvp) => rsvp.userId !== userId), { userId, answer }];
+  }
 
   let returnFocus = false;
 
@@ -87,6 +115,7 @@
     <div class="flex min-w-0 flex-col gap-1.5">
       <div class="flex flex-wrap items-center gap-2">
         <h3
+          id={titleId}
           class={["font-semibold tabular-nums", rehearsal.cancelled && "text-muted line-through"]}
         >
           <span class="sr-only">{longDate},</span>
@@ -94,6 +123,8 @@
         </h3>
         {#if rehearsal.cancelled}
           <Badge tone="danger">{$content.cancelled}</Badge>
+        {:else if open}
+          <Badge tone="warning">{$content.open}</Badge>
         {/if}
       </div>
       {#if rehearsal.place}
@@ -106,9 +137,59 @@
           <FileText class="size-3.5 shrink-0" />{rehearsal.notes}
         </p>
       {/if}
+      {#if roster.length > 0}
+        <ul aria-label={$content.answers} class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
+          {#each roster as { answer, names } (answer)}
+            <li>
+              <span aria-hidden="true">{rosterIcon[answer ?? "open"]}</span>
+              <span class="sr-only">{$content.rosterLabel[answer ?? "open"]}</span>
+              {names.join(", ")}
+            </li>
+          {/each}
+        </ul>
+      {/if}
     </div>
-    {#if allowed("edit")}
-      <div class="col-start-2 flex items-center gap-2 sm:col-start-3">
+    <div
+      role="group"
+      aria-labelledby={titleId}
+      class="col-start-2 flex flex-wrap items-center gap-2 sm:col-start-3"
+    >
+      {#if !rehearsal.cancelled}
+        <form
+          method="POST"
+          action="?/rsvp"
+          class="flex gap-2"
+          use:enhance={({ formData }) => {
+            const answer = formData.get("answer");
+            if (answer === "yes" || answer === "no") {
+              answered(answer);
+            }
+            return async ({ result, update }) => {
+              await update({ reset: false });
+              if (result.type !== "success") {
+                rsvps = rehearsal.rsvps;
+              }
+            };
+          }}
+        >
+          <input type="hidden" name="id" value={rehearsal.id} />
+          {#each choices as { answer, icon: Icon } (answer)}
+            <Button
+              type="submit"
+              name="answer"
+              value={answer}
+              aria-pressed={mine === answer}
+              variant="toggle"
+              tone={answer === "yes" ? "success" : "danger"}
+              size="sm"
+            >
+              <Icon />
+              {$content.rsvpAnswer[answer]}
+            </Button>
+          {/each}
+        </form>
+      {/if}
+      {#if allowed("edit")}
         {#if rehearsal.cancelled}
           <form method="POST" action="?/reinstate" use:enhance>
             <input type="hidden" name="id" value={rehearsal.id} />
@@ -122,6 +203,11 @@
         >
           <Pencil />
         </IconButton>
+      {/if}
+    </div>
+    {#if errors._}
+      <div class="col-span-full">
+        <Message tone="danger">{errors._}</Message>
       </div>
     {/if}
   </div>

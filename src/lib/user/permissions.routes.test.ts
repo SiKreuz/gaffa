@@ -81,6 +81,8 @@ describe("route permissions", () => {
       "/rehearsals?/cancel": "edit",
       "/rehearsals?/reinstate": "edit",
       "/rehearsals?/delete": "edit",
+      "/rehearsals?/rsvp": "signedIn",
+      "/rehearsals?/rsvpAll": "signedIn",
       "/settings?/settings": "edit",
       "/settings?/discord": "edit",
       "/settings?/discordWebhook": "manageUsers",

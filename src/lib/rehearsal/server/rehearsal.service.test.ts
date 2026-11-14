@@ -29,7 +29,7 @@ describe("rehearsal service", () => {
 
     const rehearsals = await listRehearsals(db);
 
-    expect(rehearsals).toStrictEqual([{ id, ...input, cancelled: false }]);
+    expect(rehearsals).toStrictEqual([{ id, ...input, cancelled: false, rsvps: [] }]);
   });
 
   test("creates one rehearsal per week of a series with the same times and place", async ({
@@ -62,7 +62,7 @@ describe("rehearsal service", () => {
     const rehearsals = await listRehearsals(db);
 
     expect(found).toBe(true);
-    expect(rehearsals).toStrictEqual([{ id, ...input, cancelled: false }]);
+    expect(rehearsals).toStrictEqual([{ id, ...input, cancelled: false, rsvps: [] }]);
   });
 
   test("cancels and reinstates a rehearsal", async ({ db, insertRehearsal }) => {

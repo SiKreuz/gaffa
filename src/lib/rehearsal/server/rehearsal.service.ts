@@ -1,5 +1,5 @@
 import { newId, transaction } from "#lib/server/db.js";
-import type { Db, Reader } from "#lib/server/db.js";
+import type { Db, Reader, Tx } from "#lib/server/db.js";
 
 import { byStartTime, seriesDates } from "../rehearsal";
 import type { RehearsalInput, RehearsalSeriesInput } from "../rehearsal.schema";
@@ -49,11 +49,18 @@ export function reinstateRehearsal(db: Db, id: string): Promise<boolean> {
   return setCancelled(db, id, null);
 }
 
+export async function isAnswerable(tx: Tx, id: string): Promise<boolean> {
+  const rehearsal = await tx.orm.Rehearsal.where({ id }).select("cancelledAt").first();
+  return rehearsal?.cancelledAt === null;
+}
+
 export async function deleteRehearsal(db: Db, id: string): Promise<void> {
   await transaction(db, (tx) => tx.orm.Rehearsal.where({ id }).delete());
 }
 
 export async function listRehearsals(db: Reader): Promise<Rehearsal[]> {
-  const rows = await db.orm.Rehearsal.all();
+  const rows = await db.orm.Rehearsal.include("rsvps", (rsvp) =>
+    rsvp.select("userId", "answer").include("user", (user) => user.select("id")),
+  ).all();
   return rows.map((row) => toRehearsal(row)).toSorted(byStartTime);
 }

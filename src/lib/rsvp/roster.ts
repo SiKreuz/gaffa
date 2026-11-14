@@ -22,7 +22,7 @@ export function answerOf(rsvps: readonly MemberRsvp[], userId: string): RsvpAnsw
 
 export type RosterGroup = { answer: RsvpAnswer | null; names: string[] };
 
-const rosterIcon = { yes: "✅", no: "❌", open: "❔" } as const;
+export const rosterIcon = { yes: "✅", no: "❌", open: "❔" } as const;
 
 const groupOrder = ["yes", "no", null] as const;
 

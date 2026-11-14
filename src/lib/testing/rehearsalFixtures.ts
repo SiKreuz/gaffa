@@ -12,5 +12,6 @@ export const buildRehearsal = (overrides: Partial<Rehearsal> = {}): Rehearsal =>
     place: faker.location.street(),
     notes: "",
     cancelled: false,
+    rsvps: [],
     ...overrides,
   });

@@ -2,7 +2,25 @@ import { describe, expect, test } from "vitest";
 
 import { buildRehearsal } from "#lib/testing/rehearsalFixtures.js";
 
-import { seriesDates, splitByDate } from "./rehearsal";
+import { openCount, seriesDates, splitByDate } from "./rehearsal";
+
+describe("openCount", () => {
+  const today = "2026-11-14";
+
+  test("counts upcoming, not cancelled rehearsals the member has not answered", () => {
+    const rehearsals = [
+      buildRehearsal({ date: today }),
+      buildRehearsal({ date: "2026-11-20", rsvps: [{ userId: "other", answer: "yes" }] }),
+      buildRehearsal({ date: "2026-11-21", rsvps: [{ userId: "me", answer: "no" }] }),
+      buildRehearsal({ date: "2026-11-13" }),
+      buildRehearsal({ date: "2026-11-22", cancelled: true }),
+    ];
+
+    const count = openCount(rehearsals, "me", today);
+
+    expect(count).toBe(2);
+  });
+});
 
 describe("seriesDates", () => {
   test.for([

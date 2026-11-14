@@ -8,9 +8,10 @@
   import CollapseToggle from "#lib/components/CollapseToggle.svelte";
   import EmptyState from "#lib/components/EmptyState.svelte";
   import { sectionErrors } from "#lib/forms.js";
+  import AnswerAllBar from "#lib/rehearsal/components/AnswerAllBar.svelte";
   import RehearsalForm from "#lib/rehearsal/components/RehearsalForm.svelte";
   import RehearsalRow from "#lib/rehearsal/components/RehearsalRow.svelte";
-  import { splitByDate } from "#lib/rehearsal/rehearsal.js";
+  import { openCount, splitByDate } from "#lib/rehearsal/rehearsal.js";
   import type { Rehearsal } from "#lib/rehearsal/rehearsal.types.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
@@ -19,7 +20,9 @@
   let adding = $state(false);
   let pastCollapsed = $state(true);
 
+  const userId = $derived(data.user?.id ?? "");
   const split = $derived(splitByDate(data.rehearsals, data.today));
+  const open = $derived(openCount(data.rehearsals, userId, data.today));
   const errorsFor = (section: string) => sectionErrors(form, section);
 
   const content = useIntlayer("RehearsalsPage");
@@ -33,7 +36,13 @@
   <Card as="ul" divided>
     {#each rehearsals as rehearsal (rehearsal.id)}
       <li id="rehearsal-{rehearsal.id}" class="scroll-mt-20 p-4">
-        <RehearsalRow {rehearsal} errors={errorsFor(rehearsal.id)} />
+        <RehearsalRow
+          {rehearsal}
+          members={data.members}
+          {userId}
+          today={data.today}
+          errors={errorsFor(rehearsal.id)}
+        />
       </li>
     {/each}
   </Card>
@@ -57,6 +66,10 @@
       onsaved={() => (adding = false)}
       oncancel={() => (adding = false)}
     />
+  {/if}
+
+  {#if open > 0}
+    <AnswerAllBar {open} errors={errorsFor("rsvpAll")} />
   {/if}
 
   <section aria-labelledby="upcoming" class="flex flex-col gap-2">

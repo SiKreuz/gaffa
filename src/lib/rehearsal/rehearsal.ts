@@ -1,5 +1,8 @@
 import { weekdays } from "#lib/enums.js";
 import type { Weekday } from "#lib/enums.js";
+import { answerOf } from "#lib/rsvp/roster.js";
+
+import type { Rehearsal } from "./rehearsal.types";
 
 type Dated = { date: string; start: string };
 
@@ -38,4 +41,14 @@ export function seriesDates({ weekday, from, until }: Series): string[] {
     dates.push(isoDate(new Date(time)));
   }
   return dates;
+}
+
+export function isOpenFor(rehearsal: Rehearsal, userId: string, today: string): boolean {
+  return (
+    rehearsal.date >= today && !rehearsal.cancelled && answerOf(rehearsal.rsvps, userId) === null
+  );
+}
+
+export function openCount(rehearsals: readonly Rehearsal[], userId: string, today: string): number {
+  return rehearsals.filter((rehearsal) => isOpenFor(rehearsal, userId, today)).length;
 }

@@ -3,7 +3,13 @@ import type { Models, Scalars } from "#lib/server/db.js";
 import { rehearsalSchema } from "../rehearsal.types";
 import type { Rehearsal } from "../rehearsal.types";
 
-export function toRehearsal(row: Scalars<Models.Rehearsal>): Rehearsal {
+type RehearsalRow = Scalars<Models.Rehearsal> & {
+  rsvps: (Pick<Scalars<Models.RehearsalRsvp>, "userId" | "answer"> & {
+    user: Pick<Scalars<Models.User>, "id"> | null;
+  })[];
+};
+
+export function toRehearsal(row: RehearsalRow): Rehearsal {
   return rehearsalSchema.parse({
     id: row.id,
     date: row.date,
@@ -12,5 +18,8 @@ export function toRehearsal(row: Scalars<Models.Rehearsal>): Rehearsal {
     place: row.place,
     notes: row.notes,
     cancelled: row.cancelledAt !== null,
+    rsvps: row.rsvps
+      .filter((rsvp) => rsvp.user !== null)
+      .map((rsvp) => ({ userId: rsvp.userId, answer: rsvp.answer })),
   });
 }

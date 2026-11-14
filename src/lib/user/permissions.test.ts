@@ -56,6 +56,10 @@ describe("requiredAction", () => {
 
   test.for([
     ["/gigs/123", "?/rsvp", null],
+    ["/rehearsals", "?/rsvp", null],
+    ["/rehearsals", "?/rsvpAll", null],
+    ["/rehearsals", "?/create", "edit"],
+    ["/rehearsals/x", "?/rsvp", "edit"],
     ["/gigs/123", "?/deal", "edit"],
     ["/gigs/123", "?/memberRsvp", "answerForOthers"],
     ["/gigs/123", "?x=1&/memberRsvp", "answerForOthers"],
