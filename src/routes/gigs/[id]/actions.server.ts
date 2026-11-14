@@ -1,6 +1,7 @@
 import { applyChecklistTemplate } from "#lib/checklist/server/gigChecklist.service.js";
 import { toggleChecklistItemAction } from "#lib/checklist/server/toggleAction.js";
 import { announceAction } from "#lib/discord/server/announceAction.js";
+import { announceRequestAction, withRequestPing } from "#lib/discord/server/requestActions.js";
 import { linkContactAction, unlinkContactAction } from "#lib/gig/server/gigContactActions.js";
 import { memberRsvpAction, rsvpAction } from "#lib/gig/server/rsvpAction.js";
 import { reopenAction, statusAction } from "#lib/gig/server/statusActions.js";
@@ -22,8 +23,9 @@ export const gigActions = {
   linkContact: linkContactAction,
   unlinkContact: unlinkContactAction,
   announce: announceAction,
+  announceRequest: announceRequestAction,
   confirm: statusAction("confirmed"),
   decline: statusAction("declined"),
   cancel: statusAction("cancelled"),
-  reopen: reopenAction,
+  reopen: withRequestPing(reopenAction),
 } satisfies Actions;

@@ -125,6 +125,10 @@ export default {
         de: "Discord hat die Nachricht nicht angenommen.",
         en: "Discord did not accept the message.",
       }),
+      notRequestable: t({
+        de: "Nur Anfragen werden in Discord gepostet.",
+        en: "Only gig requests are posted to Discord.",
+      }),
       notAnnounceable: t({
         de: "Nur bestätigte Gigs werden angekündigt.",
         en: "Only confirmed gigs are announced.",

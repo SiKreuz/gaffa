@@ -269,6 +269,7 @@ model Gig {
   accommodationNotes String            @default("") @map("accommodation_notes")
   answerBy           String?           @map("answer_by")
   announcedAt        DateTime?         @map("announced_at")
+  requestAnnouncedAt DateTime?         @map("request_announced_at")
   closedAt           DateTime?         @map("closed_at")
   closedById         String?           @map("closed_by_id")
   closedBy           User?             @relation("GigClosedBy", fields: [closedById], references: [id], onDelete: SetNull)

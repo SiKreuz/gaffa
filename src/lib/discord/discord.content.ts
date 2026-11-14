@@ -20,6 +20,12 @@ export default {
     catering: t({ de: "Catering", en: "Catering" }),
     cateringIncluded: t({ de: "ja", en: "yes" }),
     whoIsIn: t({ de: "Dabei?", en: "Who's in?" }),
+    request: {
+      lead: t({ de: "Neue Anfrage", en: "New request" }),
+      question: insert(t({ de: "{{title}} – könnt ihr?", en: "{{title}} – can you make it?" })),
+      answerBy: t({ de: "Antwort bis", en: "Answer by" }),
+      answer: t({ de: "In GigOrga antworten →", en: "Answer in GigOrga →" }),
+    },
     gigStatus: enumsContent.content.gigStatus,
     timetableKind: enumsContent.content.timetableKind,
     accommodationType: enumsContent.content.accommodationType,

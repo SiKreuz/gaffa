@@ -70,6 +70,7 @@ describe("route permissions", () => {
       "/gigs/[id]?/linkContact": "edit",
       "/gigs/[id]?/unlinkContact": "edit",
       "/gigs/[id]?/announce": "edit",
+      "/gigs/[id]?/announceRequest": "edit",
       "/gigs/[id]?/confirm": "edit",
       "/gigs/[id]?/decline": "edit",
       "/gigs/[id]?/cancel": "edit",

@@ -113,6 +113,7 @@ export function toGigDetail(row: GigRow): GigDetail {
     accommodation: toGigAccommodation(row),
     rsvps: toRsvps(row),
     announcedAt: row.announcedAt,
+    requestAnnouncedAt: row.requestAnnouncedAt,
     closure: toClosure(row),
   });
 }

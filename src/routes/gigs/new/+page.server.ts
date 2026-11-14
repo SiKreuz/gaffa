@@ -1,6 +1,8 @@
 import { resolve } from "$app/paths";
 import { fail, redirect } from "@sveltejs/kit";
 
+import { announceRequest } from "#lib/discord/server/request.service.js";
+import { reminderContext } from "#lib/discord/server/schedule.js";
 import { todayIso } from "#lib/format.js";
 import { parseForm } from "#lib/forms.js";
 import { defaultAnswerBy } from "#lib/gig/gig.js";
@@ -27,6 +29,7 @@ export const actions: Actions = {
     const { answerDays } = await getSettings(db);
     const answerBy = defaultAnswerBy(todayIso(), date, answerDays);
     const id = await createGig(db, { title: title || venueName, date, venueId, answerBy });
+    await announceRequest(db, id, reminderContext(new Date()));
     redirect(303, resolve("/gigs/[id]", { id }));
   },
 };

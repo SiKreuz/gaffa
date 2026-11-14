@@ -7,6 +7,7 @@
   import { Route } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import DiscordRequestStatus from "#lib/discord/components/DiscordRequestStatus.svelte";
   import DiscordStatus from "#lib/discord/components/DiscordStatus.svelte";
   import { reminderStatus } from "#lib/discord/reminder.js";
   import type { InvoiceStatus } from "#lib/enums.js";
@@ -37,6 +38,9 @@
     announcedAt = null,
     discordReminderDays = null,
     discordError,
+    requestAnnouncedAt = null,
+    discordRequestPing = false,
+    requestError,
     statusError,
     rsvpError,
   }: {
@@ -55,6 +59,9 @@
     announcedAt?: Date | null;
     discordReminderDays?: number | null;
     discordError?: string;
+    requestAnnouncedAt?: Date | null;
+    discordRequestPing?: boolean;
+    requestError?: string;
     statusError?: string;
     rsvpError?: string;
   } = $props();
@@ -116,6 +123,13 @@
       {#if reminder}
         <DiscordStatus status={reminder} error={discordError} />
       {/if}
+      <DiscordRequestStatus
+        gigStatus={basics.status}
+        {requestAnnouncedAt}
+        connected={discordReminderDays !== null}
+        requestPing={discordRequestPing}
+        error={requestError}
+      />
     </div>
     <GigActions {id} {basics} {today} {editing} {onedit} />
   </div>

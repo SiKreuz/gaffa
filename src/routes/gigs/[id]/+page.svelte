@@ -95,6 +95,9 @@
       announcedAt={gig.announcedAt}
       discordReminderDays={data.discordReminderDays}
       discordError={errorsFor("announce")._}
+      requestAnnouncedAt={gig.requestAnnouncedAt}
+      discordRequestPing={data.settings.discordRequestPing}
+      requestError={errorsFor("announceRequest")._}
       statusError={errorsFor("status")._}
       rsvpError={errorsFor("rsvp")._}
     />

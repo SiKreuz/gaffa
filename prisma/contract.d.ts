@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-sqlite/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'2a5c72da897bb557040efb23686e290ce8d1cbe6d1f4f8eb84263a4a841dee66'>;
+  StorageHashBase<'77003478ee9531854f0cec8d7a2f54c7ebb3c683bed6913fc5dbb0c053a44a47'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -576,6 +576,7 @@ export namespace Models {
     ownTravel: FieldOutputTypes['__unbound__']['Gig']['ownTravel'];
     petrolPrice: FieldOutputTypes['__unbound__']['Gig']['petrolPrice'];
     rent: FieldOutputTypes['__unbound__']['Gig']['rent'];
+    requestAnnouncedAt: FieldOutputTypes['__unbound__']['Gig']['requestAnnouncedAt'];
     returnKm: FieldOutputTypes['__unbound__']['Gig']['returnKm'];
     returnMin: FieldOutputTypes['__unbound__']['Gig']['returnMin'];
     riderSent: FieldOutputTypes['__unbound__']['Gig']['riderSent'];
@@ -1729,6 +1730,12 @@ type ContractBase = Omit<
                 readonly rent: {
                   readonly dataType: 'sqlite/real';
                   readonly codecId: 'sqlite/real@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly request_announced_at: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -3568,6 +3575,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
               };
+              readonly requestAnnouncedAt: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
               readonly returnKm: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
@@ -3812,6 +3823,7 @@ type ContractBase = Omit<
                 readonly ownTravel: { readonly column: 'own_travel' };
                 readonly petrolPrice: { readonly column: 'petrol_price' };
                 readonly rent: { readonly column: 'rent' };
+                readonly requestAnnouncedAt: { readonly column: 'request_announced_at' };
                 readonly returnKm: { readonly column: 'return_km' };
                 readonly returnMin: { readonly column: 'return_min' };
                 readonly riderSent: { readonly column: 'rider_sent' };

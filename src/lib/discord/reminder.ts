@@ -17,17 +17,20 @@ const daysInAWeek = 7;
 
 const runTime = "10:00";
 
-const brandColor = 9_649_539;
+export const rsvpUrl = (gigUrl: string) => `${gigUrl}#rsvp`;
+
+export const brandColor = 9_649_539;
 
 export const remindedStatuses = ["confirmed"] as const satisfies GigStatus[];
 
 const reminderStatuses: ReadonlySet<GigStatus> = new Set(remindedStatuses);
 
-type DiscordField = { name: string; value: string; inline: boolean };
+export type DiscordField = { name: string; value: string; inline: boolean };
 
 type DiscordEmbed = {
   title: string;
   url: string;
+  description?: string;
   color: number;
   fields: DiscordField[];
   footer: { text: string };
@@ -58,11 +61,11 @@ export function mentionOf(pingEveryone: boolean): Mention {
     : { prefix: "", allowedMentions: { parse: [] } };
 }
 
-type Texts = ReturnType<typeof textsOf>;
+export type Texts = ReturnType<typeof textsOf>;
 
 type DueCandidate = { date: string; status: GigStatus; announcedAt: Date | null };
 
-function textsOf(locale: Locale) {
+export function textsOf(locale: Locale) {
   return getIntlayer("discord", locale);
 }
 
@@ -125,13 +128,13 @@ function when(days: number, texts: Texts): string {
   return days === daysInAWeek ? texts.inAWeek : texts.inDays({ count: days });
 }
 
-const field = (name: string, value: string, inline = true): DiscordField => ({
+export const field = (name: string, value: string, inline = true): DiscordField => ({
   name,
   value,
   inline,
 });
 
-function venueField(gig: GigDetail, texts: Texts): DiscordField | null {
+export function venueField(gig: GigDetail, texts: Texts): DiscordField | null {
   if (!gig.venue) {
     return null;
   }
@@ -190,7 +193,11 @@ function cateringField(gig: GigDetail, texts: Texts): DiscordField | null {
   return gig.hospitality.catering ? field(texts.catering, texts.cateringIncluded) : null;
 }
 
-function rsvpField(gig: GigDetail, members: readonly Member[], texts: Texts): DiscordField | null {
+export function rsvpField(
+  gig: GigDetail,
+  members: readonly Member[],
+  texts: Texts,
+): DiscordField | null {
   const value = rosterLines(members, gig.rsvps).join("   ");
   return value === "" ? null : field(texts.whoIsIn, value, false);
 }

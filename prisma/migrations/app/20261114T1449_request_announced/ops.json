@@ -1,0 +1,75 @@
+[
+  {
+    "id": "column.gigs.request_announced_at",
+    "label": "Add column request_announced_at on gigs",
+    "summary": "Adds column request_announced_at on gigs",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "request_announced_at",
+        "table": "gigs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"request_announced_at\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "request_announced_at"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"request_announced_at\" on \"gigs\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"request_announced_at\"",
+        "sql": "ALTER TABLE \"gigs\" ADD COLUMN \"request_announced_at\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"request_announced_at\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "request_announced_at"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"request_announced_at\" on \"gigs\""
+        }
+      },
+      {
+        "description": "verify column \"request_announced_at\" on \"gigs\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('gigs') WHERE name = 'request_announced_at' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "request-announced-existing-gigs",
+    "label": "Treat existing gigs as already announced",
+    "summary": "Gigs created before request pings existed never show the request as unsent",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "gigs"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Gigs created before request pings existed never show the request as unsent",
+        "sql": "UPDATE \"gigs\" SET \"request_announced_at\" = \"created_at\""
+      }
+    ],
+    "postcheck": []
+  }
+]

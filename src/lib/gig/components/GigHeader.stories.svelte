@@ -16,6 +16,7 @@
 
   const de = getIntlayer("GigActions", "de");
   const discord = getIntlayer("DiscordStatus", "de");
+  const request = getIntlayer("DiscordRequestStatus", "de");
   const en = getIntlayer("GigActions", "en");
   const close = getIntlayer("CloseGigButton", "de");
   const decision = getIntlayer("DecisionFooter", "de");
@@ -170,5 +171,52 @@
   args={{ basics: buildGigBasics({ status: "confirmed" }), announcedAt: new Date() }}
   play={async ({ canvas }) => {
     await expect(canvas.queryByRole("button", { name: discord.resend })).toBeNull();
+  }}
+/>
+
+<Story
+  name="Discord request unsent"
+  args={{
+    basics: { ...basics, status: "pending" },
+    discordReminderDays: 7,
+    discordRequestPing: true,
+  }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(request.unsent)).toBeVisible();
+    await expect(canvas.getByRole("button", { name: request.sendNow })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Discord request posted"
+  args={{
+    basics: { ...basics, status: "pending" },
+    discordReminderDays: 7,
+    discordRequestPing: true,
+    requestAnnouncedAt: new Date("2026-11-14T09:00:00Z"),
+  }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText("Anfrage gepostet am Sa. 14.11.2026")).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: request.sendNow })).toBeNull();
+  }}
+/>
+
+<Story
+  name="Discord request pings off"
+  args={{
+    basics: { ...basics, status: "pending" },
+    discordReminderDays: 7,
+    discordRequestPing: false,
+  }}
+  play={async ({ canvas }) => {
+    await expect(canvas.queryByText(request.unsent)).toBeNull();
+  }}
+/>
+
+<Story
+  name="Discord request for a confirmed gig"
+  args={{ discordReminderDays: 7, discordRequestPing: true }}
+  play={async ({ canvas }) => {
+    await expect(canvas.queryByText(request.unsent)).toBeNull();
   }}
 />

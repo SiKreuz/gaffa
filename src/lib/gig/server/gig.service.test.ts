@@ -89,6 +89,7 @@ describe("gig service", () => {
       },
       rsvps: [],
       announcedAt: null,
+      requestAnnouncedAt: null,
       closure: null,
     });
   });
