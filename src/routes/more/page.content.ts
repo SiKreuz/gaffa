@@ -4,7 +4,7 @@ import type { Dictionary } from "intlayer";
 import enumsContent from "#lib/enums.content.js";
 import navigationContent from "#lib/navigation.content.js";
 
-const { more, settings, users, signOut } = navigationContent.content;
+const { more, rehearsals, settings, users, signOut } = navigationContent.content;
 
 export default {
   key: "MorePage",
@@ -17,6 +17,7 @@ export default {
       en: "System follows your device's setting.",
     }),
     morePages: t({ de: "Weitere Seiten", en: "More pages" }),
+    rehearsals,
     calendar: t({ de: "Kalender-Abo", en: "Calendar subscription" }),
     settings,
     users,

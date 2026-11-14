@@ -34,12 +34,20 @@ function dateFormats(tag: string) {
     year: "numeric",
   });
   const month = new Intl.DateTimeFormat(tag, { ...utc, month: "long", year: "numeric" });
-  return { shortDate, longDate, month };
+  const tile = new Intl.DateTimeFormat(tag, {
+    ...utc,
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  });
+  return { shortDate, longDate, month, tile };
 }
+
+type DateTile = { weekday: string; day: string; month: string };
 
 function createFormatter(locale: Locale) {
   const tag = intlLocale(locale);
-  const { shortDate, longDate, month } = dateFormats(tag);
+  const { shortDate, longDate, month, tile } = dateFormats(tag);
   const money = new Intl.NumberFormat(tag, {
     style: "currency",
     currency: "EUR",
@@ -57,7 +65,15 @@ function createFormatter(locale: Locale) {
     return `${part("weekday")} ${part("day")}.${part("month")}.${part("year")}`;
   }
 
+  function dateTile(isoDate: string): DateTile {
+    const parts = tile.formatToParts(parse(isoDate));
+    const part = (type: Intl.DateTimeFormatPartTypes) =>
+      (parts.find((entry) => entry.type === type)?.value ?? "").replace(".", "");
+    return { weekday: part("weekday"), day: part("day"), month: part("month") };
+  }
+
   return {
+    dateTile,
     date: (isoDate: string) =>
       locale === "de" ? germanDate(isoDate) : shortDate.format(parse(isoDate)),
     longDate: (isoDate: string) => longDate.format(parse(isoDate)),

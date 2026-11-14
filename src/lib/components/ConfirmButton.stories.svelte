@@ -44,7 +44,9 @@
   play={async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: label }));
     const dialog = canvas.getByRole("dialog");
-    await userEvent.click(within(dialog).getByRole("button", { name: label }));
+    const confirmButton = within(dialog).getByRole("button", { name: label });
+    await expect(confirmButton).toHaveAttribute("formnovalidate");
+    await userEvent.click(confirmButton);
     await expect(args.onsubmit).toHaveBeenCalledOnce();
     await expect(args.onsubmit).toHaveBeenCalledWith("?/delete");
   }}

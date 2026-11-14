@@ -4,7 +4,7 @@
   import Card from "@gigorga/ui/Card.svelte";
   import IconTile from "@gigorga/ui/IconTile.svelte";
   import PageTitle from "@gigorga/ui/PageTitle.svelte";
-  import { ChevronRight, LogOut, Rss, SlidersHorizontal, UserCog } from "@lucide/svelte";
+  import { ChevronRight, Drum, LogOut, Rss, SlidersHorizontal, UserCog } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import ThemeToggle from "#lib/components/ThemeToggle.svelte";
@@ -16,6 +16,7 @@
 
   const content = useIntlayer("MorePage");
 
+  const rehearsals = { href: resolve("/rehearsals"), label: "rehearsals", icon: Drum } as const;
   const subscription = { href: resolve("/calendar"), label: "calendar", icon: Rss } as const;
   const settings = {
     href: resolve("/settings"),
@@ -55,7 +56,7 @@
 
   <nav aria-label={$content.morePages}>
     <Card as="ul" divided class="px-3">
-      {#each allowed("manageUsers") ? [subscription, settings, admin] : [subscription, settings] as link (link.href)}
+      {#each allowed("manageUsers") ? [rehearsals, subscription, settings, admin] : [rehearsals, subscription, settings] as link (link.href)}
         {@const Icon = link.icon}
         <li>
           <a href={link.href} class="flex min-h-13 items-center gap-3 px-1 font-medium">

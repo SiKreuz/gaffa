@@ -20,6 +20,8 @@ import type { GigBasicsInput } from "#lib/gig/gig.schema.js";
 import { createGig } from "#lib/gig/server/gig.service.js";
 import type { NewGig } from "#lib/gig/server/gig.service.js";
 import type { AccommodationInput, HospitalityInput } from "#lib/hospitality/hospitality.schema.js";
+import type { RehearsalInput } from "#lib/rehearsal/rehearsal.schema.js";
+import { createRehearsal } from "#lib/rehearsal/server/rehearsal.service.js";
 import type { SettingsInput } from "#lib/settings/settings.schema.js";
 import type { SongInput } from "#lib/song/song.schema.js";
 import type { SoundEngineerInput } from "#lib/tech/soundEngineer.schema.js";
@@ -206,6 +208,15 @@ export const buildSongInput = (overrides: Partial<SongInput> = {}): SongInput =>
   ...overrides,
 });
 
+export const buildRehearsalInput = (overrides: Partial<RehearsalInput> = {}): RehearsalInput => ({
+  date: faker.date.soon({ days: 60 }).toISOString().slice(0, 10),
+  start: "19:00",
+  end: "22:00",
+  place: faker.location.street(),
+  notes: faker.lorem.sentence(),
+  ...overrides,
+});
+
 export const userClaims = (overrides: Partial<UserClaims> = {}): UserClaims => ({
   sub: faker.string.uuid(),
   email: faker.internet.email(),
@@ -250,6 +261,10 @@ export const test = base
     const { title, date, status, venueId } = buildGigBasicsInput(overrides);
     const input = { title, date, status, venueId };
     return { id: await createGig(db, input), ...input };
+  })
+  .extend("insertRehearsal", ({ db }) => async (overrides: Partial<RehearsalInput> = {}) => {
+    const input = buildRehearsalInput(overrides);
+    return { id: await createRehearsal(db, input), ...input };
   })
   .extend("insertUser", ({ db }) => async (overrides: Partial<UserClaims> = {}) => {
     const claims = userClaims(overrides);

@@ -19,6 +19,7 @@ export function useFormat(): Formatter {
   const locale = useLocale();
   const current = () => formatter(locale.current);
   return {
+    dateTile: (isoDate) => current().dateTile(isoDate),
     date: (isoDate) => current().date(isoDate),
     longDate: (isoDate) => current().longDate(isoDate),
     month: (isoDate) => current().month(isoDate),

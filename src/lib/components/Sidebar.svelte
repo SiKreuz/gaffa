@@ -6,6 +6,7 @@
     AudioLines,
     Building2,
     CalendarDays,
+    Drum,
     LogOut,
     Music,
     Route,
@@ -25,7 +26,7 @@
 
   type NavLink = {
     href: string;
-    label: "gigs" | "tours" | "songs" | "venues" | "settings" | "users";
+    label: "gigs" | "rehearsals" | "tours" | "songs" | "venues" | "settings" | "users";
     icon: typeof CalendarDays;
     match: string[];
     gigs?: boolean;
@@ -33,6 +34,13 @@
 
   const main: NavLink[] = [
     { href: resolve("/"), label: "gigs", icon: CalendarDays, match: ["/", "/gigs"], gigs: true },
+    {
+      href: resolve("/rehearsals"),
+      label: "rehearsals",
+      icon: Drum,
+      match: ["/rehearsals"],
+      gigs: false,
+    },
     { href: resolve("/tours"), label: "tours", icon: Route, match: ["/tours"], gigs: false },
     { href: resolve("/songs"), label: "songs", icon: Music, match: ["/songs"], gigs: false },
     { href: resolve("/venues"), label: "venues", icon: Building2, match: ["/venues"], gigs: false },

@@ -27,7 +27,13 @@
 <Dialog bind:open title={message}>
   {#snippet actions()}
     <Button onclick={() => (open = false)}>{$content.cancel}</Button>
-    <Button type="submit" variant="danger" {formaction} onclick={() => (open = false)}>
+    <Button
+      type="submit"
+      variant="danger"
+      {formaction}
+      formnovalidate
+      onclick={() => (open = false)}
+    >
       {label}
     </Button>
   {/snippet}

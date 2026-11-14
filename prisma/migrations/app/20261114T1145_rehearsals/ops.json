@@ -1,0 +1,262 @@
+[
+  {
+    "id": "table.rehearsal_rsvps",
+    "label": "Create table rehearsal_rsvps",
+    "summary": "Creates table rehearsal_rsvps with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "rehearsal_rsvps"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"rehearsal_rsvps\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "rehearsal_rsvps"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"rehearsal_rsvps\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"rehearsal_rsvps\"",
+        "sql": "CREATE TABLE \"rehearsal_rsvps\" (\n  \"answer\" TEXT NOT NULL,\n  \"answered_at\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"rehearsal_id\" TEXT NOT NULL,\n  \"user_id\" TEXT NOT NULL,\n  PRIMARY KEY (\"rehearsal_id\", \"user_id\"),\n  FOREIGN KEY (\"rehearsal_id\") REFERENCES \"rehearsals\" (\"id\") ON DELETE CASCADE,\n  FOREIGN KEY (\"user_id\") REFERENCES \"users\" (\"id\") ON DELETE CASCADE\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"rehearsal_rsvps\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "rehearsal_rsvps"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"rehearsal_rsvps\""
+        }
+      },
+      {
+        "description": "verify table \"rehearsal_rsvps\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('rehearsal_rsvps')) = 4 AND (SELECT COUNT(*) FROM pragma_table_info('rehearsal_rsvps') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('answer', 'text', 1, 0), ('answered_at', 'text', 1, 0), ('rehearsal_id', 'text', 1, 1), ('user_id', 'text', 1, 2))) = 4"
+      }
+    ]
+  },
+  {
+    "id": "table.rehearsals",
+    "label": "Create table rehearsals",
+    "summary": "Creates table rehearsals with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "rehearsals"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"rehearsals\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "rehearsals"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"rehearsals\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"rehearsals\"",
+        "sql": "CREATE TABLE \"rehearsals\" (\n  \"cancelled_at\" TEXT,\n  \"created_at\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"date\" TEXT NOT NULL,\n  \"deleted_at\" TEXT,\n  \"end\" TEXT NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"notes\" TEXT NOT NULL DEFAULT '',\n  \"place\" TEXT NOT NULL DEFAULT '',\n  \"start\" TEXT NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"rehearsals\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "rehearsals"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"rehearsals\""
+        }
+      },
+      {
+        "description": "verify table \"rehearsals\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('rehearsals')) = 9 AND (SELECT COUNT(*) FROM pragma_table_info('rehearsals') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('cancelled_at', 'text', 0, 0), ('created_at', 'text', 1, 0), ('date', 'text', 1, 0), ('deleted_at', 'text', 0, 0), ('end', 'text', 1, 0), ('id', 'text', 1, 1), ('notes', 'text', 1, 0), ('place', 'text', 1, 0), ('start', 'text', 1, 0))) = 9"
+      }
+    ]
+  },
+  {
+    "id": "index.rehearsal_rsvps.rehearsal_rsvps_rehearsal_id_idx_b4c1b824",
+    "label": "Create index rehearsal_rsvps_rehearsal_id_idx_b4c1b824 on rehearsal_rsvps",
+    "summary": "Creates index rehearsal_rsvps_rehearsal_id_idx_b4c1b824 on rehearsal_rsvps",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "rehearsal_rsvps_rehearsal_id_idx_b4c1b824",
+        "table": "rehearsal_rsvps"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"rehearsal_rsvps_rehearsal_id_idx_b4c1b824\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "rehearsal_rsvps_rehearsal_id_idx_b4c1b824"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"rehearsal_rsvps_rehearsal_id_idx_b4c1b824\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"rehearsal_rsvps_rehearsal_id_idx_b4c1b824\"",
+        "sql": "CREATE INDEX \"rehearsal_rsvps_rehearsal_id_idx_b4c1b824\" ON \"rehearsal_rsvps\" (\"rehearsal_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"rehearsal_rsvps_rehearsal_id_idx_b4c1b824\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "rehearsal_rsvps_rehearsal_id_idx_b4c1b824"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"rehearsal_rsvps_rehearsal_id_idx_b4c1b824\""
+        }
+      },
+      {
+        "description": "verify index \"rehearsal_rsvps_rehearsal_id_idx_b4c1b824\" on \"rehearsal_rsvps\" covers (rehearsal_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('rehearsal_rsvps') WHERE name = 'rehearsal_rsvps_rehearsal_id_idx_b4c1b824' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('rehearsal_rsvps_rehearsal_id_idx_b4c1b824')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('rehearsal_rsvps_rehearsal_id_idx_b4c1b824') WHERE (seqno, name) IN (VALUES (0, 'rehearsal_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.rehearsal_rsvps.rehearsal_rsvps_user_id_idx_6c952402",
+    "label": "Create index rehearsal_rsvps_user_id_idx_6c952402 on rehearsal_rsvps",
+    "summary": "Creates index rehearsal_rsvps_user_id_idx_6c952402 on rehearsal_rsvps",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "rehearsal_rsvps_user_id_idx_6c952402",
+        "table": "rehearsal_rsvps"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"rehearsal_rsvps_user_id_idx_6c952402\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "rehearsal_rsvps_user_id_idx_6c952402"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"rehearsal_rsvps_user_id_idx_6c952402\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"rehearsal_rsvps_user_id_idx_6c952402\"",
+        "sql": "CREATE INDEX \"rehearsal_rsvps_user_id_idx_6c952402\" ON \"rehearsal_rsvps\" (\"user_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"rehearsal_rsvps_user_id_idx_6c952402\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "rehearsal_rsvps_user_id_idx_6c952402"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"rehearsal_rsvps_user_id_idx_6c952402\""
+        }
+      },
+      {
+        "description": "verify index \"rehearsal_rsvps_user_id_idx_6c952402\" on \"rehearsal_rsvps\" covers (user_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('rehearsal_rsvps') WHERE name = 'rehearsal_rsvps_user_id_idx_6c952402' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('rehearsal_rsvps_user_id_idx_6c952402')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('rehearsal_rsvps_user_id_idx_6c952402') WHERE (seqno, name) IN (VALUES (0, 'user_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.rehearsals.rehearsals_date_idx_b4ca319c",
+    "label": "Create index rehearsals_date_idx_b4ca319c on rehearsals",
+    "summary": "Creates index rehearsals_date_idx_b4ca319c on rehearsals",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "rehearsals_date_idx_b4ca319c",
+        "table": "rehearsals"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"rehearsals_date_idx_b4ca319c\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "rehearsals_date_idx_b4ca319c"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"rehearsals_date_idx_b4ca319c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"rehearsals_date_idx_b4ca319c\"",
+        "sql": "CREATE INDEX \"rehearsals_date_idx_b4ca319c\" ON \"rehearsals\" (\"date\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"rehearsals_date_idx_b4ca319c\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "rehearsals_date_idx_b4ca319c"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"rehearsals_date_idx_b4ca319c\""
+        }
+      },
+      {
+        "description": "verify index \"rehearsals_date_idx_b4ca319c\" on \"rehearsals\" covers (date)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('rehearsals') WHERE name = 'rehearsals_date_idx_b4ca319c' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('rehearsals_date_idx_b4ca319c')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('rehearsals_date_idx_b4ca319c') WHERE (seqno, name) IN (VALUES (0, 'date'))) = 1"
+      }
+    ]
+  }
+]

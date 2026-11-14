@@ -45,6 +45,16 @@ describe("formatter", () => {
   });
 
   test.for([
+    ["de", "2026-11-17", { weekday: "Di", day: "17", month: "Nov" }],
+    ["en", "2026-11-17", { weekday: "Tue", day: "17", month: "Nov" }],
+    ["de", "2027-03-02", { weekday: "Di", day: "2", month: "März" }],
+  ] as const)("splits a %s date %s into a tile", ([locale, isoDate, expected]) => {
+    const tile = formatter(locale).dateTile(isoDate);
+
+    expect(tile).toStrictEqual(expected);
+  });
+
+  test.for([
     { isoDate: "2026-12-11", expected: "Freitag, 11. Dezember 2026" },
     { isoDate: "2027-01-03", expected: "Sonntag, 3. Januar 2027" },
   ])("writes $isoDate out in full in German", ({ isoDate, expected }) => {

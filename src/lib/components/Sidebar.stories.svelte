@@ -50,6 +50,17 @@
 />
 
 <Story
+  name="OnRehearsals"
+  parameters={atPath("/rehearsals", "viewer")}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("link", { name: de.rehearsals })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  }}
+/>
+
+<Story
   name="WithOverdueTasks"
   args={{ overdue: 3 }}
   parameters={atPath("/", "editor")}

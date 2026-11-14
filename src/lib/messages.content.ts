@@ -31,6 +31,11 @@ export default {
       atMostHundredPercent: t({ de: "Höchstens 100 %", en: "At most 100 %" }),
       unrealisticConsumption: t({ de: "Unrealistischer Verbrauch", en: "Unrealistic consumption" }),
       invalidTime: t({ de: "Ungültige Uhrzeit", en: "Invalid time" }),
+      timeRequired: t({ de: "Bitte eine Uhrzeit angeben", en: "Please enter a time" }),
+      endAfterStart: t({
+        de: "Ende muss nach dem Beginn liegen",
+        en: "The end must be after the start",
+      }),
       invalidLink: t({ de: "Ungültiger Link", en: "Invalid link" }),
       invalidWebhook: t({
         de: "Bitte eine Discord-Webhook-URL angeben (https://discord.com/api/webhooks/…)",
@@ -98,6 +103,7 @@ export default {
       venue: t({ de: "Venue nicht gefunden", en: "Venue not found" }),
       contact: t({ de: "Kontakt nicht gefunden", en: "Contact not found" }),
       song: t({ de: "Song nicht gefunden", en: "Song not found" }),
+      rehearsal: t({ de: "Probe nicht gefunden", en: "Rehearsal not found" }),
       car: t({ de: "Auto nicht gefunden", en: "Car not found" }),
       soundEngineer: t({ de: "Tontechniker nicht gefunden", en: "Sound engineer not found" }),
       user: t({ de: "Benutzer nicht gefunden", en: "User not found" }),
