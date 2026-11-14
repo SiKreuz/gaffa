@@ -9,8 +9,7 @@ import {
   getDiscordWebhookUrl,
   getSettings,
   setDiscordLocale,
-  setDiscordReminderDays,
-  setDiscordWebhookUrl,
+  updateDiscordSettings,
   updateSettings,
 } from "#lib/settings/server/settings.service.js";
 import {
@@ -64,10 +63,7 @@ export const actions: Actions = {
     if (!result.success) {
       return fail(400, invalid(result, "discordWebhook"));
     }
-    const db = getDb();
-    await setDiscordLocale(db, result.data.discordLocale);
-    await setDiscordWebhookUrl(db, result.data.discordWebhookUrl);
-    await setDiscordReminderDays(db, result.data.discordReminderDays);
+    await updateDiscordSettings(getDb(), result.data);
     return { section: "discordWebhook", success: true as const };
   },
   discordTest: async () => {

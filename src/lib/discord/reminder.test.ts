@@ -14,7 +14,7 @@ import {
   buildVenue,
 } from "#lib/testing/fixtures.js";
 
-import { toDiscordMessage } from "./reminder";
+import { mentionOf, toDiscordMessage } from "./reminder";
 import type { ReminderOptions } from "./reminder";
 
 const today = "2026-11-07";
@@ -38,6 +38,7 @@ function options(overrides: Partial<ReminderOptions> = {}): ReminderOptions {
     gigUrl: faker.internet.url(),
     members: [],
     test: false,
+    pingEveryone: false,
     ...overrides,
   };
 }
@@ -51,6 +52,19 @@ function embedOf(gig: GigDetail, overrides: Partial<ReminderOptions> = {}) {
 function fieldOf(gig: GigDetail, name: string, overrides: Partial<ReminderOptions> = {}) {
   return embedOf(gig, overrides).fields.find((field) => field.name === name)?.value;
 }
+
+describe("mentionOf", () => {
+  test("mentions nobody by default", () => {
+    expect(mentionOf(false)).toStrictEqual({ prefix: "", allowedMentions: { parse: [] } });
+  });
+
+  test("pings everyone when asked to", () => {
+    expect(mentionOf(true)).toStrictEqual({
+      prefix: "@everyone ",
+      allowedMentions: { parse: ["everyone"] },
+    });
+  });
+});
 
 describe("toDiscordMessage", () => {
   test.for<[number, ReminderOptions["locale"], string]>([
@@ -76,6 +90,24 @@ describe("toDiscordMessage", () => {
     const message = toDiscordMessage(gig, options({ test: true }));
 
     expect(message.content).toBe(`${de.test} · **${de.inAWeek}:** ${gig.basics.title}`);
+  });
+
+  test("pings everyone ahead of the lead when the settings ask for it", () => {
+    const gig = gigIn(7);
+
+    const message = toDiscordMessage(gig, options({ pingEveryone: true }));
+
+    expect(message.content).toBe(`@everyone **${de.inAWeek}:** ${gig.basics.title}`);
+    expect(message.allowed_mentions).toStrictEqual({ parse: ["everyone"] });
+  });
+
+  test("keeps a test message silent even when everyone would be pinged", () => {
+    const gig = gigIn(7);
+
+    const message = toDiscordMessage(gig, options({ pingEveryone: true, test: true }));
+
+    expect(message.content).toBe(`${de.test} · **${de.inAWeek}:** ${gig.basics.title}`);
+    expect(message.allowed_mentions).toStrictEqual({ parse: [] });
   });
 
   test("links the title to the gig in the brand colour and mentions nobody", () => {

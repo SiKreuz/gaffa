@@ -5,7 +5,7 @@ import { toGigDetail } from "#lib/gig/server/gigDetail.mapper.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Reader } from "#lib/server/db.js";
 import type { ErrorMessage } from "#lib/server/forms.js";
-import { getDiscordWebhookUrl, getSettings } from "#lib/settings/server/settings.service.js";
+import { getDiscordConfig, getDiscordWebhookUrl } from "#lib/settings/server/settings.service.js";
 import { listMembers } from "#lib/user/server/user.service.js";
 
 import {
@@ -55,13 +55,17 @@ async function postReminder(
   context: ReminderContext,
   { url, test }: Delivery,
 ): Promise<boolean> {
-  const [{ discordLocale }, members] = await Promise.all([getSettings(db), listMembers(db)]);
+  const [{ locale, pingEveryone }, members] = await Promise.all([
+    getDiscordConfig(db),
+    listMembers(db),
+  ]);
   const message = toDiscordMessage(gig, {
-    locale: discordLocale,
+    locale,
     today: todayIso(context.now),
     gigUrl: context.gigUrl(gig.id),
     members,
     test,
+    pingEveryone,
   });
   return postWebhook(url, message, context.client);
 }
@@ -83,12 +87,11 @@ export async function sendReminders(
   db: Db,
   context: ReminderContext,
 ): Promise<ReminderRun | undefined> {
-  const url = await getDiscordWebhookUrl(db);
+  const { webhookUrl: url, reminderDays } = await getDiscordConfig(db);
   if (url === "") {
     return undefined;
   }
-  const { discordReminderDays } = await getSettings(db);
-  const gigs = await listDueGigs(db, todayIso(context.now), discordReminderDays);
+  const gigs = await listDueGigs(db, todayIso(context.now), reminderDays);
   const results = await Promise.all(gigs.map((gig) => announce(db, gig, context, url)));
   const sent = results.filter(Boolean).length;
   return { sent, failed: results.length - sent };

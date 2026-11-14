@@ -120,8 +120,7 @@
 
   <DiscordCard
     configured={data.discordReminderDays !== null}
-    discordLocale={data.settings.discordLocale}
-    reminderDays={data.settings.discordReminderDays}
+    settings={data.settings}
     webhookUrl={data.discordWebhookUrl}
     errors={{ ...errorsFor("discord"), ...errorsFor("discordWebhook") }}
     testError={errorsFor("discordTest")._}

@@ -2,9 +2,10 @@ import type { Locale } from "#lib/i18n/locale.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Models, Scalars } from "#lib/server/db.js";
 
-import type { SettingsInput } from "../settings.schema";
+import type { DiscordWebhookInput, SettingsInput } from "../settings.schema";
 import type { Settings } from "../settings.types";
-import { toSettings } from "./settings.mapper";
+import type { DiscordConfig } from "./discordConfig";
+import { toDiscordConfig, toDiscordSettingsRow, toSettings } from "./settings.mapper";
 
 type SettingsRow = Scalars<Models.Settings>;
 type Home = Pick<SettingsRow, "homeAddress" | "homeLat" | "homeLon">;
@@ -61,9 +62,13 @@ export async function getDiscordReminderDays(db: Db): Promise<number | null> {
   return discordWebhookUrl === "" ? null : discordReminderDays;
 }
 
-export async function setDiscordReminderDays(db: Db, discordReminderDays: number) {
+export async function getDiscordConfig(db: Db): Promise<DiscordConfig> {
+  return toDiscordConfig(await settingsRow(db));
+}
+
+export async function updateDiscordSettings(db: Db, input: DiscordWebhookInput) {
   await settingsRow(db);
-  await transaction(db, (tx) => tx.orm.Settings.where({ id }).update({ discordReminderDays }));
+  await transaction(db, (tx) => tx.orm.Settings.where({ id }).update(toDiscordSettingsRow(input)));
 }
 
 export async function setDiscordWebhookUrl(db: Db, discordWebhookUrl: string) {

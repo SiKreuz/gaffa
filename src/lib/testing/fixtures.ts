@@ -266,6 +266,10 @@ export const buildSettings = (overrides: Partial<Settings> = {}): Settings =>
     dieselPrice: faker.number.float({ min: 1.4, max: 2, fractionDigits: 2 }),
     discordLocale: "de",
     discordReminderDays: 7,
+    discordRequestPing: true,
+    discordAnswerReminder: true,
+    discordAnswerReminderDays: 2,
+    discordPingEveryone: false,
     ...overrides,
   });
 

@@ -2354,6 +2354,20 @@
                   "kind": "scalar"
                 }
               },
+              "discordAnswerReminder": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "discordAnswerReminderDays": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
               "discordLocale": {
                 "nullable": false,
                 "type": {
@@ -2367,7 +2381,21 @@
                   "plane": "domain"
                 }
               },
+              "discordPingEveryone": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
               "discordReminderDays": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "discordRequestPing": {
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/integer@1",
@@ -2423,11 +2451,23 @@
                 "dieselPrice": {
                   "column": "diesel_price"
                 },
+                "discordAnswerReminder": {
+                  "column": "discord_answer_reminder"
+                },
+                "discordAnswerReminderDays": {
+                  "column": "discord_answer_reminder_days"
+                },
                 "discordLocale": {
                   "column": "discord_locale"
                 },
+                "discordPingEveryone": {
+                  "column": "discord_ping_everyone"
+                },
                 "discordReminderDays": {
                   "column": "discord_reminder_days"
+                },
+                "discordRequestPing": {
+                  "column": "discord_request_ping"
                 },
                 "discordWebhookUrl": {
                   "column": "discord_webhook_url"
@@ -5006,6 +5046,24 @@
                   },
                   "nullable": false
                 },
+                "discord_answer_reminder": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "default": {
+                    "kind": "literal",
+                    "value": "1"
+                  },
+                  "nullable": false
+                },
+                "discord_answer_reminder_days": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "default": {
+                    "kind": "literal",
+                    "value": "2"
+                  },
+                  "nullable": false
+                },
                 "discord_locale": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -5021,12 +5079,30 @@
                     "plane": "storage"
                   }
                 },
+                "discord_ping_everyone": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0"
+                  },
+                  "nullable": false
+                },
                 "discord_reminder_days": {
                   "codecId": "sqlite/integer@1",
                   "dataType": "sqlite/integer",
                   "default": {
                     "kind": "literal",
                     "value": "7"
+                  },
+                  "nullable": false
+                },
+                "discord_request_ping": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "default": {
+                    "kind": "literal",
+                    "value": "1"
                   },
                   "nullable": false
                 },
@@ -5838,7 +5914,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "2eabc6991db66a0772ba2a4323fbdafc92997fe14eed7be1ddbea6c44e94d6c7"
+    "storageHash": "e83a69a87c5933248c19c6c2a606c97c4cea0db56afc249dc72f111b3769e1f5"
   },
   "capabilities": {
     "sql": {

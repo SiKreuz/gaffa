@@ -11,6 +11,8 @@ import type { Member } from "#lib/user/user.types.js";
 
 export const reminderDaysRange = { min: 1, max: 60 } as const;
 
+export const answerReminderDaysRange = { min: 1, max: 14 } as const;
+
 const daysInAWeek = 7;
 
 const runTime = "10:00";
@@ -31,10 +33,12 @@ type DiscordEmbed = {
   footer: { text: string };
 };
 
+type AllowedMentions = { parse: "everyone"[] };
+
 export type DiscordMessage = {
   content: string;
   embeds: DiscordEmbed[];
-  allowed_mentions: { parse: string[] };
+  allowed_mentions: AllowedMentions;
 };
 
 export type ReminderOptions = {
@@ -43,7 +47,16 @@ export type ReminderOptions = {
   gigUrl: string;
   members: readonly Member[];
   test: boolean;
+  pingEveryone: boolean;
 };
+
+export type Mention = { prefix: string; allowedMentions: AllowedMentions };
+
+export function mentionOf(pingEveryone: boolean): Mention {
+  return pingEveryone
+    ? { prefix: "@everyone ", allowedMentions: { parse: ["everyone"] } }
+    : { prefix: "", allowedMentions: { parse: [] } };
+}
 
 type Texts = ReturnType<typeof textsOf>;
 
@@ -198,8 +211,9 @@ export function toDiscordMessage(gig: GigDetail, options: ReminderOptions): Disc
   const texts = textsOf(options.locale);
   const title = gigLabel({ title: gig.basics.title, venue: gig.venue });
   const lead = `**${when(daysUntil(gig.basics.date, options.today), texts)}:** ${title}`;
+  const mention = mentionOf(options.pingEveryone && !options.test);
   return {
-    content: options.test ? `${texts.test} · ${lead}` : lead,
+    content: options.test ? `${texts.test} · ${lead}` : `${mention.prefix}${lead}`,
     embeds: [
       {
         title,
@@ -209,6 +223,6 @@ export function toDiscordMessage(gig: GigDetail, options: ReminderOptions): Disc
         footer: { text: `GigOrga · ${texts.gigStatus[gig.basics.status]}` },
       },
     ],
-    allowed_mentions: { parse: [] },
+    allowed_mentions: mention.allowedMentions,
   };
 }

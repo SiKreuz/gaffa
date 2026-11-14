@@ -8,6 +8,10 @@ export const settingsSchema = z.object({
   dieselPrice: z.number(),
   discordLocale: localeSchema,
   discordReminderDays: z.number().int(),
+  discordRequestPing: z.boolean(),
+  discordAnswerReminder: z.boolean(),
+  discordAnswerReminderDays: z.number().int(),
+  discordPingEveryone: z.boolean(),
 });
 
 export type Settings = z.output<typeof settingsSchema>;

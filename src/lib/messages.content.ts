@@ -58,6 +58,10 @@ export default {
         de: "Zwischen 1 und 60 Tagen angeben",
         en: "Enter between 1 and 60 days",
       }),
+      answerReminderDaysRange: t({
+        de: "Zwischen 1 und 14 Tagen angeben",
+        en: "Enter between 1 and 14 days",
+      }),
       invalidTask: t({ de: "Ungültige Aufgabe", en: "Invalid task" }),
       durationFormat: t({ de: "Dauer als m:ss angeben", en: "Enter the duration as m:ss" }),
       duplicateCheck: t({

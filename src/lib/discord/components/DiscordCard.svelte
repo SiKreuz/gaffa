@@ -2,11 +2,13 @@
   import { enhance } from "$app/forms";
   import Badge from "@gigorga/ui/Badge.svelte";
   import Button from "@gigorga/ui/Button.svelte";
+  import Checkbox from "@gigorga/ui/Checkbox.svelte";
   import Fact from "@gigorga/ui/Fact.svelte";
   import FactList from "@gigorga/ui/FactList.svelte";
   import Field from "@gigorga/ui/Field.svelte";
   import IconButton from "@gigorga/ui/IconButton.svelte";
   import Input from "@gigorga/ui/Input.svelte";
+  import Label from "@gigorga/ui/Label.svelte";
   import Message from "@gigorga/ui/Message.svelte";
   import Select from "@gigorga/ui/Select.svelte";
   import { Eye, EyeOff, MessageCircle, Pencil, Send } from "@lucide/svelte";
@@ -15,23 +17,21 @@
   import SectionCard from "#lib/components/SectionCard.svelte";
   import SectionForm from "#lib/components/SectionForm.svelte";
   import { localeNames } from "#lib/i18n/locale.js";
-  import type { Locale } from "#lib/i18n/locale.js";
+  import type { Settings } from "#lib/settings/settings.types.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
   import { maskWebhookUrl } from "../webhookUrl";
 
   let {
     configured,
-    discordLocale,
-    reminderDays,
+    settings,
     webhookUrl,
     errors,
     testError,
     editing = $bindable(false),
   }: {
     configured: boolean;
-    discordLocale: Locale;
-    reminderDays: number;
+    settings: Settings;
     webhookUrl: string | null;
     errors: Record<string, string>;
     testError: string | undefined;
@@ -42,6 +42,7 @@
   let revealed = $state(false);
 
   const admin = $derived(webhookUrl !== null);
+  const hintId = $props.id();
 
   const content = useIntlayer("DiscordCard");
 </script>
@@ -67,23 +68,77 @@
           placeholder={$content.webhookPlaceholder}
         />
       </Field>
-      <Field
-        label={$content.reminderDaysLabel}
-        hint={$content.reminderDaysHint}
-        error={errors.discordReminderDays}
-      >
-        <Input
-          name="discordReminderDays"
-          inputmode="numeric"
-          value={String(reminderDays)}
-          class="max-w-24"
-          required
-        />
-      </Field>
     {/if}
-    <Field label={$content.localeLabel} hint={$content.localeHint} error={errors.discordLocale}>
-      <Select name="discordLocale" options={localeNames} value={discordLocale} />
-    </Field>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <Field label={$content.localeLabel} hint={$content.localeHint} error={errors.discordLocale}>
+        <Select name="discordLocale" options={localeNames} value={settings.discordLocale} />
+      </Field>
+      {#if admin}
+        <div class="flex flex-col gap-1.5 sm:pt-7">
+          <Checkbox
+            name="discordPingEveryone"
+            label={$content.pingEveryoneLabel}
+            checked={settings.discordPingEveryone}
+            aria-describedby="{hintId}-everyone"
+          />
+          <p id="{hintId}-everyone" class="text-sm text-muted">{$content.pingEveryoneHint}</p>
+        </div>
+      {/if}
+    </div>
+    {#if admin}
+      <fieldset class="flex flex-col gap-4 border-t pt-5">
+        <Label as="legend" class="float-left w-full">{$content.gigReminderGroup}</Label>
+        <Field
+          label={$content.reminderDaysLabel}
+          hint={$content.reminderDaysHint}
+          error={errors.discordReminderDays}
+        >
+          <Input
+            name="discordReminderDays"
+            inputmode="numeric"
+            value={String(settings.discordReminderDays)}
+            class="max-w-24"
+            required
+          />
+        </Field>
+      </fieldset>
+      <fieldset class="flex flex-col gap-4 border-t pt-5">
+        <Label as="legend" class="float-left w-full">{$content.requestsGroup}</Label>
+        <div class="flex flex-col gap-1.5">
+          <Checkbox
+            name="discordRequestPing"
+            label={$content.requestPingLabel}
+            checked={settings.discordRequestPing}
+            aria-describedby="{hintId}-request"
+          />
+          <p id="{hintId}-request" class="pl-6.5 text-sm text-muted">{$content.requestPingHint}</p>
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <Checkbox
+            name="discordAnswerReminder"
+            label={$content.answerReminderLabel}
+            checked={settings.discordAnswerReminder}
+            aria-describedby="{hintId}-answer"
+          />
+          <p id="{hintId}-answer" class="pl-6.5 text-sm text-muted">
+            {$content.answerReminderHint}
+          </p>
+        </div>
+        <Field
+          label={$content.answerReminderDaysLabel}
+          hint={$content.answerReminderDaysHint}
+          error={errors.discordAnswerReminderDays}
+          class="pl-6.5"
+        >
+          <Input
+            name="discordAnswerReminderDays"
+            inputmode="numeric"
+            value={String(settings.discordAnswerReminderDays)}
+            class="max-w-24"
+          />
+        </Field>
+      </fieldset>
+    {/if}
   </SectionForm>
 {/snippet}
 
@@ -114,9 +169,22 @@
   {:else}
     <div class="flex flex-col gap-5">
       <FactList>
-        <Fact label={$content.reminder}>{$content.schedule({ count: reminderDays })}</Fact>
+        <Fact label={$content.reminder}>
+          {$content.schedule({ count: settings.discordReminderDays })}
+        </Fact>
         <Fact label={$content.for}>{$content.forConfirmed}</Fact>
-        <Fact label={$content.language}>{localeNames[discordLocale]}</Fact>
+        <Fact label={$content.language}>{localeNames[settings.discordLocale]}</Fact>
+        <Fact label={$content.requests}>
+          {settings.discordRequestPing ? $content.requestsOn : $content.requestsOff}
+        </Fact>
+        <Fact label={$content.answerReminder}>
+          {settings.discordAnswerReminder
+            ? $content.answerSchedule({ count: settings.discordAnswerReminderDays })
+            : $content.answerReminderOff}
+        </Fact>
+        <Fact label={$content.notify}>
+          {settings.discordPingEveryone ? $content.notifyEveryone : $content.notifyNobody}
+        </Fact>
         {#if webhookUrl}
           <div class="sm:col-span-3">
             <dt class="text-xs text-muted">{$content.webhook}</dt>

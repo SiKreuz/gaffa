@@ -4,12 +4,13 @@ import { z } from "zod";
 
 import { getGig, updateBasics } from "#lib/gig/server/gig.service.js";
 import type { Db } from "#lib/server/db.js";
-import { buildGigBasicsInput, test } from "#lib/server/testing.js";
+import { buildDiscordSettingsInput, buildGigBasicsInput, test } from "#lib/server/testing.js";
 import {
   setDiscordLocale,
-  setDiscordReminderDays,
   setDiscordWebhookUrl,
+  updateDiscordSettings,
 } from "#lib/settings/server/settings.service.js";
+import type { DiscordWebhookInput } from "#lib/settings/settings.schema.js";
 
 import { announceGig, listDueGigs, sendReminders, sendTestReminder } from "./reminder.service";
 import type { ReminderContext } from "./reminder.service";
@@ -49,6 +50,20 @@ async function fakeDiscord(db: Db, status = 204) {
   const url = faker.internet.url();
   await setDiscordWebhookUrl(db, url);
   return { ...fakeClient(status), url };
+}
+
+async function discordWith(db: Db, overrides: Partial<DiscordWebhookInput>) {
+  const url = faker.internet.url();
+  await updateDiscordSettings(
+    db,
+    buildDiscordSettingsInput({
+      discordLocale: "de",
+      discordPingEveryone: false,
+      ...overrides,
+      discordWebhookUrl: url,
+    }),
+  );
+  return { ...fakeClient(), url };
 }
 
 describe("listDueGigs", () => {
@@ -95,8 +110,7 @@ describe("sendReminders", () => {
   }) => {
     const gig = await insertGig({ status: "confirmed", date: inDays(14) });
     await insertGig({ status: "confirmed", date: inDays(15) });
-    await setDiscordReminderDays(db, 14);
-    const { context, posted } = await fakeDiscord(db);
+    const { context, posted } = await discordWith(db, { discordReminderDays: 14 });
 
     const result = await sendReminders(db, context);
 
@@ -133,6 +147,18 @@ describe("sendReminders", () => {
 
     expect(result).toStrictEqual({ sent: 0, failed: 1 });
     expect((await getGig(db, gig.id))?.announcedAt).toBeNull();
+  });
+
+  test("pings everyone when the settings ask for it", async ({ db, insertGig }) => {
+    const gig = await insertGig({ status: "confirmed", date: inDays(7) });
+    const { context, posted } = await discordWith(db, {
+      discordPingEveryone: true,
+      discordReminderDays: 7,
+    });
+
+    await sendReminders(db, context);
+
+    expect(posted[0]?.content).toBe(`@everyone **In einer Woche:** ${gig.title}`);
   });
 
   test("writes in the Discord language from the settings", async ({ db, insertGig }) => {

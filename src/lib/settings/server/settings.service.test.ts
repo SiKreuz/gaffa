@@ -1,19 +1,29 @@
 import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
-import { buildSettingsInput, test } from "#lib/server/testing.js";
+import { buildDiscordSettingsInput, buildSettingsInput, test } from "#lib/server/testing.js";
 
 import {
-  getHome,
+  getDiscordConfig,
   getDiscordReminderDays,
   getDiscordWebhookUrl,
+  getHome,
   getSettings,
   setDiscordLocale,
-  setDiscordReminderDays,
   setDiscordWebhookUrl,
   setHomeLocation,
+  updateDiscordSettings,
   updateSettings,
 } from "./settings.service";
+
+const discordDefaults = {
+  discordLocale: "de",
+  discordReminderDays: 7,
+  discordRequestPing: true,
+  discordAnswerReminder: true,
+  discordAnswerReminderDays: 2,
+  discordPingEveryone: false,
+} as const;
 
 describe("settings", () => {
   test("starts with defaults", async ({ db }) => {
@@ -23,8 +33,7 @@ describe("settings", () => {
       homeAddress: "",
       petrolPrice: 1.8,
       dieselPrice: 1.7,
-      discordLocale: "de",
-      discordReminderDays: 7,
+      ...discordDefaults,
     });
   });
 
@@ -34,7 +43,7 @@ describe("settings", () => {
     await updateSettings(db, input);
     const settings = await getSettings(db);
 
-    expect(settings).toStrictEqual({ ...input, discordLocale: "de", discordReminderDays: 7 });
+    expect(settings).toStrictEqual({ ...input, ...discordDefaults });
   });
 
   test("stores the Discord language", async ({ db }) => {
@@ -44,19 +53,55 @@ describe("settings", () => {
     expect(settings.discordLocale).toBe("en");
   });
 
-  test("stores the Discord reminder days", async ({ db }) => {
-    await setDiscordReminderDays(db, 14);
+  test("stores every Discord setting at once", async ({ db }) => {
+    const { discordWebhookUrl, ...input } = buildDiscordSettingsInput();
+
+    await updateDiscordSettings(db, { ...input, discordWebhookUrl });
     const settings = await getSettings(db);
 
-    expect(settings.discordReminderDays).toBe(14);
+    expect(settings).toMatchObject(input);
+    expect(await getDiscordWebhookUrl(db)).toBe(discordWebhookUrl);
+  });
+
+  test("keeps the stored answer reminder days when none are posted", async ({ db }) => {
+    await updateDiscordSettings(db, buildDiscordSettingsInput({ discordAnswerReminderDays: 5 }));
+
+    await updateDiscordSettings(
+      db,
+      buildDiscordSettingsInput({ discordAnswerReminder: false, discordAnswerReminderDays: null }),
+    );
+
+    expect(await getSettings(db)).toMatchObject({
+      discordAnswerReminder: false,
+      discordAnswerReminderDays: 5,
+    });
+  });
+
+  test("hands the Discord senders their whole configuration", async ({ db }) => {
+    const input = buildDiscordSettingsInput();
+
+    await updateDiscordSettings(db, input);
+    const config = await getDiscordConfig(db);
+
+    expect(config).toStrictEqual({
+      webhookUrl: input.discordWebhookUrl,
+      locale: input.discordLocale,
+      reminderDays: input.discordReminderDays,
+      requestPing: input.discordRequestPing,
+      answerReminder: input.discordAnswerReminder,
+      answerReminderDays: input.discordAnswerReminderDays,
+      pingEveryone: input.discordPingEveryone,
+    });
   });
 
   test.for([
     ["", null],
     ["https://discord.com/api/webhooks/1/abc", 3],
   ] as const)("reports the reminder days for the webhook %o as %o", async ([url, days], { db }) => {
-    await setDiscordWebhookUrl(db, url);
-    await setDiscordReminderDays(db, 3);
+    await updateDiscordSettings(
+      db,
+      buildDiscordSettingsInput({ discordWebhookUrl: url, discordReminderDays: 3 }),
+    );
 
     expect(await getDiscordReminderDays(db)).toBe(days);
   });

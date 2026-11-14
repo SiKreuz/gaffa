@@ -5,6 +5,7 @@
   import { expect } from "storybook/test";
 
   import { localeNames } from "#lib/i18n/locale.js";
+  import { buildSettings } from "#lib/testing/fixtures.js";
   import { setActionResult } from "#lib/testing/forms.js";
   import { asRole } from "#lib/testing/roles.js";
 
@@ -16,6 +17,7 @@
   const failed = faker.lorem.sentence();
   const invalidUrl = faker.lorem.sentence();
   const invalidDays = faker.lorem.sentence();
+  const invalidAnswerDays = faker.lorem.sentence();
   const webhookUrl = "https://discord.com/api/webhooks/1234567890/secret-token";
   const masked = "https://discord.com/api/webhooks/1234567890/••••••••";
 
@@ -24,8 +26,7 @@
     component: DiscordCard,
     args: {
       configured: true,
-      discordLocale: "de",
-      reminderDays: 7,
+      settings: buildSettings(),
       webhookUrl: null,
       errors: {},
       testError: undefined,
@@ -41,6 +42,9 @@
     await expect(canvas.getByText(de.schedule({ count: 7 }))).toBeVisible();
     await expect(canvas.getByText(de.forConfirmed)).toBeVisible();
     await expect(canvas.getByText(localeNames.de)).toBeVisible();
+    await expect(canvas.getByText(de.requestsOn)).toBeVisible();
+    await expect(canvas.getByText(de.answerSchedule({ count: 2 }))).toBeVisible();
+    await expect(canvas.getByText(de.notifyNobody)).toBeVisible();
     await expect(canvas.getByRole("button", { name: de.edit })).toBeVisible();
     await expect(canvas.getByRole("button", { name: de.sendTest })).toBeVisible();
   }}
@@ -62,8 +66,24 @@
 />
 
 <Story
+  name="Requests off, everyone pinged"
+  args={{
+    settings: buildSettings({
+      discordRequestPing: false,
+      discordAnswerReminder: false,
+      discordPingEveryone: true,
+    }),
+  }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.requestsOff)).toBeVisible();
+    await expect(canvas.getByText(de.answerReminderOff)).toBeVisible();
+    await expect(canvas.getByText(de.notifyEveryone)).toBeVisible();
+  }}
+/>
+
+<Story
   name="Day before"
-  args={{ reminderDays: 1 }}
+  args={{ settings: buildSettings({ discordReminderDays: 1 }) }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText(de.schedule({ count: 1 }))).toBeVisible();
   }}
@@ -144,6 +164,51 @@
     await expect(canvas.getByLabelText(de.localeLabel)).toHaveValue("de");
     await expect(canvas.getByText(de.webhookHint)).toBeVisible();
     await expect(canvas.getByLabelText(de.reminderDaysLabel)).toHaveValue("7");
+    await expect(canvas.getByRole("checkbox", { name: de.requestPingLabel })).toBeChecked();
+    await expect(canvas.getByRole("checkbox", { name: de.answerReminderLabel })).toBeChecked();
+    await expect(canvas.getByLabelText(de.answerReminderDaysLabel)).toHaveValue("2");
+    await expect(canvas.getByRole("checkbox", { name: de.pingEveryoneLabel })).not.toBeChecked();
+    await expect(
+      canvas.getByRole("checkbox", { name: de.requestPingLabel }),
+    ).toHaveAccessibleDescription(de.requestPingHint);
+  }}
+/>
+
+<Story
+  name="Admin, switching requests off"
+  args={{ webhookUrl }}
+  parameters={asRole("admin")}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: de.edit }));
+
+    await userEvent.click(canvas.getByRole("checkbox", { name: de.requestPingLabel }));
+    await userEvent.click(canvas.getByRole("checkbox", { name: de.pingEveryoneLabel }));
+
+    const requestPing = canvas.getByRole("checkbox", { name: de.requestPingLabel });
+    await expect(requestPing).not.toBeChecked();
+    await expect(canvas.getByRole("checkbox", { name: de.pingEveryoneLabel })).toBeChecked();
+    const posted = Object.fromEntries(new FormData(requestPing.closest("form") ?? undefined));
+    await expect(posted).toMatchObject({
+      discordPingEveryone: "on",
+      discordAnswerReminder: "on",
+      discordAnswerReminderDays: "2",
+    });
+    await expect(posted).not.toHaveProperty("discordRequestPing");
+    await userEvent.click(canvas.getByRole("button", { name: form.save }));
+    await expect(await canvas.findByRole("button", { name: de.edit })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Admin, invalid answer reminder days"
+  args={{ webhookUrl, errors: { discordAnswerReminderDays: invalidAnswerDays } }}
+  parameters={asRole("admin")}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: de.edit }));
+
+    await expect(
+      canvas.getByRole("textbox", { name: de.answerReminderDaysLabel }),
+    ).toHaveAccessibleDescription(invalidAnswerDays);
   }}
 />
 
@@ -184,11 +249,14 @@
 
 <Story
   name="English"
-  args={{ discordLocale: "en" }}
+  args={{ settings: buildSettings({ discordLocale: "en", discordPingEveryone: true }) }}
   globals={{ locale: "en" }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText(en.connected)).toBeVisible();
     await expect(canvas.getByText(en.schedule({ count: 7 }))).toBeVisible();
     await expect(canvas.getByText(localeNames.en)).toBeVisible();
+    await expect(canvas.getByText(en.requestsOn)).toBeVisible();
+    await expect(canvas.getByText(en.answerSchedule({ count: 2 }))).toBeVisible();
+    await expect(canvas.getByText(en.notifyEveryone)).toBeVisible();
   }}
 />
