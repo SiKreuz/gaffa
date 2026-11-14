@@ -3,6 +3,7 @@
   import Button from "@gigorga/ui/Button.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import type { AnswerReminderSchedule } from "#lib/discord/discord.types.js";
   import { useFormat } from "#lib/i18n/context.js";
   import type { MemberRsvp } from "#lib/rsvp/roster.js";
   import type { Member } from "#lib/user/user.types.js";
@@ -11,7 +12,15 @@
   import CloseGigButton from "./CloseGigButton.svelte";
   import { statusChange } from "./statusChange";
 
-  let { members, rsvps }: { members: Member[]; rsvps: MemberRsvp[] } = $props();
+  let {
+    members,
+    rsvps,
+    answerReminder = null,
+  }: {
+    members: Member[];
+    rsvps: MemberRsvp[];
+    answerReminder?: AnswerReminderSchedule | null;
+  } = $props();
 
   const content = useIntlayer("DecisionFooter");
   const format = useFormat();
@@ -46,7 +55,16 @@
 {/snippet}
 
 <div class="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
-  <p class={["text-sm", next.kind === "out" ? "text-danger" : "text-muted"]}>{hint}</p>
+  <p class={["text-sm", next.kind === "out" ? "text-danger" : "text-muted"]}>
+    {hint}
+    {#if answerReminder}
+      <span class="text-muted">
+        {answerReminder.kind === "sent"
+          ? $content.reminderSent({ date: format.date(answerReminder.on) })
+          : $content.reminderPlanned({ date: format.date(answerReminder.on) })}
+      </span>
+    {/if}
+  </p>
   <div class="flex flex-wrap gap-2">
     {#if next.kind === "out"}
       {@render confirm()}

@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-sqlite/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'77003478ee9531854f0cec8d7a2f54c7ebb3c683bed6913fc5dbb0c053a44a47'>;
+  StorageHashBase<'79c8fbdc68eb5cb18b720d42858dddedf3a964ee56e2dd9f72e0a58d1a3e6b21'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -546,6 +546,7 @@ export namespace Models {
     accommodationType: FieldOutputTypes['__unbound__']['Gig']['accommodationType'];
     announcedAt: FieldOutputTypes['__unbound__']['Gig']['announcedAt'];
     answerBy: FieldOutputTypes['__unbound__']['Gig']['answerBy'];
+    answerReminderSentAt: FieldOutputTypes['__unbound__']['Gig']['answerReminderSentAt'];
     beds: FieldOutputTypes['__unbound__']['Gig']['beds'];
     breakfast: FieldOutputTypes['__unbound__']['Gig']['breakfast'];
     buyout: FieldOutputTypes['__unbound__']['Gig']['buyout'];
@@ -1491,6 +1492,12 @@ type ContractBase = Omit<
                 readonly answer_by: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly answer_reminder_sent_at: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -3455,6 +3462,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly answerReminderSentAt: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
               readonly beds: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
@@ -3793,6 +3804,7 @@ type ContractBase = Omit<
                 readonly accommodationType: { readonly column: 'accommodation_type' };
                 readonly announcedAt: { readonly column: 'announced_at' };
                 readonly answerBy: { readonly column: 'answer_by' };
+                readonly answerReminderSentAt: { readonly column: 'answer_reminder_sent_at' };
                 readonly beds: { readonly column: 'beds' };
                 readonly breakfast: { readonly column: 'breakfast' };
                 readonly buyout: { readonly column: 'buyout' };

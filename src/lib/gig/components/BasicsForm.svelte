@@ -17,15 +17,22 @@
     tours,
     errors,
     onclose,
+    answerReminderDays = null,
   }: {
     basics: GigBasics;
     venues: { id: string; name: string; city: string }[];
     tours: { id: string; name: string }[];
     errors: Record<string, string>;
     onclose: () => void;
+    answerReminderDays?: number | null;
   } = $props();
 
   const content = useIntlayer("BasicsForm");
+  const answerByHint = $derived(
+    answerReminderDays === null
+      ? $content.answerByHint.value
+      : `${$content.answerByHint.value} ${$content.answerByReminder({ count: answerReminderDays }).value}`,
+  );
 </script>
 
 <Card id="basics" padding="lg">
@@ -40,7 +47,7 @@
         <Input name="date" type="date" value={basics.date} required />
       </Field>
       {#if basics.status === "pending"}
-        <Field label={$content.answerBy} hint={$content.answerByHint} error={errors.answerBy}>
+        <Field label={$content.answerBy} hint={answerByHint} error={errors.answerBy}>
           <Input name="answerBy" type="date" value={basics.answerBy ?? ""} />
         </Field>
       {/if}

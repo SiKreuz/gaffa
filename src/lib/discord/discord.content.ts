@@ -26,6 +26,10 @@ export default {
       answerBy: t({ de: "Antwort bis", en: "Answer by" }),
       answer: t({ de: "In GigOrga antworten →", en: "Answer in GigOrga →" }),
     },
+    answerReminder: {
+      lead: insert(t({ de: "Noch offen bis {{date}}:", en: "Still open until {{date}}:" })),
+      footer: t({ de: "Antwort-Erinnerung", en: "Answer reminder" }),
+    },
     gigStatus: enumsContent.content.gigStatus,
     timetableKind: enumsContent.content.timetableKind,
     accommodationType: enumsContent.content.accommodationType,

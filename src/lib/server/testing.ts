@@ -277,10 +277,10 @@ export const test = base
     "insertGig",
     ({ db }) =>
       async (overrides: Partial<NewGig & { status: GigStatus }> = {}) => {
-        const { title, date, venueId } = buildGigBasicsInput(overrides);
+        const { title, date, venueId, answerBy } = buildGigBasicsInput(overrides);
         const input = { title, date, venueId };
         const { status = "pending" } = overrides;
-        const id = await createGig(db, input);
+        const id = await createGig(db, { ...input, answerBy });
         await transaction(db, (tx) => tx.orm.Gig.where({ id }).update({ status }));
         return { id, status, ...input };
       },

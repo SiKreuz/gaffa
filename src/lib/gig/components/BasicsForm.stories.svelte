@@ -39,7 +39,17 @@
   args={{ basics: pending }}
   play={async ({ canvas }) => {
     await expect(canvas.getByLabelText(de.answerBy)).toHaveValue(pending.answerBy);
-    await expect(canvas.getByText(de.answerByHint)).toBeVisible();
+    await expect(canvas.getByLabelText(de.answerBy)).toHaveAccessibleDescription(de.answerByHint);
+  }}
+/>
+
+<Story
+  name="PendingWithAnswerReminder"
+  args={{ basics: pending, answerReminderDays: 2 }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByLabelText(de.answerBy)).toHaveAccessibleDescription(
+      `${de.answerByHint} ${de.answerByReminder({ count: 2 })}`,
+    );
   }}
 />
 

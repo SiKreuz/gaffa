@@ -5,7 +5,7 @@ import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
 
 import { isRunTime } from "../reminder";
-import { sendReminders } from "./reminder.service";
+import { runDiscordJobs } from "./jobs";
 import type { ReminderContext } from "./reminder.service";
 import { webhookClient } from "./webhook";
 
@@ -25,18 +25,21 @@ export function startReminderSchedule(): void {
     return;
   }
   let lastRunDay: string | null = null;
+  let running = false;
   async function run() {
     const now = new Date();
-    if (!isRunTime(now, lastRunDay)) {
+    if (running || !isRunTime(now, lastRunDay)) {
       return;
     }
+    running = true;
     try {
-      const result = await sendReminders(getDb(), reminderContext(now));
-      if (result?.failed === 0) {
+      if (await runDiscordJobs(getDb(), reminderContext(now))) {
         lastRunDay = todayIso(now);
       }
     } catch (error: unknown) {
       console.error("Discord reminder run failed", error);
+    } finally {
+      running = false;
     }
   }
   const tick = () => {

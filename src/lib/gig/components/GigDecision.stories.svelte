@@ -21,7 +21,13 @@
   const { Story } = defineMeta({
     title: "Gig/GigDecision",
     component: GigDecision,
-    args: { status: "pending", closure: null, members: [me], rsvps: [], userId: me.id },
+    args: {
+      status: "pending",
+      closure: null,
+      members: [me],
+      rsvps: [],
+      userId: me.id,
+    },
   });
 </script>
 

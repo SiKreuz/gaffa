@@ -4,6 +4,7 @@ import { describe, expect } from "vitest";
 import { buildGigBasicsInput, test } from "#lib/server/testing.js";
 
 import { getGig, updateBasics } from "./gig.service";
+import { markAnswerReminderSent } from "./gigNotice.service";
 import { changeStatus, reopenGig } from "./gigStatus.service";
 
 const today = "2026-11-14";
@@ -151,4 +152,20 @@ describe("gig status", () => {
       expect(gig?.basics.answerBy).toBe(kept);
     },
   );
+
+  test("lets a reopened request remind open answers again", async ({
+    db,
+    insertGig,
+    insertUser,
+  }) => {
+    const { id } = await insertGig({ status: "pending" });
+    await markAnswerReminderSent(db, id, new Date("2026-11-10T09:00:00Z"));
+    const user = await insertUser();
+    await changeStatus(db, { id, to: "declined", userId: user.id, reason: "", today });
+
+    await reopenGig(db, id, today);
+    const gig = await getGig(db, id);
+
+    expect(gig?.answerReminderSentAt).toBeNull();
+  });
 });

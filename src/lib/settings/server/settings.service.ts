@@ -57,6 +57,12 @@ export async function getDiscordWebhookUrl(db: Db): Promise<string> {
   return (await settingsRow(db)).discordWebhookUrl;
 }
 
+export async function getDiscordAnswerReminderDays(db: Db): Promise<number | null> {
+  const { discordWebhookUrl, discordAnswerReminder, discordAnswerReminderDays } =
+    await settingsRow(db);
+  return discordWebhookUrl === "" || discordAnswerReminder === 0 ? null : discordAnswerReminderDays;
+}
+
 export async function getDiscordReminderDays(db: Db): Promise<number | null> {
   const { discordWebhookUrl, discordReminderDays } = await settingsRow(db);
   return discordWebhookUrl === "" ? null : discordReminderDays;

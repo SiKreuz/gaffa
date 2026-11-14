@@ -3,6 +3,7 @@
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
+  import { formatter } from "#lib/format.js";
   import { buildMember } from "#lib/testing/fixtures.js";
 
   import DecisionFooter from "./DecisionFooter.svelte";
@@ -18,6 +19,9 @@
   const de = getIntlayer("DecisionFooter", "de");
   const en = getIntlayer("DecisionFooter", "en");
   const close = getIntlayer("CloseGigButton", "de");
+  const reminderDay = "2027-05-15";
+  const planned = { kind: "planned", on: reminderDay } as const;
+  const sent = { kind: "sent", on: reminderDay } as const;
 
   const { Story } = defineMeta({
     title: "Gig/DecisionFooter",
@@ -77,5 +81,36 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByText(en.allIn)).toBeVisible();
     await expect(canvas.getByRole("button", { name: en.confirmGig })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="ReminderPlanned"
+  args={{ answerReminder: planned }}
+  play={async ({ canvas }) => {
+    await expect(
+      canvas.getByText(de.reminderPlanned({ date: formatter("de").date(reminderDay) })),
+    ).toBeVisible();
+  }}
+/>
+
+<Story
+  name="ReminderSent"
+  args={{ answerReminder: sent }}
+  play={async ({ canvas }) => {
+    await expect(
+      canvas.getByText(de.reminderSent({ date: formatter("de").date(reminderDay) })),
+    ).toBeVisible();
+  }}
+/>
+
+<Story
+  name="ReminderPlannedEnglish"
+  globals={{ locale: "en" }}
+  args={{ answerReminder: planned }}
+  play={async ({ canvas }) => {
+    await expect(
+      canvas.getByText(en.reminderPlanned({ date: formatter("en").date(reminderDay) })),
+    ).toBeVisible();
   }}
 />

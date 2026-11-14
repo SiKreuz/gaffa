@@ -114,6 +114,7 @@ export function toGigDetail(row: GigRow): GigDetail {
     rsvps: toRsvps(row),
     announcedAt: row.announcedAt,
     requestAnnouncedAt: row.requestAnnouncedAt,
+    answerReminderSentAt: row.answerReminderSentAt,
     closure: toClosure(row),
   });
 }

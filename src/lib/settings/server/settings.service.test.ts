@@ -4,6 +4,7 @@ import { describe, expect } from "vitest";
 import { buildDiscordSettingsInput, buildSettingsInput, test } from "#lib/server/testing.js";
 
 import {
+  getDiscordAnswerReminderDays,
   getDiscordConfig,
   getDiscordReminderDays,
   getDiscordWebhookUrl,
@@ -106,6 +107,26 @@ describe("settings", () => {
 
     expect(await getDiscordReminderDays(db)).toBe(days);
   });
+
+  test.for([
+    ["", true, null],
+    ["https://discord.com/api/webhooks/1/abc", false, null],
+    ["https://discord.com/api/webhooks/1/abc", true, 4],
+  ] as const)(
+    "reports the answer reminder days for the webhook %o, switched on %o, as %o",
+    async ([url, on, days], { db }) => {
+      await updateDiscordSettings(
+        db,
+        buildDiscordSettingsInput({
+          discordWebhookUrl: url,
+          discordAnswerReminder: on,
+          discordAnswerReminderDays: 4,
+        }),
+      );
+
+      expect(await getDiscordAnswerReminderDays(db)).toBe(days);
+    },
+  );
 
   test("keeps the Discord webhook out of the settings DTO", async ({ db }) => {
     const url = faker.internet.url();

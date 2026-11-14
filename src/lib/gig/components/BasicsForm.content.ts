@@ -1,4 +1,4 @@
-import { t } from "intlayer";
+import { plural, t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
 import commonContent from "#lib/common.content.js";
@@ -15,6 +15,16 @@ export default {
     answerByHint: t({
       de: "Bis dann sollte jede:r im „Dabei?“-Block geantwortet haben.",
       en: "By then everyone should have answered in the “Are you in?” block.",
+    }),
+    answerByReminder: t({
+      de: plural({
+        one: "Discord erinnert einen Tag vorher.",
+        other: "Discord erinnert {{count}} Tage vorher.",
+      }),
+      en: plural({
+        one: "Discord reminds the day before.",
+        other: "Discord reminds {{count}} days before.",
+      }),
     }),
     venue: t({ de: "Venue", en: "Venue" }),
     venueOpen: t({ de: "– noch offen –", en: "– still open –" }),

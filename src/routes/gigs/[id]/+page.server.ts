@@ -3,10 +3,14 @@ import { redirect } from "@sveltejs/kit";
 
 import { getChecklist } from "#lib/checklist/server/gigChecklist.service.js";
 import { listContacts } from "#lib/contact/server/contact.service.js";
+import { answerReminderFor } from "#lib/discord/answerReminder.js";
 import { deleteGig, getGig } from "#lib/gig/server/gig.service.js";
 import { getDb } from "#lib/server/context.js";
 import { notFound } from "#lib/server/forms.js";
-import { getSettings } from "#lib/settings/server/settings.service.js";
+import {
+  getDiscordAnswerReminderDays,
+  getSettings,
+} from "#lib/settings/server/settings.service.js";
 import { getSetlist, listSetlistSources, listSongs } from "#lib/song/server/song.service.js";
 import { listSoundEngineers } from "#lib/tech/server/soundEngineer.service.js";
 import { listTours } from "#lib/tour/server/tour.service.js";
@@ -37,6 +41,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
     setlistSources,
     members,
     checklist,
+    discordAnswerReminderDays,
   ] = await Promise.all([
     listVenues(db),
     gig.venue ? listContacts(db, gig.venue.id) : [],
@@ -49,6 +54,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
     can(locals.user?.role, "edit") ? listSetlistSources(db, gig.id) : [],
     listMembers(db),
     can(locals.user?.role, "edit") ? getChecklist(db, gig.id) : null,
+    getDiscordAnswerReminderDays(db),
   ]);
   return {
     gig,
@@ -63,6 +69,8 @@ export const load: PageServerLoad = async ({ params, locals }) => {
     setlistSources,
     members,
     checklist,
+    discordAnswerReminderDays,
+    answerReminder: answerReminderFor(gig, members, new Date(), discordAnswerReminderDays),
   };
 };
 

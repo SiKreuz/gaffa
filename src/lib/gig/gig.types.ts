@@ -117,6 +117,7 @@ export const gigDetailSchema = z.object({
   rsvps: z.array(gigRsvpSchema),
   announcedAt: z.date().nullable(),
   requestAnnouncedAt: z.date().nullable(),
+  answerReminderSentAt: z.date().nullable(),
   closure: gigClosureSchema.nullable(),
 });
 

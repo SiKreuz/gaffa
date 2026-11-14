@@ -41,6 +41,18 @@ function keptAnswerBy(input: GigBasicsInput, stored: string | null) {
   return { answerBy: input.date };
 }
 
+function remindersToReset(
+  before: Pick<GigBasicsInput, "date"> & { answerBy: string | null },
+  input: GigBasicsInput,
+) {
+  return {
+    ...(before.date === input.date ? {} : { announcedAt: null }),
+    ...(input.answerBy === undefined || input.answerBy === before.answerBy
+      ? {}
+      : { answerReminderSentAt: null }),
+  };
+}
+
 export function updateBasics(db: Db, id: string, input: GigBasicsInput): Promise<boolean> {
   return transaction(db, async (tx) => {
     const before = await tx.orm.Gig.where({ id })
@@ -52,12 +64,11 @@ export function updateBasics(db: Db, id: string, input: GigBasicsInput): Promise
     if (before.tourId !== input.tourId) {
       await changeTour(tx, id, before, input.tourId);
     }
-    const moved = before.date !== input.date;
     const answerBy = keptAnswerBy(input, before.answerBy);
     await tx.orm.Gig.where({ id }).update({
       ...input,
       ...answerBy,
-      ...(moved ? { announcedAt: null } : {}),
+      ...remindersToReset(before, { ...input, ...answerBy }),
     });
     if (before.venueId !== input.venueId) {
       await linkVenueContacts(tx, id, input.venueId);

@@ -1,5 +1,9 @@
 import { transaction } from "#lib/server/db.js";
-import type { Db } from "#lib/server/db.js";
+import type { Db, Reader } from "#lib/server/db.js";
+
+import type { GigDetail } from "../gig.types";
+import { withDetail } from "./gig.service";
+import { toGigDetail } from "./gigDetail.mapper";
 
 export function claimRequestPost(db: Db, id: string, at: Date): Promise<boolean> {
   return transaction(db, async (tx) => {
@@ -12,4 +16,22 @@ export function claimRequestPost(db: Db, id: string, at: Date): Promise<boolean>
 
 export async function releaseRequestPost(db: Db, id: string): Promise<void> {
   await transaction(db, (tx) => tx.orm.Gig.where({ id }).update({ requestAnnouncedAt: null }));
+}
+
+export async function listPendingWithAnswerByBetween(
+  db: Reader,
+  from: string,
+  to: string,
+): Promise<GigDetail[]> {
+  const rows = await withDetail(db)
+    .where({ status: "pending" })
+    .where((gig) => gig.answerReminderSentAt.isNull())
+    .where((gig) => gig.answerBy.gte(from))
+    .where((gig) => gig.answerBy.lte(to))
+    .all();
+  return rows.map((row) => toGigDetail(row));
+}
+
+export async function markAnswerReminderSent(db: Db, id: string, at: Date): Promise<void> {
+  await transaction(db, (tx) => tx.orm.Gig.where({ id }).update({ answerReminderSentAt: at }));
 }

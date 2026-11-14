@@ -257,6 +257,7 @@ export const buildGigDetail = (overrides: Partial<GigDetail> = {}): GigDetail =>
     rsvps: [],
     announcedAt: null,
     requestAnnouncedAt: null,
+    answerReminderSentAt: null,
     closure: null,
     ...overrides,
   });

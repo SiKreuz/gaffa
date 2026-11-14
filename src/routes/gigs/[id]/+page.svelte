@@ -94,6 +94,7 @@
       onedit={() => (editingBasics = true)}
       announcedAt={gig.announcedAt}
       discordReminderDays={data.discordReminderDays}
+      answerReminder={data.answerReminder}
       discordError={errorsFor("announce")._}
       requestAnnouncedAt={gig.requestAnnouncedAt}
       discordRequestPing={data.settings.discordRequestPing}
@@ -139,6 +140,7 @@
         tours={data.tours}
         errors={errorsFor("basics")}
         onclose={() => (editingBasics = false)}
+        answerReminderDays={data.discordAnswerReminderDays}
       />
     {/if}
 

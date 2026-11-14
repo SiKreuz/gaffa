@@ -3,6 +3,7 @@
   import { getIntlayer } from "intlayer";
   import { expect, fn } from "storybook/test";
 
+  import { formatter } from "#lib/format.js";
   import { buildGigBasics, buildMember, buildVenue } from "#lib/testing/fixtures.js";
   import { asRole } from "#lib/testing/roles.js";
   import { buildTourLeg } from "#lib/testing/tourFixtures.js";
@@ -218,5 +219,44 @@
   args={{ discordReminderDays: 7, discordRequestPing: true }}
   play={async ({ canvas }) => {
     await expect(canvas.queryByText(request.unsent)).toBeNull();
+  }}
+/>
+
+<Story
+  name="Answer reminder planned"
+  args={{
+    basics: buildGigBasics({ date: "2026-11-21", status: "pending", answerBy: "2026-11-20" }),
+    answerReminder: { kind: "planned", on: "2026-11-18" },
+  }}
+  play={async ({ canvas }) => {
+    await expect(
+      canvas.getByText(decision.reminderPlanned({ date: formatter("de").date("2026-11-18") })),
+    ).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Answer reminder sent"
+  args={{
+    basics: buildGigBasics({ date: "2026-11-21", status: "pending", answerBy: "2026-11-20" }),
+    answerReminder: { kind: "sent", on: "2026-11-18" },
+  }}
+  play={async ({ canvas }) => {
+    await expect(
+      canvas.getByText(decision.reminderSent({ date: formatter("de").date("2026-11-18") })),
+    ).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Answer reminder off"
+  args={{
+    basics: buildGigBasics({ date: "2026-11-21", status: "pending", answerBy: "2026-11-20" }),
+    answerReminder: null,
+  }}
+  play={async ({ canvas }) => {
+    await expect(
+      canvas.queryByText(decision.reminderPlanned({ date: formatter("de").date("2026-11-18") })),
+    ).toBeNull();
   }}
 />

@@ -977,6 +977,13 @@
                   "kind": "scalar"
                 }
               },
+              "answerReminderSentAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
               "beds": {
                 "nullable": true,
                 "type": {
@@ -1536,6 +1543,9 @@
                 },
                 "answerBy": {
                   "column": "answer_by"
+                },
+                "answerReminderSentAt": {
+                  "column": "answer_reminder_sent_at"
                 },
                 "beds": {
                   "column": "beds"
@@ -4225,6 +4235,11 @@
                   "dataType": "sqlite/text",
                   "nullable": true
                 },
+                "answer_reminder_sent_at": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
                 "beds": {
                   "codecId": "sqlite/integer@1",
                   "dataType": "sqlite/integer",
@@ -5959,7 +5974,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "77003478ee9531854f0cec8d7a2f54c7ebb3c683bed6913fc5dbb0c053a44a47"
+    "storageHash": "79c8fbdc68eb5cb18b720d42858dddedf3a964ee56e2dd9f72e0a58d1a3e6b21"
   },
   "capabilities": {
     "sql": {

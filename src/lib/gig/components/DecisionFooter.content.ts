@@ -21,6 +21,12 @@ export default {
         en: "{{names}} can't make it. Decline, or play without them and confirm.",
       }),
     ),
+    reminderPlanned: insert(
+      t({ de: "Discord erinnert am {{date}}.", en: "Discord reminds on {{date}}." }),
+    ),
+    reminderSent: insert(
+      t({ de: "Discord hat am {{date}} erinnert.", en: "Discord reminded on {{date}}." }),
+    ),
     confirm: t({ de: "Bestätigen", en: "Confirm" }),
     confirmGig: t({ de: "Gig bestätigen", en: "Confirm gig" }),
   },

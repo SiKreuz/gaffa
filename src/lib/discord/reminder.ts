@@ -15,7 +15,7 @@ export const answerReminderDaysRange = { min: 1, max: 14 } as const;
 
 const daysInAWeek = 7;
 
-const runTime = "10:00";
+export const runTime = "10:00";
 
 export const rsvpUrl = (gigUrl: string) => `${gigUrl}#rsvp`;
 

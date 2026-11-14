@@ -37,6 +37,7 @@
     onedit,
     announcedAt = null,
     discordReminderDays = null,
+    answerReminder = null,
     discordError,
     requestAnnouncedAt = null,
     discordRequestPing = false,
@@ -58,6 +59,7 @@
     onedit: () => void;
     announcedAt?: Date | null;
     discordReminderDays?: number | null;
+    answerReminder?: { kind: "planned" | "sent"; on: string } | null;
     discordError?: string;
     requestAnnouncedAt?: Date | null;
     discordRequestPing?: boolean;
@@ -144,5 +146,6 @@
     {userId}
     {rsvpError}
     answerBy={basics.answerBy}
+    {answerReminder}
   />
 </div>

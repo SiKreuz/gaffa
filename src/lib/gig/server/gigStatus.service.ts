@@ -47,6 +47,7 @@ export function reopenGig(db: Db, id: string, today: string): Promise<StatusChan
       closedAt: null,
       closedById: null,
       closeReason: null,
+      answerReminderSentAt: null,
       ...(passed ? { answerBy: null } : {}),
     });
     return "changed";

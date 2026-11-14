@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { AnswerReminderSchedule } from "#lib/discord/discord.types.js";
   import type { GigStatus } from "#lib/enums.js";
   import { allowed } from "#lib/user/access.svelte.js";
   import type { Member } from "#lib/user/user.types.js";
@@ -16,6 +17,7 @@
     userId,
     rsvpError,
     answerBy = null,
+    answerReminder = null,
   }: {
     status: GigStatus;
     closure: GigClosure | null;
@@ -24,11 +26,12 @@
     userId: string | undefined;
     rsvpError?: string;
     answerBy?: string | null;
+    answerReminder?: AnswerReminderSchedule | null;
   } = $props();
 </script>
 
 {#snippet decision(answers: GigRsvp[])}
-  <DecisionFooter {members} rsvps={answers} />
+  <DecisionFooter {members} rsvps={answers} {answerReminder} />
 {/snippet}
 
 {#if status === "declined" || status === "cancelled"}
