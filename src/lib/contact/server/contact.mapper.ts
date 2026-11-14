@@ -1,5 +1,9 @@
+import { z } from "zod";
+
+import type { ContactRole } from "#lib/enums.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 
+import { toRole } from "../contact";
 import type { ContactInput } from "../contact.schema";
 import {
   contactSchema,
@@ -12,6 +16,8 @@ import type { Contact, ContactSummary, GigContact } from "../contact.types";
 type ContactRow = Scalars<Models.Contact>;
 type ContactSummaryRow = Pick<ContactRow, "id" | "venueId" | "name" | "phone" | "email" | "roles">;
 type GigContactRow = Scalars<Models.GigContact> & { contact: ContactRow };
+
+const storedRolesSchema = z.array(z.string());
 
 export function toContactSummary(row: ContactSummaryRow): ContactSummary {
   return contactSummarySchema.parse({
@@ -35,11 +41,13 @@ export function toGigContact(row: GigContactRow): GigContact {
   });
 }
 
-function toRoles(column: string): string[] {
-  return rolesSchema.parse(JSON.parse(column));
+function toRoles(column: string): ContactRole[] {
+  const stored = storedRolesSchema.parse(JSON.parse(column));
+  const known = stored.map((role) => toRole(role)).filter((role) => role !== undefined);
+  return rolesSchema.parse([...new Set(known)]);
 }
 
-export function toRolesColumn(roles: string[]): string {
+export function toRolesColumn(roles: ContactRole[]): string {
   return JSON.stringify(roles);
 }
 

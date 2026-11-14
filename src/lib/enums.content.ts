@@ -87,11 +87,9 @@ export default {
       viewer: t({ de: "Nur lesen", en: "Read only" }),
     } satisfies Record<Role, unknown>,
     contactRole: {
-      organizer: t({ de: "Veranstalter", en: "Organizer" }),
-      booker: t({ de: "Booker", en: "Booker" }),
+      booker: t({ de: "Booking", en: "Booking" }),
       onSite: t({ de: "Ansprechpartner vor Ort", en: "On-site contact" }),
       tech: t({ de: "Technik", en: "Tech" }),
-      promoter: t({ de: "Promoter", en: "Promoter" }),
     } satisfies Record<ContactRole, unknown>,
     rsvpAnswer: {
       yes: t({ de: "Zusage", en: "Yes" }),

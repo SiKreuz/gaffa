@@ -3,7 +3,6 @@
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
-  import { posted } from "#lib/testing/dom.js";
   import { buildContact, buildGigContact, buildVenue } from "#lib/testing/fixtures.js";
   import { asRole } from "#lib/testing/roles.js";
 
@@ -11,9 +10,10 @@
 
   const venue = buildVenue({ stage: "6 × 4 m" });
   const booker = buildGigContact({ roles: ["booker", "tech"] });
-  const other = buildGigContact({ contact: buildContact({ roles: ["organizer"] }) });
+  const other = buildGigContact({ contact: buildContact({ roles: ["onSite"] }) });
   const contacts = [booker, other].map(({ contact }) => contact);
 
+  const roles = getIntlayer("RolesInput", "de").contactRole;
   const de = getIntlayer("VenueContactsSection", "de");
   const en = getIntlayer("VenueContactsSection", "en");
 
@@ -30,8 +30,8 @@
     await expect(canvas.getByRole("link", { name: venue.name })).toBeVisible();
     await expect(canvas.getByText("6 × 4 m")).toBeVisible();
     await expect(canvas.getByRole("link", { name: booker.contact.name })).toBeVisible();
-    await expect(canvas.getByText("Booker")).toBeVisible();
-    await expect(canvas.getByText("Technik")).toBeVisible();
+    await expect(canvas.getByText(roles.booker)).toBeVisible();
+    await expect(canvas.getByText(roles.tech)).toBeVisible();
   }}
 />
 
@@ -49,12 +49,17 @@
 <Story
   name="Editing roles"
   args={{ editing: true }}
-  play={async ({ canvas, canvasElement, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Technik entfernen" }));
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole("button", {
+        name: `${booker.contact.name} ${roles.booker}, ${roles.tech}`,
+      }),
+    );
+    await userEvent.click(canvas.getByRole("checkbox", { name: roles.tech }));
 
     const rolesForm = canvas.getByRole("button", { name: de.saveRoles }).closest("form");
     await expect(rolesForm).toHaveAttribute("action", "?/linkContact");
-    await expect(posted(canvasElement, "roles")).toStrictEqual(["booker"]);
+    await expect(rolesForm).toHaveFormValues({ roles: JSON.stringify(["booker"]) });
   }}
 />
 
@@ -76,7 +81,7 @@
     );
 
     const linkForm = canvas.getByRole("button", { name: de.link }).closest("form");
-    await expect(linkForm).toHaveFormValues({ roles: JSON.stringify(["organizer"]) });
+    await expect(linkForm).toHaveFormValues({ roles: JSON.stringify(["onSite"]) });
   }}
 />
 

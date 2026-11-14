@@ -35,6 +35,7 @@
 
   const locale = useLocale();
   const content = useIntlayer("VenueContactsSection");
+  const uid = $props.id();
 
   const mapsUrl = $derived(
     venue
@@ -138,6 +139,7 @@
                 id: link.contact.venueId,
                 contactId: link.contact.id,
               })}
+              id="{uid}-{link.contact.id}"
               variant="quiet"
               class="min-w-0 flex-1 text-sm font-medium">{link.contact.name}</Link
             >
@@ -157,7 +159,9 @@
             class="flex flex-col gap-2 sm:flex-row sm:items-center"
           >
             <input type="hidden" name="contactId" value={link.contact.id} />
-            <div class="flex-1"><RolesInput roles={link.roles} /></div>
+            <div class="flex-1">
+              <RolesInput roles={link.roles} labelledBy="{uid}-{link.contact.id}" />
+            </div>
             <Button type="submit">{$content.saveRoles}</Button>
           </form>
         </div>
@@ -167,7 +171,7 @@
           method="POST"
           action="?/linkContact"
           use:enhance
-          class="flex flex-col gap-2 sm:flex-row"
+          class="flex flex-col gap-2 sm:flex-row sm:items-center"
         >
           <Select
             name="contactId"

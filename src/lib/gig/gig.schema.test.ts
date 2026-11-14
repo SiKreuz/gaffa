@@ -91,7 +91,7 @@ describe("gigBasicsInputSchema", () => {
 describe("linkContactInputSchema", () => {
   test("parses a contact with its roles", () => {
     const contactId = faker.string.uuid();
-    const roles = ["Booker", "Technik"];
+    const roles = ["booker", "tech"];
 
     const result = parseForm(
       linkContactInputSchema,

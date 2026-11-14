@@ -1,4 +1,3 @@
-import { toRole } from "#lib/contact/contact.js";
 import { dealSpecified } from "#lib/deal/deal.js";
 import type { ChecklistCheck, ContactRole, DealType } from "#lib/enums.js";
 import { hasAccommodation } from "#lib/gig/daysheet.js";
@@ -48,9 +47,7 @@ export function checklistFacts(gig: ChecklistGig, songCount: number): ChecklistF
     dealType: gig.deal.dealType,
     invoiceStatus: gig.deal.invoiceStatus,
     gemaReported: gig.deal.gemaReported,
-    hasHouseContact: gig.contacts.some((link) =>
-      link.roles.some((role) => toRole(role) === houseContactRole),
-    ),
+    hasHouseContact: gig.contacts.some((link) => link.roles.includes(houseContactRole)),
     hasSoundEngineer: gig.tech.soundEngineer !== null || gig.tech.houseEngineer,
     hasGetIn: hasStart(gig, "getin"),
     hasShowStart: hasStart(gig, "show"),

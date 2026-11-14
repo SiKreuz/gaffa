@@ -1,34 +1,30 @@
 import { getIntlayer } from "intlayer";
 
 import { contactRoles } from "#lib/enums.js";
+import type { ContactRole } from "#lib/enums.js";
 import { locales } from "#lib/i18n/locale.js";
 import type { Locale } from "#lib/i18n/locale.js";
 
 import { rolesSchema } from "./contact.types";
 
-const knownRoles = contactRoles;
-
 const roleLabels = (locale: Locale) => getIntlayer("enums", locale).contactRole;
 
-export function toRole(text: string): string {
-  const role = text.trim();
-  const typed = role.toLowerCase();
-  const names = (key: (typeof knownRoles)[number]) => [
-    key,
-    ...locales.map((locale) => roleLabels(locale)[key]),
-  ];
-  const known = knownRoles.find((key) => names(key).some((name) => name.toLowerCase() === typed));
-  return known ?? role;
+const legacyRoles = new Map<string, ContactRole>([
+  ["organizer", "booker"],
+  ["veranstalter", "booker"],
+  ["promoter", "booker"],
+]);
+
+const names = (key: ContactRole) => [key, ...locales.map((locale) => roleLabels(locale)[key])];
+
+export function toRole(text: string): ContactRole | undefined {
+  const typed = text.trim().toLowerCase();
+  const known = contactRoles.find((key) => names(key).some((name) => name.toLowerCase() === typed));
+  return known ?? legacyRoles.get(typed);
 }
 
-export function roleLabel(role: string, locale: Locale): string {
-  const known = knownRoles.find((key) => key === role);
-  return known === undefined ? role : roleLabels(locale)[known];
-}
-
-export function addRole(roles: string[], draft: string): string[] {
-  const role = toRole(draft);
-  return role === "" || roles.includes(role) ? roles : [...roles, role];
+export function roleLabel(role: ContactRole, locale: Locale): string {
+  return roleLabels(locale)[role];
 }
 
 function parseJson(value: string): unknown {
@@ -39,7 +35,7 @@ function parseJson(value: string): unknown {
   }
 }
 
-export function postedRoles(value: string): string[] {
+export function postedRoles(value: string): ContactRole[] {
   const result = rolesSchema.safeParse(parseJson(value));
   return result.success ? result.data : [];
 }

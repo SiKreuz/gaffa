@@ -1,6 +1,8 @@
 import { z } from "zod";
 
-export const rolesSchema = z.array(z.string());
+import { contactRoles } from "#lib/enums.js";
+
+export const rolesSchema = z.array(z.enum(contactRoles));
 
 export const contactSummarySchema = z.object({
   id: z.string(),

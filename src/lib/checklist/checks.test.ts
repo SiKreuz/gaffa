@@ -89,10 +89,9 @@ describe("checklistFacts", () => {
 
   test.for([
     { roles: ["tech"], expected: true },
-    { roles: ["Technik"], expected: true },
-    { roles: ["Haustechnik"], expected: false },
-  ])("decides the house contact from the roles $roles", ({ roles, expected }) => {
-    const gig = buildGigDetail({ contacts: [buildGigContact({ roles })] });
+    { roles: ["booker", "onSite"], expected: false },
+  ] as const)("decides the house contact from the roles $roles", ({ roles, expected }) => {
+    const gig = buildGigDetail({ contacts: [buildGigContact({ roles: [...roles] })] });
 
     const facts = checklistFacts(gig, 0);
 

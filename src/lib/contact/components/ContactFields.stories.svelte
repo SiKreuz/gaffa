@@ -32,8 +32,11 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("textbox", { name: de.name })).toHaveValue(contact.name);
     await expect(canvas.getByRole("textbox", { name: de.email })).toHaveValue(contact.email);
-    await expect(canvas.getByText(roles.de.contactRole.booker)).toBeVisible();
-    await expect(canvas.getByText(roles.de.contactRole.tech)).toBeVisible();
+    await expect(
+      canvas.getByRole("button", {
+        name: `${de.roles} ${roles.de.contactRole.booker}, ${roles.de.contactRole.tech}`,
+      }),
+    ).toBeVisible();
   }}
 />
 
@@ -41,13 +44,14 @@
   name="Invalid"
   args={{
     contact,
-    values: { name: "", roles: JSON.stringify(["promoter"]) },
+    values: { name: "", roles: JSON.stringify(["onSite"]) },
     errors: { name: "Bitte einen Namen angeben" },
   }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText("Bitte einen Namen angeben")).toBeVisible();
-    await expect(canvas.getByText(roles.de.contactRole.promoter)).toBeVisible();
-    await expect(canvas.queryByText(roles.de.contactRole.booker)).toBeNull();
+    await expect(
+      canvas.getByRole("button", { name: `${de.roles} ${roles.de.contactRole.onSite}` }),
+    ).toBeVisible();
   }}
 />
 
@@ -58,7 +62,10 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("textbox", { name: en.phone })).toHaveValue(contact.phone);
     await expect(canvas.getByRole("textbox", { name: en.email })).toHaveValue(contact.email);
-    await expect(canvas.getByRole("group", { name: en.roles })).toBeVisible();
-    await expect(canvas.getByText(roles.en.contactRole.tech)).toBeVisible();
+    await expect(
+      canvas.getByRole("button", {
+        name: `${en.roles} ${roles.en.contactRole.booker}, ${roles.en.contactRole.tech}`,
+      }),
+    ).toBeVisible();
   }}
 />

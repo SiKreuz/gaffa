@@ -14,12 +14,12 @@ describe("contactInputSchema", () => {
 
     const result = parseForm(
       contactInputSchema,
-      formData({ name: ` ${name} `, email: `${email} `, roles: JSON.stringify(["Booker"]) }),
+      formData({ name: ` ${name} `, email: `${email} `, roles: JSON.stringify(["booker"]) }),
     );
 
     expect(result).toStrictEqual({
       success: true,
-      data: { name, phone: "", email, notes: "", roles: ["Booker"] },
+      data: { name, phone: "", email, notes: "", roles: ["booker"] },
     });
   });
 
@@ -33,13 +33,19 @@ describe("contactInputSchema", () => {
 describe("roles", () => {
   const schema = z.object({ roles });
 
-  test("trims roles and drops empty and repeated ones", () => {
+  test("drops repeated roles", () => {
     const result = parseForm(
       schema,
-      formData({ roles: JSON.stringify([" Booker ", "", "Technik", "Booker"]) }),
+      formData({ roles: JSON.stringify(["booker", "tech", "booker"]) }),
     );
 
-    expect(result).toStrictEqual({ success: true, data: { roles: ["Booker", "Technik"] } });
+    expect(result).toStrictEqual({ success: true, data: { roles: ["booker", "tech"] } });
+  });
+
+  test("drops roles outside the fixed set", () => {
+    const result = parseForm(schema, formData({ roles: JSON.stringify(["tech", "Merch", 1]) }));
+
+    expect(result).toStrictEqual({ success: true, data: { roles: ["tech"] } });
   });
 
   test("falls back to no roles when nothing is posted", () => {

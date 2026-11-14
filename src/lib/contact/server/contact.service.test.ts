@@ -1,6 +1,7 @@
 import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
+import { transaction } from "#lib/server/db.js";
 import { buildContactInput, test } from "#lib/server/testing.js";
 import { deleteVenue } from "#lib/venue/server/venue.service.js";
 
@@ -19,6 +20,22 @@ describe("contacts", () => {
     const contact = await getContact(db, id);
 
     expect(contact).toStrictEqual({ id, ...input });
+  });
+
+  test("reads stored legacy roles as fixed roles and drops unknown ones", async ({
+    db,
+    insertContact,
+  }) => {
+    const { id } = await insertContact();
+    await transaction(db, (tx) =>
+      tx.orm.Contact.where({ id }).update({
+        roles: JSON.stringify(["Technik", "promoter", "Merch", "Veranstalter"]),
+      }),
+    );
+
+    const contact = await getContact(db, id);
+
+    expect(contact?.roles).toStrictEqual(["tech", "booker"]);
   });
 
   test("updates a contact", async ({ db, insertContact }) => {

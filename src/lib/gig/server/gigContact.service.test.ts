@@ -1,6 +1,8 @@
 import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
+import { contactRoles } from "#lib/enums.js";
+import type { ContactRole } from "#lib/enums.js";
 import { buildGigBasicsInput, test } from "#lib/server/testing.js";
 
 import { getGig, updateBasics } from "./gig.service";
@@ -10,8 +12,8 @@ describe("gig contacts", () => {
   test("links and unlinks contacts", async ({ db, insertGig, insertContact }) => {
     const contact = await insertContact();
     const { id } = await insertGig({ venueId: contact.venueId });
-    const roles = ["Booker", "Technik"];
-    await linkContact(db, id, { contactId: contact.id, roles: [faker.person.jobTitle()] });
+    const roles: ContactRole[] = ["booker", "tech"];
+    await linkContact(db, id, { contactId: contact.id, roles: ["onSite"] });
     await linkContact(db, id, { contactId: contact.id, roles });
 
     expect((await getGig(db, id))?.contacts).toMatchObject([
@@ -31,7 +33,7 @@ describe("gig contacts", () => {
     const { id } = await insertGig({ venueId: venue.id });
     const zoe = await insertContact({ name: "zoe", venueId: venue.id });
     const anna = await insertContact({ name: "Anna", venueId: venue.id });
-    const roles = [faker.person.jobTitle()];
+    const roles = [faker.helpers.arrayElement(contactRoles)];
     await linkContact(db, id, { contactId: zoe.id, roles });
     await linkContact(db, id, { contactId: anna.id, roles: [] });
     const summary = ({
@@ -79,13 +81,13 @@ describe("venue contacts on a gig", () => {
     insertContact,
     insertGig,
   }) => {
-    const contact = await insertContact({ roles: ["Booker", "Technik"] });
+    const contact = await insertContact({ roles: ["booker", "tech"] });
 
     const { id } = await insertGig({ venueId: contact.venueId });
     const gig = await getGig(db, id);
 
     expect(gig?.contacts).toMatchObject([
-      { roles: ["Booker", "Technik"], contact: { id: contact.id } },
+      { roles: ["booker", "tech"], contact: { id: contact.id } },
     ]);
   });
 
@@ -106,13 +108,13 @@ describe("venue contacts on a gig", () => {
   }) => {
     const [first, second] = [await insertVenue(), await insertVenue()];
     await insertContact({ venueId: first.id });
-    const next = await insertContact({ venueId: second.id, roles: ["Technik"] });
+    const next = await insertContact({ venueId: second.id, roles: ["tech"] });
     const { id } = await insertGig({ venueId: first.id });
 
     await updateBasics(db, id, buildGigBasicsInput({ venueId: second.id }));
     const gig = await getGig(db, id);
 
-    expect(gig?.contacts).toMatchObject([{ roles: ["Technik"], contact: { id: next.id } }]);
+    expect(gig?.contacts).toMatchObject([{ roles: ["tech"], contact: { id: next.id } }]);
   });
 
   test("removes the contacts when the venue is cleared", async ({
@@ -137,12 +139,12 @@ describe("venue contacts on a gig", () => {
     const kept = await insertContact();
     const removed = await insertContact({ venueId: kept.venueId });
     const { id } = await insertGig({ venueId: kept.venueId });
-    await linkContact(db, id, { contactId: kept.id, roles: ["Promoter"] });
+    await linkContact(db, id, { contactId: kept.id, roles: ["onSite"] });
     await unlinkContact(db, id, removed.id);
 
     await updateBasics(db, id, buildGigBasicsInput({ venueId: kept.venueId }));
     const gig = await getGig(db, id);
 
-    expect(gig?.contacts).toMatchObject([{ roles: ["Promoter"], contact: { id: kept.id } }]);
+    expect(gig?.contacts).toMatchObject([{ roles: ["onSite"], contact: { id: kept.id } }]);
   });
 });

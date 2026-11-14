@@ -12,6 +12,7 @@ import type { DealInput } from "#lib/deal/deal.schema.js";
 import {
   accommodationTypes,
   backlineProviders,
+  contactRoles,
   dealTypes,
   fuelTypes,
   invoiceStatuses,
@@ -73,7 +74,7 @@ export const buildContactInput = (overrides: Partial<ContactInput> = {}): Contac
   phone: faker.phone.number(),
   email: faker.internet.email(),
   notes: "",
-  roles: [faker.person.jobTitle()],
+  roles: [faker.helpers.arrayElement(contactRoles)],
   ...overrides,
 });
 

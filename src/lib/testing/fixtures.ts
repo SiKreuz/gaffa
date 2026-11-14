@@ -4,6 +4,7 @@ import { contactSchema, gigContactSchema } from "#lib/contact/contact.types.js";
 import type { Contact, GigContact } from "#lib/contact/contact.types.js";
 import { gigDealSchema, presaleLinkSchema } from "#lib/deal/deal.types.js";
 import type { GigDeal, PresaleLink } from "#lib/deal/deal.types.js";
+import { contactRoles } from "#lib/enums.js";
 import {
   gigBasicsSchema,
   gigDetailSchema,
@@ -99,13 +100,13 @@ export const buildContact = (overrides: Partial<Contact> = {}): Contact =>
     phone: faker.phone.number(),
     email: faker.internet.email(),
     notes: "",
-    roles: [faker.person.jobTitle()],
+    roles: [faker.helpers.arrayElement(contactRoles)],
     ...overrides,
   });
 
 export const buildGigContact = (overrides: Partial<GigContact> = {}): GigContact =>
   gigContactSchema.parse({
-    roles: [faker.person.jobTitle()],
+    roles: [faker.helpers.arrayElement(contactRoles)],
     contact: buildContact(),
     ...overrides,
   });
