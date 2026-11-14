@@ -11,7 +11,7 @@
   import { allowed } from "#lib/user/access.svelte.js";
 
   import type { GigSummary } from "../gig.types";
-  import { rsvpMarker } from "../rsvp";
+  import { everyoneIn, rsvpMarker } from "../rsvp";
   import { displayStatus } from "../status";
 
   let { gig }: { gig: GigSummary } = $props();
@@ -21,8 +21,10 @@
   const locale = useLocale();
 
   const cancelled = $derived(gig.status === "cancelled");
+  const muted = $derived(cancelled || gig.status === "declined");
   const marker = $derived(rsvpMarker(gig, todayIso()));
   const status = $derived(displayStatus(gig, todayIso()));
+  const allIn = $derived(everyoneIn(gig.answers));
   const venue = $derived(
     gig.venue ? [gig.venue.name, gig.venue.city].filter(Boolean).join(", ") : "",
   );
@@ -38,13 +40,19 @@
   );
 </script>
 
+{#snippet answerCount()}
+  <span class={["text-xs", allIn ? "font-medium text-accent" : "text-muted"]}>
+    {allIn ? $content.allIn : $content.inCount({ yes: gig.answers.yes, total: gig.answers.total })}
+  </span>
+{/snippet}
+
 <div
   class={[
     "group relative grid grid-cols-[3rem_1.25rem_minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-3.5 transition-colors hover:bg-surface-2 sm:px-3",
     allowed("edit")
       ? "sm:grid-cols-[4.5rem_1.25rem_minmax(0,1fr)_8rem_5rem_6rem_6rem_6rem]"
       : "sm:grid-cols-[4.5rem_1.25rem_minmax(0,1fr)_8rem_5rem_6rem_6rem]",
-    cancelled && "text-muted",
+    muted && "text-muted",
   ]}
 >
   <div class="flex flex-col items-center sm:flex-row sm:items-baseline sm:gap-2">
@@ -76,6 +84,10 @@
     <span class="truncate text-sm text-muted sm:hidden">{phoneLine}</span>
     <span class="flex items-center gap-1 text-sm text-muted sm:hidden">
       <StatusChip {status} />
+      {#if gig.status === "pending"}
+        <span aria-hidden="true">·</span>
+        {@render answerCount()}
+      {/if}
       {#if gig.getIn}
         <span>· {$content.timetableKind.getin} {gig.getIn}</span>
       {:else if gig.tripKm !== null}
@@ -86,7 +98,12 @@
 
   <ChevronRight class="size-4 text-muted sm:hidden" aria-hidden="true" />
 
-  <div class="hidden sm:block"><StatusChip {status} /></div>
+  <div class="hidden flex-col gap-0.5 sm:flex">
+    <StatusChip {status} />
+    {#if gig.status === "pending"}
+      {@render answerCount()}
+    {/if}
+  </div>
   <div class="hidden text-sm tabular-nums sm:block">
     <span class="sr-only">{$content.timetableKind.getin}</span>{gig.getIn || "–"}
   </div>

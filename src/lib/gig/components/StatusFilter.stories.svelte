@@ -5,7 +5,7 @@
 
   import StatusFilter from "./StatusFilter.svelte";
 
-  const counts = { pending: 2, confirmed: 7, declined: 0, cancelled: 2 };
+  const counts = { pending: 2, confirmed: 7, declined: 3, cancelled: 2 };
 
   const de = getIntlayer("StatusFilter", "de");
   const en = getIntlayer("StatusFilter", "en");
@@ -26,10 +26,13 @@
       "href",
       "/?past=1",
     );
-    await expect(canvas.getByRole("link", { name: "Abgelehnt 0" })).toHaveAttribute(
+    await expect(canvas.getByRole("link", { name: "Abgelehnt 3" })).toHaveAttribute(
       "href",
       "/?status=declined&past=1",
     );
+    const order = canvas.getAllByRole("link").map((link) => link.textContent?.trim() ?? "");
+    await expect(order.at(-1)).toMatch(/^Abgelehnt/u);
+    await expect(order.at(-2)).toMatch(/^Abgesagt/u);
     for (const link of canvas.getAllByRole("link")) {
       await expect(link).toHaveAttribute("data-sveltekit-noscroll");
       await expect(link).toHaveAttribute("data-sveltekit-keepfocus");
@@ -43,6 +46,6 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("navigation", { name: en.status })).toBeVisible();
     await expect(canvas.getByRole("link", { name: `${en.all} 11` })).toBeVisible();
-    await expect(canvas.getByRole("link", { name: `${en.gigStatus.declined} 0` })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: `${en.gigStatus.declined} 3` })).toBeVisible();
   }}
 />

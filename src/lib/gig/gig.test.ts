@@ -16,6 +16,7 @@ import {
   gigOverview,
   headcount,
   monthGroups,
+  listedCount,
   playedCount,
   statusCounts,
 } from "./gig";
@@ -25,12 +26,14 @@ const today = "2026-10-27";
 describe("byStatus", () => {
   const pending = { date: "2026-11-02", status: "pending" as const };
   const confirmed = { date: "2026-11-05", status: "confirmed" as const };
+  const declined = { date: "2026-11-06", status: "declined" as const };
 
   test.for([
     { status: null, expected: [pending, confirmed] },
     { status: "pending" as const, expected: [pending] },
+    { status: "declined" as const, expected: [declined] },
   ])("keeps the gigs with status $status", ({ status, expected }) => {
-    const visible = byStatus([pending, confirmed], status);
+    const visible = byStatus([pending, confirmed, declined], status);
 
     expect(visible).toStrictEqual(expected);
   });
@@ -46,10 +49,10 @@ describe("gigOverview", () => {
 
   test.for([
     {
-      name: "splits at today and skips cancelled and declined gigs for the next one",
+      name: "splits at today, hides declined gigs and skips cancelled ones for the next one",
       status: null,
       expected: {
-        upcoming: [cancelled, declined, pending, confirmed],
+        upcoming: [cancelled, pending, confirmed],
         past: [played],
         next: pending,
       },
@@ -231,5 +234,13 @@ describe("playedCount", () => {
     const count = playedCount(gigs, "2026-11-01");
 
     expect(count).toBe(2);
+  });
+});
+
+describe("listedCount", () => {
+  test("counts every gig but the declined ones", () => {
+    const count = listedCount({ pending: 2, confirmed: 3, declined: 4, cancelled: 1 });
+
+    expect(count).toBe(6);
   });
 });

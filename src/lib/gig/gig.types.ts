@@ -30,6 +30,7 @@ export const gigSummarySchema = z.object({
   net: z.number().nullable(),
   tasks: gigTasksSchema.nullable(),
   myRsvp: z.enum(rsvpAnswers).nullable(),
+  answers: z.object({ yes: z.number(), total: z.number() }),
 });
 
 export type GigSummary = z.output<typeof gigSummarySchema>;

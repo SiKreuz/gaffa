@@ -3,13 +3,13 @@ import {
   countOverdueTasks,
   taskOverview,
 } from "#lib/checklist/server/checklistOverview.service.js";
-import { answerOf } from "#lib/rsvp/roster.js";
 import type { Reader } from "#lib/server/db.js";
 import type { TravelSettings } from "#lib/travel/travel.js";
+import { listMembers } from "#lib/user/server/user.service.js";
 
 import { byDateAndTitle, gigFigures } from "../gig";
 import type { GigSummary } from "../gig.types";
-import { toGigSummary } from "./gig.mapper";
+import { summaryAnswers, toGigSummary } from "./gig.mapper";
 import { withDetail } from "./gig.service";
 import { toGigDetail } from "./gigDetail.mapper";
 
@@ -25,10 +25,14 @@ export async function listGigs(
   settings: TravelSettings,
   userId: string,
 ): Promise<GigSummary[]> {
-  const gigs = await overviewRows(db);
+  const [gigs, members] = await Promise.all([overviewRows(db), listMembers(db)]);
   return gigs
     .map(({ row, gig }) =>
-      toGigSummary(row, gigFigures(gig, settings), answerOf(gig.rsvps, userId)),
+      toGigSummary(
+        row,
+        gigFigures(gig, settings),
+        summaryAnswers(gig.rsvps, userId, members.length),
+      ),
     )
     .toSorted(byDateAndTitle);
 }
@@ -39,13 +43,13 @@ export async function listGigsWithTasks(
   userId: string,
   today: string,
 ): Promise<{ gigs: GigSummary[]; due: DueTasks }> {
-  const gigs = await overviewRows(db);
+  const [gigs, members] = await Promise.all([overviewRows(db), listMembers(db)]);
   const { tasks, due } = await taskOverview(db, gigs, today);
   const summaries = gigs.map(({ row, gig }) =>
     toGigSummary(
       row,
       gigFigures(gig, settings),
-      answerOf(gig.rsvps, userId),
+      summaryAnswers(gig.rsvps, userId, members.length),
       tasks.get(gig.id) ?? null,
     ),
   );

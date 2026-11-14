@@ -28,7 +28,9 @@ export function byDateAndTitle(
 }
 
 export function byStatus<T extends ListedGig>(gigs: readonly T[], status: GigStatus | null): T[] {
-  return gigs.filter((gig) => status === null || gig.status === status);
+  return gigs.filter((gig) =>
+    status === null ? gig.status !== "declined" : gig.status === status,
+  );
 }
 
 export function gigOverview<T extends ListedGig>(
@@ -116,6 +118,10 @@ export function statusCounts(gigs: readonly { status: GigStatus }[]): Record<Gig
     declined: count("declined"),
     cancelled: count("cancelled"),
   };
+}
+
+export function listedCount(counts: Record<GigStatus, number>): number {
+  return counts.pending + counts.confirmed + counts.cancelled;
 }
 
 export function playedCount(gigs: readonly ListedGig[], today: string): number {

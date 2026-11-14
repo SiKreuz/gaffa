@@ -67,6 +67,7 @@ describe("gig overview", () => {
       net: null,
       tasks: null,
       myRsvp: null,
+      answers: { yes: 0, total: 0 },
     });
   });
 
@@ -102,5 +103,17 @@ describe("gig overview", () => {
     const [gig] = await listGigs(db, settings, me.id);
 
     expect(gig?.myRsvp).toBe("yes");
+  });
+
+  test("counts the yes answers against all members", async ({ db, insertGig, insertUser }) => {
+    const { id } = await insertGig();
+    const [first, second] = [await insertUser(), await insertUser()];
+    await insertUser();
+    await answerGig(db, { gigId: id, userId: first.id, answer: "yes" });
+    await answerGig(db, { gigId: id, userId: second.id, answer: "no" });
+
+    const [gig] = await listGigs(db, settings, first.id);
+
+    expect(gig?.answers).toStrictEqual({ yes: 1, total: 3 });
   });
 });

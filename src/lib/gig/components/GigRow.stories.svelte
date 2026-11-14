@@ -21,6 +21,8 @@
   const lastYear = faker.date.past().toISOString().slice(0, 10);
   const played = buildGigSummary({ date: lastYear, invoiceStatus: "invoiced" });
   const paid = buildGigSummary({ date: lastYear, invoiceStatus: "paid" });
+  const waiting = buildGigSummary({ status: "pending", answers: { yes: 2, total: 4 } });
+  const allIn = buildGigSummary({ status: "pending", answers: { yes: 4, total: 4 } });
 
   const de = getIntlayer("GigRow", "de");
   const en = getIntlayer("GigRow", "en");
@@ -51,6 +53,22 @@
     await expect(
       canvas.getByText(`${onTour.tour?.name} · ${onTour.venue?.city}`),
     ).toBeInTheDocument();
+  }}
+/>
+
+<Story
+  name="PendingWaiting"
+  args={{ gig: waiting }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getAllByText(de.inCount({ yes: 2, total: 4 }))).not.toHaveLength(0);
+  }}
+/>
+
+<Story
+  name="PendingAllIn"
+  args={{ gig: allIn }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getAllByText(de.allIn)).not.toHaveLength(0);
   }}
 />
 

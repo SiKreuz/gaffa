@@ -3,9 +3,9 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import StatusDot from "#lib/components/StatusDot.svelte";
-  import { gigStatuses } from "#lib/enums.js";
   import type { GigStatus } from "#lib/enums.js";
 
+  import { listedCount } from "../gig";
   import { gigListSearch } from "../listQuery";
   import type { GigListQuery } from "../listQuery";
 
@@ -13,7 +13,8 @@
 
   const content = useIntlayer("StatusFilter");
 
-  const total = $derived(Object.values(counts).reduce((sum, count) => sum + count, 0));
+  const filters: GigStatus[] = ["pending", "confirmed", "cancelled", "declined"];
+  const total = $derived(listedCount(counts));
 
   function filterQuery(status: GigStatus | null) {
     return gigListSearch({ ...query, status });
@@ -46,7 +47,7 @@
   class="-mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0"
 >
   {@render chip(null, $content.all, total)}
-  {#each gigStatuses as status (status)}
+  {#each filters as status (status)}
     {@render chip(status, $content.gigStatus[status], counts[status])}
   {/each}
 </nav>

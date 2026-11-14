@@ -1,7 +1,7 @@
 import { faker } from "@faker-js/faker";
 import { describe, expect, test } from "vitest";
 
-import { rsvpMarker, withAnswer, yesCount } from "./rsvp";
+import { everyoneIn, rsvpMarker, withAnswer, yesCount } from "./rsvp";
 
 describe("rsvpMarker", () => {
   const today = "2026-11-01";
@@ -77,5 +77,15 @@ describe("yesCount", () => {
     ];
 
     expect(yesCount(rsvps)).toBe(2);
+  });
+});
+
+describe("everyoneIn", () => {
+  test.for([
+    { yes: 4, total: 4, expected: true },
+    { yes: 3, total: 4, expected: false },
+    { yes: 0, total: 0, expected: false },
+  ])("says $yes of $total is everyone: $expected", ({ yes, total, expected }) => {
+    expect(everyoneIn({ yes, total })).toBe(expected);
   });
 });

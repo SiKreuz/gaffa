@@ -2,6 +2,7 @@
   import { resolve } from "$app/paths";
   import Button from "@gigorga/ui/Button.svelte";
   import Card from "@gigorga/ui/Card.svelte";
+  import Link from "@gigorga/ui/Link.svelte";
   import PageTitle from "@gigorga/ui/PageTitle.svelte";
   import { Plus, Route } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
@@ -30,7 +31,9 @@
 
   const { upcoming, past, next } = $derived(gigOverview(data.gigs, filter, today));
   const counts = $derived(statusCounts(data.gigs));
-  const upcomingCount = $derived(data.gigs.filter((gig) => gig.date >= today).length);
+  const upcomingCount = $derived(
+    byStatus(data.gigs, null).filter((gig) => gig.date >= today).length,
+  );
 </script>
 
 <svelte:head>
@@ -164,5 +167,15 @@
         {/if}
       </section>
     {/if}
+  {/if}
+
+  {#if filter === null && counts.declined > 0}
+    <p class="px-3 text-sm text-muted">
+      {$content.declinedHidden({ count: counts.declined })} ·
+      <Link
+        href="{resolve('/')}{gigListSearch({ ...data.query, status: 'declined' })}"
+        data-sveltekit-noscroll>{$content.showDeclined}</Link
+      >
+    </p>
   {/if}
 </div>
