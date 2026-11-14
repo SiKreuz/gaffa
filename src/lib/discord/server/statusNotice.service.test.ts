@@ -1,0 +1,110 @@
+import { faker } from "@faker-js/faker";
+import { describe, expect, vi } from "vitest";
+
+import { test } from "#lib/server/testing.js";
+
+import type { NoticeStatus } from "../notices";
+import { discordWith } from "./fakeDiscord";
+import { announceStatus } from "./statusNotice.service";
+
+const allNotices = {
+  discordNoticeConfirmed: true,
+  discordNoticeDeclined: true,
+  discordNoticeCancelled: true,
+};
+
+const noticeSetting = {
+  confirmed: "discordNoticeConfirmed",
+  declined: "discordNoticeDeclined",
+  cancelled: "discordNoticeCancelled",
+} as const;
+
+describe("announceStatus", () => {
+  test.for<NoticeStatus>(["confirmed", "declined", "cancelled"])(
+    "posts a notice for a %s gig",
+    async (status, { db, insertGig }) => {
+      const gig = await insertGig({ status });
+      const { context, posted, fetch, url } = await discordWith(db, allNotices);
+      const actorName = faker.person.firstName();
+
+      await announceStatus(db, { gigId: gig.id, status, actorName }, context);
+
+      expect(fetch).toHaveBeenCalledWith(`${url}?wait=true`, expect.anything());
+      expect(posted[0]?.content).toContain(gig.title);
+      expect(posted[0]?.embeds[0]?.url).toBe(`https://gigs.example.org/gigs/${gig.id}`);
+      expect(posted[0]?.embeds[0]?.footer.text).toContain(actorName);
+    },
+  );
+
+  test.for<NoticeStatus>(["confirmed", "declined", "cancelled"])(
+    "posts nothing when %s notices are off",
+    async (status, { db, insertGig }) => {
+      const gig = await insertGig({ status });
+      const { context, fetch } = await discordWith(db, {
+        ...allNotices,
+        [noticeSetting[status]]: false,
+      });
+
+      await announceStatus(
+        db,
+        { gigId: gig.id, status, actorName: faker.person.firstName() },
+        context,
+      );
+
+      expect(fetch).not.toHaveBeenCalled();
+    },
+  );
+
+  test("posts nothing without a webhook", async ({ db, insertGig }) => {
+    const gig = await insertGig({ status: "confirmed" });
+    const { context, fetch } = await discordWith(db, { ...allNotices, discordWebhookUrl: "" });
+
+    await announceStatus(
+      db,
+      { gigId: gig.id, status: "confirmed", actorName: faker.person.firstName() },
+      context,
+    );
+
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  test("posts nothing when the gig has moved on to another status", async ({ db, insertGig }) => {
+    const gig = await insertGig({ status: "pending" });
+    const { context, fetch } = await discordWith(db, allNotices);
+
+    await announceStatus(
+      db,
+      { gigId: gig.id, status: "confirmed", actorName: faker.person.firstName() },
+      context,
+    );
+
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  test("posts nothing for an unknown gig", async ({ db }) => {
+    const { context, fetch } = await discordWith(db, allNotices);
+
+    await announceStatus(
+      db,
+      { gigId: faker.string.uuid(), status: "declined", actorName: faker.person.firstName() },
+      context,
+    );
+
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  test("logs a failed post instead of throwing", async ({ db, insertGig }) => {
+    const gig = await insertGig({ status: "cancelled" });
+    const { context } = await discordWith(db, allNotices, 500);
+    const logged = vi.spyOn(console, "error").mockReturnValue();
+
+    const run = announceStatus(
+      db,
+      { gigId: gig.id, status: "cancelled", actorName: faker.person.firstName() },
+      context,
+    );
+
+    await expect(run).resolves.toBeUndefined();
+    expect(logged).toHaveBeenCalledWith("Discord status notice failed", gig.id);
+  });
+});

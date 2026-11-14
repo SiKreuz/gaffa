@@ -1,0 +1,45 @@
+import { getGig } from "#lib/gig/server/gig.service.js";
+import type { Db } from "#lib/server/db.js";
+import { getDiscordConfig } from "#lib/settings/server/settings.service.js";
+import { listMembers } from "#lib/user/server/user.service.js";
+
+import type { NoticeStatus } from "../notices";
+import { toStatusNotice } from "../statusNotice";
+import type { ReminderContext } from "./reminder.service";
+import { postWebhookMessage } from "./webhook";
+
+export type StatusChange = { gigId: string; status: NoticeStatus; actorName: string };
+
+async function postNotice(
+  db: Db,
+  { gigId, status, actorName }: StatusChange,
+  context: ReminderContext,
+): Promise<void> {
+  const [gig, config] = await Promise.all([getGig(db, gigId), getDiscordConfig(db)]);
+  if (gig?.basics.status !== status || config.webhookUrl === "" || !config.notices[status]) {
+    return;
+  }
+  const message = toStatusNotice(gig, {
+    status,
+    locale: config.locale,
+    gigUrl: context.gigUrl(gig.id),
+    members: await listMembers(db),
+    actorName,
+  });
+  const posted = await postWebhookMessage(config.webhookUrl, message, context.client);
+  if (!posted.ok) {
+    console.error("Discord status notice failed", gigId);
+  }
+}
+
+export async function announceStatus(
+  db: Db,
+  change: StatusChange,
+  context: ReminderContext,
+): Promise<void> {
+  try {
+    await postNotice(db, change, context);
+  } catch (error: unknown) {
+    console.error("Discord status notice failed", error);
+  }
+}

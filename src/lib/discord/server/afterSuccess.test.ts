@@ -15,13 +15,15 @@ const broken = () => Promise.reject(new Error("Discord down"));
 const stalled = () => Promise.withResolvers<undefined>().promise;
 
 describe("afterSuccess", () => {
-  test("runs the follow-up for the gig after a successful action", async () => {
-    const followUp = vi.fn<(gigId: string) => Promise<void>>(() => Promise.resolve());
+  test("runs the follow-up for the gig and its event after a successful action", async () => {
+    const followUp = vi.fn<(gigId: string, from: typeof event) => Promise<void>>(() =>
+      Promise.resolve(),
+    );
 
     const result = await afterSuccess(saved, followUp)(event);
 
     expect(result).toStrictEqual({ section: "rsvp", success: true });
-    expect(followUp).toHaveBeenCalledWith(event.params.id);
+    expect(followUp).toHaveBeenCalledWith(event.params.id, event);
   });
 
   test("skips the follow-up when the action fails", async () => {

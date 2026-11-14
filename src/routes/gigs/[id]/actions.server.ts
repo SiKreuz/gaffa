@@ -5,6 +5,7 @@ import {
   announceRequestAction,
   withRequestPing,
   withRequestRefresh,
+  withStatusNotice,
 } from "#lib/discord/server/requestActions.js";
 import { linkContactAction, unlinkContactAction } from "#lib/gig/server/gigContactActions.js";
 import { memberRsvpAction, rsvpAction } from "#lib/gig/server/rsvpAction.js";
@@ -28,8 +29,8 @@ export const gigActions = {
   unlinkContact: unlinkContactAction,
   announce: announceAction,
   announceRequest: announceRequestAction,
-  confirm: withRequestRefresh(statusAction("confirmed")),
-  decline: withRequestRefresh(statusAction("declined")),
-  cancel: withRequestRefresh(statusAction("cancelled")),
+  confirm: withRequestRefresh(withStatusNotice("confirmed", statusAction("confirmed"))),
+  decline: withRequestRefresh(withStatusNotice("declined", statusAction("declined"))),
+  cancel: withRequestRefresh(withStatusNotice("cancelled", statusAction("cancelled"))),
   reopen: withRequestRefresh(withRequestPing(reopenAction)),
 } satisfies Actions;

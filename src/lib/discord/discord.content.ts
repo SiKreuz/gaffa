@@ -30,6 +30,25 @@ export default {
       lead: insert(t({ de: "Noch offen bis {{date}}:", en: "Still open until {{date}}:" })),
       footer: t({ de: "Antwort-Erinnerung", en: "Answer reminder" }),
     },
+    statusNotice: {
+      lead: {
+        confirmed: t({ de: "Zugesagt", en: "Confirmed" }),
+        declined: t({ de: "Abgelehnt", en: "Declined" }),
+        cancelled: t({ de: "Abgesagt", en: "Cancelled" }),
+      },
+      confirmed: insert(t({ de: "{{title}} – wir spielen!", en: "{{title}} – we're playing!" })),
+      declined: insert(
+        t({ de: "{{title}} – wir spielen nicht.", en: "{{title}} – we're not playing." }),
+      ),
+      cancelled: insert(
+        t({
+          de: "{{title}} – der Gig fällt aus, {{date}} ist wieder frei.",
+          en: "{{title}} – the gig is off, {{date}} is free again.",
+        }),
+      ),
+      by: insert(t({ de: "{{status}} von {{name}}", en: "{{status}} by {{name}}" })),
+      open: t({ de: "Zum Gig in GigOrga →", en: "Open the gig in GigOrga →" }),
+    },
     gigStatus: enumsContent.content.gigStatus,
     timetableKind: enumsContent.content.timetableKind,
     accommodationType: enumsContent.content.accommodationType,

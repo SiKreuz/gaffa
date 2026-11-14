@@ -3,11 +3,13 @@ import type { RequestEvent } from "@sveltejs/kit";
 
 import { failure } from "#lib/forms.js";
 import { getDb } from "#lib/server/context.js";
-import { message, notFound } from "#lib/server/forms.js";
+import { message, notFound, signedInUser } from "#lib/server/forms.js";
 
+import type { NoticeStatus } from "../notices";
 import { afterSuccess } from "./afterSuccess";
 import { announceRequest, refreshRequestMessage, sendRequestNow } from "./request.service";
 import { reminderContext } from "./schedule";
+import { announceStatus } from "./statusNotice.service";
 
 type GigEvent = RequestEvent<{ id: string }>;
 
@@ -28,6 +30,19 @@ export function withRequestRefresh<Event extends ActionEvent, Result>(
 ) {
   return afterSuccess(action, (gigId) =>
     refreshRequestMessage(getDb(), gigId, reminderContext(new Date())),
+  );
+}
+
+export function withStatusNotice<Event extends ActionEvent & Pick<GigEvent, "locals">, Result>(
+  status: NoticeStatus,
+  action: (event: Event) => Promise<Result>,
+) {
+  return afterSuccess(action, (gigId, { locals }) =>
+    announceStatus(
+      getDb(),
+      { gigId, status, actorName: signedInUser(locals).name },
+      reminderContext(new Date()),
+    ),
   );
 }
 

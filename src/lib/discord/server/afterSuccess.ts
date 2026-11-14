@@ -2,11 +2,14 @@ import { isActionFailure } from "@sveltejs/kit";
 
 type GigEvent = { params: { id: string } };
 
-type FollowUp = (gigId: string) => Promise<void>;
+type FollowUp<Event> = (gigId: string, event: Event) => Promise<void>;
 
-async function settle(followUp: FollowUp, gigId: string): Promise<void> {
+async function settle<Event extends GigEvent>(
+  followUp: FollowUp<Event>,
+  event: Event,
+): Promise<void> {
   try {
-    await followUp(gigId);
+    await followUp(event.params.id, event);
   } catch (error: unknown) {
     console.error("Discord follow-up failed", error);
   }
@@ -14,13 +17,13 @@ async function settle(followUp: FollowUp, gigId: string): Promise<void> {
 
 export function afterSuccess<Event extends GigEvent, Result>(
   action: (event: Event) => Promise<Result>,
-  followUp: FollowUp,
+  followUp: FollowUp<Event>,
   mode: "wait" | "background" = "background",
 ) {
   return async (event: Event): Promise<Result> => {
     const result = await action(event);
     if (!isActionFailure(result)) {
-      const done = settle(followUp, event.params.id);
+      const done = settle(followUp, event);
       if (mode === "wait") {
         await done;
       }
