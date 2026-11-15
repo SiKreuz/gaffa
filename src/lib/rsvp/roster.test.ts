@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 
 import { buildMember } from "#lib/testing/fixtures.js";
 
-import { answerOf, rosterGroups, rosterLines, rsvpRoster } from "./roster";
+import { answerOf, rosterGroups, rosterLines, rsvpRoster, rsvpSummary } from "./roster";
 
 describe("rsvpRoster", () => {
   test("lists every member with their answer, null when open", () => {
@@ -92,5 +92,38 @@ describe("answerOf", () => {
     const answers = [answerOf(rsvps, me.id), answerOf(rsvps, other.id)];
 
     expect(answers).toStrictEqual(["no", null]);
+  });
+});
+
+describe("rsvpSummary", () => {
+  test("counts yes answers and lists first names of who declined and who is open", () => {
+    const yes = buildMember();
+    const no = buildMember({ name: "Lea Marx" });
+    const open = buildMember({ name: "Tom Weber" });
+    const alsoOpen = buildMember({ name: "Jan van Berg" });
+
+    const summary = rsvpSummary(
+      [yes, no, open, alsoOpen],
+      [
+        { userId: yes.id, answer: "yes" },
+        { userId: no.id, answer: "no" },
+      ],
+    );
+
+    expect(summary).toStrictEqual({ yes: 1, total: 4, declined: ["Lea"], pending: ["Tom", "Jan"] });
+  });
+
+  test("lists nobody once everyone said yes", () => {
+    const member = buildMember();
+
+    const summary = rsvpSummary([member], [{ userId: member.id, answer: "yes" }]);
+
+    expect(summary).toStrictEqual({ yes: 1, total: 1, declined: [], pending: [] });
+  });
+
+  test("ignores answers of people who are not members", () => {
+    const summary = rsvpSummary([], [{ userId: faker.string.uuid(), answer: "yes" }]);
+
+    expect(summary).toStrictEqual({ yes: 0, total: 0, declined: [], pending: [] });
   });
 });

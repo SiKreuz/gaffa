@@ -19,3 +19,7 @@ export function initials(name: string, email = ""): string {
   const last = parts.length > 1 ? letterOf(parts.at(-1)) : "";
   return `${letterOf(parts[0])}${last}`.toUpperCase();
 }
+
+export function firstName(name: string): string {
+  return name.trim().split(/\s+/u)[0] ?? "";
+}

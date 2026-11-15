@@ -10,10 +10,10 @@
 
   import RsvpBlock from "./RsvpBlock.svelte";
 
-  const me = buildMember();
-  const yes = buildMember();
-  const no = buildMember();
-  const open = buildMember();
+  const me = buildMember({ name: "Lena Vogt" });
+  const yes = buildMember({ name: "Jonas Berg" });
+  const no = buildMember({ name: "Ana Ruiz" });
+  const open = buildMember({ name: "Tom Weber" });
   const members = [me, yes, no, open];
   const rsvps = [
     { userId: yes.id, answer: "yes" as const, answeredBy: null },
@@ -45,7 +45,7 @@
       "aria-pressed",
       "false",
     );
-    await expect(canvas.getByText("1 von 4 dabei")).toBeVisible();
+    await expect(canvas.getByText(de.inCount({ yes: 1, total: 4 }))).toBeVisible();
   }}
 />
 
@@ -99,7 +99,7 @@
 <Story
   name="Without answer-by date"
   play={async ({ canvas }) => {
-    await expect(canvas.getByText("1 von 4 dabei")).toHaveTextContent(/^1 von 4 dabei$/u);
+    await expect(canvas.queryByText(de.answerBy({ date: "" }), { exact: false })).toBeNull();
   }}
 />
 
@@ -114,6 +114,39 @@
 />
 
 <Story
+  name="Collapsed summary"
+  play={async ({ canvas }) => {
+    const roster = within(canvas.getByRole("list", { name: de.answers }));
+    await expect(roster.getByText("JB")).toHaveAttribute("aria-hidden", "true");
+    await expect(roster.getByText(yes.name).closest("li")).toHaveTextContent(de.rsvpAnswer.yes);
+    await expect(
+      canvas.getByText(de.declined({ count: 1, names: "Ana" }), { exact: false }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByText(de.pending({ count: 2, names: formatter("de").list(["Lena", "Tom"]) }), {
+        exact: false,
+      }),
+    ).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Everyone answered"
+  args={{
+    rsvps: [
+      ...rsvps.filter((rsvp) => rsvp.answer === "yes"),
+      { userId: me.id, answer: "yes", answeredBy: null },
+      { userId: no.id, answer: "yes", answeredBy: null },
+      { userId: open.id, answer: "yes", answeredBy: null },
+    ],
+  }}
+  play={async ({ canvas }) => {
+    const count = de.inCount({ yes: 4, total: 4 });
+    await expect(canvas.getByText(count).closest("p")?.textContent?.trim()).toBe(count);
+  }}
+/>
+
+<Story
   name="Answering"
   play={async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: de.rsvpAnswer.yes }));
@@ -122,7 +155,7 @@
       "aria-pressed",
       "true",
     );
-    await expect(canvas.getByText("2 von 4 dabei")).toBeVisible();
+    await expect(canvas.getByText(de.inCount({ yes: 2, total: 4 }))).toBeVisible();
   }}
 />
 
@@ -190,7 +223,7 @@
       "aria-pressed",
       "true",
     );
-    await expect(canvas.getByText("2 von 4 dabei")).toBeVisible();
+    await expect(canvas.getByText(de.inCount({ yes: 2, total: 4 }))).toBeVisible();
     await expect(canvas.getByText(de.answeredBy({ name: adminName }))).toBeVisible();
   }}
 />
@@ -208,7 +241,7 @@
       "aria-pressed",
       "true",
     );
-    await expect(canvas.getByText("0 von 4 dabei")).toBeVisible();
+    await expect(canvas.getByText(de.inCount({ yes: 0, total: 4 }))).toBeVisible();
   }}
 />
 
@@ -241,7 +274,7 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: en.heading })).toBeVisible();
     await expect(canvas.getByRole("button", { name: en.rsvpAnswer.yes })).toBeVisible();
-    await expect(canvas.getByText("1 of 4 in", { exact: false })).toBeVisible();
+    await expect(canvas.getByText(en.inCount({ yes: 1, total: 4 }))).toBeVisible();
     await expect(
       canvas.getByText(en.answerBy({ date: formatter("en").date("2027-05-17") }), {
         exact: false,
@@ -249,6 +282,14 @@
     ).toBeVisible();
     const roster = within(canvas.getByRole("list", { name: en.answers }));
     await expect(roster.getByText(open.name).closest("li")).toHaveTextContent(en.open);
+    await expect(
+      canvas.getByText(en.declined({ count: 1, names: "Ana" }), { exact: false }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByText(en.pending({ count: 2, names: formatter("en").list(["Lena", "Tom"]) }), {
+        exact: false,
+      }),
+    ).toBeVisible();
   }}
 />
 

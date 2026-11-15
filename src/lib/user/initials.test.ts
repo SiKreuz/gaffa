@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { initials } from "./initials";
+import { firstName, initials } from "./initials";
 
 describe("initials", () => {
   test.for([
@@ -23,5 +23,16 @@ describe("initials", () => {
     const result = initials(" ", "kim@example.org");
 
     expect(result).toBe("K");
+  });
+});
+
+describe("firstName", () => {
+  test.for([
+    { name: "Lena Vogt", expected: "Lena" },
+    { name: "  Cher ", expected: "Cher" },
+  ])("takes $expected from $name", ({ name, expected }) => {
+    const result = firstName(name);
+
+    expect(result).toBe(expected);
   });
 });

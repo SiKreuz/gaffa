@@ -1,7 +1,6 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { page } from "$app/state";
-  import Badge from "@gigorga/ui/Badge.svelte";
   import Button from "@gigorga/ui/Button.svelte";
   import Message from "@gigorga/ui/Message.svelte";
   import SegmentedControl from "@gigorga/ui/SegmentedControl.svelte";
@@ -12,14 +11,15 @@
 
   import type { RsvpAnswer } from "#lib/enums.js";
   import { useFormat } from "#lib/i18n/context.js";
-  import { answerOf, rsvpRoster } from "#lib/rsvp/roster.js";
+  import { answerOf, rsvpRoster, rsvpSummary } from "#lib/rsvp/roster.js";
   import { memberAnswers } from "#lib/rsvp/rsvp.schema.js";
   import type { MemberAnswer } from "#lib/rsvp/rsvp.schema.js";
   import { allowed } from "#lib/user/access.svelte.js";
+  import { initials } from "#lib/user/initials.js";
   import type { Member } from "#lib/user/user.types.js";
 
   import type { GigRsvp } from "../gig.types";
-  import { withAnswer, yesCount } from "../rsvp";
+  import { withAnswer } from "../rsvp";
   import AnswerByForm from "./AnswerByForm.svelte";
 
   let {
@@ -50,6 +50,13 @@
   let returnFocus = false;
   const mine = $derived(answerOf(answers, userId));
   const roster = $derived(rsvpRoster(members, answers));
+  const summary = $derived(rsvpSummary(members, answers));
+  const avatarTone = {
+    yes: "border-transparent bg-success-soft text-success",
+    no: "border-transparent bg-danger-soft text-danger",
+    open: "border-dashed border-muted bg-surface-2 text-muted",
+  } as const;
+  const markTone = { yes: "bg-success", no: "bg-danger" } as const;
   const choices: { answer: RsvpAnswer; icon: typeof Check }[] = [
     { answer: "yes", icon: Check },
     { answer: "no", icon: X },
@@ -93,25 +100,26 @@
   <div class="flex flex-wrap items-center justify-between gap-3">
     <div class="flex flex-col">
       <h2 id="rsvp" class="font-semibold">{$content.heading}</h2>
-      <p class="text-sm text-muted">
-        {$content.inCount({ yes: yesCount(answers), total: members.length })}
-        {#if answerBy}
-          · {$content.answerBy({ date: format.date(answerBy) })}
-        {/if}
-        {#if request && allowed("edit") && !editingAnswerBy}
-          <Button
-            {@attach focusChangeOnReturn}
-            variant="subtle"
-            size="xs"
-            class="ml-1"
-            aria-label={answerBy ? $content.changeAnswerBy : undefined}
-            onclick={() => (editingAnswerBy = true)}
-          >
-            <Pencil />
-            {answerBy ? $content.change : $content.setAnswerBy}
-          </Button>
-        {/if}
-      </p>
+      {#if answerBy || (request && allowed("edit") && !editingAnswerBy)}
+        <p class="text-sm text-muted">
+          {#if answerBy}
+            {$content.answerBy({ date: format.date(answerBy) })}
+          {/if}
+          {#if request && allowed("edit") && !editingAnswerBy}
+            <Button
+              {@attach focusChangeOnReturn}
+              variant="subtle"
+              size="xs"
+              class={answerBy ? "ml-1" : undefined}
+              aria-label={answerBy ? $content.changeAnswerBy : undefined}
+              onclick={() => (editingAnswerBy = true)}
+            >
+              <Pencil />
+              {answerBy ? $content.change : $content.setAnswerBy}
+            </Button>
+          {/if}
+        </p>
+      {/if}
     </div>
     {#if editing}
       <Button size="md" onclick={finishEditing}>{$content.done}</Button>
@@ -205,41 +213,69 @@
         </li>
       {/each}
     </ul>
-  {:else}
-    <ul aria-label={$content.answers} class="flex flex-wrap gap-2">
-      {#each roster as member (member.id)}
-        <li>
-          <Badge
-            tone={member.answer === "yes"
-              ? "success"
-              : member.answer === "no"
-                ? "danger"
-                : "neutral"}
+  {/if}
+  <div class="flex items-center gap-3">
+    {#if !editing && roster.length > 0}
+      <ul aria-label={$content.answers} class="flex shrink-0">
+        {#each roster as member, index (member.id)}
+          <li
+            class={[
+              "relative flex size-9 items-center justify-center rounded-full border-2 text-[11px] font-semibold tracking-tight ring-2 ring-surface",
+              index > 0 && "-ml-1",
+              avatarTone[member.answer ?? "open"],
+            ]}
           >
-            <span class="font-medium">{member.name}</span>
-            <span>· {label(member.answer)}</span>
-            {#if member.answeredBy}
-              <span class="text-xs">
-                · {$content.answeredBy({ name: member.answeredBy })}
+            <span aria-hidden="true">{initials(member.name)}</span>
+            {#if member.answer}
+              {@const Mark = member.answer === "yes" ? Check : X}
+              <span
+                aria-hidden="true"
+                class={[
+                  "absolute -right-0.5 -bottom-0.5 flex size-3.5 items-center justify-center rounded-full text-surface ring-2 ring-surface [&_svg]:size-2",
+                  markTone[member.answer],
+                ]}
+              >
+                <Mark strokeWidth={3.5} />
               </span>
             {/if}
-          </Badge>
-        </li>
-      {/each}
-    </ul>
-    {#if allowed("answerForOthers")}
-      <Button
-        {@attach focusOnReturn}
-        variant="subtle"
-        size="sm"
-        class="self-end"
-        onclick={() => (editing = true)}
-      >
-        <Pencil />
-        {$content.editAnswers}
-      </Button>
+            <span class="sr-only">
+              <span>{member.name}</span> · {label(member.answer)}
+              {#if member.answeredBy}
+                · {$content.answeredBy({ name: member.answeredBy })}
+              {/if}
+            </span>
+          </li>
+        {/each}
+      </ul>
     {/if}
-  {/if}
+    <p class="min-w-0 flex-1 text-sm text-pretty text-muted">
+      <span>{$content.inCount({ yes: summary.yes, total: summary.total })}</span>
+      {#if summary.declined.length > 0}
+        · {$content.declined({
+          count: summary.declined.length,
+          names: format.list(summary.declined),
+        })}
+      {/if}
+      {#if summary.pending.length > 0}
+        · {$content.pending({
+          count: summary.pending.length,
+          names: format.list(summary.pending),
+        })}
+      {/if}
+      {#if !editing && allowed("answerForOthers")}
+        <Button
+          {@attach focusOnReturn}
+          variant="subtle"
+          size="xs"
+          class="ml-1"
+          onclick={() => (editing = true)}
+        >
+          <Pencil />
+          {$content.editAnswers}
+        </Button>
+      {/if}
+    </p>
+  </div>
   {#if error}
     <Message tone="danger">{error}</Message>
   {/if}
