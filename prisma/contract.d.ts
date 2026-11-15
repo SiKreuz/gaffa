@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-sqlite/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'c569dec0862f49853aee4b10350d07fd7127f319b02aa446c3620b71a1cbc435'>;
+  StorageHashBase<'eb4a5535e3dc2700c381791001b469f37666a52ccff90fd5ab73b755feda7abd'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -196,6 +196,12 @@ type FieldTypeOverrides = {
           readonly input: 'unclear' | 'venue' | 'band' | 'support';
         };
       };
+      readonly BandDocument: {
+        readonly kind: {
+          readonly output: 'contract' | 'rider' | 'stagePlot' | 'invoice' | 'other';
+          readonly input: 'contract' | 'rider' | 'stagePlot' | 'invoice' | 'other';
+        };
+      };
       readonly Car: {
         readonly fuel: {
           readonly output: 'petrol' | 'diesel';
@@ -359,6 +365,12 @@ type ColumnTypeOverrides = {
       readonly provider: {
         readonly output: 'unclear' | 'venue' | 'band' | 'support';
         readonly input: 'unclear' | 'venue' | 'band' | 'support';
+      };
+    };
+    readonly band_documents: {
+      readonly kind: {
+        readonly output: 'contract' | 'rider' | 'stagePlot' | 'invoice' | 'other';
+        readonly input: 'contract' | 'rider' | 'stagePlot' | 'invoice' | 'other';
       };
     };
     readonly cars: {
@@ -530,6 +542,22 @@ export namespace Models {
     provider: FieldOutputTypes['__unbound__']['BacklineItem']['provider'];
     gig: Gig;
     readonly [RelationKeys]?: 'gig';
+  };
+  export type BandDocument = {
+    fileId: FieldOutputTypes['__unbound__']['BandDocument']['fileId'];
+    id: FieldOutputTypes['__unbound__']['BandDocument']['id'];
+    kind: FieldOutputTypes['__unbound__']['BandDocument']['kind'];
+    mimeType: FieldOutputTypes['__unbound__']['BandDocument']['mimeType'];
+    name: FieldOutputTypes['__unbound__']['BandDocument']['name'];
+    onEveryGig: FieldOutputTypes['__unbound__']['BandDocument']['onEveryGig'];
+    position: FieldOutputTypes['__unbound__']['BandDocument']['position'];
+    size: FieldOutputTypes['__unbound__']['BandDocument']['size'];
+    title: FieldOutputTypes['__unbound__']['BandDocument']['title'];
+    updatedAt: FieldOutputTypes['__unbound__']['BandDocument']['updatedAt'];
+    updatedById: FieldOutputTypes['__unbound__']['BandDocument']['updatedById'];
+    version: FieldOutputTypes['__unbound__']['BandDocument']['version'];
+    updatedBy: User | null;
+    readonly [RelationKeys]?: 'updatedBy';
   };
   export type Car = {
     consumption: FieldOutputTypes['__unbound__']['Car']['consumption'];
@@ -843,6 +871,7 @@ export namespace Models {
     role: FieldOutputTypes['__unbound__']['User']['role'];
     subject: FieldOutputTypes['__unbound__']['User']['subject'];
     attachments: Attachment[];
+    bandDocuments: BandDocument[];
     checklistItemsDone: ChecklistItem[];
     closedGigs: Gig[];
     rehearsalRsvps: RehearsalRsvp[];
@@ -851,6 +880,7 @@ export namespace Models {
     sessions: Session[];
     readonly [RelationKeys]?:
       | 'attachments'
+      | 'bandDocuments'
       | 'checklistItemsDone'
       | 'closedGigs'
       | 'rehearsalRsvps'
@@ -881,6 +911,7 @@ export namespace Models {
 export declare const models: {
   Attachment: Models.Attachment;
   BacklineItem: Models.BacklineItem;
+  BandDocument: Models.BandDocument;
   Car: Models.Car;
   ChecklistItem: Models.ChecklistItem;
   ChecklistTemplateItem: Models.ChecklistTemplateItem;
@@ -1110,6 +1141,115 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'gigs';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly band_documents: {
+              columns: {
+                readonly file_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly kind: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly mime_type: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly on_every_gig: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '1'>;
+                  };
+                  readonly many: false;
+                };
+                readonly position: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly size: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly title: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updated_at: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly updated_by_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly version: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '1'>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'band_documents_updated_by_id_idx_436647f7';
+                  readonly prefix: 'band_documents_updated_by_id_idx';
+                  readonly columns: readonly ['updated_by_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'band_documents';
+                    readonly columns: readonly ['updated_by_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'users';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -3383,6 +3523,10 @@ type ContractBase = Omit<
       readonly namespace: '__unbound__' & NamespaceId;
       readonly model: 'BacklineItem';
     };
+    readonly band_documents: {
+      readonly namespace: '__unbound__' & NamespaceId;
+      readonly model: 'BandDocument';
+    };
     readonly cars: { readonly namespace: '__unbound__' & NamespaceId; readonly model: 'Car' };
     readonly checklist_items: {
       readonly namespace: '__unbound__' & NamespaceId;
@@ -3606,6 +3750,90 @@ type ContractBase = Omit<
                 readonly note: { readonly column: 'note' };
                 readonly position: { readonly column: 'position' };
                 readonly provider: { readonly column: 'provider' };
+              };
+            };
+          };
+          readonly BandDocument: {
+            readonly fields: {
+              readonly fileId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly kind: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly mimeType: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly onEveryGig: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+              readonly position: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+              readonly size: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+              readonly title: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
+              readonly updatedById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly version: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+            };
+            readonly relations: {
+              readonly updatedBy: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'User';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['updatedById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'band_documents';
+              readonly namespaceId: '__unbound__';
+              readonly fields: {
+                readonly fileId: { readonly column: 'file_id' };
+                readonly id: { readonly column: 'id' };
+                readonly kind: { readonly column: 'kind' };
+                readonly mimeType: { readonly column: 'mime_type' };
+                readonly name: { readonly column: 'name' };
+                readonly onEveryGig: { readonly column: 'on_every_gig' };
+                readonly position: { readonly column: 'position' };
+                readonly size: { readonly column: 'size' };
+                readonly title: { readonly column: 'title' };
+                readonly updatedAt: { readonly column: 'updated_at' };
+                readonly updatedById: { readonly column: 'updated_by_id' };
+                readonly version: { readonly column: 'version' };
               };
             };
           };
@@ -5318,6 +5546,17 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['uploadedById'];
+                };
+              };
+              readonly bandDocuments: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'BandDocument';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['updatedById'];
                 };
               };
               readonly checklistItemsDone: {

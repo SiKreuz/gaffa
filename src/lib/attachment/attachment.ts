@@ -39,18 +39,27 @@ function fileExtension(name: string): string {
   return dot === -1 ? "" : name.slice(dot + 1).toLowerCase();
 }
 
-function allowedTypes(name: string): readonly string[] | undefined {
-  return Object.hasOwn(mimeTypes, fileExtension(name)) ? mimeTypes[fileExtension(name)] : undefined;
+const zipTypes = ["application/zip", "application/x-zip-compressed"] as const;
+
+function allowedTypes(name: string, allowZip: boolean): readonly string[] | undefined {
+  const extension = fileExtension(name);
+  if (extension === "zip") {
+    return allowZip ? zipTypes : undefined;
+  }
+  return Object.hasOwn(mimeTypes, extension) ? mimeTypes[extension] : undefined;
 }
 
 export function mimeTypeOf(name: string): string {
-  return allowedTypes(name)?.[0] ?? "application/octet-stream";
+  return allowedTypes(name, true)?.[0] ?? "application/octet-stream";
 }
 
 export type FileCandidate = Pick<File, "name" | "type" | "size">;
 
-export function fileProblem({ name, type, size }: FileCandidate): ValidationMessage | undefined {
-  const types = allowedTypes(name);
+export function fileProblem(
+  { name, type, size }: FileCandidate,
+  { allowZip = false } = {},
+): ValidationMessage | undefined {
+  const types = allowedTypes(name, allowZip);
   if (types === undefined || !(unknownTypes.has(type) || types.includes(type))) {
     return "fileTypeNotAllowed";
   }

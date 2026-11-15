@@ -1,0 +1,106 @@
+[
+  {
+    "id": "table.band_documents",
+    "label": "Create table band_documents",
+    "summary": "Creates table band_documents with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "band_documents"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"band_documents\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "band_documents"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"band_documents\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"band_documents\"",
+        "sql": "CREATE TABLE \"band_documents\" (\n  \"file_id\" TEXT NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"kind\" TEXT NOT NULL,\n  \"mime_type\" TEXT NOT NULL,\n  \"name\" TEXT NOT NULL,\n  \"on_every_gig\" INTEGER NOT NULL DEFAULT 1,\n  \"position\" INTEGER NOT NULL,\n  \"size\" INTEGER NOT NULL,\n  \"title\" TEXT NOT NULL,\n  \"updated_at\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"updated_by_id\" TEXT,\n  \"version\" INTEGER NOT NULL DEFAULT 1,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"updated_by_id\") REFERENCES \"users\" (\"id\") ON DELETE SET NULL\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"band_documents\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "band_documents"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"band_documents\""
+        }
+      },
+      {
+        "description": "verify table \"band_documents\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('band_documents')) = 12 AND (SELECT COUNT(*) FROM pragma_table_info('band_documents') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('file_id', 'text', 1, 0), ('id', 'text', 1, 1), ('kind', 'text', 1, 0), ('mime_type', 'text', 1, 0), ('name', 'text', 1, 0), ('on_every_gig', 'integer', 1, 0), ('position', 'integer', 1, 0), ('size', 'integer', 1, 0), ('title', 'text', 1, 0), ('updated_at', 'text', 1, 0), ('updated_by_id', 'text', 0, 0), ('version', 'integer', 1, 0))) = 12"
+      }
+    ]
+  },
+  {
+    "id": "index.band_documents.band_documents_updated_by_id_idx_436647f7",
+    "label": "Create index band_documents_updated_by_id_idx_436647f7 on band_documents",
+    "summary": "Creates index band_documents_updated_by_id_idx_436647f7 on band_documents",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "band_documents_updated_by_id_idx_436647f7",
+        "table": "band_documents"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"band_documents_updated_by_id_idx_436647f7\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "band_documents_updated_by_id_idx_436647f7"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"band_documents_updated_by_id_idx_436647f7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"band_documents_updated_by_id_idx_436647f7\"",
+        "sql": "CREATE INDEX \"band_documents_updated_by_id_idx_436647f7\" ON \"band_documents\" (\"updated_by_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"band_documents_updated_by_id_idx_436647f7\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "band_documents_updated_by_id_idx_436647f7"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"band_documents_updated_by_id_idx_436647f7\""
+        }
+      },
+      {
+        "description": "verify index \"band_documents_updated_by_id_idx_436647f7\" on \"band_documents\" covers (updated_by_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('band_documents') WHERE name = 'band_documents_updated_by_id_idx_436647f7' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('band_documents_updated_by_id_idx_436647f7')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('band_documents_updated_by_id_idx_436647f7') WHERE (seqno, name) IN (VALUES (0, 'updated_by_id'))) = 1"
+      }
+    ]
+  }
+]

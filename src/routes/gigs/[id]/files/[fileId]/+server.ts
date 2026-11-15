@@ -14,5 +14,5 @@ export const GET: RequestHandler = async ({ params, url }) => {
   if (!found) {
     notFound("file");
   }
-  return fileResponse(found, url.searchParams.has("download"));
+  return fileResponse(found.file, found.attachment, url.searchParams.has("download"));
 };

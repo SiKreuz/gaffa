@@ -60,6 +60,14 @@ describe("fileProblem", () => {
     expect(fileProblem({ name, type, size: 1 })).toBe("fileTypeNotAllowed");
   });
 
+  test.for([
+    ["Pressekit.zip", "application/zip"],
+    ["Pressekit.ZIP", "application/x-zip-compressed"],
+    ["Pressekit.zip", ""],
+  ] as const)("accepts %s sent as %o where zip files are allowed", ([name, type]) => {
+    expect(fileProblem({ name, type, size: 1 }, { allowZip: true })).toBeUndefined();
+  });
+
   test("accepts a file of exactly 25 MB", () => {
     expect(fileProblem({ name: "Rider.pdf", type: "", size: maxFileSize })).toBeUndefined();
   });
@@ -89,6 +97,7 @@ describe("mimeTypeOf", () => {
     ["Foto.JPEG", "image/jpeg"],
     ["Plan.heic", "image/heic"],
     ["Notizen.txt", "text/plain"],
+    ["Pressekit.zip", "application/zip"],
   ] as const)("serves %s as %s", ([name, type]) => {
     expect(mimeTypeOf(name)).toBe(type);
   });

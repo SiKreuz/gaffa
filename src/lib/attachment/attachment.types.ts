@@ -12,3 +12,16 @@ export const attachmentSchema = z.object({
   createdAt: z.date(),
 });
 export type Attachment = z.output<typeof attachmentSchema>;
+
+export const bandDocumentSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  kind: z.enum(attachmentKinds),
+  name: z.string(),
+  mimeType: z.string(),
+  size: z.number().int(),
+  version: z.number().int(),
+  onEveryGig: z.boolean(),
+  updatedAt: z.date(),
+});
+export type BandDocument = z.output<typeof bandDocumentSchema>;

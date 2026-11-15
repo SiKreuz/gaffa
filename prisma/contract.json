@@ -12,6 +12,10 @@
       "model": "BacklineItem",
       "namespace": "__unbound__"
     },
+    "band_documents": {
+      "model": "BandDocument",
+      "namespace": "__unbound__"
+    },
     "cars": {
       "model": "Car",
       "namespace": "__unbound__"
@@ -705,6 +709,160 @@
               },
               "namespaceId": "__unbound__",
               "table": "backline_items"
+            }
+          },
+          "BandDocument": {
+            "fields": {
+              "fileId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "kind": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "AttachmentKind",
+                  "namespaceId": "__unbound__",
+                  "plane": "domain"
+                }
+              },
+              "mimeType": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "onEveryGig": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "position": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "size": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "title": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedById": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "version": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "updatedBy": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "updatedById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "__unbound__"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "fileId": {
+                  "column": "file_id"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "kind": {
+                  "column": "kind"
+                },
+                "mimeType": {
+                  "column": "mime_type"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "onEveryGig": {
+                  "column": "on_every_gig"
+                },
+                "position": {
+                  "column": "position"
+                },
+                "size": {
+                  "column": "size"
+                },
+                "title": {
+                  "column": "title"
+                },
+                "updatedAt": {
+                  "column": "updated_at"
+                },
+                "updatedById": {
+                  "column": "updated_by_id"
+                },
+                "version": {
+                  "column": "version"
+                }
+              },
+              "namespaceId": "__unbound__",
+              "table": "band_documents"
             }
           },
           "Car": {
@@ -3611,6 +3769,21 @@
                   "namespace": "__unbound__"
                 }
               },
+              "bandDocuments": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "updatedById"
+                  ]
+                },
+                "to": {
+                  "model": "BandDocument",
+                  "namespace": "__unbound__"
+                }
+              },
               "checklistItemsDone": {
                 "cardinality": "1:N",
                 "on": {
@@ -4154,6 +4327,126 @@
                   ],
                   "name": "backline_items_gig_id_idx_f99649af",
                   "prefix": "backline_items_gig_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "band_documents": {
+              "columns": {
+                "file_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "kind": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "AttachmentKind",
+                    "namespaceId": "__unbound__",
+                    "plane": "storage"
+                  }
+                },
+                "mime_type": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "on_every_gig": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "default": {
+                    "kind": "literal",
+                    "value": "1"
+                  },
+                  "nullable": false
+                },
+                "position": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": false
+                },
+                "size": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": false
+                },
+                "title": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "updated_at": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "updated_by_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "version": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "default": {
+                    "kind": "literal",
+                    "value": "1"
+                  },
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "band_documents_updated_by_id_idx_436647f7"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "updated_by_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "band_documents"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "users"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "updated_by_id"
+                  ],
+                  "name": "band_documents_updated_by_id_idx_436647f7",
+                  "prefix": "band_documents_updated_by_id_idx",
                   "unique": false
                 }
               ],
@@ -6761,7 +7054,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "c569dec0862f49853aee4b10350d07fd7127f319b02aa446c3620b71a1cbc435"
+    "storageHash": "eb4a5535e3dc2700c381791001b469f37666a52ccff90fd5ab73b755feda7abd"
   },
   "capabilities": {
     "sql": {

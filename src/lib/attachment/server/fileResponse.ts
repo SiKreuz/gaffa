@@ -1,5 +1,6 @@
+import type { BunFile } from "bun";
+
 import { opensInline } from "../attachment";
-import type { StoredFile } from "./attachment.service";
 
 function asciiName(name: string): string {
   return name.replaceAll(/[^\u0020-\u007E]|["\\]/gu, "_");
@@ -17,13 +18,15 @@ export function contentDisposition(name: string, download: boolean): string {
   return `${type}; filename="${asciiName(name)}"; filename*=UTF-8''${encodedName(name)}`;
 }
 
-export function fileResponse({ attachment, file }: StoredFile, download: boolean): Response {
-  const inline = !download && opensInline(attachment.mimeType);
+export type ServedFile = { name: string; mimeType: string };
+
+export function fileResponse(file: BunFile, served: ServedFile, download: boolean): Response {
+  const inline = !download && opensInline(served.mimeType);
   return new Response(file, {
     headers: {
-      "Content-Type": attachment.mimeType,
+      "Content-Type": served.mimeType,
       "Content-Length": String(file.size),
-      "Content-Disposition": contentDisposition(attachment.name, !inline),
+      "Content-Disposition": contentDisposition(served.name, !inline),
       "X-Content-Type-Options": "nosniff",
       "Cache-Control": "private, no-cache",
     },

@@ -5,20 +5,10 @@ import { test } from "#lib/server/testing.js";
 
 import { contentDisposition, fileResponse } from "./fileResponse";
 
-function stored(root: string, name: string, mimeType: string) {
+async function stored(root: string) {
   const path = `${root}/${faker.string.uuid()}`;
-  return Bun.write(path, faker.lorem.paragraph()).then(() => ({
-    file: Bun.file(path),
-    attachment: {
-      id: faker.string.uuid(),
-      name,
-      kind: "other" as const,
-      mimeType,
-      size: 1,
-      uploadedBy: null,
-      createdAt: faker.date.recent(),
-    },
-  }));
+  await Bun.write(path, faker.lorem.paragraph());
+  return Bun.file(path);
 }
 
 describe("fileResponse", () => {
@@ -31,7 +21,7 @@ describe("fileResponse", () => {
   ] as const)(
     "serves %s (%s, download %s) as %s",
     async ([name, type, download, disposition], { root }) => {
-      const response = fileResponse(await stored(root, name, type), download);
+      const response = fileResponse(await stored(root), { name, mimeType: type }, download);
 
       expect(response.headers.get("Content-Disposition")).toMatch(
         new RegExp(`^${disposition};`, "u"),
@@ -41,17 +31,25 @@ describe("fileResponse", () => {
   );
 
   test("never lets the browser sniff the type", async ({ root }) => {
-    const response = fileResponse(await stored(root, "Rider.pdf", "application/pdf"), false);
+    const response = fileResponse(
+      await stored(root),
+      { name: "Rider.pdf", mimeType: "application/pdf" },
+      false,
+    );
 
     expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
   });
 
   test("streams the stored file", async ({ root }) => {
-    const found = await stored(root, "Rider.pdf", "application/pdf");
+    const file = await stored(root);
 
-    const body = await fileResponse(found, true).text();
+    const body = await fileResponse(
+      file,
+      { name: "Rider.pdf", mimeType: "application/pdf" },
+      true,
+    ).text();
 
-    expect(body).toBe(await found.file.text());
+    expect(body).toBe(await file.text());
   });
 });
 

@@ -80,7 +80,7 @@ There are no `package.json` scripts; tasks live in `vite.config.ts` under `run.t
 ## Domain rules
 
 - Money is stored as euros (`Float`). Number inputs accept a decimal comma or point in both languages.
-- Uploaded files live under `DATA_DIR/attachments/`, written and removed only through `src/lib/attachment/server/attachmentStore.ts`; path segments are ids, never user input. One file per request, at most 25 MB (ADR-0012).
+- Uploaded files live under `DATA_DIR/attachments/` and `DATA_DIR/band-documents/`, written and removed only through `src/lib/attachment/server/attachmentStore.ts`; path segments are ids, never user input. One file per request, at most 25 MB (ADR-0012).
 - List sections (timetable, setlist, support acts, backline, presale links) post as one JSON hidden field and are replaced wholesale by the service.
 - Travel cost: per selected car with its own consumption and fuel type (diesel or petrol); people and both fuel prices fall back to the settings when a gig leaves them empty.
 - A weekly rehearsal series is a stored rule whose rows are filled 84 days ahead; a deleted date stays as a soft-deleted tombstone, and a row edited on its own is `detached` (ADR-0011).

@@ -429,6 +429,7 @@ model User {
   rehearsalRsvps RehearsalRsvp[]
   closedGigs  Gig[]     @relation("GigClosedBy")
   attachments Attachment[]
+  bandDocuments BandDocument[]
 
   @@map("users")
 }
@@ -553,4 +554,23 @@ model Attachment {
   @@index([venueId])
   @@index([uploadedById])
   @@map("attachments")
+}
+
+model BandDocument {
+  id          String         @id
+  title       String
+  kind        AttachmentKind
+  fileId      String         @map("file_id")
+  name        String
+  mimeType    String         @map("mime_type")
+  size        Int
+  version     Int            @default(1)
+  onEveryGig  Int            @default(1) @map("on_every_gig")
+  position    Int
+  updatedById String?        @map("updated_by_id")
+  updatedBy   User?          @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+  updatedAt   DateTime       @default(now()) @map("updated_at")
+
+  @@index([updatedById])
+  @@map("band_documents")
 }
