@@ -15,7 +15,7 @@
     "intlayer": "9.7.1",
     "openid-client": "6.8.9",
     "prisma": "8.0.0-rc.33",
-    "svelte-intlayer": "9.7.1",
+    "svelte-intlayer": "9.7.3",
     "zod": "4.6.7"
   },
   "devDependencies": {
