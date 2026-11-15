@@ -10,6 +10,7 @@ import {
   dueSummary,
   gigTasks,
   openTasks,
+  overdueCount,
   taskBuckets,
   tasksByGig,
   tasksLabel,
@@ -224,5 +225,21 @@ describe("openTasks", () => {
       ["c", "b", "d"],
       ["a", "e"],
     ]);
+  });
+});
+
+describe("overdueCount", () => {
+  test("counts the open items whose due date has passed", () => {
+    const list = items(
+      { dueOffsetDays: -30 },
+      { dueOffsetDays: -25 },
+      { dueOffsetDays: -30, done: true },
+      { dueOffsetDays: 1 },
+      { dueOffsetDays: null },
+    );
+
+    const count = overdueCount({ date: "2026-11-21", items: list }, today);
+
+    expect(count).toBe(2);
   });
 });

@@ -1,7 +1,9 @@
 <script module lang="ts">
+  import { faker } from "@faker-js/faker";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect, fn } from "storybook/test";
+  import type { ComponentProps } from "svelte";
 
   import { formatter } from "#lib/format.js";
   import { buildGigBasics, buildMember, buildVenue } from "#lib/testing/fixtures.js";
@@ -42,7 +44,22 @@
       onedit: fn(),
     },
   });
+  const tasksLabel = faker.lorem.words(2);
 </script>
+
+{#snippet withTasks(args: ComponentProps<typeof GigHeader>)}
+  <GigHeader {...args}>
+    {#snippet tasks()}<button type="button">{tasksLabel}</button>{/snippet}
+  </GigHeader>
+{/snippet}
+
+<Story
+  name="WithTasks"
+  template={withTasks}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: tasksLabel })).toBeVisible();
+  }}
+/>
 
 <Story
   name="Default"

@@ -16,6 +16,7 @@ import {
   applies,
   checkDone,
   checklistFacts,
+  checkSectionFromHash,
   checkTarget,
   derivedHint,
   kindOf,
@@ -278,5 +279,18 @@ describe("checkTarget", () => {
     { check: "gema", expected: null },
   ] as const)("links $check to the section $expected", ({ check, expected }) => {
     expect(checkTarget(check)).toBe(expected);
+  });
+});
+
+describe("checkSectionFromHash", () => {
+  test.for([
+    { hash: "#accommodation", expected: "accommodation" },
+    { hash: "#travel", expected: "travel" },
+    { hash: "#checklist", expected: null },
+    { hash: "", expected: null },
+  ])("reads $hash as $expected", ({ hash, expected }) => {
+    const section = checkSectionFromHash(hash);
+
+    expect(section).toBe(expected);
   });
 });

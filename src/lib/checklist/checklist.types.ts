@@ -30,11 +30,13 @@ const checkSections = [
   "travel",
 ] as const;
 
-export type CheckSection = (typeof checkSections)[number];
+export const checkSectionSchema = z.enum(checkSections);
+
+export type CheckSection = z.output<typeof checkSectionSchema>;
 
 const checkLinkSchema = z.object({
   hint: z.enum(derivedHints),
-  section: z.enum(checkSections),
+  section: checkSectionSchema,
 });
 
 export type CheckLink = z.output<typeof checkLinkSchema>;

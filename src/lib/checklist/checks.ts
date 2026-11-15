@@ -3,7 +3,7 @@ import type { ChecklistCheck, ContactRole, DealType } from "#lib/enums.js";
 import { hasAccommodation } from "#lib/gig/daysheet.js";
 import type { GigDetail } from "#lib/gig/gig.types.js";
 
-import { linkedChecks } from "./checklist.types";
+import { checkSectionSchema, linkedChecks } from "./checklist.types";
 import type {
   CheckLink,
   ChecklistItem,
@@ -183,4 +183,9 @@ export function rowDetails(item: ResolvedChecklistItem, facts: ChecklistFacts): 
     return { ...noDetails, effect: item.check };
   }
   return { ...noDetails, link: item.done ? null : derivedLink(item.check, facts) };
+}
+
+export function checkSectionFromHash(hash: string): CheckSection | null {
+  const result = checkSectionSchema.safeParse(hash.slice(1));
+  return result.success ? result.data : null;
 }

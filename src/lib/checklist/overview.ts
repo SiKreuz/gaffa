@@ -28,6 +28,13 @@ function urgencies(gig: Pick<ChecklistGigOverview, "date" | "items">, today: str
     .map((item) => urgency(dueDate(gig.date, item.dueOffsetDays), today));
 }
 
+export function overdueCount(
+  gig: Pick<ChecklistGigOverview, "date" | "items">,
+  today: string,
+): number {
+  return urgencies(gig, today).filter((level) => level === "overdue").length;
+}
+
 function worstLevel(levels: readonly (Urgency | null)[]): GigTasks["level"] {
   if (levels.includes("overdue")) {
     return "overdue";

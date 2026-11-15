@@ -7,6 +7,7 @@
   import { useLocale } from "#lib/i18n/context.js";
 
   import { dueLabel, urgency } from "../checklist";
+  import type { CheckSection } from "../checklist.types";
   import type { ResolvedChecklistItem, RowDetails } from "../checks";
 
   let {
@@ -17,6 +18,7 @@
     action = "?/toggleChecklistItem",
     linkBase = "",
     ontoggle,
+    onlink,
   }: {
     item: ResolvedChecklistItem;
     dueDate: string | null;
@@ -25,6 +27,7 @@
     action?: string;
     linkBase?: string;
     ontoggle?: (done: boolean) => void;
+    onlink?: (section: CheckSection) => void;
   } = $props();
 
   const content = useIntlayer("ChecklistRow");
@@ -89,8 +92,10 @@
       <span class="text-xs text-muted">{$content.effect[details.effect]}</span>
     {/if}
     {#if details.link}
+      {@const { section } = details.link}
       <Link
-        href="{linkBase}#{details.link.section}"
+        href="{linkBase}#{section}"
+        onclick={() => onlink?.(section)}
         variant="accent"
         class="inline-flex items-center gap-1 text-xs"
       >

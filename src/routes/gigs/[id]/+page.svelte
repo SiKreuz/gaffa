@@ -2,7 +2,7 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import FilesSection from "#lib/attachment/components/FilesSection.svelte";
-  import ChecklistSection from "#lib/checklist/components/ChecklistSection.svelte";
+  import ChecklistSheet from "#lib/checklist/components/ChecklistSheet.svelte";
   import DealSection from "#lib/deal/components/DealSection.svelte";
   import { timeNow, todayIso } from "#lib/format.js";
   import AddSectionChips from "#lib/gig/components/AddSectionChips.svelte";
@@ -44,6 +44,8 @@
   });
 
   type SectionId = keyof typeof editing;
+
+  const openSection = (section: SectionId) => (editing[section] = true);
 
   const optional = $derived([
     { id: "contacts" as const, empty: !hasContacts(gig) },
@@ -108,7 +110,21 @@
       statusError={errorsFor("status")._}
       rsvpError={errorsFor("rsvp")._}
       answerByError={errorsFor("answerBy").answerBy}
-    />
+    >
+      {#snippet tasks()}
+        {#if data.checklist}
+          <ChecklistSheet
+            items={data.checklist}
+            {gig}
+            songCount={data.setlist.length}
+            {today}
+            errors={errorsFor("checklist")}
+            bind:editing={editingChecklist}
+            onsection={openSection}
+          />
+        {/if}
+      {/snippet}
+    </GigHeader>
 
     {#if upNext}
       <div class="sm:hidden">
@@ -128,17 +144,6 @@
       {perPerson}
       roundTrip={gig.tourLeg === null}
     />
-
-    {#if data.checklist}
-      <ChecklistSection
-        items={data.checklist}
-        {gig}
-        songCount={data.setlist.length}
-        {today}
-        errors={errorsFor("checklist")}
-        bind:editing={editingChecklist}
-      />
-    {/if}
 
     {#if editingBasics}
       <BasicsForm

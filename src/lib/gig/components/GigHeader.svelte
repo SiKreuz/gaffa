@@ -5,20 +5,20 @@
   import Message from "@gigorga/ui/Message.svelte";
   import PageTitle from "@gigorga/ui/PageTitle.svelte";
   import { Route } from "@lucide/svelte";
+  import type { Snippet } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import DiscordRequestStatus from "#lib/discord/components/DiscordRequestStatus.svelte";
   import DiscordStatus from "#lib/discord/components/DiscordStatus.svelte";
   import { reminderStatus } from "#lib/discord/reminder.js";
   import type { InvoiceStatus } from "#lib/enums.js";
-  import { useLocale } from "#lib/i18n/context.js";
-  import { intlLocale } from "#lib/i18n/locale.js";
   import type { TourLeg } from "#lib/tour/tour.types.js";
   import type { Member } from "#lib/user/user.types.js";
   import type { Venue } from "#lib/venue/venue.types.js";
 
   import type { GigBasics, GigClosure, GigRsvp } from "../gig.types";
   import GigActions from "./GigActions.svelte";
+  import GigDateTile from "./GigDateTile.svelte";
   import GigDecision from "./GigDecision.svelte";
   import GigMetaLine from "./GigMetaLine.svelte";
 
@@ -45,6 +45,7 @@
     statusError,
     rsvpError,
     answerByError,
+    tasks,
   }: {
     id: string;
     basics: GigBasics;
@@ -68,6 +69,7 @@
     statusError?: string;
     rsvpError?: string;
     answerByError?: string;
+    tasks?: Snippet;
   } = $props();
 
   const reminder = $derived(
@@ -77,19 +79,6 @@
   );
 
   const content = useIntlayer("GigHeader");
-  const locale = useLocale();
-
-  const dateTile = $derived.by(() => {
-    const parts = new Intl.DateTimeFormat(intlLocale(locale.current), {
-      weekday: "short",
-      day: "2-digit",
-      month: "short",
-      timeZone: "UTC",
-    }).formatToParts(new Date(`${basics.date}T00:00:00Z`));
-    const part = (type: Intl.DateTimeFormatPartTypes) =>
-      parts.find((entry) => entry.type === type)?.value.replaceAll(".", "") ?? "";
-    return [part("weekday"), part("day"), part("month")];
-  });
 </script>
 
 <div class="flex flex-col gap-4">
@@ -99,14 +88,7 @@
     current={basics.title}
   />
   <div class="flex flex-wrap items-start gap-4">
-    <div
-      class="hidden w-20 shrink-0 flex-col items-center rounded-2xl bg-accent-soft py-2 text-accent sm:flex"
-      aria-hidden="true"
-    >
-      <span class="text-xs font-semibold uppercase">{dateTile[0]}</span>
-      <span class="text-3xl leading-none font-bold">{dateTile[1]}</span>
-      <span class="text-xs font-semibold uppercase">{dateTile[2]}</span>
-    </div>
+    <GigDateTile date={basics.date} />
     <div class="flex min-w-0 flex-1 flex-col gap-1">
       <GigMetaLine {basics} {invoiceStatus} {today} />
       <PageTitle>{basics.title}</PageTitle>
@@ -123,6 +105,7 @@
             <Route class="size-3.5" aria-hidden="true" />{tourLeg.tour.name}
           </Link>
         {/if}
+        {@render tasks?.()}
       </div>
       {#if reminder}
         <DiscordStatus status={reminder} error={discordError} />
