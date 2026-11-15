@@ -11,6 +11,6 @@ export default {
       de: plural({ one: "{{count}} Datei", other: "{{count}} Dateien" }),
       en: plural({ one: "{{count}} file", other: "{{count}} files" }),
     }),
-    empty: t({ de: "Noch keine Dateien für diesen Gig.", en: "No files for this gig yet." }),
+    empty: t({ de: "Noch keine Dateien.", en: "No files yet." }),
   },
 } satisfies Dictionary;

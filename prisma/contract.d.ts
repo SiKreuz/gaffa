@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-sqlite/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'cba08d95d343687330c4d07a3f12ecce22bbcfd16df0b25d3eb5455dc15d229c'>;
+  StorageHashBase<'c569dec0862f49853aee4b10350d07fd7127f319b02aa446c3620b71a1cbc435'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -515,9 +515,11 @@ export namespace Models {
     name: FieldOutputTypes['__unbound__']['Attachment']['name'];
     size: FieldOutputTypes['__unbound__']['Attachment']['size'];
     uploadedById: FieldOutputTypes['__unbound__']['Attachment']['uploadedById'];
-    gig: Gig;
+    venueId: FieldOutputTypes['__unbound__']['Attachment']['venueId'];
+    gig: Gig | null;
     uploadedBy: User | null;
-    readonly [RelationKeys]?: 'gig' | 'uploadedBy';
+    venue: Venue | null;
+    readonly [RelationKeys]?: 'gig' | 'uploadedBy' | 'venue';
   };
   export type BacklineItem = {
     gigId: FieldOutputTypes['__unbound__']['BacklineItem']['gigId'];
@@ -869,9 +871,10 @@ export namespace Models {
     notes: FieldOutputTypes['__unbound__']['Venue']['notes'];
     stage: FieldOutputTypes['__unbound__']['Venue']['stage'];
     website: FieldOutputTypes['__unbound__']['Venue']['website'];
+    attachments: Attachment[];
     contacts: Contact[];
     gigs: Gig[];
-    readonly [RelationKeys]?: 'contacts' | 'gigs';
+    readonly [RelationKeys]?: 'attachments' | 'contacts' | 'gigs';
   };
 }
 
@@ -933,7 +936,7 @@ type ContractBase = Omit<
                 readonly gig_id: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
-                  readonly nullable: false;
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly id: {
@@ -972,6 +975,12 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly venue_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
@@ -988,6 +997,12 @@ type ContractBase = Omit<
                   readonly columns: readonly ['uploaded_by_id'];
                   readonly unique: false;
                 },
+                {
+                  readonly name: 'attachments_venue_id_idx_7506cf3f';
+                  readonly prefix: 'attachments_venue_id_idx';
+                  readonly columns: readonly ['venue_id'];
+                  readonly unique: false;
+                },
               ];
               foreignKeys: readonly [
                 {
@@ -999,6 +1014,18 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'gigs';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'attachments';
+                    readonly columns: readonly ['venue_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'venues';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -3442,7 +3469,7 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
               };
               readonly gigId: {
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
               readonly id: {
@@ -3469,6 +3496,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly venueId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
             };
             readonly relations: {
               readonly gig: {
@@ -3477,7 +3508,7 @@ type ContractBase = Omit<
                   readonly model: 'Gig';
                 };
                 readonly cardinality: 'N:1';
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly on: {
                   readonly localFields: readonly ['gigId'];
                   readonly targetFields: readonly ['id'];
@@ -3495,6 +3526,18 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly venue: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'Venue';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['venueId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'attachments';
@@ -3508,6 +3551,7 @@ type ContractBase = Omit<
                 readonly name: { readonly column: 'name' };
                 readonly size: { readonly column: 'size' };
                 readonly uploadedById: { readonly column: 'uploaded_by_id' };
+                readonly venueId: { readonly column: 'venue_id' };
               };
             };
           };
@@ -5412,6 +5456,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly attachments: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'Attachment';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['venueId'];
+                };
+              };
               readonly contacts: {
                 readonly to: {
                   readonly namespace: '__unbound__' & NamespaceId;

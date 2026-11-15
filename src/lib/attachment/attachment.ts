@@ -101,3 +101,5 @@ const inlineTypes = new Set([
 export function opensInline(mimeType: string): boolean {
   return inlineTypes.has(mimeType);
 }
+
+export type FileOwner = { gigId: string } | { venueId: string };

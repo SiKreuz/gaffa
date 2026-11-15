@@ -1,0 +1,129 @@
+[
+  {
+    "id": "recreateTable.attachments",
+    "label": "Recreate table attachments",
+    "summary": "Recreates table attachments to apply schema changes: database/attachments/column:gig_id; database/attachments/foreign-key:venue_id->.venues(id); database/attachments/column:venue_id",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "attachments"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"attachments\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "attachments"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"attachments\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_attachments\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_attachments"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_attachments\""
+        }
+      },
+      {
+        "description": "ensure table \"attachments\" has exactly the columns the rebuild copies or leaves out (created_at, gig_id, id, kind, mime_type, name, size, uploaded_by_id)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('attachments')) = 8 AND (SELECT COUNT(*) FROM pragma_table_info('attachments') WHERE name IN ('created_at', 'gig_id', 'id', 'kind', 'mime_type', 'name', 'size', 'uploaded_by_id')) = 8"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_attachments\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_attachments\" (\n  \"created_at\" TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL,\n  \"gig_id\" TEXT,\n  \"id\" TEXT NOT NULL,\n  \"kind\" TEXT NOT NULL,\n  \"mime_type\" TEXT NOT NULL,\n  \"name\" TEXT NOT NULL,\n  \"size\" INTEGER NOT NULL,\n  \"uploaded_by_id\" TEXT,\n  \"venue_id\" TEXT,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"gig_id\") REFERENCES \"gigs\" (\"id\") ON DELETE CASCADE,\n  FOREIGN KEY (\"venue_id\") REFERENCES \"venues\" (\"id\") ON DELETE CASCADE,\n  FOREIGN KEY (\"uploaded_by_id\") REFERENCES \"users\" (\"id\") ON DELETE SET NULL\n)"
+      },
+      {
+        "description": "copy data from \"attachments\" to \"_prisma_new_attachments\"",
+        "sql": "INSERT INTO \"_prisma_new_attachments\" (\"created_at\", \"gig_id\", \"id\", \"kind\", \"mime_type\", \"name\", \"size\", \"uploaded_by_id\") SELECT \"created_at\", \"gig_id\", \"id\", \"kind\", \"mime_type\", \"name\", \"size\", \"uploaded_by_id\" FROM \"attachments\""
+      },
+      {
+        "description": "drop old table \"attachments\"",
+        "sql": "DROP TABLE \"attachments\""
+      },
+      {
+        "description": "rename \"_prisma_new_attachments\" to \"attachments\"",
+        "sql": "ALTER TABLE \"_prisma_new_attachments\" RENAME TO \"attachments\""
+      },
+      {
+        "description": "recreate index \"attachments_gig_id_idx_f99649af\" on \"attachments\"",
+        "sql": "CREATE INDEX \"attachments_gig_id_idx_f99649af\" ON \"attachments\" (\"gig_id\")"
+      },
+      {
+        "description": "recreate index \"attachments_uploaded_by_id_idx_3b353c4a\" on \"attachments\"",
+        "sql": "CREATE INDEX \"attachments_uploaded_by_id_idx_3b353c4a\" ON \"attachments\" (\"uploaded_by_id\")"
+      },
+      {
+        "description": "recreate index \"attachments_venue_id_idx_7506cf3f\" on \"attachments\"",
+        "sql": "CREATE INDEX \"attachments_venue_id_idx_7506cf3f\" ON \"attachments\" (\"venue_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"attachments\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "attachments"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"attachments\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_attachments\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_attachments"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_attachments\""
+        }
+      },
+      {
+        "description": "verify \"attachments\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'attachments') = 'CREATE TABLE \"attachments\" (\n  \"created_at\" TEXT DEFAULT (strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')) NOT NULL,\n  \"gig_id\" TEXT,\n  \"id\" TEXT NOT NULL,\n  \"kind\" TEXT NOT NULL,\n  \"mime_type\" TEXT NOT NULL,\n  \"name\" TEXT NOT NULL,\n  \"size\" INTEGER NOT NULL,\n  \"uploaded_by_id\" TEXT,\n  \"venue_id\" TEXT,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"gig_id\") REFERENCES \"gigs\" (\"id\") ON DELETE CASCADE,\n  FOREIGN KEY (\"venue_id\") REFERENCES \"venues\" (\"id\") ON DELETE CASCADE,\n  FOREIGN KEY (\"uploaded_by_id\") REFERENCES \"users\" (\"id\") ON DELETE SET NULL\n)'"
+      },
+      {
+        "description": "verify \"gig_id\" nullability on \"attachments\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('attachments') WHERE name = 'gig_id' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify \"venue_id\" nullability on \"attachments\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('attachments') WHERE name = 'venue_id' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify foreign key (gig_id) → gigs(id) on \"attachments\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_foreign_key_list('attachments') f WHERE f.\"table\" = 'gigs' AND f.on_delete = 'CASCADE' AND f.on_update = 'NO ACTION' GROUP BY f.id HAVING COUNT(*) = 1 AND SUM(CASE WHEN (f.\"from\", f.\"to\") IN (('gig_id', 'id')) THEN 1 ELSE 0 END) = 1)"
+      },
+      {
+        "description": "verify foreign key (venue_id) → venues(id) on \"attachments\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_foreign_key_list('attachments') f WHERE f.\"table\" = 'venues' AND f.on_delete = 'CASCADE' AND f.on_update = 'NO ACTION' GROUP BY f.id HAVING COUNT(*) = 1 AND SUM(CASE WHEN (f.\"from\", f.\"to\") IN (('venue_id', 'id')) THEN 1 ELSE 0 END) = 1)"
+      },
+      {
+        "description": "verify foreign key (uploaded_by_id) → users(id) on \"attachments\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_foreign_key_list('attachments') f WHERE f.\"table\" = 'users' AND f.on_delete = 'SET NULL' AND f.on_update = 'NO ACTION' GROUP BY f.id HAVING COUNT(*) = 1 AND SUM(CASE WHEN (f.\"from\", f.\"to\") IN (('uploaded_by_id', 'id')) THEN 1 ELSE 0 END) = 1)"
+      },
+      {
+        "description": "verify \"attachments\" has exactly 3 foreign keys",
+        "sql": "SELECT (SELECT COUNT(DISTINCT id) FROM pragma_foreign_key_list('attachments')) = 3"
+      }
+    ]
+  }
+]

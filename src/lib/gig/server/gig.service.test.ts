@@ -185,11 +185,11 @@ describe("gig service", () => {
     expect(gig?.basics.answerBy).toBeNull();
   });
 
-  test("keeps the gig when its venue is deleted", async ({ db, insertGig, insertVenue }) => {
+  test("keeps the gig when its venue is deleted", async ({ db, insertGig, insertVenue, root }) => {
     const venue = await insertVenue();
     const { id } = await insertGig({ venueId: venue.id });
 
-    await deleteVenue(db, venue.id);
+    await deleteVenue(db, root, venue.id);
     const gig = await getGig(db, id);
 
     expect(gig?.basics.venueId).toBeNull();

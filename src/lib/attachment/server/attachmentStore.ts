@@ -1,12 +1,22 @@
 import { mkdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 
+import type { FileOwner } from "../attachment";
+
 const safeSegment = /^[\w-]+$/u;
 
 export type Folder = readonly string[];
 
 export function gigFolder(gigId: string): Folder {
   return ["attachments", gigId];
+}
+
+export function venueFolder(venueId: string): Folder {
+  return ["attachments", "venues", venueId];
+}
+
+export function ownerFolder(owner: FileOwner): Folder {
+  return "gigId" in owner ? gigFolder(owner.gigId) : venueFolder(owner.venueId);
 }
 
 function pathOf(dataDir: string, segments: Folder): string {

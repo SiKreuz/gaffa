@@ -1,4 +1,4 @@
-import { listGigAttachments } from "#lib/attachment/server/attachment.service.js";
+import { listAttachments } from "#lib/attachment/server/attachment.service.js";
 import { getChecklist } from "#lib/checklist/server/gigChecklist.service.js";
 import { listContacts } from "#lib/contact/server/contact.service.js";
 import { answerReminderFor } from "#lib/discord/answerReminder.js";
@@ -64,7 +64,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
     getSetlist(db, gig.id),
     listMembers(db),
     getDiscordAnswerReminderDays(db),
-    listGigAttachments(db, gig.id),
+    listAttachments(db, { gigId: gig.id }),
   ]);
   return {
     gig,

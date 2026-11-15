@@ -34,7 +34,7 @@
   const { Story } = defineMeta({
     title: "Attachment/FilesSection",
     component: FilesSection,
-    args: { gigId, files },
+    args: { owner: { gigId }, files },
   });
 </script>
 
@@ -80,6 +80,17 @@
     await expect(
       canvas.queryByRole("button", { name: row.remove({ name: contract.name }) }),
     ).toBeNull();
+  }}
+/>
+
+<Story
+  name="Venue"
+  args={{ owner: { venueId: gigId } }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("link", { name: contract.name })).toHaveAttribute(
+      "href",
+      `/venues/${gigId}/files/${contract.id}`,
+    );
   }}
 />
 

@@ -220,6 +220,7 @@ model Venue {
   createdAt DateTime @default(now()) @map("created_at")
   gigs      Gig[]
   contacts  Contact[]
+  attachments Attachment[]
 
   @@map("venues")
 }
@@ -536,8 +537,10 @@ model RehearsalRsvp {
 
 model Attachment {
   id           String         @id
-  gigId        String         @map("gig_id")
-  gig          Gig            @relation(fields: [gigId], references: [id], onDelete: Cascade)
+  gigId        String?        @map("gig_id")
+  gig          Gig?           @relation(fields: [gigId], references: [id], onDelete: Cascade)
+  venueId      String?        @map("venue_id")
+  venue        Venue?         @relation(fields: [venueId], references: [id], onDelete: Cascade)
   name         String
   kind         AttachmentKind
   mimeType     String         @map("mime_type")
@@ -547,6 +550,7 @@ model Attachment {
   createdAt    DateTime       @default(now()) @map("created_at")
 
   @@index([gigId])
+  @@index([venueId])
   @@index([uploadedById])
   @@map("attachments")
 }

@@ -93,10 +93,10 @@ describe("contacts", () => {
     expect(id).toBeUndefined();
   });
 
-  test("deletes the contacts together with their venue", async ({ db, insertContact }) => {
+  test("deletes the contacts together with their venue", async ({ db, insertContact, root }) => {
     const { id, venueId } = await insertContact();
 
-    await deleteVenue(db, venueId);
+    await deleteVenue(db, root, venueId);
     const contact = await getContact(db, id);
 
     expect(contact).toBeUndefined();

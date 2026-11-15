@@ -227,7 +227,7 @@
         />
       {/if}
       {#if shown("files")}
-        <FilesSection gigId={gig.id} files={data.files} />
+        <FilesSection owner={{ gigId: gig.id }} files={data.files} />
       {/if}
     </div>
 

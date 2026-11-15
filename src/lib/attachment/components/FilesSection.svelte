@@ -6,11 +6,18 @@
   import { Paperclip } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import type { FileOwner } from "../attachment";
   import type { Attachment } from "../attachment.types";
   import FileRow from "./FileRow.svelte";
   import FileUpload from "./FileUpload.svelte";
 
-  let { gigId, files }: { gigId: string; files: Attachment[] } = $props();
+  let { owner, files }: { owner: FileOwner; files: Attachment[] } = $props();
+
+  function fileHref(fileId: string): string {
+    return "gigId" in owner
+      ? resolve("/gigs/[id]/files/[fileId]", { id: owner.gigId, fileId })
+      : resolve("/venues/[id]/files/[fileId]", { id: owner.venueId, fileId });
+  }
 
   const content = useIntlayer("FilesSection");
 </script>
@@ -27,10 +34,7 @@
     {:else}
       <ul class="flex flex-col">
         {#each files as file (file.id)}
-          <FileRow
-            {file}
-            href={resolve("/gigs/[id]/files/[fileId]", { id: gigId, fileId: file.id })}
-          />
+          <FileRow {file} href={fileHref(file.id)} />
         {/each}
       </ul>
     {/if}

@@ -6,6 +6,7 @@
   import { ArrowLeft } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import FilesSection from "#lib/attachment/components/FilesSection.svelte";
   import ConfirmButton from "#lib/components/ConfirmButton.svelte";
   import SectionForm from "#lib/components/SectionForm.svelte";
   import StatusChip from "#lib/components/StatusChip.svelte";
@@ -57,6 +58,7 @@
     values={form?.section === "contacts" ? form.values : undefined}
     errors={sectionErrors(form, "contacts")}
   />
+  <FilesSection owner={{ venueId: data.venue.id }} files={data.files} />
   {#if data.venue.gigs.length > 0}
     <section>
       <h2 class="mb-2 px-1 text-sm font-semibold text-muted">{$content.gigsHere}</h2>

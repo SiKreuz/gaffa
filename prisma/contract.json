@@ -467,7 +467,7 @@
                 }
               },
               "gigId": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "sqlite/text@1",
                   "kind": "scalar"
@@ -520,12 +520,19 @@
                   "codecId": "sqlite/text@1",
                   "kind": "scalar"
                 }
+              },
+              "venueId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
               "gig": {
                 "cardinality": "N:1",
-                "nullable": false,
+                "nullable": true,
                 "on": {
                   "localFields": [
                     "gigId"
@@ -552,6 +559,22 @@
                 },
                 "to": {
                   "model": "User",
+                  "namespace": "__unbound__"
+                }
+              },
+              "venue": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "venueId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Venue",
                   "namespace": "__unbound__"
                 }
               }
@@ -581,6 +604,9 @@
                 },
                 "uploadedById": {
                   "column": "uploaded_by_id"
+                },
+                "venueId": {
+                  "column": "venue_id"
                 }
               },
               "namespaceId": "__unbound__",
@@ -3801,6 +3827,21 @@
               }
             },
             "relations": {
+              "attachments": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "venueId"
+                  ]
+                },
+                "to": {
+                  "model": "Attachment",
+                  "namespace": "__unbound__"
+                }
+              },
               "contacts": {
                 "cardinality": "1:N",
                 "on": {
@@ -3898,7 +3939,7 @@
                 "gig_id": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
-                  "nullable": false
+                  "nullable": true
                 },
                 "id": {
                   "codecId": "sqlite/text@1",
@@ -3935,6 +3976,11 @@
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": true
+                },
+                "venue_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
                 }
               },
               "foreignKeys": [
@@ -3956,6 +4002,26 @@
                     ],
                     "namespaceId": "__unbound__",
                     "tableName": "gigs"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "attachments_venue_id_idx_7506cf3f"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "venue_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "attachments"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "venues"
                   }
                 },
                 {
@@ -3994,6 +4060,14 @@
                   ],
                   "name": "attachments_uploaded_by_id_idx_3b353c4a",
                   "prefix": "attachments_uploaded_by_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "venue_id"
+                  ],
+                  "name": "attachments_venue_id_idx_7506cf3f",
+                  "prefix": "attachments_venue_id_idx",
                   "unique": false
                 }
               ],
@@ -6687,7 +6761,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "cba08d95d343687330c4d07a3f12ecce22bbcfd16df0b25d3eb5455dc15d229c"
+    "storageHash": "c569dec0862f49853aee4b10350d07fd7127f319b02aa446c3620b71a1cbc435"
   },
   "capabilities": {
     "sql": {

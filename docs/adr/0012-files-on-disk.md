@@ -21,11 +21,11 @@ Gigs get attachments (contracts, riders, stage plots, invoices; #17), later venu
 
 ## Decision
 
-Files live on disk under `DATA_DIR/attachments/<gigId>/<attachmentId>`, and a row in SQLite holds name, kind, MIME type, size and uploader. Only `attachmentStore.ts` touches the disk, and every path segment is an id, never user input. A file is written before its row inside `transaction()` and removed when the insert fails; a delete removes the row, then the file.
+Files live on disk under `DATA_DIR/attachments/<gigId>/<attachmentId>` (a venue's under `attachments/venues/<venueId>/`), and a row in SQLite holds its owner (exactly one gig or venue), name, kind, MIME type, size and uploader. Only `attachmentStore.ts` touches the disk, and every path segment is an id, never user input. A file is written before its row inside `transaction()` and removed when the insert fails; a delete removes the row, then the file.
 
 The client posts one file per request to a form action, so the server body limit stays at 26 MB (`serverOptions.maxRequestBodySize`, overridable with `BODY_SIZE_LIMIT`) and SvelteKit never buffers more than one file.
 
-Downloads are GET-only `+server.ts` routes behind the session (`/gigs/[id]/files/[fileId]`). They serve the stored MIME type from an allow-list, `inline` only for PDF and raster images, with `X-Content-Type-Options: nosniff`.
+Downloads are GET-only `+server.ts` routes behind the session (`/gigs/[id]/files/[fileId]`, `/venues/[id]/files/[fileId]`). They serve the stored MIME type from an allow-list, `inline` only for PDF and raster images, with `X-Content-Type-Options: nosniff`.
 
 ## Consequences
 

@@ -6,10 +6,10 @@ import { transaction } from "#lib/server/db.js";
 import { test } from "#lib/server/testing.js";
 
 import {
-  createGigAttachment,
+  createAttachment,
   deleteAttachment,
-  listGigAttachments,
-  openGigAttachment,
+  listAttachments,
+  openAttachment,
 } from "./attachment.service";
 import { filePath, gigFolder } from "./attachmentStore";
 
@@ -31,12 +31,17 @@ describe("attachment service", () => {
     const user = await insertUser({ name: "Lena Vogt" });
     const file = pdf();
 
-    const created = await createGigAttachment(db, root, gigId, {
-      file,
-      kind: "rider",
-      uploadedById: user.id,
-    });
-    const [attachment] = await listGigAttachments(db, gigId);
+    const created = await createAttachment(
+      db,
+      root,
+      { gigId },
+      {
+        file,
+        kind: "rider",
+        uploadedById: user.id,
+      },
+    );
+    const [attachment] = await listAttachments(db, { gigId });
 
     expect(created).toBe(true);
     expect(attachment).toMatchObject({
@@ -55,9 +60,9 @@ describe("attachment service", () => {
     const [first, second] = [pdf("first.pdf"), pdf("second.pdf")];
 
     for (const file of [first, second]) {
-      await createGigAttachment(db, root, gigId, { file, kind: "other", uploadedById: null });
+      await createAttachment(db, root, { gigId }, { file, kind: "other", uploadedById: null });
     }
-    const names = (await listGigAttachments(db, gigId)).map(({ name }) => name);
+    const names = (await listAttachments(db, { gigId })).map(({ name }) => name);
 
     expect(names).toStrictEqual(["second.pdf", "first.pdf"]);
   });
@@ -65,11 +70,16 @@ describe("attachment service", () => {
   test("returns false and stores nothing for an unknown gig", async ({ db, root }) => {
     const gigId = faker.string.uuid();
 
-    const created = await createGigAttachment(db, root, gigId, {
-      file: pdf(),
-      kind: "other",
-      uploadedById: null,
-    });
+    const created = await createAttachment(
+      db,
+      root,
+      { gigId },
+      {
+        file: pdf(),
+        kind: "other",
+        uploadedById: null,
+      },
+    );
 
     expect(created).toBe(false);
     expect(await Bun.file(`${root}/attachments/${gigId}`).exists()).toBe(false);
@@ -78,11 +88,16 @@ describe("attachment service", () => {
   test("removes the file again when the row can't be written", async ({ db, root, insertGig }) => {
     const { id: gigId } = await insertGig();
 
-    const upload = createGigAttachment(db, root, gigId, {
-      file: pdf(),
-      kind: "other",
-      uploadedById: faker.string.uuid(),
-    });
+    const upload = createAttachment(
+      db,
+      root,
+      { gigId },
+      {
+        file: pdf(),
+        kind: "other",
+        uploadedById: faker.string.uuid(),
+      },
+    );
 
     await expect(upload).rejects.toThrow("FOREIGN KEY");
     expect(await Array.fromAsync(new Bun.Glob("**").scan(`${root}/attachments`))).toStrictEqual([]);
@@ -94,33 +109,33 @@ describe("attachment service", () => {
     insertGig,
   }) => {
     const { id: gigId } = await insertGig();
-    await createGigAttachment(db, root, gigId, { file: pdf(), kind: "other", uploadedById: null });
-    const [attachment] = await listGigAttachments(db, gigId);
+    await createAttachment(db, root, { gigId }, { file: pdf(), kind: "other", uploadedById: null });
+    const [attachment] = await listAttachments(db, { gigId });
     assert(attachment);
 
-    await deleteAttachment(db, root, { gigId, id: attachment.id });
-    await deleteAttachment(db, root, { gigId, id: attachment.id });
+    await deleteAttachment(db, root, { owner: { gigId }, id: attachment.id });
+    await deleteAttachment(db, root, { owner: { gigId }, id: attachment.id });
 
-    expect(await listGigAttachments(db, gigId)).toStrictEqual([]);
+    expect(await listAttachments(db, { gigId })).toStrictEqual([]);
     expect(await stored(root, gigId, attachment.id).exists()).toBe(false);
   });
 
   test("keeps a file when it's deleted through another gig", async ({ db, root, insertGig }) => {
     const [{ id: gigId }, other] = [await insertGig(), await insertGig()];
-    await createGigAttachment(db, root, gigId, { file: pdf(), kind: "other", uploadedById: null });
-    const [attachment] = await listGigAttachments(db, gigId);
+    await createAttachment(db, root, { gigId }, { file: pdf(), kind: "other", uploadedById: null });
+    const [attachment] = await listAttachments(db, { gigId });
     assert(attachment);
 
-    await deleteAttachment(db, root, { gigId: other.id, id: attachment.id });
+    await deleteAttachment(db, root, { owner: { gigId: other.id }, id: attachment.id });
 
-    expect(await listGigAttachments(db, gigId)).toHaveLength(1);
+    expect(await listAttachments(db, { gigId })).toHaveLength(1);
     expect(await stored(root, gigId, attachment.id).exists()).toBe(true);
   });
 
   test("removes the gig's files when the gig is deleted", async ({ db, root, insertGig }) => {
     const { id: gigId } = await insertGig();
-    await createGigAttachment(db, root, gigId, { file: pdf(), kind: "other", uploadedById: null });
-    const [attachment] = await listGigAttachments(db, gigId);
+    await createAttachment(db, root, { gigId }, { file: pdf(), kind: "other", uploadedById: null });
+    const [attachment] = await listAttachments(db, { gigId });
     assert(attachment);
 
     await deleteGig(db, root, gigId);
@@ -138,14 +153,19 @@ describe("attachment service", () => {
   }) => {
     const { id: gigId } = await insertGig();
     const user = await insertUser();
-    await createGigAttachment(db, root, gigId, {
-      file: pdf(),
-      kind: "other",
-      uploadedById: user.id,
-    });
+    await createAttachment(
+      db,
+      root,
+      { gigId },
+      {
+        file: pdf(),
+        kind: "other",
+        uploadedById: user.id,
+      },
+    );
 
     await transaction(db, (tx) => tx.orm.User.where({ id: user.id }).delete());
-    const [attachment] = await listGigAttachments(db, gigId);
+    const [attachment] = await listAttachments(db, { gigId });
 
     expect(attachment?.uploadedBy).toBeNull();
   });
@@ -155,11 +175,11 @@ describe("opening an attachment", () => {
   test("finds the file of the gig", async ({ db, root, insertGig }) => {
     const { id: gigId } = await insertGig();
     const file = pdf();
-    await createGigAttachment(db, root, gigId, { file, kind: "rider", uploadedById: null });
-    const [attachment] = await listGigAttachments(db, gigId);
+    await createAttachment(db, root, { gigId }, { file, kind: "rider", uploadedById: null });
+    const [attachment] = await listAttachments(db, { gigId });
     assert(attachment);
 
-    const found = await openGigAttachment(db, root, { gigId, id: attachment.id });
+    const found = await openAttachment(db, root, { owner: { gigId }, id: attachment.id });
 
     expect(found?.attachment).toStrictEqual(attachment);
     expect(await found?.file.text()).toBe(await file.text());
@@ -167,23 +187,23 @@ describe("opening an attachment", () => {
 
   test("finds nothing through another gig", async ({ db, root, insertGig }) => {
     const [{ id: gigId }, other] = [await insertGig(), await insertGig()];
-    await createGigAttachment(db, root, gigId, { file: pdf(), kind: "other", uploadedById: null });
-    const [attachment] = await listGigAttachments(db, gigId);
+    await createAttachment(db, root, { gigId }, { file: pdf(), kind: "other", uploadedById: null });
+    const [attachment] = await listAttachments(db, { gigId });
     assert(attachment);
 
-    const found = await openGigAttachment(db, root, { gigId: other.id, id: attachment.id });
+    const found = await openAttachment(db, root, { owner: { gigId: other.id }, id: attachment.id });
 
     expect(found).toBeUndefined();
   });
 
   test("finds nothing when the file is gone from disk", async ({ db, root, insertGig }) => {
     const { id: gigId } = await insertGig();
-    await createGigAttachment(db, root, gigId, { file: pdf(), kind: "other", uploadedById: null });
-    const [attachment] = await listGigAttachments(db, gigId);
+    await createAttachment(db, root, { gigId }, { file: pdf(), kind: "other", uploadedById: null });
+    const [attachment] = await listAttachments(db, { gigId });
     assert(attachment);
     await stored(root, gigId, attachment.id).delete();
 
-    const found = await openGigAttachment(db, root, { gigId, id: attachment.id });
+    const found = await openAttachment(db, root, { owner: { gigId }, id: attachment.id });
 
     expect(found).toBeUndefined();
   });

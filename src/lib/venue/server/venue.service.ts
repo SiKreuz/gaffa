@@ -1,3 +1,4 @@
+import { removeFolder, venueFolder } from "#lib/attachment/server/attachmentStore.js";
 import { toContactSummary } from "#lib/contact/server/contact.mapper.js";
 import { newId, transaction } from "#lib/server/db.js";
 import type { Db, Models, Reader, Scalars, Tx } from "#lib/server/db.js";
@@ -60,8 +61,11 @@ export async function setVenueLocation(db: Db, id: string, lat: number, lon: num
   await transaction(db, (tx) => tx.orm.Venue.where({ id }).update({ lat, lon }));
 }
 
-export async function deleteVenue(db: Db, id: string): Promise<void> {
-  await transaction(db, (tx) => tx.orm.Venue.where({ id }).delete());
+export async function deleteVenue(db: Db, dataDir: string, id: string): Promise<void> {
+  const deleted = await transaction(db, (tx) => tx.orm.Venue.where({ id }).delete());
+  if (deleted) {
+    await removeFolder(dataDir, venueFolder(deleted.id));
+  }
 }
 
 export async function listVenues(db: Reader): Promise<VenueSummary[]> {

@@ -118,6 +118,8 @@ describe("route permissions", () => {
       "/venues/[id]?/update": "edit",
       "/venues/[id]?/createContact": "edit",
       "/venues/[id]?/delete": "edit",
+      "/venues/[id]?/uploadFiles": "edit",
+      "/venues/[id]?/deleteFile": "edit",
       "/venues/[id]/contacts/[contactId]?/update": "edit",
       "/venues/[id]/contacts/[contactId]?/delete": "edit",
     });
@@ -151,6 +153,7 @@ describe("route permissions", () => {
       "/users": "manageUsers",
       "/venues": "signedIn",
       "/venues/[id]": "signedIn",
+      "/venues/[id]/files/[fileId]": "signedIn",
       "/venues/[id]/contacts/[contactId]": "signedIn",
     });
   });
@@ -169,6 +172,7 @@ describe("route permissions", () => {
       "/calendar/[token].ics": ["GET"],
       "/healthz": ["GET"],
       "/gigs/[id]/files/[fileId]": ["GET"],
+      "/venues/[id]/files/[fileId]": ["GET"],
     });
   });
 });
