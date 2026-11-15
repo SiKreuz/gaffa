@@ -46,9 +46,6 @@
     "vite-plus": "1.4.0"
   },
   "overrides": {
-    "@hono/node-server": "1.19.19",
-    "hono": "4.13.18",
-    "lodash": "4.18.1",
     "valibot": "1.5.0",
     "vitest": "5.1.0"
   },
