@@ -4,7 +4,7 @@ Gig planner for the band. Each gig holds everything around it: venue, contacts, 
 
 The UI speaks German (default) and English through Intlayer dictionaries (`*.content.ts`, `de` + `en`); no visible text is hard-coded. Everything else is English: code, identifiers, routes, query params, element ids, enum and database values, and commits.
 
-This file holds what applies everywhere. Area rules live in `.claude/rules/` (injected by path) and the detail in `.claude/skills/`. A PreToolUse hook blocks editing a file until the skills whose `paths` cover it are loaded.
+This file holds what applies everywhere. Area rules live in `.claude/rules/` (injected by path) and the detail in `.claude/skills/`. A PreToolUse hook blocks editing a file until the skills whose `paths` cover it are loaded. A skill with `paths` only becomes available to the Skill tool after a matching file has been read; before that it is "Unknown skill", so read its `.claude/skills/<name>/SKILL.md` directly instead (the hook counts that as loaded).
 
 | Area                                                      | Skill                                                             |
 | --------------------------------------------------------- | ----------------------------------------------------------------- |
