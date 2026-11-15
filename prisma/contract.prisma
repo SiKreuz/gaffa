@@ -109,6 +109,15 @@ enum Locale {
   en = "en"
 }
 
+enum AttachmentKind {
+  @@type("sqlite/text@1")
+  contract  = "contract"
+  rider     = "rider"
+  stagePlot = "stagePlot"
+  invoice   = "invoice"
+  other     = "other"
+}
+
 enum Role {
   @@type("sqlite/text@1")
   admin  = "admin"
@@ -299,6 +308,7 @@ model Gig {
   setlist            SetlistEntry[]
   checklist          ChecklistItem[]
   rsvps              GigRsvp[]
+  attachments        Attachment[]
 
   @@index([venueId])
   @@index([tourId])
@@ -417,6 +427,7 @@ model User {
   rsvpsAnsweredForOthers GigRsvp[] @relation("RsvpAnsweredBy")
   rehearsalRsvps RehearsalRsvp[]
   closedGigs  Gig[]     @relation("GigClosedBy")
+  attachments Attachment[]
 
   @@map("users")
 }
@@ -521,4 +532,21 @@ model RehearsalRsvp {
   @@id([rehearsalId, userId])
   @@index([userId])
   @@map("rehearsal_rsvps")
+}
+
+model Attachment {
+  id           String         @id
+  gigId        String         @map("gig_id")
+  gig          Gig            @relation(fields: [gigId], references: [id], onDelete: Cascade)
+  name         String
+  kind         AttachmentKind
+  mimeType     String         @map("mime_type")
+  size         Int
+  uploadedById String?        @map("uploaded_by_id")
+  uploadedBy   User?          @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime       @default(now()) @map("created_at")
+
+  @@index([gigId])
+  @@index([uploadedById])
+  @@map("attachments")
 }

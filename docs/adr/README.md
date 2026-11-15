@@ -15,3 +15,4 @@ Each file here records one significant decision: its context, the options consid
 | [0009](0009-soft-delete-middleware.md)        | Soft delete through a Prisma middleware                           | accepted           |
 | [0010](0010-storybook-mcp-review.md)          | Review UI changes through Storybook's MCP review page             | accepted           |
 | [0011](0011-rehearsal-series-rolling-rows.md) | Rehearsal series: stored rule with rolling rows                   | accepted           |
+| [0012](0012-files-on-disk.md)                 | Uploaded files on disk under `DATA_DIR`, one upload per request   | proposed           |

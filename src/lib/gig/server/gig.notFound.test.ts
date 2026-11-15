@@ -4,8 +4,9 @@ import { describe, expect } from "vitest";
 import type { Db } from "#lib/server/db.js";
 import { buildGigBasicsInput, test } from "#lib/server/testing.js";
 
-import { deleteGig, updateBasics, updateLineup, updateTimetable } from "./gig.service";
+import { updateBasics, updateLineup, updateTimetable } from "./gig.service";
 import { linkContact, unlinkContact } from "./gigContact.service";
+import { deleteGig } from "./gigDelete.service";
 
 const writes: { name: string; write: (db: Db, id: string) => Promise<boolean> }[] = [
   { name: "updateBasics", write: (db, id) => updateBasics(db, id, buildGigBasicsInput()) },
@@ -47,8 +48,8 @@ describe("gig writes for unknown ids", () => {
     expect(found).toBe(false);
   });
 
-  test("ignores a delete of an unknown gig", async ({ db }) => {
-    const deleted = deleteGig(db, faker.string.uuid());
+  test("ignores a delete of an unknown gig", async ({ db, root }) => {
+    const deleted = deleteGig(db, root, faker.string.uuid());
 
     await expect(deleted).resolves.toBeUndefined();
   });

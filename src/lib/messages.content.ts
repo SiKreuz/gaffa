@@ -68,6 +68,16 @@ export default {
         en: "The answer is due on the gig day at the latest",
       }),
       durationFormat: t({ de: "Dauer als m:ss angeben", en: "Enter the duration as m:ss" }),
+      fileRequired: t({ de: "Bitte eine Datei wählen", en: "Please choose a file" }),
+      fileTooLarge: t({ de: "Größer als 25 MB", en: "Larger than 25 MB" }),
+      fileNameTooLong: t({
+        de: "Dateiname länger als 200 Zeichen",
+        en: "File name longer than 200 characters",
+      }),
+      fileTypeNotAllowed: t({
+        de: "Dieser Dateityp ist nicht erlaubt",
+        en: "This file type isn't allowed",
+      }),
       duplicateCheck: t({
         de: "Jede Prüfung darf nur einmal vorkommen",
         en: "Each check may appear only once",

@@ -1,11 +1,8 @@
-import { resolve } from "$app/paths";
-import { redirect } from "@sveltejs/kit";
-
 import { getChecklist } from "#lib/checklist/server/gigChecklist.service.js";
 import { listContacts } from "#lib/contact/server/contact.service.js";
 import { answerReminderFor } from "#lib/discord/answerReminder.js";
 import { withRequestRefresh } from "#lib/discord/server/requestActions.js";
-import { deleteGig, getGig } from "#lib/gig/server/gig.service.js";
+import { getGig } from "#lib/gig/server/gig.service.js";
 import { getDb } from "#lib/server/context.js";
 import { notFound } from "#lib/server/forms.js";
 import {
@@ -79,8 +76,4 @@ export const actions: Actions = {
   ...sectionActions,
   ...gigActions,
   basics: withRequestRefresh(sectionActions.basics),
-  delete: async ({ params }) => {
-    await deleteGig(getDb(), params.id);
-    redirect(303, resolve("/"));
-  },
 };

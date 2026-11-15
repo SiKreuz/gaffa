@@ -15,7 +15,9 @@ The app runs on http://localhost:3000; the data lives in the `gigorga-data` volu
 
 The port is only reachable from the host itself (`127.0.0.1:3000`). On a server, put a reverse proxy with TLS in front of it (e.g. Caddy or Traefik) and forward it to `localhost:3000`.
 
-Back up the volume regularly, for example nightly with `sqlite3 gigorga.db ".backup gigorga-backup.db"` (safe while the app is running) or continuously with [Litestream](https://litestream.io).
+Back up the volume regularly, for example nightly with `sqlite3 gigorga.db ".backup gigorga-backup.db"` (safe while the app is running) or continuously with [Litestream](https://litestream.io), together with the `attachments/` folder next to it.
+
+Uploads are limited to 25 MB per file. A reverse proxy in front must accept request bodies of at least 26 MB (Caddy and Traefik do by default; nginx needs `client_max_body_size 26m`).
 
 ## Development
 
@@ -58,7 +60,7 @@ New members start as "Read only" after their first login. The Pocket ID user fro
 
 | Variable             | Default                               | Purpose                                               |
 | -------------------- | ------------------------------------- | ----------------------------------------------------- |
-| `DATA_DIR`           | `data`                                | Folder for the SQLite database                        |
+| `DATA_DIR`           | `data`                                | Folder for the SQLite database and uploaded files     |
 | `PORT`               | `3000`                                | Server port                                           |
 | `ORIGIN`             | `http://localhost:5173`               | Public URL of the app (base of the OIDC callback URL) |
 | `OIDC_ISSUER`        | –                                     | URL of the Pocket ID                                  |
@@ -72,4 +74,4 @@ The public Nominatim and OSRM servers are meant for occasional queries. Coordina
 
 ## Backup
 
-The whole database is one file: `gigorga.db` in `DATA_DIR` (in WAL mode plus `-wal`/`-shm`). To back it up, stop the container or use `sqlite3 gigorga.db ".backup backup.db"`.
+The database is one file: `gigorga.db` in `DATA_DIR` (in WAL mode plus `-wal`/`-shm`). To back it up, stop the container or use `sqlite3 gigorga.db ".backup backup.db"`. Uploaded files live in `DATA_DIR/attachments/` and need to be copied as well; a file without its row is harmless, a row without its file answers 404.

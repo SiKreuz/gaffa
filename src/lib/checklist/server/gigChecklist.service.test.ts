@@ -1,7 +1,8 @@
 import { faker } from "@faker-js/faker";
 import { assert, describe, expect } from "vitest";
 
-import { deleteGig, getGig } from "#lib/gig/server/gig.service.js";
+import { getGig } from "#lib/gig/server/gig.service.js";
+import { deleteGig } from "#lib/gig/server/gigDelete.service.js";
 import type { Db } from "#lib/server/db.js";
 import { test } from "#lib/server/testing.js";
 import { deleteUser } from "#lib/user/server/user.service.js";
@@ -47,10 +48,10 @@ describe("gig checklist", () => {
     );
   });
 
-  test("deletes the items with the gig", async ({ db, insertGig }) => {
+  test("deletes the items with the gig", async ({ db, insertGig, root }) => {
     const { id } = await insertGig();
 
-    await deleteGig(db, id);
+    await deleteGig(db, root, id);
     const checklist = await getChecklist(db, id);
 
     expect(checklist).toStrictEqual([]);

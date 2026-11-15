@@ -5,14 +5,8 @@ import { buildGigBasicsInput, buildTourInput, test } from "#lib/server/testing.j
 import { createTour } from "#lib/tour/server/tour.service.js";
 import { deleteVenue } from "#lib/venue/server/venue.service.js";
 
-import {
-  createGig,
-  deleteGig,
-  getGig,
-  updateBasics,
-  updateLineup,
-  updateTimetable,
-} from "./gig.service";
+import { createGig, getGig, updateBasics, updateLineup, updateTimetable } from "./gig.service";
+import { deleteGig } from "./gigDelete.service";
 
 const anyId: unknown = expect.any(String);
 const withId = <T extends object>(row: T) => ({ id: anyId, ...row });
@@ -250,10 +244,10 @@ describe("gig service", () => {
     expect(gig?.lineup).toStrictEqual(acts.map((row) => withId(row)));
   });
 
-  test("deletes a gig", async ({ db, insertGig }) => {
+  test("deletes a gig", async ({ db, insertGig, root }) => {
     const { id } = await insertGig();
 
-    await deleteGig(db, id);
+    await deleteGig(db, root, id);
     const gig = await getGig(db, id);
 
     expect(gig).toBeUndefined();

@@ -102,10 +102,6 @@ export function updateLineup(db: Db, gigId: string, acts: SupportActInput[]): Pr
   });
 }
 
-export async function deleteGig(db: Db, id: string): Promise<void> {
-  await transaction(db, (tx) => tx.orm.Gig.where({ id }).delete());
-}
-
 export function withDetail(db: Reader) {
   return db.orm.Gig.include("venue")
     .include("contacts", (link) => link.include("contact"))

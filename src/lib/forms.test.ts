@@ -1,3 +1,4 @@
+import { faker } from "@faker-js/faker";
 import { describe, expect, test } from "vitest";
 import { z } from "zod";
 
@@ -53,6 +54,18 @@ describe("parseForm", () => {
       },
       values,
     });
+  });
+
+  test("passes posted files to the schema but not back as values", () => {
+    const file = new File([faker.lorem.sentence()], faker.system.fileName());
+    const data = formData({ note: "hi" });
+    data.set("file", file);
+
+    const result = parseForm(z.object({ file: z.instanceof(File), note: z.number() }), data);
+
+    expect(result).toMatchObject({ success: false, values: { note: "hi" } });
+    expect(result).not.toHaveProperty("values.file");
+    expect(result).not.toHaveProperty("errors.file");
   });
 
   test("rejects negative numbers", () => {

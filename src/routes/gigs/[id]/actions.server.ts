@@ -1,3 +1,6 @@
+import { resolve } from "$app/paths";
+import { redirect } from "@sveltejs/kit";
+
 import { applyChecklistTemplate } from "#lib/checklist/server/gigChecklist.service.js";
 import { toggleChecklistItemAction } from "#lib/checklist/server/toggleAction.js";
 import { announceAction } from "#lib/discord/server/announceAction.js";
@@ -8,8 +11,10 @@ import {
   withStatusNotice,
 } from "#lib/discord/server/requestActions.js";
 import { linkContactAction, unlinkContactAction } from "#lib/gig/server/gigContactActions.js";
+import { deleteGig } from "#lib/gig/server/gigDelete.service.js";
 import { memberRsvpAction, rsvpAction } from "#lib/gig/server/rsvpAction.js";
 import { reopenAction, statusAction } from "#lib/gig/server/statusActions.js";
+import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
 import { notFound } from "#lib/server/forms.js";
 
@@ -28,6 +33,10 @@ export const gigActions = {
   linkContact: linkContactAction,
   unlinkContact: unlinkContactAction,
   announce: announceAction,
+  delete: async ({ params }) => {
+    await deleteGig(getDb(), config.dataDir, params.id);
+    redirect(303, resolve("/"));
+  },
   announceRequest: announceRequestAction,
   confirm: withRequestRefresh(withStatusNotice("confirmed", statusAction("confirmed"))),
   decline: withRequestRefresh(withStatusNotice("declined", statusAction("declined"))),

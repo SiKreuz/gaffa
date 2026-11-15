@@ -29,7 +29,7 @@ export default defineConfig({
     intlayer(),
     tailwindcss(),
     sveltekit({
-      adapter: adapter(),
+      adapter: adapter({ serverOptions: { maxRequestBodySize: 26 * 1024 * 1024 } }),
       csp: {
         mode: "auto",
         directives: {

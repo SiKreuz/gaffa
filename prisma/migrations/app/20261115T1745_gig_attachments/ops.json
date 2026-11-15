@@ -1,0 +1,158 @@
+[
+  {
+    "id": "table.attachments",
+    "label": "Create table attachments",
+    "summary": "Creates table attachments with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "attachments"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"attachments\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "attachments"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"attachments\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"attachments\"",
+        "sql": "CREATE TABLE \"attachments\" (\n  \"created_at\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"gig_id\" TEXT NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"kind\" TEXT NOT NULL,\n  \"mime_type\" TEXT NOT NULL,\n  \"name\" TEXT NOT NULL,\n  \"size\" INTEGER NOT NULL,\n  \"uploaded_by_id\" TEXT,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"gig_id\") REFERENCES \"gigs\" (\"id\") ON DELETE CASCADE,\n  FOREIGN KEY (\"uploaded_by_id\") REFERENCES \"users\" (\"id\") ON DELETE SET NULL\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"attachments\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "attachments"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"attachments\""
+        }
+      },
+      {
+        "description": "verify table \"attachments\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('attachments')) = 8 AND (SELECT COUNT(*) FROM pragma_table_info('attachments') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('created_at', 'text', 1, 0), ('gig_id', 'text', 1, 0), ('id', 'text', 1, 1), ('kind', 'text', 1, 0), ('mime_type', 'text', 1, 0), ('name', 'text', 1, 0), ('size', 'integer', 1, 0), ('uploaded_by_id', 'text', 0, 0))) = 8"
+      }
+    ]
+  },
+  {
+    "id": "index.attachments.attachments_gig_id_idx_f99649af",
+    "label": "Create index attachments_gig_id_idx_f99649af on attachments",
+    "summary": "Creates index attachments_gig_id_idx_f99649af on attachments",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "attachments_gig_id_idx_f99649af",
+        "table": "attachments"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"attachments_gig_id_idx_f99649af\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "attachments_gig_id_idx_f99649af"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"attachments_gig_id_idx_f99649af\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"attachments_gig_id_idx_f99649af\"",
+        "sql": "CREATE INDEX \"attachments_gig_id_idx_f99649af\" ON \"attachments\" (\"gig_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"attachments_gig_id_idx_f99649af\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "attachments_gig_id_idx_f99649af"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"attachments_gig_id_idx_f99649af\""
+        }
+      },
+      {
+        "description": "verify index \"attachments_gig_id_idx_f99649af\" on \"attachments\" covers (gig_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('attachments') WHERE name = 'attachments_gig_id_idx_f99649af' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('attachments_gig_id_idx_f99649af')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('attachments_gig_id_idx_f99649af') WHERE (seqno, name) IN (VALUES (0, 'gig_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.attachments.attachments_uploaded_by_id_idx_3b353c4a",
+    "label": "Create index attachments_uploaded_by_id_idx_3b353c4a on attachments",
+    "summary": "Creates index attachments_uploaded_by_id_idx_3b353c4a on attachments",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "attachments_uploaded_by_id_idx_3b353c4a",
+        "table": "attachments"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"attachments_uploaded_by_id_idx_3b353c4a\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "attachments_uploaded_by_id_idx_3b353c4a"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"attachments_uploaded_by_id_idx_3b353c4a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"attachments_uploaded_by_id_idx_3b353c4a\"",
+        "sql": "CREATE INDEX \"attachments_uploaded_by_id_idx_3b353c4a\" ON \"attachments\" (\"uploaded_by_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"attachments_uploaded_by_id_idx_3b353c4a\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "attachments_uploaded_by_id_idx_3b353c4a"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"attachments_uploaded_by_id_idx_3b353c4a\""
+        }
+      },
+      {
+        "description": "verify index \"attachments_uploaded_by_id_idx_3b353c4a\" on \"attachments\" covers (uploaded_by_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('attachments') WHERE name = 'attachments_uploaded_by_id_idx_3b353c4a' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('attachments_uploaded_by_id_idx_3b353c4a')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('attachments_uploaded_by_id_idx_3b353c4a') WHERE (seqno, name) IN (VALUES (0, 'uploaded_by_id'))) = 1"
+      }
+    ]
+  }
+]

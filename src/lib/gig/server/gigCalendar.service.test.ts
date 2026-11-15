@@ -3,8 +3,9 @@ import { assert, describe, expect } from "vitest";
 import { buildGigBasicsInput, buildTourInput, test } from "#lib/server/testing.js";
 import { createTour } from "#lib/tour/server/tour.service.js";
 
-import { deleteGig, updateBasics, updateTimetable } from "./gig.service";
+import { updateBasics, updateTimetable } from "./gig.service";
 import { listCalendarGigs } from "./gigCalendar.service";
+import { deleteGig } from "./gigDelete.service";
 import { answerGig } from "./rsvp.service";
 
 describe("calendar gigs", () => {
@@ -92,7 +93,7 @@ describe("calendar gigs", () => {
     expect(events.map((event) => event.id)).toStrictEqual([yes.id]);
   });
 
-  test("leaves out deleted gigs", async ({ db, insertGig, insertUser }) => {
+  test("leaves out deleted gigs", async ({ db, insertGig, insertUser, root }) => {
     const user = await insertUser();
     const kept = await insertGig();
     const removed = await insertGig();
@@ -100,7 +101,7 @@ describe("calendar gigs", () => {
       await answerGig(db, { gigId: gig.id, userId: user.id, answer: "yes" });
     }
 
-    await deleteGig(db, removed.id);
+    await deleteGig(db, root, removed.id);
     const events = await listCalendarGigs(db, user.id);
 
     expect(events.map((event) => event.id)).toStrictEqual([kept.id]);

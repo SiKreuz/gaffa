@@ -68,7 +68,7 @@ There are no `package.json` scripts; tasks live in `vite.config.ts` under `run.t
 - Code is grouped by domain: `src/lib/<domain>/` (schemas, DTO types, pure logic, components) and `src/lib/<domain>/server/` (service, mapper). The `architecture` skill has the layout and the contract.
 - Data flows one way: form action → Zod input schema → service → mapper → Zod-validated DTO → `load` → component props. Prisma rows never leave `server/`.
 - Import from `src/lib` via the `#lib/*` subpath import with an explicit extension (`#lib/format.js`).
-- Mutations use SvelteKit form actions with `use:enhance`. `+server.ts` is only for `/healthz`, `/auth/callback` and the iCal feed `/calendar/[token].ics`.
+- Mutations use SvelteKit form actions with `use:enhance`. `+server.ts` is only for `/healthz`, `/auth/callback`, the iCal feed `/calendar/[token].ics` and GET-only file downloads (ADR-0012).
 - Action failures are `fail(400, { section?, errors, values })`, built with `invalid()` from `#lib/server/forms.js` and `failure()` from `#lib/forms.js`; a message for no field goes into `errors._`. Schemas and services return message ids that these helpers translate. On the gig page the section id, the action name and `section` are the same English word.
 - Not found is a 404: lookups return `undefined`, updates by id return `false`, and the route calls `notFound("<subject>")` from `#lib/server/forms.js`. Deletes, archives and unlinks are idempotent and never 404. Ids posted in form data are parsed with `postedId()`.
 - Redirects and internal links go through `resolve()` from `$app/paths`; external links use `Link external` from `@gigorga/ui`.
@@ -80,6 +80,7 @@ There are no `package.json` scripts; tasks live in `vite.config.ts` under `run.t
 ## Domain rules
 
 - Money is stored as euros (`Float`). Number inputs accept a decimal comma or point in both languages.
+- Uploaded files live under `DATA_DIR/attachments/`, written and removed only through `src/lib/attachment/server/attachmentStore.ts`; path segments are ids, never user input. One file per request, at most 25 MB (ADR-0012).
 - List sections (timetable, setlist, support acts, backline, presale links) post as one JSON hidden field and are replaced wholesale by the service.
 - Travel cost: per selected car with its own consumption and fuel type (diesel or petrol); people and both fuel prices fall back to the settings when a gig leaves them empty.
 - A weekly rehearsal series is a stored rule whose rows are filled 84 days ahead; a deleted date stays as a soft-deleted tombstone, and a row edited on its own is `detached` (ADR-0011).
