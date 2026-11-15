@@ -11,6 +11,15 @@ export default {
     place: t({ de: "Ort", en: "Place" }),
     note: commonContent.content.note,
     rehearsal: t({ de: "Probe", en: "Rehearsal" }),
+    every: {
+      mon: t({ de: "Jeden Montag", en: "Every Monday" }),
+      tue: t({ de: "Jeden Dienstag", en: "Every Tuesday" }),
+      wed: t({ de: "Jeden Mittwoch", en: "Every Wednesday" }),
+      thu: t({ de: "Jeden Donnerstag", en: "Every Thursday" }),
+      fri: t({ de: "Jeden Freitag", en: "Every Friday" }),
+      sat: t({ de: "Jeden Samstag", en: "Every Saturday" }),
+      sun: t({ de: "Jeden Sonntag", en: "Every Sunday" }),
+    },
     rehearsalCount: t({
       de: plural({ one: "{{count}} Probe", other: "{{count}} Proben" }),
       en: plural({ one: "{{count}} rehearsal", other: "{{count}} rehearsals" }),

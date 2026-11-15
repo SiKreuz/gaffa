@@ -14,3 +14,4 @@ Each file here records one significant decision: its context, the options consid
 | [0008](0008-admin-pinned-by-subject.md)       | Roles live in the app; the first admin is pinned by OIDC subject  | accepted           |
 | [0009](0009-soft-delete-middleware.md)        | Soft delete through a Prisma middleware                           | accepted           |
 | [0010](0010-storybook-mcp-review.md)          | Review UI changes through Storybook's MCP review page             | accepted           |
+| [0011](0011-rehearsal-series-rolling-rows.md) | Rehearsal series: stored rule with rolling rows                   | accepted           |

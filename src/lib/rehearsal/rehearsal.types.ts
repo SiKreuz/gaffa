@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { rsvpAnswers } from "#lib/enums.js";
+import { rsvpAnswers, weekdays } from "#lib/enums.js";
 
 export const rehearsalSchema = z.object({
   id: z.string(),
@@ -10,6 +10,10 @@ export const rehearsalSchema = z.object({
   place: z.string(),
   notes: z.string(),
   cancelled: z.boolean(),
+  series: z
+    .object({ id: z.string(), weekday: z.enum(weekdays), until: z.string().nullable() })
+    .nullable(),
+  detached: z.boolean(),
   rsvps: z.array(z.object({ userId: z.string(), answer: z.enum(rsvpAnswers) })),
 });
 

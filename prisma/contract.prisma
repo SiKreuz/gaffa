@@ -92,6 +92,17 @@ enum RsvpAnswer {
   no  = "no"
 }
 
+enum Weekday {
+  @@type("sqlite/text@1")
+  mon = "mon"
+  tue = "tue"
+  wed = "wed"
+  thu = "thu"
+  fri = "fri"
+  sat = "sat"
+  sun = "sun"
+}
+
 enum Locale {
   @@type("sqlite/text@1")
   de = "de"
@@ -470,13 +481,33 @@ model Rehearsal {
   end         String
   place       String          @default("")
   notes       String          @default("")
-  cancelledAt DateTime?       @map("cancelled_at")
-  deletedAt   DateTime?       @map("deleted_at")
-  createdAt   DateTime        @default(now()) @map("created_at")
+  cancelledAt DateTime?        @map("cancelled_at")
+  seriesId    String?          @map("series_id")
+  series      RehearsalSeries? @relation(fields: [seriesId], references: [id], onDelete: SetNull)
+  detached    Int              @default(0)
+  deletedAt   DateTime?        @map("deleted_at")
+  createdAt   DateTime         @default(now()) @map("created_at")
   rsvps       RehearsalRsvp[]
 
   @@index([date])
+  @@index([seriesId])
   @@map("rehearsals")
+}
+
+model RehearsalSeries {
+  id         String      @id
+  weekday    Weekday
+  start      String
+  end        String
+  place      String      @default("")
+  notes      String      @default("")
+  from       String
+  until      String?
+  deletedAt  DateTime?   @map("deleted_at")
+  createdAt  DateTime    @default(now()) @map("created_at")
+  rehearsals Rehearsal[]
+
+  @@map("rehearsal_series")
 }
 
 model RehearsalRsvp {

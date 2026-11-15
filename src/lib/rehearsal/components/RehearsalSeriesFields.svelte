@@ -12,7 +12,7 @@
   import type { Weekday } from "#lib/enums.js";
   import { useFormat } from "#lib/i18n/context.js";
 
-  import { maxSeriesDates, seriesDates } from "../rehearsal";
+  import { previewDates } from "../rehearsal";
 
   let { today, errors }: { today: string; errors: Record<string, string> } = $props();
 
@@ -22,10 +22,14 @@
   let weekday = $state<Weekday | null>(null);
   let from = $derived(today);
   let until = $state("");
+  const previewCount = 6;
 
-  const dates = $derived(
-    weekday === null || from === "" || until === "" ? [] : seriesDates({ weekday, from, until }),
+  const preview = $derived(
+    weekday === null || from === ""
+      ? null
+      : previewDates({ weekday, from, until: until === "" ? null : until }, previewCount),
   );
+  const first = $derived(preview?.dates.at(0));
 </script>
 
 <div class="flex flex-col gap-1.5">
@@ -46,8 +50,8 @@
   <Field label={$content.from} error={errors.from}>
     <Input name="from" type="date" bind:value={from} required />
   </Field>
-  <Field label={$content.until} error={errors.until}>
-    <Input name="until" type="date" bind:value={until} required />
+  <Field label={$content.until} hint={$content.untilHint} error={errors.until}>
+    <Input name="until" type="date" bind:value={until} />
   </Field>
   <Field label={$content.start} error={errors.start}>
     <Input name="start" type="time" required />
@@ -63,17 +67,31 @@
   <Input name="notes" />
 </Field>
 <div aria-live="polite">
-  {#if dates.length > 0}
+  {#if preview !== null && first !== undefined && weekday !== null}
     <div class="flex flex-col gap-2 rounded-xl bg-surface-2 p-3">
-      <p class="text-sm font-semibold">{$content.dateCount({ count: dates.length })}</p>
-      {#if dates.length > maxSeriesDates}
-        <Message tone="danger" live={false}>{$content.tooMany}</Message>
-      {/if}
+      <p class="text-sm font-semibold">
+        {#if until === ""}
+          {$content.endlessSummary({
+            every: $content.every[weekday].value,
+            from: format.date(first),
+          })}
+        {:else}
+          {$content.boundedSummary({
+            every: $content.every[weekday].value,
+            from: format.date(first),
+            until: format.date(until),
+          })}
+        {/if}
+      </p>
       <ul class="flex flex-wrap gap-1.5">
-        {#each dates as date (date)}
+        {#each preview.dates as date (date)}
           <li><Badge>{format.date(date)}</Badge></li>
         {/each}
       </ul>
+      {#if preview.more}
+        <p class="text-sm text-muted">{$content.more}</p>
+      {/if}
+      <p class="text-xs text-muted">{$content.horizonNote}</p>
     </div>
   {/if}
 </div>

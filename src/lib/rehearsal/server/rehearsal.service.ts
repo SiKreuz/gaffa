@@ -2,8 +2,8 @@ import { answerOf } from "#lib/rsvp/roster.js";
 import { newId, transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
 
-import { byStartTime, seriesDates } from "../rehearsal";
-import type { RehearsalInput, RehearsalSeriesInput } from "../rehearsal.schema";
+import { byStartTime } from "../rehearsal";
+import type { RehearsalInput } from "../rehearsal.schema";
 import type { Rehearsal } from "../rehearsal.types";
 import { toRehearsal } from "./rehearsal.mapper";
 
@@ -12,19 +12,6 @@ export function createRehearsal(db: Db, input: RehearsalInput): Promise<string> 
     const id = newId();
     await tx.orm.Rehearsal.create({ id, ...input });
     return id;
-  });
-}
-
-export function createRehearsalSeries(db: Db, input: RehearsalSeriesInput): Promise<number> {
-  const { weekday, from, until, ...times } = input;
-  const rows = seriesDates({ weekday, from, until }).map((date) => ({
-    id: newId(),
-    date,
-    ...times,
-  }));
-  return transaction(db, async (tx) => {
-    await tx.orm.Rehearsal.createAndCount(rows);
-    return rows.length;
   });
 }
 
@@ -60,9 +47,13 @@ export async function deleteRehearsal(db: Db, id: string): Promise<void> {
 }
 
 export async function listRehearsals(db: Reader): Promise<Rehearsal[]> {
-  const rows = await db.orm.Rehearsal.include("rsvps", (rsvp) =>
-    rsvp.select("userId", "answer").include("user", (user) => user.select("id")),
-  ).all();
+  const rows = await db.orm.Rehearsal.include("series", (series) =>
+    series.select("id", "weekday", "until"),
+  )
+    .include("rsvps", (rsvp) =>
+      rsvp.select("userId", "answer").include("user", (user) => user.select("id")),
+    )
+    .all();
   return rows.map((row) => toRehearsal(row)).toSorted(byStartTime);
 }
 

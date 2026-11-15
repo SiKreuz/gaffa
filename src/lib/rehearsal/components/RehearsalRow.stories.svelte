@@ -47,6 +47,30 @@
 </script>
 
 <Story
+  name="Series"
+  args={{ rehearsal: { ...rehearsal, series: { id: "series", weekday: "tue", until: null } } }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.every.tue)).toBeVisible();
+    await expect(canvas.queryByText(de.detached)).toBeNull();
+  }}
+/>
+
+<Story
+  name="Detached"
+  args={{
+    rehearsal: {
+      ...rehearsal,
+      series: { id: "series", weekday: "tue", until: null },
+      detached: true,
+    },
+  }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.every.tue)).toBeVisible();
+    await expect(canvas.getByText(de.detached)).toBeVisible();
+  }}
+/>
+
+<Story
   name="Filled"
   play={async ({ canvas }) => {
     await expect(canvas.getByText("19:00–22:00")).toBeVisible();
@@ -54,6 +78,7 @@
     await expect(canvas.getByText("Neue Setlist")).toBeVisible();
     await expect(canvas.getByText("17")).toBeVisible();
     await expect(canvas.queryByText(de.cancelled)).toBeNull();
+    await expect(canvas.queryByText(de.every.tue)).toBeNull();
   }}
 />
 

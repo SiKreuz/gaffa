@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 
 import { buildRehearsal } from "#lib/testing/rehearsalFixtures.js";
 
-import { openCount, seriesDates, splitByDate } from "./rehearsal";
+import { fillUntil, openCount, previewDates, seriesDates, splitByDate } from "./rehearsal";
 
 describe("openCount", () => {
   const today = "2026-11-14";
@@ -53,6 +53,51 @@ describe("seriesDates", () => {
     const dates = seriesDates(series);
 
     expect(dates).toStrictEqual(expected);
+  });
+});
+
+describe("fillUntil", () => {
+  test.for([
+    { name: "reaches 84 days ahead without an end", until: null, expected: "2027-02-06" },
+    {
+      name: "reaches 84 days ahead before a later end",
+      until: "2027-06-01",
+      expected: "2027-02-06",
+    },
+    { name: "stops at an earlier end", until: "2026-12-24", expected: "2026-12-24" },
+  ])("$name", ({ until, expected }) => {
+    const last = fillUntil("2026-11-14", until);
+
+    expect(last).toBe(expected);
+  });
+});
+
+describe("previewDates", () => {
+  test.for([
+    {
+      name: "shows the first dates of a series without an end and says there are more",
+      until: null,
+      expected: { dates: ["2026-11-17", "2026-11-24", "2026-12-01"], more: true },
+    },
+    {
+      name: "shows every date when the series ends within the count",
+      until: "2026-11-24",
+      expected: { dates: ["2026-11-17", "2026-11-24"], more: false },
+    },
+    {
+      name: "says there are more when the end lies beyond the count",
+      until: "2026-12-08",
+      expected: { dates: ["2026-11-17", "2026-11-24", "2026-12-01"], more: true },
+    },
+    {
+      name: "shows exactly the count without more when the end is the last shown date",
+      until: "2026-12-01",
+      expected: { dates: ["2026-11-17", "2026-11-24", "2026-12-01"], more: false },
+    },
+  ] as const)("$name", ({ until, expected }) => {
+    const preview = previewDates({ weekday: "tue", from: "2026-11-14", until }, 3);
+
+    expect(preview).toStrictEqual(expected);
   });
 });
 

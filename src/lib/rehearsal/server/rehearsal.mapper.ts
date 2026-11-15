@@ -4,6 +4,7 @@ import { rehearsalSchema } from "../rehearsal.types";
 import type { Rehearsal } from "../rehearsal.types";
 
 type RehearsalRow = Scalars<Models.Rehearsal> & {
+  series: Pick<Scalars<Models.RehearsalSeries>, "id" | "weekday" | "until"> | null;
   rsvps: (Pick<Scalars<Models.RehearsalRsvp>, "userId" | "answer"> & {
     user: Pick<Scalars<Models.User>, "id"> | null;
   })[];
@@ -18,6 +19,11 @@ export function toRehearsal(row: RehearsalRow): Rehearsal {
     place: row.place,
     notes: row.notes,
     cancelled: row.cancelledAt !== null,
+    series:
+      row.series === null
+        ? null
+        : { id: row.series.id, weekday: row.series.weekday, until: row.series.until },
+    detached: row.detached === 1,
     rsvps: row.rsvps
       .filter((rsvp) => rsvp.user !== null)
       .map((rsvp) => ({ userId: rsvp.userId, answer: rsvp.answer })),

@@ -4,7 +4,7 @@
   import Button from "@gigorga/ui/Button.svelte";
   import IconButton from "@gigorga/ui/IconButton.svelte";
   import Message from "@gigorga/ui/Message.svelte";
-  import { Check, FileText, MapPin, Pencil, RotateCcw, Trash2, X } from "@lucide/svelte";
+  import { Check, FileText, MapPin, Pencil, Repeat, RotateCcw, Trash2, X } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import ConfirmButton from "#lib/components/ConfirmButton.svelte";
@@ -121,6 +121,12 @@
           <span class="sr-only">{longDate},</span>
           {rehearsal.start}–{rehearsal.end}
         </h3>
+        {#if rehearsal.series}
+          <Badge tone="accent"><Repeat />{$content.every[rehearsal.series.weekday]}</Badge>
+          {#if rehearsal.detached}
+            <Badge>{$content.detached}</Badge>
+          {/if}
+        {/if}
         {#if rehearsal.cancelled}
           <Badge tone="danger">{$content.cancelled}</Badge>
         {:else if open}

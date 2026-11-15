@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-sqlite/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'3b268cdfe407cba8a14d05df9a59d81f975afd889d368ac2cac76caf30c79c87'>;
+  StorageHashBase<'a5a99e899d74c14fa092dd7c757d038dafddbbf86dedacf49d07e3597381dbc5'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -278,6 +278,12 @@ type FieldTypeOverrides = {
       readonly RehearsalRsvp: {
         readonly answer: { readonly output: 'yes' | 'no'; readonly input: 'yes' | 'no' };
       };
+      readonly RehearsalSeries: {
+        readonly weekday: {
+          readonly output: 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
+          readonly input: 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
+        };
+      };
       readonly Settings: {
         readonly discordLocale: { readonly output: 'de' | 'en'; readonly input: 'de' | 'en' };
       };
@@ -425,6 +431,12 @@ type ColumnTypeOverrides = {
     };
     readonly rehearsal_rsvps: {
       readonly answer: { readonly output: 'yes' | 'no'; readonly input: 'yes' | 'no' };
+    };
+    readonly rehearsal_series: {
+      readonly weekday: {
+        readonly output: 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
+        readonly input: 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
+      };
     };
     readonly settings: {
       readonly discord_locale: { readonly output: 'de' | 'en'; readonly input: 'de' | 'en' };
@@ -660,13 +672,16 @@ export namespace Models {
     createdAt: FieldOutputTypes['__unbound__']['Rehearsal']['createdAt'];
     date: FieldOutputTypes['__unbound__']['Rehearsal']['date'];
     deletedAt: FieldOutputTypes['__unbound__']['Rehearsal']['deletedAt'];
+    detached: FieldOutputTypes['__unbound__']['Rehearsal']['detached'];
     end: FieldOutputTypes['__unbound__']['Rehearsal']['end'];
     id: FieldOutputTypes['__unbound__']['Rehearsal']['id'];
     notes: FieldOutputTypes['__unbound__']['Rehearsal']['notes'];
     place: FieldOutputTypes['__unbound__']['Rehearsal']['place'];
+    seriesId: FieldOutputTypes['__unbound__']['Rehearsal']['seriesId'];
     start: FieldOutputTypes['__unbound__']['Rehearsal']['start'];
     rsvps: RehearsalRsvp[];
-    readonly [RelationKeys]?: 'rsvps';
+    series: RehearsalSeries | null;
+    readonly [RelationKeys]?: 'rsvps' | 'series';
   };
   export type RehearsalRsvp = {
     answer: FieldOutputTypes['__unbound__']['RehearsalRsvp']['answer'];
@@ -676,6 +691,20 @@ export namespace Models {
     rehearsal: Rehearsal;
     user: User;
     readonly [RelationKeys]?: 'rehearsal' | 'user';
+  };
+  export type RehearsalSeries = {
+    createdAt: FieldOutputTypes['__unbound__']['RehearsalSeries']['createdAt'];
+    deletedAt: FieldOutputTypes['__unbound__']['RehearsalSeries']['deletedAt'];
+    end: FieldOutputTypes['__unbound__']['RehearsalSeries']['end'];
+    from: FieldOutputTypes['__unbound__']['RehearsalSeries']['from'];
+    id: FieldOutputTypes['__unbound__']['RehearsalSeries']['id'];
+    notes: FieldOutputTypes['__unbound__']['RehearsalSeries']['notes'];
+    place: FieldOutputTypes['__unbound__']['RehearsalSeries']['place'];
+    start: FieldOutputTypes['__unbound__']['RehearsalSeries']['start'];
+    until: FieldOutputTypes['__unbound__']['RehearsalSeries']['until'];
+    weekday: FieldOutputTypes['__unbound__']['RehearsalSeries']['weekday'];
+    rehearsals: Rehearsal[];
+    readonly [RelationKeys]?: 'rehearsals';
   };
   export type Session = {
     expiresAt: FieldOutputTypes['__unbound__']['Session']['expiresAt'];
@@ -830,6 +859,7 @@ export declare const models: {
   PresaleLink: Models.PresaleLink;
   Rehearsal: Models.Rehearsal;
   RehearsalRsvp: Models.RehearsalRsvp;
+  RehearsalSeries: Models.RehearsalSeries;
   Session: Models.Session;
   SetlistEntry: Models.SetlistEntry;
   Settings: Models.Settings;
@@ -2058,25 +2088,13 @@ type ContractBase = Omit<
                 },
               ];
             };
-            readonly rehearsals: {
+            readonly rehearsal_series: {
               columns: {
-                readonly cancelled_at: {
-                  readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
                 readonly created_at: {
                   readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
-                  readonly many: false;
-                };
-                readonly date: {
-                  readonly dataType: 'sqlite/text';
-                  readonly codecId: 'sqlite/text@1';
-                  readonly nullable: false;
                   readonly many: false;
                 };
                 readonly deleted_at: {
@@ -2086,6 +2104,12 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly end: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly from: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
                   readonly nullable: false;
@@ -2123,6 +2147,105 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly until: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly weekday: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
+            readonly rehearsals: {
+              columns: {
+                readonly cancelled_at: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly created_at: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly date: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly deleted_at: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly detached: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '0'>;
+                  };
+                  readonly many: false;
+                };
+                readonly end: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly notes: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
+                readonly place: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
+                readonly series_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly start: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
@@ -2133,8 +2256,27 @@ type ContractBase = Omit<
                   readonly columns: readonly ['date'];
                   readonly unique: false;
                 },
+                {
+                  readonly name: 'rehearsals_series_id_idx_57e32972';
+                  readonly prefix: 'rehearsals_series_id_idx';
+                  readonly columns: readonly ['series_id'];
+                  readonly unique: false;
+                },
               ];
-              foreignKeys: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'rehearsals';
+                    readonly columns: readonly ['series_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'rehearsal_series';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly sessions: {
               columns: {
@@ -3062,6 +3204,10 @@ type ContractBase = Omit<
                 'other',
               ];
             };
+            readonly Weekday: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+            };
           };
         };
       };
@@ -3110,6 +3256,10 @@ type ContractBase = Omit<
     readonly rehearsal_rsvps: {
       readonly namespace: '__unbound__' & NamespaceId;
       readonly model: 'RehearsalRsvp';
+    };
+    readonly rehearsal_series: {
+      readonly namespace: '__unbound__' & NamespaceId;
+      readonly model: 'RehearsalSeries';
     };
     readonly rehearsals: {
       readonly namespace: '__unbound__' & NamespaceId;
@@ -4123,6 +4273,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
               };
+              readonly detached: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
               readonly end: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -4137,6 +4291,10 @@ type ContractBase = Omit<
               };
               readonly place: {
                 readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly seriesId: {
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
               readonly start: {
@@ -4156,6 +4314,18 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['rehearsalId'];
                 };
               };
+              readonly series: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'RehearsalSeries';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['seriesId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'rehearsals';
@@ -4165,10 +4335,12 @@ type ContractBase = Omit<
                 readonly createdAt: { readonly column: 'created_at' };
                 readonly date: { readonly column: 'date' };
                 readonly deletedAt: { readonly column: 'deleted_at' };
+                readonly detached: { readonly column: 'detached' };
                 readonly end: { readonly column: 'end' };
                 readonly id: { readonly column: 'id' };
                 readonly notes: { readonly column: 'notes' };
                 readonly place: { readonly column: 'place' };
+                readonly seriesId: { readonly column: 'series_id' };
                 readonly start: { readonly column: 'start' };
               };
             };
@@ -4226,6 +4398,79 @@ type ContractBase = Omit<
                 readonly answeredAt: { readonly column: 'answered_at' };
                 readonly rehearsalId: { readonly column: 'rehearsal_id' };
                 readonly userId: { readonly column: 'user_id' };
+              };
+            };
+          };
+          readonly RehearsalSeries: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
+              readonly deletedAt: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
+              readonly end: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly from: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly notes: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly place: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly start: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly until: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly weekday: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly rehearsals: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'Rehearsal';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['seriesId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'rehearsal_series';
+              readonly namespaceId: '__unbound__';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly deletedAt: { readonly column: 'deleted_at' };
+                readonly end: { readonly column: 'end' };
+                readonly from: { readonly column: 'from' };
+                readonly id: { readonly column: 'id' };
+                readonly notes: { readonly column: 'notes' };
+                readonly place: { readonly column: 'place' };
+                readonly start: { readonly column: 'start' };
+                readonly until: { readonly column: 'until' };
+                readonly weekday: { readonly column: 'weekday' };
               };
             };
           };
@@ -5097,6 +5342,18 @@ type ContractBase = Omit<
               { readonly name: 'other'; readonly value: 'other' },
             ];
           };
+          readonly Weekday: {
+            readonly codecId: 'sqlite/text@1';
+            readonly members: readonly [
+              { readonly name: 'mon'; readonly value: 'mon' },
+              { readonly name: 'tue'; readonly value: 'tue' },
+              { readonly name: 'wed'; readonly value: 'wed' },
+              { readonly name: 'thu'; readonly value: 'thu' },
+              { readonly name: 'fri'; readonly value: 'fri' },
+              { readonly name: 'sat'; readonly value: 'sat' },
+              { readonly name: 'sun'; readonly value: 'sun' },
+            ];
+          };
         };
         readonly enumMemberTypes?: {
           readonly AccommodationType: readonly [
@@ -5179,6 +5436,15 @@ type ContractBase = Omit<
             { readonly name: 'curfew'; readonly value: 'curfew' },
             { readonly name: 'teardown'; readonly value: 'teardown' },
             { readonly name: 'other'; readonly value: 'other' },
+          ];
+          readonly Weekday: readonly [
+            { readonly name: 'mon'; readonly value: 'mon' },
+            { readonly name: 'tue'; readonly value: 'tue' },
+            { readonly name: 'wed'; readonly value: 'wed' },
+            { readonly name: 'thu'; readonly value: 'thu' },
+            { readonly name: 'fri'; readonly value: 'fri' },
+            { readonly name: 'sat'; readonly value: 'sat' },
+            { readonly name: 'sun'; readonly value: 'sun' },
           ];
         };
       };

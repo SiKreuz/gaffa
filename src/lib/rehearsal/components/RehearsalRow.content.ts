@@ -3,6 +3,7 @@ import type { Dictionary } from "intlayer";
 
 import commonContent from "../../common.content";
 import enumsContent from "../../enums.content";
+import rehearsalContent from "../rehearsal.content";
 
 export default {
   key: "RehearsalRow",
@@ -11,6 +12,8 @@ export default {
     rsvpAnswer: enumsContent.content.rsvpAnswer,
     answers: t({ de: "Antworten", en: "Answers" }),
     open: t({ de: "Offen", en: "Open" }),
+    every: rehearsalContent.content.every,
+    detached: t({ de: "Einzeln geändert", en: "Changed on its own" }),
     rosterLabel: {
       yes: t({ de: "Zugesagt:", en: "Yes:" }),
       no: t({ de: "Abgesagt:", en: "No:" }),

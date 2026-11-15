@@ -1,5 +1,6 @@
 import { weekdays } from "#lib/enums.js";
 import type { Weekday } from "#lib/enums.js";
+import { addDays } from "#lib/format.js";
 import { answerOf } from "#lib/rsvp/roster.js";
 
 import type { Rehearsal } from "./rehearsal.types";
@@ -20,7 +21,7 @@ export function splitByDate<T extends Dated>(
   };
 }
 
-export const maxSeriesDates = 53;
+const seriesHorizonDays = 84;
 
 type Series = { weekday: Weekday; from: string; until: string };
 
@@ -35,12 +36,32 @@ export function seriesDates({ weekday, from, until }: Series): string[] {
   const dates: string[] = [];
   for (
     let time = first.getTime() + offset * dayMs;
-    isoDate(new Date(time)) <= until && dates.length <= maxSeriesDates;
+    isoDate(new Date(time)) <= until;
     time += 7 * dayMs
   ) {
     dates.push(isoDate(new Date(time)));
   }
   return dates;
+}
+
+export function fillUntil(today: string, until: string | null): string {
+  const horizon = addDays(today, seriesHorizonDays);
+  return until !== null && until < horizon ? until : horizon;
+}
+
+type SeriesRule = { weekday: Weekday; from: string; until: string | null };
+
+export function previewDates(
+  { weekday, from, until }: SeriesRule,
+  count: number,
+): { dates: string[]; more: boolean } {
+  const reach = addDays(from, 7 * (count + 1));
+  const dates = seriesDates({
+    weekday,
+    from,
+    until: until !== null && until < reach ? until : reach,
+  });
+  return { dates: dates.slice(0, count), more: dates.length > count };
 }
 
 export function isOpenFor(rehearsal: Rehearsal, userId: string, today: string): boolean {

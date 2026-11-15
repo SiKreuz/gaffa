@@ -99,3 +99,9 @@ export function parseForm<S extends Schema>(
   }
   return { success: false, errors, values };
 }
+export const optionalIsoDate = z
+  .string()
+  .trim()
+  .default("")
+  .transform((value) => (value === "" ? null : value))
+  .pipe(isoDate.nullable());

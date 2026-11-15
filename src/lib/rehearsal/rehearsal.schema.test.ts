@@ -26,6 +26,21 @@ describe("rehearsalSeriesInputSchema", () => {
     });
   });
 
+  test("parses a series without an end date", () => {
+    const result = parseForm(rehearsalSeriesInputSchema, formData({ ...series, until: "" }));
+
+    expect(result).toMatchObject({ success: true, data: { until: null } });
+  });
+
+  test("parses a series that runs for more than a year", () => {
+    const result = parseForm(
+      rehearsalSeriesInputSchema,
+      formData({ ...series, until: "2028-11-30" }),
+    );
+
+    expect(result).toMatchObject({ success: true, data: { until: "2028-11-30" } });
+  });
+
   test.for([
     { name: "a missing weekday", fields: { weekday: "" }, errors: { weekday: "weekdayRequired" } },
     {
@@ -33,7 +48,11 @@ describe("rehearsalSeriesInputSchema", () => {
       fields: { weekday: "xyz" },
       errors: { weekday: "weekdayRequired" },
     },
-    { name: "a missing end date", fields: { until: "" }, errors: { until: "dateRequired" } },
+    {
+      name: "an invalid end date",
+      fields: { until: "2026-02-30" },
+      errors: { until: "dateRequired" },
+    },
     { name: "a missing start date", fields: { from: "" }, errors: { from: "dateRequired" } },
     {
       name: "an invalid start date",
@@ -49,11 +68,6 @@ describe("rehearsalSeriesInputSchema", () => {
       name: "a range without the weekday",
       fields: { from: "2026-11-18", until: "2026-11-23" },
       errors: { until: "seriesEmpty" },
-    },
-    {
-      name: "more than 53 dates",
-      fields: { until: "2027-11-30" },
-      errors: { until: "seriesTooLong" },
     },
     {
       name: "an end before the start time",

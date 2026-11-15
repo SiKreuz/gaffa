@@ -48,6 +48,10 @@
       "model": "RehearsalRsvp",
       "namespace": "__unbound__"
     },
+    "rehearsal_series": {
+      "model": "RehearsalSeries",
+      "namespace": "__unbound__"
+    },
     "rehearsals": {
       "model": "Rehearsal",
       "namespace": "__unbound__"
@@ -386,6 +390,39 @@
               {
                 "name": "other",
                 "value": "other"
+              }
+            ]
+          },
+          "Weekday": {
+            "codecId": "sqlite/text@1",
+            "members": [
+              {
+                "name": "mon",
+                "value": "mon"
+              },
+              {
+                "name": "tue",
+                "value": "tue"
+              },
+              {
+                "name": "wed",
+                "value": "wed"
+              },
+              {
+                "name": "thu",
+                "value": "thu"
+              },
+              {
+                "name": "fri",
+                "value": "fri"
+              },
+              {
+                "name": "sat",
+                "value": "sat"
+              },
+              {
+                "name": "sun",
+                "value": "sun"
               }
             ]
           }
@@ -2056,6 +2093,13 @@
                   "kind": "scalar"
                 }
               },
+              "detached": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
               "end": {
                 "nullable": false,
                 "type": {
@@ -2084,6 +2128,13 @@
                   "kind": "scalar"
                 }
               },
+              "seriesId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "start": {
                 "nullable": false,
                 "type": {
@@ -2107,6 +2158,22 @@
                   "model": "RehearsalRsvp",
                   "namespace": "__unbound__"
                 }
+              },
+              "series": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "seriesId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "RehearsalSeries",
+                  "namespace": "__unbound__"
+                }
               }
             },
             "storage": {
@@ -2123,6 +2190,9 @@
                 "deletedAt": {
                   "column": "deleted_at"
                 },
+                "detached": {
+                  "column": "detached"
+                },
                 "end": {
                   "column": "end"
                 },
@@ -2134,6 +2204,9 @@
                 },
                 "place": {
                   "column": "place"
+                },
+                "seriesId": {
+                  "column": "series_id"
                 },
                 "start": {
                   "column": "start"
@@ -2231,6 +2304,139 @@
               },
               "namespaceId": "__unbound__",
               "table": "rehearsal_rsvps"
+            }
+          },
+          "RehearsalSeries": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "deletedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "end": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "from": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "notes": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "place": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "start": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "until": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "weekday": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "Weekday",
+                  "namespaceId": "__unbound__",
+                  "plane": "domain"
+                }
+              }
+            },
+            "relations": {
+              "rehearsals": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "seriesId"
+                  ]
+                },
+                "to": {
+                  "model": "Rehearsal",
+                  "namespace": "__unbound__"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "deletedAt": {
+                  "column": "deleted_at"
+                },
+                "end": {
+                  "column": "end"
+                },
+                "from": {
+                  "column": "from"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "notes": {
+                  "column": "notes"
+                },
+                "place": {
+                  "column": "place"
+                },
+                "start": {
+                  "column": "start"
+                },
+                "until": {
+                  "column": "until"
+                },
+                "weekday": {
+                  "column": "weekday"
+                }
+              },
+              "namespaceId": "__unbound__",
+              "table": "rehearsal_series"
             }
           },
           "Session": {
@@ -4891,13 +5097,8 @@
               },
               "uniques": []
             },
-            "rehearsals": {
+            "rehearsal_series": {
               "columns": {
-                "cancelled_at": {
-                  "codecId": "sqlite/datetime@1",
-                  "dataType": "sqlite/datetime",
-                  "nullable": true
-                },
                 "created_at": {
                   "codecId": "sqlite/datetime@1",
                   "dataType": "sqlite/datetime",
@@ -4907,17 +5108,17 @@
                   },
                   "nullable": false
                 },
-                "date": {
-                  "codecId": "sqlite/text@1",
-                  "dataType": "sqlite/text",
-                  "nullable": false
-                },
                 "deleted_at": {
                   "codecId": "sqlite/datetime@1",
                   "dataType": "sqlite/datetime",
                   "nullable": true
                 },
                 "end": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "from": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
@@ -4949,9 +5150,129 @@
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
+                },
+                "until": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "weekday": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "Weekday",
+                    "namespaceId": "__unbound__",
+                    "plane": "storage"
+                  }
                 }
               },
               "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "rehearsals": {
+              "columns": {
+                "cancelled_at": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "created_at": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "date": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "deleted_at": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "detached": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0"
+                  },
+                  "nullable": false
+                },
+                "end": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "notes": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                },
+                "place": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                },
+                "series_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "start": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "rehearsals_series_id_idx_57e32972"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "series_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "rehearsals"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "rehearsal_series"
+                  }
+                }
+              ],
               "indexes": [
                 {
                   "columns": [
@@ -4959,6 +5280,14 @@
                   ],
                   "name": "rehearsals_date_idx_b4ca319c",
                   "prefix": "rehearsals_date_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "series_id"
+                  ],
+                  "name": "rehearsals_series_id_idx_57e32972",
+                  "prefix": "rehearsals_series_id_idx",
                   "unique": false
                 }
               ],
@@ -6021,13 +6350,25 @@
                 "teardown",
                 "other"
               ]
+            },
+            "Weekday": {
+              "kind": "valueSet",
+              "values": [
+                "mon",
+                "tue",
+                "wed",
+                "thu",
+                "fri",
+                "sat",
+                "sun"
+              ]
             }
           }
         },
         "id": "__unbound__"
       }
     },
-    "storageHash": "3b268cdfe407cba8a14d05df9a59d81f975afd889d368ac2cac76caf30c79c87"
+    "storageHash": "a5a99e899d74c14fa092dd7c757d038dafddbbf86dedacf49d07e3597381dbc5"
   },
   "capabilities": {
     "sql": {

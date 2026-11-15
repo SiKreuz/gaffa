@@ -1,6 +1,7 @@
 import { resolve } from "$app/paths";
 
 import { todayIso } from "#lib/format.js";
+import { topUpSeries } from "#lib/rehearsal/server/rehearsalSeries.service.js";
 import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
 
@@ -32,6 +33,11 @@ export function startReminderSchedule(): void {
       return;
     }
     running = true;
+    try {
+      await topUpSeries(getDb(), todayIso(now));
+    } catch (error: unknown) {
+      console.error("Rehearsal series top-up failed", error);
+    }
     try {
       if (await runDiscordJobs(getDb(), reminderContext(now))) {
         lastRunDay = todayIso(now);

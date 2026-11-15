@@ -1,0 +1,169 @@
+[
+  {
+    "id": "table.rehearsal_series",
+    "label": "Create table rehearsal_series",
+    "summary": "Creates table rehearsal_series with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "rehearsal_series"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"rehearsal_series\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "rehearsal_series"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"rehearsal_series\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"rehearsal_series\"",
+        "sql": "CREATE TABLE \"rehearsal_series\" (\n  \"created_at\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"deleted_at\" TEXT,\n  \"end\" TEXT NOT NULL,\n  \"from\" TEXT NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"notes\" TEXT NOT NULL DEFAULT '',\n  \"place\" TEXT NOT NULL DEFAULT '',\n  \"start\" TEXT NOT NULL,\n  \"until\" TEXT,\n  \"weekday\" TEXT NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"rehearsal_series\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "rehearsal_series"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"rehearsal_series\""
+        }
+      },
+      {
+        "description": "verify table \"rehearsal_series\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('rehearsal_series')) = 10 AND (SELECT COUNT(*) FROM pragma_table_info('rehearsal_series') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('created_at', 'text', 1, 0), ('deleted_at', 'text', 0, 0), ('end', 'text', 1, 0), ('from', 'text', 1, 0), ('id', 'text', 1, 1), ('notes', 'text', 1, 0), ('place', 'text', 1, 0), ('start', 'text', 1, 0), ('until', 'text', 0, 0), ('weekday', 'text', 1, 0))) = 10"
+      }
+    ]
+  },
+  {
+    "id": "recreateTable.rehearsals",
+    "label": "Recreate table rehearsals",
+    "summary": "Recreates table rehearsals to apply schema changes: database/rehearsals/foreign-key:series_id->.rehearsal_series(id); database/rehearsals/column:detached; database/rehearsals/column:series_id",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "rehearsals"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"rehearsals\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "rehearsals"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"rehearsals\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_rehearsals\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_rehearsals"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_rehearsals\""
+        }
+      },
+      {
+        "description": "ensure table \"rehearsals\" has exactly the columns the rebuild copies or leaves out (cancelled_at, created_at, date, deleted_at, end, id, notes, place, start)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('rehearsals')) = 9 AND (SELECT COUNT(*) FROM pragma_table_info('rehearsals') WHERE name IN ('cancelled_at', 'created_at', 'date', 'deleted_at', 'end', 'id', 'notes', 'place', 'start')) = 9"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_rehearsals\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_rehearsals\" (\n  \"cancelled_at\" TEXT,\n  \"created_at\" TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL,\n  \"date\" TEXT NOT NULL,\n  \"deleted_at\" TEXT,\n  \"detached\" INTEGER DEFAULT 0 NOT NULL,\n  \"end\" TEXT NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"notes\" TEXT DEFAULT '' NOT NULL,\n  \"place\" TEXT DEFAULT '' NOT NULL,\n  \"series_id\" TEXT,\n  \"start\" TEXT NOT NULL,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"series_id\") REFERENCES \"rehearsal_series\" (\"id\") ON DELETE SET NULL\n)"
+      },
+      {
+        "description": "copy data from \"rehearsals\" to \"_prisma_new_rehearsals\"",
+        "sql": "INSERT INTO \"_prisma_new_rehearsals\" (\"cancelled_at\", \"created_at\", \"date\", \"deleted_at\", \"end\", \"id\", \"notes\", \"place\", \"start\") SELECT \"cancelled_at\", \"created_at\", \"date\", \"deleted_at\", \"end\", \"id\", \"notes\", \"place\", \"start\" FROM \"rehearsals\""
+      },
+      {
+        "description": "drop old table \"rehearsals\"",
+        "sql": "DROP TABLE \"rehearsals\""
+      },
+      {
+        "description": "rename \"_prisma_new_rehearsals\" to \"rehearsals\"",
+        "sql": "ALTER TABLE \"_prisma_new_rehearsals\" RENAME TO \"rehearsals\""
+      },
+      {
+        "description": "recreate index \"rehearsals_date_idx_b4ca319c\" on \"rehearsals\"",
+        "sql": "CREATE INDEX \"rehearsals_date_idx_b4ca319c\" ON \"rehearsals\" (\"date\")"
+      },
+      {
+        "description": "recreate index \"rehearsals_series_id_idx_57e32972\" on \"rehearsals\"",
+        "sql": "CREATE INDEX \"rehearsals_series_id_idx_57e32972\" ON \"rehearsals\" (\"series_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"rehearsals\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "rehearsals"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"rehearsals\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_rehearsals\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_rehearsals"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_rehearsals\""
+        }
+      },
+      {
+        "description": "verify \"rehearsals\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'rehearsals') = 'CREATE TABLE \"rehearsals\" (\n  \"cancelled_at\" TEXT,\n  \"created_at\" TEXT DEFAULT (strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')) NOT NULL,\n  \"date\" TEXT NOT NULL,\n  \"deleted_at\" TEXT,\n  \"detached\" INTEGER DEFAULT 0 NOT NULL,\n  \"end\" TEXT NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"notes\" TEXT DEFAULT '''' NOT NULL,\n  \"place\" TEXT DEFAULT '''' NOT NULL,\n  \"series_id\" TEXT,\n  \"start\" TEXT NOT NULL,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"series_id\") REFERENCES \"rehearsal_series\" (\"id\") ON DELETE SET NULL\n)'"
+      },
+      {
+        "description": "verify \"detached\" nullability on \"rehearsals\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('rehearsals') WHERE name = 'detached' AND \"notnull\" = 1"
+      },
+      {
+        "description": "verify \"series_id\" nullability on \"rehearsals\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('rehearsals') WHERE name = 'series_id' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify foreign key (series_id) → rehearsal_series(id) on \"rehearsals\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_foreign_key_list('rehearsals') f WHERE f.\"table\" = 'rehearsal_series' AND f.on_delete = 'SET NULL' AND f.on_update = 'NO ACTION' GROUP BY f.id HAVING COUNT(*) = 1 AND SUM(CASE WHEN (f.\"from\", f.\"to\") IN (('series_id', 'id')) THEN 1 ELSE 0 END) = 1)"
+      },
+      {
+        "description": "verify \"rehearsals\" has exactly 1 foreign keys",
+        "sql": "SELECT (SELECT COUNT(DISTINCT id) FROM pragma_foreign_key_list('rehearsals')) = 1"
+      }
+    ]
+  }
+]

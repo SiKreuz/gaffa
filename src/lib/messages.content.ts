@@ -40,10 +40,6 @@ export default {
         de: "Der Wochentag kommt in diesem Zeitraum nicht vor",
         en: "The weekday doesn't occur in this range",
       }),
-      seriesTooLong: t({
-        de: "Höchstens 53 Termine auf einmal",
-        en: "At most 53 dates at once",
-      }),
       timeRequired: t({ de: "Bitte eine Uhrzeit angeben", en: "Please enter a time" }),
       endAfterStart: t({
         de: "Ende muss nach dem Beginn liegen",

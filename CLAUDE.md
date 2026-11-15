@@ -82,6 +82,7 @@ There are no `package.json` scripts; tasks live in `vite.config.ts` under `run.t
 - Money is stored as euros (`Float`). Number inputs accept a decimal comma or point in both languages.
 - List sections (timetable, setlist, support acts, backline, presale links) post as one JSON hidden field and are replaced wholesale by the service.
 - Travel cost: per selected car with its own consumption and fuel type (diesel or petrol); people and both fuel prices fall back to the settings when a gig leaves them empty.
+- A weekly rehearsal series is a stored rule whose rows are filled 84 days ahead; a deleted date stays as a soft-deleted tombstone, and a row edited on its own is `detached` (ADR-0011).
 - Tours group gigs, ordered by date. A gig without a tour is a round trip from home. On a tour each gig arrives from the previous stop (the first from home) and only the last stop adds the drive home (`returnKm`).
 - The gig page shows each section as a read-only summary; "Edit" ("Bearbeiten") swaps in the form. Optional sections that are still empty appear only as "Add" ("Hinzufügen") chips.
 

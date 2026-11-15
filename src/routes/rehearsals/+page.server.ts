@@ -9,13 +9,16 @@ import {
 import {
   cancelRehearsal,
   createRehearsal,
-  createRehearsalSeries,
   deleteRehearsal,
   listRehearsals,
   reinstateRehearsal,
   updateRehearsal,
 } from "#lib/rehearsal/server/rehearsal.service.js";
 import { answerAllOpen, answerRehearsal } from "#lib/rehearsal/server/rehearsalRsvp.service.js";
+import {
+  createRehearsalSeries,
+  topUpSeries,
+} from "#lib/rehearsal/server/rehearsalSeries.service.js";
 import { rsvpInputSchema } from "#lib/rsvp/rsvp.schema.js";
 import { getDb } from "#lib/server/context.js";
 import { invalid, message, notFound, postedId, signedInUser } from "#lib/server/forms.js";
@@ -25,8 +28,10 @@ import type { Actions, PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async () => {
   const db = getDb();
+  const today = todayIso();
+  await topUpSeries(db, today);
   const [rehearsals, members] = await Promise.all([listRehearsals(db), listMembers(db)]);
-  return { rehearsals, members, today: todayIso() };
+  return { rehearsals, members, today };
 };
 
 export const actions: Actions = {
@@ -43,7 +48,7 @@ export const actions: Actions = {
     if (!result.success) {
       return fail(400, invalid(result, "new"));
     }
-    await createRehearsalSeries(getDb(), result.data);
+    await createRehearsalSeries(getDb(), result.data, todayIso());
     return { section: "new", success: true as const };
   },
   update: async ({ request }) => {

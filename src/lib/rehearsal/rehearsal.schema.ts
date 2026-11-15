@@ -1,9 +1,9 @@
 import { z } from "zod";
 
 import { weekdays } from "#lib/enums.js";
-import { isoDate, text, time, validationMessage } from "#lib/forms.js";
+import { isoDate, optionalIsoDate, text, time, validationMessage } from "#lib/forms.js";
 
-import { maxSeriesDates, seriesDates } from "./rehearsal";
+import { seriesDates } from "./rehearsal";
 
 const requiredTime = time.refine((value) => value !== "", validationMessage("timeRequired"));
 
@@ -40,7 +40,7 @@ export const rehearsalSeriesInputSchema = z
   .object({
     weekday: z.enum(weekdays, { error: validationMessage("weekdayRequired") }),
     from: isoDate,
-    until: isoDate,
+    until: optionalIsoDate,
     ...rehearsalFields,
   })
   .refine((series) => series.end > series.start, endAfterStart)
@@ -48,10 +48,6 @@ export const rehearsalSeriesInputSchema = z
   .refine(
     (series) => !isRange(series) || series.until < series.from || seriesDates(series).length > 0,
     untilIssue("seriesEmpty"),
-  )
-  .refine(
-    (series) => !isRange(series) || seriesDates(series).length <= maxSeriesDates,
-    untilIssue("seriesTooLong"),
   );
 
 export type RehearsalSeriesInput = z.output<typeof rehearsalSeriesInputSchema>;

@@ -95,6 +95,10 @@
     {/if}
   </section>
 
+  {#if split.upcoming.some((rehearsal) => rehearsal.series !== null)}
+    <p class="px-1 text-xs text-muted">{$content.horizonNote}</p>
+  {/if}
+
   {#if split.past.length > 0}
     <section aria-labelledby="past" class="flex flex-col gap-2">
       <div class="flex items-center gap-1">
