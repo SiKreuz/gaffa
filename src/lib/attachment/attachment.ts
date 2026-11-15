@@ -49,6 +49,11 @@ function allowedTypes(name: string, allowZip: boolean): readonly string[] | unde
   return Object.hasOwn(mimeTypes, extension) ? mimeTypes[extension] : undefined;
 }
 
+export function baseName(name: string): string {
+  const dot = name.lastIndexOf(".");
+  return dot <= 0 ? name : name.slice(0, dot);
+}
+
 export function mimeTypeOf(name: string): string {
   return allowedTypes(name, true)?.[0] ?? "application/octet-stream";
 }

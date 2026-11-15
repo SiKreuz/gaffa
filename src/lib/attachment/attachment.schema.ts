@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { attachmentKinds } from "#lib/enums.js";
-import { oneOf, required, validationMessage } from "#lib/forms.js";
+import { checkbox, oneOf, required, validationMessage } from "#lib/forms.js";
 
 import { fileProblem } from "./attachment";
 
@@ -25,3 +25,7 @@ export const bandDocumentInputSchema = z.object({
   file: uploadedFile(true),
 });
 export type BandDocumentInput = z.output<typeof bandDocumentInputSchema>;
+
+export const bandDocumentVersionInputSchema = z.object({ file: uploadedFile(true) });
+
+export const bandDocumentToggleInputSchema = z.object({ onEveryGig: checkbox });

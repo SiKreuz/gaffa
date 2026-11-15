@@ -17,6 +17,7 @@
   } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import BandDocumentsCard from "#lib/attachment/components/BandDocumentsCard.svelte";
   import ConfirmButton from "#lib/components/ConfirmButton.svelte";
   import SectionCard from "#lib/components/SectionCard.svelte";
   import SectionForm from "#lib/components/SectionForm.svelte";
@@ -129,6 +130,8 @@
       </Field>
     </SectionForm>
   </SectionCard>
+
+  <BandDocumentsCard documents={data.bandDocuments} {form} />
 
   <DiscordCard
     configured={data.discordReminderDays !== null}

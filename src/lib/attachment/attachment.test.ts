@@ -2,6 +2,7 @@ import { faker } from "@faker-js/faker";
 import { describe, expect, test } from "vitest";
 
 import {
+  baseName,
   fileProblem,
   fileTile,
   fileTypeLabel,
@@ -87,6 +88,17 @@ describe("fileProblem", () => {
 
   test("rejects an empty file", () => {
     expect(fileProblem({ name: "Rider.pdf", type: "", size: 0 })).toBe("fileRequired");
+  });
+});
+
+describe("baseName", () => {
+  test.for([
+    ["Pressekit 2026.zip", "Pressekit 2026"],
+    ["rider.v2.pdf", "rider.v2"],
+    ["README", "README"],
+    [".env", ".env"],
+  ] as const)("names %s %s", ([name, base]) => {
+    expect(baseName(name)).toBe(base);
   });
 });
 

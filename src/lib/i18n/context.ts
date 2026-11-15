@@ -29,6 +29,7 @@ export function useFormat(): Formatter {
     list: (items) => current().list(items),
     fileSize: (bytes) => current().fileSize(bytes),
     dayMonth: (moment) => current().dayMonth(moment),
+    dayMonthYear: (moment) => current().dayMonthYear(moment),
     relativeDay: (isoDate, today) => current().relativeDay(isoDate, today),
   };
 }

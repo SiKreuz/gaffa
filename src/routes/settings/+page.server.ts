@@ -1,5 +1,7 @@
 import { fail } from "@sveltejs/kit";
 
+import { listBandDocuments } from "#lib/attachment/server/bandDocument.service.js";
+import { bandDocumentActions } from "#lib/attachment/server/bandDocumentActions.js";
 import { sendTestReminder } from "#lib/discord/server/reminder.service.js";
 import { reminderContext } from "#lib/discord/server/schedule.js";
 import { failure, parseForm } from "#lib/forms.js";
@@ -37,11 +39,13 @@ export const load: PageServerLoad = async ({ locals }) => {
     settings: await getSettings(db),
     cars: await listCars(db),
     soundEngineers: await listSoundEngineers(db),
+    bandDocuments: await listBandDocuments(db),
     discordWebhookUrl: can(locals.user?.role, "manageUsers") ? webhookUrl : null,
   };
 };
 
 export const actions: Actions = {
+  ...bandDocumentActions,
   settings: async ({ request }) => {
     const result = parseForm(settingsInputSchema, await request.formData());
     if (!result.success) {

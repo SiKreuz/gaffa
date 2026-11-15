@@ -134,6 +134,10 @@ describe("formatter", () => {
     const moment = new Date("2026-10-11T22:30:00Z");
 
     expect([de.dayMonth(moment), en.dayMonth(moment)]).toStrictEqual(["12.10.", "10/12"]);
+    expect([de.dayMonthYear(moment), en.dayMonthYear(moment)]).toStrictEqual([
+      "12.10.2026",
+      "10/12/2026",
+    ]);
   });
 
   test("reads back what it writes in either locale", () => {

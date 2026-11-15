@@ -25,7 +25,7 @@ Files live on disk under `DATA_DIR/attachments/<gigId>/<attachmentId>` (a venue'
 
 The client posts one file per request to a form action, so the server body limit stays at 26 MB (`serverOptions.maxRequestBodySize`, overridable with `BODY_SIZE_LIMIT`) and SvelteKit never buffers more than one file.
 
-Downloads are GET-only `+server.ts` routes behind the session (`/gigs/[id]/files/[fileId]`, `/venues/[id]/files/[fileId]`). They serve the stored MIME type from an allow-list, `inline` only for PDF and raster images, with `X-Content-Type-Options: nosniff`.
+Downloads are GET-only `+server.ts` routes behind the session (`/gigs/[id]/files/[fileId]`, `/venues/[id]/files/[fileId]`, `/settings/band-documents/[id]`). They serve the stored MIME type from an allow-list, `inline` only for PDF and raster images, with `X-Content-Type-Options: nosniff`.
 
 ## Consequences
 

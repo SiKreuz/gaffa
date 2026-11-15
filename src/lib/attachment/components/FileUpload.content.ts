@@ -13,7 +13,7 @@ export default {
     dropHint: t({ de: "Dateien hierher ziehen oder", en: "Drop files here or" }),
     dropNow: t({ de: "Loslassen zum Hinzufügen", en: "Release to add" }),
     choose: t({ de: "Auswählen", en: "Choose" }),
-    file: t({ de: "Datei", en: "File" }),
+    file: commonContent.content.file,
     photo: t({ de: "Foto", en: "Photo" }),
     allowed: t({
       de: "PDF, Bilder, Word, Excel · bis 25 MB pro Datei",

@@ -156,6 +156,7 @@ export default {
       user: t({ de: "Benutzer nicht gefunden", en: "User not found" }),
       calendar: t({ de: "Kalender nicht gefunden", en: "Calendar not found" }),
       file: t({ de: "Datei nicht gefunden", en: "File not found" }),
+      bandDocument: t({ de: "Band-Dokument nicht gefunden", en: "Band document not found" }),
     },
   },
 } satisfies Dictionary;

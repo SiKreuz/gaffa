@@ -45,17 +45,16 @@ function dateFormats(tag: string) {
 
 function fileFormats(tag: string) {
   const megabytes = new Intl.NumberFormat(tag, { maximumFractionDigits: 1, useGrouping: false });
-  const dayMonth = new Intl.DateTimeFormat(tag, {
-    day: "2-digit",
-    month: "2-digit",
-    timeZone: "Europe/Berlin",
-  });
+  const berlin = { day: "2-digit", month: "2-digit", timeZone: "Europe/Berlin" } as const;
+  const dayMonth = new Intl.DateTimeFormat(tag, berlin);
+  const dayMonthYear = new Intl.DateTimeFormat(tag, { ...berlin, year: "numeric" });
   return {
     fileSize: (bytes: number) =>
       bytes < 1024 * 1024
         ? `${Math.max(1, Math.round(bytes / 1024))} KB`
         : `${megabytes.format(bytes / 1024 / 1024)} MB`,
     dayMonth: (moment: Date) => dayMonth.format(moment),
+    dayMonthYear: (moment: Date) => dayMonthYear.format(moment),
   };
 }
 

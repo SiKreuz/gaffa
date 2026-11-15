@@ -99,6 +99,10 @@ describe("route permissions", () => {
       "/settings?/createCar": "edit",
       "/settings?/updateCar": "edit",
       "/settings?/deleteCar": "edit",
+      "/settings?/addBandDocument": "edit",
+      "/settings?/replaceBandDocument": "edit",
+      "/settings?/toggleBandDocument": "edit",
+      "/settings?/deleteBandDocument": "edit",
       "/settings?/createSoundEngineer": "edit",
       "/settings?/updateSoundEngineer": "edit",
       "/settings?/archiveSoundEngineer": "edit",
@@ -146,6 +150,7 @@ describe("route permissions", () => {
       "/more": "signedIn",
       "/rehearsals": "signedIn",
       "/settings": "signedIn",
+      "/settings/band-documents/[id]": "signedIn",
       "/settings/checklist": "edit",
       "/songs": "signedIn",
       "/tours": "signedIn",
@@ -173,6 +178,7 @@ describe("route permissions", () => {
       "/healthz": ["GET"],
       "/gigs/[id]/files/[fileId]": ["GET"],
       "/venues/[id]/files/[fileId]": ["GET"],
+      "/settings/band-documents/[id]": ["GET"],
     });
   });
 });
