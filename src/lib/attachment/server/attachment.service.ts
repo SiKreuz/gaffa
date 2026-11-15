@@ -8,9 +8,10 @@ import { hasVenue } from "#lib/venue/server/venue.service.js";
 import { mimeTypeOf } from "../attachment";
 import type { FileOwner } from "../attachment";
 import type { AttachmentInput } from "../attachment.schema";
-import type { Attachment } from "../attachment.types";
+import type { Attachment, BandDocument } from "../attachment.types";
 import { toAttachment } from "./attachment.mapper";
 import { filePath, ownerFolder, removeFile, removeFolder, saveFile } from "./attachmentStore";
+import { listBandDocuments } from "./bandDocument.service";
 
 export type NewAttachment = AttachmentInput & { uploadedById: string | null };
 
@@ -50,12 +51,13 @@ export async function listAttachments(db: Reader, owner: FileOwner): Promise<Att
 export async function listGigFiles(
   db: Reader,
   gig: { id: string; venue: { id: string } | null },
-): Promise<{ files: Attachment[]; venueFiles: Attachment[] }> {
-  const [files, venueFiles] = await Promise.all([
+): Promise<{ files: Attachment[]; venueFiles: Attachment[]; bandDocuments: BandDocument[] }> {
+  const [files, venueFiles, bandDocuments] = await Promise.all([
     listAttachments(db, { gigId: gig.id }),
     gig.venue ? listAttachments(db, { venueId: gig.venue.id }) : [],
+    listBandDocuments(db, { onEveryGig: true }),
   ]);
-  return { files, venueFiles };
+  return { files, venueFiles, bandDocuments };
 }
 
 export async function openAttachment(

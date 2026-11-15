@@ -51,7 +51,10 @@
     { id: "lineup" as const, empty: gig.lineup.length === 0 },
     { id: "hospitality" as const, empty: !hasHospitality(gig.hospitality) },
     { id: "accommodation" as const, empty: !hasAccommodation(gig.accommodation) },
-    { id: "files" as const, empty: data.files.length === 0 && data.venueFiles.length === 0 },
+    {
+      id: "files" as const,
+      empty: [data.files, data.venueFiles, data.bandDocuments].every((list) => list.length === 0),
+    },
   ]);
   const shown = (id: SectionId) =>
     editing[id] === true || optional.find((section) => section.id === id)?.empty === false;
@@ -231,6 +234,7 @@
           owner={{ gigId: gig.id }}
           files={data.files}
           venue={gig.venue ? { id: gig.venue.id, files: data.venueFiles } : undefined}
+          bandDocuments={data.bandDocuments}
         />
       {/if}
     </div>

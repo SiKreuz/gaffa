@@ -1,4 +1,4 @@
-import { plural, t } from "intlayer";
+import { insert, plural, t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
 import commonContent from "#lib/common.content.js";
@@ -15,5 +15,7 @@ export default {
     own: t({ de: "Für diesen Gig", en: "For this gig" }),
     always: t({ de: "Immer dabei", en: "Always included" }),
     venueSource: t({ de: "Venue →", en: "Venue →" }),
+    bandSource: t({ de: "Band-Dokument →", en: "Band document →" }),
+    versionOf: insert(t({ de: "Version vom {{date}}", en: "Version of {{date}}" })),
   },
 } satisfies Dictionary;

@@ -3,6 +3,7 @@ import { assert, describe, expect } from "vitest";
 
 import { test } from "#lib/server/testing.js";
 
+import { listGigFiles } from "./attachment.service";
 import { bandDocumentFolder, filePath } from "./attachmentStore";
 import {
   addBandDocument,
@@ -117,5 +118,20 @@ describe("band document service", () => {
     await Bun.file(filePath(root, bandDocumentFolder, fileId)).delete();
 
     expect(await openBandDocument(db, root, id)).toBeUndefined();
+  });
+
+  test("shows switched-on documents on every gig, past ones included", async ({
+    db,
+    root,
+    insertGig,
+  }) => {
+    const on = await addBandDocument(db, root, document());
+    const off = await addBandDocument(db, root, document());
+    await setBandDocumentOnEveryGig(db, off, false);
+    const { id } = await insertGig({ date: "2020-05-01" });
+
+    const { bandDocuments } = await listGigFiles(db, { id, venue: null });
+
+    expect(bandDocuments.map((shown) => shown.id)).toStrictEqual([on]);
   });
 });

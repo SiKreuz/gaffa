@@ -4,7 +4,7 @@
   import { getIntlayer } from "intlayer";
   import { expect, within } from "storybook/test";
 
-  import { buildAttachment } from "#lib/testing/attachmentFixtures.js";
+  import { buildAttachment, buildBandDocument } from "#lib/testing/attachmentFixtures.js";
   import { asRole } from "#lib/testing/roles.js";
 
   import FilesSection from "./FilesSection.svelte";
@@ -26,6 +26,11 @@
   const files = [contract, flyer];
   const venueId = faker.string.uuid();
   const venuePlan = buildAttachment({ name: "Bühnenplan.pdf", kind: "stagePlot" });
+  const bandRider = buildBandDocument({
+    name: "myband_Tech-Rider_2026.pdf",
+    kind: "rider",
+    updatedAt: new Date("2026-10-12T10:00:00Z"),
+  });
   const gigId = faker.string.uuid();
   const fileHref = (file: { id: string }) => `/gigs/${gigId}/files/${file.id}`;
 
@@ -118,6 +123,26 @@
     await expect(
       canvas.queryByRole("button", { name: row.remove({ name: venuePlan.name }) }),
     ).toBeNull();
+  }}
+/>
+
+<Story
+  name="With band documents"
+  args={{ venue: { id: venueId, files: [venuePlan] }, bandDocuments: [bandRider] }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { name: `${de.always} 2` })).toBeVisible();
+    const rows = canvas.getAllByRole("listitem");
+    await expect(rows.at(2)).toHaveTextContent(bandRider.name);
+    await expect(rows.at(3)).toHaveTextContent(venuePlan.name);
+    await expect(canvas.getByRole("link", { name: bandRider.name })).toHaveAttribute(
+      "href",
+      `/settings/band-documents/${bandRider.id}`,
+    );
+    await expect(canvas.getByText(de.versionOf({ date: "12.10." }))).toBeVisible();
+    await expect(canvas.getByRole("link", { name: de.bandSource })).toHaveAttribute(
+      "href",
+      "/settings#band-documents",
+    );
   }}
 />
 
