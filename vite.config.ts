@@ -67,7 +67,7 @@ export default defineConfig({
         cache: { input: generated },
       },
       knip: { command: "knip --no-progress", cache: false },
-      fix: { command: "vp check --fix", cache: false },
+      fix: { command: "vp check --fix --continue-on-error", cache: false },
       storybook: { command: "bun --bun storybook dev -p 6006 --ci", cache: false },
       "build-storybook": { command: "bun --bun storybook build", cache: { input: generated } },
       migrate: { command: "bunx --bun prisma db migrate", cache: false },
