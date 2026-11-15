@@ -120,6 +120,22 @@ describe("formatter", () => {
     ]).toStrictEqual([german, english]);
   });
 
+  test.for([
+    [512, "1 KB", "1 KB"],
+    [290_816, "284 KB", "284 KB"],
+    [1_048_575, "1024 KB", "1024 KB"],
+    [3_565_158, "3,4 MB", "3.4 MB"],
+    [26_214_400, "25 MB", "25 MB"],
+  ] as const)("writes %i bytes as %s", ([bytes, german, english]) => {
+    expect([de.fileSize(bytes), en.fileSize(bytes)]).toStrictEqual([german, english]);
+  });
+
+  test("writes the Berlin day and month of a moment", () => {
+    const moment = new Date("2026-10-11T22:30:00Z");
+
+    expect([de.dayMonth(moment), en.dayMonth(moment)]).toStrictEqual(["12.10.", "10/12"]);
+  });
+
   test("reads back what it writes in either locale", () => {
     expect(parseNumber(en.number(12.5))).toBe(12.5);
     expect(parseNumber(de.number(12.5))).toBe(12.5);

@@ -155,6 +155,7 @@ export default {
       soundEngineer: t({ de: "Tontechniker nicht gefunden", en: "Sound engineer not found" }),
       user: t({ de: "Benutzer nicht gefunden", en: "User not found" }),
       calendar: t({ de: "Kalender nicht gefunden", en: "Calendar not found" }),
+      file: t({ de: "Datei nicht gefunden", en: "File not found" }),
     },
   },
 } satisfies Dictionary;

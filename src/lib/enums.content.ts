@@ -3,6 +3,7 @@ import type { Dictionary } from "intlayer";
 
 import type {
   AccommodationType,
+  AttachmentKind,
   BacklineProvider,
   ChecklistCheck,
   ChecklistPhase,
@@ -91,6 +92,13 @@ export default {
       onSite: t({ de: "Ansprechpartner vor Ort", en: "On-site contact" }),
       tech: t({ de: "Technik", en: "Tech" }),
     } satisfies Record<ContactRole, unknown>,
+    attachmentKind: {
+      contract: t({ de: "Vertrag", en: "Contract" }),
+      rider: t({ de: "Rider", en: "Rider" }),
+      stagePlot: t({ de: "Stage Plot", en: "Stage plot" }),
+      invoice: t({ de: "Rechnung", en: "Invoice" }),
+      other: t({ de: "Sonstiges", en: "Other" }),
+    } satisfies Record<AttachmentKind, unknown>,
     rsvpAnswer: {
       yes: t({ de: "Zusage", en: "Yes" }),
       no: t({ de: "Absage", en: "No" }),

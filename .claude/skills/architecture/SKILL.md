@@ -42,7 +42,7 @@ src/routes/<path>/
                            (gigs/[id]/sections.server.ts holds the gig section actions)
 ```
 
-Domains: `gig`, `deal`, `travel`, `tech`, `hospitality`, `tour`, `venue`, `contact`, `song`, `rehearsal`, `user`, `settings`.
+Domains: `gig`, `attachment`, `deal`, `travel`, `tech`, `hospitality`, `tour`, `venue`, `contact`, `song`, `rehearsal`, `user`, `settings`.
 
 Logic that several domains share without owning data lives in a plain module folder with no `server/`: `rsvp/` (answer schema, roster and answer lookup for anything members answer) and `ical/` (feed envelope, line folding, escaping, event time lines). Domains build their own events or rosters on top of them.
 

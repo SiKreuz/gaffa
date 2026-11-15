@@ -42,7 +42,7 @@ const newRouteHelp =
   "A route was added, renamed or changed its access. Decide who may open it. Every path under /calendar/ is public by pattern, so keep non-feed pages elsewhere. If requiredAction() or isPublicPath() in permissions.ts gives the wrong access, fix it there with a case in permissions.test.ts. Then list the route in this table.";
 
 const endpointHelp =
-  "Mutations are form actions, which get SvelteKit's CSRF origin check. Only add a +server.ts endpoint when a form action can't work (feeds, health checks, the OIDC callback), make it GET-only, and list it here.";
+  "Mutations are form actions, which get SvelteKit's CSRF origin check. Only add a +server.ts endpoint when a form action can't work (feeds, health checks, the OIDC callback, file downloads), make it GET-only, and list it here.";
 
 describe("route permissions", () => {
   test("gives every form action the expected access", async () => {
@@ -76,6 +76,7 @@ describe("route permissions", () => {
       "/gigs/[id]?/cancel": "edit",
       "/gigs/[id]?/reopen": "edit",
       "/gigs/[id]?/delete": "edit",
+      "/gigs/[id]?/deleteFile": "edit",
       "/gigs/new": "edit",
       "/locale": "anyone",
       "/login?/login": "anyone",
@@ -133,6 +134,7 @@ describe("route permissions", () => {
       "/calendar/[token].ics": "anyone",
       "/gigs/[id]": "signedIn",
       "/gigs/[id]/daysheet": "signedIn",
+      "/gigs/[id]/files/[fileId]": "signedIn",
       "/gigs/[id]/setlist": "signedIn",
       "/gigs/new": "edit",
       "/healthz": "anyone",
@@ -165,6 +167,7 @@ describe("route permissions", () => {
       "/auth/callback": ["GET"],
       "/calendar/[token].ics": ["GET"],
       "/healthz": ["GET"],
+      "/gigs/[id]/files/[fileId]": ["GET"],
     });
   });
 });

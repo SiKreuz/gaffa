@@ -1,6 +1,7 @@
 import { resolve } from "$app/paths";
 import { redirect } from "@sveltejs/kit";
 
+import { deleteGigFileAction } from "#lib/attachment/server/fileActions.js";
 import { applyChecklistTemplate } from "#lib/checklist/server/gigChecklist.service.js";
 import { toggleChecklistItemAction } from "#lib/checklist/server/toggleAction.js";
 import { announceAction } from "#lib/discord/server/announceAction.js";
@@ -33,6 +34,7 @@ export const gigActions = {
   linkContact: linkContactAction,
   unlinkContact: unlinkContactAction,
   announce: announceAction,
+  deleteFile: deleteGigFileAction,
   delete: async ({ params }) => {
     await deleteGig(getDb(), config.dataDir, params.id);
     redirect(303, resolve("/"));

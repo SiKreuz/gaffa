@@ -3,10 +3,14 @@ import { describe, expect, test } from "vitest";
 
 import {
   fileProblem,
+  fileTile,
+  fileTypeLabel,
   guessAttachmentKind,
+  kindTone,
   maxFileNameLength,
   maxFileSize,
   mimeTypeOf,
+  opensInline,
 } from "./attachment";
 
 describe("guessAttachmentKind", () => {
@@ -87,5 +91,44 @@ describe("mimeTypeOf", () => {
     ["Notizen.txt", "text/plain"],
   ] as const)("serves %s as %s", ([name, type]) => {
     expect(mimeTypeOf(name)).toBe(type);
+  });
+});
+
+describe("file tiles", () => {
+  test.for([
+    ["Vertrag.pdf", "PDF", "pdf"],
+    ["Flyer.JPEG", "JPG", "image"],
+    ["Plot.heic", "HEIC", "image"],
+    ["Liste.xlsx", "XLSX", "document"],
+    ["README", "", "document"],
+  ] as const)("shows %s as %o on a %s tile", ([name, label, tile]) => {
+    expect([fileTypeLabel(name), fileTile(name)]).toStrictEqual([label, tile]);
+  });
+});
+
+describe("kindTone", () => {
+  test.for([
+    ["contract", "accent"],
+    ["rider", "success"],
+    ["stagePlot", "success"],
+    ["invoice", "warning"],
+    ["other", "neutral"],
+  ] as const)("colours %s as %s", ([kind, tone]) => {
+    expect(kindTone(kind)).toBe(tone);
+  });
+});
+
+describe("opensInline", () => {
+  test.for([
+    ["application/pdf", true],
+    ["image/png", true],
+    ["image/jpeg", true],
+    ["image/heic", false],
+    ["image/svg+xml", false],
+    ["text/html", false],
+    ["text/plain", false],
+    ["application/msword", false],
+  ] as const)("opens %s inline: %s", ([mimeType, inline]) => {
+    expect(opensInline(mimeType)).toBe(inline);
   });
 });

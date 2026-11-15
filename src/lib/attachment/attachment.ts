@@ -62,3 +62,42 @@ export function fileProblem({ name, type, size }: FileCandidate): ValidationMess
   }
   return size > maxFileSize ? "fileTooLarge" : undefined;
 }
+
+const imageTypes = new Set(["png", "jpg", "jpeg", "webp", "heic", "gif"]);
+
+export function fileTypeLabel(name: string): string {
+  const extension = fileExtension(name);
+  return (extension === "jpeg" ? "jpg" : extension).toUpperCase();
+}
+
+export function fileTile(name: string): "pdf" | "image" | "document" {
+  const extension = fileExtension(name);
+  if (extension === "pdf") {
+    return "pdf";
+  }
+  return imageTypes.has(extension) ? "image" : "document";
+}
+
+const kindTones = {
+  contract: "accent",
+  rider: "success",
+  stagePlot: "success",
+  invoice: "warning",
+  other: "neutral",
+} as const satisfies Record<AttachmentKind, string>;
+
+export function kindTone(kind: AttachmentKind): (typeof kindTones)[AttachmentKind] {
+  return kindTones[kind];
+}
+
+const inlineTypes = new Set([
+  "application/pdf",
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/gif",
+]);
+
+export function opensInline(mimeType: string): boolean {
+  return inlineTypes.has(mimeType);
+}

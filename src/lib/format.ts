@@ -43,6 +43,22 @@ function dateFormats(tag: string) {
   return { shortDate, longDate, month, tile };
 }
 
+function fileFormats(tag: string) {
+  const megabytes = new Intl.NumberFormat(tag, { maximumFractionDigits: 1, useGrouping: false });
+  const dayMonth = new Intl.DateTimeFormat(tag, {
+    day: "2-digit",
+    month: "2-digit",
+    timeZone: "Europe/Berlin",
+  });
+  return {
+    fileSize: (bytes: number) =>
+      bytes < 1024 * 1024
+        ? `${Math.max(1, Math.round(bytes / 1024))} KB`
+        : `${megabytes.format(bytes / 1024 / 1024)} MB`,
+    dayMonth: (moment: Date) => dayMonth.format(moment),
+  };
+}
+
 type DateTile = { weekday: string; day: string; month: string };
 
 function createFormatter(locale: Locale) {
@@ -83,6 +99,7 @@ function createFormatter(locale: Locale) {
     number: (value: number | null) => (value === null ? "" : number.format(value)),
     duration: durationText,
     list: (items: readonly string[]) => names.format(items),
+    ...fileFormats(tag),
     relativeDay(isoDate: string, today: string) {
       const days = daysUntil(isoDate, today);
       return Math.abs(days) <= 1

@@ -1,3 +1,4 @@
+import { listGigAttachments } from "#lib/attachment/server/attachment.service.js";
 import { getChecklist } from "#lib/checklist/server/gigChecklist.service.js";
 import { listContacts } from "#lib/contact/server/contact.service.js";
 import { answerReminderFor } from "#lib/discord/answerReminder.js";
@@ -21,6 +22,19 @@ import type { Actions, PageServerLoad } from "./$types";
 import { gigActions } from "./actions.server";
 import { sectionActions } from "./sections.server";
 
+async function editorData(
+  db: ReturnType<typeof getDb>,
+  gigId: string,
+  role: Parameters<typeof can>[0],
+) {
+  const edit = can(role, "edit");
+  const [setlistSources, checklist] = await Promise.all([
+    edit ? listSetlistSources(db, gigId) : [],
+    edit ? getChecklist(db, gigId) : null,
+  ]);
+  return { setlistSources, checklist };
+}
+
 export const load: PageServerLoad = async ({ params, locals }) => {
   const db = getDb();
   const gig = await getGig(db, params.id);
@@ -36,10 +50,9 @@ export const load: PageServerLoad = async ({ params, locals }) => {
     soundEngineers,
     songs,
     setlist,
-    setlistSources,
     members,
-    checklist,
     discordAnswerReminderDays,
+    files,
   ] = await Promise.all([
     listVenues(db),
     gig.venue ? listContacts(db, gig.venue.id) : [],
@@ -49,10 +62,9 @@ export const load: PageServerLoad = async ({ params, locals }) => {
     listSoundEngineers(db),
     listSongs(db),
     getSetlist(db, gig.id),
-    can(locals.user?.role, "edit") ? listSetlistSources(db, gig.id) : [],
     listMembers(db),
-    can(locals.user?.role, "edit") ? getChecklist(db, gig.id) : null,
     getDiscordAnswerReminderDays(db),
+    listGigAttachments(db, gig.id),
   ]);
   return {
     gig,
@@ -64,10 +76,10 @@ export const load: PageServerLoad = async ({ params, locals }) => {
     soundEngineers,
     songs,
     setlist,
-    setlistSources,
     members,
-    checklist,
     discordAnswerReminderDays,
+    files,
+    ...(await editorData(db, gig.id, locals.user?.role)),
     answerReminder: answerReminderFor(gig, members, new Date(), discordAnswerReminderDays),
   };
 };

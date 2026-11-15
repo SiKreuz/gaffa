@@ -1,6 +1,7 @@
 <script lang="ts">
   import { useIntlayer } from "svelte-intlayer";
 
+  import FilesSection from "#lib/attachment/components/FilesSection.svelte";
   import ChecklistSection from "#lib/checklist/components/ChecklistSection.svelte";
   import DealSection from "#lib/deal/components/DealSection.svelte";
   import { timeNow, todayIso } from "#lib/format.js";
@@ -222,6 +223,9 @@
           errors={errorsFor("accommodation")}
           bind:editing={editing.accommodation}
         />
+      {/if}
+      {#if data.files.length > 0}
+        <FilesSection gigId={gig.id} files={data.files} />
       {/if}
     </div>
 

@@ -5,7 +5,12 @@ import { deleteGig } from "#lib/gig/server/gigDelete.service.js";
 import { transaction } from "#lib/server/db.js";
 import { test } from "#lib/server/testing.js";
 
-import { createGigAttachment, deleteAttachment, listGigAttachments } from "./attachment.service";
+import {
+  createGigAttachment,
+  deleteAttachment,
+  listGigAttachments,
+  openGigAttachment,
+} from "./attachment.service";
 import { filePath, gigFolder } from "./attachmentStore";
 
 function pdf(name = `${faker.system.fileName({ extensionCount: 0 })}.pdf`): File {
@@ -143,5 +148,43 @@ describe("attachment service", () => {
     const [attachment] = await listGigAttachments(db, gigId);
 
     expect(attachment?.uploadedBy).toBeNull();
+  });
+});
+
+describe("opening an attachment", () => {
+  test("finds the file of the gig", async ({ db, root, insertGig }) => {
+    const { id: gigId } = await insertGig();
+    const file = pdf();
+    await createGigAttachment(db, root, gigId, { file, kind: "rider", uploadedById: null });
+    const [attachment] = await listGigAttachments(db, gigId);
+    assert(attachment);
+
+    const found = await openGigAttachment(db, root, { gigId, id: attachment.id });
+
+    expect(found?.attachment).toStrictEqual(attachment);
+    expect(await found?.file.text()).toBe(await file.text());
+  });
+
+  test("finds nothing through another gig", async ({ db, root, insertGig }) => {
+    const [{ id: gigId }, other] = [await insertGig(), await insertGig()];
+    await createGigAttachment(db, root, gigId, { file: pdf(), kind: "other", uploadedById: null });
+    const [attachment] = await listGigAttachments(db, gigId);
+    assert(attachment);
+
+    const found = await openGigAttachment(db, root, { gigId: other.id, id: attachment.id });
+
+    expect(found).toBeUndefined();
+  });
+
+  test("finds nothing when the file is gone from disk", async ({ db, root, insertGig }) => {
+    const { id: gigId } = await insertGig();
+    await createGigAttachment(db, root, gigId, { file: pdf(), kind: "other", uploadedById: null });
+    const [attachment] = await listGigAttachments(db, gigId);
+    assert(attachment);
+    await stored(root, gigId, attachment.id).delete();
+
+    const found = await openGigAttachment(db, root, { gigId, id: attachment.id });
+
+    expect(found).toBeUndefined();
   });
 });

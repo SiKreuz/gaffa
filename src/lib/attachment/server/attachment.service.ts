@@ -1,3 +1,5 @@
+import type { BunFile } from "bun";
+
 import { hasGig } from "#lib/gig/server/gig.service.js";
 import { newId, transaction } from "#lib/server/db.js";
 import type { Db, Reader } from "#lib/server/db.js";
@@ -6,7 +8,7 @@ import { mimeTypeOf } from "../attachment";
 import type { AttachmentInput } from "../attachment.schema";
 import type { Attachment } from "../attachment.types";
 import { toAttachment } from "./attachment.mapper";
-import { gigFolder, removeFile, removeFolder, saveFile } from "./attachmentStore";
+import { filePath, gigFolder, removeFile, removeFolder, saveFile } from "./attachmentStore";
 
 export type NewAttachment = AttachmentInput & { uploadedById: string | null };
 
@@ -16,6 +18,23 @@ export async function listGigAttachments(db: Reader, gigId: string): Promise<Att
     .orderBy((attachment) => attachment.id.desc())
     .all();
   return rows.map((row) => toAttachment(row));
+}
+
+export type StoredFile = { attachment: Attachment; file: BunFile };
+
+export async function openGigAttachment(
+  db: Reader,
+  dataDir: string,
+  { gigId, id }: { gigId: string; id: string },
+): Promise<StoredFile | undefined> {
+  const row = await db.orm.Attachment.where({ gigId, id })
+    .include("uploadedBy", (user) => user.select("name"))
+    .first();
+  if (!row) {
+    return;
+  }
+  const file = Bun.file(filePath(dataDir, gigFolder(row.gigId), row.id));
+  return (await file.exists()) ? { attachment: toAttachment(row), file } : undefined;
 }
 
 export async function createGigAttachment(
