@@ -17,6 +17,7 @@ import {
 import { answerAllOpen, answerRehearsal } from "#lib/rehearsal/server/rehearsalRsvp.service.js";
 import {
   createRehearsalSeries,
+  endSeries,
   topUpSeries,
   updateSeriesFrom,
 } from "#lib/rehearsal/server/rehearsalSeries.service.js";
@@ -115,6 +116,10 @@ export const actions: Actions = {
   },
   delete: async ({ request }) => {
     await deleteRehearsal(getDb(), postedId(await request.formData()));
+    return { section: "delete", success: true as const };
+  },
+  endSeries: async ({ request }) => {
+    await endSeries(getDb(), postedId(await request.formData()));
     return { section: "delete", success: true as const };
   },
 };

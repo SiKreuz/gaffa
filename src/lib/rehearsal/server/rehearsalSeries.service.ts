@@ -1,10 +1,9 @@
 import { or } from "@prisma/orm-sqlite/orm-client";
 
-import { addDays } from "#lib/format.js";
 import { newId, transaction } from "#lib/server/db.js";
 import type { Db, Models, Scalars, Tx } from "#lib/server/db.js";
 
-import { fillUntil, seriesDates } from "../rehearsal";
+import { endBefore, fillUntil, seriesDates } from "../rehearsal";
 import type { RehearsalSeriesInput } from "../rehearsal.schema";
 
 type SeriesRow = Scalars<Models.RehearsalSeries>;
@@ -109,7 +108,7 @@ async function moveWeekday(
   input: RehearsalSeriesInput,
   today: string,
 ): Promise<void> {
-  await tx.orm.RehearsalSeries.where({ id: series.id }).update({ until: addDays(date, -1) });
+  await tx.orm.RehearsalSeries.where({ id: series.id }).update({ until: endBefore(date) });
   const moved = await tx.orm.RehearsalSeries.create({ ...input, id: newId(), from: date });
   await rowsFrom(tx, series.id, date)
     .where((rehearsal) => rehearsal.deletedAt.isNull())
@@ -136,5 +135,17 @@ export function updateSeriesFrom(
       ? updateInPlace(tx, following, input, today)
       : moveWeekday(tx, following, input, today));
     return true;
+  });
+}
+
+export async function endSeries(db: Db, rowId: string): Promise<void> {
+  await transaction(db, async (tx) => {
+    const following = await followingFrom(tx, rowId);
+    if (following === undefined) {
+      return;
+    }
+    const { date, series } = following;
+    await tx.orm.RehearsalSeries.where({ id: series.id }).update({ until: endBefore(date) });
+    await rowsFrom(tx, series.id, date).deleteAll();
   });
 }

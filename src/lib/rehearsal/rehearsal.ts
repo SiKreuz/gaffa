@@ -49,6 +49,8 @@ export function fillUntil(today: string, until: string | null): string {
   return until !== null && until < horizon ? until : horizon;
 }
 
+export const endBefore = (date: string): string => addDays(date, -1);
+
 type SeriesRule = { weekday: Weekday; from: string; until: string | null };
 
 export function previewDates(

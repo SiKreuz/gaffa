@@ -30,15 +30,7 @@
   const fields = getIntlayer("RehearsalFields", "de");
   const confirm = getIntlayer("ConfirmButton", "de");
   const sectionForm = getIntlayer("SectionForm", "de");
-  const seriesFields = getIntlayer("RehearsalSeriesEditFields", "de");
-  const seriesRehearsal = {
-    ...rehearsal,
-    series: { id: "series", weekday: "tue" as const, until: null },
-  };
-
-  function editForm(canvasElement: HTMLElement) {
-    return canvasElement.querySelector("input[name=id]")?.closest("form");
-  }
+  const editor = getIntlayer("RehearsalEditor", "de");
   const editLabel = de.editRehearsal({ date: "Dienstag, 17. November 2026" });
   const today = "2026-11-14";
 
@@ -157,62 +149,19 @@
     await expect(canvas.getByLabelText(fields.date)).toHaveValue("2026-11-17");
     await expect(canvas.getByLabelText(fields.start)).toHaveValue("19:00");
     await expect(canvas.getByLabelText(fields.place)).toHaveValue(rehearsal.place);
-    const cancelRehearsal = canvas.getByRole("button", { name: de.cancelRehearsal });
+    const cancelRehearsal = canvas.getByRole("button", { name: editor.cancelRehearsal });
     await expect(cancelRehearsal).toHaveAttribute("formaction", "?/cancel");
     await expect(cancelRehearsal).toHaveAttribute("formnovalidate");
-    await userEvent.click(canvas.getByRole("button", { name: de.delete }));
+    await userEvent.click(canvas.getByRole("button", { name: editor.delete }));
     const dialog = canvas.getByRole("dialog", {
-      name: de.confirmDelete({ date: "Di. 17.11.2026" }),
+      name: editor.confirmDelete({ date: "Di. 17.11.2026" }),
     });
     await expect(dialog).toBeVisible();
-    await expect(within(dialog).getByRole("button", { name: de.delete })).toHaveAttribute(
+    await expect(within(dialog).getByRole("button", { name: editor.delete })).toHaveAttribute(
       "formaction",
       "?/delete",
     );
     await expect(within(dialog).getByRole("button", { name: confirm.cancel })).toBeVisible();
-  }}
-/>
-
-<Story
-  name="EditingSingle"
-  play={async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: editLabel }));
-    await expect(canvas.queryByRole("group", { name: de.scope })).toBeNull();
-    await expect(canvas.queryByText(de.onlyThisNote)).toBeNull();
-  }}
-/>
-
-<Story
-  name="EditingSeriesOnlyThis"
-  args={{ rehearsal: seriesRehearsal }}
-  play={async ({ canvas, canvasElement, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: editLabel }));
-    await expect(canvas.getByRole("group", { name: de.scope })).toBeVisible();
-    await expect(canvas.getByRole("button", { name: de.onlyThis })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    await expect(canvas.getByLabelText(fields.date)).toHaveValue("2026-11-17");
-    await expect(canvas.getByText(de.onlyThisNote)).toBeVisible();
-    await expect(editForm(canvasElement)).toHaveAttribute("action", "?/update");
-    await expect(canvas.getByRole("button", { name: sectionForm.save })).toBeVisible();
-  }}
-/>
-
-<Story
-  name="EditingSeriesFollowing"
-  args={{ rehearsal: seriesRehearsal }}
-  play={async ({ canvas, canvasElement, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: editLabel }));
-    await userEvent.click(canvas.getByRole("button", { name: de.following }));
-    await expect(canvas.getByRole("button", { name: de.following })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    await expect(canvas.queryByLabelText(fields.date)).toBeNull();
-    await expect(canvas.getByRole("group", { name: seriesFields.weekdayLabel })).toBeVisible();
-    await expect(editForm(canvasElement)).toHaveAttribute("action", "?/updateSeries");
-    await expect(canvas.getByRole("button", { name: de.saveSeries })).toBeVisible();
   }}
 />
 
@@ -231,7 +180,7 @@
   args={{ rehearsal: { ...rehearsal, cancelled: true } }}
   play={async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: editLabel }));
-    await expect(canvas.queryByRole("button", { name: de.cancelRehearsal })).toBeNull();
+    await expect(canvas.queryByRole("button", { name: editor.cancelRehearsal })).toBeNull();
   }}
 />
 

@@ -2,7 +2,14 @@ import { describe, expect, test } from "vitest";
 
 import { buildRehearsal } from "#lib/testing/rehearsalFixtures.js";
 
-import { fillUntil, openCount, previewDates, seriesDates, splitByDate } from "./rehearsal";
+import {
+  endBefore,
+  fillUntil,
+  openCount,
+  previewDates,
+  seriesDates,
+  splitByDate,
+} from "./rehearsal";
 
 describe("openCount", () => {
   const today = "2026-11-14";
@@ -69,6 +76,17 @@ describe("fillUntil", () => {
     const last = fillUntil("2026-11-14", until);
 
     expect(last).toBe(expected);
+  });
+});
+
+describe("endBefore", () => {
+  test.for([
+    { date: "2026-11-24", expected: "2026-11-23" },
+    { date: "2027-01-01", expected: "2026-12-31" },
+  ])("ends a series before $date on $expected", ({ date, expected }) => {
+    const until = endBefore(date);
+
+    expect(until).toBe(expected);
   });
 });
 

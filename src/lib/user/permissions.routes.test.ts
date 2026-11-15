@@ -87,6 +87,7 @@ describe("route permissions", () => {
       "/rehearsals?/cancel": "edit",
       "/rehearsals?/reinstate": "edit",
       "/rehearsals?/delete": "edit",
+      "/rehearsals?/endSeries": "edit",
       "/rehearsals?/rsvp": "signedIn",
       "/rehearsals?/rsvpAll": "signedIn",
       "/settings?/settings": "edit",
