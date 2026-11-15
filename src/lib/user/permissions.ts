@@ -23,13 +23,15 @@ function actionName(search: string): string | undefined {
   return key?.slice(1);
 }
 
+const adminSettings = new Set(["discordWebhook", "requestsDiscord"]);
+
 const isGigPage = (path: string) => /^\/gigs\/[^/]+$/u.test(path) && path !== "/gigs/new";
 
 export function requiredAction(method: string, path: string, search: string): Action | null {
   if (path === "/users" || path.startsWith("/users/")) {
     return "manageUsers";
   }
-  if (path === "/settings" && actionName(search) === "discordWebhook") {
+  if (path === "/settings" && adminSettings.has(actionName(search) ?? "")) {
     return "manageUsers";
   }
   if (path === "/gigs/new" || path === "/settings/checklist") {

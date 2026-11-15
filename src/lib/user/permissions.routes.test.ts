@@ -96,6 +96,8 @@ describe("route permissions", () => {
       "/settings?/discord": "edit",
       "/settings?/discordWebhook": "manageUsers",
       "/settings?/discordTest": "edit",
+      "/settings?/requests": "edit",
+      "/settings?/requestsDiscord": "manageUsers",
       "/settings?/createCar": "edit",
       "/settings?/updateCar": "edit",
       "/settings?/deleteCar": "edit",

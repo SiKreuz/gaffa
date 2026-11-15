@@ -110,42 +110,6 @@
         </Field>
       </fieldset>
       <fieldset class="flex flex-col gap-4 border-t pt-5">
-        <Label as="legend" class="float-left w-full">{$content.requestsGroup}</Label>
-        <div class="flex flex-col gap-1.5">
-          <Checkbox
-            name="discordRequestPing"
-            label={$content.requestPingLabel}
-            checked={settings.discordRequestPing}
-            aria-describedby="{hintId}-request"
-          />
-          <p id="{hintId}-request" class="pl-6.5 text-sm text-muted">{$content.requestPingHint}</p>
-        </div>
-        <div class="flex flex-col gap-1.5">
-          <Checkbox
-            name="discordAnswerReminder"
-            label={$content.answerReminderLabel}
-            checked={settings.discordAnswerReminder}
-            aria-describedby="{hintId}-answer"
-          />
-          <p id="{hintId}-answer" class="pl-6.5 text-sm text-muted">
-            {$content.answerReminderHint}
-          </p>
-        </div>
-        <Field
-          label={$content.answerReminderDaysLabel}
-          hint={$content.answerReminderDaysHint}
-          error={errors.discordAnswerReminderDays}
-          class="pl-6.5"
-        >
-          <Input
-            name="discordAnswerReminderDays"
-            inputmode="numeric"
-            value={String(settings.discordAnswerReminderDays)}
-            class="max-w-24"
-          />
-        </Field>
-      </fieldset>
-      <fieldset class="flex flex-col gap-4 border-t pt-5">
         <Label as="legend" class="float-left w-full">{$content.noticesGroup}</Label>
         {#each noticeSwitches as notice (notice.name)}
           <div class="flex flex-col gap-1.5">
@@ -195,14 +159,6 @@
         </Fact>
         <Fact label={$content.for}>{$content.forConfirmed}</Fact>
         <Fact label={$content.language}>{localeNames[settings.discordLocale]}</Fact>
-        <Fact label={$content.requests}>
-          {settings.discordRequestPing ? $content.requestsOn : $content.requestsOff}
-        </Fact>
-        <Fact label={$content.answerReminder}>
-          {settings.discordAnswerReminder
-            ? $content.answerSchedule({ count: settings.discordAnswerReminderDays })
-            : $content.answerReminderOff}
-        </Fact>
         <Fact label={$content.notices}>
           {notices.length === 0
             ? $content.requestsOff

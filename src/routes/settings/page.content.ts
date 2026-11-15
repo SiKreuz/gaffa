@@ -31,14 +31,6 @@ export default {
     homeAddressPlaceholder: t({ de: "Straße, PLZ Ort", en: "Street, postcode, city" }),
     dieselPrice: t({ de: "Diesel (€/l)", en: "Diesel (€/l)" }),
     petrolPrice: t({ de: "Benzin (€/l)", en: "Petrol (€/l)" }),
-    answerDays: t({
-      de: "Antwortfrist für Anfragen (Tage)",
-      en: "Answer window for requests (days)",
-    }),
-    answerDaysHint: t({
-      de: "Neue Anfragen bekommen „Antwort bis“ = heute + so viele Tage, höchstens bis zum Gig-Tag. Leer lassen: kein Datum vorgeben.",
-      en: "New requests get “answer by” = today + this many days, at most the gig day. Leave empty to set no date.",
-    }),
     checklist: commonContent.content.checklist,
     checklistDescription: t({
       de: "Aufgaben, die jeder neue Gig bekommt.",

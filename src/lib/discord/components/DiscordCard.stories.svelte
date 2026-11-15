@@ -17,7 +17,6 @@
   const failed = faker.lorem.sentence();
   const invalidUrl = faker.lorem.sentence();
   const invalidDays = faker.lorem.sentence();
-  const invalidAnswerDays = faker.lorem.sentence();
   const webhookUrl = "https://discord.com/api/webhooks/1234567890/secret-token";
   const masked = "https://discord.com/api/webhooks/1234567890/••••••••";
 
@@ -42,8 +41,6 @@
     await expect(canvas.getByText(de.schedule({ count: 7 }))).toBeVisible();
     await expect(canvas.getByText(de.forConfirmed)).toBeVisible();
     await expect(canvas.getByText(localeNames.de)).toBeVisible();
-    await expect(canvas.getByText(de.requestsOn)).toBeVisible();
-    await expect(canvas.getByText(de.answerSchedule({ count: 2 }))).toBeVisible();
     await expect(canvas.queryByText(/@everyone/u)).toBeNull();
     await expect(
       canvas.getByText(
@@ -82,8 +79,7 @@
     }),
   }}
   play={async ({ canvas }) => {
-    await expect(canvas.getAllByText(de.requestsOff)).toHaveLength(2);
-    await expect(canvas.getByText(de.answerReminderOff)).toBeVisible();
+    await expect(canvas.getByText(de.requestsOff)).toBeVisible();
   }}
 />
 
@@ -166,13 +162,7 @@
     await expect(canvas.getByLabelText(de.localeLabel)).toHaveValue("de");
     await expect(canvas.getByText(de.webhookHint)).toBeVisible();
     await expect(canvas.getByLabelText(de.reminderDaysLabel)).toHaveValue("7");
-    await expect(canvas.getByRole("checkbox", { name: de.requestPingLabel })).toBeChecked();
-    await expect(canvas.getByRole("checkbox", { name: de.answerReminderLabel })).toBeChecked();
-    await expect(canvas.getByLabelText(de.answerReminderDaysLabel)).toHaveValue("2");
     await expect(canvas.queryByRole("checkbox", { name: /@everyone/u })).toBeNull();
-    await expect(
-      canvas.getByRole("checkbox", { name: de.requestPingLabel }),
-    ).toHaveAccessibleDescription(de.requestPingHint);
   }}
 />
 
@@ -201,41 +191,6 @@
       discordNoticeCancelled: "on",
     });
     await expect(posted).not.toHaveProperty("discordNoticeConfirmed");
-  }}
-/>
-
-<Story
-  name="Admin, switching requests off"
-  args={{ webhookUrl }}
-  parameters={asRole("admin")}
-  play={async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: de.edit }));
-
-    await userEvent.click(canvas.getByRole("checkbox", { name: de.requestPingLabel }));
-
-    const requestPing = canvas.getByRole("checkbox", { name: de.requestPingLabel });
-    await expect(requestPing).not.toBeChecked();
-    const posted = Object.fromEntries(new FormData(requestPing.closest("form") ?? undefined));
-    await expect(posted).toMatchObject({
-      discordAnswerReminder: "on",
-      discordAnswerReminderDays: "2",
-    });
-    await expect(posted).not.toHaveProperty("discordRequestPing");
-    await userEvent.click(canvas.getByRole("button", { name: form.save }));
-    await expect(await canvas.findByRole("button", { name: de.edit })).toBeVisible();
-  }}
-/>
-
-<Story
-  name="Admin, invalid answer reminder days"
-  args={{ webhookUrl, errors: { discordAnswerReminderDays: invalidAnswerDays } }}
-  parameters={asRole("admin")}
-  play={async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: de.edit }));
-
-    await expect(
-      canvas.getByRole("textbox", { name: de.answerReminderDaysLabel }),
-    ).toHaveAccessibleDescription(invalidAnswerDays);
   }}
 />
 
@@ -282,8 +237,6 @@
     await expect(canvas.getByText(en.connected)).toBeVisible();
     await expect(canvas.getByText(en.schedule({ count: 7 }))).toBeVisible();
     await expect(canvas.getByText(localeNames.en)).toBeVisible();
-    await expect(canvas.getByText(en.requestsOn)).toBeVisible();
-    await expect(canvas.getByText(en.answerSchedule({ count: 2 }))).toBeVisible();
     await expect(canvas.getByText(en.notices)).toBeVisible();
   }}
 />

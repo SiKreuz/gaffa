@@ -1,7 +1,12 @@
 import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
-import { buildDiscordSettingsInput, buildSettingsInput, test } from "#lib/server/testing.js";
+import {
+  buildDiscordSettingsInput,
+  buildRequestSettingsInput,
+  saveDiscordSettings,
+} from "#lib/discord/server/fakeDiscord.js";
+import { buildSettingsInput, test } from "#lib/server/testing.js";
 
 import {
   getDiscordAnswerReminderDays,
@@ -14,6 +19,7 @@ import {
   setDiscordWebhookUrl,
   setHomeLocation,
   updateDiscordSettings,
+  updateRequestSettings,
   updateSettings,
 } from "./settings.service";
 
@@ -42,12 +48,34 @@ describe("settings", () => {
   });
 
   test("returns the saved settings as a DTO", async ({ db }) => {
-    const input = buildSettingsInput({ answerDays: faker.number.int({ min: 1, max: 60 }) });
+    const input = buildSettingsInput();
 
     await updateSettings(db, input);
     const settings = await getSettings(db);
 
-    expect(settings).toStrictEqual({ ...input, ...discordDefaults });
+    expect(settings).toStrictEqual({ ...input, ...discordDefaults, answerDays: null });
+  });
+
+  test("stores the answer window alone and keeps the Discord request options", async ({ db }) => {
+    const answerDays = faker.number.int({ min: 1, max: 60 });
+
+    await updateRequestSettings(db, { answerDays });
+    const settings = await getSettings(db);
+
+    expect(settings).toMatchObject({
+      answerDays,
+      discordRequestPing: discordDefaults.discordRequestPing,
+      discordAnswerReminder: discordDefaults.discordAnswerReminder,
+    });
+  });
+
+  test("stores the answer window with the Discord request options", async ({ db }) => {
+    const input = buildRequestSettingsInput({ answerDays: faker.number.int({ min: 1, max: 60 }) });
+
+    await updateRequestSettings(db, input);
+    const settings = await getSettings(db);
+
+    expect(settings).toMatchObject(input);
   });
 
   test("stores the Discord language", async ({ db }) => {
@@ -68,11 +96,11 @@ describe("settings", () => {
   });
 
   test("keeps the stored answer reminder days when none are posted", async ({ db }) => {
-    await updateDiscordSettings(db, buildDiscordSettingsInput({ discordAnswerReminderDays: 5 }));
+    await updateRequestSettings(db, buildRequestSettingsInput({ discordAnswerReminderDays: 5 }));
 
-    await updateDiscordSettings(
+    await updateRequestSettings(
       db,
-      buildDiscordSettingsInput({ discordAnswerReminder: false, discordAnswerReminderDays: null }),
+      buildRequestSettingsInput({ discordAnswerReminder: false, discordAnswerReminderDays: null }),
     );
 
     expect(await getSettings(db)).toMatchObject({
@@ -82,9 +110,8 @@ describe("settings", () => {
   });
 
   test("hands the Discord senders their whole configuration", async ({ db }) => {
-    const input = buildDiscordSettingsInput();
+    const input = await saveDiscordSettings(db);
 
-    await updateDiscordSettings(db, input);
     const config = await getDiscordConfig(db);
 
     expect(config).toStrictEqual({
@@ -121,14 +148,11 @@ describe("settings", () => {
   ] as const)(
     "reports the answer reminder days for the webhook %o, switched on %o, as %o",
     async ([url, on, days], { db }) => {
-      await updateDiscordSettings(
-        db,
-        buildDiscordSettingsInput({
-          discordWebhookUrl: url,
-          discordAnswerReminder: on,
-          discordAnswerReminderDays: 4,
-        }),
-      );
+      await saveDiscordSettings(db, {
+        discordWebhookUrl: url,
+        discordAnswerReminder: on,
+        discordAnswerReminderDays: 4,
+      });
 
       expect(await getDiscordAnswerReminderDays(db)).toBe(days);
     },

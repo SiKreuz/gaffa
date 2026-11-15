@@ -4,10 +4,9 @@ import { describe, expect } from "vitest";
 import { changeStatus } from "#lib/gig/server/gigStatus.service.js";
 import { answerGig } from "#lib/gig/server/rsvp.service.js";
 import type { Db } from "#lib/server/db.js";
-import { buildDiscordSettingsInput, test } from "#lib/server/testing.js";
-import { updateDiscordSettings } from "#lib/settings/server/settings.service.js";
+import { test } from "#lib/server/testing.js";
 
-import { discordWith, fakeClient } from "./fakeDiscord";
+import { discordWith, fakeClient, saveDiscordSettings } from "./fakeDiscord";
 import type { Posted } from "./fakeDiscord";
 import { announceRequest, refreshRequestMessage, sendRequestNow } from "./request.service";
 
@@ -63,11 +62,7 @@ describe("refreshRequestMessage", () => {
   test("edits even after request pings were switched off", async ({ db, insertGig }) => {
     const gig = await insertGig({ status: "pending" });
     const { context, edited, url } = await postedRequest(db, gig.id);
-    const pingsOff = buildDiscordSettingsInput({
-      discordWebhookUrl: url,
-      discordRequestPing: false,
-    });
-    await updateDiscordSettings(db, pingsOff);
+    await saveDiscordSettings(db, { discordWebhookUrl: url, discordRequestPing: false });
 
     await refreshRequestMessage(db, gig.id, context);
 
@@ -86,7 +81,7 @@ describe("refreshRequestMessage", () => {
   test("does nothing once the webhook is removed", async ({ db, insertGig }) => {
     const gig = await insertGig({ status: "pending" });
     await postedRequest(db, gig.id);
-    await updateDiscordSettings(db, buildDiscordSettingsInput({ discordWebhookUrl: "" }));
+    await saveDiscordSettings(db, { discordWebhookUrl: "" });
     const later = fakeClient();
 
     await refreshRequestMessage(db, gig.id, later.context);

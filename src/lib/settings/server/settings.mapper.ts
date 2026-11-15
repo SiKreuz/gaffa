@@ -1,6 +1,10 @@
 import type { Models, Scalars } from "#lib/server/db.js";
 
-import type { DiscordWebhookInput } from "../settings.schema";
+import type {
+  DiscordWebhookInput,
+  RequestSettingsInput,
+  RequestWindowInput,
+} from "../settings.schema";
 import { settingsSchema } from "../settings.types";
 import type { Settings } from "../settings.types";
 import { discordConfigSchema } from "./discordConfig";
@@ -43,14 +47,26 @@ export function toDiscordConfig(row: SettingsRow): DiscordConfig {
 
 const flag = (value: boolean) => (value ? 1 : 0);
 
-export function toDiscordSettingsRow({ discordAnswerReminderDays, ...input }: DiscordWebhookInput) {
+export function toDiscordSettingsRow(input: DiscordWebhookInput) {
   return {
-    ...input,
-    ...(discordAnswerReminderDays === null ? {} : { discordAnswerReminderDays }),
-    discordRequestPing: flag(input.discordRequestPing),
-    discordAnswerReminder: flag(input.discordAnswerReminder),
+    discordLocale: input.discordLocale,
+    discordWebhookUrl: input.discordWebhookUrl,
+    discordReminderDays: input.discordReminderDays,
     discordNoticeConfirmed: flag(input.discordNoticeConfirmed),
     discordNoticeDeclined: flag(input.discordNoticeDeclined),
     discordNoticeCancelled: flag(input.discordNoticeCancelled),
+  };
+}
+
+export function toRequestSettingsRow(input: RequestWindowInput | RequestSettingsInput) {
+  if (!("discordRequestPing" in input)) {
+    return { answerDays: input.answerDays };
+  }
+  const { discordAnswerReminderDays, ...rest } = input;
+  return {
+    ...rest,
+    ...(discordAnswerReminderDays === null ? {} : { discordAnswerReminderDays }),
+    discordRequestPing: flag(input.discordRequestPing),
+    discordAnswerReminder: flag(input.discordAnswerReminder),
   };
 }

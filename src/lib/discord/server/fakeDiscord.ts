@@ -3,8 +3,11 @@ import { vi } from "vitest";
 import { z } from "zod";
 
 import type { Db } from "#lib/server/db.js";
-import { buildDiscordSettingsInput } from "#lib/server/testing.js";
-import { updateDiscordSettings } from "#lib/settings/server/settings.service.js";
+import {
+  updateDiscordSettings,
+  updateRequestSettings,
+} from "#lib/settings/server/settings.service.js";
+import type { DiscordWebhookInput, RequestSettingsInput } from "#lib/settings/settings.schema.js";
 
 import type { ReminderContext } from "./reminder.service";
 import type { WebhookFetch } from "./webhook";
@@ -56,20 +59,59 @@ export function fakeClient(status = 200, editStatus = 200) {
   return { context, posted, edited, fetch, messageId };
 }
 
-export async function discordWith(
+export const buildDiscordSettingsInput = (
+  overrides: Partial<DiscordWebhookInput> = {},
+): DiscordWebhookInput => ({
+  discordLocale: faker.helpers.arrayElement(["de", "en"] as const),
+  discordWebhookUrl: `https://discord.com/api/webhooks/${faker.string.numeric(18)}/${faker.string.alphanumeric(40)}`,
+  discordReminderDays: faker.number.int({ min: 1, max: 60 }),
+  discordNoticeConfirmed: faker.datatype.boolean(),
+  discordNoticeDeclined: faker.datatype.boolean(),
+  discordNoticeCancelled: faker.datatype.boolean(),
+  ...overrides,
+});
+
+export const buildRequestSettingsInput = (
+  overrides: Partial<RequestSettingsInput> = {},
+): RequestSettingsInput => ({
+  answerDays: null,
+  discordRequestPing: faker.datatype.boolean(),
+  discordAnswerReminder: faker.datatype.boolean(),
+  discordAnswerReminderDays: faker.number.int({ min: 1, max: 14 }),
+  ...overrides,
+});
+
+export type DiscordSettings = DiscordWebhookInput & RequestSettingsInput;
+
+export async function saveDiscordSettings(
   db: Db,
-  overrides: Parameters<typeof buildDiscordSettingsInput>[0] = {},
-  status = 200,
-) {
+  overrides: Partial<DiscordSettings> = {},
+): Promise<DiscordSettings> {
+  const settings = { ...buildDiscordSettingsInput(), ...buildRequestSettingsInput(), ...overrides };
+  const {
+    answerDays,
+    discordRequestPing,
+    discordAnswerReminder,
+    discordAnswerReminderDays,
+    ...webhook
+  } = settings;
+  await updateDiscordSettings(db, webhook);
+  await updateRequestSettings(db, {
+    answerDays,
+    discordRequestPing,
+    discordAnswerReminder,
+    discordAnswerReminderDays,
+  });
+  return settings;
+}
+
+export async function discordWith(db: Db, overrides: Partial<DiscordSettings> = {}, status = 200) {
   const url = faker.internet.url();
-  await updateDiscordSettings(
-    db,
-    buildDiscordSettingsInput({
-      discordLocale: "de",
-      discordRequestPing: true,
-      discordWebhookUrl: url,
-      ...overrides,
-    }),
-  );
+  await saveDiscordSettings(db, {
+    discordLocale: "de",
+    discordRequestPing: true,
+    discordWebhookUrl: url,
+    ...overrides,
+  });
   return { ...fakeClient(status), url };
 }

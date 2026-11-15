@@ -3,9 +3,9 @@ import { describe, expect, vi } from "vitest";
 
 import { addDays } from "#lib/format.js";
 import type { Db } from "#lib/server/db.js";
-import { buildDiscordSettingsInput, test } from "#lib/server/testing.js";
-import { updateDiscordSettings } from "#lib/settings/server/settings.service.js";
+import { test } from "#lib/server/testing.js";
 
+import { saveDiscordSettings } from "./fakeDiscord";
 import { runDiscordJobs } from "./jobs";
 import type { ReminderContext } from "./reminder.service";
 import type { WebhookFetch } from "./webhook";
@@ -24,15 +24,12 @@ function client(status: number) {
 }
 
 async function discordWith(db: Db, webhookUrl = faker.internet.url()) {
-  await updateDiscordSettings(
-    db,
-    buildDiscordSettingsInput({
-      discordWebhookUrl: webhookUrl,
-      discordReminderDays: 7,
-      discordAnswerReminder: true,
-      discordAnswerReminderDays: 2,
-    }),
-  );
+  await saveDiscordSettings(db, {
+    discordWebhookUrl: webhookUrl,
+    discordReminderDays: 7,
+    discordAnswerReminder: true,
+    discordAnswerReminderDays: 2,
+  });
 }
 
 describe("runDiscordJobs", () => {

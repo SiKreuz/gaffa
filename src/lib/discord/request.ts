@@ -5,6 +5,7 @@ import type { GigDetail } from "#lib/gig/gig.types.js";
 import type { Locale } from "#lib/i18n/locale.js";
 import type { Member } from "#lib/user/user.types.js";
 
+import type { RequestPlan } from "./discord.types";
 import { brandColor, field, noMentions, rsvpField, rsvpUrl, textsOf, venueField } from "./reminder";
 import type { DiscordField, DiscordMessage, Texts } from "./reminder";
 
@@ -19,6 +20,8 @@ export type RequestStatus = { kind: "unsent" } | { kind: "sent"; on: string };
 type RequestCandidate = { status: GigStatus; requestAnnouncedAt: Date | null };
 
 type RequestConfig = { connected: boolean; requestPing: boolean };
+
+type RequestPlanConfig = RequestConfig & { answerReminder: boolean; answerReminderDays: number };
 
 function answerByField(gig: GigDetail, texts: Texts, locale: Locale): DiscordField | null {
   const { answerBy } = gig.basics;
@@ -52,6 +55,13 @@ export function toRequestMessage(gig: GigDetail, options: RequestOptions): Disco
     ],
     allowed_mentions: noMentions,
   };
+}
+
+export function requestPlan(config: RequestPlanConfig): RequestPlan {
+  if (!config.connected || !config.requestPing) {
+    return null;
+  }
+  return { reminderDays: config.answerReminder ? config.answerReminderDays : null };
 }
 
 export function requestStatus(gig: RequestCandidate, config: RequestConfig): RequestStatus | null {

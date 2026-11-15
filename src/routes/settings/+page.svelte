@@ -25,7 +25,7 @@
   import { fuelTypes } from "#lib/enums.js";
   import { sectionErrors } from "#lib/forms.js";
   import { useFormat } from "#lib/i18n/context.js";
-  import type { SoundEngineer } from "#lib/tech/soundEngineer.types.js";
+  import RequestsCard from "#lib/settings/components/RequestsCard.svelte";
   import type { Car } from "#lib/travel/car.types.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
@@ -69,7 +69,10 @@
   </div>
 {/snippet}
 
-{#snippet engineerFields(engineer: SoundEngineer | undefined, errors: Record<string, string>)}
+{#snippet engineerFields(
+  engineer: (typeof data.soundEngineers)[number] | undefined,
+  errors: Record<string, string>,
+)}
   <div class="grid gap-3 sm:grid-cols-3">
     <Field label={$content.name} error={errors.name}>
       <Input name="name" value={engineer?.name ?? ""} required />
@@ -116,22 +119,17 @@
           />
         </Field>
       </div>
-      <Field
-        label={$content.answerDays}
-        hint={$content.answerDaysHint}
-        error={errorsFor("settings").answerDays}
-      >
-        <Input
-          name="answerDays"
-          inputmode="numeric"
-          value={format.number(data.settings.answerDays)}
-          class="max-w-24"
-        />
-      </Field>
     </SectionForm>
   </SectionCard>
 
   <BandDocumentsCard documents={data.bandDocuments} {form} />
+
+  <RequestsCard
+    settings={data.settings}
+    connected={data.discordReminderDays !== null}
+    admin={data.discordWebhookUrl !== null}
+    errors={errorsFor("requests")}
+  />
 
   <DiscordCard
     configured={data.discordReminderDays !== null}

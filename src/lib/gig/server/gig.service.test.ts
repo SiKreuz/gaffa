@@ -148,6 +148,21 @@ describe("gig service", () => {
     expect(gig?.basics.answerBy).toBe(answerBy);
   });
 
+  test("creates a gig that is already confirmed", async ({ db }) => {
+    const { title, date } = buildGigBasicsInput();
+
+    const id = await createGig(db, {
+      title,
+      date,
+      venueId: null,
+      answerBy: null,
+      status: "confirmed",
+    });
+    const gig = await getGig(db, id);
+
+    expect(gig?.basics).toMatchObject({ status: "confirmed", answerBy: null });
+  });
+
   test("keeps the answer-by date when the basics leave it out", async ({ db }) => {
     const { title, date } = buildGigBasicsInput();
     const id = await createGig(db, { title, date, venueId: null, answerBy: date });

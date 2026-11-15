@@ -1,21 +1,13 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
-  import { resolve } from "$app/paths";
-  import Button from "@gigorga/ui/Button.svelte";
   import Card from "@gigorga/ui/Card.svelte";
-  import Field from "@gigorga/ui/Field.svelte";
-  import Input from "@gigorga/ui/Input.svelte";
   import PageTitle from "@gigorga/ui/PageTitle.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
-  import { findByName } from "#lib/venue/venue.js";
+  import NewGigForm from "#lib/gig/components/NewGigForm.svelte";
 
   let { data, form } = $props();
 
   const content = useIntlayer("NewGigPage");
-
-  let venueName = $state("");
-  const known = $derived(findByName(data.venues, venueName) !== undefined);
 </script>
 
 <svelte:head>
@@ -25,38 +17,6 @@
 <div class="mx-auto max-w-lg">
   <PageTitle class="mb-6">{$content.heading}</PageTitle>
   <Card padding="lg">
-    <form method="POST" use:enhance class="flex flex-col gap-5">
-      <Field label={$content.when} error={form?.errors?.date}>
-        <Input name="date" type="date" value={form?.values?.date ?? ""} required />
-      </Field>
-      <Field
-        label={$content.where}
-        error={form?.errors?.venueName}
-        hint={venueName.trim() && !known ? $content.newVenue : undefined}
-      >
-        <Input
-          name="venueName"
-          list="venues"
-          placeholder={$content.venue}
-          autocomplete="off"
-          bind:value={venueName}
-        />
-        <datalist id="venues">
-          {#each data.venues as venue (venue.id)}<option value={venue.name}>{venue.city}</option
-            >{/each}
-        </datalist>
-      </Field>
-      <Field label={$content.name} hint={$content.nameHint}>
-        <Input
-          name="title"
-          value={form?.values?.title ?? ""}
-          placeholder={$content.namePlaceholder}
-        />
-      </Field>
-      <div class="flex justify-end gap-2 border-t border-border pt-4">
-        <Button href={resolve("/")}>{$content.cancel}</Button>
-        <Button type="submit" variant="primary">{$content.create}</Button>
-      </div>
-    </form>
+    <NewGigForm venues={data.venues} answerDays={data.answerDays} request={data.request} {form} />
   </Card>
 </div>

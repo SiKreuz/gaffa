@@ -7,7 +7,7 @@ import { gigLabel } from "#lib/gig/calendar.js";
 import type { GigDetail } from "#lib/gig/gig.types.js";
 import { buildGigBasics, buildGigDetail, buildMember, buildVenue } from "#lib/testing/fixtures.js";
 
-import { requestStatus, toRequestMessage } from "./request";
+import { requestPlan, requestStatus, toRequestMessage } from "./request";
 import type { RequestOptions } from "./request";
 
 const de = getIntlayer("discord", "de");
@@ -162,5 +162,30 @@ describe("requestStatus", () => {
     const gig = { status: "pending" as const, requestAnnouncedAt: null };
 
     expect(requestStatus(gig, { ...config, requestPing: false })).toBeNull();
+  });
+});
+
+describe("requestPlan", () => {
+  const on = { connected: true, requestPing: true, answerReminder: true, answerReminderDays: 2 };
+
+  test("asks the band and reminds the given days ahead", () => {
+    const plan = requestPlan(on);
+
+    expect(plan).toStrictEqual({ reminderDays: 2 });
+  });
+
+  test("asks the band without a reminder when reminders are off", () => {
+    const plan = requestPlan({ ...on, answerReminder: false });
+
+    expect(plan).toStrictEqual({ reminderDays: null });
+  });
+
+  test.for([
+    { connected: false, requestPing: true },
+    { connected: true, requestPing: false },
+  ])("does not ask the band for %o", (config) => {
+    const plan = requestPlan({ ...on, ...config });
+
+    expect(plan).toBeNull();
   });
 });

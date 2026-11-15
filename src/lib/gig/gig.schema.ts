@@ -15,24 +15,41 @@ import {
   validationMessage,
 } from "#lib/forms.js";
 
-export const newGigInputSchema = z
-  .object({
-    title: text(200),
-    date: isoDate,
-    venueName: text(200),
-  })
-  .refine((gig) => gig.title !== "" || gig.venueName !== "", {
-    message: validationMessage("venueOrName"),
-    path: ["venueName"],
-    when: ({ issues }) => issues.length === 0,
-  });
-
 const answerBy = z
   .string()
   .trim()
   .transform((value) => (value === "" ? null : value))
   .pipe(isoDate.nullable())
   .optional();
+
+const answerByAfterGig = {
+  message: validationMessage("answerByAfterGig"),
+  path: ["answerBy"],
+  when: ({ issues }: { issues: readonly unknown[] }) => issues.length === 0,
+};
+
+const notAfterGig = (gig: { date: string; answerBy?: string | null }) =>
+  gig.answerBy === undefined || gig.answerBy === null || gig.answerBy <= gig.date;
+
+const newGigStatuses = ["pending", "confirmed"] as const;
+
+export const newGigInputSchema = z
+  .object({
+    title: text(200),
+    date: isoDate,
+    venueName: text(200),
+    status: oneOf(newGigStatuses).default("pending"),
+    answerBy,
+  })
+  .refine((gig) => gig.title !== "" || gig.venueName !== "", {
+    message: validationMessage("venueOrName"),
+    path: ["venueName"],
+    when: ({ issues }) => issues.length === 0,
+  })
+  .transform((gig) => (gig.status === "confirmed" ? { ...gig, answerBy: null } : gig))
+  .refine(notAfterGig, answerByAfterGig);
+
+export type NewGigInput = z.output<typeof newGigInputSchema>;
 
 export const gigBasicsInputSchema = z
   .object({
@@ -44,14 +61,7 @@ export const gigBasicsInputSchema = z
     notes: text(5000),
     answerBy,
   })
-  .refine(
-    (gig) => gig.answerBy === undefined || gig.answerBy === null || gig.answerBy <= gig.date,
-    {
-      message: validationMessage("answerByAfterGig"),
-      path: ["answerBy"],
-      when: ({ issues }) => issues.length === 0,
-    },
-  );
+  .refine(notAfterGig, answerByAfterGig);
 
 export type GigBasicsInput = z.output<typeof gigBasicsInputSchema>;
 

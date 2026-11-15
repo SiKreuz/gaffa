@@ -48,37 +48,7 @@ export default {
       en: "For confirmed gigs, the reminder goes to the channel this many days ahead, at 10:00 (1 to 60).",
     }),
     gigReminderGroup: t({ de: "Gig-Erinnerung", en: "Gig reminder" }),
-    requestsGroup: t({ de: "Anfragen", en: "Requests" }),
-    requestPingLabel: t({ de: "Neue Anfragen posten", en: "Post new requests" }),
-    requestPingHint: t({
-      de: "Sobald ein Gig als Anfrage angelegt oder wieder geöffnet wird, fragt GigOrga im Kanal, wer kann. Einmal pro Gig.",
-      en: "As soon as a gig is created as a request or reopened, GigOrga asks the channel who can make it. Once per gig.",
-    }),
-    answerReminderLabel: t({ de: "An offene Antworten erinnern", en: "Remind about open answers" }),
-    answerReminderHint: t({
-      de: "Nennt im Kanal, wer bei einer Anfrage noch nicht geantwortet hat.",
-      en: "Names in the channel who hasn't answered a request yet.",
-    }),
-    answerReminderDaysLabel: t({ de: "Tage vor „Antwort bis“", en: "Days before “answer by”" }),
-    answerReminderDaysHint: t({
-      de: "Die Erinnerung geht so viele Tage vor dem Antwort-Datum um 10:00 raus (1 bis 14).",
-      en: "The reminder goes out this many days before the answer-by date, at 10:00 (1 to 14).",
-    }),
-    requests: t({ de: "Anfragen", en: "Requests" }),
-    requestsOn: t({ de: "Werden im Kanal gepostet", en: "Posted to the channel" }),
     requestsOff: t({ de: "Werden nicht gepostet", en: "Not posted" }),
-    answerReminder: t({ de: "Antwort-Erinnerung", en: "Answer reminder" }),
-    answerSchedule: t({
-      de: plural({
-        one: "Am Tag vor „Antwort bis“, um 10:00",
-        other: "{{count}} Tage vor „Antwort bis“, um 10:00",
-      }),
-      en: plural({
-        one: "The day before “answer by”, at 10:00",
-        other: "{{count}} days before “answer by”, at 10:00",
-      }),
-    }),
-    answerReminderOff: t({ de: "Aus", en: "Off" }),
     for: t({ de: "Für", en: "For" }),
     forConfirmed: t({ de: "Bestätigte Gigs", en: "Confirmed gigs" }),
     language: t({ de: "Sprache", en: "Language" }),

@@ -4,10 +4,11 @@ import { z } from "zod";
 
 import { getGig, updateBasics } from "#lib/gig/server/gig.service.js";
 import type { Db } from "#lib/server/db.js";
-import { buildDiscordSettingsInput, buildGigBasicsInput, test } from "#lib/server/testing.js";
-import { updateDiscordSettings } from "#lib/settings/server/settings.service.js";
+import { buildGigBasicsInput, test } from "#lib/server/testing.js";
 
 import { sendAnswerReminders } from "./answerReminder.service";
+import { saveDiscordSettings } from "./fakeDiscord";
+import type { DiscordSettings } from "./fakeDiscord";
 import type { ReminderContext } from "./reminder.service";
 import type { WebhookFetch } from "./webhook";
 
@@ -25,19 +26,16 @@ const postedSchema = z.object({
   embeds: z.array(z.object({ url: z.string() })),
 });
 
-type DiscordOverrides = NonNullable<Parameters<typeof buildDiscordSettingsInput>[0]>;
+type DiscordOverrides = Partial<DiscordSettings>;
 
 async function discordWith(db: Db, overrides: DiscordOverrides = {}, status = 204) {
-  await updateDiscordSettings(
-    db,
-    buildDiscordSettingsInput({
-      discordLocale: "de",
-      discordAnswerReminder: true,
-      discordAnswerReminderDays: 2,
-      ...overrides,
-      discordWebhookUrl: faker.internet.url(),
-    }),
-  );
+  await saveDiscordSettings(db, {
+    discordLocale: "de",
+    discordAnswerReminder: true,
+    discordAnswerReminderDays: 2,
+    ...overrides,
+    discordWebhookUrl: faker.internet.url(),
+  });
   const posted: z.output<typeof postedSchema>[] = [];
   const fetch = vi.fn<WebhookFetch>((_url, init) => {
     posted.push(postedSchema.parse(JSON.parse(z.string().parse(init.body))));
@@ -73,7 +71,7 @@ describe("sendAnswerReminders", () => {
     await insertUser();
     await insertGig({ answerBy: inDays(1) });
     const { context, fetch } = await discordWith(db);
-    await updateDiscordSettings(db, buildDiscordSettingsInput({ discordWebhookUrl: "" }));
+    await saveDiscordSettings(db, { discordWebhookUrl: "" });
 
     const result = await sendAnswerReminders(db, context);
 

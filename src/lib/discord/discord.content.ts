@@ -23,7 +23,7 @@ export default {
     request: {
       lead: t({ de: "Neue Anfrage", en: "New request" }),
       question: insert(t({ de: "{{title}} – könnt ihr?", en: "{{title}} – can you make it?" })),
-      answerBy: t({ de: "Antwort bis", en: "Answer by" }),
+      answerBy: t({ de: "Band antwortet bis", en: "Band answers by" }),
       answer: t({ de: "In GigOrga antworten →", en: "Answer in GigOrga →" }),
     },
     answerReminder: {

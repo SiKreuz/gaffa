@@ -8,7 +8,7 @@ export default {
   content: {
     heading: t({ de: "Dabei?", en: "Are you in?" }),
     inCount: insert(t({ de: "{{yes}} von {{total}} dabei", en: "{{yes}} of {{total}} in" })),
-    answerBy: insert(t({ de: "Antwort bis {{date}}", en: "Answer by {{date}}" })),
+    answerBy: insert(t({ de: "Band antwortet bis {{date}}", en: "Band answers by {{date}}" })),
     answers: t({ de: "Antworten", en: "Answers" }),
     open: t({ de: "offen", en: "open" }),
     openChoice: t({ de: "Offen", en: "Open" }),

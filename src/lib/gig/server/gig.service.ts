@@ -4,14 +4,20 @@ import type { Db, Reader, Tx } from "#lib/server/db.js";
 import { addDefaultBackline } from "#lib/tech/server/tech.service.js";
 
 import { defaultTimetable } from "../gig";
-import type { GigBasicsInput, SupportActInput, TimetableEntryInput } from "../gig.schema";
+import type {
+  GigBasicsInput,
+  NewGigInput,
+  SupportActInput,
+  TimetableEntryInput,
+} from "../gig.schema";
 import type { GigDetail } from "../gig.types";
 import { toSupportActRows, toTimetableRows } from "./gig.mapper";
 import { linkVenueContacts } from "./gigContact.service";
 import { toGigDetail } from "./gigDetail.mapper";
 import { changeTour } from "./gigTour.service";
 
-export type NewGig = Pick<GigBasicsInput, "title" | "date" | "venueId" | "answerBy">;
+export type NewGig = Pick<GigBasicsInput, "title" | "date" | "venueId" | "answerBy"> &
+  Partial<Pick<NewGigInput, "status">>;
 
 async function replaceTimetable(tx: Tx, gigId: string, entries: TimetableEntryInput[]) {
   await tx.orm.TimetableEntry.where({ gigId }).deleteAll();

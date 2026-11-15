@@ -4,14 +4,11 @@ import { z } from "zod";
 
 import { getGig, updateBasics } from "#lib/gig/server/gig.service.js";
 import type { Db } from "#lib/server/db.js";
-import { buildDiscordSettingsInput, buildGigBasicsInput, test } from "#lib/server/testing.js";
-import {
-  setDiscordLocale,
-  setDiscordWebhookUrl,
-  updateDiscordSettings,
-} from "#lib/settings/server/settings.service.js";
-import type { DiscordWebhookInput } from "#lib/settings/settings.schema.js";
+import { buildGigBasicsInput, test } from "#lib/server/testing.js";
+import { setDiscordLocale, setDiscordWebhookUrl } from "#lib/settings/server/settings.service.js";
 
+import { saveDiscordSettings } from "./fakeDiscord";
+import type { DiscordSettings } from "./fakeDiscord";
 import { announceGig, listDueGigs, sendReminders, sendTestReminder } from "./reminder.service";
 import type { ReminderContext } from "./reminder.service";
 import type { WebhookFetch } from "./webhook";
@@ -52,16 +49,9 @@ async function fakeDiscord(db: Db, status = 204) {
   return { ...fakeClient(status), url };
 }
 
-async function discordWith(db: Db, overrides: Partial<DiscordWebhookInput>) {
+async function discordWith(db: Db, overrides: Partial<DiscordSettings>) {
   const url = faker.internet.url();
-  await updateDiscordSettings(
-    db,
-    buildDiscordSettingsInput({
-      discordLocale: "de",
-      ...overrides,
-      discordWebhookUrl: url,
-    }),
-  );
+  await saveDiscordSettings(db, { discordLocale: "de", ...overrides, discordWebhookUrl: url });
   return { ...fakeClient(), url };
 }
 

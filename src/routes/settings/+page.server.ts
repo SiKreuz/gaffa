@@ -12,11 +12,14 @@ import {
   getSettings,
   setDiscordLocale,
   updateDiscordSettings,
+  updateRequestSettings,
   updateSettings,
 } from "#lib/settings/server/settings.service.js";
 import {
   discordInputSchema,
   discordWebhookInputSchema,
+  requestSettingsInputSchema,
+  requestWindowInputSchema,
   settingsInputSchema,
 } from "#lib/settings/settings.schema.js";
 import {
@@ -53,6 +56,22 @@ export const actions: Actions = {
     }
     await updateSettings(getDb(), result.data);
     return { section: "settings", success: true as const };
+  },
+  requests: async ({ request }) => {
+    const result = parseForm(requestWindowInputSchema, await request.formData());
+    if (!result.success) {
+      return fail(400, invalid(result, "requests"));
+    }
+    await updateRequestSettings(getDb(), result.data);
+    return { section: "requests", success: true as const };
+  },
+  requestsDiscord: async ({ request }) => {
+    const result = parseForm(requestSettingsInputSchema, await request.formData());
+    if (!result.success) {
+      return fail(400, invalid(result, "requests"));
+    }
+    await updateRequestSettings(getDb(), result.data);
+    return { section: "requests", success: true as const };
   },
   discord: async ({ request }) => {
     const result = parseForm(discordInputSchema, await request.formData());

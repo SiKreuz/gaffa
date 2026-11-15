@@ -11,7 +11,7 @@ export default {
   content: {
     title: t({ de: "Name / Event", en: "Name / event" }),
     date: t({ de: "Datum", en: "Date" }),
-    answerBy: t({ de: "Antwort bis", en: "Answer by" }),
+    answerBy: t({ de: "Band antwortet bis", en: "Band answers by" }),
     answerByHint: t({
       de: "Bis dann sollte jede:r im „Dabei?“-Block geantwortet haben.",
       en: "By then everyone should have answered in the “Are you in?” block.",
