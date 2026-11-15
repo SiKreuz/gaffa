@@ -16,10 +16,17 @@ export function createRehearsal(db: Db, input: RehearsalInput): Promise<string> 
 }
 
 export function updateRehearsal(db: Db, id: string, input: RehearsalInput): Promise<boolean> {
-  return transaction(
-    db,
-    async (tx) => (await tx.orm.Rehearsal.where({ id }).update(input)) !== null,
-  );
+  return transaction(db, async (tx) => {
+    const row = await tx.orm.Rehearsal.where({ id }).select("seriesId").first();
+    if (row === null) {
+      return false;
+    }
+    await tx.orm.Rehearsal.where({ id }).update({
+      ...input,
+      detached: row.seriesId === null ? 0 : 1,
+    });
+    return true;
+  });
 }
 
 function setCancelled(db: Db, id: string, cancelledAt: Date | null): Promise<boolean> {

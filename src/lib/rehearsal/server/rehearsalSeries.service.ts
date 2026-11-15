@@ -1,5 +1,6 @@
 import { or } from "@prisma/orm-sqlite/orm-client";
 
+import { addDays } from "#lib/format.js";
 import { newId, transaction } from "#lib/server/db.js";
 import type { Db, Models, Scalars, Tx } from "#lib/server/db.js";
 
@@ -58,5 +59,82 @@ export async function topUpSeries(db: Db, today: string): Promise<void> {
       live.map((series) => ({ ...series, from: series.from > today ? series.from : today })),
       today,
     );
+  });
+}
+
+type Following = { rowId: string; date: string; series: SeriesRow };
+
+async function followingFrom(tx: Tx, rowId: string): Promise<Following | undefined> {
+  const row = await tx.orm.Rehearsal.where({ id: rowId }).select("date", "seriesId").first();
+  const seriesId = row?.seriesId ?? null;
+  if (row === null || seriesId === null) {
+    return undefined;
+  }
+  const series = await tx.orm.RehearsalSeries.where({ id: seriesId }).first();
+  return series === null ? undefined : { rowId, date: row.date, series };
+}
+
+const rowsFrom = (tx: Tx, seriesId: string, date: string) =>
+  tx.orm.Rehearsal.where({ seriesId }).where((rehearsal) => rehearsal.date.gte(date));
+
+async function removeAfter(tx: Tx, seriesId: string, until: string | null): Promise<void> {
+  if (until !== null) {
+    await tx.orm.Rehearsal.where({ seriesId })
+      .where((rehearsal) => rehearsal.date.gt(until))
+      .deleteAll();
+  }
+}
+
+async function updateInPlace(
+  tx: Tx,
+  { rowId, date, series }: Following,
+  input: RehearsalSeriesInput,
+  today: string,
+): Promise<void> {
+  const { start, end, place, notes, until } = input;
+  const times = { start, end, place, notes };
+  await tx.orm.RehearsalSeries.where({ id: series.id }).update({ ...times, until });
+  await rowsFrom(tx, series.id, date)
+    .where((rehearsal) => rehearsal.deletedAt.isNull())
+    .where((rehearsal) => or(rehearsal.detached.eq(0), rehearsal.id.eq(rowId)))
+    .updateAndCount({ ...times, detached: 0 });
+  await removeAfter(tx, series.id, until);
+  const from = series.from > today ? series.from : today;
+  await fillSeries(tx, [{ ...series, ...times, until, from }], today);
+}
+
+async function moveWeekday(
+  tx: Tx,
+  { rowId, date, series }: Following,
+  input: RehearsalSeriesInput,
+  today: string,
+): Promise<void> {
+  await tx.orm.RehearsalSeries.where({ id: series.id }).update({ until: addDays(date, -1) });
+  const moved = await tx.orm.RehearsalSeries.create({ ...input, id: newId(), from: date });
+  await rowsFrom(tx, series.id, date)
+    .where((rehearsal) => rehearsal.deletedAt.isNull())
+    .where((rehearsal) => rehearsal.detached.eq(1))
+    .where((rehearsal) => rehearsal.id.neq(rowId))
+    .updateAndCount({ seriesId: moved.id });
+  await rowsFrom(tx, series.id, date).deleteAll();
+  await removeAfter(tx, moved.id, moved.until);
+  await fillSeries(tx, [moved], today);
+}
+
+export function updateSeriesFrom(
+  db: Db,
+  rowId: string,
+  input: RehearsalSeriesInput,
+  today: string,
+): Promise<boolean> {
+  return transaction(db, async (tx) => {
+    const following = await followingFrom(tx, rowId);
+    if (following === undefined) {
+      return false;
+    }
+    await (input.weekday === following.series.weekday
+      ? updateInPlace(tx, following, input, today)
+      : moveWeekday(tx, following, input, today));
+    return true;
   });
 }

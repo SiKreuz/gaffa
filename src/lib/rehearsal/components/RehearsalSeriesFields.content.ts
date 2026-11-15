@@ -4,19 +4,16 @@ import type { Dictionary } from "intlayer";
 import enumsContent from "../../enums.content";
 import rehearsalContent from "../rehearsal.content";
 
-const { start, end, place, note, every } = rehearsalContent.content;
+const { start, end, place, note, every, weekdayLabel, until, untilHint } = rehearsalContent.content;
 
 export default {
   key: "RehearsalSeriesFields",
   content: {
-    weekdayLabel: t({ de: "Wochentag", en: "Weekday" }),
+    weekdayLabel,
     weekday: enumsContent.content.weekday,
     from: t({ de: "Ab", en: "From" }),
-    until: t({ de: "Bis (optional)", en: "Until (optional)" }),
-    untilHint: t({
-      de: "Leer lassen für eine endlose Serie.",
-      en: "Leave empty for a series without an end.",
-    }),
+    until,
+    untilHint,
     start,
     end,
     place,

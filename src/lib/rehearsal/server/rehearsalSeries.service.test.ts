@@ -1,9 +1,9 @@
-import { faker } from "@faker-js/faker";
 import { assert, describe, expect } from "vitest";
 
 import type { Weekday } from "#lib/enums.js";
 import { addDays } from "#lib/format.js";
 import { test } from "#lib/server/testing.js";
+import { buildRehearsalSeriesInput } from "#lib/testing/rehearsalFixtures.js";
 
 import type { RehearsalSeriesInput } from "../rehearsal.schema";
 import { deleteRehearsal, listRehearsals } from "./rehearsal.service";
@@ -11,18 +11,8 @@ import { createRehearsalSeries, topUpSeries } from "./rehearsalSeries.service";
 
 const today = "2026-11-14";
 
-function buildSeriesInput(overrides: Partial<RehearsalSeriesInput> = {}): RehearsalSeriesInput {
-  return {
-    weekday: "tue",
-    from: today,
-    until: null,
-    start: "19:00",
-    end: "22:00",
-    place: faker.location.street(),
-    notes: faker.lorem.sentence(),
-    ...overrides,
-  };
-}
+const buildSeriesInput = (overrides: Partial<RehearsalSeriesInput> = {}) =>
+  buildRehearsalSeriesInput({ from: today, ...overrides });
 
 async function datesOf(db: Parameters<typeof listRehearsals>[0]) {
   const rehearsals = await listRehearsals(db);

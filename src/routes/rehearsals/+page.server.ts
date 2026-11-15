@@ -18,6 +18,7 @@ import { answerAllOpen, answerRehearsal } from "#lib/rehearsal/server/rehearsalR
 import {
   createRehearsalSeries,
   topUpSeries,
+  updateSeriesFrom,
 } from "#lib/rehearsal/server/rehearsalSeries.service.js";
 import { rsvpInputSchema } from "#lib/rsvp/rsvp.schema.js";
 import { getDb } from "#lib/server/context.js";
@@ -59,6 +60,18 @@ export const actions: Actions = {
       return fail(400, invalid(result, id));
     }
     if (!(await updateRehearsal(getDb(), id, result.data))) {
+      notFound("rehearsal");
+    }
+    return { section: id, success: true as const };
+  },
+  updateSeries: async ({ request }) => {
+    const formData = await request.formData();
+    const id = postedId(formData);
+    const result = parseForm(rehearsalSeriesInputSchema, formData);
+    if (!result.success) {
+      return fail(400, invalid(result, id));
+    }
+    if (!(await updateSeriesFrom(getDb(), id, result.data, todayIso()))) {
       notFound("rehearsal");
     }
     return { section: id, success: true as const };

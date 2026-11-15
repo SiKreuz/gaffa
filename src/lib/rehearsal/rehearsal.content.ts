@@ -11,6 +11,12 @@ export default {
     place: t({ de: "Ort", en: "Place" }),
     note: commonContent.content.note,
     rehearsal: t({ de: "Probe", en: "Rehearsal" }),
+    weekdayLabel: t({ de: "Wochentag", en: "Weekday" }),
+    until: t({ de: "Bis (optional)", en: "Until (optional)" }),
+    untilHint: t({
+      de: "Leer lassen für eine endlose Serie.",
+      en: "Leave empty for a series without an end.",
+    }),
     every: {
       mon: t({ de: "Jeden Montag", en: "Every Monday" }),
       tue: t({ de: "Jeden Dienstag", en: "Every Tuesday" }),

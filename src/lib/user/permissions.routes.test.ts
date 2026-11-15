@@ -83,6 +83,7 @@ describe("route permissions", () => {
       "/rehearsals?/create": "edit",
       "/rehearsals?/createSeries": "edit",
       "/rehearsals?/update": "edit",
+      "/rehearsals?/updateSeries": "edit",
       "/rehearsals?/cancel": "edit",
       "/rehearsals?/reinstate": "edit",
       "/rehearsals?/delete": "edit",
