@@ -8,7 +8,7 @@ import enumsContent from "../../enums.content";
 export default {
   key: "TechSection",
   content: {
-    title: t({ de: "Technik & Backline", en: "Tech & backline" }),
+    title: commonContent.content.tech,
     unassigned: t({ de: "– offen –", en: "– open –" }),
     houseEngineer: t({ de: "Haustechniker", en: "House engineer" }),
     soundEngineerOpen: t({ de: "Tontechnik offen", en: "Sound engineer open" }),

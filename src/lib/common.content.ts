@@ -25,6 +25,8 @@ export default {
     file: t({ de: "Datei", en: "File" }),
     files: t({ de: "Dateien", en: "Files" }),
     travel: t({ de: "Fahrt", en: "Travel" }),
+    tech: t({ de: "Technik & Backline", en: "Tech & backline" }),
+    deal: t({ de: "Deal & Tickets", en: "Deal & tickets" }),
     checkInput: t({ de: "Bitte Eingaben prüfen", en: "Please check your input" }),
   },
 } satisfies Dictionary;

@@ -10,7 +10,7 @@ const { dealType, invoiceStatus, invoice, breakEven } = dealContent.content;
 export default {
   key: "DealSection",
   content: {
-    title: t({ de: "Deal & Tickets", en: "Deal & tickets" }),
+    title: commonContent.content.deal,
     dealType,
     invoiceStatus,
     invoice,

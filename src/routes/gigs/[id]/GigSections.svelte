@@ -1,0 +1,134 @@
+<script lang="ts">
+  import { useIntlayer } from "svelte-intlayer";
+
+  import FilesSection from "#lib/attachment/components/FilesSection.svelte";
+  import DealSection from "#lib/deal/components/DealSection.svelte";
+  import EmptySection from "#lib/gig/components/EmptySection.svelte";
+  import GigSectionGroup from "#lib/gig/components/GigSectionGroup.svelte";
+  import LineupSection from "#lib/gig/components/LineupSection.svelte";
+  import TimetableSection from "#lib/gig/components/TimetableSection.svelte";
+  import VenueContactsSection from "#lib/gig/components/VenueContactsSection.svelte";
+  import type { GigFigures } from "#lib/gig/gig.js";
+  import { emptySections, gigSectionGroups, showsPlaceholder } from "#lib/gig/sections.js";
+  import type { GigSectionId } from "#lib/gig/sections.js";
+  import AccommodationSection from "#lib/hospitality/components/AccommodationSection.svelte";
+  import HospitalitySection from "#lib/hospitality/components/HospitalitySection.svelte";
+  import SetlistSection from "#lib/song/components/SetlistSection.svelte";
+  import TechSection from "#lib/tech/components/TechSection.svelte";
+  import TravelSection from "#lib/travel/components/TravelSection.svelte";
+
+  import type { PageData } from "./$types";
+
+  let {
+    data,
+    figures,
+    errorsFor,
+    editing = $bindable(),
+  }: {
+    data: PageData;
+    figures: GigFigures;
+    errorsFor: (section: string) => Record<string, string>;
+    editing: Record<GigSectionId, boolean>;
+  } = $props();
+
+  const content = useIntlayer("GigSections");
+
+  const gig = $derived(data.gig);
+  const empty = $derived(
+    emptySections(gig, {
+      songs: data.setlist.length,
+      files: data.files.length + data.venueFiles.length + data.bandDocuments.length,
+    }),
+  );
+  const placeholder = (section: GigSectionId) => showsPlaceholder(section, empty, editing[section]);
+</script>
+
+{#snippet section(id: GigSectionId)}
+  {#if placeholder(id)}
+    <EmptySection {id} title={$content.sections[id].value} onadd={() => (editing[id] = true)} />
+  {:else if id === "timetable"}
+    <TimetableSection
+      timetable={gig.timetable}
+      errors={errorsFor("timetable")}
+      bind:editing={editing.timetable}
+    />
+  {:else if id === "setlist"}
+    <SetlistSection
+      gigId={gig.id}
+      timetable={gig.timetable}
+      songs={data.songs}
+      setlist={data.setlist}
+      sources={data.setlistSources}
+      errors={errorsFor("setlist")}
+      bind:editing={editing.setlist}
+    />
+  {:else if id === "lineup"}
+    <LineupSection lineup={gig.lineup} errors={errorsFor("lineup")} bind:editing={editing.lineup} />
+  {:else if id === "contacts"}
+    <VenueContactsSection
+      venue={gig.venue}
+      linked={gig.contacts}
+      contacts={data.contacts}
+      errors={errorsFor("contacts")}
+      bind:editing={editing.contacts}
+    />
+  {:else if id === "tech"}
+    <TechSection
+      tech={gig.tech}
+      soundEngineers={data.soundEngineers}
+      errors={errorsFor("tech")}
+      bind:editing={editing.tech}
+    />
+  {:else if id === "hospitality"}
+    <HospitalitySection
+      hospitality={gig.hospitality}
+      errors={errorsFor("hospitality")}
+      bind:editing={editing.hospitality}
+    />
+  {:else if id === "accommodation"}
+    <AccommodationSection
+      accommodation={gig.accommodation}
+      errors={errorsFor("accommodation")}
+      bind:editing={editing.accommodation}
+    />
+  {:else if id === "files"}
+    <FilesSection
+      owner={{ gigId: gig.id }}
+      files={data.files}
+      venue={gig.venue ? { id: gig.venue.id, files: data.venueFiles } : undefined}
+      bandDocuments={data.bandDocuments}
+    />
+  {:else if id === "deal"}
+    <DealSection
+      deal={gig.deal}
+      capacity={gig.venue?.capacity ?? null}
+      travel={figures.cost}
+      people={figures.people}
+      errors={errorsFor("deal")}
+      bind:editing={editing.deal}
+    />
+  {:else}
+    <TravelSection
+      travel={gig.travel}
+      venue={gig.venue}
+      leg={gig.tourLeg}
+      cars={data.cars}
+      settings={data.settings}
+      cost={figures.cost}
+      people={figures.people}
+      prices={figures.prices}
+      errors={errorsFor("travel")}
+      bind:editing={editing.travel}
+    />
+  {/if}
+{/snippet}
+
+<div class="flex flex-col gap-8">
+  {#each gigSectionGroups as group (group.id)}
+    <GigSectionGroup id={group.id}>
+      {#each group.sections as id (id)}
+        {@render section(id)}
+      {/each}
+    </GigSectionGroup>
+  {/each}
+</div>

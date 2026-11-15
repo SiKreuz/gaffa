@@ -85,7 +85,8 @@ There are no `package.json` scripts; tasks live in `vite.config.ts` under `run.t
 - Travel cost: per selected car with its own consumption and fuel type (diesel or petrol); people and both fuel prices fall back to the settings when a gig leaves them empty.
 - A weekly rehearsal series is a stored rule whose rows are filled 84 days ahead; a deleted date stays as a soft-deleted tombstone, and a row edited on its own is `detached` (ADR-0011).
 - Tours group gigs, ordered by date. A gig without a tour is a round trip from home. On a tour each gig arrives from the previous stop (the first from home) and only the last stop adds the drive home (`returnKm`).
-- The gig page shows each section as a read-only summary; "Edit" ("Bearbeiten") swaps in the form. Optional sections that are still empty appear only as "Add" ("Hinzufügen") chips.
+- The gig page shows each section as a read-only summary; "Edit" ("Bearbeiten") swaps in the form. Sections sit in four fixed groups (Ablauf, Ort & Leute, Technik & Versorgung, Geld & Reise; order in `src/lib/gig/sections.ts`). An optional section that is still empty keeps its slot as a dashed "noch nichts · Hinzufügen" line.
+- Tasks live on `/tasks` and, per gig, in a slide-over opened from the header pill. A derived task links to `/gigs/<id>#<section>`, which opens that section's form.
 
 ## UI
 

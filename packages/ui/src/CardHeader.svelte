@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Component, Snippet } from "svelte";
 
+  import { headingLevel } from "./headingLevel.js";
   import IconTile from "./IconTile.svelte";
 
   let {
@@ -18,6 +19,8 @@
     class?: string;
     actions?: Snippet;
   } = $props();
+
+  const level = headingLevel();
 </script>
 
 <div
@@ -33,7 +36,7 @@
     <IconTile><Icon /></IconTile>
   {/if}
   <div class="min-w-0 flex-1">
-    <h2 class="font-semibold tracking-tight">{title}</h2>
+    <svelte:element this={`h${level}`} class="font-semibold tracking-tight">{title}</svelte:element>
     {#if description}
       <p class="text-xs text-muted">{description}</p>
     {/if}
