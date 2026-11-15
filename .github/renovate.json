@@ -52,23 +52,6 @@
       "description": "Group Tailwind CSS packages",
       "groupName": "tailwindcss",
       "matchPackageNames": ["tailwindcss", "@tailwindcss/**"]
-    },
-    {
-      "automerge": true,
-      "description": "Auto-merge minor, patch and digest updates once the pull request checks pass",
-      "matchUpdateTypes": ["minor", "patch", "digest"]
-    },
-    {
-      "automerge": false,
-      "description": "Prisma 8 and Vite+ are release candidates whose minor and patch bumps can still break; review them by hand",
-      "matchPackageNames": [
-        "prisma",
-        "@prisma/**",
-        "vite",
-        "vite-plus",
-        "@voidzero-dev/vite-plus-core",
-        "@vitest/browser-playwright"
-      ]
     }
   ]
 }
