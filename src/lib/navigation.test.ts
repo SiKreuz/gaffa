@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { initials, isActive } from "./navigation";
+import { isActive } from "./navigation";
 
 describe("navigation", () => {
   test.for([
@@ -14,16 +14,5 @@ describe("navigation", () => {
     const result = isActive(pathname, match);
 
     expect(result).toBe(active);
-  });
-
-  test.for([
-    { name: "Lena Vogt", email: "x@example.org", expected: "LV" },
-    { name: "Cher", email: "x@example.org", expected: "C" },
-    { name: "Anna Maria Lux", email: "x@example.org", expected: "AL" },
-    { name: " ", email: "kim@example.org", expected: "K" },
-  ])("abbreviates $name <$email> to $expected", ({ name, email, expected }) => {
-    const result = initials(name, email);
-
-    expect(result).toBe(expected);
   });
 });

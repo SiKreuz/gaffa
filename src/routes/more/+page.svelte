@@ -17,8 +17,8 @@
 
   import ThemeToggle from "#lib/components/ThemeToggle.svelte";
   import LanguageToggle from "#lib/i18n/components/LanguageToggle.svelte";
-  import { initials } from "#lib/navigation.js";
   import { allowed } from "#lib/user/access.svelte.js";
+  import { initials } from "#lib/user/initials.js";
 
   let { data } = $props();
 

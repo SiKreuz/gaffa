@@ -17,8 +17,9 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import LanguageToggle from "#lib/i18n/components/LanguageToggle.svelte";
-  import { initials, isActive } from "#lib/navigation.js";
+  import { isActive } from "#lib/navigation.js";
   import { allowed } from "#lib/user/access.svelte.js";
+  import { initials } from "#lib/user/initials.js";
   import type { AuthUser } from "#lib/user/user.types.js";
 
   import ThemeToggle from "./ThemeToggle.svelte";
