@@ -3,14 +3,12 @@ import { faker } from "@faker-js/faker";
 import {
   checklistItemSchema,
   checklistTemplateItemSchema,
-  dueItemSchema,
   gigTasksSchema,
   openTaskSchema,
 } from "#lib/checklist/checklist.types.js";
 import type {
   ChecklistItem,
   ChecklistTemplateItem,
-  DueItem,
   GigTasks,
   OpenTask,
 } from "#lib/checklist/checklist.types.js";
@@ -34,16 +32,6 @@ export const buildChecklistItem = (overrides: Partial<ChecklistItem> = {}): Chec
     check: null,
     done: false,
     doneBy: null,
-    ...overrides,
-  });
-
-export const buildDueItem = (overrides: Partial<DueItem> = {}): DueItem =>
-  dueItemSchema.parse({
-    ...buildChecklistItem(),
-    kind: "manual",
-    dueDate: faker.date.soon().toISOString().slice(0, 10),
-    effect: null,
-    link: null,
     ...overrides,
   });
 

@@ -5,7 +5,7 @@ import type { Locale } from "#lib/i18n/locale.js";
 
 import { dueDate, urgency } from "./checklist";
 import type { Urgency } from "./checklist";
-import type { DueItem, DueTasks, GigTasks, OpenTask, TaskLevel } from "./checklist.types";
+import type { DueSummary, GigTasks, OpenTask, TaskLevel } from "./checklist.types";
 import { nextOpen, progress, rowDetails } from "./checks";
 import type { ChecklistFacts, ResolvedChecklistItem } from "./checks";
 
@@ -61,20 +61,6 @@ export function tasksLabel(tasks: GigTasks | null, locale: Locale): string {
   }
   const texts = getIntlayer("checklist", locale).tasks;
   return tasks.open === 0 ? texts.done : texts.open({ count: tasks.open });
-}
-
-function dueItems(gig: ChecklistGigOverview, today: string): DueItem[] {
-  return gig.items
-    .filter((item) => !item.done)
-    .flatMap((item) => {
-      const due = dueDate(gig.date, item.dueOffsetDays);
-      const level = urgency(due, today);
-      if (due === null || level === null || level === "later") {
-        return [];
-      }
-      return [{ ...item, dueDate: due, ...rowDetails(item, gig.facts) }];
-    })
-    .toSorted((a, b) => a.dueDate.localeCompare(b.dueDate));
 }
 
 function byDueDate(a: OpenTask, b: OpenTask): number {
@@ -134,22 +120,15 @@ export function tasksByGig(
   return [...groups.values()].toSorted((a, b) => a.gig.date.localeCompare(b.gig.date));
 }
 
-export function dueTasks(gigs: readonly ChecklistGigOverview[], today: string): DueTasks {
-  const counted = gigs
-    .filter((gig) => countsGig(gig.status))
-    .toSorted((a, b) => a.date.localeCompare(b.date));
-  const levels = counted.flatMap((gig) => urgencies(gig, today));
+export function dueSummary(tasks: readonly OpenTask[]): DueSummary {
+  const [next] = tasks.flatMap((task) =>
+    task.dueDate === null
+      ? []
+      : [{ label: task.label, gigTitle: task.gig.title, dueDate: task.dueDate }],
+  );
   return {
-    overdue: levels.filter((level) => level === "overdue").length,
-    soon: levels.filter((level) => level === "soon").length,
-    later: levels.filter((level) => level === "later").length,
-    groups: counted
-      .map((gig) => ({
-        gigId: gig.id,
-        title: gig.title,
-        date: gig.date,
-        items: dueItems(gig, today),
-      }))
-      .filter((group) => group.items.length > 0),
+    overdue: tasks.filter((task) => task.level === "overdue").length,
+    soon: tasks.filter((task) => task.level === "soon").length,
+    next: next ?? null,
   };
 }

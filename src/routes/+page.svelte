@@ -7,7 +7,7 @@
   import { Plus, Route } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
-  import DueTasksPanel from "#lib/checklist/components/DueTasksPanel.svelte";
+  import DueTasksStrip from "#lib/checklist/components/DueTasksStrip.svelte";
   import EmptyState from "#lib/components/EmptyState.svelte";
   import { todayIso } from "#lib/format.js";
   import GigCalendar from "#lib/gig/components/GigCalendar.svelte";
@@ -86,12 +86,12 @@
     {/if}
   </div>
 
-  {#if next && data.query.view === "list"}
-    <NextGigCard gig={next} {today} />
+  {#if data.due}
+    <DueTasksStrip due={data.due} {today} />
   {/if}
 
-  {#if data.due}
-    <DueTasksPanel due={data.due} {today} />
+  {#if next && data.query.view === "list"}
+    <NextGigCard gig={next} {today} />
   {/if}
 
   <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">

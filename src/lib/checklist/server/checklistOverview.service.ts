@@ -2,11 +2,11 @@ import type { GigDetail } from "#lib/gig/gig.types.js";
 import type { Reader } from "#lib/server/db.js";
 
 import { orderItems } from "../checklist";
-import { dueTasksSchema, openTaskSchema } from "../checklist.types";
-import type { ChecklistItem, DueTasks, GigTasks, OpenTask } from "../checklist.types";
+import { dueSummarySchema, openTaskSchema } from "../checklist.types";
+import type { ChecklistItem, DueSummary, GigTasks, OpenTask } from "../checklist.types";
 import { checklistFacts, resolveChecklist } from "../checks";
 import type { ChecklistGig } from "../checks";
-import { dueTasks, gigTasks, openTasks } from "../overview";
+import { dueSummary, gigTasks, openTasks } from "../overview";
 import type { ChecklistGigOverview } from "../overview";
 import { toChecklistItem } from "./checklist.mapper";
 
@@ -38,11 +38,11 @@ export async function taskOverview(
   db: Reader,
   gigs: readonly OverviewGig[],
   today: string,
-): Promise<{ tasks: Map<string, GigTasks | null>; due: DueTasks }> {
+): Promise<{ tasks: Map<string, GigTasks | null>; due: DueSummary }> {
   const checklists = await checklistGigs(db, gigs);
   return {
     tasks: new Map(checklists.map((gig) => [gig.id, gigTasks(gig, today)])),
-    due: dueTasksSchema.parse(dueTasks(checklists, today)),
+    due: dueSummarySchema.parse(dueSummary(openTasks(checklists, today))),
   };
 }
 
@@ -59,5 +59,5 @@ export async function countOverdueTasks(
   gigs: readonly OverviewGig[],
   today: string,
 ): Promise<number> {
-  return dueTasks(await checklistGigs(db, gigs), today).overdue;
+  return dueSummary(openTasks(await checklistGigs(db, gigs), today)).overdue;
 }

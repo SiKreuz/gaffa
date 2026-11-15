@@ -69,15 +69,6 @@ export const gigTasksSchema = z.object({
 
 export type GigTasks = z.output<typeof gigTasksSchema>;
 
-export const dueItemSchema = checklistItemSchema.extend({
-  kind: z.enum(["manual", "linked", "derived"]),
-  dueDate: z.string(),
-  effect: z.enum(linkedChecks).nullable(),
-  link: checkLinkSchema.nullable(),
-});
-
-export type DueItem = z.output<typeof dueItemSchema>;
-
 const taskLevels = ["overdue", "soon", "later"] as const;
 
 export type TaskLevel = (typeof taskLevels)[number];
@@ -93,18 +84,10 @@ export const openTaskSchema = checklistItemSchema.extend({
 
 export type OpenTask = z.output<typeof openTaskSchema>;
 
-export const dueTasksSchema = z.object({
+export const dueSummarySchema = z.object({
   overdue: z.number().int(),
   soon: z.number().int(),
-  later: z.number().int(),
-  groups: z.array(
-    z.object({
-      gigId: z.string(),
-      title: z.string(),
-      date: z.string(),
-      items: z.array(dueItemSchema),
-    }),
-  ),
+  next: z.object({ label: z.string(), gigTitle: z.string(), dueDate: z.string() }).nullable(),
 });
 
-export type DueTasks = z.output<typeof dueTasksSchema>;
+export type DueSummary = z.output<typeof dueSummarySchema>;

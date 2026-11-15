@@ -32,11 +32,10 @@ describe("gig tasks", () => {
       level: "overdue",
       next: { label: overdue, dueDate: "2026-10-24" },
     });
-    expect(due).toMatchObject({
+    expect(due).toStrictEqual({
       overdue: 1,
       soon: 0,
-      later: 1,
-      groups: [{ gigId: id, title, date: "2026-11-07", items: [{ label: overdue }] }],
+      next: { label: overdue, gigTitle: title, dueDate: "2026-10-24" },
     });
   });
 

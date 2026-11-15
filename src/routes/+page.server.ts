@@ -1,6 +1,5 @@
 import { error } from "@sveltejs/kit";
 
-import { toggleChecklistItemAction } from "#lib/checklist/server/toggleAction.js";
 import { todayIso } from "#lib/format.js";
 import { calendarMonth } from "#lib/gig/calendar.js";
 import { parseGigListQuery } from "#lib/gig/listQuery.js";
@@ -11,7 +10,7 @@ import { message } from "#lib/server/forms.js";
 import { getSettings } from "#lib/settings/server/settings.service.js";
 import { can } from "#lib/user/permissions.js";
 
-import type { Actions, PageServerLoad } from "./$types";
+import type { PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async ({ url, locals }) => {
   const db = getDb();
@@ -28,8 +27,4 @@ export const load: PageServerLoad = async ({ url, locals }) => {
   }
   const { gigs, due } = await listGigsWithTasks(db, settings, locals.user.id, today);
   return { gigs, due, ...view };
-};
-
-export const actions: Actions = {
-  toggleChecklistItem: toggleChecklistItemAction,
 };

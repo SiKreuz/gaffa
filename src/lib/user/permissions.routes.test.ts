@@ -49,7 +49,6 @@ describe("route permissions", () => {
     const access = await formActionAccess();
 
     expect(access, newActionHelp).toStrictEqual({
-      "/?/toggleChecklistItem": "edit",
       "/calendar?/token": "signedIn",
       "/gigs/[id]?/basics": "edit",
       "/gigs/[id]?/answerBy": "edit",

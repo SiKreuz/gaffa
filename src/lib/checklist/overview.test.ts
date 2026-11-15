@@ -1,13 +1,13 @@
 import { faker } from "@faker-js/faker";
 import { assert, describe, expect, test } from "vitest";
 
-import { buildChecklistItem } from "#lib/testing/checklistFixtures.js";
+import { buildChecklistItem, buildOpenTask } from "#lib/testing/checklistFixtures.js";
 
 import type { ChecklistFacts } from "./checks";
 import { resolveChecklist } from "./checks";
 import {
   countsGig,
-  dueTasks,
+  dueSummary,
   gigTasks,
   openTasks,
   taskBuckets,
@@ -117,47 +117,29 @@ describe("tasksLabel", () => {
   });
 });
 
-describe("dueTasks", () => {
-  test("lists overdue and soon items per counted gig, ordered by date and due date", () => {
-    const later = gig({ date: "2026-12-01" });
-    const sooner = gig({ date: "2026-11-01" });
-    const ignored = gig({ date: "2026-11-02", status: "cancelled" });
+describe("dueSummary", () => {
+  test("counts overdue and soon tasks and picks the first dated one as next", () => {
+    const first = buildOpenTask({ level: "overdue", dueDate: "2026-10-20" });
+    const tasks = [
+      first,
+      buildOpenTask({ level: "overdue", dueDate: "2026-10-25" }),
+      buildOpenTask({ level: "soon", dueDate: "2026-10-30" }),
+      buildOpenTask({ level: "later", dueDate: null }),
+    ];
 
-    const due = dueTasks(
-      [
-        { ...later, items: items({ dueOffsetDays: -30, label: "a" }, { dueOffsetDays: -60 }) },
-        {
-          ...sooner,
-          items: items(
-            { dueOffsetDays: 1, label: "b" },
-            { dueOffsetDays: -7, label: "c" },
-            { dueOffsetDays: 30 },
-            { dueOffsetDays: -7, done: true },
-            { dueOffsetDays: null },
-          ),
-        },
-        { ...ignored, items: items({ dueOffsetDays: -30 }) },
-      ],
-      today,
-    );
+    const summary = dueSummary(tasks);
 
-    expect(due.overdue).toBe(2);
-    expect(due.soon).toBe(2);
-    expect(due.later).toBe(1);
-    expect(due.groups.map((group) => group.gigId)).toStrictEqual([sooner.id, later.id]);
-    expect(due.groups.map((group) => group.items.map((item) => item.label))).toStrictEqual([
-      ["c", "b"],
-      [expect.any(String), "a"],
-    ]);
+    expect(summary).toStrictEqual({
+      overdue: 2,
+      soon: 1,
+      next: { label: first.label, gigTitle: first.gig.title, dueDate: "2026-10-20" },
+    });
   });
 
-  test("returns no groups when nothing is due", () => {
-    const due = dueTasks(
-      [{ ...gig({ date: "2026-12-24" }), items: items({ dueOffsetDays: -7 }) }],
-      today,
-    );
+  test("has no next task when no task has a due date", () => {
+    const summary = dueSummary([buildOpenTask({ level: "later", dueDate: null })]);
 
-    expect(due).toStrictEqual({ overdue: 0, soon: 0, later: 1, groups: [] });
+    expect(summary).toStrictEqual({ overdue: 0, soon: 0, next: null });
   });
 });
 
