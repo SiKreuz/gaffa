@@ -24,6 +24,8 @@
     uploadedBy: "Max",
   });
   const files = [contract, flyer];
+  const venueId = faker.string.uuid();
+  const venuePlan = buildAttachment({ name: "Bühnenplan.pdf", kind: "stagePlot" });
   const gigId = faker.string.uuid();
   const fileHref = (file: { id: string }) => `/gigs/${gigId}/files/${file.id}`;
 
@@ -91,6 +93,40 @@
       "href",
       `/venues/${gigId}/files/${contract.id}`,
     );
+  }}
+/>
+
+<Story
+  name="With venue files"
+  args={{ venue: { id: venueId, files: [venuePlan] } }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.count({ count: 3 }))).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: `${de.own} 2` })).toBeVisible();
+    const always = canvas.getByRole("heading", { name: `${de.always} 1` });
+    await expect(always).toBeVisible();
+    await expect(canvas.getByRole("link", { name: venuePlan.name })).toHaveAttribute(
+      "href",
+      `/venues/${venueId}/files/${venuePlan.id}`,
+    );
+    await expect(canvas.getByRole("link", { name: de.venueSource })).toHaveAttribute(
+      "href",
+      `/venues/${venueId}`,
+    );
+    await expect(
+      canvas.getByRole("button", { name: row.remove({ name: contract.name }) }),
+    ).toBeVisible();
+    await expect(
+      canvas.queryByRole("button", { name: row.remove({ name: venuePlan.name }) }),
+    ).toBeNull();
+  }}
+/>
+
+<Story
+  name="Only venue files"
+  args={{ files: [], venue: { id: venueId, files: [venuePlan] } }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.empty)).toBeVisible();
+    await expect(canvas.getByRole("link", { name: venuePlan.name })).toBeVisible();
   }}
 />
 

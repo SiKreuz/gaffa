@@ -7,21 +7,25 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import ConfirmButton from "#lib/components/ConfirmButton.svelte";
-  import { useFormat } from "#lib/i18n/context.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
   import { kindTone } from "../attachment";
   import type { Attachment } from "../attachment.types";
   import FileTile from "./FileTile.svelte";
 
-  let { file, href }: { file: Attachment; href: string } = $props();
+  let {
+    file,
+    href,
+    meta,
+    source,
+  }: {
+    file: Pick<Attachment, "id" | "name" | "kind">;
+    href: string;
+    meta: string[];
+    source?: { label: string; href: string };
+  } = $props();
 
   const content = useIntlayer("FileRow");
-  const format = useFormat();
-
-  const uploaded = $derived(
-    [file.uploadedBy, format.dayMonth(file.createdAt)].filter(Boolean).join(" · "),
-  );
 </script>
 
 <li class="flex min-h-16 items-center gap-3.5 border-b border-border py-2 last:border-b-0">
@@ -38,16 +42,20 @@
     </Link>
     <span class="flex flex-wrap items-center gap-2 text-xs text-muted">
       <Badge tone={kindTone(file.kind)}>{$content.kind[file.kind]}</Badge>
-      <span class="tabular-nums">{format.fileSize(file.size)}</span>
-      <span aria-hidden="true">·</span>
-      <span>{uploaded}</span>
+      {#each meta as part, index (index)}
+        {#if index > 0}<span aria-hidden="true">·</span>{/if}
+        <span class="tabular-nums">{part}</span>
+      {/each}
+      {#if source}
+        <Link href={source.href} variant="accent" class="font-medium">{source.label}</Link>
+      {/if}
     </span>
   </span>
   <span class="flex items-center gap-1">
     <IconButton href={`${href}?download`} label={$content.download({ name: file.name }).value}>
       <Download />
     </IconButton>
-    {#if allowed("edit")}
+    {#if !source && allowed("edit")}
       <form method="POST" action="?/deleteFile" use:enhance>
         <input type="hidden" name="id" value={file.id} />
         <ConfirmButton

@@ -47,6 +47,17 @@ export async function listAttachments(db: Reader, owner: FileOwner): Promise<Att
   return rows.map((row) => toAttachment(row));
 }
 
+export async function listGigFiles(
+  db: Reader,
+  gig: { id: string; venue: { id: string } | null },
+): Promise<{ files: Attachment[]; venueFiles: Attachment[] }> {
+  const [files, venueFiles] = await Promise.all([
+    listAttachments(db, { gigId: gig.id }),
+    gig.venue ? listAttachments(db, { venueId: gig.venue.id }) : [],
+  ]);
+  return { files, venueFiles };
+}
+
 export async function openAttachment(
   db: Reader,
   dataDir: string,

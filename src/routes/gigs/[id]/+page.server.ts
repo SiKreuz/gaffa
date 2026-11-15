@@ -1,4 +1,4 @@
-import { listAttachments } from "#lib/attachment/server/attachment.service.js";
+import { listGigFiles } from "#lib/attachment/server/attachment.service.js";
 import { getChecklist } from "#lib/checklist/server/gigChecklist.service.js";
 import { listContacts } from "#lib/contact/server/contact.service.js";
 import { answerReminderFor } from "#lib/discord/answerReminder.js";
@@ -52,7 +52,6 @@ export const load: PageServerLoad = async ({ params, locals }) => {
     setlist,
     members,
     discordAnswerReminderDays,
-    files,
   ] = await Promise.all([
     listVenues(db),
     gig.venue ? listContacts(db, gig.venue.id) : [],
@@ -64,7 +63,6 @@ export const load: PageServerLoad = async ({ params, locals }) => {
     getSetlist(db, gig.id),
     listMembers(db),
     getDiscordAnswerReminderDays(db),
-    listAttachments(db, { gigId: gig.id }),
   ]);
   return {
     gig,
@@ -78,7 +76,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
     setlist,
     members,
     discordAnswerReminderDays,
-    files,
+    ...(await listGigFiles(db, gig)),
     ...(await editorData(db, gig.id, locals.user?.role)),
     answerReminder: answerReminderFor(gig, members, new Date(), discordAnswerReminderDays),
   };

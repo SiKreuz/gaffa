@@ -1,13 +1,15 @@
 import { faker } from "@faker-js/faker";
 import { assert, describe, expect } from "vitest";
 
-import { test } from "#lib/server/testing.js";
+import { getGig, updateBasics } from "#lib/gig/server/gig.service.js";
+import { buildGigBasicsInput, test } from "#lib/server/testing.js";
 import { deleteVenue } from "#lib/venue/server/venue.service.js";
 
 import {
   createAttachment,
   deleteAttachment,
   listAttachments,
+  listGigFiles,
   openAttachment,
 } from "./attachment.service";
 import { filePath, venueFolder } from "./attachmentStore";
@@ -95,5 +97,34 @@ describe("venue attachments", () => {
       false,
     );
     expect(await db.orm.Attachment.where({ venueId }).all()).toStrictEqual([]);
+  });
+
+  test("lists the files of the gig's current venue", async ({
+    db,
+    root,
+    insertVenue,
+    insertGig,
+  }) => {
+    const [first, second] = [await insertVenue(), await insertVenue()];
+    const { id: gigId } = await insertGig({ venueId: first.id });
+    await createAttachment(db, root, { venueId: first.id }, upload());
+    await createAttachment(db, root, { venueId: second.id }, upload());
+    const [secondFile] = await listAttachments(db, { venueId: second.id });
+
+    await updateBasics(db, gigId, buildGigBasicsInput({ venueId: second.id }));
+    const gig = await getGig(db, gigId);
+    assert(gig);
+    const { files, venueFiles } = await listGigFiles(db, gig);
+
+    expect(files).toStrictEqual([]);
+    expect(venueFiles).toStrictEqual([secondFile]);
+  });
+
+  test("lists no venue files for a gig without a venue", async ({ db, insertGig }) => {
+    const { id } = await insertGig({ venueId: null });
+
+    const { venueFiles } = await listGigFiles(db, { id, venue: null });
+
+    expect(venueFiles).toStrictEqual([]);
   });
 });

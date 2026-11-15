@@ -6,37 +6,88 @@
   import { Paperclip } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import { useFormat } from "#lib/i18n/context.js";
+
   import type { FileOwner } from "../attachment";
   import type { Attachment } from "../attachment.types";
   import FileRow from "./FileRow.svelte";
   import FileUpload from "./FileUpload.svelte";
 
-  let { owner, files }: { owner: FileOwner; files: Attachment[] } = $props();
-
-  function fileHref(fileId: string): string {
-    return "gigId" in owner
-      ? resolve("/gigs/[id]/files/[fileId]", { id: owner.gigId, fileId })
-      : resolve("/venues/[id]/files/[fileId]", { id: owner.venueId, fileId });
-  }
+  let {
+    owner,
+    files,
+    venue,
+  }: {
+    owner: FileOwner;
+    files: Attachment[];
+    venue?: { id: string; files: Attachment[] };
+  } = $props();
 
   const content = useIntlayer("FilesSection");
+  const format = useFormat();
+
+  const venueFiles = $derived(venue?.files ?? []);
+  const grouped = $derived(venueFiles.length > 0);
+  const total = $derived(files.length + venueFiles.length);
+
+  function fileHref(fileOwner: FileOwner, fileId: string): string {
+    return "gigId" in fileOwner
+      ? resolve("/gigs/[id]/files/[fileId]", { id: fileOwner.gigId, fileId })
+      : resolve("/venues/[id]/files/[fileId]", { id: fileOwner.venueId, fileId });
+  }
+
+  const uploaded = (file: Attachment) =>
+    [file.uploadedBy, format.dayMonth(file.createdAt)].filter((part) => part !== null).join(" · ");
 </script>
+
+{#snippet groupTitle(title: string, count: number)}
+  <h3 class="flex gap-2 text-xs font-semibold tracking-wide text-muted uppercase">
+    <span>{title}</span><span class="tabular-nums">{count}</span>
+  </h3>
+{/snippet}
 
 <Card as="section" id="files" class="scroll-mt-24">
   <CardHeader title={$content.title.value} icon={Paperclip}>
     {#snippet actions()}
-      <span class="text-sm text-muted tabular-nums">{$content.count({ count: files.length })}</span>
+      <span class="text-sm text-muted tabular-nums">{$content.count({ count: total })}</span>
     {/snippet}
   </CardHeader>
-  <CardBody class="flex flex-col gap-4">
-    {#if files.length === 0}
-      <p class="text-sm text-muted">{$content.empty}</p>
-    {:else}
-      <ul class="flex flex-col">
-        {#each files as file (file.id)}
-          <FileRow {file} href={fileHref(file.id)} />
-        {/each}
-      </ul>
+  <CardBody class="flex flex-col gap-5">
+    <div class="flex flex-col">
+      {#if grouped}
+        {@render groupTitle($content.own.value, files.length)}
+      {/if}
+      {#if files.length === 0}
+        <p class="py-2 text-sm text-muted">{$content.empty}</p>
+      {:else}
+        <ul class="flex flex-col">
+          {#each files as file (file.id)}
+            <FileRow
+              {file}
+              href={fileHref(owner, file.id)}
+              meta={[format.fileSize(file.size), uploaded(file)]}
+            />
+          {/each}
+        </ul>
+      {/if}
+    </div>
+    {#if venue && grouped}
+      <div class="flex flex-col">
+        {@render groupTitle($content.always.value, venueFiles.length)}
+        <ul class="flex flex-col">
+          {#each venueFiles as file (file.id)}
+            <FileRow
+              {file}
+              href={fileHref({ venueId: venue.id }, file.id)}
+              meta={[uploaded(file)]}
+              source={{
+                label: $content.venueSource.value,
+                href: resolve("/venues/[id]", { id: venue.id }),
+              }}
+            />
+          {/each}
+        </ul>
+      </div>
     {/if}
     <FileUpload />
   </CardBody>

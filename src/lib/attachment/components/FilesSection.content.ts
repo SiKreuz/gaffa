@@ -12,5 +12,8 @@ export default {
       en: plural({ one: "{{count}} file", other: "{{count}} files" }),
     }),
     empty: t({ de: "Noch keine Dateien.", en: "No files yet." }),
+    own: t({ de: "Für diesen Gig", en: "For this gig" }),
+    always: t({ de: "Immer dabei", en: "Always included" }),
+    venueSource: t({ de: "Venue →", en: "Venue →" }),
   },
 } satisfies Dictionary;
