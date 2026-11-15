@@ -40,7 +40,7 @@ describe("gig overview", () => {
   }) => {
     const venue = await insertVenue();
     const late = await insertGig({ date: "2027-05-01" });
-    const early = await insertGig({ date: "2027-01-01", venueId: venue.id });
+    const early = await insertGig({ date: "2027-01-01", venueId: venue.id, answerBy: null });
     await updateTimetable(db, early.id, [
       { kind: "departure", start: "13:00", end: "", label: "", fixed: false },
       { kind: "getin", start: "16:30", end: "", label: "", fixed: true },
@@ -55,6 +55,7 @@ describe("gig overview", () => {
       title: early.title,
       date: early.date,
       status: early.status,
+      answerBy: null,
       invoiceStatus: "open",
       type: "club",
       venue: { name: venue.name, city: venue.city },
@@ -79,6 +80,15 @@ describe("gig overview", () => {
     const [gig] = await listGigs(db, settings, userId);
 
     expect(gig).toMatchObject({ tripKm: 200, net: 590 });
+  });
+
+  test("adds the answer-by date to the overview", async ({ db, insertGig }) => {
+    const answerBy = faker.date.future().toISOString().slice(0, 10);
+    await insertGig({ date: "2099-12-31", answerBy });
+
+    const [gig] = await listGigs(db, settings, userId);
+
+    expect(gig?.answerBy).toBe(answerBy);
   });
 
   test("marks gigs with a setlist in the overview", async ({ db, insertGig }) => {

@@ -83,6 +83,27 @@ export function updateBasics(db: Db, id: string, input: GigBasicsInput): Promise
   });
 }
 
+export type AnswerByResult = "updated" | "notFound" | "afterGig";
+
+export function updateAnswerBy(
+  db: Db,
+  id: string,
+  answerBy: string | null,
+): Promise<AnswerByResult> {
+  return transaction(db, async (tx) => {
+    const gig = await tx.orm.Gig.where({ id }).select("date", "answerBy").first();
+    if (gig === null) {
+      return "notFound";
+    }
+    if (answerBy !== null && answerBy > gig.date) {
+      return "afterGig";
+    }
+    const reminder = answerBy === gig.answerBy ? {} : { answerReminderSentAt: null };
+    await tx.orm.Gig.where({ id }).update({ answerBy, ...reminder });
+    return "updated";
+  });
+}
+
 export function updateTimetable(
   db: Db,
   id: string,

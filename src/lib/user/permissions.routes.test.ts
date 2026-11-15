@@ -52,6 +52,7 @@ describe("route permissions", () => {
       "/?/toggleChecklistItem": "edit",
       "/calendar?/token": "signedIn",
       "/gigs/[id]?/basics": "edit",
+      "/gigs/[id]?/answerBy": "edit",
       "/gigs/[id]?/timetable": "edit",
       "/gigs/[id]?/setlist": "edit",
       "/gigs/[id]?/lineup": "edit",

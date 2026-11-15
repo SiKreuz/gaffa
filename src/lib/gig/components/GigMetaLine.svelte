@@ -6,7 +6,8 @@
   import { useFormat } from "#lib/i18n/context.js";
 
   import type { GigBasics } from "../gig.types";
-  import { displayStatus } from "../status";
+  import { displayStatus, requestState } from "../status";
+  import RequestDue from "./RequestDue.svelte";
   import { statusLineId } from "./statusChange";
 
   let {
@@ -16,6 +17,7 @@
   }: { basics: GigBasics; invoiceStatus: InvoiceStatus; today: string } = $props();
 
   const status = $derived(displayStatus({ ...basics, invoiceStatus }, today));
+  const request = $derived(requestState(basics, today));
 
   const content = useIntlayer("GigMetaLine");
   const format = useFormat();
@@ -27,6 +29,10 @@
   class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted outline-none"
 >
   <StatusChip {status} />
+  {#if request}
+    <span aria-hidden="true">·</span>
+    <RequestDue {request} />
+  {/if}
   <span>· {$content.gigType[basics.type]}</span>
   <span>· {format.longDate(basics.date)} · {format.relativeDay(basics.date, today)}</span>
 </div>

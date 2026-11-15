@@ -18,6 +18,7 @@ export const gigSummarySchema = z.object({
   title: z.string(),
   date: z.string(),
   status: z.enum(gigStatuses),
+  answerBy: z.string().nullable(),
   invoiceStatus: z.enum(invoiceStatuses),
   type: z.enum(gigTypes),
   venue: z.object({ name: z.string(), city: z.string() }).nullable(),

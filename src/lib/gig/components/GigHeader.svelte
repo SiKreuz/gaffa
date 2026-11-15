@@ -44,6 +44,7 @@
     requestError,
     statusError,
     rsvpError,
+    answerByError,
   }: {
     id: string;
     basics: GigBasics;
@@ -66,6 +67,7 @@
     requestError?: string;
     statusError?: string;
     rsvpError?: string;
+    answerByError?: string;
   } = $props();
 
   const reminder = $derived(
@@ -144,7 +146,10 @@
     {members}
     {rsvps}
     {userId}
+    date={basics.date}
+    {today}
     {rsvpError}
+    {answerByError}
     answerBy={basics.answerBy}
     {answerReminder}
   />

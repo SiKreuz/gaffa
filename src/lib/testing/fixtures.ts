@@ -149,6 +149,7 @@ export const buildGigSummary = (overrides: Partial<GigSummary> = {}): GigSummary
     title: faker.music.songName(),
     date: faker.date.future().toISOString().slice(0, 10),
     status: "confirmed",
+    answerBy: null,
     invoiceStatus: "open",
     answers: { yes: 0, total: 4 },
     type: "club",

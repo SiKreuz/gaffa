@@ -20,6 +20,7 @@
 
   import type { GigRsvp } from "../gig.types";
   import { withAnswer, yesCount } from "../rsvp";
+  import AnswerByForm from "./AnswerByForm.svelte";
 
   let {
     members,
@@ -28,6 +29,8 @@
     footer,
     error,
     answerBy = null,
+    request = null,
+    editingAnswerBy = $bindable(false),
   }: {
     members: Member[];
     rsvps: GigRsvp[];
@@ -35,6 +38,8 @@
     footer?: Snippet<[GigRsvp[]]>;
     error?: string;
     answerBy?: string | null;
+    request?: { gigDate: string; today: string; error?: string } | null;
+    editingAnswerBy?: boolean;
   } = $props();
 
   const content = useIntlayer("RsvpBlock");
@@ -57,6 +62,20 @@
   const label = (answer: RsvpAnswer | null) =>
     answer === null ? $content.open : $content.rsvpAnswer[answer];
 
+  let returnFocusToChange = false;
+
+  function closeAnswerBy() {
+    returnFocusToChange = true;
+    editingAnswerBy = false;
+  }
+
+  function focusChangeOnReturn(button: HTMLElement) {
+    if (returnFocusToChange) {
+      returnFocusToChange = false;
+      button.focus();
+    }
+  }
+
   function finishEditing() {
     returnFocus = true;
     editing = false;
@@ -78,6 +97,19 @@
         {$content.inCount({ yes: yesCount(answers), total: members.length })}
         {#if answerBy}
           · {$content.answerBy({ date: format.date(answerBy) })}
+        {/if}
+        {#if request && allowed("edit") && !editingAnswerBy}
+          <Button
+            {@attach focusChangeOnReturn}
+            variant="subtle"
+            size="xs"
+            class="ml-1"
+            aria-label={answerBy ? $content.changeAnswerBy : undefined}
+            onclick={() => (editingAnswerBy = true)}
+          >
+            <Pencil />
+            {answerBy ? $content.change : $content.setAnswerBy}
+          </Button>
         {/if}
       </p>
     </div>
@@ -118,6 +150,15 @@
       </form>
     {/if}
   </div>
+  {#if request && editingAnswerBy}
+    <AnswerByForm
+      {answerBy}
+      gigDate={request.gigDate}
+      today={request.today}
+      error={request.error}
+      onclose={closeAnswerBy}
+    />
+  {/if}
   {#if editing}
     <ul aria-label={$content.answers} class="flex flex-col divide-y divide-border">
       {#each roster as member (member.id)}

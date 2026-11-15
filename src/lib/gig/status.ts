@@ -1,4 +1,5 @@
 import type { DisplayStatus, GigStatus, InvoiceStatus } from "#lib/enums.js";
+import { addDays, daysUntil } from "#lib/format.js";
 import { rsvpRoster } from "#lib/rsvp/roster.js";
 import type { MemberRsvp } from "#lib/rsvp/roster.js";
 import type { Member } from "#lib/user/user.types.js";
@@ -23,6 +24,37 @@ const reopened: Partial<Record<GigStatus, GigStatus>> = {
   declined: "pending",
   cancelled: "confirmed",
 };
+
+export type RequestState =
+  | { kind: "open"; answerBy: string; daysLeft: number }
+  | { kind: "overdue"; answerBy: string }
+  | { kind: "undecided" };
+
+type RequestOfGig = { status: GigStatus; date: string; answerBy: string | null };
+
+export function requestState(gig: RequestOfGig, today: string): RequestState | null {
+  if (gig.status !== "pending") {
+    return null;
+  }
+  if (gig.date < today) {
+    return { kind: "undecided" };
+  }
+  if (gig.answerBy === null) {
+    return null;
+  }
+  if (gig.answerBy < today) {
+    return { kind: "overdue", answerBy: gig.answerBy };
+  }
+  return { kind: "open", answerBy: gig.answerBy, daysLeft: daysUntil(gig.answerBy, today) };
+}
+
+type AnswerByShift = { current: string; today: string; gigDate: string };
+
+export function shiftAnswerBy({ current, today, gigDate }: AnswerByShift, days: number): string {
+  const from = current === "" || current < today ? today : current;
+  const moved = addDays(from, days);
+  return gigDate !== "" && moved > gigDate ? gigDate : moved;
+}
 
 export function canChange(from: GigStatus, to: GigStatus): boolean {
   return transitions[from].includes(to);

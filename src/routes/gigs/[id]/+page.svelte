@@ -107,6 +107,7 @@
       requestError={errorsFor("announceRequest")._}
       statusError={errorsFor("status")._}
       rsvpError={errorsFor("rsvp")._}
+      answerByError={errorsFor("answerBy").answerBy}
     />
 
     {#if upNext}

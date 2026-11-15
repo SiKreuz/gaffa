@@ -11,6 +11,7 @@ import {
   withRequestRefresh,
   withStatusNotice,
 } from "#lib/discord/server/requestActions.js";
+import { answerByAction } from "#lib/gig/server/answerByAction.js";
 import { linkContactAction, unlinkContactAction } from "#lib/gig/server/gigContactActions.js";
 import { deleteGig } from "#lib/gig/server/gigDelete.service.js";
 import { memberRsvpAction, rsvpAction } from "#lib/gig/server/rsvpAction.js";
@@ -24,6 +25,7 @@ import type { Actions } from "./$types";
 export const gigActions = {
   rsvp: withRequestRefresh(rsvpAction),
   memberRsvp: withRequestRefresh(memberRsvpAction),
+  answerBy: withRequestRefresh(answerByAction),
   toggleChecklistItem: toggleChecklistItemAction,
   applyChecklistTemplate: async ({ params }) => {
     if (!(await applyChecklistTemplate(getDb(), params.id))) {

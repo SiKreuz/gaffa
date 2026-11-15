@@ -2,7 +2,15 @@ import { describe, expect, test } from "vitest";
 
 import { buildMember } from "#lib/testing/fixtures.js";
 
-import { canCancel, canChange, displayStatus, reopenedStatus, suggestion } from "./status";
+import {
+  canCancel,
+  canChange,
+  displayStatus,
+  reopenedStatus,
+  requestState,
+  shiftAnswerBy,
+  suggestion,
+} from "./status";
 
 describe("displayStatus", () => {
   const today = "2027-05-10";
@@ -104,5 +112,71 @@ describe("suggestion", () => {
     const result = suggestion(members, [said(lena, "yes")]);
 
     expect(result).toStrictEqual({ kind: "waiting", names: [mara.name, tim.name] });
+  });
+});
+
+describe("requestState", () => {
+  const today = "2027-05-10";
+
+  test("has no request state for an open request without an answer-by date", () => {
+    const state = requestState({ status: "pending", date: "2027-06-12", answerBy: null }, today);
+
+    expect(state).toBeNull();
+  });
+
+  test.for(["confirmed", "declined", "cancelled"] as const)(
+    "has no request state when %s",
+    (status) => {
+      const state = requestState({ status, date: "2027-04-01", answerBy: "2027-03-01" }, today);
+
+      expect(state).toBeNull();
+    },
+  );
+
+  test.for([
+    {
+      date: "2027-06-12",
+      answerBy: "2027-05-24",
+      expected: { kind: "open", answerBy: "2027-05-24", daysLeft: 14 },
+    },
+    {
+      date: "2027-06-12",
+      answerBy: "2027-05-10",
+      expected: { kind: "open", answerBy: "2027-05-10", daysLeft: 0 },
+    },
+    {
+      date: "2027-06-12",
+      answerBy: "2027-05-09",
+      expected: { kind: "overdue", answerBy: "2027-05-09" },
+    },
+    {
+      date: "2027-05-10",
+      answerBy: "2027-05-09",
+      expected: { kind: "overdue", answerBy: "2027-05-09" },
+    },
+    { date: "2027-05-09", answerBy: "2027-05-01", expected: { kind: "undecided" } },
+    { date: "2027-05-09", answerBy: null, expected: { kind: "undecided" } },
+  ] as const)(
+    "reports a request for $date answered by $answerBy as $expected.kind",
+    ({ date, answerBy, expected }) => {
+      const state = requestState({ status: "pending", date, answerBy }, today);
+
+      expect(state).toStrictEqual(expected);
+    },
+  );
+});
+
+describe("shiftAnswerBy", () => {
+  test.for([
+    { current: "2027-05-20", days: 3, expected: "2027-05-23" },
+    { current: "2027-05-20", days: 7, expected: "2027-05-27" },
+    { current: "2027-05-10", days: 3, expected: "2027-05-13" },
+    { current: "2027-05-01", days: 7, expected: "2027-05-17" },
+    { current: "", days: 3, expected: "2027-05-13" },
+    { current: "2027-06-10", days: 7, expected: "2027-06-12" },
+  ])("moves $current by $days days to $expected", ({ current, days, expected }) => {
+    const answerBy = shiftAnswerBy({ current, today: "2027-05-10", gigDate: "2027-06-12" }, days);
+
+    expect(answerBy).toBe(expected);
   });
 });

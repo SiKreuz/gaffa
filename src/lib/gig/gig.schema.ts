@@ -15,12 +15,15 @@ import {
   validationMessage,
 } from "#lib/forms.js";
 
-const answerBy = z
+const answerByDate = z
   .string()
   .trim()
   .transform((value) => (value === "" ? null : value))
-  .pipe(isoDate.nullable())
-  .optional();
+  .pipe(isoDate.nullable());
+
+const answerBy = answerByDate.optional();
+
+export const answerByInputSchema = z.object({ answerBy: answerByDate });
 
 const answerByAfterGig = {
   message: validationMessage("answerByAfterGig"),

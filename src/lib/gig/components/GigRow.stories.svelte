@@ -4,6 +4,7 @@
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
+  import { formatter } from "#lib/format.js";
   import { buildGigTasks } from "#lib/testing/checklistFixtures.js";
   import { buildGigSummary } from "#lib/testing/fixtures.js";
   import { asRole } from "#lib/testing/roles.js";
@@ -23,11 +24,23 @@
   const paid = buildGigSummary({ date: lastYear, invoiceStatus: "paid" });
   const waiting = buildGigSummary({ status: "pending", answers: { yes: 2, total: 4 } });
   const allIn = buildGigSummary({ status: "pending", answers: { yes: 4, total: 4 } });
+  const overdueRequest = buildGigSummary({
+    status: "pending",
+    date: faker.date.future().toISOString().slice(0, 10),
+    answerBy: lastYear,
+  });
+  const undecided = buildGigSummary({ status: "pending", date: lastYear });
+  const nextYear = faker.date
+    .future({ years: 1, refDate: faker.date.future() })
+    .toISOString()
+    .slice(0, 10);
+  const openRequest = buildGigSummary({ status: "pending", date: nextYear, answerBy: nextYear });
 
   const de = getIntlayer("GigRow", "de");
   const en = getIntlayer("GigRow", "en");
   const { status } = getIntlayer("StatusChip", "de");
   const enStatus = getIntlayer("StatusChip", "en").status;
+  const due = getIntlayer("RequestDue", "de");
 
   const { Story } = defineMeta({ title: "Gig/GigRow", component: GigRow, args: { gig } });
 </script>
@@ -61,6 +74,32 @@
   args={{ gig: waiting }}
   play={async ({ canvas }) => {
     await expect(canvas.getAllByText(de.inCount({ yes: 2, total: 4 }))).not.toHaveLength(0);
+  }}
+/>
+
+<Story
+  name="Request open"
+  args={{ gig: openRequest }}
+  play={async ({ canvas }) => {
+    const until = due.until({ date: formatter("de").date(nextYear) });
+    await expect(canvas.getAllByText(until)).toHaveLength(2);
+  }}
+/>
+
+<Story
+  name="Request overdue"
+  args={{ gig: overdueRequest }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getAllByText(due.overdue)).toHaveLength(2);
+  }}
+/>
+
+<Story
+  name="Request undecided"
+  args={{ gig: undecided }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getAllByText(due.undecided)).toHaveLength(2);
+    await expect(canvas.queryByText(status.played)).not.toBeInTheDocument();
   }}
 />
 

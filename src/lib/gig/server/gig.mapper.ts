@@ -11,7 +11,7 @@ import { yesCount } from "../rsvp";
 
 type GigSummaryRow = Pick<
   Scalars<Models.Gig>,
-  "id" | "title" | "date" | "status" | "invoiceStatus" | "type"
+  "id" | "title" | "date" | "status" | "answerBy" | "invoiceStatus" | "type"
 > & {
   venue: Pick<Scalars<Models.Venue>, "name" | "city"> | null;
   tour: Pick<Scalars<Models.Tour>, "id" | "name"> | null;
@@ -43,6 +43,7 @@ export function toGigSummary(
     title: row.title,
     date: row.date,
     status: row.status,
+    answerBy: row.answerBy,
     invoiceStatus: row.invoiceStatus,
     type: row.type,
     venue: row.venue ? { name: row.venue.name, city: row.venue.city } : null,

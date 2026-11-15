@@ -12,7 +12,8 @@
 
   import type { GigSummary } from "../gig.types";
   import { everyoneIn, rsvpMarker } from "../rsvp";
-  import { displayStatus } from "../status";
+  import { displayStatus, requestState } from "../status";
+  import RequestDue from "./RequestDue.svelte";
 
   let { gig }: { gig: GigSummary } = $props();
 
@@ -24,6 +25,7 @@
   const muted = $derived(cancelled || gig.status === "declined");
   const marker = $derived(rsvpMarker(gig, todayIso()));
   const status = $derived(displayStatus(gig, todayIso()));
+  const request = $derived(requestState(gig, todayIso()));
   const allIn = $derived(everyoneIn(gig.answers));
   const venue = $derived(
     gig.venue ? [gig.venue.name, gig.venue.city].filter(Boolean).join(", ") : "",
@@ -82,8 +84,12 @@
     </a>
     <span class="hidden truncate text-sm text-muted sm:block">{venue}</span>
     <span class="truncate text-sm text-muted sm:hidden">{phoneLine}</span>
-    <span class="flex items-center gap-1 text-sm text-muted sm:hidden">
+    <span class="flex flex-wrap items-center gap-1 text-sm text-muted sm:hidden">
       <StatusChip {status} />
+      {#if request}
+        <span aria-hidden="true">·</span>
+        <RequestDue {request} compact />
+      {/if}
       {#if gig.status === "pending"}
         <span aria-hidden="true">·</span>
         {@render answerCount()}
@@ -102,6 +108,11 @@
     <StatusChip {status} />
     {#if gig.status === "pending"}
       {@render answerCount()}
+    {/if}
+    {#if request}
+      <span class="flex flex-wrap gap-x-1 text-xs text-muted">
+        <RequestDue {request} compact />
+      </span>
     {/if}
   </div>
   <div class="hidden text-sm tabular-nums sm:block">

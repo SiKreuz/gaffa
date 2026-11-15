@@ -16,10 +16,12 @@
     members,
     rsvps,
     answerReminder = null,
+    canConfirm = true,
   }: {
     members: Member[];
     rsvps: MemberRsvp[];
     answerReminder?: AnswerReminderSchedule | null;
+    canConfirm?: boolean;
   } = $props();
 
   const content = useIntlayer("DecisionFooter");
@@ -41,17 +43,19 @@
 </script>
 
 {#snippet confirm()}
-  <form method="POST" action="?/confirm" use:enhance={statusChange((busy) => (pending = busy))}>
-    <Button
-      type="submit"
-      variant={next.kind === "allIn" ? "primary" : "subtle"}
-      size="md"
-      disabled={pending}
-      aria-busy={pending}
-    >
-      {next.kind === "allIn" ? $content.confirmGig : $content.confirm}
-    </Button>
-  </form>
+  {#if canConfirm}
+    <form method="POST" action="?/confirm" use:enhance={statusChange((busy) => (pending = busy))}>
+      <Button
+        type="submit"
+        variant={next.kind === "allIn" ? "primary" : "subtle"}
+        size="md"
+        disabled={pending}
+        aria-busy={pending}
+      >
+        {next.kind === "allIn" ? $content.confirmGig : $content.confirm}
+      </Button>
+    </form>
+  {/if}
 {/snippet}
 
 <div class="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">

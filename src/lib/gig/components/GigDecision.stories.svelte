@@ -16,6 +16,8 @@
   const rsvp = getIntlayer("RsvpBlock", "de");
   const en = getIntlayer("DecisionFooter", "en");
   const close = getIntlayer("CloseGigButton", "de");
+  const request = getIntlayer("RequestBanner", "de");
+  const picker = getIntlayer("AnswerByForm", "de");
   const answerByText = rsvp.answerBy({ date: formatter("de").date("2027-05-17") });
 
   const { Story } = defineMeta({
@@ -27,6 +29,8 @@
       members: [me],
       rsvps: [],
       userId: me.id,
+      date: "2027-06-12",
+      today: "2027-05-10",
     },
   });
 </script>
@@ -55,6 +59,38 @@
   args={{ answerBy: "2027-05-17" }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText(answerByText, { exact: false })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Overdue"
+  args={{ answerBy: "2027-05-01" }}
+  play={async ({ canvas }) => {
+    await expect(
+      canvas.getByText(request.overdue({ date: formatter("de").date("2027-05-01") })),
+    ).toBeVisible();
+    await expect(canvas.getByRole("button", { name: decision.confirm })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Overdue, move the date"
+  args={{ answerBy: "2027-05-01" }}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: request.moveDate }));
+    await expect(canvas.getByLabelText(picker.label)).toHaveValue("2027-05-01");
+  }}
+/>
+
+<Story
+  name="Undecided"
+  args={{ date: "2027-05-01" }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(request.undecided)).toBeVisible();
+    await expect(canvas.getByRole("button", { name: request.fileAsDeclined })).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: decision.confirm })).toBeNull();
+    await expect(canvas.queryByRole("button", { name: rsvp.changeAnswerBy })).toBeNull();
+    await expect(canvas.queryByRole("button", { name: rsvp.setAnswerBy })).toBeNull();
   }}
 />
 

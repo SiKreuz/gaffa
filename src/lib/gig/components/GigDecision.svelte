@@ -5,8 +5,10 @@
   import type { Member } from "#lib/user/user.types.js";
 
   import type { GigClosure, GigRsvp } from "../gig.types";
+  import { requestState } from "../status";
   import ClosedBanner from "./ClosedBanner.svelte";
   import DecisionFooter from "./DecisionFooter.svelte";
+  import RequestBanner from "./RequestBanner.svelte";
   import RsvpBlock from "./RsvpBlock.svelte";
 
   let {
@@ -15,7 +17,10 @@
     members,
     rsvps,
     userId,
+    date,
+    today,
     rsvpError,
+    answerByError,
     answerBy = null,
     answerReminder = null,
   }: {
@@ -24,25 +29,43 @@
     members: Member[];
     rsvps: GigRsvp[];
     userId: string | undefined;
+    date: string;
+    today: string;
     rsvpError?: string;
+    answerByError?: string;
     answerBy?: string | null;
     answerReminder?: AnswerReminderSchedule | null;
   } = $props();
+
+  const request = $derived(requestState({ status, date, answerBy }, today));
+  let editingAnswerBy = $state(false);
 </script>
 
 {#snippet decision(answers: GigRsvp[])}
-  <DecisionFooter {members} rsvps={answers} {answerReminder} />
+  <DecisionFooter
+    {members}
+    rsvps={answers}
+    {answerReminder}
+    canConfirm={request?.kind !== "undecided"}
+  />
 {/snippet}
 
 {#if status === "declined" || status === "cancelled"}
   <ClosedBanner {status} {closure} />
 {:else if userId}
+  {#if request && request.kind !== "open"}
+    <RequestBanner {request} onmove={() => (editingAnswerBy = true)} />
+  {/if}
   <RsvpBlock
     {members}
     {rsvps}
     {userId}
     error={rsvpError}
     answerBy={status === "pending" ? answerBy : null}
+    request={status === "pending" && request?.kind !== "undecided"
+      ? { gigDate: date, today, error: answerByError }
+      : null}
+    bind:editingAnswerBy
     footer={status === "pending" && allowed("edit") ? decision : undefined}
   />
 {/if}

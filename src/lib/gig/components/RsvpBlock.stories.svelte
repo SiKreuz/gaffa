@@ -24,6 +24,8 @@
 
   const de = getIntlayer("RsvpBlock", "de");
   const en = getIntlayer("RsvpBlock", "en");
+  const picker = getIntlayer("AnswerByForm", "de");
+  const request = { gigDate: "2027-06-12", today: "2027-05-10" };
 
   const { Story } = defineMeta({
     title: "Gig/RsvpBlock",
@@ -56,6 +58,41 @@
         exact: false,
       }),
     ).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Change answer date"
+  args={{ answerBy: "2027-05-17", request }}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: de.changeAnswerBy }));
+    await expect(canvas.getByLabelText(picker.label)).toHaveValue("2027-05-17");
+    await userEvent.click(canvas.getByRole("button", { name: picker.cancel }));
+    await expect(canvas.queryByLabelText(picker.label)).toBeNull();
+    await expect(canvas.getByRole("button", { name: de.changeAnswerBy })).toHaveFocus();
+  }}
+/>
+
+<Story
+  name="Set an answer date"
+  args={{ request }}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: de.setAnswerBy }));
+    await expect(canvas.getByLabelText(picker.label)).toHaveValue("");
+  }}
+/>
+
+<Story
+  name="Answer date as viewer"
+  args={{ answerBy: "2027-05-17", request }}
+  parameters={asRole("viewer")}
+  play={async ({ canvas }) => {
+    await expect(
+      canvas.getByText(de.answerBy({ date: formatter("de").date("2027-05-17") }), {
+        exact: false,
+      }),
+    ).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: de.changeAnswerBy })).toBeNull();
   }}
 />
 
