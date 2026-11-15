@@ -1,0 +1,125 @@
+<script module lang="ts">
+  import { faker } from "@faker-js/faker";
+  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { getIntlayer } from "intlayer";
+  import { expect } from "storybook/test";
+
+  import { buildOpenTask } from "#lib/testing/checklistFixtures.js";
+
+  import TaskBoard from "./TaskBoard.svelte";
+
+  const today = "2026-10-28";
+  const club = { id: faker.string.uuid(), title: faker.company.name(), date: "2026-11-05" };
+  const fest = { id: faker.string.uuid(), title: faker.company.name(), date: "2026-12-12" };
+  const posters = buildOpenTask({ gig: club, dueDate: "2026-10-26", level: "overdue" });
+  const hotel = buildOpenTask({
+    gig: club,
+    dueDate: "2026-10-31",
+    level: "soon",
+    kind: "derived",
+    check: "accommodation",
+    link: { hint: "noAccommodation", section: "accommodation" },
+  });
+  const invoice = buildOpenTask({
+    gig: fest,
+    dueDate: "2026-12-13",
+    level: "later",
+    kind: "linked",
+    check: "invoice",
+    effect: "invoice",
+  });
+
+  const de = getIntlayer("TaskBoard", "de");
+  const en = getIntlayer("TaskBoard", "en");
+  const row = getIntlayer("ChecklistRow", "de");
+  const toggle = getIntlayer("CollapseToggle", "de");
+
+  const { Story } = defineMeta({
+    title: "Checklist/TaskBoard",
+    component: TaskBoard,
+    args: { today, grouping: "due", tasks: [posters, hotel, invoice] },
+  });
+</script>
+
+<Story
+  name="ByDue"
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { name: new RegExp(de.overdue, "u") })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: new RegExp(de.soon, "u") })).toBeVisible();
+    await expect(canvas.getByText(posters.label)).toBeVisible();
+    await expect(canvas.getByRole("link", { name: de.byDue })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expect(
+      canvas.getAllByRole("link", { name: new RegExp(club.title, "u") })[0],
+    ).toHaveAttribute("href", `/gigs/${club.id}`);
+  }}
+/>
+
+<Story
+  name="Ticked stays listed"
+  play={async ({ canvas, userEvent }) => {
+    const button = canvas.getByRole("button", { name: posters.label });
+
+    await userEvent.click(button);
+
+    await expect(canvas.getByRole("button", { name: posters.label })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+  }}
+/>
+
+<Story
+  name="LaterCollapsed"
+  play={async ({ canvas, userEvent }) => {
+    await expect(canvas.getByText(invoice.label)).not.toBeVisible();
+    await userEvent.click(
+      canvas.getByRole("button", { name: toggle.expandTitle({ title: de.later }) }),
+    );
+    await expect(canvas.getByText(invoice.label)).toBeVisible();
+    await expect(canvas.getByText(row.effect.invoice)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="DerivedLink"
+  play={async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("link", { name: new RegExp(row.hint.noAccommodation, "u") }),
+    ).toHaveAttribute("href", `/gigs/${club.id}#accommodation`);
+    await expect(canvas.queryByRole("button", { name: hotel.label })).toBeNull();
+  }}
+/>
+
+<Story
+  name="ByGig"
+  args={{ grouping: "gig" }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { name: new RegExp(club.title, "u") })).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: new RegExp(fest.title, "u") })).toBeVisible();
+    await expect(canvas.getByText(invoice.label)).toBeVisible();
+    await expect(canvas.getByRole("link", { name: de.byGig })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  }}
+/>
+
+<Story
+  name="Empty"
+  args={{ tasks: [] }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.empty)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="English"
+  globals={{ locale: "en" }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { name: new RegExp(en.overdue, "u") })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: en.byGig })).toBeVisible();
+  }}
+/>

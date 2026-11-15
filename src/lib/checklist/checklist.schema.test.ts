@@ -8,8 +8,22 @@ import {
   checklistInputSchema,
   checklistItemInputSchema,
   checklistTemplateInputSchema,
+  taskGrouping,
   toggleChecklistItemInputSchema,
 } from "./checklist.schema";
+
+describe("taskGrouping", () => {
+  test.for([
+    { param: "gig", expected: "gig" },
+    { param: "due", expected: "due" },
+    { param: null, expected: "due" },
+    { param: "phase", expected: "due" },
+  ])("reads the group param $param", ({ param, expected }) => {
+    const grouping = taskGrouping(param);
+
+    expect(grouping).toBe(expected);
+  });
+});
 
 const items = (rows: object[]) => formData({ items: JSON.stringify(rows) });
 

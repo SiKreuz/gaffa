@@ -2,25 +2,54 @@
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import Badge from "@gigorga/ui/Badge.svelte";
-  import { Building2, CalendarDays, Menu, Music, Route } from "@lucide/svelte";
+  import { Building2, CalendarDays, ListChecks, Menu, Music, Route } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import { isActive } from "#lib/navigation.js";
+  import { allowed } from "#lib/user/access.svelte.js";
 
   let { overdue = 0 }: { overdue?: number } = $props();
 
-  const tabs = [
-    { href: resolve("/"), label: "gigs", icon: CalendarDays, match: ["/", "/gigs"], gigs: true },
-    { href: resolve("/tours"), label: "tours", icon: Route, match: ["/tours"] },
-    { href: resolve("/songs"), label: "songs", icon: Music, match: ["/songs"] },
-    { href: resolve("/venues"), label: "venues", icon: Building2, match: ["/venues"] },
-    {
-      href: resolve("/more"),
-      label: "more",
-      icon: Menu,
-      match: ["/more", "/settings", "/users"],
-    },
-  ] as const;
+  type Tab = {
+    href: string;
+    label: "gigs" | "tasks" | "tours" | "songs" | "venues" | "more";
+    icon: typeof CalendarDays;
+    match: string[];
+    tasks?: boolean;
+  };
+
+  const gigs: Tab = {
+    href: resolve("/"),
+    label: "gigs",
+    icon: CalendarDays,
+    match: ["/", "/gigs"],
+  };
+  const tasks: Tab = {
+    href: resolve("/tasks"),
+    label: "tasks",
+    icon: ListChecks,
+    match: ["/tasks"],
+    tasks: true,
+  };
+  const tours: Tab = { href: resolve("/tours"), label: "tours", icon: Route, match: ["/tours"] };
+  const songs: Tab = { href: resolve("/songs"), label: "songs", icon: Music, match: ["/songs"] };
+  const venues: Tab = {
+    href: resolve("/venues"),
+    label: "venues",
+    icon: Building2,
+    match: ["/venues"],
+  };
+  const more = (extra: string[]): Tab => ({
+    href: resolve("/more"),
+    label: "more",
+    icon: Menu,
+    match: ["/more", "/settings", "/users", ...extra],
+  });
+  const tabs = $derived(
+    allowed("edit")
+      ? [gigs, tasks, tours, songs, more(["/venues"])]
+      : [gigs, tours, songs, venues, more([])],
+  );
 
   const content = useIntlayer("TabBar");
 </script>
@@ -47,7 +76,7 @@
         ]}
       >
         <Icon class="size-5" aria-hidden="true" />
-        {#if "gigs" in tab && overdue > 0}
+        {#if tab.tasks && overdue > 0}
           <Badge
             variant="solid"
             tone="danger"
@@ -57,7 +86,7 @@
           >
         {/if}
       </span>
-      {$content[tab.label]}{#if "gigs" in tab && overdue > 0}<span class="sr-only"
+      {$content[tab.label]}{#if tab.tasks && overdue > 0}<span class="sr-only"
           >, {overdue} {$content.overdue}</span
         >{/if}
     </a>

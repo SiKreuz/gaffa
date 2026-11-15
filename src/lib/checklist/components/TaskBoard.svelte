@@ -1,0 +1,137 @@
+<script lang="ts">
+  import { resolve } from "$app/paths";
+  import Badge from "@gigorga/ui/Badge.svelte";
+  import Card from "@gigorga/ui/Card.svelte";
+  import Link from "@gigorga/ui/Link.svelte";
+  import SegmentedControl from "@gigorga/ui/SegmentedControl.svelte";
+  import SegmentedItem from "@gigorga/ui/SegmentedItem.svelte";
+  import { useIntlayer } from "svelte-intlayer";
+
+  import CollapseToggle from "#lib/components/CollapseToggle.svelte";
+  import { useFormat } from "#lib/i18n/context.js";
+
+  import type { TaskGrouping } from "../checklist.schema";
+  import type { OpenTask, TaskLevel } from "../checklist.types";
+  import { taskBuckets, tasksByGig, withTicked } from "../overview";
+  import ChecklistRow from "./ChecklistRow.svelte";
+
+  let { tasks, grouping, today }: { tasks: OpenTask[]; grouping: TaskGrouping; today: string } =
+    $props();
+
+  const content = useIntlayer("TaskBoard");
+  const format = useFormat();
+
+  let ticked = $state<OpenTask[]>([]);
+  const shown = $derived(withTicked(tasks, ticked));
+  const buckets = $derived(taskBuckets(shown));
+  const gigs = $derived(tasksByGig(shown));
+  const levels: TaskLevel[] = ["overdue", "soon", "later"];
+  let laterCollapsed = $state(true);
+
+  function tick(task: OpenTask, done: boolean) {
+    ticked = done
+      ? [...ticked, { ...task, done: true }]
+      : ticked.filter((other) => other.id !== task.id);
+  }
+
+  const gigHref = (gig: OpenTask["gig"]) => resolve("/gigs/[id]", { id: gig.id });
+</script>
+
+{#snippet row(task: OpenTask, showGig: boolean)}
+  <li class="flex flex-col gap-x-4 px-4 sm:flex-row sm:items-start">
+    <div class="min-w-0 flex-1">
+      <ChecklistRow
+        item={task}
+        dueDate={task.dueDate}
+        {today}
+        details={{ doneBy: null, effect: task.effect, link: task.link }}
+        linkBase={gigHref(task.gig)}
+        action="?{grouping === 'gig' ? 'group=gig&' : ''}/toggleChecklistItem"
+        ontoggle={(done) => tick(task, done)}
+      />
+    </div>
+    {#if showGig}
+      <Link
+        href={gigHref(task.gig)}
+        variant="quiet"
+        class="mb-1.5 ml-8 truncate text-xs sm:mt-2 sm:mb-0 sm:ml-0 sm:w-48"
+      >
+        {task.gig.title} · {format.date(task.gig.date)}
+      </Link>
+    {/if}
+  </li>
+{/snippet}
+
+<div class="flex flex-col gap-5">
+  <SegmentedControl as="nav" label={$content.grouping} size="md" class="self-start">
+    <SegmentedItem
+      href={resolve("/tasks")}
+      active={grouping === "due"}
+      data-sveltekit-noscroll
+      data-sveltekit-keepfocus
+    >
+      {$content.byDue}
+    </SegmentedItem>
+    <SegmentedItem
+      href="{resolve('/tasks')}?group=gig"
+      active={grouping === "gig"}
+      data-sveltekit-noscroll
+      data-sveltekit-keepfocus
+    >
+      {$content.byGig}
+    </SegmentedItem>
+  </SegmentedControl>
+
+  {#if tasks.length === 0}
+    <p class="text-sm text-muted">{$content.empty}</p>
+  {:else if grouping === "due"}
+    {#each levels as level (level)}
+      {@const items = buckets[level]}
+      {#if items.length > 0}
+        <Card as="section" aria-labelledby="tasks-{level}" class="flex flex-col py-1">
+          <div class="flex items-center gap-2 px-4 py-2">
+            <h2 id="tasks-{level}" class="flex flex-1 items-center gap-2 text-sm font-semibold">
+              {$content[level]}
+              <Badge
+                tone={level === "overdue" ? "danger" : level === "soon" ? "warning" : "neutral"}
+              >
+                {items.length}
+              </Badge>
+            </h2>
+            {#if level === "later"}
+              <CollapseToggle
+                title={$content.later.value}
+                controls="tasks-later-list"
+                bind:collapsed={laterCollapsed}
+              />
+            {/if}
+          </div>
+          <ul
+            id="tasks-{level}-list"
+            class="flex flex-col divide-y divide-border"
+            hidden={level === "later" && laterCollapsed}
+          >
+            {#each items as task (task.id)}
+              {@render row(task, true)}
+            {/each}
+          </ul>
+        </Card>
+      {/if}
+    {/each}
+  {:else}
+    {#each gigs as group (group.gig.id)}
+      <Card as="section" aria-labelledby="tasks-{group.gig.id}" class="flex flex-col py-1">
+        <h2 id="tasks-{group.gig.id}" class="px-4 py-2 text-sm font-semibold">
+          <Link href={gigHref(group.gig)} variant="quiet">
+            {group.gig.title} · {format.date(group.gig.date)}
+          </Link>
+        </h2>
+        <ul class="flex flex-col divide-y divide-border">
+          {#each group.tasks as task (task.id)}
+            {@render row(task, false)}
+          {/each}
+        </ul>
+      </Card>
+    {/each}
+  {/if}
+</div>

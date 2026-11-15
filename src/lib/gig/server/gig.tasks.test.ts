@@ -4,7 +4,12 @@ import { describe, expect } from "vitest";
 import { addChecklistItem, updateChecklist } from "#lib/checklist/server/gigChecklist.service.js";
 import { test } from "#lib/server/testing.js";
 
-import { countOverdueGigTasks, listGigs, listGigsWithTasks } from "./gigOverview.service";
+import {
+  countOverdueGigTasks,
+  listGigs,
+  listGigsWithTasks,
+  listOpenTasks,
+} from "./gigOverview.service";
 
 const settings = { petrolPrice: 1.8, dieselPrice: 1.7 };
 const today = "2026-10-28";
@@ -44,6 +49,25 @@ describe("gig tasks", () => {
     const count = await countOverdueGigTasks(db, today);
 
     expect(count).toBe(2);
+  });
+
+  test("lists the open tasks of all counted gigs", async ({ db, insertGig }) => {
+    const { id, title } = await insertGig({ date: "2026-11-07", status: "confirmed" });
+    await insertGig({ date: "2026-11-08", status: "pending" });
+    await updateChecklist(db, id, { items: [] });
+    const later = faker.lorem.words();
+    await addChecklistItem(db, id, { label: later, dueOffsetDays: 30 });
+
+    const tasks = await listOpenTasks(db, today);
+
+    expect(tasks).toMatchObject([
+      {
+        label: later,
+        level: "later",
+        dueDate: "2026-12-07",
+        gig: { id, title, date: "2026-11-07" },
+      },
+    ]);
   });
 
   test("leaves the tasks out of the plain list", async ({ db, insertGig }) => {

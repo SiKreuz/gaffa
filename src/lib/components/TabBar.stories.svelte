@@ -14,12 +14,28 @@
 
 <Story
   name="Venue"
-  parameters={atPath("/venues/1", "editor")}
+  parameters={atPath("/venues/1", "viewer")}
   play={async ({ canvas }) => {
     for (const name of [de.gigs, de.tours, de.songs, de.venues, de.more]) {
       await expect(canvas.getByRole("link", { name })).toBeVisible();
     }
+    await expect(canvas.queryByRole("link", { name: de.tasks })).toBeNull();
     await expect(canvas.getByRole("link", { name: de.venues })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  }}
+/>
+
+<Story
+  name="EditorVenue"
+  parameters={atPath("/venues/1", "editor")}
+  play={async ({ canvas }) => {
+    for (const name of [de.gigs, de.tasks, de.tours, de.songs, de.more]) {
+      await expect(canvas.getByRole("link", { name })).toBeVisible();
+    }
+    await expect(canvas.queryByRole("link", { name: de.venues })).toBeNull();
+    await expect(canvas.getByRole("link", { name: de.more })).toHaveAttribute(
       "aria-current",
       "page",
     );
@@ -40,10 +56,10 @@
 <Story
   name="WithOverdueTasks"
   args={{ overdue: 3 }}
-  parameters={atPath("/", "editor")}
+  parameters={atPath("/tasks", "editor")}
   play={async ({ canvas }) => {
     await expect(
-      canvas.getByRole("link", { name: new RegExp(`^${de.gigs}\\s*, 3 ${de.overdue}$`, "u") }),
-    ).toBeVisible();
+      canvas.getByRole("link", { name: new RegExp(`^${de.tasks}\\s*, 3 ${de.overdue}$`, "u") }),
+    ).toHaveAttribute("aria-current", "page");
   }}
 />

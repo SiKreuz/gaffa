@@ -7,6 +7,7 @@
     Building2,
     CalendarDays,
     Drum,
+    ListChecks,
     LogOut,
     Music,
     Route,
@@ -26,25 +27,32 @@
 
   type NavLink = {
     href: string;
-    label: "gigs" | "rehearsals" | "tours" | "songs" | "venues" | "settings" | "users";
+    label: "gigs" | "tasks" | "rehearsals" | "tours" | "songs" | "venues" | "settings" | "users";
     icon: typeof CalendarDays;
     match: string[];
-    gigs?: boolean;
+    tasks?: boolean;
   };
 
-  const main: NavLink[] = [
-    { href: resolve("/"), label: "gigs", icon: CalendarDays, match: ["/", "/gigs"], gigs: true },
-    {
-      href: resolve("/rehearsals"),
-      label: "rehearsals",
-      icon: Drum,
-      match: ["/rehearsals"],
-      gigs: false,
-    },
-    { href: resolve("/tours"), label: "tours", icon: Route, match: ["/tours"], gigs: false },
-    { href: resolve("/songs"), label: "songs", icon: Music, match: ["/songs"], gigs: false },
-    { href: resolve("/venues"), label: "venues", icon: Building2, match: ["/venues"], gigs: false },
+  const gigs: NavLink = {
+    href: resolve("/"),
+    label: "gigs",
+    icon: CalendarDays,
+    match: ["/", "/gigs"],
+  };
+  const tasks: NavLink = {
+    href: resolve("/tasks"),
+    label: "tasks",
+    icon: ListChecks,
+    match: ["/tasks"],
+    tasks: true,
+  };
+  const rest: NavLink[] = [
+    { href: resolve("/rehearsals"), label: "rehearsals", icon: Drum, match: ["/rehearsals"] },
+    { href: resolve("/tours"), label: "tours", icon: Route, match: ["/tours"] },
+    { href: resolve("/songs"), label: "songs", icon: Music, match: ["/songs"] },
+    { href: resolve("/venues"), label: "venues", icon: Building2, match: ["/venues"] },
   ];
+  const main = $derived(allowed("edit") ? [gigs, tasks, ...rest] : [gigs, ...rest]);
   const settings: NavLink[] = [
     {
       href: resolve("/settings"),
@@ -78,7 +86,7 @@
         >
           <Icon class="size-4.5" aria-hidden="true" />
           {$content[item.label]}
-          {#if item.gigs && overdue > 0}
+          {#if item.tasks && overdue > 0}
             <Badge variant="solid" tone="danger" class="ml-auto" aria-hidden="true">{overdue}</Badge
             >
             <span class="sr-only">, {overdue} {$content.overdue}</span>

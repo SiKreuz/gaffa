@@ -59,3 +59,12 @@ export const checklistItemInputSchema = z
 export type ChecklistItemInput = z.output<typeof checklistItemInputSchema>;
 
 export const toggleChecklistItemInputSchema = z.object({ done: checkbox });
+
+const taskGroupingSchema = z.enum(["due", "gig"]);
+
+export type TaskGrouping = z.output<typeof taskGroupingSchema>;
+
+export function taskGrouping(param: string | null): TaskGrouping {
+  const result = taskGroupingSchema.safeParse(param);
+  return result.success ? result.data : "due";
+}

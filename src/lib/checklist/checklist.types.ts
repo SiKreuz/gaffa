@@ -78,6 +78,21 @@ export const dueItemSchema = checklistItemSchema.extend({
 
 export type DueItem = z.output<typeof dueItemSchema>;
 
+const taskLevels = ["overdue", "soon", "later"] as const;
+
+export type TaskLevel = (typeof taskLevels)[number];
+
+export const openTaskSchema = checklistItemSchema.extend({
+  kind: z.enum(["manual", "linked", "derived"]),
+  dueDate: z.string().nullable(),
+  level: z.enum(taskLevels),
+  effect: z.enum(linkedChecks).nullable(),
+  link: checkLinkSchema.nullable(),
+  gig: z.object({ id: z.string(), title: z.string(), date: z.string() }),
+});
+
+export type OpenTask = z.output<typeof openTaskSchema>;
+
 export const dueTasksSchema = z.object({
   overdue: z.number().int(),
   soon: z.number().int(),

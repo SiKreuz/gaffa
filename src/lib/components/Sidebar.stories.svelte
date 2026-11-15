@@ -28,6 +28,7 @@
       "page",
     );
     await expect(canvas.getByRole("link", { name: de.gigs })).not.toHaveAttribute("aria-current");
+    await expect(canvas.getByRole("link", { name: de.tasks })).toHaveAttribute("href", "/tasks");
     await expect(canvas.getByRole("link", { name: de.settings })).toBeVisible();
     await expect(canvas.queryByRole("link", { name: de.users })).toBeNull();
     await expect(canvas.getByText(user.name)).toBeVisible();
@@ -57,17 +58,20 @@
       "aria-current",
       "page",
     );
+    await expect(canvas.queryByRole("link", { name: de.tasks })).toBeNull();
   }}
 />
 
 <Story
   name="WithOverdueTasks"
   args={{ overdue: 3 }}
-  parameters={atPath("/", "editor")}
+  parameters={atPath("/tasks", "editor")}
   play={async ({ canvas }) => {
-    await expect(
-      canvas.getByRole("link", { name: new RegExp(`^${de.gigs}\\s*, 3 ${de.overdue}$`, "u") }),
-    ).toBeVisible();
+    const tasks = canvas.getByRole("link", {
+      name: new RegExp(`^${de.tasks}\\s*, 3 ${de.overdue}$`, "u"),
+    });
+    await expect(tasks).toHaveAttribute("aria-current", "page");
+    await expect(canvas.getByRole("link", { name: de.gigs })).not.toHaveAttribute("aria-current");
   }}
 />
 

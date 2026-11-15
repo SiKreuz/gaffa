@@ -4,7 +4,15 @@
   import Card from "@gigorga/ui/Card.svelte";
   import IconTile from "@gigorga/ui/IconTile.svelte";
   import PageTitle from "@gigorga/ui/PageTitle.svelte";
-  import { ChevronRight, Drum, LogOut, Rss, SlidersHorizontal, UserCog } from "@lucide/svelte";
+  import {
+    Building2,
+    ChevronRight,
+    Drum,
+    LogOut,
+    Rss,
+    SlidersHorizontal,
+    UserCog,
+  } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import ThemeToggle from "#lib/components/ThemeToggle.svelte";
@@ -24,6 +32,14 @@
     icon: SlidersHorizontal,
   } as const;
   const admin = { href: resolve("/users"), label: "users", icon: UserCog } as const;
+  const venues = { href: resolve("/venues"), label: "venues", icon: Building2 } as const;
+  const links = $derived([
+    ...(allowed("edit") ? [venues] : []),
+    rehearsals,
+    subscription,
+    settings,
+    ...(allowed("manageUsers") ? [admin] : []),
+  ]);
 </script>
 
 <svelte:head>
@@ -56,7 +72,7 @@
 
   <nav aria-label={$content.morePages}>
     <Card as="ul" divided class="px-3">
-      {#each allowed("manageUsers") ? [rehearsals, subscription, settings, admin] : [rehearsals, subscription, settings] as link (link.href)}
+      {#each links as link (link.href)}
         {@const Icon = link.icon}
         <li>
           <a href={link.href} class="flex min-h-13 items-center gap-3 px-1 font-medium">

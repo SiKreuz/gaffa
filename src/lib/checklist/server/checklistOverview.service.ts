@@ -2,11 +2,11 @@ import type { GigDetail } from "#lib/gig/gig.types.js";
 import type { Reader } from "#lib/server/db.js";
 
 import { orderItems } from "../checklist";
-import { dueTasksSchema } from "../checklist.types";
-import type { ChecklistItem, DueTasks, GigTasks } from "../checklist.types";
+import { dueTasksSchema, openTaskSchema } from "../checklist.types";
+import type { ChecklistItem, DueTasks, GigTasks, OpenTask } from "../checklist.types";
 import { checklistFacts, resolveChecklist } from "../checks";
 import type { ChecklistGig } from "../checks";
-import { dueTasks, gigTasks } from "../overview";
+import { dueTasks, gigTasks, openTasks } from "../overview";
 import type { ChecklistGigOverview } from "../overview";
 import { toChecklistItem } from "./checklist.mapper";
 
@@ -44,6 +44,14 @@ export async function taskOverview(
     tasks: new Map(checklists.map((gig) => [gig.id, gigTasks(gig, today)])),
     due: dueTasksSchema.parse(dueTasks(checklists, today)),
   };
+}
+
+export async function openTaskList(
+  db: Reader,
+  gigs: readonly OverviewGig[],
+  today: string,
+): Promise<OpenTask[]> {
+  return openTasks(await checklistGigs(db, gigs), today).map((task) => openTaskSchema.parse(task));
 }
 
 export async function countOverdueTasks(

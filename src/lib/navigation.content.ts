@@ -6,6 +6,7 @@ export default {
   content: {
     mainNavigation: t({ de: "Hauptnavigation", en: "Main navigation" }),
     gigs: t({ de: "Gigs", en: "Gigs" }),
+    tasks: t({ de: "Aufgaben", en: "Tasks" }),
     rehearsals: t({ de: "Proben", en: "Rehearsals" }),
     tours: t({ de: "Touren", en: "Tours" }),
     songs: t({ de: "Songs", en: "Songs" }),

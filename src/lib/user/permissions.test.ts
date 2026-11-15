@@ -49,6 +49,7 @@ describe("requiredAction", () => {
     ["POST", "/calendar", null],
     ["POST", "/calendar/other", "edit"],
     ["GET", "/settings/checklist", "edit"],
+    ["GET", "/tasks", "edit"],
     ["POST", "/locale", null],
   ] as const)("%s %s needs %s", ([method, path, expected]) => {
     expect(requiredAction(method, path, "")).toBe(expected);

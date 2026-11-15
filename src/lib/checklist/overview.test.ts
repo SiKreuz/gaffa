@@ -1,11 +1,20 @@
 import { faker } from "@faker-js/faker";
-import { describe, expect, test } from "vitest";
+import { assert, describe, expect, test } from "vitest";
 
 import { buildChecklistItem } from "#lib/testing/checklistFixtures.js";
 
 import type { ChecklistFacts } from "./checks";
 import { resolveChecklist } from "./checks";
-import { countsGig, dueTasks, gigTasks, tasksLabel } from "./overview";
+import {
+  countsGig,
+  dueTasks,
+  gigTasks,
+  openTasks,
+  taskBuckets,
+  tasksByGig,
+  tasksLabel,
+  withTicked,
+} from "./overview";
 
 const today = "2026-10-28";
 
@@ -149,5 +158,89 @@ describe("dueTasks", () => {
     );
 
     expect(due).toStrictEqual({ overdue: 0, soon: 0, later: 1, groups: [] });
+  });
+});
+
+describe("openTasks", () => {
+  const later = gig({ date: "2026-12-01" });
+  const sooner = gig({ date: "2026-11-01" });
+  const tasks = openTasks(
+    [
+      {
+        ...later,
+        items: items(
+          { dueOffsetDays: -30, label: "a" },
+          { dueOffsetDays: null, label: "e" },
+          { dueOffsetDays: -60, done: true },
+        ),
+      },
+      {
+        ...sooner,
+        items: items(
+          { dueOffsetDays: 1, label: "b" },
+          { dueOffsetDays: -7, label: "c" },
+          { dueOffsetDays: 30, label: "d" },
+        ),
+      },
+      { ...gig({ date: "2026-11-02", status: "cancelled" }), items: items({ dueOffsetDays: -30 }) },
+    ],
+    today,
+  );
+
+  test("lists the open items of counted gigs with their level, by due date, undated last", () => {
+    expect(tasks.map((task) => [task.label, task.level, task.dueDate])).toStrictEqual([
+      ["c", "overdue", "2026-10-25"],
+      ["a", "soon", "2026-11-01"],
+      ["b", "soon", "2026-11-02"],
+      ["d", "later", "2026-12-01"],
+      ["e", "later", null],
+    ]);
+  });
+
+  test("carries each task's gig", () => {
+    expect(tasks[0]?.gig).toStrictEqual({ id: sooner.id, title: sooner.title, date: sooner.date });
+  });
+
+  test("buckets the tasks by level", () => {
+    const buckets = taskBuckets(tasks);
+
+    expect(buckets.overdue.map((task) => task.label)).toStrictEqual(["c"]);
+    expect(buckets.soon.map((task) => task.label)).toStrictEqual(["a", "b"]);
+    expect(buckets.later.map((task) => task.label)).toStrictEqual(["d", "e"]);
+  });
+
+  test("keeps a ticked task that left the list in its place, marked done", () => {
+    const [, ticked] = tasks;
+    assert(ticked);
+    const remaining = tasks.filter((task) => task.id !== ticked.id);
+
+    const shown = withTicked(remaining, [{ ...ticked, done: true }]);
+
+    expect(shown.map((task) => [task.label, task.done])).toStrictEqual([
+      ["c", false],
+      ["a", true],
+      ["b", false],
+      ["d", false],
+      ["e", false],
+    ]);
+  });
+
+  test("shows a ticked task that is still listed as done", () => {
+    const [ticked] = tasks;
+    assert(ticked);
+
+    const shown = withTicked(tasks, [{ ...ticked, done: true }]);
+
+    expect(shown.map((task) => task.done)).toStrictEqual([true, false, false, false, false]);
+  });
+
+  test("groups the tasks by gig in date order", () => {
+    const groups = tasksByGig(tasks);
+
+    expect(groups.map((group) => group.gig.id)).toStrictEqual([sooner.id, later.id]);
+    expect(groups.map((group) => group.tasks.map((task) => task.label))).toStrictEqual([
+      ["c", "b", "d"],
+      ["a", "e"],
+    ]);
   });
 });

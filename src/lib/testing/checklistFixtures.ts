@@ -5,12 +5,14 @@ import {
   checklistTemplateItemSchema,
   dueItemSchema,
   gigTasksSchema,
+  openTaskSchema,
 } from "#lib/checklist/checklist.types.js";
 import type {
   ChecklistItem,
   ChecklistTemplateItem,
   DueItem,
   GigTasks,
+  OpenTask,
 } from "#lib/checklist/checklist.types.js";
 
 export const buildChecklistTemplateItem = (
@@ -42,6 +44,22 @@ export const buildDueItem = (overrides: Partial<DueItem> = {}): DueItem =>
     dueDate: faker.date.soon().toISOString().slice(0, 10),
     effect: null,
     link: null,
+    ...overrides,
+  });
+
+export const buildOpenTask = (overrides: Partial<OpenTask> = {}): OpenTask =>
+  openTaskSchema.parse({
+    ...buildChecklistItem(),
+    kind: "manual",
+    dueDate: faker.date.soon().toISOString().slice(0, 10),
+    level: "soon",
+    effect: null,
+    link: null,
+    gig: {
+      id: faker.string.uuid(),
+      title: faker.company.name(),
+      date: faker.date.future().toISOString().slice(0, 10),
+    },
     ...overrides,
   });
 

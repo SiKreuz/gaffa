@@ -1,6 +1,7 @@
-import type { DueTasks } from "#lib/checklist/checklist.types.js";
+import type { DueTasks, OpenTask } from "#lib/checklist/checklist.types.js";
 import {
   countOverdueTasks,
+  openTaskList,
   taskOverview,
 } from "#lib/checklist/server/checklistOverview.service.js";
 import type { Reader } from "#lib/server/db.js";
@@ -54,6 +55,10 @@ export async function listGigsWithTasks(
     ),
   );
   return { gigs: summaries.toSorted(byDateAndTitle), due };
+}
+
+export async function listOpenTasks(db: Reader, today: string): Promise<OpenTask[]> {
+  return openTaskList(db, await overviewRows(db), today);
 }
 
 export async function countOverdueGigTasks(db: Reader, today: string): Promise<number> {

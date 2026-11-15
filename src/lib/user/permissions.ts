@@ -34,7 +34,7 @@ export function requiredAction(method: string, path: string, search: string): Ac
   if (path === "/settings" && adminSettings.has(actionName(search) ?? "")) {
     return "manageUsers";
   }
-  if (path === "/gigs/new" || path === "/settings/checklist") {
+  if (path === "/gigs/new" || path === "/settings/checklist" || path === "/tasks") {
     return "edit";
   }
   if (
