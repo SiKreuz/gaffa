@@ -6,7 +6,7 @@
       "name": "gigorga",
       "dependencies": {
         "@fontsource-variable/inter": "5.3.0",
-        "@lucide/svelte": "1.69.0",
+        "@lucide/svelte": "1.72.0",
         "@prisma/orm-sqlite": "8.0.0-rc.23",
         "intlayer": "9.7.1",
         "openid-client": "6.8.9",
@@ -46,7 +46,7 @@
       "name": "@gigorga/ui",
       "version": "0.0.0",
       "dependencies": {
-        "@lucide/svelte": "1.69.0",
+        "@lucide/svelte": "1.72.0",
         "tailwind-merge": "3.7.0",
         "tailwind-variants": "3.3.1",
       },
@@ -221,7 +221,7 @@
 
     "@kwsites/promise-deferred": ["@kwsites/promise-deferred@1.1.1", "", {}, "sha512-GaHYm+c0O9MjZRu0ongGBRbinu8gVAMd2UZjji6jVmqKtZluZnptXGWhz1E8j8D2HJ3f/yMxKAUC0b+57wncIw=="],
 
-    "@lucide/svelte": ["@lucide/svelte@1.69.0", "", { "peerDependencies": { "svelte": "^5" } }, "sha512-Q61KvD5/lGS+BrbpPXJSBt/zgjDEAWOP8X85tBz6OnYueEyVuDxI0Zh/6R4cjobWRxs3ItY2JD4NSwYprBpHHw=="],
+    "@lucide/svelte": ["@lucide/svelte@1.72.0", "", { "peerDependencies": { "svelte": "^5" } }, "sha512-DRwtZ5p/m5ZRsNlfCzELJRDzd2z19mc76eMs8rwllx/JWfvykmLoTFs3RyzFN519ldQxHt8Jxum/LKukgzuTLQ=="],
 
     "@manypkg/tools": ["@manypkg/tools@2.1.2", "", { "dependencies": { "jju": "^1.4.0", "tinyglobby": "^0.2.13", "yaml": "^2.9.0" } }, "sha512-6QEf6yqFbETdwGITKq57aYoPfX/3K8XFNwsAlx0C1M7o8cb79sv1M3w+tWuWvIcSbNqrLF7OD7YpZMVVz335hQ=="],
 
