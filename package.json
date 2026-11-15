@@ -42,7 +42,7 @@
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
     "vite": "npm:@voidzero-dev/vite-plus-core@1.4.0",
-    "vite-intlayer": "9.7.1",
+    "vite-intlayer": "9.7.3",
     "vite-plus": "1.4.0"
   },
   "overrides": {
