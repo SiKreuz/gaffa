@@ -40,6 +40,7 @@
     lineup: false,
     hospitality: false,
     accommodation: false,
+    files: false,
   });
 
   type SectionId = keyof typeof editing;
@@ -50,6 +51,7 @@
     { id: "lineup" as const, empty: gig.lineup.length === 0 },
     { id: "hospitality" as const, empty: !hasHospitality(gig.hospitality) },
     { id: "accommodation" as const, empty: !hasAccommodation(gig.accommodation) },
+    { id: "files" as const, empty: data.files.length === 0 },
   ]);
   const shown = (id: SectionId) =>
     editing[id] === true || optional.find((section) => section.id === id)?.empty === false;
@@ -224,7 +226,7 @@
           bind:editing={editing.accommodation}
         />
       {/if}
-      {#if data.files.length > 0}
+      {#if shown("files")}
         <FilesSection gigId={gig.id} files={data.files} />
       {/if}
     </div>

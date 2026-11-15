@@ -5,7 +5,13 @@
 
   import { allowed } from "#lib/user/access.svelte.js";
 
-  type OptionalSection = "contacts" | "setlist" | "lineup" | "hospitality" | "accommodation";
+  type OptionalSection =
+    | "contacts"
+    | "setlist"
+    | "lineup"
+    | "hospitality"
+    | "accommodation"
+    | "files";
 
   let {
     sections,

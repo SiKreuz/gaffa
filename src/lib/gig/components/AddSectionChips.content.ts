@@ -12,5 +12,6 @@ export default {
     lineup: gigContent.content.lineup,
     hospitality: gigContent.content.hospitality,
     accommodation: gigContent.content.accommodation,
+    files: commonContent.content.files,
   },
 } satisfies Dictionary;

@@ -13,7 +13,7 @@
   const { Story } = defineMeta({
     title: "Gig/AddSectionChips",
     component: AddSectionChips,
-    args: { sections: ["setlist", "hospitality"], onadd: fn() },
+    args: { sections: ["setlist", "hospitality", "files"], onadd: fn() },
   });
 </script>
 
@@ -24,6 +24,8 @@
     await expect(canvas.getByRole("button", { name: de.setlist })).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: de.hospitality }));
     await expect(args.onadd).toHaveBeenCalledWith("hospitality");
+    await userEvent.click(canvas.getByRole("button", { name: de.files }));
+    await expect(args.onadd).toHaveBeenLastCalledWith("files");
   }}
 />
 

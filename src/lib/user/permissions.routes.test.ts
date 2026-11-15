@@ -76,6 +76,7 @@ describe("route permissions", () => {
       "/gigs/[id]?/cancel": "edit",
       "/gigs/[id]?/reopen": "edit",
       "/gigs/[id]?/delete": "edit",
+      "/gigs/[id]?/uploadFiles": "edit",
       "/gigs/[id]?/deleteFile": "edit",
       "/gigs/new": "edit",
       "/locale": "anyone",

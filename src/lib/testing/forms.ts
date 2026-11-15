@@ -12,6 +12,8 @@ export function setActionResult(result: ResultWithoutLocation = success) {
 
 export const applyAction = fn();
 
+export const deserialize = fn();
+
 export function enhance(form: HTMLFormElement, submit: SubmitFunction = fn()) {
   async function send(event: SubmitEvent) {
     event.preventDefault();

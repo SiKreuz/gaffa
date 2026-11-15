@@ -10,32 +10,22 @@
   import { useFormat } from "#lib/i18n/context.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
-  import { fileTile, fileTypeLabel, kindTone } from "../attachment";
+  import { kindTone } from "../attachment";
   import type { Attachment } from "../attachment.types";
+  import FileTile from "./FileTile.svelte";
 
   let { file, href }: { file: Attachment; href: string } = $props();
 
   const content = useIntlayer("FileRow");
   const format = useFormat();
 
-  const tile = $derived(fileTile(file.name));
   const uploaded = $derived(
     [file.uploadedBy, format.dayMonth(file.createdAt)].filter(Boolean).join(" · "),
   );
 </script>
 
 <li class="flex min-h-16 items-center gap-3.5 border-b border-border py-2 last:border-b-0">
-  <span
-    aria-hidden="true"
-    class={[
-      "flex size-10 shrink-0 items-center justify-center rounded-lg text-[0.65rem] font-bold tracking-wide",
-      tile === "pdf" && "bg-danger-soft text-danger",
-      tile === "image" && "bg-accent-soft text-accent",
-      tile === "document" && "bg-surface-2 text-muted",
-    ]}
-  >
-    {fileTypeLabel(file.name)}
-  </span>
+  <FileTile name={file.name} />
   <span class="flex min-w-0 flex-1 flex-col gap-1">
     <Link
       {href}

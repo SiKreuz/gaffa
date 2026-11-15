@@ -14,7 +14,7 @@ export const buttonVariants = [
 export const buttonSizes = ["xs", "sm", "md", "lg", "xl"] as const;
 
 export const button = tv({
-  base: "inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg font-medium whitespace-nowrap transition-colors select-none disabled:cursor-not-allowed disabled:opacity-50 aria-busy:cursor-wait [&_svg]:shrink-0 aria-busy:[&>svg:not(.animate-spin)]:hidden",
+  base: "inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg font-medium whitespace-nowrap transition-colors select-none has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50 aria-busy:cursor-wait [&_svg]:shrink-0 aria-busy:[&>svg:not(.animate-spin)]:hidden",
   variants: {
     variant: {
       primary: "bg-accent text-accent-contrast hover:bg-accent-hover",

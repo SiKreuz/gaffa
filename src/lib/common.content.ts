@@ -22,6 +22,7 @@ export default {
     accommodation: t({ de: "Übernachtung", en: "Accommodation" }),
     setlist: t({ de: "Setlist", en: "Setlist" }),
     contacts: t({ de: "Kontakte", en: "Contacts" }),
+    files: t({ de: "Dateien", en: "Files" }),
     travel: t({ de: "Fahrt", en: "Travel" }),
     checkInput: t({ de: "Bitte Eingaben prüfen", en: "Please check your input" }),
   },

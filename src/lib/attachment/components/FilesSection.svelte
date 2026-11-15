@@ -8,6 +8,7 @@
 
   import type { Attachment } from "../attachment.types";
   import FileRow from "./FileRow.svelte";
+  import FileUpload from "./FileUpload.svelte";
 
   let { gigId, files }: { gigId: string; files: Attachment[] } = $props();
 
@@ -20,7 +21,7 @@
       <span class="text-sm text-muted tabular-nums">{$content.count({ count: files.length })}</span>
     {/snippet}
   </CardHeader>
-  <CardBody>
+  <CardBody class="flex flex-col gap-4">
     {#if files.length === 0}
       <p class="text-sm text-muted">{$content.empty}</p>
     {:else}
@@ -33,5 +34,6 @@
         {/each}
       </ul>
     {/if}
+    <FileUpload />
   </CardBody>
 </Card>
