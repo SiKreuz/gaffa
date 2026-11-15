@@ -10,7 +10,7 @@
   import VenueContactsSection from "#lib/gig/components/VenueContactsSection.svelte";
   import type { GigFigures } from "#lib/gig/gig.js";
   import { emptySections, gigSectionGroups, showsPlaceholder } from "#lib/gig/sections.js";
-  import type { GigSectionId } from "#lib/gig/sections.js";
+  import type { GigSectionId, SectionCounts } from "#lib/gig/sections.js";
   import AccommodationSection from "#lib/hospitality/components/AccommodationSection.svelte";
   import HospitalitySection from "#lib/hospitality/components/HospitalitySection.svelte";
   import SetlistSection from "#lib/song/components/SetlistSection.svelte";
@@ -22,11 +22,13 @@
   let {
     data,
     figures,
+    counts,
     errorsFor,
     editing = $bindable(),
   }: {
     data: PageData;
     figures: GigFigures;
+    counts: SectionCounts;
     errorsFor: (section: string) => Record<string, string>;
     editing: Record<GigSectionId, boolean>;
   } = $props();
@@ -34,12 +36,7 @@
   const content = useIntlayer("GigSections");
 
   const gig = $derived(data.gig);
-  const empty = $derived(
-    emptySections(gig, {
-      songs: data.setlist.length,
-      files: data.files.length + data.venueFiles.length + data.bandDocuments.length,
-    }),
-  );
+  const empty = $derived(emptySections(gig, counts));
   const placeholder = (section: GigSectionId) => showsPlaceholder(section, empty, editing[section]);
 </script>
 

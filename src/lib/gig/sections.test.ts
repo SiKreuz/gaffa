@@ -1,15 +1,28 @@
 import { describe, expect, test } from "vitest";
 
 import {
+  buildBacklineItem,
+  buildCar,
   buildGigAccommodation,
+  buildGigDeal,
   buildGigDetail,
+  buildGigTech,
+  buildGigTravel,
+  buildTimetableEntry,
   buildGigHospitality,
   buildSupportAct,
   buildVenue,
 } from "#lib/testing/fixtures.js";
 
 import type { GigDetail } from "./gig.types";
-import { emptySections, gigSectionGroups, showsPlaceholder } from "./sections";
+import {
+  activeSection,
+  emptySections,
+  filledSections,
+  gigSectionGroups,
+  groupOf,
+  showsPlaceholder,
+} from "./sections";
 import type { GigSectionId } from "./sections";
 
 describe("gigSectionGroups", () => {
@@ -71,6 +84,71 @@ describe("showsPlaceholder", () => {
       const shown = showsPlaceholder("hospitality", empty, editing);
 
       expect(shown).toBe(expected);
+    },
+  );
+});
+
+describe("filledSections", () => {
+  test("lists nothing for a new gig with untimed rows and default backline", () => {
+    const gig = buildGigDetail({
+      timetable: [buildTimetableEntry({ start: "" })],
+      tech: buildGigTech({ backline: [buildBacklineItem()] }),
+    });
+
+    const filled = filledSections(gig, { songs: 0, files: 0 });
+
+    expect(filled).toStrictEqual([]);
+  });
+
+  test.for<{ section: GigSectionId; gig: Partial<GigDetail>; songs?: number; files?: number }>([
+    { section: "timetable", gig: { timetable: [buildTimetableEntry()] } },
+    { section: "setlist", gig: {}, songs: 2 },
+    { section: "files", gig: {}, files: 1 },
+    { section: "tech", gig: { tech: buildGigTech({ houseEngineer: true }) } },
+    {
+      section: "deal",
+      gig: { deal: buildGigDeal({ dealType: "fixedFee", fee: 300 }) },
+    },
+    { section: "travel", gig: { travel: buildGigTravel({ cars: [buildCar()] }) } },
+    { section: "contacts", gig: { venue: buildVenue() } },
+  ])("marks $section as filled", ({ section, gig, songs = 0, files = 0 }) => {
+    const filled = filledSections(buildGigDetail(gig), { songs, files });
+
+    expect(filled).toStrictEqual([section]);
+  });
+});
+
+describe("groupOf", () => {
+  test.for<{ section: GigSectionId | null; group: string | undefined }>([
+    { section: "lineup", group: "flow" },
+    { section: "files", group: "supplies" },
+    { section: null, group: undefined },
+  ])("puts $section in $group", ({ section, group }) => {
+    const found = groupOf(section);
+
+    expect(found).toBe(group);
+  });
+});
+
+describe("activeSection", () => {
+  const tops = [
+    { id: "timetable" as const, top: -400 },
+    { id: "setlist" as const, top: 120 },
+    { id: "deal" as const, top: 500 },
+    { id: "travel" as const, top: 800 },
+  ];
+
+  test.for<{ line: number; atBottom: boolean; expected: GigSectionId | null }>([
+    { line: 300, atBottom: false, expected: "setlist" },
+    { line: 100, atBottom: false, expected: "timetable" },
+    { line: 300, atBottom: true, expected: "travel" },
+    { line: -500, atBottom: false, expected: null },
+  ])(
+    "picks $expected with the line at $line and bottom reached $atBottom",
+    ({ line, atBottom, expected }) => {
+      const active = activeSection(tops, line, atBottom);
+
+      expect(active).toBe(expected);
     },
   );
 });

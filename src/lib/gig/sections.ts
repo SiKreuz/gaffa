@@ -1,4 +1,6 @@
-import { hasAccommodation, hasContacts, hasHospitality } from "./daysheet";
+import { dealSpecified } from "#lib/deal/deal.js";
+
+import { hasAccommodation, hasContacts, hasHospitality, timesOf } from "./daysheet";
 import type { GigDetail } from "./gig.types";
 
 export const gigSectionGroups = [
@@ -12,9 +14,26 @@ export type GigSectionGroupId = (typeof gigSectionGroups)[number]["id"];
 
 export type GigSectionId = (typeof gigSectionGroups)[number]["sections"][number];
 
+type SectionGig = Pick<
+  GigDetail,
+  | "timetable"
+  | "venue"
+  | "contacts"
+  | "lineup"
+  | "tech"
+  | "hospitality"
+  | "accommodation"
+  | "deal"
+  | "travel"
+>;
+
+export type SectionCounts = { songs: number; files: number };
+
+export const sectionOrder: GigSectionId[] = gigSectionGroups.flatMap((group) => group.sections);
+
 export function emptySections(
-  gig: Pick<GigDetail, "venue" | "contacts" | "lineup" | "hospitality" | "accommodation">,
-  counts: { songs: number; files: number },
+  gig: Pick<SectionGig, "venue" | "contacts" | "lineup" | "hospitality" | "accommodation">,
+  counts: SectionCounts,
 ): GigSectionId[] {
   const empty: Partial<Record<GigSectionId, boolean>> = {
     setlist: counts.songs === 0,
@@ -24,9 +43,24 @@ export function emptySections(
     accommodation: !hasAccommodation(gig.accommodation),
     files: counts.files === 0,
   };
-  return gigSectionGroups
-    .flatMap((group) => group.sections)
-    .filter((section) => empty[section] === true);
+  return sectionOrder.filter((section) => empty[section] === true);
+}
+
+export function filledSections(gig: SectionGig, counts: SectionCounts): GigSectionId[] {
+  const { soundEngineer, houseEngineer, riderSent } = gig.tech;
+  const filled: Record<GigSectionId, boolean> = {
+    timetable: timesOf(gig.timetable).length > 0,
+    setlist: counts.songs > 0,
+    lineup: gig.lineup.length > 0,
+    contacts: hasContacts(gig),
+    tech: soundEngineer !== null || houseEngineer || riderSent,
+    hospitality: hasHospitality(gig.hospitality),
+    accommodation: hasAccommodation(gig.accommodation),
+    files: counts.files > 0,
+    deal: dealSpecified(gig.deal),
+    travel: gig.travel.cars.length > 0,
+  };
+  return sectionOrder.filter((section) => filled[section]);
 }
 
 export function showsPlaceholder(
@@ -35,4 +69,17 @@ export function showsPlaceholder(
   editing: boolean,
 ): boolean {
   return empty.includes(section) && !editing;
+}
+
+export function groupOf(section: GigSectionId | null): GigSectionGroupId | undefined {
+  return gigSectionGroups.find((group) => group.sections.some((other) => other === section))?.id;
+}
+
+export function activeSection(
+  tops: readonly { id: GigSectionId; top: number }[],
+  line: number,
+  atBottom: boolean,
+): GigSectionId | null {
+  const passed = atBottom ? tops : tops.filter((entry) => entry.top <= line);
+  return passed.at(-1)?.id ?? null;
 }

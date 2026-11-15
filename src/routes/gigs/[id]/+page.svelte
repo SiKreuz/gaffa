@@ -5,10 +5,12 @@
   import { timeNow, todayIso } from "#lib/format.js";
   import BasicsForm from "#lib/gig/components/BasicsForm.svelte";
   import GigHeader from "#lib/gig/components/GigHeader.svelte";
+  import GigSectionNav from "#lib/gig/components/GigSectionNav.svelte";
   import GigSummaryBar from "#lib/gig/components/GigSummaryBar.svelte";
   import NextUpCard from "#lib/gig/components/NextUpCard.svelte";
   import { nextUp } from "#lib/gig/daysheet.js";
   import { gigFigures } from "#lib/gig/gig.js";
+  import { filledSections } from "#lib/gig/sections.js";
 
   import GigSections from "./GigSections.svelte";
 
@@ -18,6 +20,11 @@
 
   const gig = $derived(data.gig);
   const figures = $derived(gigFigures(gig, data.settings));
+  const counts = $derived({
+    songs: data.setlist.length,
+    files: data.files.length + data.venueFiles.length + data.bandDocuments.length,
+  });
+  const filled = $derived(filledSections(gig, counts));
 
   let editingBasics = $state(false);
   let editingChecklist = $state(false);
@@ -126,6 +133,11 @@
       />
     {/if}
 
-    <GigSections {data} {figures} {errorsFor} bind:editing />
+    <div class="flex flex-col gap-5 xl:grid xl:grid-cols-[minmax(0,1fr)_12rem] xl:gap-8">
+      <div class="contents xl:order-2 xl:block">
+        <GigSectionNav {filled} />
+      </div>
+      <GigSections {data} {figures} {counts} {errorsFor} bind:editing />
+    </div>
   </div>
 {/key}
