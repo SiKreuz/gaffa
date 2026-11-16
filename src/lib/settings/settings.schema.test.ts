@@ -1,10 +1,11 @@
 import { faker } from "@faker-js/faker";
-import { describe, expect, test } from "vitest";
+import { assert, describe, expect, test } from "vitest";
 
 import { parseForm } from "#lib/forms.js";
 import { formData } from "#lib/testing/formData.js";
 
 import {
+  brandingInputSchema,
   discordInputSchema,
   discordWebhookInputSchema,
   requestSettingsInputSchema,
@@ -266,5 +267,28 @@ describe("requestSettingsInputSchema", () => {
       success: false,
       errors: { discordAnswerReminderDays: "answerReminderDaysRange" },
     });
+  });
+});
+
+describe("brandingInputSchema", () => {
+  test("trims the band name", () => {
+    const bandName = faker.music.artist();
+
+    const result = parseForm(brandingInputSchema, formData({ bandName: ` ${bandName} ` }));
+
+    expect(result).toStrictEqual({ success: true, data: { bandName } });
+  });
+
+  test.for(["", "   "])("requires a band name for %o", (bandName) => {
+    const result = parseForm(brandingInputSchema, formData({ bandName }));
+
+    expect(result).toMatchObject({ success: false, errors: { bandName: "nameRequired" } });
+  });
+
+  test("rejects a band name longer than 60 characters", () => {
+    const result = parseForm(brandingInputSchema, formData({ bandName: "x".repeat(61) }));
+
+    assert(!result.success);
+    expect(result.errors).toHaveProperty("bandName");
   });
 });

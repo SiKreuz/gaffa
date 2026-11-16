@@ -9,6 +9,7 @@ import {
 import { buildSettingsInput, test } from "#lib/server/testing.js";
 
 import {
+  getBranding,
   getDiscordAnswerReminderDays,
   getDiscordConfig,
   getDiscordReminderDays,
@@ -20,6 +21,7 @@ import {
   setHomeLocation,
   updateDiscordSettings,
   updateRequestSettings,
+  updateBranding,
   updateSettings,
 } from "./settings.service";
 
@@ -190,5 +192,30 @@ describe("settings", () => {
     const home = await getHome(db);
 
     expect(home).toStrictEqual({ homeAddress: moved.homeAddress, homeLat: null, homeLon: null });
+  });
+});
+
+describe("branding", () => {
+  test("starts with myband as the band name", async ({ db }) => {
+    const branding = await getBranding(db);
+
+    expect(branding).toStrictEqual({ bandName: "myband" });
+  });
+
+  test("returns the saved band name", async ({ db }) => {
+    const bandName = faker.music.artist();
+
+    await updateBranding(db, { bandName });
+    const branding = await getBranding(db);
+
+    expect(branding).toStrictEqual({ bandName });
+  });
+
+  test("keeps the band name out of the settings", async ({ db }) => {
+    await updateBranding(db, { bandName: faker.music.artist() });
+
+    const settings = await getSettings(db);
+
+    expect(settings).not.toHaveProperty("bandName");
   });
 });

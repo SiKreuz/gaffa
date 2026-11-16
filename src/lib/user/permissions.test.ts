@@ -78,6 +78,7 @@ describe("requiredAction", () => {
     ["/gigs/123", "?/discordWebhook", "edit"],
     ["/settings", "?/requests", "edit"],
     ["/settings", "?/requestsDiscord", "manageUsers"],
+    ["/settings", "?/branding", "manageUsers"],
   ] as const)("a post to %s%s needs %s", ([path, search, expected]) => {
     expect(requiredAction("POST", path, search)).toBe(expected);
   });

@@ -1,4 +1,4 @@
-import { t } from "intlayer";
+import { insert, t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
 export default {
@@ -6,10 +6,12 @@ export default {
   content: {
     title: t({ de: "Anmelden", en: "Sign in" }),
     welcome: t({ de: "Willkommen bei GigOrga", en: "Welcome to GigOrga" }),
-    intro: t({
-      de: "Melde dich mit deinem myband-Konto an.",
-      en: "Sign in with your myband account.",
-    }),
+    intro: insert(
+      t({
+        de: "Melde dich mit deinem Konto für {{band}} an.",
+        en: "Sign in with your account for {{band}}.",
+      }),
+    ),
     failed: t({
       de: "Anmeldung fehlgeschlagen. Bist du für GigOrga freigeschaltet?",
       en: "Sign-in failed. Have you been given access to GigOrga?",

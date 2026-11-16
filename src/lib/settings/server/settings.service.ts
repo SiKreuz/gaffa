@@ -3,14 +3,16 @@ import { transaction } from "#lib/server/db.js";
 import type { Db, Models, Scalars } from "#lib/server/db.js";
 
 import type {
+  BrandingInput,
   DiscordWebhookInput,
   RequestSettingsInput,
   RequestWindowInput,
   SettingsInput,
 } from "../settings.schema";
-import type { Settings } from "../settings.types";
+import type { Branding, Settings } from "../settings.types";
 import type { DiscordConfig } from "./discordConfig";
 import {
+  toBranding,
   toDiscordConfig,
   toDiscordSettingsRow,
   toRequestSettingsRow,
@@ -37,6 +39,15 @@ async function settingsRow(db: Db): Promise<SettingsRow> {
 
 export async function getSettings(db: Db): Promise<Settings> {
   return toSettings(await settingsRow(db));
+}
+
+export async function getBranding(db: Db): Promise<Branding> {
+  return toBranding(await settingsRow(db));
+}
+
+export async function updateBranding(db: Db, input: BrandingInput) {
+  await settingsRow(db);
+  await transaction(db, (tx) => tx.orm.Settings.where({ id }).update(input));
 }
 
 export async function getHome(db: Db): Promise<Home> {

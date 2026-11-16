@@ -99,6 +99,7 @@ describe("route permissions", () => {
       "/settings?/discordTest": "edit",
       "/settings?/requests": "edit",
       "/settings?/requestsDiscord": "manageUsers",
+      "/settings?/branding": "manageUsers",
       "/settings?/createCar": "edit",
       "/settings?/updateCar": "edit",
       "/settings?/deleteCar": "edit",

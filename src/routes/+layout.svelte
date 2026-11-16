@@ -15,7 +15,7 @@
   <div class={data.user && "lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]"}>
     {#if data.user}
       <div class="sticky top-0 hidden h-dvh lg:block print:hidden">
-        <Sidebar user={data.user} overdue={data.overdueTasks} />
+        <Sidebar user={data.user} bandName={data.branding.bandName} overdue={data.overdueTasks} />
       </div>
     {/if}
     <main

@@ -24,7 +24,11 @@
 
   import ThemeToggle from "./ThemeToggle.svelte";
 
-  let { user, overdue = 0 }: { user: AuthUser; overdue?: number } = $props();
+  let {
+    user,
+    bandName,
+    overdue = 0,
+  }: { user: AuthUser; bandName: string; overdue?: number } = $props();
 
   type NavLink = {
     href: string;
@@ -99,9 +103,12 @@
 {/snippet}
 
 <aside class="flex h-dvh flex-col gap-6 bg-side px-3 py-5 text-side-text">
-  <a href={resolve("/")} class="flex items-center gap-2.5 px-3 text-base font-bold tracking-tight">
-    <AudioLines class="size-5" aria-hidden="true" />
-    myband
+  <a
+    href={resolve("/")}
+    class="flex min-w-0 items-start gap-2.5 px-3 text-base leading-snug font-bold tracking-tight"
+  >
+    <AudioLines class="mt-px size-5 shrink-0" aria-hidden="true" />
+    <span class="min-w-0 wrap-break-word">{bandName}</span>
   </a>
 
   <nav aria-label={$content.mainNavigation} class="flex flex-1 flex-col gap-6">

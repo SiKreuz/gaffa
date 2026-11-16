@@ -11,11 +11,13 @@ import {
   getDiscordWebhookUrl,
   getSettings,
   setDiscordLocale,
+  updateBranding,
   updateDiscordSettings,
   updateRequestSettings,
   updateSettings,
 } from "#lib/settings/server/settings.service.js";
 import {
+  brandingInputSchema,
   discordInputSchema,
   discordWebhookInputSchema,
   requestSettingsInputSchema,
@@ -56,6 +58,14 @@ export const actions: Actions = {
     }
     await updateSettings(getDb(), result.data);
     return { section: "settings", success: true as const };
+  },
+  branding: async ({ request }) => {
+    const result = parseForm(brandingInputSchema, await request.formData());
+    if (!result.success) {
+      return fail(400, invalid(result, "branding"));
+    }
+    await updateBranding(getDb(), result.data);
+    return { section: "branding", success: true as const };
   },
   requests: async ({ request }) => {
     const result = parseForm(requestWindowInputSchema, await request.formData());

@@ -23,7 +23,7 @@ function actionName(search: string): string | undefined {
   return key?.slice(1);
 }
 
-const adminSettings = new Set(["discordWebhook", "requestsDiscord"]);
+const adminSettings = new Set(["discordWebhook", "requestsDiscord", "branding"]);
 
 const isGigPage = (path: string) => /^\/gigs\/[^/]+$/u.test(path) && path !== "/gigs/new";
 

@@ -10,7 +10,7 @@ export default {
   key: "DaysheetPage",
   content: {
     title: insert(
-      t({ de: "myband · Tagesplan · {{title}}", en: "myband · Day sheet · {{title}}" }),
+      t({ de: "{{band}} · Tagesplan · {{title}}", en: "{{band}} · Day sheet · {{title}}" }),
     ),
     daysheet: gigContent.content.daysheet,
     backToGig: t({ de: "Zum Gig", en: "Back to the gig" }),

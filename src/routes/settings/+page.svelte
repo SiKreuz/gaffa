@@ -25,8 +25,8 @@
   import { fuelTypes } from "#lib/enums.js";
   import { sectionErrors } from "#lib/forms.js";
   import { useFormat } from "#lib/i18n/context.js";
+  import BrandingCard from "#lib/settings/components/BrandingCard.svelte";
   import RequestsCard from "#lib/settings/components/RequestsCard.svelte";
-  import type { Car } from "#lib/travel/car.types.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
   let { data, form } = $props();
@@ -47,7 +47,7 @@
   <title>{$content.pageTitle}</title>
 </svelte:head>
 
-{#snippet carFields(car: Car | undefined, errors: Record<string, string>)}
+{#snippet carFields(car: (typeof data.cars)[number] | undefined, errors: Record<string, string>)}
   <div class="grid gap-3 sm:grid-cols-[1fr_7rem_9rem_6rem]">
     <Field label={$content.name} error={errors.name}>
       <Input name="name" value={car?.name ?? ""} placeholder={$content.carPlaceholder} required />
@@ -121,6 +121,10 @@
       </div>
     </SectionForm>
   </SectionCard>
+
+  {#if allowed("manageUsers")}
+    <BrandingCard branding={data.branding} errors={errorsFor("branding")} />
+  {/if}
 
   <BandDocumentsCard documents={data.bandDocuments} {form} />
 

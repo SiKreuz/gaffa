@@ -56,7 +56,7 @@
 </script>
 
 <svelte:head>
-  <title>{$content.title({ title: gig.basics.title })}</title>
+  <title>{$content.title({ band: data.branding.bandName, title: gig.basics.title })}</title>
 </svelte:head>
 
 {#snippet heading(title: string)}
@@ -93,7 +93,8 @@
       <div
         class="flex items-center gap-1.5 text-xs font-semibold tracking-widest text-accent uppercase"
       >
-        <AudioLines class="size-3.5" /> myband
+        <AudioLines class="size-3.5" />
+        {data.branding.bandName}
         <span class="font-medium text-muted">· {$content.daysheet}</span>
       </div>
       <PageTitle class="mt-1.5">{gig.basics.title}</PageTitle>

@@ -61,8 +61,10 @@
       <header
         class="flex items-end justify-between gap-[4cqw] bg-linear-to-br from-accent to-brand-deep px-[6cqw] py-[4.5cqw] text-accent-contrast"
       >
-        <div class="text-[9cqw] leading-[0.85] font-black tracking-tighter lowercase">
-          myband
+        <div
+          class="min-w-0 text-[9cqw] leading-[0.85] font-black tracking-tighter wrap-break-word lowercase"
+        >
+          {data.branding.bandName}
         </div>
         <div class="min-w-0 text-right text-[2.4cqw] leading-tight">
           <div class="truncate text-[3.2cqw] font-bold">{gig.venue?.name ?? gig.basics.title}</div>

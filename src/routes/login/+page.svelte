@@ -30,7 +30,7 @@
     <AudioLines class="size-6" />
   </span>
   <PageTitle>{$content.welcome}</PageTitle>
-  <p class="mt-2 text-sm text-muted">{$content.intro}</p>
+  <p class="mt-2 text-sm text-muted">{$content.intro({ band: data.branding.bandName })}</p>
   {#if data.failed}
     <Message tone="danger" class="mt-4">{$content.failed}</Message>
   {/if}

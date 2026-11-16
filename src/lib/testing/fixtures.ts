@@ -24,8 +24,8 @@ import {
   gigHospitalitySchema,
 } from "#lib/hospitality/hospitality.types.js";
 import type { GigAccommodation, GigHospitality } from "#lib/hospitality/hospitality.types.js";
-import { settingsSchema } from "#lib/settings/settings.types.js";
-import type { Settings } from "#lib/settings/settings.types.js";
+import { brandingSchema, settingsSchema } from "#lib/settings/settings.types.js";
+import type { Branding, Settings } from "#lib/settings/settings.types.js";
 import { soundEngineerSchema } from "#lib/tech/soundEngineer.types.js";
 import type { SoundEngineer } from "#lib/tech/soundEngineer.types.js";
 import { backlineItemSchema, gigTechSchema } from "#lib/tech/tech.types.js";
@@ -279,6 +279,9 @@ export const buildSettings = (overrides: Partial<Settings> = {}): Settings =>
     discordNoticeCancelled: true,
     ...overrides,
   });
+
+export const buildBranding = (overrides: Partial<Branding> = {}): Branding =>
+  brandingSchema.parse({ bandName: faker.music.artist(), ...overrides });
 
 export const buildMember = (overrides: Partial<Member> = {}): Member =>
   memberSchema.parse({ id: faker.string.uuid(), name: faker.person.fullName(), ...overrides });

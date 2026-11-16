@@ -2958,6 +2958,13 @@
                   "kind": "scalar"
                 }
               },
+              "bandName": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "dieselPrice": {
                 "nullable": false,
                 "type": {
@@ -3075,6 +3082,9 @@
               "fields": {
                 "answerDays": {
                   "column": "answer_days"
+                },
+                "bandName": {
+                  "column": "band_name"
                 },
                 "dieselPrice": {
                   "column": "diesel_price"
@@ -6137,6 +6147,15 @@
                   "dataType": "sqlite/integer",
                   "nullable": true
                 },
+                "band_name": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "twiceasmad"
+                  },
+                  "nullable": false
+                },
                 "diesel_price": {
                   "codecId": "sqlite/real@1",
                   "dataType": "sqlite/real",
@@ -7054,7 +7073,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "eb4a5535e3dc2700c381791001b469f37666a52ccff90fd5ab73b755feda7abd"
+    "storageHash": "5ef3364c6b8303a260e65875c5c777a56711c94751b2f6cbcc33d21eec1e283d"
   },
   "capabilities": {
     "sql": {

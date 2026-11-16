@@ -8,7 +8,8 @@ import { buildMember } from "#lib/testing/fixtures.js";
 
 import { gigEvents } from "./ical";
 
-const toICalendar = (...args: Parameters<typeof gigEvents>) => calendarFeed(gigEvents(...args));
+const toICalendar = (...args: Parameters<typeof gigEvents>) =>
+  calendarFeed(faker.music.artist(), gigEvents(...args));
 
 const options = {
   now: new Date(),

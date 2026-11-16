@@ -18,3 +18,9 @@ export const settingsSchema = z.object({
 });
 
 export type Settings = z.output<typeof settingsSchema>;
+
+export const brandingSchema = z.object({
+  bandName: z.string(),
+});
+
+export type Branding = z.output<typeof brandingSchema>;

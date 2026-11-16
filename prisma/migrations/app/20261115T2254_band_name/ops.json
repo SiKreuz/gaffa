@@ -1,0 +1,54 @@
+[
+  {
+    "id": "column.settings.band_name",
+    "label": "Add column band_name on settings",
+    "summary": "Adds column band_name on settings",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "band_name",
+        "table": "settings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"band_name\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "settings",
+          "band_name"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"band_name\" on \"settings\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"band_name\"",
+        "sql": "ALTER TABLE \"settings\" ADD COLUMN \"band_name\" TEXT DEFAULT 'twiceasmad' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"band_name\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "settings",
+          "band_name"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"band_name\" on \"settings\""
+        }
+      },
+      {
+        "description": "verify column \"band_name\" on \"settings\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('settings') WHERE name = 'band_name' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  }
+]

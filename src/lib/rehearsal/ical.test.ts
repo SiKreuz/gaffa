@@ -1,3 +1,4 @@
+import { faker } from "@faker-js/faker";
 import { getIntlayer } from "intlayer";
 import { describe, expect, test } from "vitest";
 
@@ -25,7 +26,7 @@ function eventLines(feed: string): string[] {
 }
 
 const feedOf = (...args: Parameters<typeof rehearsalEvents>) =>
-  eventLines(calendarFeed(rehearsalEvents(...args)));
+  eventLines(calendarFeed(faker.music.artist(), rehearsalEvents(...args)));
 
 describe("rehearsalEvents", () => {
   test("writes a rehearsal with its times, place and a uid apart from gigs", () => {

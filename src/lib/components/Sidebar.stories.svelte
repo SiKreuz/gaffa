@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { faker } from "@faker-js/faker";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
@@ -8,6 +9,7 @@
   import Sidebar from "./Sidebar.svelte";
 
   const user = buildAuthUser("editor");
+  const bandName = "The Supercalifragilisticexpialidociousorchestra Collective";
   const de = getIntlayer("Sidebar", "de");
   const en = getIntlayer("Sidebar", "en");
   const theme = getIntlayer("ThemeToggle", "de");
@@ -15,9 +17,28 @@
   const { Story } = defineMeta({
     title: "Components/Sidebar",
     component: Sidebar,
-    args: { user },
+    args: { user, bandName: faker.music.artist() },
   });
 </script>
+
+<Story
+  name="Long band name"
+  args={{ bandName }}
+  parameters={atPath("/", "editor")}
+  play={async ({ canvas }) => {
+    const home = canvas.getByRole("link", { name: bandName });
+    await expect(home).toHaveAttribute("href", "/");
+    await expect(home).toBeVisible();
+    const name = canvas.getByText(bandName);
+    await expect(name.scrollWidth).toBeLessThanOrEqual(name.clientWidth);
+  }}
+>
+  {#snippet template(args)}
+    <div class="w-60">
+      <Sidebar {...args} />
+    </div>
+  {/snippet}
+</Story>
 
 <Story
   name="Editor"

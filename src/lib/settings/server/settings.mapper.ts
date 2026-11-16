@@ -5,8 +5,8 @@ import type {
   RequestSettingsInput,
   RequestWindowInput,
 } from "../settings.schema";
-import { settingsSchema } from "../settings.types";
-import type { Settings } from "../settings.types";
+import { brandingSchema, settingsSchema } from "../settings.types";
+import type { Branding, Settings } from "../settings.types";
 import { discordConfigSchema } from "./discordConfig";
 import type { DiscordConfig } from "./discordConfig";
 
@@ -27,6 +27,10 @@ export function toSettings(row: SettingsRow): Settings {
     discordNoticeDeclined: row.discordNoticeDeclined === 1,
     discordNoticeCancelled: row.discordNoticeCancelled === 1,
   });
+}
+
+export function toBranding(row: SettingsRow): Branding {
+  return brandingSchema.parse({ bandName: row.bandName });
 }
 
 export function toDiscordConfig(row: SettingsRow): DiscordConfig {

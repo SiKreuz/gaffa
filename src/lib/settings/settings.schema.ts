@@ -2,7 +2,15 @@ import { z } from "zod";
 
 import { answerReminderDaysRange, reminderDaysRange } from "#lib/discord/reminder.js";
 import { webhookUrlPattern } from "#lib/discord/webhookUrl.js";
-import { checkbox, integer, oneOf, requiredNumber, text, validationMessage } from "#lib/forms.js";
+import {
+  checkbox,
+  integer,
+  oneOf,
+  required,
+  requiredNumber,
+  text,
+  validationMessage,
+} from "#lib/forms.js";
 import { answerDaysRange } from "#lib/gig/gig.js";
 import { locales } from "#lib/i18n/locale.js";
 
@@ -15,6 +23,12 @@ export const settingsInputSchema = z.object({
 });
 
 export type SettingsInput = z.output<typeof settingsInputSchema>;
+
+export const brandingInputSchema = z.object({
+  bandName: required("nameRequired", 60),
+});
+
+export type BrandingInput = z.output<typeof brandingInputSchema>;
 
 export const requestWindowInputSchema = z.object({
   answerDays: integer.pipe(

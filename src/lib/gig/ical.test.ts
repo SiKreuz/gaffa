@@ -3,12 +3,15 @@ import { getIntlayer } from "intlayer";
 import { describe, expect, test } from "vitest";
 
 import type { TimetableEntry } from "#lib/gig/gig.types.js";
-import { calendarFeed } from "#lib/ical/ical.js";
+import { calendarFeed, escapeText } from "#lib/ical/ical.js";
 import { buildGigCalendarEvent } from "#lib/testing/calendarFixtures.js";
 
 import { eventTimes, gigEvents } from "./ical";
 
-const toICalendar = (...args: Parameters<typeof gigEvents>) => calendarFeed(gigEvents(...args));
+const bandName = faker.music.artist();
+
+const toICalendar = (...args: Parameters<typeof gigEvents>) =>
+  calendarFeed(bandName, gigEvents(...args));
 
 const now = new Date("2026-10-28T12:00:00Z");
 const options = {
@@ -45,11 +48,18 @@ describe("toICalendar", () => {
     const lines = unfold(feed);
 
     expect(lines[0]).toBe("BEGIN:VCALENDAR");
-    expect(lines).toContain("X-WR-CALNAME:myband");
+    expect(lines).toContain(`X-WR-CALNAME:${escapeText(bandName)}`);
+    expect(lines).toContain("PRODID:-//GigOrga//DE");
     expect(lines).toContain("REFRESH-INTERVAL;VALUE=DURATION:PT1H");
     expect(lines).toContain("TZID:Europe/Berlin");
     expect(lines).not.toContain("BEGIN:VEVENT");
     expect(feed.endsWith("END:VCALENDAR\r\n")).toBe(true);
+  });
+
+  test("escapes the calendar name", () => {
+    const lines = unfold(calendarFeed("Rock, Roll; Band", []));
+
+    expect(lines).toContain(String.raw`X-WR-CALNAME:Rock\, Roll\; Band`);
   });
 
   test("writes a gig without times as an all-day event", () => {
