@@ -14,13 +14,19 @@
 
   import { brandColorPattern, brandStyle, defaultBrandColor } from "../brandColor";
   import type { Branding } from "../settings.types";
-  import LogoForm from "./LogoForm.svelte";
+  import BrandImageForm from "./BrandImageForm.svelte";
 
   let {
     branding,
     errors,
     logoError,
-  }: { branding: Branding; errors: Record<string, string>; logoError?: string } = $props();
+    iconError,
+  }: {
+    branding: Branding;
+    errors: Record<string, string>;
+    logoError?: string;
+    iconError?: string;
+  } = $props();
 
   const content = useIntlayer("BrandingCard");
   const colorId = $props.id();
@@ -92,5 +98,17 @@
     </fieldset>
   </SectionForm>
   <hr class="my-5 border-border" />
-  <LogoForm bandName={branding.bandName} logoVersion={branding.logoVersion} error={logoError} />
+  <BrandImageForm
+    kind="logo"
+    bandName={branding.bandName}
+    version={branding.logoVersion}
+    error={logoError}
+  />
+  <hr class="my-5 border-border" />
+  <BrandImageForm
+    kind="icon"
+    bandName={branding.bandName}
+    version={branding.iconVersion}
+    error={iconError}
+  />
 </SectionCard>

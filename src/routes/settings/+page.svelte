@@ -127,6 +127,7 @@
       branding={data.branding}
       errors={errorsFor("branding")}
       logoError={errorsFor("logo").logo ?? errorsFor("logo")._}
+      iconError={errorsFor("icon").icon ?? errorsFor("icon")._}
     />
   {/if}
 

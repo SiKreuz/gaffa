@@ -16,6 +16,7 @@ import { locales } from "#lib/i18n/locale.js";
 
 import { brandColorPattern } from "./brandColor";
 import { logoProblem } from "./logo";
+import type { BrandImage } from "./logo";
 
 const answerDaysOutOfRange = validationMessage("answerDaysRange");
 
@@ -34,16 +35,20 @@ export const brandingInputSchema = z.object({
 
 export type BrandingInput = z.output<typeof brandingInputSchema>;
 
-export const logoInputSchema = z.object({
-  logo: z
+function brandImageFile(kind: BrandImage) {
+  return z
     .instanceof(File, { error: validationMessage("fileRequired") })
     .superRefine((file, context) => {
-      const problem = logoProblem(file);
+      const problem = logoProblem(file, kind);
       if (problem !== undefined) {
         context.addIssue({ code: "custom", message: problem });
       }
-    }),
-});
+    });
+}
+
+export const logoInputSchema = z.object({ logo: brandImageFile("logo") });
+
+export const iconInputSchema = z.object({ icon: brandImageFile("icon") });
 
 export const requestWindowInputSchema = z.object({
   answerDays: integer.pipe(

@@ -2,8 +2,20 @@ import { markNote, markRoll } from "@gaffa/ui/mark.js";
 
 export type IconBody = { contentType: string; render: () => BodyInit };
 
+export type AppIcon = { version: number; png: Uint8Array };
+
+const icon32 = (content: string) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 32 32">${content}</svg>`;
+
 export function markOnTile(tile: string, markTransform: string): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">${tile}<g transform="${markTransform}" fill="#fff"><path fill-rule="evenodd" d="${markRoll}"/><path d="${markNote}"/></g></svg>`;
+  return icon32(
+    `${tile}<g transform="${markTransform}" fill="#fff"><path fill-rule="evenodd" d="${markRoll}"/><path d="${markNote}"/></g>`,
+  );
+}
+
+export function iconOnTile(tile: string, { png }: AppIcon): string {
+  const href = `data:image/png;base64,${Buffer.from(png).toString("base64")}`;
+  return icon32(`${tile}<image width="32" height="32" xlink:href="${href}"/>`);
 }
 
 function matches(ifNoneMatch: string | null, etag: string): boolean {

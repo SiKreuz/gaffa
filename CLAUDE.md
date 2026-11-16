@@ -68,7 +68,7 @@ There are no `package.json` scripts; tasks live in `vite.config.ts` under `run.t
 - Code is grouped by domain: `src/lib/<domain>/` (schemas, DTO types, pure logic, components) and `src/lib/<domain>/server/` (service, mapper). The `architecture` skill has the layout and the contract.
 - Data flows one way: form action → Zod input schema → service → mapper → Zod-validated DTO → `load` → component props. Prisma rows never leave `server/`.
 - Import from `src/lib` via the `#lib/*` subpath import with an explicit extension (`#lib/format.js`).
-- Mutations use SvelteKit form actions with `use:enhance`. `+server.ts` is only for `/healthz`, `/auth/callback`, the iCal feed `/calendar/[token].ics`, the brand-colored `/favicon.svg` and `/apple-touch-icon.png` (ADR-0016), the band logo `/branding/logo` (ADR-0013) and GET-only file downloads (ADR-0012).
+- Mutations use SvelteKit form actions with `use:enhance`. `+server.ts` is only for `/healthz`, `/auth/callback`, the iCal feed `/calendar/[token].ics`, the brand-colored `/favicon.svg` and `/apple-touch-icon.png` (ADR-0016; the uploaded app icon when one is set, ADR-0017), the band logo `/branding/logo` (ADR-0013) and GET-only file downloads (ADR-0012).
 - Action failures are `fail(400, { section?, errors, values })`, built with `invalid()` from `#lib/server/forms.js` and `failure()` from `#lib/forms.js`; a message for no field goes into `errors._`. Schemas and services return message ids that these helpers translate. On the gig page the section id, the action name and `section` are the same English word.
 - Not found is a 404: lookups return `undefined`, updates by id return `false`, and the route calls `notFound("<subject>")` from `#lib/server/forms.js`. Deletes, archives and unlinks are idempotent and never 404. Ids posted in form data are parsed with `postedId()`.
 - Redirects and internal links go through `resolve()` from `$app/paths`; external links use `Link external` from `@gaffa/ui`.
@@ -80,7 +80,7 @@ There are no `package.json` scripts; tasks live in `vite.config.ts` under `run.t
 ## Domain rules
 
 - Money is stored as euros (`Float`). Number inputs accept a decimal comma or point in both languages.
-- Uploaded files live under `DATA_DIR/attachments/`, `DATA_DIR/band-documents/` and `DATA_DIR/branding/` (the logo: SVG or PNG, at most 512 KB, served with a sandboxing CSP; ADR-0013), written and removed only through `src/lib/attachment/server/attachmentStore.ts`; path segments are ids, never user input. One file per request, at most 25 MB (ADR-0012).
+- Uploaded files live under `DATA_DIR/attachments/`, `DATA_DIR/band-documents/` and `DATA_DIR/branding/` (the logo: SVG or PNG, at most 512 KB, served with a sandboxing CSP; ADR-0013; the app icon: a square PNG of at least 180 px, served publicly as the favicon and home-screen icon; ADR-0017), written and removed only through `src/lib/attachment/server/attachmentStore.ts`; path segments are ids, never user input. One file per request, at most 25 MB (ADR-0012).
 - Profile pictures come from Pocket ID's `picture` claim, copied on login to `DATA_DIR/avatars/<userId>` and served by `/avatars/[id]`; the app has no upload for them (ADR-0014).
 - List sections (timetable, setlist, support acts, backline, presale links) post as one JSON hidden field and are replaced wholesale by the service.
 - Travel cost: per selected car with its own consumption and fuel type (diesel or petrol); people and both fuel prices fall back to the settings when a gig leaves them empty.

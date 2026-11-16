@@ -147,6 +147,8 @@ model Settings {
   brandColor String @default("#933D83") @map("brand_color")
   logoFile String? @map("logo_file")
   logoVersion Int @default(0) @map("logo_version")
+  iconFile String? @map("icon_file")
+  iconVersion Int @default(0) @map("icon_version")
 
   @@map("settings")
 }

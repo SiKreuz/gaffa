@@ -25,6 +25,7 @@ export const brandingSchema = z.object({
   bandName: z.string(),
   brandColor: z.string().regex(brandColorPattern),
   logoVersion: z.number().int().nullable(),
+  iconVersion: z.number().int().nullable(),
 });
 
 export type Branding = z.output<typeof brandingSchema>;

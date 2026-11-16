@@ -8,62 +8,86 @@ import {
 } from "#lib/attachment/server/attachmentStore.js";
 import type { Db } from "#lib/server/db.js";
 
-import { logoContentMatches, logoFormat } from "../logo";
-import type { LogoFormat } from "../logo";
-import { getLogo, swapLogo } from "./settings.service";
-import type { StoredLogo } from "./settings.service";
+import { brandImageFormat, iconShapeProblem, logoContentMatches } from "../logo";
+import type { BrandImage, IconShapeProblem, LogoFormat } from "../logo";
+import type { AppIcon } from "./iconResponse";
+import { getBrandImage, swapBrandImage } from "./settings.service";
+import type { StoredBrandImage } from "./settings.service";
 
-export type LogoResult = { ok: true } | { ok: false; message: "logoUnreadable" };
+type BrandImageProblem = "logoUnreadable" | "iconUnreadable" | IconShapeProblem;
 
-const fileId = (version: number) => `logo-${version}`;
+export type BrandImageResult = { ok: true } | { ok: false; message: BrandImageProblem };
 
-async function readableFormat(file: File): Promise<LogoFormat | undefined> {
-  const format = logoFormat(file);
+type Checked = { ok: true; format: LogoFormat } | { ok: false; message: BrandImageProblem };
+
+const fileId = (kind: BrandImage, version: number) => `${kind}-${version}`;
+
+async function check(file: File, kind: BrandImage): Promise<Checked> {
+  const format = brandImageFormat(file, kind);
   const bytes = new Uint8Array(await file.arrayBuffer());
-  return format !== undefined && logoContentMatches(bytes, format) ? format : undefined;
+  if (format === undefined || !logoContentMatches(bytes, format)) {
+    return { ok: false, message: kind === "logo" ? "logoUnreadable" : "iconUnreadable" };
+  }
+  const problem = kind === "icon" ? iconShapeProblem(bytes) : undefined;
+  return problem === undefined ? { ok: true, format } : { ok: false, message: problem };
 }
 
-async function forget(dataDir: string, previous: StoredLogo | undefined): Promise<void> {
+async function forget(
+  dataDir: string,
+  kind: BrandImage,
+  previous: StoredBrandImage | undefined,
+): Promise<void> {
   if (previous !== undefined) {
-    await removeFile(dataDir, brandingFolder, fileId(previous.version));
+    await removeFile(dataDir, brandingFolder, fileId(kind, previous.version));
   }
 }
 
-export async function setLogo(db: Db, dataDir: string, file: File): Promise<LogoResult> {
-  const format = await readableFormat(file);
-  if (format === undefined) {
-    return { ok: false, message: "logoUnreadable" };
+export async function setBrandImage(
+  db: Db,
+  dataDir: string,
+  kind: BrandImage,
+  file: File,
+): Promise<BrandImageResult> {
+  const checked = await check(file, kind);
+  if (!checked.ok) {
+    return checked;
   }
   let written: number | undefined;
-  let previous: StoredLogo | undefined;
+  let previous: StoredBrandImage | undefined;
   try {
-    previous = await swapLogo(db, format, async (version) => {
+    previous = await swapBrandImage(db, kind, checked.format, async (version) => {
       written = version;
-      await saveFile(dataDir, brandingFolder, fileId(version), file);
+      await saveFile(dataDir, brandingFolder, fileId(kind, version), file);
     });
   } catch (error: unknown) {
     if (written !== undefined) {
-      await removeFile(dataDir, brandingFolder, fileId(written));
+      await removeFile(dataDir, brandingFolder, fileId(kind, written));
     }
     throw error;
   }
-  await forget(dataDir, previous);
+  await forget(dataDir, kind, previous);
   return { ok: true };
 }
 
-export async function removeLogo(db: Db, dataDir: string): Promise<void> {
-  const previous = await swapLogo(db, null, () => Promise.resolve());
-  await forget(dataDir, previous);
+export async function removeBrandImage(db: Db, dataDir: string, kind: BrandImage): Promise<void> {
+  const previous = await swapBrandImage(db, kind, null, () => Promise.resolve());
+  await forget(dataDir, kind, previous);
 }
 
-export async function openLogo(
+export async function openBrandImage(
   db: Db,
   dataDir: string,
-): Promise<{ format: LogoFormat; file: BunFile } | undefined> {
-  const logo = await getLogo(db);
-  if (logo === undefined) {
+  kind: BrandImage,
+): Promise<(StoredBrandImage & { file: BunFile }) | undefined> {
+  const image = await getBrandImage(db, kind);
+  if (image === undefined) {
     return undefined;
   }
-  const file = Bun.file(filePath(dataDir, brandingFolder, fileId(logo.version)));
-  return (await file.exists()) ? { format: logo.format, file } : undefined;
+  const file = Bun.file(filePath(dataDir, brandingFolder, fileId(kind, image.version)));
+  return (await file.exists()) ? { ...image, file } : undefined;
+}
+
+export async function readAppIcon(db: Db, dataDir: string): Promise<AppIcon | undefined> {
+  const icon = await openBrandImage(db, dataDir, "icon");
+  return icon && { version: icon.version, png: await icon.file.bytes() };
 }

@@ -36,6 +36,8 @@ const adminSettings = new Set([
   "branding",
   "logo",
   "removeLogo",
+  "icon",
+  "removeIcon",
 ]);
 
 const isGigPage = (path: string) => /^\/gigs\/[^/]+$/u.test(path) && path !== "/gigs/new";

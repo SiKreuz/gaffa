@@ -102,6 +102,8 @@ describe("route permissions", () => {
       "/settings?/branding": "manageUsers",
       "/settings?/logo": "manageUsers",
       "/settings?/removeLogo": "manageUsers",
+      "/settings?/icon": "manageUsers",
+      "/settings?/removeIcon": "manageUsers",
       "/settings?/createCar": "edit",
       "/settings?/updateCar": "edit",
       "/settings?/deleteCar": "edit",

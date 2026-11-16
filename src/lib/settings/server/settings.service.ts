@@ -3,7 +3,7 @@ import { transaction } from "#lib/server/db.js";
 import type { Db, Models, Scalars } from "#lib/server/db.js";
 
 import { isLogoFormat } from "../logo";
-import type { LogoFormat } from "../logo";
+import type { BrandImage, LogoFormat } from "../logo";
 import type {
   BrandingInput,
   DiscordWebhookInput,
@@ -52,30 +52,48 @@ export async function updateBranding(db: Db, input: BrandingInput) {
   await transaction(db, (tx) => tx.orm.Settings.where({ id }).update(input));
 }
 
-export type StoredLogo = { format: LogoFormat; version: number };
+export type StoredBrandImage = { format: LogoFormat; version: number };
 
-export async function getLogo(db: Db): Promise<StoredLogo | undefined> {
-  const { logoFile, logoVersion } = await settingsRow(db);
-  return isLogoFormat(logoFile) ? { format: logoFile, version: logoVersion } : undefined;
+function imageColumnsOf(row: SettingsRow, kind: BrandImage) {
+  return kind === "logo"
+    ? { file: row.logoFile, version: row.logoVersion }
+    : { file: row.iconFile, version: row.iconVersion };
 }
 
-export async function swapLogo(
+function storedImage(row: SettingsRow, kind: BrandImage): StoredBrandImage | undefined {
+  const { file, version } = imageColumnsOf(row, kind);
+  return isLogoFormat(file) ? { format: file, version } : undefined;
+}
+
+function imageColumns(kind: BrandImage, format: LogoFormat | null, version: number) {
+  return kind === "logo"
+    ? { logoFile: format, logoVersion: version }
+    : { iconFile: format, iconVersion: version };
+}
+
+export async function getBrandImage(
   db: Db,
+  kind: BrandImage,
+): Promise<StoredBrandImage | undefined> {
+  return storedImage(await settingsRow(db), kind);
+}
+
+export async function swapBrandImage(
+  db: Db,
+  kind: BrandImage,
   format: LogoFormat | null,
   store: (version: number) => Promise<void>,
-): Promise<StoredLogo | undefined> {
+): Promise<StoredBrandImage | undefined> {
   await settingsRow(db);
   return transaction(db, async (tx) => {
     const row = await tx.orm.Settings.where({ id }).first();
-    const previous =
-      row && isLogoFormat(row.logoFile)
-        ? { format: row.logoFile, version: row.logoVersion }
-        : undefined;
-    const version = (row?.logoVersion ?? 0) + (format ? 1 : 0);
+    const previous = row ? storedImage(row, kind) : undefined;
+    const counted = row ? imageColumnsOf(row, kind).version : 0;
+    const version = counted + (format ? 1 : 0);
     if (format) {
       await store(version);
     }
-    await tx.orm.Settings.where({ id }).update({ logoFile: format, logoVersion: version });
+    await tx.orm.Settings.where({ id }).update(imageColumns(kind, format, version));
     return previous;
   });
 }

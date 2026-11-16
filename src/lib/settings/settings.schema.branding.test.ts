@@ -4,7 +4,7 @@ import { assert, describe, expect, test } from "vitest";
 import { parseForm } from "#lib/forms.js";
 import { formData } from "#lib/testing/formData.js";
 
-import { brandingInputSchema, logoInputSchema } from "./settings.schema";
+import { brandingInputSchema, iconInputSchema, logoInputSchema } from "./settings.schema";
 
 describe("brandingInputSchema", () => {
   const brandColor = faker.color.rgb({ casing: "lower" });
@@ -46,10 +46,10 @@ describe("brandingInputSchema", () => {
   });
 });
 
-function posted(logo?: File): FormData {
+function posted(file?: File, field = "logo"): FormData {
   const data = new FormData();
-  if (logo) {
-    data.set("logo", logo);
+  if (file) {
+    data.set(field, file);
   }
   return data;
 }
@@ -75,5 +75,24 @@ describe("logoInputSchema", () => {
     const result = parseForm(logoInputSchema, posted(logo));
 
     expect(result).toMatchObject({ success: false, errors: { logo: message } });
+  });
+});
+
+describe("iconInputSchema", () => {
+  test("accepts a PNG", () => {
+    const icon = new File(["png"], "icon.png", { type: "image/png" });
+
+    const result = parseForm(iconInputSchema, posted(icon, "icon"));
+
+    expect(result).toStrictEqual({ success: true, data: { icon } });
+  });
+
+  test.for([
+    ["an SVG", new File(["<svg/>"], "icon.svg", { type: "image/svg+xml" }), "iconTypeNotAllowed"],
+    ["no file", undefined, "fileRequired"],
+  ] as const)("rejects %s with %s", ([, icon, message]) => {
+    const result = parseForm(iconInputSchema, posted(icon, "icon"));
+
+    expect(result).toMatchObject({ success: false, errors: { icon: message } });
   });
 });

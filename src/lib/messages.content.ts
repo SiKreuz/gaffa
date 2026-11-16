@@ -73,6 +73,7 @@ export default {
       fileTooLarge: t({ de: "Größer als 25 MB", en: "Larger than 25 MB" }),
       logoTooLarge: t({ de: "Höchstens 512 KB", en: "At most 512 KB" }),
       logoTypeNotAllowed: t({ de: "Nur SVG oder PNG", en: "SVG or PNG only" }),
+      iconTypeNotAllowed: t({ de: "Nur PNG", en: "PNG only" }),
       fileNameTooLong: t({
         de: "Dateiname länger als 200 Zeichen",
         en: "File name longer than 200 characters",
@@ -93,6 +94,18 @@ export default {
       logoUnreadable: t({
         de: "Die Datei ist kein lesbares SVG oder PNG.",
         en: "The file is not a readable SVG or PNG.",
+      }),
+      iconUnreadable: t({
+        de: "Die Datei ist kein lesbares PNG.",
+        en: "The file is not a readable PNG.",
+      }),
+      iconNotSquare: t({
+        de: "Das Symbol muss quadratisch sein.",
+        en: "The icon must be square.",
+      }),
+      iconTooSmall: t({
+        de: "Das Symbol muss mindestens 180 × 180 Pixel groß sein.",
+        en: "The icon must be at least 180 × 180 pixels.",
       }),
       gigClosed: t({
         de: "Der Gig ist abgelehnt oder abgesagt.",

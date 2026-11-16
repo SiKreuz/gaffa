@@ -1,0 +1,106 @@
+[
+  {
+    "id": "column.settings.icon_file",
+    "label": "Add column icon_file on settings",
+    "summary": "Adds column icon_file on settings",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "icon_file",
+        "table": "settings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"icon_file\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "settings",
+          "icon_file"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"icon_file\" on \"settings\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"icon_file\"",
+        "sql": "ALTER TABLE \"settings\" ADD COLUMN \"icon_file\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"icon_file\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "settings",
+          "icon_file"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"icon_file\" on \"settings\""
+        }
+      },
+      {
+        "description": "verify column \"icon_file\" on \"settings\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('settings') WHERE name = 'icon_file' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.settings.icon_version",
+    "label": "Add column icon_version on settings",
+    "summary": "Adds column icon_version on settings",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "icon_version",
+        "table": "settings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"icon_version\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "settings",
+          "icon_version"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"icon_version\" on \"settings\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"icon_version\"",
+        "sql": "ALTER TABLE \"settings\" ADD COLUMN \"icon_version\" INTEGER DEFAULT 0 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"icon_version\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "settings",
+          "icon_version"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"icon_version\" on \"settings\""
+        }
+      },
+      {
+        "description": "verify column \"icon_version\" on \"settings\" has type INTEGER and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('settings') WHERE name = 'icon_version' AND LOWER(type) = 'integer' AND \"notnull\" = 1"
+      }
+    ]
+  }
+]

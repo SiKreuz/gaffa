@@ -286,6 +286,7 @@ export const buildBranding = (overrides: Partial<Branding> = {}): Branding =>
     bandName: faker.music.artist(),
     brandColor: faker.color.rgb({ casing: "lower" }),
     logoVersion: null,
+    iconVersion: null,
     ...overrides,
   });
 

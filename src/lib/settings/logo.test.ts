@@ -1,6 +1,13 @@
 import { describe, expect, test } from "vitest";
 
-import { logoContentMatches, logoFormat, logoProblem, maxLogoSize } from "./logo";
+import {
+  brandImageAccept,
+  iconShapeProblem,
+  logoContentMatches,
+  logoFormat,
+  logoProblem,
+  maxLogoSize,
+} from "./logo";
 
 describe("logoFormat", () => {
   test.for([
@@ -25,10 +32,63 @@ describe("logoProblem", () => {
     [{ name: "logo.png", type: "image/png", size: maxLogoSize + 1 }, "logoTooLarge"],
     [{ name: "logo.pdf", type: "application/pdf", size: 1024 }, "logoTypeNotAllowed"],
     [{ name: "logo.png", type: "image/png", size: 0 }, "fileRequired"],
-  ] as const)("finds the problem in %o: %s", ([file, expected]) => {
-    const problem = logoProblem(file);
+  ] as const)("finds the problem in the logo %o: %s", ([file, expected]) => {
+    const problem = logoProblem(file, "logo");
 
     expect(problem).toBe(expected);
+  });
+});
+
+describe("logoProblem for the icon", () => {
+  test.for([
+    [{ name: "icon.png", type: "image/png", size: 1024 }, undefined],
+    [{ name: "icon.svg", type: "image/svg+xml", size: 1024 }, "iconTypeNotAllowed"],
+    [{ name: "icon.png", type: "image/png", size: maxLogoSize + 1 }, "logoTooLarge"],
+  ] as const)("finds the problem in the icon %o: %s", ([file, expected]) => {
+    const problem = logoProblem(file, "icon");
+
+    expect(problem).toBe(expected);
+  });
+});
+
+describe("brandImageAccept", () => {
+  test.for([
+    ["logo", "image/svg+xml,image/png"],
+    ["icon", "image/png"],
+  ] as const)("accepts for the %s: %s", ([kind, expected]) => {
+    const accept = brandImageAccept(kind);
+
+    expect(accept).toBe(expected);
+  });
+});
+
+function pngHeader(width: number, height: number): Uint8Array {
+  const bytes = new Uint8Array(24);
+  bytes.set([137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82]);
+  const view = new DataView(bytes.buffer);
+  view.setUint32(16, width);
+  view.setUint32(20, height);
+  return bytes;
+}
+
+describe("iconShapeProblem", () => {
+  test.for([
+    [180, 180, undefined],
+    [1024, 1024, undefined],
+    [512, 511, "iconNotSquare"],
+    [180, 360, "iconNotSquare"],
+    [179, 179, "iconTooSmall"],
+    [16, 16, "iconTooSmall"],
+  ] as const)("judges a %i × %i PNG: %s", ([width, height, expected]) => {
+    const problem = iconShapeProblem(pngHeader(width, height));
+
+    expect(problem).toBe(expected);
+  });
+
+  test("calls a PNG without a header not square", () => {
+    const problem = iconShapeProblem(new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]));
+
+    expect(problem).toBe("iconNotSquare");
   });
 });
 

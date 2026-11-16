@@ -35,6 +35,7 @@ export function toBranding(row: SettingsRow): Branding {
     bandName: row.bandName,
     brandColor: row.brandColor,
     logoVersion: row.logoFile === null ? null : row.logoVersion,
+    iconVersion: row.iconFile === null ? null : row.iconVersion,
   });
 }
 

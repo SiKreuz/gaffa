@@ -12,15 +12,24 @@
 
   import type { ValidationMessage } from "#lib/forms.js";
 
-  import { logoAccept, logoProblem } from "../logo";
+  import { brandImageAccept, logoProblem } from "../logo";
+  import type { BrandImage } from "../logo";
 
   let {
+    kind,
     bandName,
-    logoVersion,
+    version,
     error,
-  }: { bandName: string; logoVersion: number | null; error: string | undefined } = $props();
+  }: {
+    kind: BrandImage;
+    bandName: string;
+    version: number | null;
+    error: string | undefined;
+  } = $props();
 
-  const content = useIntlayer("LogoForm");
+  const content = useIntlayer("BrandImageForm");
+  const text = $derived($content[kind]);
+  const removeAction = $derived(kind === "logo" ? "?/removeLogo" : "?/removeIcon");
   const id = $props.id();
 
   let problem: ValidationMessage | undefined = $state();
@@ -36,7 +45,7 @@
     }
     problem = undefined;
     await tick();
-    problem = logoProblem(file);
+    problem = logoProblem(file, kind);
     if (problem === undefined) {
       input.form?.requestSubmit();
     } else {
@@ -47,51 +56,63 @@
 
 <form
   method="POST"
-  action="?/logo"
+  action="?/{kind}"
   enctype="multipart/form-data"
   use:enhance={() => {
     problem = undefined;
   }}
 >
   <fieldset class="flex flex-col gap-2">
-    <Label as="legend" class="mb-2">{$content.logo}</Label>
+    <Label as="legend" class="mb-2">{text.label}</Label>
     <div class="flex flex-wrap items-center gap-4">
-      <span
-        class="flex h-16 w-52 shrink-0 items-center justify-center gap-2 rounded-xl bg-side px-2 text-sm font-bold text-side-text"
-      >
-        {#if logoVersion === null}
-          <Mark size="sm" />
-          <span class="line-clamp-2 min-w-0 text-center wrap-break-word">{bandName}</span>
+      {#if kind === "icon"}
+        {#if version === null}
+          <Mark tile class="size-16 shrink-0" />
         {:else}
           <img
-            src="{resolve('/branding/logo')}?v={logoVersion}"
+            src="{resolve('/favicon.svg')}?v={version}"
             alt={bandName}
-            class="max-h-10 max-w-48 object-contain"
+            class="size-16 shrink-0 rounded-xl object-contain"
           />
         {/if}
-      </span>
+      {:else}
+        <span
+          class="flex h-16 w-52 shrink-0 items-center justify-center gap-2 rounded-xl bg-side px-2 text-sm font-bold text-side-text"
+        >
+          {#if version === null}
+            <Mark size="sm" />
+            <span class="line-clamp-2 min-w-0 text-center wrap-break-word">{bandName}</span>
+          {:else}
+            <img
+              src="{resolve('/branding/logo')}?v={version}"
+              alt={bandName}
+              class="max-h-10 max-w-48 object-contain"
+            />
+          {/if}
+        </span>
+      {/if}
       <div class="flex flex-wrap items-center gap-2">
         <label class={button({ variant: "secondary", size: "md" })}>
           <Upload />
-          {logoVersion === null ? $content.upload : $content.replace}
+          {version === null ? text.upload : text.replace}
           <input
             type="file"
-            name="logo"
-            accept={logoAccept}
+            name={kind}
+            accept={brandImageAccept(kind)}
             class="sr-only"
             aria-describedby={describedBy}
             onchange={picked}
           />
         </label>
-        {#if logoVersion !== null}
-          <Button type="submit" variant="subtle" formaction="?/removeLogo">
+        {#if version !== null}
+          <Button type="submit" variant="subtle" formaction={removeAction}>
             <Trash2 />
             {$content.remove}
           </Button>
         {/if}
       </div>
     </div>
-    <p id="{id}-hint" class="text-sm text-muted">{$content.hint}</p>
+    <p id="{id}-hint" class="text-sm text-muted">{text.hint}</p>
     {#if message}
       <Message id="{id}-error" tone="danger">{message}</Message>
     {/if}

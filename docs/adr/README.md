@@ -20,3 +20,4 @@ Each file here records one significant decision: its context, the options consid
 | [0014](0014-profile-pictures-from-pocket-id.md) | Profile pictures come from Pocket ID and are copied on login      | accepted           |
 | [0015](0015-product-name-gaffa.md)              | Product name Gaffa                                                | proposed           |
 | [0016](0016-touch-icon-rendered-with-resvg.md)  | Home-screen icon rendered to PNG with resvg                       | accepted           |
+| [0017](0017-uploaded-app-icon.md)               | Uploaded app icon replaces the favicon and home-screen icon       | accepted           |

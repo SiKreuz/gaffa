@@ -204,6 +204,7 @@ describe("branding", () => {
       bandName: "myband",
       brandColor: "#933D83",
       logoVersion: null,
+      iconVersion: null,
     });
   });
 
@@ -213,7 +214,7 @@ describe("branding", () => {
     await updateBranding(db, input);
     const branding = await getBranding(db);
 
-    expect(branding).toStrictEqual({ ...input, logoVersion: null });
+    expect(branding).toStrictEqual({ ...input, logoVersion: null, iconVersion: null });
   });
 
   test("keeps the branding out of the settings", async ({ db }) => {

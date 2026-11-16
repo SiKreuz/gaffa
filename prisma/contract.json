@@ -542,8 +542,12 @@
                 "cardinality": "N:1",
                 "nullable": true,
                 "on": {
-                  "localFields": ["gigId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "gigId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Gig",
@@ -554,8 +558,12 @@
                 "cardinality": "N:1",
                 "nullable": true,
                 "on": {
-                  "localFields": ["uploadedById"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "uploadedById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "User",
@@ -566,8 +574,12 @@
                 "cardinality": "N:1",
                 "nullable": true,
                 "on": {
-                  "localFields": ["venueId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "venueId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Venue",
@@ -665,8 +677,12 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": ["gigId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "gigId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Gig",
@@ -797,8 +813,12 @@
                 "cardinality": "N:1",
                 "nullable": true,
                 "on": {
-                  "localFields": ["updatedById"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "updatedById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "User",
@@ -904,8 +924,12 @@
               "gigs": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["carId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "carId"
+                  ]
                 },
                 "to": {
                   "model": "GigCar",
@@ -915,8 +939,12 @@
               "tours": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["carId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "carId"
+                  ]
                 },
                 "to": {
                   "model": "TourCar",
@@ -1019,8 +1047,12 @@
                 "cardinality": "N:1",
                 "nullable": true,
                 "on": {
-                  "localFields": ["doneById"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "doneById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "User",
@@ -1031,8 +1063,12 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": ["gigId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "gigId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Gig",
@@ -1201,8 +1237,12 @@
               "gigs": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["contactId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "contactId"
+                  ]
                 },
                 "to": {
                   "model": "GigContact",
@@ -1213,8 +1253,12 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": ["venueId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "venueId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Venue",
@@ -1668,8 +1712,12 @@
               "attachments": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["gigId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "gigId"
+                  ]
                 },
                 "to": {
                   "model": "Attachment",
@@ -1679,8 +1727,12 @@
               "backline": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["gigId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "gigId"
+                  ]
                 },
                 "to": {
                   "model": "BacklineItem",
@@ -1690,8 +1742,12 @@
               "cars": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["gigId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "gigId"
+                  ]
                 },
                 "to": {
                   "model": "GigCar",
@@ -1701,8 +1757,12 @@
               "checklist": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["gigId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "gigId"
+                  ]
                 },
                 "to": {
                   "model": "ChecklistItem",
@@ -1713,8 +1773,12 @@
                 "cardinality": "N:1",
                 "nullable": true,
                 "on": {
-                  "localFields": ["closedById"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "closedById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "User",
@@ -1724,8 +1788,12 @@
               "contacts": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["gigId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "gigId"
+                  ]
                 },
                 "to": {
                   "model": "GigContact",
@@ -1735,8 +1803,12 @@
               "presaleLinks": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["gigId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "gigId"
+                  ]
                 },
                 "to": {
                   "model": "PresaleLink",
@@ -1746,8 +1818,12 @@
               "rsvps": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["gigId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "gigId"
+                  ]
                 },
                 "to": {
                   "model": "GigRsvp",
@@ -1757,8 +1833,12 @@
               "setlist": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["gigId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "gigId"
+                  ]
                 },
                 "to": {
                   "model": "SetlistEntry",
@@ -1769,8 +1849,12 @@
                 "cardinality": "N:1",
                 "nullable": true,
                 "on": {
-                  "localFields": ["soundEngineerId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "soundEngineerId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "SoundEngineer",
@@ -1780,8 +1864,12 @@
               "supportActs": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["gigId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "gigId"
+                  ]
                 },
                 "to": {
                   "model": "SupportAct",
@@ -1791,8 +1879,12 @@
               "timetable": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["gigId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "gigId"
+                  ]
                 },
                 "to": {
                   "model": "TimetableEntry",
@@ -1803,8 +1895,12 @@
                 "cardinality": "N:1",
                 "nullable": true,
                 "on": {
-                  "localFields": ["tourId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "tourId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Tour",
@@ -1815,8 +1911,12 @@
                 "cardinality": "N:1",
                 "nullable": true,
                 "on": {
-                  "localFields": ["venueId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "venueId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Venue",
@@ -2015,8 +2115,12 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": ["carId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "carId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Car",
@@ -2027,8 +2131,12 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": ["gigId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "gigId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Gig",
@@ -2078,8 +2186,12 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": ["contactId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "contactId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Contact",
@@ -2090,8 +2202,12 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": ["gigId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "gigId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Gig",
@@ -2164,8 +2280,12 @@
                 "cardinality": "N:1",
                 "nullable": true,
                 "on": {
-                  "localFields": ["answeredById"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "answeredById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "User",
@@ -2176,8 +2296,12 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": ["gigId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "gigId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Gig",
@@ -2188,8 +2312,12 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": ["userId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "User",
@@ -2262,8 +2390,12 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": ["gigId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "gigId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Gig",
@@ -2377,8 +2509,12 @@
               "rsvps": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["rehearsalId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "rehearsalId"
+                  ]
                 },
                 "to": {
                   "model": "RehearsalRsvp",
@@ -2389,8 +2525,12 @@
                 "cardinality": "N:1",
                 "nullable": true,
                 "on": {
-                  "localFields": ["seriesId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "seriesId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "RehearsalSeries",
@@ -2480,8 +2620,12 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": ["rehearsalId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "rehearsalId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Rehearsal",
@@ -2492,8 +2636,12 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": ["userId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "User",
@@ -2603,8 +2751,12 @@
               "rehearsals": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["seriesId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "seriesId"
+                  ]
                 },
                 "to": {
                   "model": "Rehearsal",
@@ -2678,8 +2830,12 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": ["userId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "User",
@@ -2746,8 +2902,12 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": ["gigId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "gigId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Gig",
@@ -2758,8 +2918,12 @@
                 "cardinality": "N:1",
                 "nullable": true,
                 "on": {
-                  "localFields": ["songId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "songId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Song",
@@ -2909,6 +3073,20 @@
                   "kind": "scalar"
                 }
               },
+              "iconFile": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "iconVersion": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -2989,6 +3167,12 @@
                 "homeLon": {
                   "column": "home_lon"
                 },
+                "iconFile": {
+                  "column": "icon_file"
+                },
+                "iconVersion": {
+                  "column": "icon_version"
+                },
                 "id": {
                   "column": "id"
                 },
@@ -3048,8 +3232,12 @@
               "setlistEntries": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["songId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "songId"
+                  ]
                 },
                 "to": {
                   "model": "SetlistEntry",
@@ -3128,8 +3316,12 @@
               "gigs": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["soundEngineerId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "soundEngineerId"
+                  ]
                 },
                 "to": {
                   "model": "Gig",
@@ -3226,8 +3418,12 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": ["gigId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "gigId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Gig",
@@ -3336,8 +3532,12 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": ["gigId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "gigId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Gig",
@@ -3418,8 +3618,12 @@
               "cars": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["tourId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "tourId"
+                  ]
                 },
                 "to": {
                   "model": "TourCar",
@@ -3429,8 +3633,12 @@
               "gigs": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["tourId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "tourId"
+                  ]
                 },
                 "to": {
                   "model": "Gig",
@@ -3482,8 +3690,12 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": ["carId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "carId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Car",
@@ -3494,8 +3706,12 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": ["tourId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "tourId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Tour",
@@ -3619,8 +3835,12 @@
               "attachments": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["uploadedById"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "uploadedById"
+                  ]
                 },
                 "to": {
                   "model": "Attachment",
@@ -3630,8 +3850,12 @@
               "bandDocuments": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["updatedById"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "updatedById"
+                  ]
                 },
                 "to": {
                   "model": "BandDocument",
@@ -3641,8 +3865,12 @@
               "checklistItemsDone": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["doneById"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "doneById"
+                  ]
                 },
                 "to": {
                   "model": "ChecklistItem",
@@ -3652,8 +3880,12 @@
               "closedGigs": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["closedById"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "closedById"
+                  ]
                 },
                 "to": {
                   "model": "Gig",
@@ -3663,8 +3895,12 @@
               "rehearsalRsvps": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["userId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
                 },
                 "to": {
                   "model": "RehearsalRsvp",
@@ -3674,8 +3910,12 @@
               "rsvps": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["userId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
                 },
                 "to": {
                   "model": "GigRsvp",
@@ -3685,8 +3925,12 @@
               "rsvpsAnsweredForOthers": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["answeredById"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "answeredById"
+                  ]
                 },
                 "to": {
                   "model": "GigRsvp",
@@ -3696,8 +3940,12 @@
               "sessions": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["userId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
                 },
                 "to": {
                   "model": "Session",
@@ -3839,8 +4087,12 @@
               "attachments": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["venueId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "venueId"
+                  ]
                 },
                 "to": {
                   "model": "Attachment",
@@ -3850,8 +4102,12 @@
               "contacts": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["venueId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "venueId"
+                  ]
                 },
                 "to": {
                   "model": "Contact",
@@ -3861,8 +4117,12 @@
               "gigs": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["venueId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "venueId"
+                  ]
                 },
                 "to": {
                   "model": "Gig",
@@ -3987,12 +4247,16 @@
                   },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["gig_id"],
+                    "columns": [
+                      "gig_id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "attachments"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "gigs"
                   }
@@ -4003,12 +4267,16 @@
                   },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["venue_id"],
+                    "columns": [
+                      "venue_id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "attachments"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "venues"
                   }
@@ -4019,12 +4287,16 @@
                   },
                   "onDelete": "setNull",
                   "source": {
-                    "columns": ["uploaded_by_id"],
+                    "columns": [
+                      "uploaded_by_id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "attachments"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "users"
                   }
@@ -4032,26 +4304,34 @@
               ],
               "indexes": [
                 {
-                  "columns": ["gig_id"],
+                  "columns": [
+                    "gig_id"
+                  ],
                   "name": "attachments_gig_id_idx_f99649af",
                   "prefix": "attachments_gig_id_idx",
                   "unique": false
                 },
                 {
-                  "columns": ["uploaded_by_id"],
+                  "columns": [
+                    "uploaded_by_id"
+                  ],
                   "name": "attachments_uploaded_by_id_idx_3b353c4a",
                   "prefix": "attachments_uploaded_by_id_idx",
                   "unique": false
                 },
                 {
-                  "columns": ["venue_id"],
+                  "columns": [
+                    "venue_id"
+                  ],
                   "name": "attachments_venue_id_idx_7506cf3f",
                   "prefix": "attachments_venue_id_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": []
             },
@@ -4109,12 +4389,16 @@
                   },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["gig_id"],
+                    "columns": [
+                      "gig_id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "backline_items"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "gigs"
                   }
@@ -4122,14 +4406,18 @@
               ],
               "indexes": [
                 {
-                  "columns": ["gig_id"],
+                  "columns": [
+                    "gig_id"
+                  ],
                   "name": "backline_items_gig_id_idx_f99649af",
                   "prefix": "backline_items_gig_id_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": []
             },
@@ -4221,12 +4509,16 @@
                   },
                   "onDelete": "setNull",
                   "source": {
-                    "columns": ["updated_by_id"],
+                    "columns": [
+                      "updated_by_id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "band_documents"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "users"
                   }
@@ -4234,14 +4526,18 @@
               ],
               "indexes": [
                 {
-                  "columns": ["updated_by_id"],
+                  "columns": [
+                    "updated_by_id"
+                  ],
                   "name": "band_documents_updated_by_id_idx_436647f7",
                   "prefix": "band_documents_updated_by_id_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": []
             },
@@ -4295,7 +4591,9 @@
               "foreignKeys": [],
               "indexes": [],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": []
             },
@@ -4355,12 +4653,16 @@
                   },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["gig_id"],
+                    "columns": [
+                      "gig_id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "checklist_items"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "gigs"
                   }
@@ -4371,12 +4673,16 @@
                   },
                   "onDelete": "setNull",
                   "source": {
-                    "columns": ["done_by_id"],
+                    "columns": [
+                      "done_by_id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "checklist_items"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "users"
                   }
@@ -4384,20 +4690,26 @@
               ],
               "indexes": [
                 {
-                  "columns": ["done_by_id"],
+                  "columns": [
+                    "done_by_id"
+                  ],
                   "name": "checklist_items_done_by_id_idx_5d18767d",
                   "prefix": "checklist_items_done_by_id_idx",
                   "unique": false
                 },
                 {
-                  "columns": ["gig_id"],
+                  "columns": [
+                    "gig_id"
+                  ],
                   "name": "checklist_items_gig_id_idx_f99649af",
                   "prefix": "checklist_items_gig_id_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": []
             },
@@ -4438,7 +4750,9 @@
               "foreignKeys": [],
               "indexes": [],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": []
             },
@@ -4512,12 +4826,16 @@
                   },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["venue_id"],
+                    "columns": [
+                      "venue_id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "contacts"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "venues"
                   }
@@ -4525,14 +4843,18 @@
               ],
               "indexes": [
                 {
-                  "columns": ["venue_id"],
+                  "columns": [
+                    "venue_id"
+                  ],
                   "name": "contacts_venue_id_idx_7506cf3f",
                   "prefix": "contacts_venue_id_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": []
             },
@@ -4556,12 +4878,16 @@
                   },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["gig_id"],
+                    "columns": [
+                      "gig_id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "gig_cars"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "gigs"
                   }
@@ -4572,12 +4898,16 @@
                   },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["car_id"],
+                    "columns": [
+                      "car_id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "gig_cars"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "cars"
                   }
@@ -4585,20 +4915,27 @@
               ],
               "indexes": [
                 {
-                  "columns": ["car_id"],
+                  "columns": [
+                    "car_id"
+                  ],
                   "name": "gig_cars_car_id_idx_4e7b9f04",
                   "prefix": "gig_cars_car_id_idx",
                   "unique": false
                 },
                 {
-                  "columns": ["gig_id"],
+                  "columns": [
+                    "gig_id"
+                  ],
                   "name": "gig_cars_gig_id_idx_f99649af",
                   "prefix": "gig_cars_gig_id_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["gig_id", "car_id"]
+                "columns": [
+                  "gig_id",
+                  "car_id"
+                ]
               },
               "uniques": []
             },
@@ -4631,12 +4968,16 @@
                   },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["gig_id"],
+                    "columns": [
+                      "gig_id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "gig_contacts"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "gigs"
                   }
@@ -4647,12 +4988,16 @@
                   },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["contact_id"],
+                    "columns": [
+                      "contact_id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "gig_contacts"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "contacts"
                   }
@@ -4660,20 +5005,27 @@
               ],
               "indexes": [
                 {
-                  "columns": ["contact_id"],
+                  "columns": [
+                    "contact_id"
+                  ],
                   "name": "gig_contacts_contact_id_idx_f6f6ad79",
                   "prefix": "gig_contacts_contact_id_idx",
                   "unique": false
                 },
                 {
-                  "columns": ["gig_id"],
+                  "columns": [
+                    "gig_id"
+                  ],
                   "name": "gig_contacts_gig_id_idx_f99649af",
                   "prefix": "gig_contacts_gig_id_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["gig_id", "contact_id"]
+                "columns": [
+                  "gig_id",
+                  "contact_id"
+                ]
               },
               "uniques": []
             },
@@ -4722,12 +5074,16 @@
                   },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["gig_id"],
+                    "columns": [
+                      "gig_id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "gig_rsvps"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "gigs"
                   }
@@ -4738,12 +5094,16 @@
                   },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["user_id"],
+                    "columns": [
+                      "user_id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "gig_rsvps"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "users"
                   }
@@ -4754,12 +5114,16 @@
                   },
                   "onDelete": "setNull",
                   "source": {
-                    "columns": ["answered_by_id"],
+                    "columns": [
+                      "answered_by_id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "gig_rsvps"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "users"
                   }
@@ -4767,26 +5131,35 @@
               ],
               "indexes": [
                 {
-                  "columns": ["answered_by_id"],
+                  "columns": [
+                    "answered_by_id"
+                  ],
                   "name": "gig_rsvps_answered_by_id_idx_f515ce81",
                   "prefix": "gig_rsvps_answered_by_id_idx",
                   "unique": false
                 },
                 {
-                  "columns": ["gig_id"],
+                  "columns": [
+                    "gig_id"
+                  ],
                   "name": "gig_rsvps_gig_id_idx_f99649af",
                   "prefix": "gig_rsvps_gig_id_idx",
                   "unique": false
                 },
                 {
-                  "columns": ["user_id"],
+                  "columns": [
+                    "user_id"
+                  ],
                   "name": "gig_rsvps_user_id_idx_6c952402",
                   "prefix": "gig_rsvps_user_id_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["gig_id", "user_id"]
+                "columns": [
+                  "gig_id",
+                  "user_id"
+                ]
               },
               "uniques": []
             },
@@ -5188,12 +5561,16 @@
                   },
                   "onDelete": "setNull",
                   "source": {
-                    "columns": ["venue_id"],
+                    "columns": [
+                      "venue_id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "gigs"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "venues"
                   }
@@ -5204,12 +5581,16 @@
                   },
                   "onDelete": "setNull",
                   "source": {
-                    "columns": ["tour_id"],
+                    "columns": [
+                      "tour_id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "gigs"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "tours"
                   }
@@ -5220,12 +5601,16 @@
                   },
                   "onDelete": "setNull",
                   "source": {
-                    "columns": ["sound_engineer_id"],
+                    "columns": [
+                      "sound_engineer_id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "gigs"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "sound_engineers"
                   }
@@ -5236,12 +5621,16 @@
                   },
                   "onDelete": "setNull",
                   "source": {
-                    "columns": ["closed_by_id"],
+                    "columns": [
+                      "closed_by_id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "gigs"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "users"
                   }
@@ -5249,38 +5638,50 @@
               ],
               "indexes": [
                 {
-                  "columns": ["closed_by_id"],
+                  "columns": [
+                    "closed_by_id"
+                  ],
                   "name": "gigs_closed_by_id_idx_faa103f9",
                   "prefix": "gigs_closed_by_id_idx",
                   "unique": false
                 },
                 {
-                  "columns": ["date"],
+                  "columns": [
+                    "date"
+                  ],
                   "name": "gigs_date_idx_b4ca319c",
                   "prefix": "gigs_date_idx",
                   "unique": false
                 },
                 {
-                  "columns": ["sound_engineer_id"],
+                  "columns": [
+                    "sound_engineer_id"
+                  ],
                   "name": "gigs_sound_engineer_id_idx_19ca55aa",
                   "prefix": "gigs_sound_engineer_id_idx",
                   "unique": false
                 },
                 {
-                  "columns": ["tour_id"],
+                  "columns": [
+                    "tour_id"
+                  ],
                   "name": "gigs_tour_id_idx_be575d54",
                   "prefix": "gigs_tour_id_idx",
                   "unique": false
                 },
                 {
-                  "columns": ["venue_id"],
+                  "columns": [
+                    "venue_id"
+                  ],
                   "name": "gigs_venue_id_idx_7506cf3f",
                   "prefix": "gigs_venue_id_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": []
             },
@@ -5323,12 +5724,16 @@
                   },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["gig_id"],
+                    "columns": [
+                      "gig_id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "presale_links"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "gigs"
                   }
@@ -5336,14 +5741,18 @@
               ],
               "indexes": [
                 {
-                  "columns": ["gig_id"],
+                  "columns": [
+                    "gig_id"
+                  ],
                   "name": "presale_links_gig_id_idx_f99649af",
                   "prefix": "presale_links_gig_id_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": []
             },
@@ -5387,12 +5796,16 @@
                   },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["rehearsal_id"],
+                    "columns": [
+                      "rehearsal_id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "rehearsal_rsvps"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "rehearsals"
                   }
@@ -5403,12 +5816,16 @@
                   },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["user_id"],
+                    "columns": [
+                      "user_id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "rehearsal_rsvps"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "users"
                   }
@@ -5416,20 +5833,27 @@
               ],
               "indexes": [
                 {
-                  "columns": ["rehearsal_id"],
+                  "columns": [
+                    "rehearsal_id"
+                  ],
                   "name": "rehearsal_rsvps_rehearsal_id_idx_b4c1b824",
                   "prefix": "rehearsal_rsvps_rehearsal_id_idx",
                   "unique": false
                 },
                 {
-                  "columns": ["user_id"],
+                  "columns": [
+                    "user_id"
+                  ],
                   "name": "rehearsal_rsvps_user_id_idx_6c952402",
                   "prefix": "rehearsal_rsvps_user_id_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["rehearsal_id", "user_id"]
+                "columns": [
+                  "rehearsal_id",
+                  "user_id"
+                ]
               },
               "uniques": []
             },
@@ -5507,7 +5931,9 @@
               "foreignKeys": [],
               "indexes": [],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": []
             },
@@ -5592,12 +6018,16 @@
                   },
                   "onDelete": "setNull",
                   "source": {
-                    "columns": ["series_id"],
+                    "columns": [
+                      "series_id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "rehearsals"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "rehearsal_series"
                   }
@@ -5605,20 +6035,26 @@
               ],
               "indexes": [
                 {
-                  "columns": ["date"],
+                  "columns": [
+                    "date"
+                  ],
                   "name": "rehearsals_date_idx_b4ca319c",
                   "prefix": "rehearsals_date_idx",
                   "unique": false
                 },
                 {
-                  "columns": ["series_id"],
+                  "columns": [
+                    "series_id"
+                  ],
                   "name": "rehearsals_series_id_idx_57e32972",
                   "prefix": "rehearsals_series_id_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": []
             },
@@ -5647,12 +6083,16 @@
                   },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["user_id"],
+                    "columns": [
+                      "user_id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "sessions"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "users"
                   }
@@ -5660,14 +6100,18 @@
               ],
               "indexes": [
                 {
-                  "columns": ["user_id"],
+                  "columns": [
+                    "user_id"
+                  ],
                   "name": "sessions_user_id_idx_6c952402",
                   "prefix": "sessions_user_id_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": []
             },
@@ -5710,12 +6154,16 @@
                   },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["gig_id"],
+                    "columns": [
+                      "gig_id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "setlist_entries"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "gigs"
                   }
@@ -5726,12 +6174,16 @@
                   },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["song_id"],
+                    "columns": [
+                      "song_id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "setlist_entries"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "songs"
                   }
@@ -5739,20 +6191,26 @@
               ],
               "indexes": [
                 {
-                  "columns": ["gig_id"],
+                  "columns": [
+                    "gig_id"
+                  ],
                   "name": "setlist_entries_gig_id_idx_f99649af",
                   "prefix": "setlist_entries_gig_id_idx",
                   "unique": false
                 },
                 {
-                  "columns": ["song_id"],
+                  "columns": [
+                    "song_id"
+                  ],
                   "name": "setlist_entries_song_id_idx_2e2805d0",
                   "prefix": "setlist_entries_song_id_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": []
             },
@@ -5896,6 +6354,20 @@
                   "dataType": "sqlite/real",
                   "nullable": true
                 },
+                "icon_file": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "icon_version": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0"
+                  },
+                  "nullable": false
+                },
                 "id": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -5928,7 +6400,9 @@
               "foreignKeys": [],
               "indexes": [],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": []
             },
@@ -5971,7 +6445,9 @@
               "foreignKeys": [],
               "indexes": [],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": []
             },
@@ -6027,7 +6503,9 @@
               "foreignKeys": [],
               "indexes": [],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": []
             },
@@ -6097,12 +6575,16 @@
                   },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["gig_id"],
+                    "columns": [
+                      "gig_id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "support_acts"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "gigs"
                   }
@@ -6110,14 +6592,18 @@
               ],
               "indexes": [
                 {
-                  "columns": ["gig_id"],
+                  "columns": [
+                    "gig_id"
+                  ],
                   "name": "support_acts_gig_id_idx_f99649af",
                   "prefix": "support_acts_gig_id_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": []
             },
@@ -6193,12 +6679,16 @@
                   },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["gig_id"],
+                    "columns": [
+                      "gig_id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "timetable_entries"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "gigs"
                   }
@@ -6206,14 +6696,18 @@
               ],
               "indexes": [
                 {
-                  "columns": ["gig_id"],
+                  "columns": [
+                    "gig_id"
+                  ],
                   "name": "timetable_entries_gig_id_idx_f99649af",
                   "prefix": "timetable_entries_gig_id_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": []
             },
@@ -6237,12 +6731,16 @@
                   },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["tour_id"],
+                    "columns": [
+                      "tour_id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "tour_cars"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "tours"
                   }
@@ -6253,12 +6751,16 @@
                   },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["car_id"],
+                    "columns": [
+                      "car_id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "tour_cars"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "__unbound__",
                     "tableName": "cars"
                   }
@@ -6266,20 +6768,27 @@
               ],
               "indexes": [
                 {
-                  "columns": ["car_id"],
+                  "columns": [
+                    "car_id"
+                  ],
                   "name": "tour_cars_car_id_idx_4e7b9f04",
                   "prefix": "tour_cars_car_id_idx",
                   "unique": false
                 },
                 {
-                  "columns": ["tour_id"],
+                  "columns": [
+                    "tour_id"
+                  ],
                   "name": "tour_cars_tour_id_idx_be575d54",
                   "prefix": "tour_cars_tour_id_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["tour_id", "car_id"]
+                "columns": [
+                  "tour_id",
+                  "car_id"
+                ]
               },
               "uniques": []
             },
@@ -6318,7 +6827,9 @@
               "foreignKeys": [],
               "indexes": [],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": []
             },
@@ -6420,14 +6931,20 @@
               "foreignKeys": [],
               "indexes": [],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": [
                 {
-                  "columns": ["subject"]
+                  "columns": [
+                    "subject"
+                  ]
                 },
                 {
-                  "columns": ["calendar_token"]
+                  "columns": [
+                    "calendar_token"
+                  ]
                 }
               ]
             },
@@ -6525,7 +7042,9 @@
               "foreignKeys": [],
               "indexes": [],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": []
             }
@@ -6533,15 +7052,32 @@
           "valueSet": {
             "AccommodationType": {
               "kind": "valueSet",
-              "values": ["none", "hotel", "guesthouse", "private", "promoter"]
+              "values": [
+                "none",
+                "hotel",
+                "guesthouse",
+                "private",
+                "promoter"
+              ]
             },
             "AttachmentKind": {
               "kind": "valueSet",
-              "values": ["contract", "rider", "stagePlot", "invoice", "other"]
+              "values": [
+                "contract",
+                "rider",
+                "stagePlot",
+                "invoice",
+                "other"
+              ]
             },
             "BacklineProvider": {
               "kind": "valueSet",
-              "values": ["unclear", "venue", "band", "support"]
+              "values": [
+                "unclear",
+                "venue",
+                "band",
+                "support"
+              ]
             },
             "ChecklistCheck": {
               "kind": "valueSet",
@@ -6561,35 +7097,70 @@
             },
             "DealType": {
               "kind": "valueSet",
-              "values": ["fixedFee", "doorDeal", "versus", "venueRental", "donation", "unpaid"]
+              "values": [
+                "fixedFee",
+                "doorDeal",
+                "versus",
+                "venueRental",
+                "donation",
+                "unpaid"
+              ]
             },
             "FuelType": {
               "kind": "valueSet",
-              "values": ["petrol", "diesel"]
+              "values": [
+                "petrol",
+                "diesel"
+              ]
             },
             "GigStatus": {
               "kind": "valueSet",
-              "values": ["pending", "confirmed", "declined", "cancelled"]
+              "values": [
+                "pending",
+                "confirmed",
+                "declined",
+                "cancelled"
+              ]
             },
             "GigType": {
               "kind": "valueSet",
-              "values": ["club", "festival", "private", "support", "headliner"]
+              "values": [
+                "club",
+                "festival",
+                "private",
+                "support",
+                "headliner"
+              ]
             },
             "InvoiceStatus": {
               "kind": "valueSet",
-              "values": ["open", "invoiced", "paid"]
+              "values": [
+                "open",
+                "invoiced",
+                "paid"
+              ]
             },
             "Locale": {
               "kind": "valueSet",
-              "values": ["de", "en"]
+              "values": [
+                "de",
+                "en"
+              ]
             },
             "Role": {
               "kind": "valueSet",
-              "values": ["admin", "editor", "viewer"]
+              "values": [
+                "admin",
+                "editor",
+                "viewer"
+              ]
             },
             "RsvpAnswer": {
               "kind": "valueSet",
-              "values": ["yes", "no"]
+              "values": [
+                "yes",
+                "no"
+              ]
             },
             "TimetableKind": {
               "kind": "valueSet",
@@ -6609,14 +7180,22 @@
             },
             "Weekday": {
               "kind": "valueSet",
-              "values": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+              "values": [
+                "mon",
+                "tue",
+                "wed",
+                "thu",
+                "fri",
+                "sat",
+                "sun"
+              ]
             }
           }
         },
         "id": "__unbound__"
       }
     },
-    "storageHash": "d1e2766fb5e0df5a0d7724f1b73339759ea534dd344bf5e8efba174b1986f5f1"
+    "storageHash": "916659cb05ebc1f92c811ce8f56162450fb7e2462e7c74068a17ab7fce821ba7"
   },
   "capabilities": {
     "sql": {

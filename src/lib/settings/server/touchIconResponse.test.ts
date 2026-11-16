@@ -16,7 +16,7 @@ function pixelAt(image: Uint8Array, column: number, row: number): number[] {
 
 describe("touchIconResponse", () => {
   test("sends a 180 pixel PNG", async () => {
-    const response = touchIconResponse("#933D83", null);
+    const response = touchIconResponse("#933D83", undefined, null);
     const png = new Uint8Array(await response.arrayBuffer());
 
     expect(response.status).toBe(200);
@@ -26,27 +26,60 @@ describe("touchIconResponse", () => {
   });
 
   test("fills the corners with the accent of the brand color", async () => {
-    const image = await pixels(touchIconResponse("#2E8B57", null));
+    const image = await pixels(touchIconResponse("#2E8B57", undefined, null));
 
     expect(pixelAt(image, 0, 0)).toStrictEqual([14, 118, 68, 255]);
     expect(pixelAt(image, 179, 179)).toStrictEqual([14, 118, 68, 255]);
   });
 
   test("draws the mark in white", async () => {
-    const image = await pixels(touchIconResponse("#933D83", null));
+    const image = await pixels(touchIconResponse("#933D83", undefined, null));
 
     expect(pixelAt(image, 112, 60)).toStrictEqual([255, 255, 255, 255]);
   });
 
   test("answers 304 when the device already has this color", () => {
-    const response = touchIconResponse("#2E8B57", '"touch-2e8b57"');
+    const response = touchIconResponse("#2E8B57", undefined, '"touch-2e8b57"');
 
     expect(response.status).toBe(304);
   });
 
   test("sends the icon again after the color changed", () => {
-    const response = touchIconResponse("#2F5BB0", '"touch-2e8b57"');
+    const response = touchIconResponse("#2F5BB0", undefined, '"touch-2e8b57"');
 
     expect(response.status).toBe(200);
+  });
+});
+
+function iconPng(body: string): Uint8Array {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200">${body}</svg>`;
+  return new Uint8Array(new Resvg(svg).render().asPng());
+}
+
+describe("touchIconResponse with an uploaded icon", () => {
+  test("draws the icon over the whole tile", async () => {
+    const icon = { version: 2, png: iconPng('<rect width="200" height="200" fill="#ff0000"/>') };
+
+    const image = await pixels(touchIconResponse("#933D83", icon, null));
+
+    expect(pixelAt(image, 0, 0)).toStrictEqual([255, 0, 0, 255]);
+    expect(pixelAt(image, 112, 60)).toStrictEqual([255, 0, 0, 255]);
+  });
+
+  test("fills transparent parts with the accent", async () => {
+    const icon = { version: 2, png: iconPng('<rect x="50" y="50" width="100" height="100"/>') };
+
+    const image = await pixels(touchIconResponse("#2E8B57", icon, null));
+
+    expect(pixelAt(image, 0, 0)).toStrictEqual([14, 118, 68, 255]);
+    expect(pixelAt(image, 90, 90)).toStrictEqual([0, 0, 0, 255]);
+  });
+
+  test("tags the response with the icon version and the color", () => {
+    const icon = { version: 5, png: iconPng("") };
+
+    const response = touchIconResponse("#2E8B57", icon, null);
+
+    expect(response.headers.get("ETag")).toBe('"touch-icon-5-2e8b57"');
   });
 });
