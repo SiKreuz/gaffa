@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 
 import {
   accentColor,
+  accentHex,
   brandProperties,
   brandStyle,
   brandTone,
@@ -59,6 +60,17 @@ describe("accentColor", () => {
     const color = accentColor("#2E8B57");
 
     expect(color).toBe("oklch(0.5 0.119 155)");
+  });
+});
+
+describe("accentHex", () => {
+  test.for([
+    ["#933D83", "#933d83"],
+    ["#2E8B57", "#0e7644"],
+  ] as const)("turns the accent of %s into the sRGB color %s", ([hex, expected]) => {
+    const color = accentHex(hex);
+
+    expect(color).toBe(expected);
   });
 });
 

@@ -12,7 +12,14 @@ export function can(role: Role | undefined, action: Action): boolean {
   return role !== undefined && allowed[role].includes(action);
 }
 
-const publicPaths = new Set(["/login", "/auth/callback", "/healthz", "/locale", "/favicon.svg"]);
+const publicPaths = new Set([
+  "/login",
+  "/auth/callback",
+  "/healthz",
+  "/locale",
+  "/favicon.svg",
+  "/apple-touch-icon.png",
+]);
 
 export function isPublicPath(path: string): boolean {
   return publicPaths.has(path) || /^\/calendar\/[^/]+$/u.test(path);

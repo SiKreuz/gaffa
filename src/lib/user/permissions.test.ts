@@ -9,6 +9,7 @@ describe("isPublicPath", () => {
     ["/healthz", true],
     ["/locale", true],
     ["/favicon.svg", true],
+    ["/apple-touch-icon.png", true],
     ["/calendar/abc.ics", true],
     ["/calendar", false],
     ["/calendar/", false],
