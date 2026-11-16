@@ -15,9 +15,9 @@ Each file here records one significant decision: its context, the options consid
 | [0009](0009-soft-delete-middleware.md)          | Soft delete through a Prisma middleware                           | accepted           |
 | [0010](0010-storybook-mcp-review.md)            | Review UI changes through Storybook's MCP review page             | accepted           |
 | [0011](0011-rehearsal-series-rolling-rows.md)   | Rehearsal series: stored rule with rolling rows                   | accepted           |
-| [0012](0012-files-on-disk.md)                   | Uploaded files on disk under `DATA_DIR`, one upload per request   | proposed           |
-| [0013](0013-white-label-branding.md)            | White-label branding through runtime theme variables              | proposed           |
+| [0012](0012-files-on-disk.md)                   | Uploaded files on disk under `DATA_DIR`, one upload per request   | accepted           |
+| [0013](0013-white-label-branding.md)            | White-label branding through runtime theme variables              | accepted           |
 | [0014](0014-profile-pictures-from-pocket-id.md) | Profile pictures come from Pocket ID and are copied on login      | accepted           |
-| [0015](0015-product-name-gaffa.md)              | Product name Gaffa                                                | proposed           |
+| [0015](0015-product-name-gaffa.md)              | Product name Gaffa                                                | accepted           |
 | [0016](0016-touch-icon-rendered-with-resvg.md)  | Home-screen icon rendered to PNG with resvg                       | accepted           |
 | [0017](0017-uploaded-app-icon.md)               | Uploaded app icon replaces the favicon and home-screen icon       | accepted           |
