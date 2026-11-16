@@ -92,6 +92,7 @@ describe("route permissions", () => {
       "/rehearsals?/endSeries": "edit",
       "/rehearsals?/rsvp": "signedIn",
       "/rehearsals?/rsvpAll": "signedIn",
+      "/rehearsals?/autoYes": "signedIn",
       "/tasks?/toggleChecklistItem": "edit",
       "/settings?/settings": "edit",
       "/settings?/discord": "edit",

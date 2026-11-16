@@ -40,6 +40,8 @@ const adminSettings = new Set([
   "removeIcon",
 ]);
 
+const memberRehearsalActions = new Set(["?/rsvp", "?/rsvpAll", "?/autoYes"]);
+
 const isGigPage = (path: string) => /^\/gigs\/[^/]+$/u.test(path) && path !== "/gigs/new";
 
 export function requiredAction(method: string, path: string, search: string): Action | null {
@@ -64,7 +66,7 @@ export function requiredAction(method: string, path: string, search: string): Ac
   if (isGigPage(path) && actionName(search) === "memberRsvp") {
     return "answerForOthers";
   }
-  if (path === "/rehearsals" && (search === "?/rsvp" || search === "?/rsvpAll")) {
+  if (path === "/rehearsals" && memberRehearsalActions.has(search)) {
     return null;
   }
   return isGigPage(path) && search === "?/rsvp" ? null : "edit";

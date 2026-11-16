@@ -3,6 +3,7 @@ import { fail } from "@sveltejs/kit";
 import { todayIso } from "#lib/format.js";
 import { failure, parseForm } from "#lib/forms.js";
 import {
+  autoYesInputSchema,
   rehearsalInputSchema,
   rehearsalSeriesInputSchema,
 } from "#lib/rehearsal/rehearsal.schema.js";
@@ -14,6 +15,7 @@ import {
   reinstateRehearsal,
   updateRehearsal,
 } from "#lib/rehearsal/server/rehearsal.service.js";
+import { listSeriesFor, setAutoYes } from "#lib/rehearsal/server/rehearsalAutoYes.service.js";
 import { answerAllOpen, answerRehearsal } from "#lib/rehearsal/server/rehearsalRsvp.service.js";
 import {
   createRehearsalSeries,
@@ -28,12 +30,17 @@ import { listMembers } from "#lib/user/server/user.service.js";
 
 import type { Actions, PageServerLoad } from "./$types";
 
-export const load: PageServerLoad = async () => {
+export const load: PageServerLoad = async ({ locals }) => {
+  const user = signedInUser(locals);
   const db = getDb();
   const today = todayIso();
   await topUpSeries(db, today);
-  const [rehearsals, members] = await Promise.all([listRehearsals(db), listMembers(db)]);
-  return { rehearsals, members, today };
+  const [rehearsals, members, series] = await Promise.all([
+    listRehearsals(db),
+    listMembers(db),
+    listSeriesFor(db, user.id, today),
+  ]);
+  return { rehearsals, members, series, today };
 };
 
 export const actions: Actions = {
@@ -113,6 +120,20 @@ export const actions: Actions = {
     }
     await answerAllOpen(getDb(), { userId: user.id, today: todayIso(), ...result.data });
     return { section: "rsvpAll", success: true as const };
+  },
+  autoYes: async (event) => {
+    const user = signedInUser(event.locals);
+    const formData = await event.request.formData();
+    const seriesId = postedId(formData);
+    const result = parseForm(autoYesInputSchema, formData);
+    if (!result.success) {
+      return fail(400, invalid(result, "autoYes"));
+    }
+    const autoYes = { seriesId, userId: user.id, on: result.data.on, today: todayIso() };
+    if (!(await setAutoYes(getDb(), autoYes))) {
+      notFound("rehearsal");
+    }
+    return { section: "autoYes", success: true as const };
   },
   delete: async ({ request }) => {
     await deleteRehearsal(getDb(), postedId(await request.formData()));

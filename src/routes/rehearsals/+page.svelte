@@ -12,6 +12,7 @@
   import AnswerAllBar from "#lib/rehearsal/components/AnswerAllBar.svelte";
   import RehearsalForm from "#lib/rehearsal/components/RehearsalForm.svelte";
   import RehearsalRow from "#lib/rehearsal/components/RehearsalRow.svelte";
+  import SeriesAutoYesCard from "#lib/rehearsal/components/SeriesAutoYesCard.svelte";
   import { openCount, splitByDate } from "#lib/rehearsal/rehearsal.js";
   import type { Rehearsal } from "#lib/rehearsal/rehearsal.types.js";
   import { allowed } from "#lib/user/access.svelte.js";
@@ -76,6 +77,10 @@
       onsaved={() => (adding = false)}
       oncancel={() => (adding = false)}
     />
+  {/if}
+
+  {#if data.series.length > 0}
+    <SeriesAutoYesCard series={data.series} errors={errorsFor("autoYes")} />
   {/if}
 
   {#if open > 0}

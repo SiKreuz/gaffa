@@ -4,7 +4,22 @@ import { describe, expect, test } from "vitest";
 import { parseForm } from "#lib/forms.js";
 import { formData } from "#lib/testing/formData.js";
 
-import { rehearsalInputSchema, rehearsalSeriesInputSchema } from "./rehearsal.schema";
+import {
+  autoYesInputSchema,
+  rehearsalInputSchema,
+  rehearsalSeriesInputSchema,
+} from "./rehearsal.schema";
+
+describe("autoYesInputSchema", () => {
+  test.for([
+    [{ on: "on" }, true],
+    [{}, false],
+  ] as const)("parses %o as %s", ([fields, on]) => {
+    const result = parseForm(autoYesInputSchema, formData(fields));
+
+    expect(result).toStrictEqual({ success: true, data: { on } });
+  });
+});
 
 const series = {
   weekday: "tue",

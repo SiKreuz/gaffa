@@ -1,6 +1,6 @@
 import type { RsvpInput } from "#lib/rsvp/rsvp.schema.js";
 import { transaction } from "#lib/server/db.js";
-import type { Db } from "#lib/server/db.js";
+import type { Db, Tx } from "#lib/server/db.js";
 import { hasMember } from "#lib/user/server/user.service.js";
 
 import { isAnswerable } from "./rehearsal.service";
@@ -22,19 +22,29 @@ export function answerRehearsal(
   });
 }
 
-export function answerAllOpen(db: Db, { userId, answer, today }: AnswerAll): Promise<number> {
-  return transaction(db, async (tx) => {
-    const rehearsals = await tx.orm.Rehearsal.select("id", "date", "cancelledAt")
-      .include("rsvps", (rsvp) => rsvp.where({ userId }).select("userId"))
-      .all();
-    const open = rehearsals.filter(
-      (rehearsal) =>
-        rehearsal.date >= today && rehearsal.cancelledAt === null && rehearsal.rsvps.length === 0,
-    );
-    const answeredAt = new Date();
-    await tx.orm.RehearsalRsvp.createAndCount(
-      open.map((rehearsal) => ({ rehearsalId: rehearsal.id, userId, answer, answeredAt })),
-    );
-    return open.length;
-  });
+type OpenAnswer = AnswerAll & { seriesId?: string };
+
+export async function answerOpen(
+  tx: Tx,
+  { userId, answer, today, seriesId }: OpenAnswer,
+): Promise<number> {
+  const rehearsals = await tx.orm.Rehearsal.select("id", "date", "cancelledAt", "seriesId")
+    .include("rsvps", (rsvp) => rsvp.where({ userId }).select("userId"))
+    .all();
+  const open = rehearsals.filter(
+    (rehearsal) =>
+      (seriesId === undefined || rehearsal.seriesId === seriesId) &&
+      rehearsal.date >= today &&
+      rehearsal.cancelledAt === null &&
+      rehearsal.rsvps.length === 0,
+  );
+  const answeredAt = new Date();
+  await tx.orm.RehearsalRsvp.createAndCount(
+    open.map((rehearsal) => ({ rehearsalId: rehearsal.id, userId, answer, answeredAt })),
+  );
+  return open.length;
+}
+
+export function answerAllOpen(db: Db, input: AnswerAll): Promise<number> {
+  return transaction(db, (tx) => answerOpen(tx, input));
 }

@@ -5,6 +5,7 @@ import type { Db, Models, Scalars, Tx } from "#lib/server/db.js";
 
 import { endBefore, fillUntil, seriesDates } from "../rehearsal";
 import type { RehearsalSeriesInput } from "../rehearsal.schema";
+import { answerAutoYes, copyAutoYes } from "./rehearsalAutoYes.service";
 
 type SeriesRow = Scalars<Models.RehearsalSeries>;
 
@@ -33,6 +34,7 @@ async function fillSeries(tx: Tx, series: SeriesRow[], today: string): Promise<n
   );
   if (rows.length > 0) {
     await tx.orm.Rehearsal.createAndCount(rows);
+    await answerAutoYes(tx, rows);
   }
   return rows.length;
 }
@@ -110,6 +112,7 @@ async function moveWeekday(
 ): Promise<void> {
   await tx.orm.RehearsalSeries.where({ id: series.id }).update({ until: endBefore(date) });
   const moved = await tx.orm.RehearsalSeries.create({ ...input, id: newId(), from: date });
+  await copyAutoYes(tx, series.id, moved.id);
   await rowsFrom(tx, series.id, date)
     .where((rehearsal) => rehearsal.deletedAt.isNull())
     .where((rehearsal) => rehearsal.detached.eq(1))

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { weekdays } from "#lib/enums.js";
-import { isoDate, optionalIsoDate, text, time, validationMessage } from "#lib/forms.js";
+import { checkbox, isoDate, optionalIsoDate, text, time, validationMessage } from "#lib/forms.js";
 
 import { seriesDates } from "./rehearsal";
 
@@ -51,3 +51,7 @@ export const rehearsalSeriesInputSchema = z
   );
 
 export type RehearsalSeriesInput = z.output<typeof rehearsalSeriesInputSchema>;
+
+export const autoYesInputSchema = z.object({ on: checkbox });
+
+export type AutoYesInput = z.output<typeof autoYesInputSchema>;

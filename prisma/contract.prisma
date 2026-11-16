@@ -436,6 +436,7 @@ model User {
   rsvps       GigRsvp[] @relation("RsvpUser")
   rsvpsAnsweredForOthers GigRsvp[] @relation("RsvpAnsweredBy")
   rehearsalRsvps RehearsalRsvp[]
+  rehearsalSeriesAutoYes RehearsalSeriesAutoYes[]
   closedGigs  Gig[]     @relation("GigClosedBy")
   attachments Attachment[]
   bandDocuments BandDocument[]
@@ -528,8 +529,21 @@ model RehearsalSeries {
   deletedAt  DateTime?   @map("deleted_at")
   createdAt  DateTime    @default(now()) @map("created_at")
   rehearsals Rehearsal[]
+  autoYes    RehearsalSeriesAutoYes[]
 
   @@map("rehearsal_series")
+}
+
+model RehearsalSeriesAutoYes {
+  seriesId  String          @map("series_id")
+  series    RehearsalSeries @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  userId    String          @map("user_id")
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime        @default(now()) @map("created_at")
+
+  @@id([seriesId, userId])
+  @@index([userId])
+  @@map("rehearsal_series_auto_yes")
 }
 
 model RehearsalRsvp {

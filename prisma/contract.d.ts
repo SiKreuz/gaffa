@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-sqlite/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'916659cb05ebc1f92c811ce8f56162450fb7e2462e7c74068a17ab7fce821ba7'>;
+  StorageHashBase<'52db0d6f8301f454611e9c96ebef8b22ad794980955707293dc6eb965b757e8e'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -768,8 +768,17 @@ export namespace Models {
     start: FieldOutputTypes['__unbound__']['RehearsalSeries']['start'];
     until: FieldOutputTypes['__unbound__']['RehearsalSeries']['until'];
     weekday: FieldOutputTypes['__unbound__']['RehearsalSeries']['weekday'];
+    autoYes: RehearsalSeriesAutoYes[];
     rehearsals: Rehearsal[];
-    readonly [RelationKeys]?: 'rehearsals';
+    readonly [RelationKeys]?: 'autoYes' | 'rehearsals';
+  };
+  export type RehearsalSeriesAutoYes = {
+    createdAt: FieldOutputTypes['__unbound__']['RehearsalSeriesAutoYes']['createdAt'];
+    seriesId: FieldOutputTypes['__unbound__']['RehearsalSeriesAutoYes']['seriesId'];
+    userId: FieldOutputTypes['__unbound__']['RehearsalSeriesAutoYes']['userId'];
+    series: RehearsalSeries;
+    user: User;
+    readonly [RelationKeys]?: 'series' | 'user';
   };
   export type Session = {
     expiresAt: FieldOutputTypes['__unbound__']['Session']['expiresAt'];
@@ -891,6 +900,7 @@ export namespace Models {
     checklistItemsDone: ChecklistItem[];
     closedGigs: Gig[];
     rehearsalRsvps: RehearsalRsvp[];
+    rehearsalSeriesAutoYes: RehearsalSeriesAutoYes[];
     rsvps: GigRsvp[];
     rsvpsAnsweredForOthers: GigRsvp[];
     sessions: Session[];
@@ -900,6 +910,7 @@ export namespace Models {
       | 'checklistItemsDone'
       | 'closedGigs'
       | 'rehearsalRsvps'
+      | 'rehearsalSeriesAutoYes'
       | 'rsvps'
       | 'rsvpsAnsweredForOthers'
       | 'sessions';
@@ -940,6 +951,7 @@ export declare const models: {
   Rehearsal: Models.Rehearsal;
   RehearsalRsvp: Models.RehearsalRsvp;
   RehearsalSeries: Models.RehearsalSeries;
+  RehearsalSeriesAutoYes: Models.RehearsalSeriesAutoYes;
   Session: Models.Session;
   SetlistEntry: Models.SetlistEntry;
   Settings: Models.Settings;
@@ -2473,6 +2485,71 @@ type ContractBase = Omit<
               indexes: readonly [];
               foreignKeys: readonly [];
             };
+            readonly rehearsal_series_auto_yes: {
+              columns: {
+                readonly created_at: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly series_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly user_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['series_id', 'user_id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'rehearsal_series_auto_yes_series_id_idx_57e32972';
+                  readonly prefix: 'rehearsal_series_auto_yes_series_id_idx';
+                  readonly columns: readonly ['series_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'rehearsal_series_auto_yes_user_id_idx_6c952402';
+                  readonly prefix: 'rehearsal_series_auto_yes_user_id_idx';
+                  readonly columns: readonly ['user_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'rehearsal_series_auto_yes';
+                    readonly columns: readonly ['series_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'rehearsal_series';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'rehearsal_series_auto_yes';
+                    readonly columns: readonly ['user_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly rehearsals: {
               columns: {
                 readonly cancelled_at: {
@@ -3645,6 +3722,10 @@ type ContractBase = Omit<
     readonly rehearsal_series: {
       readonly namespace: '__unbound__' & NamespaceId;
       readonly model: 'RehearsalSeries';
+    };
+    readonly rehearsal_series_auto_yes: {
+      readonly namespace: '__unbound__' & NamespaceId;
+      readonly model: 'RehearsalSeriesAutoYes';
     };
     readonly rehearsals: {
       readonly namespace: '__unbound__' & NamespaceId;
@@ -5018,6 +5099,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly autoYes: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'RehearsalSeriesAutoYes';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['seriesId'];
+                };
+              };
               readonly rehearsals: {
                 readonly to: {
                   readonly namespace: '__unbound__' & NamespaceId;
@@ -5044,6 +5136,57 @@ type ContractBase = Omit<
                 readonly start: { readonly column: 'start' };
                 readonly until: { readonly column: 'until' };
                 readonly weekday: { readonly column: 'weekday' };
+              };
+            };
+          };
+          readonly RehearsalSeriesAutoYes: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
+              readonly seriesId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly series: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'RehearsalSeries';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['seriesId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'User';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'rehearsal_series_auto_yes';
+              readonly namespaceId: '__unbound__';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly seriesId: { readonly column: 'series_id' };
+                readonly userId: { readonly column: 'user_id' };
               };
             };
           };
@@ -5704,6 +5847,17 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: '__unbound__' & NamespaceId;
                   readonly model: 'RehearsalRsvp';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
+              readonly rehearsalSeriesAutoYes: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'RehearsalSeriesAutoYes';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {

@@ -1,0 +1,158 @@
+[
+  {
+    "id": "table.rehearsal_series_auto_yes",
+    "label": "Create table rehearsal_series_auto_yes",
+    "summary": "Creates table rehearsal_series_auto_yes with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "rehearsal_series_auto_yes"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"rehearsal_series_auto_yes\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "rehearsal_series_auto_yes"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"rehearsal_series_auto_yes\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"rehearsal_series_auto_yes\"",
+        "sql": "CREATE TABLE \"rehearsal_series_auto_yes\" (\n  \"created_at\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"series_id\" TEXT NOT NULL,\n  \"user_id\" TEXT NOT NULL,\n  PRIMARY KEY (\"series_id\", \"user_id\"),\n  FOREIGN KEY (\"series_id\") REFERENCES \"rehearsal_series\" (\"id\") ON DELETE CASCADE,\n  FOREIGN KEY (\"user_id\") REFERENCES \"users\" (\"id\") ON DELETE CASCADE\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"rehearsal_series_auto_yes\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "rehearsal_series_auto_yes"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"rehearsal_series_auto_yes\""
+        }
+      },
+      {
+        "description": "verify table \"rehearsal_series_auto_yes\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('rehearsal_series_auto_yes')) = 3 AND (SELECT COUNT(*) FROM pragma_table_info('rehearsal_series_auto_yes') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('created_at', 'text', 1, 0), ('series_id', 'text', 1, 1), ('user_id', 'text', 1, 2))) = 3"
+      }
+    ]
+  },
+  {
+    "id": "index.rehearsal_series_auto_yes.rehearsal_series_auto_yes_series_id_idx_57e32972",
+    "label": "Create index rehearsal_series_auto_yes_series_id_idx_57e32972 on rehearsal_series_auto_yes",
+    "summary": "Creates index rehearsal_series_auto_yes_series_id_idx_57e32972 on rehearsal_series_auto_yes",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "rehearsal_series_auto_yes_series_id_idx_57e32972",
+        "table": "rehearsal_series_auto_yes"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"rehearsal_series_auto_yes_series_id_idx_57e32972\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "rehearsal_series_auto_yes_series_id_idx_57e32972"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"rehearsal_series_auto_yes_series_id_idx_57e32972\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"rehearsal_series_auto_yes_series_id_idx_57e32972\"",
+        "sql": "CREATE INDEX \"rehearsal_series_auto_yes_series_id_idx_57e32972\" ON \"rehearsal_series_auto_yes\" (\"series_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"rehearsal_series_auto_yes_series_id_idx_57e32972\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "rehearsal_series_auto_yes_series_id_idx_57e32972"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"rehearsal_series_auto_yes_series_id_idx_57e32972\""
+        }
+      },
+      {
+        "description": "verify index \"rehearsal_series_auto_yes_series_id_idx_57e32972\" on \"rehearsal_series_auto_yes\" covers (series_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('rehearsal_series_auto_yes') WHERE name = 'rehearsal_series_auto_yes_series_id_idx_57e32972' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('rehearsal_series_auto_yes_series_id_idx_57e32972')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('rehearsal_series_auto_yes_series_id_idx_57e32972') WHERE (seqno, name) IN (VALUES (0, 'series_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.rehearsal_series_auto_yes.rehearsal_series_auto_yes_user_id_idx_6c952402",
+    "label": "Create index rehearsal_series_auto_yes_user_id_idx_6c952402 on rehearsal_series_auto_yes",
+    "summary": "Creates index rehearsal_series_auto_yes_user_id_idx_6c952402 on rehearsal_series_auto_yes",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "rehearsal_series_auto_yes_user_id_idx_6c952402",
+        "table": "rehearsal_series_auto_yes"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"rehearsal_series_auto_yes_user_id_idx_6c952402\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "rehearsal_series_auto_yes_user_id_idx_6c952402"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"rehearsal_series_auto_yes_user_id_idx_6c952402\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"rehearsal_series_auto_yes_user_id_idx_6c952402\"",
+        "sql": "CREATE INDEX \"rehearsal_series_auto_yes_user_id_idx_6c952402\" ON \"rehearsal_series_auto_yes\" (\"user_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"rehearsal_series_auto_yes_user_id_idx_6c952402\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "rehearsal_series_auto_yes_user_id_idx_6c952402"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"rehearsal_series_auto_yes_user_id_idx_6c952402\""
+        }
+      },
+      {
+        "description": "verify index \"rehearsal_series_auto_yes_user_id_idx_6c952402\" on \"rehearsal_series_auto_yes\" covers (user_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('rehearsal_series_auto_yes') WHERE name = 'rehearsal_series_auto_yes_user_id_idx_6c952402' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('rehearsal_series_auto_yes_user_id_idx_6c952402')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('rehearsal_series_auto_yes_user_id_idx_6c952402') WHERE (seqno, name) IN (VALUES (0, 'user_id'))) = 1"
+      }
+    ]
+  }
+]

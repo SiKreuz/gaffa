@@ -61,6 +61,7 @@ describe("requiredAction", () => {
     ["/gigs/123", "?/rsvp", null],
     ["/rehearsals", "?/rsvp", null],
     ["/rehearsals", "?/rsvpAll", null],
+    ["/rehearsals", "?/autoYes", null],
     ["/rehearsals", "?/create", "edit"],
     ["/rehearsals/x", "?/rsvp", "edit"],
     ["/gigs/123", "?/deal", "edit"],

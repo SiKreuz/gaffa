@@ -60,6 +60,10 @@
       "model": "RehearsalSeries",
       "namespace": "__unbound__"
     },
+    "rehearsal_series_auto_yes": {
+      "model": "RehearsalSeriesAutoYes",
+      "namespace": "__unbound__"
+    },
     "rehearsals": {
       "model": "Rehearsal",
       "namespace": "__unbound__"
@@ -2748,6 +2752,21 @@
               }
             },
             "relations": {
+              "autoYes": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "seriesId"
+                  ]
+                },
+                "to": {
+                  "model": "RehearsalSeriesAutoYes",
+                  "namespace": "__unbound__"
+                }
+              },
               "rehearsals": {
                 "cardinality": "1:N",
                 "on": {
@@ -2799,6 +2818,80 @@
               },
               "namespaceId": "__unbound__",
               "table": "rehearsal_series"
+            }
+          },
+          "RehearsalSeriesAutoYes": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "seriesId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "series": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "seriesId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "RehearsalSeries",
+                  "namespace": "__unbound__"
+                }
+              },
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "__unbound__"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "seriesId": {
+                  "column": "series_id"
+                },
+                "userId": {
+                  "column": "user_id"
+                }
+              },
+              "namespaceId": "__unbound__",
+              "table": "rehearsal_series_auto_yes"
             }
           },
           "Session": {
@@ -3904,6 +3997,21 @@
                 },
                 "to": {
                   "model": "RehearsalRsvp",
+                  "namespace": "__unbound__"
+                }
+              },
+              "rehearsalSeriesAutoYes": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "RehearsalSeriesAutoYes",
                   "namespace": "__unbound__"
                 }
               },
@@ -5937,6 +6045,96 @@
               },
               "uniques": []
             },
+            "rehearsal_series_auto_yes": {
+              "columns": {
+                "created_at": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "series_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "user_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "rehearsal_series_auto_yes_series_id_idx_57e32972"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "series_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "rehearsal_series_auto_yes"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "rehearsal_series"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "rehearsal_series_auto_yes_user_id_idx_6c952402"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "user_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "rehearsal_series_auto_yes"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "users"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "series_id"
+                  ],
+                  "name": "rehearsal_series_auto_yes_series_id_idx_57e32972",
+                  "prefix": "rehearsal_series_auto_yes_series_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "user_id"
+                  ],
+                  "name": "rehearsal_series_auto_yes_user_id_idx_6c952402",
+                  "prefix": "rehearsal_series_auto_yes_user_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "series_id",
+                  "user_id"
+                ]
+              },
+              "uniques": []
+            },
             "rehearsals": {
               "columns": {
                 "cancelled_at": {
@@ -7195,7 +7393,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "916659cb05ebc1f92c811ce8f56162450fb7e2462e7c74068a17ab7fce821ba7"
+    "storageHash": "52db0d6f8301f454611e9c96ebef8b22ad794980955707293dc6eb965b757e8e"
   },
   "capabilities": {
     "sql": {

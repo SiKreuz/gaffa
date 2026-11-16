@@ -1,8 +1,8 @@
 import { faker } from "@faker-js/faker";
 
 import type { RehearsalSeriesInput } from "#lib/rehearsal/rehearsal.schema.js";
-import { rehearsalSchema } from "#lib/rehearsal/rehearsal.types.js";
-import type { Rehearsal } from "#lib/rehearsal/rehearsal.types.js";
+import { rehearsalSchema, rehearsalSeriesSummarySchema } from "#lib/rehearsal/rehearsal.types.js";
+import type { Rehearsal, RehearsalSeriesSummary } from "#lib/rehearsal/rehearsal.types.js";
 
 export const buildRehearsal = (overrides: Partial<Rehearsal> = {}): Rehearsal =>
   rehearsalSchema.parse({
@@ -31,3 +31,16 @@ export const buildRehearsalSeriesInput = (
   notes: faker.lorem.sentence(),
   ...overrides,
 });
+
+export const buildRehearsalSeriesSummary = (
+  overrides: Partial<RehearsalSeriesSummary> = {},
+): RehearsalSeriesSummary =>
+  rehearsalSeriesSummarySchema.parse({
+    id: faker.string.uuid(),
+    weekday: "tue",
+    start: "19:00",
+    end: "22:00",
+    place: faker.location.street(),
+    autoYes: false,
+    ...overrides,
+  });

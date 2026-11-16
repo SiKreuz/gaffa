@@ -24,3 +24,14 @@ export const rehearsalSchema = z.object({
 });
 
 export type Rehearsal = z.output<typeof rehearsalSchema>;
+
+export const rehearsalSeriesSummarySchema = z.object({
+  id: z.string(),
+  weekday: z.enum(weekdays),
+  start: z.string(),
+  end: z.string(),
+  place: z.string(),
+  autoYes: z.boolean(),
+});
+
+export type RehearsalSeriesSummary = z.output<typeof rehearsalSeriesSummarySchema>;

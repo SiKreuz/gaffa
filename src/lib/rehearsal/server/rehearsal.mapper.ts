@@ -1,7 +1,7 @@
 import type { Models, Scalars } from "#lib/server/db.js";
 
-import { rehearsalSchema } from "../rehearsal.types";
-import type { Rehearsal } from "../rehearsal.types";
+import { rehearsalSchema, rehearsalSeriesSummarySchema } from "../rehearsal.types";
+import type { Rehearsal, RehearsalSeriesSummary } from "../rehearsal.types";
 
 type RehearsalRow = Scalars<Models.Rehearsal> & {
   series: Pick<Scalars<Models.RehearsalSeries>, "id" | "weekday" | "until"> | null;
@@ -27,5 +27,21 @@ export function toRehearsal(row: RehearsalRow): Rehearsal {
     rsvps: row.rsvps
       .filter((rsvp) => rsvp.user !== null)
       .map((rsvp) => ({ userId: rsvp.userId, answer: rsvp.answer })),
+  });
+}
+
+type SeriesSummaryRow = Pick<
+  Scalars<Models.RehearsalSeries>,
+  "id" | "weekday" | "start" | "end" | "place"
+> & { autoYes: unknown[] };
+
+export function toRehearsalSeriesSummary(row: SeriesSummaryRow): RehearsalSeriesSummary {
+  return rehearsalSeriesSummarySchema.parse({
+    id: row.id,
+    weekday: row.weekday,
+    start: row.start,
+    end: row.end,
+    place: row.place,
+    autoYes: row.autoYes.length > 0,
   });
 }
