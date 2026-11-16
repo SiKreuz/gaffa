@@ -17,10 +17,7 @@
       {
         "description": "ensure column \"active\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?) WHERE \"name\" = ?",
-        "params": [
-          "users",
-          "active"
-        ]
+        "params": ["users", "active"]
       }
     ],
     "execute": [
@@ -33,10 +30,7 @@
       {
         "description": "verify column \"active\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?) WHERE \"name\" = ?",
-        "params": [
-          "users",
-          "active"
-        ]
+        "params": ["users", "active"]
       }
     ]
   },
@@ -58,10 +52,7 @@
       {
         "description": "ensure column \"role\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?) WHERE \"name\" = ?",
-        "params": [
-          "users",
-          "role"
-        ]
+        "params": ["users", "role"]
       }
     ],
     "execute": [
@@ -74,10 +65,7 @@
       {
         "description": "verify column \"role\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?) WHERE \"name\" = ?",
-        "params": [
-          "users",
-          "role"
-        ]
+        "params": ["users", "role"]
       }
     ]
   }

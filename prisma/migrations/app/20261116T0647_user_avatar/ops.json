@@ -1,0 +1,94 @@
+[
+  {
+    "id": "column.users.avatar_type",
+    "label": "Add column avatar_type on users",
+    "summary": "Adds column avatar_type on users",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "avatar_type",
+        "table": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"avatar_type\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": ["users", "avatar_type"],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"avatar_type\" on \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"avatar_type\"",
+        "sql": "ALTER TABLE \"users\" ADD COLUMN \"avatar_type\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"avatar_type\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": ["users", "avatar_type"],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"avatar_type\" on \"users\""
+        }
+      },
+      {
+        "description": "verify column \"avatar_type\" on \"users\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('users') WHERE name = 'avatar_type' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.users.avatar_updated_at",
+    "label": "Add column avatar_updated_at on users",
+    "summary": "Adds column avatar_updated_at on users",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "avatar_updated_at",
+        "table": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"avatar_updated_at\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": ["users", "avatar_updated_at"],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"avatar_updated_at\" on \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"avatar_updated_at\"",
+        "sql": "ALTER TABLE \"users\" ADD COLUMN \"avatar_updated_at\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"avatar_updated_at\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": ["users", "avatar_updated_at"],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"avatar_updated_at\" on \"users\""
+        }
+      },
+      {
+        "description": "verify column \"avatar_updated_at\" on \"users\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('users') WHERE name = 'avatar_updated_at' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  }
+]

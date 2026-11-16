@@ -16,10 +16,7 @@
       {
         "description": "ensure column \"locale\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "users",
-          "locale"
-        ],
+        "params": ["users", "locale"],
         "expectation": {
           "expects": "absent",
           "object": "column \"locale\" on \"users\""
@@ -36,10 +33,7 @@
       {
         "description": "verify column \"locale\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "users",
-          "locale"
-        ],
+        "params": ["users", "locale"],
         "expectation": {
           "expects": "present",
           "object": "column \"locale\" on \"users\""

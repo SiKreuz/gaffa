@@ -15,10 +15,7 @@
       {
         "description": "ensure table \"users\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "users"
-        ],
+        "params": ["table", "users"],
         "expectation": {
           "expects": "present",
           "object": "table \"users\""
@@ -27,10 +24,7 @@
       {
         "description": "ensure temp table \"_prisma_new_users\" does not exist",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "_prisma_new_users"
-        ],
+        "params": ["table", "_prisma_new_users"],
         "expectation": {
           "expects": "absent",
           "object": "temp table \"_prisma_new_users\""
@@ -63,10 +57,7 @@
       {
         "description": "verify table \"users\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "users"
-        ],
+        "params": ["table", "users"],
         "expectation": {
           "expects": "present",
           "object": "table \"users\""
@@ -75,10 +66,7 @@
       {
         "description": "verify temp table \"_prisma_new_users\" is gone",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "_prisma_new_users"
-        ],
+        "params": ["table", "_prisma_new_users"],
         "expectation": {
           "expects": "absent",
           "object": "temp table \"_prisma_new_users\""

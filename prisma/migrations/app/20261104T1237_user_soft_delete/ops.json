@@ -16,10 +16,7 @@
       {
         "description": "ensure column \"deleted_at\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "users",
-          "deleted_at"
-        ],
+        "params": ["users", "deleted_at"],
         "expectation": {
           "expects": "absent",
           "object": "column \"deleted_at\" on \"users\""
@@ -36,10 +33,7 @@
       {
         "description": "verify column \"deleted_at\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "users",
-          "deleted_at"
-        ],
+        "params": ["users", "deleted_at"],
         "expectation": {
           "expects": "present",
           "object": "column \"deleted_at\" on \"users\""

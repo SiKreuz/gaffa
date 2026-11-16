@@ -15,10 +15,7 @@
       {
         "description": "ensure table \"setlist_entries\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "setlist_entries"
-        ],
+        "params": ["table", "setlist_entries"],
         "expectation": {
           "expects": "present",
           "object": "table \"setlist_entries\""
@@ -27,10 +24,7 @@
       {
         "description": "ensure temp table \"_prisma_new_setlist_entries\" does not exist",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "_prisma_new_setlist_entries"
-        ],
+        "params": ["table", "_prisma_new_setlist_entries"],
         "expectation": {
           "expects": "absent",
           "object": "temp table \"_prisma_new_setlist_entries\""
@@ -71,10 +65,7 @@
       {
         "description": "verify table \"setlist_entries\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "setlist_entries"
-        ],
+        "params": ["table", "setlist_entries"],
         "expectation": {
           "expects": "present",
           "object": "table \"setlist_entries\""
@@ -83,10 +74,7 @@
       {
         "description": "verify temp table \"_prisma_new_setlist_entries\" is gone",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "_prisma_new_setlist_entries"
-        ],
+        "params": ["table", "_prisma_new_setlist_entries"],
         "expectation": {
           "expects": "absent",
           "object": "temp table \"_prisma_new_setlist_entries\""

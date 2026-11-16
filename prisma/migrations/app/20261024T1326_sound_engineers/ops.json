@@ -16,10 +16,7 @@
       {
         "description": "ensure table \"sound_engineers\" does not exist",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "table",
-          "sound_engineers"
-        ]
+        "params": ["table", "sound_engineers"]
       }
     ],
     "execute": [
@@ -33,10 +30,7 @@
       {
         "description": "verify table \"sound_engineers\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "table",
-          "sound_engineers"
-        ]
+        "params": ["table", "sound_engineers"]
       }
     ]
   },
@@ -58,10 +52,7 @@
       {
         "description": "ensure column \"sound_engineer_id\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?) WHERE \"name\" = ?",
-        "params": [
-          "gigs",
-          "sound_engineer_id"
-        ]
+        "params": ["gigs", "sound_engineer_id"]
       }
     ],
     "execute": [
@@ -74,10 +65,7 @@
       {
         "description": "verify column \"sound_engineer_id\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?) WHERE \"name\" = ?",
-        "params": [
-          "gigs",
-          "sound_engineer_id"
-        ]
+        "params": ["gigs", "sound_engineer_id"]
       }
     ]
   },
@@ -99,10 +87,7 @@
       {
         "description": "ensure index \"gigs_sound_engineer_id_idx_19ca55aa\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "index",
-          "gigs_sound_engineer_id_idx_19ca55aa"
-        ]
+        "params": ["index", "gigs_sound_engineer_id_idx_19ca55aa"]
       }
     ],
     "execute": [
@@ -115,10 +100,7 @@
       {
         "description": "verify index \"gigs_sound_engineer_id_idx_19ca55aa\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "index",
-          "gigs_sound_engineer_id_idx_19ca55aa"
-        ]
+        "params": ["index", "gigs_sound_engineer_id_idx_19ca55aa"]
       }
     ]
   },
@@ -139,18 +121,12 @@
       {
         "description": "ensure table \"gigs\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "table",
-          "gigs"
-        ]
+        "params": ["table", "gigs"]
       },
       {
         "description": "ensure temp table \"_prisma_new_gigs\" does not exist",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "table",
-          "_prisma_new_gigs"
-        ]
+        "params": ["table", "_prisma_new_gigs"]
       }
     ],
     "execute": [
@@ -191,18 +167,12 @@
       {
         "description": "verify table \"gigs\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "table",
-          "gigs"
-        ]
+        "params": ["table", "gigs"]
       },
       {
         "description": "verify temp table \"_prisma_new_gigs\" is gone",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "table",
-          "_prisma_new_gigs"
-        ]
+        "params": ["table", "_prisma_new_gigs"]
       },
       {
         "description": "verify foreign key (venue_id) → venues(id) on \"gigs\"",
@@ -236,10 +206,7 @@
       {
         "description": "ensure column \"own_foh\" exists on \"gigs\"",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?) WHERE \"name\" = ?",
-        "params": [
-          "gigs",
-          "own_foh"
-        ]
+        "params": ["gigs", "own_foh"]
       }
     ],
     "execute": [
@@ -252,10 +219,7 @@
       {
         "description": "verify column \"own_foh\" is gone from \"gigs\"",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?) WHERE \"name\" = ?",
-        "params": [
-          "gigs",
-          "own_foh"
-        ]
+        "params": ["gigs", "own_foh"]
       }
     ]
   }

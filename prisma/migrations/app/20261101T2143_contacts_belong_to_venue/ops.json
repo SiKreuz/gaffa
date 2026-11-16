@@ -16,10 +16,7 @@
       {
         "description": "ensure column \"venue_id\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "contacts",
-          "venue_id"
-        ],
+        "params": ["contacts", "venue_id"],
         "expectation": {
           "expects": "absent",
           "object": "column \"venue_id\" on \"contacts\""
@@ -36,10 +33,7 @@
       {
         "description": "verify column \"venue_id\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "contacts",
-          "venue_id"
-        ],
+        "params": ["contacts", "venue_id"],
         "expectation": {
           "expects": "present",
           "object": "column \"venue_id\" on \"contacts\""
@@ -151,10 +145,7 @@
       {
         "description": "ensure table \"contacts\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "contacts"
-        ],
+        "params": ["table", "contacts"],
         "expectation": {
           "expects": "present",
           "object": "table \"contacts\""
@@ -163,10 +154,7 @@
       {
         "description": "ensure temp table \"_prisma_new_contacts\" does not exist",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "_prisma_new_contacts"
-        ],
+        "params": ["table", "_prisma_new_contacts"],
         "expectation": {
           "expects": "absent",
           "object": "temp table \"_prisma_new_contacts\""
@@ -203,10 +191,7 @@
       {
         "description": "verify table \"contacts\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "contacts"
-        ],
+        "params": ["table", "contacts"],
         "expectation": {
           "expects": "present",
           "object": "table \"contacts\""
@@ -215,10 +200,7 @@
       {
         "description": "verify temp table \"_prisma_new_contacts\" is gone",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "_prisma_new_contacts"
-        ],
+        "params": ["table", "_prisma_new_contacts"],
         "expectation": {
           "expects": "absent",
           "object": "temp table \"_prisma_new_contacts\""
@@ -266,10 +248,7 @@
       {
         "description": "ensure column \"company\" exists on \"contacts\"",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "contacts",
-          "company"
-        ],
+        "params": ["contacts", "company"],
         "expectation": {
           "expects": "present",
           "object": "column \"company\" on \"contacts\""
@@ -286,10 +265,7 @@
       {
         "description": "verify column \"company\" is gone from \"contacts\"",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "contacts",
-          "company"
-        ],
+        "params": ["contacts", "company"],
         "expectation": {
           "expects": "absent",
           "object": "column \"company\" on \"contacts\""

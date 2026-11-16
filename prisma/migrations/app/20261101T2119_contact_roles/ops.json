@@ -16,10 +16,7 @@
       {
         "description": "ensure column \"roles\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "contacts",
-          "roles"
-        ],
+        "params": ["contacts", "roles"],
         "expectation": {
           "expects": "absent",
           "object": "column \"roles\" on \"contacts\""
@@ -36,10 +33,7 @@
       {
         "description": "verify column \"roles\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "contacts",
-          "roles"
-        ],
+        "params": ["contacts", "roles"],
         "expectation": {
           "expects": "present",
           "object": "column \"roles\" on \"contacts\""

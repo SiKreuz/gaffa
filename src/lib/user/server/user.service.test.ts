@@ -26,8 +26,8 @@ describe("users", () => {
     const members = await listMembers(db);
 
     expect(members).toStrictEqual([
-      { id: member.id, name: "Anna" },
-      { id: admin.id, name: "Zora" },
+      { id: member.id, name: "Anna", avatarVersion: null },
+      { id: admin.id, name: "Zora", avatarVersion: null },
     ]);
   });
 
@@ -36,7 +36,7 @@ describe("users", () => {
 
     const [member] = await listMembers(db);
 
-    expect(member).toStrictEqual({ id: user.id, name: user.email });
+    expect(member).toStrictEqual({ id: user.id, name: user.email, avatarVersion: null });
   });
 
   test("creates a user on first login and updates it on the next", async ({ db }) => {
@@ -69,6 +69,7 @@ describe("users", () => {
       name,
       role: "viewer",
       locale: null,
+      avatarVersion: null,
       deleted: false,
       lastLoginAt: user.lastLoginAt,
     });
@@ -140,6 +141,7 @@ describe("users", () => {
         name: "anna",
         role: "viewer",
         locale: null,
+        avatarVersion: null,
         deleted: false,
         lastLoginAt: users[0]?.lastLoginAt,
       },
@@ -149,6 +151,7 @@ describe("users", () => {
         name: "Zoe",
         role: "viewer",
         locale: null,
+        avatarVersion: null,
         deleted: false,
         lastLoginAt: users[1]?.lastLoginAt,
       },

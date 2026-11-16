@@ -16,10 +16,7 @@
       {
         "description": "ensure column \"announced_at\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "gigs",
-          "announced_at"
-        ],
+        "params": ["gigs", "announced_at"],
         "expectation": {
           "expects": "absent",
           "object": "column \"announced_at\" on \"gigs\""
@@ -36,10 +33,7 @@
       {
         "description": "verify column \"announced_at\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "gigs",
-          "announced_at"
-        ],
+        "params": ["gigs", "announced_at"],
         "expectation": {
           "expects": "present",
           "object": "column \"announced_at\" on \"gigs\""
@@ -68,10 +62,7 @@
       {
         "description": "ensure column \"discord_locale\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "settings",
-          "discord_locale"
-        ],
+        "params": ["settings", "discord_locale"],
         "expectation": {
           "expects": "absent",
           "object": "column \"discord_locale\" on \"settings\""
@@ -88,10 +79,7 @@
       {
         "description": "verify column \"discord_locale\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "settings",
-          "discord_locale"
-        ],
+        "params": ["settings", "discord_locale"],
         "expectation": {
           "expects": "present",
           "object": "column \"discord_locale\" on \"settings\""
@@ -120,10 +108,7 @@
       {
         "description": "ensure column \"discord_webhook_url\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "settings",
-          "discord_webhook_url"
-        ],
+        "params": ["settings", "discord_webhook_url"],
         "expectation": {
           "expects": "absent",
           "object": "column \"discord_webhook_url\" on \"settings\""
@@ -140,10 +125,7 @@
       {
         "description": "verify column \"discord_webhook_url\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "settings",
-          "discord_webhook_url"
-        ],
+        "params": ["settings", "discord_webhook_url"],
         "expectation": {
           "expects": "present",
           "object": "column \"discord_webhook_url\" on \"settings\""

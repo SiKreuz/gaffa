@@ -111,7 +111,7 @@ describe("oidc", () => {
     setNonce(checks.nonce);
     const callback = new URL(`${redirectUri}?code=abc&state=${checks.state}`);
     const claims = await oidc.finish(callback, checks);
-    expect(claims).toStrictEqual({ sub: "pocket-1", email, name: "Max" });
+    expect(claims).toStrictEqual({ sub: "pocket-1", email, name: "Max", picture: "" });
   });
 
   test("falls back to the full name without a display name", async () => {
@@ -121,6 +121,16 @@ describe("oidc", () => {
     const callback = new URL(`${redirectUri}?code=abc&state=${checks.state}`);
     const claims = await oidc.finish(callback, checks);
     expect(claims.name).toBe("Max Mustermann");
+  });
+
+  test("passes on the picture claim", async () => {
+    const picture = `${issuer}/api/users/pocket-1/profile-picture.png`;
+    const { oidc, setNonce } = setup({ picture });
+    const { checks } = await oidc.start();
+    setNonce(checks.nonce);
+    const callback = new URL(`${redirectUri}?code=abc&state=${checks.state}`);
+    const claims = await oidc.finish(callback, checks);
+    expect(claims.picture).toBe(picture);
   });
 
   test("rejects a callback with a different state", async () => {

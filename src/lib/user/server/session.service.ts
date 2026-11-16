@@ -27,7 +27,9 @@ export async function validateSession(
 ): Promise<Auth | null> {
   const id = hashToken(token);
   const found = await db.orm.Session.where({ id })
-    .include("user", (user) => user.select("id", "email", "name", "role", "locale"))
+    .include("user", (user) =>
+      user.select("id", "email", "name", "role", "locale", "avatarUpdatedAt"),
+    )
     .first();
   if (!found) {
     return null;

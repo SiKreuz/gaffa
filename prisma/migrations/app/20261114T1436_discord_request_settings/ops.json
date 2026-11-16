@@ -16,10 +16,7 @@
       {
         "description": "ensure column \"discord_answer_reminder\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "settings",
-          "discord_answer_reminder"
-        ],
+        "params": ["settings", "discord_answer_reminder"],
         "expectation": {
           "expects": "absent",
           "object": "column \"discord_answer_reminder\" on \"settings\""
@@ -36,10 +33,7 @@
       {
         "description": "verify column \"discord_answer_reminder\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "settings",
-          "discord_answer_reminder"
-        ],
+        "params": ["settings", "discord_answer_reminder"],
         "expectation": {
           "expects": "present",
           "object": "column \"discord_answer_reminder\" on \"settings\""
@@ -68,10 +62,7 @@
       {
         "description": "ensure column \"discord_answer_reminder_days\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "settings",
-          "discord_answer_reminder_days"
-        ],
+        "params": ["settings", "discord_answer_reminder_days"],
         "expectation": {
           "expects": "absent",
           "object": "column \"discord_answer_reminder_days\" on \"settings\""
@@ -88,10 +79,7 @@
       {
         "description": "verify column \"discord_answer_reminder_days\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "settings",
-          "discord_answer_reminder_days"
-        ],
+        "params": ["settings", "discord_answer_reminder_days"],
         "expectation": {
           "expects": "present",
           "object": "column \"discord_answer_reminder_days\" on \"settings\""
@@ -120,10 +108,7 @@
       {
         "description": "ensure column \"discord_ping_everyone\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "settings",
-          "discord_ping_everyone"
-        ],
+        "params": ["settings", "discord_ping_everyone"],
         "expectation": {
           "expects": "absent",
           "object": "column \"discord_ping_everyone\" on \"settings\""
@@ -140,10 +125,7 @@
       {
         "description": "verify column \"discord_ping_everyone\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "settings",
-          "discord_ping_everyone"
-        ],
+        "params": ["settings", "discord_ping_everyone"],
         "expectation": {
           "expects": "present",
           "object": "column \"discord_ping_everyone\" on \"settings\""
@@ -172,10 +154,7 @@
       {
         "description": "ensure column \"discord_request_ping\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "settings",
-          "discord_request_ping"
-        ],
+        "params": ["settings", "discord_request_ping"],
         "expectation": {
           "expects": "absent",
           "object": "column \"discord_request_ping\" on \"settings\""
@@ -192,10 +171,7 @@
       {
         "description": "verify column \"discord_request_ping\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "settings",
-          "discord_request_ping"
-        ],
+        "params": ["settings", "discord_request_ping"],
         "expectation": {
           "expects": "present",
           "object": "column \"discord_request_ping\" on \"settings\""

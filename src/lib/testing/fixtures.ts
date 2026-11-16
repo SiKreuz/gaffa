@@ -290,4 +290,9 @@ export const buildBranding = (overrides: Partial<Branding> = {}): Branding =>
   });
 
 export const buildMember = (overrides: Partial<Member> = {}): Member =>
-  memberSchema.parse({ id: faker.string.uuid(), name: faker.person.fullName(), ...overrides });
+  memberSchema.parse({
+    id: faker.string.uuid(),
+    name: faker.person.fullName(),
+    avatarVersion: null,
+    ...overrides,
+  });

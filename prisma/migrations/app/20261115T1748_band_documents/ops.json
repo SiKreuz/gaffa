@@ -15,10 +15,7 @@
       {
         "description": "ensure table \"band_documents\" does not exist",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "band_documents"
-        ],
+        "params": ["table", "band_documents"],
         "expectation": {
           "expects": "absent",
           "object": "table \"band_documents\""
@@ -36,10 +33,7 @@
       {
         "description": "verify table \"band_documents\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "band_documents"
-        ],
+        "params": ["table", "band_documents"],
         "expectation": {
           "expects": "present",
           "object": "table \"band_documents\""
@@ -68,10 +62,7 @@
       {
         "description": "ensure index \"band_documents_updated_by_id_idx_436647f7\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "index",
-          "band_documents_updated_by_id_idx_436647f7"
-        ],
+        "params": ["index", "band_documents_updated_by_id_idx_436647f7"],
         "expectation": {
           "expects": "absent",
           "object": "index \"band_documents_updated_by_id_idx_436647f7\""
@@ -88,10 +79,7 @@
       {
         "description": "verify index \"band_documents_updated_by_id_idx_436647f7\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "index",
-          "band_documents_updated_by_id_idx_436647f7"
-        ],
+        "params": ["index", "band_documents_updated_by_id_idx_436647f7"],
         "expectation": {
           "expects": "present",
           "object": "index \"band_documents_updated_by_id_idx_436647f7\""

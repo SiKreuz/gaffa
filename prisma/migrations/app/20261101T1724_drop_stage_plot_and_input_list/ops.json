@@ -16,10 +16,7 @@
       {
         "description": "ensure column \"input_list_sent\" exists on \"gigs\"",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "gigs",
-          "input_list_sent"
-        ],
+        "params": ["gigs", "input_list_sent"],
         "expectation": {
           "expects": "present",
           "object": "column \"input_list_sent\" on \"gigs\""
@@ -36,10 +33,7 @@
       {
         "description": "verify column \"input_list_sent\" is gone from \"gigs\"",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "gigs",
-          "input_list_sent"
-        ],
+        "params": ["gigs", "input_list_sent"],
         "expectation": {
           "expects": "absent",
           "object": "column \"input_list_sent\" on \"gigs\""
@@ -64,10 +58,7 @@
       {
         "description": "ensure column \"stage_plot_sent\" exists on \"gigs\"",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "gigs",
-          "stage_plot_sent"
-        ],
+        "params": ["gigs", "stage_plot_sent"],
         "expectation": {
           "expects": "present",
           "object": "column \"stage_plot_sent\" on \"gigs\""
@@ -84,10 +75,7 @@
       {
         "description": "verify column \"stage_plot_sent\" is gone from \"gigs\"",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "gigs",
-          "stage_plot_sent"
-        ],
+        "params": ["gigs", "stage_plot_sent"],
         "expectation": {
           "expects": "absent",
           "object": "column \"stage_plot_sent\" on \"gigs\""

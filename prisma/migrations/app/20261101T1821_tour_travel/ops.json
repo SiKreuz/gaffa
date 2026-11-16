@@ -15,10 +15,7 @@
       {
         "description": "ensure table \"tour_cars\" does not exist",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "tour_cars"
-        ],
+        "params": ["table", "tour_cars"],
         "expectation": {
           "expects": "absent",
           "object": "table \"tour_cars\""
@@ -36,10 +33,7 @@
       {
         "description": "verify table \"tour_cars\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "tour_cars"
-        ],
+        "params": ["table", "tour_cars"],
         "expectation": {
           "expects": "present",
           "object": "table \"tour_cars\""
@@ -68,10 +62,7 @@
       {
         "description": "ensure column \"own_travel\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "gigs",
-          "own_travel"
-        ],
+        "params": ["gigs", "own_travel"],
         "expectation": {
           "expects": "absent",
           "object": "column \"own_travel\" on \"gigs\""
@@ -88,10 +79,7 @@
       {
         "description": "verify column \"own_travel\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "gigs",
-          "own_travel"
-        ],
+        "params": ["gigs", "own_travel"],
         "expectation": {
           "expects": "present",
           "object": "column \"own_travel\" on \"gigs\""
@@ -120,10 +108,7 @@
       {
         "description": "ensure column \"diesel_price\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "tours",
-          "diesel_price"
-        ],
+        "params": ["tours", "diesel_price"],
         "expectation": {
           "expects": "absent",
           "object": "column \"diesel_price\" on \"tours\""
@@ -140,10 +125,7 @@
       {
         "description": "verify column \"diesel_price\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "tours",
-          "diesel_price"
-        ],
+        "params": ["tours", "diesel_price"],
         "expectation": {
           "expects": "present",
           "object": "column \"diesel_price\" on \"tours\""
@@ -172,10 +154,7 @@
       {
         "description": "ensure column \"people\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "tours",
-          "people"
-        ],
+        "params": ["tours", "people"],
         "expectation": {
           "expects": "absent",
           "object": "column \"people\" on \"tours\""
@@ -192,10 +171,7 @@
       {
         "description": "verify column \"people\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "tours",
-          "people"
-        ],
+        "params": ["tours", "people"],
         "expectation": {
           "expects": "present",
           "object": "column \"people\" on \"tours\""
@@ -224,10 +200,7 @@
       {
         "description": "ensure column \"petrol_price\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "tours",
-          "petrol_price"
-        ],
+        "params": ["tours", "petrol_price"],
         "expectation": {
           "expects": "absent",
           "object": "column \"petrol_price\" on \"tours\""
@@ -244,10 +217,7 @@
       {
         "description": "verify column \"petrol_price\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "tours",
-          "petrol_price"
-        ],
+        "params": ["tours", "petrol_price"],
         "expectation": {
           "expects": "present",
           "object": "column \"petrol_price\" on \"tours\""
@@ -276,10 +246,7 @@
       {
         "description": "ensure index \"tour_cars_car_id_idx_4e7b9f04\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "index",
-          "tour_cars_car_id_idx_4e7b9f04"
-        ],
+        "params": ["index", "tour_cars_car_id_idx_4e7b9f04"],
         "expectation": {
           "expects": "absent",
           "object": "index \"tour_cars_car_id_idx_4e7b9f04\""
@@ -296,10 +263,7 @@
       {
         "description": "verify index \"tour_cars_car_id_idx_4e7b9f04\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "index",
-          "tour_cars_car_id_idx_4e7b9f04"
-        ],
+        "params": ["index", "tour_cars_car_id_idx_4e7b9f04"],
         "expectation": {
           "expects": "present",
           "object": "index \"tour_cars_car_id_idx_4e7b9f04\""
@@ -328,10 +292,7 @@
       {
         "description": "ensure index \"tour_cars_tour_id_idx_be575d54\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "index",
-          "tour_cars_tour_id_idx_be575d54"
-        ],
+        "params": ["index", "tour_cars_tour_id_idx_be575d54"],
         "expectation": {
           "expects": "absent",
           "object": "index \"tour_cars_tour_id_idx_be575d54\""
@@ -348,10 +309,7 @@
       {
         "description": "verify index \"tour_cars_tour_id_idx_be575d54\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "index",
-          "tour_cars_tour_id_idx_be575d54"
-        ],
+        "params": ["index", "tour_cars_tour_id_idx_be575d54"],
         "expectation": {
           "expects": "present",
           "object": "index \"tour_cars_tour_id_idx_be575d54\""

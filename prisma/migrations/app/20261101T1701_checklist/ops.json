@@ -15,10 +15,7 @@
       {
         "description": "ensure table \"checklist_items\" does not exist",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "checklist_items"
-        ],
+        "params": ["table", "checklist_items"],
         "expectation": {
           "expects": "absent",
           "object": "table \"checklist_items\""
@@ -36,10 +33,7 @@
       {
         "description": "verify table \"checklist_items\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "checklist_items"
-        ],
+        "params": ["table", "checklist_items"],
         "expectation": {
           "expects": "present",
           "object": "table \"checklist_items\""
@@ -67,10 +61,7 @@
       {
         "description": "ensure table \"checklist_template_items\" does not exist",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "checklist_template_items"
-        ],
+        "params": ["table", "checklist_template_items"],
         "expectation": {
           "expects": "absent",
           "object": "table \"checklist_template_items\""
@@ -88,10 +79,7 @@
       {
         "description": "verify table \"checklist_template_items\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "checklist_template_items"
-        ],
+        "params": ["table", "checklist_template_items"],
         "expectation": {
           "expects": "present",
           "object": "table \"checklist_template_items\""
@@ -120,10 +108,7 @@
       {
         "description": "ensure index \"checklist_items_done_by_id_idx_5d18767d\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "index",
-          "checklist_items_done_by_id_idx_5d18767d"
-        ],
+        "params": ["index", "checklist_items_done_by_id_idx_5d18767d"],
         "expectation": {
           "expects": "absent",
           "object": "index \"checklist_items_done_by_id_idx_5d18767d\""
@@ -140,10 +125,7 @@
       {
         "description": "verify index \"checklist_items_done_by_id_idx_5d18767d\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "index",
-          "checklist_items_done_by_id_idx_5d18767d"
-        ],
+        "params": ["index", "checklist_items_done_by_id_idx_5d18767d"],
         "expectation": {
           "expects": "present",
           "object": "index \"checklist_items_done_by_id_idx_5d18767d\""
@@ -172,10 +154,7 @@
       {
         "description": "ensure index \"checklist_items_gig_id_idx_f99649af\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "index",
-          "checklist_items_gig_id_idx_f99649af"
-        ],
+        "params": ["index", "checklist_items_gig_id_idx_f99649af"],
         "expectation": {
           "expects": "absent",
           "object": "index \"checklist_items_gig_id_idx_f99649af\""
@@ -192,10 +171,7 @@
       {
         "description": "verify index \"checklist_items_gig_id_idx_f99649af\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "index",
-          "checklist_items_gig_id_idx_f99649af"
-        ],
+        "params": ["index", "checklist_items_gig_id_idx_f99649af"],
         "expectation": {
           "expects": "present",
           "object": "index \"checklist_items_gig_id_idx_f99649af\""

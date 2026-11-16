@@ -16,10 +16,7 @@
       {
         "description": "ensure table \"setlist_entries\" does not exist",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "table",
-          "setlist_entries"
-        ]
+        "params": ["table", "setlist_entries"]
       }
     ],
     "execute": [
@@ -33,10 +30,7 @@
       {
         "description": "verify table \"setlist_entries\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "table",
-          "setlist_entries"
-        ]
+        "params": ["table", "setlist_entries"]
       }
     ]
   },
@@ -57,10 +51,7 @@
       {
         "description": "ensure table \"songs\" does not exist",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "table",
-          "songs"
-        ]
+        "params": ["table", "songs"]
       }
     ],
     "execute": [
@@ -74,10 +65,7 @@
       {
         "description": "verify table \"songs\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "table",
-          "songs"
-        ]
+        "params": ["table", "songs"]
       }
     ]
   },
@@ -99,10 +87,7 @@
       {
         "description": "ensure index \"setlist_entries_gig_id_idx_f99649af\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "index",
-          "setlist_entries_gig_id_idx_f99649af"
-        ]
+        "params": ["index", "setlist_entries_gig_id_idx_f99649af"]
       }
     ],
     "execute": [
@@ -115,10 +100,7 @@
       {
         "description": "verify index \"setlist_entries_gig_id_idx_f99649af\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "index",
-          "setlist_entries_gig_id_idx_f99649af"
-        ]
+        "params": ["index", "setlist_entries_gig_id_idx_f99649af"]
       }
     ]
   },
@@ -140,10 +122,7 @@
       {
         "description": "ensure index \"setlist_entries_song_id_idx_2e2805d0\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "index",
-          "setlist_entries_song_id_idx_2e2805d0"
-        ]
+        "params": ["index", "setlist_entries_song_id_idx_2e2805d0"]
       }
     ],
     "execute": [
@@ -156,10 +135,7 @@
       {
         "description": "verify index \"setlist_entries_song_id_idx_2e2805d0\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "index",
-          "setlist_entries_song_id_idx_2e2805d0"
-        ]
+        "params": ["index", "setlist_entries_song_id_idx_2e2805d0"]
       }
     ]
   }

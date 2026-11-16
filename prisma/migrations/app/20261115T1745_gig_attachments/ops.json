@@ -15,10 +15,7 @@
       {
         "description": "ensure table \"attachments\" does not exist",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "attachments"
-        ],
+        "params": ["table", "attachments"],
         "expectation": {
           "expects": "absent",
           "object": "table \"attachments\""
@@ -36,10 +33,7 @@
       {
         "description": "verify table \"attachments\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "attachments"
-        ],
+        "params": ["table", "attachments"],
         "expectation": {
           "expects": "present",
           "object": "table \"attachments\""
@@ -68,10 +62,7 @@
       {
         "description": "ensure index \"attachments_gig_id_idx_f99649af\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "index",
-          "attachments_gig_id_idx_f99649af"
-        ],
+        "params": ["index", "attachments_gig_id_idx_f99649af"],
         "expectation": {
           "expects": "absent",
           "object": "index \"attachments_gig_id_idx_f99649af\""
@@ -88,10 +79,7 @@
       {
         "description": "verify index \"attachments_gig_id_idx_f99649af\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "index",
-          "attachments_gig_id_idx_f99649af"
-        ],
+        "params": ["index", "attachments_gig_id_idx_f99649af"],
         "expectation": {
           "expects": "present",
           "object": "index \"attachments_gig_id_idx_f99649af\""
@@ -120,10 +108,7 @@
       {
         "description": "ensure index \"attachments_uploaded_by_id_idx_3b353c4a\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "index",
-          "attachments_uploaded_by_id_idx_3b353c4a"
-        ],
+        "params": ["index", "attachments_uploaded_by_id_idx_3b353c4a"],
         "expectation": {
           "expects": "absent",
           "object": "index \"attachments_uploaded_by_id_idx_3b353c4a\""
@@ -140,10 +125,7 @@
       {
         "description": "verify index \"attachments_uploaded_by_id_idx_3b353c4a\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "index",
-          "attachments_uploaded_by_id_idx_3b353c4a"
-        ],
+        "params": ["index", "attachments_uploaded_by_id_idx_3b353c4a"],
         "expectation": {
           "expects": "present",
           "object": "index \"attachments_uploaded_by_id_idx_3b353c4a\""

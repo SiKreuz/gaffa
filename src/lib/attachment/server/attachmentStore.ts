@@ -1,4 +1,4 @@
-import { mkdir, rm } from "node:fs/promises";
+import { mkdir, rename, rm } from "node:fs/promises";
 import { join } from "node:path";
 
 import type { FileOwner } from "../attachment";
@@ -19,6 +19,8 @@ export const bandDocumentFolder: Folder = ["band-documents"];
 
 export const brandingFolder: Folder = ["branding"];
 
+export const avatarFolder: Folder = ["avatars"];
+
 export function ownerFolder(owner: FileOwner): Folder {
   return "gigId" in owner ? gigFolder(owner.gigId) : venueFolder(owner.venueId);
 }
@@ -38,6 +40,15 @@ export function filePath(dataDir: string, folder: Folder, id: string): string {
 export async function saveFile(dataDir: string, folder: Folder, id: string, file: Blob) {
   await mkdir(pathOf(dataDir, folder), { recursive: true });
   await Bun.write(filePath(dataDir, folder, id), file);
+}
+
+export async function moveFile(
+  dataDir: string,
+  folder: Folder,
+  from: string,
+  to: string,
+): Promise<void> {
+  await rename(filePath(dataDir, folder, from), filePath(dataDir, folder, to));
 }
 
 export async function removeFile(dataDir: string, folder: Folder, id: string): Promise<void> {

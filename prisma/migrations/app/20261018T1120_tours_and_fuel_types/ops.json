@@ -16,10 +16,7 @@
       {
         "description": "ensure table \"tours\" does not exist",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "table",
-          "tours"
-        ]
+        "params": ["table", "tours"]
       }
     ],
     "execute": [
@@ -33,10 +30,7 @@
       {
         "description": "verify table \"tours\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "table",
-          "tours"
-        ]
+        "params": ["table", "tours"]
       }
     ]
   },
@@ -58,10 +52,7 @@
       {
         "description": "ensure column \"fuel\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?) WHERE \"name\" = ?",
-        "params": [
-          "cars",
-          "fuel"
-        ]
+        "params": ["cars", "fuel"]
       }
     ],
     "execute": [
@@ -74,10 +65,7 @@
       {
         "description": "verify column \"fuel\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?) WHERE \"name\" = ?",
-        "params": [
-          "cars",
-          "fuel"
-        ]
+        "params": ["cars", "fuel"]
       }
     ]
   },
@@ -99,10 +87,7 @@
       {
         "description": "ensure column \"diesel_price\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?) WHERE \"name\" = ?",
-        "params": [
-          "gigs",
-          "diesel_price"
-        ]
+        "params": ["gigs", "diesel_price"]
       }
     ],
     "execute": [
@@ -115,10 +100,7 @@
       {
         "description": "verify column \"diesel_price\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?) WHERE \"name\" = ?",
-        "params": [
-          "gigs",
-          "diesel_price"
-        ]
+        "params": ["gigs", "diesel_price"]
       }
     ]
   },
@@ -140,10 +122,7 @@
       {
         "description": "ensure column \"petrol_price\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?) WHERE \"name\" = ?",
-        "params": [
-          "gigs",
-          "petrol_price"
-        ]
+        "params": ["gigs", "petrol_price"]
       }
     ],
     "execute": [
@@ -156,10 +135,7 @@
       {
         "description": "verify column \"petrol_price\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?) WHERE \"name\" = ?",
-        "params": [
-          "gigs",
-          "petrol_price"
-        ]
+        "params": ["gigs", "petrol_price"]
       }
     ]
   },
@@ -181,10 +157,7 @@
       {
         "description": "ensure column \"return_km\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?) WHERE \"name\" = ?",
-        "params": [
-          "gigs",
-          "return_km"
-        ]
+        "params": ["gigs", "return_km"]
       }
     ],
     "execute": [
@@ -197,10 +170,7 @@
       {
         "description": "verify column \"return_km\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?) WHERE \"name\" = ?",
-        "params": [
-          "gigs",
-          "return_km"
-        ]
+        "params": ["gigs", "return_km"]
       }
     ]
   },
@@ -222,10 +192,7 @@
       {
         "description": "ensure column \"return_min\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?) WHERE \"name\" = ?",
-        "params": [
-          "gigs",
-          "return_min"
-        ]
+        "params": ["gigs", "return_min"]
       }
     ],
     "execute": [
@@ -238,10 +205,7 @@
       {
         "description": "verify column \"return_min\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?) WHERE \"name\" = ?",
-        "params": [
-          "gigs",
-          "return_min"
-        ]
+        "params": ["gigs", "return_min"]
       }
     ]
   },
@@ -263,10 +227,7 @@
       {
         "description": "ensure column \"tour_id\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?) WHERE \"name\" = ?",
-        "params": [
-          "gigs",
-          "tour_id"
-        ]
+        "params": ["gigs", "tour_id"]
       }
     ],
     "execute": [
@@ -279,10 +240,7 @@
       {
         "description": "verify column \"tour_id\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?) WHERE \"name\" = ?",
-        "params": [
-          "gigs",
-          "tour_id"
-        ]
+        "params": ["gigs", "tour_id"]
       }
     ]
   },
@@ -304,10 +262,7 @@
       {
         "description": "ensure column \"diesel_price\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?) WHERE \"name\" = ?",
-        "params": [
-          "settings",
-          "diesel_price"
-        ]
+        "params": ["settings", "diesel_price"]
       }
     ],
     "execute": [
@@ -320,10 +275,7 @@
       {
         "description": "verify column \"diesel_price\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?) WHERE \"name\" = ?",
-        "params": [
-          "settings",
-          "diesel_price"
-        ]
+        "params": ["settings", "diesel_price"]
       }
     ]
   },
@@ -345,10 +297,7 @@
       {
         "description": "ensure column \"petrol_price\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?) WHERE \"name\" = ?",
-        "params": [
-          "settings",
-          "petrol_price"
-        ]
+        "params": ["settings", "petrol_price"]
       }
     ],
     "execute": [
@@ -361,10 +310,7 @@
       {
         "description": "verify column \"petrol_price\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?) WHERE \"name\" = ?",
-        "params": [
-          "settings",
-          "petrol_price"
-        ]
+        "params": ["settings", "petrol_price"]
       }
     ]
   },
@@ -430,10 +376,7 @@
       {
         "description": "ensure index \"gigs_tour_id_idx_be575d54\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "index",
-          "gigs_tour_id_idx_be575d54"
-        ]
+        "params": ["index", "gigs_tour_id_idx_be575d54"]
       }
     ],
     "execute": [
@@ -446,10 +389,7 @@
       {
         "description": "verify index \"gigs_tour_id_idx_be575d54\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "index",
-          "gigs_tour_id_idx_be575d54"
-        ]
+        "params": ["index", "gigs_tour_id_idx_be575d54"]
       }
     ]
   },
@@ -470,18 +410,12 @@
       {
         "description": "ensure table \"gigs\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "table",
-          "gigs"
-        ]
+        "params": ["table", "gigs"]
       },
       {
         "description": "ensure temp table \"_prisma_new_gigs\" does not exist",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "table",
-          "_prisma_new_gigs"
-        ]
+        "params": ["table", "_prisma_new_gigs"]
       }
     ],
     "execute": [
@@ -518,18 +452,12 @@
       {
         "description": "verify table \"gigs\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "table",
-          "gigs"
-        ]
+        "params": ["table", "gigs"]
       },
       {
         "description": "verify temp table \"_prisma_new_gigs\" is gone",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "table",
-          "_prisma_new_gigs"
-        ]
+        "params": ["table", "_prisma_new_gigs"]
       },
       {
         "description": "verify foreign key (venue_id) → venues(id) on \"gigs\"",
@@ -559,10 +487,7 @@
       {
         "description": "ensure column \"fuel_price\" exists on \"gigs\"",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?) WHERE \"name\" = ?",
-        "params": [
-          "gigs",
-          "fuel_price"
-        ]
+        "params": ["gigs", "fuel_price"]
       }
     ],
     "execute": [
@@ -575,10 +500,7 @@
       {
         "description": "verify column \"fuel_price\" is gone from \"gigs\"",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?) WHERE \"name\" = ?",
-        "params": [
-          "gigs",
-          "fuel_price"
-        ]
+        "params": ["gigs", "fuel_price"]
       }
     ]
   },
@@ -600,10 +522,7 @@
       {
         "description": "ensure column \"fuel_price\" exists on \"settings\"",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?) WHERE \"name\" = ?",
-        "params": [
-          "settings",
-          "fuel_price"
-        ]
+        "params": ["settings", "fuel_price"]
       }
     ],
     "execute": [
@@ -616,10 +535,7 @@
       {
         "description": "verify column \"fuel_price\" is gone from \"settings\"",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?) WHERE \"name\" = ?",
-        "params": [
-          "settings",
-          "fuel_price"
-        ]
+        "params": ["settings", "fuel_price"]
       }
     ]
   }

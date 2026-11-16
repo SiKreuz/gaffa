@@ -1,8 +1,8 @@
 #!/usr/bin/env -S bun
-import type { Contract as Start } from '../../snapshots/3b268cdfe407cba8a14d05df9a59d81f975afd889d368ac2cac76caf30c79c87/contract';
-import startContract from '../../snapshots/3b268cdfe407cba8a14d05df9a59d81f975afd889d368ac2cac76caf30c79c87/contract.json' with { type: 'json' };
-import type { Contract as End } from '../../snapshots/a5a99e899d74c14fa092dd7c757d038dafddbbf86dedacf49d07e3597381dbc5/contract';
-import endContract from '../../snapshots/a5a99e899d74c14fa092dd7c757d038dafddbbf86dedacf49d07e3597381dbc5/contract.json' with { type: 'json' };
+import type { Contract as Start } from "../../snapshots/3b268cdfe407cba8a14d05df9a59d81f975afd889d368ac2cac76caf30c79c87/contract";
+import startContract from "../../snapshots/3b268cdfe407cba8a14d05df9a59d81f975afd889d368ac2cac76caf30c79c87/contract.json" with { type: "json" };
+import type { Contract as End } from "../../snapshots/a5a99e899d74c14fa092dd7c757d038dafddbbf86dedacf49d07e3597381dbc5/contract";
+import endContract from "../../snapshots/a5a99e899d74c14fa092dd7c757d038dafddbbf86dedacf49d07e3597381dbc5/contract.json" with { type: "json" };
 import {
   Migration,
   MigrationCLI,
@@ -11,7 +11,7 @@ import {
   lit,
   primaryKey,
   sql,
-} from '@prisma/orm-sqlite/migration';
+} from "@prisma/orm-sqlite/migration";
 
 export default class M extends Migration<Start, End> {
   override readonly startContractJson = startContract;
@@ -20,135 +20,135 @@ export default class M extends Migration<Start, End> {
   override get operations() {
     return [
       this.createTable({
-        table: 'rehearsal_series',
+        table: "rehearsal_series",
         columns: [
-          col('created_at', 'TEXT', {
+          col("created_at", "TEXT", {
             notNull: true,
             default: fn(sql`now()`),
-            codecRef: { codecId: 'sqlite/datetime@1' },
+            codecRef: { codecId: "sqlite/datetime@1" },
           }),
-          col('deleted_at', 'TEXT', { codecRef: { codecId: 'sqlite/datetime@1' } }),
-          col('end', 'TEXT', { notNull: true, codecRef: { codecId: 'sqlite/text@1' } }),
-          col('from', 'TEXT', { notNull: true, codecRef: { codecId: 'sqlite/text@1' } }),
-          col('id', 'TEXT', { notNull: true, codecRef: { codecId: 'sqlite/text@1' } }),
-          col('notes', 'TEXT', {
+          col("deleted_at", "TEXT", { codecRef: { codecId: "sqlite/datetime@1" } }),
+          col("end", "TEXT", { notNull: true, codecRef: { codecId: "sqlite/text@1" } }),
+          col("from", "TEXT", { notNull: true, codecRef: { codecId: "sqlite/text@1" } }),
+          col("id", "TEXT", { notNull: true, codecRef: { codecId: "sqlite/text@1" } }),
+          col("notes", "TEXT", {
             notNull: true,
-            default: lit(''),
-            codecRef: { codecId: 'sqlite/text@1' },
+            default: lit(""),
+            codecRef: { codecId: "sqlite/text@1" },
           }),
-          col('place', 'TEXT', {
+          col("place", "TEXT", {
             notNull: true,
-            default: lit(''),
-            codecRef: { codecId: 'sqlite/text@1' },
+            default: lit(""),
+            codecRef: { codecId: "sqlite/text@1" },
           }),
-          col('start', 'TEXT', { notNull: true, codecRef: { codecId: 'sqlite/text@1' } }),
-          col('until', 'TEXT', { codecRef: { codecId: 'sqlite/text@1' } }),
-          col('weekday', 'TEXT', { notNull: true, codecRef: { codecId: 'sqlite/text@1' } }),
+          col("start", "TEXT", { notNull: true, codecRef: { codecId: "sqlite/text@1" } }),
+          col("until", "TEXT", { codecRef: { codecId: "sqlite/text@1" } }),
+          col("weekday", "TEXT", { notNull: true, codecRef: { codecId: "sqlite/text@1" } }),
         ],
-        constraints: [primaryKey(['id'])],
+        constraints: [primaryKey(["id"])],
       }),
       this.recreateTable({
-        tableName: 'rehearsals',
+        tableName: "rehearsals",
         contractTable: {
           columns: [
             {
-              name: 'cancelled_at',
-              typeSql: 'TEXT',
-              codecRef: { codecId: 'sqlite/datetime@1' },
+              name: "cancelled_at",
+              typeSql: "TEXT",
+              codecRef: { codecId: "sqlite/datetime@1" },
               nullable: true,
             },
             {
-              name: 'created_at',
-              typeSql: 'TEXT',
-              default: { kind: 'function', expression: sql`now()` },
-              codecRef: { codecId: 'sqlite/datetime@1' },
+              name: "created_at",
+              typeSql: "TEXT",
+              default: { kind: "function", expression: sql`now()` },
+              codecRef: { codecId: "sqlite/datetime@1" },
               nullable: false,
             },
             {
-              name: 'date',
-              typeSql: 'TEXT',
-              codecRef: { codecId: 'sqlite/text@1' },
+              name: "date",
+              typeSql: "TEXT",
+              codecRef: { codecId: "sqlite/text@1" },
               nullable: false,
             },
             {
-              name: 'deleted_at',
-              typeSql: 'TEXT',
-              codecRef: { codecId: 'sqlite/datetime@1' },
+              name: "deleted_at",
+              typeSql: "TEXT",
+              codecRef: { codecId: "sqlite/datetime@1" },
               nullable: true,
             },
             {
-              name: 'detached',
-              typeSql: 'INTEGER',
-              default: { kind: 'literal', value: '0' },
-              codecRef: { codecId: 'sqlite/integer@1' },
+              name: "detached",
+              typeSql: "INTEGER",
+              default: { kind: "literal", value: "0" },
+              codecRef: { codecId: "sqlite/integer@1" },
               nullable: false,
             },
             {
-              name: 'end',
-              typeSql: 'TEXT',
-              codecRef: { codecId: 'sqlite/text@1' },
+              name: "end",
+              typeSql: "TEXT",
+              codecRef: { codecId: "sqlite/text@1" },
               nullable: false,
             },
             {
-              name: 'id',
-              typeSql: 'TEXT',
-              codecRef: { codecId: 'sqlite/text@1' },
+              name: "id",
+              typeSql: "TEXT",
+              codecRef: { codecId: "sqlite/text@1" },
               nullable: false,
             },
             {
-              name: 'notes',
-              typeSql: 'TEXT',
-              default: { kind: 'literal', value: '' },
-              codecRef: { codecId: 'sqlite/text@1' },
+              name: "notes",
+              typeSql: "TEXT",
+              default: { kind: "literal", value: "" },
+              codecRef: { codecId: "sqlite/text@1" },
               nullable: false,
             },
             {
-              name: 'place',
-              typeSql: 'TEXT',
-              default: { kind: 'literal', value: '' },
-              codecRef: { codecId: 'sqlite/text@1' },
+              name: "place",
+              typeSql: "TEXT",
+              default: { kind: "literal", value: "" },
+              codecRef: { codecId: "sqlite/text@1" },
               nullable: false,
             },
             {
-              name: 'series_id',
-              typeSql: 'TEXT',
-              codecRef: { codecId: 'sqlite/text@1' },
+              name: "series_id",
+              typeSql: "TEXT",
+              codecRef: { codecId: "sqlite/text@1" },
               nullable: true,
             },
             {
-              name: 'start',
-              typeSql: 'TEXT',
-              codecRef: { codecId: 'sqlite/text@1' },
+              name: "start",
+              typeSql: "TEXT",
+              codecRef: { codecId: "sqlite/text@1" },
               nullable: false,
             },
           ],
-          primaryKey: { columns: ['id'] },
+          primaryKey: { columns: ["id"] },
           uniques: [],
           foreignKeys: [
             {
-              columns: ['series_id'],
-              references: { table: 'rehearsal_series', columns: ['id'] },
-              onDelete: 'setNull',
+              columns: ["series_id"],
+              references: { table: "rehearsal_series", columns: ["id"] },
+              onDelete: "setNull",
             },
           ],
         },
         schemaColumnNames: [
-          'cancelled_at',
-          'created_at',
-          'date',
-          'deleted_at',
-          'end',
-          'id',
-          'notes',
-          'place',
-          'start',
+          "cancelled_at",
+          "created_at",
+          "date",
+          "deleted_at",
+          "end",
+          "id",
+          "notes",
+          "place",
+          "start",
         ],
         indexes: [
-          { name: 'rehearsals_date_idx_b4ca319c', columns: ['date'] },
-          { name: 'rehearsals_series_id_idx_57e32972', columns: ['series_id'] },
+          { name: "rehearsals_date_idx_b4ca319c", columns: ["date"] },
+          { name: "rehearsals_series_id_idx_57e32972", columns: ["series_id"] },
         ],
         summary:
-          'Recreates table rehearsals to apply schema changes: database/rehearsals/foreign-key:series_id->.rehearsal_series(id); database/rehearsals/column:detached; database/rehearsals/column:series_id',
+          "Recreates table rehearsals to apply schema changes: database/rehearsals/foreign-key:series_id->.rehearsal_series(id); database/rehearsals/column:detached; database/rehearsals/column:series_id",
         postchecks: [
           {
             description: 'verify "detached" nullability on "rehearsals"',
@@ -167,7 +167,7 @@ export default class M extends Migration<Start, End> {
             sql: "SELECT (SELECT COUNT(DISTINCT id) FROM pragma_foreign_key_list('rehearsals')) = 1",
           },
         ],
-        operationClass: 'widening',
+        operationClass: "widening",
       }),
     ];
   }

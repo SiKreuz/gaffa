@@ -2,18 +2,19 @@
 
 Each file here records one significant decision: its context, the options considered, the choice and its consequences. Rules in CLAUDE.md, `.claude/rules/` and the skills cite the decision they come from as `(ADR-NNNN)`. An accepted ADR is never edited; a new one supersedes it. How to write and supersede them: the `adr` skill (`.claude/skills/adr/SKILL.md`), template in [0000-template.md](0000-template.md).
 
-| ADR                                           | Title                                                             | Status             |
-| --------------------------------------------- | ----------------------------------------------------------------- | ------------------ |
-| [0001](0001-record-architecture-decisions.md) | Record architecture decisions                                     | accepted           |
-| [0002](0002-pocket-id-for-identity.md)        | Pocket ID for identity, sessions in SQLite                        | accepted           |
-| [0003](0003-roles-in-the-app.md)              | Roles live in the app and are enforced in the hook                | superseded by 0008 |
-| [0004](0004-sqlite-with-queued-writes.md)     | SQLite via Prisma 8, with all writes queued through transaction() | accepted           |
-| [0005](0005-oxlint-only.md)                   | Lint with Oxlint only, no ESLint                                  | accepted           |
-| [0006](0006-stories-instead-of-e2e.md)        | Component tests as Storybook stories, no E2E tests                | accepted           |
-| [0007](0007-ui-primitives-package.md)         | UI primitives in a workspace package                              | accepted           |
-| [0008](0008-admin-pinned-by-subject.md)       | Roles live in the app; the first admin is pinned by OIDC subject  | accepted           |
-| [0009](0009-soft-delete-middleware.md)        | Soft delete through a Prisma middleware                           | accepted           |
-| [0010](0010-storybook-mcp-review.md)          | Review UI changes through Storybook's MCP review page             | accepted           |
-| [0011](0011-rehearsal-series-rolling-rows.md) | Rehearsal series: stored rule with rolling rows                   | accepted           |
-| [0012](0012-files-on-disk.md)                 | Uploaded files on disk under `DATA_DIR`, one upload per request   | proposed           |
-| [0013](0013-white-label-branding.md)          | White-label branding through runtime theme variables              | proposed           |
+| ADR                                             | Title                                                             | Status             |
+| ----------------------------------------------- | ----------------------------------------------------------------- | ------------------ |
+| [0001](0001-record-architecture-decisions.md)   | Record architecture decisions                                     | accepted           |
+| [0002](0002-pocket-id-for-identity.md)          | Pocket ID for identity, sessions in SQLite                        | accepted           |
+| [0003](0003-roles-in-the-app.md)                | Roles live in the app and are enforced in the hook                | superseded by 0008 |
+| [0004](0004-sqlite-with-queued-writes.md)       | SQLite via Prisma 8, with all writes queued through transaction() | accepted           |
+| [0005](0005-oxlint-only.md)                     | Lint with Oxlint only, no ESLint                                  | accepted           |
+| [0006](0006-stories-instead-of-e2e.md)          | Component tests as Storybook stories, no E2E tests                | accepted           |
+| [0007](0007-ui-primitives-package.md)           | UI primitives in a workspace package                              | accepted           |
+| [0008](0008-admin-pinned-by-subject.md)         | Roles live in the app; the first admin is pinned by OIDC subject  | accepted           |
+| [0009](0009-soft-delete-middleware.md)          | Soft delete through a Prisma middleware                           | accepted           |
+| [0010](0010-storybook-mcp-review.md)            | Review UI changes through Storybook's MCP review page             | accepted           |
+| [0011](0011-rehearsal-series-rolling-rows.md)   | Rehearsal series: stored rule with rolling rows                   | accepted           |
+| [0012](0012-files-on-disk.md)                   | Uploaded files on disk under `DATA_DIR`, one upload per request   | proposed           |
+| [0013](0013-white-label-branding.md)            | White-label branding through runtime theme variables              | proposed           |
+| [0014](0014-profile-pictures-from-pocket-id.md) | Profile pictures come from Pocket ID and are copied on login      | accepted           |

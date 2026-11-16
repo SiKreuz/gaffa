@@ -40,6 +40,20 @@ describe("fileResponse", () => {
     expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
   });
 
+  test.for([
+    [undefined, "private, no-cache"],
+    ["private, max-age=60", "private, max-age=60"],
+  ] as const)("caches with %s as %s", async ([cache, expected], { root }) => {
+    const response = fileResponse(
+      await stored(root),
+      { name: "Plot.png", mimeType: "image/png" },
+      false,
+      cache,
+    );
+
+    expect(response.headers.get("Cache-Control")).toBe(expected);
+  });
+
   test("streams the stored file", async ({ root }) => {
     const file = await stored(root);
 

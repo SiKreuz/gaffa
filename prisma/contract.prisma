@@ -427,6 +427,8 @@ model User {
   deletedAt   DateTime? @map("deleted_at")
   calendarToken String? @unique @map("calendar_token")
   locale      Locale?
+  avatarType  String?   @map("avatar_type")
+  avatarUpdatedAt DateTime? @map("avatar_updated_at")
   sessions    Session[]
   checklistItemsDone ChecklistItem[]
   rsvps       GigRsvp[] @relation("RsvpUser")

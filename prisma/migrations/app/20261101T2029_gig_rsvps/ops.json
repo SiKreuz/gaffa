@@ -15,10 +15,7 @@
       {
         "description": "ensure table \"gig_rsvps\" does not exist",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "gig_rsvps"
-        ],
+        "params": ["table", "gig_rsvps"],
         "expectation": {
           "expects": "absent",
           "object": "table \"gig_rsvps\""
@@ -36,10 +33,7 @@
       {
         "description": "verify table \"gig_rsvps\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "gig_rsvps"
-        ],
+        "params": ["table", "gig_rsvps"],
         "expectation": {
           "expects": "present",
           "object": "table \"gig_rsvps\""
@@ -68,10 +62,7 @@
       {
         "description": "ensure index \"gig_rsvps_gig_id_idx_f99649af\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "index",
-          "gig_rsvps_gig_id_idx_f99649af"
-        ],
+        "params": ["index", "gig_rsvps_gig_id_idx_f99649af"],
         "expectation": {
           "expects": "absent",
           "object": "index \"gig_rsvps_gig_id_idx_f99649af\""
@@ -88,10 +79,7 @@
       {
         "description": "verify index \"gig_rsvps_gig_id_idx_f99649af\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "index",
-          "gig_rsvps_gig_id_idx_f99649af"
-        ],
+        "params": ["index", "gig_rsvps_gig_id_idx_f99649af"],
         "expectation": {
           "expects": "present",
           "object": "index \"gig_rsvps_gig_id_idx_f99649af\""
@@ -120,10 +108,7 @@
       {
         "description": "ensure index \"gig_rsvps_user_id_idx_6c952402\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "index",
-          "gig_rsvps_user_id_idx_6c952402"
-        ],
+        "params": ["index", "gig_rsvps_user_id_idx_6c952402"],
         "expectation": {
           "expects": "absent",
           "object": "index \"gig_rsvps_user_id_idx_6c952402\""
@@ -140,10 +125,7 @@
       {
         "description": "verify index \"gig_rsvps_user_id_idx_6c952402\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "index",
-          "gig_rsvps_user_id_idx_6c952402"
-        ],
+        "params": ["index", "gig_rsvps_user_id_idx_6c952402"],
         "expectation": {
           "expects": "present",
           "object": "index \"gig_rsvps_user_id_idx_6c952402\""

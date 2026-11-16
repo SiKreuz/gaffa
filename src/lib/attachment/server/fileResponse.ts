@@ -20,7 +20,12 @@ export function contentDisposition(name: string, download: boolean): string {
 
 export type ServedFile = { name: string; mimeType: string };
 
-export function fileResponse(file: BunFile, served: ServedFile, download: boolean): Response {
+export function fileResponse(
+  file: BunFile,
+  served: ServedFile,
+  download: boolean,
+  cache = "private, no-cache",
+): Response {
   const inline = !download && opensInline(served.mimeType);
   return new Response(file, {
     headers: {
@@ -28,7 +33,7 @@ export function fileResponse(file: BunFile, served: ServedFile, download: boolea
       "Content-Length": String(file.size),
       "Content-Disposition": contentDisposition(served.name, !inline),
       "X-Content-Type-Options": "nosniff",
-      "Cache-Control": "private, no-cache",
+      "Cache-Control": cache,
     },
   });
 }

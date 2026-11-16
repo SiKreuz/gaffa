@@ -4,6 +4,7 @@ import { redirect } from "@sveltejs/kit";
 import { setSessionCookie, takeLoginCookie } from "#lib/server/authCookies.js";
 import { config } from "#lib/server/config.js";
 import { getDb, getOidc, redirectUri } from "#lib/server/context.js";
+import { syncAvatar } from "#lib/user/server/avatar.service.js";
 import { createSession } from "#lib/user/server/session.service.js";
 import { upsertUserFromClaims } from "#lib/user/server/user.service.js";
 
@@ -27,6 +28,16 @@ export const GET: RequestHandler = async ({ cookies, url }) => {
   const user = await upsertUserFromClaims(db, claims, config.adminSubject);
   if (user.deleted) {
     redirect(303, `${resolve("/login")}?error`);
+  }
+  try {
+    await syncAvatar(
+      db,
+      { dataDir: config.dataDir, issuer: config.oidcIssuer, fetch },
+      user.id,
+      claims.picture,
+    );
+  } catch (error) {
+    console.warn("Avatar not updated", error);
   }
   const { token, expiresAt } = await createSession(db, user.id);
   setSessionCookie(cookies, token, expiresAt);

@@ -37,10 +37,7 @@
       {
         "description": "ensure column \"active\" exists on \"users\"",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "users",
-          "active"
-        ],
+        "params": ["users", "active"],
         "expectation": {
           "expects": "present",
           "object": "column \"active\" on \"users\""
@@ -57,10 +54,7 @@
       {
         "description": "verify column \"active\" is gone from \"users\"",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "users",
-          "active"
-        ],
+        "params": ["users", "active"],
         "expectation": {
           "expects": "absent",
           "object": "column \"active\" on \"users\""

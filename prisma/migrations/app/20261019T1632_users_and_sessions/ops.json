@@ -16,10 +16,7 @@
       {
         "description": "ensure table \"sessions\" does not exist",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "table",
-          "sessions"
-        ]
+        "params": ["table", "sessions"]
       }
     ],
     "execute": [
@@ -33,10 +30,7 @@
       {
         "description": "verify table \"sessions\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "table",
-          "sessions"
-        ]
+        "params": ["table", "sessions"]
       }
     ]
   },
@@ -57,10 +51,7 @@
       {
         "description": "ensure table \"users\" does not exist",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "table",
-          "users"
-        ]
+        "params": ["table", "users"]
       }
     ],
     "execute": [
@@ -74,10 +65,7 @@
       {
         "description": "verify table \"users\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "table",
-          "users"
-        ]
+        "params": ["table", "users"]
       }
     ]
   },
@@ -99,10 +87,7 @@
       {
         "description": "ensure index \"sessions_user_id_idx_6c952402\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "index",
-          "sessions_user_id_idx_6c952402"
-        ]
+        "params": ["index", "sessions_user_id_idx_6c952402"]
       }
     ],
     "execute": [
@@ -115,10 +100,7 @@
       {
         "description": "verify index \"sessions_user_id_idx_6c952402\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "index",
-          "sessions_user_id_idx_6c952402"
-        ]
+        "params": ["index", "sessions_user_id_idx_6c952402"]
       }
     ]
   }

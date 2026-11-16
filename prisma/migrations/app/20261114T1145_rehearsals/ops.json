@@ -15,10 +15,7 @@
       {
         "description": "ensure table \"rehearsal_rsvps\" does not exist",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "rehearsal_rsvps"
-        ],
+        "params": ["table", "rehearsal_rsvps"],
         "expectation": {
           "expects": "absent",
           "object": "table \"rehearsal_rsvps\""
@@ -36,10 +33,7 @@
       {
         "description": "verify table \"rehearsal_rsvps\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "rehearsal_rsvps"
-        ],
+        "params": ["table", "rehearsal_rsvps"],
         "expectation": {
           "expects": "present",
           "object": "table \"rehearsal_rsvps\""
@@ -67,10 +61,7 @@
       {
         "description": "ensure table \"rehearsals\" does not exist",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "rehearsals"
-        ],
+        "params": ["table", "rehearsals"],
         "expectation": {
           "expects": "absent",
           "object": "table \"rehearsals\""
@@ -88,10 +79,7 @@
       {
         "description": "verify table \"rehearsals\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "rehearsals"
-        ],
+        "params": ["table", "rehearsals"],
         "expectation": {
           "expects": "present",
           "object": "table \"rehearsals\""
@@ -120,10 +108,7 @@
       {
         "description": "ensure index \"rehearsal_rsvps_rehearsal_id_idx_b4c1b824\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "index",
-          "rehearsal_rsvps_rehearsal_id_idx_b4c1b824"
-        ],
+        "params": ["index", "rehearsal_rsvps_rehearsal_id_idx_b4c1b824"],
         "expectation": {
           "expects": "absent",
           "object": "index \"rehearsal_rsvps_rehearsal_id_idx_b4c1b824\""
@@ -140,10 +125,7 @@
       {
         "description": "verify index \"rehearsal_rsvps_rehearsal_id_idx_b4c1b824\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "index",
-          "rehearsal_rsvps_rehearsal_id_idx_b4c1b824"
-        ],
+        "params": ["index", "rehearsal_rsvps_rehearsal_id_idx_b4c1b824"],
         "expectation": {
           "expects": "present",
           "object": "index \"rehearsal_rsvps_rehearsal_id_idx_b4c1b824\""
@@ -172,10 +154,7 @@
       {
         "description": "ensure index \"rehearsal_rsvps_user_id_idx_6c952402\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "index",
-          "rehearsal_rsvps_user_id_idx_6c952402"
-        ],
+        "params": ["index", "rehearsal_rsvps_user_id_idx_6c952402"],
         "expectation": {
           "expects": "absent",
           "object": "index \"rehearsal_rsvps_user_id_idx_6c952402\""
@@ -192,10 +171,7 @@
       {
         "description": "verify index \"rehearsal_rsvps_user_id_idx_6c952402\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "index",
-          "rehearsal_rsvps_user_id_idx_6c952402"
-        ],
+        "params": ["index", "rehearsal_rsvps_user_id_idx_6c952402"],
         "expectation": {
           "expects": "present",
           "object": "index \"rehearsal_rsvps_user_id_idx_6c952402\""
@@ -224,10 +200,7 @@
       {
         "description": "ensure index \"rehearsals_date_idx_b4ca319c\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "index",
-          "rehearsals_date_idx_b4ca319c"
-        ],
+        "params": ["index", "rehearsals_date_idx_b4ca319c"],
         "expectation": {
           "expects": "absent",
           "object": "index \"rehearsals_date_idx_b4ca319c\""
@@ -244,10 +217,7 @@
       {
         "description": "verify index \"rehearsals_date_idx_b4ca319c\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "index",
-          "rehearsals_date_idx_b4ca319c"
-        ],
+        "params": ["index", "rehearsals_date_idx_b4ca319c"],
         "expectation": {
           "expects": "present",
           "object": "index \"rehearsals_date_idx_b4ca319c\""

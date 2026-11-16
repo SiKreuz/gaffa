@@ -15,10 +15,7 @@
       {
         "description": "ensure table \"rehearsal_series\" does not exist",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "rehearsal_series"
-        ],
+        "params": ["table", "rehearsal_series"],
         "expectation": {
           "expects": "absent",
           "object": "table \"rehearsal_series\""
@@ -36,10 +33,7 @@
       {
         "description": "verify table \"rehearsal_series\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "rehearsal_series"
-        ],
+        "params": ["table", "rehearsal_series"],
         "expectation": {
           "expects": "present",
           "object": "table \"rehearsal_series\""
@@ -67,10 +61,7 @@
       {
         "description": "ensure table \"rehearsals\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "rehearsals"
-        ],
+        "params": ["table", "rehearsals"],
         "expectation": {
           "expects": "present",
           "object": "table \"rehearsals\""
@@ -79,10 +70,7 @@
       {
         "description": "ensure temp table \"_prisma_new_rehearsals\" does not exist",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "_prisma_new_rehearsals"
-        ],
+        "params": ["table", "_prisma_new_rehearsals"],
         "expectation": {
           "expects": "absent",
           "object": "temp table \"_prisma_new_rehearsals\""
@@ -123,10 +111,7 @@
       {
         "description": "verify table \"rehearsals\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "rehearsals"
-        ],
+        "params": ["table", "rehearsals"],
         "expectation": {
           "expects": "present",
           "object": "table \"rehearsals\""
@@ -135,10 +120,7 @@
       {
         "description": "verify temp table \"_prisma_new_rehearsals\" is gone",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "_prisma_new_rehearsals"
-        ],
+        "params": ["table", "_prisma_new_rehearsals"],
         "expectation": {
           "expects": "absent",
           "object": "temp table \"_prisma_new_rehearsals\""

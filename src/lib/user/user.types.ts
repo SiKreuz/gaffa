@@ -9,6 +9,7 @@ export const authUserSchema = z.object({
   name: z.string(),
   role: z.enum(roles),
   locale: localeSchema.nullable(),
+  avatarVersion: z.number().nullable(),
 });
 
 export type AuthUser = z.output<typeof authUserSchema>;
@@ -30,6 +31,7 @@ export type User = z.output<typeof userSchema>;
 export const memberSchema = z.object({
   id: z.string(),
   name: z.string(),
+  avatarVersion: z.number().nullable(),
 });
 
 export type Member = z.output<typeof memberSchema>;

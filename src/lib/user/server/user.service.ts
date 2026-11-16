@@ -49,7 +49,16 @@ export function upsertUserFromClaims(db: Db, { sub, email, name }: UserClaims, a
   });
 }
 
-const fields = ["id", "email", "name", "role", "locale", "deletedAt", "lastLoginAt"] as const;
+const fields = [
+  "id",
+  "email",
+  "name",
+  "role",
+  "locale",
+  "deletedAt",
+  "lastLoginAt",
+  "avatarUpdatedAt",
+] as const;
 
 export async function getUser(db: Reader, id: string): Promise<User | undefined> {
   const user = await withDeleted(db)
@@ -67,7 +76,7 @@ export async function listUsers(db: Reader): Promise<User[]> {
 }
 
 export async function listMembers(db: Reader): Promise<Member[]> {
-  const users = await db.orm.User.select("id", "name", "email").all();
+  const users = await db.orm.User.select("id", "name", "email", "avatarUpdatedAt").all();
   return users.map((user) => toMember(user)).toSorted(byName);
 }
 

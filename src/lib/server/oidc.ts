@@ -64,7 +64,7 @@ export function createOidc({ issuer, clientId, clientSecret, redirectUri, fetch 
         throw new Error("ID token missing");
       }
       const name = text(claims.display_name) || text(claims.name);
-      return { sub: claims.sub, email: text(claims.email), name };
+      return { sub: claims.sub, email: text(claims.email), name, picture: text(claims.picture) };
     },
   };
 }

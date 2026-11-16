@@ -17,10 +17,7 @@
       {
         "description": "ensure column \"house_engineer\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?) WHERE \"name\" = ?",
-        "params": [
-          "gigs",
-          "house_engineer"
-        ]
+        "params": ["gigs", "house_engineer"]
       }
     ],
     "execute": [
@@ -33,10 +30,7 @@
       {
         "description": "verify column \"house_engineer\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?) WHERE \"name\" = ?",
-        "params": [
-          "gigs",
-          "house_engineer"
-        ]
+        "params": ["gigs", "house_engineer"]
       }
     ]
   }

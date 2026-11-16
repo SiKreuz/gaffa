@@ -16,10 +16,7 @@
       {
         "description": "ensure column \"discord_notice_cancelled\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "settings",
-          "discord_notice_cancelled"
-        ],
+        "params": ["settings", "discord_notice_cancelled"],
         "expectation": {
           "expects": "absent",
           "object": "column \"discord_notice_cancelled\" on \"settings\""
@@ -36,10 +33,7 @@
       {
         "description": "verify column \"discord_notice_cancelled\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "settings",
-          "discord_notice_cancelled"
-        ],
+        "params": ["settings", "discord_notice_cancelled"],
         "expectation": {
           "expects": "present",
           "object": "column \"discord_notice_cancelled\" on \"settings\""
@@ -68,10 +62,7 @@
       {
         "description": "ensure column \"discord_notice_confirmed\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "settings",
-          "discord_notice_confirmed"
-        ],
+        "params": ["settings", "discord_notice_confirmed"],
         "expectation": {
           "expects": "absent",
           "object": "column \"discord_notice_confirmed\" on \"settings\""
@@ -88,10 +79,7 @@
       {
         "description": "verify column \"discord_notice_confirmed\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "settings",
-          "discord_notice_confirmed"
-        ],
+        "params": ["settings", "discord_notice_confirmed"],
         "expectation": {
           "expects": "present",
           "object": "column \"discord_notice_confirmed\" on \"settings\""
@@ -120,10 +108,7 @@
       {
         "description": "ensure column \"discord_notice_declined\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "settings",
-          "discord_notice_declined"
-        ],
+        "params": ["settings", "discord_notice_declined"],
         "expectation": {
           "expects": "absent",
           "object": "column \"discord_notice_declined\" on \"settings\""
@@ -140,10 +125,7 @@
       {
         "description": "verify column \"discord_notice_declined\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
-        "params": [
-          "settings",
-          "discord_notice_declined"
-        ],
+        "params": ["settings", "discord_notice_declined"],
         "expectation": {
           "expects": "present",
           "object": "column \"discord_notice_declined\" on \"settings\""

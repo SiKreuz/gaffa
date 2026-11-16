@@ -159,6 +159,7 @@ describe("route permissions", () => {
       "/rehearsals": "signedIn",
       "/settings": "signedIn",
       "/settings/band-documents/[id]": "signedIn",
+      "/avatars/[id]": "signedIn",
       "/settings/checklist": "edit",
       "/songs": "signedIn",
       "/tasks": "edit",
@@ -190,6 +191,7 @@ describe("route permissions", () => {
       "/gigs/[id]/files/[fileId]": ["GET"],
       "/venues/[id]/files/[fileId]": ["GET"],
       "/settings/band-documents/[id]": ["GET"],
+      "/avatars/[id]": ["GET"],
     });
   });
 });

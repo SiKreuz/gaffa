@@ -16,10 +16,7 @@
       {
         "description": "ensure table \"backline_items\" does not exist",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "table",
-          "backline_items"
-        ]
+        "params": ["table", "backline_items"]
       }
     ],
     "execute": [
@@ -33,10 +30,7 @@
       {
         "description": "verify table \"backline_items\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "table",
-          "backline_items"
-        ]
+        "params": ["table", "backline_items"]
       }
     ]
   },
@@ -57,10 +51,7 @@
       {
         "description": "ensure table \"cars\" does not exist",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "table",
-          "cars"
-        ]
+        "params": ["table", "cars"]
       }
     ],
     "execute": [
@@ -74,10 +65,7 @@
       {
         "description": "verify table \"cars\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "table",
-          "cars"
-        ]
+        "params": ["table", "cars"]
       }
     ]
   },
@@ -98,10 +86,7 @@
       {
         "description": "ensure table \"contacts\" does not exist",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "table",
-          "contacts"
-        ]
+        "params": ["table", "contacts"]
       }
     ],
     "execute": [
@@ -115,10 +100,7 @@
       {
         "description": "verify table \"contacts\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "table",
-          "contacts"
-        ]
+        "params": ["table", "contacts"]
       }
     ]
   },
@@ -139,10 +121,7 @@
       {
         "description": "ensure table \"gig_cars\" does not exist",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "table",
-          "gig_cars"
-        ]
+        "params": ["table", "gig_cars"]
       }
     ],
     "execute": [
@@ -156,10 +135,7 @@
       {
         "description": "verify table \"gig_cars\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "table",
-          "gig_cars"
-        ]
+        "params": ["table", "gig_cars"]
       }
     ]
   },
@@ -180,10 +156,7 @@
       {
         "description": "ensure table \"gig_contacts\" does not exist",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "table",
-          "gig_contacts"
-        ]
+        "params": ["table", "gig_contacts"]
       }
     ],
     "execute": [
@@ -197,10 +170,7 @@
       {
         "description": "verify table \"gig_contacts\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "table",
-          "gig_contacts"
-        ]
+        "params": ["table", "gig_contacts"]
       }
     ]
   },
@@ -221,10 +191,7 @@
       {
         "description": "ensure table \"gigs\" does not exist",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "table",
-          "gigs"
-        ]
+        "params": ["table", "gigs"]
       }
     ],
     "execute": [
@@ -238,10 +205,7 @@
       {
         "description": "verify table \"gigs\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "table",
-          "gigs"
-        ]
+        "params": ["table", "gigs"]
       }
     ]
   },
@@ -262,10 +226,7 @@
       {
         "description": "ensure table \"presale_links\" does not exist",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "table",
-          "presale_links"
-        ]
+        "params": ["table", "presale_links"]
       }
     ],
     "execute": [
@@ -279,10 +240,7 @@
       {
         "description": "verify table \"presale_links\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "table",
-          "presale_links"
-        ]
+        "params": ["table", "presale_links"]
       }
     ]
   },
@@ -303,10 +261,7 @@
       {
         "description": "ensure table \"settings\" does not exist",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "table",
-          "settings"
-        ]
+        "params": ["table", "settings"]
       }
     ],
     "execute": [
@@ -320,10 +275,7 @@
       {
         "description": "verify table \"settings\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "table",
-          "settings"
-        ]
+        "params": ["table", "settings"]
       }
     ]
   },
@@ -344,10 +296,7 @@
       {
         "description": "ensure table \"support_acts\" does not exist",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "table",
-          "support_acts"
-        ]
+        "params": ["table", "support_acts"]
       }
     ],
     "execute": [
@@ -361,10 +310,7 @@
       {
         "description": "verify table \"support_acts\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "table",
-          "support_acts"
-        ]
+        "params": ["table", "support_acts"]
       }
     ]
   },
@@ -385,10 +331,7 @@
       {
         "description": "ensure table \"timetable_entries\" does not exist",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "table",
-          "timetable_entries"
-        ]
+        "params": ["table", "timetable_entries"]
       }
     ],
     "execute": [
@@ -402,10 +345,7 @@
       {
         "description": "verify table \"timetable_entries\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "table",
-          "timetable_entries"
-        ]
+        "params": ["table", "timetable_entries"]
       }
     ]
   },
@@ -426,10 +366,7 @@
       {
         "description": "ensure table \"venues\" does not exist",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "table",
-          "venues"
-        ]
+        "params": ["table", "venues"]
       }
     ],
     "execute": [
@@ -443,10 +380,7 @@
       {
         "description": "verify table \"venues\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "table",
-          "venues"
-        ]
+        "params": ["table", "venues"]
       }
     ]
   },
@@ -468,10 +402,7 @@
       {
         "description": "ensure index \"backline_items_gig_id_idx_f99649af\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "index",
-          "backline_items_gig_id_idx_f99649af"
-        ]
+        "params": ["index", "backline_items_gig_id_idx_f99649af"]
       }
     ],
     "execute": [
@@ -484,10 +415,7 @@
       {
         "description": "verify index \"backline_items_gig_id_idx_f99649af\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "index",
-          "backline_items_gig_id_idx_f99649af"
-        ]
+        "params": ["index", "backline_items_gig_id_idx_f99649af"]
       }
     ]
   },
@@ -509,10 +437,7 @@
       {
         "description": "ensure index \"gig_cars_car_id_idx_4e7b9f04\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "index",
-          "gig_cars_car_id_idx_4e7b9f04"
-        ]
+        "params": ["index", "gig_cars_car_id_idx_4e7b9f04"]
       }
     ],
     "execute": [
@@ -525,10 +450,7 @@
       {
         "description": "verify index \"gig_cars_car_id_idx_4e7b9f04\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "index",
-          "gig_cars_car_id_idx_4e7b9f04"
-        ]
+        "params": ["index", "gig_cars_car_id_idx_4e7b9f04"]
       }
     ]
   },
@@ -550,10 +472,7 @@
       {
         "description": "ensure index \"gig_cars_gig_id_idx_f99649af\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "index",
-          "gig_cars_gig_id_idx_f99649af"
-        ]
+        "params": ["index", "gig_cars_gig_id_idx_f99649af"]
       }
     ],
     "execute": [
@@ -566,10 +485,7 @@
       {
         "description": "verify index \"gig_cars_gig_id_idx_f99649af\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "index",
-          "gig_cars_gig_id_idx_f99649af"
-        ]
+        "params": ["index", "gig_cars_gig_id_idx_f99649af"]
       }
     ]
   },
@@ -591,10 +507,7 @@
       {
         "description": "ensure index \"gig_contacts_contact_id_idx_f6f6ad79\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "index",
-          "gig_contacts_contact_id_idx_f6f6ad79"
-        ]
+        "params": ["index", "gig_contacts_contact_id_idx_f6f6ad79"]
       }
     ],
     "execute": [
@@ -607,10 +520,7 @@
       {
         "description": "verify index \"gig_contacts_contact_id_idx_f6f6ad79\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "index",
-          "gig_contacts_contact_id_idx_f6f6ad79"
-        ]
+        "params": ["index", "gig_contacts_contact_id_idx_f6f6ad79"]
       }
     ]
   },
@@ -632,10 +542,7 @@
       {
         "description": "ensure index \"gig_contacts_gig_id_idx_f99649af\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "index",
-          "gig_contacts_gig_id_idx_f99649af"
-        ]
+        "params": ["index", "gig_contacts_gig_id_idx_f99649af"]
       }
     ],
     "execute": [
@@ -648,10 +555,7 @@
       {
         "description": "verify index \"gig_contacts_gig_id_idx_f99649af\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "index",
-          "gig_contacts_gig_id_idx_f99649af"
-        ]
+        "params": ["index", "gig_contacts_gig_id_idx_f99649af"]
       }
     ]
   },
@@ -673,10 +577,7 @@
       {
         "description": "ensure index \"gigs_date_idx_b4ca319c\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "index",
-          "gigs_date_idx_b4ca319c"
-        ]
+        "params": ["index", "gigs_date_idx_b4ca319c"]
       }
     ],
     "execute": [
@@ -689,10 +590,7 @@
       {
         "description": "verify index \"gigs_date_idx_b4ca319c\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "index",
-          "gigs_date_idx_b4ca319c"
-        ]
+        "params": ["index", "gigs_date_idx_b4ca319c"]
       }
     ]
   },
@@ -714,10 +612,7 @@
       {
         "description": "ensure index \"gigs_venue_id_idx_7506cf3f\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "index",
-          "gigs_venue_id_idx_7506cf3f"
-        ]
+        "params": ["index", "gigs_venue_id_idx_7506cf3f"]
       }
     ],
     "execute": [
@@ -730,10 +625,7 @@
       {
         "description": "verify index \"gigs_venue_id_idx_7506cf3f\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "index",
-          "gigs_venue_id_idx_7506cf3f"
-        ]
+        "params": ["index", "gigs_venue_id_idx_7506cf3f"]
       }
     ]
   },
@@ -755,10 +647,7 @@
       {
         "description": "ensure index \"presale_links_gig_id_idx_f99649af\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "index",
-          "presale_links_gig_id_idx_f99649af"
-        ]
+        "params": ["index", "presale_links_gig_id_idx_f99649af"]
       }
     ],
     "execute": [
@@ -771,10 +660,7 @@
       {
         "description": "verify index \"presale_links_gig_id_idx_f99649af\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "index",
-          "presale_links_gig_id_idx_f99649af"
-        ]
+        "params": ["index", "presale_links_gig_id_idx_f99649af"]
       }
     ]
   },
@@ -796,10 +682,7 @@
       {
         "description": "ensure index \"support_acts_gig_id_idx_f99649af\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "index",
-          "support_acts_gig_id_idx_f99649af"
-        ]
+        "params": ["index", "support_acts_gig_id_idx_f99649af"]
       }
     ],
     "execute": [
@@ -812,10 +695,7 @@
       {
         "description": "verify index \"support_acts_gig_id_idx_f99649af\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "index",
-          "support_acts_gig_id_idx_f99649af"
-        ]
+        "params": ["index", "support_acts_gig_id_idx_f99649af"]
       }
     ]
   },
@@ -837,10 +717,7 @@
       {
         "description": "ensure index \"timetable_entries_gig_id_idx_f99649af\" is missing",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "index",
-          "timetable_entries_gig_id_idx_f99649af"
-        ]
+        "params": ["index", "timetable_entries_gig_id_idx_f99649af"]
       }
     ],
     "execute": [
@@ -853,10 +730,7 @@
       {
         "description": "verify index \"timetable_entries_gig_id_idx_f99649af\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ? AND \"name\" = ?)",
-        "params": [
-          "index",
-          "timetable_entries_gig_id_idx_f99649af"
-        ]
+        "params": ["index", "timetable_entries_gig_id_idx_f99649af"]
       }
     ]
   }

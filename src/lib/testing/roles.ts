@@ -11,6 +11,7 @@ export const buildAuthUser = (role: Role): AuthUser =>
     name: faker.person.fullName(),
     role,
     locale: null,
+    avatarVersion: null,
   });
 
 export const asRole = (role: Role) => ({

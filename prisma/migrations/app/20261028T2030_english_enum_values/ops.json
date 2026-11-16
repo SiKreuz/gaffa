@@ -15,10 +15,7 @@
       {
         "description": "ensure table \"backline_items\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "backline_items"
-        ],
+        "params": ["table", "backline_items"],
         "expectation": {
           "expects": "present",
           "object": "table \"backline_items\""
@@ -27,10 +24,7 @@
       {
         "description": "ensure temp table \"_prisma_new_backline_items\" does not exist",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "_prisma_new_backline_items"
-        ],
+        "params": ["table", "_prisma_new_backline_items"],
         "expectation": {
           "expects": "absent",
           "object": "temp table \"_prisma_new_backline_items\""
@@ -67,10 +61,7 @@
       {
         "description": "verify table \"backline_items\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "backline_items"
-        ],
+        "params": ["table", "backline_items"],
         "expectation": {
           "expects": "present",
           "object": "table \"backline_items\""
@@ -79,10 +70,7 @@
       {
         "description": "verify temp table \"_prisma_new_backline_items\" is gone",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "_prisma_new_backline_items"
-        ],
+        "params": ["table", "_prisma_new_backline_items"],
         "expectation": {
           "expects": "absent",
           "object": "temp table \"_prisma_new_backline_items\""
@@ -114,10 +102,7 @@
       {
         "description": "ensure table \"gigs\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "gigs"
-        ],
+        "params": ["table", "gigs"],
         "expectation": {
           "expects": "present",
           "object": "table \"gigs\""
@@ -126,10 +111,7 @@
       {
         "description": "ensure temp table \"_prisma_new_gigs\" does not exist",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "_prisma_new_gigs"
-        ],
+        "params": ["table", "_prisma_new_gigs"],
         "expectation": {
           "expects": "absent",
           "object": "temp table \"_prisma_new_gigs\""
@@ -178,10 +160,7 @@
       {
         "description": "verify table \"gigs\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "gigs"
-        ],
+        "params": ["table", "gigs"],
         "expectation": {
           "expects": "present",
           "object": "table \"gigs\""
@@ -190,10 +169,7 @@
       {
         "description": "verify temp table \"_prisma_new_gigs\" is gone",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "_prisma_new_gigs"
-        ],
+        "params": ["table", "_prisma_new_gigs"],
         "expectation": {
           "expects": "absent",
           "object": "temp table \"_prisma_new_gigs\""

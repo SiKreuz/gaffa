@@ -15,10 +15,7 @@
       {
         "description": "ensure table \"gig_rsvps\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "gig_rsvps"
-        ],
+        "params": ["table", "gig_rsvps"],
         "expectation": {
           "expects": "present",
           "object": "table \"gig_rsvps\""
@@ -27,10 +24,7 @@
       {
         "description": "ensure temp table \"_prisma_new_gig_rsvps\" does not exist",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "_prisma_new_gig_rsvps"
-        ],
+        "params": ["table", "_prisma_new_gig_rsvps"],
         "expectation": {
           "expects": "absent",
           "object": "temp table \"_prisma_new_gig_rsvps\""
@@ -75,10 +69,7 @@
       {
         "description": "verify table \"gig_rsvps\" exists",
         "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "gig_rsvps"
-        ],
+        "params": ["table", "gig_rsvps"],
         "expectation": {
           "expects": "present",
           "object": "table \"gig_rsvps\""
@@ -87,10 +78,7 @@
       {
         "description": "verify temp table \"_prisma_new_gig_rsvps\" is gone",
         "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
-        "params": [
-          "table",
-          "_prisma_new_gig_rsvps"
-        ],
+        "params": ["table", "_prisma_new_gig_rsvps"],
         "expectation": {
           "expects": "absent",
           "object": "temp table \"_prisma_new_gig_rsvps\""

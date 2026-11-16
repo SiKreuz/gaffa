@@ -1,9 +1,9 @@
 #!/usr/bin/env -S bun
-import type { Contract as End } from '../../snapshots/4d481b7c4d73e133b6ca3422b0e64fec2b5b8e1f8911cbb64256d05e00e0fa8d/contract';
-import endContract from '../../snapshots/4d481b7c4d73e133b6ca3422b0e64fec2b5b8e1f8911cbb64256d05e00e0fa8d/contract.json' with { type: 'json' };
-import type { Contract as Start } from '../../snapshots/cb45c2f952a809640c13c375028fae0c253a4ddfb2c9d79e0f69f7e44bbfd9bf/contract';
-import startContract from '../../snapshots/cb45c2f952a809640c13c375028fae0c253a4ddfb2c9d79e0f69f7e44bbfd9bf/contract.json' with { type: 'json' };
-import { Migration, MigrationCLI, sql } from '@prisma/orm-sqlite/migration';
+import type { Contract as End } from "../../snapshots/4d481b7c4d73e133b6ca3422b0e64fec2b5b8e1f8911cbb64256d05e00e0fa8d/contract";
+import endContract from "../../snapshots/4d481b7c4d73e133b6ca3422b0e64fec2b5b8e1f8911cbb64256d05e00e0fa8d/contract.json" with { type: "json" };
+import type { Contract as Start } from "../../snapshots/cb45c2f952a809640c13c375028fae0c253a4ddfb2c9d79e0f69f7e44bbfd9bf/contract";
+import startContract from "../../snapshots/cb45c2f952a809640c13c375028fae0c253a4ddfb2c9d79e0f69f7e44bbfd9bf/contract.json" with { type: "json" };
+import { Migration, MigrationCLI, sql } from "@prisma/orm-sqlite/migration";
 
 export default class M extends Migration<Start, End> {
   override readonly startContractJson = startContract;
@@ -12,69 +12,69 @@ export default class M extends Migration<Start, End> {
   override get operations() {
     return [
       this.recreateTable({
-        tableName: 'gig_rsvps',
+        tableName: "gig_rsvps",
         contractTable: {
           columns: [
             {
-              name: 'answer',
-              typeSql: 'TEXT',
-              codecRef: { codecId: 'sqlite/text@1' },
+              name: "answer",
+              typeSql: "TEXT",
+              codecRef: { codecId: "sqlite/text@1" },
               nullable: false,
             },
             {
-              name: 'answered_at',
-              typeSql: 'TEXT',
-              default: { kind: 'function', expression: sql`now()` },
-              codecRef: { codecId: 'sqlite/datetime@1' },
+              name: "answered_at",
+              typeSql: "TEXT",
+              default: { kind: "function", expression: sql`now()` },
+              codecRef: { codecId: "sqlite/datetime@1" },
               nullable: false,
             },
             {
-              name: 'answered_by_id',
-              typeSql: 'TEXT',
-              codecRef: { codecId: 'sqlite/text@1' },
+              name: "answered_by_id",
+              typeSql: "TEXT",
+              codecRef: { codecId: "sqlite/text@1" },
               nullable: true,
             },
             {
-              name: 'gig_id',
-              typeSql: 'TEXT',
-              codecRef: { codecId: 'sqlite/text@1' },
+              name: "gig_id",
+              typeSql: "TEXT",
+              codecRef: { codecId: "sqlite/text@1" },
               nullable: false,
             },
             {
-              name: 'user_id',
-              typeSql: 'TEXT',
-              codecRef: { codecId: 'sqlite/text@1' },
+              name: "user_id",
+              typeSql: "TEXT",
+              codecRef: { codecId: "sqlite/text@1" },
               nullable: false,
             },
           ],
-          primaryKey: { columns: ['gig_id', 'user_id'] },
+          primaryKey: { columns: ["gig_id", "user_id"] },
           uniques: [],
           foreignKeys: [
             {
-              columns: ['gig_id'],
-              references: { table: 'gigs', columns: ['id'] },
-              onDelete: 'cascade',
+              columns: ["gig_id"],
+              references: { table: "gigs", columns: ["id"] },
+              onDelete: "cascade",
             },
             {
-              columns: ['user_id'],
-              references: { table: 'users', columns: ['id'] },
-              onDelete: 'cascade',
+              columns: ["user_id"],
+              references: { table: "users", columns: ["id"] },
+              onDelete: "cascade",
             },
             {
-              columns: ['answered_by_id'],
-              references: { table: 'users', columns: ['id'] },
-              onDelete: 'setNull',
+              columns: ["answered_by_id"],
+              references: { table: "users", columns: ["id"] },
+              onDelete: "setNull",
             },
           ],
         },
-        schemaColumnNames: ['answer', 'answered_at', 'gig_id', 'user_id'],
+        schemaColumnNames: ["answer", "answered_at", "gig_id", "user_id"],
         indexes: [
-          { name: 'gig_rsvps_answered_by_id_idx_f515ce81', columns: ['answered_by_id'] },
-          { name: 'gig_rsvps_gig_id_idx_f99649af', columns: ['gig_id'] },
-          { name: 'gig_rsvps_user_id_idx_6c952402', columns: ['user_id'] },
+          { name: "gig_rsvps_answered_by_id_idx_f515ce81", columns: ["answered_by_id"] },
+          { name: "gig_rsvps_gig_id_idx_f99649af", columns: ["gig_id"] },
+          { name: "gig_rsvps_user_id_idx_6c952402", columns: ["user_id"] },
         ],
         summary:
-          'Recreates table gig_rsvps to apply schema changes: database/gig_rsvps/foreign-key:answered_by_id->.users(id); database/gig_rsvps/column:answered_by_id',
+          "Recreates table gig_rsvps to apply schema changes: database/gig_rsvps/foreign-key:answered_by_id->.users(id); database/gig_rsvps/column:answered_by_id",
         postchecks: [
           {
             description: 'verify "answered_by_id" nullability on "gig_rsvps"',
@@ -97,7 +97,7 @@ export default class M extends Migration<Start, End> {
             sql: "SELECT (SELECT COUNT(DISTINCT id) FROM pragma_foreign_key_list('gig_rsvps')) = 3",
           },
         ],
-        operationClass: 'widening',
+        operationClass: "widening",
       }),
     ];
   }
