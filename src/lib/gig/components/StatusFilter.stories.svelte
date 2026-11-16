@@ -13,7 +13,7 @@
   const { Story } = defineMeta({
     title: "Gig/StatusFilter",
     component: StatusFilter,
-    args: { query: { status: "pending", view: "list", month: null, past: true }, counts },
+    args: { query: { status: "pending", past: true }, counts },
   });
 </script>
 

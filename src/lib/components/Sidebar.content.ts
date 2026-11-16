@@ -6,6 +6,7 @@ import navigationContent from "../navigation.content";
 const {
   mainNavigation,
   gigs,
+  calendar,
   tasks,
   rehearsals,
   tours,
@@ -22,6 +23,7 @@ export default {
   content: {
     mainNavigation,
     gigs,
+    calendar,
     tasks,
     rehearsals,
     tours,

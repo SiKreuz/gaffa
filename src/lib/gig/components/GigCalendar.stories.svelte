@@ -48,7 +48,6 @@
     args: {
       gigs,
       rehearsals: [],
-      query: { status: "confirmed", view: "calendar", month: "2026-11", past: false },
       month: "2026-11",
       today: "2026-10-28",
     },
@@ -120,20 +119,13 @@
     await page.viewport(1280, 900);
     await expect(canvas.getByRole("link", { name: de.previousMonth })).toHaveAttribute(
       "href",
-      "/?status=confirmed&view=calendar&month=2026-10",
+      "/calendar?month=2026-10",
     );
     await expect(canvas.getByRole("link", { name: de.nextMonth })).toHaveAttribute(
       "href",
-      "/?status=confirmed&view=calendar&month=2026-12",
+      "/calendar?month=2026-12",
     );
-    await expect(canvas.getByRole("link", { name: de.today })).toHaveAttribute(
-      "href",
-      "/?status=confirmed&view=calendar",
-    );
-    await expect(canvas.getByRole("link", { name: de.subscribe })).toHaveAttribute(
-      "href",
-      "/calendar",
-    );
+    await expect(canvas.getByRole("link", { name: de.today })).toHaveAttribute("href", "/calendar");
     for (const name of [de.previousMonth, de.nextMonth, de.today]) {
       const link = canvas.getByRole("link", { name });
       await expect(link).toHaveAttribute("data-sveltekit-noscroll");
@@ -149,7 +141,7 @@
     await page.viewport(1280, 900);
     await expect(canvas.getByRole("heading", { name: "Oktober 2026" })).toBeVisible();
     await expect(canvas.getAllByRole("columnheader")).toHaveLength(7);
-    await expect(canvas.getAllByRole("link")).toHaveLength(4);
+    await expect(canvas.getAllByRole("link")).toHaveLength(3);
     await expect(canvas.getByRole("cell", { current: "date" })).toHaveTextContent("28");
   }}
 />
@@ -176,7 +168,6 @@
   play={async ({ canvas, userEvent }) => {
     await page.viewport(390, 844);
     await expect(canvas.getByRole("heading", { name: "November 2026" })).toBeVisible();
-    await expect(canvas.getByRole("link", { name: en.subscribeOwn })).toBeVisible();
     const day = canvas.getByRole("button", { name: "Saturday, November 21, 2026, 2 gigs" });
     await userEvent.click(canvas.getByRole("button", { name: /^Saturday, November 14, 2026/ }));
     const list = canvas.getByRole("region", { name: "Saturday, November 14, 2026" });

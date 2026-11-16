@@ -10,11 +10,6 @@ export default {
     today: t({ de: "Heute", en: "Today" }),
     previousMonth: t({ de: "Vorheriger Monat", en: "Previous month" }),
     nextMonth: t({ de: "Nächster Monat", en: "Next month" }),
-    subscribe: t({ de: "Abonnieren", en: "Subscribe" }),
-    subscribeOwn: t({
-      de: "Im eigenen Kalender abonnieren",
-      en: "Subscribe in your own calendar",
-    }),
     weekdays: enumsContent.content.weekday,
     gigCount: t({
       de: plural({ one: "{{count}} Gig", other: "{{count}} Gigs" }),

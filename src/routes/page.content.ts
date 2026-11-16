@@ -24,10 +24,6 @@ export default {
     }),
     totalKm: insert(t({ de: "{{km}} km gesamt", en: "{{km}} km total" })),
     emptyTitle: t({ de: "Noch keine Gigs", en: "No gigs yet" }),
-    emptyCalendar: t({
-      de: "Sobald ihr einen Gig anlegt, erscheint er hier an seinem Datum.",
-      en: "Once you create a gig, it shows up here on its date.",
-    }),
     emptyList: t({
       de: "Leg den ersten Gig an – Venue, Zeiten und Deal kannst du danach ergänzen.",
       en: "Create the first gig – you can add the venue, times and deal afterwards.",

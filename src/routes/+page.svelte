@@ -10,11 +10,9 @@
   import DueTasksStrip from "#lib/checklist/components/DueTasksStrip.svelte";
   import EmptyState from "#lib/components/EmptyState.svelte";
   import { todayIso } from "#lib/format.js";
-  import GigCalendar from "#lib/gig/components/GigCalendar.svelte";
   import GigRow from "#lib/gig/components/GigRow.svelte";
   import NextGigCard from "#lib/gig/components/NextGigCard.svelte";
   import StatusFilter from "#lib/gig/components/StatusFilter.svelte";
-  import ViewSwitch from "#lib/gig/components/ViewSwitch.svelte";
   import { byStatus, gigOverview, monthGroups, playedCount, statusCounts } from "#lib/gig/gig.js";
   import type { GigSummary } from "#lib/gig/gig.types.js";
   import { gigListSearch } from "#lib/gig/listQuery.js";
@@ -90,37 +88,21 @@
     <DueTasksStrip due={data.due} {today} />
   {/if}
 
-  {#if next && data.query.view === "list"}
+  {#if next}
     <NextGigCard gig={next} {today} />
   {/if}
 
-  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
-    <ViewSwitch query={data.query} />
-    <StatusFilter query={data.query} {counts} />
-  </div>
-
-  {#if data.query.view === "calendar"}
-    <GigCalendar
-      gigs={byStatus(data.gigs, filter)}
-      rehearsals={data.rehearsals}
-      query={data.query}
-      month={data.month}
-      {today}
-    />
-  {/if}
+  <StatusFilter query={data.query} {counts} />
 
   {#if data.gigs.length === 0}
     <Card>
-      <EmptyState
-        title={$content.emptyTitle}
-        description={data.query.view === "calendar" ? $content.emptyCalendar : $content.emptyList}
-      >
+      <EmptyState title={$content.emptyTitle} description={$content.emptyList}>
         {#if allowed("edit")}
           <Button href={resolve("/gigs/new")} variant="primary"><Plus /> {$content.newGig}</Button>
         {/if}
       </EmptyState>
     </Card>
-  {:else if data.query.view === "list"}
+  {:else}
     <section aria-labelledby="upcoming" class="flex flex-col">
       <h2 id="upcoming" class="sr-only">{$content.upcoming}</h2>
       <div

@@ -3,7 +3,7 @@
   import Button from "@gaffa/ui/Button.svelte";
   import Card from "@gaffa/ui/Card.svelte";
   import IconButton from "@gaffa/ui/IconButton.svelte";
-  import { ChevronLeft, ChevronRight, Drum, Rss } from "@lucide/svelte";
+  import { ChevronLeft, ChevronRight, Drum } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import StatusDot from "#lib/components/StatusDot.svelte";
@@ -11,22 +11,26 @@
   import { useFormat } from "#lib/i18n/context.js";
   import type { Rehearsal } from "#lib/rehearsal/rehearsal.types.js";
 
-  import { dayTime, gigLabel, gigsByDate, initialDay, monthGrid, shiftMonth } from "../calendar";
+  import {
+    calendarSearch,
+    dayTime,
+    gigLabel,
+    gigsByDate,
+    initialDay,
+    monthGrid,
+    shiftMonth,
+  } from "../calendar";
   import type { GigSummary } from "../gig.types";
-  import { gigListSearch } from "../listQuery";
-  import type { GigListQuery } from "../listQuery";
   import { displayStatus } from "../status";
 
   let {
     gigs,
     rehearsals = [],
-    query,
     month,
     today,
   }: {
     gigs: GigSummary[];
     rehearsals?: Rehearsal[];
-    query: GigListQuery;
     month: string;
     today: string;
   } = $props();
@@ -42,7 +46,7 @@
   const selectedRehearsals = $derived(rehearsalsByDate.get(selected) ?? []);
 
   function monthQuery(target: string | null) {
-    return `${resolve("/")}${gigListSearch({ ...query, view: "calendar", month: target })}`;
+    return `${resolve("/calendar")}${calendarSearch(target)}`;
   }
 
   function dayName(date: string) {
@@ -100,10 +104,6 @@
     >
       <ChevronRight />
     </IconButton>
-    <Button href={resolve("/calendar")} size="md" class="ml-2 hidden sm:inline-flex">
-      <Rss />
-      {$content.subscribe}
-    </Button>
   </div>
 
   <table class="hidden w-full table-fixed border-collapse sm:table">
@@ -265,9 +265,4 @@
       <p class="px-2 py-2 text-sm text-muted">{$content.noGigs}</p>
     {/if}
   </section>
-
-  <Button href={resolve("/calendar")} class="sm:hidden">
-    <Rss />
-    {$content.subscribeOwn}
-  </Button>
 </Card>

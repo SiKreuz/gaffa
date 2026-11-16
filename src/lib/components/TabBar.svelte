@@ -2,7 +2,7 @@
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import Badge from "@gaffa/ui/Badge.svelte";
-  import { Building2, CalendarDays, ListChecks, Menu, Music, Route } from "@lucide/svelte";
+  import { Building2, CalendarDays, ListChecks, Menu, MicVocal, Route } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import { isActive } from "#lib/navigation.js";
@@ -12,7 +12,7 @@
 
   type Tab = {
     href: string;
-    label: "gigs" | "tasks" | "tours" | "songs" | "venues" | "more";
+    label: "gigs" | "calendar" | "tasks" | "tours" | "venues" | "more";
     icon: typeof CalendarDays;
     match: string[];
     tasks?: boolean;
@@ -21,8 +21,14 @@
   const gigs: Tab = {
     href: resolve("/"),
     label: "gigs",
-    icon: CalendarDays,
+    icon: MicVocal,
     match: ["/", "/gigs"],
+  };
+  const calendar: Tab = {
+    href: resolve("/calendar"),
+    label: "calendar",
+    icon: CalendarDays,
+    match: ["/calendar"],
   };
   const tasks: Tab = {
     href: resolve("/tasks"),
@@ -32,7 +38,6 @@
     tasks: true,
   };
   const tours: Tab = { href: resolve("/tours"), label: "tours", icon: Route, match: ["/tours"] };
-  const songs: Tab = { href: resolve("/songs"), label: "songs", icon: Music, match: ["/songs"] };
   const venues: Tab = {
     href: resolve("/venues"),
     label: "venues",
@@ -43,12 +48,12 @@
     href: resolve("/more"),
     label: "more",
     icon: Menu,
-    match: ["/more", "/settings", "/users", ...extra],
+    match: ["/more", "/settings", "/users", "/songs", ...extra],
   });
   const tabs = $derived(
     allowed("edit")
-      ? [gigs, tasks, tours, songs, more(["/venues"])]
-      : [gigs, tours, songs, venues, more([])],
+      ? [gigs, calendar, tasks, tours, more(["/venues"])]
+      : [gigs, calendar, tours, venues, more([])],
   );
 
   const content = useIntlayer("TabBar");

@@ -5,6 +5,7 @@ import { buildGigSummary } from "#lib/testing/fixtures.js";
 
 import {
   calendarMonth,
+  calendarSearch,
   dayTime,
   gigLabel,
   gigsByDate,
@@ -44,6 +45,17 @@ describe("calendarMonth", () => {
     const month = calendarMonth(param, "2026-10-28");
 
     expect(month).toBe(expected);
+  });
+});
+
+describe("calendarSearch", () => {
+  test.for([
+    { month: "2026-11", expected: "?month=2026-11" },
+    { month: null, expected: "" },
+  ])("builds the search for month $month", ({ month, expected }) => {
+    const search = calendarSearch(month);
+
+    expect(search).toBe(expected);
   });
 });
 

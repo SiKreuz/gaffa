@@ -8,7 +8,7 @@
     ChevronRight,
     Drum,
     LogOut,
-    Rss,
+    Music,
     SlidersHorizontal,
     UserCog,
   } from "@lucide/svelte";
@@ -24,7 +24,7 @@
   const content = useIntlayer("MorePage");
 
   const rehearsals = { href: resolve("/rehearsals"), label: "rehearsals", icon: Drum } as const;
-  const subscription = { href: resolve("/calendar"), label: "calendar", icon: Rss } as const;
+  const songs = { href: resolve("/songs"), label: "songs", icon: Music } as const;
   const settings = {
     href: resolve("/settings"),
     label: "settings",
@@ -33,9 +33,9 @@
   const admin = { href: resolve("/users"), label: "users", icon: UserCog } as const;
   const venues = { href: resolve("/venues"), label: "venues", icon: Building2 } as const;
   const links = $derived([
+    songs,
     ...(allowed("edit") ? [venues] : []),
     rehearsals,
-    subscription,
     settings,
     ...(allowed("manageUsers") ? [admin] : []),
   ]);

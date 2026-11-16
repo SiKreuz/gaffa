@@ -21,6 +21,10 @@ export function calendarMonth(param: string | null, today: string): string {
   return monthParam(param) ?? today.slice(0, 7);
 }
 
+export function calendarSearch(month: string | null): string {
+  return month === null ? "" : `?month=${month}`;
+}
+
 export function shiftMonth(month: string, delta: number): string {
   const date = monthStart(month);
   date.setUTCMonth(date.getUTCMonth() + delta);

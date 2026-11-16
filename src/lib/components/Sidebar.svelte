@@ -9,6 +9,7 @@
     Drum,
     ListChecks,
     LogOut,
+    MicVocal,
     Music,
     Route,
     SlidersHorizontal,
@@ -33,7 +34,16 @@
 
   type NavLink = {
     href: string;
-    label: "gigs" | "tasks" | "rehearsals" | "tours" | "songs" | "venues" | "settings" | "users";
+    label:
+      | "gigs"
+      | "calendar"
+      | "tasks"
+      | "rehearsals"
+      | "tours"
+      | "songs"
+      | "venues"
+      | "settings"
+      | "users";
     icon: typeof CalendarDays;
     match: string[];
     tasks?: boolean;
@@ -42,8 +52,14 @@
   const gigs: NavLink = {
     href: resolve("/"),
     label: "gigs",
-    icon: CalendarDays,
+    icon: MicVocal,
     match: ["/", "/gigs"],
+  };
+  const calendar: NavLink = {
+    href: resolve("/calendar"),
+    label: "calendar",
+    icon: CalendarDays,
+    match: ["/calendar"],
   };
   const tasks: NavLink = {
     href: resolve("/tasks"),
@@ -58,7 +74,9 @@
     { href: resolve("/songs"), label: "songs", icon: Music, match: ["/songs"] },
     { href: resolve("/venues"), label: "venues", icon: Building2, match: ["/venues"] },
   ];
-  const main = $derived(allowed("edit") ? [gigs, tasks, ...rest] : [gigs, ...rest]);
+  const main = $derived(
+    allowed("edit") ? [gigs, calendar, tasks, ...rest] : [gigs, calendar, ...rest],
+  );
   const settings: NavLink[] = [
     {
       href: resolve("/settings"),

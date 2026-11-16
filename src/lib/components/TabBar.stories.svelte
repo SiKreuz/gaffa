@@ -10,16 +10,19 @@
   const { Story } = defineMeta({ title: "Components/TabBar", component: TabBar });
 
   const de = getIntlayer("TabBar", "de");
+  const en = getIntlayer("TabBar", "en");
+  const nav = getIntlayer("navigation", "de");
 </script>
 
 <Story
   name="Venue"
   parameters={atPath("/venues/1", "viewer")}
   play={async ({ canvas }) => {
-    for (const name of [de.gigs, de.tours, de.songs, de.venues, de.more]) {
+    for (const name of [de.gigs, de.calendar, de.tours, de.venues, de.more]) {
       await expect(canvas.getByRole("link", { name })).toBeVisible();
     }
     await expect(canvas.queryByRole("link", { name: de.tasks })).toBeNull();
+    await expect(canvas.queryByRole("link", { name: nav.songs })).toBeNull();
     await expect(canvas.getByRole("link", { name: de.venues })).toHaveAttribute(
       "aria-current",
       "page",
@@ -31,11 +34,48 @@
   name="EditorVenue"
   parameters={atPath("/venues/1", "editor")}
   play={async ({ canvas }) => {
-    for (const name of [de.gigs, de.tasks, de.tours, de.songs, de.more]) {
+    for (const name of [de.gigs, de.calendar, de.tasks, de.tours, de.more]) {
       await expect(canvas.getByRole("link", { name })).toBeVisible();
     }
     await expect(canvas.queryByRole("link", { name: de.venues })).toBeNull();
+    await expect(canvas.queryByRole("link", { name: nav.songs })).toBeNull();
     await expect(canvas.getByRole("link", { name: de.more })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  }}
+/>
+
+<Story
+  name="Calendar"
+  parameters={atPath("/calendar", "editor")}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("link", { name: de.calendar })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expect(canvas.getByRole("link", { name: de.gigs })).not.toHaveAttribute("aria-current");
+  }}
+/>
+
+<Story
+  name="SongsUnderMore"
+  parameters={atPath("/songs", "viewer")}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("link", { name: de.more })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  }}
+/>
+
+<Story
+  name="English"
+  globals={{ locale: "en" }}
+  parameters={atPath("/calendar", "editor")}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("navigation", { name: en.mainNavigation })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: en.calendar })).toHaveAttribute(
       "aria-current",
       "page",
     );

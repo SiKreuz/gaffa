@@ -86,6 +86,20 @@
 />
 
 <Story
+  name="OnCalendar"
+  parameters={atPath("/calendar", "viewer")}
+  play={async ({ canvas }) => {
+    const links = canvas.getAllByRole("link").map((link) => link.textContent.trim());
+    await expect(links.indexOf(String(de.calendar))).toBe(links.indexOf(String(de.gigs)) + 1);
+    await expect(canvas.getByRole("link", { name: de.calendar })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expect(canvas.getByRole("link", { name: de.gigs })).not.toHaveAttribute("aria-current");
+  }}
+/>
+
+<Story
   name="OnRehearsals"
   parameters={atPath("/rehearsals", "viewer")}
   play={async ({ canvas }) => {

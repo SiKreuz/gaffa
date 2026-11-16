@@ -67,7 +67,7 @@
     </Button>
   </Card>
 
-  <div class="grid gap-4 sm:grid-cols-2">
+  <div class="flex flex-col gap-4">
     <Card as="section" padding="md" class="flex flex-col gap-2">
       <h2 class="font-semibold">{$content.apple}</h2>
       <ol class="list-decimal pl-5 text-sm text-muted">
@@ -86,9 +86,7 @@
     </Card>
   </div>
 
-  <section
-    class="flex flex-col gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between"
-  >
+  <section class="flex flex-col items-start gap-3 border-t border-border pt-5">
     <div class="flex flex-col gap-1">
       <h2 class="font-semibold">{$content.resetTitle}</h2>
       <p class="text-sm text-muted">{$content.resetText}</p>
