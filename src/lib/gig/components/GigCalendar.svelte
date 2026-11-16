@@ -1,8 +1,8 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
-  import Button from "@gigorga/ui/Button.svelte";
-  import Card from "@gigorga/ui/Card.svelte";
-  import IconButton from "@gigorga/ui/IconButton.svelte";
+  import Button from "@gaffa/ui/Button.svelte";
+  import Card from "@gaffa/ui/Card.svelte";
+  import IconButton from "@gaffa/ui/IconButton.svelte";
   import { ChevronLeft, ChevronRight, Drum, Rss } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 

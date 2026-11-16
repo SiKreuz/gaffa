@@ -5,7 +5,7 @@ import { describe, expect, test } from "vitest";
 import { auditIntlayer } from "./audit";
 
 const textAttributes = new Set(["aria-label", "title", "placeholder", "alt"]);
-const untranslated = /\b(?:GigOrga|myband|km|https)\b|l\/100/gu;
+const untranslated = /\b(?:Gaffa|myband|km|https)\b|l\/100/gu;
 const hasWords = (text: string) => /\p{L}{2,}/u.test(text.replaceAll(untranslated, ""));
 
 type TemplateNode = { type?: string; data?: string; name?: string; value?: unknown };

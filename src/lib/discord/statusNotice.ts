@@ -55,7 +55,7 @@ export function toStatusNotice(gig: GigDetail, options: StatusNoticeOptions): Di
           : {}),
         color: noticeColor[status],
         fields: fieldsOf(gig, options, texts, date),
-        footer: { text: `GigOrga · ${by}` },
+        footer: { text: `Gaffa · ${by}` },
       },
     ],
     allowed_mentions: noMentions,

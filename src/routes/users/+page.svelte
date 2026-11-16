@@ -1,11 +1,11 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
-  import Badge from "@gigorga/ui/Badge.svelte";
-  import Button from "@gigorga/ui/Button.svelte";
-  import Card from "@gigorga/ui/Card.svelte";
-  import Message from "@gigorga/ui/Message.svelte";
-  import PageTitle from "@gigorga/ui/PageTitle.svelte";
-  import Select from "@gigorga/ui/Select.svelte";
+  import Badge from "@gaffa/ui/Badge.svelte";
+  import Button from "@gaffa/ui/Button.svelte";
+  import Card from "@gaffa/ui/Card.svelte";
+  import Message from "@gaffa/ui/Message.svelte";
+  import PageTitle from "@gaffa/ui/PageTitle.svelte";
+  import Select from "@gaffa/ui/Select.svelte";
   import { ExternalLink, Trash2, Undo2 } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -29,7 +29,7 @@
 </script>
 
 <svelte:head>
-  <title>{$content.title} · GigOrga</title>
+  <title>{$content.title} · Gaffa</title>
 </svelte:head>
 
 <div class="flex flex-col gap-6">

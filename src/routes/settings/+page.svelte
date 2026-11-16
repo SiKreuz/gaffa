@@ -1,11 +1,11 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
-  import Button from "@gigorga/ui/Button.svelte";
-  import Field from "@gigorga/ui/Field.svelte";
-  import Input from "@gigorga/ui/Input.svelte";
-  import PageTitle from "@gigorga/ui/PageTitle.svelte";
-  import Select from "@gigorga/ui/Select.svelte";
+  import Button from "@gaffa/ui/Button.svelte";
+  import Field from "@gaffa/ui/Field.svelte";
+  import Input from "@gaffa/ui/Input.svelte";
+  import PageTitle from "@gaffa/ui/PageTitle.svelte";
+  import Select from "@gaffa/ui/Select.svelte";
   import {
     Car as CarIcon,
     ChevronRight,

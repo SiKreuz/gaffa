@@ -1,7 +1,7 @@
 <script lang="ts">
-  import Checkbox from "@gigorga/ui/Checkbox.svelte";
-  import Field from "@gigorga/ui/Field.svelte";
-  import Input from "@gigorga/ui/Input.svelte";
+  import Checkbox from "@gaffa/ui/Checkbox.svelte";
+  import Field from "@gaffa/ui/Field.svelte";
+  import Input from "@gaffa/ui/Input.svelte";
   import { Inbox } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 

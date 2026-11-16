@@ -6,7 +6,7 @@ import gigContent from "../../../../lib/gig/gig.content";
 export default {
   key: "SetlistPage",
   content: {
-    title: insert(t({ de: "Setlist {{title}} · GigOrga", en: "Setlist {{title}} · GigOrga" })),
+    title: insert(t({ de: "Setlist {{title}} · Gaffa", en: "Setlist {{title}} · Gaffa" })),
     print: gigContent.content.print,
     noSetlist: t({
       de: "Für diesen Gig gibt es noch keine Setlist.",

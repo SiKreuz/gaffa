@@ -1,11 +1,11 @@
 <script lang="ts">
-  import Badge from "@gigorga/ui/Badge.svelte";
-  import { button } from "@gigorga/ui/button.js";
-  import Button from "@gigorga/ui/Button.svelte";
-  import Field from "@gigorga/ui/Field.svelte";
-  import Input from "@gigorga/ui/Input.svelte";
-  import Label from "@gigorga/ui/Label.svelte";
-  import { link } from "@gigorga/ui/link.js";
+  import Badge from "@gaffa/ui/Badge.svelte";
+  import { button } from "@gaffa/ui/button.js";
+  import Button from "@gaffa/ui/Button.svelte";
+  import Field from "@gaffa/ui/Field.svelte";
+  import Input from "@gaffa/ui/Input.svelte";
+  import Label from "@gaffa/ui/Label.svelte";
+  import { link } from "@gaffa/ui/link.js";
   import { Palette, RotateCcw } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 

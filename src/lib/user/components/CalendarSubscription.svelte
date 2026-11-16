@@ -1,9 +1,9 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
-  import Button from "@gigorga/ui/Button.svelte";
-  import Card from "@gigorga/ui/Card.svelte";
-  import IconTile from "@gigorga/ui/IconTile.svelte";
-  import Input from "@gigorga/ui/Input.svelte";
+  import Button from "@gaffa/ui/Button.svelte";
+  import Card from "@gaffa/ui/Card.svelte";
+  import IconTile from "@gaffa/ui/IconTile.svelte";
+  import Input from "@gaffa/ui/Input.svelte";
   import { CalendarPlus, Copy } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 

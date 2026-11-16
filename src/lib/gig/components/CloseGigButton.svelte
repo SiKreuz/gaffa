@@ -1,9 +1,9 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
-  import Button from "@gigorga/ui/Button.svelte";
-  import Dialog from "@gigorga/ui/Dialog.svelte";
-  import Field from "@gigorga/ui/Field.svelte";
-  import Textarea from "@gigorga/ui/Textarea.svelte";
+  import Button from "@gaffa/ui/Button.svelte";
+  import Dialog from "@gaffa/ui/Dialog.svelte";
+  import Field from "@gaffa/ui/Field.svelte";
+  import Textarea from "@gaffa/ui/Textarea.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import { statusChange } from "./statusChange";

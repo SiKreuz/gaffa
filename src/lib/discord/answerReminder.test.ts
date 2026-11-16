@@ -179,7 +179,7 @@ describe("toAnswerReminderMessage", () => {
       title: `${gig.basics.title} · ${venue.name}`,
       url: `${gigUrl}#rsvp`,
       color,
-      footer: { text: `GigOrga · ${de.answerReminder.footer}` },
+      footer: { text: `Gaffa · ${de.answerReminder.footer}` },
     });
   });
 

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
-  import Badge from "@gigorga/ui/Badge.svelte";
+  import Badge from "@gaffa/ui/Badge.svelte";
   import {
     AudioLines,
     Building2,

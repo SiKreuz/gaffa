@@ -1,5 +1,5 @@
 <script lang="ts">
-  import IconButton from "@gigorga/ui/IconButton.svelte";
+  import IconButton from "@gaffa/ui/IconButton.svelte";
   import { Eye, EyeOff } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 

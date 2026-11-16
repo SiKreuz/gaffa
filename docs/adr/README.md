@@ -18,3 +18,4 @@ Each file here records one significant decision: its context, the options consid
 | [0012](0012-files-on-disk.md)                   | Uploaded files on disk under `DATA_DIR`, one upload per request   | proposed           |
 | [0013](0013-white-label-branding.md)            | White-label branding through runtime theme variables              | proposed           |
 | [0014](0014-profile-pictures-from-pocket-id.md) | Profile pictures come from Pocket ID and are copied on login      | accepted           |
+| [0015](0015-product-name-gaffa.md)              | Product name Gaffa                                                | proposed           |

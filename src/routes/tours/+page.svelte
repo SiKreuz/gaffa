@@ -1,12 +1,12 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
-  import Button from "@gigorga/ui/Button.svelte";
-  import Card from "@gigorga/ui/Card.svelte";
-  import Field from "@gigorga/ui/Field.svelte";
-  import IconTile from "@gigorga/ui/IconTile.svelte";
-  import Input from "@gigorga/ui/Input.svelte";
-  import PageTitle from "@gigorga/ui/PageTitle.svelte";
+  import Button from "@gaffa/ui/Button.svelte";
+  import Card from "@gaffa/ui/Card.svelte";
+  import Field from "@gaffa/ui/Field.svelte";
+  import IconTile from "@gaffa/ui/IconTile.svelte";
+  import Input from "@gaffa/ui/Input.svelte";
+  import PageTitle from "@gaffa/ui/PageTitle.svelte";
   import { ChevronRight, Plus, Route } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -21,7 +21,7 @@
 </script>
 
 <svelte:head>
-  <title>{$content.tours} · GigOrga</title>
+  <title>{$content.tours} · Gaffa</title>
 </svelte:head>
 
 <div class="flex flex-col gap-6">

@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Field from "@gigorga/ui/Field.svelte";
-  import Input from "@gigorga/ui/Input.svelte";
+  import Field from "@gaffa/ui/Field.svelte";
+  import Input from "@gaffa/ui/Input.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import type { Rehearsal } from "../rehearsal.types";

@@ -7,7 +7,7 @@ import navigationContent from "#lib/navigation.content.js";
 export default {
   key: "SettingsChecklistPage",
   content: {
-    pageTitle: t({ de: "Checklisten-Vorlage · GigOrga", en: "Checklist template · GigOrga" }),
+    pageTitle: t({ de: "Checklisten-Vorlage · Gaffa", en: "Checklist template · Gaffa" }),
     breadcrumbs: t({ de: "Brotkrumen", en: "Breadcrumbs" }),
     settings: navigationContent.content.settings,
     checklist: commonContent.content.checklist,

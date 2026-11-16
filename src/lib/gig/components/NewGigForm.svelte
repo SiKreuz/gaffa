@@ -1,11 +1,11 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
-  import Button from "@gigorga/ui/Button.svelte";
-  import Field from "@gigorga/ui/Field.svelte";
-  import Input from "@gigorga/ui/Input.svelte";
-  import Label from "@gigorga/ui/Label.svelte";
-  import RadioCard from "@gigorga/ui/RadioCard.svelte";
+  import Button from "@gaffa/ui/Button.svelte";
+  import Field from "@gaffa/ui/Field.svelte";
+  import Input from "@gaffa/ui/Input.svelte";
+  import Label from "@gaffa/ui/Label.svelte";
+  import RadioCard from "@gaffa/ui/RadioCard.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import type { RequestPlan } from "#lib/discord/discord.types.js";

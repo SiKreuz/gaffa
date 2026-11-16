@@ -1,8 +1,8 @@
 <script lang="ts">
-  import Button from "@gigorga/ui/Button.svelte";
-  import FactList from "@gigorga/ui/FactList.svelte";
-  import Field from "@gigorga/ui/Field.svelte";
-  import Input from "@gigorga/ui/Input.svelte";
+  import Button from "@gaffa/ui/Button.svelte";
+  import FactList from "@gaffa/ui/FactList.svelte";
+  import Field from "@gaffa/ui/Field.svelte";
+  import Input from "@gaffa/ui/Input.svelte";
   import { untrack } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
 

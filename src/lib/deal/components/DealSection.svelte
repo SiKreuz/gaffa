@@ -1,7 +1,7 @@
 <script lang="ts">
-  import Fact from "@gigorga/ui/Fact.svelte";
-  import FactList from "@gigorga/ui/FactList.svelte";
-  import Link from "@gigorga/ui/Link.svelte";
+  import Fact from "@gaffa/ui/Fact.svelte";
+  import FactList from "@gaffa/ui/FactList.svelte";
+  import Link from "@gaffa/ui/Link.svelte";
   import { Banknote, ExternalLink } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 

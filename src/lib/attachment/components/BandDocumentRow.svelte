@@ -1,12 +1,12 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
-  import Badge from "@gigorga/ui/Badge.svelte";
-  import { button } from "@gigorga/ui/button.js";
-  import IconButton from "@gigorga/ui/IconButton.svelte";
-  import Link from "@gigorga/ui/Link.svelte";
-  import Message from "@gigorga/ui/Message.svelte";
-  import Switch from "@gigorga/ui/Switch.svelte";
+  import Badge from "@gaffa/ui/Badge.svelte";
+  import { button } from "@gaffa/ui/button.js";
+  import IconButton from "@gaffa/ui/IconButton.svelte";
+  import Link from "@gaffa/ui/Link.svelte";
+  import Message from "@gaffa/ui/Message.svelte";
+  import Switch from "@gaffa/ui/Switch.svelte";
   import { Download, Trash2, Upload } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 

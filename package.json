@@ -1,5 +1,5 @@
 {
-  "name": "gigorga",
+  "name": "gaffa",
   "private": true,
   "workspaces": [
     "packages/*"
@@ -20,7 +20,7 @@
   },
   "devDependencies": {
     "@faker-js/faker": "10.6.0",
-    "@gigorga/ui": "workspace:*",
+    "@gaffa/ui": "workspace:*",
     "@storybook/addon-a11y": "10.6.7",
     "@storybook/addon-mcp": "10.6.7",
     "@storybook/addon-svelte-csf": "5.1.6",

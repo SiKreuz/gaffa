@@ -133,7 +133,7 @@ describe("toRequestMessage", () => {
   ])("names the %s status in the footer", ([status, label]) => {
     const gig = buildGigDetail({ basics: buildGigBasics({ status }) });
 
-    expect(embedOf(gig).footer.text).toBe(`GigOrga · ${label}`);
+    expect(embedOf(gig).footer.text).toBe(`Gaffa · ${label}`);
   });
 });
 

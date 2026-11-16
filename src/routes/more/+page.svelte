@@ -1,8 +1,8 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
-  import Button from "@gigorga/ui/Button.svelte";
-  import Card from "@gigorga/ui/Card.svelte";
-  import PageTitle from "@gigorga/ui/PageTitle.svelte";
+  import Button from "@gaffa/ui/Button.svelte";
+  import Card from "@gaffa/ui/Card.svelte";
+  import PageTitle from "@gaffa/ui/PageTitle.svelte";
   import {
     Building2,
     ChevronRight,
@@ -42,7 +42,7 @@
 </script>
 
 <svelte:head>
-  <title>{$content.title} · GigOrga</title>
+  <title>{$content.title} · Gaffa</title>
 </svelte:head>
 
 <div class="mx-auto flex max-w-lg flex-col gap-6">

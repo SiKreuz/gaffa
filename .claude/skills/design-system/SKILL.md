@@ -5,15 +5,15 @@ paths:
   - "packages/ui/**"
 ---
 
-# Design system (`@gigorga/ui`)
+# Design system (`@gaffa/ui`)
 
 The must-follow rules are injected from `.claude/rules/design-system.md`. This skill holds the catalogue and the recipe for adding a primitive. Why there is a package at all: ADR-0007.
 
 ## Layout
 
 - `packages/ui/src/` is flat. Each primitive has `Name.svelte` and `Name.stories.svelte`. When variants exist, a camelCase `name.ts` holds the `tailwind-variants` config and exports its `NameVariants` type, plus a `const` list of variant values where a story iterates over them.
-- Import each file by path: `import Button from "@gigorga/ui/Button.svelte"`, `import type { ControlVariants } from "@gigorga/ui/control.js"`. There is no barrel file (`oxc/no-barrel-file`).
-- The package is consumed as source: no build step. `src/app.css` imports `@gigorga/ui/theme.css` and has an `@source` for the package, so Tailwind sees its classes.
+- Import each file by path: `import Button from "@gaffa/ui/Button.svelte"`, `import type { ControlVariants } from "@gaffa/ui/control.js"`. There is no barrel file (`oxc/no-barrel-file`).
+- The package is consumed as source: no build step. `src/app.css` imports `@gaffa/ui/theme.css` and has an `@source` for the package, so Tailwind sees its classes.
 - Story titles are `UI/<Name>`. Unit tests (`*.test.ts`) run in the `unit` project, the same as app tests.
 
 ## Catalogue

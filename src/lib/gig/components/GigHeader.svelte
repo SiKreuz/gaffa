@@ -1,9 +1,9 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
-  import Breadcrumbs from "@gigorga/ui/Breadcrumbs.svelte";
-  import Link from "@gigorga/ui/Link.svelte";
-  import Message from "@gigorga/ui/Message.svelte";
-  import PageTitle from "@gigorga/ui/PageTitle.svelte";
+  import Breadcrumbs from "@gaffa/ui/Breadcrumbs.svelte";
+  import Link from "@gaffa/ui/Link.svelte";
+  import Message from "@gaffa/ui/Message.svelte";
+  import PageTitle from "@gaffa/ui/PageTitle.svelte";
   import { Route } from "@lucide/svelte";
   import type { Snippet } from "svelte";
   import { useIntlayer } from "svelte-intlayer";

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { setHeadingLevel } from "@gigorga/ui/headingLevel.js";
+  import { setHeadingLevel } from "@gaffa/ui/headingLevel.js";
   import type { Snippet } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
 

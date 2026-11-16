@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Button from "@gigorga/ui/Button.svelte";
+  import Button from "@gaffa/ui/Button.svelte";
   import { Plus } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 

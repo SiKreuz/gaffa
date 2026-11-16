@@ -1,6 +1,6 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
-@import "@gigorga/ui/theme.css";
+@import "@gaffa/ui/theme.css";
 
 @source "../packages/ui/src";
 

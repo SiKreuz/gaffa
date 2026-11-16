@@ -1,9 +1,9 @@
 <script lang="ts">
-  import Card from "@gigorga/ui/Card.svelte";
-  import Field from "@gigorga/ui/Field.svelte";
-  import Input from "@gigorga/ui/Input.svelte";
-  import Select from "@gigorga/ui/Select.svelte";
-  import Textarea from "@gigorga/ui/Textarea.svelte";
+  import Card from "@gaffa/ui/Card.svelte";
+  import Field from "@gaffa/ui/Field.svelte";
+  import Input from "@gaffa/ui/Input.svelte";
+  import Select from "@gaffa/ui/Select.svelte";
+  import Textarea from "@gaffa/ui/Textarea.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import ConfirmButton from "#lib/components/ConfirmButton.svelte";

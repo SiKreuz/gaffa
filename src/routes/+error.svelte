@@ -1,7 +1,7 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
-  import Button from "@gigorga/ui/Button.svelte";
+  import Button from "@gaffa/ui/Button.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import EmptyState from "#lib/components/EmptyState.svelte";

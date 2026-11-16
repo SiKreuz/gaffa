@@ -1,7 +1,7 @@
 <script lang="ts">
-  import IconButton from "@gigorga/ui/IconButton.svelte";
-  import Input from "@gigorga/ui/Input.svelte";
-  import Message from "@gigorga/ui/Message.svelte";
+  import IconButton from "@gaffa/ui/IconButton.svelte";
+  import Input from "@gaffa/ui/Input.svelte";
+  import Message from "@gaffa/ui/Message.svelte";
   import { Lock, Trash2 } from "@lucide/svelte";
   import { untrack } from "svelte";
   import { useIntlayer } from "svelte-intlayer";

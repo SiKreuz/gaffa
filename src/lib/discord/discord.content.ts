@@ -24,7 +24,7 @@ export default {
       lead: t({ de: "Neue Anfrage", en: "New request" }),
       question: insert(t({ de: "{{title}} – könnt ihr?", en: "{{title}} – can you make it?" })),
       answerBy: t({ de: "Band antwortet bis", en: "Band answers by" }),
-      answer: t({ de: "In GigOrga antworten →", en: "Answer in GigOrga →" }),
+      answer: t({ de: "In Gaffa antworten →", en: "Answer in Gaffa →" }),
     },
     answerReminder: {
       lead: insert(t({ de: "Noch offen bis {{date}}:", en: "Still open until {{date}}:" })),
@@ -47,7 +47,7 @@ export default {
         }),
       ),
       by: insert(t({ de: "{{status}} von {{name}}", en: "{{status}} by {{name}}" })),
-      open: t({ de: "Zum Gig in GigOrga →", en: "Open the gig in GigOrga →" }),
+      open: t({ de: "Zum Gig in Gaffa →", en: "Open the gig in Gaffa →" }),
     },
     gigStatus: enumsContent.content.gigStatus,
     timetableKind: enumsContent.content.timetableKind,

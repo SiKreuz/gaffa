@@ -19,7 +19,7 @@ export default defineMain({
     plugins: [
       ...(config.plugins ?? []),
       {
-        name: "gigorga:mock-app-forms",
+        name: "gaffa:mock-app-forms",
         enforce: "post",
         config: () => ({
           resolve: {

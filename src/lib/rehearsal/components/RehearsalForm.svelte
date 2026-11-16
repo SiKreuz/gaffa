@@ -1,7 +1,7 @@
 <script lang="ts">
-  import Card from "@gigorga/ui/Card.svelte";
-  import SegmentedControl from "@gigorga/ui/SegmentedControl.svelte";
-  import SegmentedItem from "@gigorga/ui/SegmentedItem.svelte";
+  import Card from "@gaffa/ui/Card.svelte";
+  import SegmentedControl from "@gaffa/ui/SegmentedControl.svelte";
+  import SegmentedItem from "@gaffa/ui/SegmentedItem.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import SectionForm from "#lib/components/SectionForm.svelte";

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
-  import Button from "@gigorga/ui/Button.svelte";
+  import Button from "@gaffa/ui/Button.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import type { AnswerReminderSchedule } from "#lib/discord/discord.types.js";

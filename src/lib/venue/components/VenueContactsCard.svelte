@@ -1,11 +1,11 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
-  import Badge from "@gigorga/ui/Badge.svelte";
-  import Button from "@gigorga/ui/Button.svelte";
-  import Card from "@gigorga/ui/Card.svelte";
-  import IconButton from "@gigorga/ui/IconButton.svelte";
-  import Link from "@gigorga/ui/Link.svelte";
+  import Badge from "@gaffa/ui/Badge.svelte";
+  import Button from "@gaffa/ui/Button.svelte";
+  import Card from "@gaffa/ui/Card.svelte";
+  import IconButton from "@gaffa/ui/IconButton.svelte";
+  import Link from "@gaffa/ui/Link.svelte";
   import { Mail, Phone, Plus } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 

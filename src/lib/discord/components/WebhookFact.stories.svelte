@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import FactList from "@gigorga/ui/FactList.svelte";
+  import FactList from "@gaffa/ui/FactList.svelte";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";

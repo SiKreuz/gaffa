@@ -23,8 +23,8 @@ export default {
     remove: commonContent.content.remove,
     removeConfirm: insert(
       t({
-        de: "{{name}} aus GigOrga entfernen? Das Konto kann sich danach nicht mehr anmelden und verschwindet aus allen Gigs, bis du es wiederherstellst.",
-        en: "Remove {{name}} from GigOrga? The account can no longer sign in and disappears from all gigs until you restore it.",
+        de: "{{name}} aus Gaffa entfernen? Das Konto kann sich danach nicht mehr anmelden und verschwindet aus allen Gigs, bis du es wiederherstellst.",
+        en: "Remove {{name}} from Gaffa? The account can no longer sign in and disappears from all gigs until you restore it.",
       }),
     ),
   },

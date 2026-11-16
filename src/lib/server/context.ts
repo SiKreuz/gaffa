@@ -13,7 +13,7 @@ let oidc: Oidc | undefined;
 export function getDb(): Db {
   if (!db) {
     mkdirSync(config.dataDir, { recursive: true });
-    db = createDb(join(config.dataDir, "gigorga.db"));
+    db = createDb(join(config.dataDir, "gaffa.db"));
   }
   return db;
 }

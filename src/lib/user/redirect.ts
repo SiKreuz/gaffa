@@ -1,4 +1,4 @@
-const base = "https://gigorga.invalid";
+const base = "https://gaffa.invalid";
 
 export function safeRedirect(target: string | null): string {
   if (target === null || !target.startsWith("/")) {

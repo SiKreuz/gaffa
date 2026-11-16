@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Button from "@gigorga/ui/Button.svelte";
-  import Dialog from "@gigorga/ui/Dialog.svelte";
+  import Button from "@gaffa/ui/Button.svelte";
+  import Dialog from "@gaffa/ui/Dialog.svelte";
   import type { Snippet } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
 

@@ -1,7 +1,7 @@
 services:
-  gigorga:
+  gaffa:
     build: .
-    image: gigorga
+    image: gaffa
     ports:
       - "127.0.0.1:3000:3000"
     environment:
@@ -11,8 +11,8 @@ services:
       OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET}
       ADMIN_SUBJECT: ${ADMIN_SUBJECT}
     volumes:
-      - gigorga-data:/data
+      - gaffa-data:/data
     restart: unless-stopped
 
 volumes:
-  gigorga-data:
+  gaffa-data:

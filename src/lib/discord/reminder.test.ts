@@ -92,7 +92,7 @@ describe("toDiscordMessage", () => {
       title: `${gig.basics.title} · ${venue.name}`,
       url: gigUrl,
       color,
-      footer: { text: `GigOrga · ${de.gigStatus.confirmed}` },
+      footer: { text: `Gaffa · ${de.gigStatus.confirmed}` },
     });
   });
 
@@ -149,7 +149,7 @@ describe("toDiscordMessage", () => {
       en.catering,
       en.whoIsIn,
     ]);
-    expect(embed.footer.text).toBe(`GigOrga · ${en.gigStatus.confirmed}`);
+    expect(embed.footer.text).toBe(`Gaffa · ${en.gigStatus.confirmed}`);
   });
 
   test("formats the date for the locale", () => {

@@ -1,8 +1,8 @@
 <script lang="ts">
   import { page } from "$app/state";
-  import Button from "@gigorga/ui/Button.svelte";
-  import Message from "@gigorga/ui/Message.svelte";
-  import PageTitle from "@gigorga/ui/PageTitle.svelte";
+  import Button from "@gaffa/ui/Button.svelte";
+  import Message from "@gaffa/ui/Message.svelte";
+  import PageTitle from "@gaffa/ui/PageTitle.svelte";
   import { AudioLines, KeyRound } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -16,7 +16,7 @@
 </script>
 
 <svelte:head>
-  <title>{$content.title} · GigOrga</title>
+  <title>{$content.title} · Gaffa</title>
 </svelte:head>
 
 <div class="flex justify-end">
@@ -30,7 +30,8 @@
     <AudioLines class="size-6" />
   </span>
   <PageTitle>{$content.welcome}</PageTitle>
-  <p class="mt-2 text-sm text-muted">{$content.intro({ band: data.branding.bandName })}</p>
+  <p class="mt-1 font-medium text-accent">{$content.tagline}</p>
+  <p class="mt-4 text-sm text-muted">{$content.intro({ band: data.branding.bandName })}</p>
   {#if data.failed}
     <Message tone="danger" class="mt-4">{$content.failed}</Message>
   {/if}

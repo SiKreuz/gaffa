@@ -15,8 +15,8 @@ export default {
     connected: t({ de: "Verbunden", en: "Connected" }),
     notConfigured: t({ de: "Nicht eingerichtet", en: "Not set up" }),
     askAdmin: t({
-      de: "Ein Admin kann hier den Discord-Webhook eintragen. Dann postet GigOrga neue Anfragen im Kanal und erinnert vor jedem bestätigten Gig.",
-      en: "An admin can add the Discord webhook here. GigOrga then posts new requests to the channel and reminds it before every confirmed gig.",
+      de: "Ein Admin kann hier den Discord-Webhook eintragen. Dann postet Gaffa neue Anfragen im Kanal und erinnert vor jedem bestätigten Gig.",
+      en: "An admin can add the Discord webhook here. Gaffa then posts new requests to the channel and reminds it before every confirmed gig.",
     }),
     setupHint: t({
       de: "Lege in Discord unter Kanal bearbeiten → Integrationen → Webhooks einen Webhook an und füge seine URL hier ein.",

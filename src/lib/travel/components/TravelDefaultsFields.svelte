@@ -1,9 +1,9 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
-  import Field from "@gigorga/ui/Field.svelte";
-  import Input from "@gigorga/ui/Input.svelte";
-  import Label from "@gigorga/ui/Label.svelte";
-  import Link from "@gigorga/ui/Link.svelte";
+  import Field from "@gaffa/ui/Field.svelte";
+  import Input from "@gaffa/ui/Input.svelte";
+  import Label from "@gaffa/ui/Label.svelte";
+  import Link from "@gaffa/ui/Link.svelte";
   import { Check } from "@lucide/svelte";
   import { untrack } from "svelte";
   import { useIntlayer } from "svelte-intlayer";

@@ -1,12 +1,12 @@
 ---
 name: prisma-migrations
-description: "Use when changing prisma/contract.prisma, planning or applying a migration, writing a backfill, signing a database, or upgrading Prisma in GigOrga. Project-specific workflow on top of the general prisma-8 skill."
+description: "Use when changing prisma/contract.prisma, planning or applying a migration, writing a backfill, signing a database, or upgrading Prisma in Gaffa. Project-specific workflow on top of the general prisma-8 skill."
 paths:
   - "prisma/**"
   - "prisma.config.ts"
 ---
 
-# Prisma migrations (GigOrga)
+# Prisma migrations (Gaffa)
 
 The must-follow rules are injected from `.claude/rules/prisma.md`. For anything about the Prisma 8 API itself, load the `prisma-8` skill: it ships with the installed package and matches its version.
 

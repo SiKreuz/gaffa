@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Card from "@gigorga/ui/Card.svelte";
-  import PageTitle from "@gigorga/ui/PageTitle.svelte";
+  import Card from "@gaffa/ui/Card.svelte";
+  import PageTitle from "@gaffa/ui/PageTitle.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import NewGigForm from "#lib/gig/components/NewGigForm.svelte";

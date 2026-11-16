@@ -9,7 +9,7 @@ export default {
   key: "SettingsPage",
   content: {
     title: navigationContent.content.settings,
-    pageTitle: t({ de: "Einstellungen · GigOrga", en: "Settings · GigOrga" }),
+    pageTitle: t({ de: "Einstellungen · Gaffa", en: "Settings · Gaffa" }),
     name: commonContent.content.name,
     carPlaceholder: t({ de: "z. B. Bandbus", en: "e.g. band van" }),
     fuel: t({ de: "Kraftstoff", en: "Fuel" }),

@@ -1,10 +1,10 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { page } from "$app/state";
-  import Button from "@gigorga/ui/Button.svelte";
-  import Message from "@gigorga/ui/Message.svelte";
-  import SegmentedControl from "@gigorga/ui/SegmentedControl.svelte";
-  import SegmentedItem from "@gigorga/ui/SegmentedItem.svelte";
+  import Button from "@gaffa/ui/Button.svelte";
+  import Message from "@gaffa/ui/Message.svelte";
+  import SegmentedControl from "@gaffa/ui/SegmentedControl.svelte";
+  import SegmentedItem from "@gaffa/ui/SegmentedItem.svelte";
   import { Check, Pencil, X } from "@lucide/svelte";
   import type { Snippet } from "svelte";
   import { useIntlayer } from "svelte-intlayer";

@@ -1,6 +1,6 @@
 <script module lang="ts">
   import { faker } from "@faker-js/faker";
-  import Input from "@gigorga/ui/Input.svelte";
+  import Input from "@gaffa/ui/Input.svelte";
   import { Clock } from "@lucide/svelte";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";

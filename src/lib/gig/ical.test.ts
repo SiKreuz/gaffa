@@ -49,7 +49,7 @@ describe("toICalendar", () => {
 
     expect(lines[0]).toBe("BEGIN:VCALENDAR");
     expect(lines).toContain(`X-WR-CALNAME:${escapeText(bandName)}`);
-    expect(lines).toContain("PRODID:-//GigOrga//DE");
+    expect(lines).toContain("PRODID:-//Gaffa//Gaffa//DE");
     expect(lines).toContain("REFRESH-INTERVAL;VALUE=DURATION:PT1H");
     expect(lines).toContain("TZID:Europe/Berlin");
     expect(lines).not.toContain("BEGIN:VEVENT");
@@ -67,7 +67,7 @@ describe("toICalendar", () => {
 
     const lines = eventLines(toICalendar([gig], options));
 
-    expect(lines).toContain(`UID:${gig.id}@gigorga`);
+    expect(lines).toContain(`UID:${gig.id}@gaffa`);
     expect(lines).toContain("DTSTAMP:20261028T120000Z");
     expect(lines).toContain("DTSTART;VALUE=DATE:20261115");
     expect(lines).toContain("DTEND;VALUE=DATE:20261116");

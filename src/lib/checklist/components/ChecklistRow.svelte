@@ -1,6 +1,6 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
-  import Link from "@gigorga/ui/Link.svelte";
+  import Link from "@gaffa/ui/Link.svelte";
   import { ArrowRight, Check } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 

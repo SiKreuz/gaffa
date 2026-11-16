@@ -19,8 +19,8 @@ export default {
       en: "Post new requests to Discord",
     }),
     requestPingHint: t({
-      de: "Sobald ein Gig als Anfrage angelegt oder wieder geöffnet wird, fragt GigOrga im Kanal, wer kann. Einmal pro Gig.",
-      en: "As soon as a gig is created as a request or reopened, GigOrga asks the channel who can make it. Once per gig.",
+      de: "Sobald ein Gig als Anfrage angelegt oder wieder geöffnet wird, fragt Gaffa im Kanal, wer kann. Einmal pro Gig.",
+      en: "As soon as a gig is created as a request or reopened, Gaffa asks the channel who can make it. Once per gig.",
     }),
     answerReminderLabel: t({ de: "An offene Antworten erinnern", en: "Remind about open answers" }),
     answerReminderHint: t({
@@ -40,8 +40,8 @@ export default {
       en: "Connect Discord to post requests to the channel and remind about open answers.",
     }),
     askAdmin: t({
-      de: "Sobald ein Admin Discord verbindet, kann GigOrga Anfragen im Kanal posten und an offene Antworten erinnern.",
-      en: "Once an admin connects Discord, GigOrga can post requests to the channel and remind about open answers.",
+      de: "Sobald ein Admin Discord verbindet, kann Gaffa Anfragen im Kanal posten und an offene Antworten erinnern.",
+      en: "Once an admin connects Discord, Gaffa can post requests to the channel and remind about open answers.",
     }),
   },
 } satisfies Dictionary;

@@ -1,9 +1,9 @@
 <script lang="ts">
-  import Badge from "@gigorga/ui/Badge.svelte";
-  import Checkbox from "@gigorga/ui/Checkbox.svelte";
-  import Input from "@gigorga/ui/Input.svelte";
-  import Link from "@gigorga/ui/Link.svelte";
-  import Message from "@gigorga/ui/Message.svelte";
+  import Badge from "@gaffa/ui/Badge.svelte";
+  import Checkbox from "@gaffa/ui/Checkbox.svelte";
+  import Input from "@gaffa/ui/Input.svelte";
+  import Link from "@gaffa/ui/Link.svelte";
+  import Message from "@gaffa/ui/Message.svelte";
   import { ExternalLink, Mic } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 

@@ -1,10 +1,10 @@
 <script lang="ts">
-  import Button from "@gigorga/ui/Button.svelte";
-  import Card from "@gigorga/ui/Card.svelte";
-  import CardBody from "@gigorga/ui/CardBody.svelte";
-  import CardHeader from "@gigorga/ui/CardHeader.svelte";
-  import IconButton from "@gigorga/ui/IconButton.svelte";
-  import Message from "@gigorga/ui/Message.svelte";
+  import Button from "@gaffa/ui/Button.svelte";
+  import Card from "@gaffa/ui/Card.svelte";
+  import CardBody from "@gaffa/ui/CardBody.svelte";
+  import CardHeader from "@gaffa/ui/CardHeader.svelte";
+  import IconButton from "@gaffa/ui/IconButton.svelte";
+  import Message from "@gaffa/ui/Message.svelte";
   import { Check, Pencil } from "@lucide/svelte";
   import type { Component, Snippet } from "svelte";
   import { useIntlayer } from "svelte-intlayer";

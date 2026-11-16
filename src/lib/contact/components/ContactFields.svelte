@@ -1,8 +1,8 @@
 <script lang="ts">
-  import Field from "@gigorga/ui/Field.svelte";
-  import Input from "@gigorga/ui/Input.svelte";
-  import Label from "@gigorga/ui/Label.svelte";
-  import Textarea from "@gigorga/ui/Textarea.svelte";
+  import Field from "@gaffa/ui/Field.svelte";
+  import Input from "@gaffa/ui/Input.svelte";
+  import Label from "@gaffa/ui/Label.svelte";
+  import Textarea from "@gaffa/ui/Textarea.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import RolesInput from "#lib/contact/components/RolesInput.svelte";

@@ -1,10 +1,10 @@
 <script lang="ts">
-  import Checkbox from "@gigorga/ui/Checkbox.svelte";
-  import Fact from "@gigorga/ui/Fact.svelte";
-  import FactList from "@gigorga/ui/FactList.svelte";
-  import Field from "@gigorga/ui/Field.svelte";
-  import Input from "@gigorga/ui/Input.svelte";
-  import Textarea from "@gigorga/ui/Textarea.svelte";
+  import Checkbox from "@gaffa/ui/Checkbox.svelte";
+  import Fact from "@gaffa/ui/Fact.svelte";
+  import FactList from "@gaffa/ui/FactList.svelte";
+  import Field from "@gaffa/ui/Field.svelte";
+  import Input from "@gaffa/ui/Input.svelte";
+  import Textarea from "@gaffa/ui/Textarea.svelte";
   import { UtensilsCrossed } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 

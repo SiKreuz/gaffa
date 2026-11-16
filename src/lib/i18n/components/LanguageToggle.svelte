@@ -2,8 +2,8 @@
   import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
-  import SegmentedControl from "@gigorga/ui/SegmentedControl.svelte";
-  import SegmentedItem from "@gigorga/ui/SegmentedItem.svelte";
+  import SegmentedControl from "@gaffa/ui/SegmentedControl.svelte";
+  import SegmentedItem from "@gaffa/ui/SegmentedItem.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import { useLocale } from "#lib/i18n/context.js";

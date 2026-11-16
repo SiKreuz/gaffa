@@ -218,7 +218,7 @@ export function toDiscordMessage(gig: GigDetail, options: ReminderOptions): Disc
         url: options.gigUrl,
         color: options.color,
         fields: fieldsOf(gig, options, texts),
-        footer: { text: `GigOrga · ${texts.gigStatus[gig.basics.status]}` },
+        footer: { text: `Gaffa · ${texts.gigStatus[gig.basics.status]}` },
       },
     ],
     allowed_mentions: noMentions,

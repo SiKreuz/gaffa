@@ -1,8 +1,8 @@
 <script lang="ts">
-  import Button from "@gigorga/ui/Button.svelte";
-  import Dialog from "@gigorga/ui/Dialog.svelte";
-  import Label from "@gigorga/ui/Label.svelte";
-  import RadioCard from "@gigorga/ui/RadioCard.svelte";
+  import Button from "@gaffa/ui/Button.svelte";
+  import Dialog from "@gaffa/ui/Dialog.svelte";
+  import Label from "@gaffa/ui/Label.svelte";
+  import RadioCard from "@gaffa/ui/RadioCard.svelte";
   import { Trash2 } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 

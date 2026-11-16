@@ -1,7 +1,7 @@
 <script lang="ts">
-  import Button from "@gigorga/ui/Button.svelte";
-  import SegmentedControl from "@gigorga/ui/SegmentedControl.svelte";
-  import SegmentedItem from "@gigorga/ui/SegmentedItem.svelte";
+  import Button from "@gaffa/ui/Button.svelte";
+  import SegmentedControl from "@gaffa/ui/SegmentedControl.svelte";
+  import SegmentedItem from "@gaffa/ui/SegmentedItem.svelte";
   import { Trash2 } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 

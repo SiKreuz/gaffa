@@ -1,8 +1,8 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
-  import Badge from "@gigorga/ui/Badge.svelte";
-  import IconButton from "@gigorga/ui/IconButton.svelte";
-  import Link from "@gigorga/ui/Link.svelte";
+  import Badge from "@gaffa/ui/Badge.svelte";
+  import IconButton from "@gaffa/ui/IconButton.svelte";
+  import Link from "@gaffa/ui/Link.svelte";
   import { Download, Trash2 } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 

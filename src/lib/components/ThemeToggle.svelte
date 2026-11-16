@@ -1,6 +1,6 @@
 <script lang="ts">
-  import SegmentedControl from "@gigorga/ui/SegmentedControl.svelte";
-  import SegmentedItem from "@gigorga/ui/SegmentedItem.svelte";
+  import SegmentedControl from "@gaffa/ui/SegmentedControl.svelte";
+  import SegmentedItem from "@gaffa/ui/SegmentedItem.svelte";
   import { Monitor, Moon, Sun } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 

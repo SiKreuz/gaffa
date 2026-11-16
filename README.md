@@ -1,8 +1,10 @@
-# GigOrga
+# Gaffa
+
+**Gaffa – holds every gig together.**
 
 Self-hosted gig planning for the band: venue, contacts, timetable (with a fixed get-in), support acts, tech/backline, deal & tickets with a live estimate, a rough travel cost with automatic routing (also across tours of several gigs, split by diesel and petrol), hospitality and accommodation.
 
-Login goes through [Pocket ID](https://pocket-id.org) (OpenID Connect with passkeys). Who may use GigOrga is decided in Pocket ID.
+Login goes through [Pocket ID](https://pocket-id.org) (OpenID Connect with passkeys). Who may use Gaffa is decided in Pocket ID.
 
 ## Quick start (Docker)
 
@@ -11,11 +13,11 @@ cp .env.example .env   # fill in ORIGIN and OIDC_*
 docker compose up -d --build
 ```
 
-The app runs on http://localhost:3000; the data lives in the `gigorga-data` volume (`/data/gigorga.db`). Migrations run automatically on startup.
+The app runs on http://localhost:3000; the data lives in the `gaffa-data` volume (`/data/gaffa.db`). Migrations run automatically on startup.
 
 The port is only reachable from the host itself (`127.0.0.1:3000`). On a server, put a reverse proxy with TLS in front of it (e.g. Caddy or Traefik) and forward it to `localhost:3000`.
 
-Back up the volume regularly, for example nightly with `sqlite3 gigorga.db ".backup gigorga-backup.db"` (safe while the app is running) or continuously with [Litestream](https://litestream.io), together with the `attachments/` and `band-documents/` folders next to it.
+Back up the volume regularly, for example nightly with `sqlite3 gaffa.db ".backup gaffa-backup.db"` (safe while the app is running) or continuously with [Litestream](https://litestream.io), together with the `attachments/` and `band-documents/` folders next to it.
 
 Uploads are limited to 25 MB per file. A reverse proxy in front must accept request bodies of at least 26 MB (Caddy and Traefik do by default; nginx needs `client_max_body_size 26m`).
 
@@ -37,14 +39,14 @@ Local development needs a Pocket ID for login too (see below). Create a separate
 Pocket ID is not part of this repo and runs separately, e.g. next to the reverse proxy (with HTTPS, otherwise passkeys don't work).
 
 1. In Pocket ID, create a group `myband` and add the band members.
-2. Create an OIDC client for GigOrga with the callback URL `https://<your-domain>/auth/callback` and restrict it to `myband` under "Allowed User Groups".
+2. Create an OIDC client for Gaffa with the callback URL `https://<your-domain>/auth/callback` and restrict it to `myband` under "Allowed User Groups".
 3. Leave self-registration in Pocket ID turned off. Invite new members as an admin: create the user and send them the one-time login link so they can register a passkey.
 4. Set `ORIGIN`, `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` and `ADMIN_SUBJECT`. `ADMIN_SUBJECT` is the ID of your user in Pocket ID (shown in Pocket ID in the address of the user page, `/settings/admin/users/<id>`).
 5. Remove basic auth from the reverse proxy; it breaks the login redirect.
 
-Steps 2 and 3 are mandatory: every Pocket ID account allowed to use the GigOrga client logs in with read access and sees all gigs, fees and contacts.
+Steps 2 and 3 are mandatory: every Pocket ID account allowed to use the Gaffa client logs in with read access and sees all gigs, fees and contacts.
 
-A login lasts 30 days and is not extended. Someone who is disabled or deleted in Pocket ID therefore loses access to GigOrga at most 30 days after their last login. To make it take effect immediately, also remove the member in GigOrga.
+A login lasts 30 days and is not extended. Someone who is disabled or deleted in Pocket ID therefore loses access to Gaffa at most 30 days after their last login. To make it take effect immediately, also remove the member in Gaffa.
 
 ## Roles
 
@@ -64,7 +66,7 @@ New members start as "Read only" after their first login. The Pocket ID user fro
 | `PORT`               | `3000`                                | Server port                                           |
 | `ORIGIN`             | `http://localhost:5173`               | Public URL of the app (base of the OIDC callback URL) |
 | `OIDC_ISSUER`        | –                                     | URL of the Pocket ID                                  |
-| `OIDC_CLIENT_ID`     | –                                     | Client ID of the GigOrga client in Pocket ID          |
+| `OIDC_CLIENT_ID`     | –                                     | Client ID of the Gaffa client in Pocket ID            |
 | `OIDC_CLIENT_SECRET` | –                                     | Its client secret                                     |
 | `ADMIN_SUBJECT`      | –                                     | Pocket ID user ID that becomes admin on login         |
 | `GEOCODER_URL`       | `https://nominatim.openstreetmap.org` | Geocoding for route calculation                       |
@@ -74,4 +76,4 @@ The public Nominatim and OSRM servers are meant for occasional queries. Coordina
 
 ## Backup
 
-The database is one file: `gigorga.db` in `DATA_DIR` (in WAL mode plus `-wal`/`-shm`). To back it up, stop the container or use `sqlite3 gigorga.db ".backup backup.db"`. Uploaded files live in `DATA_DIR/attachments/` and `DATA_DIR/band-documents/` and need to be copied as well; a file without its row is harmless, a row without its file answers 404.
+The database is one file: `gaffa.db` in `DATA_DIR` (in WAL mode plus `-wal`/`-shm`). To back it up, stop the container or use `sqlite3 gaffa.db ".backup backup.db"`. Uploaded files live in `DATA_DIR/attachments/` and `DATA_DIR/band-documents/` and need to be copied as well; a file without its row is harmless, a row without its file answers 404.

@@ -1,9 +1,9 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
-  import Badge from "@gigorga/ui/Badge.svelte";
-  import Button from "@gigorga/ui/Button.svelte";
-  import IconButton from "@gigorga/ui/IconButton.svelte";
-  import Message from "@gigorga/ui/Message.svelte";
+  import Badge from "@gaffa/ui/Badge.svelte";
+  import Button from "@gaffa/ui/Button.svelte";
+  import IconButton from "@gaffa/ui/IconButton.svelte";
+  import Message from "@gaffa/ui/Message.svelte";
   import { Check, FileText, MapPin, Pencil, Repeat, RotateCcw, X } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 

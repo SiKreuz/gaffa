@@ -1,10 +1,10 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
-  import Fact from "@gigorga/ui/Fact.svelte";
-  import FactList from "@gigorga/ui/FactList.svelte";
-  import IconButton from "@gigorga/ui/IconButton.svelte";
-  import Link from "@gigorga/ui/Link.svelte";
-  import Message from "@gigorga/ui/Message.svelte";
+  import Fact from "@gaffa/ui/Fact.svelte";
+  import FactList from "@gaffa/ui/FactList.svelte";
+  import IconButton from "@gaffa/ui/IconButton.svelte";
+  import Link from "@gaffa/ui/Link.svelte";
+  import Message from "@gaffa/ui/Message.svelte";
   import { Car as CarIcon, ExternalLink } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 

@@ -1,12 +1,12 @@
 <script lang="ts">
-  import Checkbox from "@gigorga/ui/Checkbox.svelte";
-  import type { ControlVariants } from "@gigorga/ui/control.js";
-  import Field from "@gigorga/ui/Field.svelte";
-  import Input from "@gigorga/ui/Input.svelte";
-  import Link from "@gigorga/ui/Link.svelte";
-  import Message from "@gigorga/ui/Message.svelte";
-  import Select from "@gigorga/ui/Select.svelte";
-  import Textarea from "@gigorga/ui/Textarea.svelte";
+  import Checkbox from "@gaffa/ui/Checkbox.svelte";
+  import type { ControlVariants } from "@gaffa/ui/control.js";
+  import Field from "@gaffa/ui/Field.svelte";
+  import Input from "@gaffa/ui/Input.svelte";
+  import Link from "@gaffa/ui/Link.svelte";
+  import Message from "@gaffa/ui/Message.svelte";
+  import Select from "@gaffa/ui/Select.svelte";
+  import Textarea from "@gaffa/ui/Textarea.svelte";
   import { Check, Drum, Headphones, Mail, Phone, X } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 

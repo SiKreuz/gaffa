@@ -1,11 +1,11 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
-  import Badge from "@gigorga/ui/Badge.svelte";
-  import Button from "@gigorga/ui/Button.svelte";
-  import Input from "@gigorga/ui/Input.svelte";
-  import Message from "@gigorga/ui/Message.svelte";
-  import Select from "@gigorga/ui/Select.svelte";
-  import Sheet from "@gigorga/ui/Sheet.svelte";
+  import Badge from "@gaffa/ui/Badge.svelte";
+  import Button from "@gaffa/ui/Button.svelte";
+  import Input from "@gaffa/ui/Input.svelte";
+  import Message from "@gaffa/ui/Message.svelte";
+  import Select from "@gaffa/ui/Select.svelte";
+  import Sheet from "@gaffa/ui/Sheet.svelte";
   import { ChevronRight, ListChecks, Pencil, Plus } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 

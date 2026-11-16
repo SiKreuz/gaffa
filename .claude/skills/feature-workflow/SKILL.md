@@ -1,6 +1,6 @@
 ---
 name: feature-workflow
-description: "Use when building a new feature or gig section end to end in GigOrga: the order of work from contract and schema through service, mapper, route and component to tests and commits. Load at the start of feature work, before writing code."
+description: "Use when building a new feature or gig section end to end in Gaffa: the order of work from contract and schema through service, mapper, route and component to tests and commits. Load at the start of feature work, before writing code."
 ---
 
 # Feature workflow

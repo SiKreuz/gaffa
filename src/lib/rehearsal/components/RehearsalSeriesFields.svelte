@@ -1,11 +1,11 @@
 <script lang="ts">
-  import Badge from "@gigorga/ui/Badge.svelte";
-  import Field from "@gigorga/ui/Field.svelte";
-  import Input from "@gigorga/ui/Input.svelte";
-  import Label from "@gigorga/ui/Label.svelte";
-  import Message from "@gigorga/ui/Message.svelte";
-  import SegmentedControl from "@gigorga/ui/SegmentedControl.svelte";
-  import SegmentedItem from "@gigorga/ui/SegmentedItem.svelte";
+  import Badge from "@gaffa/ui/Badge.svelte";
+  import Field from "@gaffa/ui/Field.svelte";
+  import Input from "@gaffa/ui/Input.svelte";
+  import Label from "@gaffa/ui/Label.svelte";
+  import Message from "@gaffa/ui/Message.svelte";
+  import SegmentedControl from "@gaffa/ui/SegmentedControl.svelte";
+  import SegmentedItem from "@gaffa/ui/SegmentedItem.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import { weekdays } from "#lib/enums.js";

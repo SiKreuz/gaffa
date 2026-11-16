@@ -1,8 +1,8 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
-  import Card from "@gigorga/ui/Card.svelte";
-  import Link from "@gigorga/ui/Link.svelte";
-  import PageTitle from "@gigorga/ui/PageTitle.svelte";
+  import Card from "@gaffa/ui/Card.svelte";
+  import Link from "@gaffa/ui/Link.svelte";
+  import PageTitle from "@gaffa/ui/PageTitle.svelte";
   import { ArrowLeft } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -24,7 +24,7 @@
 </script>
 
 <svelte:head>
-  <title>{data.venue.name} · GigOrga</title>
+  <title>{data.venue.name} · Gaffa</title>
 </svelte:head>
 
 <div class="mx-auto flex max-w-3xl flex-col gap-6">

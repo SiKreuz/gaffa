@@ -1,5 +1,5 @@
 <script lang="ts">
-  import IconTile from "@gigorga/ui/IconTile.svelte";
+  import IconTile from "@gaffa/ui/IconTile.svelte";
   import { CalendarX } from "@lucide/svelte";
   import type { Snippet } from "svelte";
 

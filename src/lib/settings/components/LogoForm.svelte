@@ -1,10 +1,10 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
-  import { button } from "@gigorga/ui/button.js";
-  import Button from "@gigorga/ui/Button.svelte";
-  import Label from "@gigorga/ui/Label.svelte";
-  import Message from "@gigorga/ui/Message.svelte";
+  import { button } from "@gaffa/ui/button.js";
+  import Button from "@gaffa/ui/Button.svelte";
+  import Label from "@gaffa/ui/Label.svelte";
+  import Message from "@gaffa/ui/Message.svelte";
   import { AudioLines, Trash2, Upload } from "@lucide/svelte";
   import { tick } from "svelte";
   import { useIntlayer } from "svelte-intlayer";

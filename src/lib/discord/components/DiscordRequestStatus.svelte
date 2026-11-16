@@ -1,7 +1,7 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
-  import Button from "@gigorga/ui/Button.svelte";
-  import Message from "@gigorga/ui/Message.svelte";
+  import Button from "@gaffa/ui/Button.svelte";
+  import Message from "@gaffa/ui/Message.svelte";
   import { MessageCircle } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 

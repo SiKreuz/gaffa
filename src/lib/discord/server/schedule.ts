@@ -11,7 +11,7 @@ import type { ReminderContext } from "./reminder.service";
 import { webhookClient } from "./webhook";
 
 const hourMs = 60 * 60 * 1000;
-const timerKey = Symbol.for("gigorga.discordReminder");
+const timerKey = Symbol.for("gaffa.discordReminder");
 
 export function reminderContext(now: Date): ReminderContext {
   return {

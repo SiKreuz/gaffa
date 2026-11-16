@@ -10,7 +10,7 @@ import gigContent from "../lib/gig/gig.content";
 export default {
   key: "GigsPage",
   content: {
-    title: t({ de: "Gigs · GigOrga", en: "Gigs · GigOrga" }),
+    title: t({ de: "Gigs · Gaffa", en: "Gigs · Gaffa" }),
     heading: navigationContent.content.gigs,
     upcomingCount: t({
       de: plural({ one: "{{count}} kommender Gig", other: "{{count}} kommende Gigs" }),

@@ -1,8 +1,8 @@
 <script lang="ts">
-  import Button from "@gigorga/ui/Button.svelte";
-  import Input from "@gigorga/ui/Input.svelte";
-  import Message from "@gigorga/ui/Message.svelte";
-  import Select from "@gigorga/ui/Select.svelte";
+  import Button from "@gaffa/ui/Button.svelte";
+  import Input from "@gaffa/ui/Input.svelte";
+  import Message from "@gaffa/ui/Message.svelte";
+  import Select from "@gaffa/ui/Select.svelte";
   import { Clock, Lock, LockOpen } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 

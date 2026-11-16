@@ -1,5 +1,5 @@
 <script lang="ts">
-  import FactList from "@gigorga/ui/FactList.svelte";
+  import FactList from "@gaffa/ui/FactList.svelte";
   import { Car as CarIcon } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 

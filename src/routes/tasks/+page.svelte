@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Message from "@gigorga/ui/Message.svelte";
-  import PageTitle from "@gigorga/ui/PageTitle.svelte";
+  import Message from "@gaffa/ui/Message.svelte";
+  import PageTitle from "@gaffa/ui/PageTitle.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import TaskBoard from "#lib/checklist/components/TaskBoard.svelte";
@@ -12,7 +12,7 @@
 </script>
 
 <svelte:head>
-  <title>{$content.title} · GigOrga</title>
+  <title>{$content.title} · Gaffa</title>
 </svelte:head>
 
 <div class="flex flex-col gap-6">

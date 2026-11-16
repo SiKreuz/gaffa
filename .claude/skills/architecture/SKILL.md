@@ -26,7 +26,7 @@ src/lib/
       <domain>.mapper.ts   row → DTO, Input → row data; a mapper may move to its own
                            <name>.mapper.ts when the import limit forces it
                            (gig/server/gigDetail.mapper.ts)
-  components/              domain-free, app-aware components built from @gigorga/ui
+  components/              domain-free, app-aware components built from @gaffa/ui
                            (Section, SectionForm, ListEditor, ConfirmButton …)
   server/                  db.ts, context.ts, config.ts, oidc.ts, authCookies.ts, testing.ts
   testing/                 browser-safe fixtures and story helpers

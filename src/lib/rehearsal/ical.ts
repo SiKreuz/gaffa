@@ -26,7 +26,7 @@ function eventLines(
   ]);
   return [
     "BEGIN:VEVENT",
-    `UID:rehearsal-${rehearsal.id}@gigorga`,
+    `UID:rehearsal-${rehearsal.id}@gaffa`,
     stampLine(now),
     ...timedLines({ ...rehearsal, endDate: rehearsal.date }),
     `SUMMARY:${escapeText(rehearsal.cancelled ? texts.cancelled({ title }) : title)}`,

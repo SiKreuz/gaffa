@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Input from "@gigorga/ui/Input.svelte";
-  import Select from "@gigorga/ui/Select.svelte";
+  import Input from "@gaffa/ui/Input.svelte";
+  import Select from "@gaffa/ui/Select.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import { dueUnits } from "#lib/enums.js";

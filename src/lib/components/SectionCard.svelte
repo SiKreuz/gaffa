@@ -1,7 +1,7 @@
 <script lang="ts">
-  import Card from "@gigorga/ui/Card.svelte";
-  import CardBody from "@gigorga/ui/CardBody.svelte";
-  import CardHeader from "@gigorga/ui/CardHeader.svelte";
+  import Card from "@gaffa/ui/Card.svelte";
+  import CardBody from "@gaffa/ui/CardBody.svelte";
+  import CardHeader from "@gaffa/ui/CardHeader.svelte";
   import type { Component, Snippet } from "svelte";
 
   let {

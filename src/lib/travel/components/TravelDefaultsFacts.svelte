@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Fact from "@gigorga/ui/Fact.svelte";
+  import Fact from "@gaffa/ui/Fact.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import { useFormat } from "#lib/i18n/context.js";

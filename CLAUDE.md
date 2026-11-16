@@ -1,6 +1,6 @@
-# GigOrga
+# Gaffa
 
-Gig planner for the band. Each gig holds everything around it: venue, contacts, timetable (with fixed times such as get-in), support acts, tech/backline, deal & tickets with a live income estimate, travel cost (route via Nominatim + OSRM, also across tours of several gigs), hospitality and accommodation. Band members log in through Pocket ID (OIDC, deployed separately); Pocket ID decides who may use the app at all.
+Gaffa holds every gig together: a self-hosted gig planner, built for the band. The product name is Gaffa; the band's name, logo and color are settings (ADR-0013, ADR-0015). Each gig holds everything around it: venue, contacts, timetable (with fixed times such as get-in), support acts, tech/backline, deal & tickets with a live income estimate, travel cost (route via Nominatim + OSRM, also across tours of several gigs), hospitality and accommodation. Band members log in through Pocket ID (OIDC, deployed separately); Pocket ID decides who may use the app at all.
 
 The UI speaks German (default) and English through Intlayer dictionaries (`*.content.ts`, `de` + `en`); no visible text is hard-coded. Everything else is English: code, identifiers, routes, query params, element ids, enum and database values, and commits.
 
@@ -29,7 +29,7 @@ This file holds what applies everywhere. Area rules live in `.claude/rules/` (in
 - SQLite via Prisma 8 (`@prisma/orm-sqlite`). The data contract and migrations live in `prisma/`. The database lives under `DATA_DIR` (ADR-0004).
 - Zod for every schema: form inputs and the DTOs sent to the client.
 - Tailwind CSS v4.
-- `@gigorga/ui` (`packages/ui`, a Bun workspace consumed as source) holds the UI primitives and design tokens, with variants from `tailwind-variants`. The app builds every button, control, card and badge from it (ADR-0007).
+- `@gaffa/ui` (`packages/ui`, a Bun workspace consumed as source) holds the UI primitives and design tokens, with variants from `tailwind-variants`. The app builds every button, control, card and badge from it (ADR-0007).
 - Storybook 10 (`@storybook/sveltekit`, Svelte CSF via `@storybook/addon-svelte-csf`). `@storybook/addon-vitest` runs every story as a test in Chromium (Playwright), with an axe check. Config lives in `.storybook/`.
 - All dependencies are pinned to exact versions (`bunfig.toml` sets `exact = true`).
 
@@ -71,7 +71,7 @@ There are no `package.json` scripts; tasks live in `vite.config.ts` under `run.t
 - Mutations use SvelteKit form actions with `use:enhance`. `+server.ts` is only for `/healthz`, `/auth/callback`, the iCal feed `/calendar/[token].ics`, the brand-colored `/favicon.svg`, the band logo `/branding/logo` (ADR-0013) and GET-only file downloads (ADR-0012).
 - Action failures are `fail(400, { section?, errors, values })`, built with `invalid()` from `#lib/server/forms.js` and `failure()` from `#lib/forms.js`; a message for no field goes into `errors._`. Schemas and services return message ids that these helpers translate. On the gig page the section id, the action name and `section` are the same English word.
 - Not found is a 404: lookups return `undefined`, updates by id return `false`, and the route calls `notFound("<subject>")` from `#lib/server/forms.js`. Deletes, archives and unlinks are idempotent and never 404. Ids posted in form data are parsed with `postedId()`.
-- Redirects and internal links go through `resolve()` from `$app/paths`; external links use `Link external` from `@gigorga/ui`.
+- Redirects and internal links go through `resolve()` from `$app/paths`; external links use `Link external` from `@gaffa/ui`.
 - Environment variables are declared in `src/env.ts` (`defineEnvVars`) and read through `$app/env/private` in `src/lib/server/config.ts`.
 - Auth: `hooks.server.ts` validates the session cookie and sets `locals.user`. Every route except `/login`, `/auth/callback`, `/healthz`, `/favicon.svg` and the iCal feed `/calendar/[token].ics` (secret per-user token, `isPublicPath()` in `src/lib/user/permissions.ts`) requires a session. Sessions live in SQLite and store only the SHA-256 hash of the token. The OIDC flow (`openid-client`) is wrapped in `src/lib/server/oidc.ts`. Pocket ID is hosted separately and is not part of this repo, not even for development (ADR-0002).
 - Roles (`admin`, `editor`, `viewer`) live in the app, not in Pocket ID. `requiredAction` in `src/lib/user/permissions.ts` decides centrally in the hook which request needs which permission (every non-GET needs `edit`, `/users` needs `manageUsers`). `src/lib/user/permissions.routes.test.ts` pins the access of every route and form action; a new one must be added there. Components hide editing UI with `allowed()` from `src/lib/user/access.svelte.ts`. New users start as `viewer`; the Pocket ID user whose `sub` equals `ADMIN_SUBJECT` becomes `admin` on login; the email never grants a role (ADR-0008).

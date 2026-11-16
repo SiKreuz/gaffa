@@ -1,8 +1,8 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
-  import Breadcrumbs from "@gigorga/ui/Breadcrumbs.svelte";
-  import Card from "@gigorga/ui/Card.svelte";
-  import PageTitle from "@gigorga/ui/PageTitle.svelte";
+  import Breadcrumbs from "@gaffa/ui/Breadcrumbs.svelte";
+  import Card from "@gaffa/ui/Card.svelte";
+  import PageTitle from "@gaffa/ui/PageTitle.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import ChecklistTemplateEditor from "#lib/checklist/components/ChecklistTemplateEditor.svelte";

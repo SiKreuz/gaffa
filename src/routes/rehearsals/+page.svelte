@@ -1,8 +1,8 @@
 <script lang="ts">
   import { page } from "$app/state";
-  import Button from "@gigorga/ui/Button.svelte";
-  import Card from "@gigorga/ui/Card.svelte";
-  import PageTitle from "@gigorga/ui/PageTitle.svelte";
+  import Button from "@gaffa/ui/Button.svelte";
+  import Card from "@gaffa/ui/Card.svelte";
+  import PageTitle from "@gaffa/ui/PageTitle.svelte";
   import { Plus } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -39,7 +39,7 @@
 </script>
 
 <svelte:head>
-  <title>{$content.title} · GigOrga</title>
+  <title>{$content.title} · Gaffa</title>
 </svelte:head>
 
 {#snippet list(rehearsals: Rehearsal[])}

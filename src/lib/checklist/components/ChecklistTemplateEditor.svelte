@@ -1,9 +1,9 @@
 <script lang="ts">
-  import Button from "@gigorga/ui/Button.svelte";
-  import IconButton from "@gigorga/ui/IconButton.svelte";
-  import Input from "@gigorga/ui/Input.svelte";
-  import Message from "@gigorga/ui/Message.svelte";
-  import Select from "@gigorga/ui/Select.svelte";
+  import Button from "@gaffa/ui/Button.svelte";
+  import IconButton from "@gaffa/ui/IconButton.svelte";
+  import Input from "@gaffa/ui/Input.svelte";
+  import Message from "@gaffa/ui/Message.svelte";
+  import Select from "@gaffa/ui/Select.svelte";
   import { Plus, Trash2 } from "@lucide/svelte";
   import { untrack } from "svelte";
   import { useIntlayer } from "svelte-intlayer";

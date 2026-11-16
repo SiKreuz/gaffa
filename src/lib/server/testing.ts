@@ -229,7 +229,7 @@ export const userClaims = (overrides: Partial<UserClaims> = {}): UserClaims => (
 
 export const test = base
   .extend("root", async ({ task }, { onCleanup }) => {
-    const root = await mkdtemp(join(tmpdir(), `gigorga-${task.id}-`));
+    const root = await mkdtemp(join(tmpdir(), `gaffa-${task.id}-`));
     onCleanup(() => rm(root, { recursive: true, force: true }));
     return root;
   })

@@ -56,7 +56,7 @@ describe("refreshRequestMessage", () => {
 
     await refreshRequestMessage(db, gig.id, context);
 
-    expect(edited[0]?.body.embeds[0]?.footer.text).toBe("GigOrga · Bestätigt");
+    expect(edited[0]?.body.embeds[0]?.footer.text).toBe("Gaffa · Bestätigt");
   });
 
   test("edits even after request pings were switched off", async ({ db, insertGig }) => {

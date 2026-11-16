@@ -1,5 +1,5 @@
 <script lang="ts">
-  import MultiSelect from "@gigorga/ui/MultiSelect.svelte";
+  import MultiSelect from "@gaffa/ui/MultiSelect.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import type { ContactRole } from "#lib/enums.js";

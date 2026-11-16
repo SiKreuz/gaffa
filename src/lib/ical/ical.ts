@@ -97,7 +97,7 @@ export function calendarFeed(name: string, events: readonly string[][]): string 
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//GigOrga//DE",
+    "PRODID:-//Gaffa//Gaffa//DE",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     `X-WR-CALNAME:${escapeText(name)}`,

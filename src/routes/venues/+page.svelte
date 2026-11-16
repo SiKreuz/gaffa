@@ -1,10 +1,10 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
-  import Button from "@gigorga/ui/Button.svelte";
-  import Card from "@gigorga/ui/Card.svelte";
-  import IconTile from "@gigorga/ui/IconTile.svelte";
-  import PageTitle from "@gigorga/ui/PageTitle.svelte";
+  import Button from "@gaffa/ui/Button.svelte";
+  import Card from "@gaffa/ui/Card.svelte";
+  import IconTile from "@gaffa/ui/IconTile.svelte";
+  import PageTitle from "@gaffa/ui/PageTitle.svelte";
   import { Building2, ChevronRight, Plus } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -18,7 +18,7 @@
 </script>
 
 <svelte:head>
-  <title>{$content.title} · GigOrga</title>
+  <title>{$content.title} · Gaffa</title>
 </svelte:head>
 
 <div class="flex flex-col gap-6">

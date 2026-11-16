@@ -1,8 +1,8 @@
 <script lang="ts">
-  import Button from "@gigorga/ui/Button.svelte";
-  import IconButton from "@gigorga/ui/IconButton.svelte";
-  import Input from "@gigorga/ui/Input.svelte";
-  import Select from "@gigorga/ui/Select.svelte";
+  import Button from "@gaffa/ui/Button.svelte";
+  import IconButton from "@gaffa/ui/IconButton.svelte";
+  import Input from "@gaffa/ui/Input.svelte";
+  import Select from "@gaffa/ui/Select.svelte";
   import { Check, CornerDownRight, GripVertical, ListMusic, Plus, X } from "@lucide/svelte";
   import { tick, untrack } from "svelte";
   import type { Snippet } from "svelte";

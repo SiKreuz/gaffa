@@ -1,7 +1,7 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
-  import Badge from "@gigorga/ui/Badge.svelte";
+  import Badge from "@gaffa/ui/Badge.svelte";
   import { Building2, CalendarDays, ListChecks, Menu, Music, Route } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 

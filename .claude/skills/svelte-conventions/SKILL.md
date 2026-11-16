@@ -64,7 +64,7 @@ A `.svelte` file renders and wires events. Rules (fallbacks, totals, which field
 
 - `<form method="POST" action="?/deal" use:enhance={…}>`. The action name equals the section id and the failure's `section` (English: `timetable`, `travel`, `tech`, `accommodation`, …).
 - Field errors come from `sectionErrors(form, section)` (`#lib/forms.js`), or `form?.errors` on a single-form page, and show through `Field`'s `error` prop, which sets `aria-invalid` and `aria-describedby`. A message that belongs to no field arrives as `errors._`.
-- Internal links use `resolve()` from `$app/paths` (`href={resolve("/gigs/[id]", { id })}`); external links use `Link external` from `@gigorga/ui`.
+- Internal links use `resolve()` from `$app/paths` (`href={resolve("/gigs/[id]", { id })}`); external links use `Link external` from `@gaffa/ui`.
 - Boolean DTO fields bind directly (`checked={deal.gemaReported}`). There are no `=== 1` checks: the mapper already turned 0/1 into booleans.
 - Never use native `alert`/`confirm`. Use `ConfirmButton`, which confirms in an in-app `<dialog>`.
 
@@ -78,7 +78,7 @@ A `.svelte` file renders and wires events. Rules (fallbacks, totals, which field
 
 ## Styling
 
-- Buttons, controls, cards, badges, icon tiles and dialogs come from `@gigorga/ui` (the `design-system` skill). Everything else is Tailwind with the tokens from `packages/ui/src/theme.css`. Never hard-code colours. A fill pairs with the text token meant for it (`bg-accent text-accent-contrast`, `bg-success-soft text-success`).
+- Buttons, controls, cards, badges, icon tiles and dialogs come from `@gaffa/ui` (the `design-system` skill). Everything else is Tailwind with the tokens from `packages/ui/src/theme.css`. Never hard-code colours. A fill pairs with the text token meant for it (`bg-accent text-accent-contrast`, `bg-success-soft text-success`).
 - Spacing comes from `gap-*` on the parent, not `space-*` or margins on children.
 - Motion stays at or under 200 ms and respects `prefers-reduced-motion`.
 - Icons come from `@lucide/svelte`.

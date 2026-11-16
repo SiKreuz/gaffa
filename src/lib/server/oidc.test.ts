@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, test } from "vitest";
 import { createOidc } from "#lib/server/oidc.js";
 
 const issuer = "https://id.example.com";
-const clientId = "gigorga";
+const clientId = "gaffa";
 const redirectUri = "https://gigs.example.com/auth/callback";
 const email = faker.internet.email();
 

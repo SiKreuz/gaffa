@@ -1,7 +1,7 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
-  import Badge from "@gigorga/ui/Badge.svelte";
-  import Button from "@gigorga/ui/Button.svelte";
+  import Badge from "@gaffa/ui/Badge.svelte";
+  import Button from "@gaffa/ui/Button.svelte";
   import { Eye, Pencil, Printer } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 

@@ -115,7 +115,7 @@ describe("toStatusNotice", () => {
       url: settings.gigUrl,
       description: `[${de.statusNotice.open}](${settings.gigUrl})`,
       footer: {
-        text: `GigOrga · ${de.statusNotice.by({ status: de.gigStatus.confirmed, name: settings.actorName })}`,
+        text: `Gaffa · ${de.statusNotice.by({ status: de.gigStatus.confirmed, name: settings.actorName })}`,
       },
     });
   });

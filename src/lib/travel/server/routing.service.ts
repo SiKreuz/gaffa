@@ -20,7 +20,7 @@ const geocodeResponse = z.array(z.object({ lat: z.string(), lon: z.string() }));
 const routeLeg = z.object({ distance: z.number(), duration: z.number() });
 const routeResponse = z.object({ routes: z.array(routeLeg).optional() });
 
-const headers = { "User-Agent": "GigOrga/1.0 (self-hosted gig planner)", "Accept-Language": "de" };
+const headers = { "User-Agent": "Gaffa/1.0 (self-hosted gig planner)", "Accept-Language": "de" };
 
 async function geocode(config: RoutingConfig, query: string): Promise<Point | undefined> {
   const url = new URL("/search", config.geocoderUrl);

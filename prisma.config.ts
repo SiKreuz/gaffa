@@ -10,7 +10,7 @@ mkdirSync(dataDir, { recursive: true });
 export default definePrismaConfig({
   orm: ormConfig({
     contract: "./prisma/contract.prisma",
-    db: { connection: `${dataDir}/gigorga.db` },
+    db: { connection: `${dataDir}/gaffa.db` },
     migrations: { dir: "prisma/migrations" },
   }),
 });

@@ -111,7 +111,7 @@ export function toAnswerReminderMessage(
         description: `[${texts.request.answer}](${answerUrl})`,
         color,
         fields,
-        footer: { text: `GigOrga · ${texts.answerReminder.footer}` },
+        footer: { text: `Gaffa · ${texts.answerReminder.footer}` },
       },
     ],
     allowed_mentions: noMentions,

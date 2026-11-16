@@ -1,10 +1,10 @@
 <script lang="ts">
   import { invalidateAll } from "$app/navigation";
-  import { button } from "@gigorga/ui/button.js";
-  import Button from "@gigorga/ui/Button.svelte";
-  import IconButton from "@gigorga/ui/IconButton.svelte";
-  import Message from "@gigorga/ui/Message.svelte";
-  import Select from "@gigorga/ui/Select.svelte";
+  import { button } from "@gaffa/ui/button.js";
+  import Button from "@gaffa/ui/Button.svelte";
+  import IconButton from "@gaffa/ui/IconButton.svelte";
+  import Message from "@gaffa/ui/Message.svelte";
+  import Select from "@gaffa/ui/Select.svelte";
   import { Camera, FileUp, Upload, X } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 

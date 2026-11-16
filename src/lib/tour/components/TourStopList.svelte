@@ -1,8 +1,8 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
-  import Badge from "@gigorga/ui/Badge.svelte";
-  import Card from "@gigorga/ui/Card.svelte";
-  import Link from "@gigorga/ui/Link.svelte";
+  import Badge from "@gaffa/ui/Badge.svelte";
+  import Card from "@gaffa/ui/Card.svelte";
+  import Link from "@gaffa/ui/Link.svelte";
   import { House } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 

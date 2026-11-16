@@ -1,9 +1,9 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
-  import Button from "@gigorga/ui/Button.svelte";
-  import Field from "@gigorga/ui/Field.svelte";
-  import Input from "@gigorga/ui/Input.svelte";
-  import Select from "@gigorga/ui/Select.svelte";
+  import Button from "@gaffa/ui/Button.svelte";
+  import Field from "@gaffa/ui/Field.svelte";
+  import Input from "@gaffa/ui/Input.svelte";
+  import Select from "@gaffa/ui/Select.svelte";
   import { FileStack, Plus } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 

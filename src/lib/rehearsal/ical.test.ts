@@ -42,7 +42,7 @@ describe("rehearsalEvents", () => {
 
     expect(lines).toStrictEqual([
       "BEGIN:VEVENT",
-      `UID:rehearsal-${rehearsal.id}@gigorga`,
+      `UID:rehearsal-${rehearsal.id}@gaffa`,
       "DTSTAMP:20261114T120000Z",
       "DTSTART;TZID=Europe/Berlin:20261117T190000",
       "DTEND;TZID=Europe/Berlin:20261117T220000",

@@ -123,7 +123,7 @@ function eventLines(
     : "";
   return [
     "BEGIN:VEVENT",
-    `UID:${gig.id}@gigorga`,
+    `UID:${gig.id}@gaffa`,
     stampLine(now),
     ...timeLines(gig),
     `SUMMARY:${escapeText(summary(gig, texts))}`,

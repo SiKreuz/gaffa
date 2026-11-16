@@ -1,7 +1,7 @@
 <script lang="ts">
-  import Field from "@gigorga/ui/Field.svelte";
-  import Input from "@gigorga/ui/Input.svelte";
-  import Textarea from "@gigorga/ui/Textarea.svelte";
+  import Field from "@gaffa/ui/Field.svelte";
+  import Input from "@gaffa/ui/Input.svelte";
+  import Textarea from "@gaffa/ui/Textarea.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import type { VenueInput } from "#lib/venue/venue.schema.js";

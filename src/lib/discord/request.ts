@@ -51,7 +51,7 @@ export function toRequestMessage(gig: GigDetail, options: RequestOptions): Disco
         description: `[${texts.request.answer}](${url})`,
         color: options.color,
         fields: fieldsOf(gig, options, texts),
-        footer: { text: `GigOrga · ${texts.gigStatus[gig.basics.status]}` },
+        footer: { text: `Gaffa · ${texts.gigStatus[gig.basics.status]}` },
       },
     ],
     allowed_mentions: noMentions,

@@ -15,7 +15,7 @@
 </script>
 
 <svelte:head>
-  <title>GigOrga</title>
+  <title>Gaffa</title>
 </svelte:head>
 
 <LocaleProvider locale={data.locale}>

@@ -5,7 +5,8 @@ export default {
   key: "LoginPage",
   content: {
     title: t({ de: "Anmelden", en: "Sign in" }),
-    welcome: t({ de: "Willkommen bei GigOrga", en: "Welcome to GigOrga" }),
+    welcome: t({ de: "Willkommen bei Gaffa", en: "Welcome to Gaffa" }),
+    tagline: t({ de: "hält jeden Gig zusammen", en: "holds every gig together" }),
     intro: insert(
       t({
         de: "Melde dich mit deinem Konto für {{band}} an.",
@@ -13,8 +14,8 @@ export default {
       }),
     ),
     failed: t({
-      de: "Anmeldung fehlgeschlagen. Bist du für GigOrga freigeschaltet?",
-      en: "Sign-in failed. Have you been given access to GigOrga?",
+      de: "Anmeldung fehlgeschlagen. Bist du für Gaffa freigeschaltet?",
+      en: "Sign-in failed. Have you been given access to Gaffa?",
     }),
     signIn: t({ de: "Mit Pocket ID anmelden", en: "Sign in with Pocket ID" }),
   },

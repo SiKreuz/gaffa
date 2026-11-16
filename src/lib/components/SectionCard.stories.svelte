@@ -1,6 +1,6 @@
 <script module lang="ts">
   import { faker } from "@faker-js/faker";
-  import Button from "@gigorga/ui/Button.svelte";
+  import Button from "@gaffa/ui/Button.svelte";
   import { Settings } from "@lucide/svelte";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect } from "storybook/test";

@@ -1,6 +1,6 @@
 <script lang="ts" generics="T extends object">
-  import Button from "@gigorga/ui/Button.svelte";
-  import IconButton from "@gigorga/ui/IconButton.svelte";
+  import Button from "@gaffa/ui/Button.svelte";
+  import IconButton from "@gaffa/ui/IconButton.svelte";
   import { ArrowDown, ArrowUp, Plus, Trash2 } from "@lucide/svelte";
   import { untrack } from "svelte";
   import type { Snippet } from "svelte";
