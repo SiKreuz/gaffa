@@ -1,3 +1,4 @@
+import { markNote, markRoll } from "@gaffa/ui/mark.js";
 import { describe, expect, test } from "vitest";
 
 import { faviconResponse } from "./faviconResponse";
@@ -11,27 +12,29 @@ describe("faviconResponse", () => {
     expect(await response.text()).toContain('fill="oklch(0.5 0.119 155)"');
   });
 
-  test("keeps the white note", async () => {
-    const response = faviconResponse("#933D83", null);
+  test("draws the Gaffa mark in white", async () => {
+    const svg = await faviconResponse("#933D83", null).text();
 
-    expect(await response.text()).toContain('fill="#fff"');
+    expect(svg).toContain('fill="#fff"');
+    expect(svg).toContain(markRoll);
+    expect(svg).toContain(markNote);
   });
 
   test("tags the response with the color and caches it briefly", () => {
     const response = faviconResponse("#2E8B57", null);
 
-    expect(response.headers.get("ETag")).toBe('"2e8b57"');
+    expect(response.headers.get("ETag")).toBe('"mark-2e8b57"');
     expect(response.headers.get("Cache-Control")).toBe("public, max-age=300");
   });
 
   test("answers 304 when the browser already has this color", async () => {
-    const response = faviconResponse("#2E8B57", '"2e8b57"');
+    const response = faviconResponse("#2E8B57", '"mark-2e8b57"');
 
     expect(response.status).toBe(304);
     expect(await response.text()).toBe("");
   });
 
-  test.for(['W/"2e8b57"', '"933d83", "2e8b57"', "*"])(
+  test.for(['W/"mark-2e8b57"', '"mark-933d83", "mark-2e8b57"', "*"])(
     "answers 304 for the cache header %s",
     (ifNoneMatch) => {
       const response = faviconResponse("#2E8B57", ifNoneMatch);
@@ -41,7 +44,13 @@ describe("faviconResponse", () => {
   );
 
   test("sends the icon again after the color changed", () => {
-    const response = faviconResponse("#2F5BB0", '"2e8b57"');
+    const response = faviconResponse("#2F5BB0", '"mark-2e8b57"');
+
+    expect(response.status).toBe(200);
+  });
+
+  test("replaces the note icon a browser still holds from before the mark", () => {
+    const response = faviconResponse("#2E8B57", '"2e8b57"');
 
     expect(response.status).toBe(200);
   });

@@ -27,6 +27,7 @@
   parameters={atPath("/", "editor")}
   play={async ({ canvas }) => {
     const home = canvas.getByRole("link", { name: bandName });
+    await expect(home.querySelector("[data-slot=mark]")).not.toBeNull();
     await expect(home).toHaveAttribute("href", "/");
     await expect(home).toBeVisible();
     const name = canvas.getByText(bandName);
@@ -44,8 +45,9 @@
   name="With logo"
   args={{ bandName, logoVersion: 3 }}
   parameters={atPath("/", "editor")}
-  play={async ({ canvas }) => {
+  play={async ({ canvas, canvasElement }) => {
     const logo = canvas.getByRole("img", { name: bandName });
+    await expect(canvasElement.querySelector("[data-slot=mark]")).toBeNull();
     await expect(logo).toHaveAttribute("src", "/branding/logo?v=3");
     await expect(canvas.getByRole("link", { name: bandName })).toHaveAttribute("href", "/");
     await expect(canvas.queryByText(bandName)).toBeNull();

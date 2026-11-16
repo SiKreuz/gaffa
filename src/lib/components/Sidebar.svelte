@@ -2,8 +2,8 @@
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import Badge from "@gaffa/ui/Badge.svelte";
+  import Mark from "@gaffa/ui/Mark.svelte";
   import {
-    AudioLines,
     Building2,
     CalendarDays,
     Drum,
@@ -109,7 +109,7 @@
     class="flex min-w-0 items-start gap-2.5 px-3 text-base leading-snug font-bold tracking-tight"
   >
     {#if logoVersion === null}
-      <AudioLines class="mt-px size-5 shrink-0" aria-hidden="true" />
+      <Mark size="sm" class="mt-px" />
       <span class="min-w-0 wrap-break-word">{bandName}</span>
     {:else}
       <img

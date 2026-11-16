@@ -4,8 +4,9 @@
   import { button } from "@gaffa/ui/button.js";
   import Button from "@gaffa/ui/Button.svelte";
   import Label from "@gaffa/ui/Label.svelte";
+  import Mark from "@gaffa/ui/Mark.svelte";
   import Message from "@gaffa/ui/Message.svelte";
-  import { AudioLines, Trash2, Upload } from "@lucide/svelte";
+  import { Trash2, Upload } from "@lucide/svelte";
   import { tick } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -59,7 +60,7 @@
         class="flex h-16 w-52 shrink-0 items-center justify-center gap-2 rounded-xl bg-side px-2 text-sm font-bold text-side-text"
       >
         {#if logoVersion === null}
-          <AudioLines class="size-4 shrink-0" aria-hidden="true" />
+          <Mark size="sm" />
           <span class="line-clamp-2 min-w-0 text-center wrap-break-word">{bandName}</span>
         {:else}
           <img

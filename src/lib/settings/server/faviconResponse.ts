@@ -1,7 +1,9 @@
+import { markNote, markRoll } from "@gaffa/ui/mark.js";
+
 import { accentColor } from "../brandColor";
 
 function faviconSvg(hex: string): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="${accentColor(hex)}"/><path d="M13 22.5a3.5 3.5 0 1 1-2-3.16V9l11-2.5v12.5a3.5 3.5 0 1 1-2-3.16V10l-7 1.6z" fill="#fff"/></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="${accentColor(hex)}"/><g transform="translate(1 0)" fill="#fff"><path fill-rule="evenodd" d="${markRoll}"/><path d="${markNote}"/></g></svg>`;
 }
 
 function matches(ifNoneMatch: string | null, etag: string): boolean {
@@ -12,7 +14,7 @@ function matches(ifNoneMatch: string | null, etag: string): boolean {
 }
 
 export function faviconResponse(hex: string, ifNoneMatch: string | null): Response {
-  const etag = `"${hex.slice(1).toLowerCase()}"`;
+  const etag = `"mark-${hex.slice(1).toLowerCase()}"`;
   const headers = { ETag: etag, "Cache-Control": "public, max-age=300" };
   if (matches(ifNoneMatch, etag)) {
     return new Response(null, { status: 304, headers });
