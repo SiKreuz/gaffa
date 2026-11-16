@@ -27,6 +27,10 @@
   const picker = getIntlayer("AnswerByForm", "de");
   const request = { gigDate: "2027-06-12", today: "2027-05-10" };
 
+  const pictured = members.map((member) =>
+    member === open ? member : { ...member, avatarVersion: 1 },
+  );
+
   const { Story } = defineMeta({
     title: "Gig/RsvpBlock",
     component: RsvpBlock,
@@ -46,6 +50,17 @@
       "false",
     );
     await expect(canvas.getByText(de.inCount({ yes: 1, total: 4 }))).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Missing pictures"
+  args={{ members: pictured }}
+  play={async ({ canvas }) => {
+    const answers = within(canvas.getByRole("list", { name: de.answers }));
+    for (const initials of ["LV", "JB", "AR", "TW"]) {
+      await expect(await answers.findByText(initials, {}, { timeout: 5000 })).toBeVisible();
+    }
   }}
 />
 

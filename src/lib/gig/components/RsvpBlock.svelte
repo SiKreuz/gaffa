@@ -15,7 +15,7 @@
   import { memberAnswers } from "#lib/rsvp/rsvp.schema.js";
   import type { MemberAnswer } from "#lib/rsvp/rsvp.schema.js";
   import { allowed } from "#lib/user/access.svelte.js";
-  import { initials } from "#lib/user/initials.js";
+  import MemberAvatar from "#lib/user/components/MemberAvatar.svelte";
   import type { Member } from "#lib/user/user.types.js";
 
   import type { GigRsvp } from "../gig.types";
@@ -51,11 +51,7 @@
   const mine = $derived(answerOf(answers, userId));
   const roster = $derived(rsvpRoster(members, answers));
   const summary = $derived(rsvpSummary(members, answers));
-  const avatarTone = {
-    yes: "border-transparent bg-success-soft text-success",
-    no: "border-transparent bg-danger-soft text-danger",
-    open: "border-dashed border-muted bg-surface-2 text-muted",
-  } as const;
+  const avatarTone = { yes: "success", no: "danger", open: "open" } as const;
   const markTone = { yes: "bg-success", no: "bg-danger" } as const;
   const choices: { answer: RsvpAnswer; icon: typeof Check }[] = [
     { answer: "yes", icon: Check },
@@ -218,14 +214,8 @@
     {#if !editing && roster.length > 0}
       <ul aria-label={$content.answers} class="flex shrink-0">
         {#each roster as member, index (member.id)}
-          <li
-            class={[
-              "relative flex size-9 items-center justify-center rounded-full border-2 text-[11px] font-semibold tracking-tight ring-2 ring-surface",
-              index > 0 && "-ml-1",
-              avatarTone[member.answer ?? "open"],
-            ]}
-          >
-            <span aria-hidden="true">{initials(member.name)}</span>
+          <li class={["relative", index > 0 && "-ml-1"]}>
+            <MemberAvatar {member} tone={avatarTone[member.answer ?? "open"]} ringed />
             {#if member.answer}
               {@const Mark = member.answer === "yes" ? Check : X}
               <span

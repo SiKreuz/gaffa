@@ -11,6 +11,10 @@ export default {
   content: {
     title: more,
     signedInAs: t({ de: "Angemeldet als", en: "Signed in as" }),
+    pictureHint: t({
+      de: "Dein Profilbild änderst du in Pocket ID.",
+      en: "Change your profile picture in Pocket ID.",
+    }),
     appearance: t({ de: "Darstellung & Sprache", en: "Appearance & language" }),
     systemHint: t({
       de: "System folgt der Einstellung des Geräts.",

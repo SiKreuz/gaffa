@@ -19,7 +19,7 @@
   import LanguageToggle from "#lib/i18n/components/LanguageToggle.svelte";
   import { isActive } from "#lib/navigation.js";
   import { allowed } from "#lib/user/access.svelte.js";
-  import { initials } from "#lib/user/initials.js";
+  import MemberAvatar from "#lib/user/components/MemberAvatar.svelte";
   import type { AuthUser } from "#lib/user/user.types.js";
 
   import ThemeToggle from "./ThemeToggle.svelte";
@@ -133,10 +133,7 @@
       <LanguageToggle compact tone="side" />
     </div>
     <div class="flex items-center gap-3 px-1">
-      <span
-        class="flex size-9 shrink-0 items-center justify-center rounded-full bg-side-active text-xs font-bold"
-        aria-hidden="true">{initials(user.name, user.email)}</span
-      >
+      <MemberAvatar member={user} tone="side" />
       <span class="flex min-w-0 flex-1 flex-col">
         <span class="truncate text-sm font-semibold">{user.name || user.email}</span>
         <span class="text-xs text-side-muted">{$content.role[user.role]}</span>

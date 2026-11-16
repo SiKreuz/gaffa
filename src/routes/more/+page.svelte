@@ -2,7 +2,6 @@
   import { resolve } from "$app/paths";
   import Button from "@gigorga/ui/Button.svelte";
   import Card from "@gigorga/ui/Card.svelte";
-  import IconTile from "@gigorga/ui/IconTile.svelte";
   import PageTitle from "@gigorga/ui/PageTitle.svelte";
   import {
     Building2,
@@ -18,7 +17,7 @@
   import ThemeToggle from "#lib/components/ThemeToggle.svelte";
   import LanguageToggle from "#lib/i18n/components/LanguageToggle.svelte";
   import { allowed } from "#lib/user/access.svelte.js";
-  import { initials } from "#lib/user/initials.js";
+  import MemberAvatar from "#lib/user/components/MemberAvatar.svelte";
 
   let { data } = $props();
 
@@ -51,12 +50,13 @@
 
   {#if data.user}
     <Card as="section" aria-label={$content.signedInAs} class="flex items-center gap-4 p-4">
-      <IconTile size="lg" class="font-bold">{initials(data.user.name, data.user.email)}</IconTile>
+      <MemberAvatar member={data.user} size="lg" />
       <span class="flex min-w-0 flex-col">
         <span class="truncate font-semibold">{data.user.name || data.user.email}</span>
         <span class="truncate text-sm text-muted"
           >{$content.role[data.user.role]} · {data.user.email}</span
         >
+        <span class="text-xs text-muted">{$content.pictureHint}</span>
       </span>
     </Card>
   {/if}

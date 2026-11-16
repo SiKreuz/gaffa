@@ -13,6 +13,7 @@
   import { roles } from "#lib/enums.js";
   import { useLocale } from "#lib/i18n/context.js";
   import { intlLocale } from "#lib/i18n/locale.js";
+  import MemberAvatar from "#lib/user/components/MemberAvatar.svelte";
 
   let { data, form } = $props();
 
@@ -50,6 +51,7 @@
     {#each data.users as user (user.id)}
       {@const self = user.id === data.user?.id}
       <div class="flex flex-wrap items-center gap-4 px-5 py-3.5">
+        <MemberAvatar member={user} class={user.deleted ? "opacity-50" : undefined} />
         <div class="min-w-0 flex-1">
           <div class={["truncate font-medium", user.deleted && "text-muted line-through"]}>
             {user.name || user.email}{#if self}{" "}{$content.you}{/if}
