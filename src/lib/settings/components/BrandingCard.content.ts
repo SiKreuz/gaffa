@@ -8,8 +8,8 @@ export default {
   content: {
     title: t({ de: "Erscheinungsbild", en: "Appearance" }),
     description: t({
-      de: "Name und Farbe der Band. Nur Admins.",
-      en: "The band's name and color. Admins only.",
+      de: "Name, Logo und Farbe der Band. Nur Admins.",
+      en: "The band's name, logo and color. Admins only.",
     }),
     bandName: t({ de: "Bandname", en: "Band name" }),
     bandNameHint: t({

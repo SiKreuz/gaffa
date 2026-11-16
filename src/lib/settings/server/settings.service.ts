@@ -2,6 +2,8 @@ import type { Locale } from "#lib/i18n/locale.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Models, Scalars } from "#lib/server/db.js";
 
+import { isLogoFormat } from "../logo";
+import type { LogoFormat } from "../logo";
 import type {
   BrandingInput,
   DiscordWebhookInput,
@@ -48,6 +50,34 @@ export async function getBranding(db: Db): Promise<Branding> {
 export async function updateBranding(db: Db, input: BrandingInput) {
   await settingsRow(db);
   await transaction(db, (tx) => tx.orm.Settings.where({ id }).update(input));
+}
+
+export type StoredLogo = { format: LogoFormat; version: number };
+
+export async function getLogo(db: Db): Promise<StoredLogo | undefined> {
+  const { logoFile, logoVersion } = await settingsRow(db);
+  return isLogoFormat(logoFile) ? { format: logoFile, version: logoVersion } : undefined;
+}
+
+export async function swapLogo(
+  db: Db,
+  format: LogoFormat | null,
+  store: (version: number) => Promise<void>,
+): Promise<StoredLogo | undefined> {
+  await settingsRow(db);
+  return transaction(db, async (tx) => {
+    const row = await tx.orm.Settings.where({ id }).first();
+    const previous =
+      row && isLogoFormat(row.logoFile)
+        ? { format: row.logoFile, version: row.logoVersion }
+        : undefined;
+    const version = (row?.logoVersion ?? 0) + (format ? 1 : 0);
+    if (format) {
+      await store(version);
+    }
+    await tx.orm.Settings.where({ id }).update({ logoFile: format, logoVersion: version });
+    return previous;
+  });
 }
 
 export async function getHome(db: Db): Promise<Home> {

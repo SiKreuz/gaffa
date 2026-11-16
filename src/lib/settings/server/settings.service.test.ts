@@ -200,7 +200,11 @@ describe("branding", () => {
   test("starts with myband and its purple", async ({ db }) => {
     const branding = await getBranding(db);
 
-    expect(branding).toStrictEqual({ bandName: "myband", brandColor: "#933D83" });
+    expect(branding).toStrictEqual({
+      bandName: "myband",
+      brandColor: "#933D83",
+      logoVersion: null,
+    });
   });
 
   test("returns the saved band name and color", async ({ db }) => {
@@ -209,7 +213,7 @@ describe("branding", () => {
     await updateBranding(db, input);
     const branding = await getBranding(db);
 
-    expect(branding).toStrictEqual(input);
+    expect(branding).toStrictEqual({ ...input, logoVersion: null });
   });
 
   test("keeps the branding out of the settings", async ({ db }) => {

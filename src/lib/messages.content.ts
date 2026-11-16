@@ -71,6 +71,8 @@ export default {
       durationFormat: t({ de: "Dauer als m:ss angeben", en: "Enter the duration as m:ss" }),
       fileRequired: t({ de: "Bitte eine Datei wählen", en: "Please choose a file" }),
       fileTooLarge: t({ de: "Größer als 25 MB", en: "Larger than 25 MB" }),
+      logoTooLarge: t({ de: "Höchstens 512 KB", en: "At most 512 KB" }),
+      logoTypeNotAllowed: t({ de: "Nur SVG oder PNG", en: "SVG or PNG only" }),
       fileNameTooLong: t({
         de: "Dateiname länger als 200 Zeichen",
         en: "File name longer than 200 characters",
@@ -88,6 +90,10 @@ export default {
       invalidRequest: t({ de: "Ungültige Anfrage", en: "Invalid request" }),
       invalidAnswer: t({ de: "Ungültige Antwort", en: "Invalid answer" }),
       invalidChange: t({ de: "Ungültige Änderung", en: "Invalid change" }),
+      logoUnreadable: t({
+        de: "Die Datei ist kein lesbares SVG oder PNG.",
+        en: "The file is not a readable SVG or PNG.",
+      }),
       gigClosed: t({
         de: "Der Gig ist abgelehnt oder abgesagt.",
         en: "The gig is declined or cancelled.",
@@ -158,6 +164,7 @@ export default {
       calendar: t({ de: "Kalender nicht gefunden", en: "Calendar not found" }),
       file: t({ de: "Datei nicht gefunden", en: "File not found" }),
       bandDocument: t({ de: "Band-Dokument nicht gefunden", en: "Band document not found" }),
+      logo: t({ de: "Kein Logo hinterlegt", en: "No logo set" }),
     },
   },
 } satisfies Dictionary;

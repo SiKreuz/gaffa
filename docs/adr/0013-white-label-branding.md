@@ -10,6 +10,8 @@ paths:
     "src/lib/server/shell.ts",
     "src/hooks.server.ts",
     "src/routes/favicon.svg/**",
+    "src/routes/branding/**",
+    "src/lib/settings/server/logo*.ts",
   ]
 ---
 
@@ -31,9 +33,11 @@ We choose the two custom properties. `brandColor.ts` turns the stored hex into O
 
 The favicon becomes a public GET `+server.ts` at `/favicon.svg` that fills the icon with the accent, with an ETag per color. It is generated, not uploaded, so it is a new kind of endpoint next to those of ADR-0012.
 
+The logo is an upload (SVG or PNG, at most 512 KB, content checked on the server) stored through `attachmentStore.ts` under `DATA_DIR/branding/logo-<version>`; the version is counted in the settings row inside the write transaction and busts the cache. `GET /branding/logo` serves it behind the session with `nosniff`, a year of private caching, and for SVG `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox`. That makes SVG the one upload served inline besides PDF and raster images (ADR-0012); the app only shows it in `<img>`.
+
 ## Consequences
 
 - Good: the default render is identical; any color keeps the contrast because lightness never changes; no build step and no extra dependency.
 - Good: Discord embeds, the favicon and the preview share one conversion.
 - Bad: a new brand token must use `var(--h)` / `var(--s)` and live in the `:root, [data-brand]` block, or it silently ignores the brand color.
-- Bad: every page render reads the settings row for the style, and `+server.ts` gains one more public, non-download use.
+- Bad: every page render reads the settings row for the style, and `+server.ts` gains a public, non-download use (the favicon) and an inline SVG (the logo).

@@ -100,6 +100,8 @@ describe("route permissions", () => {
       "/settings?/requests": "edit",
       "/settings?/requestsDiscord": "manageUsers",
       "/settings?/branding": "manageUsers",
+      "/settings?/logo": "manageUsers",
+      "/settings?/removeLogo": "manageUsers",
       "/settings?/createCar": "edit",
       "/settings?/updateCar": "edit",
       "/settings?/deleteCar": "edit",
@@ -141,6 +143,7 @@ describe("route permissions", () => {
     expect(access, newRouteHelp).toStrictEqual({
       "/": "signedIn",
       "/auth/callback": "anyone",
+      "/branding/logo": "signedIn",
       "/calendar": "signedIn",
       "/calendar/[token].ics": "anyone",
       "/favicon.svg": "anyone",
@@ -180,6 +183,7 @@ describe("route permissions", () => {
 
     expect(methods, endpointHelp).toStrictEqual({
       "/auth/callback": ["GET"],
+      "/branding/logo": ["GET"],
       "/calendar/[token].ics": ["GET"],
       "/favicon.svg": ["GET"],
       "/healthz": ["GET"],

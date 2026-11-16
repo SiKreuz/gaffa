@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-sqlite/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'470c579e43b478a97b53b3f3d40cca3fc2100bdfefd9abd9a801d020310869e3'>;
+  StorageHashBase<'800a0c736db1a66f81880f4c64933d9e8a966156a0fd78fe94f3f90b381b2fd2'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -798,6 +798,8 @@ export namespace Models {
     homeLat: FieldOutputTypes['__unbound__']['Settings']['homeLat'];
     homeLon: FieldOutputTypes['__unbound__']['Settings']['homeLon'];
     id: FieldOutputTypes['__unbound__']['Settings']['id'];
+    logoFile: FieldOutputTypes['__unbound__']['Settings']['logoFile'];
+    logoVersion: FieldOutputTypes['__unbound__']['Settings']['logoVersion'];
     petrolPrice: FieldOutputTypes['__unbound__']['Settings']['petrolPrice'];
     readonly [RelationKeys]?: never;
   };
@@ -2852,6 +2854,22 @@ type ContractBase = Omit<
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly logo_file: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly logo_version: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '0'>;
+                  };
                   readonly many: false;
                 };
                 readonly petrol_price: {
@@ -5158,6 +5176,14 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly logoFile: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly logoVersion: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
               readonly petrolPrice: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
@@ -5187,6 +5213,8 @@ type ContractBase = Omit<
                 readonly homeLat: { readonly column: 'home_lat' };
                 readonly homeLon: { readonly column: 'home_lon' };
                 readonly id: { readonly column: 'id' };
+                readonly logoFile: { readonly column: 'logo_file' };
+                readonly logoVersion: { readonly column: 'logo_version' };
                 readonly petrolPrice: { readonly column: 'petrol_price' };
               };
             };

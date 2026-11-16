@@ -27,8 +27,9 @@
   let {
     user,
     bandName,
+    logoVersion = null,
     overdue = 0,
-  }: { user: AuthUser; bandName: string; overdue?: number } = $props();
+  }: { user: AuthUser; bandName: string; logoVersion?: number | null; overdue?: number } = $props();
 
   type NavLink = {
     href: string;
@@ -107,8 +108,16 @@
     href={resolve("/")}
     class="flex min-w-0 items-start gap-2.5 px-3 text-base leading-snug font-bold tracking-tight"
   >
-    <AudioLines class="mt-px size-5 shrink-0" aria-hidden="true" />
-    <span class="min-w-0 wrap-break-word">{bandName}</span>
+    {#if logoVersion === null}
+      <AudioLines class="mt-px size-5 shrink-0" aria-hidden="true" />
+      <span class="min-w-0 wrap-break-word">{bandName}</span>
+    {:else}
+      <img
+        src="{resolve('/branding/logo')}?v={logoVersion}"
+        alt={bandName}
+        class="max-h-10 max-w-48 object-contain"
+      />
+    {/if}
   </a>
 
   <nav aria-label={$content.mainNavigation} class="flex flex-1 flex-col gap-6">

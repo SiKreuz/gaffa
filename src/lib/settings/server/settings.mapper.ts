@@ -31,7 +31,11 @@ export function toSettings(row: SettingsRow): Settings {
 }
 
 export function toBranding(row: SettingsRow): Branding {
-  return brandingSchema.parse({ bandName: row.bandName, brandColor: row.brandColor });
+  return brandingSchema.parse({
+    bandName: row.bandName,
+    brandColor: row.brandColor,
+    logoVersion: row.logoFile === null ? null : row.logoVersion,
+  });
 }
 
 export function toDiscordConfig(row: SettingsRow): DiscordConfig {

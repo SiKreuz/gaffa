@@ -17,6 +17,8 @@ export function venueFolder(venueId: string): Folder {
 
 export const bandDocumentFolder: Folder = ["band-documents"];
 
+export const brandingFolder: Folder = ["branding"];
+
 export function ownerFolder(owner: FileOwner): Folder {
   return "gigId" in owner ? gigFolder(owner.gigId) : venueFolder(owner.venueId);
 }

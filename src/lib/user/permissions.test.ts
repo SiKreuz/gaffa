@@ -80,6 +80,8 @@ describe("requiredAction", () => {
     ["/settings", "?/requests", "edit"],
     ["/settings", "?/requestsDiscord", "manageUsers"],
     ["/settings", "?/branding", "manageUsers"],
+    ["/settings", "?/logo", "manageUsers"],
+    ["/settings", "?/removeLogo", "manageUsers"],
   ] as const)("a post to %s%s needs %s", ([path, search, expected]) => {
     expect(requiredAction("POST", path, search)).toBe(expected);
   });

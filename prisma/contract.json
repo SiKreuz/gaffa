@@ -3076,6 +3076,20 @@
                   "kind": "scalar"
                 }
               },
+              "logoFile": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "logoVersion": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
               "petrolPrice": {
                 "nullable": false,
                 "type": {
@@ -3137,6 +3151,12 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "logoFile": {
+                  "column": "logo_file"
+                },
+                "logoVersion": {
+                  "column": "logo_version"
                 },
                 "petrolPrice": {
                   "column": "petrol_price"
@@ -6295,6 +6315,20 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "logo_file": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "logo_version": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0"
+                  },
+                  "nullable": false
+                },
                 "petrol_price": {
                   "codecId": "sqlite/real@1",
                   "dataType": "sqlite/real",
@@ -7092,7 +7126,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "470c579e43b478a97b53b3f3d40cca3fc2100bdfefd9abd9a801d020310869e3"
+    "storageHash": "800a0c736db1a66f81880f4c64933d9e8a966156a0fd78fe94f3f90b381b2fd2"
   },
   "capabilities": {
     "sql": {

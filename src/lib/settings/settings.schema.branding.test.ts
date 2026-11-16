@@ -4,7 +4,7 @@ import { assert, describe, expect, test } from "vitest";
 import { parseForm } from "#lib/forms.js";
 import { formData } from "#lib/testing/formData.js";
 
-import { brandingInputSchema } from "./settings.schema";
+import { brandingInputSchema, logoInputSchema } from "./settings.schema";
 
 describe("brandingInputSchema", () => {
   const brandColor = faker.color.rgb({ casing: "lower" });
@@ -43,5 +43,37 @@ describe("brandingInputSchema", () => {
     );
 
     expect(result).toMatchObject({ success: false, errors: { brandColor: "invalidColor" } });
+  });
+});
+
+function posted(logo?: File): FormData {
+  const data = new FormData();
+  if (logo) {
+    data.set("logo", logo);
+  }
+  return data;
+}
+
+describe("logoInputSchema", () => {
+  test("accepts an SVG", () => {
+    const logo = new File(["<svg/>"], "logo.svg", { type: "image/svg+xml" });
+
+    const result = parseForm(logoInputSchema, posted(logo));
+
+    expect(result).toStrictEqual({ success: true, data: { logo } });
+  });
+
+  test.for([
+    ["a PDF", new File(["%PDF"], "logo.pdf", { type: "application/pdf" }), "logoTypeNotAllowed"],
+    [
+      "a PNG over 512 KB",
+      new File(["x".repeat(512 * 1024 + 1)], "logo.png", { type: "image/png" }),
+      "logoTooLarge",
+    ],
+    ["no file", undefined, "fileRequired"],
+  ] as const)("rejects %s with %s", ([, logo, message]) => {
+    const result = parseForm(logoInputSchema, posted(logo));
+
+    expect(result).toMatchObject({ success: false, errors: { logo: message } });
   });
 });

@@ -123,7 +123,11 @@
   </SectionCard>
 
   {#if allowed("manageUsers")}
-    <BrandingCard branding={data.branding} errors={errorsFor("branding")} />
+    <BrandingCard
+      branding={data.branding}
+      errors={errorsFor("branding")}
+      logoError={errorsFor("logo").logo ?? errorsFor("logo")._}
+    />
   {/if}
 
   <BandDocumentsCard documents={data.bandDocuments} {form} />

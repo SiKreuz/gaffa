@@ -1,0 +1,106 @@
+[
+  {
+    "id": "column.settings.logo_file",
+    "label": "Add column logo_file on settings",
+    "summary": "Adds column logo_file on settings",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "logo_file",
+        "table": "settings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"logo_file\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "settings",
+          "logo_file"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"logo_file\" on \"settings\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"logo_file\"",
+        "sql": "ALTER TABLE \"settings\" ADD COLUMN \"logo_file\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"logo_file\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "settings",
+          "logo_file"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"logo_file\" on \"settings\""
+        }
+      },
+      {
+        "description": "verify column \"logo_file\" on \"settings\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('settings') WHERE name = 'logo_file' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.settings.logo_version",
+    "label": "Add column logo_version on settings",
+    "summary": "Adds column logo_version on settings",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "logo_version",
+        "table": "settings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"logo_version\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "settings",
+          "logo_version"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"logo_version\" on \"settings\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"logo_version\"",
+        "sql": "ALTER TABLE \"settings\" ADD COLUMN \"logo_version\" INTEGER DEFAULT 0 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"logo_version\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "settings",
+          "logo_version"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"logo_version\" on \"settings\""
+        }
+      },
+      {
+        "description": "verify column \"logo_version\" on \"settings\" has type INTEGER and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('settings') WHERE name = 'logo_version' AND LOWER(type) = 'integer' AND \"notnull\" = 1"
+      }
+    ]
+  }
+]

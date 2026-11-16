@@ -15,6 +15,7 @@ import { answerDaysRange } from "#lib/gig/gig.js";
 import { locales } from "#lib/i18n/locale.js";
 
 import { brandColorPattern } from "./brandColor";
+import { logoProblem } from "./logo";
 
 const answerDaysOutOfRange = validationMessage("answerDaysRange");
 
@@ -32,6 +33,17 @@ export const brandingInputSchema = z.object({
 });
 
 export type BrandingInput = z.output<typeof brandingInputSchema>;
+
+export const logoInputSchema = z.object({
+  logo: z
+    .instanceof(File, { error: validationMessage("fileRequired") })
+    .superRefine((file, context) => {
+      const problem = logoProblem(file);
+      if (problem !== undefined) {
+        context.addIssue({ code: "custom", message: problem });
+      }
+    }),
+});
 
 export const requestWindowInputSchema = z.object({
   answerDays: integer.pipe(

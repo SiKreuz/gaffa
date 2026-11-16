@@ -14,8 +14,13 @@
 
   import { brandColorPattern, brandStyle, defaultBrandColor } from "../brandColor";
   import type { Branding } from "../settings.types";
+  import LogoForm from "./LogoForm.svelte";
 
-  let { branding, errors }: { branding: Branding; errors: Record<string, string> } = $props();
+  let {
+    branding,
+    errors,
+    logoError,
+  }: { branding: Branding; errors: Record<string, string>; logoError?: string } = $props();
 
   const content = useIntlayer("BrandingCard");
   const colorId = $props.id();
@@ -86,4 +91,6 @@
       <p id="{colorId}-hint" class="text-sm text-muted">{$content.colorHint}</p>
     </fieldset>
   </SectionForm>
+  <hr class="my-5 border-border" />
+  <LogoForm bandName={branding.bandName} logoVersion={branding.logoVersion} error={logoError} />
 </SectionCard>

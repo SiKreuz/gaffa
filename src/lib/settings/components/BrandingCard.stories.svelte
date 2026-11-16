@@ -114,6 +114,15 @@
 />
 
 <Story
+  name="Logo rejected by the server"
+  args={{ branding: { ...branding, logoVersion: 1 }, logoError: invalid }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("img", { name: branding.bandName })).toBeVisible();
+    await expect(canvas.getByText(invalid)).toBeVisible();
+  }}
+/>
+
+<Story
   name="English"
   globals={{ locale: "en" }}
   play={async ({ canvas }) => {

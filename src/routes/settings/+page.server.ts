@@ -7,17 +7,16 @@ import { reminderContext } from "#lib/discord/server/schedule.js";
 import { failure, parseForm } from "#lib/forms.js";
 import { getDb } from "#lib/server/context.js";
 import { invalid, message, notFound, postedId } from "#lib/server/forms.js";
+import { brandingActions } from "#lib/settings/server/brandingActions.js";
 import {
   getDiscordWebhookUrl,
   getSettings,
   setDiscordLocale,
-  updateBranding,
   updateDiscordSettings,
   updateRequestSettings,
   updateSettings,
 } from "#lib/settings/server/settings.service.js";
 import {
-  brandingInputSchema,
   discordInputSchema,
   discordWebhookInputSchema,
   requestSettingsInputSchema,
@@ -51,6 +50,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 
 export const actions: Actions = {
   ...bandDocumentActions,
+  ...brandingActions,
   settings: async ({ request }) => {
     const result = parseForm(settingsInputSchema, await request.formData());
     if (!result.success) {
@@ -58,14 +58,6 @@ export const actions: Actions = {
     }
     await updateSettings(getDb(), result.data);
     return { section: "settings", success: true as const };
-  },
-  branding: async ({ request }) => {
-    const result = parseForm(brandingInputSchema, await request.formData());
-    if (!result.success) {
-      return fail(400, invalid(result, "branding"));
-    }
-    await updateBranding(getDb(), result.data);
-    return { section: "branding", success: true as const };
   },
   requests: async ({ request }) => {
     const result = parseForm(requestWindowInputSchema, await request.formData());

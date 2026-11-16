@@ -41,6 +41,18 @@
 </Story>
 
 <Story
+  name="With logo"
+  args={{ bandName, logoVersion: 3 }}
+  parameters={atPath("/", "editor")}
+  play={async ({ canvas }) => {
+    const logo = canvas.getByRole("img", { name: bandName });
+    await expect(logo).toHaveAttribute("src", "/branding/logo?v=3");
+    await expect(canvas.getByRole("link", { name: bandName })).toHaveAttribute("href", "/");
+    await expect(canvas.queryByText(bandName)).toBeNull();
+  }}
+/>
+
+<Story
   name="Editor"
   parameters={atPath("/venues/3", "editor")}
   play={async ({ canvas }) => {
