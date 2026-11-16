@@ -1,6 +1,6 @@
 import { playtime } from "#lib/gig/daysheet.js";
 
-import type { SetlistEntry, SetlistSong } from "./song.types";
+import type { SetlistEntry, SetlistSong, Song } from "./song.types";
 
 export function parseSongDuration(value: string): number | null {
   const groups = /^(?<minutes>\d+)(?::(?<seconds>[0-5]\d))?$/u.exec(value.trim())?.groups;
@@ -35,6 +35,19 @@ export function songsMatching<T extends { title: string }>(
 ): T[] {
   const needle = query.trim().toLocaleLowerCase();
   return songs.filter((song) => song.title.toLocaleLowerCase().includes(needle));
+}
+
+export function repertoireMatching(songs: readonly Song[], query: string): Song[] {
+  const needle = query.trim().toLocaleLowerCase();
+  return songs.filter(
+    (song) =>
+      song.title.toLocaleLowerCase().includes(needle) ||
+      song.notes.toLocaleLowerCase().includes(needle),
+  );
+}
+
+export function repertoireDuration(songs: readonly Song[]): number {
+  return songs.reduce((sum, song) => sum + song.durationSec, 0);
 }
 
 export function songIdsIn(rows: readonly SetlistItem[]): Set<string> {

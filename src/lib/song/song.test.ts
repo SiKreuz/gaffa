@@ -7,6 +7,8 @@ import {
   hasTransitions,
   overrun,
   parseSongDuration,
+  repertoireDuration,
+  repertoireMatching,
   setlistDuration,
   setlistLayout,
   slotOf,
@@ -176,6 +178,38 @@ describe("songsMatching", () => {
     const matches = songsMatching(songs, query);
 
     expect(matches.map(({ id }) => id)).toStrictEqual(expected);
+  });
+});
+
+describe("repertoireMatching", () => {
+  const songs = [
+    buildSong({ title: "Neon Lights", notes: "" }),
+    buildSong({ title: "Sommer in Beton", notes: "Drop D, Zugabe" }),
+  ];
+
+  test.for([
+    { name: "keeps every song for an empty query", query: "  ", expected: [0, 1] },
+    { name: "matches the title ignoring case", query: "NEON", expected: [0] },
+    { name: "matches the note", query: "zugabe", expected: [1] },
+    { name: "finds nothing for unknown text", query: "xyz", expected: [] },
+  ])("$name", ({ query, expected }) => {
+    const matches = repertoireMatching(songs, query);
+
+    expect(matches).toStrictEqual(expected.map((index) => songs[index]));
+  });
+});
+
+describe("repertoireDuration", () => {
+  test("adds up the durations of all songs", () => {
+    const songs = [buildSong({ durationSec: 225 }), buildSong({ durationSec: 190 })];
+
+    const total = repertoireDuration(songs);
+
+    expect(total).toBe(415);
+  });
+
+  test("is zero without songs", () => {
+    expect(repertoireDuration([])).toBe(0);
   });
 });
 

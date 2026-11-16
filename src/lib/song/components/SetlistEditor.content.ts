@@ -1,6 +1,8 @@
 import { insert, t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
+import songContent from "../song.content";
+
 export default {
   key: "SetlistEditor",
   content: {
@@ -57,8 +59,8 @@ export default {
       en: "Drag songs here from the repertoire or add them with +.",
     }),
     repertoire: t({ de: "Repertoire", en: "Repertoire" }),
-    search: t({ de: "Songs durchsuchen", en: "Search songs" }),
-    searchPlaceholder: t({ de: "Song suchen …", en: "Search songs …" }),
+    search: songContent.content.search,
+    searchPlaceholder: songContent.content.searchPlaceholder,
     inSet: t({ de: "im Set", en: "in set" }),
     noMatch: t({ de: "Kein Song gefunden.", en: "No song found." }),
   },
