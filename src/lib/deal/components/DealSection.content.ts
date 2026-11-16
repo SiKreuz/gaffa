@@ -2,18 +2,18 @@ import { insert, t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
 import commonContent from "#lib/common.content.js";
+import type { InvoiceStatus } from "#lib/enums.js";
 
+import type { DepositLabel, PaidDirection } from "../deal";
 import dealContent from "../deal.content";
 
-const { dealType, invoiceStatus, invoice, breakEven } = dealContent.content;
+const { dealType, breakEven } = dealContent.content;
 
 export default {
   key: "DealSection",
   content: {
     title: commonContent.content.deal,
     dealType,
-    invoiceStatus,
-    invoice,
     breakEven,
     feeOpen: t({ de: "Gage noch offen", en: "Fee still open" }),
     netPerPerson: insert(
@@ -32,10 +32,25 @@ export default {
     presale: insert(t({ de: "VVK {{price}}", en: "Presale {{price}}" })),
     door: insert(t({ de: "AK {{price}}", en: "Door {{price}}" })),
     expected: insert(t({ de: "{{count}} erwartet", en: "{{count}} expected" })),
-    deposit: insert(t({ de: "{{amount}} Anzahlung", en: "{{amount}} deposit" })),
-    gema: t({ de: "GEMA", en: "GEMA" }),
-    gemaReported: t({ de: "gemeldet", en: "reported" }),
-    gemaOpen: t({ de: "offen", en: "open" }),
+    paymentLabel: t({ de: "Zahlung", en: "Payment" }),
+    payment: {
+      in: {
+        open: t({ de: "Offen", en: "Open" }),
+        invoiced: t({ de: "Rechnung gestellt", en: "Invoiced" }),
+        paid: t({ de: "Gage erhalten", en: "Fee received" }),
+      },
+      out: {
+        open: t({ de: "Miete offen", en: "Rent open" }),
+        invoiced: t({ de: "Miete offen", en: "Rent open" }),
+        paid: t({ de: "Miete bezahlt", en: "Rent paid" }),
+      },
+    } satisfies Record<PaidDirection, Record<InvoiceStatus, unknown>>,
+    deposit: {
+      toUs: insert(t({ de: "{{amount}} Anzahlung an uns", en: "{{amount}} deposit to us" })),
+      toVenue: insert(
+        t({ de: "{{amount}} Anzahlung an die Venue", en: "{{amount}} deposit to the venue" }),
+      ),
+    } satisfies Record<DepositLabel, unknown>,
     presaleLinks: t({ de: "Vorverkauf", en: "Presale" }),
     notes: commonContent.content.notes,
   },

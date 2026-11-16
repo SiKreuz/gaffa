@@ -133,6 +133,17 @@
 />
 
 <Story
+  name="EditingHidesPaymentItemsThatDontApply"
+  args={{ open: true, gig: { ...gig, deal: buildGigDeal({ dealType: "donation" }) } }}
+  play={async ({ canvas, userEvent }) => {
+    const sheet = within(canvas.getByRole("dialog"));
+    await userEvent.click(sheet.getByRole("button", { name: de.editList }));
+    await expect(sheet.getByDisplayValue(hotel.label)).toBeVisible();
+    await expect(sheet.queryByDisplayValue(invoice.label)).toBeNull();
+  }}
+/>
+
+<Story
   name="Closing leaves the edit mode"
   play={async ({ canvas, userEvent }) => {
     const pill = canvas.getByRole("button", { name: new RegExp(de.title, "u") });

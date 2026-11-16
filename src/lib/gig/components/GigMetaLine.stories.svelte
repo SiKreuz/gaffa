@@ -18,6 +18,7 @@
     args: {
       basics: buildGigBasics({ status: "confirmed", type: "headliner", date: "2026-11-21" }),
       invoiceStatus: "open",
+      dealType: "fixedFee",
       today: "2026-10-28",
     },
   });
@@ -34,6 +35,14 @@
 <Story
   name="Settled"
   args={{ today: "2026-11-22", invoiceStatus: "paid" }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.status.settled)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="SettledWithoutPayment"
+  args={{ today: "2026-11-22", dealType: "unpaid" }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText(de.status.settled)).toBeVisible();
   }}

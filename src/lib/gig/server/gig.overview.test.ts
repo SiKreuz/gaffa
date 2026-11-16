@@ -57,6 +57,7 @@ describe("gig overview", () => {
       status: early.status,
       answerBy: null,
       invoiceStatus: "open",
+      dealType: "fixedFee",
       type: "club",
       venue: { name: venue.name, city: venue.city },
       tour: null,

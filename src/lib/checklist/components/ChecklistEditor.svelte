@@ -2,7 +2,7 @@
   import IconButton from "@gigorga/ui/IconButton.svelte";
   import Input from "@gigorga/ui/Input.svelte";
   import Message from "@gigorga/ui/Message.svelte";
-  import { Trash2 } from "@lucide/svelte";
+  import { Lock, Trash2 } from "@lucide/svelte";
   import { untrack } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -10,6 +10,7 @@
 
   import { offsetToDue, postedDue } from "../checklist";
   import type { ChecklistItem } from "../checklist.types";
+  import { removable } from "../checks";
   import DueInput from "./DueInput.svelte";
 
   let { items, errors }: { items: ChecklistItem[]; errors: Record<string, string> } = $props();
@@ -23,6 +24,9 @@
       items.map(({ id, label, dueOffsetDays }) => ({ id, label, ...offsetToDue(dueOffsetDays) })),
     ),
   );
+  const fixed = $derived(
+    new Set(items.filter((item) => !removable(item.check)).map(({ id }) => id)),
+  );
   const posted = $derived(rows.map((row) => postedDue(row)));
 </script>
 
@@ -34,13 +38,23 @@
     >
       <Input bind:value={row.label} aria-label={$content.task} required />
       <DueInput bind:amount={row.amount} bind:unit={row.unit} />
-      <IconButton
-        tone="danger"
-        onclick={() => rows.splice(rows.indexOf(row), 1)}
-        label={$content.removeTask({ task: row.label || $content.task })}
-      >
-        <Trash2 class="size-4" />
-      </IconButton>
+      {#if fixed.has(row.id)}
+        <span
+          class="inline-flex size-9 items-center justify-center text-muted"
+          title={$content.fixed}
+        >
+          <Lock class="size-4" aria-hidden="true" />
+          <span class="sr-only">{$content.fixed}</span>
+        </span>
+      {:else}
+        <IconButton
+          tone="danger"
+          onclick={() => rows.splice(rows.indexOf(row), 1)}
+          label={$content.removeTask({ task: row.label || $content.task })}
+        >
+          <Trash2 class="size-4" />
+        </IconButton>
+      {/if}
     </div>
   {/each}
 </div>

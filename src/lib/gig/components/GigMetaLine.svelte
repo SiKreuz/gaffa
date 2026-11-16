@@ -2,7 +2,7 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import StatusChip from "#lib/components/StatusChip.svelte";
-  import type { InvoiceStatus } from "#lib/enums.js";
+  import type { DealType, InvoiceStatus } from "#lib/enums.js";
   import { useFormat } from "#lib/i18n/context.js";
 
   import type { GigBasics } from "../gig.types";
@@ -13,10 +13,16 @@
   let {
     basics,
     invoiceStatus,
+    dealType,
     today,
-  }: { basics: GigBasics; invoiceStatus: InvoiceStatus; today: string } = $props();
+  }: {
+    basics: GigBasics;
+    invoiceStatus: InvoiceStatus;
+    dealType: DealType;
+    today: string;
+  } = $props();
 
-  const status = $derived(displayStatus({ ...basics, invoiceStatus }, today));
+  const status = $derived(displayStatus({ ...basics, invoiceStatus, dealType }, today));
   const request = $derived(requestState(basics, today));
 
   const content = useIntlayer("GigMetaLine");

@@ -143,8 +143,16 @@ describe("venues", () => {
         date: recent.date,
         status: "confirmed",
         invoiceStatus: "open",
+        dealType: "fixedFee",
       },
-      { id: old.id, title: old.title, date: old.date, status: "pending", invoiceStatus: "open" },
+      {
+        id: old.id,
+        title: old.title,
+        date: old.date,
+        status: "pending",
+        invoiceStatus: "open",
+        dealType: "fixedFee",
+      },
     ]);
   });
 });

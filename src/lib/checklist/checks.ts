@@ -1,4 +1,5 @@
-import { dealSpecified } from "#lib/deal/deal.js";
+import { dealProfiles, dealSpecified } from "#lib/deal/deal.js";
+import type { PaymentDirection } from "#lib/deal/deal.js";
 import type { ChecklistCheck, ContactRole, DealType } from "#lib/enums.js";
 import { hasAccommodation } from "#lib/gig/daysheet.js";
 import type { GigDetail } from "#lib/gig/gig.types.js";
@@ -57,8 +58,12 @@ export function checklistFacts(gig: ChecklistGig, songCount: number): ChecklistF
   };
 }
 
-function isLinked(check: ChecklistCheck): check is LinkedCheck {
+export function isLinked(check: ChecklistCheck): check is LinkedCheck {
   return linkedChecks.some((linked) => linked === check);
+}
+
+export function removable(check: ChecklistCheck | null): boolean {
+  return kindOf(check) !== "linked";
 }
 
 export function kindOf(check: ChecklistCheck | null): CheckKind {
@@ -77,6 +82,7 @@ const doneWhen: Record<ChecklistCheck, (facts: ChecklistFacts) => boolean> = {
   accommodation: (facts) => facts.hasAccommodation,
   travel: (facts) => facts.carCount > 0,
   invoice: (facts) => facts.invoiceStatus !== "open",
+  paid: (facts) => facts.invoiceStatus === "paid",
   rentPaid: (facts) => facts.invoiceStatus === "paid",
   gema: (facts) => facts.gemaReported,
 };
@@ -85,16 +91,19 @@ export function checkDone(check: ChecklistCheck, facts: ChecklistFacts): boolean
   return doneWhen[check](facts);
 }
 
-const invoicedDeals = new Set<DealType>(["fixedFee", "donation"]);
+const paymentChecks: Record<PaymentDirection, readonly ChecklistCheck[]> = {
+  in: ["invoice", "paid"],
+  out: ["rentPaid"],
+  none: [],
+};
 
-export function applies(check: ChecklistCheck | null, facts: ChecklistFacts): boolean {
-  if (check === "invoice") {
-    return invoicedDeals.has(facts.dealType);
+const allPaymentChecks = new Set(Object.values(paymentChecks).flat());
+
+export function applies(check: ChecklistCheck | null, dealType: DealType): boolean {
+  if (check === null || !allPaymentChecks.has(check)) {
+    return true;
   }
-  if (check === "rentPaid") {
-    return facts.dealType === "venueRental";
-  }
-  return true;
+  return paymentChecks[dealProfiles[dealType].payment].includes(check);
 }
 
 export function resolveChecklist(
@@ -102,7 +111,7 @@ export function resolveChecklist(
   facts: ChecklistFacts,
 ): ResolvedChecklistItem[] {
   return items
-    .filter((item) => applies(item.check, facts))
+    .filter((item) => applies(item.check, facts.dealType))
     .map((item) => ({
       ...item,
       kind: kindOf(item.check),

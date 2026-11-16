@@ -151,6 +151,7 @@ export const buildGigSummary = (overrides: Partial<GigSummary> = {}): GigSummary
     status: "confirmed",
     answerBy: null,
     invoiceStatus: "open",
+    dealType: "fixedFee",
     answers: { yes: 0, total: 4 },
     type: "club",
     venue: { name: faker.company.name(), city: faker.location.city() },

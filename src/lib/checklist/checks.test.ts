@@ -11,9 +11,9 @@ import {
   buildGigTravel,
   buildTimetableEntry,
 } from "#lib/testing/fixtures.js";
+import { buildChecklistFacts } from "#lib/testing/inputs.js";
 
 import {
-  applies,
   checkDone,
   checklistFacts,
   checkSectionFromHash,
@@ -22,24 +22,12 @@ import {
   kindOf,
   nextOpen,
   progress,
+  removable,
   resolveChecklist,
   rowDetails,
 } from "./checks";
-import type { ChecklistFacts } from "./checks";
 
-const open: ChecklistFacts = {
-  dealSpecified: false,
-  dealType: "fixedFee",
-  invoiceStatus: "open",
-  gemaReported: false,
-  hasHouseContact: false,
-  hasSoundEngineer: false,
-  hasGetIn: false,
-  hasShowStart: false,
-  songCount: 0,
-  hasAccommodation: false,
-  carCount: 0,
-};
+const open = buildChecklistFacts();
 
 describe("checklistFacts", () => {
   test("reads the facts from the gig", () => {
@@ -111,10 +99,26 @@ describe("kindOf", () => {
     { check: "accommodation", expected: "derived" },
     { check: "travel", expected: "derived" },
     { check: "invoice", expected: "linked" },
+    { check: "paid", expected: "linked" },
     { check: "rentPaid", expected: "linked" },
     { check: "gema", expected: "linked" },
   ] as const)("treats $check as $expected", ({ check, expected }) => {
     expect(kindOf(check)).toBe(expected);
+  });
+});
+
+describe("removable", () => {
+  test.for([
+    { check: null, expected: true },
+    { check: "travel", expected: true },
+    { check: "invoice", expected: false },
+    { check: "paid", expected: false },
+    { check: "rentPaid", expected: false },
+    { check: "gema", expected: false },
+  ] as const)("lets $check be deleted: $expected", ({ check, expected }) => {
+    const result = removable(check);
+
+    expect(result).toBe(expected);
   });
 });
 
@@ -129,6 +133,7 @@ describe("checkDone", () => {
     { check: "travel", facts: { carCount: 1 } },
     { check: "invoice", facts: { invoiceStatus: "invoiced" } },
     { check: "invoice", facts: { invoiceStatus: "paid" } },
+    { check: "paid", facts: { invoiceStatus: "paid" } },
     { check: "rentPaid", facts: { invoiceStatus: "paid" } },
     { check: "gema", facts: { gemaReported: true } },
   ] as const)("ticks $check once the gig has $facts", ({ check, facts }) => {
@@ -143,22 +148,9 @@ describe("checkDone", () => {
   test("leaves the rent open while the invoice is only issued", () => {
     expect(checkDone("rentPaid", { ...open, invoiceStatus: "invoiced" })).toBe(false);
   });
-});
 
-describe("applies", () => {
-  test.for([
-    { check: "invoice", dealType: "fixedFee", expected: true },
-    { check: "invoice", dealType: "donation", expected: true },
-    { check: "invoice", dealType: "doorDeal", expected: false },
-    { check: "invoice", dealType: "versus", expected: false },
-    { check: "invoice", dealType: "venueRental", expected: false },
-    { check: "invoice", dealType: "unpaid", expected: false },
-    { check: "rentPaid", dealType: "venueRental", expected: true },
-    { check: "rentPaid", dealType: "fixedFee", expected: false },
-    { check: "gema", dealType: "unpaid", expected: true },
-    { check: null, dealType: "unpaid", expected: true },
-  ] as const)("shows $check on a $dealType gig: $expected", ({ check, dealType, expected }) => {
-    expect(applies(check, { ...open, dealType })).toBe(expected);
+  test("leaves the fee open while the invoice is only issued", () => {
+    expect(checkDone("paid", { ...open, invoiceStatus: "invoiced" })).toBe(false);
   });
 });
 
@@ -238,6 +230,7 @@ describe("rowDetails", () => {
 
   test.for([
     { check: "invoice", dealType: "fixedFee" },
+    { check: "paid", dealType: "fixedFee" },
     { check: "rentPaid", dealType: "venueRental" },
     { check: "gema", dealType: "fixedFee" },
   ] as const)("tells what ticking the linked $check item sets", ({ check, dealType }) => {

@@ -1,5 +1,4 @@
 <script lang="ts">
-  import Checkbox from "@gigorga/ui/Checkbox.svelte";
   import Field from "@gigorga/ui/Field.svelte";
   import Input from "@gigorga/ui/Input.svelte";
   import Label from "@gigorga/ui/Label.svelte";
@@ -14,7 +13,7 @@
   import { parseNumber } from "#lib/format.js";
   import { useFormat } from "#lib/i18n/context.js";
 
-  import { dealFields, estimate } from "../deal";
+  import { dealProfiles, estimate, usedTerms, usesMoneyTerms } from "../deal";
   import type { GigDeal, PresaleLink } from "../deal.types";
 
   let {
@@ -41,6 +40,7 @@
       doorPercent: format.number(deal.doorPercent),
       costs: format.number(deal.costs),
       rent: format.number(deal.rent),
+      deposit: format.number(deal.deposit),
       ticketPresale: format.number(deal.ticketPresale),
       ticketDoor: format.number(deal.ticketDoor),
       expectedAttendance: format.number(deal.expectedAttendance),
@@ -48,7 +48,7 @@
   );
 
   const dealType = $derived(terms.dealType);
-  const uses = $derived(dealFields(dealType));
+  const profile = $derived(dealProfiles[dealType]);
 
   function selectDealType(value: string | undefined) {
     if (value !== undefined) {
@@ -58,7 +58,7 @@
 
   const result = $derived(
     estimate(
-      {
+      usedTerms({
         dealType,
         fee: parseNumber(terms.fee),
         doorPercent: parseNumber(terms.doorPercent),
@@ -67,21 +67,11 @@
         ticketPresale: parseNumber(terms.ticketPresale),
         ticketDoor: parseNumber(terms.ticketDoor),
         expectedAttendance: parseNumber(terms.expectedAttendance),
-      },
+      }),
       travel,
       people,
     ),
   );
-
-  const feeLabel = $derived.by(() => {
-    if (dealType === "versus") {
-      return $content.guarantee;
-    }
-    if (dealType === "donation") {
-      return $content.hat;
-    }
-    return $content.fee;
-  });
 
   type PresaleLinkInput = Omit<PresaleLink, "id">;
 
@@ -108,38 +98,54 @@
         bind:value={() => terms.dealType, selectDealType}
       />
     </Field>
-    <div class="grid gap-4 sm:grid-cols-2">
-      {#if uses.fee}{@render money("fee", feeLabel, "fee")}{/if}
-      {#if uses.percent}{@render money("doorPercent", $content.doorPercent, "doorPercent")}{/if}
-      {#if uses.rent}{@render money("rent", $content.rent, "rent")}{/if}
-      {#if uses.costs}
-        {@render money("costs", $content.costs, "costs", $content.costsHint)}
-      {/if}
-    </div>
-    <div class="grid gap-4 border-t border-border pt-4 sm:grid-cols-3">
-      {@render money("ticketPresale", $content.ticketPresale, "ticketPresale")}
-      {@render money("ticketDoor", $content.ticketDoor, "ticketDoor")}
-      {#if uses.tickets}
-        <Field
-          label={$content.expectedAttendance}
-          error={errors.expectedAttendance}
-          hint={capacity ? $content.capacity({ capacity }) : undefined}
-        >
-          <Input
-            name="expectedAttendance"
-            inputmode="numeric"
-            bind:value={terms.expectedAttendance}
-          />
-        </Field>
-      {/if}
-    </div>
+    {#if usesMoneyTerms(profile)}
+      <div class="grid gap-4 sm:grid-cols-2">
+        {#if profile.fee}{@render money(
+            "fee",
+            $content.feeLabel[profile.fee],
+            "fee",
+            profile.required.includes("fee") ? undefined : $content.optional,
+          )}{/if}
+        {#if profile.doorPercent}{@render money(
+            "doorPercent",
+            $content.doorPercent,
+            "doorPercent",
+          )}{/if}
+        {#if profile.rent}{@render money("rent", $content.rent, "rent")}{/if}
+        {#if profile.costs}
+          {@render money("costs", $content.costsLabel[profile.costs], "costs", $content.costsHint)}
+        {/if}
+        {#if profile.deposit}
+          {@render money("deposit", $content.depositLabel[profile.deposit], "deposit")}
+        {/if}
+      </div>
+    {/if}
+    {#if profile.ticketPrices}
+      <div class="grid gap-4 border-t border-border pt-4 sm:grid-cols-3">
+        {@render money("ticketPresale", $content.ticketPresale, "ticketPresale")}
+        {@render money("ticketDoor", $content.ticketDoor, "ticketDoor")}
+        {#if profile.expectedAttendance}
+          <Field
+            label={$content.expectedAttendance}
+            error={errors.expectedAttendance}
+            hint={capacity ? $content.capacity({ capacity }) : undefined}
+          >
+            <Input
+              name="expectedAttendance"
+              inputmode="numeric"
+              bind:value={terms.expectedAttendance}
+            />
+          </Field>
+        {/if}
+      </div>
+    {/if}
   </div>
 
   <aside class="flex flex-col gap-2 self-start rounded-xl bg-accent-soft p-4 text-sm">
     <div class="mb-1 text-xs font-semibold tracking-wide text-accent uppercase">
       {$content.calculation}
     </div>
-    {#if result.revenue !== null && uses.tickets}
+    {#if result.revenue !== null}
       <div class="flex justify-between">
         <span class="text-muted">{$content.revenue}</span><span>{format.money(result.revenue)}</span
         >
@@ -173,40 +179,31 @@
   </aside>
 </div>
 
-<div class="flex flex-col gap-2 border-t border-border pt-5">
-  <Label>{$content.presaleLinks}</Label>
-  <ListEditor name="presaleLinks" initial={deal.presaleLinks} {blank} addLabel={$content.addLink}>
-    {#snippet row(item: PresaleLinkInput)}
-      <div class="grid gap-2 sm:grid-cols-[10rem_1fr]">
-        <Input
-          bind:value={item.label}
-          placeholder={$content.linkLabelPlaceholder}
-          aria-label={$content.linkLabel}
-        />
-        <Input
-          type="url"
-          bind:value={item.url}
-          placeholder="https://…"
-          aria-label={$content.url}
-          required
-        />
-      </div>
-    {/snippet}
-  </ListEditor>
-  {#if errors.presaleLinks}<Message tone="danger">{errors.presaleLinks}</Message>{/if}
-</div>
-
-<div class="grid gap-4 border-t border-border pt-5 sm:grid-cols-3">
-  <Field label={$content.deposit} error={errors.deposit}>
-    <Input name="deposit" inputmode="decimal" value={format.number(deal.deposit)} />
-  </Field>
-  <Field label={$content.invoice}>
-    <Select name="invoiceStatus" options={$content.invoiceStatus} value={deal.invoiceStatus} />
-  </Field>
-  <div class="flex items-end pb-2.5">
-    <Checkbox name="gemaReported" label={$content.gemaReported} checked={deal.gemaReported} />
+{#if profile.presaleLinks}
+  <div class="flex flex-col gap-2 border-t border-border pt-5">
+    <Label>{$content.presaleLinks}</Label>
+    <ListEditor name="presaleLinks" initial={deal.presaleLinks} {blank} addLabel={$content.addLink}>
+      {#snippet row(item: PresaleLinkInput)}
+        <div class="grid gap-2 sm:grid-cols-[10rem_1fr]">
+          <Input
+            bind:value={item.label}
+            placeholder={$content.linkLabelPlaceholder}
+            aria-label={$content.linkLabel}
+          />
+          <Input
+            type="url"
+            bind:value={item.url}
+            placeholder="https://…"
+            aria-label={$content.url}
+            required
+          />
+        </div>
+      {/snippet}
+    </ListEditor>
+    {#if errors.presaleLinks}<Message tone="danger">{errors.presaleLinks}</Message>{/if}
   </div>
-</div>
+{/if}
+
 <Field label={$content.notes}>
   <Textarea name="dealNotes" placeholder={$content.notesPlaceholder} value={deal.dealNotes} />
 </Field>

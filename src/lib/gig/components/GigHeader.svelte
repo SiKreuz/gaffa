@@ -11,7 +11,7 @@
   import DiscordRequestStatus from "#lib/discord/components/DiscordRequestStatus.svelte";
   import DiscordStatus from "#lib/discord/components/DiscordStatus.svelte";
   import { reminderStatus } from "#lib/discord/reminder.js";
-  import type { InvoiceStatus } from "#lib/enums.js";
+  import type { DealType, InvoiceStatus } from "#lib/enums.js";
   import type { TourLeg } from "#lib/tour/tour.types.js";
   import type { Member } from "#lib/user/user.types.js";
   import type { Venue } from "#lib/venue/venue.types.js";
@@ -26,6 +26,7 @@
     id,
     basics,
     invoiceStatus,
+    dealType,
     closure,
     venue,
     tourLeg,
@@ -50,6 +51,7 @@
     id: string;
     basics: GigBasics;
     invoiceStatus: InvoiceStatus;
+    dealType: DealType;
     closure: GigClosure | null;
     venue: Venue | null;
     tourLeg: TourLeg | null;
@@ -90,7 +92,7 @@
   <div class="flex flex-wrap items-start gap-4">
     <GigDateTile date={basics.date} />
     <div class="flex min-w-0 flex-1 flex-col gap-1">
-      <GigMetaLine {basics} {invoiceStatus} {today} />
+      <GigMetaLine {basics} {invoiceStatus} {dealType} {today} />
       <PageTitle>{basics.title}</PageTitle>
       <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-muted">
         {#if venue}

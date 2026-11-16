@@ -68,6 +68,7 @@
       id={gig.id}
       basics={gig.basics}
       invoiceStatus={gig.deal.invoiceStatus}
+      dealType={gig.deal.dealType}
       closure={gig.closure}
       venue={gig.venue}
       tourLeg={gig.tourLeg}

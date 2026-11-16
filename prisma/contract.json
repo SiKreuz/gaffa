@@ -220,6 +220,10 @@
                 "value": "invoice"
               },
               {
+                "name": "paid",
+                "value": "paid"
+              },
+              {
                 "name": "rentPaid",
                 "value": "rentPaid"
               },
@@ -7022,6 +7026,7 @@
                 "accommodation",
                 "travel",
                 "invoice",
+                "paid",
                 "rentPaid",
                 "gema"
               ]
@@ -7126,7 +7131,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "800a0c736db1a66f81880f4c64933d9e8a966156a0fd78fe94f3f90b381b2fd2"
+    "storageHash": "a866dacab0d08ba6ecd5265e217477493dbbb4b1964d128651c021d0215e57ff"
   },
   "capabilities": {
     "sql": {

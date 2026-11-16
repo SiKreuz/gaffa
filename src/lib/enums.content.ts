@@ -13,7 +13,6 @@ import type {
   FuelType,
   DisplayStatus,
   GigType,
-  InvoiceStatus,
   QuickDue,
   Role,
   RsvpAnswer,
@@ -47,11 +46,6 @@ export default {
       donation: t({ de: "Hut / Spende", en: "Hat / donation" }),
       unpaid: t({ de: "Unbezahlt", en: "Unpaid" }),
     } satisfies Record<DealType, unknown>,
-    invoiceStatus: {
-      open: t({ de: "Offen", en: "Open" }),
-      invoiced: t({ de: "Gestellt", en: "Invoiced" }),
-      paid: t({ de: "Bezahlt", en: "Paid" }),
-    } satisfies Record<InvoiceStatus, unknown>,
     accommodationType: {
       none: t({ de: "Nicht nötig", en: "Not needed" }),
       hotel: t({ de: "Hotel", en: "Hotel" }),
@@ -120,8 +114,9 @@ export default {
       travel: t({ de: "Auto ausgewählt", en: "Car chosen" }),
       houseContact: t({ de: "Kontakt mit Rolle „Technik“", en: "Contact with the role “Tech”" }),
       setlist: t({ de: "Setlist hat Songs", en: "Setlist has songs" }),
-      invoice: t({ de: "Rechnung gestellt oder bezahlt", en: "Invoice sent or paid" }),
-      rentPaid: t({ de: "Rechnung bezahlt", en: "Invoice paid" }),
+      invoice: t({ de: "Rechnung gestellt", en: "Invoice sent" }),
+      paid: t({ de: "Gage erhalten", en: "Fee received" }),
+      rentPaid: t({ de: "Miete bezahlt", en: "Rent paid" }),
       gema: t({ de: "GEMA gemeldet", en: "Reported to GEMA" }),
     } satisfies Record<ChecklistCheck, unknown>,
     dueUnit: {

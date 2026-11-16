@@ -1,16 +1,26 @@
-import type { DisplayStatus, GigStatus, InvoiceStatus } from "#lib/enums.js";
+import { dealProfiles } from "#lib/deal/deal.js";
+import type { DealType, DisplayStatus, GigStatus, InvoiceStatus } from "#lib/enums.js";
 import { addDays, daysUntil } from "#lib/format.js";
 import { rsvpRoster } from "#lib/rsvp/roster.js";
 import type { MemberRsvp } from "#lib/rsvp/roster.js";
 import type { Member } from "#lib/user/user.types.js";
 
-export type StatusOfGig = { status: GigStatus; date: string; invoiceStatus: InvoiceStatus };
+export type StatusOfGig = {
+  status: GigStatus;
+  date: string;
+  invoiceStatus: InvoiceStatus;
+  dealType: DealType;
+};
+
+function settled(gig: StatusOfGig): boolean {
+  return dealProfiles[gig.dealType].payment === "none" || gig.invoiceStatus === "paid";
+}
 
 export function displayStatus(gig: StatusOfGig, today: string): DisplayStatus {
   if (gig.status !== "confirmed" || gig.date >= today) {
     return gig.status;
   }
-  return gig.invoiceStatus === "paid" ? "settled" : "played";
+  return settled(gig) ? "settled" : "played";
 }
 
 const transitions: Record<GigStatus, readonly GigStatus[]> = {

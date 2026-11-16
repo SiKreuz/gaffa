@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { checklistChecks } from "#lib/enums.js";
 
-export const linkedChecks = ["invoice", "rentPaid", "gema"] as const;
+export const linkedChecks = ["invoice", "paid", "rentPaid", "gema"] as const;
 
 export type LinkedCheck = (typeof linkedChecks)[number];
 

@@ -1,8 +1,7 @@
 import { z } from "zod";
 
-import { dealTypes, invoiceStatuses } from "#lib/enums.js";
+import { dealTypes } from "#lib/enums.js";
 import {
-  checkbox,
   integer,
   jsonList,
   number,
@@ -31,8 +30,6 @@ export const dealInputSchema = z.object({
   ticketPresale: number,
   ticketDoor: number,
   expectedAttendance: integer,
-  invoiceStatus: oneOf(invoiceStatuses),
-  gemaReported: checkbox,
   dealNotes: text(5000),
   presaleLinks: jsonList(presaleLinkInputSchema),
 });

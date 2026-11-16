@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import { describe, expect, test } from "vitest";
+import { assert, describe, expect, test } from "vitest";
 
 import { parseForm } from "#lib/forms.js";
 import { formData } from "#lib/testing/formData.js";
@@ -7,7 +7,7 @@ import { formData } from "#lib/testing/formData.js";
 import { dealInputSchema } from "./deal.schema";
 
 describe("dealInputSchema", () => {
-  test("accepts decimal commas, empty numbers, the GEMA checkbox and presale links", () => {
+  test("accepts decimal commas, empty numbers and presale links", () => {
     const link = { label: faker.company.name(), url: faker.internet.url() };
 
     const result = parseForm(
@@ -17,8 +17,6 @@ describe("dealInputSchema", () => {
         doorPercent: "70",
         ticketPresale: "12,50",
         fee: "",
-        invoiceStatus: "open",
-        gemaReported: "on",
         presaleLinks: JSON.stringify([link]),
       }),
     );
@@ -29,25 +27,26 @@ describe("dealInputSchema", () => {
         doorPercent: 70,
         ticketPresale: 12.5,
         fee: null,
-        gemaReported: true,
         presaleLinks: [link],
       },
     });
   });
 
-  test("treats a missing GEMA checkbox as not reported", () => {
+  test("ignores a posted payment status and GEMA flag", () => {
     const result = parseForm(
       dealInputSchema,
-      formData({ dealType: "fixedFee", invoiceStatus: "open" }),
+      formData({ dealType: "fixedFee", invoiceStatus: "paid", gemaReported: "on" }),
     );
 
-    expect(result).toMatchObject({ success: true, data: { gemaReported: false } });
+    assert(result.success);
+    expect(Object.keys(result.data)).not.toContain("invoiceStatus");
+    expect(Object.keys(result.data)).not.toContain("gemaReported");
   });
 
   test("rejects invalid numbers and percentages", () => {
     const result = parseForm(
       dealInputSchema,
-      formData({ dealType: "doorDeal", doorPercent: "120", fee: "abc", invoiceStatus: "open" }),
+      formData({ dealType: "doorDeal", doorPercent: "120", fee: "abc" }),
     );
 
     expect(result).toMatchObject({
@@ -61,7 +60,6 @@ describe("dealInputSchema", () => {
       dealInputSchema,
       formData({
         dealType: "fixedFee",
-        invoiceStatus: "open",
         presaleLinks: '[{"label":"","url":"data:text/html,<b>hi</b>"}]',
       }),
     );

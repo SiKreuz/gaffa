@@ -1,12 +1,13 @@
 import { setGemaReported, setInvoiceStatus } from "#lib/deal/server/deal.service.js";
+import type { InvoiceStatus } from "#lib/enums.js";
 import { hasGig } from "#lib/gig/server/gig.service.js";
 import { newId, transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
 
 import { orderItems } from "../checklist";
 import type { ChecklistInput, ChecklistItemInput } from "../checklist.schema";
-import type { ChecklistItem } from "../checklist.types";
-import { kindOf } from "../checks";
+import type { ChecklistItem, LinkedCheck } from "../checklist.types";
+import { applies, isLinked, kindOf, removable } from "../checks";
 import { toChecklistItem } from "./checklist.mapper";
 import { copyChecklistTemplate } from "./checklist.service";
 
@@ -42,13 +43,13 @@ export function updateChecklist(db: Db, gigId: string, input: ChecklistInput): P
     if (!(await hasGig(tx, gigId))) {
       return false;
     }
-    const existing = await tx.orm.ChecklistItem.where({ gigId }).select("id").all();
+    const existing = await tx.orm.ChecklistItem.where({ gigId }).select("id", "check").all();
     const ids = new Set(existing.map((row) => row.id));
     if (input.items.some((item) => !ids.has(item.id))) {
       return false;
     }
     const kept = new Set(input.items.map((item) => item.id));
-    const removed = existing.filter(({ id }) => !kept.has(id));
+    const removed = existing.filter(({ id, check }) => !kept.has(id) && removable(check));
     await Promise.all([
       ...removed.map(({ id }) => tx.orm.ChecklistItem.where({ id }).delete()),
       ...input.items.map(({ id, label, dueOffsetDays }) =>
@@ -72,16 +73,21 @@ export function applyChecklistTemplate(db: Db, gigId: string): Promise<boolean> 
   });
 }
 
-async function writeLinkedField(tx: Tx, gigId: string, check: string, done: boolean) {
-  if (check === "invoice") {
-    await setInvoiceStatus(tx, gigId, done ? "invoiced" : "open");
-  }
-  if (check === "rentPaid") {
-    await setInvoiceStatus(tx, gigId, done ? "paid" : "open");
-  }
+const invoiceStatusWhen: Record<
+  Exclude<LinkedCheck, "gema">,
+  Record<"done" | "undone", InvoiceStatus>
+> = {
+  invoice: { done: "invoiced", undone: "open" },
+  paid: { done: "paid", undone: "invoiced" },
+  rentPaid: { done: "paid", undone: "open" },
+};
+
+async function writeLinkedField(tx: Tx, gigId: string, check: LinkedCheck, done: boolean) {
   if (check === "gema") {
     await setGemaReported(tx, gigId, done);
+    return;
   }
+  await setInvoiceStatus(tx, gigId, invoiceStatusWhen[check][done ? "done" : "undone"]);
 }
 
 export function toggleChecklistItem(db: Db, { id, done, userId }: Toggle): Promise<ToggleResult> {
@@ -90,11 +96,14 @@ export function toggleChecklistItem(db: Db, { id, done, userId }: Toggle): Promi
     if (item === null) {
       return "notFound";
     }
-    const kind = kindOf(item.check);
-    if (kind === "derived") {
+    const gig = await tx.orm.Gig.where({ id: item.gigId }).select("dealType").first();
+    if (gig === null) {
+      return "notFound";
+    }
+    if (kindOf(item.check) === "derived" || !applies(item.check, gig.dealType)) {
       return "notTickable";
     }
-    if (kind === "linked" && item.check !== null) {
+    if (item.check !== null && isLinked(item.check)) {
       await writeLinkedField(tx, item.gigId, item.check, done);
       return "toggled";
     }

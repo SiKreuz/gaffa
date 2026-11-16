@@ -1,7 +1,8 @@
 import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
-import { addChecklistItem, updateChecklist } from "#lib/checklist/server/gigChecklist.service.js";
+import { updateChecklistTemplate } from "#lib/checklist/server/checklist.service.js";
+import { addChecklistItem } from "#lib/checklist/server/gigChecklist.service.js";
 import { test } from "#lib/server/testing.js";
 
 import {
@@ -17,8 +18,8 @@ const userId = faker.string.uuid();
 
 describe("gig tasks", () => {
   test("adds task counts and the due tasks for editors", async ({ db, insertGig }) => {
+    await updateChecklistTemplate(db, { items: [] });
     const { id, title } = await insertGig({ date: "2026-11-07", status: "confirmed" });
-    await updateChecklist(db, id, { items: [] });
     const overdue = faker.lorem.words();
     await addChecklistItem(db, id, { label: overdue, dueOffsetDays: -14 });
     await addChecklistItem(db, id, { label: faker.lorem.words(), dueOffsetDays: 30 });
@@ -40,8 +41,8 @@ describe("gig tasks", () => {
   });
 
   test("counts the overdue tasks", async ({ db, insertGig }) => {
+    await updateChecklistTemplate(db, { items: [] });
     const { id } = await insertGig({ date: "2026-11-07", status: "confirmed" });
-    await updateChecklist(db, id, { items: [] });
     await addChecklistItem(db, id, { label: faker.lorem.words(), dueOffsetDays: -14 });
     await addChecklistItem(db, id, { label: faker.lorem.words(), dueOffsetDays: -20 });
 
@@ -51,9 +52,9 @@ describe("gig tasks", () => {
   });
 
   test("lists the open tasks of all counted gigs", async ({ db, insertGig }) => {
+    await updateChecklistTemplate(db, { items: [] });
     const { id, title } = await insertGig({ date: "2026-11-07", status: "confirmed" });
     await insertGig({ date: "2026-11-08", status: "pending" });
-    await updateChecklist(db, id, { items: [] });
     const later = faker.lorem.words();
     await addChecklistItem(db, id, { label: later, dueOffsetDays: 30 });
 

@@ -36,6 +36,7 @@ function toTourStop(row: StopRow, defaults: TravelDefaults) {
     date: row.date,
     status: row.status,
     invoiceStatus: row.invoiceStatus,
+    dealType: row.dealType,
     venue: row.venue ? toVenueSummary(row.venue) : null,
     distanceKm: travel.distanceKm,
     returnKm: travel.returnKm,

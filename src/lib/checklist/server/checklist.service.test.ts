@@ -22,6 +22,7 @@ describe("checklist template", () => {
       ["Rechnung stellen", 1, "invoice"],
       ["Saalmiete bezahlen", 7, "rentPaid"],
       ["GEMA melden", 7, "gema"],
+      ["Zahlungseingang prüfen", 30, "paid"],
     ]);
   });
 

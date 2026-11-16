@@ -46,6 +46,7 @@ export const checklistChecks = [
   "houseContact",
   "setlist",
   "invoice",
+  "paid",
   "rentPaid",
   "gema",
 ] as const;

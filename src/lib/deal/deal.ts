@@ -1,4 +1,4 @@
-import type { DealType } from "#lib/enums.js";
+import type { DealType, InvoiceStatus } from "#lib/enums.js";
 
 export type DealTerms = {
   dealType: DealType;
@@ -30,9 +30,11 @@ function doorShare(revenue: number, deal: DealTerms) {
 
 function income(deal: DealTerms, revenue: number | null): number | null {
   switch (deal.dealType) {
-    case "fixedFee":
-    case "donation": {
+    case "fixedFee": {
       return deal.fee;
+    }
+    case "donation": {
+      return deal.fee ?? 0;
     }
     case "unpaid": {
       return 0;
@@ -92,29 +94,139 @@ export function estimate(deal: DealTerms, travel: number | null, people: number)
   };
 }
 
-export type DealFields = {
-  fee: boolean;
-  percent: boolean;
-  costs: boolean;
+export type FeeLabel = "fee" | "guarantee" | "hat";
+
+export type PaymentDirection = "in" | "out" | "none";
+
+export type PaidDirection = Exclude<PaymentDirection, "none">;
+
+export type CostsLabel = "promoter" | "own";
+
+export type DepositLabel = "toUs" | "toVenue";
+
+type RequiredField = "fee" | "doorPercent" | "rent";
+
+export type DealProfile = {
+  fee: FeeLabel | null;
+  doorPercent: boolean;
+  costs: CostsLabel | null;
   rent: boolean;
-  tickets: boolean;
+  deposit: DepositLabel | null;
+  ticketPrices: boolean;
+  expectedAttendance: boolean;
+  presaleLinks: boolean;
+  required: readonly RequiredField[];
+  payment: PaymentDirection;
 };
 
-export function dealFields(dealType: DealType): DealFields {
+const unused = {
+  fee: null,
+  doorPercent: false,
+  costs: null,
+  rent: false,
+  deposit: null,
+  ticketPrices: false,
+  expectedAttendance: false,
+  presaleLinks: false,
+  required: [],
+} as const;
+
+const doorTerms = {
+  doorPercent: true,
+  costs: "promoter",
+  ticketPrices: true,
+  expectedAttendance: true,
+  presaleLinks: true,
+} as const;
+
+export const dealProfiles: Record<DealType, DealProfile> = {
+  fixedFee: {
+    ...unused,
+    fee: "fee",
+    deposit: "toUs",
+    ticketPrices: true,
+    presaleLinks: true,
+    required: ["fee"],
+    payment: "in",
+  },
+  doorDeal: { ...unused, ...doorTerms, required: ["doorPercent"], payment: "in" },
+  versus: {
+    ...unused,
+    ...doorTerms,
+    fee: "guarantee",
+    deposit: "toUs",
+    required: ["fee", "doorPercent"],
+    payment: "in",
+  },
+  venueRental: {
+    ...unused,
+    ...doorTerms,
+    doorPercent: false,
+    costs: "own",
+    rent: true,
+    deposit: "toVenue",
+    required: ["rent"],
+    payment: "out",
+  },
+  donation: { ...unused, fee: "hat", payment: "none" },
+  unpaid: { ...unused, ticketPrices: true, presaleLinks: true, payment: "none" },
+};
+
+export function usesMoneyTerms(profile: DealProfile): boolean {
+  return (
+    profile.fee !== null ||
+    profile.doorPercent ||
+    profile.rent ||
+    profile.costs !== null ||
+    profile.deposit !== null
+  );
+}
+
+export const paymentSteps: Record<PaymentDirection, readonly InvoiceStatus[]> = {
+  in: ["open", "invoiced", "paid"],
+  out: ["open", "paid"],
+  none: ["open"],
+};
+
+export function dealSpecified(deal: Pick<DealTerms, "dealType" | RequiredField>) {
+  return dealProfiles[deal.dealType].required.every((field) => deal[field] !== null);
+}
+
+type DealValues = DealTerms & { deposit: number | null; presaleLinks: readonly unknown[] };
+
+export function paymentStatus(
+  previous: DealType,
+  next: DealType,
+  status: InvoiceStatus,
+): InvoiceStatus {
+  const { payment } = dealProfiles[next];
+  const kept = dealProfiles[previous].payment === payment && paymentSteps[payment].includes(status);
+  return kept ? status : "open";
+}
+
+function used<T>(uses: boolean, value: T): T | null {
+  return uses ? value : null;
+}
+
+export function usedTerms<T extends DealTerms>(deal: T): T {
+  const profile = dealProfiles[deal.dealType];
   return {
-    fee: dealType === "fixedFee" || dealType === "versus" || dealType === "donation",
-    percent: dealType === "doorDeal" || dealType === "versus",
-    costs: dealType === "doorDeal" || dealType === "versus" || dealType === "venueRental",
-    rent: dealType === "venueRental",
-    tickets: dealType !== "fixedFee" && dealType !== "unpaid",
+    ...deal,
+    fee: used(profile.fee !== null, deal.fee),
+    doorPercent: used(profile.doorPercent, deal.doorPercent),
+    costs: used(profile.costs !== null, deal.costs),
+    rent: used(profile.rent, deal.rent),
+    ticketPresale: used(profile.ticketPrices, deal.ticketPresale),
+    ticketDoor: used(profile.ticketPrices, deal.ticketDoor),
+    expectedAttendance: used(profile.expectedAttendance, deal.expectedAttendance),
   };
 }
 
-export function dealSpecified(deal: Pick<DealTerms, "dealType" | "fee" | "doorPercent" | "rent">) {
-  const uses = dealFields(deal.dealType);
-  return (
-    (!uses.fee || deal.fee !== null) &&
-    (!uses.percent || deal.doorPercent !== null) &&
-    (!uses.rent || deal.rent !== null)
-  );
+export function usedDeal<T extends DealValues>(deal: T): T {
+  const profile = dealProfiles[deal.dealType];
+  return {
+    ...usedTerms(deal),
+    deposit: used(profile.deposit !== null, deal.deposit),
+    presaleLinks: profile.presaleLinks ? deal.presaleLinks : [],
+  };
 }

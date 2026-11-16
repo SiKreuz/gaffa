@@ -1,0 +1,107 @@
+[
+  {
+    "id": "template-make-room-for-paid",
+    "label": "Move template items after the invoice down by one",
+    "summary": "Make room for the paid item right after the invoice item",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "checklist_template_items"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Make room for the paid item right after the invoice item",
+        "sql": "UPDATE \"checklist_template_items\" SET \"position\" = \"position\" + 1 WHERE \"position\" > (SELECT \"invoice\".\"position\" FROM \"checklist_template_items\" AS \"invoice\" WHERE \"invoice\".\"check_kind\" = 'invoice' LIMIT 1)"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "template-add-paid",
+    "label": "Add the paid item to the checklist template",
+    "summary": "Insert \"Zahlungseingang prüfen\" after the invoice item, or at the end",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "checklist_template_items"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Insert \"Zahlungseingang prüfen\" after the invoice item, or at the end",
+        "sql": "INSERT INTO \"checklist_template_items\" (\"id\", \"position\", \"label\", \"due_offset_days\", \"check_kind\") SELECT '019a3f00-0000-7000-8000-00000000000a', COALESCE((SELECT \"invoice\".\"position\" FROM \"checklist_template_items\" AS \"invoice\" WHERE \"invoice\".\"check_kind\" = 'invoice' LIMIT 1) + 1, (SELECT COALESCE(MAX(\"position\") + 1, 0) FROM \"checklist_template_items\")), 'Zahlungseingang prüfen', 30, 'paid'"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "gigs-make-room-for-paid",
+    "label": "Move gig checklist items after the invoice down by one",
+    "summary": "Make room for the paid item right after each invoice item",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "checklist_items"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Make room for the paid item right after each invoice item",
+        "sql": "UPDATE \"checklist_items\" SET \"position\" = \"position\" + 1 WHERE \"position\" > (SELECT \"invoice\".\"position\" FROM \"checklist_items\" AS \"invoice\" WHERE \"invoice\".\"check_kind\" = 'invoice' AND \"invoice\".\"gig_id\" = \"checklist_items\".\"gig_id\" LIMIT 1)"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "gigs-add-paid",
+    "label": "Add the paid item to every gig checklist that has an invoice item",
+    "summary": "Insert \"Zahlungseingang prüfen\" right after each invoice item",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "checklist_items"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Insert \"Zahlungseingang prüfen\" right after each invoice item",
+        "sql": "INSERT INTO \"checklist_items\" (\"id\", \"gig_id\", \"position\", \"label\", \"due_offset_days\", \"check_kind\") SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-7' || substr(hex(randomblob(2)), 2) || '-' || substr('89ab', 1 + abs(random()) % 4, 1) || substr(hex(randomblob(2)), 2) || '-' || hex(randomblob(6))), \"gig_id\", \"position\" + 1, 'Zahlungseingang prüfen', 30, 'paid' FROM \"checklist_items\" WHERE \"check_kind\" = 'invoice'"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "gigs-reset-impossible-payment-status",
+    "label": "Reset payment states the deal type does not allow",
+    "summary": "Rentals are only open or paid; hat and unpaid gigs have no payment",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "gigs"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Rentals are only open or paid; hat and unpaid gigs have no payment",
+        "sql": "UPDATE \"gigs\" SET \"invoice_status\" = 'open' WHERE (\"deal_type\" = 'venueRental' AND \"invoice_status\" = 'invoiced') OR (\"deal_type\" IN ('donation', 'unpaid') AND \"invoice_status\" <> 'open')"
+      }
+    ],
+    "postcheck": []
+  }
+]

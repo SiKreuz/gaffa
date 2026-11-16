@@ -1,8 +1,16 @@
+import { faker } from "@faker-js/faker";
 import { describe, expect, test } from "vitest";
 
 import { buildDealTerms as terms } from "#lib/testing/inputs.js";
 
-import { dealFields, dealSpecified, estimate } from "./deal";
+import {
+  dealProfiles,
+  dealSpecified,
+  estimate,
+  paymentStatus,
+  paymentSteps,
+  usedDeal,
+} from "./deal";
 
 describe("estimate", () => {
   test("pays the fixed fee", () => {
@@ -72,6 +80,13 @@ describe("estimate", () => {
     expect(estimate(deal, 50, 4)).toMatchObject({ income: 400, net: 350, breakEven: 37 });
   });
 
+  test("counts a hat collection without an expected amount as zero", () => {
+    expect(estimate(terms({ dealType: "donation" }), 20, 4)).toMatchObject({
+      income: 0,
+      net: -20,
+    });
+  });
+
   test("counts an expected hat collection as income and unpaid gigs as zero", () => {
     expect(estimate(terms({ dealType: "donation", fee: 120 }), 20, 4)).toMatchObject({ net: 100 });
     expect(estimate(terms({ dealType: "unpaid", fee: 120 }), 20, 4)).toMatchObject({
@@ -85,37 +100,150 @@ describe("estimate", () => {
   });
 });
 
-describe("dealFields", () => {
+describe("dealProfiles", () => {
+  const unused = {
+    fee: null,
+    doorPercent: false,
+    costs: null,
+    rent: false,
+    deposit: null,
+    ticketPrices: false,
+    expectedAttendance: false,
+    presaleLinks: false,
+    required: [],
+  };
+
   test.for([
     {
       dealType: "fixedFee",
-      expected: { fee: true, percent: false, costs: false, rent: false, tickets: false },
+      expected: {
+        ...unused,
+        fee: "fee",
+        deposit: "toUs",
+        ticketPrices: true,
+        presaleLinks: true,
+        required: ["fee"],
+        payment: "in",
+      },
     },
     {
       dealType: "doorDeal",
-      expected: { fee: false, percent: true, costs: true, rent: false, tickets: true },
+      expected: {
+        ...unused,
+        doorPercent: true,
+        costs: "promoter",
+        ticketPrices: true,
+        expectedAttendance: true,
+        presaleLinks: true,
+        required: ["doorPercent"],
+        payment: "in",
+      },
     },
     {
       dealType: "versus",
-      expected: { fee: true, percent: true, costs: true, rent: false, tickets: true },
+      expected: {
+        ...unused,
+        fee: "guarantee",
+        doorPercent: true,
+        costs: "promoter",
+        deposit: "toUs",
+        ticketPrices: true,
+        expectedAttendance: true,
+        presaleLinks: true,
+        required: ["fee", "doorPercent"],
+        payment: "in",
+      },
     },
     {
       dealType: "venueRental",
-      expected: { fee: false, percent: false, costs: true, rent: true, tickets: true },
+      expected: {
+        ...unused,
+        costs: "own",
+        rent: true,
+        deposit: "toVenue",
+        ticketPrices: true,
+        expectedAttendance: true,
+        presaleLinks: true,
+        required: ["rent"],
+        payment: "out",
+      },
     },
-    {
-      dealType: "donation",
-      expected: { fee: true, percent: false, costs: false, rent: false, tickets: true },
-    },
+    { dealType: "donation", expected: { ...unused, fee: "hat", payment: "none" } },
     {
       dealType: "unpaid",
-      expected: { fee: false, percent: false, costs: false, rent: false, tickets: false },
+      expected: { ...unused, ticketPrices: true, presaleLinks: true, payment: "none" },
     },
-  ] as const)("lists the fields a $dealType deal uses", ({ dealType, expected }) => {
-    const fields = dealFields(dealType);
+  ] as const)("lists what a $dealType deal uses", ({ dealType, expected }) => {
+    const profile = dealProfiles[dealType];
 
-    expect(fields).toStrictEqual(expected);
+    expect(profile).toStrictEqual(expected);
   });
+});
+
+describe("paymentSteps", () => {
+  test.for([
+    { payment: "in", expected: ["open", "invoiced", "paid"] },
+    { payment: "out", expected: ["open", "paid"] },
+    { payment: "none", expected: ["open"] },
+  ] as const)("allows $expected when money goes $payment", ({ payment, expected }) => {
+    expect(paymentSteps[payment]).toStrictEqual(expected);
+  });
+});
+
+describe("usedDeal", () => {
+  const filled = {
+    dealType: "versus" as const,
+    fee: 300,
+    doorPercent: 70,
+    costs: 100,
+    rent: 400,
+    deposit: 50,
+    ticketPresale: 12,
+    ticketDoor: 15,
+    expectedAttendance: 80,
+    presaleLinks: [{ label: faker.company.name(), url: faker.internet.url() }],
+  };
+
+  test("keeps every field the deal type uses", () => {
+    const deal = usedDeal(filled);
+
+    expect(deal).toStrictEqual({ ...filled, rent: null });
+  });
+
+  test("clears what a hat collection doesn't use", () => {
+    const deal = usedDeal({ ...filled, dealType: "donation" as const });
+
+    expect(deal).toStrictEqual({
+      ...filled,
+      dealType: "donation",
+      doorPercent: null,
+      costs: null,
+      rent: null,
+      deposit: null,
+      ticketPresale: null,
+      ticketDoor: null,
+      expectedAttendance: null,
+      presaleLinks: [],
+    });
+  });
+});
+
+describe("paymentStatus", () => {
+  test.for([
+    { from: "fixedFee", to: "versus", status: "paid", expected: "paid" },
+    { from: "fixedFee", to: "venueRental", status: "paid", expected: "open" },
+    { from: "venueRental", to: "fixedFee", status: "paid", expected: "open" },
+    { from: "venueRental", to: "venueRental", status: "invoiced", expected: "open" },
+    { from: "venueRental", to: "venueRental", status: "paid", expected: "paid" },
+    { from: "doorDeal", to: "unpaid", status: "invoiced", expected: "open" },
+  ] as const)(
+    "turns $status into $expected when $from becomes $to",
+    ({ from, to, status, expected }) => {
+      const result = paymentStatus(from, to, status);
+
+      expect(result).toBe(expected);
+    },
+  );
 });
 
 describe("dealSpecified", () => {
@@ -127,8 +255,8 @@ describe("dealSpecified", () => {
       expected: true,
     },
     {
-      name: "a donation with an expected amount",
-      deal: { dealType: "donation", fee: 200 },
+      name: "a donation without an expected amount",
+      deal: { dealType: "donation" },
       expected: true,
     },
     { name: "a door deal without a share", deal: { dealType: "doorDeal" }, expected: false },

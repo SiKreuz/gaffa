@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-sqlite/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'800a0c736db1a66f81880f4c64933d9e8a966156a0fd78fe94f3f90b381b2fd2'>;
+  StorageHashBase<'a866dacab0d08ba6ecd5265e217477493dbbb4b1964d128651c021d0215e57ff'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -219,6 +219,7 @@ type FieldTypeOverrides = {
             | 'accommodation'
             | 'travel'
             | 'invoice'
+            | 'paid'
             | 'rentPaid'
             | 'gema';
           readonly input:
@@ -230,6 +231,7 @@ type FieldTypeOverrides = {
             | 'accommodation'
             | 'travel'
             | 'invoice'
+            | 'paid'
             | 'rentPaid'
             | 'gema';
         };
@@ -245,6 +247,7 @@ type FieldTypeOverrides = {
             | 'accommodation'
             | 'travel'
             | 'invoice'
+            | 'paid'
             | 'rentPaid'
             | 'gema';
           readonly input:
@@ -256,6 +259,7 @@ type FieldTypeOverrides = {
             | 'accommodation'
             | 'travel'
             | 'invoice'
+            | 'paid'
             | 'rentPaid'
             | 'gema';
         };
@@ -387,6 +391,7 @@ type ColumnTypeOverrides = {
           | 'accommodation'
           | 'travel'
           | 'invoice'
+          | 'paid'
           | 'rentPaid'
           | 'gema';
         readonly input:
@@ -398,6 +403,7 @@ type ColumnTypeOverrides = {
           | 'accommodation'
           | 'travel'
           | 'invoice'
+          | 'paid'
           | 'rentPaid'
           | 'gema';
       };
@@ -413,6 +419,7 @@ type ColumnTypeOverrides = {
           | 'accommodation'
           | 'travel'
           | 'invoice'
+          | 'paid'
           | 'rentPaid'
           | 'gema';
         readonly input:
@@ -424,6 +431,7 @@ type ColumnTypeOverrides = {
           | 'accommodation'
           | 'travel'
           | 'invoice'
+          | 'paid'
           | 'rentPaid'
           | 'gema';
       };
@@ -3484,6 +3492,7 @@ type ContractBase = Omit<
                 'accommodation',
                 'travel',
                 'invoice',
+                'paid',
                 'rentPaid',
                 'gema',
               ];
@@ -5850,6 +5859,7 @@ type ContractBase = Omit<
               { readonly name: 'accommodation'; readonly value: 'accommodation' },
               { readonly name: 'travel'; readonly value: 'travel' },
               { readonly name: 'invoice'; readonly value: 'invoice' },
+              { readonly name: 'paid'; readonly value: 'paid' },
               { readonly name: 'rentPaid'; readonly value: 'rentPaid' },
               { readonly name: 'gema'; readonly value: 'gema' },
             ];
@@ -5980,6 +5990,7 @@ type ContractBase = Omit<
             { readonly name: 'accommodation'; readonly value: 'accommodation' },
             { readonly name: 'travel'; readonly value: 'travel' },
             { readonly name: 'invoice'; readonly value: 'invoice' },
+            { readonly name: 'paid'; readonly value: 'paid' },
             { readonly name: 'rentPaid'; readonly value: 'rentPaid' },
             { readonly name: 'gema'; readonly value: 'gema' },
           ];

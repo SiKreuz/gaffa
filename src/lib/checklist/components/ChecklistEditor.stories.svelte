@@ -11,6 +11,7 @@
 
   const hotel = buildChecklistItem({ dueOffsetDays: -28 });
   const thanks = buildChecklistItem({ dueOffsetDays: null });
+  const invoice = buildChecklistItem({ check: "invoice", dueOffsetDays: 1 });
 
   const renamed = faker.lorem.words(2);
   const error = faker.lorem.sentence();
@@ -24,6 +25,21 @@
     args: { items: [hotel, thanks], errors: {} },
   });
 </script>
+
+<Story
+  name="LinkedItemsStay"
+  args={{ items: [invoice, thanks] }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByDisplayValue(invoice.label)).toBeVisible();
+    await expect(
+      canvas.queryByRole("button", { name: de.removeTask({ task: invoice.label }) }),
+    ).toBeNull();
+    await expect(canvas.getByText(de.fixed)).toBeInTheDocument();
+    await expect(
+      canvas.getByRole("button", { name: de.removeTask({ task: thanks.label }) }),
+    ).toBeVisible();
+  }}
+/>
 
 <Story
   name="Renaming"

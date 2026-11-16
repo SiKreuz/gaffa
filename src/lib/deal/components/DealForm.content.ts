@@ -3,17 +3,16 @@ import type { Dictionary } from "intlayer";
 
 import type { DealType } from "#lib/enums.js";
 
+import type { CostsLabel, DepositLabel, FeeLabel } from "../deal";
 import dealContent from "../deal.content";
 
-const { dealType, invoiceStatus, invoice, breakEven } = dealContent.content;
+const { dealType, breakEven } = dealContent.content;
 
 export default {
   key: "DealForm",
   content: {
     deal: t({ de: "Deal", en: "Deal" }),
     dealType,
-    invoiceStatus,
-    invoice,
     breakEven,
     descriptions: {
       fixedFee: t({
@@ -41,12 +40,18 @@ export default {
         en: "No money, e.g. a promo or benefit gig.",
       }),
     } satisfies Record<DealType, unknown>,
-    fee: t({ de: "Gage (€)", en: "Fee (€)" }),
-    guarantee: t({ de: "Garantie (€)", en: "Guarantee (€)" }),
-    hat: t({ de: "Erwartet im Hut (€)", en: "Expected in the hat (€)" }),
+    optional: t({ de: "Optional.", en: "Optional." }),
+    feeLabel: {
+      fee: t({ de: "Gage (€)", en: "Fee (€)" }),
+      guarantee: t({ de: "Garantie (€)", en: "Guarantee (€)" }),
+      hat: t({ de: "Erwartet im Hut (€)", en: "Expected in the hat (€)" }),
+    } satisfies Record<FeeLabel, unknown>,
     doorPercent: t({ de: "Anteil Tür (%)", en: "Door share (%)" }),
     rent: t({ de: "Miete (€)", en: "Rent (€)" }),
-    costs: t({ de: "Abzüge / Kosten (€)", en: "Deductions / costs (€)" }),
+    costsLabel: {
+      promoter: t({ de: "Abzüge des Veranstalters (€)", en: "Promoter deductions (€)" }),
+      own: t({ de: "Eigene Kosten (€)", en: "Own costs (€)" }),
+    } satisfies Record<CostsLabel, unknown>,
     costsHint: t({ de: "z. B. Technik, Personal", en: "e.g. tech, staff" }),
     ticketPresale: t({ de: "Ticket VVK (€)", en: "Presale ticket (€)" }),
     ticketDoor: t({ de: "Ticket AK (€)", en: "Door ticket (€)" }),
@@ -63,8 +68,10 @@ export default {
     linkLabel: t({ de: "Bezeichnung", en: "Label" }),
     linkLabelPlaceholder: t({ de: "z. B. Eventim", en: "e.g. Eventim" }),
     url: t({ de: "URL", en: "URL" }),
-    deposit: t({ de: "Anzahlung (€)", en: "Deposit (€)" }),
-    gemaReported: t({ de: "GEMA-Setliste gemeldet", en: "Setlist reported to GEMA" }),
+    depositLabel: {
+      toUs: t({ de: "Anzahlung an uns (€)", en: "Deposit to us (€)" }),
+      toVenue: t({ de: "Anzahlung an die Venue (€)", en: "Deposit to the venue (€)" }),
+    } satisfies Record<DepositLabel, unknown>,
     notes: t({ de: "Notizen zum Deal", en: "Deal notes" }),
     notesPlaceholder: t({
       de: "Merch-Provision, Gästeliste, Sonderabsprachen …",

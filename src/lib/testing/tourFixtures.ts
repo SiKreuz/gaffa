@@ -21,6 +21,7 @@ export const buildTourStop = (overrides: Partial<TourStop> = {}): TourStop =>
     date: faker.date.future().toISOString().slice(0, 10),
     status: "confirmed",
     invoiceStatus: "open",
+    dealType: "fixedFee",
     venue: null,
     distanceKm: null,
     returnKm: null,

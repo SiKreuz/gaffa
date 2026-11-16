@@ -8,7 +8,7 @@
   import Section from "#lib/components/Section.svelte";
   import { useFormat } from "#lib/i18n/context.js";
 
-  import { estimate } from "../deal";
+  import { dealProfiles, estimate, usedDeal } from "../deal";
   import type { GigDeal } from "../deal.types";
   import DealForm from "./DealForm.svelte";
 
@@ -31,26 +31,28 @@
   const content = useIntlayer("DealSection");
   const format = useFormat();
 
-  const result = $derived(estimate(deal, travel, people));
+  const shown = $derived(usedDeal(deal));
+  const profile = $derived(dealProfiles[shown.dealType]);
+  const result = $derived(estimate(shown, travel, people));
 
   const terms = $derived.by(() => {
     const percent =
-      deal.doorPercent === null
+      shown.doorPercent === null
         ? ""
-        : String($content.percentOfDoor({ percent: format.number(deal.doorPercent) }));
+        : String($content.percentOfDoor({ percent: format.number(shown.doorPercent) }));
     const costs =
-      deal.costs === null ? "" : String($content.afterCosts({ costs: format.money(deal.costs) }));
-    switch (deal.dealType) {
+      shown.costs === null ? "" : String($content.afterCosts({ costs: format.money(shown.costs) }));
+    switch (shown.dealType) {
       case "fixedFee":
       case "donation": {
-        return deal.fee === null ? "" : format.money(deal.fee);
+        return shown.fee === null ? "" : format.money(shown.fee);
       }
       case "doorDeal": {
         return [percent, costs].filter(Boolean).join(" ");
       }
       case "versus": {
         return [
-          String($content.guarantee({ fee: format.money(deal.fee) })),
+          String($content.guarantee({ fee: format.money(shown.fee) })),
           percent && String($content.versus({ percent })),
           costs,
         ]
@@ -59,10 +61,10 @@
       }
       case "venueRental": {
         return [
-          String($content.rent({ rent: format.money(deal.rent) })),
-          deal.costs === null
+          String($content.rent({ rent: format.money(shown.rent) })),
+          shown.costs === null
             ? ""
-            : String($content.plusCosts({ costs: format.money(deal.costs) })),
+            : String($content.plusCosts({ costs: format.money(shown.costs) })),
         ]
           .filter(Boolean)
           .join(" ");
@@ -75,15 +77,15 @@
 
   const tickets = $derived(
     [
-      deal.ticketPresale === null
+      shown.ticketPresale === null
         ? ""
-        : String($content.presale({ price: format.money(deal.ticketPresale) })),
-      deal.ticketDoor === null
+        : String($content.presale({ price: format.money(shown.ticketPresale) })),
+      shown.ticketDoor === null
         ? ""
-        : String($content.door({ price: format.money(deal.ticketDoor) })),
-      deal.expectedAttendance === null
+        : String($content.door({ price: format.money(shown.ticketDoor) })),
+      shown.expectedAttendance === null
         ? ""
-        : String($content.expected({ count: deal.expectedAttendance })),
+        : String($content.expected({ count: shown.expectedAttendance })),
     ].filter(Boolean),
   );
 </script>
@@ -93,7 +95,7 @@
     <div class="flex flex-col gap-4">
       <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div class="text-sm font-medium">{$content.dealType[deal.dealType]}</div>
+          <div class="text-sm font-medium">{$content.dealType[shown.dealType]}</div>
           {#if terms}<div class="text-sm text-muted">{terms}</div>{/if}
         </div>
         {#if result.net === null}
@@ -113,18 +115,18 @@
         {#if tickets.length > 0}
           <Fact label={$content.tickets}>{tickets.join(" · ")}</Fact>
         {/if}
-        <Fact label={$content.invoice}
-          >{$content.invoiceStatus[deal.invoiceStatus]}{deal.deposit
-            ? ` · ${$content.deposit({ amount: format.money(deal.deposit) })}`
-            : ""}</Fact
-        >
-        <Fact label={$content.gema}
-          >{deal.gemaReported ? $content.gemaReported : $content.gemaOpen}</Fact
-        >
-        {#if deal.presaleLinks.length > 0}
+        {#if profile.payment !== "none"}
+          <Fact label={$content.paymentLabel}
+            >{$content.payment[profile.payment][shown.invoiceStatus]}{profile.deposit &&
+            shown.deposit
+              ? ` · ${$content.deposit[profile.deposit]({ amount: format.money(shown.deposit) })}`
+              : ""}</Fact
+          >
+        {/if}
+        {#if shown.presaleLinks.length > 0}
           <Fact label={$content.presaleLinks} wide>
             <span class="flex flex-wrap gap-x-4">
-              {#each deal.presaleLinks as link (link.id)}
+              {#each shown.presaleLinks as link (link.id)}
                 <Link
                   href={link.url}
                   external
@@ -137,13 +139,13 @@
             </span>
           </Fact>
         {/if}
-        {#if deal.dealNotes}<Fact label={$content.notes} wide>{deal.dealNotes}</Fact>{/if}
+        {#if shown.dealNotes}<Fact label={$content.notes} wide>{shown.dealNotes}</Fact>{/if}
       </FactList>
       {#if result.breakEven !== null}
         <p class="rounded-lg bg-accent-soft px-3 py-2 text-xs">
           {$content.breakEven.from}
           <strong>{$content.breakEven.tickets({ count: result.breakEven })}</strong>
-          {deal.dealType === "versus" ? $content.breakEven.versus : $content.breakEven.covered}
+          {shown.dealType === "versus" ? $content.breakEven.versus : $content.breakEven.covered}
         </p>
       {/if}
     </div>

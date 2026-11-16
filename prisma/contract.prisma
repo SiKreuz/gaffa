@@ -82,6 +82,7 @@ enum ChecklistCheck {
   accommodation = "accommodation"
   travel        = "travel"
   invoice       = "invoice"
+  paid          = "paid"
   rentPaid      = "rentPaid"
   gema          = "gema"
 }

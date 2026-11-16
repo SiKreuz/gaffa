@@ -103,7 +103,7 @@
         onsaved={() => (editing = false)}
         oncancel={() => (editing = false)}
       >
-        <ChecklistEditor {items} {errors} />
+        <ChecklistEditor items={resolved} {errors} />
       </SectionForm>
     {:else}
       <div class="flex flex-col gap-2">

@@ -1,7 +1,6 @@
 import type { Models, Scalars } from "#lib/server/db.js";
 import { byPosition } from "#lib/sort.js";
 
-import type { DealInput } from "../deal.schema";
 import { gigDealSchema } from "../deal.types";
 import type { GigDeal } from "../deal.types";
 
@@ -39,8 +38,4 @@ export function toGigDeal(row: DealRow): GigDeal {
       .toSorted(byPosition)
       .map((link) => ({ id: link.id, label: link.label, url: link.url })),
   });
-}
-
-export function toDealRow(deal: Omit<DealInput, "presaleLinks">) {
-  return { ...deal, gemaReported: deal.gemaReported ? 1 : 0 };
 }

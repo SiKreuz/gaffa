@@ -59,10 +59,9 @@
     ).toBeVisible();
     await expect(canvas.getByText(String(de.presale({ price: "15 €" })))).toBeVisible();
     await expect(
-      canvas.getByText(
-        `${de.invoiceStatus[filled.invoiceStatus]} · ${de.deposit({ amount: "200 €" })}`,
-      ),
+      canvas.getByText(`${de.payment.in.open} · ${de.deposit.toUs({ amount: "200 €" })}`),
     ).toBeVisible();
+    await expect(canvas.queryByText(/GEMA/)).toBeNull();
     await expect(canvas.getByRole("link", { name: link.label })).toHaveAttribute("href", link.url);
     await expect(canvas.getByText(filled.dealNotes)).toBeVisible();
   }}
@@ -105,7 +104,32 @@
       canvas.getByText(String(en.netPerPerson({ perPerson: "€92.5", people: 4 }))),
     ).toBeVisible();
     await expect(canvas.getByText(en.breakEven.tickets({ count: 53 }))).toBeVisible();
-    await expect(canvas.getByText(en.gemaOpen)).toBeVisible();
+    await expect(canvas.getByText(en.payment.in.open)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="PaidRent"
+  args={{ deal: buildGigDeal({ dealType: "venueRental", rent: 400, invoiceStatus: "paid" }) }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.payment.out.paid)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="HatWithoutPayment"
+  args={{ deal: buildGigDeal({ dealType: "donation", fee: 100 }) }}
+  play={async ({ canvas }) => {
+    await expect(canvas.queryByText(de.paymentLabel)).toBeNull();
+  }}
+/>
+
+<Story
+  name="HatWithoutAmount"
+  args={{ deal: buildGigDeal({ dealType: "donation", ticketPresale: 12 }) }}
+  play={async ({ canvas }) => {
+    await expect(canvas.queryByText(de.feeOpen)).toBeNull();
+    await expect(canvas.queryByText(de.tickets)).toBeNull();
   }}
 />
 
@@ -113,8 +137,8 @@
   name="DecimalComma"
   args={{ editing: true }}
   play={async ({ canvas, userEvent }) => {
-    await userEvent.type(canvas.getByRole("textbox", { name: deForm.fee }), "1250,5");
-    await expect(canvas.getByRole("textbox", { name: deForm.fee })).toHaveValue("1250,5");
+    await userEvent.type(canvas.getByRole("textbox", { name: deForm.feeLabel.fee }), "1250,5");
+    await expect(canvas.getByRole("textbox", { name: deForm.feeLabel.fee })).toHaveValue("1250,5");
     await expect(canvas.getByText(/^1\.250,5\s€$/)).toBeVisible();
     await expect(canvas.getByText(/^1\.130,5\s€$/)).toBeVisible();
     await expect(canvas.getByText(/^282,63\s€$/)).toBeVisible();
@@ -126,7 +150,7 @@
   globals={{ locale: "en" }}
   args={{ deal: buildGigDeal({ fee: 800.5 }), editing: true }}
   play={async ({ canvas, userEvent }) => {
-    const fee = canvas.getByRole("textbox", { name: enForm.fee });
+    const fee = canvas.getByRole("textbox", { name: enForm.feeLabel.fee });
     await expect(fee).toHaveValue("800.5");
     await userEvent.clear(fee);
     await userEvent.type(fee, "1250.5");
@@ -141,7 +165,7 @@
   args={{ editing: true }}
   play={async ({ canvas, userEvent }) => {
     await userEvent.selectOptions(canvas.getByRole("combobox", { name: deForm.deal }), "doorDeal");
-    await expect(canvas.queryByRole("textbox", { name: deForm.fee })).toBeNull();
+    await expect(canvas.queryByRole("textbox", { name: deForm.feeLabel.fee })).toBeNull();
     await userEvent.type(canvas.getByRole("textbox", { name: deForm.doorPercent }), "70");
     await userEvent.type(canvas.getByRole("textbox", { name: deForm.ticketPresale }), "12,5");
     await userEvent.type(canvas.getByRole("textbox", { name: deForm.expectedAttendance }), "100");

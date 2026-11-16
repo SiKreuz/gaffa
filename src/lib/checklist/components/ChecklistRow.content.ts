@@ -16,8 +16,18 @@ export default {
     openChecksItself: t({ de: "offen, hakt sich automatisch ab", en: "open, checks itself" }),
     doneBy: insert(t({ de: "erledigt von {{name}}", en: "done by {{name}}" })),
     effect: {
-      invoice: t({ de: "setzt Rechnung auf „Gestellt“", en: "sets the invoice to “Invoiced”" }),
-      rentPaid: t({ de: "setzt Rechnung auf „Bezahlt“", en: "sets the invoice to “Paid”" }),
+      invoice: t({
+        de: "setzt Zahlung auf „Rechnung gestellt“",
+        en: "sets the payment to “Invoiced”",
+      }),
+      paid: t({
+        de: "setzt Zahlung auf „Gage erhalten“",
+        en: "sets the payment to “Fee received”",
+      }),
+      rentPaid: t({
+        de: "setzt Zahlung auf „Miete bezahlt“",
+        en: "sets the payment to “Rent paid”",
+      }),
       gema: t({ de: "setzt GEMA auf „Gemeldet“", en: "sets GEMA to “Reported”" }),
     } satisfies Record<LinkedCheck, unknown>,
     hint: {
