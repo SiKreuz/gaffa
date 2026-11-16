@@ -9,7 +9,8 @@
 
   import type { RsvpAnswer } from "#lib/enums.js";
   import { useFormat } from "#lib/i18n/context.js";
-  import { answerOf, rosterGroups, rosterIcon } from "#lib/rsvp/roster.js";
+  import RsvpSummary from "#lib/rsvp/components/RsvpSummary.svelte";
+  import { answerOf } from "#lib/rsvp/roster.js";
   import { allowed } from "#lib/user/access.svelte.js";
   import type { Member } from "#lib/user/user.types.js";
 
@@ -40,7 +41,6 @@
   const longDate = $derived(format.longDate(rehearsal.date));
   let rsvps = $derived(rehearsal.rsvps);
   const mine = $derived(answerOf(rsvps, userId));
-  const roster = $derived(rosterGroups(members, rsvps));
   const open = $derived(isOpenFor({ ...rehearsal, rsvps }, userId, today));
   const titleId = $derived(`rehearsal-${rehearsal.id}-title`);
   const choices: { answer: RsvpAnswer; icon: typeof Check }[] = [
@@ -122,17 +122,7 @@
           <FileText class="size-3.5 shrink-0" />{rehearsal.notes}
         </p>
       {/if}
-      {#if roster.length > 0}
-        <ul aria-label={$content.answers} class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
-          {#each roster as { answer, names } (answer)}
-            <li>
-              <span aria-hidden="true">{rosterIcon[answer ?? "open"]}</span>
-              <span class="sr-only">{$content.rosterLabel[answer ?? "open"]}</span>
-              {names.join(", ")}
-            </li>
-          {/each}
-        </ul>
-      {/if}
+      <RsvpSummary {members} {rsvps} />
     </div>
     <div
       role="group"

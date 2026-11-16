@@ -11,11 +11,11 @@
 
   import type { RsvpAnswer } from "#lib/enums.js";
   import { useFormat } from "#lib/i18n/context.js";
-  import { answerOf, rsvpRoster, rsvpSummary } from "#lib/rsvp/roster.js";
+  import RsvpSummary from "#lib/rsvp/components/RsvpSummary.svelte";
+  import { answerOf, rsvpRoster } from "#lib/rsvp/roster.js";
   import { memberAnswers } from "#lib/rsvp/rsvp.schema.js";
   import type { MemberAnswer } from "#lib/rsvp/rsvp.schema.js";
   import { allowed } from "#lib/user/access.svelte.js";
-  import MemberAvatar from "#lib/user/components/MemberAvatar.svelte";
   import type { Member } from "#lib/user/user.types.js";
 
   import type { GigRsvp } from "../gig.types";
@@ -50,9 +50,6 @@
   let returnFocus = false;
   const mine = $derived(answerOf(answers, userId));
   const roster = $derived(rsvpRoster(members, answers));
-  const summary = $derived(rsvpSummary(members, answers));
-  const avatarTone = { yes: "success", no: "danger", open: "open" } as const;
-  const markTone = { yes: "bg-success", no: "bg-danger" } as const;
   const choices: { answer: RsvpAnswer; icon: typeof Check }[] = [
     { answer: "yes", icon: Check },
     { answer: "no", icon: X },
@@ -61,9 +58,6 @@
   function isMemberAnswer(value: FormDataEntryValue | null): value is MemberAnswer {
     return memberAnswers.some((answer) => answer === value);
   }
-
-  const label = (answer: RsvpAnswer | null) =>
-    answer === null ? $content.open : $content.rsvpAnswer[answer];
 
   let returnFocusToChange = false;
 
@@ -210,62 +204,20 @@
       {/each}
     </ul>
   {/if}
-  <div class="flex items-center gap-3">
-    {#if !editing && roster.length > 0}
-      <ul aria-label={$content.answers} class="flex shrink-0">
-        {#each roster as member, index (member.id)}
-          <li class={["relative", index > 0 && "-ml-1"]}>
-            <MemberAvatar {member} tone={avatarTone[member.answer ?? "open"]} ringed />
-            {#if member.answer}
-              {@const Mark = member.answer === "yes" ? Check : X}
-              <span
-                aria-hidden="true"
-                class={[
-                  "absolute -right-0.5 -bottom-0.5 flex size-3.5 items-center justify-center rounded-full text-surface ring-2 ring-surface [&_svg]:size-2",
-                  markTone[member.answer],
-                ]}
-              >
-                <Mark strokeWidth={3.5} />
-              </span>
-            {/if}
-            <span class="sr-only">
-              <span>{member.name}</span> · {label(member.answer)}
-              {#if member.answeredBy}
-                · {$content.answeredBy({ name: member.answeredBy })}
-              {/if}
-            </span>
-          </li>
-        {/each}
-      </ul>
+  <RsvpSummary {members} rsvps={answers} avatars={!editing}>
+    {#if !editing && allowed("answerForOthers")}
+      <Button
+        {@attach focusOnReturn}
+        variant="subtle"
+        size="xs"
+        class="ml-1"
+        onclick={() => (editing = true)}
+      >
+        <Pencil />
+        {$content.editAnswers}
+      </Button>
     {/if}
-    <p class="min-w-0 flex-1 text-sm text-pretty text-muted">
-      <span>{$content.inCount({ yes: summary.yes, total: summary.total })}</span>
-      {#if summary.declined.length > 0}
-        · {$content.declined({
-          count: summary.declined.length,
-          names: format.list(summary.declined),
-        })}
-      {/if}
-      {#if summary.pending.length > 0}
-        · {$content.pending({
-          count: summary.pending.length,
-          names: format.list(summary.pending),
-        })}
-      {/if}
-      {#if !editing && allowed("answerForOthers")}
-        <Button
-          {@attach focusOnReturn}
-          variant="subtle"
-          size="xs"
-          class="ml-1"
-          onclick={() => (editing = true)}
-        >
-          <Pencil />
-          {$content.editAnswers}
-        </Button>
-      {/if}
-    </p>
-  </div>
+  </RsvpSummary>
   {#if error}
     <Message tone="danger">{error}</Message>
   {/if}

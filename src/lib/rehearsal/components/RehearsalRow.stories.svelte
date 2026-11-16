@@ -26,6 +26,7 @@
     ],
   };
   const de = getIntlayer("RehearsalRow", "de");
+  const summary = getIntlayer("RsvpSummary", "de");
   const en = getIntlayer("RehearsalRow", "en");
   const fields = getIntlayer("RehearsalFields", "de");
   const confirm = getIntlayer("ConfirmButton", "de");
@@ -33,12 +34,6 @@
   const editor = getIntlayer("RehearsalEditor", "de");
   const editLabel = de.editRehearsal({ date: "Dienstag, 17. November 2026" });
   const today = "2026-11-14";
-
-  function rosterItems(canvas: { getByRole: (role: string, options: object) => HTMLElement }) {
-    return within(canvas.getByRole("list", { name: de.answers }))
-      .getAllByRole("listitem")
-      .map((item) => item.textContent?.replaceAll(/\s+/gu, " ").trim());
-  }
 
   const { Story } = defineMeta({
     title: "Rehearsal/RehearsalRow",
@@ -87,11 +82,13 @@
   name="Roster"
   args={{ rehearsal: answered }}
   play={async ({ canvas }) => {
-    await expect(rosterItems(canvas)).toStrictEqual([
-      `✅ ${de.rosterLabel.yes} ${lea.name}`,
-      `❌ ${de.rosterLabel.no} ${max.name}`,
-      `❔ ${de.rosterLabel.open} ${me.name}`,
-    ]);
+    const roster = within(canvas.getByRole("list", { name: summary.answers }));
+    await expect(roster.getByText(lea.name).closest("li")).toHaveTextContent(
+      summary.rsvpAnswer.yes,
+    );
+    await expect(roster.getByText(max.name).closest("li")).toHaveTextContent(summary.rsvpAnswer.no);
+    await expect(roster.getByText(me.name).closest("li")).toHaveTextContent(summary.open);
+    await expect(canvas.getByText(summary.inCount({ yes: 1, total: 3 }))).toBeVisible();
     await expect(canvas.getByText(de.open)).toBeVisible();
     await expect(canvas.getByRole("group", { name: /19:00–22:00/u })).toBeVisible();
   }}
@@ -105,7 +102,7 @@
     await expect(yes).toHaveAttribute("aria-pressed", "false");
     await userEvent.click(yes);
     await expect(yes).toHaveAttribute("aria-pressed", "true");
-    await expect(rosterItems(canvas)[0]).toBe(`✅ ${de.rosterLabel.yes} ${lea.name}, ${me.name}`);
+    await expect(canvas.getByText(summary.inCount({ yes: 2, total: 3 }))).toBeVisible();
     await expect(canvas.queryByText(de.open)).toBeNull();
   }}
 />
