@@ -20,6 +20,8 @@
   const city = faker.location.city();
   const url = faker.internet.url();
   const search = faker.lorem.word();
+  const colorLabel = faker.lorem.words(9);
+  const hexLabel = faker.lorem.words(10);
 </script>
 
 <Story
@@ -48,6 +50,22 @@
     <Input aria-label={linkLabel} value={url} bind:ref={linkInput} />
     <button type="button" onclick={() => linkInput?.focus()}>{focus}</button>
   {/snippet}
+</Story>
+
+<Story
+  name="Color"
+  asChild
+  play={async ({ canvas }) => {
+    const swatch = canvas.getByLabelText(colorLabel);
+    const text = canvas.getByRole("textbox", { name: hexLabel });
+    await expect(swatch).toHaveValue("#2e8b57");
+    await expect(swatch.offsetHeight).toBe(text.offsetHeight);
+  }}
+>
+  <div class="flex items-center gap-3">
+    <Input type="color" aria-label={colorLabel} value="#2e8b57" class="w-14" />
+    <Input aria-label={hexLabel} value="#2e8b57" class="w-32" />
+  </div>
 </Story>
 
 <Story

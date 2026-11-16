@@ -11,30 +11,84 @@
 
 :root {
   color-scheme: light dark;
-  --bg: light-dark(oklch(0.985 0.004 335), oklch(0.18 0.012 335));
-  --surface: light-dark(oklch(1 0 0), oklch(0.215 0.016 335));
-  --surface-2: light-dark(oklch(0.962 0.01 335), oklch(0.26 0.02 335));
-  --border: light-dark(oklch(0.91 0.014 335), oklch(0.32 0.022 335));
-  --text: light-dark(oklch(0.24 0.02 335), oklch(0.95 0.008 335));
-  --muted: light-dark(oklch(0.48 0.025 335), oklch(0.75 0.02 335));
-  --accent: light-dark(oklch(0.5 0.144 335), oklch(0.74 0.13 335));
-  --accent-hover: light-dark(oklch(0.451 0.128 334), oklch(0.78 0.11 335));
-  --accent-soft: light-dark(oklch(0.955 0.022 335), oklch(0.3 0.06 335));
-  --accent-contrast: light-dark(oklch(1 0 0), oklch(0.2 0.05 335));
-  --brand-deep: oklch(0.349 0.11 333);
+}
+
+:root,
+[data-brand] {
+  --h: var(--brand-hue, 335);
+  --s: var(--brand-chroma-scale, 1);
+  --bg: light-dark(
+    oklch(0.985 calc(0.004 * var(--s)) var(--h)),
+    oklch(0.18 calc(0.012 * var(--s)) var(--h))
+  );
+  --surface: light-dark(oklch(1 0 0), oklch(0.215 calc(0.016 * var(--s)) var(--h)));
+  --surface-2: light-dark(
+    oklch(0.962 calc(0.01 * var(--s)) var(--h)),
+    oklch(0.26 calc(0.02 * var(--s)) var(--h))
+  );
+  --border: light-dark(
+    oklch(0.91 calc(0.014 * var(--s)) var(--h)),
+    oklch(0.32 calc(0.022 * var(--s)) var(--h))
+  );
+  --text: light-dark(
+    oklch(0.24 calc(0.02 * var(--s)) var(--h)),
+    oklch(0.95 calc(0.008 * var(--s)) var(--h))
+  );
+  --muted: light-dark(
+    oklch(0.48 calc(0.025 * var(--s)) var(--h)),
+    oklch(0.75 calc(0.02 * var(--s)) var(--h))
+  );
+  --accent: light-dark(
+    oklch(0.5 calc(0.144 * var(--s)) var(--h)),
+    oklch(0.74 calc(0.13 * var(--s)) var(--h))
+  );
+  --accent-hover: light-dark(
+    oklch(0.451 calc(0.128 * var(--s)) calc(var(--h) - 1)),
+    oklch(0.78 calc(0.11 * var(--s)) var(--h))
+  );
+  --accent-soft: light-dark(
+    oklch(0.955 calc(0.022 * var(--s)) var(--h)),
+    oklch(0.3 calc(0.06 * var(--s)) var(--h))
+  );
+  --accent-contrast: light-dark(oklch(1 0 0), oklch(0.2 calc(0.05 * var(--s)) var(--h)));
+  --brand-deep: oklch(0.349 calc(0.11 * var(--s)) calc(var(--h) - 2));
+  --overlay: light-dark(
+    oklch(0.24 calc(0.02 * var(--s)) var(--h) / 0.4),
+    oklch(0.1 calc(0.01 * var(--s)) var(--h) / 0.6)
+  );
+  --side: light-dark(
+    oklch(0.349 calc(0.11 * var(--s)) calc(var(--h) - 2)),
+    oklch(0.235 calc(0.07 * var(--s)) var(--h))
+  );
+  --side-text: light-dark(
+    oklch(0.98 calc(0.01 * var(--s)) var(--h)),
+    oklch(0.95 calc(0.015 * var(--s)) var(--h))
+  );
+  --side-muted: light-dark(
+    oklch(0.86 calc(0.04 * var(--s)) var(--h)),
+    oklch(0.8 calc(0.04 * var(--s)) var(--h))
+  );
+  --side-active: light-dark(
+    oklch(0.45 calc(0.12 * var(--s)) var(--h)),
+    oklch(0.34 calc(0.09 * var(--s)) var(--h))
+  );
+  --side-track: light-dark(
+    oklch(0.29 calc(0.09 * var(--s)) calc(var(--h) - 2)),
+    oklch(0.19 calc(0.05 * var(--s)) var(--h))
+  );
+  --side-line: light-dark(
+    oklch(0.43 calc(0.1 * var(--s)) calc(var(--h) - 2)),
+    oklch(0.32 calc(0.06 * var(--s)) var(--h))
+  );
+}
+
+:root {
   --danger: light-dark(oklch(0.55 0.2 25), oklch(0.7 0.17 25));
   --danger-soft: light-dark(oklch(0.96 0.03 25), oklch(0.3 0.07 25));
-  --overlay: light-dark(oklch(0.24 0.02 335 / 0.4), oklch(0.1 0.01 335 / 0.6));
   --success: light-dark(oklch(0.52 0.12 150), oklch(0.75 0.13 150));
   --success-soft: light-dark(oklch(0.95 0.04 150), oklch(0.3 0.05 150));
   --warning: light-dark(oklch(0.5 0.11 65), oklch(0.85 0.12 85));
   --warning-soft: light-dark(oklch(0.96 0.05 85), oklch(0.3 0.05 80));
-  --side: light-dark(oklch(0.349 0.11 333), oklch(0.235 0.07 335));
-  --side-text: light-dark(oklch(0.98 0.01 335), oklch(0.95 0.015 335));
-  --side-muted: light-dark(oklch(0.86 0.04 335), oklch(0.8 0.04 335));
-  --side-active: light-dark(oklch(0.45 0.12 335), oklch(0.34 0.09 335));
-  --side-track: light-dark(oklch(0.29 0.09 333), oklch(0.19 0.05 335));
-  --side-line: light-dark(oklch(0.43 0.1 333), oklch(0.32 0.06 335));
   --status-neutral: light-dark(oklch(0.6 0.02 335), oklch(0.65 0.02 335));
   --status-option: light-dark(oklch(0.66 0.15 65), oklch(0.8 0.14 75));
   --status-confirmed: light-dark(oklch(0.55 0.15 255), oklch(0.72 0.13 250));

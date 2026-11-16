@@ -38,6 +38,7 @@ function options(overrides: Partial<ReminderOptions> = {}): ReminderOptions {
     gigUrl: faker.internet.url(),
     members: [],
     test: false,
+    color: faker.number.int({ max: 16_777_215 }),
     ...overrides,
   };
 }
@@ -82,14 +83,15 @@ describe("toDiscordMessage", () => {
     const venue = buildVenue();
     const gig = gigIn(7, { venue });
     const gigUrl = faker.internet.url();
+    const color = faker.number.int({ max: 16_777_215 });
 
-    const message = toDiscordMessage(gig, options({ gigUrl }));
+    const message = toDiscordMessage(gig, options({ gigUrl, color }));
 
     expect(message.allowed_mentions).toStrictEqual({ parse: [] });
     expect(message.embeds[0]).toMatchObject({
       title: `${gig.basics.title} · ${venue.name}`,
       url: gigUrl,
-      color: 9_649_539,
+      color,
       footer: { text: `GigOrga · ${de.gigStatus.confirmed}` },
     });
   });

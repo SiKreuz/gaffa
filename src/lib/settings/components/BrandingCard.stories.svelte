@@ -2,7 +2,7 @@
   import { faker } from "@faker-js/faker";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
-  import { expect } from "storybook/test";
+  import { expect, fireEvent } from "storybook/test";
 
   import { buildBranding } from "#lib/testing/fixtures.js";
   import { asRole } from "#lib/testing/roles.js";
@@ -11,8 +11,18 @@
 
   const de = getIntlayer("BrandingCard", "de");
   const en = getIntlayer("BrandingCard", "en");
-  const branding = buildBranding();
+  const branding = buildBranding({ brandColor: "#2e8b57" });
   const invalid = faker.lorem.sentence();
+  const reload = faker.lorem.word();
+
+  let reloaded = $state(branding);
+
+  const accentOf = (canvasElement: HTMLElement) => {
+    const sample = [...canvasElement.querySelectorAll("[data-brand] span")].find(
+      (element) => element.textContent?.trim() === de.previewButton,
+    );
+    return sample ? getComputedStyle(sample).backgroundColor : "";
+  };
 
   const { Story } = defineMeta({
     title: "Settings/BrandingCard",
@@ -28,16 +38,78 @@
     await expect(canvas.getByRole("heading", { name: de.title })).toBeVisible();
     await expect(canvas.getByLabelText(de.bandName)).toHaveValue(branding.bandName);
     await expect(canvas.getByText(de.bandNameHint)).toBeVisible();
+    const color = canvas.getByRole("group", { name: de.color });
+    await expect(color).toHaveAccessibleDescription(de.colorHint);
+    await expect(canvas.getByLabelText(de.colorHex)).toHaveValue("#2e8b57");
+    await expect(canvas.getByLabelText(de.colorPicker)).toHaveValue("#2e8b57");
+    await expect(canvasElement.querySelector("[data-brand]")).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
     await expect(canvasElement.querySelector("form")).toHaveAttribute("action", "?/branding");
   }}
 />
 
 <Story
+  name="Preview follows the color"
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    const green = accentOf(canvasElement);
+
+    await fireEvent.input(canvas.getByLabelText(de.colorPicker), {
+      target: { value: "#2f5bb0" },
+    });
+
+    await expect(canvas.getByLabelText(de.colorHex)).toHaveValue("#2f5bb0");
+    await expect(green).not.toBe("");
+    await expect(accentOf(canvasElement)).not.toBe(green);
+
+    await userEvent.click(canvas.getByRole("button", { name: de.reset }));
+
+    await expect(canvas.getByLabelText(de.colorHex)).toHaveValue("#933D83");
+    await expect(canvas.getByLabelText(de.colorPicker)).toHaveValue("#933d83");
+  }}
+/>
+
+<Story
+  name="Half-typed hex keeps the last preview"
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    const green = accentOf(canvasElement);
+    const hex = canvas.getByLabelText(de.colorHex);
+
+    await userEvent.clear(hex);
+    await userEvent.type(hex, "#2f5");
+
+    await expect(accentOf(canvasElement)).toBe(green);
+    await expect(canvas.getByLabelText(de.colorPicker)).toHaveValue("#2e8b57");
+  }}
+/>
+
+<Story
+  name="Unsaved color survives a reload of the page data"
+  asChild
+  play={async ({ canvas, userEvent }) => {
+    await fireEvent.input(canvas.getByLabelText(de.colorPicker), {
+      target: { value: "#2f5bb0" },
+    });
+
+    await userEvent.click(canvas.getByRole("button", { name: reload }));
+
+    await expect(canvas.getByLabelText(de.colorHex)).toHaveValue("#2f5bb0");
+  }}
+>
+  <BrandingCard branding={reloaded} errors={{}} />
+  <button type="button" onclick={() => (reloaded = { ...reloaded })}>{reload}</button>
+</Story>
+
+<Story
   name="Invalid"
-  args={{ errors: { bandName: invalid } }}
+  args={{ errors: { bandName: invalid, brandColor: invalid } }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByText(invalid)).toBeVisible();
+    await expect(canvas.getAllByText(invalid)).toHaveLength(2);
     await expect(canvas.getByLabelText(de.bandName)).toHaveAttribute("aria-invalid", "true");
+    const hex = canvas.getByLabelText(de.colorHex);
+    await expect(hex).toHaveAttribute("aria-invalid", "true");
+    await expect(hex).toHaveAccessibleDescription(invalid);
   }}
 />
 
@@ -47,5 +119,6 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: en.title })).toBeVisible();
     await expect(canvas.getByLabelText(en.bandName)).toHaveValue(branding.bandName);
+    await expect(canvas.getByRole("button", { name: en.reset })).toBeVisible();
   }}
 />

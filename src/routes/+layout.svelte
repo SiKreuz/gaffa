@@ -3,8 +3,15 @@
   import Sidebar from "#lib/components/Sidebar.svelte";
   import TabBar from "#lib/components/TabBar.svelte";
   import LocaleProvider from "#lib/i18n/components/LocaleProvider.svelte";
+  import { brandProperties } from "#lib/settings/brandColor.js";
 
   let { data, children } = $props();
+
+  $effect(() => {
+    for (const [name, value] of brandProperties(data.branding.brandColor)) {
+      document.documentElement.style.setProperty(name, value);
+    }
+  });
 </script>
 
 <svelte:head>

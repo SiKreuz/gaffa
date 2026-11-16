@@ -24,7 +24,7 @@ import type { NewGig } from "#lib/gig/server/gig.service.js";
 import type { AccommodationInput, HospitalityInput } from "#lib/hospitality/hospitality.schema.js";
 import type { RehearsalInput } from "#lib/rehearsal/rehearsal.schema.js";
 import { createRehearsal } from "#lib/rehearsal/server/rehearsal.service.js";
-import type { SettingsInput } from "#lib/settings/settings.schema.js";
+import type { BrandingInput, SettingsInput } from "#lib/settings/settings.schema.js";
 import type { SongInput } from "#lib/song/song.schema.js";
 import type { SoundEngineerInput } from "#lib/tech/soundEngineer.schema.js";
 import type { BacklineItemInput, TechInput } from "#lib/tech/tech.schema.js";
@@ -116,6 +116,12 @@ export const buildSettingsInput = (overrides: Partial<SettingsInput> = {}): Sett
   homeAddress: `${faker.location.streetAddress()}, ${faker.location.city()}`,
   petrolPrice: faker.number.float({ min: 1.5, max: 2.1, fractionDigits: 2 }),
   dieselPrice: faker.number.float({ min: 1.4, max: 2, fractionDigits: 2 }),
+  ...overrides,
+});
+
+export const buildBrandingInput = (overrides: Partial<BrandingInput> = {}): BrandingInput => ({
+  bandName: faker.music.artist(),
+  brandColor: faker.color.rgb({ casing: "lower" }),
   ...overrides,
 });
 

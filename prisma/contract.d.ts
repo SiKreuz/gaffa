@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-sqlite/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'5ef3364c6b8303a260e65875c5c777a56711c94751b2f6cbcc33d21eec1e283d'>;
+  StorageHashBase<'470c579e43b478a97b53b3f3d40cca3fc2100bdfefd9abd9a801d020310869e3'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -783,6 +783,7 @@ export namespace Models {
   export type Settings = {
     answerDays: FieldOutputTypes['__unbound__']['Settings']['answerDays'];
     bandName: FieldOutputTypes['__unbound__']['Settings']['bandName'];
+    brandColor: FieldOutputTypes['__unbound__']['Settings']['brandColor'];
     dieselPrice: FieldOutputTypes['__unbound__']['Settings']['dieselPrice'];
     discordAnswerReminder: FieldOutputTypes['__unbound__']['Settings']['discordAnswerReminder'];
     discordAnswerReminderDays: FieldOutputTypes['__unbound__']['Settings']['discordAnswerReminderDays'];
@@ -2712,6 +2713,16 @@ type ContractBase = Omit<
                   readonly default: {
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'sqlite/text@1', 'twiceasmad'>;
+                  };
+                  readonly many: false;
+                };
+                readonly brand_color: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', '#933D83'>;
                   };
                   readonly many: false;
                 };
@@ -5087,6 +5098,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly brandColor: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly dieselPrice: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
@@ -5155,6 +5170,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly answerDays: { readonly column: 'answer_days' };
                 readonly bandName: { readonly column: 'band_name' };
+                readonly brandColor: { readonly column: 'brand_color' };
                 readonly dieselPrice: { readonly column: 'diesel_price' };
                 readonly discordAnswerReminder: { readonly column: 'discord_answer_reminder' };
                 readonly discordAnswerReminderDays: {

@@ -22,6 +22,7 @@ function options(overrides: Partial<RequestOptions> = {}): RequestOptions {
     locale: "de",
     gigUrl: faker.internet.url(),
     members: [],
+    color: faker.number.int({ max: 16_777_215 }),
     ...overrides,
   };
 }
@@ -80,6 +81,14 @@ describe("toRequestMessage", () => {
 
     expect(embed.url).toBe(`${gigUrl}#rsvp`);
     expect(embed.description).toBe(`[${de.request.answer}](${gigUrl}#rsvp)`);
+  });
+
+  test("colours the embed in the brand color", () => {
+    const color = faker.number.int({ max: 16_777_215 });
+
+    const embed = embedOf(pendingGig(), { color });
+
+    expect(embed.color).toBe(color);
   });
 
   test("shows the date and the answer-by date", () => {

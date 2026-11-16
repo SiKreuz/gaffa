@@ -6,13 +6,14 @@ import type { Locale } from "#lib/i18n/locale.js";
 import type { Member } from "#lib/user/user.types.js";
 
 import type { RequestPlan } from "./discord.types";
-import { brandColor, field, noMentions, rsvpField, rsvpUrl, textsOf, venueField } from "./reminder";
+import { field, noMentions, rsvpField, rsvpUrl, textsOf, venueField } from "./reminder";
 import type { DiscordField, DiscordMessage, Texts } from "./reminder";
 
 export type RequestOptions = {
   locale: Locale;
   gigUrl: string;
   members: readonly Member[];
+  color: number;
 };
 
 export type RequestStatus = { kind: "unsent" } | { kind: "sent"; on: string };
@@ -48,7 +49,7 @@ export function toRequestMessage(gig: GigDetail, options: RequestOptions): Disco
         title,
         url,
         description: `[${texts.request.answer}](${url})`,
-        color: brandColor,
+        color: options.color,
         fields: fieldsOf(gig, options, texts),
         footer: { text: `GigOrga · ${texts.gigStatus[gig.basics.status]}` },
       },

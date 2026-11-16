@@ -20,12 +20,13 @@ async function requestMessage(
   db: Db,
   gig: GigDetail,
   context: ReminderContext,
-  { locale }: Pick<DiscordConfig, "locale">,
+  { locale, color }: Pick<DiscordConfig, "locale" | "color">,
 ) {
   return toRequestMessage(gig, {
     locale,
     gigUrl: context.gigUrl(gig.id),
     members: await listMembers(db),
+    color,
   });
 }
 

@@ -8,16 +8,7 @@ import type { MemberRsvp } from "#lib/rsvp/roster.js";
 import type { Member } from "#lib/user/user.types.js";
 
 import type { AnswerReminderSchedule } from "./discord.types";
-import {
-  brandColor,
-  field,
-  noMentions,
-  rsvpField,
-  rsvpUrl,
-  runTime,
-  textsOf,
-  venueField,
-} from "./reminder";
+import { field, noMentions, rsvpField, rsvpUrl, runTime, textsOf, venueField } from "./reminder";
 import type { DiscordField, DiscordMessage } from "./reminder";
 
 export type AnswerReminderCandidate = {
@@ -31,6 +22,7 @@ export type AnswerReminderOptions = {
   locale: Locale;
   gigUrl: string;
   members: readonly Member[];
+  color: number;
 };
 
 export function openNames(members: readonly Member[], rsvps: readonly MemberRsvp[]): string[] {
@@ -99,7 +91,7 @@ export function answerReminderFor(
 
 export function toAnswerReminderMessage(
   gig: GigDetail,
-  { locale, gigUrl, members }: AnswerReminderOptions,
+  { locale, gigUrl, members, color }: AnswerReminderOptions,
 ): DiscordMessage {
   const texts = textsOf(locale);
   const answerUrl = rsvpUrl(gigUrl);
@@ -117,7 +109,7 @@ export function toAnswerReminderMessage(
         title: gigLabel({ title: gig.basics.title, venue: gig.venue }),
         url: answerUrl,
         description: `[${texts.request.answer}](${answerUrl})`,
-        color: brandColor,
+        color,
         fields,
         footer: { text: `GigOrga · ${texts.answerReminder.footer}` },
       },

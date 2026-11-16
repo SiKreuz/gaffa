@@ -2,6 +2,8 @@ import { z } from "zod";
 
 import { localeSchema } from "#lib/i18n/locale.js";
 
+import { brandColorPattern } from "./brandColor";
+
 export const settingsSchema = z.object({
   homeAddress: z.string(),
   petrolPrice: z.number(),
@@ -21,6 +23,7 @@ export type Settings = z.output<typeof settingsSchema>;
 
 export const brandingSchema = z.object({
   bandName: z.string(),
+  brandColor: z.string().regex(brandColorPattern),
 });
 
 export type Branding = z.output<typeof brandingSchema>;

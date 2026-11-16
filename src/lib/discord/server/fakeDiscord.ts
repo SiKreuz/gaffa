@@ -18,6 +18,7 @@ const fieldSchema = z.object({ name: z.string(), value: z.string() });
 
 const embedSchema = z.object({
   url: z.string(),
+  color: z.number(),
   fields: z.array(fieldSchema),
   footer: z.object({ text: z.string() }),
 });

@@ -1,0 +1,54 @@
+[
+  {
+    "id": "column.settings.brand_color",
+    "label": "Add column brand_color on settings",
+    "summary": "Adds column brand_color on settings",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "brand_color",
+        "table": "settings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"brand_color\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "settings",
+          "brand_color"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"brand_color\" on \"settings\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"brand_color\"",
+        "sql": "ALTER TABLE \"settings\" ADD COLUMN \"brand_color\" TEXT DEFAULT '#933D83' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"brand_color\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "settings",
+          "brand_color"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"brand_color\" on \"settings\""
+        }
+      },
+      {
+        "description": "verify column \"brand_color\" on \"settings\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('settings') WHERE name = 'brand_color' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  }
+]

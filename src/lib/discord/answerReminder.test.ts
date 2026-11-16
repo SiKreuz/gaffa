@@ -143,6 +143,7 @@ function messageOptions(overrides: Partial<AnswerReminderOptions> = {}): AnswerR
     locale: "de",
     gigUrl: faker.internet.url(),
     members,
+    color: faker.number.int({ max: 16_777_215 }),
     ...overrides,
   };
 }
@@ -169,14 +170,15 @@ describe("toAnswerReminderMessage", () => {
     const venue = buildVenue();
     const gig = pendingGig({ venue });
     const gigUrl = faker.internet.url();
+    const color = faker.number.int({ max: 16_777_215 });
 
-    const [embed] = toAnswerReminderMessage(gig, messageOptions({ gigUrl })).embeds;
+    const [embed] = toAnswerReminderMessage(gig, messageOptions({ gigUrl, color })).embeds;
 
     assert(embed);
     expect(embed).toMatchObject({
       title: `${gig.basics.title} · ${venue.name}`,
       url: `${gigUrl}#rsvp`,
-      color: 9_649_539,
+      color,
       footer: { text: `GigOrga · ${de.answerReminder.footer}` },
     });
   });

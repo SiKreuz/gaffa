@@ -6,7 +6,7 @@ import {
   buildRequestSettingsInput,
   saveDiscordSettings,
 } from "#lib/discord/server/fakeDiscord.js";
-import { buildSettingsInput, test } from "#lib/server/testing.js";
+import { buildBrandingInput, buildSettingsInput, test } from "#lib/server/testing.js";
 
 import {
   getBranding,
@@ -128,6 +128,7 @@ describe("settings", () => {
         declined: input.discordNoticeDeclined,
         cancelled: input.discordNoticeCancelled,
       },
+      color: 9_649_539,
     });
   });
 
@@ -196,26 +197,40 @@ describe("settings", () => {
 });
 
 describe("branding", () => {
-  test("starts with myband as the band name", async ({ db }) => {
+  test("starts with myband and its purple", async ({ db }) => {
     const branding = await getBranding(db);
 
-    expect(branding).toStrictEqual({ bandName: "myband" });
+    expect(branding).toStrictEqual({ bandName: "myband", brandColor: "#933D83" });
   });
 
-  test("returns the saved band name", async ({ db }) => {
-    const bandName = faker.music.artist();
+  test("returns the saved band name and color", async ({ db }) => {
+    const input = buildBrandingInput();
 
-    await updateBranding(db, { bandName });
+    await updateBranding(db, input);
     const branding = await getBranding(db);
 
-    expect(branding).toStrictEqual({ bandName });
+    expect(branding).toStrictEqual(input);
   });
 
-  test("keeps the band name out of the settings", async ({ db }) => {
-    await updateBranding(db, { bandName: faker.music.artist() });
+  test("keeps the branding out of the settings", async ({ db }) => {
+    await updateBranding(db, buildBrandingInput());
 
     const settings = await getSettings(db);
 
     expect(settings).not.toHaveProperty("bandName");
+  });
+
+  test("refuses a stored color that is no hex color", async ({ db }) => {
+    await updateBranding(db, buildBrandingInput({ brandColor: "red;}" }));
+
+    await expect(getBranding(db)).rejects.toThrow(/pattern/u);
+  });
+
+  test("colours Discord embeds in the brand color", async ({ db }) => {
+    await updateBranding(db, buildBrandingInput({ brandColor: "#2e8b57" }));
+
+    const config = await getDiscordConfig(db);
+
+    expect(config.color).toBe(3_050_327);
   });
 });

@@ -143,6 +143,7 @@ model Settings {
   discordNoticeCancelled Int @default(1) @map("discord_notice_cancelled")
   answerDays Int? @map("answer_days")
   bandName String @default("twiceasmad") @map("band_name")
+  brandColor String @default("#933D83") @map("brand_color")
 
   @@map("settings")
 }

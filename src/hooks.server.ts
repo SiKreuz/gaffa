@@ -10,6 +10,9 @@ import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
 import { message } from "#lib/server/forms.js";
 import { applySecurityHeaders } from "#lib/server/securityHeaders.js";
+import { fillShell } from "#lib/server/shell.js";
+import { brandStyle } from "#lib/settings/brandColor.js";
+import { getBranding } from "#lib/settings/server/settings.service.js";
 import { can, isPublicPath, requiredAction } from "#lib/user/permissions.js";
 import { validateSession } from "#lib/user/server/session.service.js";
 
@@ -28,6 +31,10 @@ async function authenticate(cookies: Cookies) {
     deleteSessionCookie(cookies);
   }
   return auth;
+}
+
+async function currentBrandStyle(): Promise<string> {
+  return brandStyle((await getBranding(getDb())).brandColor);
 }
 
 export const handle: Handle = async ({ event, resolve }) => {
@@ -53,7 +60,7 @@ export const handle: Handle = async ({ event, resolve }) => {
     return forbidden;
   }
   const response = await resolve(event, {
-    transformPageChunk: ({ html }) => html.replace("%lang%", locale),
+    transformPageChunk: ({ html }) => fillShell(html, locale, currentBrandStyle),
   });
   applySecurityHeaders(response.headers, config);
   return response;

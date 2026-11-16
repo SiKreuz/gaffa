@@ -2,7 +2,8 @@ import { faker } from "@faker-js/faker";
 import { describe, expect, vi } from "vitest";
 
 import { getGig } from "#lib/gig/server/gig.service.js";
-import { test } from "#lib/server/testing.js";
+import { buildBrandingInput, test } from "#lib/server/testing.js";
+import { updateBranding } from "#lib/settings/server/settings.service.js";
 
 import { discordWith, fakeClient, now } from "./fakeDiscord";
 import type { ReminderContext } from "./reminder.service";
@@ -19,6 +20,16 @@ describe("announceRequest", () => {
     expect(posted[0]?.content).toContain(gig.title);
     expect(posted[0]?.embeds[0]?.url).toBe(`https://gigs.example.org/gigs/${gig.id}#rsvp`);
     expect((await getGig(db, gig.id))?.requestAnnouncedAt).toStrictEqual(now);
+  });
+
+  test("colours the request in the band's brand color", async ({ db, insertGig }) => {
+    const gig = await insertGig({ status: "pending" });
+    await updateBranding(db, buildBrandingInput({ brandColor: "#2e8b57" }));
+    const { context, posted } = await discordWith(db);
+
+    await announceRequest(db, gig.id, context);
+
+    expect(posted[0]?.embeds[0]?.color).toBe(3_050_327);
   });
 
   test("posts a request only once", async ({ db, insertGig }) => {

@@ -1,5 +1,6 @@
 import type { Models, Scalars } from "#lib/server/db.js";
 
+import { discordColor } from "../brandColor";
 import type {
   DiscordWebhookInput,
   RequestSettingsInput,
@@ -30,7 +31,7 @@ export function toSettings(row: SettingsRow): Settings {
 }
 
 export function toBranding(row: SettingsRow): Branding {
-  return brandingSchema.parse({ bandName: row.bandName });
+  return brandingSchema.parse({ bandName: row.bandName, brandColor: row.brandColor });
 }
 
 export function toDiscordConfig(row: SettingsRow): DiscordConfig {
@@ -46,6 +47,7 @@ export function toDiscordConfig(row: SettingsRow): DiscordConfig {
       declined: row.discordNoticeDeclined === 1,
       cancelled: row.discordNoticeCancelled === 1,
     },
+    color: discordColor(row.brandColor),
   });
 }
 

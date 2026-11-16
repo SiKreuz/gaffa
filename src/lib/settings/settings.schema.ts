@@ -14,6 +14,8 @@ import {
 import { answerDaysRange } from "#lib/gig/gig.js";
 import { locales } from "#lib/i18n/locale.js";
 
+import { brandColorPattern } from "./brandColor";
+
 const answerDaysOutOfRange = validationMessage("answerDaysRange");
 
 export const settingsInputSchema = z.object({
@@ -26,6 +28,7 @@ export type SettingsInput = z.output<typeof settingsInputSchema>;
 
 export const brandingInputSchema = z.object({
   bandName: required("nameRequired", 60),
+  brandColor: z.string().trim().regex(brandColorPattern, validationMessage("invalidColor")),
 });
 
 export type BrandingInput = z.output<typeof brandingInputSchema>;

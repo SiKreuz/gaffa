@@ -16,3 +16,4 @@ Each file here records one significant decision: its context, the options consid
 | [0010](0010-storybook-mcp-review.md)          | Review UI changes through Storybook's MCP review page             | accepted           |
 | [0011](0011-rehearsal-series-rolling-rows.md) | Rehearsal series: stored rule with rolling rows                   | accepted           |
 | [0012](0012-files-on-disk.md)                 | Uploaded files on disk under `DATA_DIR`, one upload per request   | proposed           |
+| [0013](0013-white-label-branding.md)          | White-label branding through runtime theme variables              | proposed           |

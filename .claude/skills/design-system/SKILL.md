@@ -85,5 +85,5 @@ Props and attributes take intlayer nodes (`label={$content.save}`) without `.val
    - Spread `textAttributes(rest)`.
    - Set `data-slot="name"`.
    - Pass the classes through `name({ …variants, class })`, so a layout class from the call site wins.
-5. Use only tokens from `theme.css`. A new colour is a new token there, with a light and a dark value.
+5. Use only tokens from `theme.css`. A new colour is a new token there, with a light and a dark value. A token in the brand hue goes into the `:root, [data-brand]` block and writes its hue as `var(--h)` and its chroma as `calc(c * var(--s))`, so it follows the brand color (ADR-0013).
 6. Migrate the hand-rolled copies in the app in the same PR, then delete them.

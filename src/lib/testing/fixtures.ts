@@ -281,7 +281,11 @@ export const buildSettings = (overrides: Partial<Settings> = {}): Settings =>
   });
 
 export const buildBranding = (overrides: Partial<Branding> = {}): Branding =>
-  brandingSchema.parse({ bandName: faker.music.artist(), ...overrides });
+  brandingSchema.parse({
+    bandName: faker.music.artist(),
+    brandColor: faker.color.rgb({ casing: "lower" }),
+    ...overrides,
+  });
 
 export const buildMember = (overrides: Partial<Member> = {}): Member =>
   memberSchema.parse({ id: faker.string.uuid(), name: faker.person.fullName(), ...overrides });

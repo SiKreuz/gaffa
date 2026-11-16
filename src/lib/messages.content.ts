@@ -31,6 +31,7 @@ export default {
       atMostHundredPercent: t({ de: "Höchstens 100 %", en: "At most 100 %" }),
       unrealisticConsumption: t({ de: "Unrealistischer Verbrauch", en: "Unrealistic consumption" }),
       invalidTime: t({ de: "Ungültige Uhrzeit", en: "Invalid time" }),
+      invalidColor: t({ de: "Keine gültige Farbe", en: "Not a valid color" }),
       weekdayRequired: t({ de: "Bitte einen Wochentag wählen", en: "Please choose a weekday" }),
       untilAfterFrom: t({
         de: "„Bis“ darf nicht vor „Ab“ liegen",

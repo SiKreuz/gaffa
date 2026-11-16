@@ -143,6 +143,7 @@ describe("route permissions", () => {
       "/auth/callback": "anyone",
       "/calendar": "signedIn",
       "/calendar/[token].ics": "anyone",
+      "/favicon.svg": "anyone",
       "/gigs/[id]": "signedIn",
       "/gigs/[id]/daysheet": "signedIn",
       "/gigs/[id]/files/[fileId]": "signedIn",
@@ -180,6 +181,7 @@ describe("route permissions", () => {
     expect(methods, endpointHelp).toStrictEqual({
       "/auth/callback": ["GET"],
       "/calendar/[token].ics": ["GET"],
+      "/favicon.svg": ["GET"],
       "/healthz": ["GET"],
       "/gigs/[id]/files/[fileId]": ["GET"],
       "/venues/[id]/files/[fileId]": ["GET"],

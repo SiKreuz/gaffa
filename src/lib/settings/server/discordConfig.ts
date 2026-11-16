@@ -10,6 +10,7 @@ export const discordConfigSchema = z.object({
   answerReminder: z.boolean(),
   answerReminderDays: z.number().int(),
   notices: z.object({ confirmed: z.boolean(), declined: z.boolean(), cancelled: z.boolean() }),
+  color: z.number().int(),
 });
 
 export type DiscordConfig = z.output<typeof discordConfigSchema>;

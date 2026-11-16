@@ -19,8 +19,6 @@ export const runTime = "10:00";
 
 export const rsvpUrl = (gigUrl: string) => `${gigUrl}#rsvp`;
 
-export const brandColor = 9_649_539;
-
 export const remindedStatuses = ["confirmed"] as const satisfies GigStatus[];
 
 const reminderStatuses: ReadonlySet<GigStatus> = new Set(remindedStatuses);
@@ -50,6 +48,7 @@ export type ReminderOptions = {
   gigUrl: string;
   members: readonly Member[];
   test: boolean;
+  color: number;
 };
 
 export const noMentions: AllowedMentions = { parse: [] };
@@ -217,7 +216,7 @@ export function toDiscordMessage(gig: GigDetail, options: ReminderOptions): Disc
       {
         title,
         url: options.gigUrl,
-        color: brandColor,
+        color: options.color,
         fields: fieldsOf(gig, options, texts),
         footer: { text: `GigOrga · ${texts.gigStatus[gig.basics.status]}` },
       },

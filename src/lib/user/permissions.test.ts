@@ -8,6 +8,7 @@ describe("isPublicPath", () => {
     ["/auth/callback", true],
     ["/healthz", true],
     ["/locale", true],
+    ["/favicon.svg", true],
     ["/calendar/abc.ics", true],
     ["/calendar", false],
     ["/calendar/", false],

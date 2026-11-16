@@ -4,8 +4,12 @@ import { z } from "zod";
 
 import { getGig, updateBasics } from "#lib/gig/server/gig.service.js";
 import type { Db } from "#lib/server/db.js";
-import { buildGigBasicsInput, test } from "#lib/server/testing.js";
-import { setDiscordLocale, setDiscordWebhookUrl } from "#lib/settings/server/settings.service.js";
+import { buildBrandingInput, buildGigBasicsInput, test } from "#lib/server/testing.js";
+import {
+  setDiscordLocale,
+  setDiscordWebhookUrl,
+  updateBranding,
+} from "#lib/settings/server/settings.service.js";
 
 import { saveDiscordSettings } from "./fakeDiscord";
 import type { DiscordSettings } from "./fakeDiscord";
@@ -26,7 +30,7 @@ const fieldSchema = z.object({ name: z.string(), value: z.string() });
 
 const postedSchema = z.object({
   content: z.string(),
-  embeds: z.array(z.object({ url: z.string(), fields: z.array(fieldSchema) })),
+  embeds: z.array(z.object({ url: z.string(), color: z.number(), fields: z.array(fieldSchema) })),
 });
 
 function fakeClient(status = 204) {
@@ -91,6 +95,16 @@ describe("sendReminders", () => {
     expect(posted[0]?.content).toBe(`**In einer Woche:** ${gig.title}`);
     expect(posted[0]?.embeds[0]?.url).toBe(`https://gigs.example.org/gigs/${gig.id}`);
     expect((await getGig(db, gig.id))?.announcedAt).toStrictEqual(now);
+  });
+
+  test("colours the reminder in the band's brand color", async ({ db, insertGig }) => {
+    await insertGig({ status: "confirmed", date: inDays(7) });
+    await updateBranding(db, buildBrandingInput({ brandColor: "#2e8b57" }));
+    const { context, posted } = await fakeDiscord(db);
+
+    await sendReminders(db, context);
+
+    expect(posted[0]?.embeds[0]?.color).toBe(3_050_327);
   });
 
   test("posts gigs as far ahead as the reminder days in the settings", async ({
