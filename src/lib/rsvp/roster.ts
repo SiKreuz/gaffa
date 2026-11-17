@@ -1,5 +1,4 @@
 import type { RsvpAnswer } from "#lib/enums.js";
-import { firstName } from "#lib/user/initials.js";
 import type { Member } from "#lib/user/user.types.js";
 
 export type RosterEntry = Member & { answer: RsvpAnswer | null; answeredBy: string | null };
@@ -46,16 +45,9 @@ export function rosterLines(members: readonly Member[], rsvps: readonly MemberRs
   );
 }
 
-export type RsvpSummary = { yes: number; total: number; declined: string[]; pending: string[] };
+export type RsvpSummary = { yes: number; total: number };
 
 export function rsvpSummary(members: readonly Member[], rsvps: readonly MemberRsvp[]): RsvpSummary {
   const roster = rsvpRoster(members, rsvps);
-  const firstNamesOf = (answer: RsvpAnswer | null) =>
-    roster.filter((entry) => entry.answer === answer).map((entry) => firstName(entry.name));
-  return {
-    yes: firstNamesOf("yes").length,
-    total: roster.length,
-    declined: firstNamesOf("no"),
-    pending: firstNamesOf(null),
-  };
+  return { yes: roster.filter((entry) => entry.answer === "yes").length, total: roster.length };
 }

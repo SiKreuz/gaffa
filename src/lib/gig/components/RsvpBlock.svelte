@@ -11,7 +11,7 @@
 
   import type { RsvpAnswer } from "#lib/enums.js";
   import { useFormat } from "#lib/i18n/context.js";
-  import RsvpSummary from "#lib/rsvp/components/RsvpSummary.svelte";
+  import RsvpAvatars from "#lib/rsvp/components/RsvpAvatars.svelte";
   import { answerOf, rsvpRoster } from "#lib/rsvp/roster.js";
   import { memberAnswers } from "#lib/rsvp/rsvp.schema.js";
   import type { MemberAnswer } from "#lib/rsvp/rsvp.schema.js";
@@ -204,20 +204,17 @@
       {/each}
     </ul>
   {/if}
-  <RsvpSummary {members} rsvps={answers} avatars={!editing}>
-    {#if !editing && allowed("answerForOthers")}
-      <Button
-        {@attach focusOnReturn}
-        variant="subtle"
-        size="xs"
-        class="ml-1"
-        onclick={() => (editing = true)}
-      >
-        <Pencil />
-        {$content.editAnswers}
-      </Button>
-    {/if}
-  </RsvpSummary>
+  {#if !editing}
+    <div class="flex flex-wrap items-center gap-3">
+      <RsvpAvatars {members} rsvps={answers} title={$content.answers.value} />
+      {#if allowed("answerForOthers")}
+        <Button {@attach focusOnReturn} variant="subtle" size="xs" onclick={() => (editing = true)}>
+          <Pencil />
+          {$content.editAnswers}
+        </Button>
+      {/if}
+    </div>
+  {/if}
   {#if error}
     <Message tone="danger">{error}</Message>
   {/if}

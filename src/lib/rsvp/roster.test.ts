@@ -96,11 +96,8 @@ describe("answerOf", () => {
 });
 
 describe("rsvpSummary", () => {
-  test("counts yes answers and lists first names of who declined and who is open", () => {
-    const yes = buildMember();
-    const no = buildMember({ name: "Lea Marx" });
-    const open = buildMember({ name: "Tom Weber" });
-    const alsoOpen = buildMember({ name: "Jan van Berg" });
+  test("counts yes answers out of all members", () => {
+    const [yes, no, open, alsoOpen] = [buildMember(), buildMember(), buildMember(), buildMember()];
 
     const summary = rsvpSummary(
       [yes, no, open, alsoOpen],
@@ -110,20 +107,12 @@ describe("rsvpSummary", () => {
       ],
     );
 
-    expect(summary).toStrictEqual({ yes: 1, total: 4, declined: ["Lea"], pending: ["Tom", "Jan"] });
-  });
-
-  test("lists nobody once everyone said yes", () => {
-    const member = buildMember();
-
-    const summary = rsvpSummary([member], [{ userId: member.id, answer: "yes" }]);
-
-    expect(summary).toStrictEqual({ yes: 1, total: 1, declined: [], pending: [] });
+    expect(summary).toStrictEqual({ yes: 1, total: 4 });
   });
 
   test("ignores answers of people who are not members", () => {
     const summary = rsvpSummary([], [{ userId: faker.string.uuid(), answer: "yes" }]);
 
-    expect(summary).toStrictEqual({ yes: 0, total: 0, declined: [], pending: [] });
+    expect(summary).toStrictEqual({ yes: 0, total: 0 });
   });
 });

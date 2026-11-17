@@ -24,8 +24,11 @@
 
   const de = getIntlayer("RsvpBlock", "de");
   const en = getIntlayer("RsvpBlock", "en");
-  const summary = getIntlayer("RsvpSummary", "de");
-  const summaryEn = getIntlayer("RsvpSummary", "en");
+  const avatars = getIntlayer("RsvpAvatars", "de");
+  const avatarsEn = getIntlayer("RsvpAvatars", "en");
+  const answersButton = (inCount: number) => ({
+    name: avatars.showAnswers({ count: avatars.inCount({ yes: inCount, total: 4 }) }),
+  });
   const picker = getIntlayer("AnswerByForm", "de");
   const request = { gigDate: "2027-06-12", today: "2027-05-10" };
 
@@ -47,7 +50,7 @@
       "aria-pressed",
       "false",
     );
-    await expect(canvas.getByText(summary.inCount({ yes: 1, total: 4 }))).toBeVisible();
+    await expect(canvas.getByRole("button", answersButton(1))).toBeVisible();
   }}
 />
 
@@ -114,7 +117,7 @@
       "aria-pressed",
       "true",
     );
-    await expect(canvas.getByText(summary.inCount({ yes: 2, total: 4 }))).toBeVisible();
+    await expect(canvas.getByRole("button", answersButton(2))).toBeVisible();
   }}
 />
 
@@ -168,8 +171,9 @@
       "aria-pressed",
       "true",
     );
-    await expect(canvas.getByText(summary.inCount({ yes: 2, total: 4 }))).toBeVisible();
     await expect(canvas.getByText(de.answeredBy({ name: adminName }))).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: de.done }));
+    await expect(canvas.getByRole("button", answersButton(2))).toBeVisible();
   }}
 />
 
@@ -186,7 +190,8 @@
       "aria-pressed",
       "true",
     );
-    await expect(canvas.getByText(summary.inCount({ yes: 0, total: 4 }))).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: de.done }));
+    await expect(canvas.getByRole("button", answersButton(0))).toBeVisible();
   }}
 />
 
@@ -213,31 +218,39 @@
 />
 
 <Story
+  name="Roster"
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", answersButton(1)));
+    const dialog = within(await canvas.findByRole("dialog", { name: de.answers }));
+    const roster = within(dialog.getByRole("list", { name: avatars.answers }));
+    await expect(roster.getByText(yes.name).closest("li")).toHaveTextContent(
+      avatars.rsvpAnswer.yes,
+    );
+    await expect(roster.getByText(no.name).closest("li")).toHaveTextContent(avatars.rsvpAnswer.no);
+    await expect(roster.getByText(open.name).closest("li")).toHaveTextContent(avatars.open);
+  }}
+/>
+
+<Story
   name="English"
   globals={{ locale: "en" }}
   args={{ answerBy: "2027-05-17" }}
-  play={async ({ canvas }) => {
+  play={async ({ canvas, userEvent }) => {
     await expect(canvas.getByRole("heading", { name: en.heading })).toBeVisible();
     await expect(canvas.getByRole("button", { name: en.rsvpAnswer.yes })).toBeVisible();
-    await expect(canvas.getByText(summaryEn.inCount({ yes: 1, total: 4 }))).toBeVisible();
     await expect(
       canvas.getByText(en.answerBy({ date: formatter("en").date("2027-05-17") }), {
         exact: false,
       }),
     ).toBeVisible();
-    const roster = within(canvas.getByRole("list", { name: summaryEn.answers }));
-    await expect(roster.getByText(open.name).closest("li")).toHaveTextContent(summaryEn.open);
-    await expect(
-      canvas.getByText(summaryEn.declined({ count: 1, names: "Ana" }), { exact: false }),
-    ).toBeVisible();
-    await expect(
-      canvas.getByText(
-        summaryEn.pending({ count: 2, names: formatter("en").list(["Lena", "Tom"]) }),
-        {
-          exact: false,
-        },
-      ),
-    ).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole("button", {
+        name: avatarsEn.showAnswers({ count: avatarsEn.inCount({ yes: 1, total: 4 }) }),
+      }),
+    );
+    const dialog = within(await canvas.findByRole("dialog", { name: en.answers }));
+    const roster = within(dialog.getByRole("list", { name: avatarsEn.answers }));
+    await expect(roster.getByText(open.name).closest("li")).toHaveTextContent(avatarsEn.open);
   }}
 />
 
