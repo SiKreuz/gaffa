@@ -42,7 +42,7 @@ const adminSettings = new Set([
 
 const memberRehearsalActions = new Set(["?/rsvp", "?/rsvpAll", "?/autoYes"]);
 
-const memberGigActions = new Set(["rsvp", "accommodation"]);
+const memberGigActions = new Set(["rsvp", "accommodation", "sleepHere", "leaveLodging"]);
 
 const isGigPage = (path: string) => /^\/gigs\/[^/]+$/u.test(path) && path !== "/gigs/new";
 

@@ -11,14 +11,7 @@ import {
   timetableInputSchema,
 } from "#lib/gig/gig.schema.js";
 import { updateBasics, updateLineup, updateTimetable } from "#lib/gig/server/gig.service.js";
-import {
-  accommodationInputSchema,
-  hospitalityInputSchema,
-} from "#lib/hospitality/hospitality.schema.js";
-import {
-  updateAccommodation,
-  updateHospitality,
-} from "#lib/hospitality/server/hospitality.service.js";
+import { hospitalityActions } from "#lib/hospitality/server/hospitalityActions.js";
 import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
 import { message, sectionAction as section } from "#lib/server/forms.js";
@@ -47,12 +40,7 @@ export const sectionActions = {
     }
     return { section: "travel", success: true as const };
   },
-  hospitality: section("hospitality", hospitalityInputSchema, (id, data) =>
-    updateHospitality(getDb(), id, data),
-  ),
-  accommodation: section("accommodation", accommodationInputSchema, (id, data) =>
-    updateAccommodation(getDb(), id, data),
-  ),
+  ...hospitalityActions,
   checklist: section(
     "checklist",
     checklistInputSchema,

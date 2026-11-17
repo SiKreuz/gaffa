@@ -3,6 +3,7 @@
   import { headingLevel } from "@gaffa/ui/headingLevel.js";
   import Link from "@gaffa/ui/Link.svelte";
   import { ExternalLink, MapPin, User } from "@lucide/svelte";
+  import type { Snippet } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import { mapsSearchUrl } from "#lib/format.js";
@@ -12,8 +13,12 @@
   import { membersWithIds, spotLabel } from "../accommodation";
   import type { Lodging } from "../hospitality.types";
 
-  let { spot, position, members }: { spot: Lodging; position: number; members: Member[] } =
-    $props();
+  let {
+    spot,
+    position,
+    members,
+    actions,
+  }: { spot: Lodging; position: number; members: Member[]; actions?: Snippet } = $props();
 
   const content = useIntlayer("LodgingRow");
   const heading = `h${headingLevel() + 1}`;
@@ -75,25 +80,28 @@
       <p class="text-sm whitespace-pre-line text-muted">{details}</p>
     {/if}
   </div>
-  {#if guests.length > 0 || spot.beds !== null}
-    <div class="flex flex-col items-end gap-1">
-      {#if guests.length > 0}
-        <div class="flex">
-          {#each guests as guest, index (guest.id)}
-            <span class={["flex", index > 0 && "-ml-1"]}>
-              <MemberAvatar member={guest} ringed />
-            </span>
-          {/each}
-        </div>
-        <span class="sr-only">
-          {$content.sleepsHere({ names: guests.map((guest) => guest.name).join(", ") })}
+  {#if guests.length > 0 || spot.beds !== null || actions}
+    <div class="flex flex-col items-end gap-2">
+      <div class="flex items-center gap-2">
+        {#if guests.length > 0}
+          <div class="flex">
+            {#each guests as guest, index (guest.id)}
+              <span class={["flex", index > 0 && "-ml-1"]}>
+                <MemberAvatar member={guest} ringed />
+              </span>
+            {/each}
+          </div>
+          <span class="sr-only">
+            {$content.sleepsHere({ names: guests.map((guest) => guest.name).join(", ") })}
+          </span>
+        {/if}
+        <span class="text-xs text-muted tabular-nums">
+          {spot.beds === null
+            ? $content.guests({ count: guests.length })
+            : $content.places({ taken: guests.length, beds: spot.beds })}
         </span>
-      {/if}
-      <span class="text-xs text-muted tabular-nums">
-        {spot.beds === null
-          ? $content.guests({ count: guests.length })
-          : $content.places({ taken: guests.length, beds: spot.beds })}
-      </span>
+      </div>
+      {@render actions?.()}
     </div>
   {/if}
 </article>

@@ -67,11 +67,15 @@ export function guestCandidates(
   members: readonly Member[],
   rsvps: readonly MemberRsvp[],
   spots: readonly WithGuests[],
+  onlyUserId?: string,
 ): Member[] {
-  return membersWithIds(members, [
+  const candidates = membersWithIds(members, [
     ...rsvps.filter((rsvp) => rsvp.answer === "yes").map((rsvp) => rsvp.userId),
     ...spots.flatMap((spot) => spot.guestIds),
   ]);
+  return onlyUserId === undefined
+    ? candidates
+    : candidates.filter((member) => member.id === onlyUserId);
 }
 
 export function otherSpotLabels<Spot extends WithGuests>(
@@ -84,4 +88,49 @@ export function otherSpotLabels<Spot extends WithGuests>(
       position === index ? [] : spot.guestIds.map((guestId) => [guestId, label(spot, position)]),
     ),
   );
+}
+
+type SpotWithId = WithGuests & { id: string };
+
+function spotIdOf(spots: readonly SpotWithId[], userId: string): string | undefined {
+  return spots.find((spot) => spot.guestIds.includes(userId))?.id;
+}
+
+export function movesOthers(
+  before: readonly SpotWithId[],
+  after: readonly SpotWithId[],
+  userId: string,
+): boolean {
+  const others = new Set(
+    [...before, ...after].flatMap((spot) => spot.guestIds).filter((id) => id !== userId),
+  );
+  return [...others].some((other) => spotIdOf(after, other) !== spotIdOf(before, other));
+}
+
+export function joinsFullSpot(
+  before: readonly SpotWithId[],
+  after: readonly (SpotWithId & { beds: number | null })[],
+  userId: string,
+): boolean {
+  const target = after.find((spot) => spot.guestIds.includes(userId));
+  if (target === undefined || (target.id !== "" && target.id === spotIdOf(before, userId))) {
+    return false;
+  }
+  return target.beds !== null && target.guestIds.length > target.beds;
+}
+
+export type SleepChoice = "mine" | "join" | "switch" | "full";
+
+export function sleepChoice(
+  accommodation: GigAccommodation,
+  spot: Lodging,
+  userId: string,
+): SleepChoice {
+  if (spot.guestIds.includes(userId)) {
+    return "mine";
+  }
+  if (spot.beds !== null && spot.guestIds.length >= spot.beds) {
+    return "full";
+  }
+  return spotOf(accommodation, userId) === undefined ? "join" : "switch";
 }

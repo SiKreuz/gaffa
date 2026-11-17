@@ -26,6 +26,7 @@ export const maxSpots = 20;
 const maxGuests = 50;
 
 export const lodgingInputSchema = z.object({
+  id: z.string().max(64, validationMessage("invalid")).default(""),
   type: z
     .string()
     .default("")
@@ -60,3 +61,5 @@ export const accommodationInputSchema = z.object({
 });
 
 export type AccommodationInput = z.output<typeof accommodationInputSchema>;
+
+export const placeGuestInputSchema = z.object({ sleeps: checkbox });

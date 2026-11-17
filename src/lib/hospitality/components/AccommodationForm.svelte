@@ -27,11 +27,13 @@
     accommodation,
     rsvps,
     members,
+    onlyGuest,
     errors,
   }: {
     accommodation: GigAccommodation;
     rsvps: GigRsvp[];
     members: Member[];
+    onlyGuest?: string;
     errors: Record<string, string>;
   } = $props();
 
@@ -43,6 +45,7 @@
 
   const initial = $derived(
     accommodation.spots.map((spot): LodgingFormRow => ({
+      id: spot.id,
       type: spot.type ?? "",
       name: spot.name,
       address: spot.address,
@@ -58,6 +61,7 @@
   );
 
   const blank = (): LodgingFormRow => ({
+    id: "",
     type: "",
     name: "",
     address: "",
@@ -140,7 +144,7 @@
             </div>
           </details>
           <GuestPicker
-            candidates={guestCandidates(members, rsvps, rows)}
+            candidates={guestCandidates(members, rsvps, rows, onlyGuest)}
             guestIds={item.guestIds}
             elsewhere={otherSpotLabels(rows, index, rowLabel)}
             ontoggle={(memberId) => moveGuest(rows, index, memberId)}

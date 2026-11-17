@@ -119,6 +119,14 @@ export default {
         de: "Das Symbol muss mindestens 180 × 180 Pixel groß sein.",
         en: "The icon must be at least 180 × 180 pixels.",
       }),
+      lodgingFull: t({
+        de: "Dieser Schlafplatz ist schon voll.",
+        en: "This place is already full.",
+      }),
+      othersMoved: t({
+        de: "Andere Leute einteilen dürfen nur Editoren.",
+        en: "Only editors may place other people.",
+      }),
       gigClosed: t({
         de: "Der Gig ist abgelehnt oder abgesagt.",
         en: "The gig is declined or cancelled.",
@@ -182,6 +190,7 @@ export default {
       gigOrContact: t({ de: "Gig oder Kontakt nicht gefunden", en: "Gig or contact not found" }),
       gigOrTask: t({ de: "Gig oder Aufgabe nicht gefunden", en: "Gig or task not found" }),
       gigOrMember: t({ de: "Gig oder Mitglied nicht gefunden", en: "Gig or member not found" }),
+      lodging: t({ de: "Schlafplatz nicht gefunden", en: "Sleeping spot not found" }),
       task: t({ de: "Aufgabe nicht gefunden", en: "Task not found" }),
       tour: t({ de: "Tour nicht gefunden", en: "Tour not found" }),
       venue: t({ de: "Venue nicht gefunden", en: "Venue not found" }),

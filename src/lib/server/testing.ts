@@ -175,6 +175,7 @@ export const buildHospitalityInput = (
 });
 
 export const buildLodgingInput = (overrides: Partial<LodgingInput> = {}): LodgingInput => ({
+  id: "",
   type: faker.helpers.arrayElement(lodgingTypes),
   name: faker.person.fullName(),
   address: `${faker.location.streetAddress()}, ${faker.location.city()}`,

@@ -23,7 +23,11 @@
   const form = getIntlayer("AccommodationForm", "de");
   const deSection = getIntlayer("Section", "de");
   const deForm = getIntlayer("SectionForm", "de");
+  const sleep = getIntlayer("SleepHere", "de");
+  const assign = getIntlayer("GuestAssign", "de");
+  const forSpot = (text: string, spot: string) => new RegExp(`^${text}\\W*${spot}$`, "u");
   const gigPath = `/gigs/${faker.string.uuid()}`;
+  const failure = faker.lorem.sentence();
 
   const { Story } = defineMeta({
     title: "Hospitality/AccommodationSection",
@@ -41,6 +45,66 @@
     await expect(canvas.getByText(String(de.mySpot({ spot: friends.name })))).toBeVisible();
     await expect(
       canvas.getByText(String(de.spotCount({ count: 2 })), { exact: false }),
+    ).toBeVisible();
+  }}
+/>
+
+<Story
+  name="JoinsAndSwitches"
+  play={async ({ canvas }) => {
+    await expect(canvas.getAllByRole("status").map((status) => status.textContent)).toContain(
+      String(sleep.mine),
+    );
+    await expect(
+      canvas.getByRole("button", { name: forSpot(sleep.leave, friends.name) }),
+    ).toBeEnabled();
+    await expect(
+      canvas.getByRole("button", { name: forSpot(sleep.switch, backstage.name) }),
+    ).toBeEnabled();
+  }}
+/>
+
+<Story
+  name="Unplaced"
+  args={{ userId: kim.id }}
+  play={async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("button", { name: forSpot(sleep.join, friends.name) }),
+    ).toBeEnabled();
+    await expect(
+      canvas.getByRole("button", { name: forSpot(sleep.join, backstage.name) }),
+    ).toBeEnabled();
+  }}
+/>
+
+<Story
+  name="FullSpot"
+  args={{
+    userId: kim.id,
+    accommodation: buildGigAccommodation({
+      spots: [friends, { ...backstage, beds: 1 }],
+    }),
+  }}
+  play={async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("button", { name: forSpot(sleep.full, backstage.name) }),
+    ).toBeDisabled();
+  }}
+/>
+
+<Story
+  name="Failed"
+  args={{ errors: { _: failure } }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(failure)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="EditorAssigns"
+  play={async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("button", { name: String(assign.assign({ spot: friends.name })) }),
     ).toBeVisible();
   }}
 />
@@ -82,6 +146,12 @@
     await expect(
       canvas.getByRole("button", { name: String(deSection.editTitle({ title: de.title })) }),
     ).toBeVisible();
+    await expect(
+      canvas.getByRole("button", { name: forSpot(sleep.switch, backstage.name) }),
+    ).toBeEnabled();
+    await expect(
+      canvas.queryByRole("button", { name: String(assign.assign({ spot: friends.name })) }),
+    ).toBeNull();
   }}
 />
 
@@ -93,6 +163,10 @@
     await expect(canvas.getByRole("button", { name: form.addSpot })).toBeEnabled();
     await expect(canvas.getByRole("button", { name: deForm.save })).toBeEnabled();
     await expect(canvas.getByRole("button", { name: deForm.cancel })).toBeEnabled();
+    await expect(canvas.getAllByRole("button", { name: new RegExp(max.name, "u") })).toHaveLength(
+      2,
+    );
+    await expect(canvas.queryByRole("button", { name: new RegExp(lena.name, "u") })).toBeNull();
   }}
 />
 

@@ -4,7 +4,12 @@ import { describe, expect, test } from "vitest";
 import { parseForm } from "#lib/forms.js";
 import { formData } from "#lib/testing/formData.js";
 
-import { accommodationInputSchema, hospitalityInputSchema, maxSpots } from "./hospitality.schema";
+import {
+  accommodationInputSchema,
+  hospitalityInputSchema,
+  maxSpots,
+  placeGuestInputSchema,
+} from "./hospitality.schema";
 
 describe("hospitalityInputSchema", () => {
   test("parses catering as a checkbox and the buyout with a decimal comma", () => {
@@ -46,6 +51,7 @@ describe("accommodationInputSchema", () => {
         notNeeded: false,
         spots: [
           {
+            id: "",
             type: "hotel",
             name: "",
             address: "",
@@ -67,6 +73,14 @@ describe("accommodationInputSchema", () => {
     const result = parseForm(accommodationInputSchema, formData({ notNeeded: "on" }));
 
     expect(result).toStrictEqual({ success: true, data: { notNeeded: true, spots: [] } });
+  });
+
+  test("keeps the id of a spot that already exists", () => {
+    const id = faker.string.uuid();
+
+    const result = parseSpots([{ id }, {}]);
+
+    expect(result).toMatchObject({ success: true, data: { spots: [{ id }, { id: "" }] } });
   });
 
   test("leaves the type unset when none is chosen", () => {
@@ -111,5 +125,16 @@ describe("accommodationInputSchema limits", () => {
     const result = parseSpots([{ guestIds }]);
 
     expect(result).toMatchObject({ success: false, errors: { spots: "invalid" } });
+  });
+});
+
+describe("placeGuestInputSchema", () => {
+  test.for([
+    { sleepsField: "on", sleeps: true },
+    { sleepsField: "", sleeps: false },
+  ])("reads sleeps as $sleeps", ({ sleepsField, sleeps }) => {
+    const result = parseForm(placeGuestInputSchema, formData({ sleeps: sleepsField }));
+
+    expect(result).toStrictEqual({ success: true, data: { sleeps } });
   });
 });

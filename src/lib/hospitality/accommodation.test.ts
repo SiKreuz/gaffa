@@ -159,6 +159,14 @@ describe("guestCandidates", () => {
 
     expect(result).toStrictEqual([coming, placed]);
   });
+
+  test("offers only the member themselves when they may not place others", () => {
+    const [self, other] = [buildMember(), buildMember()];
+
+    const result = guestCandidates([self, other], [yes(self.id), yes(other.id)], [], self.id);
+
+    expect(result).toStrictEqual([self]);
+  });
 });
 
 describe("otherSpotLabels", () => {
