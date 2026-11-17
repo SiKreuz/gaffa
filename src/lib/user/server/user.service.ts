@@ -80,6 +80,13 @@ export async function listMembers(db: Reader): Promise<Member[]> {
   return users.map((user) => toMember(user)).toSorted(byName);
 }
 
+export async function memberIds(tx: Tx, ids: readonly string[]): Promise<Set<string>> {
+  const users = await tx.orm.User.where((user) => user.id.in([...ids]))
+    .select("id")
+    .all();
+  return new Set(users.map((user) => user.id));
+}
+
 export async function hasMember(tx: Tx, id: string): Promise<boolean> {
   return (await tx.orm.User.where({ id }).select("id").first()) !== null;
 }

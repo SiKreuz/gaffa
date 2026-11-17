@@ -230,15 +230,8 @@ export const buildGigAccommodation = (
   overrides: Partial<GigAccommodation> = {},
 ): GigAccommodation =>
   gigAccommodationSchema.parse({
-    accommodationType: null,
-    accommodationName: "",
-    accommodationAddress: "",
-    accommodationLink: "",
-    beds: null,
-    checkIn: "",
-    breakfast: false,
-    accommodationPaid: false,
-    accommodationNotes: "",
+    notNeeded: false,
+    spots: [],
     ...overrides,
   });
 

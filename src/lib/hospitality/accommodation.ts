@@ -1,0 +1,87 @@
+import { lodgingTypes } from "#lib/enums.js";
+import type { LodgingType } from "#lib/enums.js";
+import type { MemberRsvp } from "#lib/rsvp/roster.js";
+import type { Member } from "#lib/user/user.types.js";
+
+import type { GigAccommodation, Lodging } from "./hospitality.types";
+
+type WithGuests = { guestIds: string[] };
+
+export type SpotLabels = {
+  type: (type: LodgingType) => string;
+  numbered: (number: number) => string;
+};
+
+export function hasAccommodation(accommodation: GigAccommodation): boolean {
+  return accommodation.notNeeded || accommodation.spots.length > 0;
+}
+
+export function unplacedMembers(
+  accommodation: GigAccommodation,
+  rsvps: readonly MemberRsvp[],
+): string[] {
+  if (accommodation.notNeeded) {
+    return [];
+  }
+  const placed = new Set(accommodation.spots.flatMap((spot) => spot.guestIds));
+  return rsvps
+    .filter((rsvp) => rsvp.answer === "yes" && !placed.has(rsvp.userId))
+    .map((rsvp) => rsvp.userId);
+}
+
+export function bedCount(accommodation: GigAccommodation): number {
+  return accommodation.spots.reduce((sum, spot) => sum + (spot.beds ?? 0), 0);
+}
+
+export function spotOf(accommodation: GigAccommodation, userId: string): Lodging | undefined {
+  return accommodation.spots.find((spot) => spot.guestIds.includes(userId));
+}
+
+export function spotLabel(
+  spot: { name: string; type: string | null },
+  position: number,
+  labels: SpotLabels,
+): string {
+  const type = lodgingTypes.find((known) => known === spot.type);
+  if (spot.name) {
+    return spot.name;
+  }
+  return type === undefined ? labels.numbered(position + 1) : labels.type(type);
+}
+
+export function membersWithIds(members: readonly Member[], ids: readonly string[]): Member[] {
+  return members.filter((member) => ids.includes(member.id));
+}
+
+export function moveGuest(spots: WithGuests[], index: number, userId: string): void {
+  const sleepsHere = spots[index]?.guestIds.includes(userId) ?? false;
+  for (const spot of spots) {
+    spot.guestIds = spot.guestIds.filter((guestId) => guestId !== userId);
+  }
+  if (!sleepsHere) {
+    spots[index]?.guestIds.push(userId);
+  }
+}
+
+export function guestCandidates(
+  members: readonly Member[],
+  rsvps: readonly MemberRsvp[],
+  spots: readonly WithGuests[],
+): Member[] {
+  return membersWithIds(members, [
+    ...rsvps.filter((rsvp) => rsvp.answer === "yes").map((rsvp) => rsvp.userId),
+    ...spots.flatMap((spot) => spot.guestIds),
+  ]);
+}
+
+export function otherSpotLabels<Spot extends WithGuests>(
+  spots: readonly Spot[],
+  index: number,
+  label: (spot: Spot, position: number) => string,
+): Record<string, string> {
+  return Object.fromEntries(
+    spots.flatMap((spot, position) =>
+      position === index ? [] : spot.guestIds.map((guestId) => [guestId, label(spot, position)]),
+    ),
+  );
+}

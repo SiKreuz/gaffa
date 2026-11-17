@@ -34,13 +34,12 @@ enum InvoiceStatus {
   paid     = "paid"
 }
 
-enum AccommodationType {
+enum LodgingType {
   @@type("sqlite/text@1")
-  none         = "none"
-  hotel        = "hotel"
-  guesthouse   = "guesthouse"
-  private      = "private"
-  promoter     = "promoter"
+  hotel      = "hotel"
+  guesthouse = "guesthouse"
+  private    = "private"
+  promoter   = "promoter"
 }
 
 enum TimetableKind {
@@ -288,15 +287,7 @@ model Gig {
   drinks             String            @default("")
   buyout             Float?
   hospitalityNotes   String            @default("") @map("hospitality_notes")
-  accommodationType  AccommodationType? @map("accommodation_type")
-  accommodationName  String            @default("") @map("accommodation_name")
-  accommodationAddress String          @default("") @map("accommodation_address")
-  accommodationLink  String            @default("") @map("accommodation_link")
-  beds               Int?
-  checkIn            String            @default("") @map("check_in")
-  breakfast          Int               @default(0)
-  accommodationPaid  Int               @default(0) @map("accommodation_paid")
-  accommodationNotes String            @default("") @map("accommodation_notes")
+  accommodationNotNeeded Int           @default(0) @map("accommodation_not_needed")
   answerBy           String?           @map("answer_by")
   announcedAt        DateTime?         @map("announced_at")
   requestAnnouncedAt DateTime?         @map("request_announced_at")
@@ -317,6 +308,7 @@ model Gig {
   checklist          ChecklistItem[]
   rsvps              GigRsvp[]
   attachments        Attachment[]
+  lodgings           Lodging[]
 
   @@index([venueId])
   @@index([tourId])
@@ -366,6 +358,40 @@ model SupportAct {
 
   @@index([gigId])
   @@map("support_acts")
+}
+
+model Lodging {
+  id        String         @id
+  gigId     String         @map("gig_id")
+  gig       Gig            @relation(fields: [gigId], references: [id], onDelete: Cascade)
+  position  Int
+  type      LodgingType?
+  name      String         @default("")
+  address   String         @default("")
+  contact   String         @default("")
+  link      String         @default("")
+  beds      Int?
+  checkIn   String         @default("") @map("check_in")
+  breakfast Int            @default(0)
+  paid      Int            @default(0)
+  notes     String         @default("")
+  guests    LodgingGuest[]
+
+  @@index([gigId])
+  @@map("lodgings")
+}
+
+model LodgingGuest {
+  lodgingId String  @map("lodging_id")
+  lodging   Lodging @relation(fields: [lodgingId], references: [id], onDelete: Cascade)
+  gigId     String  @map("gig_id")
+  userId    String  @map("user_id")
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([lodgingId, userId])
+  @@unique([gigId, userId])
+  @@index([userId])
+  @@map("lodging_guests")
 }
 
 model BacklineItem {
@@ -440,6 +466,7 @@ model User {
   closedGigs  Gig[]     @relation("GigClosedBy")
   attachments Attachment[]
   bandDocuments BandDocument[]
+  lodgings    LodgingGuest[]
 
   @@map("users")
 }

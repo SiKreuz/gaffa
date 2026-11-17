@@ -9,18 +9,16 @@ import { test as base } from "vitest";
 import type { ContactInput } from "#lib/contact/contact.schema.js";
 import { createContact } from "#lib/contact/server/contact.service.js";
 import type { DealInput } from "#lib/deal/deal.schema.js";
-import {
-  accommodationTypes,
-  backlineProviders,
-  contactRoles,
-  dealTypes,
-  fuelTypes,
-} from "#lib/enums.js";
+import { lodgingTypes, backlineProviders, contactRoles, dealTypes, fuelTypes } from "#lib/enums.js";
 import type { GigStatus } from "#lib/enums.js";
 import type { GigBasicsInput } from "#lib/gig/gig.schema.js";
 import { createGig } from "#lib/gig/server/gig.service.js";
 import type { NewGig } from "#lib/gig/server/gig.service.js";
-import type { AccommodationInput, HospitalityInput } from "#lib/hospitality/hospitality.schema.js";
+import type {
+  AccommodationInput,
+  HospitalityInput,
+  LodgingInput,
+} from "#lib/hospitality/hospitality.schema.js";
 import type { RehearsalInput } from "#lib/rehearsal/rehearsal.schema.js";
 import { createRehearsal } from "#lib/rehearsal/server/rehearsal.service.js";
 import type { BrandingInput, SettingsInput } from "#lib/settings/settings.schema.js";
@@ -176,18 +174,26 @@ export const buildHospitalityInput = (
   ...overrides,
 });
 
-export const buildAccommodationInput = (
-  overrides: Partial<AccommodationInput> = {},
-): AccommodationInput => ({
-  accommodationType: faker.helpers.arrayElement(accommodationTypes),
-  accommodationName: faker.company.name(),
-  accommodationAddress: `${faker.location.streetAddress()}, ${faker.location.city()}`,
-  accommodationLink: faker.internet.url(),
+export const buildLodgingInput = (overrides: Partial<LodgingInput> = {}): LodgingInput => ({
+  type: faker.helpers.arrayElement(lodgingTypes),
+  name: faker.person.fullName(),
+  address: `${faker.location.streetAddress()}, ${faker.location.city()}`,
+  contact: faker.phone.number(),
+  link: faker.internet.url(),
   beds: faker.number.int({ min: 1, max: 8 }),
   checkIn: `${faker.number.int({ min: 12, max: 23 })}:00`,
   breakfast: faker.datatype.boolean(),
-  accommodationPaid: faker.datatype.boolean(),
-  accommodationNotes: faker.lorem.sentence(),
+  paid: faker.datatype.boolean(),
+  notes: faker.lorem.sentence(),
+  guestIds: [],
+  ...overrides,
+});
+
+export const buildAccommodationInput = (
+  overrides: Partial<AccommodationInput> = {},
+): AccommodationInput => ({
+  notNeeded: false,
+  spots: [buildLodgingInput()],
   ...overrides,
 });
 

@@ -48,6 +48,14 @@
       "model": "Gig",
       "namespace": "__unbound__"
     },
+    "lodging_guests": {
+      "model": "LodgingGuest",
+      "namespace": "__unbound__"
+    },
+    "lodgings": {
+      "model": "Lodging",
+      "namespace": "__unbound__"
+    },
     "presale_links": {
       "model": "PresaleLink",
       "namespace": "__unbound__"
@@ -117,31 +125,6 @@
     "namespaces": {
       "__unbound__": {
         "enum": {
-          "AccommodationType": {
-            "codecId": "sqlite/text@1",
-            "members": [
-              {
-                "name": "none",
-                "value": "none"
-              },
-              {
-                "name": "hotel",
-                "value": "hotel"
-              },
-              {
-                "name": "guesthouse",
-                "value": "guesthouse"
-              },
-              {
-                "name": "private",
-                "value": "private"
-              },
-              {
-                "name": "promoter",
-                "value": "promoter"
-              }
-            ]
-          },
           "AttachmentKind": {
             "codecId": "sqlite/text@1",
             "members": [
@@ -352,6 +335,27 @@
               {
                 "name": "en",
                 "value": "en"
+              }
+            ]
+          },
+          "LodgingType": {
+            "codecId": "sqlite/text@1",
+            "members": [
+              {
+                "name": "hotel",
+                "value": "hotel"
+              },
+              {
+                "name": "guesthouse",
+                "value": "guesthouse"
+              },
+              {
+                "name": "private",
+                "value": "private"
+              },
+              {
+                "name": "promoter",
+                "value": "promoter"
               }
             ]
           },
@@ -1303,52 +1307,11 @@
           },
           "Gig": {
             "fields": {
-              "accommodationAddress": {
-                "nullable": false,
-                "type": {
-                  "codecId": "sqlite/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "accommodationLink": {
-                "nullable": false,
-                "type": {
-                  "codecId": "sqlite/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "accommodationName": {
-                "nullable": false,
-                "type": {
-                  "codecId": "sqlite/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "accommodationNotes": {
-                "nullable": false,
-                "type": {
-                  "codecId": "sqlite/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "accommodationPaid": {
+              "accommodationNotNeeded": {
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/integer@1",
                   "kind": "scalar"
-                }
-              },
-              "accommodationType": {
-                "nullable": true,
-                "type": {
-                  "codecId": "sqlite/text@1",
-                  "kind": "scalar"
-                },
-                "valueSet": {
-                  "entityKind": "enum",
-                  "entityName": "AccommodationType",
-                  "namespaceId": "__unbound__",
-                  "plane": "domain"
                 }
               },
               "announcedAt": {
@@ -1372,20 +1335,6 @@
                   "kind": "scalar"
                 }
               },
-              "beds": {
-                "nullable": true,
-                "type": {
-                  "codecId": "sqlite/integer@1",
-                  "kind": "scalar"
-                }
-              },
-              "breakfast": {
-                "nullable": false,
-                "type": {
-                  "codecId": "sqlite/integer@1",
-                  "kind": "scalar"
-                }
-              },
               "buyout": {
                 "nullable": true,
                 "type": {
@@ -1397,13 +1346,6 @@
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/integer@1",
-                  "kind": "scalar"
-                }
-              },
-              "checkIn": {
-                "nullable": false,
-                "type": {
-                  "codecId": "sqlite/text@1",
                   "kind": "scalar"
                 }
               },
@@ -1804,6 +1746,21 @@
                   "namespace": "__unbound__"
                 }
               },
+              "lodgings": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "gigId"
+                  ]
+                },
+                "to": {
+                  "model": "Lodging",
+                  "namespace": "__unbound__"
+                }
+              },
               "presaleLinks": {
                 "cardinality": "1:N",
                 "on": {
@@ -1930,23 +1887,8 @@
             },
             "storage": {
               "fields": {
-                "accommodationAddress": {
-                  "column": "accommodation_address"
-                },
-                "accommodationLink": {
-                  "column": "accommodation_link"
-                },
-                "accommodationName": {
-                  "column": "accommodation_name"
-                },
-                "accommodationNotes": {
-                  "column": "accommodation_notes"
-                },
-                "accommodationPaid": {
-                  "column": "accommodation_paid"
-                },
-                "accommodationType": {
-                  "column": "accommodation_type"
+                "accommodationNotNeeded": {
+                  "column": "accommodation_not_needed"
                 },
                 "announcedAt": {
                   "column": "announced_at"
@@ -1957,20 +1899,11 @@
                 "answerReminderSentAt": {
                   "column": "answer_reminder_sent_at"
                 },
-                "beds": {
-                  "column": "beds"
-                },
-                "breakfast": {
-                  "column": "breakfast"
-                },
                 "buyout": {
                   "column": "buyout"
                 },
                 "catering": {
                   "column": "catering"
-                },
-                "checkIn": {
-                  "column": "check_in"
                 },
                 "closeReason": {
                   "column": "close_reason"
@@ -2349,6 +2282,259 @@
               },
               "namespaceId": "__unbound__",
               "table": "gig_rsvps"
+            }
+          },
+          "Lodging": {
+            "fields": {
+              "address": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "beds": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "breakfast": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "checkIn": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "contact": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "gigId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "link": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "notes": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "paid": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "position": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "type": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "LodgingType",
+                  "namespaceId": "__unbound__",
+                  "plane": "domain"
+                }
+              }
+            },
+            "relations": {
+              "gig": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "gigId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Gig",
+                  "namespace": "__unbound__"
+                }
+              },
+              "guests": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "lodgingId"
+                  ]
+                },
+                "to": {
+                  "model": "LodgingGuest",
+                  "namespace": "__unbound__"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "address": {
+                  "column": "address"
+                },
+                "beds": {
+                  "column": "beds"
+                },
+                "breakfast": {
+                  "column": "breakfast"
+                },
+                "checkIn": {
+                  "column": "check_in"
+                },
+                "contact": {
+                  "column": "contact"
+                },
+                "gigId": {
+                  "column": "gig_id"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "link": {
+                  "column": "link"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "notes": {
+                  "column": "notes"
+                },
+                "paid": {
+                  "column": "paid"
+                },
+                "position": {
+                  "column": "position"
+                },
+                "type": {
+                  "column": "type"
+                }
+              },
+              "namespaceId": "__unbound__",
+              "table": "lodgings"
+            }
+          },
+          "LodgingGuest": {
+            "fields": {
+              "gigId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "lodgingId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "lodging": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "lodgingId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Lodging",
+                  "namespace": "__unbound__"
+                }
+              },
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "__unbound__"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "gigId": {
+                  "column": "gig_id"
+                },
+                "lodgingId": {
+                  "column": "lodging_id"
+                },
+                "userId": {
+                  "column": "user_id"
+                }
+              },
+              "namespaceId": "__unbound__",
+              "table": "lodging_guests"
             }
           },
           "PresaleLink": {
@@ -3985,6 +4171,21 @@
                   "namespace": "__unbound__"
                 }
               },
+              "lodgings": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "LodgingGuest",
+                  "namespace": "__unbound__"
+                }
+              },
               "rehearsalRsvps": {
                 "cardinality": "1:N",
                 "on": {
@@ -5273,43 +5474,7 @@
             },
             "gigs": {
               "columns": {
-                "accommodation_address": {
-                  "codecId": "sqlite/text@1",
-                  "dataType": "sqlite/text",
-                  "default": {
-                    "kind": "literal",
-                    "value": ""
-                  },
-                  "nullable": false
-                },
-                "accommodation_link": {
-                  "codecId": "sqlite/text@1",
-                  "dataType": "sqlite/text",
-                  "default": {
-                    "kind": "literal",
-                    "value": ""
-                  },
-                  "nullable": false
-                },
-                "accommodation_name": {
-                  "codecId": "sqlite/text@1",
-                  "dataType": "sqlite/text",
-                  "default": {
-                    "kind": "literal",
-                    "value": ""
-                  },
-                  "nullable": false
-                },
-                "accommodation_notes": {
-                  "codecId": "sqlite/text@1",
-                  "dataType": "sqlite/text",
-                  "default": {
-                    "kind": "literal",
-                    "value": ""
-                  },
-                  "nullable": false
-                },
-                "accommodation_paid": {
+                "accommodation_not_needed": {
                   "codecId": "sqlite/integer@1",
                   "dataType": "sqlite/integer",
                   "default": {
@@ -5317,17 +5482,6 @@
                     "value": "0"
                   },
                   "nullable": false
-                },
-                "accommodation_type": {
-                  "codecId": "sqlite/text@1",
-                  "dataType": "sqlite/text",
-                  "nullable": true,
-                  "valueSet": {
-                    "entityKind": "valueSet",
-                    "entityName": "AccommodationType",
-                    "namespaceId": "__unbound__",
-                    "plane": "storage"
-                  }
                 },
                 "announced_at": {
                   "codecId": "sqlite/datetime@1",
@@ -5344,20 +5498,6 @@
                   "dataType": "sqlite/datetime",
                   "nullable": true
                 },
-                "beds": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
-                  "nullable": true
-                },
-                "breakfast": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
-                  "default": {
-                    "kind": "literal",
-                    "value": "0"
-                  },
-                  "nullable": false
-                },
                 "buyout": {
                   "codecId": "sqlite/real@1",
                   "dataType": "sqlite/real",
@@ -5369,15 +5509,6 @@
                   "default": {
                     "kind": "literal",
                     "value": "0"
-                  },
-                  "nullable": false
-                },
-                "check_in": {
-                  "codecId": "sqlite/text@1",
-                  "dataType": "sqlite/text",
-                  "default": {
-                    "kind": "literal",
-                    "value": ""
                   },
                   "nullable": false
                 },
@@ -5783,6 +5914,244 @@
                   ],
                   "name": "gigs_venue_id_idx_7506cf3f",
                   "prefix": "gigs_venue_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "lodging_guests": {
+              "columns": {
+                "gig_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "lodging_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "user_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "lodging_guests_lodging_id_idx_f52a4b48"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "lodging_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "lodging_guests"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "lodgings"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "lodging_guests_user_id_idx_6c952402"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "user_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "lodging_guests"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "users"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "lodging_id"
+                  ],
+                  "name": "lodging_guests_lodging_id_idx_f52a4b48",
+                  "prefix": "lodging_guests_lodging_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "user_id"
+                  ],
+                  "name": "lodging_guests_user_id_idx_6c952402",
+                  "prefix": "lodging_guests_user_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "lodging_id",
+                  "user_id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "gig_id",
+                    "user_id"
+                  ]
+                }
+              ]
+            },
+            "lodgings": {
+              "columns": {
+                "address": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                },
+                "beds": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
+                },
+                "breakfast": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0"
+                  },
+                  "nullable": false
+                },
+                "check_in": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                },
+                "contact": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                },
+                "gig_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "link": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                },
+                "notes": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                },
+                "paid": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0"
+                  },
+                  "nullable": false
+                },
+                "position": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": false
+                },
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "LodgingType",
+                    "namespaceId": "__unbound__",
+                    "plane": "storage"
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "lodgings_gig_id_idx_f99649af"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "gig_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "lodgings"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "gigs"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "gig_id"
+                  ],
+                  "name": "lodgings_gig_id_idx_f99649af",
+                  "prefix": "lodgings_gig_id_idx",
                   "unique": false
                 }
               ],
@@ -7248,16 +7617,6 @@
             }
           },
           "valueSet": {
-            "AccommodationType": {
-              "kind": "valueSet",
-              "values": [
-                "none",
-                "hotel",
-                "guesthouse",
-                "private",
-                "promoter"
-              ]
-            },
             "AttachmentKind": {
               "kind": "valueSet",
               "values": [
@@ -7345,6 +7704,15 @@
                 "en"
               ]
             },
+            "LodgingType": {
+              "kind": "valueSet",
+              "values": [
+                "hotel",
+                "guesthouse",
+                "private",
+                "promoter"
+              ]
+            },
             "Role": {
               "kind": "valueSet",
               "values": [
@@ -7393,7 +7761,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "52db0d6f8301f454611e9c96ebef8b22ad794980955707293dc6eb965b757e8e"
+    "storageHash": "3c938fa786ee4fa6fcd45e2d04e2c4bc15e290b17f5f8159f6880e1022109947"
   },
   "capabilities": {
     "sql": {

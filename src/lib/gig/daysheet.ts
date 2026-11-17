@@ -1,5 +1,5 @@
 import type { TimetableKind } from "#lib/enums.js";
-import type { GigAccommodation, GigHospitality } from "#lib/hospitality/hospitality.types.js";
+import type { GigHospitality } from "#lib/hospitality/hospitality.types.js";
 
 export function timesOf<T extends { start: string }>(timetable: T[]): T[] {
   return timetable.filter((entry) => entry.start);
@@ -18,12 +18,6 @@ export function hasContacts(gig: { venue: unknown; contacts: unknown[] }): boole
 export function hasHospitality(hospitality: GigHospitality): boolean {
   const { catering, buyout, drinks, hospitalityNotes } = hospitality;
   return catering || buyout !== null || drinks !== "" || hospitalityNotes !== "";
-}
-
-export function hasAccommodation(
-  accommodation: Pick<GigAccommodation, "accommodationType">,
-): boolean {
-  return accommodation.accommodationType !== null;
 }
 
 const minutesOf = (time: string) => {

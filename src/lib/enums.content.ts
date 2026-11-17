@@ -2,7 +2,6 @@ import { t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
 import type {
-  AccommodationType,
   AttachmentKind,
   BacklineProvider,
   ChecklistCheck,
@@ -13,6 +12,7 @@ import type {
   FuelType,
   DisplayStatus,
   GigType,
+  LodgingType,
   QuickDue,
   Role,
   RsvpAnswer,
@@ -46,13 +46,12 @@ export default {
       donation: t({ de: "Hut / Spende", en: "Hat / donation" }),
       unpaid: t({ de: "Unbezahlt", en: "Unpaid" }),
     } satisfies Record<DealType, unknown>,
-    accommodationType: {
-      none: t({ de: "Nicht nötig", en: "Not needed" }),
+    lodgingType: {
       hotel: t({ de: "Hotel", en: "Hotel" }),
       guesthouse: t({ de: "Pension", en: "Guesthouse" }),
       private: t({ de: "Privat / Pennplatz", en: "Private / crash pad" }),
       promoter: t({ de: "Veranstalter stellt", en: "Provided by the promoter" }),
-    } satisfies Record<AccommodationType, unknown>,
+    } satisfies Record<LodgingType, unknown>,
     timetableKind: {
       departure: t({ de: "Abfahrt", en: "Departure" }),
       getin: t({ de: "Get-in", en: "Get-in" }),

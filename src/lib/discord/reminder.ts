@@ -1,10 +1,11 @@
 import { getIntlayer } from "intlayer";
 
 import type { GigStatus } from "#lib/enums.js";
-import { daysUntil, formatter, timeNow, todayIso } from "#lib/format.js";
+import { daysUntil, formatter, mapsSearchUrl, timeNow, todayIso } from "#lib/format.js";
 import { gigLabel } from "#lib/gig/calendar.js";
 import { timesOf } from "#lib/gig/daysheet.js";
 import type { GigDetail, TimetableEntry } from "#lib/gig/gig.types.js";
+import { spotLabel } from "#lib/hospitality/accommodation.js";
 import type { Locale } from "#lib/i18n/locale.js";
 import { rosterLines } from "#lib/rsvp/roster.js";
 import type { Member } from "#lib/user/user.types.js";
@@ -120,9 +121,11 @@ function when(days: number, texts: Texts): string {
   return days === daysInAWeek ? texts.inAWeek : texts.inDays({ count: days });
 }
 
+const fieldValueLimit = 1024;
+
 export const field = (name: string, value: string, inline = true): DiscordField => ({
   name,
-  value,
+  value: value.length > fieldValueLimit ? `${value.slice(0, fieldValueLimit - 1)}…` : value,
   inline,
 });
 
@@ -132,8 +135,7 @@ export function venueField(gig: GigDetail, texts: Texts): DiscordField | null {
   }
   const { name, address, city } = gig.venue;
   const place = [name, address, city].filter((part) => part !== "").join(", ");
-  const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`;
-  return field(texts.venue, `${place} · [${texts.map}](${mapUrl})`);
+  return field(texts.venue, `${place} · [${texts.map}](${mapsSearchUrl(place)})`);
 }
 
 function entryText({ kind, label }: TimetableEntry, texts: Texts): string {
@@ -171,14 +173,26 @@ function driveField(gig: GigDetail, texts: Texts, locale: Locale): DiscordField 
   return field(texts.drive, parts.join(" · "));
 }
 
+function spotLine(
+  spot: GigDetail["accommodation"]["spots"][number],
+  position: number,
+  texts: Texts,
+): string {
+  return spotLabel(spot, position, {
+    type: (type) => texts.lodgingType[type],
+    numbered: (number) => texts.numbered({ number }),
+  });
+}
+
 function accommodationField(gig: GigDetail, texts: Texts): DiscordField | null {
-  const { accommodationType, accommodationName } = gig.accommodation;
-  if (accommodationType === null || accommodationType === "none") {
+  const { notNeeded, spots } = gig.accommodation;
+  if (notNeeded || spots.length === 0) {
     return null;
   }
-  const value =
-    accommodationName === "" ? texts.accommodationType[accommodationType] : accommodationName;
-  return field(texts.accommodation, value);
+  return field(
+    texts.accommodation,
+    spots.map((spot, position) => spotLine(spot, position, texts)).join("\n"),
+  );
 }
 
 function cateringField(gig: GigDetail, texts: Texts): DiscordField | null {

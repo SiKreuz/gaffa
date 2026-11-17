@@ -8,14 +8,19 @@
     class: className,
     children,
   }: {
-    tone: "danger" | "success";
+    tone: "danger" | "success" | "warning";
     live?: boolean;
     id?: string;
     class?: string;
     children: Snippet;
   } = $props();
 
-  const roles = { danger: "alert", success: "status" } as const;
+  const roles = { danger: "alert", success: "status", warning: "status" } as const;
+  const colors = {
+    danger: "text-danger",
+    success: "text-success",
+    warning: "text-warning",
+  } as const;
   const role = $derived(live ? roles[tone] : undefined);
 </script>
 
@@ -25,7 +30,7 @@
   data-slot="message"
   class={[
     "inline-flex items-center gap-1 text-sm [&_svg]:size-4 [&_svg]:shrink-0",
-    tone === "danger" ? "text-danger" : "text-success",
+    colors[tone],
     className,
   ]}
 >

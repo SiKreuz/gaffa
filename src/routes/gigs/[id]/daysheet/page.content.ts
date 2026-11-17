@@ -1,10 +1,9 @@
 import { insert, t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
-import commonContent from "#lib/common.content.js";
-
 import enumsContent from "../../../../lib/enums.content";
 import gigContent from "../../../../lib/gig/gig.content";
+import hospitalityContent from "../../../../lib/hospitality/hospitality.content";
 
 export default {
   key: "DaysheetPage",
@@ -16,8 +15,6 @@ export default {
     backToGig: t({ de: "Zum Gig", en: "Back to the gig" }),
     print: gigContent.content.print,
     playtime: t({ de: "Spielzeit", en: "Playing time" }),
-    withBreakfast: t({ de: "mit Frühstück", en: "with breakfast" }),
-    paidByPromoter: t({ de: "zahlt Veranstalter", en: "paid by the promoter" }),
     timetable: gigContent.content.timetable,
     contacts: gigContent.content.contacts,
     loadIn: gigContent.content.loadIn,
@@ -29,12 +26,7 @@ export default {
     drinks: t({ de: "Getränke", en: "Drinks" }),
     notes: gigContent.content.notes,
     accommodation: gigContent.content.accommodation,
-    type: commonContent.content.type,
-    address: t({ de: "Adresse", en: "Address" }),
-    checkIn: t({ de: "Check-in ab", en: "Check-in from" }),
-    beds: t({ de: "Schlafplätze", en: "Beds" }),
-    extras: t({ de: "Extras", en: "Extras" }),
+    notNeeded: hospitalityContent.content.notNeeded,
     timetableKind: enumsContent.content.timetableKind,
-    accommodationType: enumsContent.content.accommodationType,
   },
 } satisfies Dictionary;

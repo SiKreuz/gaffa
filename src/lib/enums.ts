@@ -17,7 +17,7 @@ export const dealTypes = [
   "unpaid",
 ] as const;
 export const invoiceStatuses = ["open", "invoiced", "paid"] as const;
-export const accommodationTypes = ["none", "hotel", "guesthouse", "private", "promoter"] as const;
+export const lodgingTypes = ["hotel", "guesthouse", "private", "promoter"] as const;
 export const timetableKinds = [
   "departure",
   "getin",
@@ -73,7 +73,7 @@ export type GigStatus = (typeof gigStatuses)[number];
 export type DisplayStatus = (typeof displayStatuses)[number];
 export type GigType = (typeof gigTypes)[number];
 export type InvoiceStatus = (typeof invoiceStatuses)[number];
-export type AccommodationType = (typeof accommodationTypes)[number];
+export type LodgingType = (typeof lodgingTypes)[number];
 export type DealType = (typeof dealTypes)[number];
 export type BacklineProvider = (typeof backlineProviders)[number];
 export type TimetableKind = (typeof timetableKinds)[number];

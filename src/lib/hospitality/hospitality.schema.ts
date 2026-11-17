@@ -1,7 +1,17 @@
 import { z } from "zod";
 
-import { accommodationTypes } from "#lib/enums.js";
-import { checkbox, integer, link, number, oneOf, text, time } from "#lib/forms.js";
+import { lodgingTypes } from "#lib/enums.js";
+import {
+  checkbox,
+  integer,
+  jsonList,
+  link,
+  number,
+  oneOf,
+  text,
+  time,
+  validationMessage,
+} from "#lib/forms.js";
 
 export const hospitalityInputSchema = z.object({
   catering: checkbox,
@@ -12,20 +22,41 @@ export const hospitalityInputSchema = z.object({
 
 export type HospitalityInput = z.output<typeof hospitalityInputSchema>;
 
-export const accommodationInputSchema = z.object({
-  accommodationType: z
+export const maxSpots = 20;
+const maxGuests = 50;
+
+const lodgingInputSchema = z.object({
+  type: z
     .string()
     .default("")
     .transform((value) => (value === "" ? null : value))
-    .pipe(oneOf(accommodationTypes).nullable()),
-  accommodationName: text(200),
-  accommodationAddress: text(500),
-  accommodationLink: link,
+    .pipe(oneOf(lodgingTypes).nullable()),
+  name: text(200),
+  address: text(500),
+  contact: text(200),
+  link,
   beds: integer,
   checkIn: time,
-  breakfast: checkbox,
-  accommodationPaid: checkbox,
-  accommodationNotes: text(5000),
+  breakfast: z.boolean().default(false),
+  paid: z.boolean().default(false),
+  notes: text(5000),
+  guestIds: z.array(z.string()).max(maxGuests, validationMessage("invalid")).default([]),
+});
+
+export type LodgingInput = z.output<typeof lodgingInputSchema>;
+
+export type LodgingFormRow = Required<z.input<typeof lodgingInputSchema>>;
+
+function eachGuestOnce(spots: LodgingInput[]): boolean {
+  const guestIds = spots.flatMap((spot) => spot.guestIds);
+  return new Set(guestIds).size === guestIds.length;
+}
+
+export const accommodationInputSchema = z.object({
+  notNeeded: checkbox,
+  spots: jsonList(lodgingInputSchema)
+    .refine((spots) => spots.length <= maxSpots, validationMessage("tooManySpots"))
+    .refine(eachGuestOnce, validationMessage("guestTwice")),
 });
 
 export type AccommodationInput = z.output<typeof accommodationInputSchema>;

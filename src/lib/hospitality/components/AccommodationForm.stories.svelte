@@ -1,0 +1,94 @@
+<script module lang="ts">
+  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { getIntlayer } from "intlayer";
+  import { expect, within } from "storybook/test";
+  import { assert } from "vitest";
+
+  import { posted } from "#lib/testing/dom.js";
+  import { buildGigAccommodation, buildMember } from "#lib/testing/fixtures.js";
+  import { buildLodging } from "#lib/testing/hospitalityFixtures.js";
+
+  import AccommodationForm from "./AccommodationForm.svelte";
+
+  const [max, lena, kim] = [buildMember(), buildMember(), buildMember()];
+  const members = [max, lena, kim];
+  const yes = (userId: string) => ({ userId, answer: "yes" as const, answeredBy: null });
+  const rsvps = [yes(max.id), yes(lena.id), yes(kim.id)];
+  const friends = buildLodging({ type: "private", beds: 3, guestIds: [max.id] });
+  const backstage = buildLodging({ type: "promoter", beds: 2, guestIds: [lena.id] });
+  const several = buildGigAccommodation({ spots: [friends, backstage] });
+
+  const de = getIntlayer("AccommodationForm", "de");
+  const en = getIntlayer("AccommodationForm", "en");
+  const picker = getIntlayer("GuestPicker", "de");
+  const { validation } = getIntlayer("messages", "de");
+
+  const { Story } = defineMeta({
+    title: "Hospitality/AccommodationForm",
+    component: AccommodationForm,
+    args: { accommodation: several, rsvps, members, errors: {} },
+  });
+</script>
+
+<Story
+  name="Editing"
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    await expect(canvas.getByRole("group", { name: friends.name })).toBeVisible();
+    const groups = canvas.getAllByRole("group", { name: picker.label });
+    await expect(groups).toHaveLength(2);
+    const [, second] = groups;
+    assert(second);
+    await userEvent.click(
+      within(second).getByRole("button", { name: new RegExp(`^${kim.name}`, "u") }),
+    );
+    await userEvent.click(
+      within(second).getByRole("button", { name: new RegExp(`^${max.name}`, "u") }),
+    );
+    await expect(posted(canvasElement, "spots")).toMatchObject([
+      { guestIds: [] },
+      { guestIds: [lena.id, kim.id, max.id] },
+    ]);
+    await userEvent.click(canvas.getByRole("button", { name: de.addSpot }));
+    await expect(posted(canvasElement, "spots")).toHaveLength(3);
+    await expect(
+      canvas.getByRole("group", { name: String(de.numbered({ number: 3 })) }),
+    ).toBeVisible();
+  }}
+/>
+
+<Story
+  name="SwitchToNotNeeded"
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: de.notNeeded }));
+    await expect(canvas.getByRole("button", { name: de.notNeeded })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(canvas.queryByRole("button", { name: de.addSpot })).toBeNull();
+    await expect(
+      canvasElement.querySelector<HTMLInputElement>('input[name="notNeeded"]')?.value,
+    ).toBe("on");
+    await expect(posted(canvasElement, "spots")).toHaveLength(2);
+  }}
+/>
+
+<Story
+  name="Invalid"
+  args={{ errors: { spots: validation.guestTwice } }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(validation.guestTwice)).toBeVisible();
+    await expect(canvas.getAllByRole("textbox", { name: de.linkOrBooking })[0]).toBeVisible();
+  }}
+/>
+
+<Story
+  name="EnglishEditing"
+  globals={{ locale: "en" }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: en.needed })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(canvas.getAllByRole("combobox", { name: en.type })[0]).toHaveValue("private");
+  }}
+/>

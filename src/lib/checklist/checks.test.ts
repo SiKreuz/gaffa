@@ -44,7 +44,7 @@ describe("checklistFacts", () => {
         invoiceStatus: "paid",
         gemaReported: true,
       }),
-      accommodation: buildGigAccommodation({ accommodationType: "none" }),
+      accommodation: buildGigAccommodation({ notNeeded: true }),
       travel: buildGigTravel({ cars: [buildCar(), buildCar()] }),
     });
 

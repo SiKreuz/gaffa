@@ -2,15 +2,7 @@ import { describe, expect, test } from "vitest";
 
 import { buildGigHospitality } from "#lib/testing/fixtures.js";
 
-import {
-  hasAccommodation,
-  hasContacts,
-  hasHospitality,
-  keyTimes,
-  nextUp,
-  playtime,
-  timesOf,
-} from "./daysheet";
+import { hasContacts, hasHospitality, keyTimes, nextUp, playtime, timesOf } from "./daysheet";
 
 const noHospitality = buildGigHospitality();
 
@@ -49,16 +41,6 @@ describe("hasHospitality", () => {
       expect(hasHospitality({ ...noHospitality, ...field })).toBe(true);
     },
   );
-});
-
-describe("hasAccommodation", () => {
-  test("is empty while no type is chosen", () => {
-    expect(hasAccommodation({ accommodationType: null })).toBe(false);
-  });
-
-  test.for(["hotel", "none"] as const)("is filled once %s is chosen", (accommodationType) => {
-    expect(hasAccommodation({ accommodationType })).toBe(true);
-  });
 });
 
 describe("playtime", () => {

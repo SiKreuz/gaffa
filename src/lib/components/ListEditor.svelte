@@ -19,7 +19,7 @@
     name: string;
     initial: T[];
     blank: () => T;
-    row: Snippet<[T, number]>;
+    row: Snippet<[T, number, T[]]>;
     addLabel: string;
     alsoAdd?: { label: string; blank: () => T };
     emptyText?: string;
@@ -55,7 +55,7 @@
 <div class="flex flex-col gap-2">
   {#each rows as item, index (item)}
     <div class="flex items-start gap-1 rounded-lg border border-border bg-bg p-2 sm:gap-2">
-      <div class="min-w-0 flex-1">{@render row(item, index)}</div>
+      <div class="min-w-0 flex-1">{@render row(item, index, rows)}</div>
       <div class="flex shrink-0 flex-col sm:flex-row">
         <IconButton onclick={() => move(index, -1)} label={$content.moveUp} disabled={index === 0}>
           <ArrowUp />

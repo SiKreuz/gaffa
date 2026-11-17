@@ -1,0 +1,809 @@
+[
+  {
+    "id": "table.lodging_guests",
+    "label": "Create table lodging_guests",
+    "summary": "Creates table lodging_guests with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "lodging_guests"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"lodging_guests\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "lodging_guests"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"lodging_guests\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"lodging_guests\"",
+        "sql": "CREATE TABLE \"lodging_guests\" (\n  \"gig_id\" TEXT NOT NULL,\n  \"lodging_id\" TEXT NOT NULL,\n  \"user_id\" TEXT NOT NULL,\n  PRIMARY KEY (\"lodging_id\", \"user_id\"),\n  UNIQUE (\"gig_id\", \"user_id\"),\n  FOREIGN KEY (\"lodging_id\") REFERENCES \"lodgings\" (\"id\") ON DELETE CASCADE,\n  FOREIGN KEY (\"user_id\") REFERENCES \"users\" (\"id\") ON DELETE CASCADE\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"lodging_guests\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "lodging_guests"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"lodging_guests\""
+        }
+      },
+      {
+        "description": "verify table \"lodging_guests\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('lodging_guests')) = 3 AND (SELECT COUNT(*) FROM pragma_table_info('lodging_guests') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('gig_id', 'text', 1, 0), ('lodging_id', 'text', 1, 1), ('user_id', 'text', 1, 2))) = 3"
+      }
+    ]
+  },
+  {
+    "id": "table.lodgings",
+    "label": "Create table lodgings",
+    "summary": "Creates table lodgings with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "lodgings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"lodgings\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "lodgings"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"lodgings\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"lodgings\"",
+        "sql": "CREATE TABLE \"lodgings\" (\n  \"address\" TEXT NOT NULL DEFAULT '',\n  \"beds\" INTEGER,\n  \"breakfast\" INTEGER NOT NULL DEFAULT 0,\n  \"check_in\" TEXT NOT NULL DEFAULT '',\n  \"contact\" TEXT NOT NULL DEFAULT '',\n  \"gig_id\" TEXT NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"link\" TEXT NOT NULL DEFAULT '',\n  \"name\" TEXT NOT NULL DEFAULT '',\n  \"notes\" TEXT NOT NULL DEFAULT '',\n  \"paid\" INTEGER NOT NULL DEFAULT 0,\n  \"position\" INTEGER NOT NULL,\n  \"type\" TEXT,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"gig_id\") REFERENCES \"gigs\" (\"id\") ON DELETE CASCADE\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"lodgings\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "lodgings"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"lodgings\""
+        }
+      },
+      {
+        "description": "verify table \"lodgings\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('lodgings')) = 13 AND (SELECT COUNT(*) FROM pragma_table_info('lodgings') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('address', 'text', 1, 0), ('beds', 'integer', 0, 0), ('breakfast', 'integer', 1, 0), ('check_in', 'text', 1, 0), ('contact', 'text', 1, 0), ('gig_id', 'text', 1, 0), ('id', 'text', 1, 1), ('link', 'text', 1, 0), ('name', 'text', 1, 0), ('notes', 'text', 1, 0), ('paid', 'integer', 1, 0), ('position', 'integer', 1, 0), ('type', 'text', 0, 0))) = 13"
+      }
+    ]
+  },
+  {
+    "id": "column.gigs.accommodation_not_needed",
+    "label": "Add column accommodation_not_needed on gigs",
+    "summary": "Adds column accommodation_not_needed on gigs",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "accommodation_not_needed",
+        "table": "gigs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"accommodation_not_needed\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "accommodation_not_needed"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"accommodation_not_needed\" on \"gigs\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"accommodation_not_needed\"",
+        "sql": "ALTER TABLE \"gigs\" ADD COLUMN \"accommodation_not_needed\" INTEGER DEFAULT 0 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"accommodation_not_needed\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "accommodation_not_needed"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"accommodation_not_needed\" on \"gigs\""
+        }
+      },
+      {
+        "description": "verify column \"accommodation_not_needed\" on \"gigs\" has type INTEGER and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('gigs') WHERE name = 'accommodation_not_needed' AND LOWER(type) = 'integer' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.lodging_guests.lodging_guests_lodging_id_idx_f52a4b48",
+    "label": "Create index lodging_guests_lodging_id_idx_f52a4b48 on lodging_guests",
+    "summary": "Creates index lodging_guests_lodging_id_idx_f52a4b48 on lodging_guests",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "lodging_guests_lodging_id_idx_f52a4b48",
+        "table": "lodging_guests"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"lodging_guests_lodging_id_idx_f52a4b48\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "lodging_guests_lodging_id_idx_f52a4b48"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"lodging_guests_lodging_id_idx_f52a4b48\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"lodging_guests_lodging_id_idx_f52a4b48\"",
+        "sql": "CREATE INDEX \"lodging_guests_lodging_id_idx_f52a4b48\" ON \"lodging_guests\" (\"lodging_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"lodging_guests_lodging_id_idx_f52a4b48\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "lodging_guests_lodging_id_idx_f52a4b48"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"lodging_guests_lodging_id_idx_f52a4b48\""
+        }
+      },
+      {
+        "description": "verify index \"lodging_guests_lodging_id_idx_f52a4b48\" on \"lodging_guests\" covers (lodging_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('lodging_guests') WHERE name = 'lodging_guests_lodging_id_idx_f52a4b48' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('lodging_guests_lodging_id_idx_f52a4b48')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('lodging_guests_lodging_id_idx_f52a4b48') WHERE (seqno, name) IN (VALUES (0, 'lodging_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.lodging_guests.lodging_guests_user_id_idx_6c952402",
+    "label": "Create index lodging_guests_user_id_idx_6c952402 on lodging_guests",
+    "summary": "Creates index lodging_guests_user_id_idx_6c952402 on lodging_guests",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "lodging_guests_user_id_idx_6c952402",
+        "table": "lodging_guests"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"lodging_guests_user_id_idx_6c952402\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "lodging_guests_user_id_idx_6c952402"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"lodging_guests_user_id_idx_6c952402\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"lodging_guests_user_id_idx_6c952402\"",
+        "sql": "CREATE INDEX \"lodging_guests_user_id_idx_6c952402\" ON \"lodging_guests\" (\"user_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"lodging_guests_user_id_idx_6c952402\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "lodging_guests_user_id_idx_6c952402"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"lodging_guests_user_id_idx_6c952402\""
+        }
+      },
+      {
+        "description": "verify index \"lodging_guests_user_id_idx_6c952402\" on \"lodging_guests\" covers (user_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('lodging_guests') WHERE name = 'lodging_guests_user_id_idx_6c952402' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('lodging_guests_user_id_idx_6c952402')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('lodging_guests_user_id_idx_6c952402') WHERE (seqno, name) IN (VALUES (0, 'user_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.lodgings.lodgings_gig_id_idx_f99649af",
+    "label": "Create index lodgings_gig_id_idx_f99649af on lodgings",
+    "summary": "Creates index lodgings_gig_id_idx_f99649af on lodgings",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "lodgings_gig_id_idx_f99649af",
+        "table": "lodgings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"lodgings_gig_id_idx_f99649af\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "lodgings_gig_id_idx_f99649af"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"lodgings_gig_id_idx_f99649af\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"lodgings_gig_id_idx_f99649af\"",
+        "sql": "CREATE INDEX \"lodgings_gig_id_idx_f99649af\" ON \"lodgings\" (\"gig_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"lodgings_gig_id_idx_f99649af\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "lodgings_gig_id_idx_f99649af"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"lodgings_gig_id_idx_f99649af\""
+        }
+      },
+      {
+        "description": "verify index \"lodgings_gig_id_idx_f99649af\" on \"lodgings\" covers (gig_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('lodgings') WHERE name = 'lodgings_gig_id_idx_f99649af' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('lodgings_gig_id_idx_f99649af')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('lodgings_gig_id_idx_f99649af') WHERE (seqno, name) IN (VALUES (0, 'gig_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "gigs-accommodation-to-lodging",
+    "label": "Move each gig accommodation into its first sleeping spot",
+    "summary": "One lodging row per gig whose accommodation has a type or any detail",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "lodgings"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "One lodging row per gig whose accommodation has a type or any detail",
+        "sql": "INSERT INTO \"lodgings\" (\"id\", \"gig_id\", \"position\", \"type\", \"name\", \"address\", \"link\", \"beds\", \"check_in\", \"breakfast\", \"paid\", \"notes\") SELECT lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-7' || substr(hex(randomblob(2)), 2) || '-' || substr('89ab', 1 + abs(random()) % 4, 1) || substr(hex(randomblob(2)), 2) || '-' || hex(randomblob(6))), \"id\", 0, CASE WHEN \"accommodation_type\" IN ('hotel', 'guesthouse', 'private', 'promoter') THEN \"accommodation_type\" END, \"accommodation_name\", \"accommodation_address\", \"accommodation_link\", \"beds\", \"check_in\", \"breakfast\", \"accommodation_paid\", \"accommodation_notes\" FROM \"gigs\" WHERE (CASE WHEN \"accommodation_type\" IN ('hotel', 'guesthouse', 'private', 'promoter') THEN \"accommodation_type\" END IS NOT NULL OR \"accommodation_name\" <> '' OR \"accommodation_address\" <> '' OR \"accommodation_link\" <> '' OR \"accommodation_notes\" <> '' OR \"check_in\" <> '' OR \"beds\" IS NOT NULL OR \"breakfast\" = 1 OR \"accommodation_paid\" = 1)"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "lodging-guests-from-rsvps",
+    "label": "Put every member who said yes into the migrated sleeping spot",
+    "summary": "Old gigs had one place for everybody; not needed gigs get no guests",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "lodging_guests"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Old gigs had one place for everybody; not needed gigs get no guests",
+        "sql": "INSERT INTO \"lodging_guests\" (\"lodging_id\", \"gig_id\", \"user_id\") SELECT \"lodgings\".\"id\", \"lodgings\".\"gig_id\", \"gig_rsvps\".\"user_id\" FROM \"lodgings\" JOIN \"gigs\" ON \"gigs\".\"id\" = \"lodgings\".\"gig_id\" JOIN \"gig_rsvps\" ON \"gig_rsvps\".\"gig_id\" = \"lodgings\".\"gig_id\" JOIN \"users\" ON \"users\".\"id\" = \"gig_rsvps\".\"user_id\" WHERE \"gig_rsvps\".\"answer\" = 'yes' AND \"users\".\"deleted_at\" IS NULL AND \"gigs\".\"accommodation_type\" IS NOT 'none'"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "gigs-accommodation-not-needed",
+    "label": "Mark gigs whose accommodation was \"not needed\"",
+    "summary": "accommodation_type \"none\" becomes accommodation_not_needed = 1; its details stay as a spot",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "gigs"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "accommodation_type \"none\" becomes accommodation_not_needed = 1; its details stay as a spot",
+        "sql": "UPDATE \"gigs\" SET \"accommodation_not_needed\" = 1 WHERE \"accommodation_type\" = 'none'"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "dropColumn.gigs.accommodation_address",
+    "label": "Drop column \"accommodation_address\" from \"gigs\"",
+    "summary": "Drops column accommodation_address on gigs which is not in the contract",
+    "operationClass": "destructive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "accommodation_address",
+        "table": "gigs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"accommodation_address\" exists on \"gigs\"",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "accommodation_address"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"accommodation_address\" on \"gigs\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"accommodation_address\" from \"gigs\"",
+        "sql": "ALTER TABLE \"gigs\" DROP COLUMN \"accommodation_address\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"accommodation_address\" is gone from \"gigs\"",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "accommodation_address"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"accommodation_address\" on \"gigs\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.gigs.accommodation_link",
+    "label": "Drop column \"accommodation_link\" from \"gigs\"",
+    "summary": "Drops column accommodation_link on gigs which is not in the contract",
+    "operationClass": "destructive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "accommodation_link",
+        "table": "gigs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"accommodation_link\" exists on \"gigs\"",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "accommodation_link"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"accommodation_link\" on \"gigs\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"accommodation_link\" from \"gigs\"",
+        "sql": "ALTER TABLE \"gigs\" DROP COLUMN \"accommodation_link\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"accommodation_link\" is gone from \"gigs\"",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "accommodation_link"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"accommodation_link\" on \"gigs\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.gigs.accommodation_name",
+    "label": "Drop column \"accommodation_name\" from \"gigs\"",
+    "summary": "Drops column accommodation_name on gigs which is not in the contract",
+    "operationClass": "destructive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "accommodation_name",
+        "table": "gigs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"accommodation_name\" exists on \"gigs\"",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "accommodation_name"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"accommodation_name\" on \"gigs\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"accommodation_name\" from \"gigs\"",
+        "sql": "ALTER TABLE \"gigs\" DROP COLUMN \"accommodation_name\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"accommodation_name\" is gone from \"gigs\"",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "accommodation_name"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"accommodation_name\" on \"gigs\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.gigs.accommodation_notes",
+    "label": "Drop column \"accommodation_notes\" from \"gigs\"",
+    "summary": "Drops column accommodation_notes on gigs which is not in the contract",
+    "operationClass": "destructive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "accommodation_notes",
+        "table": "gigs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"accommodation_notes\" exists on \"gigs\"",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "accommodation_notes"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"accommodation_notes\" on \"gigs\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"accommodation_notes\" from \"gigs\"",
+        "sql": "ALTER TABLE \"gigs\" DROP COLUMN \"accommodation_notes\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"accommodation_notes\" is gone from \"gigs\"",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "accommodation_notes"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"accommodation_notes\" on \"gigs\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.gigs.accommodation_paid",
+    "label": "Drop column \"accommodation_paid\" from \"gigs\"",
+    "summary": "Drops column accommodation_paid on gigs which is not in the contract",
+    "operationClass": "destructive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "accommodation_paid",
+        "table": "gigs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"accommodation_paid\" exists on \"gigs\"",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "accommodation_paid"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"accommodation_paid\" on \"gigs\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"accommodation_paid\" from \"gigs\"",
+        "sql": "ALTER TABLE \"gigs\" DROP COLUMN \"accommodation_paid\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"accommodation_paid\" is gone from \"gigs\"",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "accommodation_paid"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"accommodation_paid\" on \"gigs\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.gigs.accommodation_type",
+    "label": "Drop column \"accommodation_type\" from \"gigs\"",
+    "summary": "Drops column accommodation_type on gigs which is not in the contract",
+    "operationClass": "destructive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "accommodation_type",
+        "table": "gigs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"accommodation_type\" exists on \"gigs\"",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "accommodation_type"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"accommodation_type\" on \"gigs\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"accommodation_type\" from \"gigs\"",
+        "sql": "ALTER TABLE \"gigs\" DROP COLUMN \"accommodation_type\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"accommodation_type\" is gone from \"gigs\"",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "accommodation_type"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"accommodation_type\" on \"gigs\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.gigs.beds",
+    "label": "Drop column \"beds\" from \"gigs\"",
+    "summary": "Drops column beds on gigs which is not in the contract",
+    "operationClass": "destructive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "beds",
+        "table": "gigs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"beds\" exists on \"gigs\"",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "beds"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"beds\" on \"gigs\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"beds\" from \"gigs\"",
+        "sql": "ALTER TABLE \"gigs\" DROP COLUMN \"beds\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"beds\" is gone from \"gigs\"",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "beds"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"beds\" on \"gigs\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.gigs.breakfast",
+    "label": "Drop column \"breakfast\" from \"gigs\"",
+    "summary": "Drops column breakfast on gigs which is not in the contract",
+    "operationClass": "destructive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "breakfast",
+        "table": "gigs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"breakfast\" exists on \"gigs\"",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "breakfast"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"breakfast\" on \"gigs\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"breakfast\" from \"gigs\"",
+        "sql": "ALTER TABLE \"gigs\" DROP COLUMN \"breakfast\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"breakfast\" is gone from \"gigs\"",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "breakfast"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"breakfast\" on \"gigs\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.gigs.check_in",
+    "label": "Drop column \"check_in\" from \"gigs\"",
+    "summary": "Drops column check_in on gigs which is not in the contract",
+    "operationClass": "destructive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "check_in",
+        "table": "gigs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"check_in\" exists on \"gigs\"",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "check_in"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"check_in\" on \"gigs\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"check_in\" from \"gigs\"",
+        "sql": "ALTER TABLE \"gigs\" DROP COLUMN \"check_in\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"check_in\" is gone from \"gigs\"",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "check_in"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"check_in\" on \"gigs\""
+        }
+      }
+    ]
+  }
+]

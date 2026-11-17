@@ -152,3 +152,7 @@ export function parseNumber(value: string): number | null {
   const number = Number(trimmed.replace(",", "."));
   return Number.isFinite(number) ? number : null;
 }
+
+export function mapsSearchUrl(query: string): string {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+}

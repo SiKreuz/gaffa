@@ -47,6 +47,14 @@ export default {
         en: "The end must be after the start",
       }),
       invalidLink: t({ de: "Ungültiger Link", en: "Invalid link" }),
+      tooManySpots: t({
+        de: "Höchstens 20 Schlafplätze",
+        en: "At most 20 sleeping spots",
+      }),
+      guestTwice: t({
+        de: "Jede Person schläft nur an einem Ort",
+        en: "Each person sleeps in one place only",
+      }),
       invalidWebhook: t({
         de: "Bitte eine Discord-Webhook-URL angeben (https://discord.com/api/webhooks/…)",
         en: "Please enter a Discord webhook URL (https://discord.com/api/webhooks/…)",

@@ -2,6 +2,7 @@ import { insert, t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
 import enumsContent from "../enums.content";
+import hospitalityContent from "../hospitality/hospitality.content";
 
 export default {
   key: "discord",
@@ -51,6 +52,7 @@ export default {
     },
     gigStatus: enumsContent.content.gigStatus,
     timetableKind: enumsContent.content.timetableKind,
-    accommodationType: enumsContent.content.accommodationType,
+    lodgingType: enumsContent.content.lodgingType,
+    numbered: hospitalityContent.content.numbered,
   },
 } satisfies Dictionary;

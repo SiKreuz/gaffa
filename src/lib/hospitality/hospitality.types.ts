@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { accommodationTypes } from "#lib/enums.js";
+import { lodgingTypes } from "#lib/enums.js";
 
 export const gigHospitalitySchema = z.object({
   catering: z.boolean(),
@@ -11,16 +11,26 @@ export const gigHospitalitySchema = z.object({
 
 export type GigHospitality = z.output<typeof gigHospitalitySchema>;
 
-export const gigAccommodationSchema = z.object({
-  accommodationType: z.enum(accommodationTypes).nullable(),
-  accommodationName: z.string(),
-  accommodationAddress: z.string(),
-  accommodationLink: z.string(),
+export const lodgingSchema = z.object({
+  id: z.string(),
+  type: z.enum(lodgingTypes).nullable(),
+  name: z.string(),
+  address: z.string(),
+  contact: z.string(),
+  link: z.string(),
   beds: z.number().nullable(),
   checkIn: z.string(),
   breakfast: z.boolean(),
-  accommodationPaid: z.boolean(),
-  accommodationNotes: z.string(),
+  paid: z.boolean(),
+  notes: z.string(),
+  guestIds: z.array(z.string()),
+});
+
+export type Lodging = z.output<typeof lodgingSchema>;
+
+export const gigAccommodationSchema = z.object({
+  notNeeded: z.boolean(),
+  spots: z.array(lodgingSchema),
 });
 
 export type GigAccommodation = z.output<typeof gigAccommodationSchema>;

@@ -13,6 +13,7 @@ import {
   buildSupportAct,
   buildVenue,
 } from "#lib/testing/fixtures.js";
+import { buildLodging } from "#lib/testing/hospitalityFixtures.js";
 
 import type { GigDetail } from "./gig.types";
 import {
@@ -63,7 +64,7 @@ describe("emptySections", () => {
     },
     {
       filled: "accommodation",
-      gig: { accommodation: buildGigAccommodation({ accommodationType: "hotel" }) },
+      gig: { accommodation: buildGigAccommodation({ spots: [buildLodging()] }) },
     },
   ])("leaves out a filled $filled section", ({ filled, gig, songs = 0, files = 0 }) => {
     const empty = emptySections(buildGigDetail(gig), { songs, files });

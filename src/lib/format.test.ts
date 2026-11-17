@@ -1,6 +1,14 @@
 import { describe, expect, test } from "vitest";
 
-import { addDays, daysUntil, formatter, parseNumber, timeNow, todayIso } from "./format";
+import {
+  addDays,
+  daysUntil,
+  formatter,
+  mapsSearchUrl,
+  parseNumber,
+  timeNow,
+  todayIso,
+} from "./format";
 
 describe("calendar", () => {
   test("counts the days between two dates", () => {
@@ -143,5 +151,15 @@ describe("formatter", () => {
   test("reads back what it writes in either locale", () => {
     expect(parseNumber(en.number(12.5))).toBe(12.5);
     expect(parseNumber(de.number(12.5))).toBe(12.5);
+  });
+});
+
+describe("mapsSearchUrl", () => {
+  test("searches Google Maps for the encoded query", () => {
+    const result = mapsSearchUrl("Karl-Liebknecht-Str. 12 & 14, Leipzig");
+
+    expect(result).toBe(
+      "https://www.google.com/maps/search/?api=1&query=Karl-Liebknecht-Str.%2012%20%26%2014%2C%20Leipzig",
+    );
   });
 });

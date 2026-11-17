@@ -4,6 +4,7 @@
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
+  import { assert } from "vitest";
 
   import { posted } from "#lib/testing/dom.js";
 
@@ -20,6 +21,9 @@
   const typed = faker.lorem.word();
   const otherAddLabel = faker.lorem.words(3);
   const otherBlank = faker.lorem.word();
+  const copyLabel = faker.lorem.words(2);
+  const original: Row = { name: faker.lorem.word() };
+  const overwritten: Row = { name: faker.lorem.word() };
   const [first, second, third] = faker.helpers
     .uniqueArray(faker.lorem.word, 3)
     .map((name) => ({ name }));
@@ -83,3 +87,22 @@
     await expect(posted(canvasElement, "rows")).toEqual([second, first]);
   }}
 />
+
+<Story
+  name="RowSeesTheWholeList"
+  asChild
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    const [, copy] = canvas.getAllByRole("button", { name: copyLabel });
+    assert(copy);
+    await userEvent.click(copy);
+    await expect(posted(canvasElement, "rows")).toEqual([original, original]);
+  }}
+>
+  <ListEditor name="rows" initial={[original, overwritten]} blank={() => ({ name: "" })} {addLabel}>
+    {#snippet row(item: Row, index: number, rows: Row[])}
+      <button type="button" onclick={() => (item.name = rows[index - 1]?.name ?? item.name)}>
+        {copyLabel}
+      </button>
+    {/snippet}
+  </ListEditor>
+</Story>

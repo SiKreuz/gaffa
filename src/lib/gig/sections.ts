@@ -1,6 +1,7 @@
 import { dealSpecified } from "#lib/deal/deal.js";
+import { hasAccommodation } from "#lib/hospitality/accommodation.js";
 
-import { hasAccommodation, hasContacts, hasHospitality, timesOf } from "./daysheet";
+import { hasContacts, hasHospitality, timesOf } from "./daysheet";
 import type { GigDetail } from "./gig.types";
 
 export const gigSectionGroups = [

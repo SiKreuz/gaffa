@@ -13,6 +13,7 @@ import {
   buildTimetableEntry,
   buildVenue,
 } from "#lib/testing/fixtures.js";
+import { buildLodging } from "#lib/testing/hospitalityFixtures.js";
 
 import { toDiscordMessage } from "./reminder";
 import type { ReminderOptions } from "./reminder";
@@ -109,10 +110,7 @@ describe("toDiscordMessage", () => {
       venue: buildVenue(),
       timetable: [buildTimetableEntry()],
       travel: buildGigTravel({ distanceKm: 185, durationMin: 130 }),
-      accommodation: buildGigAccommodation({
-        accommodationType: "hotel",
-        accommodationName: faker.company.name(),
-      }),
+      accommodation: buildGigAccommodation({ spots: [buildLodging()] }),
       hospitality: buildGigHospitality({ catering: true }),
     });
 
@@ -134,7 +132,7 @@ describe("toDiscordMessage", () => {
       venue: buildVenue(),
       timetable: [buildTimetableEntry()],
       travel: buildGigTravel({ distanceKm: 185, durationMin: 130 }),
-      accommodation: buildGigAccommodation({ accommodationType: "hotel" }),
+      accommodation: buildGigAccommodation({ spots: [buildLodging()] }),
       hospitality: buildGigHospitality({ catering: true }),
     });
 
@@ -206,30 +204,53 @@ describe("toDiscordMessage", () => {
     expect(fieldOf(gig, de.drive)).toBe("185 km · 2 h 10 min");
   });
 
-  test("shows a named accommodation by its name", () => {
-    const name = faker.company.name();
-    const gig = gigIn(7, {
-      accommodation: buildGigAccommodation({ accommodationType: "hotel", accommodationName: name }),
-    });
+  test("lists each sleeping spot by its name", () => {
+    const [first, second] = [buildLodging(), buildLodging()];
+    const gig = gigIn(7, { accommodation: buildGigAccommodation({ spots: [first, second] }) });
 
-    expect(fieldOf(gig, de.accommodation)).toBe(name);
+    const value = fieldOf(gig, de.accommodation);
+
+    expect(value).toBe(`${first.name}\n${second.name}`);
   });
 
-  test("shows an unnamed accommodation by its type", () => {
+  test("shows an unnamed spot by its type", () => {
     const gig = gigIn(7, {
       accommodation: buildGigAccommodation({
-        accommodationType: "guesthouse",
-        accommodationName: "",
+        spots: [buildLodging({ type: "guesthouse", name: "" })],
       }),
     });
 
-    expect(fieldOf(gig, de.accommodation)).toBe(de.accommodationType.guesthouse);
+    expect(fieldOf(gig, de.accommodation)).toBe(de.lodgingType.guesthouse);
+  });
+
+  test("numbers a spot without name or type", () => {
+    const gig = gigIn(7, {
+      accommodation: buildGigAccommodation({
+        spots: [buildLodging(), buildLodging({ type: null, name: "" })],
+      }),
+    });
+
+    const value = fieldOf(gig, de.accommodation);
+
+    expect(value?.split("\n")[1]).toBe(de.numbered({ number: 2 }));
+  });
+
+  test("cuts a field to the 1024 characters Discord accepts", () => {
+    const name = "x".repeat(200);
+    const gig = gigIn(7, {
+      accommodation: buildGigAccommodation({
+        spots: Array.from({ length: 6 }, () => buildLodging({ name })),
+      }),
+    });
+
+    const value = fieldOf(gig, de.accommodation);
+
+    expect(value).toHaveLength(1024);
+    expect(value?.endsWith("…")).toBe(true);
   });
 
   test("leaves out accommodation that is not needed", () => {
-    const gig = gigIn(7, {
-      accommodation: buildGigAccommodation({ accommodationType: "none" }),
-    });
+    const gig = gigIn(7, { accommodation: buildGigAccommodation({ notNeeded: true }) });
 
     expect(fieldOf(gig, de.accommodation)).toBeUndefined();
   });

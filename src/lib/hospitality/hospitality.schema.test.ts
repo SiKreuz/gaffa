@@ -4,7 +4,7 @@ import { describe, expect, test } from "vitest";
 import { parseForm } from "#lib/forms.js";
 import { formData } from "#lib/testing/formData.js";
 
-import { accommodationInputSchema, hospitalityInputSchema } from "./hospitality.schema";
+import { accommodationInputSchema, hospitalityInputSchema, maxSpots } from "./hospitality.schema";
 
 describe("hospitalityInputSchema", () => {
   test("parses catering as a checkbox and the buyout with a decimal comma", () => {
@@ -28,53 +28,88 @@ describe("hospitalityInputSchema", () => {
   });
 });
 
+function parseSpots(spots: unknown[]) {
+  return parseForm(accommodationInputSchema, formData({ spots: JSON.stringify(spots) }));
+}
+
 describe("accommodationInputSchema", () => {
-  test("parses the accommodation with its checkboxes", () => {
-    const result = parseForm(
-      accommodationInputSchema,
-      formData({ accommodationType: "hotel", beds: "4", checkIn: "15:00", breakfast: "on" }),
-    );
+  test("parses a sleeping spot with its fields", () => {
+    const guestId = faker.string.uuid();
+
+    const result = parseSpots([
+      { type: "hotel", beds: "4", checkIn: "15:00", breakfast: true, guestIds: [guestId] },
+    ]);
 
     expect(result).toStrictEqual({
       success: true,
       data: {
-        accommodationType: "hotel",
-        accommodationName: "",
-        accommodationAddress: "",
-        accommodationLink: "",
-        beds: 4,
-        checkIn: "15:00",
-        breakfast: true,
-        accommodationPaid: false,
-        accommodationNotes: "",
+        notNeeded: false,
+        spots: [
+          {
+            type: "hotel",
+            name: "",
+            address: "",
+            contact: "",
+            link: "",
+            beds: 4,
+            checkIn: "15:00",
+            breakfast: true,
+            paid: false,
+            notes: "",
+            guestIds: [guestId],
+          },
+        ],
       },
     });
   });
 
+  test("parses the not-needed checkbox and an empty list", () => {
+    const result = parseForm(accommodationInputSchema, formData({ notNeeded: "on" }));
+
+    expect(result).toStrictEqual({ success: true, data: { notNeeded: true, spots: [] } });
+  });
+
   test("leaves the type unset when none is chosen", () => {
-    const result = parseForm(accommodationInputSchema, formData({ accommodationType: "" }));
+    const result = parseSpots([{ type: "" }]);
 
-    expect(result).toMatchObject({ success: true, data: { accommodationType: null } });
+    expect(result).toMatchObject({ success: true, data: { spots: [{ type: null }] } });
   });
 
-  test("rejects a link that is not an http link", () => {
-    const result = parseForm(
-      accommodationInputSchema,
-      formData({ accommodationLink: "data:text/html,<b>hi</b>" }),
-    );
+  test.for([
+    {
+      name: "a link that is not an http link",
+      spot: { link: "data:text/html,<b>hi</b>" },
+      message: "invalidLink",
+    },
+    { name: "an invalid check-in time", spot: { checkIn: "25:00" }, message: "invalidTime" },
+    { name: "fractional beds", spot: { beds: "2,5" }, message: "wholeNumber" },
+  ])("rejects $name", ({ spot, message }) => {
+    const result = parseSpots([spot]);
 
-    expect(result).toMatchObject({ success: false, errors: { accommodationLink: "invalidLink" } });
+    expect(result).toMatchObject({ success: false, errors: { spots: message } });
   });
 
-  test("rejects an invalid check-in time and fractional beds", () => {
-    const result = parseForm(
-      accommodationInputSchema,
-      formData({ accommodationType: "hotel", beds: "2,5", checkIn: "25:00" }),
-    );
+  test("rejects a person in two spots", () => {
+    const guestId = faker.string.uuid();
 
-    expect(result).toMatchObject({
-      success: false,
-      errors: { beds: "wholeNumber", checkIn: "invalidTime" },
-    });
+    const result = parseSpots([{ guestIds: [guestId] }, { guestIds: [guestId] }]);
+
+    expect(result).toMatchObject({ success: false, errors: { spots: "guestTwice" } });
+  });
+});
+
+describe("accommodationInputSchema limits", () => {
+  test("rejects more spots than the limit", () => {
+    const result = parseSpots(Array.from({ length: maxSpots + 1 }, () => ({})));
+
+    expect(result).toMatchObject({ success: false, errors: { spots: "tooManySpots" } });
+  });
+
+  test("rejects a spot with an endless guest list", () => {
+    const guestIds = Array.from({ length: 51 }, () => faker.string.uuid());
+
+    const result = parseSpots([{ guestIds }]);
+
+    expect(result).toMatchObject({ success: false, errors: { spots: "invalid" } });
   });
 });

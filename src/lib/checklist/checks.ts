@@ -1,8 +1,8 @@
 import { dealProfiles, dealSpecified } from "#lib/deal/deal.js";
 import type { PaymentDirection } from "#lib/deal/deal.js";
 import type { ChecklistCheck, ContactRole, DealType } from "#lib/enums.js";
-import { hasAccommodation } from "#lib/gig/daysheet.js";
 import type { GigDetail } from "#lib/gig/gig.types.js";
+import { hasAccommodation } from "#lib/hospitality/accommodation.js";
 
 import { checkSectionSchema, linkedChecks } from "./checklist.types";
 import type {

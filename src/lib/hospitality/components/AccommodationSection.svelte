@@ -1,36 +1,55 @@
 <script lang="ts">
-  import Checkbox from "@gaffa/ui/Checkbox.svelte";
-  import Fact from "@gaffa/ui/Fact.svelte";
-  import FactList from "@gaffa/ui/FactList.svelte";
-  import Field from "@gaffa/ui/Field.svelte";
-  import Input from "@gaffa/ui/Input.svelte";
-  import Link from "@gaffa/ui/Link.svelte";
-  import Select from "@gaffa/ui/Select.svelte";
-  import Textarea from "@gaffa/ui/Textarea.svelte";
-  import { BedDouble, ExternalLink, MapPin } from "@lucide/svelte";
+  import Message from "@gaffa/ui/Message.svelte";
+  import { BedDouble, TriangleAlert } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import Section from "#lib/components/Section.svelte";
-  import { accommodationTypes } from "#lib/enums.js";
-  import { useFormat } from "#lib/i18n/context.js";
+  import type { GigRsvp } from "#lib/gig/gig.types.js";
+  import { rsvpSummary } from "#lib/rsvp/roster.js";
+  import type { Member } from "#lib/user/user.types.js";
 
+  import { bedCount, membersWithIds, spotLabel, spotOf, unplacedMembers } from "../accommodation";
+  import type { SpotLabels } from "../accommodation";
   import type { GigAccommodation } from "../hospitality.types";
+  import AccommodationForm from "./AccommodationForm.svelte";
+  import LodgingRow from "./LodgingRow.svelte";
 
   let {
     accommodation,
+    rsvps,
+    members,
+    userId,
     errors,
     editing = $bindable(false),
   }: {
     accommodation: GigAccommodation;
+    rsvps: GigRsvp[];
+    members: Member[];
+    userId?: string;
     errors: Record<string, string>;
     editing?: boolean;
   } = $props();
 
   const content = useIntlayer("AccommodationSection");
-  const format = useFormat();
 
-  const mapsUrl = $derived(
-    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(accommodation.accommodationAddress)}`,
+  const labels: SpotLabels = {
+    type: (type) => $content.lodgingType[type].value,
+    numbered: (number) => $content.numbered({ number }).value,
+  };
+
+  const spots = $derived(accommodation.spots);
+  const unplaced = $derived(membersWithIds(members, unplacedMembers(accommodation, rsvps)));
+  const mySpot = $derived(userId === undefined ? undefined : spotOf(accommodation, userId));
+  const coming = $derived(rsvpSummary(members, rsvps).yes);
+  const beds = $derived(bedCount(accommodation));
+  const metaLine = $derived(
+    [
+      $content.spotCount({ count: spots.length }).value,
+      beds > 0 ? $content.bedCount({ count: beds }).value : "",
+      coming > 0 ? $content.peopleCount({ count: coming }).value : "",
+    ]
+      .filter(Boolean)
+      .join(" · "),
   );
 </script>
 
@@ -41,96 +60,38 @@
   action="?/accommodation"
   bind:editing
 >
+  {#snippet meta()}
+    {#if !accommodation.notNeeded && spots.length > 1}{metaLine}{/if}
+  {/snippet}
   {#snippet summary()}
-    <FactList>
-      <Fact label={$content.type}
-        >{accommodation.accommodationType === null
-          ? $content.notSet
-          : $content.accommodationType[accommodation.accommodationType]}</Fact
-      >
-      {#if accommodation.accommodationName}<Fact label={$content.name}
-          >{accommodation.accommodationName}</Fact
-        >{/if}
-      {#if accommodation.beds !== null}<Fact label={$content.beds}>{accommodation.beds}</Fact>{/if}
-      {#if accommodation.accommodationAddress}
-        <Fact label={$content.address} wide>
-          <Link href={mapsUrl} external variant="quiet" class="inline-flex items-center gap-1">
-            <MapPin class="size-3.5" />{accommodation.accommodationAddress}
-          </Link>
-        </Fact>
-      {/if}
-      {#if accommodation.checkIn}<Fact label={$content.checkIn}>{accommodation.checkIn}</Fact>{/if}
-      <Fact label={$content.extras}>
-        {[
-          accommodation.breakfast ? $content.withBreakfast.value : "",
-          accommodation.accommodationPaid ? $content.promoterPays.value : "",
-        ]
-          .filter(Boolean)
-          .join(" · ") || "–"}
-      </Fact>
-      {#if accommodation.accommodationLink}
-        <Fact label={$content.link}>
-          <Link
-            href={accommodation.accommodationLink}
-            external
-            variant="accent"
-            class="inline-flex items-center gap-1"
-          >
-            {$content.open}<ExternalLink class="size-3" />
-          </Link>
-        </Fact>
-      {/if}
-      {#if accommodation.accommodationNotes}<Fact label={$content.notes} wide
-          >{accommodation.accommodationNotes}</Fact
-        >{/if}
-    </FactList>
+    {#if accommodation.notNeeded}
+      <p class="text-sm text-muted">{$content.notNeeded}</p>
+    {:else}
+      <div class="flex flex-col gap-4">
+        {#if mySpot && spots.length > 1}
+          <p class="text-sm font-medium">
+            {$content.mySpot({ spot: spotLabel(mySpot, spots.indexOf(mySpot), labels) })}
+          </p>
+        {/if}
+        <ul class="flex flex-col divide-y divide-border">
+          {#each spots as spot, position (spot.id)}
+            <li class="py-3 first:pt-0 last:pb-0">
+              <LodgingRow {spot} {position} {members} />
+            </li>
+          {/each}
+        </ul>
+        {#if unplaced.length > 0}
+          <Message tone="warning" live={false}>
+            <TriangleAlert />
+            {$content.unplaced({ names: unplaced.map((member) => member.name).join(", ") })}
+          </Message>
+        {:else if coming > 0 && spots.length > 0}
+          <p class="text-sm text-success">{$content.everyonePlaced}</p>
+        {/if}
+      </div>
+    {/if}
   {/snippet}
   {#snippet form()}
-    <div class="grid gap-4 sm:grid-cols-2">
-      <Field label={$content.type}>
-        <Select name="accommodationType" value={accommodation.accommodationType ?? ""}>
-          <option value="">{$content.notSet}</option>
-          {#each accommodationTypes as key (key)}
-            <option value={key}>{$content.accommodationType[key]}</option>
-          {/each}
-        </Select>
-      </Field>
-      <Field label={$content.name}>
-        <Input name="accommodationName" value={accommodation.accommodationName} />
-      </Field>
-      <Field label={$content.address}>
-        <Input name="accommodationAddress" value={accommodation.accommodationAddress} />
-      </Field>
-      <Field label={$content.linkOrBooking} error={errors.accommodationLink}>
-        <Input name="accommodationLink" value={accommodation.accommodationLink} />
-      </Field>
-      <Field label={$content.beds} error={errors.beds}>
-        <Input name="beds" inputmode="numeric" value={format.number(accommodation.beds)} />
-      </Field>
-      <Field label={$content.checkIn} error={errors.checkIn}>
-        <Input name="checkIn" type="time" value={accommodation.checkIn} />
-      </Field>
-      <div class="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:gap-8">
-        <Checkbox
-          name="breakfast"
-          label={$content.breakfastIncluded}
-          checked={accommodation.breakfast}
-        />
-        <Checkbox
-          name="accommodationPaid"
-          label={$content.paidByPromoter}
-          checked={accommodation.accommodationPaid}
-        />
-      </div>
-      <div class="sm:col-span-2">
-        <Field label={$content.notes}>
-          <Textarea
-            name="accommodationNotes"
-            placeholder={$content.notesPlaceholder}
-            value={accommodation.accommodationNotes}
-          />
-        </Field>
-      </div>
-    </div>
+    <AccommodationForm {accommodation} {rsvps} {members} {errors} />
   {/snippet}
 </Section>

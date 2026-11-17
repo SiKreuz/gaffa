@@ -16,6 +16,7 @@
   import RolesInput from "#lib/contact/components/RolesInput.svelte";
   import { roleLabel } from "#lib/contact/contact.js";
   import type { ContactSummary, GigContact } from "#lib/contact/contact.types.js";
+  import { mapsSearchUrl } from "#lib/format.js";
   import { useLocale } from "#lib/i18n/context.js";
   import type { Venue } from "#lib/venue/venue.types.js";
 
@@ -38,11 +39,7 @@
   const uid = $props.id();
 
   const mapsUrl = $derived(
-    venue
-      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-          [venue.name, venue.address, venue.city].filter(Boolean).join(", "),
-        )}`
-      : "",
+    venue ? mapsSearchUrl([venue.name, venue.address, venue.city].filter(Boolean).join(", ")) : "",
   );
   const linkedIds = $derived(new Set(linked.map((link) => link.contact.id)));
   let pickedId = $state("");

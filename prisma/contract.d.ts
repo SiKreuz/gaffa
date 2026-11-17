@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-sqlite/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'52db0d6f8301f454611e9c96ebef8b22ad794980955707293dc6eb965b757e8e'>;
+  StorageHashBase<'3c938fa786ee4fa6fcd45e2d04e2c4bc15e290b17f5f8159f6880e1022109947'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -265,10 +265,6 @@ type FieldTypeOverrides = {
         };
       };
       readonly Gig: {
-        readonly accommodationType: {
-          readonly output: 'none' | 'hotel' | 'guesthouse' | 'private' | 'promoter';
-          readonly input: 'none' | 'hotel' | 'guesthouse' | 'private' | 'promoter';
-        };
         readonly dealType: {
           readonly output:
             'fixedFee' | 'doorDeal' | 'versus' | 'venueRental' | 'donation' | 'unpaid';
@@ -290,6 +286,12 @@ type FieldTypeOverrides = {
       };
       readonly GigRsvp: {
         readonly answer: { readonly output: 'yes' | 'no'; readonly input: 'yes' | 'no' };
+      };
+      readonly Lodging: {
+        readonly type: {
+          readonly output: 'hotel' | 'guesthouse' | 'private' | 'promoter';
+          readonly input: 'hotel' | 'guesthouse' | 'private' | 'promoter';
+        };
       };
       readonly RehearsalRsvp: {
         readonly answer: { readonly output: 'yes' | 'no'; readonly input: 'yes' | 'no' };
@@ -440,10 +442,6 @@ type ColumnTypeOverrides = {
       readonly answer: { readonly output: 'yes' | 'no'; readonly input: 'yes' | 'no' };
     };
     readonly gigs: {
-      readonly accommodation_type: {
-        readonly output: 'none' | 'hotel' | 'guesthouse' | 'private' | 'promoter';
-        readonly input: 'none' | 'hotel' | 'guesthouse' | 'private' | 'promoter';
-      };
       readonly deal_type: {
         readonly output: 'fixedFee' | 'doorDeal' | 'versus' | 'venueRental' | 'donation' | 'unpaid';
         readonly input: 'fixedFee' | 'doorDeal' | 'versus' | 'venueRental' | 'donation' | 'unpaid';
@@ -459,6 +457,12 @@ type ColumnTypeOverrides = {
       readonly type: {
         readonly output: 'club' | 'festival' | 'private' | 'support' | 'headliner';
         readonly input: 'club' | 'festival' | 'private' | 'support' | 'headliner';
+      };
+    };
+    readonly lodgings: {
+      readonly type: {
+        readonly output: 'hotel' | 'guesthouse' | 'private' | 'promoter';
+        readonly input: 'hotel' | 'guesthouse' | 'private' | 'promoter';
       };
     };
     readonly rehearsal_rsvps: {
@@ -613,20 +617,12 @@ export namespace Models {
     readonly [RelationKeys]?: 'gigs' | 'venue';
   };
   export type Gig = {
-    accommodationAddress: FieldOutputTypes['__unbound__']['Gig']['accommodationAddress'];
-    accommodationLink: FieldOutputTypes['__unbound__']['Gig']['accommodationLink'];
-    accommodationName: FieldOutputTypes['__unbound__']['Gig']['accommodationName'];
-    accommodationNotes: FieldOutputTypes['__unbound__']['Gig']['accommodationNotes'];
-    accommodationPaid: FieldOutputTypes['__unbound__']['Gig']['accommodationPaid'];
-    accommodationType: FieldOutputTypes['__unbound__']['Gig']['accommodationType'];
+    accommodationNotNeeded: FieldOutputTypes['__unbound__']['Gig']['accommodationNotNeeded'];
     announcedAt: FieldOutputTypes['__unbound__']['Gig']['announcedAt'];
     answerBy: FieldOutputTypes['__unbound__']['Gig']['answerBy'];
     answerReminderSentAt: FieldOutputTypes['__unbound__']['Gig']['answerReminderSentAt'];
-    beds: FieldOutputTypes['__unbound__']['Gig']['beds'];
-    breakfast: FieldOutputTypes['__unbound__']['Gig']['breakfast'];
     buyout: FieldOutputTypes['__unbound__']['Gig']['buyout'];
     catering: FieldOutputTypes['__unbound__']['Gig']['catering'];
-    checkIn: FieldOutputTypes['__unbound__']['Gig']['checkIn'];
     closeReason: FieldOutputTypes['__unbound__']['Gig']['closeReason'];
     closedAt: FieldOutputTypes['__unbound__']['Gig']['closedAt'];
     closedById: FieldOutputTypes['__unbound__']['Gig']['closedById'];
@@ -673,6 +669,7 @@ export namespace Models {
     checklist: ChecklistItem[];
     closedBy: User | null;
     contacts: GigContact[];
+    lodgings: Lodging[];
     presaleLinks: PresaleLink[];
     rsvps: GigRsvp[];
     setlist: SetlistEntry[];
@@ -688,6 +685,7 @@ export namespace Models {
       | 'checklist'
       | 'closedBy'
       | 'contacts'
+      | 'lodgings'
       | 'presaleLinks'
       | 'rsvps'
       | 'setlist'
@@ -722,6 +720,32 @@ export namespace Models {
     gig: Gig;
     user: User;
     readonly [RelationKeys]?: 'answeredBy' | 'gig' | 'user';
+  };
+  export type Lodging = {
+    address: FieldOutputTypes['__unbound__']['Lodging']['address'];
+    beds: FieldOutputTypes['__unbound__']['Lodging']['beds'];
+    breakfast: FieldOutputTypes['__unbound__']['Lodging']['breakfast'];
+    checkIn: FieldOutputTypes['__unbound__']['Lodging']['checkIn'];
+    contact: FieldOutputTypes['__unbound__']['Lodging']['contact'];
+    gigId: FieldOutputTypes['__unbound__']['Lodging']['gigId'];
+    id: FieldOutputTypes['__unbound__']['Lodging']['id'];
+    link: FieldOutputTypes['__unbound__']['Lodging']['link'];
+    name: FieldOutputTypes['__unbound__']['Lodging']['name'];
+    notes: FieldOutputTypes['__unbound__']['Lodging']['notes'];
+    paid: FieldOutputTypes['__unbound__']['Lodging']['paid'];
+    position: FieldOutputTypes['__unbound__']['Lodging']['position'];
+    type: FieldOutputTypes['__unbound__']['Lodging']['type'];
+    gig: Gig;
+    guests: LodgingGuest[];
+    readonly [RelationKeys]?: 'gig' | 'guests';
+  };
+  export type LodgingGuest = {
+    gigId: FieldOutputTypes['__unbound__']['LodgingGuest']['gigId'];
+    lodgingId: FieldOutputTypes['__unbound__']['LodgingGuest']['lodgingId'];
+    userId: FieldOutputTypes['__unbound__']['LodgingGuest']['userId'];
+    lodging: Lodging;
+    user: User;
+    readonly [RelationKeys]?: 'lodging' | 'user';
   };
   export type PresaleLink = {
     gigId: FieldOutputTypes['__unbound__']['PresaleLink']['gigId'];
@@ -899,6 +923,7 @@ export namespace Models {
     bandDocuments: BandDocument[];
     checklistItemsDone: ChecklistItem[];
     closedGigs: Gig[];
+    lodgings: LodgingGuest[];
     rehearsalRsvps: RehearsalRsvp[];
     rehearsalSeriesAutoYes: RehearsalSeriesAutoYes[];
     rsvps: GigRsvp[];
@@ -909,6 +934,7 @@ export namespace Models {
       | 'bandDocuments'
       | 'checklistItemsDone'
       | 'closedGigs'
+      | 'lodgings'
       | 'rehearsalRsvps'
       | 'rehearsalSeriesAutoYes'
       | 'rsvps'
@@ -947,6 +973,8 @@ export declare const models: {
   GigCar: Models.GigCar;
   GigContact: Models.GigContact;
   GigRsvp: Models.GigRsvp;
+  Lodging: Models.Lodging;
+  LodgingGuest: Models.LodgingGuest;
   PresaleLink: Models.PresaleLink;
   Rehearsal: Models.Rehearsal;
   RehearsalRsvp: Models.RehearsalRsvp;
@@ -1780,47 +1808,7 @@ type ContractBase = Omit<
             };
             readonly gigs: {
               columns: {
-                readonly accommodation_address: {
-                  readonly dataType: 'sqlite/text';
-                  readonly codecId: 'sqlite/text@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/text@1', ''>;
-                  };
-                  readonly many: false;
-                };
-                readonly accommodation_link: {
-                  readonly dataType: 'sqlite/text';
-                  readonly codecId: 'sqlite/text@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/text@1', ''>;
-                  };
-                  readonly many: false;
-                };
-                readonly accommodation_name: {
-                  readonly dataType: 'sqlite/text';
-                  readonly codecId: 'sqlite/text@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/text@1', ''>;
-                  };
-                  readonly many: false;
-                };
-                readonly accommodation_notes: {
-                  readonly dataType: 'sqlite/text';
-                  readonly codecId: 'sqlite/text@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/text@1', ''>;
-                  };
-                  readonly many: false;
-                };
-                readonly accommodation_paid: {
+                readonly accommodation_not_needed: {
                   readonly dataType: 'sqlite/integer';
                   readonly codecId: 'sqlite/integer@1';
                   readonly nullable: false;
@@ -1828,12 +1816,6 @@ type ContractBase = Omit<
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'sqlite/integer@1', '0'>;
                   };
-                  readonly many: false;
-                };
-                readonly accommodation_type: {
-                  readonly dataType: 'sqlite/text';
-                  readonly codecId: 'sqlite/text@1';
-                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly announced_at: {
@@ -1854,22 +1836,6 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
-                readonly beds: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
-                readonly breakfast: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '0'>;
-                  };
-                  readonly many: false;
-                };
                 readonly buyout: {
                   readonly dataType: 'sqlite/real';
                   readonly codecId: 'sqlite/real@1';
@@ -1883,16 +1849,6 @@ type ContractBase = Omit<
                   readonly default: {
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'sqlite/integer@1', '0'>;
-                  };
-                  readonly many: false;
-                };
-                readonly check_in: {
-                  readonly dataType: 'sqlite/text';
-                  readonly codecId: 'sqlite/text@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/text@1', ''>;
                   };
                   readonly many: false;
                 };
@@ -2270,6 +2226,208 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly lodging_guests: {
+              columns: {
+                readonly gig_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly lodging_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly user_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['lodging_id', 'user_id'] };
+              uniques: readonly [{ readonly columns: readonly ['gig_id', 'user_id'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'lodging_guests_lodging_id_idx_f52a4b48';
+                  readonly prefix: 'lodging_guests_lodging_id_idx';
+                  readonly columns: readonly ['lodging_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'lodging_guests_user_id_idx_6c952402';
+                  readonly prefix: 'lodging_guests_user_id_idx';
+                  readonly columns: readonly ['user_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'lodging_guests';
+                    readonly columns: readonly ['lodging_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'lodgings';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'lodging_guests';
+                    readonly columns: readonly ['user_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly lodgings: {
+              columns: {
+                readonly address: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
+                readonly beds: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly breakfast: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '0'>;
+                  };
+                  readonly many: false;
+                };
+                readonly check_in: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
+                readonly contact: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
+                readonly gig_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly link: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
+                readonly notes: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
+                readonly paid: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '0'>;
+                  };
+                  readonly many: false;
+                };
+                readonly position: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly type: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'lodgings_gig_id_idx_f99649af';
+                  readonly prefix: 'lodgings_gig_id_idx';
+                  readonly columns: readonly ['gig_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'lodgings';
+                    readonly columns: readonly ['gig_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'gigs';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -3578,10 +3736,6 @@ type ContractBase = Omit<
             };
           };
           readonly valueSet: {
-            readonly AccommodationType: {
-              readonly kind: 'valueSet';
-              readonly values: readonly ['none', 'hotel', 'guesthouse', 'private', 'promoter'];
-            };
             readonly AttachmentKind: {
               readonly kind: 'valueSet';
               readonly values: readonly ['contract', 'rider', 'stagePlot', 'invoice', 'other'];
@@ -3634,6 +3788,10 @@ type ContractBase = Omit<
               readonly values: readonly ['open', 'invoiced', 'paid'];
             };
             readonly Locale: { readonly kind: 'valueSet'; readonly values: readonly ['de', 'en'] };
+            readonly LodgingType: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['hotel', 'guesthouse', 'private', 'promoter'];
+            };
             readonly Role: {
               readonly kind: 'valueSet';
               readonly values: readonly ['admin', 'editor', 'viewer'];
@@ -3711,6 +3869,14 @@ type ContractBase = Omit<
       readonly model: 'GigRsvp';
     };
     readonly gigs: { readonly namespace: '__unbound__' & NamespaceId; readonly model: 'Gig' };
+    readonly lodging_guests: {
+      readonly namespace: '__unbound__' & NamespaceId;
+      readonly model: 'LodgingGuest';
+    };
+    readonly lodgings: {
+      readonly namespace: '__unbound__' & NamespaceId;
+      readonly model: 'Lodging';
+    };
     readonly presale_links: {
       readonly namespace: '__unbound__' & NamespaceId;
       readonly model: 'PresaleLink';
@@ -4252,29 +4418,9 @@ type ContractBase = Omit<
           };
           readonly Gig: {
             readonly fields: {
-              readonly accommodationAddress: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
-              };
-              readonly accommodationLink: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
-              };
-              readonly accommodationName: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
-              };
-              readonly accommodationNotes: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
-              };
-              readonly accommodationPaid: {
+              readonly accommodationNotNeeded: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
-              };
-              readonly accommodationType: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
               readonly announcedAt: {
                 readonly nullable: true;
@@ -4288,14 +4434,6 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
               };
-              readonly beds: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
-              };
-              readonly breakfast: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
-              };
               readonly buyout: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
@@ -4303,10 +4441,6 @@ type ContractBase = Omit<
               readonly catering: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
-              };
-              readonly checkIn: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
               readonly closeReason: {
                 readonly nullable: true;
@@ -4537,6 +4671,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['gigId'];
                 };
               };
+              readonly lodgings: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'Lodging';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['gigId'];
+                };
+              };
               readonly presaleLinks: {
                 readonly to: {
                   readonly namespace: '__unbound__' & NamespaceId;
@@ -4633,20 +4778,12 @@ type ContractBase = Omit<
               readonly table: 'gigs';
               readonly namespaceId: '__unbound__';
               readonly fields: {
-                readonly accommodationAddress: { readonly column: 'accommodation_address' };
-                readonly accommodationLink: { readonly column: 'accommodation_link' };
-                readonly accommodationName: { readonly column: 'accommodation_name' };
-                readonly accommodationNotes: { readonly column: 'accommodation_notes' };
-                readonly accommodationPaid: { readonly column: 'accommodation_paid' };
-                readonly accommodationType: { readonly column: 'accommodation_type' };
+                readonly accommodationNotNeeded: { readonly column: 'accommodation_not_needed' };
                 readonly announcedAt: { readonly column: 'announced_at' };
                 readonly answerBy: { readonly column: 'answer_by' };
                 readonly answerReminderSentAt: { readonly column: 'answer_reminder_sent_at' };
-                readonly beds: { readonly column: 'beds' };
-                readonly breakfast: { readonly column: 'breakfast' };
                 readonly buyout: { readonly column: 'buyout' };
                 readonly catering: { readonly column: 'catering' };
-                readonly checkIn: { readonly column: 'check_in' };
                 readonly closeReason: { readonly column: 'close_reason' };
                 readonly closedAt: { readonly column: 'closed_at' };
                 readonly closedById: { readonly column: 'closed_by_id' };
@@ -4856,6 +4993,157 @@ type ContractBase = Omit<
                 readonly answeredAt: { readonly column: 'answered_at' };
                 readonly answeredById: { readonly column: 'answered_by_id' };
                 readonly gigId: { readonly column: 'gig_id' };
+                readonly userId: { readonly column: 'user_id' };
+              };
+            };
+          };
+          readonly Lodging: {
+            readonly fields: {
+              readonly address: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly beds: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+              readonly breakfast: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+              readonly checkIn: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly contact: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly gigId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly link: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly notes: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly paid: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+              readonly position: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+              readonly type: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly gig: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'Gig';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['gigId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly guests: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'LodgingGuest';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['lodgingId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'lodgings';
+              readonly namespaceId: '__unbound__';
+              readonly fields: {
+                readonly address: { readonly column: 'address' };
+                readonly beds: { readonly column: 'beds' };
+                readonly breakfast: { readonly column: 'breakfast' };
+                readonly checkIn: { readonly column: 'check_in' };
+                readonly contact: { readonly column: 'contact' };
+                readonly gigId: { readonly column: 'gig_id' };
+                readonly id: { readonly column: 'id' };
+                readonly link: { readonly column: 'link' };
+                readonly name: { readonly column: 'name' };
+                readonly notes: { readonly column: 'notes' };
+                readonly paid: { readonly column: 'paid' };
+                readonly position: { readonly column: 'position' };
+                readonly type: { readonly column: 'type' };
+              };
+            };
+          };
+          readonly LodgingGuest: {
+            readonly fields: {
+              readonly gigId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly lodgingId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly lodging: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'Lodging';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['lodgingId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'User';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'lodging_guests';
+              readonly namespaceId: '__unbound__';
+              readonly fields: {
+                readonly gigId: { readonly column: 'gig_id' };
+                readonly lodgingId: { readonly column: 'lodging_id' };
                 readonly userId: { readonly column: 'user_id' };
               };
             };
@@ -5843,6 +6131,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['closedById'];
                 };
               };
+              readonly lodgings: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'LodgingGuest';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
               readonly rehearsalRsvps: {
                 readonly to: {
                   readonly namespace: '__unbound__' & NamespaceId;
@@ -6025,16 +6324,6 @@ type ContractBase = Omit<
           };
         };
         readonly enum: {
-          readonly AccommodationType: {
-            readonly codecId: 'sqlite/text@1';
-            readonly members: readonly [
-              { readonly name: 'none'; readonly value: 'none' },
-              { readonly name: 'hotel'; readonly value: 'hotel' },
-              { readonly name: 'guesthouse'; readonly value: 'guesthouse' },
-              { readonly name: 'private'; readonly value: 'private' },
-              { readonly name: 'promoter'; readonly value: 'promoter' },
-            ];
-          };
           readonly AttachmentKind: {
             readonly codecId: 'sqlite/text@1';
             readonly members: readonly [
@@ -6122,6 +6411,15 @@ type ContractBase = Omit<
               { readonly name: 'en'; readonly value: 'en' },
             ];
           };
+          readonly LodgingType: {
+            readonly codecId: 'sqlite/text@1';
+            readonly members: readonly [
+              { readonly name: 'hotel'; readonly value: 'hotel' },
+              { readonly name: 'guesthouse'; readonly value: 'guesthouse' },
+              { readonly name: 'private'; readonly value: 'private' },
+              { readonly name: 'promoter'; readonly value: 'promoter' },
+            ];
+          };
           readonly Role: {
             readonly codecId: 'sqlite/text@1';
             readonly members: readonly [
@@ -6167,13 +6465,6 @@ type ContractBase = Omit<
           };
         };
         readonly enumMemberTypes?: {
-          readonly AccommodationType: readonly [
-            { readonly name: 'none'; readonly value: 'none' },
-            { readonly name: 'hotel'; readonly value: 'hotel' },
-            { readonly name: 'guesthouse'; readonly value: 'guesthouse' },
-            { readonly name: 'private'; readonly value: 'private' },
-            { readonly name: 'promoter'; readonly value: 'promoter' },
-          ];
           readonly AttachmentKind: readonly [
             { readonly name: 'contract'; readonly value: 'contract' },
             { readonly name: 'rider'; readonly value: 'rider' },
@@ -6233,6 +6524,12 @@ type ContractBase = Omit<
           readonly Locale: readonly [
             { readonly name: 'de'; readonly value: 'de' },
             { readonly name: 'en'; readonly value: 'en' },
+          ];
+          readonly LodgingType: readonly [
+            { readonly name: 'hotel'; readonly value: 'hotel' },
+            { readonly name: 'guesthouse'; readonly value: 'guesthouse' },
+            { readonly name: 'private'; readonly value: 'private' },
+            { readonly name: 'promoter'; readonly value: 'promoter' },
           ];
           readonly Role: readonly [
             { readonly name: 'admin'; readonly value: 'admin' },

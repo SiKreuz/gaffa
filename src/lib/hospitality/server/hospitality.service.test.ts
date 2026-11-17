@@ -2,9 +2,16 @@ import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
 import { getGig } from "#lib/gig/server/gig.service.js";
-import { buildAccommodationInput, buildHospitalityInput, test } from "#lib/server/testing.js";
+import {
+  buildAccommodationInput,
+  buildHospitalityInput,
+  buildLodgingInput,
+  test,
+} from "#lib/server/testing.js";
 
 import { updateAccommodation, updateHospitality } from "./hospitality.service";
+
+const anyId: unknown = expect.any(String);
 
 describe("hospitality service", () => {
   test("updates hospitality with catering as a boolean", async ({ db, insertGig }) => {
@@ -28,14 +35,53 @@ describe("hospitality service", () => {
     expect(gig?.hospitality).toStrictEqual({ ...hospitality, catering: false });
   });
 
-  test("updates the accommodation with its flags as booleans", async ({ db, insertGig }) => {
+  test("stores the sleeping spots in order", async ({ db, insertGig }) => {
     const { id } = await insertGig();
-    const accommodation = buildAccommodationInput({ breakfast: true, accommodationPaid: false });
+    const spots = [buildLodgingInput(), buildLodgingInput()];
 
-    await updateAccommodation(db, id, accommodation);
+    await updateAccommodation(db, id, buildAccommodationInput({ spots }));
     const gig = await getGig(db, id);
 
-    expect(gig?.accommodation).toStrictEqual(accommodation);
+    expect(gig?.accommodation).toStrictEqual({
+      notNeeded: false,
+      spots: spots.map((spot) => ({ ...spot, id: anyId })),
+    });
+  });
+
+  test("replaces the spots wholesale", async ({ db, insertGig }) => {
+    const { id } = await insertGig();
+    await updateAccommodation(db, id, buildAccommodationInput());
+    const spot = buildLodgingInput();
+
+    await updateAccommodation(db, id, buildAccommodationInput({ spots: [spot] }));
+    const gig = await getGig(db, id);
+
+    expect(gig?.accommodation.spots).toStrictEqual([{ ...spot, id: anyId }]);
+  });
+
+  test("keeps only guests who are members", async ({ db, insertGig, insertUser }) => {
+    const { id } = await insertGig();
+    const member = await insertUser();
+    const guestIds = [member.id, faker.string.uuid()];
+
+    await updateAccommodation(
+      db,
+      id,
+      buildAccommodationInput({ spots: [buildLodgingInput({ guestIds })] }),
+    );
+    const gig = await getGig(db, id);
+
+    expect(gig?.accommodation.spots[0]?.guestIds).toStrictEqual([member.id]);
+  });
+
+  test("keeps the spots when no accommodation is needed", async ({ db, insertGig }) => {
+    const { id } = await insertGig();
+    const spot = buildLodgingInput();
+
+    await updateAccommodation(db, id, buildAccommodationInput({ notNeeded: true, spots: [spot] }));
+    const gig = await getGig(db, id);
+
+    expect(gig?.accommodation).toStrictEqual({ notNeeded: true, spots: [{ ...spot, id: anyId }] });
   });
 });
 

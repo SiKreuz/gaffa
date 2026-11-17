@@ -8,13 +8,10 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import { roleLabel } from "#lib/contact/contact.js";
-  import {
-    hasAccommodation,
-    hasContacts,
-    hasHospitality,
-    playtime,
-    timesOf,
-  } from "#lib/gig/daysheet.js";
+  import { mapsSearchUrl } from "#lib/format.js";
+  import { hasContacts, hasHospitality, playtime, timesOf } from "#lib/gig/daysheet.js";
+  import { hasAccommodation } from "#lib/hospitality/accommodation.js";
+  import LodgingRow from "#lib/hospitality/components/LodgingRow.svelte";
   import { useFormat, useLocale } from "#lib/i18n/context.js";
 
   let { data } = $props();
@@ -31,8 +28,6 @@
   const venueAddress = $derived(
     venue ? [venue.address, venue.city].filter(Boolean).join(", ") : "",
   );
-  const mapsUrl = (query: string) =>
-    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
   const startOf = (kind: string) => times.find((entry) => entry.kind === kind)?.start;
   const highlights = $derived(
     [
@@ -44,14 +39,6 @@
         value: playtime(gig) === null ? undefined : format.duration(playtime(gig)),
       },
     ].filter((item) => item.value),
-  );
-  const accommodationExtras = $derived(
-    [
-      accommodation.breakfast ? $content.withBreakfast : "",
-      accommodation.accommodationPaid ? $content.paidByPromoter : "",
-    ]
-      .filter(Boolean)
-      .join(" · "),
   );
 </script>
 
@@ -149,7 +136,7 @@
                 {#if venueAddress}
                   <Link
                     external
-                    href={mapsUrl([venue.name, venueAddress].join(", "))}
+                    href={mapsSearchUrl([venue.name, venueAddress].join(", "))}
                     variant="quiet"
                     muted
                     class="flex items-center gap-1"
@@ -219,37 +206,15 @@
       {#if hasAccommodation(accommodation)}
         <section class="break-inside-avoid">
           {@render heading($content.accommodation)}
-          <dl class="flex flex-col gap-2">
-            <Fact label={$content.type}
-              >{accommodation.accommodationType === null
-                ? $content.accommodation
-                : $content.accommodationType[
-                    accommodation.accommodationType
-                  ]}{accommodation.accommodationName
-                ? ` · ${accommodation.accommodationName}`
-                : ""}</Fact
-            >
-            {#if accommodation.accommodationAddress}
-              <Fact label={$content.address}>
-                <Link
-                  external
-                  href={mapsUrl(accommodation.accommodationAddress)}
-                  variant="quiet"
-                  class="inline-flex items-center gap-1"
-                >
-                  <MapPin class="size-3.5" />{accommodation.accommodationAddress}
-                </Link>
-              </Fact>
-            {/if}
-            {#if accommodation.checkIn}<Fact label={$content.checkIn}>{accommodation.checkIn}</Fact
-              >{/if}
-            {#if accommodation.beds !== null}<Fact label={$content.beds}>{accommodation.beds}</Fact
-              >{/if}
-            {#if accommodationExtras}<Fact label={$content.extras}>{accommodationExtras}</Fact>{/if}
-            {#if accommodation.accommodationNotes}<Fact label={$content.notes}
-                >{accommodation.accommodationNotes}</Fact
-              >{/if}
-          </dl>
+          {#if accommodation.notNeeded}
+            <p class="text-sm text-muted">{$content.notNeeded}</p>
+          {:else}
+            <ul class="flex flex-col gap-3">
+              {#each accommodation.spots as spot, position (spot.id)}
+                <li><LodgingRow {spot} {position} members={data.members} /></li>
+              {/each}
+            </ul>
+          {/if}
         </section>
       {/if}
     </div>

@@ -36,6 +36,9 @@ type GigRow = GigScalars & {
   presaleLinks: Scalars<Models.PresaleLink>[];
   soundEngineer: Pick<Scalars<Models.SoundEngineer>, "id" | "name" | "phone" | "email"> | null;
   closedBy: Pick<Scalars<Models.User>, "name"> | null;
+  lodgings: (Scalars<Models.Lodging> & {
+    guests: Pick<Scalars<Models.LodgingGuest>, "userId">[];
+  })[];
   rsvps: (Pick<Scalars<Models.GigRsvp>, "userId" | "answer"> & {
     user: Pick<Scalars<Models.User>, "id"> | null;
     answeredBy: Pick<Scalars<Models.User>, "name"> | null;

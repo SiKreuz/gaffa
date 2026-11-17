@@ -1,6 +1,6 @@
 <script module lang="ts">
   import { faker } from "@faker-js/faker";
-  import { Check } from "@lucide/svelte";
+  import { Check, TriangleAlert } from "@lucide/svelte";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect } from "storybook/test";
 
@@ -11,6 +11,7 @@
   const danger = faker.lorem.sentence(3);
   const success = faker.lorem.sentence(4);
   const quiet = faker.lorem.sentence(5);
+  const warning = faker.lorem.sentence(6);
 </script>
 
 <Story
@@ -33,6 +34,16 @@
   }}
 >
   <Message tone="success"><Check />{success}</Message>
+</Story>
+
+<Story
+  name="Warning"
+  asChild
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("status")).toHaveTextContent(warning);
+  }}
+>
+  <Message tone="warning"><TriangleAlert />{warning}</Message>
 </Story>
 
 <Story

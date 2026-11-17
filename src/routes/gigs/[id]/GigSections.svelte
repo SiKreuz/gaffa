@@ -85,6 +85,9 @@
   {:else if id === "accommodation"}
     <AccommodationSection
       accommodation={gig.accommodation}
+      rsvps={gig.rsvps}
+      members={data.members}
+      userId={data.user?.id}
       errors={errorsFor("accommodation")}
       bind:editing={editing.accommodation}
     />
