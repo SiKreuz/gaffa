@@ -7,7 +7,7 @@ import { buildRehearsalSeriesInput } from "#lib/testing/rehearsalFixtures.js";
 
 import type { RehearsalSeriesInput } from "../rehearsal.schema";
 import type { Rehearsal } from "../rehearsal.types";
-import { listRehearsals, updateRehearsal } from "./rehearsal.service";
+import { deleteRehearsal, listRehearsals, updateRehearsal } from "./rehearsal.service";
 import { answerRehearsal } from "./rehearsalRsvp.service";
 import { createRehearsalSeries, topUpSeries, updateSeriesFrom } from "./rehearsalSeries.service";
 
@@ -103,6 +103,31 @@ describe("updating a rehearsal series from a date on", () => {
     expect(after.at(-1)?.series?.until).toBe("2026-12-01");
   });
 
+  test("fills every date again when an earlier end is removed", async ({ db }) => {
+    const before = await weeklyTuesdays(db);
+    const { id } = on(before, "2026-11-24");
+    await updateSeriesFrom(db, id, change({ until: "2026-12-01" }), today);
+
+    await updateSeriesFrom(db, id, change(), today);
+    const after = await listRehearsals(db);
+
+    expect(after.map(({ date }) => date)).toStrictEqual(before.map(({ date }) => date));
+  });
+
+  test("keeps a date deleted on its own deleted when the end is removed", async ({ db }) => {
+    const before = await weeklyTuesdays(db);
+    const { id } = on(before, "2026-11-24");
+    await deleteRehearsal(db, on(before, "2026-12-15").id);
+    await updateSeriesFrom(db, id, change({ until: "2026-12-01" }), today);
+
+    await updateSeriesFrom(db, id, change(), today);
+    const after = await listRehearsals(db);
+
+    expect(after.map(({ date }) => date)).toStrictEqual(
+      before.map(({ date }) => date).filter((date) => date !== "2026-12-15"),
+    );
+  });
+
   test("returns false for an unknown rehearsal", async ({ db }) => {
     const found = await updateSeriesFrom(db, faker.string.uuid(), change(), today);
 
@@ -149,6 +174,39 @@ describe("moving a rehearsal series to another weekday", () => {
 
     expect(on(after, "2026-11-17").rsvps).toStrictEqual([{ userId, answer: "no" }]);
     expect(on(after, "2026-11-25").rsvps).toStrictEqual([]);
+  });
+
+  test("leaves past dates as they were when moved from a past date", async ({ db }) => {
+    const before = await weeklyTuesdays(db, { from: "2026-10-27", until: "2026-11-24" });
+
+    await updateSeriesFrom(
+      db,
+      on(before, "2026-10-27").id,
+      change({ weekday: "wed", until: "2026-11-24" }),
+      today,
+    );
+    const after = await listRehearsals(db);
+
+    expect(after.map(({ date, series }) => [date, series?.weekday])).toStrictEqual([
+      ["2026-10-27", "tue"],
+      ["2026-11-03", "tue"],
+      ["2026-11-10", "tue"],
+      ["2026-11-18", "wed"],
+    ]);
+  });
+
+  test("keeps the answers on past dates when moved from a past date", async ({
+    db,
+    insertUser,
+  }) => {
+    const before = await weeklyTuesdays(db, { from: "2026-10-27", until: "2026-11-24" });
+    const { id: userId } = await insertUser();
+    await answerRehearsal(db, { rehearsalId: on(before, "2026-11-03").id, userId, answer: "no" });
+
+    await updateSeriesFrom(db, on(before, "2026-10-27").id, change({ weekday: "wed" }), today);
+    const after = await listRehearsals(db);
+
+    expect(on(after, "2026-11-03").rsvps).toStrictEqual([{ userId, answer: "no" }]);
   });
 
   test("keeps a rehearsal that was changed on its own", async ({ db }) => {
@@ -210,5 +268,19 @@ describe("changing one rehearsal of a series", () => {
     const after = await listRehearsals(db);
 
     expect(after.map(({ detached }) => detached)).toStrictEqual([false, true]);
+  });
+
+  test("leaves its old date empty when moved to another day", async ({ db }) => {
+    const before = await weeklyTuesdays(db, { until: "2026-12-01" });
+
+    await updateRehearsal(
+      db,
+      on(before, "2026-11-24").id,
+      buildRehearsalInput({ date: "2026-11-25" }),
+    );
+    await topUpSeries(db, today);
+    const after = await listRehearsals(db);
+
+    expect(after.map(({ date }) => date)).toStrictEqual(["2026-11-17", "2026-11-25", "2026-12-01"]);
   });
 });

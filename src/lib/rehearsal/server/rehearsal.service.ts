@@ -17,9 +17,14 @@ export function createRehearsal(db: Db, input: RehearsalInput): Promise<string> 
 
 export function updateRehearsal(db: Db, id: string, input: RehearsalInput): Promise<boolean> {
   return transaction(db, async (tx) => {
-    const row = await tx.orm.Rehearsal.where({ id }).select("seriesId").first();
+    const row = await tx.orm.Rehearsal.where({ id })
+      .select("seriesId", "date", "start", "end")
+      .first();
     if (row === null) {
       return false;
+    }
+    if (row.seriesId !== null && row.date !== input.date) {
+      await tx.orm.Rehearsal.createAndCount([{ id: newId(), ...row, deletedAt: new Date() }]);
     }
     await tx.orm.Rehearsal.where({ id }).update({
       ...input,

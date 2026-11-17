@@ -6,7 +6,12 @@ import { buildRehearsalInput, test } from "#lib/server/testing.js";
 import { buildRehearsalSeriesInput } from "#lib/testing/rehearsalFixtures.js";
 
 import { listRehearsals, updateRehearsal } from "./rehearsal.service";
-import { createRehearsalSeries, endSeries, topUpSeries } from "./rehearsalSeries.service";
+import {
+  createRehearsalSeries,
+  endSeries,
+  topUpSeries,
+  updateSeriesFrom,
+} from "./rehearsalSeries.service";
 
 const today = "2026-11-14";
 
@@ -49,6 +54,22 @@ describe("ending a rehearsal series", () => {
     const left = await dates(db);
 
     expect(left).toStrictEqual(["2026-11-17"]);
+  });
+
+  test("fills the removed dates again when the series is extended later", async ({ db }) => {
+    await createRehearsalSeries(db, buildRehearsalSeriesInput({ from: today }), today);
+    const before = await dates(db);
+
+    await endSeries(db, await tuesdayIdOn(db, "2026-12-08"));
+    await updateSeriesFrom(
+      db,
+      await tuesdayIdOn(db, "2026-11-24"),
+      buildRehearsalSeriesInput({ weekday: "tue", until: null }),
+      today,
+    );
+    const after = await dates(db);
+
+    expect(after).toStrictEqual(before);
   });
 
   test("also removes later rehearsals that were changed on their own", async ({ db }) => {

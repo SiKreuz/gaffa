@@ -78,11 +78,13 @@ async function followingFrom(tx: Tx, rowId: string): Promise<Following | undefin
 const rowsFrom = (tx: Tx, seriesId: string, date: string) =>
   tx.orm.Rehearsal.where({ seriesId }).where((rehearsal) => rehearsal.date.gte(date));
 
+// Rows past the end leave the series, so only dates deleted on their own stay tombstones.
 async function removeAfter(tx: Tx, seriesId: string, until: string | null): Promise<void> {
   if (until !== null) {
     await tx.orm.Rehearsal.where({ seriesId })
       .where((rehearsal) => rehearsal.date.gt(until))
-      .deleteAll();
+      .where((rehearsal) => rehearsal.deletedAt.isNull())
+      .updateAndCount({ seriesId: null, deletedAt: new Date() });
   }
 }
 
@@ -110,15 +112,17 @@ async function moveWeekday(
   input: RehearsalSeriesInput,
   today: string,
 ): Promise<void> {
-  await tx.orm.RehearsalSeries.where({ id: series.id }).update({ until: endBefore(date) });
-  const moved = await tx.orm.RehearsalSeries.create({ ...input, id: newId(), from: date });
+  const from = date > today ? date : today;
+  const until = endBefore(from);
+  await tx.orm.RehearsalSeries.where({ id: series.id }).update({ until });
+  const moved = await tx.orm.RehearsalSeries.create({ ...input, id: newId(), from });
   await copyAutoYes(tx, series.id, moved.id);
-  await rowsFrom(tx, series.id, date)
+  await rowsFrom(tx, series.id, from)
     .where((rehearsal) => rehearsal.deletedAt.isNull())
     .where((rehearsal) => rehearsal.detached.eq(1))
     .where((rehearsal) => rehearsal.id.neq(rowId))
     .updateAndCount({ seriesId: moved.id });
-  await rowsFrom(tx, series.id, date).deleteAll();
+  await removeAfter(tx, series.id, until);
   await removeAfter(tx, moved.id, moved.until);
   await fillSeries(tx, [moved], today);
 }
@@ -148,7 +152,8 @@ export async function endSeries(db: Db, rowId: string): Promise<void> {
       return;
     }
     const { date, series } = following;
-    await tx.orm.RehearsalSeries.where({ id: series.id }).update({ until: endBefore(date) });
-    await rowsFrom(tx, series.id, date).deleteAll();
+    const until = endBefore(date);
+    await tx.orm.RehearsalSeries.where({ id: series.id }).update({ until });
+    await removeAfter(tx, series.id, until);
   });
 }
