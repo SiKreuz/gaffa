@@ -44,7 +44,7 @@
       <h3 class="px-3 pt-5 pb-2 text-xs font-semibold tracking-wider text-muted uppercase">
         {format.month(`${month}-01`)}
       </h3>
-      {#each runs as run, index (run.tour?.id ?? `solo-${index}`)}
+      {#each runs as run (run.key)}
         {#if run.tour}
           <a
             href={resolve("/tours/[id]", { id: run.tour.id })}

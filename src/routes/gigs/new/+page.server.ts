@@ -36,8 +36,14 @@ export const actions: Actions = {
     }
     const { title, date, venueName, status, answerBy = null } = result.data;
     const db = getDb();
-    const venueId = venueName === "" ? null : await findOrCreateVenue(db, venueName);
-    const id = await createGig(db, { title: title || venueName, date, venueId, answerBy, status });
+    const venue = venueName === "" ? null : await findOrCreateVenue(db, venueName);
+    const id = await createGig(db, {
+      title: title || (venue?.name ?? ""),
+      date,
+      venueId: venue?.id ?? null,
+      answerBy,
+      status,
+    });
     const actorName = signedInUser(locals).name;
     await announceNewGig(db, { gigId: id, status, actorName }, reminderContext(new Date()));
     redirect(303, resolve("/gigs/[id]", { id }));

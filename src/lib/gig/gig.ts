@@ -96,12 +96,18 @@ export function gigFigures(gig: FiguresGig, settings: TravelSettings): GigFigure
 }
 
 type GroupedGig = {
+  id: string;
   date: string;
   tour: { id: string; name: string } | null;
   tripKm: number | null;
 };
 
-export type TourRun<T extends GroupedGig> = { tour: T["tour"]; km: number | null; gigs: T[] };
+export type TourRun<T extends GroupedGig> = {
+  key: string;
+  tour: T["tour"];
+  km: number | null;
+  gigs: T[];
+};
 
 function runsOf<T extends GroupedGig>(gigs: readonly T[]): TourRun<T>[] {
   const runs: TourRun<T>[] = [];
@@ -110,7 +116,7 @@ function runsOf<T extends GroupedGig>(gigs: readonly T[]): TourRun<T>[] {
     if (last && gig.tour !== null && last.tour?.id === gig.tour.id) {
       last.gigs.push(gig);
     } else {
-      runs.push({ tour: gig.tour, km: null, gigs: [gig] });
+      runs.push({ key: gig.id, tour: gig.tour, km: null, gigs: [gig] });
     }
   }
   return runs.map((run) => {

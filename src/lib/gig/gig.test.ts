@@ -205,15 +205,26 @@ describe("monthGroups", () => {
     const groups = monthGroups([solo, first, second, after]);
 
     expect(groups).toStrictEqual([
-      { month: "2026-12", runs: [{ tour: null, km: 212, gigs: [solo] }] },
+      { month: "2026-12", runs: [{ key: solo.id, tour: null, km: 212, gigs: [solo] }] },
       {
         month: "2027-01",
         runs: [
-          { tour, km: 398, gigs: [first, second] },
-          { tour: null, km: 40, gigs: [after] },
+          { key: first.id, tour, km: 398, gigs: [first, second] },
+          { key: after.id, tour: null, km: 40, gigs: [after] },
         ],
       },
     ]);
+  });
+
+  test("gives each run a unique key when another gig sits between two stops of a tour", () => {
+    const first = listed("2026-12-05", tour, null);
+    const between = listed("2026-12-06", null, null);
+    const last = listed("2026-12-07", tour, null);
+
+    const [december] = monthGroups([first, between, last]);
+
+    const keys = december?.runs.map((run) => run.key);
+    expect(keys).toStrictEqual([first.id, between.id, last.id]);
   });
 });
 

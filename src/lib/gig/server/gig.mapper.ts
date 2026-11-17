@@ -2,6 +2,7 @@ import type { GigTasks } from "#lib/checklist/checklist.types.js";
 import type { RsvpAnswer } from "#lib/enums.js";
 import { answerOf } from "#lib/rsvp/roster.js";
 import type { Models, Scalars } from "#lib/server/db.js";
+import { byPosition } from "#lib/sort.js";
 
 import type { GigFigures } from "../gig";
 import type { SupportActInput, TimetableEntryInput } from "../gig.schema";
@@ -15,12 +16,13 @@ type GigSummaryRow = Pick<
 > & {
   venue: Pick<Scalars<Models.Venue>, "name" | "city"> | null;
   tour: Pick<Scalars<Models.Tour>, "id" | "name"> | null;
-  timetable: Pick<Scalars<Models.TimetableEntry>, "kind" | "start">[];
+  timetable: Pick<Scalars<Models.TimetableEntry>, "position" | "kind" | "start">[];
   setlist: unknown[];
 };
 
 const startOf = (row: GigSummaryRow, kind: string) =>
-  row.timetable.find((entry) => entry.kind === kind)?.start ?? "";
+  row.timetable.toSorted(byPosition).find((entry) => entry.kind === kind && entry.start !== "")
+    ?.start ?? "";
 
 type SummaryAnswers = { myRsvp: RsvpAnswer | null; yes: number; members: number };
 

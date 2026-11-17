@@ -5,6 +5,7 @@
   import { expect } from "storybook/test";
 
   import { addDays, todayIso } from "#lib/format.js";
+  import { buildVenue } from "#lib/testing/fixtures.js";
 
   import NewGigForm from "./NewGigForm.svelte";
 
@@ -12,6 +13,9 @@
   const en = getIntlayer("NewGigForm", "en");
   const gigDate = addDays(todayIso(), 60);
   const invalid = faker.lorem.sentence();
+  const sharedName = faker.company.name();
+  const cologne = buildVenue({ name: sharedName, city: "Köln" });
+  const bremen = buildVenue({ name: sharedName, city: "Bremen" });
 
   const { Story } = defineMeta({
     title: "Gig/NewGigForm",
@@ -28,6 +32,19 @@
     await expect(canvas.getByLabelText(de.answerBy)).toHaveValue(addDays(todayIso(), 14));
     await expect(canvas.getByText(de.answerDaysHint({ count: 14 }))).toBeVisible();
     await expect(canvas.getByRole("button", { name: de.createRequest })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Venues sharing a name"
+  args={{ venues: [cologne, bremen] }}
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    const suggestions = [...canvasElement.querySelectorAll("datalist option")].map((option) =>
+      option.getAttribute("value"),
+    );
+    await expect(suggestions).toStrictEqual([`${sharedName} (Köln)`, `${sharedName} (Bremen)`]);
+    await userEvent.type(canvas.getByLabelText(de.where), `${sharedName} (Bremen)`);
+    await expect(canvas.queryByText(de.newVenue)).toBeNull();
   }}
 />
 

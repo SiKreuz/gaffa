@@ -73,6 +73,23 @@ describe("gig overview", () => {
     });
   });
 
+  test("takes the first timed get-in and show, like the gig page", async ({ db, insertGig }) => {
+    const { id } = await insertGig();
+    await updateTimetable(db, id, [
+      { kind: "getin", start: "", end: "", label: "", fixed: false },
+      { kind: "show", start: "", end: "", label: "", fixed: false },
+      { kind: "getin", start: "17:00", end: "", label: "", fixed: false },
+      { kind: "show", start: "21:00", end: "", label: "", fixed: false },
+    ]);
+
+    const [gig] = await listGigs(db, settings, userId);
+
+    expect({ getIn: gig?.getIn, showTime: gig?.showTime }).toStrictEqual({
+      getIn: "17:00",
+      showTime: "21:00",
+    });
+  });
+
   test("adds the round trip and the net estimate to the overview", async ({ db, insertGig }) => {
     const { id } = await insertGig();
     await updateDeal(db, id, buildDealInput({ dealType: "fixedFee", fee: 600 }));

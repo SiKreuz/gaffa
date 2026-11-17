@@ -67,11 +67,24 @@ describe("venues", () => {
 
     const found = await findOrCreateVenue(db, "backstage");
 
-    expect(found).toBe(id);
+    expect(found).toStrictEqual({ id, name: "Backstage" });
+  });
+
+  test("finds the venue picked by name and city when two venues share a name", async ({
+    db,
+    insertVenue,
+  }) => {
+    const name = faker.company.name();
+    await insertVenue({ name, city: "Köln" });
+    const bremen = await insertVenue({ name, city: "Bremen" });
+
+    const found = await findOrCreateVenue(db, `${name} (Bremen)`);
+
+    expect(found).toStrictEqual({ id: bremen.id, name });
   });
 
   test("creates an empty venue for an unknown name", async ({ db }) => {
-    const id = await findOrCreateVenue(db, "Ampere");
+    const { id } = await findOrCreateVenue(db, "Ampere");
     const venue = await getVenue(db, id);
 
     expect(venue).toStrictEqual({

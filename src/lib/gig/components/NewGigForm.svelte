@@ -11,7 +11,7 @@
   import type { RequestPlan } from "#lib/discord/discord.types.js";
   import { todayIso } from "#lib/format.js";
   import type { FieldErrors } from "#lib/forms.js";
-  import { findByName } from "#lib/venue/venue.js";
+  import { findVenue, venueChoices } from "#lib/venue/venue.js";
   import type { VenueSummary } from "#lib/venue/venue.types.js";
 
   import { defaultAnswerBy } from "../gig";
@@ -36,7 +36,8 @@
   let answerBy = $derived(
     form?.values?.answerBy ?? defaultAnswerBy(todayIso(), date, answerDays) ?? "",
   );
-  const known = $derived(findByName(venues, venueName) !== undefined);
+  const choices = $derived(venueChoices(venues));
+  const known = $derived(findVenue(venues, venueName) !== undefined);
 </script>
 
 <form method="POST" use:enhance class="flex flex-col gap-5">
@@ -56,7 +57,9 @@
       bind:value={venueName}
     />
     <datalist id="venues">
-      {#each venues as venue (venue.id)}<option value={venue.name}>{venue.city}</option>{/each}
+      {#each choices as { venue, value } (venue.id)}
+        <option {value}>{venue.city}</option>
+      {/each}
     </datalist>
   </Field>
   <Field label={$content.name} hint={$content.nameHint}>
