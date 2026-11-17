@@ -15,6 +15,8 @@
   const description = faker.lorem.words(2);
   const action = faker.lorem.words(3);
   const body = faker.lorem.sentence();
+  const longTitle = faker.lorem.word({ length: { min: 12, max: 14 } });
+  const longActions = faker.lorem.sentence(8);
 </script>
 
 <Story
@@ -47,5 +49,22 @@
   <Card as="section">
     <CardHeader {title} icon={Settings} divider={false} />
     <CardBody>{body}</CardBody>
+  </Card>
+</Story>
+
+<Story
+  name="ActionsDoNotCoverTheTitle"
+  asChild
+  play={async ({ canvas }) => {
+    const heading = canvas.getByRole("heading", { name: longTitle });
+    await expect(heading.scrollWidth).toBeLessThanOrEqual(heading.clientWidth);
+  }}
+>
+  <Card as="section" class="w-72">
+    <CardHeader title={longTitle} icon={Settings}>
+      {#snippet actions()}
+        <span class="text-sm">{longActions}</span>
+      {/snippet}
+    </CardHeader>
   </Card>
 </Story>

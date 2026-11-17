@@ -35,7 +35,7 @@
   {#if Icon}
     <IconTile><Icon /></IconTile>
   {/if}
-  <div class="min-w-0 flex-1">
+  <div class="flex-1">
     <svelte:element this={`h${level}`} class="font-semibold tracking-tight">{title}</svelte:element>
     {#if description}
       <p class="text-xs text-muted">{description}</p>
