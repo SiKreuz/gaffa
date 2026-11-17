@@ -44,6 +44,12 @@
     };
   }}
 >
+  {#if allowed("edit")}
+    <!-- Enter in a field submits through the form's first submit button, so this one saves before any delete or cancel button in `extra` gets the chance. -->
+    <button type="submit" class="sr-only" tabindex="-1" aria-hidden="true">
+      {label ?? $content.save}
+    </button>
+  {/if}
   <fieldset disabled={!allowed("edit")} class="contents">
     {@render children()}
   </fieldset>

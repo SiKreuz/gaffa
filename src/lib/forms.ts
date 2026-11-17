@@ -15,6 +15,7 @@ function parseJson(value: string): unknown {
 }
 
 export const text = (max: number) => z.string().trim().max(max).default("");
+export const maxLength = (field: ReturnType<typeof text>) => field.unwrap().maxLength ?? undefined;
 export const required = (message: ValidationMessage, max = 200) =>
   z.string({ error: message }).trim().min(1, message).max(max);
 export const time = z

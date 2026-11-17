@@ -92,3 +92,18 @@
     await expect(canvas.getAllByRole("combobox", { name: en.type })[0]).toHaveValue("private");
   }}
 />
+
+<Story
+  name="MaxLengths"
+  play={async ({ canvas }) => {
+    for (const [name, max] of [
+      [de.name, 200],
+      [de.address, 500],
+      [de.contact, 200],
+      [de.notes, 5000],
+    ] as const) {
+      const [first] = canvas.getAllByRole("textbox", { name: String(name) });
+      await expect(first).toHaveAttribute("maxlength", String(max));
+    }
+  }}
+/>

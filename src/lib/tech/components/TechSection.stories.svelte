@@ -96,3 +96,13 @@
     await expect(canvas.getByRole("button", { name: en.addItem })).toBeVisible();
   }}
 />
+
+<Story
+  name="MaxLengths"
+  args={{ editing: true }}
+  play={async ({ canvas }) => {
+    for (const [name, max] of [[de.techNotes, 5000]] as const) {
+      await expect(canvas.getByRole("textbox", { name })).toHaveAttribute("maxlength", String(max));
+    }
+  }}
+/>

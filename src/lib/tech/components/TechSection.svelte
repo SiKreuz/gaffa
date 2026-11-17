@@ -14,9 +14,10 @@
   import Section from "#lib/components/Section.svelte";
   import { backlineProviders } from "#lib/enums.js";
   import type { BacklineProvider } from "#lib/enums.js";
+  import { maxLength } from "#lib/forms.js";
 
   import type { SoundEngineer } from "../soundEngineer.types";
-  import { houseEngineer } from "../tech.schema";
+  import { houseEngineer, techInputSchema } from "../tech.schema";
   import type { BacklineItem, GigTech } from "../tech.types";
 
   let {
@@ -163,6 +164,7 @@
         rows={3}
         placeholder={$content.techNotesPlaceholder}
         value={tech.techNotes}
+        maxlength={maxLength(techInputSchema.shape.techNotes)}
       />
     </Field>
   {/snippet}

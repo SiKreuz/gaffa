@@ -2,7 +2,9 @@
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect, fn, within } from "storybook/test";
+  import { userEvent as browserUserEvent } from "vitest/browser";
 
+  import { submittedActions } from "#lib/testing/dom.js";
   import { buildRehearsal } from "#lib/testing/rehearsalFixtures.js";
 
   import RehearsalEditor from "./RehearsalEditor.svelte";
@@ -87,6 +89,27 @@
   play={async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: sectionForm.save }));
     await expect(args.ondone).toHaveBeenCalledOnce();
+  }}
+/>
+
+<Story
+  name="EnterSaves"
+  play={async ({ canvas, canvasElement }) => {
+    const actions = submittedActions(canvasElement);
+    await browserUserEvent.click(canvas.getByLabelText(fields.place));
+    await browserUserEvent.keyboard("{Enter}");
+    await expect(actions).toStrictEqual(["?/update"]);
+  }}
+/>
+
+<Story
+  name="SeriesEnterSaves"
+  args={{ rehearsal: inSeries }}
+  play={async ({ canvas, canvasElement }) => {
+    const actions = submittedActions(canvasElement);
+    await browserUserEvent.click(canvas.getByLabelText(fields.place));
+    await browserUserEvent.keyboard("{Enter}");
+    await expect(actions).toStrictEqual(["?/update"]);
   }}
 />
 

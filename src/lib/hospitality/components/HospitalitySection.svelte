@@ -9,8 +9,10 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import Section from "#lib/components/Section.svelte";
+  import { maxLength } from "#lib/forms.js";
   import { useFormat } from "#lib/i18n/context.js";
 
+  import { hospitalityInputSchema } from "../hospitality.schema";
   import type { GigHospitality } from "../hospitality.types";
 
   let {
@@ -20,6 +22,7 @@
   }: { hospitality: GigHospitality; errors: Record<string, string>; editing?: boolean } = $props();
 
   const content = useIntlayer("HospitalitySection");
+  const fields = hospitalityInputSchema.shape;
   const format = useFormat();
 </script>
 
@@ -53,7 +56,12 @@
         <Input name="buyout" inputmode="decimal" value={format.number(hospitality.buyout)} />
       </Field>
       <Field label={$content.drinks}>
-        <Input name="drinks" value={hospitality.drinks} placeholder={$content.drinksPlaceholder} />
+        <Input
+          name="drinks"
+          value={hospitality.drinks}
+          placeholder={$content.drinksPlaceholder}
+          maxlength={maxLength(fields.drinks)}
+        />
       </Field>
     </div>
     <Field label={$content.notes}>
@@ -61,6 +69,7 @@
         name="hospitalityNotes"
         placeholder={$content.notesPlaceholder}
         value={hospitality.hospitalityNotes}
+        maxlength={maxLength(fields.hospitalityNotes)}
       />
     </Field>
   {/snippet}

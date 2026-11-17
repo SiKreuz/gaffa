@@ -83,3 +83,16 @@
     await expect(canvas.getByRole("textbox", { name: en.buyout })).toHaveValue("62.5");
   }}
 />
+
+<Story
+  name="MaxLengths"
+  args={{ editing: true }}
+  play={async ({ canvas }) => {
+    for (const [name, max] of [
+      [de.drinks, 500],
+      [de.notes, 5000],
+    ] as const) {
+      await expect(canvas.getByRole("textbox", { name })).toHaveAttribute("maxlength", String(max));
+    }
+  }}
+/>

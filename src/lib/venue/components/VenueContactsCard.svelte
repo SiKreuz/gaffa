@@ -30,15 +30,14 @@
   const content = useIntlayer("VenueContactsCard");
   const locale = useLocale();
 
-  let creating = $state(false);
-  const open = $derived(creating || values !== undefined);
+  let open = $derived(values !== undefined);
 </script>
 
 <Card as="section" padding="lg" class="flex flex-col gap-4">
   <div class="flex items-center justify-between gap-4">
     <h2 class="font-semibold">{$content.contacts}</h2>
     {#if !open && allowed("edit")}
-      <Button onclick={() => (creating = true)}><Plus /> {$content.newContact}</Button>
+      <Button onclick={() => (open = true)}><Plus /> {$content.newContact}</Button>
     {/if}
   </div>
 
@@ -80,14 +79,14 @@
       use:enhance={() =>
         async ({ result, update }) => {
           await update();
-          if (result.type === "success") creating = false;
+          if (result.type === "success") open = false;
         }}
       class="flex flex-col gap-4 border-t border-border pt-4"
     >
       <h3 class="text-sm font-semibold">{$content.newContact}</h3>
       <ContactFields {values} {errors} />
       <div class="flex justify-end gap-2">
-        <Button onclick={() => (creating = false)}>{$content.cancel}</Button>
+        <Button onclick={() => (open = false)}>{$content.cancel}</Button>
         <Button type="submit" variant="primary">{$content.create}</Button>
       </div>
     </form>

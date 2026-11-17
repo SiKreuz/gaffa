@@ -12,11 +12,13 @@
 
   import ListEditor from "#lib/components/ListEditor.svelte";
   import { lodgingTypes } from "#lib/enums.js";
+  import { maxLength } from "#lib/forms.js";
   import type { GigRsvp } from "#lib/gig/gig.types.js";
   import { useFormat } from "#lib/i18n/context.js";
   import type { Member } from "#lib/user/user.types.js";
 
   import { guestCandidates, moveGuest, otherSpotLabels, spotLabel } from "../accommodation";
+  import { lodgingInputSchema } from "../hospitality.schema";
   import type { LodgingFormRow } from "../hospitality.schema";
   import type { GigAccommodation } from "../hospitality.types";
   import GuestPicker from "./GuestPicker.svelte";
@@ -35,6 +37,7 @@
 
   const content = useIntlayer("AccommodationForm");
   const format = useFormat();
+  const fields = lodgingInputSchema.shape;
 
   let notNeeded = $derived(accommodation.notNeeded);
 
@@ -100,13 +103,13 @@
               </Select>
             </Field>
             <Field label={$content.name}>
-              <Input bind:value={item.name} />
+              <Input bind:value={item.name} maxlength={maxLength(fields.name)} />
             </Field>
             <Field label={$content.address}>
-              <Input bind:value={item.address} />
+              <Input bind:value={item.address} maxlength={maxLength(fields.address)} />
             </Field>
             <Field label={$content.contact}>
-              <Input bind:value={item.contact} />
+              <Input bind:value={item.contact} maxlength={maxLength(fields.contact)} />
             </Field>
             <Field label={$content.beds}>
               <Input bind:value={item.beds} inputmode="numeric" />
@@ -116,7 +119,11 @@
             </Field>
             <div class="sm:col-span-2">
               <Field label={$content.notes}>
-                <Textarea bind:value={item.notes} placeholder={$content.notesPlaceholder} />
+                <Textarea
+                  bind:value={item.notes}
+                  placeholder={$content.notesPlaceholder}
+                  maxlength={maxLength(fields.notes)}
+                />
               </Field>
             </div>
           </div>

@@ -2,7 +2,9 @@
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect, fn } from "storybook/test";
+  import { userEvent as browserUserEvent } from "vitest/browser";
 
+  import { submittedActions } from "#lib/testing/dom.js";
   import { buildGigBasics, buildVenue } from "#lib/testing/fixtures.js";
   import { asRole } from "#lib/testing/roles.js";
 
@@ -75,6 +77,16 @@
   name="SaveCloses"
   play={async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: common.save }));
+    await expect(args.onclose).toHaveBeenCalledOnce();
+  }}
+/>
+
+<Story
+  name="EnterSaves"
+  play={async ({ args, canvas, canvasElement }) => {
+    const actions = submittedActions(canvasElement);
+    await browserUserEvent.type(canvas.getByRole("textbox", { name: de.title }), "{Enter}");
+    await expect(actions).toStrictEqual(["?/basics"]);
     await expect(args.onclose).toHaveBeenCalledOnce();
   }}
 />

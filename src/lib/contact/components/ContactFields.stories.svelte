@@ -69,3 +69,16 @@
     ).toBeVisible();
   }}
 />
+
+<Story
+  name="MaxLengths"
+  play={async ({ canvas }) => {
+    for (const [name, max] of [
+      [de.phone, 100],
+      [de.email, 200],
+      [de.notes, 5000],
+    ] as const) {
+      await expect(canvas.getByRole("textbox", { name })).toHaveAttribute("maxlength", String(max));
+    }
+  }}
+/>

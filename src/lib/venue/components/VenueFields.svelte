@@ -4,6 +4,8 @@
   import Textarea from "@gaffa/ui/Textarea.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import { maxLength } from "#lib/forms.js";
+  import { venueInputSchema } from "#lib/venue/venue.schema.js";
   import type { VenueInput } from "#lib/venue/venue.schema.js";
   import type { Venue } from "#lib/venue/venue.types.js";
 
@@ -14,6 +16,7 @@
   }: { venue?: Venue; values?: Record<string, string>; errors?: Record<string, string> } = $props();
 
   const content = useIntlayer("VenueFields");
+  const fields = venueInputSchema.shape;
 
   const value = (key: keyof VenueInput) => values?.[key] ?? String(venue?.[key] ?? "");
 </script>
@@ -25,16 +28,21 @@
     </Field>
   </div>
   <Field label={$content.address}>
-    <Input name="address" value={value("address")} />
+    <Input name="address" value={value("address")} maxlength={maxLength(fields.address)} />
   </Field>
   <Field label={$content.city}>
-    <Input name="city" value={value("city")} />
+    <Input name="city" value={value("city")} maxlength={maxLength(fields.city)} />
   </Field>
   <Field label={$content.capacity} error={errors.capacity}>
     <Input name="capacity" inputmode="numeric" value={value("capacity")} />
   </Field>
   <Field label={$content.stage}>
-    <Input name="stage" value={value("stage")} placeholder={$content.stagePlaceholder} />
+    <Input
+      name="stage"
+      value={value("stage")}
+      placeholder={$content.stagePlaceholder}
+      maxlength={maxLength(fields.stage)}
+    />
   </Field>
   <div class="sm:col-span-2">
     <Field label={$content.website} error={errors.website}>
@@ -43,12 +51,12 @@
   </div>
   <div class="sm:col-span-2">
     <Field label={$content.loadIn}>
-      <Textarea name="loadIn" value={value("loadIn")} />
+      <Textarea name="loadIn" value={value("loadIn")} maxlength={maxLength(fields.loadIn)} />
     </Field>
   </div>
   <div class="sm:col-span-2">
     <Field label={$content.notes}>
-      <Textarea name="notes" value={value("notes")} />
+      <Textarea name="notes" value={value("notes")} maxlength={maxLength(fields.notes)} />
     </Field>
   </div>
 </div>

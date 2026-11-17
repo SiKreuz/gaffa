@@ -66,6 +66,17 @@
 />
 
 <Story
+  name="InvalidCancelled"
+  args={{ values: { name: "" }, errors: { name: "Bitte einen Namen angeben" } }}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: de.cancel }));
+
+    await expect(canvas.queryByRole("button", { name: de.create })).toBeNull();
+    await expect(canvas.getByRole("button", { name: de.newContact })).toBeVisible();
+  }}
+/>
+
+<Story
   name="Viewer"
   parameters={asRole("viewer")}
   play={async ({ canvas }) => {

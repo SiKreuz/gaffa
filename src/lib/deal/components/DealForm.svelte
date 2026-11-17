@@ -11,9 +11,11 @@
   import ListEditor from "#lib/components/ListEditor.svelte";
   import { dealTypes, keyOf } from "#lib/enums.js";
   import { parseNumber } from "#lib/format.js";
+  import { maxLength } from "#lib/forms.js";
   import { useFormat } from "#lib/i18n/context.js";
 
   import { dealProfiles, estimate, usedTerms, usesMoneyTerms } from "../deal";
+  import { dealInputSchema } from "../deal.schema";
   import type { GigDeal, PresaleLink } from "../deal.types";
 
   let {
@@ -205,5 +207,10 @@
 {/if}
 
 <Field label={$content.notes}>
-  <Textarea name="dealNotes" placeholder={$content.notesPlaceholder} value={deal.dealNotes} />
+  <Textarea
+    name="dealNotes"
+    placeholder={$content.notesPlaceholder}
+    value={deal.dealNotes}
+    maxlength={maxLength(dealInputSchema.shape.dealNotes)}
+  />
 </Field>

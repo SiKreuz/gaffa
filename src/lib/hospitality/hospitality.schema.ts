@@ -25,7 +25,7 @@ export type HospitalityInput = z.output<typeof hospitalityInputSchema>;
 export const maxSpots = 20;
 const maxGuests = 50;
 
-const lodgingInputSchema = z.object({
+export const lodgingInputSchema = z.object({
   type: z
     .string()
     .default("")

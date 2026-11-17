@@ -10,6 +10,7 @@ import {
   integer,
   jsonList,
   link,
+  maxLength,
   number,
   parseForm,
   requiredLink,
@@ -146,5 +147,13 @@ describe("requiredLink", () => {
     const result = requiredLink.safeParse(value);
 
     expect(result.error?.issues[0]?.message).toBe("invalidLink");
+  });
+});
+
+describe("maxLength", () => {
+  test.for([100, 5000])("returns the limit of text(%i)", (max) => {
+    const limit = maxLength(text(max));
+
+    expect(limit).toBe(max);
   });
 });
