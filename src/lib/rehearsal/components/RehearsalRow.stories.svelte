@@ -26,7 +26,7 @@
     ],
   };
   const de = getIntlayer("RehearsalRow", "de");
-  const summary = getIntlayer("RsvpSummary", "de");
+  const rsvp = getIntlayer("RsvpAvatars", "de");
   const en = getIntlayer("RehearsalRow", "en");
   const fields = getIntlayer("RehearsalFields", "de");
   const confirm = getIntlayer("ConfirmButton", "de");
@@ -81,14 +81,20 @@
 <Story
   name="Roster"
   args={{ rehearsal: answered }}
-  play={async ({ canvas }) => {
-    const roster = within(canvas.getByRole("list", { name: summary.answers }));
-    await expect(roster.getByText(lea.name).closest("li")).toHaveTextContent(
-      summary.rsvpAnswer.yes,
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole("button", {
+        name: rsvp.showAnswers({ count: rsvp.inCount({ yes: 1, total: 3 }) }),
+      }),
     );
-    await expect(roster.getByText(max.name).closest("li")).toHaveTextContent(summary.rsvpAnswer.no);
-    await expect(roster.getByText(me.name).closest("li")).toHaveTextContent(summary.open);
-    await expect(canvas.getByText(summary.inCount({ yes: 1, total: 3 }))).toBeVisible();
+    const dialog = within(
+      await canvas.findByRole("dialog", { name: "Dienstag, 17. November 2026" }),
+    );
+    const roster = within(dialog.getByRole("list", { name: rsvp.answers }));
+    await expect(roster.getByText(lea.name).closest("li")).toHaveTextContent(rsvp.rsvpAnswer.yes);
+    await expect(roster.getByText(max.name).closest("li")).toHaveTextContent(rsvp.rsvpAnswer.no);
+    await expect(roster.getByText(me.name).closest("li")).toHaveTextContent(rsvp.open);
+    await userEvent.click(dialog.getByRole("button", { name: rsvp.close }));
     await expect(canvas.getByText(de.open)).toBeVisible();
     await expect(canvas.getByRole("group", { name: /19:00–22:00/u })).toBeVisible();
   }}
@@ -102,7 +108,11 @@
     await expect(yes).toHaveAttribute("aria-pressed", "false");
     await userEvent.click(yes);
     await expect(yes).toHaveAttribute("aria-pressed", "true");
-    await expect(canvas.getByText(summary.inCount({ yes: 2, total: 3 }))).toBeVisible();
+    await expect(
+      canvas.getByRole("button", {
+        name: rsvp.showAnswers({ count: rsvp.inCount({ yes: 2, total: 3 }) }),
+      }),
+    ).toBeVisible();
     await expect(canvas.queryByText(de.open)).toBeNull();
   }}
 />

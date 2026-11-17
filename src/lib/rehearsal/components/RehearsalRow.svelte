@@ -9,7 +9,7 @@
 
   import type { RsvpAnswer } from "#lib/enums.js";
   import { useFormat } from "#lib/i18n/context.js";
-  import RsvpSummary from "#lib/rsvp/components/RsvpSummary.svelte";
+  import RsvpAvatars from "#lib/rsvp/components/RsvpAvatars.svelte";
   import { answerOf } from "#lib/rsvp/roster.js";
   import { allowed } from "#lib/user/access.svelte.js";
   import type { Member } from "#lib/user/user.types.js";
@@ -77,7 +77,7 @@
   </div>
 {:else}
   <div
-    class="grid grid-cols-[3.5rem_minmax(0,1fr)] items-start gap-4 sm:grid-cols-[3.5rem_minmax(0,1fr)_auto]"
+    class="grid grid-cols-[3.5rem_minmax(0,1fr)] items-start gap-x-4 gap-y-3 sm:grid-cols-[3.5rem_minmax(0,1fr)_auto] sm:gap-y-1.5"
   >
     <time
       datetime={rehearsal.date}
@@ -122,63 +122,67 @@
           <FileText class="size-3.5 shrink-0" />{rehearsal.notes}
         </p>
       {/if}
-      <RsvpSummary {members} {rsvps} />
     </div>
-    <div
-      role="group"
-      aria-labelledby={titleId}
-      class="col-start-2 flex flex-wrap items-center gap-2 sm:col-start-3"
-    >
-      {#if !rehearsal.cancelled}
-        <form
-          method="POST"
-          action="?/rsvp"
-          class="flex gap-2"
-          use:enhance={({ formData }) => {
-            const answer = formData.get("answer");
-            if (answer === "yes" || answer === "no") {
-              answered(answer);
-            }
-            return async ({ result, update }) => {
-              await update({ reset: false });
-              if (result.type !== "success") {
-                rsvps = rehearsal.rsvps;
+    <div class="col-span-full flex flex-wrap items-center justify-between gap-3 sm:contents">
+      <div class="flex sm:col-start-2">
+        <RsvpAvatars {members} {rsvps} title={longDate} />
+      </div>
+      <div
+        role="group"
+        aria-labelledby={titleId}
+        class="flex flex-wrap items-center gap-2 sm:col-start-3 sm:row-span-2 sm:row-start-1"
+      >
+        {#if !rehearsal.cancelled}
+          <form
+            method="POST"
+            action="?/rsvp"
+            class="flex gap-2"
+            use:enhance={({ formData }) => {
+              const answer = formData.get("answer");
+              if (answer === "yes" || answer === "no") {
+                answered(answer);
               }
-            };
-          }}
-        >
-          <input type="hidden" name="id" value={rehearsal.id} />
-          {#each choices as { answer, icon: Icon } (answer)}
-            <Button
-              type="submit"
-              name="answer"
-              value={answer}
-              aria-pressed={mine === answer}
-              variant="toggle"
-              tone={answer === "yes" ? "success" : "danger"}
-              size="sm"
-            >
-              <Icon />
-              {$content.rsvpAnswer[answer]}
-            </Button>
-          {/each}
-        </form>
-      {/if}
-      {#if allowed("edit")}
-        {#if rehearsal.cancelled}
-          <form method="POST" action="?/reinstate" use:enhance>
+              return async ({ result, update }) => {
+                await update({ reset: false });
+                if (result.type !== "success") {
+                  rsvps = rehearsal.rsvps;
+                }
+              };
+            }}
+          >
             <input type="hidden" name="id" value={rehearsal.id} />
-            <Button type="submit" size="sm"><RotateCcw />{$content.reinstate}</Button>
+            {#each choices as { answer, icon: Icon } (answer)}
+              <Button
+                type="submit"
+                name="answer"
+                value={answer}
+                aria-pressed={mine === answer}
+                variant="toggle"
+                tone={answer === "yes" ? "success" : "danger"}
+                size="sm"
+              >
+                <Icon />
+                {$content.rsvpAnswer[answer]}
+              </Button>
+            {/each}
           </form>
         {/if}
-        <IconButton
-          {@attach focusOnReturn}
-          label={$content.editRehearsal({ date: longDate })}
-          onclick={() => (editing = true)}
-        >
-          <Pencil />
-        </IconButton>
-      {/if}
+        {#if allowed("edit")}
+          {#if rehearsal.cancelled}
+            <form method="POST" action="?/reinstate" use:enhance>
+              <input type="hidden" name="id" value={rehearsal.id} />
+              <Button type="submit" size="sm"><RotateCcw />{$content.reinstate}</Button>
+            </form>
+          {/if}
+          <IconButton
+            {@attach focusOnReturn}
+            label={$content.editRehearsal({ date: longDate })}
+            onclick={() => (editing = true)}
+          >
+            <Pencil />
+          </IconButton>
+        {/if}
+      </div>
     </div>
     {#if errors._}
       <div class="col-span-full">
