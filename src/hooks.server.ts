@@ -1,13 +1,14 @@
 import { resolve as resolveRoute } from "$app/paths";
 import { redirect } from "@sveltejs/kit";
 import type { Cookies } from "@sveltejs/kit";
-import type { Handle, ServerInit } from "@sveltejs/kit/hooks";
+import type { Handle, HandleServerError, ServerInit } from "@sveltejs/kit/hooks";
 
 import { startReminderSchedule } from "#lib/discord/server/schedule.js";
-import { localeCookie, resolveLocale } from "#lib/i18n/locale.js";
+import { localeCookie, resolveLocale, toLocale } from "#lib/i18n/locale.js";
 import { deleteSessionCookie, getSessionToken } from "#lib/server/authCookies.js";
 import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
+import { errorBody } from "#lib/server/errors.js";
 import { message } from "#lib/server/forms.js";
 import { applySecurityHeaders } from "#lib/server/securityHeaders.js";
 import { fillShell } from "#lib/server/shell.js";
@@ -64,4 +65,11 @@ export const handle: Handle = async ({ event, resolve }) => {
   });
   applySecurityHeaders(response.headers, config);
   return response;
+};
+
+export const handleError: HandleServerError = (caught) => {
+  if (caught.kind === "unknown") {
+    console.error(caught.error);
+  }
+  return errorBody(caught, toLocale(caught.event.locals.locale));
 };

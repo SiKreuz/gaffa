@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { safeRedirect } from "./redirect";
+import { failedLoginSearch, safeRedirect } from "./redirect";
 
 describe("safeRedirect", () => {
   test.for([
@@ -21,5 +21,16 @@ describe("safeRedirect", () => {
     ["/gigs/1?tab=a#notes", "/gigs/1?tab=a#notes"],
   ] as const)("%s → %s", ([target, expected]) => {
     expect(safeRedirect(target)).toBe(expected);
+  });
+});
+
+describe("failedLoginSearch", () => {
+  test.for([
+    ["/gigs/123?tab=a", "?error&redirectTo=%2Fgigs%2F123%3Ftab%3Da"],
+    ["/", "?error"],
+    [undefined, "?error"],
+    ["//evil.example.com", "?error"],
+  ] as const)("%s → %s", ([redirectTo, expected]) => {
+    expect(failedLoginSearch(redirectTo)).toBe(expected);
   });
 });

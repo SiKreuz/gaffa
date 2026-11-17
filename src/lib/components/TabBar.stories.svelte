@@ -70,6 +70,17 @@
 />
 
 <Story
+  name="RehearsalsUnderMore"
+  parameters={atPath("/rehearsals", "viewer")}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("link", { name: de.more })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  }}
+/>
+
+<Story
   name="English"
   globals={{ locale: "en" }}
   parameters={atPath("/calendar", "editor")}

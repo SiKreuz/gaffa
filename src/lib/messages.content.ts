@@ -97,6 +97,10 @@ export default {
     },
     errors: {
       invalidRequest: t({ de: "Ungültige Anfrage", en: "Invalid request" }),
+      unexpected: t({
+        de: "Ein unerwarteter Fehler ist aufgetreten.",
+        en: "An unexpected error occurred.",
+      }),
       invalidAnswer: t({ de: "Ungültige Antwort", en: "Invalid answer" }),
       invalidChange: t({ de: "Ungültige Änderung", en: "Invalid change" }),
       logoUnreadable: t({
@@ -173,6 +177,7 @@ export default {
       }),
     },
     notFound: {
+      page: t({ de: "Diese Seite gibt es nicht.", en: "This page does not exist." }),
       gig: t({ de: "Gig nicht gefunden", en: "Gig not found" }),
       gigOrContact: t({ de: "Gig oder Kontakt nicht gefunden", en: "Gig or contact not found" }),
       gigOrTask: t({ de: "Gig oder Aufgabe nicht gefunden", en: "Gig or task not found" }),

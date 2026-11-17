@@ -64,15 +64,15 @@ export function fileProblem(
   { name, type, size }: FileCandidate,
   { allowZip = false } = {},
 ): ValidationMessage | undefined {
+  if (size === 0) {
+    return "fileRequired";
+  }
   const types = allowedTypes(name, allowZip);
   if (types === undefined || !(unknownTypes.has(type) || types.includes(type))) {
     return "fileTypeNotAllowed";
   }
   if (name.length > maxFileNameLength) {
     return "fileNameTooLong";
-  }
-  if (size === 0) {
-    return "fileRequired";
   }
   return size > maxFileSize ? "fileTooLarge" : undefined;
 }

@@ -48,7 +48,7 @@
     href: resolve("/more"),
     label: "more",
     icon: Menu,
-    match: ["/more", "/settings", "/users", "/songs", ...extra],
+    match: ["/more", "/settings", "/users", "/songs", "/rehearsals", ...extra],
   });
   const tabs = $derived(
     allowed("edit")

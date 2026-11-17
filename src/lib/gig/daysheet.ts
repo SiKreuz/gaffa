@@ -1,7 +1,7 @@
 import type { TimetableKind } from "#lib/enums.js";
 import type { GigHospitality } from "#lib/hospitality/hospitality.types.js";
 
-export function timesOf<T extends { start: string }>(timetable: T[]): T[] {
+export function timesOf<T extends { start: string }>(timetable: readonly T[]): T[] {
   return timetable.filter((entry) => entry.start);
 }
 
@@ -40,12 +40,22 @@ export function playtime(gig: {
   }, 0);
 }
 
+const gigDayStart = 6 * 60;
+
+function gigDayMinutes(time: string): number {
+  const minutes = minutesOf(time);
+  return minutes < gigDayStart ? minutes + 24 * 60 : minutes;
+}
+
+export function inGigDayOrder<T extends { start: string }>(timetable: readonly T[]): T[] {
+  return timesOf(timetable).toSorted((a, b) => gigDayMinutes(a.start) - gigDayMinutes(b.start));
+}
+
 export function nextUp<T extends { start: string }>(
   timetable: T[],
   now: string,
 ): { entry: T; minutes: number } | undefined {
-  const entry = timesOf(timetable)
-    .toSorted((a, b) => a.start.localeCompare(b.start))
-    .find((row) => row.start > now);
-  return entry && { entry, minutes: minutesOf(entry.start) - minutesOf(now) };
+  const nowMinutes = minutesOf(now);
+  const entry = inGigDayOrder(timetable).find((row) => gigDayMinutes(row.start) > nowMinutes);
+  return entry && { entry, minutes: gigDayMinutes(entry.start) - nowMinutes };
 }

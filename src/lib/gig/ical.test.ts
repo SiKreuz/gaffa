@@ -248,6 +248,20 @@ describe("eventTimes", () => {
       expected: { start: "20:00", end: "22:30", nextDay: false },
     },
     {
+      name: "an earlier entry listed after the show",
+      timetable: [entry("show", "21:00", "22:30"), entry("getin", "17:00")],
+      expected: { start: "17:00", end: "22:30", nextDay: false },
+    },
+    {
+      name: "a teardown after midnight listed first",
+      timetable: [
+        entry("teardown", "00:30"),
+        entry("getin", "17:00"),
+        entry("show", "21:00", "22:30"),
+      ],
+      expected: { start: "17:00", end: "22:30", nextDay: false },
+    },
+    {
       name: "entries without a start",
       timetable: [entry("getin", ""), entry("soundcheck", "17:00")],
       expected: { start: "17:00", end: "18:00", nextDay: false },

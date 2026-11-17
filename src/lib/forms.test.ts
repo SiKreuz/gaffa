@@ -108,6 +108,10 @@ describe("link", () => {
     { value: "https://venue.example.org", expected: "https://venue.example.org" },
     { value: " http://venue.example.org/tickets ", expected: "http://venue.example.org/tickets" },
     { value: "www.venue.example.org", expected: "https://www.venue.example.org" },
+    {
+      value: "tickets.example.com:8443/show",
+      expected: "https://tickets.example.com:8443/show",
+    },
     { value: "", expected: "" },
   ])("accepts $value", ({ value, expected }) => {
     const result = link.safeParse(value);

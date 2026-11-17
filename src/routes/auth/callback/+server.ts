@@ -4,16 +4,21 @@ import { redirect } from "@sveltejs/kit";
 import { setSessionCookie, takeLoginCookie } from "#lib/server/authCookies.js";
 import { config } from "#lib/server/config.js";
 import { getDb, getOidc, redirectUri } from "#lib/server/context.js";
+import { failedLoginSearch } from "#lib/user/redirect.js";
 import { syncAvatar } from "#lib/user/server/avatar.service.js";
 import { createSession } from "#lib/user/server/session.service.js";
 import { upsertUserFromClaims } from "#lib/user/server/user.service.js";
 
 import type { RequestHandler } from "./$types";
 
+function failed(redirectTo?: string): never {
+  redirect(303, `${resolve("/login")}${failedLoginSearch(redirectTo)}`);
+}
+
 export const GET: RequestHandler = async ({ cookies, url }) => {
   const login = takeLoginCookie(cookies);
   if (!login) {
-    redirect(303, `${resolve("/login")}?error`);
+    failed();
   }
 
   let claims;
@@ -21,13 +26,13 @@ export const GET: RequestHandler = async ({ cookies, url }) => {
     claims = await getOidc().finish(new URL(redirectUri + url.search), login);
   } catch (error) {
     console.warn("Login failed", error);
-    redirect(303, `${resolve("/login")}?error`);
+    failed(login.redirectTo);
   }
 
   const db = getDb();
   const user = await upsertUserFromClaims(db, claims, config.adminSubject);
   if (user.deleted) {
-    redirect(303, `${resolve("/login")}?error`);
+    failed(login.redirectTo);
   }
   try {
     await syncAvatar(

@@ -14,6 +14,7 @@ import {
 import type { Member } from "#lib/user/user.types.js";
 
 import { gigLabel } from "./calendar";
+import { inGigDayOrder } from "./daysheet";
 import type { GigCalendarEvent, TimetableEntry } from "./gig.types";
 
 type Entry = Pick<TimetableEntry, "kind" | "start" | "end" | "label">;
@@ -56,7 +57,7 @@ const toTime = (minutes: number) => {
 };
 
 export function eventTimes(timetable: readonly Entry[]): EventTimes | null {
-  const first = timetable.find((entry) => entry.start !== "");
+  const [first] = inGigDayOrder(timetable);
   if (!first) {
     return null;
   }

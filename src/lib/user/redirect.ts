@@ -10,3 +10,8 @@ export function safeRedirect(target: string | null): string {
   }
   return url.pathname + url.search + url.hash;
 }
+
+export function failedLoginSearch(redirectTo: string | undefined): string {
+  const target = safeRedirect(redirectTo ?? null);
+  return target === "/" ? "?error" : `?error&redirectTo=${encodeURIComponent(target)}`;
+}

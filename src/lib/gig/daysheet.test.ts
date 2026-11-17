@@ -118,4 +118,21 @@ describe("nextUp", () => {
 
     expect(next).toBeUndefined();
   });
+
+  describe("past midnight", () => {
+    const night = [...timetable, { kind: "teardown" as const, start: "00:30" }];
+    const teardown = night.at(-1);
+
+    test("picks an entry after midnight once the evening is over", () => {
+      const next = nextUp(night, "23:10");
+
+      expect(next).toStrictEqual({ entry: teardown, minutes: 80 });
+    });
+
+    test("picks the first daytime entry early on the gig date", () => {
+      const next = nextUp(night, "00:10");
+
+      expect(next).toStrictEqual({ entry: timetable[0], minutes: 770 });
+    });
+  });
 });

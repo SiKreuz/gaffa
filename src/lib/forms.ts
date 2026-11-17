@@ -47,8 +47,10 @@ export const optionalId = z
   .default("")
   .transform((value) => (value === "" ? null : value));
 const scheme = /^[a-z][a-z\d+.-]*:/iu;
+const hostWithPort = /^[^/:]+:\d+(?:[/?#]|$)/u;
+const hasScheme = (value: string) => scheme.test(value) && !hostWithPort.test(value);
 const withScheme = (value: string) =>
-  value === "" || scheme.test(value) ? value : `https://${value}`;
+  value === "" || hasScheme(value) ? value : `https://${value}`;
 const httpUrl = z.httpUrl({ error: validationMessage("invalidLink") });
 const linkText = z.string().trim().max(500, validationMessage("invalidLink")).transform(withScheme);
 

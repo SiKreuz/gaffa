@@ -89,6 +89,12 @@ describe("fileProblem", () => {
   test("rejects an empty file", () => {
     expect(fileProblem({ name: "Rider.pdf", type: "", size: 0 })).toBe("fileRequired");
   });
+
+  test("asks for a file when the form posts an empty file part", () => {
+    const problem = fileProblem({ name: "", type: "application/octet-stream", size: 0 });
+
+    expect(problem).toBe("fileRequired");
+  });
 });
 
 describe("baseName", () => {
