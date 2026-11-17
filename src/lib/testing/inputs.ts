@@ -24,6 +24,7 @@ export const buildChecklistFacts = (overrides: Partial<ChecklistFacts> = {}): Ch
   hasShowStart: false,
   songCount: 0,
   hasAccommodation: false,
+  unplacedCount: 0,
   carCount: 0,
   ...overrides,
 });

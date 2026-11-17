@@ -42,6 +42,10 @@ export default {
       getInMissing: t({ de: "Get-in fehlt", en: "Get-in missing" }),
       noSongs: t({ de: "Noch keine Songs", en: "No songs yet" }),
       noAccommodation: t({ de: "Noch nichts ausgewählt", en: "Nothing chosen yet" }),
+      peopleWithoutBed: t({
+        de: "Noch nicht alle haben einen Schlafplatz",
+        en: "Not everyone has a place to sleep yet",
+      }),
       noCar: t({ de: "Noch kein Auto ausgewählt", en: "No car chosen yet" }),
     } satisfies Record<DerivedHint, unknown>,
     section: {

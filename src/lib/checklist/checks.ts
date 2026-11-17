@@ -2,7 +2,7 @@ import { dealProfiles, dealSpecified } from "#lib/deal/deal.js";
 import type { PaymentDirection } from "#lib/deal/deal.js";
 import type { ChecklistCheck, ContactRole, DealType } from "#lib/enums.js";
 import type { GigDetail } from "#lib/gig/gig.types.js";
-import { hasAccommodation } from "#lib/hospitality/accommodation.js";
+import { hasAccommodation, unplacedMembers } from "#lib/hospitality/accommodation.js";
 
 import { checkSectionSchema, linkedChecks } from "./checklist.types";
 import type {
@@ -24,6 +24,7 @@ export type ChecklistFacts = {
   hasShowStart: boolean;
   songCount: number;
   hasAccommodation: boolean;
+  unplacedCount: number;
   carCount: number;
 };
 
@@ -33,7 +34,7 @@ export type ResolvedChecklistItem = ChecklistItem & { kind: CheckKind };
 
 export type ChecklistGig = Pick<
   GigDetail,
-  "basics" | "timetable" | "contacts" | "tech" | "deal" | "accommodation" | "travel"
+  "basics" | "timetable" | "contacts" | "tech" | "deal" | "accommodation" | "travel" | "rsvps"
 >;
 
 const houseContactRole: ContactRole = "tech";
@@ -54,6 +55,7 @@ export function checklistFacts(gig: ChecklistGig, songCount: number): ChecklistF
     hasShowStart: hasStart(gig, "show"),
     songCount,
     hasAccommodation: hasAccommodation(gig.accommodation),
+    unplacedCount: unplacedMembers(gig.accommodation, gig.rsvps).length,
     carCount: gig.travel.cars.length,
   };
 }
@@ -79,7 +81,7 @@ const doneWhen: Record<ChecklistCheck, (facts: ChecklistFacts) => boolean> = {
   soundEngineer: (facts) => facts.hasSoundEngineer,
   times: (facts) => facts.hasGetIn && facts.hasShowStart,
   setlist: (facts) => facts.songCount > 0,
-  accommodation: (facts) => facts.hasAccommodation,
+  accommodation: (facts) => facts.hasAccommodation && facts.unplacedCount === 0,
   travel: (facts) => facts.carCount > 0,
   invoice: (facts) => facts.invoiceStatus !== "open",
   paid: (facts) => facts.invoiceStatus === "paid",
@@ -145,7 +147,7 @@ const derivedHintOf: Partial<Record<ChecklistCheck, (facts: ChecklistFacts) => D
   soundEngineer: () => "noSoundEngineer",
   times: missingTimes,
   setlist: () => "noSongs",
-  accommodation: () => "noAccommodation",
+  accommodation: (facts) => (facts.hasAccommodation ? "peopleWithoutBed" : "noAccommodation"),
   travel: () => "noCar",
 };
 

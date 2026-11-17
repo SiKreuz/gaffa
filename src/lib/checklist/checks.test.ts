@@ -61,6 +61,7 @@ describe("checklistFacts", () => {
       hasShowStart: false,
       songCount: 3,
       hasAccommodation: true,
+      unplacedCount: 0,
       carCount: 2,
     });
   });

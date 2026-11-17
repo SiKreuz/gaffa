@@ -30,6 +30,7 @@ const facts: ChecklistFacts = {
   hasShowStart: true,
   songCount: 1,
   hasAccommodation: true,
+  unplacedCount: 0,
   carCount: 1,
 };
 

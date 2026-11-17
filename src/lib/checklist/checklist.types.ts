@@ -15,6 +15,7 @@ const derivedHints = [
   "getInMissing",
   "noSongs",
   "noAccommodation",
+  "peopleWithoutBed",
   "noCar",
 ] as const;
 
