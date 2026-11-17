@@ -12,9 +12,9 @@ import type {
 } from "../gig.schema";
 import type { GigDetail } from "../gig.types";
 import { toSupportActRows, toTimetableRows } from "./gig.mapper";
+import { saveBasics } from "./gigBasics.service";
 import { linkVenueContacts } from "./gigContact.service";
 import { toGigDetail } from "./gigDetail.mapper";
-import { changeTour } from "./gigTour.service";
 
 export type NewGig = Pick<GigBasicsInput, "title" | "date" | "venueId" | "answerBy"> &
   Partial<Pick<NewGigInput, "status">>;
@@ -40,25 +40,6 @@ export async function hasGig(tx: Tx, id: string): Promise<boolean> {
   return (await tx.orm.Gig.where({ id }).select("id").first()) !== null;
 }
 
-function keptAnswerBy(input: GigBasicsInput, stored: string | null) {
-  if (input.answerBy !== undefined || stored === null || stored <= input.date) {
-    return {};
-  }
-  return { answerBy: input.date };
-}
-
-function remindersToReset(
-  before: Pick<GigBasicsInput, "date"> & { answerBy: string | null },
-  input: GigBasicsInput,
-) {
-  return {
-    ...(before.date === input.date ? {} : { announcedAt: null }),
-    ...(input.answerBy === undefined || input.answerBy === before.answerBy
-      ? {}
-      : { answerReminderSentAt: null }),
-  };
-}
-
 export function updateBasics(db: Db, id: string, input: GigBasicsInput): Promise<boolean> {
   return transaction(db, async (tx) => {
     const before = await tx.orm.Gig.where({ id })
@@ -67,18 +48,7 @@ export function updateBasics(db: Db, id: string, input: GigBasicsInput): Promise
     if (!before) {
       return false;
     }
-    if (before.tourId !== input.tourId) {
-      await changeTour(tx, id, before, input.tourId);
-    }
-    const answerBy = keptAnswerBy(input, before.answerBy);
-    await tx.orm.Gig.where({ id }).update({
-      ...input,
-      ...answerBy,
-      ...remindersToReset(before, { ...input, ...answerBy }),
-    });
-    if (before.venueId !== input.venueId) {
-      await linkVenueContacts(tx, id, input.venueId);
-    }
+    await saveBasics(tx, id, before, input);
     return true;
   });
 }

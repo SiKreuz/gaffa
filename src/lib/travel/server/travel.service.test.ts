@@ -81,6 +81,22 @@ async function insertTourStop(
 }
 
 describe("travel on a tour", () => {
+  test("keeps the stored drive home when the form leaves it out", async ({ db, insertGig }) => {
+    const { id } = await insertGig();
+    const routed = buildTravelInput();
+    await updateTravel(db, id, routed);
+    const tolls = buildTravelInput({ returnKm: undefined, returnMin: undefined });
+
+    await updateTravel(db, id, tolls);
+    const gig = await getGig(db, id);
+
+    expect(gig?.travel).toMatchObject({
+      tolls: tolls.tolls,
+      returnKm: routed.returnKm,
+      returnMin: routed.returnMin,
+    });
+  });
+
   test("takes cars and prices from the tour and keeps the leg", async ({ db, insertGig }) => {
     const { id, tour } = await insertTourStop(db, insertGig);
     const ownCarId = await createCar(db, buildCarInput());

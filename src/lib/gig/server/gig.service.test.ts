@@ -201,6 +201,24 @@ describe("gig service", () => {
     expect(gig?.venue).toBeNull();
   });
 
+  test("saves the basics without a venue deleted meanwhile", async ({
+    db,
+    insertGig,
+    insertVenue,
+    root,
+  }) => {
+    const venue = await insertVenue();
+    const { id } = await insertGig({ venueId: venue.id });
+    await deleteVenue(db, root, venue.id);
+    const basics = buildGigBasicsInput({ venueId: venue.id });
+
+    const found = await updateBasics(db, id, basics);
+    const gig = await getGig(db, id);
+
+    expect(found).toBe(true);
+    expect(gig?.basics).toMatchObject({ title: basics.title, venueId: null });
+  });
+
   test("replaces the timetable in the given order", async ({ db, insertGig }) => {
     const { id } = await insertGig();
     const entries = [

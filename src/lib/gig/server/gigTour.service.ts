@@ -1,6 +1,9 @@
+import { or } from "@prisma/orm-sqlite/orm-client";
+
 import type { Tx } from "#lib/server/db.js";
 import { readTourTravel, setTourTravel } from "#lib/tour/server/tour.service.js";
-import { readGigTravel, setGigTravel } from "#lib/travel/server/travel.service.js";
+import { staleRoutes } from "#lib/tour/tour.js";
+import { clearRoutes, readGigTravel, setGigTravel } from "#lib/travel/server/travel.service.js";
 import { hasTravel, noTravel, sameTravel } from "#lib/travel/travel.js";
 
 type TourMembership = { tourId: string | null; ownTravel: number };
@@ -39,4 +42,23 @@ export async function changeTour(
   if (tourId !== null && !keepsOverride) {
     await joinTour(tx, gigId, tourId);
   }
+}
+
+function placedStops(tx: Tx, gigId: string, tourIds: readonly (string | null)[]) {
+  const tours = tourIds.filter((id) => id !== null);
+  return tx.orm.Gig.where((gig) => or(gig.id.eq(gigId), gig.tourId.in(tours)))
+    .select("id", "date", "status", "venueId", "tourId")
+    .all();
+}
+
+export async function keepingRoutesCurrent<T>(
+  tx: Tx,
+  gig: { id: string; tourIds: readonly (string | null)[] },
+  change: () => Promise<T>,
+): Promise<T> {
+  const before = await placedStops(tx, gig.id, gig.tourIds);
+  const result = await change();
+  const after = await placedStops(tx, gig.id, gig.tourIds);
+  await clearRoutes(tx, staleRoutes(before, after));
+  return result;
 }

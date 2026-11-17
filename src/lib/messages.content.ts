@@ -151,6 +151,10 @@ export default {
         de: "Es konnte keine Route berechnet werden.",
         en: "No route could be calculated.",
       }),
+      routeServiceUnavailable: t({
+        de: "Der Routendienst ist gerade nicht erreichbar. Bitte später erneut versuchen.",
+        en: "The route service is unavailable right now. Please try again later.",
+      }),
       noUpcomingGig: t({
         de: "Es steht kein bestätigter Gig an.",
         en: "There is no upcoming confirmed gig.",

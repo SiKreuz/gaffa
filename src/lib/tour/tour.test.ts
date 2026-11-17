@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import { buildCar } from "#lib/testing/fixtures.js";
 import { buildTourStop } from "#lib/testing/tourFixtures.js";
 
-import { legOf, orderStops, tourLegs, tourTotals } from "./tour";
+import { legOf, orderStops, staleRoutes, tourLegs, tourTotals } from "./tour";
 import type { Stop } from "./tour";
 import type { TourStop } from "./tour.types";
 
@@ -63,6 +63,57 @@ describe("legOf", () => {
       from: null,
       returnsHome: true,
     });
+  });
+
+  test.for(["declined", "cancelled"] as const)(
+    "drives a %s gig from home and back, off the route",
+    (status) => {
+      const offRoute = { id: "b", date: "2026-11-02", status };
+
+      const leg = legOf([...stops, offRoute], "b");
+
+      expect(leg).toStrictEqual({ from: null, returnsHome: true });
+    },
+  );
+});
+
+const placed = (id: string, date: string, venueId: string) => ({
+  id,
+  date,
+  status: "confirmed" as const,
+  venueId,
+  tourId: "tour" as string | null,
+});
+
+describe("staleRoutes", () => {
+  const first = placed("first", "2026-11-01", "v1");
+  const middle = placed("middle", "2026-11-02", "v2");
+  const last = placed("last", "2026-11-03", "v3");
+
+  test.for([
+    { change: "nothing", after: [first, middle, last], legs: [], returns: [] },
+    {
+      change: "the last stop's date",
+      after: [first, middle, { ...last, date: "2026-10-31" }],
+      legs: ["first", "last"],
+      returns: [],
+    },
+    {
+      change: "a venue",
+      after: [first, { ...middle, venueId: "v4" }, last],
+      legs: ["middle", "last"],
+      returns: ["middle"],
+    },
+    {
+      change: "the tour",
+      after: [first, { ...middle, tourId: null }, last],
+      legs: ["last", "middle"],
+      returns: [],
+    },
+  ])("finds the routes that change with $change", ({ after, legs, returns }) => {
+    const stale = staleRoutes([first, middle, last], after);
+
+    expect(stale).toStrictEqual({ legs, returns });
   });
 });
 

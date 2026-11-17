@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { findByName, findVenue, venueChoices } from "./venue";
+import { findByName, findVenue, locationQuery, venueChoices } from "./venue";
 
 const venues = [
   { id: "1", name: "Backstage" },
@@ -62,5 +62,17 @@ describe("findVenue", () => {
     const found = findVenue(shared, typed);
 
     expect(found?.id).toBe(id);
+  });
+});
+
+describe("locationQuery", () => {
+  test.for([
+    { address: "Hauptstr. 1", city: "Ulm", expected: "Hauptstr. 1, Ulm" },
+    { address: "", city: "Ulm", expected: "Ulm" },
+    { address: "", city: "", expected: "Roxy" },
+  ])("locates $address/$city as $expected", ({ address, city, expected }) => {
+    const query = locationQuery({ name: "Roxy", address, city });
+
+    expect(query).toBe(expected);
   });
 });

@@ -2,13 +2,13 @@ import { estimate } from "#lib/deal/deal.js";
 import type { GigDeal } from "#lib/deal/deal.types.js";
 import type { GigStatus } from "#lib/enums.js";
 import { compareText } from "#lib/sort.js";
-import type { GigTech } from "#lib/tech/tech.types.js";
+import { onRoute } from "#lib/tour/tour.js";
 import { fuelPrices, travelCost, tripOf } from "#lib/travel/travel.js";
 import type { FuelPrices, TravelSettings } from "#lib/travel/travel.js";
 import type { GigTravel } from "#lib/travel/travel.types.js";
 
 import type { TimetableEntryInput } from "./gig.schema";
-import type { GigRsvp } from "./gig.types";
+import type { GigDetail, GigRsvp } from "./gig.types";
 import { yesCount } from "./rsvp";
 
 export const defaultTimetable: TimetableEntryInput[] = [
@@ -63,7 +63,7 @@ export function gigOverview<T extends ListedGig>(
   };
 }
 
-type Crew = { rsvps: readonly GigRsvp[]; tech: Pick<GigTech, "soundEngineer"> };
+type Crew = { rsvps: readonly GigRsvp[]; tech: Pick<GigDetail["tech"], "soundEngineer"> };
 
 export function headcount({ rsvps, tech }: Crew): number {
   return yesCount(rsvps) + (tech.soundEngineer === null ? 0 : 1);
@@ -98,6 +98,7 @@ export function gigFigures(gig: FiguresGig, settings: TravelSettings): GigFigure
 type GroupedGig = {
   id: string;
   date: string;
+  status: GigStatus;
   tour: { id: string; name: string } | null;
   tripKm: number | null;
 };
@@ -120,7 +121,9 @@ function runsOf<T extends GroupedGig>(gigs: readonly T[]): TourRun<T>[] {
     }
   }
   return runs.map((run) => {
-    const known = run.gigs.flatMap((gig) => (gig.tripKm === null ? [] : [gig.tripKm]));
+    const known = run.gigs.flatMap((gig) =>
+      gig.tripKm === null || !onRoute(gig) ? [] : [gig.tripKm],
+    );
     return { ...run, km: known.length > 0 ? known.reduce((sum, km) => sum + km, 0) : null };
   });
 }

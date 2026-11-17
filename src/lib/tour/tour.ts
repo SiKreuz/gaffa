@@ -6,7 +6,8 @@ import type { TourStop } from "./tour.types";
 
 export type Stop = { id: string; date: string; status: GigStatus };
 
-const onRoute = (stop: Stop) => stop.status === "pending" || stop.status === "confirmed";
+export const onRoute = (stop: Pick<Stop, "status">) =>
+  stop.status === "pending" || stop.status === "confirmed";
 
 export function orderStops<T extends Stop>(stops: readonly T[]): T[] {
   return stops
@@ -17,7 +18,43 @@ export function orderStops<T extends Stop>(stops: readonly T[]): T[] {
 export function legOf<T extends Stop>(stops: readonly T[], id: string) {
   const ordered = orderStops(stops);
   const index = ordered.findIndex((stop) => stop.id === id);
+  if (index === -1) {
+    return { from: null, returnsHome: true };
+  }
   return { from: ordered[index - 1] ?? null, returnsHome: index === ordered.length - 1 };
+}
+
+type PlacedStop = Stop & { venueId: string | null; tourId: string | null };
+
+type RouteEnds = { fromId: string | null; fromVenueId: string | null; venueId: string | null };
+
+function routeEnds(stops: readonly PlacedStop[]): Map<string, RouteEnds> {
+  const runs = Map.groupBy(stops, (stop) => stop.tourId ?? stop.id);
+  return new Map(
+    [...runs.values()].flatMap((run) =>
+      run.map((stop) => {
+        const { from } = legOf(run, stop.id);
+        const ends = { fromId: from?.id ?? null, fromVenueId: from?.venueId ?? null };
+        return [stop.id, { ...ends, venueId: stop.venueId }] as const;
+      }),
+    ),
+  );
+}
+
+export function staleRoutes(before: readonly PlacedStop[], after: readonly PlacedStop[]) {
+  const was = routeEnds(before);
+  const changes = [...routeEnds(after)].flatMap(([id, now]) => {
+    const old = was.get(id);
+    return old ? [{ id, old, now }] : [];
+  });
+  const moved = changes.filter(({ old, now }) => old.venueId !== now.venueId);
+  const rerouted = changes.filter(
+    ({ old, now }) =>
+      old.venueId !== now.venueId ||
+      old.fromId !== now.fromId ||
+      old.fromVenueId !== now.fromVenueId,
+  );
+  return { legs: rerouted.map(({ id }) => id), returns: moved.map(({ id }) => id) };
 }
 
 export type PlannedLeg = {

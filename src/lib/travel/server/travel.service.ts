@@ -59,3 +59,21 @@ export async function saveReturnRoute(db: Db, gigId: string, route: Route) {
     }),
   );
 }
+
+export async function clearRoutes(
+  tx: Tx,
+  { legs, returns }: { legs: string[]; returns: string[] },
+): Promise<void> {
+  if (legs.length > 0) {
+    await tx.orm.Gig.where((gig) => gig.id.in(legs)).updateAll({
+      distanceKm: null,
+      durationMin: null,
+    });
+  }
+  if (returns.length > 0) {
+    await tx.orm.Gig.where((gig) => gig.id.in(returns)).updateAll({
+      returnKm: null,
+      returnMin: null,
+    });
+  }
+}

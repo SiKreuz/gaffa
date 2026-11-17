@@ -4,7 +4,7 @@ import { newId, transaction } from "#lib/server/db.js";
 import type { Db, Models, Reader, Scalars, Tx } from "#lib/server/db.js";
 import { byName } from "#lib/sort.js";
 
-import { findVenue } from "../venue";
+import { findVenue, locationQuery } from "../venue";
 import type { VenueInput } from "../venue.schema";
 import type { VenueDetail, VenueSummary } from "../venue.types";
 import { toVenueDetail, toVenueSummary } from "./venue.mapper";
@@ -51,11 +51,11 @@ export async function hasVenue(tx: Tx, id: string): Promise<boolean> {
 
 export function updateVenue(db: Db, id: string, input: VenueInput): Promise<boolean> {
   return transaction(db, async (tx) => {
-    const current = await tx.orm.Venue.where({ id }).select("address", "city").first();
+    const current = await tx.orm.Venue.where({ id }).select("name", "address", "city").first();
     if (current === null) {
       return false;
     }
-    const moved = current.address !== input.address || current.city !== input.city;
+    const moved = locationQuery(current) !== locationQuery(input);
     await tx.orm.Venue.where({ id }).update(moved ? { ...input, lat: null, lon: null } : input);
     return true;
   });

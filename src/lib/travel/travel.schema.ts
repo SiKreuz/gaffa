@@ -2,11 +2,13 @@ import { z } from "zod";
 
 import { checkbox, integer, jsonList, number } from "#lib/forms.js";
 
+const unlessHidden = <T extends z.ZodType>(field: T) => z.union([z.undefined(), field]);
+
 export const travelInputSchema = z.object({
   distanceKm: number,
   durationMin: integer,
-  returnKm: number,
-  returnMin: integer,
+  returnKm: unlessHidden(number),
+  returnMin: unlessHidden(integer),
   petrolPrice: number,
   dieselPrice: number,
   tolls: number,

@@ -30,3 +30,9 @@ export function findVenue<Placed extends PlacedVenue>(
   const picked = venueChoices(venues).find((choice) => compareText(choice.value, wanted) === 0);
   return picked?.venue ?? findByName(venues, typed);
 }
+
+type LocatedVenue = { name: string; address: string; city: string };
+
+export function locationQuery({ name, address, city }: LocatedVenue): string {
+  return [address, city].filter(Boolean).join(", ") || name;
+}

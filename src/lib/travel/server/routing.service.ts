@@ -7,10 +7,12 @@ import { getHome, setHomeLocation } from "#lib/settings/server/settings.service.
 import { getTour } from "#lib/tour/server/tour.service.js";
 import { getVenueLocation, setVenueLocation } from "#lib/venue/server/venue.service.js";
 import type { VenueLocation } from "#lib/venue/server/venue.service.js";
+import { locationQuery } from "#lib/venue/venue.js";
 
 import { saveReturnRoute, saveRoute } from "./travel.service";
 
 type Point = { lat: number; lon: number };
+type Route = { distanceKm: number; durationMin: number };
 export type RoutingConfig = { geocoderUrl: string; routerUrl: string; fetch: typeof fetch };
 export type RouteResult =
   | { ok: true; distanceKm: number; durationMin: number }
@@ -18,34 +20,58 @@ export type RouteResult =
 
 const geocodeResponse = z.array(z.object({ lat: z.string(), lon: z.string() }));
 const routeLeg = z.object({ distance: z.number(), duration: z.number() });
-const routeResponse = z.object({ routes: z.array(routeLeg).optional() });
+const routeResponse = z.object({ routes: z.array(routeLeg) });
 
 const headers = { "User-Agent": "Gaffa/1.0 (self-hosted gig planner)", "Accept-Language": "de" };
+const timeoutMs = 15_000;
+const unavailable = "routeServiceUnavailable";
+const noRouteStatus = 400;
 
-async function geocode(config: RoutingConfig, query: string): Promise<Point | undefined> {
-  const url = new URL("/search", config.geocoderUrl);
-  url.search = new URLSearchParams({ q: query, format: "jsonv2", limit: "1" }).toString();
-  const response = await config.fetch(url, { headers });
-  if (!response.ok) {
+type Answer = { status: number; body: unknown };
+
+async function ask(config: RoutingConfig, url: URL): Promise<Answer | undefined> {
+  try {
+    const response = await config.fetch(url, { headers, signal: AbortSignal.timeout(timeoutMs) });
+    return { status: response.status, body: response.ok ? await response.json() : undefined };
+  } catch (error: unknown) {
+    console.warn("Route service failed", error);
     return undefined;
   }
-  const body = geocodeResponse.safeParse(await response.json());
-  const hit = body.success ? body.data.at(0) : undefined;
+}
+
+async function geocode(
+  config: RoutingConfig,
+  query: string,
+): Promise<Point | typeof unavailable | undefined> {
+  const url = new URL("/search", config.geocoderUrl);
+  url.search = new URLSearchParams({ q: query, format: "jsonv2", limit: "1" }).toString();
+  const body = geocodeResponse.safeParse((await ask(config, url))?.body);
+  if (!body.success) {
+    return unavailable;
+  }
+  const hit = body.data.at(0);
   return hit ? { lat: Number(hit.lat), lon: Number(hit.lon) } : undefined;
 }
 
-async function drivingRoute(config: RoutingConfig, from: Point, to: Point) {
+async function drivingRoute(
+  config: RoutingConfig,
+  from: Point,
+  to: Point,
+): Promise<Route | ErrorMessage> {
   const path = `/route/v1/driving/${from.lon},${from.lat};${to.lon},${to.lat}`;
   const url = new URL(path, config.routerUrl);
   url.searchParams.set("overview", "false");
-  const response = await config.fetch(url, { headers });
-  if (!response.ok) {
-    return;
+  const answer = await ask(config, url);
+  if (answer?.status === noRouteStatus) {
+    return "noRoute";
   }
-  const body = routeResponse.safeParse(await response.json());
-  const route = body.success ? body.data.routes?.at(0) : undefined;
+  const body = routeResponse.safeParse(answer?.body);
+  if (!body.success) {
+    return unavailable;
+  }
+  const route = body.data.routes.at(0);
   if (!route) {
-    return;
+    return "noRoute";
   }
   return {
     distanceKm: Math.round(route.distance / 100) / 10,
@@ -62,6 +88,9 @@ async function locateHome(db: Db, config: RoutingConfig): Promise<Point | ErrorM
     return { lat: settings.homeLat, lon: settings.homeLon };
   }
   const home = await geocode(config, settings.homeAddress);
+  if (typeof home === "string") {
+    return home;
+  }
   if (!home) {
     return "homeNotFound";
   }
@@ -77,8 +106,10 @@ async function locateVenue(
   if (venue.lat !== null && venue.lon !== null) {
     return { lat: venue.lat, lon: venue.lon };
   }
-  const query = [venue.address, venue.city].filter(Boolean).join(", ") || venue.name;
-  const point = await geocode(config, query);
+  const point = await geocode(config, locationQuery(venue));
+  if (typeof point === "string") {
+    return point;
+  }
   if (!point) {
     return "venueAddressNotFound";
   }
@@ -98,8 +129,6 @@ async function locateOrigin(db: Db, config: RoutingConfig, fromGigId: string | u
   return locateVenue(db, config, venue);
 }
 
-const noRoute = { ok: false, message: "noRoute" } as const;
-
 type RouteFailure = Extract<RouteResult, { ok: false }>;
 
 async function routeHome(
@@ -113,8 +142,8 @@ async function routeHome(
     return { ok: false, message: home };
   }
   const back = await drivingRoute(config, from, home);
-  if (!back) {
-    return noRoute;
+  if (typeof back === "string") {
+    return { ok: false, message: back };
   }
   await saveReturnRoute(db, gigId, back);
   return undefined;
@@ -142,8 +171,8 @@ export async function routeToGig(
   }
 
   const route = await drivingRoute(config, origin, target);
-  if (!route) {
-    return noRoute;
+  if (typeof route === "string") {
+    return { ok: false, message: route };
   }
   await saveRoute(db, gigId, route);
 

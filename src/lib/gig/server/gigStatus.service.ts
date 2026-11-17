@@ -3,6 +3,7 @@ import { transaction } from "#lib/server/db.js";
 import type { Db } from "#lib/server/db.js";
 
 import { canCancel, canChange, isClosed, reopenedStatus } from "../status";
+import { keepingRoutesCurrent } from "./gigTour.service";
 
 export type StatusChangeResult = "changed" | "notFound" | "notAllowed";
 
@@ -17,7 +18,9 @@ function closureOf({ to, userId, reason }: Omit<StatusChange, "id" | "today">) {
 
 export function changeStatus(db: Db, change: StatusChange): Promise<StatusChangeResult> {
   return transaction(db, async (tx) => {
-    const gig = await tx.orm.Gig.where({ id: change.id }).select("status", "date").first();
+    const gig = await tx.orm.Gig.where({ id: change.id })
+      .select("status", "date", "tourId")
+      .first();
     if (gig === null) {
       return "notFound";
     }
@@ -26,14 +29,16 @@ export function changeStatus(db: Db, change: StatusChange): Promise<StatusChange
     if (!allowed) {
       return "notAllowed";
     }
-    await tx.orm.Gig.where({ id: change.id }).update({ status: change.to, ...closureOf(change) });
+    await keepingRoutesCurrent(tx, { id: change.id, tourIds: [gig.tourId] }, () =>
+      tx.orm.Gig.where({ id: change.id }).update({ status: change.to, ...closureOf(change) }),
+    );
     return "changed";
   });
 }
 
 export function reopenGig(db: Db, id: string, today: string): Promise<StatusChangeResult> {
   return transaction(db, async (tx) => {
-    const gig = await tx.orm.Gig.where({ id }).select("status", "answerBy").first();
+    const gig = await tx.orm.Gig.where({ id }).select("status", "answerBy", "tourId").first();
     if (gig === null) {
       return "notFound";
     }
@@ -42,14 +47,16 @@ export function reopenGig(db: Db, id: string, today: string): Promise<StatusChan
       return "notAllowed";
     }
     const passed = gig.answerBy !== null && gig.answerBy < today;
-    await tx.orm.Gig.where({ id }).update({
-      status: to,
-      closedAt: null,
-      closedById: null,
-      closeReason: null,
-      answerReminderSentAt: null,
-      ...(passed ? { answerBy: null } : {}),
-    });
+    await keepingRoutesCurrent(tx, { id, tourIds: [gig.tourId] }, () =>
+      tx.orm.Gig.where({ id }).update({
+        status: to,
+        closedAt: null,
+        closedById: null,
+        closeReason: null,
+        answerReminderSentAt: null,
+        ...(passed ? { answerBy: null } : {}),
+      }),
+    );
     return "changed";
   });
 }

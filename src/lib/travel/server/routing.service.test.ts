@@ -18,10 +18,15 @@ import type { RoutingConfig } from "./routing.service";
 const settings = buildSettingsInput();
 const placeOf = (venue: { address: string; city: string }) => `${venue.address}, ${venue.city}`;
 
-function fakeServices(places: Record<string, [number, number] | undefined>) {
+type Outage = { service: "/search" | "/route"; answer: () => Promise<Response> };
+
+function fakeServices(places: Record<string, [number, number] | undefined>, outage?: Outage) {
   const calls: string[] = [];
-  const fetch = vi.fn<(input: URL) => Promise<Response>>((input) => {
+  const fetch = vi.fn<(input: URL, init?: RequestInit) => Promise<Response>>((input) => {
     calls.push(input.pathname);
+    if (outage && input.pathname.startsWith(outage.service)) {
+      return outage.answer();
+    }
     if (input.pathname === "/search") {
       const place = places[input.searchParams.get("q") ?? ""];
       const hits = place === undefined ? [] : [{ lat: String(place[0]), lon: String(place[1]) }];
@@ -34,7 +39,7 @@ function fakeServices(places: Record<string, [number, number] | undefined>) {
     routerUrl: "https://route.test",
     fetch: fetch as unknown as typeof globalThis.fetch,
   };
-  return { config, calls };
+  return { config, calls, fetch };
 }
 
 describe("routeToGig", () => {
@@ -87,16 +92,67 @@ describe("routeToGig", () => {
     });
   });
 
-  test("treats unexpected responses as not found", async ({ db, insertGig, insertVenue }) => {
+  const failures = {
+    unreachable: () => Promise.reject(new TypeError("fetch failed")),
+    overloaded: () => Promise.resolve(new Response("busy", { status: 503 })),
+    "not JSON": () => Promise.resolve(new Response("<html></html>")),
+    "an error object": () => Promise.resolve(Response.json({ error: "Rate limit exceeded" })),
+  };
+
+  test.for(
+    (["/search", "/route"] as const).flatMap((service) =>
+      Object.entries(failures).map(([failure, answer]) => ({ service, failure, answer })),
+    ),
+  )(
+    "reports the route service as unavailable when $service answers $failure",
+    async ({ service, answer }, { db, insertGig, insertVenue }) => {
+      vi.spyOn(console, "warn").mockReturnValue();
+      await updateSettings(db, settings);
+      const venue = await insertVenue();
+      const { id } = await insertGig({ venueId: venue.id });
+      const { config } = fakeServices(
+        { [settings.homeAddress]: [48.1, 11.5], [placeOf(venue)]: [48.3, 10.9] },
+        { service, answer },
+      );
+
+      const result = await routeToGig(db, config, id);
+
+      expect(result).toStrictEqual({ ok: false, message: "routeServiceUnavailable" });
+    },
+  );
+
+  test("reports no route when the router rejects the route", async ({
+    db,
+    insertGig,
+    insertVenue,
+  }) => {
     await updateSettings(db, settings);
     const venue = await insertVenue();
     const { id } = await insertGig({ venueId: venue.id });
-    const { config } = fakeServices({});
-    const fetch = vi.fn<() => Promise<Response>>(() =>
-      Promise.resolve(Response.json({ error: "Rate limit exceeded" })),
+    const noRoute = Response.json({ code: "NoRoute" }, { status: 400 });
+    const { config } = fakeServices(
+      { [settings.homeAddress]: [48.1, 11.5], [placeOf(venue)]: [48.3, 10.9] },
+      { service: "/route", answer: () => Promise.resolve(noRoute) },
     );
-    const broken = { ...config, fetch: fetch as unknown as typeof globalThis.fetch };
-    expect(await routeToGig(db, broken, id)).toMatchObject({ ok: false });
+
+    const result = await routeToGig(db, config, id);
+
+    expect(result).toStrictEqual({ ok: false, message: "noRoute" });
+  });
+
+  test("gives up on a service that does not answer in time", async ({
+    db,
+    insertGig,
+    insertVenue,
+  }) => {
+    await updateSettings(db, settings);
+    const venue = await insertVenue();
+    const { id } = await insertGig({ venueId: venue.id });
+    const { config, fetch } = fakeServices({});
+
+    await routeToGig(db, config, id);
+
+    expect(fetch.mock.calls[0]?.[1]?.signal).toBeInstanceOf(AbortSignal);
   });
 
   test("drives a tour from stop to stop and home after the last one", async ({

@@ -142,6 +142,34 @@ describe("venues", () => {
     });
   });
 
+  test("forgets the cached location when a venue without address is renamed", async ({
+    db,
+    insertVenue,
+  }) => {
+    const { id, ...input } = await insertVenue({ address: "", city: "" });
+    await setVenueLocation(db, id, faker.location.latitude(), faker.location.longitude());
+
+    await updateVenue(db, id, { ...input, name: `${input.name} Club` });
+    const location = await getVenueLocation(db, id);
+
+    expect(location).toMatchObject({ lat: null, lon: null });
+  });
+
+  test("keeps the cached location when a venue with address is renamed", async ({
+    db,
+    insertVenue,
+  }) => {
+    const { id, ...input } = await insertVenue();
+    const lat = faker.location.latitude();
+    const lon = faker.location.longitude();
+    await setVenueLocation(db, id, lat, lon);
+
+    await updateVenue(db, id, { ...input, name: `${input.name} Club` });
+    const location = await getVenueLocation(db, id);
+
+    expect(location).toMatchObject({ lat, lon });
+  });
+
   test("lists the gigs at a venue, newest first", async ({ db, insertVenue, insertGig }) => {
     const venue = await insertVenue();
     const old = await insertGig({ venueId: venue.id, date: "2025-01-01", status: "pending" });

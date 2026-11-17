@@ -1,6 +1,7 @@
 import { faker } from "@faker-js/faker";
 import { describe, expect, test } from "vitest";
 
+import type { GigStatus } from "#lib/enums.js";
 import {
   buildCar,
   buildGigDeal,
@@ -189,12 +190,12 @@ describe("gigFigures", () => {
 
 describe("monthGroups", () => {
   const tour = { id: faker.string.uuid(), name: faker.music.album() };
-  const listed = (date: string, onTour: typeof tour | null, tripKm: number | null) => ({
-    id: faker.string.uuid(),
-    date,
-    tour: onTour,
-    tripKm,
-  });
+  const listed = (
+    date: string,
+    onTour: typeof tour | null,
+    tripKm: number | null,
+    status: GigStatus = "confirmed",
+  ) => ({ id: faker.string.uuid(), date, status, tour: onTour, tripKm });
 
   test("groups gigs by month and runs of the same tour", () => {
     const solo = listed("2026-12-05", null, 212);
@@ -226,6 +227,21 @@ describe("monthGroups", () => {
     const keys = december?.runs.map((run) => run.key);
     expect(keys).toStrictEqual([first.id, between.id, last.id]);
   });
+
+  test.for(["declined", "cancelled"] as const)(
+    "leaves a %s gig out of the tour run's km",
+    (status) => {
+      const first = listed("2027-02-01", tour, 120);
+      const offRoute = listed("2027-02-02", tour, 80, status);
+      const last = listed("2027-02-03", tour, 150);
+
+      const [group] = monthGroups([first, offRoute, last]);
+
+      expect(group?.runs).toStrictEqual([
+        { key: first.id, tour, km: 270, gigs: [first, offRoute, last] },
+      ]);
+    },
+  );
 });
 
 describe("statusCounts", () => {
