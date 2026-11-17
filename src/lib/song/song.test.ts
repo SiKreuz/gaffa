@@ -30,6 +30,18 @@ describe("song", () => {
     expect(parseSongDuration("4")).toBe(240);
   });
 
+  test.for([
+    ["3,45", 225],
+    ["3.45", 225],
+  ] as const)(
+    "reads %s with a phone keypad separator as minutes and seconds",
+    ([value, seconds]) => {
+      const parsed = parseSongDuration(value);
+
+      expect(parsed).toBe(seconds);
+    },
+  );
+
   test("rejects malformed durations", () => {
     expect(parseSongDuration("")).toBeNull();
     expect(parseSongDuration("3:75")).toBeNull();

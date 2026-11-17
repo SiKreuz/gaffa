@@ -64,6 +64,7 @@
     await expect(title).toHaveFocus();
     await expect(title).toHaveValue(opener.title);
     await expect(canvas.getByLabelText(de.durationInput)).toHaveValue("3:45");
+    await expect(canvas.getByLabelText(de.durationInput)).toHaveAttribute("inputmode", "decimal");
     await expect(canvas.getByLabelText(de.note)).toHaveValue("Opener, Klick an");
     const form = canvas.getByRole("button", { name: sectionForm.save }).closest("form");
     await expect(form).toHaveAttribute("action", "?/update");

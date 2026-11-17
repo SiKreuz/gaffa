@@ -1,8 +1,9 @@
 import { hasGig } from "#lib/gig/server/gig.service.js";
 import { newId, positioned, transaction } from "#lib/server/db.js";
-import type { Db, Reader } from "#lib/server/db.js";
+import type { Db, Reader, Tx } from "#lib/server/db.js";
 import { byPosition, compareText } from "#lib/sort.js";
 
+import { songIdsIn } from "../song";
 import type { SetlistInput, SongInput } from "../song.schema";
 import type { SetlistEntry, SetlistSource, Song } from "../song.types";
 import { toSetlistEntry, toSetlistSource, toSong } from "./song.mapper";
@@ -56,15 +57,26 @@ export function updateSetlist(db: Db, gigId: string, input: SetlistInput): Promi
     if (!(await hasGig(tx, gigId))) {
       return false;
     }
+    const songs = await existingSongIds(tx, input.entries);
     await tx.orm.SetlistEntry.where({ gigId }).deleteAll();
     await tx.orm.SetlistEntry.createAndCount(
       positioned(
         { gigId },
-        input.entries.map((entry) =>
-          entry.kind === "song" ? { songId: entry.songId } : { songId: null, text: entry.text },
-        ),
+        input.entries
+          .filter((entry) => entry.kind === "transition" || songs.has(entry.songId))
+          .map((entry) =>
+            entry.kind === "song" ? { songId: entry.songId } : { songId: null, text: entry.text },
+          ),
       ),
     );
     return true;
   });
+}
+
+async function existingSongIds(tx: Tx, entries: SetlistInput["entries"]): Promise<Set<string>> {
+  const ids = [...songIdsIn(entries)];
+  const rows = await tx.orm.Song.where((song) => song.id.in(ids))
+    .select("id")
+    .all();
+  return new Set(rows.map((row) => row.id));
 }

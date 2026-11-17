@@ -122,7 +122,13 @@
   {/if}
 {/snippet}
 
-<Section id="setlist" title={$content.title} icon={ListMusic} action="?/setlist" bind:editing>
+<Section
+  id="setlist"
+  title={$content.title}
+  icon={ListMusic}
+  action={songs.length > 0 ? "?/setlist" : undefined}
+  bind:editing
+>
   {#snippet summary()}
     {#if layout.opening.length > 0}{@render gap(layout.opening)}{/if}
     <ol class={["flex flex-col text-sm", !withTransitions && "gap-1.5"]}>

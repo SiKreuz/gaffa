@@ -16,9 +16,13 @@ import { toGigDetail } from "./gigDetail.mapper";
 
 async function overviewRows(db: Reader) {
   const rows = await withDetail(db)
-    .include("setlist", (entry) => entry.select("id"))
+    .include("setlist", (entry) => entry.select("songId"))
     .all();
-  return rows.map((row) => ({ row, gig: toGigDetail(row), songCount: row.setlist.length }));
+  return rows.map((row) => ({
+    row,
+    gig: toGigDetail(row),
+    songCount: row.setlist.filter((entry) => entry.songId !== null).length,
+  }));
 }
 
 export async function listGigs(

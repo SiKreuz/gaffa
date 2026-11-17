@@ -11,6 +11,7 @@
   import { nextUp } from "#lib/gig/daysheet.js";
   import { gigFigures } from "#lib/gig/gig.js";
   import { filledSections } from "#lib/gig/sections.js";
+  import { songCount } from "#lib/song/song.js";
 
   import GigSections from "./GigSections.svelte";
 
@@ -20,8 +21,9 @@
 
   const gig = $derived(data.gig);
   const figures = $derived(gigFigures(gig, data.settings));
+  const songs = $derived(songCount(data.setlist));
   const counts = $derived({
-    songs: data.setlist.length,
+    songs,
     files: data.files.length + data.venueFiles.length + data.bandDocuments.length,
   });
   const filled = $derived(filledSections(gig, counts));
@@ -94,7 +96,7 @@
           <ChecklistSheet
             items={data.checklist}
             {gig}
-            songCount={data.setlist.length}
+            songCount={songs}
             {today}
             errors={errorsFor("checklist")}
             bind:editing={editingChecklist}

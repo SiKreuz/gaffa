@@ -4,6 +4,7 @@ import { describe, expect } from "vitest";
 import { updateChecklistTemplate } from "#lib/checklist/server/checklist.service.js";
 import { addChecklistItem } from "#lib/checklist/server/gigChecklist.service.js";
 import { test } from "#lib/server/testing.js";
+import { updateSetlist } from "#lib/song/server/song.service.js";
 
 import {
   countOverdueGigTasks,
@@ -68,6 +69,22 @@ describe("gig tasks", () => {
         gig: { id, title, date: "2026-11-07" },
       },
     ]);
+  });
+
+  test("keeps the setlist task open for a setlist of transitions only", async ({
+    db,
+    insertGig,
+  }) => {
+    const label = faker.lorem.words();
+    await updateChecklistTemplate(db, {
+      items: [{ label, dueOffsetDays: -7, check: "setlist" }],
+    });
+    const { id } = await insertGig({ date: "2026-11-07", status: "confirmed" });
+    await updateSetlist(db, id, { entries: [{ kind: "transition", text: faker.lorem.words() }] });
+
+    const tasks = await listOpenTasks(db, today);
+
+    expect(tasks.map((task) => task.label)).toStrictEqual([label]);
   });
 
   test("leaves the tasks out of the plain list", async ({ db, insertGig }) => {

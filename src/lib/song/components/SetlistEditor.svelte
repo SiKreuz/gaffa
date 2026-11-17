@@ -203,6 +203,12 @@
     announcement = String($content.added({ title: song.title }));
   }
 
+  function keepFormOpen(event: KeyboardEvent) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+    }
+  }
+
   function isDragged(index: number): boolean {
     return drag?.source.kind === "row" && drag.source.index === index;
   }
@@ -340,6 +346,7 @@
       bind:value={query}
       aria-label={$content.search}
       placeholder={$content.searchPlaceholder}
+      onkeydown={keepFormOpen}
     />
     {#if matches.length > 0}
       <ul class="flex max-h-80 flex-col gap-0.5 overflow-y-auto">

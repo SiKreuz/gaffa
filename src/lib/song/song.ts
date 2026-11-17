@@ -3,7 +3,7 @@ import { playtime } from "#lib/gig/daysheet.js";
 import type { SetlistEntry, SetlistSong, Song } from "./song.types";
 
 export function parseSongDuration(value: string): number | null {
-  const groups = /^(?<minutes>\d+)(?::(?<seconds>[0-5]\d))?$/u.exec(value.trim())?.groups;
+  const groups = /^(?<minutes>\d+)(?:[:.,](?<seconds>[0-5]\d))?$/u.exec(value.trim())?.groups;
   if (!groups) {
     return null;
   }

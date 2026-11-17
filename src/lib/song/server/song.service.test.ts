@@ -80,6 +80,22 @@ describe("songs", () => {
     ]);
   });
 
+  test("saves the setlist without songs deleted meanwhile", async ({ db, insertGig }) => {
+    const { id } = await insertGig();
+    const hit = buildSongInput();
+    const kept = await createSong(db, hit);
+    const deleted = await createSong(db, buildSongInput());
+    await deleteSong(db, deleted);
+
+    const found = await updateSetlist(db, id, { entries: [song(deleted), song(kept)] });
+    const setlist = await getSetlist(db, id);
+
+    expect(found).toBe(true);
+    expect(setlist).toStrictEqual([
+      { kind: "song", songId: kept, title: hit.title, durationSec: hit.durationSec },
+    ]);
+  });
+
   test("clears the setlist", async ({ db, insertGig }) => {
     const { id } = await insertGig();
     const songId = await createSong(db, buildSongInput());

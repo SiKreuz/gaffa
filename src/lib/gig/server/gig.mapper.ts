@@ -17,7 +17,7 @@ type GigSummaryRow = Pick<
   venue: Pick<Scalars<Models.Venue>, "name" | "city"> | null;
   tour: Pick<Scalars<Models.Tour>, "id" | "name"> | null;
   timetable: Pick<Scalars<Models.TimetableEntry>, "position" | "kind" | "start">[];
-  setlist: unknown[];
+  setlist: Pick<Scalars<Models.SetlistEntry>, "songId">[];
 };
 
 const startOf = (row: GigSummaryRow, kind: string) =>
@@ -54,7 +54,7 @@ export function toGigSummary(
     departure: startOf(row, "departure"),
     getIn: startOf(row, "getin"),
     showTime: startOf(row, "show"),
-    hasSetlist: row.setlist.length > 0,
+    hasSetlist: row.setlist.some((entry) => entry.songId !== null),
     tripKm,
     net,
     tasks,

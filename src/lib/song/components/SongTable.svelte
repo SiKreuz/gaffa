@@ -67,7 +67,7 @@
       <Input
         name="duration"
         class="tabular-nums"
-        inputmode="numeric"
+        inputmode="decimal"
         value={song ? formatSongDuration(song.durationSec) : ""}
         placeholder="3:45"
         required

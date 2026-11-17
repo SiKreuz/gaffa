@@ -65,6 +65,7 @@
   const editor = getIntlayer("SetlistEditor", "de");
   const editorEn = getIntlayer("SetlistEditor", "en");
   const sectionForm = getIntlayer("SectionForm", "de");
+  const section = getIntlayer("Section", "de");
 
   const { Story } = defineMeta({
     title: "Song/SetlistSection",
@@ -111,6 +112,17 @@
     );
     await expect(posted(canvasElement, "entries")).toEqual([{ kind: "song", songId: closer.id }]);
     await expect(canvas.queryByText(de.overSlot)).toBeNull();
+  }}
+/>
+
+<Story
+  name="EnterInSearch"
+  args={{ editing: true }}
+  play={async ({ canvas, userEvent }) => {
+    const search = canvas.getByRole("searchbox", { name: editor.search });
+    await userEvent.type(search, `${opener.title}{Enter}`);
+    await expect(search).toBeVisible();
+    await expect(canvas.getByRole("button", { name: sectionForm.save })).toBeVisible();
   }}
 />
 
@@ -214,6 +226,16 @@
   args={{ songs: [], setlist: [], editing: true }}
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("link", { name: de.createSongs })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="NoSongsKeepsTransitions"
+  args={{ songs: [], setlist: [buildSetlistTransition(segue)], editing: true }}
+  play={async ({ canvas, userEvent }) => {
+    await expect(canvas.queryByRole("button", { name: sectionForm.save })).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: section.done }));
+    await expect(canvas.getByText(segue)).toBeVisible();
   }}
 />
 

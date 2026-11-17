@@ -121,6 +121,15 @@ describe("gig overview", () => {
     expect(gig.hasSetlist).toBe(true);
   });
 
+  test("does not count a setlist of transitions only", async ({ db, insertGig }) => {
+    const { id } = await insertGig();
+    await updateSetlist(db, id, { entries: [{ kind: "transition", text: faker.lorem.words() }] });
+
+    const [gig] = await listGigs(db, settings, userId);
+
+    expect(gig?.hasSetlist).toBe(false);
+  });
+
   test("adds the viewer's own answer to the overview", async ({ db, insertGig, insertUser }) => {
     const { id } = await insertGig();
     const me = await insertUser();
