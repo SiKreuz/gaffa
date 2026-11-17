@@ -204,13 +204,14 @@ describe("toDiscordMessage", () => {
     expect(fieldOf(gig, de.drive)).toBe("185 km · 2 h 10 min");
   });
 
-  test("lists each sleeping spot by its name", () => {
-    const [first, second] = [buildLodging(), buildLodging()];
+  test("lists each sleeping spot by its name with the members sleeping there", () => {
+    const [max, lena] = [buildMember(), buildMember()];
+    const [first, second] = [buildLodging({ guestIds: [max.id, lena.id] }), buildLodging()];
     const gig = gigIn(7, { accommodation: buildGigAccommodation({ spots: [first, second] }) });
 
-    const value = fieldOf(gig, de.accommodation);
+    const value = fieldOf(gig, de.accommodation, { members: [max, lena] });
 
-    expect(value).toBe(`${first.name}\n${second.name}`);
+    expect(value).toBe(`${first.name} (${max.name}, ${lena.name})\n${second.name}`);
   });
 
   test("shows an unnamed spot by its type", () => {

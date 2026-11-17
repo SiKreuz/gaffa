@@ -5,7 +5,7 @@ import { daysUntil, formatter, mapsSearchUrl, timeNow, todayIso } from "#lib/for
 import { gigLabel } from "#lib/gig/calendar.js";
 import { timesOf } from "#lib/gig/daysheet.js";
 import type { GigDetail, TimetableEntry } from "#lib/gig/gig.types.js";
-import { spotLabel } from "#lib/hospitality/accommodation.js";
+import { membersWithIds, spotLabel } from "#lib/hospitality/accommodation.js";
 import type { Locale } from "#lib/i18n/locale.js";
 import { rosterLines } from "#lib/rsvp/roster.js";
 import type { Member } from "#lib/user/user.types.js";
@@ -176,22 +176,29 @@ function driveField(gig: GigDetail, texts: Texts, locale: Locale): DiscordField 
 function spotLine(
   spot: GigDetail["accommodation"]["spots"][number],
   position: number,
+  members: readonly Member[],
   texts: Texts,
 ): string {
-  return spotLabel(spot, position, {
+  const label = spotLabel(spot, position, {
     type: (type) => texts.lodgingType[type],
     numbered: (number) => texts.numbered({ number }),
   });
+  const names = membersWithIds(members, spot.guestIds).map((member) => member.name);
+  return names.length === 0 ? label : `${label} (${names.join(", ")})`;
 }
 
-function accommodationField(gig: GigDetail, texts: Texts): DiscordField | null {
+function accommodationField(
+  gig: GigDetail,
+  members: readonly Member[],
+  texts: Texts,
+): DiscordField | null {
   const { notNeeded, spots } = gig.accommodation;
   if (notNeeded || spots.length === 0) {
     return null;
   }
   return field(
     texts.accommodation,
-    spots.map((spot, position) => spotLine(spot, position, texts)).join("\n"),
+    spots.map((spot, position) => spotLine(spot, position, members, texts)).join("\n"),
   );
 }
 
@@ -214,7 +221,7 @@ function fieldsOf(gig: GigDetail, { locale, members }: ReminderOptions, texts: T
     venueField(gig, texts),
     timetableField(gig, texts),
     driveField(gig, texts, locale),
-    accommodationField(gig, texts),
+    accommodationField(gig, members, texts),
     cateringField(gig, texts),
     rsvpField(gig, members, texts),
   ].filter((entry): entry is DiscordField => entry !== null);
