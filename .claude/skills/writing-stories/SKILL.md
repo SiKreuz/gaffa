@@ -62,7 +62,7 @@ Every story is a test. `@storybook/addon-vitest` runs it in Chromium as part of 
 
 ## Mocking SvelteKit
 
-- The user role for `allowed()`: stories run as `editor` by default. Use `parameters={asRole("viewer")}` or `asRole("admin")`.
+- The user role for `allowed()`: stories run as `editor` by default. Use `parameters={asRole("viewer")}` or `asRole("admin")`. `Section` and `SectionForm` decide by action and path (`mayPost()`), so a story that depends on a route exception sets the path with `atPath("/gigs/<id>", "viewer")`.
 - `$app/state`: `parameters.sveltekit_experimental.state.page` sets `page.data`, `page.url` and so on (see `Header.stories.svelte`). This replaces the default user, so include it via `asRole(...)`.
 - `$app/forms`: aliased to `#lib/testing/forms.js`, where `enhance` runs the component's submit callback with a success result. For a failure, set it in the story: `beforeEach={() => { setActionResult({ type: "failure", status: 400 }); }}`. It resets before every story.
 - `$app/navigation` and link clicks are mocked by `@storybook/sveltekit` and log to the Actions panel.

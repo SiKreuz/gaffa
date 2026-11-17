@@ -42,6 +42,8 @@ const adminSettings = new Set([
 
 const memberRehearsalActions = new Set(["?/rsvp", "?/rsvpAll", "?/autoYes"]);
 
+const memberGigActions = new Set(["rsvp", "accommodation"]);
+
 const isGigPage = (path: string) => /^\/gigs\/[^/]+$/u.test(path) && path !== "/gigs/new";
 
 export function requiredAction(method: string, path: string, search: string): Action | null {
@@ -69,5 +71,5 @@ export function requiredAction(method: string, path: string, search: string): Ac
   if (path === "/rehearsals" && memberRehearsalActions.has(search)) {
     return null;
   }
-  return isGigPage(path) && search === "?/rsvp" ? null : "edit";
+  return isGigPage(path) && memberGigActions.has(actionName(search) ?? "") ? null : "edit";
 }

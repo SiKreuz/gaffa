@@ -1,11 +1,12 @@
 <script module lang="ts">
+  import { faker } from "@faker-js/faker";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
   import { buildGigAccommodation, buildMember } from "#lib/testing/fixtures.js";
   import { buildLodging } from "#lib/testing/hospitalityFixtures.js";
-  import { asRole } from "#lib/testing/roles.js";
+  import { asRole, atPath } from "#lib/testing/roles.js";
 
   import AccommodationSection from "./AccommodationSection.svelte";
 
@@ -21,6 +22,8 @@
   const en = getIntlayer("AccommodationSection", "en");
   const form = getIntlayer("AccommodationForm", "de");
   const deSection = getIntlayer("Section", "de");
+  const deForm = getIntlayer("SectionForm", "de");
+  const gigPath = `/gigs/${faker.string.uuid()}`;
 
   const { Story } = defineMeta({
     title: "Hospitality/AccommodationSection",
@@ -74,6 +77,27 @@
 
 <Story
   name="Viewer"
+  parameters={atPath(gigPath, "viewer")}
+  play={async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("button", { name: String(deSection.editTitle({ title: de.title })) }),
+    ).toBeVisible();
+  }}
+/>
+
+<Story
+  name="ViewerEditing"
+  args={{ editing: true }}
+  parameters={atPath(gigPath, "viewer")}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: form.addSpot })).toBeEnabled();
+    await expect(canvas.getByRole("button", { name: deForm.save })).toBeEnabled();
+    await expect(canvas.getByRole("button", { name: deForm.cancel })).toBeEnabled();
+  }}
+/>
+
+<Story
+  name="ViewerElsewhere"
   parameters={asRole("viewer")}
   play={async ({ canvas }) => {
     await expect(

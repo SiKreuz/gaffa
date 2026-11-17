@@ -5,7 +5,7 @@
   import type { Snippet } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
 
-  import { allowed } from "#lib/user/access.svelte.js";
+  import { mayPost } from "#lib/user/access.svelte.js";
 
   let {
     action,
@@ -14,6 +14,7 @@
     label,
     onsaved,
     oncancel,
+    editable = mayPost(action),
   }: {
     action: string;
     children: Snippet;
@@ -21,6 +22,7 @@
     label?: string;
     onsaved?: () => void;
     oncancel?: () => void;
+    editable?: boolean;
   } = $props();
 
   let state = $state<"idle" | "saving" | "saved" | "error">("idle");
@@ -44,16 +46,16 @@
     };
   }}
 >
-  {#if allowed("edit")}
+  {#if editable}
     <!-- Enter in a field submits through the form's first submit button, so this one saves before any delete or cancel button in `extra` gets the chance. -->
     <button type="submit" class="sr-only" tabindex="-1" aria-hidden="true">
       {label ?? $content.save}
     </button>
   {/if}
-  <fieldset disabled={!allowed("edit")} class="contents">
+  <fieldset disabled={!editable} class="contents">
     {@render children()}
   </fieldset>
-  {#if allowed("edit")}
+  {#if editable}
     <div class="flex flex-wrap items-center justify-end gap-3 border-t border-border pt-4">
       {#if state === "saved" && !onsaved}
         <Message tone="success">{$content.saved}</Message>

@@ -9,7 +9,7 @@
   import type { Component, Snippet } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
 
-  import { allowed } from "#lib/user/access.svelte.js";
+  import { allowed, mayPost } from "#lib/user/access.svelte.js";
 
   import CollapseToggle from "./CollapseToggle.svelte";
   import SectionForm from "./SectionForm.svelte";
@@ -25,6 +25,7 @@
     formExtra,
     meta,
     collapsible = false,
+    editable = action === undefined ? allowed("edit") : mayPost(action),
   }: {
     id: string;
     title: string;
@@ -36,6 +37,7 @@
     formExtra?: Snippet;
     meta?: Snippet;
     collapsible?: boolean;
+    editable?: boolean;
   } = $props();
 
   let saved = $state(false);
@@ -63,7 +65,7 @@
           {$content.saved}
         </Message>
       {/if}
-      {#if !editing && allowed("edit")}
+      {#if !editing && editable}
         <IconButton
           label={$content.editTitle({ title: String(title) })}
           title={$content.edit}
@@ -80,7 +82,13 @@
   {#if editing}
     <CardBody>
       {#if action}
-        <SectionForm {action} extra={formExtra} {onsaved} oncancel={() => (editing = false)}>
+        <SectionForm
+          {action}
+          {editable}
+          extra={formExtra}
+          {onsaved}
+          oncancel={() => (editing = false)}
+        >
           {@render form()}
         </SectionForm>
       {:else}

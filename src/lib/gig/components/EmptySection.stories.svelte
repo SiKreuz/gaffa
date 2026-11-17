@@ -39,6 +39,15 @@
 />
 
 <Story
+  name="AddableByViewer"
+  args={{ editable: true }}
+  parameters={asRole("viewer")}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: de.addTitle({ title }) })).toBeVisible();
+  }}
+/>
+
+<Story
   name="English"
   globals={{ locale: "en" }}
   play={async ({ canvas }) => {

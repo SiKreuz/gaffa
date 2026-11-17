@@ -5,7 +5,12 @@
 
   import { allowed } from "#lib/user/access.svelte.js";
 
-  let { id, title, onadd }: { id: string; title: string; onadd: () => void } = $props();
+  let {
+    id,
+    title,
+    onadd,
+    editable = allowed("edit"),
+  }: { id: string; title: string; onadd: () => void; editable?: boolean } = $props();
 
   const content = useIntlayer("EmptySection");
 </script>
@@ -19,7 +24,7 @@
     <span aria-hidden="true">·</span>
     <span>{$content.empty}</span>
   </span>
-  {#if allowed("edit")}
+  {#if editable}
     <Button size="sm" variant="subtle" aria-label={$content.addTitle({ title })} onclick={onadd}>
       <Plus />
       {$content.add}

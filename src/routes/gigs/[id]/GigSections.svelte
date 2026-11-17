@@ -16,6 +16,7 @@
   import SetlistSection from "#lib/song/components/SetlistSection.svelte";
   import TechSection from "#lib/tech/components/TechSection.svelte";
   import TravelSection from "#lib/travel/components/TravelSection.svelte";
+  import { mayPost } from "#lib/user/access.svelte.js";
 
   import type { PageData } from "./$types";
 
@@ -42,7 +43,12 @@
 
 {#snippet section(id: GigSectionId)}
   {#if placeholder(id)}
-    <EmptySection {id} title={$content.sections[id].value} onadd={() => (editing[id] = true)} />
+    <EmptySection
+      {id}
+      title={$content.sections[id].value}
+      editable={mayPost(`?/${id}`)}
+      onadd={() => (editing[id] = true)}
+    />
   {:else if id === "timetable"}
     <TimetableSection
       timetable={gig.timetable}

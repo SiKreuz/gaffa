@@ -60,7 +60,7 @@ describe("route permissions", () => {
       "/gigs/[id]?/travel": "edit",
       "/gigs/[id]?/route": "edit",
       "/gigs/[id]?/hospitality": "edit",
-      "/gigs/[id]?/accommodation": "edit",
+      "/gigs/[id]?/accommodation": "signedIn",
       "/gigs/[id]?/checklist": "edit",
       "/gigs/[id]?/addChecklistItem": "edit",
       "/gigs/[id]?/rsvp": "signedIn",
