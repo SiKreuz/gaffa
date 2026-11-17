@@ -3,6 +3,7 @@
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
+  import { flushSync } from "svelte";
 
   import { buildOpenTask } from "#lib/testing/checklistFixtures.js";
 
@@ -33,6 +34,8 @@
   const en = getIntlayer("TaskBoard", "en");
   const row = getIntlayer("ChecklistRow", "de");
   const toggle = getIntlayer("CollapseToggle", "de");
+
+  let remaining = $state([posters]);
 
   const { Story } = defineMeta({
     title: "Checklist/TaskBoard",
@@ -70,6 +73,28 @@
     );
   }}
 />
+
+<Story
+  name="TickingTheLastTask"
+  asChild
+  beforeEach={() => {
+    remaining = [posters];
+  }}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: posters.label }));
+    flushSync(() => {
+      remaining = [];
+    });
+
+    await expect(canvas.getByRole("button", { name: posters.label })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(canvas.queryByText(de.empty)).toBeNull();
+  }}
+>
+  <TaskBoard tasks={remaining} grouping="due" {today} />
+</Story>
 
 <Story
   name="LaterCollapsed"

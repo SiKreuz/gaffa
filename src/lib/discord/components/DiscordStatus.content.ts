@@ -12,6 +12,7 @@ export default {
       de: "Discord-Erinnerung morgen um 10:00",
       en: "Discord reminder tomorrow at 10:00",
     }),
+    missed: t({ de: "Discord-Erinnerung nicht gesendet", en: "Discord reminder not sent" }),
     reminded: insert(
       t({ de: "In Discord erinnert am {{date}}", en: "Reminded in Discord on {{date}}" }),
     ),

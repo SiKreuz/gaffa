@@ -2,7 +2,7 @@
   import { faker } from "@faker-js/faker";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
-  import { expect } from "storybook/test";
+  import { expect, within } from "storybook/test";
 
   import { buildChecklistTemplateItem } from "#lib/testing/checklistFixtures.js";
   import { posted } from "#lib/testing/dom.js";
@@ -60,6 +60,30 @@
     await expect(posted(canvasElement, "items")).toEqual([
       { label: newTask, amount: null, unit: "none", check: "gema" },
     ]);
+  }}
+/>
+
+<Story
+  name="TypingTheAmount"
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    const preparation = canvas.getByRole("group", { name: de.phase.preparation });
+    const amount = within(preparation).getByRole("spinbutton", { name: due.amount });
+    await userEvent.clear(amount);
+    await expect(amount).toHaveFocus();
+    await expect(preparation).toContainElement(amount);
+    await userEvent.keyboard("1");
+    await expect(amount).toHaveFocus();
+    await userEvent.tab();
+    await expect(preparation).toContainElement(canvas.getByDisplayValue(travel.label));
+    await userEvent.click(canvas.getByRole("heading", { name: de.phase.preparation }));
+    const gigWeek = canvas.getByRole("group", { name: de.phase.gigWeek });
+    await expect(gigWeek).toContainElement(canvas.getByDisplayValue(travel.label));
+    await expect(posted(canvasElement, "items")).toContainEqual({
+      label: travel.label,
+      amount: 1,
+      unit: "weeksBefore",
+      check: "travel",
+    });
   }}
 />
 

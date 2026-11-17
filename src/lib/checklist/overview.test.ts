@@ -1,6 +1,7 @@
 import { faker } from "@faker-js/faker";
 import { assert, describe, expect, test } from "vitest";
 
+import type { GigStatus } from "#lib/enums.js";
 import { buildChecklistItem, buildOpenTask } from "#lib/testing/checklistFixtures.js";
 
 import type { ChecklistFacts } from "./checks";
@@ -40,7 +41,7 @@ const items = (...overrides: Parameters<typeof buildChecklistItem>[0][]) =>
     facts,
   );
 
-const gig = (overrides: { date: string; status?: "confirmed" | "pending" | "cancelled" }) => ({
+const gig = (overrides: { date: string; status?: GigStatus }) => ({
   id: faker.string.uuid(),
   title: faker.music.songName(),
   status: "confirmed" as const,
@@ -239,8 +240,19 @@ describe("overdueCount", () => {
       { dueOffsetDays: null },
     );
 
-    const count = overdueCount({ date: "2026-11-21", items: list }, today);
+    const count = overdueCount({ ...gig({ date: "2026-11-21" }), items: list }, today);
 
     expect(count).toBe(2);
   });
+
+  test.for(["pending", "declined", "cancelled"] as const)(
+    "counts nothing for a %s gig",
+    (status) => {
+      const list = items({ dueOffsetDays: -30 });
+
+      const count = overdueCount({ ...gig({ date: "2026-11-21", status }), items: list }, today);
+
+      expect(count).toBe(0);
+    },
+  );
 });

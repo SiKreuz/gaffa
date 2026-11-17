@@ -66,6 +66,18 @@
 />
 
 <Story
+  name="CancelledGig"
+  args={{ gig: { ...gig, basics: { ...gig.basics, status: "cancelled" } } }}
+  play={async ({ canvas }) => {
+    const pill = canvas.getByRole("button", { name: new RegExp(de.title, "u") });
+    await expect(pill).toHaveAccessibleName(
+      new RegExp(`${de.title}.*${de.progress({ done: 1, total: 5 })}`, "u"),
+    );
+    await expect(pill).not.toHaveAccessibleName(new RegExp(de.overdue({ count: 1 }), "u"));
+  }}
+/>
+
+<Story
   name="Opened"
   play={async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: new RegExp(de.title, "u") }));

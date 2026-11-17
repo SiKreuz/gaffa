@@ -29,9 +29,12 @@ function urgencies(gig: Pick<ChecklistGigOverview, "date" | "items">, today: str
 }
 
 export function overdueCount(
-  gig: Pick<ChecklistGigOverview, "date" | "items">,
+  gig: Pick<ChecklistGigOverview, "date" | "status" | "items">,
   today: string,
 ): number {
+  if (!countsGig(gig.status)) {
+    return 0;
+  }
   return urgencies(gig, today).filter((level) => level === "overdue").length;
 }
 

@@ -21,7 +21,13 @@
 
   const content = useIntlayer("ChecklistTemplateEditor");
 
-  type Row = { label: string; amount: number | null; unit: DueUnit; check: ChecklistCheck | null };
+  type Row = {
+    label: string;
+    amount: number | null;
+    unit: DueUnit;
+    check: ChecklistCheck | null;
+    placedAt: number | null;
+  };
 
   const rows: Row[] = $state(
     untrack(() =>
@@ -29,15 +35,25 @@
         label,
         ...offsetToDue(dueOffsetDays),
         check,
+        placedAt: dueOffsetDays,
       })),
     ),
   );
 
-  const phases = $derived(groupByPhase(rows, (row) => dueToOffset(row.amount, row.unit)));
-  const posted = $derived(rows.map((row) => postedDue(row)));
+  const phases = $derived(groupByPhase(rows, (row) => row.placedAt));
+  const posted = $derived(
+    rows.map(({ label, amount, unit, check }) => postedDue({ label, amount, unit, check })),
+  );
 
   function add() {
-    rows.push({ label: "", amount: 1, unit: "weeksBefore", check: null });
+    rows.push({ label: "", amount: 1, unit: "weeksBefore", check: null, placedAt: -7 });
+  }
+
+  function place(row: Row, event: FocusEvent & { currentTarget: HTMLElement }) {
+    if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) {
+      return;
+    }
+    row.placedAt = dueToOffset(row.amount, row.unit);
   }
 
   function remove(row: Row) {
@@ -59,6 +75,7 @@
         </h2>
         {#each group.items as row (row)}
           <div
+            onfocusout={(event) => place(row, event)}
             class="grid items-center gap-2 rounded-lg border border-border bg-bg p-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,14rem)_auto]"
           >
             <Input bind:value={row.label} aria-label={$content.task} required />

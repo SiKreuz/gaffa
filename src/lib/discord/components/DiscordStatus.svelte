@@ -36,6 +36,8 @@
       {$content.planned({ date: format.date(status.on) })}
     {:else if status.kind === "due"}
       {status.today ? $content.dueToday : $content.dueTomorrow}
+    {:else if status.kind === "missed"}
+      {$content.missed}
     {:else}
       {$content.reminded({ date: format.date(status.on) })}
     {/if}

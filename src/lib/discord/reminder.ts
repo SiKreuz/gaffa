@@ -84,6 +84,7 @@ export function reminderWindowEnd(today: string, reminderDays: number): string {
 export type ReminderStatus =
   | { kind: "planned"; on: string }
   | { kind: "due"; today: boolean }
+  | { kind: "missed" }
   | { kind: "sent"; on: string };
 
 export function reminderStatus(
@@ -104,7 +105,11 @@ export function reminderStatus(
   if (days > reminderDays) {
     return { kind: "planned", on: shiftDays(gig.date, -reminderDays) };
   }
-  return { kind: "due", today: timeNow(now) < runTime };
+  const beforeRun = timeNow(now) < runTime;
+  if (days === 0 && !beforeRun) {
+    return { kind: "missed" };
+  }
+  return { kind: "due", today: beforeRun };
 }
 
 export function isRunTime(now: Date, lastRunDay: string | null): boolean {

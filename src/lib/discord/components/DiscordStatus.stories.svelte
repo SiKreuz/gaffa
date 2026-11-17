@@ -47,6 +47,16 @@
 />
 
 <Story
+  name="Missed"
+  args={{ status: { kind: "missed" } }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.missed)).toBeVisible();
+    await expect(canvas.queryByText(de.dueTomorrow)).toBeNull();
+    await expect(canvas.getByRole("button", { name: de.sendNow })).toBeVisible();
+  }}
+/>
+
+<Story
   name="Sent"
   args={{ status: { kind: "sent", on: "2026-11-07" } }}
   play={async ({ canvas, userEvent }) => {

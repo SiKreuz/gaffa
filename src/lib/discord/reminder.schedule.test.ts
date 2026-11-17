@@ -93,6 +93,18 @@ describe("reminderStatus", () => {
     expect(reminderStatus(gig, now, 7)).toStrictEqual({ kind: "due", today: beforeRun });
   });
 
+  test("expects a reminder for a gig today before today's run", () => {
+    const gig = { date: "2026-11-07", status: "confirmed" as const, announcedAt: null };
+
+    expect(reminderStatus(gig, morning, 7)).toStrictEqual({ kind: "due", today: true });
+  });
+
+  test("reports a missed reminder for a gig today after today's run", () => {
+    const gig = { date: "2026-11-07", status: "confirmed" as const, announcedAt: null };
+
+    expect(reminderStatus(gig, evening, 7)).toStrictEqual({ kind: "missed" });
+  });
+
   test("reports the Berlin day it was sent", () => {
     const announcedAt = new Date("2026-11-06T23:30:00Z");
     const gig = { date: "2026-11-10", status: "confirmed" as const, announcedAt };

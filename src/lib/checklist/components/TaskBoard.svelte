@@ -82,7 +82,7 @@
     </SegmentedItem>
   </SegmentedControl>
 
-  {#if tasks.length === 0}
+  {#if shown.length === 0}
     <p class="text-sm text-muted">{$content.empty}</p>
   {:else if grouping === "due"}
     {#each levels as level (level)}

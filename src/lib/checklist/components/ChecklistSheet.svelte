@@ -54,7 +54,9 @@
   const facts = $derived(checklistFacts(gig, songCount));
   const resolved = $derived(resolveChecklist(items, facts));
   const total = $derived(progress(resolved));
-  const overdue = $derived(overdueCount({ date: gig.basics.date, items: resolved }, today));
+  const overdue = $derived(
+    overdueCount({ date: gig.basics.date, status: gig.basics.status, items: resolved }, today),
+  );
   const phases = $derived(groupByPhase(resolved, (item) => item.dueOffsetDays));
   const next = $derived(nextOpen(resolved));
   let openPhase = $state<ChecklistPhase | null>(null);
