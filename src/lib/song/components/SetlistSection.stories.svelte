@@ -46,20 +46,6 @@
     { kind: "song", songId: closer.id },
   ];
 
-  function gap(above: HTMLElement, below: HTMLElement): number {
-    return below.getBoundingClientRect().top - above.getBoundingClientRect().top;
-  }
-
-  function titles(canvas: { getByText: (text: string) => HTMLElement }) {
-    const [first, second, third] = ["Opener", "Middle", "Closer"].map((title) =>
-      canvas.getByText(title),
-    );
-    if (!first || !second || !third) {
-      throw new Error("Missing song title");
-    }
-    return { first, second, third };
-  }
-
   const de = getIntlayer("SetlistSection", "de");
   const en = getIntlayer("SetlistSection", "en");
   const editor = getIntlayer("SetlistEditor", "de");
@@ -76,26 +62,46 @@
 
 <Story
   name="Filled"
-  play={async ({ canvas }) => {
-    await expect(canvas.getByText("Opener")).toBeVisible();
+  play={async ({ canvas, args }) => {
+    await expect(canvas.getByText(String(de.songCount({ count: 2 })))).toBeVisible();
     await expect(canvas.getByText("9:00")).toBeVisible();
-    await expect(canvas.getByRole("meter", { name: de.slot })).toBeVisible();
-    await expect(canvas.getByText(de.overSlot)).toBeVisible();
+    await expect(canvas.getByText("8:00")).toBeVisible();
+    await expect(canvas.getByText("+1:00")).toBeVisible();
+    await expect(canvas.getByText(de.overSlot)).toBeInTheDocument();
+    await expect(canvas.queryByText("Opener")).toBeNull();
+    await expect(canvas.queryByRole("meter", { name: de.slot })).toBeNull();
+    await expect(canvas.getByRole("link", { name: de.open })).toHaveAttribute(
+      "href",
+      `/gigs/${args.gigId}/setlist`,
+    );
   }}
 />
 
 <Story
-  name="WithTransitions"
+  name="WithinSlot"
+  args={{ setlist: [buildSetlistEntry(opener)] }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(String(de.songCount({ count: 1 })))).toBeVisible();
+    await expect(canvas.getByText("4:00")).toBeVisible();
+    await expect(canvas.queryByText(de.overSlot)).toBeNull();
+  }}
+/>
+
+<Story
+  name="WithoutSlot"
+  args={{ timetable: [] }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText("9:00")).toBeVisible();
+    await expect(canvas.queryByText("8:00")).toBeNull();
+  }}
+/>
+
+<Story
+  name="TransitionsAreNotCounted"
   args={{ setlist: withTransitions, songs: [...songs, middle] }}
   play={async ({ canvas }) => {
-    const note = canvas.getByText(segue);
-    await expect(note).toBeVisible();
-    await expect(canvas.getByText("3.")).toBeVisible();
-    const { first, second, third } = titles(canvas);
-    await expect(gap(first, second)).toBeCloseTo(gap(second, third), 0);
-    const noteBox = note.getBoundingClientRect();
-    await expect(noteBox.top).toBeGreaterThanOrEqual(first.getBoundingClientRect().bottom);
-    await expect(noteBox.bottom).toBeLessThanOrEqual(second.getBoundingClientRect().top);
+    await expect(canvas.getByText(String(de.songCount({ count: 3 })))).toBeVisible();
+    await expect(canvas.queryByText(segue)).toBeNull();
   }}
 />
 
@@ -235,7 +241,7 @@
   play={async ({ canvas, userEvent }) => {
     await expect(canvas.queryByRole("button", { name: sectionForm.save })).toBeNull();
     await userEvent.click(canvas.getByRole("button", { name: section.done }));
-    await expect(canvas.getByText(segue)).toBeVisible();
+    await expect(canvas.getByText(String(de.songCount({ count: 0 })))).toBeVisible();
   }}
 />
 
@@ -244,6 +250,7 @@
   parameters={asRole("viewer")}
   play={async ({ canvas }) => {
     await expect(canvas.queryByRole("button", { name: /bearbeiten$/ })).toBeNull();
+    await expect(canvas.getByRole("link", { name: de.open })).toBeVisible();
   }}
 />
 
@@ -251,9 +258,9 @@
   name="English"
   globals={{ locale: "en" }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByText(en.overSlot)).toBeVisible();
-    await expect(canvas.getByText(en.total)).toBeVisible();
-    await expect(canvas.getByRole("link", { name: en.print })).toBeVisible();
+    await expect(canvas.getByText(String(en.songCount({ count: 2 })))).toBeVisible();
+    await expect(canvas.getByText(en.overSlot)).toBeInTheDocument();
+    await expect(canvas.getByRole("link", { name: en.open })).toBeVisible();
   }}
 />
 

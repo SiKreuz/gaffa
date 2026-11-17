@@ -5,7 +5,7 @@
   import CardHeader from "@gaffa/ui/CardHeader.svelte";
   import IconButton from "@gaffa/ui/IconButton.svelte";
   import Message from "@gaffa/ui/Message.svelte";
-  import { Check, Pencil } from "@lucide/svelte";
+  import { Check, ChevronRight, Pencil } from "@lucide/svelte";
   import type { Component, Snippet } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -24,6 +24,7 @@
     form,
     formExtra,
     meta,
+    link,
     collapsible = false,
     editable = action === undefined ? allowed("edit") : mayPost(action),
   }: {
@@ -32,10 +33,11 @@
     icon: Component<{ class?: string }>;
     action?: string;
     editing?: boolean;
-    summary: Snippet;
+    summary?: Snippet;
     form: Snippet;
     formExtra?: Snippet;
     meta?: Snippet;
+    link?: { href: string; label: string };
     collapsible?: boolean;
     editable?: boolean;
   } = $props();
@@ -54,10 +56,13 @@
 </script>
 
 <Card as="section" {id} class="scroll-mt-24">
-  <CardHeader {title} icon={Icon} divider={editing}>
+  <CardHeader {title} icon={Icon} divider={editing} class="flex-wrap gap-y-1 sm:flex-nowrap">
     {#snippet actions()}
       {#if meta && !editing}
-        <span class="text-sm text-muted">{@render meta()}</span>
+        <span
+          class="order-last basis-full pl-11 text-sm text-muted empty:hidden sm:order-none sm:basis-auto sm:pl-0"
+          >{@render meta()}</span
+        >
       {/if}
       {#if saved && !editing}
         <Message tone="success"
@@ -72,6 +77,11 @@
           onclick={() => (editing = true)}
         >
           <Pencil />
+        </IconButton>
+      {/if}
+      {#if link && !editing}
+        <IconButton href={link.href} label={link.label} title={link.label}>
+          <ChevronRight />
         </IconButton>
       {/if}
       {#if collapsible && !editing}
@@ -102,7 +112,7 @@
         </div>
       {/if}
     </CardBody>
-  {:else}
+  {:else if summary}
     <CardBody id={bodyId} hidden={collapsed}>
       {#if !collapsed}
         {@render summary()}

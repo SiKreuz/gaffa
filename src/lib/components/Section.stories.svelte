@@ -24,7 +24,30 @@
   const metaText = faker.lorem.words(2);
   const summaryText = faker.lorem.sentence();
   const fieldLabel = faker.lorem.word();
+  const linkLabel = faker.lorem.words(2);
+  const linkHref = `/${faker.lorem.slug()}`;
 </script>
+
+{#snippet headerOnly(args: { editing?: boolean })}
+  <Section
+    id="setlist"
+    {title}
+    icon={Clock}
+    action="?/setlist"
+    link={{ href: linkHref, label: linkLabel }}
+    {...args}
+  >
+    {#snippet meta()}
+      <span>{metaText}</span>
+    {/snippet}
+    {#snippet form()}
+      <label class="flex flex-col gap-1.5 text-sm">
+        {fieldLabel}
+        <Input name="field" />
+      </label>
+    {/snippet}
+  </Section>
+{/snippet}
 
 {#snippet template(args: { action?: string; collapsible?: boolean })}
   <Section id="timetable" {title} icon={Clock} {...args}>
@@ -106,6 +129,26 @@
 
     await userEvent.click(expand);
     await expect(canvas.getByText(summaryText)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="HeaderOnlyWithLink"
+  template={headerOnly}
+  play={async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByText(metaText)).toBeVisible();
+    await expect(canvas.getByRole("link", { name: linkLabel })).toHaveAttribute("href", linkHref);
+    await expect(canvasElement.querySelector("#setlist-body")).toBeNull();
+  }}
+/>
+
+<Story
+  name="HeaderOnlyEditing"
+  args={{ editing: true }}
+  template={headerOnly}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("textbox", { name: fieldLabel })).toBeVisible();
+    await expect(canvas.queryByRole("link", { name: linkLabel })).toBeNull();
   }}
 />
 

@@ -12,7 +12,7 @@ export default {
     total: t({ de: "Gesamt", en: "Total" }),
     slot: t({ de: "Slot", en: "Slot" }),
     overSlot: t({ de: "über dem Slot", en: "over the slot" }),
-    print: t({ de: "Drucken", en: "Print" }),
+    open: t({ de: "Setlist öffnen", en: "Open setlist" }),
     noSongs: songContent.content.noSongs,
     createSongs: t({ de: "Songs anlegen", en: "Add songs" }),
     copyFrom: t({ de: "Kopieren von", en: "Copy from" }),

@@ -5,17 +5,15 @@
   import Link from "@gaffa/ui/Link.svelte";
   import Message from "@gaffa/ui/Message.svelte";
   import Select from "@gaffa/ui/Select.svelte";
-  import { Copy, ListMusic, Printer } from "@lucide/svelte";
+  import { Copy, ListMusic } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import Section from "#lib/components/Section.svelte";
   import { useFormat } from "#lib/i18n/context.js";
   import {
     formatSongDuration,
-    hasTransitions,
     overrun,
     setlistDuration,
-    setlistLayout,
     slotOf,
     slotShare,
     songCount,
@@ -57,8 +55,8 @@
   const source = $derived(sources.find((candidate) => candidate.gigId === picked));
 
   const slot = $derived(slotOf({ timetable }));
-  const withTransitions = $derived(hasTransitions(setlist));
-  const layout = $derived(setlistLayout(setlist));
+  const duration = $derived(setlistDuration(setlist, songs));
+  const overtime = $derived(overrun(duration, slot));
   const toRow = (entry: SetlistEntry): Row =>
     entry.kind === "song" ? { kind: "song", songId: entry.songId } : entry;
 
@@ -77,12 +75,6 @@
     }
   }
 </script>
-
-{#snippet gap(notes: string[])}
-  <p class="flex h-7 items-center gap-3 overflow-hidden pl-9 text-xs text-muted italic">
-    {#each notes as note, index (index)}<span class="truncate">{note}</span>{/each}
-  </p>
-{/snippet}
 
 {#snippet totals(total: number)}
   {@const over = overrun(total, slot)}
@@ -127,29 +119,24 @@
   title={$content.title}
   icon={ListMusic}
   action={songs.length > 0 ? "?/setlist" : undefined}
+  link={{ href: resolve("/gigs/[id]/setlist", { id: gigId }), label: $content.open.value }}
   bind:editing
 >
-  {#snippet summary()}
-    {#if layout.opening.length > 0}{@render gap(layout.opening)}{/if}
-    <ol class={["flex flex-col text-sm", !withTransitions && "gap-1.5"]}>
-      {#each layout.songs as { number, song, after } (number)}
-        <li class="flex flex-col">
-          <div class="flex items-baseline gap-3">
-            <span class="w-6 shrink-0 text-right text-muted tabular-nums">{number}.</span>
-            <span class="flex-1">{song.title}</span>
-            <span class="text-muted tabular-nums">{formatSongDuration(song.durationSec)}</span>
-          </div>
-          {#if withTransitions}{@render gap(after)}{/if}
-        </li>
-      {/each}
-    </ol>
-    <div class="mt-3 flex flex-col gap-2 border-t border-border pt-3">
-      {@render totals(setlistDuration(setlist, songs))}
-    </div>
-    <Button href={resolve("/gigs/[id]/setlist", { id: gigId })} size="md" class="mt-3">
-      <Printer />
-      {$content.print}
-    </Button>
+  {#snippet meta()}
+    <span>{$content.songCount({ count: songCount(setlist) })}</span> ·
+    <span class="sr-only">{$content.total}</span>
+    <span class="tabular-nums">{formatSongDuration(duration)}</span>
+    {#if slot !== null}
+      / <span class="sr-only">{$content.slot}</span>
+      <span class="tabular-nums">{formatSongDuration(slot)}</span>
+    {/if}
+    {#if overtime !== null}
+      ·
+      <span class="font-semibold text-danger tabular-nums" title={$content.overSlot}
+        >+{formatSongDuration(overtime)}</span
+      >
+      <span class="sr-only">{$content.overSlot}</span>
+    {/if}
   {/snippet}
   {#snippet form()}
     {#if songs.length === 0}
