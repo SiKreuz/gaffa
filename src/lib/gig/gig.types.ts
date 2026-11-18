@@ -20,6 +20,15 @@ import { tourLegSchema } from "#lib/tour/tour.types.js";
 import { gigTravelSchema } from "#lib/travel/travel.types.js";
 import { venueSchema } from "#lib/venue/venue.types.js";
 
+export const gigNeighbourSchema = z.object({ id: z.string(), date: z.string() });
+export type GigNeighbour = z.output<typeof gigNeighbourSchema>;
+
+export const gigNeighboursSchema = z.object({
+  previous: gigNeighbourSchema.nullable(),
+  next: gigNeighbourSchema.nullable(),
+});
+export type GigNeighbours = z.output<typeof gigNeighboursSchema>;
+
 export const gigSummarySchema = z.object({
   id: z.string(),
   title: z.string(),

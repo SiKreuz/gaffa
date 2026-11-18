@@ -8,7 +8,7 @@ import type { FuelPrices, TravelSettings } from "#lib/travel/travel.js";
 import type { GigTravel } from "#lib/travel/travel.types.js";
 
 import type { TimetableEntryInput } from "./gig.schema";
-import type { GigDetail, GigRsvp } from "./gig.types";
+import type { GigDetail, GigNeighbours, GigRsvp } from "./gig.types";
 import { yesCount } from "./rsvp";
 
 export const defaultTimetable: TimetableEntryInput[] = [
@@ -41,6 +41,22 @@ export function byDateAndTitle(
   b: { date: string; title: string },
 ): number {
   return a.date.localeCompare(b.date) || compareText(a.title, b.title);
+}
+
+type NeighbourCandidate = { id: string; title: string; date: string; status: GigStatus };
+
+const skippedNeighbourStatuses: ReadonlySet<GigStatus> = new Set(["declined", "cancelled"]);
+
+export function gigNeighbours(gigs: readonly NeighbourCandidate[], id: string): GigNeighbours {
+  const ordered = gigs
+    .filter((gig) => gig.id === id || !skippedNeighbourStatuses.has(gig.status))
+    .toSorted(byDateAndTitle);
+  const index = ordered.findIndex((gig) => gig.id === id);
+  const at = (position: number) => {
+    const gig = index === -1 ? undefined : ordered[position];
+    return gig ? { id: gig.id, date: gig.date } : null;
+  };
+  return { previous: at(index - 1), next: at(index + 1) };
 }
 
 export function byStatus<T extends ListedGig>(gigs: readonly T[], status: GigStatus | null): T[] {

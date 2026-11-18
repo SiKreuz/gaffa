@@ -85,6 +85,16 @@ describe("formatter", () => {
   });
 
   test.for([
+    ["de", "2026-11-14", "Sa 14. Nov"],
+    ["en", "2026-11-14", "Sat 14 Nov"],
+    ["de", "2027-03-02", "Di 2. März"],
+  ] as const)("writes a %s date %s as a short day", ([locale, isoDate, expected]) => {
+    const day = formatter(locale).shortDay(isoDate);
+
+    expect(day).toBe(expected);
+  });
+
+  test.for([
     { isoDate: "2026-12-11", expected: "Freitag, 11. Dezember 2026" },
     { isoDate: "2027-01-03", expected: "Sonntag, 3. Januar 2027" },
   ])("writes $isoDate out in full in German", ({ isoDate, expected }) => {

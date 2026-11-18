@@ -60,6 +60,10 @@ function fileFormats(tag: string) {
 
 type DateTile = { weekday: string; day: string; month: string };
 
+function shortDayText({ weekday, day, month }: DateTile, locale: Locale): string {
+  return locale === "de" ? `${weekday} ${day}. ${month}` : `${weekday} ${day} ${month}`;
+}
+
 function createFormatter(locale: Locale) {
   const tag = intlLocale(locale);
   const { shortDate, longDate, month, tile } = dateFormats(tag);
@@ -90,6 +94,7 @@ function createFormatter(locale: Locale) {
 
   return {
     dateTile,
+    shortDay: (isoDate: string) => shortDayText(dateTile(isoDate), locale),
     date: (isoDate: string) =>
       locale === "de" ? germanDate(isoDate) : shortDate.format(parse(isoDate)),
     longDate: (isoDate: string) => longDate.format(parse(isoDate)),

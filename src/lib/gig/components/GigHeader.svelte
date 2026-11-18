@@ -47,6 +47,7 @@
     rsvpError,
     answerByError,
     tasks,
+    pager,
   }: {
     id: string;
     basics: GigBasics;
@@ -72,6 +73,7 @@
     rsvpError?: string;
     answerByError?: string;
     tasks?: Snippet;
+    pager?: Snippet;
   } = $props();
 
   const reminder = $derived(
@@ -84,11 +86,15 @@
 </script>
 
 <div class="flex flex-col gap-4">
-  <Breadcrumbs
-    label={$content.breadcrumbs}
-    items={[{ label: $content.gigs, href: resolve("/") }]}
-    current={basics.title}
-  />
+  <div class="flex items-center justify-between gap-4">
+    <Breadcrumbs
+      label={$content.breadcrumbs}
+      items={[{ label: $content.gigs, href: resolve("/") }]}
+      current={basics.title}
+      class="hidden min-w-0 sm:block"
+    />
+    {@render pager?.()}
+  </div>
   <div class="flex flex-wrap items-start gap-4">
     <GigDateTile date={basics.date} />
     <div class="flex min-w-0 flex-1 flex-col gap-1">

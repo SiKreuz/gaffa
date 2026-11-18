@@ -7,10 +7,12 @@
 
   import { formatter } from "#lib/format.js";
   import { buildGigBasics, buildMember, buildVenue } from "#lib/testing/fixtures.js";
+  import { buildGigNeighbour } from "#lib/testing/gigFixtures.js";
   import { asRole } from "#lib/testing/roles.js";
   import { buildTourLeg } from "#lib/testing/tourFixtures.js";
 
   import GigHeader from "./GigHeader.svelte";
+  import GigPager from "./GigPager.svelte";
 
   const me = buildMember();
   const basics = buildGigBasics({ date: "2026-11-21" });
@@ -46,7 +48,16 @@
     },
   });
   const tasksLabel = faker.lorem.words(2);
+  const pager = getIntlayer("GigPager", "de");
+  const previous = buildGigNeighbour({ date: "2026-11-14" });
+  const next = buildGigNeighbour({ date: "2026-12-05" });
 </script>
+
+{#snippet withPager(args: ComponentProps<typeof GigHeader>)}
+  <GigHeader {...args}>
+    {#snippet pager()}<GigPager {previous} {next} />{/snippet}
+  </GigHeader>
+{/snippet}
 
 {#snippet withTasks(args: ComponentProps<typeof GigHeader>)}
   <GigHeader {...args}>
@@ -68,6 +79,18 @@
     await expect(canvas.getByRole("heading", { level: 1, name: basics.title })).toBeVisible();
     await expect(canvas.getByText(`${venue.name}, ${venue.city}`)).toBeVisible();
     await expect(canvas.getByRole("link", { name: de.daysheet })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="WithPager"
+  template={withPager}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("navigation", { name: pager.label })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: new RegExp(pager.next) })).toHaveAttribute(
+      "href",
+      `/gigs/${next.id}`,
+    );
   }}
 />
 

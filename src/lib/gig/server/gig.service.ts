@@ -3,14 +3,15 @@ import { newId, positioned, transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
 import { addDefaultBackline } from "#lib/tech/server/tech.service.js";
 
-import { defaultTimetable } from "../gig";
+import { defaultTimetable, gigNeighbours } from "../gig";
 import type {
   GigBasicsInput,
   NewGigInput,
   SupportActInput,
   TimetableEntryInput,
 } from "../gig.schema";
-import type { GigDetail } from "../gig.types";
+import { gigNeighboursSchema } from "../gig.types";
+import type { GigDetail, GigNeighbours } from "../gig.types";
 import { toSupportActRows, toTimetableRows } from "./gig.mapper";
 import { saveBasics } from "./gigBasics.service";
 import { linkVenueContacts } from "./gigContact.service";
@@ -126,6 +127,11 @@ export function withDetail(db: Reader) {
             .include("venue", (venue) => venue.select("name", "city")),
         ),
     );
+}
+
+export async function getGigNeighbours(db: Reader, id: string): Promise<GigNeighbours> {
+  const gigs = await db.orm.Gig.select("id", "title", "date", "status").all();
+  return gigNeighboursSchema.parse(gigNeighbours(gigs, id));
 }
 
 export async function getGig(db: Reader, id: string): Promise<GigDetail | undefined> {

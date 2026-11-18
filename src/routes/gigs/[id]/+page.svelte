@@ -5,6 +5,7 @@
   import { timeNow, todayIso } from "#lib/format.js";
   import BasicsForm from "#lib/gig/components/BasicsForm.svelte";
   import GigHeader from "#lib/gig/components/GigHeader.svelte";
+  import GigPager from "#lib/gig/components/GigPager.svelte";
   import GigSectionNav from "#lib/gig/components/GigSectionNav.svelte";
   import GigSummaryBar from "#lib/gig/components/GigSummaryBar.svelte";
   import NextUpCard from "#lib/gig/components/NextUpCard.svelte";
@@ -92,6 +93,9 @@
       rsvpError={errorsFor("rsvp")._}
       answerByError={errorsFor("answerBy").answerBy}
     >
+      {#snippet pager()}
+        <GigPager previous={data.neighbours.previous} next={data.neighbours.next} />
+      {/snippet}
       {#snippet tasks()}
         {#if data.checklist}
           <ChecklistSheet
