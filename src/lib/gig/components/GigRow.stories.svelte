@@ -9,11 +9,16 @@
   import { buildGigSummary } from "#lib/testing/fixtures.js";
   import { asRole } from "#lib/testing/roles.js";
 
+  import type { GigSummary } from "../gig.types";
   import GigRow from "./GigRow.svelte";
 
   const gig = buildGigSummary({ getIn: "16:00", tripKm: 459, net: 1240 });
   const onTour = buildGigSummary({ tour: { id: faker.string.uuid(), name: faker.lorem.words(2) } });
   const cancelled = buildGigSummary({ status: "cancelled" });
+  const withPostalCode = buildGigSummary({
+    venue: { name: faker.company.name(), city: "20095 Hamburg" },
+  });
+  const withoutCity = buildGigSummary({ venue: { name: faker.company.name(), city: "" } });
   const overdue = buildGigSummary({ tasks: buildGigTasks({ open: 3, level: "overdue" }) });
   const open = buildGigSummary({ date: faker.date.future().toISOString().slice(0, 10) });
   const answered = buildGigSummary({ myRsvp: "yes" });
@@ -42,19 +47,23 @@
   const enStatus = getIntlayer("StatusChip", "en").status;
   const due = getIntlayer("RequestDue", "de");
 
+  const linkTo = (summary: GigSummary) => (name: string) =>
+    name.includes(summary.title) && name.includes(summary.venue?.city ?? "");
+
   const { Story } = defineMeta({ title: "Gig/GigRow", component: GigRow, args: { gig } });
 </script>
 
 <Story
   name="Confirmed"
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("link", { name: gig.title })).toHaveAttribute(
+    await expect(canvas.getByRole("link", { name: linkTo(gig) })).toHaveAttribute(
       "href",
       `/gigs/${gig.id}`,
     );
     await expect(canvas.getAllByText(status[gig.status])).not.toHaveLength(0);
     await expect(canvas.getByText("· Get-in 16:00")).toBeInTheDocument();
-    await expect(canvas.getAllByText(`${gig.venue?.name}, ${gig.venue?.city}`)).not.toHaveLength(0);
+    await expect(canvas.getByText(gig.venue?.city ?? "")).toBeVisible();
+    await expect(canvas.getByText(`· ${gig.venue?.name}`)).toBeInTheDocument();
     await expect(canvas.getByText(/^1\.240\s€$/)).toBeInTheDocument();
   }}
 />
@@ -62,10 +71,27 @@
 <Story
   name="OnTour"
   args={{ gig: onTour }}
+  play={async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByText(onTour.venue?.city ?? "")).toBeVisible();
+    await expect(canvasElement).not.toHaveTextContent(onTour.tour?.name ?? "");
+  }}
+/>
+
+<Story
+  name="CityWithPostalCode"
+  args={{ gig: withPostalCode }}
+  play={async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByText("Hamburg")).toBeVisible();
+    await expect(canvasElement).not.toHaveTextContent("20095");
+  }}
+/>
+
+<Story
+  name="WithoutCity"
+  args={{ gig: withoutCity }}
   play={async ({ canvas }) => {
-    await expect(
-      canvas.getByText(`${onTour.tour?.name} · ${onTour.venue?.city}`),
-    ).toBeInTheDocument();
+    const link = canvas.getByRole("link", { name: (name) => name.startsWith(withoutCity.title) });
+    await expect(link).toBeVisible();
   }}
 />
 
@@ -131,6 +157,7 @@
   name="Cancelled"
   args={{ gig: cancelled }}
   play={async ({ canvas }) => {
+    await expect(canvas.getByText(cancelled.venue?.city ?? "").closest("del")).not.toBeNull();
     await expect(canvas.getByText(cancelled.title).closest("del")).not.toBeNull();
   }}
 />
@@ -203,15 +230,15 @@
   name="TitlesStayAligned"
   asChild
   play={async ({ canvas }) => {
-    const left = (title: string) =>
-      canvas.getByRole("link", { name: title }).getBoundingClientRect().left;
+    const left = (summary: GigSummary) =>
+      canvas.getByRole("link", { name: linkTo(summary) }).getBoundingClientRect().left;
     await expect(
       canvas.queryByRole("img", {
         name: (name) =>
           [de.rsvpAnswer.yes, de.rsvpAnswer.no, de.awaitingAnswer].map(String).includes(name),
       }),
     ).not.toBeNull();
-    await expect(left(cancelled.title)).toBe(left(open.title));
+    await expect(left(cancelled)).toBe(left(open));
   }}
 >
   <GigRow gig={open} />

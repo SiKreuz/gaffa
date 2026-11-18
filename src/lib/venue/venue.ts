@@ -36,3 +36,9 @@ type LocatedVenue = { name: string; address: string; city: string };
 export function locationQuery({ name, address, city }: LocatedVenue): string {
   return [address, city].filter(Boolean).join(", ") || name;
 }
+
+const postalCode = /^(?:[A-Z]{1,2}-)?\d{4,5}\s+/u;
+
+export function placeName(city: string): string {
+  return city.trim().replace(postalCode, "");
+}

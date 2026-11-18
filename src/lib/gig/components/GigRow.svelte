@@ -9,6 +9,7 @@
   import { useFormat, useLocale } from "#lib/i18n/context.js";
   import { intlLocale } from "#lib/i18n/locale.js";
   import { allowed } from "#lib/user/access.svelte.js";
+  import { placeName } from "#lib/venue/venue.js";
 
   import type { GigSummary } from "../gig.types";
   import { everyoneIn, rsvpMarker } from "../rsvp";
@@ -27,12 +28,8 @@
   const status = $derived(displayStatus(gig, todayIso()));
   const request = $derived(requestState(gig, todayIso()));
   const allIn = $derived(everyoneIn(gig.answers));
-  const venue = $derived(
-    gig.venue ? [gig.venue.name, gig.venue.city].filter(Boolean).join(", ") : "",
-  );
-  const phoneLine = $derived(
-    gig.tour ? [gig.tour.name, gig.venue?.city].filter(Boolean).join(" · ") : venue,
-  );
+  const place = $derived(placeName(gig.venue?.city ?? ""));
+  const venueName = $derived(gig.venue?.name ?? "");
   const km = $derived(gig.tripKm === null ? "–" : `${format.number(Math.round(gig.tripKm))} km`);
   const weekday = $derived(
     new Date(`${gig.date}T00:00:00Z`).toLocaleDateString(intlLocale(locale.current), {
@@ -41,6 +38,10 @@
     }),
   );
 </script>
+
+{#snippet struck(text: string)}
+  {#if cancelled}<del>{text}</del>{:else}{text}{/if}
+{/snippet}
 
 {#snippet answerCount()}
   <span class={["text-xs", allIn ? "font-medium text-accent" : "text-muted"]}>
@@ -78,12 +79,19 @@
   <div class="flex min-w-0 flex-col gap-0.5">
     <a
       href={resolve("/gigs/[id]", { id: gig.id })}
-      class="truncate font-semibold after:absolute after:inset-0"
+      class="flex min-w-0 flex-col gap-0.5 after:absolute after:inset-0"
     >
-      {#if cancelled}<del>{gig.title}</del>{:else}{gig.title}{/if}
+      <span class="truncate font-semibold">{@render struck(place || gig.title)}</span>
+      {#if place}
+        <span class="truncate text-sm text-muted">
+          {@render struck(gig.title)}{#if venueName}<span class="hidden sm:inline">
+              · {venueName}</span
+            >{/if}
+        </span>
+      {:else if venueName}
+        <span class="hidden truncate text-sm text-muted sm:block">{venueName}</span>
+      {/if}
     </a>
-    <span class="hidden truncate text-sm text-muted sm:block">{venue}</span>
-    <span class="truncate text-sm text-muted sm:hidden">{phoneLine}</span>
     <span class="flex flex-wrap items-center gap-1 text-sm text-muted sm:hidden">
       <StatusChip {status} />
       {#if request}

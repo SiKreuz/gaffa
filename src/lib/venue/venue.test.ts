@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { findByName, findVenue, locationQuery, venueChoices } from "./venue";
+import { findByName, findVenue, locationQuery, placeName, venueChoices } from "./venue";
 
 const venues = [
   { id: "1", name: "Backstage" },
@@ -74,5 +74,21 @@ describe("locationQuery", () => {
     const query = locationQuery({ name: "Roxy", address, city });
 
     expect(query).toBe(expected);
+  });
+});
+
+describe("placeName", () => {
+  test.for([
+    { city: "20095 Hamburg", expected: "Hamburg" },
+    { city: "04178 Leipzig", expected: "Leipzig" },
+    { city: "  10627 Berlin-Charlottenburg ", expected: "Berlin-Charlottenburg" },
+    { city: "D-80331 München", expected: "München" },
+    { city: "1010 Wien", expected: "Wien" },
+    { city: "Köln", expected: "Köln" },
+    { city: "", expected: "" },
+  ])("turns $city into $expected", ({ city, expected }) => {
+    const name = placeName(city);
+
+    expect(name).toBe(expected);
   });
 });
