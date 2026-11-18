@@ -23,3 +23,13 @@ export const travelDefaultsSchema = gigTravelSchema.pick({
 });
 
 export type TravelDefaults = z.output<typeof travelDefaultsSchema>;
+
+export const crewTravelSchema = gigTravelSchema.pick({
+  distanceKm: true,
+  durationMin: true,
+  returnKm: true,
+  returnMin: true,
+  cars: true,
+});
+
+export type CrewTravel = z.output<typeof crewTravelSchema>;

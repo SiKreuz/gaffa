@@ -13,8 +13,10 @@
   import type { GigSectionId, SectionCounts } from "#lib/gig/sections.js";
   import AccommodationSection from "#lib/hospitality/components/AccommodationSection.svelte";
   import HospitalitySection from "#lib/hospitality/components/HospitalitySection.svelte";
+  import { comingIds } from "#lib/rsvp/roster.js";
   import SetlistSection from "#lib/song/components/SetlistSection.svelte";
   import TechSection from "#lib/tech/components/TechSection.svelte";
+  import { withSoundEngineer } from "#lib/tech/tech.js";
   import TravelSection from "#lib/travel/components/TravelSection.svelte";
   import { mayPost } from "#lib/user/access.svelte.js";
 
@@ -27,7 +29,7 @@
     errorsFor,
     editing = $bindable(),
   }: {
-    data: PageData;
+    data: Extract<PageData, { view: "band" }>;
     figures: GigFigures;
     counts: SectionCounts;
     errorsFor: (section: string) => Record<string, string>;
@@ -91,8 +93,8 @@
   {:else if id === "accommodation"}
     <AccommodationSection
       accommodation={gig.accommodation}
-      rsvps={gig.rsvps}
-      members={data.members}
+      coming={comingIds(gig.rsvps, gig.tech.soundEngineer)}
+      members={withSoundEngineer(data.members, gig.tech.soundEngineer)}
       userId={data.user?.id}
       errors={errorsFor("accommodation")}
       bind:editing={editing.accommodation}

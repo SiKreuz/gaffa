@@ -1,6 +1,6 @@
 import { newId, positioned, transaction } from "#lib/server/db.js";
 import type { Db, Tx } from "#lib/server/db.js";
-import { hasMember, memberIds } from "#lib/user/server/user.service.js";
+import { memberIds } from "#lib/user/server/user.service.js";
 
 import { joinsFullSpot, movesOthers } from "../accommodation";
 import type { AccommodationInput, HospitalityInput, LodgingInput } from "../hospitality.schema";
@@ -35,6 +35,16 @@ function withKnownIds(spots: LodgingInput[], known: readonly { id: string }[]): 
   return spots.map((spot) => ({ ...spot, id: unused.delete(spot.id) ? spot.id : "" }));
 }
 
+async function soundEngineerOf(tx: Tx, gigId: string): Promise<string | null> {
+  const gig = await tx.orm.Gig.where({ id: gigId }).select("soundEngineerId").first();
+  return gig?.soundEngineerId ?? null;
+}
+
+async function allowedGuests(tx: Tx, gigId: string, ids: readonly string[]): Promise<Set<string>> {
+  const [members, engineer] = await Promise.all([memberIds(tx, ids), soundEngineerOf(tx, gigId)]);
+  return engineer !== null && ids.includes(engineer) ? members.add(engineer) : members;
+}
+
 async function replaceSpots(tx: Tx, gigId: string, spots: LodgingInput[]) {
   await tx.orm.Lodging.where({ gigId }).deleteAll();
   const placed = positioned({ gigId }, spots).map((spot) => ({
@@ -45,8 +55,9 @@ async function replaceSpots(tx: Tx, gigId: string, spots: LodgingInput[]) {
   const guests = placed.flatMap((spot) =>
     spot.guestIds.map((userId) => ({ lodgingId: spot.id, gigId, userId })),
   );
-  const members = await memberIds(
+  const members = await allowedGuests(
     tx,
+    gigId,
     guests.map((guest) => guest.userId),
   );
   await tx.orm.LodgingGuest.createAndCount(guests.filter((guest) => members.has(guest.userId)));
@@ -99,7 +110,7 @@ export function placeGuest(
     if (lodging === null) {
       return "notFound";
     }
-    if (!(await hasMember(tx, userId))) {
+    if (!(await allowedGuests(tx, gigId, [userId])).has(userId)) {
       return "memberNotFound";
     }
     const guestIds = lodging.guests.map((guest) => guest.userId);
@@ -128,4 +139,8 @@ export async function removeGuest(db: Db, placement: Placement): Promise<void> {
   await transaction(db, async (tx) => {
     await tx.orm.LodgingGuest.where(placement).deleteAll();
   });
+}
+
+export async function releaseGuest(tx: Tx, gigId: string, userId: string): Promise<void> {
+  await tx.orm.LodgingGuest.where({ gigId, userId }).deleteAll();
 }

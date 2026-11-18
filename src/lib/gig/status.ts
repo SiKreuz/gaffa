@@ -8,12 +8,15 @@ import type { Member } from "#lib/user/user.types.js";
 export type StatusOfGig = {
   status: GigStatus;
   date: string;
-  invoiceStatus: InvoiceStatus;
-  dealType: DealType;
+  invoiceStatus?: InvoiceStatus;
+  dealType?: DealType;
 };
 
-function settled(gig: StatusOfGig): boolean {
-  return dealProfiles[gig.dealType].payment === "none" || gig.invoiceStatus === "paid";
+function settled({ dealType, invoiceStatus }: StatusOfGig): boolean {
+  if (dealType === undefined) {
+    return false;
+  }
+  return dealProfiles[dealType].payment === "none" || invoiceStatus === "paid";
 }
 
 export function displayStatus(gig: StatusOfGig, today: string): DisplayStatus {

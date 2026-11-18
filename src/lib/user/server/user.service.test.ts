@@ -1,14 +1,17 @@
 import { faker } from "@faker-js/faker";
 import { assert, describe, expect } from "vitest";
 
+import { transaction } from "#lib/server/db.js";
 import { test, userClaims } from "#lib/server/testing.js";
 
 import {
   changeUser,
   deleteUser,
   getUser,
+  hasMember,
   listCrew,
   listMembers,
+  memberIds,
   listUsers,
   upsertUserFromClaims,
   UserChangeRefusedError,
@@ -49,6 +52,20 @@ describe("users", () => {
       { id: anna.id, name: "Anna", avatarVersion: null },
       { id: zora.id, name: "Zora", avatarVersion: null },
     ]);
+  });
+
+  test("leaves the crew out of the band members", async ({ db, insertUser, insertCrew }) => {
+    const member = await insertUser();
+    const crew = await insertCrew();
+
+    const members = await listMembers(db);
+    const known = await transaction(db, async (tx) => ({
+      ids: await memberIds(tx, [member.id, crew.id]),
+      crew: await hasMember(tx, crew.id),
+    }));
+
+    expect(members.map((listed) => listed.id)).toStrictEqual([member.id]);
+    expect(known).toStrictEqual({ ids: new Set([member.id]), crew: false });
   });
 
   test("names a member without a name by their email", async ({ db, insertUser }) => {

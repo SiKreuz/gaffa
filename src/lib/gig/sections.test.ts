@@ -18,6 +18,7 @@ import { buildLodging } from "#lib/testing/hospitalityFixtures.js";
 import type { GigDetail } from "./gig.types";
 import {
   activeSection,
+  crewGroups,
   emptySections,
   filledSections,
   gigSectionGroups,
@@ -152,4 +153,23 @@ describe("activeSection", () => {
       expect(active).toBe(expected);
     },
   );
+});
+
+describe("crewGroups", () => {
+  test("shows the crew every group with its filled sections", () => {
+    const groups = crewGroups(["setlist", "lineup", "files"]);
+
+    expect(groups).toStrictEqual([
+      { id: "flow", sections: ["timetable"] },
+      { id: "place", sections: ["contacts"] },
+      { id: "supplies", sections: ["tech", "hospitality", "accommodation"] },
+      { id: "trip", sections: ["travel"] },
+    ]);
+  });
+
+  test("drops a group whose sections are all empty", () => {
+    const groups = crewGroups(["contacts"]);
+
+    expect(groups.map((group) => group.id)).toStrictEqual(["flow", "supplies", "trip"]);
+  });
 });

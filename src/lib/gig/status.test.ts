@@ -49,6 +49,12 @@ describe("displayStatus", () => {
       expect(shown).toBe(expected);
     },
   );
+
+  test("shows a past gig without money data as played", () => {
+    const shown = displayStatus({ status: "confirmed", date: past }, today);
+
+    expect(shown).toBe("played");
+  });
 });
 
 describe("canChange", () => {

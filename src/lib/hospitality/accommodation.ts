@@ -1,6 +1,5 @@
 import { lodgingTypes } from "#lib/enums.js";
 import type { LodgingType } from "#lib/enums.js";
-import type { MemberRsvp } from "#lib/rsvp/roster.js";
 import type { Member } from "#lib/user/user.types.js";
 
 import type { GigAccommodation, Lodging } from "./hospitality.types";
@@ -18,15 +17,13 @@ export function hasAccommodation(accommodation: GigAccommodation): boolean {
 
 export function unplacedMembers(
   accommodation: GigAccommodation,
-  rsvps: readonly MemberRsvp[],
+  coming: readonly string[],
 ): string[] {
   if (accommodation.notNeeded) {
     return [];
   }
   const placed = new Set(accommodation.spots.flatMap((spot) => spot.guestIds));
-  return rsvps
-    .filter((rsvp) => rsvp.answer === "yes" && !placed.has(rsvp.userId))
-    .map((rsvp) => rsvp.userId);
+  return coming.filter((userId) => !placed.has(userId));
 }
 
 export function bedCount(accommodation: GigAccommodation): number {
@@ -65,12 +62,12 @@ export function moveGuest(spots: WithGuests[], index: number, userId: string): v
 
 export function guestCandidates(
   members: readonly Member[],
-  rsvps: readonly MemberRsvp[],
+  coming: readonly string[],
   spots: readonly WithGuests[],
   onlyUserId?: string,
 ): Member[] {
   const candidates = membersWithIds(members, [
-    ...rsvps.filter((rsvp) => rsvp.answer === "yes").map((rsvp) => rsvp.userId),
+    ...coming,
     ...spots.flatMap((spot) => spot.guestIds),
   ]);
   return onlyUserId === undefined

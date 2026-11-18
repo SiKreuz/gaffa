@@ -10,6 +10,7 @@
   import DueTasksStrip from "#lib/checklist/components/DueTasksStrip.svelte";
   import EmptyState from "#lib/components/EmptyState.svelte";
   import { todayIso } from "#lib/format.js";
+  import CrewGigList from "#lib/gig/components/CrewGigList.svelte";
   import GigRow from "#lib/gig/components/GigRow.svelte";
   import NextGigCard from "#lib/gig/components/NextGigCard.svelte";
   import StatusFilter from "#lib/gig/components/StatusFilter.svelte";
@@ -69,95 +70,103 @@
   {/each}
 {/snippet}
 
-<div class="flex flex-col gap-6">
-  <div class="flex items-center justify-between gap-4">
-    <div class="flex flex-col gap-0.5">
-      <PageTitle>{$content.heading}</PageTitle>
-      <p class="text-sm text-muted">
-        {$content.upcomingCount({ count: upcomingCount })} · {$content.playedCount({
-          count: playedCount(data.gigs, today),
-        })}
-      </p>
+{#if data.crewGigs}
+  <CrewGigList gigs={data.crewGigs} {today} />
+{:else}
+  <div class="flex flex-col gap-6">
+    <div class="flex items-center justify-between gap-4">
+      <div class="flex flex-col gap-0.5">
+        <PageTitle>{$content.heading}</PageTitle>
+        <p class="text-sm text-muted">
+          {$content.upcomingCount({ count: upcomingCount })} · {$content.playedCount({
+            count: playedCount(data.gigs, today),
+          })}
+        </p>
+      </div>
+      {#if allowed("edit")}
+        <Button href={resolve("/gigs/new")} variant="primary"><Plus /> {$content.newGig}</Button>
+      {/if}
     </div>
-    {#if allowed("edit")}
-      <Button href={resolve("/gigs/new")} variant="primary"><Plus /> {$content.newGig}</Button>
+
+    {#if data.due}
+      <DueTasksStrip due={data.due} {today} />
+    {/if}
+
+    {#if next}
+      <NextGigCard gig={next} {today} />
+    {/if}
+
+    <StatusFilter query={data.query} {counts} />
+
+    {#if data.gigs.length === 0}
+      <Card>
+        <EmptyState title={$content.emptyTitle} description={$content.emptyList}>
+          {#if allowed("edit")}
+            <Button href={resolve("/gigs/new")} variant="primary"><Plus /> {$content.newGig}</Button
+            >
+          {/if}
+        </EmptyState>
+      </Card>
+    {:else}
+      <section aria-labelledby="upcoming" class="flex flex-col">
+        <h2 id="upcoming" class="sr-only">{$content.upcoming}</h2>
+        <div
+          class={[
+            "hidden gap-x-4 border-b border-border px-3 pb-2 text-xs font-semibold tracking-wider text-muted uppercase sm:grid",
+            allowed("edit")
+              ? "grid-cols-[4.5rem_1.25rem_minmax(0,1fr)_8rem_5rem_6rem_6rem_6rem]"
+              : "grid-cols-[4.5rem_1.25rem_minmax(0,1fr)_8rem_5rem_6rem_6rem]",
+          ]}
+          aria-hidden="true"
+        >
+          <span>{$content.date}</span><span></span><span>{$content.gig}</span><span
+            >{$content.status}</span
+          ><span>{$content.timetableKind.getin}</span>
+          <span class="text-right">{$content.distance}</span><span class="text-right"
+            >{$content.net}</span
+          >
+          {#if allowed("edit")}<span class="text-right">{$content.tasks}</span>{/if}
+        </div>
+        {#if upcoming.length === 0}
+          <p class="px-3 pt-5 text-sm text-muted">
+            {filter ? $content.noUpcomingWithStatus : $content.noUpcoming}
+          </p>
+        {/if}
+        {@render months(upcoming)}
+      </section>
+
+      {#if past.length > 0}
+        <section aria-labelledby="past" class="flex flex-col">
+          {#if data.query.past}
+            <h2
+              id="past"
+              class="px-3 pt-2 text-xs font-semibold tracking-wider text-muted uppercase"
+            >
+              {$content.past}
+            </h2>
+            {@render months(past)}
+          {:else}
+            <h2 id="past" class="sr-only">{$content.past}</h2>
+            <Button
+              href="{resolve('/')}{gigListSearch({ ...data.query, past: true })}"
+              data-sveltekit-noscroll
+              class="self-start"
+            >
+              {$content.showPast({ count: past.length })}
+            </Button>
+          {/if}
+        </section>
+      {/if}
+    {/if}
+
+    {#if filter === null && counts.declined > 0}
+      <p class="px-3 text-sm text-muted">
+        {$content.declinedHidden({ count: counts.declined })} ·
+        <Link
+          href="{resolve('/')}{gigListSearch({ ...data.query, status: 'declined' })}"
+          data-sveltekit-noscroll>{$content.showDeclined}</Link
+        >
+      </p>
     {/if}
   </div>
-
-  {#if data.due}
-    <DueTasksStrip due={data.due} {today} />
-  {/if}
-
-  {#if next}
-    <NextGigCard gig={next} {today} />
-  {/if}
-
-  <StatusFilter query={data.query} {counts} />
-
-  {#if data.gigs.length === 0}
-    <Card>
-      <EmptyState title={$content.emptyTitle} description={$content.emptyList}>
-        {#if allowed("edit")}
-          <Button href={resolve("/gigs/new")} variant="primary"><Plus /> {$content.newGig}</Button>
-        {/if}
-      </EmptyState>
-    </Card>
-  {:else}
-    <section aria-labelledby="upcoming" class="flex flex-col">
-      <h2 id="upcoming" class="sr-only">{$content.upcoming}</h2>
-      <div
-        class={[
-          "hidden gap-x-4 border-b border-border px-3 pb-2 text-xs font-semibold tracking-wider text-muted uppercase sm:grid",
-          allowed("edit")
-            ? "grid-cols-[4.5rem_1.25rem_minmax(0,1fr)_8rem_5rem_6rem_6rem_6rem]"
-            : "grid-cols-[4.5rem_1.25rem_minmax(0,1fr)_8rem_5rem_6rem_6rem]",
-        ]}
-        aria-hidden="true"
-      >
-        <span>{$content.date}</span><span></span><span>{$content.gig}</span><span
-          >{$content.status}</span
-        ><span>{$content.timetableKind.getin}</span>
-        <span class="text-right">{$content.distance}</span><span class="text-right"
-          >{$content.net}</span
-        >
-        {#if allowed("edit")}<span class="text-right">{$content.tasks}</span>{/if}
-      </div>
-      {#if upcoming.length === 0}
-        <p class="px-3 pt-5 text-sm text-muted">
-          {filter ? $content.noUpcomingWithStatus : $content.noUpcoming}
-        </p>
-      {/if}
-      {@render months(upcoming)}
-    </section>
-
-    {#if past.length > 0}
-      <section aria-labelledby="past" class="flex flex-col">
-        {#if data.query.past}
-          <h2 id="past" class="px-3 pt-2 text-xs font-semibold tracking-wider text-muted uppercase">
-            {$content.past}
-          </h2>
-          {@render months(past)}
-        {:else}
-          <h2 id="past" class="sr-only">{$content.past}</h2>
-          <Button
-            href="{resolve('/')}{gigListSearch({ ...data.query, past: true })}"
-            data-sveltekit-noscroll
-            class="self-start"
-          >
-            {$content.showPast({ count: past.length })}
-          </Button>
-        {/if}
-      </section>
-    {/if}
-  {/if}
-
-  {#if filter === null && counts.declined > 0}
-    <p class="px-3 text-sm text-muted">
-      {$content.declinedHidden({ count: counts.declined })} ·
-      <Link
-        href="{resolve('/')}{gigListSearch({ ...data.query, status: 'declined' })}"
-        data-sveltekit-noscroll>{$content.showDeclined}</Link
-      >
-    </p>
-  {/if}
-</div>
+{/if}

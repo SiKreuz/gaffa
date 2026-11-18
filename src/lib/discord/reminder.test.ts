@@ -8,6 +8,7 @@ import {
   buildGigBasics,
   buildGigDetail,
   buildGigHospitality,
+  buildGigTech,
   buildGigTravel,
   buildMember,
   buildTimetableEntry,
@@ -212,6 +213,19 @@ describe("toDiscordMessage", () => {
     const value = fieldOf(gig, de.accommodation, { members: [max, lena] });
 
     expect(value).toBe(`${first.name} (${max.name}, ${lena.name})\n${second.name}`);
+  });
+
+  test("names the sound engineer sleeping in a spot", () => {
+    const [max, engineer] = [buildMember({ name: "Max" }), buildMember({ name: "Toni" })];
+    const spot = buildLodging({ guestIds: [max.id, engineer.id] });
+    const gig = gigIn(7, {
+      accommodation: buildGigAccommodation({ spots: [spot] }),
+      tech: buildGigTech({ soundEngineer: engineer }),
+    });
+
+    const value = fieldOf(gig, de.accommodation, { members: [max] });
+
+    expect(value).toBe(`${spot.name} (Max, Toni)`);
   });
 
   test("shows an unnamed spot by its type", () => {

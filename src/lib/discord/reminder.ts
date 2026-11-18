@@ -201,9 +201,11 @@ function accommodationField(
   if (notNeeded || spots.length === 0) {
     return null;
   }
+  const { soundEngineer } = gig.tech;
+  const guests = soundEngineer === null ? members : [...members, soundEngineer];
   return field(
     texts.accommodation,
-    spots.map((spot, position) => spotLine(spot, position, members, texts)).join("\n"),
+    spots.map((spot, position) => spotLine(spot, position, guests, texts)).join("\n"),
   );
 }
 

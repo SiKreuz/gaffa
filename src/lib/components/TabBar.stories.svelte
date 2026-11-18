@@ -31,6 +31,19 @@
 />
 
 <Story
+  name="Crew"
+  parameters={atPath("/", "crew")}
+  play={async ({ canvas }) => {
+    for (const name of [de.gigs, de.calendar, de.more]) {
+      await expect(canvas.getByRole("link", { name })).toBeVisible();
+    }
+    for (const name of [de.tasks, de.tours, de.venues]) {
+      await expect(canvas.queryByRole("link", { name })).toBeNull();
+    }
+  }}
+/>
+
+<Story
   name="EditorVenue"
   parameters={atPath("/venues/1", "editor")}
   play={async ({ canvas }) => {

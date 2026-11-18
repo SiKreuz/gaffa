@@ -1,0 +1,43 @@
+import { z } from "zod";
+
+import { gigStatuses, lodgingTypes } from "#lib/enums.js";
+import { crewTravelSchema } from "#lib/travel/travel.types.js";
+
+import { gigBasicsSchema, gigDetailSchema } from "./gig.types";
+
+export const crewGigSummarySchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  date: z.string(),
+  status: z.enum(gigStatuses),
+  venue: z.object({ name: z.string(), city: z.string() }).nullable(),
+  tour: z.object({ id: z.string(), name: z.string() }).nullable(),
+  departure: z.string(),
+  getIn: z.string(),
+  showTime: z.string(),
+  sleepsAt: z
+    .object({ name: z.string(), type: z.enum(lodgingTypes).nullable(), position: z.number() })
+    .nullable(),
+  accommodationNotNeeded: z.boolean(),
+});
+
+export type CrewGigSummary = z.output<typeof crewGigSummarySchema>;
+
+export const crewGigSchema = gigDetailSchema
+  .pick({
+    id: true,
+    venue: true,
+    timetable: true,
+    lineup: true,
+    contacts: true,
+    tech: true,
+    hospitality: true,
+    accommodation: true,
+  })
+  .extend({
+    basics: gigBasicsSchema.omit({ notes: true }),
+    travel: crewTravelSchema,
+    coming: z.array(z.string()),
+  });
+
+export type CrewGig = z.output<typeof crewGigSchema>;

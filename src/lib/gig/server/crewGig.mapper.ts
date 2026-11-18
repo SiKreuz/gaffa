@@ -1,0 +1,41 @@
+import type { Models, Scalars } from "#lib/server/db.js";
+import { byPosition } from "#lib/sort.js";
+
+import { crewGigSummarySchema } from "../crewGig.types";
+import type { CrewGigSummary } from "../crewGig.types";
+import { startOf } from "./gig.mapper";
+
+type CrewGigRow = Pick<
+  Scalars<Models.Gig>,
+  "id" | "title" | "date" | "status" | "accommodationNotNeeded"
+> & {
+  venue: Pick<Scalars<Models.Venue>, "name" | "city"> | null;
+  tour: Pick<Scalars<Models.Tour>, "id" | "name"> | null;
+  timetable: Pick<Scalars<Models.TimetableEntry>, "position" | "kind" | "start">[];
+  lodgings: (Pick<Scalars<Models.Lodging>, "position" | "name" | "type"> & {
+    guests: Pick<Scalars<Models.LodgingGuest>, "userId">[];
+  })[];
+};
+
+function sleepsAt(row: CrewGigRow, userId: string) {
+  const spots = row.lodgings.toSorted(byPosition);
+  const position = spots.findIndex((spot) => spot.guests.some((guest) => guest.userId === userId));
+  const spot = spots[position];
+  return spot === undefined ? null : { name: spot.name, type: spot.type, position };
+}
+
+export function toCrewGigSummary(row: CrewGigRow, userId: string): CrewGigSummary {
+  return crewGigSummarySchema.parse({
+    id: row.id,
+    title: row.title,
+    date: row.date,
+    status: row.status,
+    venue: row.venue ? { name: row.venue.name, city: row.venue.city } : null,
+    tour: row.tour ? { id: row.tour.id, name: row.tour.name } : null,
+    departure: startOf(row, "departure"),
+    getIn: startOf(row, "getin"),
+    showTime: startOf(row, "show"),
+    sleepsAt: sleepsAt(row, userId),
+    accommodationNotNeeded: row.accommodationNotNeeded === 1,
+  });
+}

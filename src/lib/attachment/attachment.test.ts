@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest";
 
 import {
   baseName,
+  crewMaySee,
   fileProblem,
   fileTile,
   fileTypeLabel,
@@ -157,5 +158,17 @@ describe("opensInline", () => {
     ["application/msword", false],
   ] as const)("opens %s inline: %s", ([mimeType, inline]) => {
     expect(opensInline(mimeType)).toBe(inline);
+  });
+});
+
+describe("crewMaySee", () => {
+  test.for([
+    ["rider", true],
+    ["stagePlot", true],
+    ["other", true],
+    ["contract", false],
+    ["invoice", false],
+  ] as const)("shows a %s to the crew: %s", ([kind, expected]) => {
+    expect(crewMaySee({ kind })).toBe(expected);
   });
 });

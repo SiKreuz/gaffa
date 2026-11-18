@@ -12,8 +12,7 @@
 
   const [max, lena, kim] = [buildMember(), buildMember(), buildMember()];
   const members = [max, lena, kim];
-  const yes = (userId: string) => ({ userId, answer: "yes" as const, answeredBy: null });
-  const rsvps = [yes(max.id), yes(lena.id), yes(kim.id)];
+  const coming = [max.id, lena.id, kim.id];
   const friends = buildLodging({ type: "private", beds: 3, guestIds: [max.id] });
   const backstage = buildLodging({ type: "promoter", beds: 2, guestIds: [lena.id] });
   const several = buildGigAccommodation({ spots: [friends, backstage] });
@@ -26,7 +25,7 @@
   const { Story } = defineMeta({
     title: "Hospitality/AccommodationForm",
     component: AccommodationForm,
-    args: { accommodation: several, rsvps, members, errors: {} },
+    args: { accommodation: several, coming, members, errors: {} },
   });
 </script>
 

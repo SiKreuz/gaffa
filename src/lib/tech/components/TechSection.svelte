@@ -17,7 +17,7 @@
   import MemberAvatar from "#lib/user/components/MemberAvatar.svelte";
   import type { Member } from "#lib/user/user.types.js";
 
-  import { crewWith } from "../tech";
+  import { withSoundEngineer } from "../tech";
   import { houseEngineer, techInputSchema } from "../tech.schema";
   import type { BacklineItem, GigTech } from "../tech.types";
 
@@ -50,7 +50,7 @@
     band: "accent",
     support: "neutral",
   };
-  const engineers = $derived(crewWith(crew, tech.soundEngineer));
+  const engineers = $derived(withSoundEngineer(crew, tech.soundEngineer));
   const engineerChoice = $derived(
     tech.soundEngineer?.id ?? (tech.houseEngineer ? houseEngineer : ""),
   );

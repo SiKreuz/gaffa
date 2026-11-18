@@ -1,5 +1,6 @@
 import { or } from "@prisma/orm-sqlite/orm-client";
 
+import { roles } from "#lib/enums.js";
 import type { Locale } from "#lib/i18n/locale.js";
 import { newId, newToken, transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
@@ -75,8 +76,14 @@ export async function listUsers(db: Reader): Promise<User[]> {
   return users.map((user) => toUser(user)).toSorted(byName);
 }
 
+const bandRoles = roles.filter((role) => role !== "crew");
+
+function bandMembers(db: Reader) {
+  return db.orm.User.where((user) => user.role.in(bandRoles));
+}
+
 export async function listMembers(db: Reader): Promise<Member[]> {
-  const users = await db.orm.User.select("id", "name", "email", "avatarUpdatedAt").all();
+  const users = await bandMembers(db).select("id", "name", "email", "avatarUpdatedAt").all();
   return users.map((user) => toMember(user)).toSorted(byName);
 }
 
@@ -92,14 +99,15 @@ export async function isCrew(tx: Tx, id: string): Promise<boolean> {
 }
 
 export async function memberIds(tx: Tx, ids: readonly string[]): Promise<Set<string>> {
-  const users = await tx.orm.User.where((user) => user.id.in([...ids]))
+  const users = await bandMembers(tx)
+    .where((user) => user.id.in([...ids]))
     .select("id")
     .all();
   return new Set(users.map((user) => user.id));
 }
 
 export async function hasMember(tx: Tx, id: string): Promise<boolean> {
-  return (await tx.orm.User.where({ id }).select("id").first()) !== null;
+  return (await bandMembers(tx).where({ id }).select("id").first()) !== null;
 }
 
 export async function getCalendarToken(db: Reader, id: string): Promise<string | undefined> {

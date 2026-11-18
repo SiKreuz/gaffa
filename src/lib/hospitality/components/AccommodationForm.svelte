@@ -13,7 +13,6 @@
   import ListEditor from "#lib/components/ListEditor.svelte";
   import { lodgingTypes } from "#lib/enums.js";
   import { maxLength } from "#lib/forms.js";
-  import type { GigRsvp } from "#lib/gig/gig.types.js";
   import { useFormat } from "#lib/i18n/context.js";
   import type { Member } from "#lib/user/user.types.js";
 
@@ -25,13 +24,13 @@
 
   let {
     accommodation,
-    rsvps,
+    coming,
     members,
     onlyGuest,
     errors,
   }: {
     accommodation: GigAccommodation;
-    rsvps: GigRsvp[];
+    coming: string[];
     members: Member[];
     onlyGuest?: string;
     errors: Record<string, string>;
@@ -144,7 +143,7 @@
             </div>
           </details>
           <GuestPicker
-            candidates={guestCandidates(members, rsvps, rows, onlyGuest)}
+            candidates={guestCandidates(members, coming, rows, onlyGuest)}
             guestIds={item.guestIds}
             elsewhere={otherSpotLabels(rows, index, rowLabel)}
             ontoggle={(memberId) => moveGuest(rows, index, memberId)}

@@ -20,7 +20,7 @@ type GigSummaryRow = Pick<
   setlist: Pick<Scalars<Models.SetlistEntry>, "songId">[];
 };
 
-const startOf = (row: GigSummaryRow, kind: string) =>
+export const startOf = (row: Pick<GigSummaryRow, "timetable">, kind: string) =>
   row.timetable.toSorted(byPosition).find((entry) => entry.kind === kind && entry.start !== "")
     ?.start ?? "";
 

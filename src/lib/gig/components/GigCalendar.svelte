@@ -11,6 +11,7 @@
   import { useFormat } from "#lib/i18n/context.js";
   import type { Rehearsal } from "#lib/rehearsal/rehearsal.types.js";
 
+  import type { CalendarGig } from "../calendar";
   import {
     calendarSearch,
     dayTime,
@@ -20,7 +21,6 @@
     monthGrid,
     shiftMonth,
   } from "../calendar";
-  import type { GigSummary } from "../gig.types";
   import { displayStatus } from "../status";
 
   let {
@@ -29,7 +29,7 @@
     month,
     today,
   }: {
-    gigs: GigSummary[];
+    gigs: CalendarGig[];
     rehearsals?: Rehearsal[];
     month: string;
     today: string;

@@ -3,6 +3,7 @@ import type { PaymentDirection } from "#lib/deal/deal.js";
 import type { ChecklistCheck, ContactRole, DealType } from "#lib/enums.js";
 import type { GigDetail } from "#lib/gig/gig.types.js";
 import { hasAccommodation, unplacedMembers } from "#lib/hospitality/accommodation.js";
+import { comingIds } from "#lib/rsvp/roster.js";
 
 import { checkSectionSchema, linkedChecks } from "./checklist.types";
 import type {
@@ -55,7 +56,8 @@ export function checklistFacts(gig: ChecklistGig, songCount: number): ChecklistF
     hasShowStart: hasStart(gig, "show"),
     songCount,
     hasAccommodation: hasAccommodation(gig.accommodation),
-    unplacedCount: unplacedMembers(gig.accommodation, gig.rsvps).length,
+    unplacedCount: unplacedMembers(gig.accommodation, comingIds(gig.rsvps, gig.tech.soundEngineer))
+      .length,
     carCount: gig.travel.cars.length,
   };
 }

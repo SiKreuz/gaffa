@@ -4,8 +4,6 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import Section from "#lib/components/Section.svelte";
-  import type { GigRsvp } from "#lib/gig/gig.types.js";
-  import { rsvpSummary } from "#lib/rsvp/roster.js";
   import { allowed } from "#lib/user/access.svelte.js";
   import type { Member } from "#lib/user/user.types.js";
 
@@ -28,14 +26,14 @@
 
   let {
     accommodation,
-    rsvps,
+    coming,
     members,
     userId,
     errors,
     editing = $bindable(false),
   }: {
     accommodation: GigAccommodation;
-    rsvps: GigRsvp[];
+    coming: string[];
     members: Member[];
     userId?: string;
     errors: Record<string, string>;
@@ -50,18 +48,18 @@
   };
 
   const spots = $derived(accommodation.spots);
-  const unplaced = $derived(membersWithIds(members, unplacedMembers(accommodation, rsvps)));
+  const unplaced = $derived(membersWithIds(members, unplacedMembers(accommodation, coming)));
   const mySpot = $derived(userId === undefined ? undefined : spotOf(accommodation, userId));
-  const coming = $derived(rsvpSummary(members, rsvps).yes);
+  const comingCount = $derived(membersWithIds(members, coming).length);
   const beds = $derived(bedCount(accommodation));
-  const candidates = $derived(guestCandidates(members, rsvps, spots));
+  const candidates = $derived(guestCandidates(members, coming, spots));
   const label = (spot: { name: string; type: string | null }, position: number) =>
     spotLabel(spot, position, labels);
   const metaLine = $derived(
     [
       $content.spotCount({ count: spots.length }).value,
       beds > 0 ? $content.bedCount({ count: beds }).value : "",
-      coming > 0 ? $content.peopleCount({ count: coming }).value : "",
+      comingCount > 0 ? $content.peopleCount({ count: comingCount }).value : "",
     ]
       .filter(Boolean)
       .join(" · "),
@@ -123,7 +121,7 @@
             <TriangleAlert />
             {$content.unplaced({ names: unplaced.map((member) => member.name).join(", ") })}
           </Message>
-        {:else if coming > 0 && spots.length > 0}
+        {:else if comingCount > 0 && spots.length > 0}
           <p class="text-sm text-success">{$content.everyonePlaced}</p>
         {/if}
       </div>
@@ -132,7 +130,7 @@
   {#snippet form()}
     <AccommodationForm
       {accommodation}
-      {rsvps}
+      {coming}
       {members}
       onlyGuest={allowed("edit") ? undefined : userId}
       {errors}

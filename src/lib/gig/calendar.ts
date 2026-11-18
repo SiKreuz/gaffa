@@ -2,6 +2,8 @@ import { z } from "zod";
 
 import type { TimetableKind } from "#lib/enums.js";
 
+import type { StatusOfGig } from "./status";
+
 export type CalendarDay = { date: string; inMonth: boolean };
 
 const monthSchema = z.string().regex(/^\d{4}-(?:0[1-9]|1[0-2])$/u);
@@ -56,6 +58,16 @@ export function webcalUrl(feedUrl: string): string {
 
 type LabelledGig = { title: string; venue: { name: string } | null };
 
+type TimedGig = { departure: string; getIn: string; showTime: string };
+
+export type CalendarGig = StatusOfGig &
+  TimedGig & {
+    id: string;
+    title: string;
+    venue: { name: string; city: string } | null;
+    tour: { name: string } | null;
+  };
+
 export function gigLabel(gig: LabelledGig): string {
   return gig.venue && gig.venue.name !== gig.title ? `${gig.title} · ${gig.venue.name}` : gig.title;
 }
@@ -66,8 +78,6 @@ export function initialDay(month: string, today: string, gigDates: readonly stri
   }
   return gigDates.toSorted().find((date) => date.startsWith(month)) ?? `${month}-01`;
 }
-
-type TimedGig = { departure: string; getIn: string; showTime: string };
 
 export function dayTime(gig: TimedGig): { kind: TimetableKind; time: string } | null {
   if (gig.departure) {

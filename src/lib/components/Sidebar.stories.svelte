@@ -127,6 +127,20 @@
 />
 
 <Story
+  name="Crew"
+  args={{ user: buildAuthUser("crew") }}
+  parameters={atPath("/", "crew")}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("link", { name: de.gigs })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: de.calendar })).toBeVisible();
+    for (const name of [de.rehearsals, de.tours, de.songs, de.venues, de.settings, de.tasks]) {
+      await expect(canvas.queryByRole("link", { name })).toBeNull();
+    }
+    await expect(canvas.getByText(de.role.crew)).toBeVisible();
+  }}
+/>
+
+<Story
   name="English"
   globals={{ locale: "en" }}
   parameters={atPath("/venues/3", "editor")}

@@ -1,0 +1,29 @@
+import { crewMaySee } from "#lib/attachment/attachment.js";
+import { listAttachments } from "#lib/attachment/server/attachment.service.js";
+import { getCrewGig } from "#lib/gig/server/crewGig.service.js";
+import type { Reader } from "#lib/server/db.js";
+import { notFound } from "#lib/server/forms.js";
+import { getSetlist, listSongs } from "#lib/song/server/song.service.js";
+import { withSoundEngineer } from "#lib/tech/tech.js";
+import { listMembers } from "#lib/user/server/user.service.js";
+
+export async function crewData(db: Reader, gigId: string) {
+  const gig = await getCrewGig(db, gigId);
+  if (gig === undefined) {
+    notFound("gig");
+  }
+  const [songs, setlist, members, files] = await Promise.all([
+    listSongs(db),
+    getSetlist(db, gig.id),
+    listMembers(db),
+    listAttachments(db, { gigId: gig.id }),
+  ]);
+  return {
+    view: "crew" as const,
+    gig,
+    songs,
+    setlist,
+    members: withSoundEngineer(members, gig.tech.soundEngineer),
+    files: files.filter((file) => crewMaySee(file)),
+  };
+}

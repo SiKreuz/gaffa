@@ -4,12 +4,14 @@ import { error } from "@sveltejs/kit";
 import { todayIso } from "#lib/format.js";
 import { calendarMonth } from "#lib/gig/calendar.js";
 import { byStatus } from "#lib/gig/gig.js";
+import { listCrewGigs } from "#lib/gig/server/crewGig.service.js";
 import { listGigs } from "#lib/gig/server/gigOverview.service.js";
 import { listRehearsals } from "#lib/rehearsal/server/rehearsal.service.js";
 import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
 import { message, notFound } from "#lib/server/forms.js";
 import { getSettings } from "#lib/settings/server/settings.service.js";
+import { can } from "#lib/user/permissions.js";
 import { getCalendarToken, rotateCalendarToken } from "#lib/user/server/user.service.js";
 
 import type { Actions, PageServerLoad } from "./$types";
@@ -20,12 +22,15 @@ export const load: PageServerLoad = async ({ locals, url }) => {
   }
   const db = getDb();
   const today = todayIso();
-  const gigs = await listGigs(db, await getSettings(db), locals.user.id);
+  const band = can(locals.user.role, "band");
+  const gigs = band
+    ? byStatus(await listGigs(db, await getSettings(db), locals.user.id), null)
+    : await listCrewGigs(db, locals.user.id);
   const token = await getCalendarToken(db, locals.user.id);
   const here = new URL(url.pathname, config.origin);
   return {
-    gigs: byStatus(gigs, null),
-    rehearsals: await listRehearsals(db),
+    gigs,
+    rehearsals: band ? await listRehearsals(db) : [],
     month: calendarMonth(url.searchParams.get("month"), today),
     today,
     feedUrl:

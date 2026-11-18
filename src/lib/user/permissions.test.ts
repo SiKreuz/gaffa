@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { can, isPublicPath, requiredAction } from "./permissions";
+import { can, gigIdOf, isPublicPath, requiredAction } from "./permissions";
 
 describe("isPublicPath", () => {
   test.for([
@@ -20,6 +20,19 @@ describe("isPublicPath", () => {
   });
 });
 
+describe("gigIdOf", () => {
+  test.for([
+    ["/gigs/123", "123"],
+    ["/gigs/123/daysheet", "123"],
+    ["/gigs/123/files/456", "123"],
+    ["/gigs/new", undefined],
+    ["/gigs", undefined],
+    ["/venues/123", undefined],
+  ] as const)("%s belongs to gig %s", ([path, expected]) => {
+    expect(gigIdOf(path)).toBe(expected);
+  });
+});
+
 describe("can", () => {
   test.for([
     ["admin", "edit", true],
@@ -34,6 +47,10 @@ describe("can", () => {
     ["crew", "edit", false],
     ["crew", "manageUsers", false],
     ["crew", "answerForOthers", false],
+    ["crew", "band", false],
+    ["viewer", "band", true],
+    ["editor", "band", true],
+    ["admin", "band", true],
     [undefined, "edit", false],
   ] as const)("%s may %s: %s", ([role, action, expected]) => {
     expect(can(role, action)).toBe(expected);
@@ -49,29 +66,43 @@ describe("requiredAction", () => {
     ["POST", "/login", null],
     ["GET", "/users", "manageUsers"],
     ["POST", "/users", "manageUsers"],
-    ["GET", "/usersdefiniert", null],
+    ["GET", "/usersdefiniert", "band"],
     ["GET", "/gigs/new", "edit"],
     ["POST", "/calendar", null],
     ["POST", "/calendar/other", "edit"],
     ["GET", "/settings/checklist", "edit"],
     ["GET", "/tasks", "edit"],
     ["POST", "/locale", null],
+    ["GET", "/login", null],
+    ["GET", "/healthz", null],
+    ["GET", "/calendar", null],
+    ["GET", "/more", null],
+    ["GET", "/gigs/123/daysheet", null],
+    ["GET", "/gigs/123/files/456", null],
+    ["GET", "/avatars/123", null],
+    ["GET", "/branding/logo", null],
+    ["GET", "/rehearsals", "band"],
+    ["GET", "/songs", "band"],
+    ["GET", "/tours/123", "band"],
+    ["GET", "/venues", "band"],
+    ["GET", "/settings", "band"],
+    ["HEAD", "/venues", "band"],
   ] as const)("%s %s needs %s", ([method, path, expected]) => {
     expect(requiredAction(method, path, "")).toBe(expected);
   });
 
   test.for([
-    ["/gigs/123", "?/rsvp", null],
-    ["/gigs/123", "?/accommodation", null],
-    ["/gigs/123", "?x=1&/accommodation", null],
+    ["/gigs/123", "?/rsvp", "band"],
+    ["/gigs/123", "?/accommodation", "band"],
+    ["/gigs/123", "?x=1&/accommodation", "band"],
     ["/gigs/123/setlist", "?/accommodation", "edit"],
     ["/gigs/new", "?/accommodation", "edit"],
     ["/gigs/123", "?/sleepHere", null],
     ["/gigs/123", "?/leaveLodging", null],
     ["/gigs/123", "?/placeGuest", "edit"],
-    ["/rehearsals", "?/rsvp", null],
-    ["/rehearsals", "?/rsvpAll", null],
-    ["/rehearsals", "?/autoYes", null],
+    ["/rehearsals", "?/rsvp", "band"],
+    ["/rehearsals", "?/rsvpAll", "band"],
+    ["/rehearsals", "?/autoYes", "band"],
     ["/rehearsals", "?/create", "edit"],
     ["/rehearsals/x", "?/rsvp", "edit"],
     ["/gigs/123", "?/deal", "edit"],

@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 
 import { buildMember } from "#lib/testing/fixtures.js";
 
-import { answerOf, rosterGroups, rosterLines, rsvpRoster, rsvpSummary } from "./roster";
+import { answerOf, comingIds, rosterGroups, rosterLines, rsvpRoster, rsvpSummary } from "./roster";
 
 describe("rsvpRoster", () => {
   test("lists every member with their answer, null when open", () => {
@@ -114,5 +114,33 @@ describe("rsvpSummary", () => {
     const summary = rsvpSummary([], [{ userId: faker.string.uuid(), answer: "yes" }]);
 
     expect(summary).toStrictEqual({ yes: 0, total: 0 });
+  });
+});
+
+describe("comingIds", () => {
+  const [yes, no] = [faker.string.uuid(), faker.string.uuid()];
+  const rsvps = [
+    { userId: yes, answer: "yes" as const },
+    { userId: no, answer: "no" as const },
+  ];
+
+  test("lists who said yes", () => {
+    const coming = comingIds(rsvps, null);
+
+    expect(coming).toStrictEqual([yes]);
+  });
+
+  test("adds the sound engineer, who never answers", () => {
+    const engineer = buildMember();
+
+    const coming = comingIds(rsvps, engineer);
+
+    expect(coming).toStrictEqual([yes, engineer.id]);
+  });
+
+  test("lists a sound engineer who also said yes once", () => {
+    const coming = comingIds(rsvps, buildMember({ id: yes }));
+
+    expect(coming).toStrictEqual([yes]);
   });
 });

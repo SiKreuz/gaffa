@@ -1,11 +1,11 @@
 import type { Role } from "#lib/enums.js";
 
-export type Action = "edit" | "manageUsers" | "answerForOthers";
+export type Action = "edit" | "manageUsers" | "answerForOthers" | "band";
 
 const allowed: Record<Role, Action[]> = {
-  admin: ["edit", "manageUsers", "answerForOthers"],
-  editor: ["edit"],
-  viewer: [],
+  admin: ["edit", "manageUsers", "answerForOthers", "band"],
+  editor: ["edit", "band"],
+  viewer: ["band"],
   crew: [],
 };
 
@@ -43,9 +43,41 @@ const adminSettings = new Set([
 
 const memberRehearsalActions = new Set(["?/rsvp", "?/rsvpAll", "?/autoYes"]);
 
-const memberGigActions = new Set(["rsvp", "accommodation", "sleepHere", "leaveLodging"]);
+const memberGigActions = new Set(["rsvp", "accommodation"]);
+
+const everyoneGigActions = new Set(["sleepHere", "leaveLodging"]);
 
 const isGigPage = (path: string) => /^\/gigs\/[^/]+$/u.test(path) && path !== "/gigs/new";
+
+export function gigIdOf(path: string): string | undefined {
+  const id = /^\/gigs\/(?<id>[^/]+)(?:\/|$)/u.exec(path)?.groups?.id;
+  return id === "new" ? undefined : id;
+}
+
+const crewPages = new Set(["/", "/calendar", "/more", "/branding/logo"]);
+
+function crewMayRead(path: string): boolean {
+  return (
+    crewPages.has(path) ||
+    isPublicPath(path) ||
+    gigIdOf(path) !== undefined ||
+    /^\/avatars\/[^/]+$/u.test(path)
+  );
+}
+
+function postAction(path: string, search: string): Action | null {
+  const name = actionName(search) ?? "";
+  if (isGigPage(path) && name === "memberRsvp") {
+    return "answerForOthers";
+  }
+  if (path === "/rehearsals" && memberRehearsalActions.has(search)) {
+    return "band";
+  }
+  if (isGigPage(path) && memberGigActions.has(name)) {
+    return "band";
+  }
+  return isGigPage(path) && everyoneGigActions.has(name) ? null : "edit";
+}
 
 export function requiredAction(method: string, path: string, search: string): Action | null {
   if (path === "/users" || path.startsWith("/users/")) {
@@ -57,20 +89,11 @@ export function requiredAction(method: string, path: string, search: string): Ac
   if (path === "/gigs/new" || path === "/settings/checklist" || path === "/tasks") {
     return "edit";
   }
-  if (
-    method === "GET" ||
-    method === "HEAD" ||
-    path === "/login" ||
-    path === "/calendar" ||
-    path === "/locale"
-  ) {
+  if (method === "GET" || method === "HEAD") {
+    return crewMayRead(path) ? null : "band";
+  }
+  if (path === "/login" || path === "/calendar" || path === "/locale") {
     return null;
   }
-  if (isGigPage(path) && actionName(search) === "memberRsvp") {
-    return "answerForOthers";
-  }
-  if (path === "/rehearsals" && memberRehearsalActions.has(search)) {
-    return null;
-  }
-  return isGigPage(path) && memberGigActions.has(actionName(search) ?? "") ? null : "edit";
+  return postAction(path, search);
 }

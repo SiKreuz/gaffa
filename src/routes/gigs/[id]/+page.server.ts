@@ -19,6 +19,7 @@ import { listVenues } from "#lib/venue/server/venue.service.js";
 
 import type { Actions, PageServerLoad } from "./$types";
 import { gigActions } from "./actions.server";
+import { crewData } from "./crew.server";
 import { sectionActions } from "./sections.server";
 
 async function editorData(
@@ -27,16 +28,20 @@ async function editorData(
   role: Parameters<typeof can>[0],
 ) {
   const edit = can(role, "edit");
-  const [setlistSources, checklist] = await Promise.all([
+  const [setlistSources, checklist, crew] = await Promise.all([
     edit ? listSetlistSources(db, gigId) : [],
     edit ? getChecklist(db, gigId) : null,
+    edit ? listCrew(db) : [],
   ]);
-  return { setlistSources, checklist };
+  return { setlistSources, checklist, crew };
 }
 
-export const load: PageServerLoad = async ({ params, locals }) => {
-  const db = getDb();
-  const gig = await getGig(db, params.id);
+async function bandData(
+  db: ReturnType<typeof getDb>,
+  gigId: string,
+  role: Parameters<typeof can>[0],
+) {
+  const gig = await getGig(db, gigId);
   if (gig === undefined) {
     notFound("gig");
   }
@@ -46,7 +51,6 @@ export const load: PageServerLoad = async ({ params, locals }) => {
     cars,
     settings,
     tours,
-    crew,
     songs,
     setlist,
     members,
@@ -58,7 +62,6 @@ export const load: PageServerLoad = async ({ params, locals }) => {
     listCars(db),
     getSettings(db),
     listTours(db),
-    listCrew(db),
     listSongs(db),
     getSetlist(db, gig.id),
     listMembers(db),
@@ -66,22 +69,28 @@ export const load: PageServerLoad = async ({ params, locals }) => {
     getGigNeighbours(db, gig.id),
   ]);
   return {
+    view: "band" as const,
     gig,
     venues,
     contacts,
     cars,
     settings,
     tours,
-    crew,
     songs,
     setlist,
     members,
     discordAnswerReminderDays,
     neighbours,
     ...(await listGigFiles(db, gig)),
-    ...(await editorData(db, gig.id, locals.user?.role)),
+    ...(await editorData(db, gig.id, role)),
     answerReminder: answerReminderFor(gig, members, new Date(), discordAnswerReminderDays),
   };
+}
+
+export const load: PageServerLoad = ({ params, locals }) => {
+  const db = getDb();
+  const role = locals.user?.role;
+  return can(role, "band") ? bandData(db, params.id, role) : crewData(db, params.id);
 };
 
 export const actions: Actions = {

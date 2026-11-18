@@ -1,0 +1,144 @@
+<script lang="ts">
+  import ChecklistSheet from "#lib/checklist/components/ChecklistSheet.svelte";
+  import { timeNow, todayIso } from "#lib/format.js";
+  import BasicsForm from "#lib/gig/components/BasicsForm.svelte";
+  import GigHeader from "#lib/gig/components/GigHeader.svelte";
+  import GigPager from "#lib/gig/components/GigPager.svelte";
+  import GigSectionNav from "#lib/gig/components/GigSectionNav.svelte";
+  import GigSummaryBar from "#lib/gig/components/GigSummaryBar.svelte";
+  import NextUpCard from "#lib/gig/components/NextUpCard.svelte";
+  import { nextUp } from "#lib/gig/daysheet.js";
+  import { gigFigures } from "#lib/gig/gig.js";
+  import { filledSections } from "#lib/gig/sections.js";
+  import { songCount } from "#lib/song/song.js";
+  import { postalAddress } from "#lib/venue/venue.js";
+
+  import type { ActionData, PageData } from "./$types";
+  import GigSections from "./GigSections.svelte";
+
+  let { data, form }: { data: Extract<PageData, { view: "band" }>; form: ActionData } = $props();
+
+  const gig = $derived(data.gig);
+  const figures = $derived(gigFigures(gig, data.settings));
+  const songs = $derived(songCount(data.setlist));
+  const counts = $derived({
+    songs,
+    files: data.files.length + data.venueFiles.length + data.bandDocuments.length,
+  });
+  const filled = $derived(filledSections(gig, counts));
+
+  let editingBasics = $state(false);
+  let editingChecklist = $state(false);
+  let editing = $state({
+    timetable: false,
+    setlist: false,
+    contacts: false,
+    deal: false,
+    travel: false,
+    tech: false,
+    lineup: false,
+    hospitality: false,
+    accommodation: false,
+    files: false,
+  });
+
+  const openSection = (section: keyof typeof editing) => (editing[section] = true);
+
+  const errorsFor = (section: string) => (form?.section === section ? (form.errors ?? {}) : {});
+  const today = todayIso();
+  const upNext = $derived(gig.basics.date === today ? nextUp(gig.timetable, timeNow()) : undefined);
+  const navigationUrl = $derived(
+    gig.venue?.address
+      ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+          postalAddress(gig.venue),
+        )}`
+      : null,
+  );
+  const callable = $derived(
+    gig.contacts.find((link) => link.contact.phone !== "")?.contact ?? null,
+  );
+</script>
+
+{#key gig.id}
+  <div class="flex flex-col gap-5">
+    <GigHeader
+      id={gig.id}
+      basics={gig.basics}
+      invoiceStatus={gig.deal.invoiceStatus}
+      dealType={gig.deal.dealType}
+      closure={gig.closure}
+      venue={gig.venue}
+      tourLeg={gig.tourLeg}
+      {today}
+      members={data.members}
+      rsvps={gig.rsvps}
+      userId={data.user?.id}
+      editing={editingBasics}
+      onedit={() => (editingBasics = true)}
+      announcedAt={gig.announcedAt}
+      discordReminderDays={data.discordReminderDays}
+      answerReminder={data.answerReminder}
+      discordError={errorsFor("announce")._}
+      requestAnnouncedAt={gig.requestAnnouncedAt}
+      discordRequestPing={data.settings.discordRequestPing}
+      requestError={errorsFor("announceRequest")._}
+      statusError={errorsFor("status")._}
+      rsvpError={errorsFor("rsvp")._}
+      answerByError={errorsFor("answerBy").answerBy}
+    >
+      {#snippet pager()}
+        <GigPager previous={data.neighbours.previous} next={data.neighbours.next} />
+      {/snippet}
+      {#snippet tasks()}
+        {#if data.checklist}
+          <ChecklistSheet
+            items={data.checklist}
+            {gig}
+            songCount={songs}
+            {today}
+            errors={errorsFor("checklist")}
+            bind:editing={editingChecklist}
+            onsection={openSection}
+          />
+        {/if}
+      {/snippet}
+    </GigHeader>
+
+    {#if upNext}
+      <div class="sm:hidden">
+        <NextUpCard
+          entry={upNext.entry}
+          minutes={upNext.minutes}
+          {navigationUrl}
+          contact={callable}
+        />
+      </div>
+    {/if}
+
+    <GigSummaryBar
+      timetable={gig.timetable}
+      tripKm={figures.tripKm}
+      net={figures.net}
+      perPerson={figures.perPerson}
+      roundTrip={gig.tourLeg === null}
+    />
+
+    {#if editingBasics}
+      <BasicsForm
+        basics={gig.basics}
+        venues={data.venues}
+        tours={data.tours}
+        errors={errorsFor("basics")}
+        onclose={() => (editingBasics = false)}
+        answerReminderDays={data.discordAnswerReminderDays}
+      />
+    {/if}
+
+    <div class="flex flex-col gap-5 xl:grid xl:grid-cols-[minmax(0,1fr)_12rem] xl:gap-8">
+      <div class="contents xl:order-2 xl:block">
+        <GigSectionNav {filled} />
+      </div>
+      <GigSections {data} {figures} {counts} {errorsFor} bind:editing />
+    </div>
+  </div>
+{/key}

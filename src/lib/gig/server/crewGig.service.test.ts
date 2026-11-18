@@ -1,0 +1,109 @@
+import { faker } from "@faker-js/faker";
+import { assert, describe, expect } from "vitest";
+
+import { updateAccommodation } from "#lib/hospitality/server/hospitality.service.js";
+import {
+  buildAccommodationInput,
+  buildLodgingInput,
+  buildTechInput,
+  test,
+} from "#lib/server/testing.js";
+import { updateTech } from "#lib/tech/server/tech.service.js";
+
+import { getCrewGig, isSoundEngineerOf, listCrewGigs } from "./crewGig.service";
+import { listCrewCalendarGigs } from "./gigCalendar.service";
+
+describe("crew gigs", () => {
+  test("knows which gigs a crew member mixes", async ({ db, insertGig, insertCrew }) => {
+    const [mixed, other] = [await insertGig(), await insertGig()];
+    const crew = await insertCrew();
+    await updateTech(db, mixed.id, buildTechInput({ soundEngineer: crew.id }));
+
+    const access = [
+      await isSoundEngineerOf(db, mixed.id, crew.id),
+      await isSoundEngineerOf(db, other.id, crew.id),
+      await isSoundEngineerOf(db, faker.string.uuid(), crew.id),
+    ];
+
+    expect(access).toStrictEqual([true, false, false]);
+  });
+
+  test("lists only the gigs a crew member mixes, with their sleeping spot", async ({
+    db,
+    insertGig,
+    insertCrew,
+  }) => {
+    const [mixed] = [await insertGig(), await insertGig()];
+    const crew = await insertCrew();
+    await updateTech(db, mixed.id, buildTechInput({ soundEngineer: crew.id }));
+    const spots = [buildLodgingInput(), buildLodgingInput({ guestIds: [crew.id] })];
+    await updateAccommodation(db, mixed.id, buildAccommodationInput({ spots }));
+
+    const gigs = await listCrewGigs(db, crew.id);
+
+    expect(gigs).toMatchObject([
+      {
+        id: mixed.id,
+        title: mixed.title,
+        date: mixed.date,
+        sleepsAt: { name: spots[1]?.name, position: 1 },
+        accommodationNotNeeded: false,
+      },
+    ]);
+  });
+
+  test("hands out a gig without money, RSVPs or closing data", async ({
+    db,
+    insertGig,
+    insertCrew,
+  }) => {
+    const { id } = await insertGig();
+    const crew = await insertCrew();
+    await updateTech(db, id, buildTechInput({ soundEngineer: crew.id }));
+
+    const gig = await getCrewGig(db, id);
+    assert(gig);
+
+    expect(gig.tech.soundEngineer?.id).toBe(crew.id);
+    expect(gig.coming).toStrictEqual([crew.id]);
+    expect(Object.keys(gig).toSorted()).toStrictEqual(
+      [
+        "id",
+        "basics",
+        "venue",
+        "timetable",
+        "lineup",
+        "contacts",
+        "tech",
+        "hospitality",
+        "accommodation",
+        "travel",
+        "coming",
+      ].toSorted(),
+    );
+    expect(gig.basics).not.toHaveProperty("notes");
+    expect(Object.keys(gig.travel).toSorted()).toStrictEqual(
+      ["cars", "distanceKm", "durationMin", "returnKm", "returnMin"].toSorted(),
+    );
+  });
+
+  test("returns undefined for an unknown gig", async ({ db }) => {
+    const gig = await getCrewGig(db, faker.string.uuid());
+
+    expect(gig).toBeUndefined();
+  });
+
+  test("puts the gigs a crew member mixes into their calendar", async ({
+    db,
+    insertGig,
+    insertCrew,
+  }) => {
+    const [mixed] = [await insertGig(), await insertGig()];
+    const crew = await insertCrew();
+    await updateTech(db, mixed.id, buildTechInput({ soundEngineer: crew.id }));
+
+    const events = await listCrewCalendarGigs(db, crew.id);
+
+    expect(events.map((event) => event.id)).toStrictEqual([mixed.id]);
+  });
+});

@@ -56,6 +56,10 @@ export default {
         title: t({ de: "Geld & Reise", en: "Money & travel" }),
         question: t({ de: "Was bleibt übrig?", en: "What's left over?" }),
       },
+      trip: {
+        title: t({ de: "Reise", en: "Travel" }),
+        question: t({ de: "Wie kommen wir hin?", en: "How do we get there?" }),
+      },
     } satisfies Record<GigSectionGroupId, unknown>,
   },
 } satisfies Dictionary;

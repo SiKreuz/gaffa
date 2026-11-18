@@ -51,3 +51,13 @@ export function rsvpSummary(members: readonly Member[], rsvps: readonly MemberRs
   const roster = rsvpRoster(members, rsvps);
   return { yes: roster.filter((entry) => entry.answer === "yes").length, total: roster.length };
 }
+
+export function comingIds(
+  rsvps: readonly MemberRsvp[],
+  soundEngineer: { id: string } | null,
+): string[] {
+  const yes = rsvps.filter((rsvp) => rsvp.answer === "yes").map((rsvp) => rsvp.userId);
+  return soundEngineer === null || yes.includes(soundEngineer.id)
+    ? yes
+    : [...yes, soundEngineer.id];
+}

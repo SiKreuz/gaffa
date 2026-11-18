@@ -1,0 +1,71 @@
+<script lang="ts">
+  import FilesSection from "#lib/attachment/components/FilesSection.svelte";
+  import GigSectionGroup from "#lib/gig/components/GigSectionGroup.svelte";
+  import LineupSection from "#lib/gig/components/LineupSection.svelte";
+  import TimetableSection from "#lib/gig/components/TimetableSection.svelte";
+  import VenueContactsSection from "#lib/gig/components/VenueContactsSection.svelte";
+  import { crewGroups, emptySections } from "#lib/gig/sections.js";
+  import type { GigSectionId } from "#lib/gig/sections.js";
+  import AccommodationSection from "#lib/hospitality/components/AccommodationSection.svelte";
+  import HospitalitySection from "#lib/hospitality/components/HospitalitySection.svelte";
+  import SetlistSection from "#lib/song/components/SetlistSection.svelte";
+  import { songCount } from "#lib/song/song.js";
+  import TechSection from "#lib/tech/components/TechSection.svelte";
+  import CrewTravelSection from "#lib/travel/components/CrewTravelSection.svelte";
+
+  import type { PageData } from "./$types";
+
+  let { data }: { data: Extract<PageData, { view: "crew" }> } = $props();
+
+  const gig = $derived(data.gig);
+  const counts = $derived({
+    songs: songCount(data.setlist),
+    files: data.files.length,
+  });
+  const groups = $derived(crewGroups(emptySections(gig, counts)));
+  const noErrors = {};
+</script>
+
+{#snippet section(id: GigSectionId)}
+  {#if id === "timetable"}
+    <TimetableSection timetable={gig.timetable} errors={noErrors} />
+  {:else if id === "setlist"}
+    <SetlistSection
+      gigId={gig.id}
+      timetable={gig.timetable}
+      songs={data.songs}
+      setlist={data.setlist}
+      errors={noErrors}
+    />
+  {:else if id === "lineup"}
+    <LineupSection lineup={gig.lineup} errors={noErrors} />
+  {:else if id === "contacts"}
+    <VenueContactsSection venue={gig.venue} linked={gig.contacts} contacts={[]} errors={noErrors} />
+  {:else if id === "tech"}
+    <TechSection tech={gig.tech} crew={[]} errors={noErrors} />
+  {:else if id === "hospitality"}
+    <HospitalitySection hospitality={gig.hospitality} errors={noErrors} />
+  {:else if id === "accommodation"}
+    <AccommodationSection
+      accommodation={gig.accommodation}
+      coming={gig.coming}
+      members={data.members}
+      userId={data.user?.id}
+      errors={noErrors}
+    />
+  {:else if id === "files"}
+    <FilesSection owner={{ gigId: gig.id }} files={data.files} />
+  {:else if id === "travel"}
+    <CrewTravelSection travel={gig.travel} venue={gig.venue} />
+  {/if}
+{/snippet}
+
+<div class="flex flex-col gap-8">
+  {#each groups as group (group.id)}
+    <GigSectionGroup id={group.id}>
+      {#each group.sections as id (id)}
+        {@render section(id)}
+      {/each}
+    </GigSectionGroup>
+  {/each}
+</div>

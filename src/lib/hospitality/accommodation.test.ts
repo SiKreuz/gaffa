@@ -16,9 +16,6 @@ import {
   unplacedMembers,
 } from "./accommodation";
 
-const yes = (userId: string) => ({ userId, answer: "yes" as const });
-const no = (userId: string) => ({ userId, answer: "no" as const });
-
 describe("hasAccommodation", () => {
   test.for([
     { name: "nothing is planned", notNeeded: false, spots: 0, expected: false },
@@ -37,17 +34,13 @@ describe("hasAccommodation", () => {
 });
 
 describe("unplacedMembers", () => {
-  test("lists the members who said yes and sleep nowhere", () => {
-    const [placed, unplaced, declined] = [
-      faker.string.uuid(),
-      faker.string.uuid(),
-      faker.string.uuid(),
-    ];
+  test("lists the people coming who sleep nowhere", () => {
+    const [placed, unplaced] = [faker.string.uuid(), faker.string.uuid()];
     const accommodation = buildGigAccommodation({
       spots: [buildLodging({ guestIds: [placed] })],
     });
 
-    const result = unplacedMembers(accommodation, [yes(placed), yes(unplaced), no(declined)]);
+    const result = unplacedMembers(accommodation, [placed, unplaced]);
 
     expect(result).toStrictEqual([unplaced]);
   });
@@ -55,7 +48,7 @@ describe("unplacedMembers", () => {
   test("is empty when no accommodation is needed", () => {
     const accommodation = buildGigAccommodation({ notNeeded: true });
 
-    const result = unplacedMembers(accommodation, [yes(faker.string.uuid())]);
+    const result = unplacedMembers(accommodation, [faker.string.uuid()]);
 
     expect(result).toStrictEqual([]);
   });
@@ -143,7 +136,7 @@ describe("moveGuest", () => {
 });
 
 describe("guestCandidates", () => {
-  test("offers the members who said yes or already sleep somewhere", () => {
+  test("offers the people coming or already sleeping somewhere", () => {
     const [coming, placed, declined, silent] = [
       buildMember(),
       buildMember(),
@@ -153,7 +146,7 @@ describe("guestCandidates", () => {
 
     const result = guestCandidates(
       [coming, placed, declined, silent],
-      [yes(coming.id), no(declined.id), no(placed.id)],
+      [coming.id],
       [{ guestIds: [placed.id] }],
     );
 
@@ -163,7 +156,7 @@ describe("guestCandidates", () => {
   test("offers only the member themselves when they may not place others", () => {
     const [self, other] = [buildMember(), buildMember()];
 
-    const result = guestCandidates([self, other], [yes(self.id), yes(other.id)], [], self.id);
+    const result = guestCandidates([self, other], [self.id, other.id], [], self.id);
 
     expect(result).toStrictEqual([self]);
   });

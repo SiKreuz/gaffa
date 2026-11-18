@@ -32,13 +32,17 @@
   } as const;
   const admin = { href: resolve("/users"), label: "users", icon: UserCog } as const;
   const venues = { href: resolve("/venues"), label: "venues", icon: Building2 } as const;
-  const links = $derived([
-    songs,
-    ...(allowed("edit") ? [venues] : []),
-    rehearsals,
-    settings,
-    ...(allowed("manageUsers") ? [admin] : []),
-  ]);
+  const links = $derived(
+    allowed("band")
+      ? [
+          songs,
+          ...(allowed("edit") ? [venues] : []),
+          rehearsals,
+          settings,
+          ...(allowed("manageUsers") ? [admin] : []),
+        ]
+      : [],
+  );
 </script>
 
 <svelte:head>
@@ -61,20 +65,22 @@
     <p class="px-1 text-sm text-muted">{$content.systemHint}</p>
   </section>
 
-  <nav aria-label={$content.morePages}>
-    <Card as="ul" divided class="px-3">
-      {#each links as link (link.href)}
-        {@const Icon = link.icon}
-        <li>
-          <a href={link.href} class="flex min-h-13 items-center gap-3 px-1 font-medium">
-            <Icon class="size-5 text-muted" aria-hidden="true" />
-            <span class="flex-1">{$content[link.label]}</span>
-            <ChevronRight class="size-4 text-muted" aria-hidden="true" />
-          </a>
-        </li>
-      {/each}
-    </Card>
-  </nav>
+  {#if links.length > 0}
+    <nav aria-label={$content.morePages}>
+      <Card as="ul" divided class="px-3">
+        {#each links as link (link.href)}
+          {@const Icon = link.icon}
+          <li>
+            <a href={link.href} class="flex min-h-13 items-center gap-3 px-1 font-medium">
+              <Icon class="size-5 text-muted" aria-hidden="true" />
+              <span class="flex-1">{$content[link.label]}</span>
+              <ChevronRight class="size-4 text-muted" aria-hidden="true" />
+            </a>
+          </li>
+        {/each}
+      </Card>
+    </nav>
+  {/if}
 
   <form method="POST" action="{resolve('/login')}?/logout">
     <Button type="submit" variant="danger" size="xl" class="w-full">

@@ -89,9 +89,12 @@
     { href: resolve("/songs"), label: "songs", icon: Music, match: ["/songs"] },
     { href: resolve("/venues"), label: "venues", icon: Building2, match: ["/venues"] },
   ];
-  const main = $derived(
-    allowed("edit") ? [gigs, calendar, tasks, ...rest] : [gigs, calendar, ...rest],
-  );
+  const main = $derived.by(() => {
+    if (!allowed("band")) {
+      return [gigs, calendar];
+    }
+    return allowed("edit") ? [gigs, calendar, tasks, ...rest] : [gigs, calendar, ...rest];
+  });
   const settings: NavLink[] = [
     {
       href: resolve("/settings"),
@@ -161,7 +164,9 @@
   <nav aria-label={$content.mainNavigation} class="flex flex-1 flex-col gap-6">
     {@render links(main)}
     <div class="mt-auto">
-      {@render links(allowed("manageUsers") ? [...settings, ...admin] : settings)}
+      {#if allowed("band")}
+        {@render links(allowed("manageUsers") ? [...settings, ...admin] : settings)}
+      {/if}
     </div>
   </nav>
 

@@ -4,6 +4,7 @@ import { error, redirect } from "@sveltejs/kit";
 import { todayIso } from "#lib/format.js";
 import { calendarSearch, monthParam } from "#lib/gig/calendar.js";
 import { parseGigListQuery } from "#lib/gig/listQuery.js";
+import { listCrewGigs } from "#lib/gig/server/crewGig.service.js";
 import { listGigs, listGigsWithTasks } from "#lib/gig/server/gigOverview.service.js";
 import { getDb } from "#lib/server/context.js";
 import { message } from "#lib/server/forms.js";
@@ -24,9 +25,13 @@ export const load: PageServerLoad = async ({ url, locals }) => {
     error(401, message("notSignedIn"));
   }
   const query = parseGigListQuery(url.searchParams);
+  if (!can(locals.user.role, "band")) {
+    return { gigs: [], due: null, query, crewGigs: await listCrewGigs(db, locals.user.id) };
+  }
   if (!can(locals.user.role, "edit")) {
-    return { gigs: await listGigs(db, settings, locals.user.id), due: null, query };
+    const gigs = await listGigs(db, settings, locals.user.id);
+    return { gigs, due: null, query, crewGigs: null };
   }
   const { gigs, due } = await listGigsWithTasks(db, settings, locals.user.id, today);
-  return { gigs, due, query };
+  return { gigs, due, query, crewGigs: null };
 };

@@ -117,3 +117,9 @@ export function opensInline(mimeType: string): boolean {
 }
 
 export type FileOwner = { gigId: string } | { venueId: string };
+
+const moneyKinds: ReadonlySet<AttachmentKind> = new Set<AttachmentKind>(["contract", "invoice"]);
+
+export function crewMaySee({ kind }: { kind: AttachmentKind }): boolean {
+  return !moneyKinds.has(kind);
+}

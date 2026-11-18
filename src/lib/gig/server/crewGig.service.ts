@@ -1,0 +1,39 @@
+import { comingIds } from "#lib/rsvp/roster.js";
+import type { Reader } from "#lib/server/db.js";
+
+import { crewGigSchema } from "../crewGig.types";
+import type { CrewGig, CrewGigSummary } from "../crewGig.types";
+import { byDateAndTitle } from "../gig";
+import { toCrewGigSummary } from "./crewGig.mapper";
+import { getGig } from "./gig.service";
+
+export async function isSoundEngineerOf(
+  db: Reader,
+  gigId: string,
+  userId: string,
+): Promise<boolean> {
+  const gig = await db.orm.Gig.where({ id: gigId, soundEngineerId: userId }).select("id").first();
+  return gig !== null;
+}
+
+export async function listCrewGigs(db: Reader, userId: string): Promise<CrewGigSummary[]> {
+  const rows = await db.orm.Gig.where({ soundEngineerId: userId })
+    .select("id", "title", "date", "status", "accommodationNotNeeded")
+    .include("venue", (venue) => venue.select("name", "city"))
+    .include("tour", (tour) => tour.select("id", "name"))
+    .include("timetable", (entry) => entry.select("position", "kind", "start"))
+    .include("lodgings", (lodging) =>
+      lodging
+        .select("position", "name", "type")
+        .include("guests", (guest) => guest.select("userId")),
+    )
+    .all();
+  return rows.map((row) => toCrewGigSummary(row, userId)).toSorted(byDateAndTitle);
+}
+
+export async function getCrewGig(db: Reader, id: string): Promise<CrewGig | undefined> {
+  const gig = await getGig(db, id);
+  return gig === undefined
+    ? undefined
+    : crewGigSchema.parse({ ...gig, coming: comingIds(gig.rsvps, gig.tech.soundEngineer) });
+}

@@ -4,18 +4,20 @@ import type { Cookies } from "@sveltejs/kit";
 import type { Handle, HandleServerError, ServerInit } from "@sveltejs/kit/hooks";
 
 import { startReminderSchedule } from "#lib/discord/server/schedule.js";
+import { isSoundEngineerOf } from "#lib/gig/server/crewGig.service.js";
 import { localeCookie, resolveLocale, toLocale } from "#lib/i18n/locale.js";
 import { deleteSessionCookie, getSessionToken } from "#lib/server/authCookies.js";
 import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
 import { errorBody } from "#lib/server/errors.js";
-import { message } from "#lib/server/forms.js";
+import { message, notFound } from "#lib/server/forms.js";
 import { applySecurityHeaders } from "#lib/server/securityHeaders.js";
 import { fillShell } from "#lib/server/shell.js";
 import { brandStyle } from "#lib/settings/brandColor.js";
 import { getBranding } from "#lib/settings/server/settings.service.js";
-import { can, isPublicPath, requiredAction } from "#lib/user/permissions.js";
+import { can, gigIdOf, isPublicPath, requiredAction } from "#lib/user/permissions.js";
 import { validateSession } from "#lib/user/server/session.service.js";
+import type { AuthUser } from "#lib/user/user.types.js";
 
 export const init: ServerInit = () => {
   getDb();
@@ -32,6 +34,16 @@ async function authenticate(cookies: Cookies) {
     deleteSessionCookie(cookies);
   }
   return auth;
+}
+
+async function guardCrewGig(user: AuthUser | undefined, path: string) {
+  const gigId = gigIdOf(path);
+  if (user === undefined || gigId === undefined || can(user.role, "band")) {
+    return;
+  }
+  if (!(await isSoundEngineerOf(getDb(), gigId, user.id))) {
+    notFound("gig");
+  }
 }
 
 async function currentBrandStyle(): Promise<string> {
@@ -60,6 +72,7 @@ export const handle: Handle = async ({ event, resolve }) => {
     applySecurityHeaders(forbidden.headers, config);
     return forbidden;
   }
+  await guardCrewGig(auth?.user, event.url.pathname);
   const response = await resolve(event, {
     transformPageChunk: ({ html }) => fillShell(html, locale, currentBrandStyle),
   });

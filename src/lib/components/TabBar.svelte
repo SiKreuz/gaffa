@@ -50,18 +50,23 @@
     icon: Menu,
     match: ["/more", "/settings", "/users", "/songs", "/rehearsals", ...extra],
   });
-  const tabs = $derived(
-    allowed("edit")
+  const tabs = $derived.by(() => {
+    if (!allowed("band")) {
+      return [gigs, calendar, more([])];
+    }
+    return allowed("edit")
       ? [gigs, calendar, tasks, tours, more(["/venues"])]
-      : [gigs, calendar, tours, venues, more([])],
-  );
+      : [gigs, calendar, tours, venues, more([])];
+  });
 
   const content = useIntlayer("TabBar");
 </script>
 
 <nav
   aria-label={$content.mainNavigation}
-  class="grid grid-cols-5 border-t border-border bg-surface/90 px-1 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md"
+  class:grid-cols-3={tabs.length === 3}
+  class:grid-cols-5={tabs.length === 5}
+  class="grid border-t border-border bg-surface/90 px-1 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md"
 >
   {#each tabs as tab (tab.href)}
     {@const Icon = tab.icon}
