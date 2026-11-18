@@ -45,7 +45,7 @@ const memberRehearsalActions = new Set(["?/rsvp", "?/rsvpAll", "?/autoYes"]);
 
 const memberGigActions = new Set(["rsvp", "accommodation"]);
 
-const everyoneGigActions = new Set(["sleepHere", "leaveLodging"]);
+const everyoneGigActions = new Set(["sleepHere", "leaveLodging", "takeSeat", "leaveCar"]);
 
 const isGigPage = (path: string) => /^\/gigs\/[^/]+$/u.test(path) && path !== "/gigs/new";
 

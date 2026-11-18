@@ -12,6 +12,7 @@ export const gigTravelSchema = z.object({
   tolls: z.number().nullable(),
   cars: z.array(carSchema),
   ownTravel: z.boolean(),
+  passengers: z.array(z.object({ carId: z.string(), userId: z.string() })),
 });
 
 export type GigTravel = z.output<typeof gigTravelSchema>;
@@ -30,6 +31,7 @@ export const crewTravelSchema = gigTravelSchema.pick({
   returnKm: true,
   returnMin: true,
   cars: true,
+  passengers: true,
 });
 
 export type CrewTravel = z.output<typeof crewTravelSchema>;

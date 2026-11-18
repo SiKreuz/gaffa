@@ -123,6 +123,10 @@ export default {
         de: "Dieser Schlafplatz ist schon voll.",
         en: "This place is already full.",
       }),
+      carFull: t({
+        de: "In diesem Auto ist kein Platz mehr.",
+        en: "This car has no seat left.",
+      }),
       othersMoved: t({
         de: "Andere Leute einteilen dürfen nur Editoren.",
         en: "Only editors may place other people.",

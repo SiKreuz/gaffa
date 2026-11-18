@@ -5,8 +5,6 @@ import type { Contact, GigContact } from "#lib/contact/contact.types.js";
 import { gigDealSchema, presaleLinkSchema } from "#lib/deal/deal.types.js";
 import type { GigDeal, PresaleLink } from "#lib/deal/deal.types.js";
 import { contactRoles } from "#lib/enums.js";
-import { crewGigSummarySchema } from "#lib/gig/crewGig.types.js";
-import type { CrewGigSummary } from "#lib/gig/crewGig.types.js";
 import {
   gigBasicsSchema,
   gigDetailSchema,
@@ -159,22 +157,6 @@ export const buildGigSummary = (overrides: Partial<GigSummary> = {}): GigSummary
     ...overrides,
   });
 
-export const buildCrewGigSummary = (overrides: Partial<CrewGigSummary> = {}): CrewGigSummary =>
-  crewGigSummarySchema.parse({
-    id: faker.string.uuid(),
-    title: faker.music.songName(),
-    date: faker.date.future().toISOString().slice(0, 10),
-    status: "confirmed",
-    venue: { name: faker.company.name(), city: faker.location.city() },
-    tour: null,
-    departure: "",
-    getIn: "",
-    showTime: "",
-    sleepsAt: null,
-    accommodationNotNeeded: false,
-    ...overrides,
-  });
-
 export const buildGigDeal = (overrides: Partial<GigDeal> = {}): GigDeal =>
   gigDealSchema.parse({
     dealType: "fixedFee",
@@ -204,6 +186,7 @@ export const buildGigTravel = (overrides: Partial<GigTravel> = {}): GigTravel =>
     tolls: null,
     cars: [],
     ownTravel: false,
+    passengers: [],
     ...overrides,
   });
 

@@ -20,6 +20,7 @@ import { setlistInputSchema } from "#lib/song/song.schema.js";
 import { updateTech } from "#lib/tech/server/tech.service.js";
 import { techInputSchema } from "#lib/tech/tech.schema.js";
 import { routeToGig } from "#lib/travel/server/routing.service.js";
+import { seatActions } from "#lib/travel/server/seatActions.js";
 import { updateTravel } from "#lib/travel/server/travel.service.js";
 import { travelInputSchema } from "#lib/travel/travel.schema.js";
 
@@ -46,6 +47,7 @@ export const sectionActions = {
     return { section: "travel", success: true as const };
   },
   ...hospitalityActions,
+  ...seatActions,
   checklist: section(
     "checklist",
     checklistInputSchema,

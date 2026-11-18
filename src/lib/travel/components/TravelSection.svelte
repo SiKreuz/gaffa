@@ -6,6 +6,7 @@
   import Link from "@gaffa/ui/Link.svelte";
   import Message from "@gaffa/ui/Message.svelte";
   import { Car as CarIcon, ExternalLink } from "@lucide/svelte";
+  import type { Snippet } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import Section from "#lib/components/Section.svelte";
@@ -15,7 +16,6 @@
   import { allowed } from "#lib/user/access.svelte.js";
   import type { Venue } from "#lib/venue/venue.types.js";
 
-  import type { Car } from "../car.types";
   import { routeDestination } from "../travel";
   import type { FuelPrices } from "../travel";
   import type { GigTravel } from "../travel.types";
@@ -33,17 +33,19 @@
     people,
     prices,
     errors,
+    seats,
     editing = $bindable(false),
   }: {
     travel: GigTravel;
     venue: Venue | null;
     leg: TourLeg | null;
-    cars: Car[];
+    cars: GigTravel["cars"];
     settings: Settings;
     cost: number | null;
     people: number;
     prices: FuelPrices;
     errors: Record<string, string>;
+    seats?: Snippet;
     editing?: boolean;
   } = $props();
 
@@ -124,6 +126,7 @@
             >{/if}
         </Fact>
       </FactList>
+      {@render seats?.()}
     </div>
   {/snippet}
   {#snippet form()}

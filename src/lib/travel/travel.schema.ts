@@ -17,3 +17,5 @@ export const travelInputSchema = z.object({
 });
 
 export type TravelInput = z.output<typeof travelInputSchema>;
+
+export const placePassengerInputSchema = z.object({ seated: checkbox });

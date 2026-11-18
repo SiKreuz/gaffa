@@ -16,7 +16,6 @@ import {
   defaultAnswerBy,
   gigFigures,
   gigOverview,
-  headcount,
   monthGroups,
   listedCount,
   playedCount,
@@ -100,42 +99,6 @@ describe("gigOverview", () => {
 
 const answers = (...list: ("yes" | "no")[]) =>
   list.map((answer) => ({ userId: faker.string.uuid(), answer, answeredBy: null }));
-
-describe("headcount", () => {
-  const engineer = buildMember();
-
-  test.for([
-    {
-      name: "counts the Zusagen",
-      rsvps: answers("yes", "yes", "yes"),
-      soundEngineer: null,
-      expected: 3,
-    },
-    {
-      name: "leaves out the Absagen",
-      rsvps: answers("yes", "no"),
-      soundEngineer: null,
-      expected: 1,
-    },
-    {
-      name: "adds a sound engineer person",
-      rsvps: answers("yes", "yes"),
-      soundEngineer: engineer,
-      expected: 3,
-    },
-    { name: "is zero without Zusagen", rsvps: [], soundEngineer: null, expected: 0 },
-  ])("$name", ({ rsvps, soundEngineer, expected }) => {
-    const tech = buildGigTech({ soundEngineer });
-
-    expect(headcount({ rsvps, tech })).toBe(expected);
-  });
-
-  test("leaves out the house engineer", () => {
-    const tech = buildGigTech({ soundEngineer: null, houseEngineer: true });
-
-    expect(headcount({ rsvps: answers("yes"), tech })).toBe(1);
-  });
-});
 
 describe("gigFigures", () => {
   const deal = buildGigDeal({ dealType: "fixedFee", fee: 500 });

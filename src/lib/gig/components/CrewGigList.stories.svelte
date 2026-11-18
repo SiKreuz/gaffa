@@ -3,7 +3,7 @@
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
-  import { buildCrewGigSummary } from "#lib/testing/fixtures.js";
+  import { buildCrewGigSummary } from "#lib/testing/crewFixtures.js";
 
   import CrewGigList from "./CrewGigList.svelte";
 

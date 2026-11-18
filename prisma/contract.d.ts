@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-sqlite/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'2fabf3ddb47507c26830f5d8e83367a37e273f7de6f50f4fccefaef0bfbc0eaa'>;
+  StorageHashBase<'f8657ec51ebf9acf8449ee0ed70d2394db8f0f985bf392777600ee630d19f682'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -579,8 +579,18 @@ export namespace Models {
     name: FieldOutputTypes['__unbound__']['Car']['name'];
     seats: FieldOutputTypes['__unbound__']['Car']['seats'];
     gigs: GigCar[];
+    passengers: CarPassenger[];
     tours: TourCar[];
-    readonly [RelationKeys]?: 'gigs' | 'tours';
+    readonly [RelationKeys]?: 'gigs' | 'passengers' | 'tours';
+  };
+  export type CarPassenger = {
+    carId: FieldOutputTypes['__unbound__']['CarPassenger']['carId'];
+    gigId: FieldOutputTypes['__unbound__']['CarPassenger']['gigId'];
+    userId: FieldOutputTypes['__unbound__']['CarPassenger']['userId'];
+    car: Car;
+    gig: Gig;
+    user: User;
+    readonly [RelationKeys]?: 'car' | 'gig' | 'user';
   };
   export type ChecklistItem = {
     check: FieldOutputTypes['__unbound__']['ChecklistItem']['check'];
@@ -670,6 +680,7 @@ export namespace Models {
     closedBy: User | null;
     contacts: GigContact[];
     lodgings: Lodging[];
+    passengers: CarPassenger[];
     presaleLinks: PresaleLink[];
     rsvps: GigRsvp[];
     setlist: SetlistEntry[];
@@ -686,6 +697,7 @@ export namespace Models {
       | 'closedBy'
       | 'contacts'
       | 'lodgings'
+      | 'passengers'
       | 'presaleLinks'
       | 'rsvps'
       | 'setlist'
@@ -911,6 +923,7 @@ export namespace Models {
     subject: FieldOutputTypes['__unbound__']['User']['subject'];
     attachments: Attachment[];
     bandDocuments: BandDocument[];
+    carSeats: CarPassenger[];
     checklistItemsDone: ChecklistItem[];
     closedGigs: Gig[];
     lodgings: LodgingGuest[];
@@ -923,6 +936,7 @@ export namespace Models {
     readonly [RelationKeys]?:
       | 'attachments'
       | 'bandDocuments'
+      | 'carSeats'
       | 'checklistItemsDone'
       | 'closedGigs'
       | 'lodgings'
@@ -959,6 +973,7 @@ export declare const models: {
   BacklineItem: Models.BacklineItem;
   BandDocument: Models.BandDocument;
   Car: Models.Car;
+  CarPassenger: Models.CarPassenger;
   ChecklistItem: Models.ChecklistItem;
   ChecklistTemplateItem: Models.ChecklistTemplateItem;
   Contact: Models.Contact;
@@ -1294,6 +1309,88 @@ type ContractBase = Omit<
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'band_documents';
                     readonly columns: readonly ['updated_by_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly car_passengers: {
+              columns: {
+                readonly car_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly gig_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly user_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['gig_id', 'car_id', 'user_id'] };
+              uniques: readonly [{ readonly columns: readonly ['gig_id', 'user_id'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'car_passengers_car_id_idx_4e7b9f04';
+                  readonly prefix: 'car_passengers_car_id_idx';
+                  readonly columns: readonly ['car_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'car_passengers_gig_id_idx_f99649af';
+                  readonly prefix: 'car_passengers_gig_id_idx';
+                  readonly columns: readonly ['gig_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'car_passengers_user_id_idx_6c952402';
+                  readonly prefix: 'car_passengers_user_id_idx';
+                  readonly columns: readonly ['user_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'car_passengers';
+                    readonly columns: readonly ['gig_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'gigs';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'car_passengers';
+                    readonly columns: readonly ['car_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'cars';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'car_passengers';
+                    readonly columns: readonly ['user_id'];
                   };
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
@@ -3788,6 +3885,10 @@ type ContractBase = Omit<
       readonly namespace: '__unbound__' & NamespaceId;
       readonly model: 'BandDocument';
     };
+    readonly car_passengers: {
+      readonly namespace: '__unbound__' & NamespaceId;
+      readonly model: 'CarPassenger';
+    };
     readonly cars: { readonly namespace: '__unbound__' & NamespaceId; readonly model: 'Car' };
     readonly checklist_items: {
       readonly namespace: '__unbound__' & NamespaceId;
@@ -4145,6 +4246,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['carId'];
                 };
               };
+              readonly passengers: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'CarPassenger';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['carId'];
+                };
+              };
               readonly tours: {
                 readonly to: {
                   readonly namespace: '__unbound__' & NamespaceId;
@@ -4167,6 +4279,69 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly name: { readonly column: 'name' };
                 readonly seats: { readonly column: 'seats' };
+              };
+            };
+          };
+          readonly CarPassenger: {
+            readonly fields: {
+              readonly carId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly gigId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly car: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'Car';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['carId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly gig: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'Gig';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['gigId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'User';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'car_passengers';
+              readonly namespaceId: '__unbound__';
+              readonly fields: {
+                readonly carId: { readonly column: 'car_id' };
+                readonly gigId: { readonly column: 'gig_id' };
+                readonly userId: { readonly column: 'user_id' };
               };
             };
           };
@@ -4616,6 +4791,17 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: '__unbound__' & NamespaceId;
                   readonly model: 'Lodging';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['gigId'];
+                };
+              };
+              readonly passengers: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'CarPassenger';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -5995,6 +6181,17 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['updatedById'];
+                };
+              };
+              readonly carSeats: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'CarPassenger';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
                 };
               };
               readonly checklistItemsDone: {

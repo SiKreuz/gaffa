@@ -1,17 +1,29 @@
 <script lang="ts">
-  import Fact from "@gaffa/ui/Fact.svelte";
-  import FactList from "@gaffa/ui/FactList.svelte";
   import IconButton from "@gaffa/ui/IconButton.svelte";
   import { Car as CarIcon, ExternalLink } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import Section from "#lib/components/Section.svelte";
   import { useFormat } from "#lib/i18n/context.js";
+  import type { Member } from "#lib/user/user.types.js";
   import type { Venue } from "#lib/venue/venue.types.js";
 
   import type { CrewTravel } from "../travel.types";
+  import CarSeats from "./CarSeats.svelte";
 
-  let { travel, venue }: { travel: CrewTravel; venue: Venue | null } = $props();
+  let {
+    travel,
+    venue,
+    members = [],
+    coming = [],
+    userId,
+  }: {
+    travel: CrewTravel;
+    venue: Venue | null;
+    members?: Member[];
+    coming?: string[];
+    userId?: string;
+  } = $props();
 
   const content = useIntlayer("CrewTravelSection");
   const format = useFormat();
@@ -55,11 +67,7 @@
           </IconButton>
         {/if}
       </div>
-      {#if travel.cars.length > 0}
-        <FactList columns={2}>
-          <Fact label={$content.cars}>{travel.cars.map((car) => car.name).join(", ")}</Fact>
-        </FactList>
-      {/if}
+      <CarSeats cars={travel.cars} passengers={travel.passengers} {members} {coming} {userId} />
     </div>
   {/snippet}
   {#snippet form()}{/snippet}

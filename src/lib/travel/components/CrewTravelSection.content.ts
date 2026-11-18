@@ -11,6 +11,5 @@ export default {
     returnTrip: t({ de: "Heimfahrt", en: "drive home" }),
     noRoute: t({ de: "Noch keine Strecke.", en: "No route yet." }),
     openInMaps: t({ de: "In Google Maps öffnen", en: "Open in Google Maps" }),
-    cars: t({ de: "Autos", en: "Cars" }),
   },
 } satisfies Dictionary;

@@ -13,5 +13,7 @@ export default {
     numbered: hospitalityContent.content.numbered,
     noSpot: t({ de: "noch kein Schlafplatz", en: "no sleeping spot yet" }),
     notNeeded: t({ de: "nicht nötig", en: "not needed" }),
+    car: t({ de: "Auto", en: "Car" }),
+    noSeat: t({ de: "noch kein Platz", en: "no seat yet" }),
   },
 } satisfies Dictionary;

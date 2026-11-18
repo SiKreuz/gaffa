@@ -58,6 +58,7 @@ describe("gig service", () => {
         tolls: null,
         cars: [],
         ownTravel: false,
+        passengers: [],
       },
       tech: {
         soundEngineer: null,

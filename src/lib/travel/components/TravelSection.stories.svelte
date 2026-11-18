@@ -135,7 +135,7 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByText((text) => text.includes(de.inheritedBefore))).toBeVisible();
     await expect(canvas.getByRole("link", { name: leg.tour.name })).toBeVisible();
-    await expect(canvas.getByText(van.name)).toBeVisible();
+    await expect(canvas.getAllByText(van.name).at(0)).toBeVisible();
   }}
 />
 

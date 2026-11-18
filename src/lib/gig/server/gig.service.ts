@@ -104,6 +104,7 @@ export function withDetail(db: Reader) {
   return db.orm.Gig.include("venue")
     .include("contacts", (link) => link.include("contact"))
     .include("cars", (link) => link.include("car"))
+    .include("passengers", (seat) => seat.select("carId", "userId"))
     .include("timetable")
     .include("supportActs")
     .include("backline")

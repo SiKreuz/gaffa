@@ -56,7 +56,13 @@
   {:else if id === "files"}
     <FilesSection owner={{ gigId: gig.id }} files={data.files} />
   {:else if id === "travel"}
-    <CrewTravelSection travel={gig.travel} venue={gig.venue} />
+    <CrewTravelSection
+      travel={gig.travel}
+      venue={gig.venue}
+      members={data.members}
+      coming={gig.coming}
+      userId={data.user?.id}
+    />
   {/if}
 {/snippet}
 

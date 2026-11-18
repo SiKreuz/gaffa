@@ -3,6 +3,7 @@
 
   import FilesSection from "#lib/attachment/components/FilesSection.svelte";
   import DealSection from "#lib/deal/components/DealSection.svelte";
+  import { gigCompany } from "#lib/gig/company.js";
   import EmptySection from "#lib/gig/components/EmptySection.svelte";
   import GigSectionGroup from "#lib/gig/components/GigSectionGroup.svelte";
   import LineupSection from "#lib/gig/components/LineupSection.svelte";
@@ -13,10 +14,9 @@
   import type { GigSectionId, SectionCounts } from "#lib/gig/sections.js";
   import AccommodationSection from "#lib/hospitality/components/AccommodationSection.svelte";
   import HospitalitySection from "#lib/hospitality/components/HospitalitySection.svelte";
-  import { comingIds } from "#lib/rsvp/roster.js";
   import SetlistSection from "#lib/song/components/SetlistSection.svelte";
   import TechSection from "#lib/tech/components/TechSection.svelte";
-  import { withSoundEngineer } from "#lib/tech/tech.js";
+  import CarSeats from "#lib/travel/components/CarSeats.svelte";
   import TravelSection from "#lib/travel/components/TravelSection.svelte";
   import { mayPost } from "#lib/user/access.svelte.js";
 
@@ -39,6 +39,7 @@
   const content = useIntlayer("GigSections");
 
   const gig = $derived(data.gig);
+  const company = $derived(gigCompany(gig, data.members));
   const empty = $derived(emptySections(gig, counts));
   const placeholder = (section: GigSectionId) => showsPlaceholder(section, empty, editing[section]);
 </script>
@@ -93,8 +94,8 @@
   {:else if id === "accommodation"}
     <AccommodationSection
       accommodation={gig.accommodation}
-      coming={comingIds(gig.rsvps, gig.tech.soundEngineer)}
-      members={withSoundEngineer(data.members, gig.tech.soundEngineer)}
+      coming={company.coming}
+      members={company.people}
       userId={data.user?.id}
       errors={errorsFor("accommodation")}
       bind:editing={editing.accommodation}
@@ -127,7 +128,17 @@
       prices={figures.prices}
       errors={errorsFor("travel")}
       bind:editing={editing.travel}
-    />
+    >
+      {#snippet seats()}
+        <CarSeats
+          cars={gig.travel.cars}
+          passengers={gig.travel.passengers}
+          members={company.people}
+          coming={company.coming}
+          userId={data.user?.id}
+        />
+      {/snippet}
+    </TravelSection>
   {/if}
 {/snippet}
 

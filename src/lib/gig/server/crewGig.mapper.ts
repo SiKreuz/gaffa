@@ -5,12 +5,18 @@ import { crewGigSummarySchema } from "../crewGig.types";
 import type { CrewGigSummary } from "../crewGig.types";
 import { startOf } from "./gig.mapper";
 
+type CarLinkRow = Pick<Scalars<Models.GigCar>, "carId">;
+
 type CrewGigRow = Pick<
   Scalars<Models.Gig>,
-  "id" | "title" | "date" | "status" | "accommodationNotNeeded"
+  "id" | "title" | "date" | "status" | "accommodationNotNeeded" | "ownTravel"
 > & {
   venue: Pick<Scalars<Models.Venue>, "name" | "city"> | null;
-  tour: Pick<Scalars<Models.Tour>, "id" | "name"> | null;
+  tour: (Pick<Scalars<Models.Tour>, "id" | "name"> & { cars: CarLinkRow[] }) | null;
+  cars: CarLinkRow[];
+  passengers: (Pick<Scalars<Models.CarPassenger>, "carId" | "userId"> & {
+    car: Pick<Scalars<Models.Car>, "name"> | null;
+  })[];
   timetable: Pick<Scalars<Models.TimetableEntry>, "position" | "kind" | "start">[];
   lodgings: (Pick<Scalars<Models.Lodging>, "position" | "name" | "type"> & {
     guests: Pick<Scalars<Models.LodgingGuest>, "userId">[];
@@ -22,6 +28,15 @@ function sleepsAt(row: CrewGigRow, userId: string) {
   const position = spots.findIndex((spot) => spot.guests.some((guest) => guest.userId === userId));
   const spot = spots[position];
   return spot === undefined ? null : { name: spot.name, type: spot.type, position };
+}
+
+function carOf(row: CrewGigRow, userId: string): string | null {
+  const links = row.tour !== null && row.ownTravel === 0 ? row.tour.cars : row.cars;
+  const carIds = new Set(links.map((link) => link.carId));
+  const seat = row.passengers.find(
+    (passenger) => passenger.userId === userId && carIds.has(passenger.carId),
+  );
+  return seat?.car?.name ?? null;
 }
 
 export function toCrewGigSummary(row: CrewGigRow, userId: string): CrewGigSummary {
@@ -37,5 +52,6 @@ export function toCrewGigSummary(row: CrewGigRow, userId: string): CrewGigSummar
     showTime: startOf(row, "show"),
     sleepsAt: sleepsAt(row, userId),
     accommodationNotNeeded: row.accommodationNotNeeded === 1,
+    car: carOf(row, userId),
   });
 }

@@ -1,6 +1,7 @@
 import type { Models, Scalars } from "#lib/server/db.js";
 import { byName } from "#lib/sort.js";
 
+import { currentPassengers } from "../seats";
 import { inheritTravel } from "../travel";
 import { gigTravelSchema, travelDefaultsSchema } from "../travel.types";
 import type { GigTravel, TravelDefaults } from "../travel.types";
@@ -18,7 +19,10 @@ type TravelRow = Pick<
   | "dieselPrice"
   | "tolls"
   | "ownTravel"
-> & { cars: CarLinkRow[] };
+> & {
+  cars: CarLinkRow[];
+  passengers?: Pick<Scalars<Models.CarPassenger>, "carId" | "userId">[];
+};
 
 export type TravelDefaultsRow = Pick<Scalars<Models.Tour>, "petrolPrice" | "dieselPrice"> & {
   cars: CarLinkRow[];
@@ -47,6 +51,8 @@ export function toGigTravel(row: TravelRow, tour: TravelDefaults | null): GigTra
     tolls: row.tolls,
     cars: toCars(row.cars),
     ownTravel: row.ownTravel === 1,
+    passengers: (row.passengers ?? []).map(({ carId, userId }) => ({ carId, userId })),
   });
-  return inheritTravel(own, tour);
+  const travel = inheritTravel(own, tour);
+  return { ...travel, passengers: currentPassengers(travel.cars, travel.passengers) };
 }

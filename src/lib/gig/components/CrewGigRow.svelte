@@ -1,6 +1,6 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
-  import { BedDouble, Clock } from "@lucide/svelte";
+  import { BedDouble, Car, Clock } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import StatusChip from "#lib/components/StatusChip.svelte";
@@ -25,7 +25,7 @@
 </script>
 
 <div
-  class="relative grid grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-x-4 gap-y-1 px-4 py-3.5 transition-colors hover:bg-surface-2 sm:grid-cols-[4.5rem_minmax(0,1fr)_8rem_5rem_12rem]"
+  class="relative grid grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-x-4 gap-y-1 px-4 py-3.5 transition-colors hover:bg-surface-2 sm:grid-cols-[4.5rem_minmax(0,1fr)_8rem_5rem_11rem_9rem]"
 >
   <time datetime={gig.date} class="row-span-2 text-sm font-semibold tabular-nums sm:row-span-1">
     {format.date(gig.date)}
@@ -59,6 +59,15 @@
         <span class="truncate">{spot}</span>
       {:else}
         <span class="text-warning">{$content.noSpot}</span>
+      {/if}
+    </span>
+    <span class="flex min-w-0 items-center gap-1.5">
+      <Car class="size-3.5 shrink-0 text-muted" />
+      <span class="sr-only">{$content.car}:</span>
+      {#if gig.car}
+        <span class="truncate">{gig.car}</span>
+      {:else}
+        <span class="text-warning">{$content.noSeat}</span>
       {/if}
     </span>
   </div>

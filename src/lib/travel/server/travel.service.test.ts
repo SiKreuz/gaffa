@@ -37,7 +37,11 @@ describe("travel service", () => {
     await updateTravel(db, id, { ...travel, carIds: [kombiId, kombiId] });
     const gig = await getGig(db, id);
 
-    expect(gig?.travel).toStrictEqual({ ...travel, cars: [{ id: kombiId, ...kombi }] });
+    expect(gig?.travel).toStrictEqual({
+      ...travel,
+      cars: [{ id: kombiId, ...kombi }],
+      passengers: [],
+    });
   });
 
   test("stores the route there and back without touching the rest", async ({ db, insertGig }) => {
@@ -63,6 +67,7 @@ describe("travel service", () => {
       returnKm: back.distanceKm,
       returnMin: back.durationMin,
       cars: [],
+      passengers: [],
     });
   });
 });
@@ -124,7 +129,11 @@ describe("travel on a tour", () => {
     await updateTravel(db, id, { ...travel, carIds: [ownCarId] });
     const gig = await getGig(db, id);
 
-    expect(gig?.travel).toStrictEqual({ ...travel, cars: [{ id: ownCarId, ...ownCar }] });
+    expect(gig?.travel).toStrictEqual({
+      ...travel,
+      cars: [{ id: ownCarId, ...ownCar }],
+      passengers: [],
+    });
   });
 
   test("clears the gig's own values while it follows the tour", async ({ db, insertGig }) => {

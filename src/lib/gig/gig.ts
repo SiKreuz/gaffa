@@ -1,6 +1,7 @@
 import { estimate } from "#lib/deal/deal.js";
 import type { GigDeal } from "#lib/deal/deal.types.js";
 import type { GigStatus } from "#lib/enums.js";
+import { comingIds } from "#lib/rsvp/roster.js";
 import { compareText } from "#lib/sort.js";
 import { onRoute } from "#lib/tour/tour.js";
 import { fuelPrices, travelCost, tripOf } from "#lib/travel/travel.js";
@@ -9,7 +10,6 @@ import type { GigTravel } from "#lib/travel/travel.types.js";
 
 import type { TimetableEntryInput } from "./gig.schema";
 import type { GigDetail, GigNeighbours, GigRsvp } from "./gig.types";
-import { yesCount } from "./rsvp";
 
 export const defaultTimetable: TimetableEntryInput[] = [
   { kind: "getin", start: "", end: "", label: "", fixed: true },
@@ -79,10 +79,15 @@ export function gigOverview<T extends ListedGig>(
   };
 }
 
-type Crew = { rsvps: readonly GigRsvp[]; tech: Pick<GigDetail["tech"], "soundEngineer"> };
+type Crew = {
+  rsvps: readonly GigRsvp[];
+  tech: Pick<GigDetail["tech"], "soundEngineer">;
+  travel: Pick<GigTravel, "passengers">;
+};
 
-export function headcount({ rsvps, tech }: Crew): number {
-  return yesCount(rsvps) + (tech.soundEngineer === null ? 0 : 1);
+export function headcount({ rsvps, tech, travel }: Crew): number {
+  const seated = travel.passengers.map((passenger) => passenger.userId);
+  return new Set([...comingIds(rsvps, tech.soundEngineer), ...seated]).size;
 }
 
 type FiguresGig = Crew & {

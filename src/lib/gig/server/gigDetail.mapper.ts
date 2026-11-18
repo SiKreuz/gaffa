@@ -30,6 +30,7 @@ type GigRow = GigScalars & {
     | null;
   contacts: (Scalars<Models.GigContact> & { contact: Scalars<Models.Contact> })[];
   cars: { car: Scalars<Models.Car> }[];
+  passengers: Pick<Scalars<Models.CarPassenger>, "carId" | "userId">[];
   timetable: Scalars<Models.TimetableEntry>[];
   supportActs: Scalars<Models.SupportAct>[];
   backline: Scalars<Models.BacklineItem>[];

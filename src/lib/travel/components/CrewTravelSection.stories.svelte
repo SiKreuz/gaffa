@@ -20,6 +20,7 @@
     returnKm: null,
     returnMin: null,
     cars: [van, golf],
+    passengers: [],
   };
 
   const { Story } = defineMeta({
@@ -35,7 +36,8 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: de.title })).toBeVisible();
     await expect(canvas.getByText(/380 km/)).toBeVisible();
-    await expect(canvas.getByText("Bandbus, Golf")).toBeVisible();
+    await expect(canvas.getByText("Bandbus")).toBeVisible();
+    await expect(canvas.getByText("Golf")).toBeVisible();
     await expect(canvas.getByRole("link", { name: de.openInMaps })).toBeVisible();
     await expect(canvas.queryByText(/€/)).toBeNull();
     await expect(canvas.queryByRole("button", { name: /bearbeiten$/ })).toBeNull();

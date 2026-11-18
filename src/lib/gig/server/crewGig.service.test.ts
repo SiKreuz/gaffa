@@ -4,11 +4,16 @@ import { assert, describe, expect } from "vitest";
 import { updateAccommodation } from "#lib/hospitality/server/hospitality.service.js";
 import {
   buildAccommodationInput,
+  buildCarInput,
   buildLodgingInput,
   buildTechInput,
+  buildTravelInput,
   test,
 } from "#lib/server/testing.js";
 import { updateTech } from "#lib/tech/server/tech.service.js";
+import { createCar } from "#lib/travel/server/car.service.js";
+import { takeSeat } from "#lib/travel/server/seat.service.js";
+import { updateTravel } from "#lib/travel/server/travel.service.js";
 
 import { getCrewGig, isSoundEngineerOf, listCrewGigs } from "./crewGig.service";
 import { listCrewCalendarGigs } from "./gigCalendar.service";
@@ -47,9 +52,24 @@ describe("crew gigs", () => {
         title: mixed.title,
         date: mixed.date,
         sleepsAt: { name: spots[1]?.name, position: 1 },
+        car: null,
         accommodationNotNeeded: false,
       },
     ]);
+  });
+
+  test("shows the car a crew member rides in", async ({ db, insertGig, insertCrew }) => {
+    const { id } = await insertGig();
+    const crew = await insertCrew();
+    await updateTech(db, id, buildTechInput({ soundEngineer: crew.id }));
+    const car = buildCarInput();
+    const carId = await createCar(db, car);
+    await updateTravel(db, id, buildTravelInput({ carIds: [carId], ownTravel: false }));
+    await takeSeat(db, { gigId: id, carId, userId: crew.id });
+
+    const [gig] = await listCrewGigs(db, crew.id);
+
+    expect(gig?.car).toBe(car.name);
   });
 
   test("hands out a gig without money, RSVPs or closing data", async ({
@@ -83,7 +103,7 @@ describe("crew gigs", () => {
     );
     expect(gig.basics).not.toHaveProperty("notes");
     expect(Object.keys(gig.travel).toSorted()).toStrictEqual(
-      ["cars", "distanceKm", "durationMin", "returnKm", "returnMin"].toSorted(),
+      ["cars", "distanceKm", "durationMin", "passengers", "returnKm", "returnMin"].toSorted(),
     );
   });
 

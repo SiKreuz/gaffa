@@ -16,6 +16,10 @@
       "model": "BandDocument",
       "namespace": "__unbound__"
     },
+    "car_passengers": {
+      "model": "CarPassenger",
+      "namespace": "__unbound__"
+    },
     "cars": {
       "model": "Car",
       "namespace": "__unbound__"
@@ -944,6 +948,21 @@
                   "namespace": "__unbound__"
                 }
               },
+              "passengers": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "carId"
+                  ]
+                },
+                "to": {
+                  "model": "CarPassenger",
+                  "namespace": "__unbound__"
+                }
+              },
               "tours": {
                 "cardinality": "1:N",
                 "on": {
@@ -983,6 +1002,96 @@
               },
               "namespaceId": "__unbound__",
               "table": "cars"
+            }
+          },
+          "CarPassenger": {
+            "fields": {
+              "carId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "gigId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "car": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "carId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Car",
+                  "namespace": "__unbound__"
+                }
+              },
+              "gig": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "gigId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Gig",
+                  "namespace": "__unbound__"
+                }
+              },
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "__unbound__"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "carId": {
+                  "column": "car_id"
+                },
+                "gigId": {
+                  "column": "gig_id"
+                },
+                "userId": {
+                  "column": "user_id"
+                }
+              },
+              "namespaceId": "__unbound__",
+              "table": "car_passengers"
             }
           },
           "ChecklistItem": {
@@ -1758,6 +1867,21 @@
                 },
                 "to": {
                   "model": "Lodging",
+                  "namespace": "__unbound__"
+                }
+              },
+              "passengers": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "gigId"
+                  ]
+                },
+                "to": {
+                  "model": "CarPassenger",
                   "namespace": "__unbound__"
                 }
               },
@@ -4054,6 +4178,21 @@
                   "namespace": "__unbound__"
                 }
               },
+              "carSeats": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "CarPassenger",
+                  "namespace": "__unbound__"
+                }
+              },
               "checklistItemsDone": {
                 "cardinality": "1:N",
                 "on": {
@@ -4787,6 +4926,128 @@
                 ]
               },
               "uniques": []
+            },
+            "car_passengers": {
+              "columns": {
+                "car_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "gig_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "user_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "car_passengers_gig_id_idx_f99649af"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "gig_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "car_passengers"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "gigs"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "car_passengers_car_id_idx_4e7b9f04"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "car_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "car_passengers"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "cars"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "car_passengers_user_id_idx_6c952402"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "user_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "car_passengers"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "users"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "car_id"
+                  ],
+                  "name": "car_passengers_car_id_idx_4e7b9f04",
+                  "prefix": "car_passengers_car_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "gig_id"
+                  ],
+                  "name": "car_passengers_gig_id_idx_f99649af",
+                  "prefix": "car_passengers_gig_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "user_id"
+                  ],
+                  "name": "car_passengers_user_id_idx_6c952402",
+                  "prefix": "car_passengers_user_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "gig_id",
+                  "car_id",
+                  "user_id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "gig_id",
+                    "user_id"
+                  ]
+                }
+              ]
             },
             "cars": {
               "columns": {
@@ -7651,7 +7912,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "2fabf3ddb47507c26830f5d8e83367a37e273f7de6f50f4fccefaef0bfbc0eaa"
+    "storageHash": "f8657ec51ebf9acf8449ee0ed70d2394db8f0f985bf392777600ee630d19f682"
   },
   "capabilities": {
     "sql": {

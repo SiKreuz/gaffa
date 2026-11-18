@@ -19,6 +19,7 @@ export const crewGigSummarySchema = z.object({
     .object({ name: z.string(), type: z.enum(lodgingTypes).nullable(), position: z.number() })
     .nullable(),
   accommodationNotNeeded: z.boolean(),
+  car: z.string().nullable(),
 });
 
 export type CrewGigSummary = z.output<typeof crewGigSummarySchema>;

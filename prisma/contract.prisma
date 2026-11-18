@@ -162,8 +162,24 @@ model Car {
   createdAt   DateTime     @default(now()) @map("created_at")
   gigs        GigCar[]
   tours       TourCar[]
+  passengers  CarPassenger[]
 
   @@map("cars")
+}
+
+model CarPassenger {
+  gigId  String @map("gig_id")
+  gig    Gig    @relation(fields: [gigId], references: [id], onDelete: Cascade)
+  carId  String @map("car_id")
+  car    Car    @relation(fields: [carId], references: [id], onDelete: Cascade)
+  userId String @map("user_id")
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([gigId, carId, userId])
+  @@unique([gigId, userId])
+  @@index([carId])
+  @@index([userId])
+  @@map("car_passengers")
 }
 
 model GigCar {
@@ -299,6 +315,7 @@ model Gig {
   rsvps              GigRsvp[]
   attachments        Attachment[]
   lodgings           Lodging[]
+  passengers         CarPassenger[]
 
   @@index([venueId])
   @@index([tourId])
@@ -458,6 +475,7 @@ model User {
   bandDocuments BandDocument[]
   lodgings    LodgingGuest[]
   soundEngineerGigs Gig[] @relation("GigSoundEngineer")
+  carSeats    CarPassenger[]
 
   @@map("users")
 }

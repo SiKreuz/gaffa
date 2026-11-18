@@ -1,6 +1,7 @@
 import { releaseGuest } from "#lib/hospitality/server/hospitality.service.js";
 import { positioned, transaction } from "#lib/server/db.js";
 import type { Db, Tx } from "#lib/server/db.js";
+import { releasePassenger } from "#lib/travel/server/seat.service.js";
 import { isCrew } from "#lib/user/server/user.service.js";
 
 import { defaultBackline } from "../tech";
@@ -45,6 +46,7 @@ export function updateTech(
     }
     if (former !== null && former !== gig.soundEngineerId) {
       await releaseGuest(tx, gigId, former);
+      await releasePassenger(tx, gigId, former);
     }
     await replaceBackline(tx, gigId, backline);
     return true;

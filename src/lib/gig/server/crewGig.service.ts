@@ -18,9 +18,15 @@ export async function isSoundEngineerOf(
 
 export async function listCrewGigs(db: Reader, userId: string): Promise<CrewGigSummary[]> {
   const rows = await db.orm.Gig.where({ soundEngineerId: userId })
-    .select("id", "title", "date", "status", "accommodationNotNeeded")
+    .select("id", "title", "date", "status", "accommodationNotNeeded", "ownTravel")
     .include("venue", (venue) => venue.select("name", "city"))
-    .include("tour", (tour) => tour.select("id", "name"))
+    .include("tour", (tour) =>
+      tour.select("id", "name").include("cars", (link) => link.select("carId")),
+    )
+    .include("cars", (link) => link.select("carId"))
+    .include("passengers", (seat) =>
+      seat.select("carId", "userId").include("car", (car) => car.select("name")),
+    )
     .include("timetable", (entry) => entry.select("position", "kind", "start"))
     .include("lodgings", (lodging) =>
       lodging

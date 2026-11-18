@@ -3,7 +3,7 @@
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
-  import { buildCrewGigSummary } from "#lib/testing/fixtures.js";
+  import { buildCrewGigSummary } from "#lib/testing/crewFixtures.js";
 
   import CrewGigRow from "./CrewGigRow.svelte";
 
@@ -14,6 +14,7 @@
   const placed = buildCrewGigSummary({
     getIn: "16:00",
     sleepsAt: { name: "Hotel am Ring", type: "hotel", position: 0 },
+    car: "Bandbus",
   });
 
   const { Story } = defineMeta({
@@ -33,6 +34,7 @@
     await expect(canvas.getByText(new RegExp(placed.venue?.name ?? ""))).toBeVisible();
     await expect(canvas.getByText("16:00")).toBeVisible();
     await expect(canvas.getByText("Hotel am Ring")).toBeVisible();
+    await expect(canvas.getByText("Bandbus")).toBeVisible();
   }}
 />
 
@@ -49,6 +51,7 @@
   args={{ gig: buildCrewGigSummary() }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText(de.noSpot)).toBeVisible();
+    await expect(canvas.getByText(de.noSeat)).toBeVisible();
   }}
 />
 
