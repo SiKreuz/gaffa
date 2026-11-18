@@ -21,6 +21,7 @@ jobs:
       pull-requests: read # list the files the pull request changes
     outputs:
       code: ${{ steps.filter.outputs.code }}
+      deps: ${{ steps.filter.outputs.deps }}
     steps:
       - id: filter
         uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
@@ -41,6 +42,8 @@ jobs:
               - "!Dockerfile"
               - "!.dockerignore"
               - "!docker-compose.yml"
+            deps:
+              - "{package.json,bun.lock,packages/*/package.json}"
 
   lint:
     name: Lint
@@ -59,8 +62,8 @@ jobs:
         if: needs.changes.outputs.code == 'true'
         run: bun vp run check
       - name: Audit production dependencies
-        if: needs.changes.outputs.code == 'true'
-        run: bun audit --prod --audit-level=high
+        if: needs.changes.outputs.deps == 'true'
+        run: bun vp run audit
       - name: Build
         if: needs.changes.outputs.code == 'true'
         run: bun vp run build

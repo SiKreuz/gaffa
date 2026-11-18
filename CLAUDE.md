@@ -46,6 +46,7 @@ There are no `package.json` scripts; tasks live in `vite.config.ts` under `run.t
 - `bunx vp run build-storybook`: static Storybook build in `storybook-static/`
 - `bunx vp run check`: format check, lint and type check (`vp check` + `svelte-check --tsgo`)
 - `bunx vp run fix`: apply formatting and lint autofixes
+- `bunx vp run audit`: audit production dependencies (CI runs it on PRs that change dependencies)
 - `bunx vp run build`: production build
 - `bunx vp run start`: build and run the production server
 - `bunx vp run migrate`: apply database migrations
