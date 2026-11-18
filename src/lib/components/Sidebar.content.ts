@@ -1,7 +1,9 @@
+import { t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
 import enumsContent from "../enums.content";
 import navigationContent from "../navigation.content";
+import userContent from "../user/user.content";
 
 const {
   mainNavigation,
@@ -34,5 +36,8 @@ export default {
     signOut,
     overdue,
     role: enumsContent.content.role,
+    profileMenu: t({ de: "Profil", en: "Profile" }),
+    changePicture: userContent.content.changePicture,
+    refreshPicture: userContent.content.refreshPicture,
   },
 } satisfies Dictionary;

@@ -27,6 +27,7 @@
           bandName={data.branding.bandName}
           logoVersion={data.branding.logoVersion}
           overdue={data.overdueTasks}
+          accountUrl={data.accountUrl}
         />
       </div>
     {/if}

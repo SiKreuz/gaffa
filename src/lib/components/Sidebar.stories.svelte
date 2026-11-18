@@ -2,7 +2,7 @@
   import { faker } from "@faker-js/faker";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
-  import { expect } from "storybook/test";
+  import { expect, within } from "storybook/test";
 
   import { atPath, buildAuthUser } from "#lib/testing/roles.js";
 
@@ -13,11 +13,13 @@
   const de = getIntlayer("Sidebar", "de");
   const en = getIntlayer("Sidebar", "en");
   const theme = getIntlayer("ThemeToggle", "de");
+  const accountUrl = `${faker.internet.url({ appendSlash: false })}/settings/account`;
+  const startsWith = (text: unknown) => (name: string) => name.startsWith(String(text));
 
   const { Story } = defineMeta({
     title: "Components/Sidebar",
     component: Sidebar,
-    args: { user, bandName: faker.music.artist() },
+    args: { user, bandName: faker.music.artist(), accountUrl },
   });
 </script>
 
@@ -68,7 +70,7 @@
     await expect(canvas.queryByRole("link", { name: de.users })).toBeNull();
     await expect(canvas.getByText(user.name)).toBeVisible();
     await expect(canvas.getByText(de.role.editor)).toBeVisible();
-    await expect(canvas.getByRole("button", { name: de.signOut })).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: de.signOut })).toBeNull();
     await expect(canvas.getByRole("group", { name: theme.label })).toBeVisible();
   }}
 />
@@ -128,10 +130,50 @@
   name="English"
   globals={{ locale: "en" }}
   parameters={atPath("/venues/3", "editor")}
-  play={async ({ canvas }) => {
+  play={async ({ canvas, userEvent }) => {
     await expect(canvas.getByRole("navigation", { name: en.mainNavigation })).toBeVisible();
     await expect(canvas.getByRole("link", { name: en.settings })).toBeVisible();
     await expect(canvas.getByText(en.role.editor)).toBeVisible();
-    await expect(canvas.getByRole("button", { name: en.signOut })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: startsWith(user.name) }));
+    const menu = await canvas.findByRole("group", { name: en.profileMenu });
+    await expect(within(menu).getByRole("button", { name: en.signOut })).toBeVisible();
+    await expect(
+      within(menu).getByRole("link", { name: startsWith(en.changePicture) }),
+    ).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Profile menu"
+  parameters={atPath("/gigs/1", "editor")}
+  play={async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole("button", { name: startsWith(user.name) });
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(trigger);
+    const menu = await canvas.findByRole("group", { name: de.profileMenu });
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    const change = within(menu).getByRole("link", { name: startsWith(de.changePicture) });
+    await expect(change).toHaveAttribute("href", accountUrl);
+    await expect(change).toHaveAttribute("target", "_blank");
+    const refresh = within(menu).getByRole("button", { name: de.refreshPicture });
+    await expect(refresh.closest("form")).toHaveAttribute(
+      "action",
+      "/login?/login&redirectTo=%2Fgigs%2F1",
+    );
+    const signOut = within(menu).getByRole("button", { name: de.signOut });
+    await expect(signOut.closest("form")).toHaveAttribute("action", "/login?/logout");
+  }}
+/>
+
+<Story
+  name="Profile menu without Pocket ID"
+  args={{ accountUrl: null }}
+  parameters={atPath("/", "viewer")}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: startsWith(user.name) }));
+    const menu = await canvas.findByRole("group", { name: de.profileMenu });
+    await expect(within(menu).queryByRole("link")).toBeNull();
+    await expect(within(menu).getAllByRole("button")).toHaveLength(1);
+    await expect(within(menu).getByRole("button", { name: de.signOut })).toBeVisible();
   }}
 />

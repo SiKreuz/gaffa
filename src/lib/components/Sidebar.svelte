@@ -2,15 +2,22 @@
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import Badge from "@gaffa/ui/Badge.svelte";
+  import Link from "@gaffa/ui/Link.svelte";
   import Mark from "@gaffa/ui/Mark.svelte";
+  import type { PopoverTrigger } from "@gaffa/ui/popover.js";
+  import Popover from "@gaffa/ui/Popover.svelte";
   import {
     Building2,
     CalendarDays,
+    Camera,
+    ChevronUp,
     Drum,
+    ExternalLink,
     ListChecks,
     LogOut,
     MicVocal,
     Music,
+    RefreshCw,
     Route,
     SlidersHorizontal,
     UserCog,
@@ -20,6 +27,7 @@
   import LanguageToggle from "#lib/i18n/components/LanguageToggle.svelte";
   import { isActive } from "#lib/navigation.js";
   import { allowed } from "#lib/user/access.svelte.js";
+  import { refreshPictureSearch } from "#lib/user/account.js";
   import MemberAvatar from "#lib/user/components/MemberAvatar.svelte";
   import type { AuthUser } from "#lib/user/user.types.js";
 
@@ -30,7 +38,14 @@
     bandName,
     logoVersion = null,
     overdue = 0,
-  }: { user: AuthUser; bandName: string; logoVersion?: number | null; overdue?: number } = $props();
+    accountUrl = null,
+  }: {
+    user: AuthUser;
+    bandName: string;
+    logoVersion?: number | null;
+    overdue?: number;
+    accountUrl?: string | null;
+  } = $props();
 
   type NavLink = {
     href: string;
@@ -90,6 +105,11 @@
   ];
 
   const content = useIntlayer("Sidebar");
+  const refreshAction = $derived(
+    `${resolve("/login")}${refreshPictureSearch(page.url.pathname + page.url.search)}`,
+  );
+  const menuItem =
+    "flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 text-left font-medium transition-colors hover:bg-surface-2";
 </script>
 
 {#snippet links(items: NavLink[])}
@@ -150,22 +170,40 @@
       <ThemeToggle compact tone="side" />
       <LanguageToggle compact tone="side" />
     </div>
-    <div class="flex items-center gap-3 px-1">
-      <MemberAvatar member={user} tone="side" />
-      <span class="flex min-w-0 flex-1 flex-col">
-        <span class="truncate text-sm font-semibold">{user.name || user.email}</span>
-        <span class="text-xs text-side-muted">{$content.role[user.role]}</span>
-      </span>
-      <form method="POST" action="{resolve('/login')}?/logout">
+    <Popover label={$content.profileMenu.value}>
+      {#snippet trigger(attributes: PopoverTrigger)}
         <button
-          type="submit"
-          class="inline-flex size-9 cursor-pointer items-center justify-center rounded-lg text-side-muted transition-colors hover:bg-side-active hover:text-side-text"
-          aria-label={$content.signOut}
-          title={$content.signOut}
+          {...attributes}
+          class="flex w-full cursor-pointer items-center gap-3 rounded-lg px-1 py-1.5 text-left transition-colors hover:bg-side-active/50 aria-expanded:bg-side-active"
         >
-          <LogOut class="size-4" aria-hidden="true" />
+          <MemberAvatar member={user} tone="side" />
+          <span class="flex min-w-0 flex-1 flex-col">
+            <span class="truncate text-sm font-semibold">{user.name || user.email}</span>
+            <span class="text-xs text-side-muted">{$content.role[user.role]}</span>
+          </span>
+          <ChevronUp class="size-4 text-side-muted" aria-hidden="true" />
+        </button>
+      {/snippet}
+      {#if accountUrl}
+        <Link href={accountUrl} external variant="quiet" class={menuItem}>
+          <Camera class="size-4 text-muted" aria-hidden="true" />
+          <span class="flex-1">{$content.changePicture}</span>
+          <ExternalLink class="size-3.5 text-muted" aria-hidden="true" />
+        </Link>
+        <form method="POST" action={refreshAction}>
+          <button type="submit" class={menuItem}>
+            <RefreshCw class="size-4 text-muted" aria-hidden="true" />
+            {$content.refreshPicture}
+          </button>
+        </form>
+        <hr class="mx-1.5 my-1 border-border" />
+      {/if}
+      <form method="POST" action="{resolve('/login')}?/logout">
+        <button type="submit" class={menuItem}>
+          <LogOut class="size-4 text-muted" aria-hidden="true" />
+          {$content.signOut}
         </button>
       </form>
-    </div>
+    </Popover>
   </div>
 </aside>

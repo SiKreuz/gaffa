@@ -17,7 +17,7 @@
   import ThemeToggle from "#lib/components/ThemeToggle.svelte";
   import LanguageToggle from "#lib/i18n/components/LanguageToggle.svelte";
   import { allowed } from "#lib/user/access.svelte.js";
-  import MemberAvatar from "#lib/user/components/MemberAvatar.svelte";
+  import ProfileCard from "#lib/user/components/ProfileCard.svelte";
 
   let { data } = $props();
 
@@ -49,16 +49,7 @@
   <PageTitle>{$content.title}</PageTitle>
 
   {#if data.user}
-    <Card as="section" aria-label={$content.signedInAs} class="flex items-center gap-4 p-4">
-      <MemberAvatar member={data.user} size="lg" />
-      <span class="flex min-w-0 flex-col">
-        <span class="truncate font-semibold">{data.user.name || data.user.email}</span>
-        <span class="truncate text-sm text-muted"
-          >{$content.role[data.user.role]} · {data.user.email}</span
-        >
-        <span class="text-xs text-muted">{$content.pictureHint}</span>
-      </span>
-    </Card>
+    <ProfileCard user={data.user} accountUrl={data.accountUrl} />
   {/if}
 
   <section aria-labelledby="appearance" class="flex flex-col gap-2">
