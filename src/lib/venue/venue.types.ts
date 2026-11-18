@@ -7,6 +7,7 @@ export const venueSchema = z.object({
   id: z.string(),
   name: z.string(),
   address: z.string(),
+  postalCode: z.string(),
   city: z.string(),
   capacity: z.number().nullable(),
   website: z.string(),

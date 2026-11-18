@@ -16,6 +16,7 @@
   import type { Venue } from "#lib/venue/venue.types.js";
 
   import type { Car } from "../car.types";
+  import { routeDestination } from "../travel";
   import type { FuelPrices } from "../travel";
   import type { GigTravel } from "../travel.types";
   import RouteButton from "./RouteButton.svelte";
@@ -49,9 +50,7 @@
   const content = useIntlayer("TravelSection");
   const format = useFormat();
 
-  const destination = $derived(
-    venue ? [venue.name, venue.address, venue.city].filter(Boolean).join(", ") : "",
-  );
+  const destination = $derived(routeDestination(venue));
   const origin = $derived(
     leg?.from
       ? [leg.from.venue?.name, leg.from.venue?.city].filter(Boolean).join(", ")

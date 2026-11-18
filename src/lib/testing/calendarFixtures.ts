@@ -15,6 +15,7 @@ export const buildGigCalendarEvent = (
     venue: {
       name: faker.company.name(),
       address: faker.location.streetAddress(),
+      postalCode: faker.location.zipCode("#####"),
       city: faker.location.city(),
     },
     timetable: [],

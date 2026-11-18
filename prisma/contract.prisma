@@ -215,6 +215,7 @@ model Venue {
   id        String   @id
   name      String
   address   String   @default("")
+  postalCode String  @default("") @map("postal_code")
   city      String   @default("")
   capacity  Int?
   website   String   @default("")

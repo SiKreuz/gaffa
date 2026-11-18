@@ -4377,6 +4377,13 @@
                   "kind": "scalar"
                 }
               },
+              "postalCode": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "stage": {
                 "nullable": false,
                 "type": {
@@ -4470,6 +4477,9 @@
                 },
                 "notes": {
                   "column": "notes"
+                },
+                "postalCode": {
+                  "column": "postal_code"
                 },
                 "stage": {
                   "column": "stage"
@@ -7587,6 +7597,15 @@
                   },
                   "nullable": false
                 },
+                "postal_code": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                },
                 "stage": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -7761,7 +7780,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "3c938fa786ee4fa6fcd45e2d04e2c4bc15e290b17f5f8159f6880e1022109947"
+    "storageHash": "79ca3b48ca5e481a12c333c27a7eb83713db1b8aee80ad190e12b30af7b0f5d6"
   },
   "capabilities": {
     "sql": {

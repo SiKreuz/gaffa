@@ -1,0 +1,75 @@
+[
+  {
+    "id": "column.venues.postal_code",
+    "label": "Add column postal_code on venues",
+    "summary": "Adds column postal_code on venues",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "postal_code",
+        "table": "venues"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"postal_code\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "venues",
+          "postal_code"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"postal_code\" on \"venues\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"postal_code\"",
+        "sql": "ALTER TABLE \"venues\" ADD COLUMN \"postal_code\" TEXT DEFAULT '' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"postal_code\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "venues",
+          "postal_code"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"postal_code\" on \"venues\""
+        }
+      },
+      {
+        "description": "verify column \"postal_code\" on \"venues\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('venues') WHERE name = 'postal_code' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "venue-postal-code",
+    "label": "Move a leading postal code out of the venue city",
+    "summary": "\"20095 Hamburg\" becomes postal code \"20095\" and city \"Hamburg\"",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "venues"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "\"20095 Hamburg\" becomes postal code \"20095\" and city \"Hamburg\"",
+        "sql": "UPDATE \"venues\" SET \"postal_code\" = substr(\"city\", 1, instr(\"city\", ' ') - 1), \"city\" = trim(substr(\"city\", instr(\"city\", ' ') + 1)) WHERE \"city\" GLOB '[0-9][0-9][0-9][0-9] *' OR \"city\" GLOB '[0-9][0-9][0-9][0-9][0-9] *'"
+      }
+    ],
+    "postcheck": []
+  }
+]

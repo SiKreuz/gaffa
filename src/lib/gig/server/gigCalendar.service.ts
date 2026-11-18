@@ -9,7 +9,7 @@ export async function listCalendarGigs(db: Reader, userId: string): Promise<GigC
     .include("gig", (gig) =>
       gig
         .select("id", "title", "date", "status")
-        .include("venue", (venue) => venue.select("name", "address", "city"))
+        .include("venue", (venue) => venue.select("name", "address", "postalCode", "city"))
         .include("tour", (tour) =>
           tour.select("name").include("gigs", (stop) => stop.select("id", "date", "status")),
         )

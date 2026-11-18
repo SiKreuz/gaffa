@@ -15,9 +15,6 @@
   const gig = buildGigSummary({ getIn: "16:00", tripKm: 459, net: 1240 });
   const onTour = buildGigSummary({ tour: { id: faker.string.uuid(), name: faker.lorem.words(2) } });
   const cancelled = buildGigSummary({ status: "cancelled" });
-  const withPostalCode = buildGigSummary({
-    venue: { name: faker.company.name(), city: "20095 Hamburg" },
-  });
   const withoutCity = buildGigSummary({ venue: { name: faker.company.name(), city: "" } });
   const overdue = buildGigSummary({ tasks: buildGigTasks({ open: 3, level: "overdue" }) });
   const open = buildGigSummary({ date: faker.date.future().toISOString().slice(0, 10) });
@@ -74,15 +71,6 @@
   play={async ({ canvas, canvasElement }) => {
     await expect(canvas.getByText(onTour.venue?.city ?? "")).toBeVisible();
     await expect(canvasElement).not.toHaveTextContent(onTour.tour?.name ?? "");
-  }}
-/>
-
-<Story
-  name="CityWithPostalCode"
-  args={{ gig: withPostalCode }}
-  play={async ({ canvas, canvasElement }) => {
-    await expect(canvas.getByText("Hamburg")).toBeVisible();
-    await expect(canvasElement).not.toHaveTextContent("20095");
   }}
 />
 

@@ -16,6 +16,7 @@ export function toVenue(row: VenueRow): Venue {
     id: row.id,
     name: row.name,
     address: row.address,
+    postalCode: row.postalCode,
     city: row.city,
     capacity: row.capacity,
     website: row.website,

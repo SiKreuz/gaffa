@@ -59,6 +59,7 @@ async function migrate(path: string) {
 export const buildVenueInput = (overrides: Partial<VenueInput> = {}): VenueInput => ({
   name: faker.company.name(),
   address: faker.location.streetAddress(),
+  postalCode: faker.location.zipCode("#####"),
   city: faker.location.city(),
   capacity: faker.number.int({ min: 50, max: 1000 }),
   website: faker.internet.url(),

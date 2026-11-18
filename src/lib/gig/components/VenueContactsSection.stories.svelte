@@ -29,6 +29,9 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("link", { name: venue.name })).toBeVisible();
     await expect(canvas.getByText("6 × 4 m")).toBeVisible();
+    await expect(
+      canvas.getByText(`${venue.address}, ${venue.postalCode} ${venue.city}`),
+    ).toBeVisible();
     await expect(canvas.getByRole("link", { name: booker.contact.name })).toBeVisible();
     await expect(canvas.getByText(roles.booker)).toBeVisible();
     await expect(canvas.getByText(roles.tech)).toBeVisible();

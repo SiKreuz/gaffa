@@ -11,7 +11,7 @@ import { toVenueDetail, toVenueSummary } from "./venue.mapper";
 
 export type VenueLocation = Pick<
   Scalars<Models.Venue>,
-  "id" | "name" | "address" | "city" | "lat" | "lon"
+  "id" | "name" | "address" | "postalCode" | "city" | "lat" | "lon"
 >;
 
 export function createVenue(db: Db, input: VenueInput): Promise<string> {
@@ -35,6 +35,7 @@ export async function findOrCreateVenue(
   const id = await createVenue(db, {
     name,
     address: "",
+    postalCode: "",
     city: "",
     capacity: null,
     website: "",
@@ -51,7 +52,9 @@ export async function hasVenue(tx: Tx, id: string): Promise<boolean> {
 
 export function updateVenue(db: Db, id: string, input: VenueInput): Promise<boolean> {
   return transaction(db, async (tx) => {
-    const current = await tx.orm.Venue.where({ id }).select("name", "address", "city").first();
+    const current = await tx.orm.Venue.where({ id })
+      .select("name", "address", "postalCode", "city")
+      .first();
     if (current === null) {
       return false;
     }
@@ -97,7 +100,7 @@ export async function getVenue(db: Reader, id: string): Promise<VenueDetail | un
 
 export async function getVenueLocation(db: Reader, id: string): Promise<VenueLocation | undefined> {
   const location = await db.orm.Venue.where({ id })
-    .select("id", "name", "address", "city", "lat", "lon")
+    .select("id", "name", "address", "postalCode", "city", "lat", "lon")
     .first();
   return location ?? undefined;
 }

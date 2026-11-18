@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { findByName, findVenue, locationQuery, placeName, venueChoices } from "./venue";
+import { findByName, findVenue, locationQuery, postalAddress, venueChoices } from "./venue";
 
 const venues = [
   { id: "1", name: "Backstage" },
@@ -65,30 +65,44 @@ describe("findVenue", () => {
   });
 });
 
-describe("locationQuery", () => {
+describe("postalAddress", () => {
   test.for([
-    { address: "Hauptstr. 1", city: "Ulm", expected: "Hauptstr. 1, Ulm" },
-    { address: "", city: "Ulm", expected: "Ulm" },
-    { address: "", city: "", expected: "Roxy" },
-  ])("locates $address/$city as $expected", ({ address, city, expected }) => {
-    const query = locationQuery({ name: "Roxy", address, city });
+    {
+      address: "Hauptstr. 1",
+      postalCode: "89073",
+      city: "Ulm",
+      expected: "Hauptstr. 1, 89073 Ulm",
+    },
+    { address: "Hauptstr. 1", postalCode: "", city: "Ulm", expected: "Hauptstr. 1, Ulm" },
+    { address: "", postalCode: "89073", city: "Ulm", expected: "89073 Ulm" },
+    { address: "Hauptstr. 1", postalCode: "89073", city: "", expected: "Hauptstr. 1, 89073" },
+    { address: "", postalCode: "", city: "", expected: "" },
+  ])(
+    "writes $address/$postalCode/$city as $expected",
+    ({ address, postalCode, city, expected }) => {
+      const written = postalAddress({ address, postalCode, city });
 
-    expect(query).toBe(expected);
-  });
+      expect(written).toBe(expected);
+    },
+  );
 });
 
-describe("placeName", () => {
+describe("locationQuery", () => {
   test.for([
-    { city: "20095 Hamburg", expected: "Hamburg" },
-    { city: "04178 Leipzig", expected: "Leipzig" },
-    { city: "  10627 Berlin-Charlottenburg ", expected: "Berlin-Charlottenburg" },
-    { city: "D-80331 München", expected: "München" },
-    { city: "1010 Wien", expected: "Wien" },
-    { city: "Köln", expected: "Köln" },
-    { city: "", expected: "" },
-  ])("turns $city into $expected", ({ city, expected }) => {
-    const name = placeName(city);
+    {
+      address: "Hauptstr. 1",
+      postalCode: "89073",
+      city: "Ulm",
+      expected: "Hauptstr. 1, 89073 Ulm",
+    },
+    { address: "", postalCode: "", city: "Ulm", expected: "Ulm" },
+    { address: "", postalCode: "", city: "", expected: "Roxy" },
+  ])(
+    "locates $address/$postalCode/$city as $expected",
+    ({ address, postalCode, city, expected }) => {
+      const query = locationQuery({ name: "Roxy", address, postalCode, city });
 
-    expect(name).toBe(expected);
-  });
+      expect(query).toBe(expected);
+    },
+  );
 });

@@ -8,7 +8,7 @@ import type { GigCalendarEvent } from "../gig.types";
 type GigScalars = Scalars<Models.Gig>;
 
 export type CalendarGigRow = Pick<GigScalars, "id" | "title" | "date" | "status"> & {
-  venue: Pick<Scalars<Models.Venue>, "name" | "address" | "city"> | null;
+  venue: Pick<Scalars<Models.Venue>, "name" | "address" | "postalCode" | "city"> | null;
   tour:
     | (Pick<Scalars<Models.Tour>, "name"> & { gigs: Pick<GigScalars, "id" | "date" | "status">[] })
     | null;
@@ -35,7 +35,12 @@ export function toGigCalendarEvent(row: CalendarGigRow): GigCalendarEvent {
     date: row.date,
     status: row.status,
     tour: toCalendarTour(row),
-    venue: row.venue && { name: row.venue.name, address: row.venue.address, city: row.venue.city },
+    venue: row.venue && {
+      name: row.venue.name,
+      address: row.venue.address,
+      postalCode: row.venue.postalCode,
+      city: row.venue.city,
+    },
     timetable: row.timetable.toSorted(byPosition).map((entry) => ({
       kind: entry.kind,
       start: entry.start,

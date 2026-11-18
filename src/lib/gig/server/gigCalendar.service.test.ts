@@ -32,7 +32,12 @@ describe("calendar gigs", () => {
       date: gig.date,
       status: "pending",
       tour: null,
-      venue: { name: venue.name, address: venue.address, city: venue.city },
+      venue: {
+        name: venue.name,
+        address: venue.address,
+        postalCode: venue.postalCode,
+        city: venue.city,
+      },
       timetable: [
         { kind: "getin", start: "16:00", end: "", label: "" },
         { kind: "show", start: "21:30", end: "23:00", label: "" },

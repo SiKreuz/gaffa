@@ -2,6 +2,7 @@ import { fuelTypes } from "#lib/enums.js";
 import type { FuelType } from "#lib/enums.js";
 import type { Formatter } from "#lib/format.js";
 import type { Settings } from "#lib/settings/settings.types.js";
+import { postalAddress } from "#lib/venue/venue.js";
 
 import type { GigTravel, TravelDefaults } from "./travel.types";
 
@@ -111,4 +112,10 @@ export function sameTravel(a: TravelValues, b: TravelValues): boolean {
     carIds.size === new Set(b.carIds).size &&
     b.carIds.every((id) => carIds.has(id))
   );
+}
+
+type Destination = { name: string; address: string; postalCode: string; city: string };
+
+export function routeDestination(venue: Destination | null): string {
+  return venue ? [venue.name, postalAddress(venue)].filter(Boolean).join(", ") : "";
 }

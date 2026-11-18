@@ -30,9 +30,20 @@
   <Field label={$content.address}>
     <Input name="address" value={value("address")} maxlength={maxLength(fields.address)} />
   </Field>
-  <Field label={$content.city}>
-    <Input name="city" value={value("city")} maxlength={maxLength(fields.city)} />
-  </Field>
+  <div class="grid grid-cols-[6rem_minmax(0,1fr)] gap-4">
+    <Field label={$content.postalCode}>
+      <Input
+        name="postalCode"
+        inputmode="numeric"
+        autocomplete="postal-code"
+        value={value("postalCode")}
+        maxlength={maxLength(fields.postalCode)}
+      />
+    </Field>
+    <Field label={$content.city}>
+      <Input name="city" value={value("city")} maxlength={maxLength(fields.city)} />
+    </Field>
+  </div>
   <Field label={$content.capacity} error={errors.capacity}>
     <Input name="capacity" inputmode="numeric" value={value("capacity")} />
   </Field>

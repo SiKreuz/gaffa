@@ -18,6 +18,7 @@
   import type { ContactSummary, GigContact } from "#lib/contact/contact.types.js";
   import { mapsSearchUrl } from "#lib/format.js";
   import { useLocale } from "#lib/i18n/context.js";
+  import { postalAddress } from "#lib/venue/venue.js";
   import type { Venue } from "#lib/venue/venue.types.js";
 
   let {
@@ -39,7 +40,7 @@
   const uid = $props.id();
 
   const mapsUrl = $derived(
-    venue ? mapsSearchUrl([venue.name, venue.address, venue.city].filter(Boolean).join(", ")) : "",
+    venue ? mapsSearchUrl([venue.name, postalAddress(venue)].filter(Boolean).join(", ")) : "",
   );
   const linkedIds = $derived(new Set(linked.map((link) => link.contact.id)));
   let pickedId = $state("");
@@ -82,7 +83,7 @@
           <Link href={resolve("/venues/[id]", { id: venue.id })} variant="quiet" class="font-medium"
             >{venue.name}</Link
           >
-          {#if venue.address || venue.city}
+          {#if postalAddress(venue)}
             <Link
               href={mapsUrl}
               external
@@ -90,7 +91,7 @@
               muted
               class="flex items-center gap-1 text-sm"
             >
-              <MapPin class="size-3.5" />{[venue.address, venue.city].filter(Boolean).join(", ")}
+              <MapPin class="size-3.5" />{postalAddress(venue)}
             </Link>
           {:else}
             <Link href={resolve("/venues/[id]", { id: venue.id })} variant="accent" class="text-xs"

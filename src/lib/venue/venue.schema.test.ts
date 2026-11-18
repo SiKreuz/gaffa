@@ -17,6 +17,7 @@ describe("venueInputSchema", () => {
       data: {
         name,
         address: "",
+        postalCode: "",
         city: "",
         capacity: 450,
         website: "",

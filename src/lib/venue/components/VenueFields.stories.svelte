@@ -60,6 +60,9 @@
   args={{ venue }}
   globals={{ locale: "en" }}
   play={async ({ canvas }) => {
+    await expect(canvas.getByRole("textbox", { name: en.postalCode })).toHaveValue(
+      venue.postalCode,
+    );
     await expect(canvas.getByRole("textbox", { name: en.city })).toHaveValue(venue.city);
     await expect(canvas.getByRole("textbox", { name: en.address })).toHaveValue(venue.address);
     await expect(canvas.getByRole("textbox", { name: en.stage })).toHaveAttribute(
@@ -74,6 +77,7 @@
   play={async ({ canvas }) => {
     for (const [name, max] of [
       [de.address, 500],
+      [de.postalCode, 20],
       [de.city, 200],
       [de.stage, 500],
       [de.loadIn, 2000],

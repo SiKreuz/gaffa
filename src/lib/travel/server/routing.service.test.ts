@@ -16,7 +16,8 @@ import { routeToGig, routeTour } from "./routing.service";
 import type { RoutingConfig } from "./routing.service";
 
 const settings = buildSettingsInput();
-const placeOf = (venue: { address: string; city: string }) => `${venue.address}, ${venue.city}`;
+const placeOf = (venue: { address: string; postalCode: string; city: string }) =>
+  `${venue.address}, ${venue.postalCode} ${venue.city}`;
 
 type Outage = { service: "/search" | "/route"; answer: () => Promise<Response> };
 

@@ -13,6 +13,7 @@
   import { hasAccommodation } from "#lib/hospitality/accommodation.js";
   import LodgingRow from "#lib/hospitality/components/LodgingRow.svelte";
   import { useFormat, useLocale } from "#lib/i18n/context.js";
+  import { postalAddress } from "#lib/venue/venue.js";
 
   let { data } = $props();
   const locale = useLocale();
@@ -25,9 +26,7 @@
   const hospitality = $derived(gig.hospitality);
   const accommodation = $derived(gig.accommodation);
   const times = $derived(timesOf(gig.timetable));
-  const venueAddress = $derived(
-    venue ? [venue.address, venue.city].filter(Boolean).join(", ") : "",
-  );
+  const venueAddress = $derived(venue ? postalAddress(venue) : "");
   const startOf = (kind: string) => times.find((entry) => entry.kind === kind)?.start;
   const highlights = $derived(
     [

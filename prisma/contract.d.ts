@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-sqlite/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'3c938fa786ee4fa6fcd45e2d04e2c4bc15e290b17f5f8159f6880e1022109947'>;
+  StorageHashBase<'79ca3b48ca5e481a12c333c27a7eb83713db1b8aee80ad190e12b30af7b0f5d6'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -952,6 +952,7 @@ export namespace Models {
     lon: FieldOutputTypes['__unbound__']['Venue']['lon'];
     name: FieldOutputTypes['__unbound__']['Venue']['name'];
     notes: FieldOutputTypes['__unbound__']['Venue']['notes'];
+    postalCode: FieldOutputTypes['__unbound__']['Venue']['postalCode'];
     stage: FieldOutputTypes['__unbound__']['Venue']['stage'];
     website: FieldOutputTypes['__unbound__']['Venue']['website'];
     attachments: Attachment[];
@@ -3708,6 +3709,16 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly postal_code: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
                 readonly stage: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -6259,6 +6270,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly postalCode: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly stage: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -6317,6 +6332,7 @@ type ContractBase = Omit<
                 readonly lon: { readonly column: 'lon' };
                 readonly name: { readonly column: 'name' };
                 readonly notes: { readonly column: 'notes' };
+                readonly postalCode: { readonly column: 'postal_code' };
                 readonly stage: { readonly column: 'stage' };
                 readonly website: { readonly column: 'website' };
               };

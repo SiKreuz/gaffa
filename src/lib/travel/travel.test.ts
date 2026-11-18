@@ -9,6 +9,7 @@ import {
   hasTravel,
   inheritTravel,
   noTravel,
+  routeDestination,
   sameTravel,
   scarceSeats,
   travelCost,
@@ -213,5 +214,20 @@ describe("sameTravel", () => {
     { name: "other cars", other: { ...values, carIds: ["bus", "van"] }, expected: false },
   ])("is $expected with $name", ({ other, expected }) => {
     expect(sameTravel(values, other)).toBe(expected);
+  });
+});
+
+describe("routeDestination", () => {
+  test.for([
+    {
+      venue: { name: "Roxy", address: "Hauptstr. 1", postalCode: "89073", city: "Ulm" },
+      expected: "Roxy, Hauptstr. 1, 89073 Ulm",
+    },
+    { venue: { name: "Roxy", address: "", postalCode: "", city: "Ulm" }, expected: "Roxy, Ulm" },
+    { venue: null, expected: "" },
+  ])("drives to $expected", ({ venue, expected }) => {
+    const destination = routeDestination(venue);
+
+    expect(destination).toBe(expected);
   });
 });

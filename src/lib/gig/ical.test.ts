@@ -164,7 +164,12 @@ describe("toICalendar", () => {
   test("escapes text and folds long lines without splitting characters", () => {
     const gig = buildGigCalendarEvent({
       title: String.raw`Ölfässer, Bühne; Größe\Übergröße`,
-      venue: { name: "Schräglage", address: "Hüttenstraße 1", city: "01157 Dresden" },
+      venue: {
+        name: "Schräglage",
+        address: "Hüttenstraße 1",
+        postalCode: "01157",
+        city: "Dresden",
+      },
       timetable: [entry("other", "18:00", "", "Ä".repeat(80))],
     });
 

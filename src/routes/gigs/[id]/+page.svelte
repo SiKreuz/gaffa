@@ -12,6 +12,7 @@
   import { gigFigures } from "#lib/gig/gig.js";
   import { filledSections } from "#lib/gig/sections.js";
   import { songCount } from "#lib/song/song.js";
+  import { postalAddress } from "#lib/venue/venue.js";
 
   import GigSections from "./GigSections.svelte";
 
@@ -51,7 +52,7 @@
   const navigationUrl = $derived(
     gig.venue?.address
       ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
-          [gig.venue.address, gig.venue.city].filter(Boolean).join(", "),
+          postalAddress(gig.venue),
         )}`
       : null,
   );

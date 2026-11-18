@@ -12,6 +12,7 @@ import {
   timedLines,
 } from "#lib/ical/ical.js";
 import type { Member } from "#lib/user/user.types.js";
+import { postalAddress } from "#lib/venue/venue.js";
 
 import { gigLabel } from "./calendar";
 import { inGigDayOrder } from "./daysheet";
@@ -120,7 +121,7 @@ function eventLines(
 ): string[] {
   const texts = textsOf(locale);
   const location = gig.venue
-    ? [gig.venue.name, gig.venue.address, gig.venue.city].filter((part) => part !== "").join(", ")
+    ? [gig.venue.name, postalAddress(gig.venue)].filter((part) => part !== "").join(", ")
     : "";
   return [
     "BEGIN:VEVENT",

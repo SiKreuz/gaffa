@@ -31,14 +31,13 @@ export function findVenue<Placed extends PlacedVenue>(
   return picked?.venue ?? findByName(venues, typed);
 }
 
-type LocatedVenue = { name: string; address: string; city: string };
+type PostalVenue = { address: string; postalCode: string; city: string };
 
-export function locationQuery({ name, address, city }: LocatedVenue): string {
-  return [address, city].filter(Boolean).join(", ") || name;
+export function postalAddress({ address, postalCode, city }: PostalVenue): string {
+  const place = [postalCode, city].filter(Boolean).join(" ");
+  return [address, place].filter(Boolean).join(", ");
 }
 
-const postalCode = /^(?:[A-Z]{1,2}-)?\d{4,5}\s+/u;
-
-export function placeName(city: string): string {
-  return city.trim().replace(postalCode, "");
+export function locationQuery(venue: PostalVenue & { name: string }): string {
+  return postalAddress(venue) || venue.name;
 }

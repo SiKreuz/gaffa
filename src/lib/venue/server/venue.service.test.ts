@@ -91,6 +91,7 @@ describe("venues", () => {
       id,
       name: "Ampere",
       address: "",
+      postalCode: "",
       city: "",
       capacity: null,
       website: "",
@@ -117,6 +118,7 @@ describe("venues", () => {
       id,
       name: input.name,
       address: input.address,
+      postalCode: input.postalCode,
       city: input.city,
       lat,
       lon,
@@ -136,17 +138,31 @@ describe("venues", () => {
       id,
       name: input.name,
       address: input.address,
+      postalCode: input.postalCode,
       city: input.city,
       lat: null,
       lon: null,
     });
   });
 
+  test("forgets the cached location when only the postal code changes", async ({
+    db,
+    insertVenue,
+  }) => {
+    const { id, ...input } = await insertVenue({ postalCode: "20095" });
+    await setVenueLocation(db, id, faker.location.latitude(), faker.location.longitude());
+
+    await updateVenue(db, id, { ...input, postalCode: "20099" });
+    const location = await getVenueLocation(db, id);
+
+    expect(location).toMatchObject({ postalCode: "20099", lat: null, lon: null });
+  });
+
   test("forgets the cached location when a venue without address is renamed", async ({
     db,
     insertVenue,
   }) => {
-    const { id, ...input } = await insertVenue({ address: "", city: "" });
+    const { id, ...input } = await insertVenue({ address: "", postalCode: "", city: "" });
     await setVenueLocation(db, id, faker.location.latitude(), faker.location.longitude());
 
     await updateVenue(db, id, { ...input, name: `${input.name} Club` });

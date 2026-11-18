@@ -9,7 +9,6 @@
   import { useFormat, useLocale } from "#lib/i18n/context.js";
   import { intlLocale } from "#lib/i18n/locale.js";
   import { allowed } from "#lib/user/access.svelte.js";
-  import { placeName } from "#lib/venue/venue.js";
 
   import type { GigSummary } from "../gig.types";
   import { everyoneIn, rsvpMarker } from "../rsvp";
@@ -28,7 +27,7 @@
   const status = $derived(displayStatus(gig, todayIso()));
   const request = $derived(requestState(gig, todayIso()));
   const allIn = $derived(everyoneIn(gig.answers));
-  const place = $derived(placeName(gig.venue?.city ?? ""));
+  const place = $derived(gig.venue?.city ?? "");
   const venueName = $derived(gig.venue?.name ?? "");
   const km = $derived(gig.tripKm === null ? "–" : `${format.number(Math.round(gig.tripKm))} km`);
   const weekday = $derived(

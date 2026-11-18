@@ -82,7 +82,9 @@ export const gigCalendarEventSchema = z.object({
   date: z.string(),
   status: z.enum(gigStatuses),
   tour: z.object({ name: z.string(), position: z.number(), count: z.number() }).nullable(),
-  venue: z.object({ name: z.string(), address: z.string(), city: z.string() }).nullable(),
+  venue: z
+    .object({ name: z.string(), address: z.string(), postalCode: z.string(), city: z.string() })
+    .nullable(),
   timetable: z.array(
     timetableEntrySchema.pick({ kind: true, start: true, end: true, label: true }),
   ),
