@@ -23,13 +23,6 @@ import {
   requestWindowInputSchema,
   settingsInputSchema,
 } from "#lib/settings/settings.schema.js";
-import {
-  archiveSoundEngineer,
-  createSoundEngineer,
-  listSoundEngineers,
-  updateSoundEngineer,
-} from "#lib/tech/server/soundEngineer.service.js";
-import { soundEngineerInputSchema } from "#lib/tech/soundEngineer.schema.js";
 import { carInputSchema } from "#lib/travel/car.schema.js";
 import { createCar, deleteCar, listCars, updateCar } from "#lib/travel/server/car.service.js";
 import { can } from "#lib/user/permissions.js";
@@ -42,7 +35,6 @@ export const load: PageServerLoad = async ({ locals }) => {
   return {
     settings: await getSettings(db),
     cars: await listCars(db),
-    soundEngineers: await listSoundEngineers(db),
     bandDocuments: await listBandDocuments(db),
     discordWebhookUrl: can(locals.user?.role, "manageUsers") ? webhookUrl : null,
   };
@@ -122,31 +114,5 @@ export const actions: Actions = {
     const id = postedId(await request.formData());
     await deleteCar(getDb(), id);
     return { section: "delete", success: true as const };
-  },
-  createSoundEngineer: async ({ request }) => {
-    const result = parseForm(soundEngineerInputSchema, await request.formData());
-    if (!result.success) {
-      return fail(400, invalid(result, "newEngineer"));
-    }
-    await createSoundEngineer(getDb(), result.data);
-    return { section: "newEngineer", success: true as const };
-  },
-  updateSoundEngineer: async ({ request }) => {
-    const formData = await request.formData();
-    const id = postedId(formData);
-    const result = parseForm(soundEngineerInputSchema, formData);
-    if (!result.success) {
-      return fail(400, invalid(result, id));
-    }
-    const updated = await updateSoundEngineer(getDb(), id, result.data);
-    if (!updated) {
-      notFound("soundEngineer");
-    }
-    return { section: id, success: true as const };
-  },
-  archiveSoundEngineer: async ({ request }) => {
-    const id = postedId(await request.formData());
-    await archiveSoundEngineer(getDb(), id);
-    return { section: "archive", success: true as const };
   },
 };

@@ -6,6 +6,7 @@ const allowed: Record<Role, Action[]> = {
   admin: ["edit", "manageUsers", "answerForOthers"],
   editor: ["edit"],
   viewer: [],
+  crew: [],
 };
 
 export function can(role: Role | undefined, action: Action): boolean {

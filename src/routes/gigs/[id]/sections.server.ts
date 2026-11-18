@@ -30,7 +30,12 @@ export const sectionActions = {
   ),
   setlist: section("setlist", setlistInputSchema, (id, data) => updateSetlist(getDb(), id, data)),
   lineup: section("lineup", lineupInputSchema, (id, data) => updateLineup(getDb(), id, data.acts)),
-  tech: section("tech", techInputSchema, (id, data) => updateTech(getDb(), id, data)),
+  tech: section(
+    "tech",
+    techInputSchema,
+    (id, data) => updateTech(getDb(), id, data),
+    "gigOrSoundEngineer",
+  ),
   deal: section("deal", dealInputSchema, (id, data) => updateDeal(getDb(), id, data)),
   travel: section("travel", travelInputSchema, (id, data) => updateTravel(getDb(), id, data)),
   route: async ({ params }: { params: { id: string } }) => {

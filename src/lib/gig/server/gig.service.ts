@@ -108,7 +108,9 @@ export function withDetail(db: Reader) {
     .include("supportActs")
     .include("backline")
     .include("presaleLinks")
-    .include("soundEngineer", (engineer) => engineer.select("id", "name", "phone", "email"))
+    .include("soundEngineer", (engineer) =>
+      engineer.select("id", "name", "email", "avatarUpdatedAt"),
+    )
     .include("closedBy", (user) => user.select("name"))
     .include("lodgings", (lodging) => lodging.include("guests", (guest) => guest.select("userId")))
     .include("rsvps", (rsvp) =>

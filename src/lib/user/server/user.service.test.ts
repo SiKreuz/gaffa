@@ -7,6 +7,7 @@ import {
   changeUser,
   deleteUser,
   getUser,
+  listCrew,
   listMembers,
   listUsers,
   upsertUserFromClaims,
@@ -28,6 +29,25 @@ describe("users", () => {
     expect(members).toStrictEqual([
       { id: member.id, name: "Anna", avatarVersion: null },
       { id: admin.id, name: "Zora", avatarVersion: null },
+    ]);
+  });
+
+  test("lists only the crew that is not deleted, sorted by name", async ({
+    db,
+    insertUser,
+    insertCrew,
+  }) => {
+    const admin = await insertUser();
+    const zora = await insertCrew({ name: "Zora" });
+    const anna = await insertCrew({ name: "Anna" });
+    const gone = await insertCrew();
+    await deleteUser(db, admin.id, gone.id);
+
+    const crew = await listCrew(db);
+
+    expect(crew).toStrictEqual([
+      { id: anna.id, name: "Anna", avatarVersion: null },
+      { id: zora.id, name: "Zora", avatarVersion: null },
     ]);
   });
 

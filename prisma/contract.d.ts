@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-sqlite/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'79ca3b48ca5e481a12c333c27a7eb83713db1b8aee80ad190e12b30af7b0f5d6'>;
+  StorageHashBase<'2fabf3ddb47507c26830f5d8e83367a37e273f7de6f50f4fccefaef0bfbc0eaa'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -336,8 +336,8 @@ type FieldTypeOverrides = {
       readonly User: {
         readonly locale: { readonly output: 'de' | 'en'; readonly input: 'de' | 'en' };
         readonly role: {
-          readonly output: 'admin' | 'editor' | 'viewer';
-          readonly input: 'admin' | 'editor' | 'viewer';
+          readonly output: 'admin' | 'editor' | 'viewer' | 'crew';
+          readonly input: 'admin' | 'editor' | 'viewer' | 'crew';
         };
       };
     };
@@ -508,8 +508,8 @@ type ColumnTypeOverrides = {
     readonly users: {
       readonly locale: { readonly output: 'de' | 'en'; readonly input: 'de' | 'en' };
       readonly role: {
-        readonly output: 'admin' | 'editor' | 'viewer';
-        readonly input: 'admin' | 'editor' | 'viewer';
+        readonly output: 'admin' | 'editor' | 'viewer' | 'crew';
+        readonly input: 'admin' | 'editor' | 'viewer' | 'crew';
       };
     };
   };
@@ -673,7 +673,7 @@ export namespace Models {
     presaleLinks: PresaleLink[];
     rsvps: GigRsvp[];
     setlist: SetlistEntry[];
-    soundEngineer: SoundEngineer | null;
+    soundEngineer: User | null;
     supportActs: SupportAct[];
     timetable: TimetableEntry[];
     tour: Tour | null;
@@ -855,16 +855,6 @@ export namespace Models {
     setlistEntries: SetlistEntry[];
     readonly [RelationKeys]?: 'setlistEntries';
   };
-  export type SoundEngineer = {
-    active: FieldOutputTypes['__unbound__']['SoundEngineer']['active'];
-    createdAt: FieldOutputTypes['__unbound__']['SoundEngineer']['createdAt'];
-    email: FieldOutputTypes['__unbound__']['SoundEngineer']['email'];
-    id: FieldOutputTypes['__unbound__']['SoundEngineer']['id'];
-    name: FieldOutputTypes['__unbound__']['SoundEngineer']['name'];
-    phone: FieldOutputTypes['__unbound__']['SoundEngineer']['phone'];
-    gigs: Gig[];
-    readonly [RelationKeys]?: 'gigs';
-  };
   export type SupportAct = {
     contact: FieldOutputTypes['__unbound__']['SupportAct']['contact'];
     gigId: FieldOutputTypes['__unbound__']['SupportAct']['gigId'];
@@ -929,6 +919,7 @@ export namespace Models {
     rsvps: GigRsvp[];
     rsvpsAnsweredForOthers: GigRsvp[];
     sessions: Session[];
+    soundEngineerGigs: Gig[];
     readonly [RelationKeys]?:
       | 'attachments'
       | 'bandDocuments'
@@ -939,7 +930,8 @@ export namespace Models {
       | 'rehearsalSeriesAutoYes'
       | 'rsvps'
       | 'rsvpsAnsweredForOthers'
-      | 'sessions';
+      | 'sessions'
+      | 'soundEngineerGigs';
   };
   export type Venue = {
     address: FieldOutputTypes['__unbound__']['Venue']['address'];
@@ -985,7 +977,6 @@ export declare const models: {
   SetlistEntry: Models.SetlistEntry;
   Settings: Models.Settings;
   Song: Models.Song;
-  SoundEngineer: Models.SoundEngineer;
   SupportAct: Models.SupportAct;
   TimetableEntry: Models.TimetableEntry;
   Tour: Models.Tour;
@@ -2214,7 +2205,7 @@ type ContractBase = Omit<
                   };
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
-                    readonly tableName: 'sound_engineers';
+                    readonly tableName: 'users';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -3195,63 +3186,6 @@ type ContractBase = Omit<
               indexes: readonly [];
               foreignKeys: readonly [];
             };
-            readonly sound_engineers: {
-              columns: {
-                readonly active: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '1'>;
-                  };
-                  readonly many: false;
-                };
-                readonly created_at: {
-                  readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
-                  readonly nullable: false;
-                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
-                  readonly many: false;
-                };
-                readonly email: {
-                  readonly dataType: 'sqlite/text';
-                  readonly codecId: 'sqlite/text@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/text@1', ''>;
-                  };
-                  readonly many: false;
-                };
-                readonly id: {
-                  readonly dataType: 'sqlite/text';
-                  readonly codecId: 'sqlite/text@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly name: {
-                  readonly dataType: 'sqlite/text';
-                  readonly codecId: 'sqlite/text@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly phone: {
-                  readonly dataType: 'sqlite/text';
-                  readonly codecId: 'sqlite/text@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/text@1', ''>;
-                  };
-                  readonly many: false;
-                };
-              };
-              primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
-            };
             readonly support_acts: {
               columns: {
                 readonly contact: {
@@ -3805,7 +3739,7 @@ type ContractBase = Omit<
             };
             readonly Role: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['admin', 'editor', 'viewer'];
+              readonly values: readonly ['admin', 'editor', 'viewer', 'crew'];
             };
             readonly RsvpAnswer: {
               readonly kind: 'valueSet';
@@ -3921,10 +3855,6 @@ type ContractBase = Omit<
       readonly model: 'Settings';
     };
     readonly songs: { readonly namespace: '__unbound__' & NamespaceId; readonly model: 'Song' };
-    readonly sound_engineers: {
-      readonly namespace: '__unbound__' & NamespaceId;
-      readonly model: 'SoundEngineer';
-    };
     readonly support_acts: {
       readonly namespace: '__unbound__' & NamespaceId;
       readonly model: 'SupportAct';
@@ -4729,7 +4659,7 @@ type ContractBase = Omit<
               readonly soundEngineer: {
                 readonly to: {
                   readonly namespace: '__unbound__' & NamespaceId;
-                  readonly model: 'SoundEngineer';
+                  readonly model: 'User';
                 };
                 readonly cardinality: 'N:1';
                 readonly nullable: true;
@@ -5760,59 +5690,6 @@ type ContractBase = Omit<
               };
             };
           };
-          readonly SoundEngineer: {
-            readonly fields: {
-              readonly active: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
-              };
-              readonly createdAt: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
-              };
-              readonly email: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
-              };
-              readonly id: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
-              };
-              readonly name: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
-              };
-              readonly phone: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
-              };
-            };
-            readonly relations: {
-              readonly gigs: {
-                readonly to: {
-                  readonly namespace: '__unbound__' & NamespaceId;
-                  readonly model: 'Gig';
-                };
-                readonly cardinality: '1:N';
-                readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['soundEngineerId'];
-                };
-              };
-            };
-            readonly storage: {
-              readonly table: 'sound_engineers';
-              readonly namespaceId: '__unbound__';
-              readonly fields: {
-                readonly active: { readonly column: 'active' };
-                readonly createdAt: { readonly column: 'created_at' };
-                readonly email: { readonly column: 'email' };
-                readonly id: { readonly column: 'id' };
-                readonly name: { readonly column: 'name' };
-                readonly phone: { readonly column: 'phone' };
-              };
-            };
-          };
           readonly SupportAct: {
             readonly fields: {
               readonly contact: {
@@ -6208,6 +6085,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['userId'];
                 };
               };
+              readonly soundEngineerGigs: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'Gig';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['soundEngineerId'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'users';
@@ -6442,6 +6330,7 @@ type ContractBase = Omit<
               { readonly name: 'admin'; readonly value: 'admin' },
               { readonly name: 'editor'; readonly value: 'editor' },
               { readonly name: 'viewer'; readonly value: 'viewer' },
+              { readonly name: 'crew'; readonly value: 'crew' },
             ];
           };
           readonly RsvpAnswer: {
@@ -6551,6 +6440,7 @@ type ContractBase = Omit<
             { readonly name: 'admin'; readonly value: 'admin' },
             { readonly name: 'editor'; readonly value: 'editor' },
             { readonly name: 'viewer'; readonly value: 'viewer' },
+            { readonly name: 'crew'; readonly value: 'crew' },
           ];
           readonly RsvpAnswer: readonly [
             { readonly name: 'yes'; readonly value: 'yes' },

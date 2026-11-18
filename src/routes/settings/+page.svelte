@@ -6,15 +6,7 @@
   import Input from "@gaffa/ui/Input.svelte";
   import PageTitle from "@gaffa/ui/PageTitle.svelte";
   import Select from "@gaffa/ui/Select.svelte";
-  import {
-    Car as CarIcon,
-    ChevronRight,
-    Headphones,
-    ListChecks,
-    Plus,
-    Settings,
-    Trash2,
-  } from "@lucide/svelte";
+  import { Car as CarIcon, ChevronRight, ListChecks, Plus, Settings, Trash2 } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import BandDocumentsCard from "#lib/attachment/components/BandDocumentsCard.svelte";
@@ -40,7 +32,6 @@
 
   const errorsFor = (name: string) => sectionErrors(form, name);
   let adding = $state(false);
-  let addingEngineer = $state(false);
 </script>
 
 <svelte:head>
@@ -65,23 +56,6 @@
     </Field>
     <Field label={$content.seats} error={errors.seats}>
       <Input name="seats" inputmode="numeric" value={format.number(car?.seats ?? null)} />
-    </Field>
-  </div>
-{/snippet}
-
-{#snippet engineerFields(
-  engineer: (typeof data.soundEngineers)[number] | undefined,
-  errors: Record<string, string>,
-)}
-  <div class="grid gap-3 sm:grid-cols-3">
-    <Field label={$content.name} error={errors.name}>
-      <Input name="name" value={engineer?.name ?? ""} required />
-    </Field>
-    <Field label={$content.phone}>
-      <Input name="phone" type="tel" value={engineer?.phone ?? ""} />
-    </Field>
-    <Field label={$content.email}>
-      <Input name="email" type="email" value={engineer?.email ?? ""} />
     </Field>
   </div>
 {/snippet}
@@ -212,66 +186,6 @@
         {:else}
           <div>
             <Button onclick={() => (adding = true)}><Plus /> {$content.addCar}</Button>
-          </div>
-        {/if}
-      {/if}
-    </div>
-  </SectionCard>
-
-  <SectionCard
-    id="sound-engineers"
-    title={$content.soundEngineers}
-    icon={Headphones}
-    description={$content.soundEngineersDescription}
-  >
-    <div class="flex flex-col gap-4">
-      {#each data.soundEngineers as engineer (engineer.id)}
-        <div class="rounded-xl border border-border bg-bg p-4">
-          <SectionForm action="?/updateSoundEngineer">
-            <input type="hidden" name="id" value={engineer.id} />
-            {@render engineerFields(engineer, errorsFor(engineer.id))}
-            {#snippet extra()}
-              <div class="mr-auto">
-                <ConfirmButton
-                  message={$content.removeSoundEngineer({ name: engineer.name })}
-                  label={$content.remove}
-                  formaction="?/archiveSoundEngineer"
-                >
-                  <Trash2 class="size-4" />
-                </ConfirmButton>
-              </div>
-            {/snippet}
-          </SectionForm>
-        </div>
-      {:else}
-        {#if !addingEngineer}<p class="text-sm text-muted">
-            {$content.noSoundEngineers}
-          </p>{/if}
-      {/each}
-
-      {#if allowed("edit")}
-        {#if addingEngineer || (form?.section === "newEngineer" && !form.success)}
-          <form
-            method="POST"
-            action="?/createSoundEngineer"
-            class="flex flex-col gap-4 rounded-xl border border-accent/40 p-4"
-            use:enhance={() =>
-              async ({ result, update }) => {
-                await update();
-                if (result.type === "success") addingEngineer = false;
-              }}
-          >
-            {@render engineerFields(undefined, errorsFor("newEngineer"))}
-            <div class="flex justify-end gap-2">
-              <Button onclick={() => (addingEngineer = false)}>{$content.cancel}</Button>
-              <Button type="submit" variant="primary">{$content.createSoundEngineer}</Button>
-            </div>
-          </form>
-        {:else}
-          <div>
-            <Button onclick={() => (addingEngineer = true)}
-              ><Plus /> {$content.addSoundEngineer}</Button
-            >
           </div>
         {/if}
       {/if}

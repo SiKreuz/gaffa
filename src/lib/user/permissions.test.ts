@@ -31,6 +31,9 @@ describe("can", () => {
     ["editor", "manageUsers", false],
     ["viewer", "edit", false],
     ["viewer", "manageUsers", false],
+    ["crew", "edit", false],
+    ["crew", "manageUsers", false],
+    ["crew", "answerForOthers", false],
     [undefined, "edit", false],
   ] as const)("%s may %s: %s", ([role, action, expected]) => {
     expect(can(role, action)).toBe(expected);

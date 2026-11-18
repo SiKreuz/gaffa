@@ -1,8 +1,7 @@
 import { z } from "zod";
 
 import { backlineProviders } from "#lib/enums.js";
-
-import { soundEngineerSchema } from "./soundEngineer.types";
+import { memberSchema } from "#lib/user/user.types.js";
 
 export const backlineItemSchema = z.object({
   id: z.string(),
@@ -14,7 +13,7 @@ export const backlineItemSchema = z.object({
 export type BacklineItem = z.output<typeof backlineItemSchema>;
 
 export const gigTechSchema = z.object({
-  soundEngineer: soundEngineerSchema.nullable(),
+  soundEngineer: memberSchema.nullable(),
   houseEngineer: z.boolean(),
   riderSent: z.boolean(),
   techNotes: z.string(),

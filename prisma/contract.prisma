@@ -123,6 +123,7 @@ enum Role {
   admin  = "admin"
   editor = "editor"
   viewer = "viewer"
+  crew   = "crew"
 }
 
 model Settings {
@@ -187,18 +188,6 @@ model TourCar {
   @@map("tour_cars")
 }
 
-model SoundEngineer {
-  id        String   @id
-  name      String
-  phone     String   @default("")
-  email     String   @default("")
-  active    Int      @default(1)
-  createdAt DateTime @default(now()) @map("created_at")
-  gigs      Gig[]
-
-  @@map("sound_engineers")
-}
-
 model Tour {
   id          String    @id
   name        String
@@ -259,7 +248,7 @@ model Gig {
   tourId             String?           @map("tour_id")
   tour               Tour?             @relation(fields: [tourId], references: [id], onDelete: SetNull)
   soundEngineerId    String?           @map("sound_engineer_id")
-  soundEngineer      SoundEngineer?    @relation(fields: [soundEngineerId], references: [id], onDelete: SetNull)
+  soundEngineer      User?             @relation("GigSoundEngineer", fields: [soundEngineerId], references: [id], onDelete: SetNull)
   houseEngineer      Int               @default(0) @map("house_engineer")
   notes              String            @default("")
   dealType           DealType          @default(fixedFee) @map("deal_type")
@@ -468,6 +457,7 @@ model User {
   attachments Attachment[]
   bandDocuments BandDocument[]
   lodgings    LodgingGuest[]
+  soundEngineerGigs Gig[] @relation("GigSoundEngineer")
 
   @@map("users")
 }

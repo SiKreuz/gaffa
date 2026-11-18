@@ -92,10 +92,6 @@
       "model": "Song",
       "namespace": "__unbound__"
     },
-    "sound_engineers": {
-      "model": "SoundEngineer",
-      "namespace": "__unbound__"
-    },
     "support_acts": {
       "model": "SupportAct",
       "namespace": "__unbound__"
@@ -373,6 +369,10 @@
               {
                 "name": "viewer",
                 "value": "viewer"
+              },
+              {
+                "name": "crew",
+                "value": "crew"
               }
             ]
           },
@@ -1818,7 +1818,7 @@
                   ]
                 },
                 "to": {
-                  "model": "SoundEngineer",
+                  "model": "User",
                   "namespace": "__unbound__"
                 }
               },
@@ -3546,93 +3546,6 @@
               "table": "songs"
             }
           },
-          "SoundEngineer": {
-            "fields": {
-              "active": {
-                "nullable": false,
-                "type": {
-                  "codecId": "sqlite/integer@1",
-                  "kind": "scalar"
-                }
-              },
-              "createdAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "sqlite/datetime@1",
-                  "kind": "scalar"
-                }
-              },
-              "email": {
-                "nullable": false,
-                "type": {
-                  "codecId": "sqlite/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "id": {
-                "nullable": false,
-                "type": {
-                  "codecId": "sqlite/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "name": {
-                "nullable": false,
-                "type": {
-                  "codecId": "sqlite/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "phone": {
-                "nullable": false,
-                "type": {
-                  "codecId": "sqlite/text@1",
-                  "kind": "scalar"
-                }
-              }
-            },
-            "relations": {
-              "gigs": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "soundEngineerId"
-                  ]
-                },
-                "to": {
-                  "model": "Gig",
-                  "namespace": "__unbound__"
-                }
-              }
-            },
-            "storage": {
-              "fields": {
-                "active": {
-                  "column": "active"
-                },
-                "createdAt": {
-                  "column": "created_at"
-                },
-                "email": {
-                  "column": "email"
-                },
-                "id": {
-                  "column": "id"
-                },
-                "name": {
-                  "column": "name"
-                },
-                "phone": {
-                  "column": "phone"
-                }
-              },
-              "namespaceId": "__unbound__",
-              "table": "sound_engineers"
-            }
-          },
           "SupportAct": {
             "fields": {
               "contact": {
@@ -4258,6 +4171,21 @@
                 },
                 "to": {
                   "model": "Session",
+                  "namespace": "__unbound__"
+                }
+              },
+              "soundEngineerGigs": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "soundEngineerId"
+                  ]
+                },
+                "to": {
+                  "model": "Gig",
                   "namespace": "__unbound__"
                 }
               }
@@ -5861,7 +5789,7 @@
                       "id"
                     ],
                     "namespaceId": "__unbound__",
-                    "tableName": "sound_engineers"
+                    "tableName": "users"
                   }
                 },
                 {
@@ -7028,64 +6956,6 @@
               },
               "uniques": []
             },
-            "sound_engineers": {
-              "columns": {
-                "active": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
-                  "default": {
-                    "kind": "literal",
-                    "value": "1"
-                  },
-                  "nullable": false
-                },
-                "created_at": {
-                  "codecId": "sqlite/datetime@1",
-                  "dataType": "sqlite/datetime",
-                  "default": {
-                    "expression": "now()",
-                    "kind": "function"
-                  },
-                  "nullable": false
-                },
-                "email": {
-                  "codecId": "sqlite/text@1",
-                  "dataType": "sqlite/text",
-                  "default": {
-                    "kind": "literal",
-                    "value": ""
-                  },
-                  "nullable": false
-                },
-                "id": {
-                  "codecId": "sqlite/text@1",
-                  "dataType": "sqlite/text",
-                  "nullable": false
-                },
-                "name": {
-                  "codecId": "sqlite/text@1",
-                  "dataType": "sqlite/text",
-                  "nullable": false
-                },
-                "phone": {
-                  "codecId": "sqlite/text@1",
-                  "dataType": "sqlite/text",
-                  "default": {
-                    "kind": "literal",
-                    "value": ""
-                  },
-                  "nullable": false
-                }
-              },
-              "foreignKeys": [],
-              "indexes": [],
-              "primaryKey": {
-                "columns": [
-                  "id"
-                ]
-              },
-              "uniques": []
-            },
             "support_acts": {
               "columns": {
                 "contact": {
@@ -7737,7 +7607,8 @@
               "values": [
                 "admin",
                 "editor",
-                "viewer"
+                "viewer",
+                "crew"
               ]
             },
             "RsvpAnswer": {
@@ -7780,7 +7651,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "79ca3b48ca5e481a12c333c27a7eb83713db1b8aee80ad190e12b30af7b0f5d6"
+    "storageHash": "2fabf3ddb47507c26830f5d8e83367a37e273f7de6f50f4fccefaef0bfbc0eaa"
   },
   "capabilities": {
     "sql": {

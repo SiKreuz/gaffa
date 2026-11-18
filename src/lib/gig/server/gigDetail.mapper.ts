@@ -34,7 +34,7 @@ type GigRow = GigScalars & {
   supportActs: Scalars<Models.SupportAct>[];
   backline: Scalars<Models.BacklineItem>[];
   presaleLinks: Scalars<Models.PresaleLink>[];
-  soundEngineer: Pick<Scalars<Models.SoundEngineer>, "id" | "name" | "phone" | "email"> | null;
+  soundEngineer: Pick<Scalars<Models.User>, "id" | "name" | "email" | "avatarUpdatedAt"> | null;
   closedBy: Pick<Scalars<Models.User>, "name"> | null;
   lodgings: (Scalars<Models.Lodging> & {
     guests: Pick<Scalars<Models.LodgingGuest>, "userId">[];

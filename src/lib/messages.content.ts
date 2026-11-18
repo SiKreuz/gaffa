@@ -198,7 +198,10 @@ export default {
       song: t({ de: "Song nicht gefunden", en: "Song not found" }),
       rehearsal: t({ de: "Probe nicht gefunden", en: "Rehearsal not found" }),
       car: t({ de: "Auto nicht gefunden", en: "Car not found" }),
-      soundEngineer: t({ de: "Tontechniker nicht gefunden", en: "Sound engineer not found" }),
+      gigOrSoundEngineer: t({
+        de: "Gig oder Tontechniker nicht gefunden",
+        en: "Gig or sound engineer not found",
+      }),
       user: t({ de: "Benutzer nicht gefunden", en: "User not found" }),
       calendar: t({ de: "Kalender nicht gefunden", en: "Calendar not found" }),
       file: t({ de: "Datei nicht gefunden", en: "File not found" }),

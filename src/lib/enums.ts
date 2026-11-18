@@ -33,7 +33,7 @@ export const timetableKinds = [
 ] as const;
 export const backlineProviders = ["unclear", "venue", "band", "support"] as const;
 export const fuelTypes = ["diesel", "petrol"] as const;
-export const roles = ["admin", "editor", "viewer"] as const;
+export const roles = ["admin", "editor", "viewer", "crew"] as const;
 export const contactRoles = ["booker", "onSite", "tech"] as const;
 export const rsvpAnswers = ["yes", "no"] as const;
 export const weekdays = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;

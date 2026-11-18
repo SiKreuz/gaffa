@@ -1,20 +1,20 @@
 import type { Models, Scalars } from "#lib/server/db.js";
 import { byPosition } from "#lib/sort.js";
+import { toMember } from "#lib/user/server/user.mapper.js";
 
 import { houseEngineer } from "../tech.schema";
 import type { TechInput } from "../tech.schema";
 import { gigTechSchema } from "../tech.types";
 import type { GigTech } from "../tech.types";
-import { toSoundEngineer } from "./soundEngineer.mapper";
 
 type TechRow = Pick<Scalars<Models.Gig>, "houseEngineer" | "riderSent" | "techNotes"> & {
   backline: Scalars<Models.BacklineItem>[];
-  soundEngineer: Pick<Scalars<Models.SoundEngineer>, "id" | "name" | "phone" | "email"> | null;
+  soundEngineer: Pick<Scalars<Models.User>, "id" | "name" | "email" | "avatarUpdatedAt"> | null;
 };
 
 export function toGigTech(row: TechRow): GigTech {
   return gigTechSchema.parse({
-    soundEngineer: row.soundEngineer ? toSoundEngineer(row.soundEngineer) : null,
+    soundEngineer: row.soundEngineer ? toMember(row.soundEngineer) : null,
     houseEngineer: row.houseEngineer === 1,
     riderSent: row.riderSent === 1,
     techNotes: row.techNotes,

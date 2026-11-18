@@ -23,7 +23,6 @@ import type { RehearsalInput } from "#lib/rehearsal/rehearsal.schema.js";
 import { createRehearsal } from "#lib/rehearsal/server/rehearsal.service.js";
 import type { BrandingInput, SettingsInput } from "#lib/settings/settings.schema.js";
 import type { SongInput } from "#lib/song/song.schema.js";
-import type { SoundEngineerInput } from "#lib/tech/soundEngineer.schema.js";
 import type { BacklineItemInput, TechInput } from "#lib/tech/tech.schema.js";
 import { buildDealAmounts } from "#lib/testing/dealInputs.js";
 import type { TourInput, TourTravelInput } from "#lib/tour/tour.schema.js";
@@ -121,15 +120,6 @@ export const buildSettingsInput = (overrides: Partial<SettingsInput> = {}): Sett
 export const buildBrandingInput = (overrides: Partial<BrandingInput> = {}): BrandingInput => ({
   bandName: faker.music.artist(),
   brandColor: faker.color.rgb({ casing: "lower" }),
-  ...overrides,
-});
-
-export const buildSoundEngineerInput = (
-  overrides: Partial<SoundEngineerInput> = {},
-): SoundEngineerInput => ({
-  name: faker.person.fullName(),
-  phone: faker.phone.number(),
-  email: faker.internet.email(),
   ...overrides,
 });
 
@@ -287,4 +277,9 @@ export const test = base
   .extend("insertUser", ({ db }) => async (overrides: Partial<UserClaims> = {}) => {
     const claims = userClaims(overrides);
     return { ...(await upsertUserFromClaims(db, claims)), ...claims };
+  })
+  .extend("insertCrew", ({ db, insertUser }) => async (overrides: Partial<UserClaims> = {}) => {
+    const user = await insertUser(overrides);
+    await transaction(db, (tx) => tx.orm.User.where({ id: user.id }).update({ role: "crew" }));
+    return { ...user, role: "crew" as const };
   });

@@ -78,7 +78,7 @@
   {:else if id === "tech"}
     <TechSection
       tech={gig.tech}
-      soundEngineers={data.soundEngineers}
+      crew={data.crew}
       errors={errorsFor("tech")}
       bind:editing={editing.tech}
     />

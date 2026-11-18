@@ -79,6 +79,7 @@ export default {
       admin: t({ de: "Admin", en: "Admin" }),
       editor: t({ de: "Bearbeiten", en: "Editor" }),
       viewer: t({ de: "Nur lesen", en: "Read only" }),
+      crew: t({ de: "Crew", en: "Crew" }),
     } satisfies Record<Role, unknown>,
     contactRole: {
       booker: t({ de: "Booking", en: "Booking" }),

@@ -4,12 +4,12 @@
   import { expect } from "storybook/test";
 
   import { posted } from "#lib/testing/dom.js";
-  import { buildBacklineItem, buildGigTech, buildSoundEngineer } from "#lib/testing/fixtures.js";
+  import { buildBacklineItem, buildGigTech, buildMember } from "#lib/testing/fixtures.js";
   import { asRole } from "#lib/testing/roles.js";
 
   import TechSection from "./TechSection.svelte";
 
-  const engineer = buildSoundEngineer();
+  const engineer = buildMember();
   const drums = buildBacklineItem({ name: "Drumset", provider: "venue", note: "ohne Becken" });
   const filled = buildGigTech({
     soundEngineer: engineer,
@@ -24,7 +24,7 @@
   const { Story } = defineMeta({
     title: "Tech/TechSection",
     component: TechSection,
-    args: { tech: buildGigTech(), soundEngineers: [engineer], errors: {} },
+    args: { tech: buildGigTech(), crew: [engineer], errors: {} },
   });
 </script>
 
@@ -41,6 +41,7 @@
   args={{ tech: filled }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText(engineer.name)).toBeVisible();
+    await expect(canvas.getByText(de.soundEngineer)).toBeVisible();
     await expect(canvas.getByText("Drumset")).toBeVisible();
     await expect(canvas.getByText(new RegExp(`${de.techRider}\\s+${de.sent}`))).toBeVisible();
     await expect(canvas.getByText("Zwei Monitorwege")).toBeVisible();
@@ -52,6 +53,7 @@
   args={{ tech: filled, editing: true }}
   play={async ({ canvas, canvasElement, userEvent }) => {
     await expect(canvas.getByRole("combobox", { name: de.soundEngineer })).toHaveValue(engineer.id);
+    await expect(canvas.getByRole("group", { name: de.crew })).toBeInTheDocument();
     await expect(canvas.getByRole("checkbox", { name: de.riderSent })).toBeChecked();
     await expect(canvas.queryByRole("checkbox", { name: /Stageplot|Inputliste/ })).toBeNull();
     const providers = canvas.getAllByRole("combobox", { name: de.provider });
@@ -88,11 +90,11 @@
 <Story
   name="EnglishEditing"
   globals={{ locale: "en" }}
-  args={{ tech: filled, editing: true, soundEngineers: [] }}
+  args={{ tech: { ...filled, soundEngineer: null }, editing: true, crew: [] }}
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("checkbox", { name: en.riderSent })).toBeChecked();
     await expect(canvas.getAllByRole("combobox", { name: en.provider })).toHaveLength(2);
-    await expect(canvas.getByText(en.noSoundEngineers)).toBeVisible();
+    await expect(canvas.getByText(en.noCrew)).toBeVisible();
     await expect(canvas.getByRole("button", { name: en.addItem })).toBeVisible();
   }}
 />

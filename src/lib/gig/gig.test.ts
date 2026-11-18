@@ -7,8 +7,8 @@ import {
   buildGigDeal,
   buildGigTech,
   buildGigTravel,
+  buildMember,
   buildSettings,
-  buildSoundEngineer,
 } from "#lib/testing/fixtures.js";
 
 import {
@@ -102,7 +102,7 @@ const answers = (...list: ("yes" | "no")[]) =>
   list.map((answer) => ({ userId: faker.string.uuid(), answer, answeredBy: null }));
 
 describe("headcount", () => {
-  const engineer = buildSoundEngineer();
+  const engineer = buildMember();
 
   test.for([
     {
@@ -146,7 +146,7 @@ describe("gigFigures", () => {
     tolls: 5,
     cars: [buildCar({ consumption: 10, fuel: "diesel" })],
   });
-  const tech = buildGigTech({ soundEngineer: buildSoundEngineer() });
+  const tech = buildGigTech({ soundEngineer: buildMember() });
   const rsvps = answers("yes", "yes", "yes", "no");
   const gig = { deal, travel, tech, rsvps, tourLeg: null };
 

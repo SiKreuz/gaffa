@@ -23,3 +23,4 @@ Each file here records one significant decision: its context, the options consid
 | [0017](0017-uploaded-app-icon.md)                  | Uploaded app icon replaces the favicon and home-screen icon       | accepted           |
 | [0018](0018-rehearsal-auto-yes-as-real-answers.md) | Auto-yes for a rehearsal series is stored as real answers         | accepted           |
 | [0019](0019-agpl-license.md)                       | License: AGPL-3.0-or-later                                        | accepted           |
+| [0020](0020-crew-role.md)                          | Crew is a role scoped to the gigs a person mixes                  | accepted           |

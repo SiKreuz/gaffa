@@ -16,8 +16,6 @@ export default {
     fuelType: enumsContent.content.fuelType,
     consumption: t({ de: "Verbrauch (l/100 km)", en: "Consumption (l/100 km)" }),
     seats: t({ de: "Sitze", en: "Seats" }),
-    phone: commonContent.content.phone,
-    email: t({ de: "E-Mail", en: "Email" }),
     band: t({ de: "Band", en: "Band" }),
     bandDescription: t({
       de: "Standardwerte – pro Gig anpassbar.",
@@ -46,22 +44,7 @@ export default {
     noCars: t({ de: "Noch keine Autos angelegt.", en: "No cars yet." }),
     createCar: t({ de: "Auto anlegen", en: "Create car" }),
     addCar: t({ de: "Auto hinzufügen", en: "Add car" }),
-    soundEngineers: t({ de: "Tontechniker", en: "Sound engineers" }),
-    soundEngineersDescription: t({
-      de: "Pro Gig wählst du aus, wer mischt.",
-      en: "For each gig you choose who mixes.",
-    }),
-    removeSoundEngineer: insert(
-      t({
-        de: "Tontechniker „{{name}}“ entfernen? Vergangene Gigs behalten den Namen.",
-        en: "Remove the sound engineer “{{name}}”? Past gigs keep the name.",
-      }),
-    ),
-    noSoundEngineers: t({ de: "Noch keine Tontechniker angelegt.", en: "No sound engineers yet." }),
-    createSoundEngineer: t({ de: "Tontechniker anlegen", en: "Create sound engineer" }),
-    addSoundEngineer: t({ de: "Tontechniker hinzufügen", en: "Add sound engineer" }),
     delete: commonContent.content.delete,
-    remove: commonContent.content.remove,
     cancel: commonContent.content.cancel,
   },
 } satisfies Dictionary;

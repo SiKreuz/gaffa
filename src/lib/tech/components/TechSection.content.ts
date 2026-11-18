@@ -23,9 +23,10 @@ export default {
     note: commonContent.content.note,
     notePlaceholder: t({ de: "Notiz (z. B. ohne Becken)", en: "Note (e.g. without cymbals)" }),
     soundEngineer: t({ de: "Tontechnik (FOH)", en: "Sound engineer (FOH)" }),
-    noSoundEngineers: t({
-      de: "Eigene Tontechniker legst du in den Einstellungen an.",
-      en: "Add your own sound engineers in the settings.",
+    crew: t({ de: "Crew", en: "Crew" }),
+    noCrew: t({
+      de: "Tontechnik wählst du hier, sobald jemand unter Mitglieder die Rolle Crew hat.",
+      en: "Pick your sound engineer here once someone has the Crew role under Members.",
     }),
     riderSent: t({ de: "Techrider verschickt", en: "Tech rider sent" }),
     techNotes: t({ de: "Technik-Notizen", en: "Tech notes" }),

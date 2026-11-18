@@ -11,8 +11,8 @@ export default {
     title: navigationContent.content.users,
     invite: t({ de: "In Pocket ID einladen", en: "Invite in Pocket ID" }),
     intro: t({
-      de: "Neue Mitglieder lädst du in Pocket ID ein. Nach ihrer ersten Anmeldung erscheinen sie hier mit Leserechten.",
-      en: "Invite new members in Pocket ID. After their first sign-in they appear here with read-only access.",
+      de: "Neue Mitglieder lädst du in Pocket ID ein. Nach ihrer ersten Anmeldung erscheinen sie hier mit Leserechten. Eure Tontechnik bekommt die Rolle Crew: Sie sieht nur die Gigs, die sie mischt, und keine Finanzen.",
+      en: "Invite new members in Pocket ID. After their first sign-in they appear here with read-only access. Give your sound engineer the Crew role: they only see the gigs they mix, and no money.",
     }),
     you: t({ de: "(du)", en: "(you)" }),
     lastLogin: insert(t({ de: "zuletzt angemeldet {{date}}", en: "last signed in {{date}}" })),

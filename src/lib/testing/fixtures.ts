@@ -26,8 +26,6 @@ import {
 import type { GigAccommodation, GigHospitality } from "#lib/hospitality/hospitality.types.js";
 import { brandingSchema, settingsSchema } from "#lib/settings/settings.types.js";
 import type { Branding, Settings } from "#lib/settings/settings.types.js";
-import { soundEngineerSchema } from "#lib/tech/soundEngineer.types.js";
-import type { SoundEngineer } from "#lib/tech/soundEngineer.types.js";
 import { backlineItemSchema, gigTechSchema } from "#lib/tech/tech.types.js";
 import type { BacklineItem, GigTech } from "#lib/tech/tech.types.js";
 import { carSchema } from "#lib/travel/car.types.js";
@@ -119,15 +117,6 @@ export const buildCar = (overrides: Partial<Car> = {}): Car =>
     consumption: faker.number.float({ min: 5, max: 12, fractionDigits: 1 }),
     fuel: "diesel",
     seats: 5,
-    ...overrides,
-  });
-
-export const buildSoundEngineer = (overrides: Partial<SoundEngineer> = {}): SoundEngineer =>
-  soundEngineerSchema.parse({
-    id: faker.string.uuid(),
-    name: faker.person.fullName(),
-    phone: faker.phone.number(),
-    email: faker.internet.email(),
     ...overrides,
   });
 

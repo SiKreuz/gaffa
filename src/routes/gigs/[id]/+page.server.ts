@@ -11,11 +11,10 @@ import {
   getSettings,
 } from "#lib/settings/server/settings.service.js";
 import { getSetlist, listSetlistSources, listSongs } from "#lib/song/server/song.service.js";
-import { listSoundEngineers } from "#lib/tech/server/soundEngineer.service.js";
 import { listTours } from "#lib/tour/server/tour.service.js";
 import { listCars } from "#lib/travel/server/car.service.js";
 import { can } from "#lib/user/permissions.js";
-import { listMembers } from "#lib/user/server/user.service.js";
+import { listCrew, listMembers } from "#lib/user/server/user.service.js";
 import { listVenues } from "#lib/venue/server/venue.service.js";
 
 import type { Actions, PageServerLoad } from "./$types";
@@ -47,7 +46,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
     cars,
     settings,
     tours,
-    soundEngineers,
+    crew,
     songs,
     setlist,
     members,
@@ -59,7 +58,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
     listCars(db),
     getSettings(db),
     listTours(db),
-    listSoundEngineers(db),
+    listCrew(db),
     listSongs(db),
     getSetlist(db, gig.id),
     listMembers(db),
@@ -73,7 +72,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
     cars,
     settings,
     tours,
-    soundEngineers,
+    crew,
     songs,
     setlist,
     members,

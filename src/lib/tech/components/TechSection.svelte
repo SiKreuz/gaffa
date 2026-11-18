@@ -3,11 +3,10 @@
   import type { ControlVariants } from "@gaffa/ui/control.js";
   import Field from "@gaffa/ui/Field.svelte";
   import Input from "@gaffa/ui/Input.svelte";
-  import Link from "@gaffa/ui/Link.svelte";
   import Message from "@gaffa/ui/Message.svelte";
   import Select from "@gaffa/ui/Select.svelte";
   import Textarea from "@gaffa/ui/Textarea.svelte";
-  import { Check, Drum, Headphones, Mail, Phone, X } from "@lucide/svelte";
+  import { Check, Drum, Headphones, X } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import ListEditor from "#lib/components/ListEditor.svelte";
@@ -15,19 +14,21 @@
   import { backlineProviders } from "#lib/enums.js";
   import type { BacklineProvider } from "#lib/enums.js";
   import { maxLength } from "#lib/forms.js";
+  import MemberAvatar from "#lib/user/components/MemberAvatar.svelte";
+  import type { Member } from "#lib/user/user.types.js";
 
-  import type { SoundEngineer } from "../soundEngineer.types";
+  import { crewWith } from "../tech";
   import { houseEngineer, techInputSchema } from "../tech.schema";
   import type { BacklineItem, GigTech } from "../tech.types";
 
   let {
     tech,
-    soundEngineers,
+    crew,
     errors,
     editing = $bindable(false),
   }: {
     tech: GigTech;
-    soundEngineers: SoundEngineer[];
+    crew: Member[];
     errors: Record<string, string>;
     editing?: boolean;
   } = $props();
@@ -49,12 +50,7 @@
     band: "accent",
     support: "neutral",
   };
-  const engineerOptions = $derived({
-    "": $content.unassigned.value,
-    [houseEngineer]: $content.houseEngineer.value,
-    ...(tech.soundEngineer && { [tech.soundEngineer.id]: tech.soundEngineer.name }),
-    ...Object.fromEntries(soundEngineers.map((engineer) => [engineer.id, engineer.name])),
-  });
+  const engineers = $derived(crewWith(crew, tech.soundEngineer));
   const engineerChoice = $derived(
     tech.soundEngineer?.id ?? (tech.houseEngineer ? houseEngineer : ""),
   );
@@ -64,36 +60,24 @@
 <Section id="tech" title={$content.title} icon={Drum} action="?/tech" bind:editing>
   {#snippet summary()}
     <div class="flex flex-col gap-4">
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-        <span class="flex items-center gap-1.5">
+      {#if tech.soundEngineer}
+        <div class="flex items-center gap-2.5">
+          <MemberAvatar member={tech.soundEngineer} />
+          <div class="flex flex-col">
+            <span class="text-sm font-semibold">{tech.soundEngineer.name}</span>
+            <span class="text-xs text-muted">{$content.soundEngineer}</span>
+          </div>
+        </div>
+      {:else}
+        <span class="flex items-center gap-1.5 text-sm">
           <Headphones class="size-3.5 text-muted" />
-          {#if tech.soundEngineer}
-            <span class="font-medium">{tech.soundEngineer.name}</span>
-          {:else if tech.houseEngineer}
+          {#if tech.houseEngineer}
             {$content.houseEngineer}
           {:else}
             <span class="text-warning">{$content.soundEngineerOpen}</span>
           {/if}
         </span>
-        {#if tech.soundEngineer?.phone}
-          <Link
-            href="tel:{tech.soundEngineer.phone}"
-            variant="quiet"
-            muted
-            class="flex items-center gap-1"
-            ><Phone class="size-3.5" />{tech.soundEngineer.phone}</Link
-          >
-        {/if}
-        {#if tech.soundEngineer?.email}
-          <Link
-            href="mailto:{tech.soundEngineer.email}"
-            variant="quiet"
-            muted
-            class="flex items-center gap-1"
-            ><Mail class="size-3.5" />{tech.soundEngineer.email}</Link
-          >
-        {/if}
-      </div>
+      {/if}
       {#if tech.backline.length > 0}
         <div class="flex flex-wrap gap-2">
           {#each tech.backline as item (item.id)}
@@ -152,9 +136,19 @@
     <div class="border-t border-border pt-5">
       <Field
         label={$content.soundEngineer}
-        hint={soundEngineers.length === 0 ? $content.noSoundEngineers : undefined}
+        hint={engineers.length === 0 ? $content.noCrew : undefined}
       >
-        <Select name="soundEngineer" options={engineerOptions} value={engineerChoice} />
+        <Select name="soundEngineer" value={engineerChoice}>
+          <option value="">{$content.unassigned}</option>
+          <option value={houseEngineer}>{$content.houseEngineer}</option>
+          {#if engineers.length > 0}
+            <optgroup label={$content.crew.value}>
+              {#each engineers as engineer (engineer.id)}
+                <option value={engineer.id}>{engineer.name}</option>
+              {/each}
+            </optgroup>
+          {/if}
+        </Select>
       </Field>
     </div>
     <Checkbox name="riderSent" label={$content.riderSent} checked={tech.riderSent} />
