@@ -82,7 +82,12 @@ export const openTaskSchema = checklistItemSchema.extend({
   level: z.enum(taskLevels),
   effect: z.enum(linkedChecks).nullable(),
   link: checkLinkSchema.nullable(),
-  gig: z.object({ id: z.string(), title: z.string(), date: z.string() }),
+  gig: z.object({
+    id: z.string(),
+    title: z.string(),
+    date: z.string(),
+    city: z.string().nullable(),
+  }),
 });
 
 export type OpenTask = z.output<typeof openTaskSchema>;

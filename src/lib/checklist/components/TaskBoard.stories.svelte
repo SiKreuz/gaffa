@@ -10,8 +10,18 @@
   import TaskBoard from "./TaskBoard.svelte";
 
   const today = "2026-10-28";
-  const club = { id: faker.string.uuid(), title: faker.company.name(), date: "2026-11-05" };
-  const fest = { id: faker.string.uuid(), title: faker.company.name(), date: "2026-12-12" };
+  const club = {
+    id: faker.string.uuid(),
+    title: faker.company.name(),
+    date: "2026-11-05",
+    city: faker.location.city(),
+  };
+  const fest = {
+    id: faker.string.uuid(),
+    title: faker.company.name(),
+    date: "2026-12-12",
+    city: null,
+  };
   const posters = buildOpenTask({ gig: club, dueDate: "2026-10-26", level: "overdue" });
   const hotel = buildOpenTask({
     gig: club,
@@ -57,6 +67,9 @@
     await expect(
       canvas.getAllByRole("link", { name: new RegExp(club.title, "u") })[0],
     ).toHaveAttribute("href", `/gigs/${club.id}`);
+    await expect(
+      canvas.getAllByRole("link", { name: new RegExp(`${club.title} · ${club.city}`, "u") })[0],
+    ).toBeVisible();
   }}
 />
 
@@ -122,7 +135,9 @@
   name="ByGig"
   args={{ grouping: "gig" }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("heading", { name: new RegExp(club.title, "u") })).toBeVisible();
+    await expect(
+      canvas.getByRole("heading", { name: new RegExp(`${club.title} · ${club.city}`, "u") }),
+    ).toBeVisible();
     await expect(canvas.getByRole("heading", { name: new RegExp(fest.title, "u") })).toBeVisible();
     await expect(canvas.getByText(invoice.label)).toBeVisible();
     await expect(canvas.getByRole("link", { name: de.byGig })).toHaveAttribute(

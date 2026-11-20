@@ -47,6 +47,7 @@ export const buildOpenTask = (overrides: Partial<OpenTask> = {}): OpenTask =>
       id: faker.string.uuid(),
       title: faker.company.name(),
       date: faker.date.future().toISOString().slice(0, 10),
+      city: faker.location.city(),
     },
     ...overrides,
   });

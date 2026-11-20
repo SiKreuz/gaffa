@@ -71,6 +71,33 @@ describe("gig tasks", () => {
     ]);
   });
 
+  test.for([
+    { venue: "with a city", city: "Wien", expected: "Wien" },
+    { venue: "with no city", city: "", expected: null },
+  ])(
+    "names the venue city of each task's gig $venue",
+    async ({ city, expected }, { db, insertGig, insertVenue }) => {
+      await updateChecklistTemplate(db, { items: [] });
+      const venue = await insertVenue({ city });
+      const { id } = await insertGig({ status: "confirmed", venueId: venue.id });
+      await addChecklistItem(db, id, { label: faker.lorem.words(), dueOffsetDays: -7 });
+
+      const [task] = await listOpenTasks(db, today);
+
+      expect(task?.gig.city).toBe(expected);
+    },
+  );
+
+  test("leaves the city empty for a gig without a venue", async ({ db, insertGig }) => {
+    await updateChecklistTemplate(db, { items: [] });
+    const { id } = await insertGig({ status: "confirmed", venueId: null });
+    await addChecklistItem(db, id, { label: faker.lorem.words(), dueOffsetDays: -7 });
+
+    const [task] = await listOpenTasks(db, today);
+
+    expect(task?.gig.city).toBeNull();
+  });
+
   test("keeps the setlist task open for a setlist of transitions only", async ({
     db,
     insertGig,

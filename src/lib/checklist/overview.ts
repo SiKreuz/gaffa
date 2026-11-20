@@ -13,6 +13,7 @@ export type ChecklistGigOverview = {
   id: string;
   title: string;
   date: string;
+  city: string | null;
   status: GigStatus;
   facts: ChecklistFacts;
   items: ResolvedChecklistItem[];
@@ -93,7 +94,7 @@ function gigOpenTasks(gig: ChecklistGigOverview, today: string): OpenTask[] {
         ...rowDetails(item, gig.facts),
         dueDate: due,
         level: urgency(due, today) ?? "later",
-        gig: { id: gig.id, title: gig.title, date: gig.date },
+        gig: { id: gig.id, title: gig.title, date: gig.date, city: gig.city },
       };
     });
 }

@@ -44,6 +44,7 @@ const items = (...overrides: Parameters<typeof buildChecklistItem>[0][]) =>
 const gig = (overrides: { date: string; status?: GigStatus }) => ({
   id: faker.string.uuid(),
   title: faker.music.songName(),
+  city: faker.location.city(),
   status: "confirmed" as const,
   facts,
   ...overrides,
@@ -183,7 +184,12 @@ describe("openTasks", () => {
   });
 
   test("carries each task's gig", () => {
-    expect(tasks[0]?.gig).toStrictEqual({ id: sooner.id, title: sooner.title, date: sooner.date });
+    expect(tasks[0]?.gig).toStrictEqual({
+      id: sooner.id,
+      title: sooner.title,
+      date: sooner.date,
+      city: sooner.city,
+    });
   });
 
   test("buckets the tasks by level", () => {

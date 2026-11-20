@@ -10,7 +10,10 @@ import { dueSummary, gigTasks, openTasks } from "../overview";
 import type { ChecklistGigOverview } from "../overview";
 import { toChecklistItem } from "./checklist.mapper";
 
-export type OverviewGig = { gig: ChecklistGig & Pick<GigDetail, "id">; songCount: number };
+export type OverviewGig = {
+  gig: ChecklistGig & Pick<GigDetail, "id" | "venue">;
+  songCount: number;
+};
 
 async function listChecklists(db: Reader): Promise<Map<string, ChecklistItem[]>> {
   const rows = await db.orm.ChecklistItem.include("doneBy", (user) => user.select("name")).all();
@@ -30,7 +33,8 @@ async function checklistGigs(
     const facts = checklistFacts(gig, songCount);
     const items = resolveChecklist(checklists.get(gig.id) ?? [], facts);
     const { title, date, status } = gig.basics;
-    return { id: gig.id, title, date, status, facts, items };
+    const city = gig.venue?.city ?? "";
+    return { id: gig.id, title, date, city: city === "" ? null : city, status, facts, items };
   });
 }
 

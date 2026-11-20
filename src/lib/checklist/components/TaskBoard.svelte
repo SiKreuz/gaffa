@@ -37,6 +37,10 @@
   const gigHref = (gig: OpenTask["gig"]) => resolve("/gigs/[id]", { id: gig.id });
 </script>
 
+{#snippet gigLabel(gig: OpenTask["gig"])}
+  {[gig.title, gig.city, format.date(gig.date)].filter(Boolean).join(" · ")}
+{/snippet}
+
 {#snippet row(task: OpenTask, showGig: boolean)}
   <li class="flex flex-col gap-x-4 px-4 sm:flex-row sm:items-start">
     <div class="min-w-0 flex-1">
@@ -56,7 +60,7 @@
         variant="quiet"
         class="mb-1.5 ml-8 truncate text-xs sm:mt-2 sm:mb-0 sm:ml-0 sm:w-48"
       >
-        {task.gig.title} · {format.date(task.gig.date)}
+        {@render gigLabel(task.gig)}
       </Link>
     {/if}
   </li>
@@ -123,7 +127,7 @@
       <Card as="section" aria-labelledby="tasks-{group.gig.id}" class="flex flex-col py-1">
         <h2 id="tasks-{group.gig.id}" class="px-4 py-2 text-sm font-semibold">
           <Link href={gigHref(group.gig)} variant="quiet">
-            {group.gig.title} · {format.date(group.gig.date)}
+            {@render gigLabel(group.gig)}
           </Link>
         </h2>
         <ul class="flex flex-col divide-y divide-border">
