@@ -61,6 +61,9 @@
       },
     },
   },
+  "patchedDependencies": {
+    "@prisma/orm-family-sql@8.0.0-rc.23": "patches/@prisma%2Form-family-sql@8.0.0-rc.23.patch",
+  },
   "overrides": {
     "valibot": "1.5.0",
     "vitest": "5.1.0",
