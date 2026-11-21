@@ -116,6 +116,10 @@ export function joinsFullSpot(
   return target.beds !== null && target.guestIds.length > target.beds;
 }
 
+export function isFull(spot: Lodging): boolean {
+  return spot.beds !== null && spot.guestIds.length >= spot.beds;
+}
+
 export type SleepChoice = "mine" | "join" | "switch" | "full";
 
 export function sleepChoice(
@@ -126,8 +130,17 @@ export function sleepChoice(
   if (spot.guestIds.includes(userId)) {
     return "mine";
   }
-  if (spot.beds !== null && spot.guestIds.length >= spot.beds) {
+  if (isFull(spot)) {
     return "full";
   }
   return spotOf(accommodation, userId) === undefined ? "join" : "switch";
+}
+
+const shownOpenSlots = 6;
+
+export function openSlots(spot: Lodging): number {
+  if (spot.beds === null) {
+    return 0;
+  }
+  return Math.min(Math.max(spot.beds - spot.guestIds.length, 0), shownOpenSlots);
 }

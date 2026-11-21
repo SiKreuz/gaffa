@@ -30,9 +30,9 @@
 
 <Story
   name="Filled"
-  play={async ({ canvas }) => {
+  play={async ({ canvas, canvasElement }) => {
     await expect(canvas.getByRole("heading", { name: spot.name })).toBeVisible();
-    await expect(canvas.getByText(de.lodgingType.private)).toBeVisible();
+    await expect(canvas.getByText(String(de.lodgingType.private), { exact: false })).toBeVisible();
     await expect(canvas.getByRole("link", { name: spot.address })).toHaveAttribute(
       "href",
       expect.stringContaining(encodeURIComponent(spot.address)),
@@ -46,6 +46,16 @@
       canvas.getByText(String(de.sleepsHere({ names: `${max.name}, ${lena.name}` }))),
     ).toBeInTheDocument();
     await expect(canvas.getByText(String(de.places({ taken: 2, beds: 3 })))).toBeVisible();
+    await expect(canvasElement.querySelectorAll("[data-slot=avatar]")).toHaveLength(3);
+  }}
+/>
+
+<Story
+  name="Full"
+  args={{ spot: { ...spot, beds: 2 } }}
+  play={async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByText(String(de.placesFull({ taken: 2, beds: 2 })))).toBeVisible();
+    await expect(canvasElement.querySelectorAll("[data-slot=avatar]")).toHaveLength(2);
   }}
 />
 
@@ -77,7 +87,7 @@
   name="English"
   globals={{ locale: "en" }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByText(en.lodgingType.private)).toBeVisible();
+    await expect(canvas.getByText(String(en.lodgingType.private), { exact: false })).toBeVisible();
     await expect(canvas.getByText(String(en.places({ taken: 2, beds: 3 })))).toBeVisible();
   }}
 />

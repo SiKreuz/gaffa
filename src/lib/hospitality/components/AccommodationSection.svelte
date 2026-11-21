@@ -92,7 +92,7 @@
             <li class={["rounded-lg p-3", mine && "bg-accent-soft"]}>
               <LodgingRow {spot} {position} {members}>
                 {#snippet actions()}
-                  <div class="flex flex-wrap items-center justify-end gap-1">
+                  <div class="flex items-center justify-end gap-2">
                     {#if userId !== undefined}
                       <SleepHere
                         lodgingId={spot.id}

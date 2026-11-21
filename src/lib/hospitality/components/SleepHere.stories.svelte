@@ -47,7 +47,7 @@
   name="Full"
   args={{ choice: "full" }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("button", { name: named(de.full) })).toBeDisabled();
+    await expect(canvas.queryByRole("button")).toBeNull();
   }}
 />
 
@@ -57,6 +57,8 @@
   play={async ({ canvas, canvasElement, userEvent }) => {
     const actions = submittedActions(canvasElement);
     await expect(canvas.getByRole("status")).toHaveTextContent(de.mine);
+    await expect(canvas.getAllByText(de.mine)).toHaveLength(1);
+    await expect(canvas.getAllByRole("button")).toHaveLength(1);
 
     await userEvent.click(canvas.getByRole("button", { name: named(de.leave) }));
 

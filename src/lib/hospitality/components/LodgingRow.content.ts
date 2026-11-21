@@ -14,6 +14,9 @@ export default {
     booking: t({ de: "Buchung", en: "Booking" }),
     contact: hospitalityContent.content.contact,
     sleepsHere: insert(t({ de: "Hier schlafen: {{names}}", en: "Sleeping here: {{names}}" })),
+    placesFull: insert(
+      t({ de: "{{taken}} von {{beds}} Plätzen · voll", en: "{{taken}} of {{beds}} places · full" }),
+    ),
     places: insert(t({ de: "{{taken}} von {{beds}} Plätzen", en: "{{taken}} of {{beds}} places" })),
     guests: t({
       de: plural({ one: "{{count}} Person", other: "{{count}} Personen" }),

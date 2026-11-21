@@ -1,9 +1,8 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import type { SubmitFunction } from "$app/forms";
-  import Badge from "@gaffa/ui/Badge.svelte";
   import Button from "@gaffa/ui/Button.svelte";
-  import { ArrowRightLeft, Check, Plus } from "@lucide/svelte";
+  import { ArrowRightLeft, Plus } from "@lucide/svelte";
   import { tick } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -33,22 +32,17 @@
   };
 </script>
 
-<div bind:this={root} class="flex flex-wrap items-center justify-end gap-1">
+<div bind:this={root} class="flex flex-1 @lg:flex-none">
   {#if choice === "mine"}
-    <Badge tone="accent" variant="solid" size="md" aria-hidden="true">
-      <Check />{$content.mine}
-    </Badge>
-    <form method="POST" action="?/leaveLodging" use:enhance={submit}>
-      <Button type="submit" variant="subtle" size="sm" loading={pending}>
+    <form method="POST" action="?/leaveLodging" use:enhance={submit} class="flex flex-1">
+      <Button type="submit" size="sm" loading={pending} class="flex-1">
         {$content.leave}<span class="sr-only">: {spot}</span>
       </Button>
     </form>
-  {:else if choice === "full"}
-    <Button size="sm" disabled>{$content.full}<span class="sr-only">: {spot}</span></Button>
-  {:else}
-    <form method="POST" action="?/sleepHere" use:enhance={submit}>
+  {:else if choice !== "full"}
+    <form method="POST" action="?/sleepHere" use:enhance={submit} class="flex flex-1">
       <input type="hidden" name="lodgingId" value={lodgingId} />
-      <Button type="submit" size="sm" loading={pending}>
+      <Button type="submit" variant="primary" size="sm" loading={pending} class="flex-1">
         {#if choice === "switch"}<ArrowRightLeft />{$content.switch}{:else}<Plus
           />{$content.join}{/if}<span class="sr-only">: {spot}</span>
       </Button>

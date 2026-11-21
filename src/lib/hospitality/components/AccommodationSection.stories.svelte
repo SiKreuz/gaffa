@@ -86,8 +86,11 @@
   }}
   play={async ({ canvas }) => {
     await expect(
-      canvas.getByRole("button", { name: forSpot(sleep.full, backstage.name) }),
-    ).toBeDisabled();
+      canvas.queryByRole("button", { name: forSpot(sleep.join, backstage.name) }),
+    ).toBeNull();
+    await expect(
+      canvas.getByRole("button", { name: forSpot(sleep.join, friends.name) }),
+    ).toBeEnabled();
   }}
 />
 

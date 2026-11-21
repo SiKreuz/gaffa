@@ -10,6 +10,7 @@ import {
   hasAccommodation,
   membersWithIds,
   moveGuest,
+  openSlots,
   otherSpotLabels,
   spotLabel,
   spotOf,
@@ -63,6 +64,25 @@ describe("bedCount", () => {
     const result = bedCount(accommodation);
 
     expect(result).toBe(5);
+  });
+});
+
+describe("openSlots", () => {
+  test.for([
+    { name: "beds are free", beds: 4, guests: 3, expected: 1 },
+    { name: "the spot is full", beds: 2, guests: 2, expected: 0 },
+    { name: "the spot is overfilled", beds: 1, guests: 2, expected: 0 },
+    { name: "the number of beds is unknown", beds: null, guests: 1, expected: 0 },
+    { name: "many beds are free", beds: 40, guests: 0, expected: 6 },
+  ])("is $expected when $name", ({ beds, guests, expected }) => {
+    const spot = buildLodging({
+      beds,
+      guestIds: Array.from({ length: guests }, () => faker.string.uuid()),
+    });
+
+    const result = openSlots(spot);
+
+    expect(result).toBe(expected);
   });
 });
 
