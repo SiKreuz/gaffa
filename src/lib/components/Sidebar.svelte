@@ -13,6 +13,7 @@
     ChevronUp,
     Drum,
     ExternalLink,
+    Handshake,
     ListChecks,
     LogOut,
     MicVocal,
@@ -38,12 +39,14 @@
     bandName,
     logoVersion = null,
     overdue = 0,
+    dueFollowUps = 0,
     accountUrl = null,
   }: {
     user: AuthUser;
     bandName: string;
     logoVersion?: number | null;
     overdue?: number;
+    dueFollowUps?: number;
     accountUrl?: string | null;
   } = $props();
 
@@ -51,6 +54,7 @@
     href: string;
     label:
       | "gigs"
+      | "booking"
       | "calendar"
       | "tasks"
       | "rehearsals"
@@ -61,7 +65,7 @@
       | "users";
     icon: typeof CalendarDays;
     match: string[];
-    tasks?: boolean;
+    badge?: "tasks" | "booking";
   };
 
   const gigs: NavLink = {
@@ -81,7 +85,14 @@
     label: "tasks",
     icon: ListChecks,
     match: ["/tasks"],
-    tasks: true,
+    badge: "tasks",
+  };
+  const booking: NavLink = {
+    href: resolve("/booking"),
+    label: "booking",
+    icon: Handshake,
+    match: ["/booking"],
+    badge: "booking",
   };
   const rest: NavLink[] = [
     { href: resolve("/rehearsals"), label: "rehearsals", icon: Drum, match: ["/rehearsals"] },
@@ -93,7 +104,9 @@
     if (!allowed("band")) {
       return [gigs, calendar];
     }
-    return allowed("edit") ? [gigs, calendar, tasks, ...rest] : [gigs, calendar, ...rest];
+    return allowed("edit")
+      ? [gigs, booking, calendar, tasks, ...rest]
+      : [gigs, booking, calendar, ...rest];
   });
   const settings: NavLink[] = [
     {
@@ -133,10 +146,15 @@
         >
           <Icon class="size-4.5" aria-hidden="true" />
           {$content[item.label]}
-          {#if item.tasks && overdue > 0}
+          {#if item.badge === "tasks" && overdue > 0}
             <Badge variant="solid" tone="danger" class="ml-auto" aria-hidden="true">{overdue}</Badge
             >
             <span class="sr-only">, {overdue} {$content.overdue}</span>
+          {:else if item.badge === "booking" && dueFollowUps > 0}
+            <Badge variant="solid" tone="warning" class="ml-auto" aria-hidden="true"
+              >{dueFollowUps}</Badge
+            >
+            <span class="sr-only">, {dueFollowUps} {$content.due}</span>
           {/if}
         </a>
       </li>

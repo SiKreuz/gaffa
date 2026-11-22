@@ -92,7 +92,8 @@
   parameters={atPath("/calendar", "viewer")}
   play={async ({ canvas }) => {
     const links = canvas.getAllByRole("link").map((link) => link.textContent.trim());
-    await expect(links.indexOf(String(de.calendar))).toBe(links.indexOf(String(de.gigs)) + 1);
+    await expect(links.indexOf(String(de.booking))).toBe(links.indexOf(String(de.gigs)) + 1);
+    await expect(links.indexOf(String(de.calendar))).toBe(links.indexOf(String(de.booking)) + 1);
     await expect(canvas.getByRole("link", { name: de.calendar })).toHaveAttribute(
       "aria-current",
       "page",
@@ -127,13 +128,34 @@
 />
 
 <Story
+  name="WithDueFollowUps"
+  args={{ dueFollowUps: 2 }}
+  parameters={atPath("/booking", "editor")}
+  play={async ({ canvas }) => {
+    const booking = canvas.getByRole("link", {
+      name: new RegExp(`^${de.booking}\\s*, 2 ${de.due}$`, "u"),
+    });
+    await expect(booking).toHaveAttribute("aria-current", "page");
+    await expect(booking).toHaveAttribute("href", "/booking");
+  }}
+/>
+
+<Story
   name="Crew"
   args={{ user: buildAuthUser("crew") }}
   parameters={atPath("/", "crew")}
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("link", { name: de.gigs })).toBeVisible();
     await expect(canvas.getByRole("link", { name: de.calendar })).toBeVisible();
-    for (const name of [de.rehearsals, de.tours, de.songs, de.venues, de.settings, de.tasks]) {
+    for (const name of [
+      de.booking,
+      de.rehearsals,
+      de.tours,
+      de.songs,
+      de.venues,
+      de.settings,
+      de.tasks,
+    ]) {
       await expect(canvas.queryByRole("link", { name })).toBeNull();
     }
     await expect(canvas.getByText(de.role.crew)).toBeVisible();

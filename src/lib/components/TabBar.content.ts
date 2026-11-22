@@ -2,10 +2,10 @@ import type { Dictionary } from "intlayer";
 
 import navigationContent from "../navigation.content";
 
-const { mainNavigation, gigs, calendar, tasks, tours, venues, more, overdue } =
+const { mainNavigation, gigs, booking, calendar, tasks, tours, venues, more, overdue, due } =
   navigationContent.content;
 
 export default {
   key: "TabBar",
-  content: { mainNavigation, gigs, calendar, tasks, tours, venues, more, overdue },
+  content: { mainNavigation, gigs, booking, calendar, tasks, tours, venues, more, overdue, due },
 } satisfies Dictionary;

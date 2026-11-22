@@ -14,7 +14,7 @@ import { summaryAnswers, toGigSummary } from "./gig.mapper";
 import { withDetail } from "./gig.service";
 import { toGigDetail } from "./gigDetail.mapper";
 
-async function overviewRows(db: Reader) {
+export async function overviewRows(db: Reader) {
   const rows = await withDetail(db)
     .include("setlist", (entry) => entry.select("songId"))
     .all();

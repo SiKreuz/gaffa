@@ -22,6 +22,7 @@
       await expect(canvas.getByRole("link", { name })).toBeVisible();
     }
     await expect(canvas.queryByRole("link", { name: de.tasks })).toBeNull();
+    await expect(canvas.queryByRole("link", { name: de.booking })).toBeNull();
     await expect(canvas.queryByRole("link", { name: nav.songs })).toBeNull();
     await expect(canvas.getByRole("link", { name: de.venues })).toHaveAttribute(
       "aria-current",
@@ -37,7 +38,7 @@
     for (const name of [de.gigs, de.calendar, de.more]) {
       await expect(canvas.getByRole("link", { name })).toBeVisible();
     }
-    for (const name of [de.tasks, de.tours, de.venues]) {
+    for (const name of [de.booking, de.tasks, de.tours, de.venues]) {
       await expect(canvas.queryByRole("link", { name })).toBeNull();
     }
   }}
@@ -47,15 +48,37 @@
   name="EditorVenue"
   parameters={atPath("/venues/1", "editor")}
   play={async ({ canvas }) => {
-    for (const name of [de.gigs, de.calendar, de.tasks, de.tours, de.more]) {
-      await expect(canvas.getByRole("link", { name })).toBeVisible();
-    }
-    await expect(canvas.queryByRole("link", { name: de.venues })).toBeNull();
+    const names = canvas.getAllByRole("link").map((link) => link.textContent.trim());
+    await expect(names).toStrictEqual(
+      [de.gigs, de.booking, de.calendar, de.tasks, de.more].map(String),
+    );
     await expect(canvas.queryByRole("link", { name: nav.songs })).toBeNull();
     await expect(canvas.getByRole("link", { name: de.more })).toHaveAttribute(
       "aria-current",
       "page",
     );
+  }}
+/>
+
+<Story
+  name="ToursUnderMoreForEditors"
+  parameters={atPath("/tours/1", "editor")}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("link", { name: de.more })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  }}
+/>
+
+<Story
+  name="WithDueFollowUps"
+  args={{ dueFollowUps: 2 }}
+  parameters={atPath("/booking", "editor")}
+  play={async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("link", { name: new RegExp(`^${de.booking}\\s*, 2 ${de.due}$`, "u") }),
+    ).toHaveAttribute("aria-current", "page");
   }}
 />
 

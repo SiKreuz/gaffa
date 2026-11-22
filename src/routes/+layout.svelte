@@ -27,6 +27,7 @@
           bandName={data.branding.bandName}
           logoVersion={data.branding.logoVersion}
           overdue={data.overdueTasks}
+          dueFollowUps={data.dueFollowUps}
           accountUrl={data.accountUrl}
         />
       </div>
@@ -43,7 +44,7 @@
 
   {#if data.user}
     <div class="fixed inset-x-0 bottom-0 z-30 lg:hidden print:hidden">
-      <TabBar overdue={data.overdueTasks} />
+      <TabBar overdue={data.overdueTasks} dueFollowUps={data.dueFollowUps} />
     </div>
   {/if}
 </LocaleProvider>

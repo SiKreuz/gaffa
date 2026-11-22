@@ -4,6 +4,7 @@ import { assert, describe, expect } from "vitest";
 import { getGig } from "#lib/gig/server/gig.service.js";
 import { test } from "#lib/server/testing.js";
 
+import { listOptions } from "./booking.service";
 import { closeRequest, followedUp, markVenueTold } from "./request.service";
 
 const today = "2027-02-10";
@@ -28,6 +29,17 @@ describe("request service", () => {
       outcome: null,
       venueToldAt: null,
     });
+  });
+
+  test("lists a closed request with its note", async ({ db, insertGig, insertUser }) => {
+    const user = await insertUser();
+    const { id } = await insertGig({ status: "requested", date });
+    const note = faker.lorem.sentence();
+    await closeRequest(db, { id, outcome: "venueDeclined", note, userId: user.id });
+
+    const [option] = await listOptions(db, { petrolPrice: 1.8, dieselPrice: 1.7 }, today);
+
+    expect(option?.note).toBe(note);
   });
 
   test("shows no request for a gig nobody asked for", async ({ db, insertGig }) => {

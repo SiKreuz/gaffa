@@ -1,0 +1,137 @@
+import { describe, expect } from "vitest";
+
+import { updateDeal } from "#lib/deal/server/deal.service.js";
+import { linkContact } from "#lib/gig/server/gigContact.service.js";
+import { answerGig } from "#lib/gig/server/rsvp.service.js";
+import { buildDealInput, buildTravelInput, test } from "#lib/server/testing.js";
+import { updateTravel } from "#lib/travel/server/travel.service.js";
+
+import { countDueFollowUps, listOptions, listSameDateOptions } from "./booking.service";
+import { closeRequest } from "./request.service";
+
+const settings = { petrolPrice: 1.8, dieselPrice: 1.7 };
+const today = "2027-02-10";
+
+describe("booking service", () => {
+  test("lists a request with its venue, contact, figures and answers", async ({
+    db,
+    insertGig,
+    insertVenue,
+    insertContact,
+    insertUser,
+  }) => {
+    const venue = await insertVenue();
+    const contact = await insertContact({ venueId: venue.id });
+    const [yes, open] = [await insertUser(), await insertUser()];
+    const { id, title } = await insertGig({
+      status: "requested",
+      date: "2027-03-14",
+      venueId: venue.id,
+      requestedAt: "2027-02-01",
+      followUpOn: "2027-02-08",
+    });
+    await linkContact(db, id, { contactId: contact.id, roles: ["booker"] });
+    await updateDeal(db, id, buildDealInput({ dealType: "fixedFee", fee: 600 }));
+    await updateTravel(db, id, buildTravelInput({ distanceKm: 100, tolls: 10, carIds: [] }));
+    await answerGig(db, { gigId: id, userId: yes.id, answer: "yes" });
+
+    const [option] = await listOptions(db, settings, today);
+
+    expect(option).toStrictEqual({
+      id,
+      title,
+      date: "2027-03-14",
+      status: "requested",
+      venue: { name: venue.name, city: venue.city },
+      contact: contact.name,
+      requestedAt: "2027-02-01",
+      followUpOn: "2027-02-08",
+      answerBy: null,
+      outcome: null,
+      note: null,
+      availability: { yes: 1, answered: 1, total: 2, open: [open.name], out: [] },
+      dealType: "fixedFee",
+      fee: 600,
+      net: 590,
+      tripKm: 200,
+    });
+  });
+
+  test("lists open options, upcoming confirmed gigs and closed requests only", async ({
+    db,
+    insertGig,
+    insertUser,
+  }) => {
+    const user = await insertUser();
+    const offer = await insertGig({ status: "pending", date: "2027-03-01" });
+    const confirmed = await insertGig({ status: "confirmed", date: "2027-03-02" });
+    const closed = await insertGig({ status: "requested", date: "2027-03-03" });
+    await closeRequest(db, { id: closed.id, outcome: "withdrawn", note: "", userId: user.id });
+    await insertGig({ status: "confirmed", date: "2027-01-01" });
+    await insertGig({ status: "declined", date: "2027-03-04" });
+    await insertGig({ status: "cancelled", date: "2027-03-05" });
+
+    const options = await listOptions(db, settings, today);
+
+    expect(options.map((option) => option.id)).toStrictEqual([offer.id, confirmed.id, closed.id]);
+    expect(options[2]?.outcome).toBe("withdrawn");
+  });
+
+  test("lists a request whose date passed without an answer", async ({ db, insertGig }) => {
+    const passed = await insertGig({ status: "requested", date: "2027-02-09" });
+    await insertGig({ status: "pending", date: "2027-02-09" });
+
+    const options = await listOptions(db, settings, today);
+
+    expect(options.map((option) => option.id)).toStrictEqual([passed.id]);
+  });
+
+  test("counts the requests whose follow-up is due", async ({ db, insertGig }) => {
+    const requestedAt = "2027-02-01";
+    await insertGig({ status: "requested", date: "2027-03-14", requestedAt, followUpOn: today });
+    await insertGig({
+      status: "requested",
+      date: "2027-03-14",
+      requestedAt,
+      followUpOn: "2027-02-11",
+    });
+    await insertGig({ status: "pending", date: "2027-03-14", requestedAt, followUpOn: today });
+
+    await insertGig({
+      status: "requested",
+      date: "2027-03-14",
+      requestedAt: "2027-01-01",
+      followUpOn: today,
+    });
+
+    await insertGig({
+      status: "requested",
+      date: "2027-02-09",
+      requestedAt,
+      followUpOn: "2027-02-01",
+    });
+
+    const due = await countDueFollowUps(db, today);
+
+    expect(due).toBe(2);
+  });
+
+  test("lists the other open options on a request's date", async ({ db, insertGig }) => {
+    const { id, status, date } = await insertGig({ status: "requested", date: "2027-03-14" });
+    const other = await insertGig({ status: "pending", date: "2027-03-14" });
+    await insertGig({ status: "requested", date: "2027-03-15" });
+
+    const options = await listSameDateOptions(db, settings, { id, basics: { date, status } });
+
+    expect(options.map((option) => option.id)).toStrictEqual([other.id]);
+  });
+
+  test("lists no other options for a confirmed gig", async ({ db, insertGig }) => {
+    const { id, status, date } = await insertGig({ status: "confirmed", date: "2027-03-14" });
+    await insertGig({ status: "requested", date: "2027-03-14" });
+
+    const options = await listSameDateOptions(db, settings, { id, basics: { date, status } });
+
+    expect(options).toStrictEqual([]);
+  });
+});

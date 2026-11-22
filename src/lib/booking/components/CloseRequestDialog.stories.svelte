@@ -1,10 +1,12 @@
 <script module lang="ts">
+  import { faker } from "@faker-js/faker";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
   import CloseRequestDialog from "./CloseRequestDialog.svelte";
 
+  const gigId = faker.string.uuid();
   const de = getIntlayer("CloseRequestDialog", "de");
   const en = getIntlayer("CloseRequestDialog", "en");
 
@@ -36,6 +38,15 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("radio", { name: de.outcome.withdrawn })).toBeChecked();
     await expect(canvas.getByText(de.outcomeHint.withdrawn)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="ForGig"
+  args={{ gigId }}
+  play={async ({ canvas }) => {
+    const form = canvas.getByRole("dialog", { name: de.title }).querySelector("form");
+    await expect(form?.querySelector('input[type="hidden"][name="id"]')).toHaveValue(gigId);
   }}
 />
 

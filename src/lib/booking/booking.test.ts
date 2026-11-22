@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest";
 
-import { buildGigContact, buildGigRequest } from "#lib/testing/fixtures.js";
+import { buildGigContact, buildGigRequest, buildMember } from "#lib/testing/fixtures.js";
 
-import { canFollowUp, requestContact, showsRequest } from "./booking";
+import { availabilityOf, canFollowUp, requestContact, showsRequest } from "./booking";
 
 describe("requestContact", () => {
   test("picks the contact who books", () => {
@@ -61,5 +61,25 @@ describe("canFollowUp", () => {
     { status: "pending", date: "2027-05-11", allowed: false },
   ] as const)("follows up a $status request on $date: $allowed", ({ status, date, allowed }) => {
     expect(canFollowUp({ status, date }, "2027-05-10")).toBe(allowed);
+  });
+});
+
+describe("availabilityOf", () => {
+  test("counts the yes answers and names who is open or out", () => {
+    const [yes, no, open] = [buildMember(), buildMember(), buildMember()];
+    const rsvps = [
+      { userId: yes.id, answer: "yes" },
+      { userId: no.id, answer: "no" },
+    ] as const;
+
+    const availability = availabilityOf([yes, no, open], rsvps);
+
+    expect(availability).toStrictEqual({
+      yes: 1,
+      answered: 2,
+      total: 3,
+      open: [open.name],
+      out: [no.name],
+    });
   });
 });

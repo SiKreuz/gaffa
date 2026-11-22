@@ -1,4 +1,5 @@
 import { listGigFiles } from "#lib/attachment/server/attachment.service.js";
+import { listSameDateOptions } from "#lib/booking/server/booking.service.js";
 import { getChecklist } from "#lib/checklist/server/gigChecklist.service.js";
 import { listContacts } from "#lib/contact/server/contact.service.js";
 import { answerReminderFor } from "#lib/discord/answerReminder.js";
@@ -34,6 +35,20 @@ async function editorData(
     edit ? listCrew(db) : [],
   ]);
   return { setlistSources, checklist, crew };
+}
+
+type OptionsArgs = Parameters<typeof listSameDateOptions>;
+
+async function relatedData(
+  db: OptionsArgs[0],
+  gig: OptionsArgs[2] & Parameters<typeof listGigFiles>[1],
+  settings: OptionsArgs[1],
+) {
+  const [files, sameDateOptions] = await Promise.all([
+    listGigFiles(db, gig),
+    listSameDateOptions(db, settings, gig),
+  ]);
+  return { ...files, sameDateOptions };
 }
 
 async function bandData(
@@ -81,7 +96,7 @@ async function bandData(
     members,
     discordAnswerReminderDays,
     neighbours,
-    ...(await listGigFiles(db, gig)),
+    ...(await relatedData(db, gig, settings)),
     ...(await editorData(db, gig.id, role)),
     answerReminder: answerReminderFor(gig, members, new Date(), discordAnswerReminderDays),
   };

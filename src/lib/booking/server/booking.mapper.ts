@@ -1,0 +1,32 @@
+import type { GigFigures } from "#lib/gig/gig.js";
+import type { GigDetail } from "#lib/gig/gig.types.js";
+import type { Member } from "#lib/user/user.types.js";
+
+import { availabilityOf, requestContact } from "../booking";
+import { bookingOptionSchema } from "../booking.types";
+import type { BookingOption } from "../booking.types";
+
+export function toBookingOption(
+  gig: GigDetail,
+  { net, tripKm }: Pick<GigFigures, "net" | "tripKm">,
+  members: readonly Member[],
+): BookingOption {
+  return bookingOptionSchema.parse({
+    id: gig.id,
+    title: gig.basics.title,
+    date: gig.basics.date,
+    status: gig.basics.status,
+    venue: gig.venue ? { name: gig.venue.name, city: gig.venue.city } : null,
+    contact: requestContact(gig.contacts)?.contact.name ?? null,
+    requestedAt: gig.request?.requestedAt ?? null,
+    followUpOn: gig.request?.followUpOn ?? null,
+    answerBy: gig.basics.answerBy,
+    outcome: gig.request?.outcome ?? null,
+    note: gig.closure === null || gig.closure.reason === "" ? null : gig.closure.reason,
+    availability: availabilityOf(members, gig.rsvps),
+    dealType: gig.deal.dealType,
+    fee: gig.deal.fee,
+    net,
+    tripKm,
+  });
+}

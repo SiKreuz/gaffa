@@ -1,0 +1,90 @@
+<script lang="ts">
+  import { resolve } from "$app/paths";
+  import Card from "@gaffa/ui/Card.svelte";
+  import Link from "@gaffa/ui/Link.svelte";
+  import Message from "@gaffa/ui/Message.svelte";
+  import PageTitle from "@gaffa/ui/PageTitle.svelte";
+  import SegmentedControl from "@gaffa/ui/SegmentedControl.svelte";
+  import SegmentedItem from "@gaffa/ui/SegmentedItem.svelte";
+  import { useIntlayer } from "svelte-intlayer";
+
+  import BookingFilter from "#lib/booking/components/BookingFilter.svelte";
+  import BookingList from "#lib/booking/components/BookingList.svelte";
+  import BookingRow from "#lib/booking/components/BookingRow.svelte";
+  import {
+    bookingOptions,
+    bookingSearch,
+    closedRequests,
+    filterCounts,
+    passedRequests,
+  } from "#lib/booking/options.js";
+
+  let { data, form } = $props();
+
+  const content = useIntlayer("BookingPage");
+
+  const groups = $derived(bookingOptions(data.options, data.today, data.query));
+  const passed = $derived(passedRequests(data.options, data.today, data.query.filter));
+  const counts = $derived(filterCounts(data.options, data.today));
+  const closed = $derived(closedRequests(data.options));
+  const href = (patch: Partial<typeof data.query>) =>
+    `${resolve("/booking")}${bookingSearch({ ...data.query, ...patch })}`;
+</script>
+
+<svelte:head>
+  <title>{$content.title} · Gaffa</title>
+</svelte:head>
+
+<div class="flex flex-col gap-6">
+  <div class="flex items-center justify-between gap-4">
+    <div class="flex flex-col gap-0.5">
+      <PageTitle>{$content.title}</PageTitle>
+      <p class="hidden text-sm text-muted sm:block">{$content.subtitle}</p>
+    </div>
+  </div>
+
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <BookingFilter query={data.query} {counts} />
+    <SegmentedControl label={$content.grouping} as="nav" size="sm" class="hidden sm:inline-flex">
+      <SegmentedItem
+        href={href({ grouping: "date" })}
+        active={data.query.grouping === "date"}
+        data-sveltekit-noscroll>{$content.byDate}</SegmentedItem
+      >
+      <SegmentedItem
+        href={href({ grouping: "venue" })}
+        active={data.query.grouping === "venue"}
+        data-sveltekit-noscroll>{$content.byVenue}</SegmentedItem
+      >
+    </SegmentedControl>
+  </div>
+
+  {#if form?.errors?._}
+    <Message tone="danger">{form.errors._}</Message>
+  {/if}
+
+  <BookingList {groups} {passed} today={data.today} />
+
+  {#if closed.options.length > 0}
+    {#if data.query.closed}
+      <section aria-labelledby="closed" class="flex flex-col gap-2">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-3 px-1">
+          <h2 id="closed" class="font-semibold">{$content.closed}</h2>
+          <Link href={href({ closed: false })} data-sveltekit-noscroll>{$content.hideClosed}</Link>
+        </div>
+        <Card as="ul" divided padding="none">
+          {#each closed.options as option (option.id)}
+            <li><BookingRow {option} today={data.today} /></li>
+          {/each}
+        </Card>
+      </section>
+    {:else}
+      <Link href={href({ closed: true })} data-sveltekit-noscroll class="self-start px-1">
+        {$content.showClosed({
+          declined: $content.declined({ count: closed.declined }).value,
+          withdrawn: $content.withdrawn({ count: closed.withdrawn }).value,
+        })}
+      </Link>
+    {/if}
+  {/if}
+</div>

@@ -1,0 +1,34 @@
+import { z } from "zod";
+
+import { dealTypes, gigStatuses, requestOutcomes } from "#lib/enums.js";
+
+export const availabilitySchema = z.object({
+  yes: z.number(),
+  answered: z.number(),
+  total: z.number(),
+  open: z.array(z.string()),
+  out: z.array(z.string()),
+});
+
+export type Availability = z.output<typeof availabilitySchema>;
+
+export const bookingOptionSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  date: z.string(),
+  status: z.enum(gigStatuses),
+  venue: z.object({ name: z.string(), city: z.string() }).nullable(),
+  contact: z.string().nullable(),
+  requestedAt: z.string().nullable(),
+  followUpOn: z.string().nullable(),
+  answerBy: z.string().nullable(),
+  outcome: z.enum(requestOutcomes).nullable(),
+  note: z.string().nullable(),
+  availability: availabilitySchema,
+  dealType: z.enum(dealTypes),
+  fee: z.number().nullable(),
+  net: z.number().nullable(),
+  tripKm: z.number().nullable(),
+});
+
+export type BookingOption = z.output<typeof bookingOptionSchema>;

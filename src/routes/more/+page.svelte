@@ -7,8 +7,10 @@
     Building2,
     ChevronRight,
     Drum,
+    Handshake,
     LogOut,
     Music,
+    Route,
     SlidersHorizontal,
     UserCog,
   } from "@lucide/svelte";
@@ -32,11 +34,13 @@
   } as const;
   const admin = { href: resolve("/users"), label: "users", icon: UserCog } as const;
   const venues = { href: resolve("/venues"), label: "venues", icon: Building2 } as const;
+  const tours = { href: resolve("/tours"), label: "tours", icon: Route } as const;
+  const booking = { href: resolve("/booking"), label: "booking", icon: Handshake } as const;
   const links = $derived(
     allowed("band")
       ? [
+          ...(allowed("edit") ? [tours, venues] : [booking]),
           songs,
-          ...(allowed("edit") ? [venues] : []),
           rehearsals,
           settings,
           ...(allowed("manageUsers") ? [admin] : []),

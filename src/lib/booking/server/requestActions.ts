@@ -1,16 +1,37 @@
 import { fail } from "@sveltejs/kit";
 import type { RequestEvent } from "@sveltejs/kit";
 
+import { withRequestRefresh, withStatusNotice } from "#lib/discord/server/requestActions.js";
 import { todayIso } from "#lib/format.js";
 import { failure, parseForm } from "#lib/forms.js";
 import type { StatusChangeResult } from "#lib/gig/server/gigStatus.service.js";
 import { getDb } from "#lib/server/context.js";
-import { invalid, message, notFound, signedInUser } from "#lib/server/forms.js";
+import { invalid, message, notFound, postedId, signedInUser } from "#lib/server/forms.js";
 
 import { closeRequestInputSchema } from "../booking.schema";
 import { closeRequest, followedUp, markVenueTold } from "./request.service";
 
-type GigEvent = RequestEvent<{ id: string }>;
+type RequestCall = {
+  params: { id: string };
+  locals: App.Locals;
+  formData: FormData;
+};
+
+export function onGigPage<Result>(action: (call: RequestCall) => Promise<Result>) {
+  return async (event: RequestEvent<{ id: string }>) =>
+    action({
+      params: event.params,
+      locals: event.locals,
+      formData: await event.request.formData(),
+    });
+}
+
+export function onBookingPage<Result>(action: (call: RequestCall) => Promise<Result>) {
+  return async (event: RequestEvent) => {
+    const formData = await event.request.formData();
+    return action({ params: { id: postedId(formData) }, locals: event.locals, formData });
+  };
+}
 
 function requestOutcome(result: StatusChangeResult) {
   if (result === "notFound") {
@@ -22,22 +43,26 @@ function requestOutcome(result: StatusChangeResult) {
   return { section: "request", success: true as const };
 }
 
-export async function followedUpAction(event: GigEvent) {
-  return requestOutcome(await followedUp(getDb(), event.params.id, todayIso()));
+export async function followedUpAction({ params }: RequestCall) {
+  return requestOutcome(await followedUp(getDb(), params.id, todayIso()));
 }
 
-export async function closeRequestAction(event: GigEvent) {
-  const user = signedInUser(event.locals);
-  const result = parseForm(closeRequestInputSchema, await event.request.formData());
+async function closeRequestCall({ params, locals, formData }: RequestCall) {
+  const user = signedInUser(locals);
+  const result = parseForm(closeRequestInputSchema, formData);
   if (!result.success) {
     return fail(400, invalid(result, "request"));
   }
-  const closure = { id: event.params.id, ...result.data, userId: user.id };
+  const closure = { id: params.id, ...result.data, userId: user.id };
   return requestOutcome(await closeRequest(getDb(), closure));
 }
 
-export async function venueToldAction(event: GigEvent) {
-  if (!(await markVenueTold(getDb(), event.params.id))) {
+export const closeRequestAction = withRequestRefresh(
+  withStatusNotice("declined", closeRequestCall),
+);
+
+export async function venueToldAction({ params }: RequestCall) {
+  if (!(await markVenueTold(getDb(), params.id))) {
     notFound("gig");
   }
   return { section: "request", success: true as const };

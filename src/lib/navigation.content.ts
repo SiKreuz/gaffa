@@ -6,6 +6,7 @@ export default {
   content: {
     mainNavigation: t({ de: "Hauptnavigation", en: "Main navigation" }),
     gigs: t({ de: "Gigs", en: "Gigs" }),
+    booking: t({ de: "Booking", en: "Booking" }),
     calendar: t({ de: "Kalender", en: "Calendar" }),
     tasks: t({ de: "Aufgaben", en: "Tasks" }),
     rehearsals: t({ de: "Proben", en: "Rehearsals" }),
@@ -17,5 +18,6 @@ export default {
     more: t({ de: "Mehr", en: "More" }),
     signOut: t({ de: "Abmelden", en: "Sign out" }),
     overdue: t({ de: "überfällig", en: "overdue" }),
+    due: t({ de: "fällig", en: "due" }),
   },
 } satisfies Dictionary;

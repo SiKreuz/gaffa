@@ -5,6 +5,7 @@ import { fileActions } from "#lib/attachment/server/fileActions.js";
 import {
   closeRequestAction,
   followedUpAction,
+  onGigPage,
   venueToldAction,
 } from "#lib/booking/server/requestActions.js";
 import { applyChecklistTemplate } from "#lib/checklist/server/gigChecklist.service.js";
@@ -51,7 +52,7 @@ export const gigActions = {
   decline: withRequestRefresh(withStatusNotice("declined", statusAction("declined"))),
   cancel: withRequestRefresh(withStatusNotice("cancelled", statusAction("cancelled"))),
   reopen: withRequestRefresh(withRequestPing(reopenAction)),
-  followedUp: followedUpAction,
-  closeRequest: withRequestRefresh(withStatusNotice("declined", closeRequestAction)),
-  venueTold: venueToldAction,
+  followedUp: onGigPage(followedUpAction),
+  closeRequest: onGigPage(closeRequestAction),
+  venueTold: onGigPage(venueToldAction),
 } satisfies Actions;

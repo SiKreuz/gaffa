@@ -1,3 +1,4 @@
+import { countDueFollowUps } from "#lib/booking/server/booking.service.js";
 import { todayIso } from "#lib/format.js";
 import { countOverdueGigTasks } from "#lib/gig/server/gigOverview.service.js";
 import { config } from "#lib/server/config.js";
@@ -14,6 +15,7 @@ export const load: LayoutServerLoad = async ({ locals }) => ({
   overdueTasks: can(locals.user?.role, "edit")
     ? await countOverdueGigTasks(getDb(), todayIso())
     : 0,
+  dueFollowUps: can(locals.user?.role, "band") ? await countDueFollowUps(getDb(), todayIso()) : 0,
   discordReminderDays: locals.user ? await getDiscordReminderDays(getDb()) : null,
   branding: await getBranding(getDb()),
   accountUrl: locals.user ? accountUrl(config.oidcIssuer) : null,

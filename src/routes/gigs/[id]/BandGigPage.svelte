@@ -1,6 +1,7 @@
 <script lang="ts">
   import { showsRequest } from "#lib/booking/booking.js";
   import RequestBlock from "#lib/booking/components/RequestBlock.svelte";
+  import SameDateOptions from "#lib/booking/components/SameDateOptions.svelte";
   import ChecklistSheet from "#lib/checklist/components/ChecklistSheet.svelte";
   import { timeNow, todayIso } from "#lib/format.js";
   import BasicsForm from "#lib/gig/components/BasicsForm.svelte";
@@ -146,6 +147,10 @@
         {today}
         errors={errorsFor("request")}
       />
+    {/if}
+
+    {#if data.sameDateOptions.length > 0}
+      <SameDateOptions date={gig.basics.date} options={data.sameDateOptions} />
     {/if}
 
     <div class="flex flex-col gap-5 xl:grid xl:grid-cols-[minmax(0,1fr)_12rem] xl:gap-8">

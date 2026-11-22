@@ -49,6 +49,9 @@ describe("route permissions", () => {
     const access = await formActionAccess();
 
     expect(access, newActionHelp).toStrictEqual({
+      "/booking?/followedUp": "edit",
+      "/booking?/closeRequest": "edit",
+      "/booking?/venueTold": "edit",
       "/calendar?/token": "signedIn",
       "/gigs/[id]?/basics": "edit",
       "/gigs/[id]?/answerBy": "edit",
@@ -152,6 +155,7 @@ describe("route permissions", () => {
     expect(access, newRouteHelp).toStrictEqual({
       "/": "signedIn",
       "/auth/callback": "anyone",
+      "/booking": "band",
       "/branding/logo": "signedIn",
       "/calendar": "signedIn",
       "/calendar/[token].ics": "anyone",

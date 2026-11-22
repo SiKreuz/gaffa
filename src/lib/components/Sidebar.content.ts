@@ -8,6 +8,7 @@ import userContent from "../user/user.content";
 const {
   mainNavigation,
   gigs,
+  booking,
   calendar,
   tasks,
   rehearsals,
@@ -18,6 +19,7 @@ const {
   users,
   signOut,
   overdue,
+  due,
 } = navigationContent.content;
 
 export default {
@@ -25,6 +27,7 @@ export default {
   content: {
     mainNavigation,
     gigs,
+    booking,
     calendar,
     tasks,
     rehearsals,
@@ -35,6 +38,7 @@ export default {
     users,
     signOut,
     overdue,
+    due,
     role: enumsContent.content.role,
     profileMenu: t({ de: "Profil", en: "Profile" }),
     changePicture: userContent.content.changePicture,

@@ -14,7 +14,8 @@
   let {
     open = $bindable(false),
     outcome = "venueDeclined",
-  }: { open?: boolean; outcome?: RequestOutcome } = $props();
+    gigId,
+  }: { open?: boolean; outcome?: RequestOutcome; gigId?: string } = $props();
 
   const content = useIntlayer("CloseRequestDialog");
 
@@ -36,6 +37,9 @@
       };
     }}
   >
+    {#if gigId}
+      <input type="hidden" name="id" value={gigId} />
+    {/if}
     <fieldset class="flex flex-col gap-2">
       <Label as="legend" class="mb-2">{$content.outcomeLegend}</Label>
       {#each requestOutcomes as value (value)}
