@@ -12,6 +12,7 @@ const today = "2027-02-10";
 
 function buildNewRequestInput(overrides: Partial<NewRequestInput> = {}): NewRequestInput {
   return {
+    title: "",
     venueName: faker.company.name(),
     contactId: null,
     dates: ["2027-05-01"],
@@ -59,6 +60,29 @@ describe("new request service", () => {
       venueToldAt: null,
       venueAcceptedAt: null,
     });
+  });
+
+  test("names the gig after the venue when no name is given", async ({ db, insertUser }) => {
+    const user = await insertUser();
+    const input = buildNewRequestInput();
+
+    const ids = await createRequests(db, input, { userId: user.id, today });
+    assert(Array.isArray(ids));
+    const [gig] = await requestedGigs(db, ids);
+
+    expect(gig?.basics.title).toBe(input.venueName);
+  });
+
+  test("gives every date the typed name", async ({ db, insertUser }) => {
+    const user = await insertUser();
+    const title = faker.music.songName();
+    const input = buildNewRequestInput({ title, dates: ["2027-05-01", "2027-05-08"] });
+
+    const ids = await createRequests(db, input, { userId: user.id, today });
+    assert(Array.isArray(ids));
+    const gigs = await requestedGigs(db, ids);
+
+    expect(gigs.map((gig) => gig.basics.title)).toStrictEqual([title, title]);
   });
 
   test("stores the deal, the asked fee and the note on each gig", async ({ db, insertUser }) => {

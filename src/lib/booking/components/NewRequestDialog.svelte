@@ -123,6 +123,9 @@
         {/each}
       </Select>
     </Field>
+    <Field label={$content.name} error={errors.title} hint={$content.nameHint}>
+      <Input name="title" maxlength={200} />
+    </Field>
     <RequestDates {options} error={errors.dates} bind:dates />
     <div class="grid gap-4 sm:grid-cols-2">
       <Field label={$content.deal}>

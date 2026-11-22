@@ -53,6 +53,17 @@
 />
 
 <Story
+  name="Named"
+  play={async ({ canvas, userEvent }) => {
+    const name = canvas.getByLabelText(de.name);
+    await expect(name).toHaveAttribute("name", "title");
+    await expect(name).toHaveAccessibleDescription(de.nameHint);
+    await userEvent.type(name, "Kneipenfestival");
+    await expect(name).toHaveValue("Kneipenfestival");
+  }}
+/>
+
+<Story
   name="Follow-up"
   play={async ({ canvas, canvasElement, userEvent }) => {
     await expect(canvas.getByRole("button", { name: de.weeks({ count: 2 }) })).toHaveAttribute(

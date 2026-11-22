@@ -13,6 +13,11 @@ export default {
       de: "Neue Venue – Adresse kannst du später ergänzen.",
       en: "New venue – you can add the address later.",
     }),
+    name: commonContent.content.name,
+    nameHint: t({
+      de: "Optional – sonst heißt der Gig wie die Venue. Gilt für alle Termine.",
+      en: "Optional – the gig is named after the venue otherwise. Applies to every date.",
+    }),
     contact: t({ de: "Angefragt bei", en: "Contact asked" }),
     infoAddress: t({ de: "Info-Adresse", en: "General address" }),
     contactRole: enumsContent.content.contactRole,

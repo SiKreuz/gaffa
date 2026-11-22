@@ -26,6 +26,7 @@ const distinct = (dates: readonly string[]) => new Set(dates).size === dates.len
 const maxDates = 20;
 
 export const newRequestInputSchema = z.object({
+  title: text(200),
   venueName: required("venueRequired"),
   contactId: optionalId,
   dates: jsonList(isoDate)

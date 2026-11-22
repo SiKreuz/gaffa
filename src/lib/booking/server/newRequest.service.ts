@@ -22,7 +22,7 @@ type Request = Omit<NewRequestInput, "venueName" | "contactId" | "dates"> &
 async function insertRequest(tx: Tx, date: string, request: Request): Promise<string> {
   const { venue, contact, userId, today, followUpWeeks, dealType, fee, note } = request;
   const id = await insertGig(tx, {
-    title: venue.name,
+    title: request.title || venue.name,
     date,
     venueId: venue.id,
     answerBy: null,

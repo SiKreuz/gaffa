@@ -46,6 +46,7 @@ describe("newRequestInputSchema", () => {
     expect(result).toStrictEqual({
       success: true,
       data: {
+        title: "",
         venueName,
         contactId: null,
         dates: ["2027-03-14", "2027-03-21"],
@@ -57,11 +58,12 @@ describe("newRequestInputSchema", () => {
     });
   });
 
-  test("reads the contact, deal, a fee with a decimal comma, the weeks and the note", () => {
+  test("reads the name, contact, deal, a fee with a decimal comma, the weeks and the note", () => {
     const contactId = faker.string.uuid();
     const result = parseForm(
       newRequestInputSchema,
       formData({
+        title: "  Kneipenfestival  ",
         venueName,
         contactId,
         dates: JSON.stringify(["2027-03-14"]),
@@ -74,7 +76,14 @@ describe("newRequestInputSchema", () => {
 
     expect(result).toMatchObject({
       success: true,
-      data: { contactId, dealType: "doorDeal", fee: 1500.5, followUpWeeks: 4, note: "Per Mail" },
+      data: {
+        title: "Kneipenfestival",
+        contactId,
+        dealType: "doorDeal",
+        fee: 1500.5,
+        followUpWeeks: 4,
+        note: "Per Mail",
+      },
     });
   });
 
