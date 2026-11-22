@@ -20,7 +20,7 @@
   play={async ({ canvas }) => {
     const names = canvas.getAllByRole("link").map((link) => link.textContent.trim());
     await expect(names).toStrictEqual(
-      [de.gigs, de.rehearsals, de.booking, de.tasks, de.more].map(String),
+      [de.gigs, de.rehearsals, de.tasks, de.booking, de.more].map(String),
     );
     await expect(canvas.getByRole("link", { name: de.gigs })).toHaveAttribute(
       "aria-current",
@@ -34,7 +34,7 @@
   parameters={atPath("/", "viewer")}
   play={async ({ canvas }) => {
     const names = canvas.getAllByRole("link").map((link) => link.textContent.trim());
-    await expect(names).toStrictEqual([de.gigs, de.rehearsals, de.more].map(String));
+    await expect(names).toStrictEqual([de.gigs, de.rehearsals, de.calendar, de.more].map(String));
   }}
 />
 
@@ -78,6 +78,18 @@
     for (const link of canvas.getAllByRole("link")) {
       await expect(link).not.toHaveAttribute("aria-current");
     }
+  }}
+/>
+
+<Story
+  name="ViewerCalendar"
+  parameters={atPath("/calendar", "viewer")}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("link", { name: de.calendar })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expect(canvas.getByRole("link", { name: de.more })).not.toHaveAttribute("aria-current");
   }}
 />
 

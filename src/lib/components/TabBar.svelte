@@ -2,77 +2,44 @@
   import { resolve } from "$app/paths";
   import { page } from "$app/state";
   import Badge from "@gaffa/ui/Badge.svelte";
-  import { CalendarDays, Drum, Handshake, ListChecks, Menu, MicVocal } from "@lucide/svelte";
+  import { Menu } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
-  import { isActive } from "#lib/navigation.js";
-  import { allowed } from "#lib/user/access.svelte.js";
+  import { isActive, navMatch, tabs, underMore } from "#lib/navigation.js";
+  import type { TabKey } from "#lib/navigation.js";
+
+  import { navLinks } from "./navLinks";
+  import type { NavLink } from "./navLinks";
 
   let { overdue = 0, dueFollowUps = 0 }: { overdue?: number; dueFollowUps?: number } = $props();
 
-  type Tab = {
-    href: string;
-    label: "gigs" | "rehearsals" | "booking" | "calendar" | "tasks" | "more";
-    icon: typeof CalendarDays;
-    match: string[];
-    badge?: "tasks" | "booking";
+  type Tab = NavLink & {
+    label: TabKey | "more";
+    match: readonly string[];
   };
 
-  const gigs: Tab = {
-    href: resolve("/"),
-    label: "gigs",
-    icon: MicVocal,
-    match: ["/", "/gigs"],
-  };
-  const calendar: Tab = {
-    href: resolve("/calendar"),
-    label: "calendar",
-    icon: CalendarDays,
-    match: ["/calendar"],
-  };
-  const tasks: Tab = {
-    href: resolve("/tasks"),
-    label: "tasks",
-    icon: ListChecks,
-    match: ["/tasks"],
-    badge: "tasks",
-  };
-  const booking: Tab = {
-    href: resolve("/booking"),
-    label: "booking",
-    icon: Handshake,
-    match: ["/booking"],
-    badge: "booking",
-  };
-  const rehearsals: Tab = {
-    href: resolve("/rehearsals"),
-    label: "rehearsals",
-    icon: Drum,
-    match: ["/rehearsals"],
-  };
-  const more = (extra: string[]): Tab => ({
-    href: resolve("/more"),
-    label: "more",
-    icon: Menu,
-    match: ["/more", ...extra],
-  });
-  const bandPages = ["/calendar", "/songs", "/tours", "/venues", "/settings", "/users"];
-  const tabs = $derived.by(() => {
-    if (!allowed("band")) {
-      return [gigs, calendar, more([])];
-    }
-    return allowed("edit")
-      ? [gigs, rehearsals, booking, tasks, more(bandPages)]
-      : [gigs, rehearsals, more(bandPages)];
+  const links = navLinks();
+  const visible = $derived.by((): Tab[] => {
+    const role = page.data.user?.role;
+    const more: Tab = {
+      href: resolve("/more"),
+      label: "more",
+      icon: Menu,
+      match: ["/more", ...underMore(role)],
+    };
+    return [
+      ...tabs(role).map((key) => ({ ...links[key], label: key, match: navMatch[key] })),
+      more,
+    ];
   });
 
   const content = useIntlayer("TabBar");
 
   const badgeOf = (tab: Tab) => {
-    if (tab.badge === "tasks" && overdue > 0) {
+    if (tab.label === "tasks" && overdue > 0) {
       return { count: overdue, tone: "danger", label: $content.overdue.value } as const;
     }
-    if (tab.badge === "booking" && dueFollowUps > 0) {
+    if (tab.label === "booking" && dueFollowUps > 0) {
       return { count: dueFollowUps, tone: "warning", label: $content.due.value } as const;
     }
     return null;
@@ -81,11 +48,12 @@
 
 <nav
   aria-label={$content.mainNavigation}
-  class:grid-cols-3={tabs.length === 3}
-  class:grid-cols-5={tabs.length === 5}
+  class:grid-cols-3={visible.length === 3}
+  class:grid-cols-4={visible.length === 4}
+  class:grid-cols-5={visible.length === 5}
   class="grid border-t border-border bg-surface/90 px-1 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md"
 >
-  {#each tabs as tab (tab.href)}
+  {#each visible as tab (tab.href)}
     {@const Icon = tab.icon}
     {@const active = isActive(page.url.pathname, tab.match)}
     {@const badge = badgeOf(tab)}

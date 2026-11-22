@@ -15,6 +15,13 @@
   const theme = getIntlayer("ThemeToggle", "de");
   const accountUrl = `${faker.internet.url({ appendSlash: false })}/settings/account`;
   const startsWith = (text: unknown) => (name: string) => name.startsWith(String(text));
+  const linksIn = (list: HTMLElement | undefined) =>
+    list
+      ? within(list)
+          .getAllByRole("link")
+          .map((link) => link.textContent.trim())
+      : [];
+  const labels = (...keys: (keyof typeof de)[]) => keys.map((key) => String(de[key]));
 
   const { Story } = defineMeta({
     title: "Components/Sidebar",
@@ -60,6 +67,14 @@
   name="Editor"
   parameters={atPath("/venues/3", "editor")}
   play={async ({ canvas }) => {
+    const [upcoming] = canvas.getAllByRole("list");
+    await expect(linksIn(upcoming)).toStrictEqual(labels("gigs", "rehearsals", "calendar"));
+    await expect(linksIn(canvas.getByRole("list", { name: de.organisation }))).toStrictEqual(
+      labels("tasks", "booking"),
+    );
+    await expect(linksIn(canvas.getByRole("list", { name: de.library }))).toStrictEqual(
+      labels("tours", "songs", "venues"),
+    );
     await expect(canvas.getByRole("link", { name: de.venues })).toHaveAttribute(
       "aria-current",
       "page",
@@ -84,6 +99,7 @@
       "page",
     );
     await expect(canvas.getByRole("link", { name: de.users })).toBeVisible();
+    await expect(canvas.getByRole("list", { name: de.organisation })).toBeVisible();
   }}
 />
 
@@ -91,8 +107,12 @@
   name="OnCalendar"
   parameters={atPath("/calendar", "viewer")}
   play={async ({ canvas }) => {
-    const links = canvas.getAllByRole("link").map((link) => link.textContent.trim());
-    await expect(links.indexOf(String(de.calendar))).toBe(links.indexOf(String(de.gigs)) + 1);
+    const [upcoming] = canvas.getAllByRole("list");
+    await expect(linksIn(upcoming)).toStrictEqual(labels("gigs", "rehearsals", "calendar"));
+    await expect(canvas.queryByRole("list", { name: de.organisation })).toBeNull();
+    await expect(linksIn(canvas.getByRole("list", { name: de.library }))).toStrictEqual(
+      labels("tours", "songs", "venues"),
+    );
     await expect(canvas.queryByRole("link", { name: de.booking })).toBeNull();
     await expect(canvas.getByRole("link", { name: de.calendar })).toHaveAttribute(
       "aria-current",
@@ -145,8 +165,9 @@
   args={{ user: buildAuthUser("crew") }}
   parameters={atPath("/", "crew")}
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("link", { name: de.gigs })).toBeVisible();
-    await expect(canvas.getByRole("link", { name: de.calendar })).toBeVisible();
+    const [upcoming] = canvas.getAllByRole("list");
+    await expect(linksIn(upcoming)).toStrictEqual(labels("gigs", "calendar"));
+    await expect(canvas.queryByRole("list", { name: de.library })).toBeNull();
     for (const name of [
       de.booking,
       de.rehearsals,
@@ -169,6 +190,8 @@
   play={async ({ canvas, userEvent }) => {
     await expect(canvas.getByRole("navigation", { name: en.mainNavigation })).toBeVisible();
     await expect(canvas.getByRole("link", { name: en.settings })).toBeVisible();
+    await expect(canvas.getByRole("list", { name: en.organisation })).toBeVisible();
+    await expect(canvas.getByRole("list", { name: en.library })).toBeVisible();
     await expect(canvas.getByText(en.role.editor)).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: startsWith(user.name) }));
     const menu = await canvas.findByRole("group", { name: en.profileMenu });

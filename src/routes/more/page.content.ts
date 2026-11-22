@@ -3,8 +3,22 @@ import type { Dictionary } from "intlayer";
 
 import navigationContent from "#lib/navigation.content.js";
 
-const { more, calendar, settings, songs, tours, users, signOut, venues } =
-  navigationContent.content;
+const {
+  more,
+  gigs,
+  rehearsals,
+  calendar,
+  tasks,
+  booking,
+  tours,
+  songs,
+  venues,
+  organisation,
+  library,
+  settings,
+  users,
+  signOut,
+} = navigationContent.content;
 
 export default {
   key: "MorePage",
@@ -16,12 +30,9 @@ export default {
       en: "System follows your device's setting.",
     }),
     morePages: t({ de: "Weitere Seiten", en: "More pages" }),
-    calendar,
-    songs,
-    tours,
-    venues,
-    settings,
-    users,
+    pages: { gigs, rehearsals, calendar, tasks, booking, tours, songs, venues, settings, users },
+    organisation,
+    library,
     signOut,
   },
 } satisfies Dictionary;

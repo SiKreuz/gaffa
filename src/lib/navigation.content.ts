@@ -13,6 +13,8 @@ export default {
     tours: t({ de: "Touren", en: "Tours" }),
     songs: t({ de: "Songs", en: "Songs" }),
     venues: t({ de: "Venues", en: "Venues" }),
+    organisation: t({ de: "Organisation", en: "Organization" }),
+    library: t({ de: "Sammlung", en: "Library" }),
     settings: t({ de: "Einstellungen", en: "Settings" }),
     users: t({ de: "Benutzer", en: "Users" }),
     more: t({ de: "Mehr", en: "More" }),

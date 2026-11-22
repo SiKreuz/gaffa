@@ -6,32 +6,17 @@
   import Mark from "@gaffa/ui/Mark.svelte";
   import type { PopoverTrigger } from "@gaffa/ui/popover.js";
   import Popover from "@gaffa/ui/Popover.svelte";
-  import {
-    Building2,
-    CalendarDays,
-    Camera,
-    ChevronUp,
-    Drum,
-    ExternalLink,
-    Handshake,
-    ListChecks,
-    LogOut,
-    MicVocal,
-    Music,
-    RefreshCw,
-    Route,
-    SlidersHorizontal,
-    UserCog,
-  } from "@lucide/svelte";
+  import { Camera, ChevronUp, ExternalLink, LogOut, RefreshCw } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import LanguageToggle from "#lib/i18n/components/LanguageToggle.svelte";
-  import { isActive } from "#lib/navigation.js";
-  import { allowed } from "#lib/user/access.svelte.js";
+  import { isActive, navFooter, navGroups, navMatch } from "#lib/navigation.js";
+  import type { NavKey } from "#lib/navigation.js";
   import { refreshPictureSearch } from "#lib/user/account.js";
   import MemberAvatar from "#lib/user/components/MemberAvatar.svelte";
   import type { AuthUser } from "#lib/user/user.types.js";
 
+  import { navLinks } from "./navLinks";
   import ThemeToggle from "./ThemeToggle.svelte";
 
   let {
@@ -50,75 +35,12 @@
     accountUrl?: string | null;
   } = $props();
 
-  type NavLink = {
-    href: string;
-    label:
-      | "gigs"
-      | "booking"
-      | "calendar"
-      | "tasks"
-      | "rehearsals"
-      | "tours"
-      | "songs"
-      | "venues"
-      | "settings"
-      | "users";
-    icon: typeof CalendarDays;
-    match: string[];
-    badge?: "tasks" | "booking";
-  };
-
-  const gigs: NavLink = {
-    href: resolve("/"),
-    label: "gigs",
-    icon: MicVocal,
-    match: ["/", "/gigs"],
-  };
-  const calendar: NavLink = {
-    href: resolve("/calendar"),
-    label: "calendar",
-    icon: CalendarDays,
-    match: ["/calendar"],
-  };
-  const tasks: NavLink = {
-    href: resolve("/tasks"),
-    label: "tasks",
-    icon: ListChecks,
-    match: ["/tasks"],
-    badge: "tasks",
-  };
-  const booking: NavLink = {
-    href: resolve("/booking"),
-    label: "booking",
-    icon: Handshake,
-    match: ["/booking"],
-    badge: "booking",
-  };
-  const rest: NavLink[] = [
-    { href: resolve("/rehearsals"), label: "rehearsals", icon: Drum, match: ["/rehearsals"] },
-    { href: resolve("/tours"), label: "tours", icon: Route, match: ["/tours"] },
-    { href: resolve("/songs"), label: "songs", icon: Music, match: ["/songs"] },
-    { href: resolve("/venues"), label: "venues", icon: Building2, match: ["/venues"] },
-  ];
-  const main = $derived.by(() => {
-    if (!allowed("band")) {
-      return [gigs, calendar];
-    }
-    return allowed("edit") ? [gigs, booking, calendar, tasks, ...rest] : [gigs, calendar, ...rest];
-  });
-  const settings: NavLink[] = [
-    {
-      href: resolve("/settings"),
-      label: "settings",
-      icon: SlidersHorizontal,
-      match: ["/settings"],
-    },
-  ];
-  const admin: NavLink[] = [
-    { href: resolve("/users"), label: "users", icon: UserCog, match: ["/users"] },
-  ];
+  const navLink = navLinks();
+  const groups = $derived(navGroups(page.data.user?.role));
+  const footer = $derived(navFooter(page.data.user?.role));
 
   const content = useIntlayer("Sidebar");
+  const headings = $derived({ organisation: $content.organisation, library: $content.library });
   const refreshAction = $derived(
     `${resolve("/login")}${refreshPictureSearch(page.url.pathname + page.url.search)}`,
   );
@@ -126,11 +48,12 @@
     "flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 text-left font-medium transition-colors hover:bg-surface-2";
 </script>
 
-{#snippet links(items: NavLink[])}
-  <ul class="flex flex-col gap-0.5">
-    {#each items as item (item.href)}
+{#snippet links(keys: NavKey[], labelledby?: string)}
+  <ul class="flex flex-col gap-0.5" aria-labelledby={labelledby}>
+    {#each keys as key (key)}
+      {@const item = navLink[key]}
       {@const Icon = item.icon}
-      {@const active = isActive(page.url.pathname, item.match)}
+      {@const active = isActive(page.url.pathname, navMatch[key])}
       <li>
         <a
           href={item.href}
@@ -143,12 +66,12 @@
           ]}
         >
           <Icon class="size-4.5" aria-hidden="true" />
-          {$content[item.label]}
-          {#if item.badge === "tasks" && overdue > 0}
+          {$content[key]}
+          {#if key === "tasks" && overdue > 0}
             <Badge variant="solid" tone="danger" class="ml-auto" aria-hidden="true">{overdue}</Badge
             >
             <span class="sr-only">, {overdue} {$content.overdue}</span>
-          {:else if item.badge === "booking" && dueFollowUps > 0}
+          {:else if key === "booking" && dueFollowUps > 0}
             <Badge variant="solid" tone="warning" class="ml-auto" aria-hidden="true"
               >{dueFollowUps}</Badge
             >
@@ -178,12 +101,26 @@
   </a>
 
   <nav aria-label={$content.mainNavigation} class="flex flex-1 flex-col gap-6">
-    {@render links(main)}
-    <div class="mt-auto">
-      {#if allowed("band")}
-        {@render links(allowed("manageUsers") ? [...settings, ...admin] : settings)}
+    {#each groups as group (group.heading)}
+      {#if group.heading}
+        <div class="flex flex-col gap-1.5">
+          <p
+            id="nav-{group.heading}"
+            class="px-3 text-xs font-semibold tracking-wider text-side-muted uppercase"
+          >
+            {headings[group.heading]}
+          </p>
+          {@render links(group.items, `nav-${group.heading}`)}
+        </div>
+      {:else}
+        {@render links(group.items)}
       {/if}
-    </div>
+    {/each}
+    {#if footer.length > 0}
+      <div class="mt-auto">
+        {@render links(footer)}
+      </div>
+    {/if}
   </nav>
 
   <div class="flex flex-col gap-3 border-t border-side-line pt-3">
