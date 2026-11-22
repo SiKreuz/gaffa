@@ -16,7 +16,7 @@
   import type { Member } from "#lib/user/user.types.js";
   import type { Venue } from "#lib/venue/venue.types.js";
 
-  import type { GigBasics, GigClosure, GigRsvp } from "../gig.types";
+  import type { GigBasics, GigClosure, GigDetail, GigRsvp } from "../gig.types";
   import GigActions from "./GigActions.svelte";
   import GigDateTile from "./GigDateTile.svelte";
   import GigDecision from "./GigDecision.svelte";
@@ -31,6 +31,7 @@
     outcome = null,
     otherOptions = [],
     venue,
+    headliner = null,
     tourLeg,
     today,
     members,
@@ -59,6 +60,7 @@
     outcome?: RequestOutcome | null;
     otherOptions?: ComponentProps<typeof GigDecision>["otherOptions"];
     venue: Venue | null;
+    headliner?: GigDetail["headliner"];
     tourLeg: TourLeg | null;
     today: string;
     members: Member[];
@@ -105,8 +107,16 @@
       <GigMetaLine {basics} {invoiceStatus} {dealType} {today} />
       <PageTitle>{basics.title}</PageTitle>
       <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-muted">
+        {#if headliner}
+          <span>
+            {$content.supportFor}
+            <Link href={resolve("/acts/[id]", { id: headliner.id })}>{headliner.name}</Link>
+          </span>
+        {/if}
         {#if venue}
           <span>{venue.name}{venue.city ? `, ${venue.city}` : ""}</span>
+        {:else if headliner}
+          <span>{$content.venueOpen}</span>
         {/if}
         {#if tourLeg}
           <Link

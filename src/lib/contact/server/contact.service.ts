@@ -1,54 +1,63 @@
+import { hasAct } from "#lib/act/server/act.service.js";
 import { newId, transaction } from "#lib/server/db.js";
 import type { Db, Reader } from "#lib/server/db.js";
 import { byName } from "#lib/sort.js";
 import { hasVenue } from "#lib/venue/server/venue.service.js";
 
+import type { ContactOwner } from "../contact";
 import type { ContactInput } from "../contact.schema";
 import type { Contact, ContactSummary } from "../contact.types";
 import { toContact, toContactRow, toContactSummary } from "./contact.mapper";
 
+const ownerColumn = (owner: ContactOwner) =>
+  owner.kind === "act" ? { actId: owner.id } : { venueId: owner.id };
+
 export function createContact(
   db: Db,
-  venueId: string,
+  owner: ContactOwner,
   input: ContactInput,
 ): Promise<string | undefined> {
   return transaction(db, async (tx) => {
-    if (!(await hasVenue(tx, venueId))) {
+    const exists = owner.kind === "act" ? hasAct : hasVenue;
+    if (!(await exists(tx, owner.id))) {
       return;
     }
     const id = newId();
-    await tx.orm.Contact.create({ id, venueId, ...toContactRow(input) });
+    await tx.orm.Contact.create({ id, ...ownerColumn(owner), ...toContactRow(input) });
     return id;
   });
 }
 
-export function updateContact(db: Db, id: string, input: ContactInput): Promise<boolean> {
-  return transaction(
-    db,
-    async (tx) => (await tx.orm.Contact.where({ id }).update(toContactRow(input))) !== null,
-  );
+type OwnedContact = { owner: ContactOwner; id: string };
+
+export function updateContact(
+  db: Db,
+  { owner, id }: OwnedContact,
+  input: ContactInput,
+): Promise<boolean> {
+  return transaction(db, async (tx) => {
+    const row = await tx.orm.Contact.where({ id, ...ownerColumn(owner) }).update(
+      toContactRow(input),
+    );
+    return row !== null;
+  });
 }
 
-export async function deleteContact(db: Db, id: string): Promise<void> {
-  await transaction(db, (tx) => tx.orm.Contact.where({ id }).delete());
+export async function deleteContact(db: Db, { owner, id }: OwnedContact): Promise<void> {
+  await transaction(db, (tx) => tx.orm.Contact.where({ id, ...ownerColumn(owner) }).delete());
 }
 
-export async function listContacts(db: Reader, venueId: string): Promise<ContactSummary[]> {
-  const rows = await db.orm.Contact.where({ venueId })
-    .select("id", "venueId", "name", "phone", "email", "roles")
+const summaryColumns = ["id", "venueId", "actId", "name", "phone", "email", "roles"] as const;
+
+export async function listContacts(db: Reader, owner: ContactOwner): Promise<ContactSummary[]> {
+  const rows = await db.orm.Contact.where(ownerColumn(owner))
+    .select(...summaryColumns)
     .all();
   return rows.map((row) => toContactSummary(row)).toSorted(byName);
 }
 
 export async function listAllContacts(db: Reader): Promise<ContactSummary[]> {
-  const rows = await db.orm.Contact.select(
-    "id",
-    "venueId",
-    "name",
-    "phone",
-    "email",
-    "roles",
-  ).all();
+  const rows = await db.orm.Contact.select(...summaryColumns).all();
   return rows.map((row) => toContactSummary(row)).toSorted(byName);
 }
 

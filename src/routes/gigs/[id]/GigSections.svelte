@@ -9,6 +9,7 @@
   import LineupSection from "#lib/gig/components/LineupSection.svelte";
   import TimetableSection from "#lib/gig/components/TimetableSection.svelte";
   import VenueContactsSection from "#lib/gig/components/VenueContactsSection.svelte";
+  import { showStart } from "#lib/gig/daysheet.js";
   import type { GigFigures } from "#lib/gig/gig.js";
   import { emptySections, gigSectionGroups, showsPlaceholder } from "#lib/gig/sections.js";
   import type { GigSectionId, SectionCounts } from "#lib/gig/sections.js";
@@ -69,10 +70,19 @@
       bind:editing={editing.setlist}
     />
   {:else if id === "lineup"}
-    <LineupSection lineup={gig.lineup} errors={errorsFor("lineup")} bind:editing={editing.lineup} />
+    <LineupSection
+      lineup={gig.lineup}
+      headliner={gig.headliner}
+      bandName={data.branding.bandName}
+      showTime={showStart(gig.timetable)}
+      acts={data.acts}
+      errors={errorsFor("lineup")}
+      bind:editing={editing.lineup}
+    />
   {:else if id === "contacts"}
     <VenueContactsSection
       venue={gig.venue}
+      headliner={gig.headliner}
       linked={gig.contacts}
       contacts={data.contacts}
       errors={errorsFor("contacts")}

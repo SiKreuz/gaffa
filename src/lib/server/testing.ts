@@ -94,6 +94,7 @@ export const buildGigBasicsInput = (overrides: Partial<GigBasicsInput> = {}): Gi
   type: "club",
   venueId: null,
   tourId: null,
+  headlinerId: null,
   notes: "",
   answerBy: null,
   ...overrides,
@@ -262,11 +263,11 @@ export const test = base
       }: Partial<ContactInput> & { venueId?: string } = {}) => {
         const venueId = givenVenueId ?? (await createVenue(db, buildVenueInput()));
         const input = buildContactInput(overrides);
-        const id = await createContact(db, venueId, input);
+        const id = await createContact(db, { kind: "venue", id: venueId }, input);
         if (id === undefined) {
           throw new Error("insertContact needs an existing venue");
         }
-        return { id, venueId, ...input };
+        return { id, venueId, actId: null, ...input };
       },
   )
   .extend(

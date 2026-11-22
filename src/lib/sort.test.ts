@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { byName, byPosition, compareText } from "./sort";
+import { byName, byPosition, compareText, findByName } from "./sort";
 
 describe("sort", () => {
   test("sorts names in German order, ignoring case and accents", () => {
@@ -21,5 +21,25 @@ describe("sort", () => {
     const sorted = rows.toSorted(byPosition).map(({ position }) => position);
 
     expect(sorted).toStrictEqual([0, 1, 2]);
+  });
+});
+
+describe("findByName", () => {
+  const named = [
+    { id: "1", name: "Backstage" },
+    { id: "2", name: "Café Kult" },
+  ];
+
+  test.for([
+    { name: "Backstage", id: "1" },
+    { name: "backstage", id: "1" },
+    { name: "  BACKSTAGE ", id: "1" },
+    { name: "cafe kult", id: "2" },
+    { name: "Ampere", id: undefined },
+    { name: "", id: undefined },
+  ])("finds $name as item $id", ({ name, id }) => {
+    const found = findByName(named, name);
+
+    expect(found?.id).toBe(id);
   });
 });

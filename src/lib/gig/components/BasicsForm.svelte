@@ -6,6 +6,7 @@
   import Textarea from "@gaffa/ui/Textarea.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import type { ActRef } from "#lib/act/act.types.js";
   import ConfirmButton from "#lib/components/ConfirmButton.svelte";
   import SectionForm from "#lib/components/SectionForm.svelte";
 
@@ -14,6 +15,7 @@
   let {
     basics,
     venues,
+    acts,
     tours,
     errors,
     onclose,
@@ -21,6 +23,7 @@
   }: {
     basics: GigBasics;
     venues: { id: string; name: string; city: string }[];
+    acts: ActRef[];
     tours: { id: string; name: string }[];
     errors: Record<string, string>;
     onclose: () => void;
@@ -28,6 +31,7 @@
   } = $props();
 
   const content = useIntlayer("BasicsForm");
+  let type = $derived(basics.type);
   const answerByHint = $derived(
     answerReminderDays === null
       ? $content.answerByHint.value
@@ -59,9 +63,24 @@
           {/each}
         </Select>
       </Field>
-      <Field label={$content.type}>
-        <Select name="type" options={$content.gigType} value={basics.type} />
+      <Field
+        label={$content.type}
+        hint={type !== "support" && basics.headlinerId !== null
+          ? $content.headlinerDropped
+          : undefined}
+      >
+        <Select name="type" options={$content.gigType} bind:value={type} />
       </Field>
+      {#if type === "support"}
+        <Field label={$content.headliner} hint={$content.headlinerHint}>
+          <Select name="headlinerId" value={basics.headlinerId ?? ""}>
+            <option value="">{$content.headlinerOpen}</option>
+            {#each acts as act (act.id)}
+              <option value={act.id}>{act.name}</option>
+            {/each}
+          </Select>
+        </Field>
+      {/if}
       <Field label={$content.tour} hint={$content.tourHint}>
         <Select name="tourId" value={basics.tourId ?? ""}>
           <option value="">{$content.noTour}</option>

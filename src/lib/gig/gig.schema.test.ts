@@ -27,7 +27,7 @@ describe("gigBasicsInputSchema", () => {
 
     expect(result).toStrictEqual({
       success: true,
-      data: { ...basics, venueId: null, tourId: null, notes: "" },
+      data: { ...basics, venueId: null, tourId: null, headlinerId: null, notes: "" },
     });
   });
 

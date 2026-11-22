@@ -25,6 +25,7 @@ export default {
     hospitality,
     accommodation,
     notes: commonContent.content.notes,
+    venueOpen: t({ de: "Venue noch offen", en: "Venue still open" }),
     loadIn: t({ de: "Ladezone / Parken", en: "Loading / parking" }),
     print: t({ de: "Drucken", en: "Print" }),
     sections: {

@@ -10,6 +10,11 @@ import { getVenue } from "#lib/venue/server/venue.service.js";
 
 import type { Actions, PageServerLoad } from "./$types";
 
+const owned = (params: { id: string; contactId: string }) => ({
+  owner: { kind: "venue", id: params.id } as const,
+  id: params.contactId,
+});
+
 export const load: PageServerLoad = async ({ params }) => {
   const db = getDb();
   const [venue, contact] = await Promise.all([
@@ -28,13 +33,13 @@ export const actions: Actions = {
     if (!result.success) {
       return fail(400, invalid(result));
     }
-    if (!(await updateContact(getDb(), params.contactId, result.data))) {
+    if (!(await updateContact(getDb(), owned(params), result.data))) {
       notFound("contact");
     }
     return { success: true };
   },
   delete: async ({ params }) => {
-    await deleteContact(getDb(), params.contactId);
+    await deleteContact(getDb(), owned(params));
     redirect(303, resolve("/venues/[id]", { id: params.id }));
   },
 };

@@ -2,7 +2,15 @@ import { describe, expect, test } from "vitest";
 
 import { buildGigHospitality } from "#lib/testing/fixtures.js";
 
-import { hasContacts, hasHospitality, keyTimes, nextUp, playtime, timesOf } from "./daysheet";
+import {
+  hasContacts,
+  hasHospitality,
+  keyTimes,
+  nextUp,
+  playtime,
+  showStart,
+  timesOf,
+} from "./daysheet";
 
 const noHospitality = buildGigHospitality();
 
@@ -13,6 +21,29 @@ describe("timesOf", () => {
       { id: "b", start: "" },
     ];
     expect(timesOf(timetable).map((entry) => entry.id)).toStrictEqual(["a"]);
+  });
+});
+
+describe("showStart", () => {
+  test.for([
+    {
+      name: "the first timed show slot",
+      timetable: [
+        { kind: "support", start: "20:00" },
+        { kind: "show", start: "" },
+        { kind: "show", start: "21:00" },
+        { kind: "show", start: "22:30" },
+      ],
+      expected: "21:00",
+    },
+    {
+      name: "nothing without a timed show",
+      timetable: [{ kind: "show", start: "" }],
+      expected: "",
+    },
+    { name: "nothing for an empty timetable", timetable: [], expected: "" },
+  ] as const)("returns $name", ({ timetable, expected }) => {
+    expect(showStart(timetable)).toBe(expected);
   });
 });
 

@@ -10,7 +10,6 @@ import {
   gigDetailSchema,
   gigRequestSchema,
   gigSummarySchema,
-  supportActSchema,
   timetableEntrySchema,
 } from "#lib/gig/gig.types.js";
 import type {
@@ -18,7 +17,6 @@ import type {
   GigDetail,
   GigRequest,
   GigSummary,
-  SupportAct,
   TimetableEntry,
 } from "#lib/gig/gig.types.js";
 import {
@@ -65,17 +63,6 @@ export const buildTimetableEntry = (overrides: Partial<TimetableEntry> = {}): Ti
     ...overrides,
   });
 
-export const buildSupportAct = (overrides: Partial<SupportAct> = {}): SupportAct =>
-  supportActSchema.parse({
-    id: faker.string.uuid(),
-    name: faker.music.artist(),
-    link: faker.internet.url(),
-    contact: faker.person.fullName(),
-    stageTime: "20:00",
-    sharesBackline: false,
-    ...overrides,
-  });
-
 export const buildBacklineItem = (overrides: Partial<BacklineItem> = {}): BacklineItem =>
   backlineItemSchema.parse({
     id: faker.string.uuid(),
@@ -97,6 +84,7 @@ export const buildContact = (overrides: Partial<Contact> = {}): Contact =>
   contactSchema.parse({
     id: faker.string.uuid(),
     venueId: faker.string.uuid(),
+    actId: null,
     name: faker.person.fullName(),
     phone: faker.phone.number(),
     email: faker.internet.email(),
@@ -142,6 +130,7 @@ export const buildGigBasics = (overrides: Partial<GigBasics> = {}): GigBasics =>
     notes: "",
     venueId: null,
     tourId: null,
+    headlinerId: null,
     answerBy: null,
     ...overrides,
   });
@@ -246,6 +235,7 @@ export const buildGigDetail = (overrides: Partial<GigDetail> = {}): GigDetail =>
     id: faker.string.uuid(),
     basics: buildGigBasics(),
     venue: null,
+    headliner: null,
     tourLeg: null,
     timetable: [],
     lineup: [],

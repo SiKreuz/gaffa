@@ -4,6 +4,7 @@
   import LineupSection from "#lib/gig/components/LineupSection.svelte";
   import TimetableSection from "#lib/gig/components/TimetableSection.svelte";
   import VenueContactsSection from "#lib/gig/components/VenueContactsSection.svelte";
+  import { showStart } from "#lib/gig/daysheet.js";
   import { crewGroups, emptySections } from "#lib/gig/sections.js";
   import type { GigSectionId } from "#lib/gig/sections.js";
   import AccommodationSection from "#lib/hospitality/components/AccommodationSection.svelte";
@@ -38,7 +39,13 @@
       errors={noErrors}
     />
   {:else if id === "lineup"}
-    <LineupSection lineup={gig.lineup} errors={noErrors} />
+    <LineupSection
+      lineup={gig.lineup}
+      headliner={gig.headliner}
+      bandName={data.branding.bandName}
+      showTime={showStart(gig.timetable)}
+      errors={noErrors}
+    />
   {:else if id === "contacts"}
     <VenueContactsSection venue={gig.venue} linked={gig.contacts} contacts={[]} errors={noErrors} />
   {:else if id === "tech"}

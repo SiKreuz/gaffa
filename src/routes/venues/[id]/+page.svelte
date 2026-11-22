@@ -10,11 +10,11 @@
   import ConfirmButton from "#lib/components/ConfirmButton.svelte";
   import SectionForm from "#lib/components/SectionForm.svelte";
   import StatusChip from "#lib/components/StatusChip.svelte";
+  import ContactsCard from "#lib/contact/components/ContactsCard.svelte";
   import { todayIso } from "#lib/format.js";
   import { sectionErrors } from "#lib/forms.js";
   import { displayStatus } from "#lib/gig/status.js";
   import { useFormat } from "#lib/i18n/context.js";
-  import VenueContactsCard from "#lib/venue/components/VenueContactsCard.svelte";
   import VenueFields from "#lib/venue/components/VenueFields.svelte";
 
   let { data, form } = $props();
@@ -52,8 +52,8 @@
       {/snippet}
     </SectionForm>
   </Card>
-  <VenueContactsCard
-    venueId={data.venue.id}
+  <ContactsCard
+    owner={{ kind: "venue", id: data.venue.id }}
     contacts={data.venue.contacts}
     values={form?.section === "contacts" ? form.values : undefined}
     errors={sectionErrors(form, "contacts")}

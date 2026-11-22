@@ -73,7 +73,7 @@
       labels("tasks", "booking"),
     );
     await expect(linksIn(canvas.getByRole("list", { name: de.library }))).toStrictEqual(
-      labels("tours", "songs", "venues"),
+      labels("tours", "songs", "venues", "acts"),
     );
     await expect(canvas.getByRole("link", { name: de.venues })).toHaveAttribute(
       "aria-current",
@@ -81,6 +81,7 @@
     );
     await expect(canvas.getByRole("link", { name: de.gigs })).not.toHaveAttribute("aria-current");
     await expect(canvas.getByRole("link", { name: de.tasks })).toHaveAttribute("href", "/tasks");
+    await expect(canvas.getByRole("link", { name: de.acts })).toHaveAttribute("href", "/acts");
     await expect(canvas.getByRole("link", { name: de.settings })).toBeVisible();
     await expect(canvas.queryByRole("link", { name: de.users })).toBeNull();
     await expect(canvas.getByText(user.name)).toBeVisible();
@@ -111,7 +112,7 @@
     await expect(linksIn(upcoming)).toStrictEqual(labels("gigs", "rehearsals", "calendar"));
     await expect(canvas.queryByRole("list", { name: de.organisation })).toBeNull();
     await expect(linksIn(canvas.getByRole("list", { name: de.library }))).toStrictEqual(
-      labels("tours", "songs", "venues"),
+      labels("tours", "songs", "venues", "acts"),
     );
     await expect(canvas.queryByRole("link", { name: de.booking })).toBeNull();
     await expect(canvas.getByRole("link", { name: de.calendar })).toHaveAttribute(
@@ -174,6 +175,7 @@
       de.tours,
       de.songs,
       de.venues,
+      de.acts,
       de.settings,
       de.tasks,
     ]) {

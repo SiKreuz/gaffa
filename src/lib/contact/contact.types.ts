@@ -6,7 +6,8 @@ export const rolesSchema = z.array(z.enum(contactRoles));
 
 export const contactSummarySchema = z.object({
   id: z.string(),
-  venueId: z.string(),
+  venueId: z.string().nullable(),
+  actId: z.string().nullable(),
   name: z.string(),
   phone: z.string(),
   email: z.string(),

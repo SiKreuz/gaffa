@@ -64,6 +64,7 @@ export const gigBasicsSchema = z.object({
   notes: z.string(),
   venueId: z.string().nullable(),
   tourId: z.string().nullable(),
+  headlinerId: z.string().nullable(),
   answerBy: z.string().nullable(),
 });
 
@@ -139,6 +140,7 @@ export const gigDetailSchema = z.object({
   id: z.string(),
   basics: gigBasicsSchema,
   venue: venueSchema.nullable(),
+  headliner: z.object({ id: z.string(), name: z.string() }).nullable(),
   tourLeg: tourLegSchema.nullable(),
   timetable: z.array(timetableEntrySchema),
   lineup: z.array(supportActSchema),

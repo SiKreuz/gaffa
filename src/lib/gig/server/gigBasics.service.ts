@@ -1,8 +1,9 @@
+import { hasAct } from "#lib/act/server/act.service.js";
 import type { Models, Scalars, Tx } from "#lib/server/db.js";
 import { hasVenue } from "#lib/venue/server/venue.service.js";
 
 import type { GigBasicsInput } from "../gig.schema";
-import { linkVenueContacts } from "./gigContact.service";
+import { actOwner, relinkContacts, venueOwner } from "./gigContact.service";
 import { changeTour, keepingRoutesCurrent } from "./gigTour.service";
 
 function keptAnswerBy(input: GigBasicsInput, stored: string | null) {
@@ -26,7 +27,7 @@ function remindersToReset(
 
 type StoredBasics = Pick<
   Scalars<Models.Gig>,
-  "tourId" | "ownTravel" | "venueId" | "date" | "answerBy"
+  "tourId" | "ownTravel" | "venueId" | "headlinerId" | "date" | "answerBy"
 >;
 
 async function writeBasics(tx: Tx, id: string, before: StoredBasics, input: GigBasicsInput) {
@@ -40,8 +41,23 @@ async function writeBasics(tx: Tx, id: string, before: StoredBasics, input: GigB
     ...remindersToReset(before, { ...input, ...answerBy }),
   });
   if (before.venueId !== input.venueId) {
-    await linkVenueContacts(tx, id, input.venueId);
+    await relinkContacts(tx, id, {
+      from: venueOwner(before.venueId),
+      to: venueOwner(input.venueId),
+    });
   }
+  if (before.headlinerId !== input.headlinerId) {
+    await relinkContacts(tx, id, {
+      from: actOwner(before.headlinerId),
+      to: actOwner(input.headlinerId),
+    });
+  }
+}
+
+async function existingHeadliner(tx: Tx, { type, headlinerId }: GigBasicsInput) {
+  return type === "support" && headlinerId !== null && (await hasAct(tx, headlinerId))
+    ? headlinerId
+    : null;
 }
 
 async function existingVenue(tx: Tx, venueId: string | null): Promise<string | null> {
@@ -54,7 +70,11 @@ export async function saveBasics(
   before: StoredBasics,
   input: GigBasicsInput,
 ): Promise<void> {
-  const basics = { ...input, venueId: await existingVenue(tx, input.venueId) };
+  const basics = {
+    ...input,
+    venueId: await existingVenue(tx, input.venueId),
+    headlinerId: await existingHeadliner(tx, input),
+  };
   const tourIds = [before.tourId, basics.tourId];
   await keepingRoutesCurrent(tx, { id, tourIds }, () => writeBasics(tx, id, before, basics));
 }

@@ -91,6 +91,7 @@ describe("crew gigs", () => {
         "id",
         "basics",
         "venue",
+        "headliner",
         "timetable",
         "lineup",
         "contacts",

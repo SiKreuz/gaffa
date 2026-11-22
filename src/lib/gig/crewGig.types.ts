@@ -28,6 +28,7 @@ export const crewGigSchema = gigDetailSchema
   .pick({
     id: true,
     venue: true,
+    headliner: true,
     timetable: true,
     lineup: true,
     contacts: true,

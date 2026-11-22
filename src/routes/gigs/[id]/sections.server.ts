@@ -1,25 +1,22 @@
-import { fail } from "@sveltejs/kit";
-
 import { checklistInputSchema, checklistItemInputSchema } from "#lib/checklist/checklist.schema.js";
 import { addChecklistItem, updateChecklist } from "#lib/checklist/server/gigChecklist.service.js";
 import { dealInputSchema } from "#lib/deal/deal.schema.js";
 import { updateDeal } from "#lib/deal/server/deal.service.js";
-import { failure } from "#lib/forms.js";
 import {
   gigBasicsInputSchema,
   lineupInputSchema,
   timetableInputSchema,
 } from "#lib/gig/gig.schema.js";
-import { updateBasics, updateLineup, updateTimetable } from "#lib/gig/server/gig.service.js";
+import { updateBasics, updateTimetable } from "#lib/gig/server/gig.service.js";
+import { updateLineup } from "#lib/gig/server/lineup.service.js";
 import { hospitalityActions } from "#lib/hospitality/server/hospitalityActions.js";
-import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
-import { message, sectionAction as section } from "#lib/server/forms.js";
+import { sectionAction as section } from "#lib/server/forms.js";
 import { updateSetlist } from "#lib/song/server/song.service.js";
 import { setlistInputSchema } from "#lib/song/song.schema.js";
 import { updateTech } from "#lib/tech/server/tech.service.js";
 import { techInputSchema } from "#lib/tech/tech.schema.js";
-import { routeToGig } from "#lib/travel/server/routing.service.js";
+import { routeAction } from "#lib/travel/server/routeAction.js";
 import { seatActions } from "#lib/travel/server/seatActions.js";
 import { updateTravel } from "#lib/travel/server/travel.service.js";
 import { travelInputSchema } from "#lib/travel/travel.schema.js";
@@ -39,13 +36,7 @@ export const sectionActions = {
   ),
   deal: section("deal", dealInputSchema, (id, data) => updateDeal(getDb(), id, data)),
   travel: section("travel", travelInputSchema, (id, data) => updateTravel(getDb(), id, data)),
-  route: async ({ params }: { params: { id: string } }) => {
-    const result = await routeToGig(getDb(), { ...config, fetch }, params.id);
-    if (!result.ok) {
-      return fail(400, failure(message(result.message), "travel"));
-    }
-    return { section: "travel", success: true as const };
-  },
+  route: routeAction,
   ...hospitalityActions,
   ...seatActions,
   checklist: section(

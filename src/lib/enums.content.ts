@@ -72,6 +72,7 @@ export default {
       venue: t({ de: "Venue stellt", en: "Venue provides" }),
       band: t({ de: "Wir bringen", en: "We bring" }),
       support: t({ de: "Support stellt", en: "Support provides" }),
+      headliner: t({ de: "Headliner stellt", en: "Headliner provides" }),
     } satisfies Record<BacklineProvider, unknown>,
     fuelType: {
       diesel: t({ de: "Diesel", en: "Diesel" }),

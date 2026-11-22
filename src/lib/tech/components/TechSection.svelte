@@ -43,12 +43,14 @@
     venue: "bg-success-soft text-success",
     band: "bg-accent-soft text-accent",
     support: "bg-surface-2 text-text",
+    headliner: "bg-accent-soft text-accent",
   };
   const controlTone: Record<BacklineProvider, ControlVariants["tone"]> = {
     unclear: "warning",
     venue: "success",
     band: "accent",
     support: "neutral",
+    headliner: "accent",
   };
   const engineers = $derived(withSoundEngineer(crew, tech.soundEngineer));
   const engineerChoice = $derived(

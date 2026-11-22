@@ -16,6 +16,12 @@ enum RequestOutcome {
   withdrawn     = "withdrawn"
 }
 
+enum RequestTarget {
+  @@type("sqlite/text@1")
+  venue = "venue"
+  act   = "act"
+}
+
 enum GigType {
   @@type("sqlite/text@1")
   club      = "club"
@@ -71,6 +77,7 @@ enum BacklineProvider {
   venue   = "venue"
   band    = "band"
   support = "support"
+  headliner = "headliner"
 }
 
 enum FuelType {
@@ -245,10 +252,26 @@ model Venue {
   @@map("venues")
 }
 
+model Act {
+  id        String   @id
+  name      String
+  city      String   @default("")
+  link      String   @default("")
+  notes     String   @default("")
+  createdAt DateTime @default(now()) @map("created_at")
+  contacts  Contact[]
+  gigs      Gig[]
+  supportActs SupportAct[]
+
+  @@map("acts")
+}
+
 model Contact {
   id        String       @id
-  venueId   String       @map("venue_id")
-  venue     Venue        @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  venueId   String?      @map("venue_id")
+  venue     Venue?       @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  actId     String?      @map("act_id")
+  act       Act?         @relation(fields: [actId], references: [id], onDelete: Cascade)
   name      String
   phone     String       @default("")
   email     String       @default("")
@@ -258,6 +281,7 @@ model Contact {
   gigs      GigContact[]
 
   @@index([venueId])
+  @@index([actId])
   @@map("contacts")
 }
 
@@ -271,6 +295,8 @@ model Gig {
   venue              Venue?            @relation(fields: [venueId], references: [id], onDelete: SetNull)
   tourId             String?           @map("tour_id")
   tour               Tour?             @relation(fields: [tourId], references: [id], onDelete: SetNull)
+  headlinerId        String?           @map("headliner_id")
+  headliner          Act?              @relation(fields: [headlinerId], references: [id], onDelete: SetNull)
   soundEngineerId    String?           @map("sound_engineer_id")
   soundEngineer      User?             @relation("GigSoundEngineer", fields: [soundEngineerId], references: [id], onDelete: SetNull)
   houseEngineer      Int               @default(0) @map("house_engineer")
@@ -316,6 +342,7 @@ model Gig {
   requestedBy        User?             @relation("GigRequestedBy", fields: [requestedById], references: [id], onDelete: SetNull)
   followUpOn         String?           @map("follow_up_on")
   requestOutcome     RequestOutcome?   @map("request_outcome")
+  requestTo          RequestTarget?    @map("request_to")
   venueToldAt        DateTime?         @map("venue_told_at")
   venueAcceptedAt    DateTime?         @map("venue_accepted_at")
   createdAt         DateTime          @default(now()) @map("created_at")
@@ -338,6 +365,7 @@ model Gig {
   @@index([date])
   @@index([closedById])
   @@index([requestedById])
+  @@index([headlinerId])
   @@map("gigs")
 }
 
@@ -378,8 +406,11 @@ model SupportAct {
   contact        String  @default("")
   stageTime      String  @default("") @map("stage_time")
   sharesBackline Int     @default(0) @map("shares_backline")
+  actId          String? @map("act_id")
+  act            Act?    @relation(fields: [actId], references: [id], onDelete: SetNull)
 
   @@index([gigId])
+  @@index([actId])
   @@map("support_acts")
 }
 

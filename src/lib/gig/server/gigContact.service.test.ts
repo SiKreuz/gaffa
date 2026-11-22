@@ -39,6 +39,7 @@ describe("gig contacts", () => {
     const summary = ({
       id: contactId,
       venueId,
+      actId,
       name,
       phone,
       email,
@@ -46,6 +47,7 @@ describe("gig contacts", () => {
     }: typeof zoe) => ({
       id: contactId,
       venueId,
+      actId,
       name,
       phone,
       email,

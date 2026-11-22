@@ -5,6 +5,10 @@ export function timesOf<T extends { start: string }>(timetable: readonly T[]): T
   return timetable.filter((entry) => entry.start);
 }
 
+export function showStart(timetable: readonly { kind: TimetableKind; start: string }[]): string {
+  return timesOf(timetable).find((entry) => entry.kind === "show")?.start ?? "";
+}
+
 const keyKinds: ReadonlySet<TimetableKind> = new Set(["getin", "show"]);
 
 export function keyTimes<T extends { kind: TimetableKind; start: string }>(timetable: T[]): T[] {

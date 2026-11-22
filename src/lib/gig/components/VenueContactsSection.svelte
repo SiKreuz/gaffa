@@ -14,7 +14,7 @@
 
   import Section from "#lib/components/Section.svelte";
   import RolesInput from "#lib/contact/components/RolesInput.svelte";
-  import { roleLabel } from "#lib/contact/contact.js";
+  import { contactRoutes, ownerOf, roleLabel } from "#lib/contact/contact.js";
   import type { ContactSummary, GigContact } from "#lib/contact/contact.types.js";
   import { mapsSearchUrl } from "#lib/format.js";
   import { useLocale } from "#lib/i18n/context.js";
@@ -23,12 +23,14 @@
 
   let {
     venue,
+    headliner = null,
     linked,
     contacts,
     errors,
     editing = $bindable(false),
   }: {
     venue: Venue | null;
+    headliner?: { id: string; name: string } | null;
     linked: GigContact[];
     contacts: ContactSummary[];
     errors: Record<string, string>;
@@ -44,21 +46,29 @@
   );
   const linkedIds = $derived(new Set(linked.map((link) => link.contact.id)));
   let pickedId = $state("");
+
+  const choiceLabel = (contact: ContactSummary) =>
+    headliner && contact.actId === headliner.id
+      ? `${contact.name} · ${headliner.name}`
+      : contact.name;
+
+  function contactHref(contact: ContactSummary) {
+    const owner = ownerOf(contact);
+    return resolve(contactRoutes[owner.kind], { id: owner.id, contactId: contact.id });
+  }
   const pickedRoles = $derived(contacts.find((contact) => contact.id === pickedId)?.roles ?? []);
 </script>
 
 {#snippet contactDetails(link: GigContact)}
   <div class="min-w-0 flex-1 text-sm">
     <div class="flex flex-wrap items-center gap-2">
-      <Link
-        href={resolve("/venues/[id]/contacts/[contactId]", {
-          id: link.contact.venueId,
-          contactId: link.contact.id,
-        })}
-        variant="quiet"
-        class="font-medium">{link.contact.name}</Link
+      <Link href={contactHref(link.contact)} variant="quiet" class="font-medium"
+        >{link.contact.name}</Link
       >
       {#each link.roles as role (role)}<Badge>{roleLabel(role, locale.current)}</Badge>{/each}
+      {#if headliner && link.contact.actId === headliner.id}
+        <Badge tone="accent">{headliner.name}</Badge>
+      {/if}
     </div>
     <div class="mt-0.5 flex flex-wrap gap-x-4 text-muted">
       {#if link.contact.phone}
@@ -133,10 +143,7 @@
         <div class="flex flex-col gap-2 rounded-lg border border-border p-3">
           <div class="flex items-center gap-3">
             <Link
-              href={resolve("/venues/[id]/contacts/[contactId]", {
-                id: link.contact.venueId,
-                contactId: link.contact.id,
-              })}
+              href={contactHref(link.contact)}
               id="{uid}-{link.contact.id}"
               variant="quiet"
               class="min-w-0 flex-1 text-sm font-medium">{link.contact.name}</Link
@@ -164,7 +171,7 @@
           </form>
         </div>
       {/each}
-      {#if venue}
+      {#if venue || headliner}
         <form
           method="POST"
           action="?/linkContact"
@@ -179,7 +186,7 @@
           >
             <option value="">{$content.chooseContact}</option>
             {#each contacts.filter((contact) => !linkedIds.has(contact.id)) as contact (contact.id)}
-              <option value={contact.id}>{contact.name}</option>
+              <option value={contact.id}>{choiceLabel(contact)}</option>
             {/each}
           </Select>
           {#key linked.length}<div class="sm:flex-1"><RolesInput roles={pickedRoles} /></div>{/key}
@@ -188,7 +195,12 @@
         {#if errors.contactId}<Message tone="danger">{errors.contactId}</Message>{/if}
         <p class="text-xs text-muted">
           {$content.newContact}
-          <Link href={resolve("/venues/[id]", { id: venue.id })}>{$content.createAtVenue}</Link>
+          {#if venue}
+            <Link href={resolve("/venues/[id]", { id: venue.id })}>{$content.createAtVenue}</Link>
+          {/if}
+          {#if headliner}
+            <Link href={resolve("/acts/[id]", { id: headliner.id })}>{$content.createAtAct}</Link>
+          {/if}
         </p>
       {:else}
         <p class="text-sm text-muted">

@@ -4,6 +4,7 @@
   import { expect, fn } from "storybook/test";
   import { userEvent as browserUserEvent } from "vitest/browser";
 
+  import { buildAct } from "#lib/testing/actFixtures.js";
   import { submittedActions } from "#lib/testing/dom.js";
   import { buildGigBasics, buildVenue } from "#lib/testing/fixtures.js";
   import { asRole } from "#lib/testing/roles.js";
@@ -12,6 +13,9 @@
 
   const venue = buildVenue();
   const basics = buildGigBasics({ venueId: venue.id });
+  const act = buildAct();
+  const support = buildGigBasics({ type: "support", headlinerId: act.id });
+  const enums = getIntlayer("enums", "de");
   const pending = buildGigBasics({ status: "pending", date: "2027-06-12", answerBy: "2027-05-17" });
 
   const de = getIntlayer("BasicsForm", "de");
@@ -22,7 +26,7 @@
   const { Story } = defineMeta({
     title: "Gig/BasicsForm",
     component: BasicsForm,
-    args: { basics, venues: [venue], tours: [], errors: {}, onclose: fn() },
+    args: { basics, venues: [venue], acts: [act], tours: [], errors: {}, onclose: fn() },
   });
 </script>
 
@@ -115,5 +119,51 @@
     await expect(canvas.getByRole("textbox", { name: en.title })).toHaveValue(basics.title);
     await expect(canvas.getByRole("option", { name: en.gigType[basics.type] })).toBeInTheDocument();
     await expect(canvas.getByRole("button", { name: en.deleteGig })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Support"
+  args={{ basics: support }}
+  play={async ({ canvas }) => {
+    const headliner = canvas.getByRole("combobox", { name: de.headliner });
+    await expect(headliner).toHaveAttribute("name", "headlinerId");
+    await expect(headliner).toHaveValue(act.id);
+    await expect(headliner).toHaveAccessibleDescription(de.headlinerHint);
+  }}
+/>
+
+<Story
+  name="Headliner only for support gigs"
+  play={async ({ canvas, userEvent }) => {
+    await expect(canvas.queryByRole("combobox", { name: de.headliner })).toBeNull();
+    await userEvent.selectOptions(
+      canvas.getByRole("combobox", { name: de.type }),
+      enums.gigType.support,
+    );
+    await expect(canvas.getByRole("combobox", { name: de.headliner })).toHaveValue("");
+  }}
+/>
+
+<Story
+  name="Support in English"
+  args={{ basics: support }}
+  globals={{ locale: "en" }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("combobox", { name: en.headliner })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Warns before dropping the headliner"
+  args={{ basics: support }}
+  play={async ({ canvas, userEvent }) => {
+    await expect(canvas.queryByText(de.headlinerDropped)).toBeNull();
+    await userEvent.selectOptions(
+      canvas.getByRole("combobox", { name: de.type }),
+      enums.gigType.club,
+    );
+    await expect(canvas.getByText(de.headlinerDropped)).toBeVisible();
+    await expect(canvas.queryByRole("combobox", { name: de.headliner })).toBeNull();
   }}
 />

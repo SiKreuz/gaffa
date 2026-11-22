@@ -7,6 +7,10 @@ export default {
     validation: {
       invalid: t({ de: "Ungültige Eingabe", en: "Invalid input" }),
       nameRequired: t({ de: "Bitte einen Namen angeben", en: "Please enter a name" }),
+      actNameTaken: t({
+        de: "Eine Band mit diesem Namen gibt es schon.",
+        en: "A band with this name already exists.",
+      }),
       titleRequired: t({ de: "Bitte einen Titel angeben", en: "Please enter a title" }),
       taskRequired: t({ de: "Bitte eine Aufgabe angeben", en: "Please enter a task" }),
       dateRequired: t({ de: "Bitte ein Datum angeben", en: "Please enter a date" }),
@@ -210,6 +214,7 @@ export default {
       task: t({ de: "Aufgabe nicht gefunden", en: "Task not found" }),
       tour: t({ de: "Tour nicht gefunden", en: "Tour not found" }),
       venue: t({ de: "Venue nicht gefunden", en: "Venue not found" }),
+      act: t({ de: "Band nicht gefunden", en: "Band not found" }),
       contact: t({ de: "Kontakt nicht gefunden", en: "Contact not found" }),
       song: t({ de: "Song nicht gefunden", en: "Song not found" }),
       rehearsal: t({ de: "Probe nicht gefunden", en: "Rehearsal not found" }),

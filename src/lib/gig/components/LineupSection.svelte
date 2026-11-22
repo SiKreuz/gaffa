@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { resolve } from "$app/paths";
   import Badge from "@gaffa/ui/Badge.svelte";
   import Checkbox from "@gaffa/ui/Checkbox.svelte";
   import Input from "@gaffa/ui/Input.svelte";
@@ -9,17 +10,31 @@
 
   import ListEditor from "#lib/components/ListEditor.svelte";
   import Section from "#lib/components/Section.svelte";
+  import { allowed } from "#lib/user/access.svelte.js";
 
   import type { SupportActInput } from "../gig.schema";
-  import type { SupportAct } from "../gig.types";
+  import type { GigDetail, SupportAct } from "../gig.types";
 
   let {
     lineup,
+    headliner = null,
+    bandName = "",
+    showTime = "",
+    acts = [],
     errors,
     editing = $bindable(false),
-  }: { lineup: SupportAct[]; errors: Record<string, string>; editing?: boolean } = $props();
+  }: {
+    lineup: SupportAct[];
+    headliner?: GigDetail["headliner"];
+    bandName?: string;
+    showTime?: string;
+    acts?: { name: string }[];
+    errors: Record<string, string>;
+    editing?: boolean;
+  } = $props();
 
   const content = useIntlayer("LineupSection");
+  const uid = $props.id();
 
   const blank = (): SupportActInput => ({
     name: "",
@@ -33,6 +48,26 @@
 <Section id="lineup" title={$content.title.value} icon={Mic} action="?/lineup" bind:editing>
   {#snippet summary()}
     <ul class="flex flex-col gap-2 text-sm">
+      {#if headliner}
+        <li class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+          <span class="w-12 text-muted tabular-nums">–</span>
+          {#if allowed("band")}
+            <Link
+              href={resolve("/acts/[id]", { id: headliner.id })}
+              variant="quiet"
+              class="font-medium">{headliner.name}</Link
+            >
+          {:else}
+            <span class="font-medium">{headliner.name}</span>
+          {/if}
+          <Badge tone="accent">{$content.headliner}</Badge>
+        </li>
+        <li class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+          <span class="w-12 text-muted tabular-nums">{showTime || "–"}</span>
+          <span class="font-medium">{bandName}</span>
+          <span class="text-muted">{$content.us}</span>
+        </li>
+      {/if}
       {#each lineup as act (act.id)}
         <li class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
           <span class="w-12 text-muted tabular-nums">{act.stageTime || "–"}</span>
@@ -56,6 +91,8 @@
             bind:value={item.name}
             placeholder={$content.name}
             aria-label={$content.name}
+            list="{uid}-acts"
+            autocomplete="off"
             required
           />
           <Input type="time" bind:value={item.stageTime} aria-label={$content.stageTime} />
@@ -77,6 +114,11 @@
         </div>
       {/snippet}
     </ListEditor>
+    <datalist id="{uid}-acts">
+      {#each acts as act (act.name)}
+        <option value={act.name}></option>
+      {/each}
+    </datalist>
     {#if errors.acts}<Message tone="danger">{errors.acts}</Message>{/if}
   {/snippet}
 </Section>

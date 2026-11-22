@@ -14,7 +14,10 @@ import {
 import type { Contact, ContactSummary, GigContact } from "../contact.types";
 
 type ContactRow = Scalars<Models.Contact>;
-type ContactSummaryRow = Pick<ContactRow, "id" | "venueId" | "name" | "phone" | "email" | "roles">;
+type ContactSummaryRow = Pick<
+  ContactRow,
+  "id" | "venueId" | "actId" | "name" | "phone" | "email" | "roles"
+>;
 type GigContactRow = Scalars<Models.GigContact> & { contact: ContactRow };
 
 const storedRolesSchema = z.array(z.string());
@@ -23,6 +26,7 @@ export function toContactSummary(row: ContactSummaryRow): ContactSummary {
   return contactSummarySchema.parse({
     id: row.id,
     venueId: row.venueId,
+    actId: row.actId,
     name: row.name,
     phone: row.phone,
     email: row.email,

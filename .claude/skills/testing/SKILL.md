@@ -64,11 +64,12 @@ When a service test file grows too long, move one behaviour group into a second 
 
 ## Factories and naming
 
-| File                          | Holds                                                                   | Used by             |
-| ----------------------------- | ----------------------------------------------------------------------- | ------------------- |
-| `src/lib/server/testing.ts`   | `build*Input` for every service input, `userClaims`, the `test` fixture | service tests       |
-| `src/lib/testing/fixtures.ts` | `build<Dto>()`, each returning `dtoSchema.parse(…)`                     | stories, pure tests |
-| `src/lib/testing/inputs.ts`   | domain values that are neither Input nor DTO (`buildDealTerms`)         | pure tests          |
+| File                           | Holds                                                                                                                                                                    | Used by             |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------- |
+| `src/lib/server/testing.ts`    | `build*Input` for every service input, `userClaims`, the `test` fixture                                                                                                  | service tests       |
+| `src/lib/server/actTesting.ts` | `buildActInput` and the plain inserters `insertAct(db)`, `insertActContact(db)`: `testing.ts` is at the 300-line lint limit, so new helpers go into a file like this one | service tests       |
+| `src/lib/testing/fixtures.ts`  | `build<Dto>()`, each returning `dtoSchema.parse(…)`                                                                                                                      | stories, pure tests |
+| `src/lib/testing/inputs.ts`    | domain values that are neither Input nor DTO (`buildDealTerms`)                                                                                                          | pure tests          |
 
 - `build*` returns in-memory data built with faker. `insert*`/`create*` persists, and `stub*` seeds a mock.
 - Pure-module tests never import from `src/lib/server/`; use `fixtures.ts` or `inputs.ts`.

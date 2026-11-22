@@ -20,6 +20,7 @@ type VenueLabelRow = Pick<Scalars<Models.Venue>, "name" | "city">;
 
 type GigRow = GigScalars & {
   venue: Scalars<Models.Venue> | null;
+  headliner: Pick<Scalars<Models.Act>, "id" | "name"> | null;
   tour:
     | (Pick<Scalars<Models.Tour>, "id" | "name"> &
         TravelDefaultsRow & {
@@ -56,6 +57,7 @@ function toBasics(row: GigRow) {
     notes: row.notes,
     venueId: row.venueId,
     tourId: row.tourId,
+    headlinerId: row.headlinerId,
     answerBy: row.answerBy,
   };
 }
@@ -119,6 +121,7 @@ export function toGigDetail(row: GigRow): GigDetail {
     id: row.id,
     basics: toBasics(row),
     venue: row.venue ? toVenue(row.venue) : null,
+    headliner: row.headliner && { id: row.headliner.id, name: row.headliner.name },
     tourLeg: row.tour && tourTravel ? toTourLeg(row.tour, row.id, tourTravel) : null,
     timetable: toTimetable(row),
     lineup: toLineup(row),

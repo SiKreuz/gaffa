@@ -6,6 +6,7 @@
   import type { ComponentProps } from "svelte";
 
   import { formatter } from "#lib/format.js";
+  import { buildAct } from "#lib/testing/actFixtures.js";
   import { buildGigBasics, buildMember, buildVenue } from "#lib/testing/fixtures.js";
   import { buildGigNeighbour } from "#lib/testing/gigFixtures.js";
   import { asRole } from "#lib/testing/roles.js";
@@ -18,6 +19,8 @@
   const basics = buildGigBasics({ date: "2026-11-21" });
   const venue = buildVenue();
   const tourLeg = buildTourLeg();
+  const headliner = buildAct();
+  const header = { de: getIntlayer("GigHeader", "de"), en: getIntlayer("GigHeader", "en") };
 
   const de = getIntlayer("GigActions", "de");
   const discord = getIntlayer("DiscordStatus", "de");
@@ -79,6 +82,29 @@
     await expect(canvas.getByRole("heading", { level: 1, name: basics.title })).toBeVisible();
     await expect(canvas.getByText(`${venue.name}, ${venue.city}`)).toBeVisible();
     await expect(canvas.getByRole("link", { name: de.daysheet })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Support"
+  args={{ headliner, venue: null }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(header.de.supportFor)).toBeVisible();
+    await expect(canvas.getByRole("link", { name: headliner.name })).toHaveAttribute(
+      "href",
+      `/acts/${headliner.id}`,
+    );
+    await expect(canvas.getByText(header.de.venueOpen)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Support in English"
+  args={{ headliner }}
+  globals={{ locale: "en" }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(header.en.supportFor)).toBeVisible();
+    await expect(canvas.queryByText(header.en.venueOpen)).toBeNull();
   }}
 />
 

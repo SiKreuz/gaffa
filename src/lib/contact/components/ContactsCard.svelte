@@ -9,25 +9,27 @@
   import { Mail, Phone, Plus } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
-  import ContactFields from "#lib/contact/components/ContactFields.svelte";
-  import { roleLabel } from "#lib/contact/contact.js";
-  import type { ContactSummary } from "#lib/contact/contact.types.js";
   import { useLocale } from "#lib/i18n/context.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
+  import { contactRoutes, roleLabel } from "../contact";
+  import type { ContactOwner } from "../contact";
+  import type { ContactSummary } from "../contact.types";
+  import ContactFields from "./ContactFields.svelte";
+
   let {
-    venueId,
+    owner,
     contacts,
     values,
     errors,
   }: {
-    venueId: string;
+    owner: ContactOwner;
     contacts: ContactSummary[];
     values?: Record<string, string>;
     errors: Record<string, string>;
   } = $props();
 
-  const content = useIntlayer("VenueContactsCard");
+  const content = useIntlayer("ContactsCard");
   const locale = useLocale();
 
   let open = $derived(values !== undefined);
@@ -45,10 +47,7 @@
     <div class="flex items-center gap-3">
       <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-sm">
         <Link
-          href={resolve("/venues/[id]/contacts/[contactId]", {
-            id: venueId,
-            contactId: contact.id,
-          })}
+          href={resolve(contactRoutes[owner.kind], { id: owner.id, contactId: contact.id })}
           variant="quiet"
           class="font-medium">{contact.name}</Link
         >
@@ -66,10 +65,10 @@
       {/if}
     </div>
   {:else}
-    {#if !open}<p class="text-sm text-muted">{$content.empty}</p>{/if}
+    {#if !open}<p class="text-sm text-muted">{$content.empty[owner.kind]}</p>{/if}
   {/each}
   {#if contacts.length > 0}
-    <p class="text-xs text-muted">{$content.inherited}</p>
+    <p class="text-xs text-muted">{$content.inherited[owner.kind]}</p>
   {/if}
 
   {#if open}

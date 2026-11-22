@@ -7,6 +7,7 @@ import {
   ListChecks,
   MicVocal,
   EighthNotes,
+  Guitar,
   Route,
   SlidersHorizontal,
   UserCog,
@@ -26,6 +27,7 @@ export function navLinks(): Record<NavKey, NavLink> {
     tours: { href: resolve("/tours"), icon: Route },
     songs: { href: resolve("/songs"), icon: EighthNotes },
     venues: { href: resolve("/venues"), icon: BuildingComplex },
+    acts: { href: resolve("/acts"), icon: Guitar },
     settings: { href: resolve("/settings"), icon: SlidersHorizontal },
     users: { href: resolve("/users"), icon: UserCog },
   };

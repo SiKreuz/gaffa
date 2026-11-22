@@ -49,6 +49,20 @@
 />
 
 <Story
+  name="HeadlinerBackline"
+  args={{
+    tech: buildGigTech({
+      backline: [buildBacklineItem({ name: "Drumset", provider: "headliner" })],
+    }),
+  }}
+  play={async ({ canvas, userEvent }) => {
+    await expect(canvas.getByText(new RegExp(de.backlineProvider.headliner))).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: /bearbeiten$/ }));
+    await expect(canvas.getByRole("combobox", { name: de.provider })).toHaveValue("headliner");
+  }}
+/>
+
+<Story
   name="Editing"
   args={{ tech: filled, editing: true }}
   play={async ({ canvas, canvasElement, userEvent }) => {

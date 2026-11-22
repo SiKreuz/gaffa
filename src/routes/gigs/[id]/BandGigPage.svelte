@@ -73,6 +73,7 @@
       outcome={gig.request?.outcome ?? null}
       otherOptions={data.sameDateOptions}
       venue={gig.venue}
+      headliner={gig.headliner}
       tourLeg={gig.tourLeg}
       {today}
       members={data.members}
@@ -132,6 +133,7 @@
       <BasicsForm
         basics={gig.basics}
         venues={data.venues}
+        acts={data.acts}
         tours={data.tours}
         errors={errorsFor("basics")}
         onclose={() => (editingBasics = false)}

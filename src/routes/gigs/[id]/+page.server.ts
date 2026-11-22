@@ -1,7 +1,4 @@
-import { listGigFiles } from "#lib/attachment/server/attachment.service.js";
-import { listSameDateOptions } from "#lib/booking/server/booking.service.js";
 import { getChecklist } from "#lib/checklist/server/gigChecklist.service.js";
-import { listContacts } from "#lib/contact/server/contact.service.js";
 import { answerReminderFor } from "#lib/discord/answerReminder.js";
 import { withRequestRefresh } from "#lib/discord/server/requestActions.js";
 import { getGig, getGigNeighbours } from "#lib/gig/server/gig.service.js";
@@ -21,6 +18,7 @@ import { listVenues } from "#lib/venue/server/venue.service.js";
 import type { Actions, PageServerLoad } from "./$types";
 import { gigActions } from "./actions.server";
 import { crewData } from "./crew.server";
+import { relatedData } from "./related.server";
 import { sectionActions } from "./sections.server";
 
 async function editorData(
@@ -37,20 +35,6 @@ async function editorData(
   return { setlistSources, checklist, crew };
 }
 
-type OptionsArgs = Parameters<typeof listSameDateOptions>;
-
-async function relatedData(
-  db: OptionsArgs[0],
-  gig: OptionsArgs[2] & Parameters<typeof listGigFiles>[1],
-  settings: OptionsArgs[1],
-) {
-  const [files, sameDateOptions] = await Promise.all([
-    listGigFiles(db, gig),
-    listSameDateOptions(db, settings, gig),
-  ]);
-  return { ...files, sameDateOptions };
-}
-
 async function bandData(
   db: ReturnType<typeof getDb>,
   gigId: string,
@@ -62,7 +46,6 @@ async function bandData(
   }
   const [
     venues,
-    contacts,
     cars,
     settings,
     tours,
@@ -73,7 +56,6 @@ async function bandData(
     neighbours,
   ] = await Promise.all([
     listVenues(db),
-    gig.venue ? listContacts(db, gig.venue.id) : [],
     listCars(db),
     getSettings(db),
     listTours(db),
@@ -87,7 +69,6 @@ async function bandData(
     view: "band" as const,
     gig,
     venues,
-    contacts,
     cars,
     settings,
     tours,

@@ -31,6 +31,7 @@ type SectionGig = Pick<
   | "venue"
   | "contacts"
   | "lineup"
+  | "headliner"
   | "tech"
   | "hospitality"
   | "accommodation"
@@ -51,8 +52,14 @@ const afterVenueYes: ReadonlySet<GigSectionId> = new Set<GigSectionId>([
   "accommodation",
 ]);
 
+const hasLineup = (gig: Pick<SectionGig, "lineup" | "headliner">) =>
+  gig.lineup.length > 0 || gig.headliner !== null;
+
 export function emptySections(
-  gig: Pick<SectionGig, "venue" | "contacts" | "lineup" | "hospitality" | "accommodation"> & {
+  gig: Pick<
+    SectionGig,
+    "venue" | "contacts" | "lineup" | "headliner" | "hospitality" | "accommodation"
+  > & {
     basics: { status: GigStatus };
   },
   counts: SectionCounts,
@@ -60,7 +67,7 @@ export function emptySections(
   const requested = gig.basics.status === "requested";
   const empty: Partial<Record<GigSectionId, boolean>> = {
     setlist: counts.songs === 0,
-    lineup: gig.lineup.length === 0,
+    lineup: !hasLineup(gig),
     contacts: !hasContacts(gig),
     hospitality: !hasHospitality(gig.hospitality),
     accommodation: !hasAccommodation(gig.accommodation),
@@ -76,7 +83,7 @@ export function filledSections(gig: SectionGig, counts: SectionCounts): GigSecti
   const filled: Record<GigSectionId, boolean> = {
     timetable: timesOf(gig.timetable).length > 0,
     setlist: counts.songs > 0,
-    lineup: gig.lineup.length > 0,
+    lineup: hasLineup(gig),
     contacts: hasContacts(gig),
     tech: soundEngineer !== null || houseEngineer || riderSent,
     hospitality: hasHospitality(gig.hospitality),

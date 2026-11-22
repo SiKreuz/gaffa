@@ -33,7 +33,7 @@ export const timetableKinds = [
   "teardown",
   "other",
 ] as const;
-export const backlineProviders = ["unclear", "venue", "band", "support"] as const;
+export const backlineProviders = ["unclear", "venue", "band", "support", "headliner"] as const;
 export const fuelTypes = ["diesel", "petrol"] as const;
 export const roles = ["admin", "editor", "viewer", "crew"] as const;
 export const contactRoles = ["booker", "onSite", "tech"] as const;

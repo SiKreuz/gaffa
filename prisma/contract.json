@@ -4,6 +4,10 @@
   "target": "sqlite",
   "profileHash": "260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53",
   "roots": {
+    "acts": {
+      "model": "Act",
+      "namespace": "__unbound__"
+    },
     "attachments": {
       "model": "Attachment",
       "namespace": "__unbound__"
@@ -168,6 +172,10 @@
               {
                 "name": "support",
                 "value": "support"
+              },
+              {
+                "name": "headliner",
+                "value": "headliner"
               }
             ]
           },
@@ -380,6 +388,19 @@
               }
             ]
           },
+          "RequestTarget": {
+            "codecId": "sqlite/text@1",
+            "members": [
+              {
+                "name": "venue",
+                "value": "venue"
+              },
+              {
+                "name": "act",
+                "value": "act"
+              }
+            ]
+          },
           "Role": {
             "codecId": "sqlite/text@1",
             "members": [
@@ -498,6 +519,123 @@
           }
         },
         "models": {
+          "Act": {
+            "fields": {
+              "city": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "link": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "notes": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "contacts": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "actId"
+                  ]
+                },
+                "to": {
+                  "model": "Contact",
+                  "namespace": "__unbound__"
+                }
+              },
+              "gigs": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "headlinerId"
+                  ]
+                },
+                "to": {
+                  "model": "Gig",
+                  "namespace": "__unbound__"
+                }
+              },
+              "supportActs": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "actId"
+                  ]
+                },
+                "to": {
+                  "model": "SupportAct",
+                  "namespace": "__unbound__"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "city": {
+                  "column": "city"
+                },
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "link": {
+                  "column": "link"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "notes": {
+                  "column": "notes"
+                }
+              },
+              "namespaceId": "__unbound__",
+              "table": "acts"
+            }
+          },
           "Attachment": {
             "fields": {
               "createdAt": {
@@ -1314,6 +1452,13 @@
           },
           "Contact": {
             "fields": {
+              "actId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -1364,7 +1509,7 @@
                 }
               },
               "venueId": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "sqlite/text@1",
                   "kind": "scalar"
@@ -1372,6 +1517,22 @@
               }
             },
             "relations": {
+              "act": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "actId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Act",
+                  "namespace": "__unbound__"
+                }
+              },
               "gigs": {
                 "cardinality": "1:N",
                 "on": {
@@ -1389,7 +1550,7 @@
               },
               "venue": {
                 "cardinality": "N:1",
-                "nullable": false,
+                "nullable": true,
                 "on": {
                   "localFields": [
                     "venueId"
@@ -1406,6 +1567,9 @@
             },
             "storage": {
               "fields": {
+                "actId": {
+                  "column": "act_id"
+                },
                 "createdAt": {
                   "column": "created_at"
                 },
@@ -1611,6 +1775,13 @@
                   "kind": "scalar"
                 }
               },
+              "headlinerId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "hospitalityNotes": {
                 "nullable": false,
                 "type": {
@@ -1696,6 +1867,19 @@
                 "valueSet": {
                   "entityKind": "enum",
                   "entityName": "RequestOutcome",
+                  "namespaceId": "__unbound__",
+                  "plane": "domain"
+                }
+              },
+              "requestTo": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "RequestTarget",
                   "namespaceId": "__unbound__",
                   "plane": "domain"
                 }
@@ -1921,6 +2105,22 @@
                 },
                 "to": {
                   "model": "GigContact",
+                  "namespace": "__unbound__"
+                }
+              },
+              "headliner": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "headlinerId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Act",
                   "namespace": "__unbound__"
                 }
               },
@@ -2168,6 +2368,9 @@
                 "gemaReported": {
                   "column": "gema_reported"
                 },
+                "headlinerId": {
+                  "column": "headliner_id"
+                },
                 "hospitalityNotes": {
                   "column": "hospitality_notes"
                 },
@@ -2200,6 +2403,9 @@
                 },
                 "requestOutcome": {
                   "column": "request_outcome"
+                },
+                "requestTo": {
+                  "column": "request_to"
                 },
                 "requestedAt": {
                   "column": "requested_at"
@@ -3775,6 +3981,13 @@
           },
           "SupportAct": {
             "fields": {
+              "actId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "contact": {
                 "nullable": false,
                 "type": {
@@ -3833,6 +4046,22 @@
               }
             },
             "relations": {
+              "act": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "actId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Act",
+                  "namespace": "__unbound__"
+                }
+              },
               "gig": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -3852,6 +4081,9 @@
             },
             "storage": {
               "fields": {
+                "actId": {
+                  "column": "act_id"
+                },
                 "contact": {
                   "column": "contact"
                 },
@@ -4686,6 +4918,64 @@
       "__unbound__": {
         "entries": {
           "table": {
+            "acts": {
+              "columns": {
+                "city": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                },
+                "created_at": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "link": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "notes": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "attachments": {
               "columns": {
                 "created_at": {
@@ -5384,6 +5674,11 @@
             },
             "contacts": {
               "columns": {
+                "act_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
                 "created_at": {
                   "codecId": "sqlite/datetime@1",
                   "dataType": "sqlite/datetime",
@@ -5442,7 +5737,7 @@
                 "venue_id": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
-                  "nullable": false
+                  "nullable": true
                 }
               },
               "foreignKeys": [
@@ -5465,9 +5760,37 @@
                     "namespaceId": "__unbound__",
                     "tableName": "venues"
                   }
+                },
+                {
+                  "index": {
+                    "name": "contacts_act_id_idx_18c1a47a"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "act_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "contacts"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "acts"
+                  }
                 }
               ],
               "indexes": [
+                {
+                  "columns": [
+                    "act_id"
+                  ],
+                  "name": "contacts_act_id_idx_18c1a47a",
+                  "prefix": "contacts_act_id_idx",
+                  "unique": false
+                },
                 {
                   "columns": [
                     "venue_id"
@@ -5960,6 +6283,11 @@
                   },
                   "nullable": false
                 },
+                "headliner_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
                 "hospitality_notes": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -6043,6 +6371,17 @@
                   "valueSet": {
                     "entityKind": "valueSet",
                     "entityName": "RequestOutcome",
+                    "namespaceId": "__unbound__",
+                    "plane": "storage"
+                  }
+                },
+                "request_to": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "RequestTarget",
                     "namespaceId": "__unbound__",
                     "plane": "storage"
                   }
@@ -6189,6 +6528,26 @@
                 },
                 {
                   "index": {
+                    "name": "gigs_headliner_id_idx_d149bf93"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "headliner_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "gigs"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "acts"
+                  }
+                },
+                {
+                  "index": {
                     "name": "gigs_sound_engineer_id_idx_19ca55aa"
                   },
                   "onDelete": "setNull",
@@ -6263,6 +6622,14 @@
                   ],
                   "name": "gigs_date_idx_b4ca319c",
                   "prefix": "gigs_date_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "headliner_id"
+                  ],
+                  "name": "gigs_headliner_id_idx_d149bf93",
+                  "prefix": "gigs_headliner_id_idx",
                   "unique": false
                 },
                 {
@@ -7401,6 +7768,11 @@
             },
             "support_acts": {
               "columns": {
+                "act_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
                 "contact": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -7478,9 +7850,37 @@
                     "namespaceId": "__unbound__",
                     "tableName": "gigs"
                   }
+                },
+                {
+                  "index": {
+                    "name": "support_acts_act_id_idx_18c1a47a"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "act_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "support_acts"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "acts"
+                  }
                 }
               ],
               "indexes": [
+                {
+                  "columns": [
+                    "act_id"
+                  ],
+                  "name": "support_acts_act_id_idx_18c1a47a",
+                  "prefix": "support_acts_act_id_idx",
+                  "unique": false
+                },
                 {
                   "columns": [
                     "gig_id"
@@ -7965,7 +8365,8 @@
                 "unclear",
                 "venue",
                 "band",
-                "support"
+                "support",
+                "headliner"
               ]
             },
             "ChecklistCheck": {
@@ -8054,6 +8455,13 @@
                 "withdrawn"
               ]
             },
+            "RequestTarget": {
+              "kind": "valueSet",
+              "values": [
+                "venue",
+                "act"
+              ]
+            },
             "Role": {
               "kind": "valueSet",
               "values": [
@@ -8103,7 +8511,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "c1015976e4ae6940e824ff62bccec5001eb88ec95d002931654c6b8ce4ed0889"
+    "storageHash": "cd402cd36f0fd9dc8348efb0842794ad7edb82b95ea11d91410a4e6b50e82314"
   },
   "capabilities": {
     "sql": {

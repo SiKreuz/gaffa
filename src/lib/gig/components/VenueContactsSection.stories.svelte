@@ -3,6 +3,7 @@
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
+  import { buildAct } from "#lib/testing/actFixtures.js";
   import { buildContact, buildGigContact, buildVenue } from "#lib/testing/fixtures.js";
   import { asRole } from "#lib/testing/roles.js";
 
@@ -12,6 +13,12 @@
   const booker = buildGigContact({ roles: ["booker", "tech"] });
   const other = buildGigContact({ contact: buildContact({ roles: ["onSite"] }) });
   const contacts = [booker, other].map(({ contact }) => contact);
+  const headliner = buildAct();
+  const manager = buildGigContact({
+    roles: ["booker"],
+    contact: buildContact({ venueId: null, actId: headliner.id }),
+  });
+  const roadie = buildContact({ venueId: null, actId: headliner.id });
 
   const roles = getIntlayer("RolesInput", "de").contactRole;
   const de = getIntlayer("VenueContactsSection", "de");
@@ -121,5 +128,33 @@
     );
     await expect(canvas.getByRole("button", { name: en.saveRoles })).toBeVisible();
     await expect(canvas.getByRole("link", { name: en.createAtVenue })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Headliner contact"
+  args={{ headliner, linked: [booker, manager] }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("link", { name: manager.contact.name })).toHaveAttribute(
+      "href",
+      `/acts/${headliner.id}/contacts/${manager.contact.id}`,
+    );
+    await expect(canvas.getByText(headliner.name)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Support without venue"
+  args={{ editing: true, venue: null, headliner, linked: [manager], contacts: [roadie] }}
+  play={async ({ canvas }) => {
+    await expect(canvas.queryByText(de.venueFirst)).toBeNull();
+    await expect(
+      canvas.getByRole("option", { name: `${roadie.name} · ${headliner.name}` }),
+    ).toBeInTheDocument();
+    await expect(canvas.getByRole("link", { name: de.createAtAct })).toHaveAttribute(
+      "href",
+      `/acts/${headliner.id}`,
+    );
+    await expect(canvas.queryByRole("link", { name: de.createAtVenue })).toBeNull();
   }}
 />

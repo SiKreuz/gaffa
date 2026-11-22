@@ -1,6 +1,28 @@
 import { describe, expect, test } from "vitest";
 
-import { postedRoles, roleLabel, toRole } from "./contact";
+import { buildContact } from "#lib/testing/fixtures.js";
+
+import { ownerOf, postedRoles, roleLabel, toRole } from "./contact";
+
+describe("ownerOf", () => {
+  test("names the venue a contact belongs to", () => {
+    const contact = buildContact();
+
+    expect(ownerOf(contact)).toStrictEqual({ kind: "venue", id: contact.venueId });
+  });
+
+  test("names the act a contact belongs to", () => {
+    const contact = buildContact({ venueId: null, actId: "act-1" });
+
+    expect(ownerOf(contact)).toStrictEqual({ kind: "act", id: "act-1" });
+  });
+
+  test("refuses a contact without an owner", () => {
+    const contact = buildContact({ venueId: null });
+
+    expect(() => ownerOf(contact)).toThrow("belongs to a venue or an act");
+  });
+});
 
 describe("toRole", () => {
   test.for([

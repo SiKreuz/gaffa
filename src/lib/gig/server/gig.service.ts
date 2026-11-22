@@ -4,17 +4,12 @@ import type { Db, Models, Reader, Scalars, Tx } from "#lib/server/db.js";
 import { addDefaultBackline } from "#lib/tech/server/tech.service.js";
 
 import { defaultTimetable, gigNeighbours } from "../gig";
-import type {
-  GigBasicsInput,
-  NewGigInput,
-  SupportActInput,
-  TimetableEntryInput,
-} from "../gig.schema";
+import type { GigBasicsInput, NewGigInput, TimetableEntryInput } from "../gig.schema";
 import { gigNeighboursSchema } from "../gig.types";
 import type { GigDetail, GigNeighbours } from "../gig.types";
-import { toSupportActRows, toTimetableRows } from "./gig.mapper";
+import { toTimetableRows } from "./gig.mapper";
 import { saveBasics } from "./gigBasics.service";
-import { linkVenueContacts } from "./gigContact.service";
+import { relinkContacts, venueOwner } from "./gigContact.service";
 import { toGigDetail } from "./gigDetail.mapper";
 
 export type NewGig = Pick<GigBasicsInput, "title" | "date" | "venueId" | "answerBy"> &
@@ -37,7 +32,7 @@ export async function insertGig(tx: Tx, gig: NewGig): Promise<string> {
   await replaceTimetable(tx, id, defaultTimetable);
   await addDefaultBackline(tx, id);
   await copyChecklistTemplate(tx, id);
-  await linkVenueContacts(tx, id, gig.venueId);
+  await relinkContacts(tx, id, { from: null, to: venueOwner(gig.venueId) });
   return id;
 }
 
@@ -52,7 +47,7 @@ export async function hasGig(tx: Tx, id: string): Promise<boolean> {
 export function updateBasics(db: Db, id: string, input: GigBasicsInput): Promise<boolean> {
   return transaction(db, async (tx) => {
     const before = await tx.orm.Gig.where({ id })
-      .select("tourId", "ownTravel", "venueId", "date", "answerBy")
+      .select("tourId", "ownTravel", "venueId", "headlinerId", "date", "answerBy")
       .first();
     if (!before) {
       return false;
@@ -97,19 +92,9 @@ export function updateTimetable(
   });
 }
 
-export function updateLineup(db: Db, gigId: string, acts: SupportActInput[]): Promise<boolean> {
-  return transaction(db, async (tx) => {
-    if (!(await hasGig(tx, gigId))) {
-      return false;
-    }
-    await tx.orm.SupportAct.where({ gigId }).deleteAll();
-    await tx.orm.SupportAct.createAndCount(positioned({ gigId }, toSupportActRows(acts)));
-    return true;
-  });
-}
-
 export function withDetail(db: Reader) {
   return db.orm.Gig.include("venue")
+    .include("headliner", (act) => act.select("id", "name"))
     .include("contacts", (link) => link.include("contact"))
     .include("cars", (link) => link.include("car"))
     .include("passengers", (seat) => seat.select("carId", "userId"))

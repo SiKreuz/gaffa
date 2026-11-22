@@ -1,8 +1,9 @@
+import type { ActRef } from "#lib/act/act.types.js";
 import type { GigTasks } from "#lib/checklist/checklist.types.js";
 import type { RsvpAnswer } from "#lib/enums.js";
 import { answerOf } from "#lib/rsvp/roster.js";
 import type { Models, Scalars } from "#lib/server/db.js";
-import { byPosition } from "#lib/sort.js";
+import { byPosition, findByName } from "#lib/sort.js";
 
 import type { GigFigures } from "../gig";
 import type { SupportActInput, TimetableEntryInput } from "../gig.schema";
@@ -78,6 +79,10 @@ export function toTimetableRows(entries: TimetableEntryInput[]) {
   return entries.map((entry) => ({ ...entry, fixed: entry.fixed ? 1 : 0 }));
 }
 
-export function toSupportActRows(acts: SupportActInput[]) {
-  return acts.map((act) => ({ ...act, sharesBackline: act.sharesBackline ? 1 : 0 }));
+export function toSupportActRows(acts: SupportActInput[], known: ActRef[]) {
+  return acts.map((act) => ({
+    ...act,
+    sharesBackline: act.sharesBackline ? 1 : 0,
+    actId: findByName(known, act.name)?.id ?? null,
+  }));
 }

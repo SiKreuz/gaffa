@@ -45,9 +45,10 @@ describe("venues", () => {
     const venue = await getVenue(db, id);
 
     expect(venue?.contacts).toStrictEqual(
-      [anna, zoe].map(({ id: contactId, venueId, name, phone, email, roles }) => ({
+      [anna, zoe].map(({ id: contactId, venueId, actId, name, phone, email, roles }) => ({
         id: contactId,
         venueId,
+        actId,
         name,
         phone,
         email,

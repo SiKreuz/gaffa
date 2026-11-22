@@ -1,0 +1,443 @@
+[
+  {
+    "id": "table.acts",
+    "label": "Create table acts",
+    "summary": "Creates table acts with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "acts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"acts\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "acts"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"acts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"acts\"",
+        "sql": "CREATE TABLE \"acts\" (\n  \"city\" TEXT NOT NULL DEFAULT '',\n  \"created_at\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"id\" TEXT NOT NULL,\n  \"link\" TEXT NOT NULL DEFAULT '',\n  \"name\" TEXT NOT NULL,\n  \"notes\" TEXT NOT NULL DEFAULT '',\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"acts\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "acts"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"acts\""
+        }
+      },
+      {
+        "description": "verify table \"acts\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('acts')) = 6 AND (SELECT COUNT(*) FROM pragma_table_info('acts') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('city', 'text', 1, 0), ('created_at', 'text', 1, 0), ('id', 'text', 1, 1), ('link', 'text', 1, 0), ('name', 'text', 1, 0), ('notes', 'text', 1, 0))) = 6"
+      }
+    ]
+  },
+  {
+    "id": "recreateTable.contacts",
+    "label": "Recreate table contacts",
+    "summary": "Recreates table contacts to apply schema changes: database/contacts/column:venue_id; database/contacts/foreign-key:act_id->.acts(id); database/contacts/column:act_id",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "contacts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"contacts\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "contacts"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"contacts\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_contacts\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_contacts"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_contacts\""
+        }
+      },
+      {
+        "description": "ensure table \"contacts\" has exactly the columns the rebuild copies or leaves out (created_at, email, id, name, notes, phone, roles, venue_id)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('contacts')) = 8 AND (SELECT COUNT(*) FROM pragma_table_info('contacts') WHERE name IN ('created_at', 'email', 'id', 'name', 'notes', 'phone', 'roles', 'venue_id')) = 8"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_contacts\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_contacts\" (\n  \"act_id\" TEXT,\n  \"created_at\" TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL,\n  \"email\" TEXT DEFAULT '' NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"name\" TEXT NOT NULL,\n  \"notes\" TEXT DEFAULT '' NOT NULL,\n  \"phone\" TEXT DEFAULT '' NOT NULL,\n  \"roles\" TEXT DEFAULT '[]' NOT NULL,\n  \"venue_id\" TEXT,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"venue_id\") REFERENCES \"venues\" (\"id\") ON DELETE CASCADE,\n  FOREIGN KEY (\"act_id\") REFERENCES \"acts\" (\"id\") ON DELETE CASCADE\n)"
+      },
+      {
+        "description": "copy data from \"contacts\" to \"_prisma_new_contacts\"",
+        "sql": "INSERT INTO \"_prisma_new_contacts\" (\"created_at\", \"email\", \"id\", \"name\", \"notes\", \"phone\", \"roles\", \"venue_id\") SELECT \"created_at\", \"email\", \"id\", \"name\", \"notes\", \"phone\", \"roles\", \"venue_id\" FROM \"contacts\""
+      },
+      {
+        "description": "drop old table \"contacts\"",
+        "sql": "DROP TABLE \"contacts\""
+      },
+      {
+        "description": "rename \"_prisma_new_contacts\" to \"contacts\"",
+        "sql": "ALTER TABLE \"_prisma_new_contacts\" RENAME TO \"contacts\""
+      },
+      {
+        "description": "recreate index \"contacts_act_id_idx_18c1a47a\" on \"contacts\"",
+        "sql": "CREATE INDEX \"contacts_act_id_idx_18c1a47a\" ON \"contacts\" (\"act_id\")"
+      },
+      {
+        "description": "recreate index \"contacts_venue_id_idx_7506cf3f\" on \"contacts\"",
+        "sql": "CREATE INDEX \"contacts_venue_id_idx_7506cf3f\" ON \"contacts\" (\"venue_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"contacts\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "contacts"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"contacts\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_contacts\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_contacts"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_contacts\""
+        }
+      },
+      {
+        "description": "verify \"contacts\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'contacts') = 'CREATE TABLE \"contacts\" (\n  \"act_id\" TEXT,\n  \"created_at\" TEXT DEFAULT (strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')) NOT NULL,\n  \"email\" TEXT DEFAULT '''' NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"name\" TEXT NOT NULL,\n  \"notes\" TEXT DEFAULT '''' NOT NULL,\n  \"phone\" TEXT DEFAULT '''' NOT NULL,\n  \"roles\" TEXT DEFAULT ''[]'' NOT NULL,\n  \"venue_id\" TEXT,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"venue_id\") REFERENCES \"venues\" (\"id\") ON DELETE CASCADE,\n  FOREIGN KEY (\"act_id\") REFERENCES \"acts\" (\"id\") ON DELETE CASCADE\n)'"
+      },
+      {
+        "description": "verify \"venue_id\" nullability on \"contacts\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('contacts') WHERE name = 'venue_id' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify \"act_id\" nullability on \"contacts\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('contacts') WHERE name = 'act_id' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify foreign key (venue_id) → venues(id) on \"contacts\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_foreign_key_list('contacts') f WHERE f.\"table\" = 'venues' AND f.on_delete = 'CASCADE' AND f.on_update = 'NO ACTION' GROUP BY f.id HAVING COUNT(*) = 1 AND SUM(CASE WHEN (f.\"from\", f.\"to\") IN (('venue_id', 'id')) THEN 1 ELSE 0 END) = 1)"
+      },
+      {
+        "description": "verify foreign key (act_id) → acts(id) on \"contacts\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_foreign_key_list('contacts') f WHERE f.\"table\" = 'acts' AND f.on_delete = 'CASCADE' AND f.on_update = 'NO ACTION' GROUP BY f.id HAVING COUNT(*) = 1 AND SUM(CASE WHEN (f.\"from\", f.\"to\") IN (('act_id', 'id')) THEN 1 ELSE 0 END) = 1)"
+      },
+      {
+        "description": "verify \"contacts\" has exactly 2 foreign keys",
+        "sql": "SELECT (SELECT COUNT(DISTINCT id) FROM pragma_foreign_key_list('contacts')) = 2"
+      }
+    ]
+  },
+  {
+    "id": "recreateTable.gigs",
+    "label": "Recreate table gigs",
+    "summary": "Recreates table gigs to apply schema changes: database/gigs/foreign-key:headliner_id->.acts(id); database/gigs/column:headliner_id; database/gigs/column:request_to",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "gigs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"gigs\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "gigs"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"gigs\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_gigs\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_gigs"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_gigs\""
+        }
+      },
+      {
+        "description": "ensure table \"gigs\" has exactly the columns the rebuild copies or leaves out (accommodation_not_needed, announced_at, answer_by, answer_reminder_sent_at, buyout, catering, close_reason, closed_at, closed_by_id, costs, created_at, date, deal_notes, deal_type, decision, deposit, diesel_price, distance_km, door_percent, drinks, duration_min, expected_attendance, fee, follow_up_on, gema_reported, hospitality_notes, house_engineer, id, invoice_status, notes, own_travel, petrol_price, rent, request_announced_at, request_message_id, request_outcome, requested_at, requested_by_id, return_km, return_min, rider_sent, sound_engineer_id, tech_notes, ticket_door, ticket_presale, title, tolls, tour_id, type, venue_accepted_at, venue_id, venue_told_at)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('gigs')) = 52 AND (SELECT COUNT(*) FROM pragma_table_info('gigs') WHERE name IN ('accommodation_not_needed', 'announced_at', 'answer_by', 'answer_reminder_sent_at', 'buyout', 'catering', 'close_reason', 'closed_at', 'closed_by_id', 'costs', 'created_at', 'date', 'deal_notes', 'deal_type', 'decision', 'deposit', 'diesel_price', 'distance_km', 'door_percent', 'drinks', 'duration_min', 'expected_attendance', 'fee', 'follow_up_on', 'gema_reported', 'hospitality_notes', 'house_engineer', 'id', 'invoice_status', 'notes', 'own_travel', 'petrol_price', 'rent', 'request_announced_at', 'request_message_id', 'request_outcome', 'requested_at', 'requested_by_id', 'return_km', 'return_min', 'rider_sent', 'sound_engineer_id', 'tech_notes', 'ticket_door', 'ticket_presale', 'title', 'tolls', 'tour_id', 'type', 'venue_accepted_at', 'venue_id', 'venue_told_at')) = 52"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_gigs\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_gigs\" (\n  \"accommodation_not_needed\" INTEGER DEFAULT 0 NOT NULL,\n  \"announced_at\" TEXT,\n  \"answer_by\" TEXT,\n  \"answer_reminder_sent_at\" TEXT,\n  \"buyout\" REAL,\n  \"catering\" INTEGER DEFAULT 0 NOT NULL,\n  \"close_reason\" TEXT,\n  \"closed_at\" TEXT,\n  \"closed_by_id\" TEXT,\n  \"costs\" REAL,\n  \"created_at\" TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL,\n  \"date\" TEXT NOT NULL,\n  \"deal_notes\" TEXT DEFAULT '' NOT NULL,\n  \"deal_type\" TEXT DEFAULT 'fixedFee' NOT NULL,\n  \"decision\" TEXT DEFAULT 'pending' NOT NULL,\n  \"deposit\" REAL,\n  \"diesel_price\" REAL,\n  \"distance_km\" REAL,\n  \"door_percent\" REAL,\n  \"drinks\" TEXT DEFAULT '' NOT NULL,\n  \"duration_min\" INTEGER,\n  \"expected_attendance\" INTEGER,\n  \"fee\" REAL,\n  \"follow_up_on\" TEXT,\n  \"gema_reported\" INTEGER DEFAULT 0 NOT NULL,\n  \"headliner_id\" TEXT,\n  \"hospitality_notes\" TEXT DEFAULT '' NOT NULL,\n  \"house_engineer\" INTEGER DEFAULT 0 NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"invoice_status\" TEXT DEFAULT 'open' NOT NULL,\n  \"notes\" TEXT DEFAULT '' NOT NULL,\n  \"own_travel\" INTEGER DEFAULT 0 NOT NULL,\n  \"petrol_price\" REAL,\n  \"rent\" REAL,\n  \"request_announced_at\" TEXT,\n  \"request_message_id\" TEXT,\n  \"request_outcome\" TEXT,\n  \"request_to\" TEXT,\n  \"requested_at\" TEXT,\n  \"requested_by_id\" TEXT,\n  \"return_km\" REAL,\n  \"return_min\" INTEGER,\n  \"rider_sent\" INTEGER DEFAULT 0 NOT NULL,\n  \"sound_engineer_id\" TEXT,\n  \"tech_notes\" TEXT DEFAULT '' NOT NULL,\n  \"ticket_door\" REAL,\n  \"ticket_presale\" REAL,\n  \"title\" TEXT NOT NULL,\n  \"tolls\" REAL,\n  \"tour_id\" TEXT,\n  \"type\" TEXT DEFAULT 'club' NOT NULL,\n  \"venue_accepted_at\" TEXT,\n  \"venue_id\" TEXT,\n  \"venue_told_at\" TEXT,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"venue_id\") REFERENCES \"venues\" (\"id\") ON DELETE SET NULL,\n  FOREIGN KEY (\"tour_id\") REFERENCES \"tours\" (\"id\") ON DELETE SET NULL,\n  FOREIGN KEY (\"headliner_id\") REFERENCES \"acts\" (\"id\") ON DELETE SET NULL,\n  FOREIGN KEY (\"sound_engineer_id\") REFERENCES \"users\" (\"id\") ON DELETE SET NULL,\n  FOREIGN KEY (\"closed_by_id\") REFERENCES \"users\" (\"id\") ON DELETE SET NULL,\n  FOREIGN KEY (\"requested_by_id\") REFERENCES \"users\" (\"id\") ON DELETE SET NULL\n)"
+      },
+      {
+        "description": "copy data from \"gigs\" to \"_prisma_new_gigs\"",
+        "sql": "INSERT INTO \"_prisma_new_gigs\" (\"accommodation_not_needed\", \"announced_at\", \"answer_by\", \"answer_reminder_sent_at\", \"buyout\", \"catering\", \"close_reason\", \"closed_at\", \"closed_by_id\", \"costs\", \"created_at\", \"date\", \"deal_notes\", \"deal_type\", \"decision\", \"deposit\", \"diesel_price\", \"distance_km\", \"door_percent\", \"drinks\", \"duration_min\", \"expected_attendance\", \"fee\", \"follow_up_on\", \"gema_reported\", \"hospitality_notes\", \"house_engineer\", \"id\", \"invoice_status\", \"notes\", \"own_travel\", \"petrol_price\", \"rent\", \"request_announced_at\", \"request_message_id\", \"request_outcome\", \"requested_at\", \"requested_by_id\", \"return_km\", \"return_min\", \"rider_sent\", \"sound_engineer_id\", \"tech_notes\", \"ticket_door\", \"ticket_presale\", \"title\", \"tolls\", \"tour_id\", \"type\", \"venue_accepted_at\", \"venue_id\", \"venue_told_at\") SELECT \"accommodation_not_needed\", \"announced_at\", \"answer_by\", \"answer_reminder_sent_at\", \"buyout\", \"catering\", \"close_reason\", \"closed_at\", \"closed_by_id\", \"costs\", \"created_at\", \"date\", \"deal_notes\", \"deal_type\", \"decision\", \"deposit\", \"diesel_price\", \"distance_km\", \"door_percent\", \"drinks\", \"duration_min\", \"expected_attendance\", \"fee\", \"follow_up_on\", \"gema_reported\", \"hospitality_notes\", \"house_engineer\", \"id\", \"invoice_status\", \"notes\", \"own_travel\", \"petrol_price\", \"rent\", \"request_announced_at\", \"request_message_id\", \"request_outcome\", \"requested_at\", \"requested_by_id\", \"return_km\", \"return_min\", \"rider_sent\", \"sound_engineer_id\", \"tech_notes\", \"ticket_door\", \"ticket_presale\", \"title\", \"tolls\", \"tour_id\", \"type\", \"venue_accepted_at\", \"venue_id\", \"venue_told_at\" FROM \"gigs\""
+      },
+      {
+        "description": "drop old table \"gigs\"",
+        "sql": "DROP TABLE \"gigs\""
+      },
+      {
+        "description": "rename \"_prisma_new_gigs\" to \"gigs\"",
+        "sql": "ALTER TABLE \"_prisma_new_gigs\" RENAME TO \"gigs\""
+      },
+      {
+        "description": "recreate index \"gigs_closed_by_id_idx_faa103f9\" on \"gigs\"",
+        "sql": "CREATE INDEX \"gigs_closed_by_id_idx_faa103f9\" ON \"gigs\" (\"closed_by_id\")"
+      },
+      {
+        "description": "recreate index \"gigs_date_idx_b4ca319c\" on \"gigs\"",
+        "sql": "CREATE INDEX \"gigs_date_idx_b4ca319c\" ON \"gigs\" (\"date\")"
+      },
+      {
+        "description": "recreate index \"gigs_headliner_id_idx_d149bf93\" on \"gigs\"",
+        "sql": "CREATE INDEX \"gigs_headliner_id_idx_d149bf93\" ON \"gigs\" (\"headliner_id\")"
+      },
+      {
+        "description": "recreate index \"gigs_requested_by_id_idx_d76f2dd3\" on \"gigs\"",
+        "sql": "CREATE INDEX \"gigs_requested_by_id_idx_d76f2dd3\" ON \"gigs\" (\"requested_by_id\")"
+      },
+      {
+        "description": "recreate index \"gigs_sound_engineer_id_idx_19ca55aa\" on \"gigs\"",
+        "sql": "CREATE INDEX \"gigs_sound_engineer_id_idx_19ca55aa\" ON \"gigs\" (\"sound_engineer_id\")"
+      },
+      {
+        "description": "recreate index \"gigs_tour_id_idx_be575d54\" on \"gigs\"",
+        "sql": "CREATE INDEX \"gigs_tour_id_idx_be575d54\" ON \"gigs\" (\"tour_id\")"
+      },
+      {
+        "description": "recreate index \"gigs_venue_id_idx_7506cf3f\" on \"gigs\"",
+        "sql": "CREATE INDEX \"gigs_venue_id_idx_7506cf3f\" ON \"gigs\" (\"venue_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"gigs\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "gigs"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"gigs\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_gigs\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_gigs"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_gigs\""
+        }
+      },
+      {
+        "description": "verify \"gigs\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'gigs') = 'CREATE TABLE \"gigs\" (\n  \"accommodation_not_needed\" INTEGER DEFAULT 0 NOT NULL,\n  \"announced_at\" TEXT,\n  \"answer_by\" TEXT,\n  \"answer_reminder_sent_at\" TEXT,\n  \"buyout\" REAL,\n  \"catering\" INTEGER DEFAULT 0 NOT NULL,\n  \"close_reason\" TEXT,\n  \"closed_at\" TEXT,\n  \"closed_by_id\" TEXT,\n  \"costs\" REAL,\n  \"created_at\" TEXT DEFAULT (strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')) NOT NULL,\n  \"date\" TEXT NOT NULL,\n  \"deal_notes\" TEXT DEFAULT '''' NOT NULL,\n  \"deal_type\" TEXT DEFAULT ''fixedFee'' NOT NULL,\n  \"decision\" TEXT DEFAULT ''pending'' NOT NULL,\n  \"deposit\" REAL,\n  \"diesel_price\" REAL,\n  \"distance_km\" REAL,\n  \"door_percent\" REAL,\n  \"drinks\" TEXT DEFAULT '''' NOT NULL,\n  \"duration_min\" INTEGER,\n  \"expected_attendance\" INTEGER,\n  \"fee\" REAL,\n  \"follow_up_on\" TEXT,\n  \"gema_reported\" INTEGER DEFAULT 0 NOT NULL,\n  \"headliner_id\" TEXT,\n  \"hospitality_notes\" TEXT DEFAULT '''' NOT NULL,\n  \"house_engineer\" INTEGER DEFAULT 0 NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"invoice_status\" TEXT DEFAULT ''open'' NOT NULL,\n  \"notes\" TEXT DEFAULT '''' NOT NULL,\n  \"own_travel\" INTEGER DEFAULT 0 NOT NULL,\n  \"petrol_price\" REAL,\n  \"rent\" REAL,\n  \"request_announced_at\" TEXT,\n  \"request_message_id\" TEXT,\n  \"request_outcome\" TEXT,\n  \"request_to\" TEXT,\n  \"requested_at\" TEXT,\n  \"requested_by_id\" TEXT,\n  \"return_km\" REAL,\n  \"return_min\" INTEGER,\n  \"rider_sent\" INTEGER DEFAULT 0 NOT NULL,\n  \"sound_engineer_id\" TEXT,\n  \"tech_notes\" TEXT DEFAULT '''' NOT NULL,\n  \"ticket_door\" REAL,\n  \"ticket_presale\" REAL,\n  \"title\" TEXT NOT NULL,\n  \"tolls\" REAL,\n  \"tour_id\" TEXT,\n  \"type\" TEXT DEFAULT ''club'' NOT NULL,\n  \"venue_accepted_at\" TEXT,\n  \"venue_id\" TEXT,\n  \"venue_told_at\" TEXT,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"venue_id\") REFERENCES \"venues\" (\"id\") ON DELETE SET NULL,\n  FOREIGN KEY (\"tour_id\") REFERENCES \"tours\" (\"id\") ON DELETE SET NULL,\n  FOREIGN KEY (\"headliner_id\") REFERENCES \"acts\" (\"id\") ON DELETE SET NULL,\n  FOREIGN KEY (\"sound_engineer_id\") REFERENCES \"users\" (\"id\") ON DELETE SET NULL,\n  FOREIGN KEY (\"closed_by_id\") REFERENCES \"users\" (\"id\") ON DELETE SET NULL,\n  FOREIGN KEY (\"requested_by_id\") REFERENCES \"users\" (\"id\") ON DELETE SET NULL\n)'"
+      },
+      {
+        "description": "verify \"headliner_id\" nullability on \"gigs\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('gigs') WHERE name = 'headliner_id' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify \"request_to\" nullability on \"gigs\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('gigs') WHERE name = 'request_to' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify foreign key (venue_id) → venues(id) on \"gigs\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_foreign_key_list('gigs') f WHERE f.\"table\" = 'venues' AND f.on_delete = 'SET NULL' AND f.on_update = 'NO ACTION' GROUP BY f.id HAVING COUNT(*) = 1 AND SUM(CASE WHEN (f.\"from\", f.\"to\") IN (('venue_id', 'id')) THEN 1 ELSE 0 END) = 1)"
+      },
+      {
+        "description": "verify foreign key (tour_id) → tours(id) on \"gigs\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_foreign_key_list('gigs') f WHERE f.\"table\" = 'tours' AND f.on_delete = 'SET NULL' AND f.on_update = 'NO ACTION' GROUP BY f.id HAVING COUNT(*) = 1 AND SUM(CASE WHEN (f.\"from\", f.\"to\") IN (('tour_id', 'id')) THEN 1 ELSE 0 END) = 1)"
+      },
+      {
+        "description": "verify foreign key (headliner_id) → acts(id) on \"gigs\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_foreign_key_list('gigs') f WHERE f.\"table\" = 'acts' AND f.on_delete = 'SET NULL' AND f.on_update = 'NO ACTION' GROUP BY f.id HAVING COUNT(*) = 1 AND SUM(CASE WHEN (f.\"from\", f.\"to\") IN (('headliner_id', 'id')) THEN 1 ELSE 0 END) = 1)"
+      },
+      {
+        "description": "verify foreign key (sound_engineer_id) → users(id) on \"gigs\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_foreign_key_list('gigs') f WHERE f.\"table\" = 'users' AND f.on_delete = 'SET NULL' AND f.on_update = 'NO ACTION' GROUP BY f.id HAVING COUNT(*) = 1 AND SUM(CASE WHEN (f.\"from\", f.\"to\") IN (('sound_engineer_id', 'id')) THEN 1 ELSE 0 END) = 1)"
+      },
+      {
+        "description": "verify foreign key (closed_by_id) → users(id) on \"gigs\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_foreign_key_list('gigs') f WHERE f.\"table\" = 'users' AND f.on_delete = 'SET NULL' AND f.on_update = 'NO ACTION' GROUP BY f.id HAVING COUNT(*) = 1 AND SUM(CASE WHEN (f.\"from\", f.\"to\") IN (('closed_by_id', 'id')) THEN 1 ELSE 0 END) = 1)"
+      },
+      {
+        "description": "verify foreign key (requested_by_id) → users(id) on \"gigs\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_foreign_key_list('gigs') f WHERE f.\"table\" = 'users' AND f.on_delete = 'SET NULL' AND f.on_update = 'NO ACTION' GROUP BY f.id HAVING COUNT(*) = 1 AND SUM(CASE WHEN (f.\"from\", f.\"to\") IN (('requested_by_id', 'id')) THEN 1 ELSE 0 END) = 1)"
+      },
+      {
+        "description": "verify \"gigs\" has exactly 6 foreign keys",
+        "sql": "SELECT (SELECT COUNT(DISTINCT id) FROM pragma_foreign_key_list('gigs')) = 6"
+      }
+    ]
+  },
+  {
+    "id": "recreateTable.support_acts",
+    "label": "Recreate table support_acts",
+    "summary": "Recreates table support_acts to apply schema changes: database/support_acts/foreign-key:act_id->.acts(id); database/support_acts/column:act_id",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "support_acts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"support_acts\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "support_acts"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"support_acts\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_support_acts\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_support_acts"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_support_acts\""
+        }
+      },
+      {
+        "description": "ensure table \"support_acts\" has exactly the columns the rebuild copies or leaves out (contact, gig_id, id, link, name, position, shares_backline, stage_time)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('support_acts')) = 8 AND (SELECT COUNT(*) FROM pragma_table_info('support_acts') WHERE name IN ('contact', 'gig_id', 'id', 'link', 'name', 'position', 'shares_backline', 'stage_time')) = 8"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_support_acts\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_support_acts\" (\n  \"act_id\" TEXT,\n  \"contact\" TEXT DEFAULT '' NOT NULL,\n  \"gig_id\" TEXT NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"link\" TEXT DEFAULT '' NOT NULL,\n  \"name\" TEXT NOT NULL,\n  \"position\" INTEGER NOT NULL,\n  \"shares_backline\" INTEGER DEFAULT 0 NOT NULL,\n  \"stage_time\" TEXT DEFAULT '' NOT NULL,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"gig_id\") REFERENCES \"gigs\" (\"id\") ON DELETE CASCADE,\n  FOREIGN KEY (\"act_id\") REFERENCES \"acts\" (\"id\") ON DELETE SET NULL\n)"
+      },
+      {
+        "description": "copy data from \"support_acts\" to \"_prisma_new_support_acts\"",
+        "sql": "INSERT INTO \"_prisma_new_support_acts\" (\"contact\", \"gig_id\", \"id\", \"link\", \"name\", \"position\", \"shares_backline\", \"stage_time\") SELECT \"contact\", \"gig_id\", \"id\", \"link\", \"name\", \"position\", \"shares_backline\", \"stage_time\" FROM \"support_acts\""
+      },
+      {
+        "description": "drop old table \"support_acts\"",
+        "sql": "DROP TABLE \"support_acts\""
+      },
+      {
+        "description": "rename \"_prisma_new_support_acts\" to \"support_acts\"",
+        "sql": "ALTER TABLE \"_prisma_new_support_acts\" RENAME TO \"support_acts\""
+      },
+      {
+        "description": "recreate index \"support_acts_act_id_idx_18c1a47a\" on \"support_acts\"",
+        "sql": "CREATE INDEX \"support_acts_act_id_idx_18c1a47a\" ON \"support_acts\" (\"act_id\")"
+      },
+      {
+        "description": "recreate index \"support_acts_gig_id_idx_f99649af\" on \"support_acts\"",
+        "sql": "CREATE INDEX \"support_acts_gig_id_idx_f99649af\" ON \"support_acts\" (\"gig_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"support_acts\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "support_acts"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"support_acts\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_support_acts\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_support_acts"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_support_acts\""
+        }
+      },
+      {
+        "description": "verify \"support_acts\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'support_acts') = 'CREATE TABLE \"support_acts\" (\n  \"act_id\" TEXT,\n  \"contact\" TEXT DEFAULT '''' NOT NULL,\n  \"gig_id\" TEXT NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"link\" TEXT DEFAULT '''' NOT NULL,\n  \"name\" TEXT NOT NULL,\n  \"position\" INTEGER NOT NULL,\n  \"shares_backline\" INTEGER DEFAULT 0 NOT NULL,\n  \"stage_time\" TEXT DEFAULT '''' NOT NULL,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"gig_id\") REFERENCES \"gigs\" (\"id\") ON DELETE CASCADE,\n  FOREIGN KEY (\"act_id\") REFERENCES \"acts\" (\"id\") ON DELETE SET NULL\n)'"
+      },
+      {
+        "description": "verify \"act_id\" nullability on \"support_acts\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('support_acts') WHERE name = 'act_id' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify foreign key (gig_id) → gigs(id) on \"support_acts\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_foreign_key_list('support_acts') f WHERE f.\"table\" = 'gigs' AND f.on_delete = 'CASCADE' AND f.on_update = 'NO ACTION' GROUP BY f.id HAVING COUNT(*) = 1 AND SUM(CASE WHEN (f.\"from\", f.\"to\") IN (('gig_id', 'id')) THEN 1 ELSE 0 END) = 1)"
+      },
+      {
+        "description": "verify foreign key (act_id) → acts(id) on \"support_acts\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_foreign_key_list('support_acts') f WHERE f.\"table\" = 'acts' AND f.on_delete = 'SET NULL' AND f.on_update = 'NO ACTION' GROUP BY f.id HAVING COUNT(*) = 1 AND SUM(CASE WHEN (f.\"from\", f.\"to\") IN (('act_id', 'id')) THEN 1 ELSE 0 END) = 1)"
+      },
+      {
+        "description": "verify \"support_acts\" has exactly 2 foreign keys",
+        "sql": "SELECT (SELECT COUNT(DISTINCT id) FROM pragma_foreign_key_list('support_acts')) = 2"
+      }
+    ]
+  }
+]

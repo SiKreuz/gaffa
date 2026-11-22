@@ -1,11 +1,30 @@
+import { belongsTo } from "#lib/contact/contact.js";
+import type { ContactOwner } from "#lib/contact/contact.js";
 import type { ContactSummary } from "#lib/contact/contact.types.js";
 import { toRoles, toRolesColumn } from "#lib/contact/server/contact.mapper.js";
 import { getContact, listContacts } from "#lib/contact/server/contact.service.js";
 import { contactRoles } from "#lib/enums.js";
 import { transaction } from "#lib/server/db.js";
-import type { Db, Tx } from "#lib/server/db.js";
+import type { Db, Reader, Tx } from "#lib/server/db.js";
+import { byName } from "#lib/sort.js";
 
 import type { LinkContactInput } from "../gig.schema";
+
+type GigOwners = { venueId: string | null; headlinerId: string | null };
+
+export const venueOwner = (id: string | null): ContactOwner | null =>
+  id === null ? null : { kind: "venue", id };
+
+export const actOwner = (id: string | null): ContactOwner | null =>
+  id === null ? null : { kind: "act", id };
+
+const ownersOf = ({ venueId, headlinerId }: GigOwners): ContactOwner[] =>
+  [venueOwner(venueId), actOwner(headlinerId)].filter((owner) => owner !== null);
+
+export async function listGigContactChoices(db: Reader, gig: GigOwners): Promise<ContactSummary[]> {
+  const lists = await Promise.all(ownersOf(gig).map((owner) => listContacts(db, owner)));
+  return lists.flat().toSorted(byName);
+}
 
 export function linkContact(
   db: Db,
@@ -13,9 +32,13 @@ export function linkContact(
   { contactId, roles }: LinkContactInput,
 ): Promise<boolean> {
   return transaction(db, async (tx) => {
-    const gig = await tx.orm.Gig.where({ id: gigId }).select("venueId").first();
+    const gig = await tx.orm.Gig.where({ id: gigId }).select("venueId", "headlinerId").first();
     const contact = await getContact(tx, contactId);
-    if (gig === null || contact === undefined || contact.venueId !== gig.venueId) {
+    if (
+      gig === null ||
+      contact === undefined ||
+      !ownersOf(gig).some((owner) => belongsTo(contact, owner))
+    ) {
       return false;
     }
     await tx.orm.GigContact.where({ gigId, contactId }).delete();
@@ -47,20 +70,33 @@ export async function dropOtherBookers(tx: Tx, gigId: string, bookerId: string |
   }
 }
 
-export async function linkVenueContacts(tx: Tx, gigId: string, venueId: string | null) {
-  await tx.orm.GigContact.where({ gigId }).deleteAll();
-  if (venueId === null) {
+const hasBooker = (column: string) => toRoles(column).includes("booker");
+
+export async function relinkContacts(
+  tx: Tx,
+  gigId: string,
+  { from, to }: { from: ContactOwner | null; to: ContactOwner | null },
+) {
+  const dropped = from === null ? [] : await listContacts(tx, from);
+  const droppedIds = dropped.map((contact) => contact.id);
+  if (droppedIds.length > 0) {
+    await tx.orm.GigContact.where({ gigId })
+      .where((link) => link.contactId.in(droppedIds))
+      .deleteAll();
+  }
+  const added = to === null ? [] : await listContacts(tx, to);
+  if (added.length === 0) {
     return;
   }
-  const contacts = await listContacts(tx, venueId);
-  if (contacts.length === 0) {
-    return;
-  }
+  const kept = await tx.orm.GigContact.where({ gigId }).select("roles").all();
+  const booked = kept.some((link) => hasBooker(link.roles));
   await tx.orm.GigContact.createAndCount(
-    contacts.map((contact) => ({
+    added.map((contact) => ({
       gigId,
       contactId: contact.id,
-      roles: toRolesColumn(contact.roles),
+      roles: toRolesColumn(
+        booked ? contact.roles.filter((role) => role !== "booker") : contact.roles,
+      ),
     })),
   );
 }

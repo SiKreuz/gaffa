@@ -5,8 +5,9 @@ import { buildGigBasicsInput, buildTourInput, test } from "#lib/server/testing.j
 import { createTour } from "#lib/tour/server/tour.service.js";
 import { deleteVenue } from "#lib/venue/server/venue.service.js";
 
-import { createGig, getGig, updateBasics, updateLineup, updateTimetable } from "./gig.service";
+import { createGig, getGig, updateBasics, updateTimetable } from "./gig.service";
 import { deleteGig } from "./gigDelete.service";
+import { updateLineup } from "./lineup.service";
 
 const anyId: unknown = expect.any(String);
 const withId = <T extends object>(row: T) => ({ id: anyId, ...row });
@@ -22,8 +23,16 @@ describe("gig service", () => {
 
     expect(gig).toStrictEqual({
       id,
-      basics: { ...created, type: "club", notes: "", tourId: null, answerBy: null },
+      basics: {
+        ...created,
+        type: "club",
+        notes: "",
+        tourId: null,
+        headlinerId: null,
+        answerBy: null,
+      },
       venue: null,
+      headliner: null,
       tourLeg: null,
       timetable: [
         { kind: "getin", start: "", end: "", label: "", fixed: true },
