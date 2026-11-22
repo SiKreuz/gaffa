@@ -204,9 +204,9 @@
 <Story
   name="English"
   globals={{ locale: "en" }}
-  args={{ gig: { ...gig, date: "2026-11-21", myRsvp: "yes" } }}
+  args={{ gig: { ...gig, myRsvp: "yes" } }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByText("Sat")).toBeInTheDocument();
+    await expect(canvas.getByText(formatter("en").dateTile(gig.date).weekday)).toBeInTheDocument();
     await expect(canvas.getAllByText(enStatus.confirmed)).not.toHaveLength(0);
     await expect(canvas.getByRole("img", { name: en.rsvpAnswer.yes })).toBeVisible();
     await expect(canvas.getByText(en.distance)).toBeInTheDocument();
