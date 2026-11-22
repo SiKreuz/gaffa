@@ -1,9 +1,11 @@
 import { resolve } from "$app/paths";
 import { fail, redirect } from "@sveltejs/kit";
 
+import { defaultFollowUpWeeks, requestStart } from "#lib/booking/booking.js";
 import { requestPlan } from "#lib/discord/request.js";
 import { announceNewGig } from "#lib/discord/server/newGig.service.js";
 import { reminderContext } from "#lib/discord/server/schedule.js";
+import { todayIso } from "#lib/format.js";
 import { parseForm } from "#lib/forms.js";
 import { newGigInputSchema } from "#lib/gig/gig.schema.js";
 import { createGig } from "#lib/gig/server/gig.service.js";
@@ -37,15 +39,24 @@ export const actions: Actions = {
     const { title, date, venueName, status, answerBy = null } = result.data;
     const db = getDb();
     const venue = venueName === "" ? null : await findOrCreateVenue(db, venueName);
+    const user = signedInUser(locals);
+    const asked =
+      status === "requested"
+        ? {
+            requestedById: user.id,
+            ...requestStart({ today: todayIso(), date, weeks: defaultFollowUpWeeks }),
+          }
+        : {};
     const id = await createGig(db, {
       title: title || (venue?.name ?? ""),
       date,
       venueId: venue?.id ?? null,
       answerBy,
       status,
+      ...asked,
     });
-    const actorName = signedInUser(locals).name;
-    await announceNewGig(db, { gigId: id, status, actorName }, reminderContext(new Date()));
+    const announced = { gigId: id, status, actorName: user.name };
+    await announceNewGig(db, announced, reminderContext(new Date()));
     redirect(303, resolve("/gigs/[id]", { id }));
   },
 };

@@ -1,11 +1,34 @@
-import type { GigContact } from "#lib/contact/contact.types.js";
+import type { ContactSummary, GigContact } from "#lib/contact/contact.types.js";
 import type { GigStatus } from "#lib/enums.js";
 import type { GigRequest } from "#lib/gig/gig.types.js";
+import { shiftAnswerBy } from "#lib/gig/status.js";
 import { rsvpRoster } from "#lib/rsvp/roster.js";
 import type { MemberRsvp } from "#lib/rsvp/roster.js";
 import type { Member } from "#lib/user/user.types.js";
 
 import type { Availability } from "./booking.types";
+
+export const followUpWeeks = [1, 2, 4] as const;
+export const defaultFollowUpWeeks = 2;
+
+type RequestStartOf = { today: string; date: string; weeks: number };
+
+export function requestStart({ today, date, weeks }: RequestStartOf) {
+  return {
+    requestedAt: today,
+    followUpOn: shiftAnswerBy({ current: today, today, gigDate: date }, weeks * 7),
+  };
+}
+
+export function filledDates(dates: readonly string[]): string[] {
+  return dates.filter((date) => date !== "");
+}
+
+export function bookerOf<Contact extends Pick<ContactSummary, "roles">>(
+  contacts: readonly Contact[],
+): Contact | undefined {
+  return contacts.find((contact) => contact.roles.includes("booker"));
+}
 
 export function requestContact(contacts: readonly GigContact[]): GigContact | null {
   return contacts.find((link) => link.roles.includes("booker")) ?? null;

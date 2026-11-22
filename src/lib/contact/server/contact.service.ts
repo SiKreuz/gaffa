@@ -40,6 +40,18 @@ export async function listContacts(db: Reader, venueId: string): Promise<Contact
   return rows.map((row) => toContactSummary(row)).toSorted(byName);
 }
 
+export async function listAllContacts(db: Reader): Promise<ContactSummary[]> {
+  const rows = await db.orm.Contact.select(
+    "id",
+    "venueId",
+    "name",
+    "phone",
+    "email",
+    "roles",
+  ).all();
+  return rows.map((row) => toContactSummary(row)).toSorted(byName);
+}
+
 export async function getContact(db: Reader, id: string): Promise<Contact | undefined> {
   const row = await db.orm.Contact.where({ id }).first();
   return row ? toContact(row) : undefined;

@@ -20,6 +20,18 @@ export default {
     }),
     namePlaceholder: t({ de: "z. B. Release-Show", en: "e.g. release show" }),
     stage: t({ de: "Stand", en: "Stage" }),
+    requested: t({ de: "Angefragt", en: "Requested" }),
+    requestedDescription: t({ de: "Venue muss noch zusagen", en: "The venue still has to agree" }),
+    requestedHint: t({
+      de: plural({
+        one: "Nachfassen ist in einer Woche fällig. Discord postet nichts.",
+        other: "Nachfassen ist in {{count}} Wochen fällig. Discord postet nichts.",
+      }),
+      en: plural({
+        one: "Following up is due in one week. Discord posts nothing.",
+        other: "Following up is due in {{count}} weeks. Discord posts nothing.",
+      }),
+    }),
     request: t({ de: "Angebot", en: "Offer" }),
     requestDescription: t({ de: "Band muss noch zusagen", en: "The band still has to agree" }),
     confirmed: t({ de: "Schon fest", en: "Already agreed" }),
@@ -58,6 +70,7 @@ export default {
     }),
     cancel: commonContent.content.cancel,
     createRequest: t({ de: "Angebot anlegen", en: "Create offer" }),
+    createRequested: t({ de: "Anfrage anlegen", en: "Create request" }),
     create: t({ de: "Gig anlegen", en: "Create gig" }),
   },
 } satisfies Dictionary;

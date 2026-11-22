@@ -1,8 +1,58 @@
 import { describe, expect, test } from "vitest";
 
-import { buildGigContact, buildGigRequest, buildMember } from "#lib/testing/fixtures.js";
+import {
+  buildContact,
+  buildGigContact,
+  buildGigRequest,
+  buildMember,
+} from "#lib/testing/fixtures.js";
 
-import { availabilityOf, canFollowUp, requestContact, showsRequest } from "./booking";
+import {
+  availabilityOf,
+  bookerOf,
+  canFollowUp,
+  filledDates,
+  requestContact,
+  requestStart,
+  showsRequest,
+} from "./booking";
+
+describe("requestStart", () => {
+  test.for([
+    { weeks: 2, date: "2027-03-14", followUpOn: "2026-12-05" },
+    { weeks: 1, date: "2027-03-14", followUpOn: "2026-11-28" },
+    { weeks: 4, date: "2026-12-01", followUpOn: "2026-12-01" },
+  ])("follows up $weeks weeks out before $date on $followUpOn", ({ weeks, date, followUpOn }) => {
+    const start = requestStart({ today: "2026-11-21", date, weeks });
+
+    expect(start).toStrictEqual({ requestedAt: "2026-11-21", followUpOn });
+  });
+});
+
+describe("filledDates", () => {
+  test("leaves out blank date rows", () => {
+    expect(filledDates(["2027-03-14", "", "2027-03-21"])).toStrictEqual([
+      "2027-03-14",
+      "2027-03-21",
+    ]);
+  });
+});
+
+describe("bookerOf", () => {
+  test("picks the contact who books", () => {
+    const booker = buildContact({ roles: ["onSite", "booker"] });
+
+    const contact = bookerOf([buildContact({ roles: ["tech"] }), booker]);
+
+    expect(contact).toBe(booker);
+  });
+
+  test("picks nobody when no contact books", () => {
+    const contact = bookerOf([buildContact({ roles: ["tech"] })]);
+
+    expect(contact).toBeUndefined();
+  });
+});
 
 describe("requestContact", () => {
   test("picks the contact who books", () => {

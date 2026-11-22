@@ -49,6 +49,7 @@ describe("route permissions", () => {
     const access = await formActionAccess();
 
     expect(access, newActionHelp).toStrictEqual({
+      "/booking?/create": "edit",
       "/booking?/followedUp": "edit",
       "/booking?/closeRequest": "edit",
       "/booking?/venueTold": "edit",

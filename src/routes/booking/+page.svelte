@@ -11,6 +11,7 @@
   import BookingFilter from "#lib/booking/components/BookingFilter.svelte";
   import BookingList from "#lib/booking/components/BookingList.svelte";
   import BookingRow from "#lib/booking/components/BookingRow.svelte";
+  import NewRequestDialog from "#lib/booking/components/NewRequestDialog.svelte";
   import {
     bookingOptions,
     bookingSearch,
@@ -18,6 +19,7 @@
     filterCounts,
     passedRequests,
   } from "#lib/booking/options.js";
+  import { allowed } from "#lib/user/access.svelte.js";
 
   let { data, form } = $props();
 
@@ -41,6 +43,14 @@
       <PageTitle>{$content.title}</PageTitle>
       <p class="hidden text-sm text-muted sm:block">{$content.subtitle}</p>
     </div>
+    {#if allowed("edit")}
+      <NewRequestDialog
+        venues={data.venues}
+        contacts={data.contacts}
+        options={data.options}
+        {form}
+      />
+    {/if}
   </div>
 
   <div class="flex flex-wrap items-center justify-between gap-3">

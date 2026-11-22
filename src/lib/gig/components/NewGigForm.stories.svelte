@@ -68,6 +68,26 @@
 />
 
 <Story
+  name="Requested from the venue"
+  args={{ request: { reminderDays: 2 } }}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("radio", { name: de.requested }));
+    await expect(canvas.queryByLabelText(de.answerBy)).not.toBeInTheDocument();
+    await expect(canvas.getByText(de.requestedHint({ count: 2 }))).toBeVisible();
+    await expect(canvas.queryByText(de.discordAsks)).not.toBeInTheDocument();
+    await expect(canvas.getByRole("button", { name: de.createRequested })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Failed submit keeps Angefragt"
+  args={{ form: { errors: { venueName: invalid }, values: { status: "requested" } } }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("radio", { name: de.requested })).toBeChecked();
+  }}
+/>
+
+<Story
   name="No answer window"
   args={{ answerDays: null }}
   play={async ({ canvas, userEvent }) => {
@@ -131,5 +151,6 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("radio", { name: en.request })).toBeChecked();
     await expect(canvas.getByLabelText(en.answerBy)).toBeVisible();
+    await expect(canvas.getByRole("radio", { name: en.requested })).toBeVisible();
   }}
 />

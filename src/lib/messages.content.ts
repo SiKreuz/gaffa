@@ -11,6 +11,14 @@ export default {
       taskRequired: t({ de: "Bitte eine Aufgabe angeben", en: "Please enter a task" }),
       dateRequired: t({ de: "Bitte ein Datum angeben", en: "Please enter a date" }),
       contactRequired: t({ de: "Bitte einen Kontakt wählen", en: "Please choose a contact" }),
+      venueRequired: t({ de: "Bitte eine Venue angeben", en: "Please enter a venue" }),
+      duplicateDate: t({ de: "Jeden Termin nur einmal", en: "Each date only once" }),
+      tooManyDates: t({ de: "Höchstens 20 Termine", en: "At most 20 dates" }),
+      pastDate: t({ de: "Der Termin liegt in der Vergangenheit.", en: "The date is in the past." }),
+      contactNotAtVenue: t({
+        de: "Dieser Kontakt gehört nicht zu dieser Venue.",
+        en: "This contact doesn't belong to this venue.",
+      }),
       venueOrName: t({
         de: "Bitte Venue oder Namen angeben",
         en: "Please choose a venue or enter a name",

@@ -8,6 +8,7 @@
   import RadioCard from "@gaffa/ui/RadioCard.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import { defaultFollowUpWeeks } from "#lib/booking/booking.js";
   import type { RequestPlan } from "#lib/discord/discord.types.js";
   import { todayIso } from "#lib/format.js";
   import type { FieldErrors } from "#lib/forms.js";
@@ -32,7 +33,11 @@
 
   let date = $derived(form?.values?.date ?? "");
   let venueName = $derived(form?.values?.venueName ?? "");
-  let status = $derived(form?.values?.status === "confirmed" ? "confirmed" : "pending");
+  let status = $derived(
+    form?.values?.status === "confirmed" || form?.values?.status === "requested"
+      ? form.values.status
+      : "pending",
+  );
   let answerBy = $derived(
     form?.values?.answerBy ?? defaultAnswerBy(todayIso(), date, answerDays) ?? "",
   );
@@ -67,7 +72,14 @@
   </Field>
   <fieldset class="flex flex-col gap-2">
     <Label as="legend" class="mb-2">{$content.stage}</Label>
-    <div class="grid gap-2 sm:grid-cols-2">
+    <div class="grid gap-2 sm:grid-cols-3">
+      <RadioCard
+        name="status"
+        value="requested"
+        bind:group={status}
+        label={$content.requested}
+        description={$content.requestedDescription}
+      />
       <RadioCard
         name="status"
         value="pending"
@@ -101,13 +113,15 @@
           : $content.discordReminds({ count: request.reminderDays })}
       </p>
     {/if}
+  {:else if status === "requested"}
+    <p class="text-sm text-muted">{$content.requestedHint({ count: defaultFollowUpWeeks })}</p>
   {:else}
     <p class="text-sm text-muted">{$content.confirmedHint}</p>
   {/if}
   <div class="flex justify-end gap-2 border-t border-border pt-4">
     <Button href={resolve("/")}>{$content.cancel}</Button>
     <Button type="submit" variant="primary">
-      {status === "pending" ? $content.createRequest : $content.create}
+      {#if status === "pending"}{$content.createRequest}{:else if status === "requested"}{$content.createRequested}{:else}{$content.create}{/if}
     </Button>
   </div>
 </form>

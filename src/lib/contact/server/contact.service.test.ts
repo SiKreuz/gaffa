@@ -9,6 +9,7 @@ import {
   createContact,
   deleteContact,
   getContact,
+  listAllContacts,
   listContacts,
   updateContact,
 } from "./contact.service";
@@ -84,6 +85,17 @@ describe("contacts", () => {
         email,
         roles,
       })),
+    );
+  });
+
+  test("lists the contacts of every venue by name", async ({ db, insertContact }) => {
+    const zoe = await insertContact({ name: "zoe" });
+    const anna = await insertContact({ name: "Anna" });
+
+    const contacts = await listAllContacts(db);
+
+    expect(contacts.map(({ id, venueId }) => ({ id, venueId }))).toStrictEqual(
+      [anna, zoe].map(({ id, venueId }) => ({ id, venueId })),
     );
   });
 

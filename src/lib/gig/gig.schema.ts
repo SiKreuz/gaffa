@@ -34,7 +34,7 @@ const answerByAfterGig = {
 const notAfterGig = (gig: { date: string; answerBy?: string | null }) =>
   gig.answerBy === undefined || gig.answerBy === null || gig.answerBy <= gig.date;
 
-const newGigStatuses = ["pending", "confirmed"] as const;
+const newGigStatuses = ["requested", "pending", "confirmed"] as const;
 
 export const newGigInputSchema = z
   .object({
@@ -49,7 +49,7 @@ export const newGigInputSchema = z
     path: ["venueName"],
     when: ({ issues }) => issues.length === 0,
   })
-  .transform((gig) => (gig.status === "confirmed" ? { ...gig, answerBy: null } : gig))
+  .transform((gig) => (gig.status === "pending" ? gig : { ...gig, answerBy: null }))
   .refine(notAfterGig, answerByAfterGig);
 
 export type NewGigInput = z.output<typeof newGigInputSchema>;

@@ -41,7 +41,7 @@ export function toGigContact(row: GigContactRow): GigContact {
   });
 }
 
-function toRoles(column: string): ContactRole[] {
+export function toRoles(column: string): ContactRole[] {
   const stored = storedRolesSchema.parse(JSON.parse(column));
   const known = stored.map((role) => toRole(role)).filter((role) => role !== undefined);
   return rolesSchema.parse([...new Set(known)]);

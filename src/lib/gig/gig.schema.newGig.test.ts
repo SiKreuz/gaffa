@@ -42,7 +42,7 @@ describe("newGigInputSchema", () => {
 
   const gig = { date: "2027-06-12", venueName: faker.company.name() };
 
-  test.for(["pending", "confirmed"] as const)("accepts the status %s", (status) => {
+  test.for(["requested", "pending", "confirmed"] as const)("accepts the status %s", (status) => {
     const result = parseForm(newGigInputSchema, formData({ ...gig, status }));
 
     expect(result).toMatchObject({ success: true, data: { status } });
@@ -80,5 +80,14 @@ describe("newGigInputSchema", () => {
     );
 
     expect(result).toMatchObject({ success: true, data: { status: "confirmed", answerBy: null } });
+  });
+
+  test("drops the answer-by date of a request to a venue", () => {
+    const result = parseForm(
+      newGigInputSchema,
+      formData({ ...gig, status: "requested", answerBy: "2027-06-13" }),
+    );
+
+    expect(result).toMatchObject({ success: true, data: { status: "requested", answerBy: null } });
   });
 });

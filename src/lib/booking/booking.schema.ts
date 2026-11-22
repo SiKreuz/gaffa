@@ -1,7 +1,18 @@
 import { z } from "zod";
 
-import { requestOutcomes } from "#lib/enums.js";
-import { oneOf, text } from "#lib/forms.js";
+import { dealTypes, requestOutcomes } from "#lib/enums.js";
+import {
+  isoDate,
+  jsonList,
+  number,
+  oneOf,
+  optionalId,
+  required,
+  text,
+  validationMessage,
+} from "#lib/forms.js";
+
+import { defaultFollowUpWeeks, followUpWeeks } from "./booking";
 
 export const closeRequestInputSchema = z.object({
   outcome: oneOf(requestOutcomes),
@@ -9,3 +20,29 @@ export const closeRequestInputSchema = z.object({
 });
 
 export type CloseRequestInput = z.output<typeof closeRequestInputSchema>;
+
+const distinct = (dates: readonly string[]) => new Set(dates).size === dates.length;
+const maxDates = 20;
+
+export const newRequestInputSchema = z.object({
+  venueName: required("venueRequired"),
+  contactId: optionalId,
+  dates: jsonList(isoDate)
+    .pipe(
+      z
+        .array(z.string())
+        .min(1, validationMessage("dateRequired"))
+        .max(maxDates, validationMessage("tooManyDates")),
+    )
+    .refine(distinct, validationMessage("duplicateDate")),
+  dealType: oneOf(dealTypes).default("fixedFee"),
+  fee: number,
+  followUpWeeks: z
+    .string()
+    .default(String(defaultFollowUpWeeks))
+    .transform(Number)
+    .pipe(z.literal(followUpWeeks)),
+  note: text(5000),
+});
+
+export type NewRequestInput = z.output<typeof newRequestInputSchema>;

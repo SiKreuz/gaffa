@@ -1,6 +1,6 @@
 import { copyChecklistTemplate } from "#lib/checklist/server/checklist.service.js";
 import { newId, positioned, transaction } from "#lib/server/db.js";
-import type { Db, Reader, Tx } from "#lib/server/db.js";
+import type { Db, Models, Reader, Scalars, Tx } from "#lib/server/db.js";
 import { addDefaultBackline } from "#lib/tech/server/tech.service.js";
 
 import { defaultTimetable, gigNeighbours } from "../gig";
@@ -18,23 +18,31 @@ import { linkVenueContacts } from "./gigContact.service";
 import { toGigDetail } from "./gigDetail.mapper";
 
 export type NewGig = Pick<GigBasicsInput, "title" | "date" | "venueId" | "answerBy"> &
-  Partial<Pick<NewGigInput, "status">>;
+  Partial<Pick<NewGigInput, "status">> &
+  Partial<
+    Pick<
+      Scalars<Models.Gig>,
+      "requestedAt" | "requestedById" | "followUpOn" | "dealType" | "fee" | "notes"
+    >
+  >;
 
 async function replaceTimetable(tx: Tx, gigId: string, entries: TimetableEntryInput[]) {
   await tx.orm.TimetableEntry.where({ gigId }).deleteAll();
   await tx.orm.TimetableEntry.createAndCount(positioned({ gigId }, toTimetableRows(entries)));
 }
 
+export async function insertGig(tx: Tx, gig: NewGig): Promise<string> {
+  const id = newId();
+  await tx.orm.Gig.create({ id, ...gig });
+  await replaceTimetable(tx, id, defaultTimetable);
+  await addDefaultBackline(tx, id);
+  await copyChecklistTemplate(tx, id);
+  await linkVenueContacts(tx, id, gig.venueId);
+  return id;
+}
+
 export function createGig(db: Db, gig: NewGig): Promise<string> {
-  return transaction(db, async (tx) => {
-    const id = newId();
-    await tx.orm.Gig.create({ id, ...gig });
-    await replaceTimetable(tx, id, defaultTimetable);
-    await addDefaultBackline(tx, id);
-    await copyChecklistTemplate(tx, id);
-    await linkVenueContacts(tx, id, gig.venueId);
-    return id;
-  });
+  return transaction(db, (tx) => insertGig(tx, gig));
 }
 
 export async function hasGig(tx: Tx, id: string): Promise<boolean> {
