@@ -57,11 +57,12 @@
 
   const de = getIntlayer("BookingList", "de");
   const en = getIntlayer("BookingList", "en");
+  const row = getIntlayer("BookingRow", "de");
 
   const { Story } = defineMeta({
     title: "Booking/BookingList",
     component: BookingList,
-    args: { groups: byDate, passed: [], today },
+    args: { groups: byDate, passed: [], options: [halle, kantine, zollhaus], today },
   });
 </script>
 
@@ -77,6 +78,19 @@
       "href",
       `/gigs/${confirmed.id}`,
     );
+  }}
+/>
+
+<Story
+  name="VenueYesOffersTheSameDate"
+  play={async ({ canvas, userEvent }) => {
+    const [first] = canvas.getAllByRole("button", { name: row.venueYes });
+    if (first) {
+      await userEvent.click(first);
+    }
+    await expect(canvas.getByRole("dialog", { name: "Halle 7 sagt zu" })).toBeVisible();
+    await expect(canvas.getByRole("checkbox", { name: /^Club Kantine · Augsburg/u })).toBeChecked();
+    await expect(canvas.queryByRole("checkbox", { name: /^Zollhaus/u })).toBeNull();
   }}
 />
 

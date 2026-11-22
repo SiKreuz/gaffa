@@ -79,6 +79,13 @@ export function sectionErrors(
   return form?.section === section ? (form.errors ?? {}) : {};
 }
 
+const formWideFailure = z.object({ errors: z.object({ _: z.string() }) });
+
+export function failureMessage(data: unknown): string | null {
+  const parsed = formWideFailure.safeParse(data);
+  return parsed.success ? parsed.data.errors._ : null;
+}
+
 export function parseForm<S extends Schema>(
   schema: S,
   formData: FormData,

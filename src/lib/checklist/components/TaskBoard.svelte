@@ -7,22 +7,34 @@
   import SegmentedItem from "@gaffa/ui/SegmentedItem.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import type { BookingTask } from "#lib/booking/booking.types.js";
+  import BookingTaskRow from "#lib/booking/components/BookingTaskRow.svelte";
   import CollapseToggle from "#lib/components/CollapseToggle.svelte";
   import { useFormat } from "#lib/i18n/context.js";
 
   import type { TaskGrouping } from "../checklist.schema";
   import type { OpenTask, TaskLevel } from "../checklist.types";
-  import { taskBuckets, tasksByGig, withTicked } from "../overview";
+  import { isBookingTask, mergedTasks, taskBuckets, tasksByGig, withTicked } from "../overview";
+  import type { Task } from "../overview";
   import ChecklistRow from "./ChecklistRow.svelte";
 
-  let { tasks, grouping, today }: { tasks: OpenTask[]; grouping: TaskGrouping; today: string } =
-    $props();
+  let {
+    tasks,
+    bookingTasks = [],
+    grouping,
+    today,
+  }: {
+    tasks: OpenTask[];
+    bookingTasks?: BookingTask[];
+    grouping: TaskGrouping;
+    today: string;
+  } = $props();
 
   const content = useIntlayer("TaskBoard");
   const format = useFormat();
 
   let ticked = $state<OpenTask[]>([]);
-  const shown = $derived(withTicked(tasks, ticked));
+  const shown = $derived(mergedTasks(withTicked(tasks, ticked), bookingTasks));
   const buckets = $derived(taskBuckets(shown));
   const gigs = $derived(tasksByGig(shown));
   const levels: TaskLevel[] = ["overdue", "soon", "later"];
@@ -41,18 +53,26 @@
   {[gig.title, gig.city, format.date(gig.date)].filter(Boolean).join(" · ")}
 {/snippet}
 
-{#snippet row(task: OpenTask, showGig: boolean)}
+{#snippet checklistRow(task: OpenTask)}
+  <ChecklistRow
+    item={task}
+    dueDate={task.dueDate}
+    {today}
+    details={{ doneBy: null, effect: task.effect, link: task.link }}
+    linkBase={gigHref(task.gig)}
+    action="?{grouping === 'gig' ? 'group=gig&' : ''}/toggleChecklistItem"
+    ontoggle={(done) => tick(task, done)}
+  />
+{/snippet}
+
+{#snippet row(task: Task, showGig: boolean)}
   <li class="flex flex-col gap-x-4 px-4 sm:flex-row sm:items-start">
     <div class="min-w-0 flex-1">
-      <ChecklistRow
-        item={task}
-        dueDate={task.dueDate}
-        {today}
-        details={{ doneBy: null, effect: task.effect, link: task.link }}
-        linkBase={gigHref(task.gig)}
-        action="?{grouping === 'gig' ? 'group=gig&' : ''}/toggleChecklistItem"
-        ontoggle={(done) => tick(task, done)}
-      />
+      {#if isBookingTask(task)}
+        <BookingTaskRow {task} {today} grouped={grouping === "gig"} />
+      {:else}
+        {@render checklistRow(task)}
+      {/if}
     </div>
     {#if showGig}
       <Link

@@ -11,7 +11,7 @@ import { invalid, message, notFound, postedId, signedInUser } from "#lib/server/
 import { closeRequestInputSchema } from "../booking.schema";
 import { closeRequest, followedUp, markVenueTold } from "./request.service";
 
-type RequestCall = {
+export type RequestCall = {
   params: { id: string };
   locals: App.Locals;
   formData: FormData;
@@ -33,7 +33,7 @@ export function onBookingPage<Result>(action: (call: RequestCall) => Promise<Res
   };
 }
 
-function requestOutcome(result: StatusChangeResult) {
+export function requestOutcome(result: StatusChangeResult) {
   if (result === "notFound") {
     notFound("gig");
   }

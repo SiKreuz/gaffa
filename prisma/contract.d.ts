@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-sqlite/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'86870cba6f0b2b7ebc929ffc9221cb084710883f293f07d1098088f486b968a3'>;
+  StorageHashBase<'c1015976e4ae6940e824ff62bccec5001eb88ec95d002931654c6b8ce4ed0889'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -684,6 +684,7 @@ export namespace Models {
     tolls: FieldOutputTypes['__unbound__']['Gig']['tolls'];
     tourId: FieldOutputTypes['__unbound__']['Gig']['tourId'];
     type: FieldOutputTypes['__unbound__']['Gig']['type'];
+    venueAcceptedAt: FieldOutputTypes['__unbound__']['Gig']['venueAcceptedAt'];
     venueId: FieldOutputTypes['__unbound__']['Gig']['venueId'];
     venueToldAt: FieldOutputTypes['__unbound__']['Gig']['venueToldAt'];
     attachments: Attachment[];
@@ -2267,6 +2268,12 @@ type ContractBase = Omit<
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'sqlite/text@1', 'club'>;
                   };
+                  readonly many: false;
+                };
+                readonly venue_accepted_at: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly venue_id: {
@@ -4805,6 +4812,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly venueAcceptedAt: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
               readonly venueId: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -5061,6 +5072,7 @@ type ContractBase = Omit<
                 readonly tolls: { readonly column: 'tolls' };
                 readonly tourId: { readonly column: 'tour_id' };
                 readonly type: { readonly column: 'type' };
+                readonly venueAcceptedAt: { readonly column: 'venue_accepted_at' };
                 readonly venueId: { readonly column: 'venue_id' };
                 readonly venueToldAt: { readonly column: 'venue_told_at' };
               };

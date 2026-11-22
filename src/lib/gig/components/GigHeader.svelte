@@ -5,7 +5,7 @@
   import Message from "@gaffa/ui/Message.svelte";
   import PageTitle from "@gaffa/ui/PageTitle.svelte";
   import { Route } from "@lucide/svelte";
-  import type { Snippet } from "svelte";
+  import type { ComponentProps, Snippet } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import DiscordRequestStatus from "#lib/discord/components/DiscordRequestStatus.svelte";
@@ -29,6 +29,7 @@
     dealType,
     closure,
     outcome = null,
+    otherOptions = [],
     venue,
     tourLeg,
     today,
@@ -56,6 +57,7 @@
     dealType: DealType;
     closure: GigClosure | null;
     outcome?: RequestOutcome | null;
+    otherOptions?: ComponentProps<typeof GigDecision>["otherOptions"];
     venue: Venue | null;
     tourLeg: TourLeg | null;
     today: string;
@@ -137,6 +139,7 @@
     status={basics.status}
     {closure}
     {outcome}
+    {otherOptions}
     {members}
     {rsvps}
     {userId}

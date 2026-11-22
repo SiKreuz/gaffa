@@ -7,6 +7,7 @@ import { formData } from "#lib/testing/formData.js";
 import {
   checkbox,
   failure,
+  failureMessage,
   integer,
   jsonList,
   link,
@@ -83,6 +84,21 @@ describe("form failures", () => {
     const result = failure(message, "travel");
 
     expect(result).toStrictEqual({ section: "travel", errors: { _: message }, values: {} });
+  });
+});
+
+describe("failureMessage", () => {
+  const message = "Diese Anfrage ist nicht mehr offen.";
+
+  test.for([
+    { data: { section: "request", errors: { _: message }, values: {} }, expected: message },
+    { data: { section: "request", errors: { date: message }, values: {} }, expected: null },
+    { data: { section: "request", success: true }, expected: null },
+    { data: undefined, expected: null },
+  ])("reads the form-wide message of $data", ({ data, expected }) => {
+    const result = failureMessage(data);
+
+    expect(result).toBe(expected);
   });
 });
 

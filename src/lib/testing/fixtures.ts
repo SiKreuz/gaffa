@@ -119,6 +119,7 @@ export const buildGigRequest = (overrides: Partial<GigRequest> = {}): GigRequest
     followUpOn: faker.date.soon({ days: 14 }).toISOString().slice(0, 10),
     outcome: null,
     venueToldAt: null,
+    venueAcceptedAt: null,
     ...overrides,
   });
 

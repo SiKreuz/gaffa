@@ -19,6 +19,7 @@ export default {
     dueSince,
     stale,
     requestedOn: insert(t({ de: "angefragt {{date}}", en: "requested {{date}}" })),
+    acceptedOn: insert(t({ de: "Zusage am {{date}}", en: "Yes on {{date}}" })),
     requestedOnShort: insert(t({ de: "Angefragt {{date}}", en: "Requested {{date}}" })),
     followUpOn: insert(t({ de: "Nachfassen am {{date}}", en: "Follow up on {{date}}" })),
     followUpOnShort: insert(t({ de: "nachfassen am {{date}}", en: "follow up on {{date}}" })),
@@ -46,5 +47,6 @@ export default {
     withdraw: t({ de: "Zurückziehen", en: "Withdraw" }),
     closePassed: t({ de: "Abschließen", en: "Close" }),
     open: t({ de: "Öffnen", en: "Open" }),
+    venueYes: t({ de: "Venue sagt zu", en: "Venue says yes" }),
   },
 } satisfies Dictionary;

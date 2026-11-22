@@ -171,6 +171,16 @@ describe("closedRequests", () => {
 
     expect(closedRequests([offer]).options).toStrictEqual([]);
   });
+
+  test("lists a withdrawn offer nobody requested", () => {
+    const offer = buildBookingOption({
+      status: "declined",
+      requestedAt: null,
+      outcome: "withdrawn",
+    });
+
+    expect(closedRequests([offer])).toStrictEqual({ options: [offer], declined: 0, withdrawn: 1 });
+  });
 });
 
 describe("sameDateOptions", () => {

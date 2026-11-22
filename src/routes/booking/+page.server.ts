@@ -6,6 +6,7 @@ import {
   onBookingPage,
   venueToldAction,
 } from "#lib/booking/server/requestActions.js";
+import { venueYesAction } from "#lib/booking/server/venueYesActions.js";
 import { listAllContacts } from "#lib/contact/server/contact.service.js";
 import { todayIso } from "#lib/format.js";
 import { getDb } from "#lib/server/context.js";
@@ -37,4 +38,5 @@ export const actions: Actions = {
   followedUp: onBookingPage(followedUpAction),
   closeRequest: onBookingPage(closeRequestAction),
   venueTold: onBookingPage(venueToldAction),
+  venueYes: onBookingPage(venueYesAction),
 };

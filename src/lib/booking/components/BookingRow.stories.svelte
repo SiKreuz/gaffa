@@ -94,6 +94,44 @@
 />
 
 <Story
+  name="AcceptedOffer"
+  args={{
+    option: {
+      ...offer,
+      contact: "Lea Wolf",
+      requestedAt: "2027-02-01",
+      venueAcceptedAt: new Date("2027-02-12T10:00:00Z"),
+    },
+  }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText("Lea Wolf · Zusage am 12.02.")).toBeVisible();
+  }}
+/>
+
+<Story
+  name="VenueYes"
+  args={{ option: due, others: [offer] }}
+  play={async ({ canvas, userEvent }) => {
+    await expect(canvas.getByRole("button", { name: de.followedUp })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: de.venueYes }));
+    const opened = canvas.getByRole("dialog", { name: "Club Kantine sagt zu" });
+    await expect(opened).toBeVisible();
+    await expect(opened.querySelector('input[name="id"]')).toHaveValue(due.id);
+    await expect(
+      canvas.getByRole("button", { name: "Bestätigen und 1 zurückziehen" }),
+    ).toBeVisible();
+  }}
+/>
+
+<Story
+  name="OfferHasNoVenueYes"
+  args={{ option: offer }}
+  play={async ({ canvas }) => {
+    await expect(canvas.queryByRole("button", { name: de.venueYes })).toBeNull();
+  }}
+/>
+
+<Story
   name="SomeOpen"
   args={{
     option: {
@@ -133,6 +171,7 @@
   play={async ({ canvas, userEvent }) => {
     await expect(canvas.queryByText(/fällig|keine Antwort/u)).toBeNull();
     await expect(canvas.queryByRole("button", { name: de.followedUp })).toBeNull();
+    await expect(canvas.queryByRole("button", { name: de.venueYes })).toBeNull();
     await userEvent.click(canvas.getByRole("button", { name: de.closePassed }));
     const opened = canvas.getByRole("dialog", { name: dialog.title });
     await expect(canvas.getByRole("radio", { name: dialog.outcome.noAnswer })).toBeChecked();
@@ -210,5 +249,6 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByText("Follow-up overdue by 4 days")).toBeVisible();
     await expect(canvas.getByRole("button", { name: en.followedUp })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: en.venueYes })).toBeVisible();
   }}
 />

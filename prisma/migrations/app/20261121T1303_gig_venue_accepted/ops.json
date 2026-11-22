@@ -1,0 +1,54 @@
+[
+  {
+    "id": "column.gigs.venue_accepted_at",
+    "label": "Add column venue_accepted_at on gigs",
+    "summary": "Adds column venue_accepted_at on gigs",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "venue_accepted_at",
+        "table": "gigs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"venue_accepted_at\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "venue_accepted_at"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"venue_accepted_at\" on \"gigs\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"venue_accepted_at\"",
+        "sql": "ALTER TABLE \"gigs\" ADD COLUMN \"venue_accepted_at\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"venue_accepted_at\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "venue_accepted_at"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"venue_accepted_at\" on \"gigs\""
+        }
+      },
+      {
+        "description": "verify column \"venue_accepted_at\" on \"gigs\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('gigs') WHERE name = 'venue_accepted_at' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  }
+]

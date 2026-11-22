@@ -33,6 +33,7 @@ export default {
         other: "No answer for {{count}} weeks",
       }),
     }),
+    venueYes: t({ de: "Venue sagt zu", en: "Venue says yes" }),
     followedUp: t({ de: "Nachgefasst · +7 Tage", en: "Followed up · +7 days" }),
     close: t({ de: "Absage oder zurückziehen", en: "Decline or withdraw" }),
     tellVenue: t({

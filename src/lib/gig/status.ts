@@ -27,7 +27,7 @@ export function displayStatus(gig: StatusOfGig, today: string): DisplayStatus {
 }
 
 const transitions: Record<GigStatus, readonly GigStatus[]> = {
-  requested: ["pending", "confirmed", "declined"],
+  requested: ["pending", "declined"],
   pending: ["confirmed", "declined"],
   confirmed: ["cancelled"],
   declined: ["pending", "requested"],
@@ -112,16 +112,22 @@ export function canChange(from: GigStatus, to: GigStatus): boolean {
   return transitions[from].includes(to);
 }
 
-type ReopenOfGig = { status: GigStatus; requestedAt: string | null };
+type RequestOfStatus = { status: GigStatus; requestedAt: string | null };
 
-export function reopenedStatus({ status, requestedAt }: ReopenOfGig): GigStatus | undefined {
-  if (status === "declined" && requestedAt !== null) {
+type ReopenOfGig = RequestOfStatus & { venueAcceptedAt: Date | null };
+
+export function reopenedStatus({
+  status,
+  requestedAt,
+  venueAcceptedAt,
+}: ReopenOfGig): GigStatus | undefined {
+  if (status === "declined" && requestedAt !== null && venueAcceptedAt === null) {
     return "requested";
   }
   return reopened[status];
 }
 
-export function canCloseRequest({ status, requestedAt }: ReopenOfGig): boolean {
+export function canCloseRequest({ status, requestedAt }: RequestOfStatus): boolean {
   return requestedAt !== null && (status === "requested" || status === "pending");
 }
 

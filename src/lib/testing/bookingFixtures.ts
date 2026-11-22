@@ -1,7 +1,7 @@
 import { faker } from "@faker-js/faker";
 
-import { bookingOptionSchema } from "#lib/booking/booking.types.js";
-import type { BookingOption } from "#lib/booking/booking.types.js";
+import { bookingOptionSchema, bookingTaskSchema } from "#lib/booking/booking.types.js";
+import type { BookingOption, BookingTask } from "#lib/booking/booking.types.js";
 
 export const buildBookingOption = (overrides: Partial<BookingOption> = {}): BookingOption =>
   bookingOptionSchema.parse({
@@ -13,9 +13,11 @@ export const buildBookingOption = (overrides: Partial<BookingOption> = {}): Book
     contact: faker.person.fullName(),
     requestedAt: faker.date.recent({ days: 14 }).toISOString().slice(0, 10),
     followUpOn: null,
+    venueAcceptedAt: null,
     answerBy: null,
     outcome: null,
     note: null,
+    venueTold: false,
     availability: { yes: 0, answered: 0, total: 4, open: [], out: [] },
     dealType: "fixedFee",
     fee: null,
@@ -23,3 +25,21 @@ export const buildBookingOption = (overrides: Partial<BookingOption> = {}): Book
     tripKm: null,
     ...overrides,
   });
+
+export const buildBookingTask = (overrides: Partial<BookingTask> = {}): BookingTask => {
+  const gigId = overrides.gig?.id ?? faker.string.uuid();
+  return bookingTaskSchema.parse({
+    id: `followUp:${gigId}`,
+    kind: "followUp",
+    venue: faker.company.name(),
+    dueDate: faker.date.recent().toISOString().slice(0, 10),
+    level: "overdue",
+    gig: {
+      id: gigId,
+      title: faker.music.songName(),
+      date: faker.date.future().toISOString().slice(0, 10),
+      city: faker.location.city(),
+    },
+    ...overrides,
+  });
+};

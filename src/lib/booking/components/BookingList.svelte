@@ -7,15 +7,21 @@
   import { useFormat } from "#lib/i18n/context.js";
 
   import type { BookingOption } from "../booking.types";
-  import { optionPlace, timeUntil } from "../options";
+  import { optionPlace, sameDateOptions, timeUntil } from "../options";
   import type { BookingGroup } from "../options";
   import BookingRow from "./BookingRow.svelte";
 
   let {
     groups,
     passed,
+    options,
     today,
-  }: { groups: BookingGroup[]; passed: BookingOption[]; today: string } = $props();
+  }: {
+    groups: BookingGroup[];
+    passed: BookingOption[];
+    options: BookingOption[];
+    today: string;
+  } = $props();
 
   const content = useIntlayer("BookingList");
   const format = useFormat();
@@ -60,7 +66,7 @@
     {/if}
     <Card as="ul" divided padding="none">
       {#each group.options as option (option.id)}
-        <li><BookingRow {option} {today} /></li>
+        <li><BookingRow {option} {today} others={sameDateOptions(options, option)} /></li>
       {/each}
     </Card>
   </section>

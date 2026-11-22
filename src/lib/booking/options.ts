@@ -155,7 +155,10 @@ export type ClosedRequests = { options: BookingOption[]; declined: number; withd
 
 export function closedRequests(options: readonly BookingOption[]): ClosedRequests {
   const closed = options
-    .filter((option) => option.status === "declined" && option.requestedAt !== null)
+    .filter(
+      (option) =>
+        option.status === "declined" && (option.requestedAt !== null || option.outcome !== null),
+    )
     .toSorted((a, b) => b.date.localeCompare(a.date));
   const withdrawn = closed.filter((option) => option.outcome === "withdrawn").length;
   return { options: closed, declined: closed.length - withdrawn, withdrawn };

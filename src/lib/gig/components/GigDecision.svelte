@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { BookingOption } from "#lib/booking/booking.types.js";
   import type { AnswerReminderSchedule } from "#lib/discord/discord.types.js";
   import type { GigStatus, RequestOutcome } from "#lib/enums.js";
   import { allowed } from "#lib/user/access.svelte.js";
@@ -24,6 +25,7 @@
     answerBy = null,
     answerReminder = null,
     outcome = null,
+    otherOptions = [],
   }: {
     status: GigStatus;
     closure: GigClosure | null;
@@ -37,6 +39,7 @@
     answerBy?: string | null;
     answerReminder?: AnswerReminderSchedule | null;
     outcome?: RequestOutcome | null;
+    otherOptions?: BookingOption[];
   } = $props();
 
   const request = $derived(requestState({ status, date, answerBy }, today));
@@ -49,6 +52,8 @@
     rsvps={answers}
     {answerReminder}
     canConfirm={request?.kind !== "undecided"}
+    {date}
+    {otherOptions}
   />
 {/snippet}
 

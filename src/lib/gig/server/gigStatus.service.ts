@@ -1,6 +1,6 @@
 import type { GigStatus } from "#lib/enums.js";
 import { transaction } from "#lib/server/db.js";
-import type { Db, Reader } from "#lib/server/db.js";
+import type { Db, Reader, Tx } from "#lib/server/db.js";
 
 import { canCancel, canChange, isClosed, nextFollowUp, reopenedStatus } from "../status";
 import { keepingRoutesCurrent } from "./gigTour.service";
@@ -21,24 +21,24 @@ export async function gigStatusOf(db: Reader, id: string): Promise<GigStatus | u
   return gig?.status;
 }
 
+export async function changeStatusIn(tx: Tx, change: StatusChange): Promise<StatusChangeResult> {
+  const gig = await tx.orm.Gig.where({ id: change.id }).select("status", "date", "tourId").first();
+  if (gig === null) {
+    return "notFound";
+  }
+  const allowed =
+    change.to === "cancelled" ? canCancel(gig, change.today) : canChange(gig.status, change.to);
+  if (!allowed) {
+    return "notAllowed";
+  }
+  await keepingRoutesCurrent(tx, { id: change.id, tourIds: [gig.tourId] }, () =>
+    tx.orm.Gig.where({ id: change.id }).update({ status: change.to, ...closureOf(change) }),
+  );
+  return "changed";
+}
+
 export function changeStatus(db: Db, change: StatusChange): Promise<StatusChangeResult> {
-  return transaction(db, async (tx) => {
-    const gig = await tx.orm.Gig.where({ id: change.id })
-      .select("status", "date", "tourId")
-      .first();
-    if (gig === null) {
-      return "notFound";
-    }
-    const allowed =
-      change.to === "cancelled" ? canCancel(gig, change.today) : canChange(gig.status, change.to);
-    if (!allowed) {
-      return "notAllowed";
-    }
-    await keepingRoutesCurrent(tx, { id: change.id, tourIds: [gig.tourId] }, () =>
-      tx.orm.Gig.where({ id: change.id }).update({ status: change.to, ...closureOf(change) }),
-    );
-    return "changed";
-  });
+  return transaction(db, (tx) => changeStatusIn(tx, change));
 }
 
 type ReopenedDates = { date: string; answerBy: string | null; followUpOn: string | null };
@@ -55,7 +55,15 @@ function freshDates({ date, answerBy, followUpOn }: ReopenedDates, today: string
 export function reopenGig(db: Db, id: string, today: string): Promise<StatusChangeResult> {
   return transaction(db, async (tx) => {
     const gig = await tx.orm.Gig.where({ id })
-      .select("status", "date", "answerBy", "requestedAt", "followUpOn", "tourId")
+      .select(
+        "status",
+        "date",
+        "answerBy",
+        "requestedAt",
+        "venueAcceptedAt",
+        "followUpOn",
+        "tourId",
+      )
       .first();
     if (gig === null) {
       return "notFound";

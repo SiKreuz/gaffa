@@ -1,10 +1,12 @@
 <script module lang="ts">
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
-  import { expect } from "storybook/test";
+  import { expect, waitFor, within } from "storybook/test";
 
   import { formatter } from "#lib/format.js";
+  import { buildBookingOption } from "#lib/testing/bookingFixtures.js";
   import { buildGigContact, buildGigRequest } from "#lib/testing/fixtures.js";
+  import { setActionResult } from "#lib/testing/forms.js";
   import { asRole } from "#lib/testing/roles.js";
 
   import RequestBlock from "./RequestBlock.svelte";
@@ -18,6 +20,8 @@
   const de = getIntlayer("RequestBlock", "de");
   const en = getIntlayer("RequestBlock", "en");
   const dialog = getIntlayer("CloseRequestDialog", "de");
+  const venueYes = getIntlayer("VenueYesDialog", "de");
+  const failed = "Diese Anfrage ist nicht mehr offen.";
 
   const { Story } = defineMeta({
     title: "Booking/RequestBlock",
@@ -29,6 +33,9 @@
       contacts: [other, booker],
       today,
       errors: {},
+      place: { name: "Halle 7", city: "Leipzig" },
+      availability: { yes: 5, answered: 5, total: 5, open: [], out: [] },
+      options: [buildBookingOption({ date: "2027-03-14" })],
     },
   });
 </script>
@@ -46,6 +53,19 @@
     await expect(canvas.queryByText(/fällig|keine Antwort/u)).toBeNull();
     const followUp = canvas.getByRole("button", { name: de.followedUp });
     await expect(followUp.closest("form")).toHaveAttribute("action", "?/followedUp");
+  }}
+/>
+
+<Story
+  name="VenueYes"
+  play={async ({ canvas, userEvent }) => {
+    const buttons = canvas.getAllByRole("button");
+    await expect(buttons[0]).toHaveAccessibleName(de.venueYes);
+    await userEvent.click(canvas.getByRole("button", { name: de.venueYes }));
+    await expect(canvas.getByRole("dialog", { name: "Halle 7 sagt zu" })).toBeVisible();
+    await expect(
+      canvas.getByRole("button", { name: "Bestätigen und 1 zurückziehen" }),
+    ).toBeVisible();
   }}
 />
 
@@ -95,6 +115,7 @@
   args={{ date: "2026-11-19" }}
   play={async ({ canvas }) => {
     await expect(canvas.queryByRole("button", { name: de.followedUp })).toBeNull();
+    await expect(canvas.queryByRole("button", { name: de.venueYes })).toBeNull();
     await expect(canvas.getByRole("button", { name: de.close })).toBeVisible();
   }}
 />
@@ -116,6 +137,20 @@
     const told = canvas.getByRole("button", { name: de.venueTold });
     await expect(told.closest("form")).toHaveAttribute("action", "?/venueTold");
     await expect(canvas.queryByRole("button", { name: de.followedUp })).toBeNull();
+    await expect(canvas.queryByRole("button", { name: de.venueYes })).toBeNull();
+  }}
+/>
+
+<Story
+  name="WithdrawnOffer"
+  args={{
+    status: "declined",
+    request: { ...request, requestedAt: null, requestedBy: null, outcome: "withdrawn" },
+  }}
+  play={async ({ canvas }) => {
+    await expect(canvas.queryByText(de.requestedOn)).toBeNull();
+    await expect(canvas.getByText(de.tellVenue)).toBeVisible();
+    await expect(canvas.getByRole("button", { name: de.venueTold })).toBeVisible();
   }}
 />
 
@@ -136,6 +171,7 @@
     await expect(canvas.getByRole("heading", { name: de.title })).toBeVisible();
     await expect(canvas.queryByRole("button", { name: de.followedUp })).toBeNull();
     await expect(canvas.queryByRole("button", { name: de.close })).toBeNull();
+    await expect(canvas.queryByRole("button", { name: de.venueYes })).toBeNull();
   }}
 />
 
@@ -148,5 +184,54 @@
     await expect(canvas.getByText("Follow-up overdue by 4 days")).toBeVisible();
     await expect(canvas.getByRole("button", { name: en.followedUp })).toBeVisible();
     await expect(canvas.getByRole("button", { name: en.close })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: en.venueYes })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="CloseFailedReopens"
+  beforeEach={() => {
+    setActionResult({
+      type: "failure",
+      status: 400,
+      data: {
+        section: "request",
+        errors: { _: "Diese Anfrage ist nicht mehr offen." },
+        values: {},
+      },
+    });
+  }}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: de.close }));
+    const opened = canvas.getByRole("dialog", { name: dialog.title });
+    await userEvent.click(within(opened).getByRole("button", { name: dialog.submit }));
+    await waitFor(() => expect(within(opened).getByRole("alert")).toHaveTextContent(failed));
+    await userEvent.click(within(opened).getByRole("button", { name: dialog.back }));
+    await userEvent.click(canvas.getByRole("button", { name: de.close }));
+    await expect(within(opened).queryByRole("alert")).toBeNull();
+  }}
+/>
+
+<Story
+  name="VenueYesFailedReopens"
+  beforeEach={() => {
+    setActionResult({
+      type: "failure",
+      status: 400,
+      data: {
+        section: "request",
+        errors: { _: "Diese Anfrage ist nicht mehr offen." },
+        values: {},
+      },
+    });
+  }}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: de.venueYes }));
+    const opened = canvas.getByRole("dialog", { name: /sagt zu$/u });
+    await userEvent.click(within(opened).getAllByRole("button").at(-1) ?? opened);
+    await waitFor(() => expect(within(opened).getByRole("alert")).toHaveTextContent(failed));
+    await userEvent.click(within(opened).getByRole("button", { name: venueYes.cancel }));
+    await userEvent.click(canvas.getByRole("button", { name: de.venueYes }));
+    await expect(within(opened).queryByRole("alert")).toBeNull();
   }}
 />

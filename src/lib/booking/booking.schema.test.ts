@@ -4,7 +4,12 @@ import { assert, describe, expect, test } from "vitest";
 import { parseForm } from "#lib/forms.js";
 import { formData } from "#lib/testing/formData.js";
 
-import { closeRequestInputSchema, newRequestInputSchema } from "./booking.schema";
+import {
+  closeRequestInputSchema,
+  confirmInputSchema,
+  newRequestInputSchema,
+  venueYesInputSchema,
+} from "./booking.schema";
 
 describe("closeRequestInputSchema", () => {
   test.for([
@@ -115,5 +120,49 @@ describe("newRequestInputSchema", () => {
 
     assert(!result.success);
     expect(Object.keys(result.errors)).toStrictEqual(["followUpWeeks"]);
+  });
+});
+
+describe("venueYesInputSchema", () => {
+  test("reads the next step and the options to withdraw", () => {
+    const withdraw = [faker.string.uuid(), faker.string.uuid()];
+
+    const result = parseForm(
+      venueYesInputSchema,
+      formData({ next: "offer", withdraw: JSON.stringify(withdraw) }),
+    );
+
+    expect(result).toStrictEqual({ success: true, data: { next: "offer", withdraw } });
+  });
+
+  test("withdraws nothing when the list is missing", () => {
+    const result = parseForm(venueYesInputSchema, formData({ next: "confirm" }));
+
+    expect(result).toStrictEqual({ success: true, data: { next: "confirm", withdraw: [] } });
+  });
+
+  test.for([
+    { next: "pending", withdraw: "[]" },
+    { next: "confirm", withdraw: JSON.stringify(["not-an-id"]) },
+  ])("rejects next $next with withdraw $withdraw", ({ next, withdraw }) => {
+    const result = parseForm(venueYesInputSchema, formData({ next, withdraw }));
+
+    expect(result.success).toBe(false);
+  });
+});
+
+describe("confirmInputSchema", () => {
+  test("reads a confirmation without a withdraw list", () => {
+    const result = parseForm(confirmInputSchema, formData({ reason: "" }));
+
+    expect(result).toStrictEqual({ success: true, data: { reason: "", withdraw: [] } });
+  });
+
+  test("reads the options to withdraw", () => {
+    const withdraw = [faker.string.uuid()];
+
+    const result = parseForm(confirmInputSchema, formData({ withdraw: JSON.stringify(withdraw) }));
+
+    expect(result).toStrictEqual({ success: true, data: { reason: "", withdraw } });
   });
 });

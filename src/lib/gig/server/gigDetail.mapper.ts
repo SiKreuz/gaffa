@@ -100,7 +100,7 @@ function toClosure(row: GigRow) {
 }
 
 function toRequest(row: GigRow) {
-  if (row.requestedAt === null) {
+  if (row.requestedAt === null && row.requestOutcome === null) {
     return null;
   }
   return {
@@ -109,6 +109,7 @@ function toRequest(row: GigRow) {
     followUpOn: row.followUpOn,
     outcome: row.requestOutcome,
     venueToldAt: row.venueToldAt,
+    venueAcceptedAt: row.venueAcceptedAt,
   };
 }
 

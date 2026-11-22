@@ -1,0 +1,40 @@
+import { fail } from "@sveltejs/kit";
+
+import { noticeVenueYes, noticeWithdrawals } from "#lib/discord/server/venueYesNotice.service.js";
+import { todayIso } from "#lib/format.js";
+import { parseForm } from "#lib/forms.js";
+import { statusOutcome } from "#lib/gig/server/statusActions.js";
+import { getDb } from "#lib/server/context.js";
+import { invalid, signedInUser } from "#lib/server/forms.js";
+
+import { confirmInputSchema, venueYesInputSchema } from "../booking.schema";
+import { requestOutcome } from "./requestActions";
+import type { RequestCall } from "./requestActions";
+import { confirmOffer, venueYes } from "./venueYes.service";
+
+export async function venueYesAction({ params, locals, formData }: RequestCall) {
+  const user = signedInUser(locals);
+  const result = parseForm(venueYesInputSchema, formData);
+  if (!result.success) {
+    return fail(400, invalid(result, "request"));
+  }
+  const change = { id: params.id, ...result.data, userId: user.id, today: todayIso() };
+  const { result: outcome, withdrawn } = await venueYes(getDb(), change);
+  if (outcome === "changed") {
+    const notice = { gigId: params.id, next: change.next, actorName: user.name };
+    await noticeVenueYes(notice, { withdrawn, actorName: user.name });
+  }
+  return requestOutcome(outcome);
+}
+
+export async function confirmAction({ params, locals, formData }: RequestCall) {
+  const user = signedInUser(locals);
+  const result = parseForm(confirmInputSchema, formData);
+  if (!result.success) {
+    return fail(400, invalid(result, "status"));
+  }
+  const confirmation = { id: params.id, ...result.data, userId: user.id, today: todayIso() };
+  const { result: outcome, withdrawn } = await confirmOffer(getDb(), confirmation);
+  await noticeWithdrawals({ withdrawn, actorName: user.name });
+  return statusOutcome(outcome);
+}

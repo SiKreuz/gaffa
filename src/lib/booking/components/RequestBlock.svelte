@@ -12,14 +12,15 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import type { GigContact } from "#lib/contact/contact.types.js";
-  import type { GigStatus } from "#lib/enums.js";
   import type { GigRequest } from "#lib/gig/gig.types.js";
   import { followUpState } from "#lib/gig/status.js";
   import { useFormat } from "#lib/i18n/context.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
-  import { canFollowUp, requestContact } from "../booking";
+  import { canFollowUp, requestContact, venueMaySayYes } from "../booking";
+  import type { Availability, BookingOption } from "../booking.types";
   import CloseRequestDialog from "./CloseRequestDialog.svelte";
+  import VenueYesDialog from "./VenueYesDialog.svelte";
 
   let {
     request,
@@ -28,13 +29,19 @@
     contacts,
     today,
     errors,
+    place,
+    availability,
+    options,
   }: {
     request: GigRequest;
-    status: GigStatus;
+    status: BookingOption["status"];
     date: string;
     contacts: GigContact[];
     today: string;
     errors: Record<string, string>;
+    place: { name: string; city: string };
+    availability: Availability;
+    options: BookingOption[];
   } = $props();
 
   const content = useIntlayer("RequestBlock");
@@ -46,6 +53,7 @@
   const followable = $derived(canFollowUp({ status, date }, today));
 
   let closing = $state(false);
+  let accepting = $state(false);
   let pending = $state(false);
 
   const submitting = () => {
@@ -71,14 +79,16 @@
   </CardHeader>
   <CardBody class="flex flex-col gap-4">
     <FactList>
-      <Fact label={$content.requestedOn.value}>
-        {request.requestedBy === null
-          ? format.date(request.requestedAt)
-          : $content.requestedOnBy({
-              date: format.date(request.requestedAt),
-              name: request.requestedBy,
-            })}
-      </Fact>
+      {#if request.requestedAt !== null}
+        <Fact label={$content.requestedOn.value}>
+          {request.requestedBy === null
+            ? format.date(request.requestedAt)
+            : $content.requestedOnBy({
+                date: format.date(request.requestedAt),
+                name: request.requestedBy,
+              })}
+        </Fact>
+      {/if}
       <Fact label={$content.with.value}>
         {#if contact === null}
           {$content.infoAddress}
@@ -95,6 +105,11 @@
     {/if}
     {#if open && allowed("edit")}
       <div class="flex flex-wrap gap-2">
+        {#if venueMaySayYes({ status, date }, today)}
+          <Button variant="primary" size="md" onclick={() => (accepting = true)}>
+            {$content.venueYes}
+          </Button>
+        {/if}
         {#if followable}
           <form method="POST" action="?/followedUp" use:enhance={submitting}>
             <Button type="submit" size="md" loading={pending}>{$content.followedUp}</Button>
@@ -105,6 +120,7 @@
         </Button>
       </div>
       <CloseRequestDialog bind:open={closing} />
+      <VenueYesDialog bind:open={accepting} {place} {date} {availability} {options} />
     {:else if !open}
       <div class="flex flex-wrap items-center justify-between gap-3 text-sm">
         <p>{$content.tellVenue}</p>

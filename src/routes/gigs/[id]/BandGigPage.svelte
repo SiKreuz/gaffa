@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { showsRequest } from "#lib/booking/booking.js";
+  import { availabilityOf, showsRequest } from "#lib/booking/booking.js";
   import RequestBlock from "#lib/booking/components/RequestBlock.svelte";
   import SameDateOptions from "#lib/booking/components/SameDateOptions.svelte";
   import ChecklistSheet from "#lib/checklist/components/ChecklistSheet.svelte";
@@ -71,6 +71,7 @@
       dealType={gig.deal.dealType}
       closure={gig.closure}
       outcome={gig.request?.outcome ?? null}
+      otherOptions={data.sameDateOptions}
       venue={gig.venue}
       tourLeg={gig.tourLeg}
       {today}
@@ -146,6 +147,9 @@
         contacts={gig.contacts}
         {today}
         errors={errorsFor("request")}
+        place={{ name: gig.venue?.name ?? gig.basics.title, city: gig.venue?.city ?? "" }}
+        availability={availabilityOf(data.members, gig.rsvps)}
+        options={data.sameDateOptions}
       />
     {/if}
 

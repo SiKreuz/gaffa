@@ -3,6 +3,8 @@
   import { resolve } from "$app/paths";
   import Badge from "@gaffa/ui/Badge.svelte";
   import Button from "@gaffa/ui/Button.svelte";
+  import IconButton from "@gaffa/ui/IconButton.svelte";
+  import { ThumbsUp } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import StatusChip from "#lib/components/StatusChip.svelte";
@@ -11,12 +13,18 @@
   import { useFormat } from "#lib/i18n/context.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
+  import { venueMaySayYes } from "../booking";
   import type { BookingOption } from "../booking.types";
   import { datePassed, optionPlace } from "../options";
   import CloseRequestDialog from "./CloseRequestDialog.svelte";
   import OptionMoney from "./OptionMoney.svelte";
+  import VenueYesDialog from "./VenueYesDialog.svelte";
 
-  let { option, today }: { option: BookingOption; today: string } = $props();
+  let {
+    option,
+    today,
+    others = [],
+  }: { option: BookingOption; today: string; others?: BookingOption[] } = $props();
 
   const content = useIntlayer("BookingRow");
   const format = useFormat();
@@ -28,17 +36,19 @@
   const passed = $derived(datePassed(option, today));
   const day = (isoDate: string) => format.dayMonth(new Date(`${isoDate}T12:00:00Z`));
 
-  const who = $derived(
-    [
-      option.contact ?? $content.infoAddress.value,
-      ...(option.requestedAt
-        ? [$content.requestedOn({ date: day(option.requestedAt) }).value]
-        : []),
-    ].join(" · "),
-  );
+  const since = $derived.by(() => {
+    if (option.status === "pending" && option.venueAcceptedAt) {
+      return [$content.acceptedOn({ date: format.dayMonth(option.venueAcceptedAt) }).value];
+    }
+    return option.requestedAt
+      ? [$content.requestedOn({ date: day(option.requestedAt) }).value]
+      : [];
+  });
+  const who = $derived([option.contact ?? $content.infoAddress.value, ...since].join(" · "));
 
   let withdrawing = $state(false);
   let closing = $state(false);
+  let accepting = $state(false);
   let pending = $state(false);
 </script>
 
@@ -62,7 +72,7 @@
 {/snippet}
 
 <div
-  class="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 transition-colors hover:bg-surface-2 lg:grid-cols-[6.5rem_minmax(0,1fr)_minmax(0,15rem)_7rem_7rem] lg:px-3"
+  class="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 transition-colors hover:bg-surface-2 lg:grid-cols-[6.5rem_minmax(0,1fr)_minmax(0,15rem)_7rem_9.5rem] lg:px-3"
 >
   <span class="hidden lg:block"><StatusChip status={option.status} /></span>
 
@@ -140,7 +150,7 @@
     {/if}
   </div>
 
-  <div class="relative z-10 hidden justify-end lg:flex">
+  <div class="relative z-10 hidden justify-end gap-1 lg:flex">
     {#if actions && passed}
       <Button size="sm" onclick={() => (closing = true)}>{$content.closePassed}</Button>
       <CloseRequestDialog bind:open={closing} outcome="noAnswer" gigId={option.id} />
@@ -164,6 +174,19 @@
       <CloseRequestDialog bind:open={withdrawing} outcome="withdrawn" gigId={option.id} />
     {:else if actions}
       <Button size="sm" href={resolve("/gigs/[id]", { id: option.id })}>{$content.open}</Button>
+    {/if}
+    {#if actions && venueMaySayYes(option, today)}
+      <IconButton label={$content.venueYes} onclick={() => (accepting = true)}>
+        <ThumbsUp />
+      </IconButton>
+      <VenueYesDialog
+        bind:open={accepting}
+        place={{ name: option.venue?.name ?? option.title, city: option.venue?.city ?? "" }}
+        date={option.date}
+        availability={option.availability}
+        options={others}
+        gigId={option.id}
+      />
     {/if}
   </div>
 </div>

@@ -23,5 +23,10 @@
   {#if form?.errors?._}
     <Message tone="danger">{form.errors._}</Message>
   {/if}
-  <TaskBoard tasks={data.tasks} grouping={data.grouping} today={todayIso()} />
+  <TaskBoard
+    tasks={data.tasks}
+    bookingTasks={data.bookingTasks}
+    grouping={data.grouping}
+    today={todayIso()}
+  />
 </div>

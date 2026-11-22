@@ -6,7 +6,7 @@ import { rsvpRoster } from "#lib/rsvp/roster.js";
 import type { MemberRsvp } from "#lib/rsvp/roster.js";
 import type { Member } from "#lib/user/user.types.js";
 
-import type { Availability } from "./booking.types";
+import type { Availability, BookingOption } from "./booking.types";
 
 export const followUpWeeks = [1, 2, 4] as const;
 export const defaultFollowUpWeeks = 2;
@@ -67,4 +67,26 @@ export function availabilityOf(
     open,
     out: namesWith("no"),
   };
+}
+
+type VenueYesGig = { status: GigStatus; date: string };
+
+export function venueMaySayYes({ status, date }: VenueYesGig, today: string): boolean {
+  return status === "requested" && date >= today;
+}
+
+export const venueYesNexts = ["confirm", "offer"] as const;
+export type VenueYesNext = (typeof venueYesNexts)[number];
+
+export function withdrawnByDefault(
+  next: string,
+  options: readonly Pick<BookingOption, "id">[],
+): string[] {
+  return next === "confirm" ? options.map(({ id }) => id) : [];
+}
+
+type VenueYesAvailability = Pick<Availability, "total" | "open" | "out">;
+
+export function venueYesDefault({ total, open, out }: VenueYesAvailability): VenueYesNext {
+  return total > 0 && open.length === 0 && out.length === 0 ? "confirm" : "offer";
 }

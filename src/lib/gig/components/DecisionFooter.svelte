@@ -3,6 +3,8 @@
   import Button from "@gaffa/ui/Button.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import type { BookingOption } from "#lib/booking/booking.types.js";
+  import ConfirmOfferDialog from "#lib/booking/components/ConfirmOfferDialog.svelte";
   import type { AnswerReminderSchedule } from "#lib/discord/discord.types.js";
   import { useFormat } from "#lib/i18n/context.js";
   import type { MemberRsvp } from "#lib/rsvp/roster.js";
@@ -17,17 +19,22 @@
     rsvps,
     answerReminder = null,
     canConfirm = true,
+    date = "",
+    otherOptions = [],
   }: {
     members: Member[];
     rsvps: MemberRsvp[];
     answerReminder?: AnswerReminderSchedule | null;
     canConfirm?: boolean;
+    date?: string;
+    otherOptions?: BookingOption[];
   } = $props();
 
   const content = useIntlayer("DecisionFooter");
   const format = useFormat();
 
   let pending = $state(false);
+  let confirming = $state(false);
 
   const next = $derived(suggestion(members, rsvps));
   const hint = $derived.by(() => {
@@ -43,7 +50,16 @@
 </script>
 
 {#snippet confirm()}
-  {#if canConfirm}
+  {#if canConfirm && otherOptions.length > 0}
+    <Button
+      variant={next.kind === "allIn" ? "primary" : "subtle"}
+      size="md"
+      onclick={() => (confirming = true)}
+    >
+      {next.kind === "allIn" ? $content.confirmGig : $content.confirm}
+    </Button>
+    <ConfirmOfferDialog bind:open={confirming} {date} options={otherOptions} />
+  {:else if canConfirm}
     <form method="POST" action="?/confirm" use:enhance={statusChange((busy) => (pending = busy))}>
       <Button
         type="submit"

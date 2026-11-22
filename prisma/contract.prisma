@@ -317,6 +317,7 @@ model Gig {
   followUpOn         String?           @map("follow_up_on")
   requestOutcome     RequestOutcome?   @map("request_outcome")
   venueToldAt        DateTime?         @map("venue_told_at")
+  venueAcceptedAt    DateTime?         @map("venue_accepted_at")
   createdAt         DateTime          @default(now()) @map("created_at")
   contacts           GigContact[]
   cars               GigCar[]

@@ -5,6 +5,7 @@
   import { expect } from "storybook/test";
   import { flushSync } from "svelte";
 
+  import { buildBookingTask } from "#lib/testing/bookingFixtures.js";
   import { buildOpenTask } from "#lib/testing/checklistFixtures.js";
 
   import TaskBoard from "./TaskBoard.svelte";
@@ -38,6 +39,14 @@
     kind: "linked",
     check: "invoice",
     effect: "invoice",
+  });
+
+  const halle = { id: faker.string.uuid(), title: "Halle 7", date: "2027-03-14", city: "Leipzig" };
+  const followUp = buildBookingTask({
+    venue: "Halle 7",
+    dueDate: "2026-10-27",
+    level: "overdue",
+    gig: halle,
   });
 
   const de = getIntlayer("TaskBoard", "de");
@@ -144,6 +153,38 @@
       "aria-current",
       "page",
     );
+  }}
+/>
+
+<Story
+  name="WithBookingTasks"
+  args={{ bookingTasks: [followUp] }}
+  play={async ({ canvas }) => {
+    const overdue = canvas.getByRole("heading", { name: new RegExp(de.overdue, "u") });
+    await expect(overdue).toHaveTextContent("2");
+    await expect(canvas.getByRole("link", { name: "Nachfassen bei Halle 7" })).toHaveAttribute(
+      "href",
+      `/gigs/${halle.id}#request`,
+    );
+  }}
+/>
+
+<Story
+  name="BookingTasksByGig"
+  args={{ grouping: "gig", bookingTasks: [followUp] }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { name: /Halle 7 · Leipzig/u })).toBeVisible();
+    const done = canvas.getByRole("button", { name: /Nachfassen bei Halle 7/u });
+    await expect(done.closest("form")).toHaveAttribute("action", "?group=gig&/followedUp");
+  }}
+/>
+
+<Story
+  name="OnlyBookingTasks"
+  args={{ tasks: [], bookingTasks: [followUp] }}
+  play={async ({ canvas }) => {
+    await expect(canvas.queryByText(de.empty)).toBeNull();
+    await expect(canvas.getByRole("link", { name: "Nachfassen bei Halle 7" })).toBeVisible();
   }}
 />
 

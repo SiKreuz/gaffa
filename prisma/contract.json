@@ -1810,6 +1810,13 @@
                   "plane": "domain"
                 }
               },
+              "venueAcceptedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
               "venueId": {
                 "nullable": true,
                 "type": {
@@ -2235,6 +2242,9 @@
                 },
                 "type": {
                   "column": "type"
+                },
+                "venueAcceptedAt": {
+                  "column": "venue_accepted_at"
                 },
                 "venueId": {
                   "column": "venue_id"
@@ -6120,6 +6130,11 @@
                     "plane": "storage"
                   }
                 },
+                "venue_accepted_at": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
                 "venue_id": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -8088,7 +8103,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "86870cba6f0b2b7ebc929ffc9221cb084710883f293f07d1098088f486b968a3"
+    "storageHash": "c1015976e4ae6940e824ff62bccec5001eb88ec95d002931654c6b8ce4ed0889"
   },
   "capabilities": {
     "sql": {

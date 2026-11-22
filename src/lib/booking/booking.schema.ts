@@ -11,8 +11,9 @@ import {
   text,
   validationMessage,
 } from "#lib/forms.js";
+import { statusChangeInputSchema } from "#lib/gig/gig.schema.js";
 
-import { defaultFollowUpWeeks, followUpWeeks } from "./booking";
+import { defaultFollowUpWeeks, followUpWeeks, venueYesNexts } from "./booking";
 
 export const closeRequestInputSchema = z.object({
   outcome: oneOf(requestOutcomes),
@@ -46,3 +47,11 @@ export const newRequestInputSchema = z.object({
 });
 
 export type NewRequestInput = z.output<typeof newRequestInputSchema>;
+
+const withdraw = jsonList(z.uuid());
+
+export const venueYesInputSchema = z.object({ next: oneOf(venueYesNexts), withdraw });
+
+export type VenueYesInput = z.output<typeof venueYesInputSchema>;
+
+export const confirmInputSchema = statusChangeInputSchema.extend({ withdraw });

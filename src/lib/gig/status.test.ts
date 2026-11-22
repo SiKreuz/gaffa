@@ -62,7 +62,7 @@ describe("displayStatus", () => {
 describe("canChange", () => {
   test.for([
     { from: "requested", to: "pending", allowed: true },
-    { from: "requested", to: "confirmed", allowed: true },
+    { from: "requested", to: "confirmed", allowed: false },
     { from: "requested", to: "declined", allowed: true },
     { from: "requested", to: "cancelled", allowed: false },
     { from: "pending", to: "requested", allowed: false },
@@ -86,18 +86,31 @@ describe("canChange", () => {
 });
 
 describe("reopenedStatus", () => {
+  const accepted = new Date("2027-01-10T10:00:00Z");
+
   test.for([
-    { status: "declined", requestedAt: null, expected: "pending" },
-    { status: "declined", requestedAt: "2027-01-04", expected: "requested" },
-    { status: "cancelled", requestedAt: null, expected: "confirmed" },
-    { status: "cancelled", requestedAt: "2027-01-04", expected: "confirmed" },
-    { status: "requested", requestedAt: "2027-01-04", expected: undefined },
-    { status: "pending", requestedAt: null, expected: undefined },
-    { status: "confirmed", requestedAt: null, expected: undefined },
+    { status: "declined", requestedAt: null, venueAcceptedAt: null, expected: "pending" },
+    { status: "declined", requestedAt: "2027-01-04", venueAcceptedAt: null, expected: "requested" },
+    {
+      status: "declined",
+      requestedAt: "2027-01-04",
+      venueAcceptedAt: accepted,
+      expected: "pending",
+    },
+    { status: "cancelled", requestedAt: null, venueAcceptedAt: null, expected: "confirmed" },
+    {
+      status: "cancelled",
+      requestedAt: "2027-01-04",
+      venueAcceptedAt: accepted,
+      expected: "confirmed",
+    },
+    { status: "requested", requestedAt: "2027-01-04", venueAcceptedAt: null, expected: undefined },
+    { status: "pending", requestedAt: null, venueAcceptedAt: null, expected: undefined },
+    { status: "confirmed", requestedAt: null, venueAcceptedAt: null, expected: undefined },
   ] as const)(
-    "reopens a $status gig requested on $requestedAt as $expected",
-    ({ status, requestedAt, expected }) => {
-      const reopened = reopenedStatus({ status, requestedAt });
+    "reopens a $status gig requested on $requestedAt, accepted $venueAcceptedAt, as $expected",
+    ({ status, requestedAt, venueAcceptedAt, expected }) => {
+      const reopened = reopenedStatus({ status, requestedAt, venueAcceptedAt });
 
       expect(reopened).toBe(expected);
     },

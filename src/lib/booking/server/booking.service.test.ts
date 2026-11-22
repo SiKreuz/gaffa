@@ -7,7 +7,9 @@ import { buildDealInput, buildTravelInput, test } from "#lib/server/testing.js";
 import { updateTravel } from "#lib/travel/server/travel.service.js";
 
 import { countDueFollowUps, listOptions, listSameDateOptions } from "./booking.service";
-import { closeRequest } from "./request.service";
+import { listBookingTasks } from "./bookingTasks.service";
+import { closeRequest, markVenueTold } from "./request.service";
+import { confirmOffer } from "./venueYes.service";
 
 const settings = { petrolPrice: 1.8, dieselPrice: 1.7 };
 const today = "2027-02-10";
@@ -46,9 +48,11 @@ describe("booking service", () => {
       contact: contact.name,
       requestedAt: "2027-02-01",
       followUpOn: "2027-02-08",
+      venueAcceptedAt: null,
       answerBy: null,
       outcome: null,
       note: null,
+      venueTold: false,
       availability: { yes: 1, answered: 1, total: 2, open: [open.name], out: [] },
       dealType: "fixedFee",
       fee: 600,
@@ -133,5 +137,54 @@ describe("booking service", () => {
     const options = await listSameDateOptions(db, settings, { id, basics: { date, status } });
 
     expect(options).toStrictEqual([]);
+  });
+
+  test("lists the due follow-ups and the venues still to tell as tasks", async ({
+    db,
+    insertGig,
+    insertUser,
+  }) => {
+    const user = await insertUser();
+    const due = await insertGig({
+      status: "requested",
+      date: "2027-04-01",
+      requestedAt: "2027-02-01",
+      followUpOn: "2027-02-08",
+    });
+    const withdrawn = await insertGig({ status: "requested", date: "2027-04-02" });
+    const told = await insertGig({ status: "requested", date: "2027-04-03" });
+    await insertGig({ status: "requested", date: "2027-04-04", followUpOn: "2027-02-20" });
+    for (const { id } of [withdrawn, told]) {
+      await closeRequest(db, { id, outcome: "withdrawn", note: "", userId: user.id });
+    }
+    await markVenueTold(db, told.id);
+
+    const tasks = await listBookingTasks(db, settings, today);
+
+    expect(tasks.map(({ kind, gig }) => [kind, gig.id])).toStrictEqual([
+      ["followUp", due.id],
+      ["tellVenue", withdrawn.id],
+    ]);
+  });
+
+  test("lists a withdrawn offer that never was a request among the closed and as a task", async ({
+    db,
+    insertGig,
+    insertUser,
+  }) => {
+    const user = await insertUser();
+    const date = "2027-04-01";
+    const offer = await insertGig({ status: "pending", date, requestedAt: null });
+    const kept = await insertGig({ status: "pending", date });
+    const withdraw = [offer.id];
+    await confirmOffer(db, { id: kept.id, withdraw, userId: user.id, reason: "", today });
+
+    const [options, tasks] = await Promise.all([
+      listOptions(db, settings, today),
+      listBookingTasks(db, settings, today),
+    ]);
+
+    expect(options.find((option) => option.id === offer.id)?.outcome).toBe("withdrawn");
+    expect(tasks.map(({ kind, gig }) => [kind, gig.id])).toStrictEqual([["tellVenue", offer.id]]);
   });
 });

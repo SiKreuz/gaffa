@@ -1,5 +1,6 @@
 import { getIntlayer } from "intlayer";
 
+import type { BookingTask } from "#lib/booking/booking.types.js";
 import type { GigStatus } from "#lib/enums.js";
 import type { Locale } from "#lib/i18n/locale.js";
 
@@ -74,7 +75,9 @@ export function tasksLabel(tasks: GigTasks | null, locale: Locale): string {
   return tasks.open === 0 ? texts.done : texts.open({ count: tasks.open });
 }
 
-function byDueDate(a: OpenTask, b: OpenTask): number {
+type SortedTask = Pick<OpenTask, "dueDate" | "gig">;
+
+function byDueDate(a: SortedTask, b: SortedTask): number {
   if (a.dueDate === b.dueDate) {
     return a.gig.date.localeCompare(b.gig.date);
   }
@@ -111,7 +114,19 @@ export function withTicked(tasks: readonly OpenTask[], ticked: readonly OpenTask
   return [...tasks.filter((task) => !tickedIds.has(task.id)), ...ticked].toSorted(byDueDate);
 }
 
-export function taskBuckets(tasks: readonly OpenTask[]): Record<TaskLevel, OpenTask[]> {
+export type Task = OpenTask | BookingTask;
+
+export function isBookingTask(task: Task): task is BookingTask {
+  return task.kind === "followUp" || task.kind === "tellVenue";
+}
+
+export function mergedTasks(tasks: readonly OpenTask[], booking: readonly BookingTask[]): Task[] {
+  return [...tasks, ...booking].toSorted(byDueDate);
+}
+
+export function taskBuckets<T extends Pick<Task, "level">>(
+  tasks: readonly T[],
+): Record<TaskLevel, T[]> {
   return {
     overdue: tasks.filter((task) => task.level === "overdue"),
     soon: tasks.filter((task) => task.level === "soon"),
@@ -119,12 +134,13 @@ export function taskBuckets(tasks: readonly OpenTask[]): Record<TaskLevel, OpenT
   };
 }
 
-export function tasksByGig(
-  tasks: readonly OpenTask[],
-): { gig: OpenTask["gig"]; tasks: OpenTask[] }[] {
-  const groups = new Map<string, { gig: OpenTask["gig"]; tasks: OpenTask[] }>();
+export function tasksByGig<T extends Pick<Task, "gig">>(
+  tasks: readonly T[],
+): { gig: T["gig"]; tasks: T[] }[] {
+  const groups = new Map<string, { gig: T["gig"]; tasks: T[] }>();
   for (const task of tasks) {
-    const group = groups.get(task.gig.id) ?? { gig: task.gig, tasks: [] };
+    const fresh: { gig: T["gig"]; tasks: T[] } = { gig: task.gig, tasks: [] };
+    const group = groups.get(task.gig.id) ?? fresh;
     group.tasks.push(task);
     groups.set(task.gig.id, group);
   }

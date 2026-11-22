@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 
+import { buildBookingOption } from "#lib/testing/bookingFixtures.js";
 import {
   buildContact,
   buildGigContact,
@@ -15,6 +16,9 @@ import {
   requestContact,
   requestStart,
   showsRequest,
+  venueMaySayYes,
+  venueYesDefault,
+  withdrawnByDefault,
 } from "./booking";
 
 describe("requestStart", () => {
@@ -132,4 +136,52 @@ describe("availabilityOf", () => {
       out: [no.name],
     });
   });
+});
+
+describe("venueYesDefault", () => {
+  test.for([
+    { total: 5, open: [], out: [], expected: "confirm" },
+    { total: 5, open: ["Max"], out: [], expected: "offer" },
+    { total: 5, open: [], out: ["Lea"], expected: "offer" },
+    { total: 0, open: [], out: [], expected: "offer" },
+  ])(
+    "suggests $expected with $total members, $open open and $out out",
+    ({ total, open, out, expected }) => {
+      const next = venueYesDefault({ total, open, out });
+
+      expect(next).toBe(expected);
+    },
+  );
+});
+
+describe("withdrawnByDefault", () => {
+  const options = [buildBookingOption(), buildBookingOption()];
+
+  test("withdraws the other options when the gig gets confirmed", () => {
+    const ids = withdrawnByDefault("confirm", options);
+
+    expect(ids).toStrictEqual(options.map((option) => option.id));
+  });
+
+  test("withdraws nothing when the band still decides", () => {
+    expect(withdrawnByDefault("offer", options)).toStrictEqual([]);
+  });
+});
+
+describe("venueMaySayYes", () => {
+  const today = "2027-02-10";
+
+  test.for([
+    { status: "requested", date: "2027-02-10", expected: true },
+    { status: "requested", date: "2027-02-09", expected: false },
+    { status: "pending", date: "2027-03-01", expected: false },
+    { status: "declined", date: "2027-03-01", expected: false },
+  ] as const)(
+    "lets a $status gig on $date take the venue's yes: $expected",
+    ({ status, date, expected }) => {
+      const allowed = venueMaySayYes({ status, date }, today);
+
+      expect(allowed).toBe(expected);
+    },
+  );
 });

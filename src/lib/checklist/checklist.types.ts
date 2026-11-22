@@ -72,7 +72,7 @@ export const gigTasksSchema = z.object({
 
 export type GigTasks = z.output<typeof gigTasksSchema>;
 
-const taskLevels = ["overdue", "soon", "later"] as const;
+export const taskLevels = ["overdue", "soon", "later"] as const;
 
 export type TaskLevel = (typeof taskLevels)[number];
 

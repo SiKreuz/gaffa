@@ -8,6 +8,7 @@ import {
   onGigPage,
   venueToldAction,
 } from "#lib/booking/server/requestActions.js";
+import { confirmAction, venueYesAction } from "#lib/booking/server/venueYesActions.js";
 import { applyChecklistTemplate } from "#lib/checklist/server/gigChecklist.service.js";
 import { toggleChecklistItemAction } from "#lib/checklist/server/toggleAction.js";
 import { announceAction } from "#lib/discord/server/announceAction.js";
@@ -48,11 +49,12 @@ export const gigActions = {
     redirect(303, resolve("/"));
   },
   announceRequest: announceRequestAction,
-  confirm: withRequestRefresh(withStatusNotice("confirmed", statusAction("confirmed"))),
+  confirm: withRequestRefresh(withStatusNotice("confirmed", onGigPage(confirmAction))),
   decline: withRequestRefresh(withStatusNotice("declined", statusAction("declined"))),
   cancel: withRequestRefresh(withStatusNotice("cancelled", statusAction("cancelled"))),
   reopen: withRequestRefresh(withRequestPing(reopenAction)),
   followedUp: onGigPage(followedUpAction),
   closeRequest: onGigPage(closeRequestAction),
   venueTold: onGigPage(venueToldAction),
+  venueYes: onGigPage(venueYesAction),
 } satisfies Actions;

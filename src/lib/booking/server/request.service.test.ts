@@ -28,6 +28,7 @@ describe("request service", () => {
       followUpOn: "2027-02-15",
       outcome: null,
       venueToldAt: null,
+      venueAcceptedAt: null,
     });
   });
 

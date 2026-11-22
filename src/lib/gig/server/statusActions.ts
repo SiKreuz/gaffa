@@ -13,7 +13,7 @@ import type { StatusChangeResult } from "./gigStatus.service";
 
 type GigEvent = RequestEvent<{ id: string }>;
 
-function statusOutcome(result: StatusChangeResult) {
+export function statusOutcome(result: StatusChangeResult) {
   if (result === "notFound") {
     notFound("gig");
   }

@@ -4,6 +4,7 @@
   import { expect } from "storybook/test";
 
   import { formatter } from "#lib/format.js";
+  import { buildBookingOption } from "#lib/testing/bookingFixtures.js";
   import { buildMember } from "#lib/testing/fixtures.js";
   import { asRole } from "#lib/testing/roles.js";
 
@@ -16,6 +17,7 @@
   const rsvp = getIntlayer("RsvpBlock", "de");
   const en = getIntlayer("DecisionFooter", "en");
   const close = getIntlayer("CloseGigButton", "de");
+  const confirmOffer = getIntlayer("ConfirmOfferDialog", "de");
   const request = getIntlayer("RequestBanner", "de");
   const picker = getIntlayer("AnswerByForm", "de");
   const answerByText = rsvp.answerBy({ date: formatter("de").date("2027-05-17") });
@@ -40,6 +42,15 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: rsvp.heading })).toBeVisible();
     await expect(canvas.getByRole("button", { name: decision.confirm })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="PendingWithOtherOptions"
+  args={{ otherOptions: [buildBookingOption({ date: "2027-06-12" })] }}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: decision.confirm }));
+    await expect(canvas.getByRole("dialog", { name: confirmOffer.title })).toBeVisible();
   }}
 />
 

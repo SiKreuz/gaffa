@@ -4,12 +4,14 @@
   import Dialog from "@gaffa/ui/Dialog.svelte";
   import Field from "@gaffa/ui/Field.svelte";
   import Label from "@gaffa/ui/Label.svelte";
+  import Message from "@gaffa/ui/Message.svelte";
   import RadioCard from "@gaffa/ui/RadioCard.svelte";
   import Textarea from "@gaffa/ui/Textarea.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import { requestOutcomes } from "#lib/enums.js";
   import type { RequestOutcome } from "#lib/enums.js";
+  import { failureMessage } from "#lib/forms.js";
 
   let {
     open = $bindable(false),
@@ -21,19 +23,29 @@
 
   let chosen = $derived<string>(outcome);
   let pending = $state(false);
+  let error = $state<string | null>(null);
+
+  function setOpen(value: boolean) {
+    open = value;
+    if (!value) {
+      error = null;
+    }
+  }
 </script>
 
-<Dialog bind:open title={$content.title.value}>
+<Dialog bind:open={() => open, setOpen} title={$content.title.value}>
   <form
     method="POST"
     action="?/closeRequest"
     class="flex flex-col gap-5"
     use:enhance={() => {
       pending = true;
+      error = null;
       return async ({ result, update }) => {
         await update();
         pending = false;
-        open = result.type !== "success";
+        setOpen(result.type !== "success");
+        error = result.type === "failure" ? failureMessage(result.data) : null;
       };
     }}
   >
@@ -55,8 +67,11 @@
     <Field label={$content.note}>
       <Textarea name="note" rows={3} maxlength={5000} />
     </Field>
+    {#if error}
+      <Message tone="danger">{error}</Message>
+    {/if}
     <div class="flex justify-end gap-2">
-      <Button onclick={() => (open = false)}>{$content.back}</Button>
+      <Button onclick={() => setOpen(false)}>{$content.back}</Button>
       <Button type="submit" variant="danger" loading={pending}>{$content.submit}</Button>
     </div>
   </form>

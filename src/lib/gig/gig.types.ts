@@ -117,11 +117,12 @@ export const supportActSchema = z.object({
 export type SupportAct = z.output<typeof supportActSchema>;
 
 export const gigRequestSchema = z.object({
-  requestedAt: z.string(),
+  requestedAt: z.string().nullable(),
   requestedBy: z.string().nullable(),
   followUpOn: z.string().nullable(),
   outcome: z.enum(requestOutcomes).nullable(),
   venueToldAt: z.date().nullable(),
+  venueAcceptedAt: z.date().nullable(),
 });
 
 export type GigRequest = z.output<typeof gigRequestSchema>;

@@ -2,7 +2,9 @@
   import { faker } from "@faker-js/faker";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
-  import { expect } from "storybook/test";
+  import { expect, waitFor, within } from "storybook/test";
+
+  import { setActionResult } from "#lib/testing/forms.js";
 
   import CloseRequestDialog from "./CloseRequestDialog.svelte";
 
@@ -66,5 +68,30 @@
     await expect(canvas.getByRole("dialog", { name: en.title })).toBeVisible();
     await expect(canvas.getByRole("radio", { name: en.outcome.withdrawn })).toBeVisible();
     await expect(canvas.getByRole("button", { name: en.submit })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Failed"
+  beforeEach={() => {
+    setActionResult({
+      type: "failure",
+      status: 400,
+      data: {
+        section: "request",
+        errors: { _: "Diese Anfrage ist nicht mehr offen." },
+        values: {},
+      },
+    });
+  }}
+  play={async ({ canvas, userEvent }) => {
+    const dialog = canvas.getByRole("dialog", { name: de.title });
+    await userEvent.click(canvas.getByRole("button", { name: de.submit }));
+    await waitFor(() =>
+      expect(within(dialog).getByRole("alert")).toHaveTextContent(
+        "Diese Anfrage ist nicht mehr offen.",
+      ),
+    );
+    await expect(dialog).toBeVisible();
   }}
 />
