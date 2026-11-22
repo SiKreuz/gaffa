@@ -28,9 +28,9 @@ Editors want to log a gig the moment they ask a venue for a date, so the band se
 
 ## Decision
 
-We add `requested` to `GigStatus`, before `pending`, which is relabelled "Angebot"/"Offer". The value name is final, because the Prisma planner cannot remove enum values. How a request ended is a separate enum column (`requestOutcome`: `venueDeclined`, `noAnswer`, `withdrawn`) next to the free-text `closeReason`, and a declined request reopens to `requested`.
+We add `requested` to `GigStatus`, before `pending`, which is relabelled "Angebot"/"Offer". The value name is final, because the Prisma planner cannot remove enum values. How a request ended is a separate enum column (`requestOutcome`: `venueDeclined`, `noAnswer`, `withdrawn`) next to the free-text `closeReason`, and a declined request reopens to `requested`. A gig is a request when `requestedAt` is set; `requestedById`, `followUpOn` and `venueToldAt` (set once the venue has been told that a withdrawn request is off) sit next to it on `Gig`.
 
-A request is the band's own planning, so it stays out of everything that faces outward or assumes a gig will happen: the iCal feed, Discord posts, the "next gig", tour routing, the checklist overview and crew, who never see one. The app calendar shows it faded, and the gig list only under its own "Angefragt" filter. Band members can still say whether they could play ("Wer kann?").
+A request is the band's own planning, so it stays out of everything that faces outward or assumes a gig will happen: the iCal feed, Discord posts (declining a request the band was never offered posts no notice either), the "next gig", tour routing, the checklist overview and crew, who never see one. The app calendar shows it faded, and the gig list only under its own "Angefragt" filter. Band members can still say whether they could play ("Wer kann?").
 
 ## Consequences
 

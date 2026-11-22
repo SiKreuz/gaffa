@@ -13,7 +13,7 @@ export async function announceNewGig(
   context: ReminderContext,
 ): Promise<void> {
   if (status === "confirmed") {
-    await announceStatus(db, { gigId, status, actorName }, context);
+    await announceStatus(db, { gigId, from: null, status, actorName }, context);
   } else if (status === "pending") {
     await announceRequest(db, gigId, context);
   }

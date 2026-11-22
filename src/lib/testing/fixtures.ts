@@ -8,6 +8,7 @@ import { contactRoles } from "#lib/enums.js";
 import {
   gigBasicsSchema,
   gigDetailSchema,
+  gigRequestSchema,
   gigSummarySchema,
   supportActSchema,
   timetableEntrySchema,
@@ -15,6 +16,7 @@ import {
 import type {
   GigBasics,
   GigDetail,
+  GigRequest,
   GigSummary,
   SupportAct,
   TimetableEntry,
@@ -110,6 +112,16 @@ export const buildGigContact = (overrides: Partial<GigContact> = {}): GigContact
     ...overrides,
   });
 
+export const buildGigRequest = (overrides: Partial<GigRequest> = {}): GigRequest =>
+  gigRequestSchema.parse({
+    requestedAt: faker.date.recent({ days: 14 }).toISOString().slice(0, 10),
+    requestedBy: faker.person.firstName(),
+    followUpOn: faker.date.soon({ days: 14 }).toISOString().slice(0, 10),
+    outcome: null,
+    venueToldAt: null,
+    ...overrides,
+  });
+
 export const buildCar = (overrides: Partial<Car> = {}): Car =>
   carSchema.parse({
     id: faker.string.uuid(),
@@ -140,6 +152,8 @@ export const buildGigSummary = (overrides: Partial<GigSummary> = {}): GigSummary
     date: faker.date.future().toISOString().slice(0, 10),
     status: "confirmed",
     answerBy: null,
+    requestedAt: null,
+    followUpOn: null,
     invoiceStatus: "open",
     dealType: "fixedFee",
     answers: { yes: 0, total: 4 },
@@ -245,6 +259,7 @@ export const buildGigDetail = (overrides: Partial<GigDetail> = {}): GigDetail =>
     requestAnnouncedAt: null,
     answerReminderSentAt: null,
     closure: null,
+    request: null,
     ...overrides,
   });
 

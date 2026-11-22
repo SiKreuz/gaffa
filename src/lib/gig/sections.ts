@@ -1,4 +1,5 @@
 import { dealSpecified } from "#lib/deal/deal.js";
+import type { GigStatus } from "#lib/enums.js";
 import { hasAccommodation } from "#lib/hospitality/accommodation.js";
 
 import { hasContacts, hasHospitality, timesOf } from "./daysheet";
@@ -41,10 +42,22 @@ export type SectionCounts = { songs: number; files: number };
 
 export const sectionOrder: GigSectionId[] = gigSectionGroups.flatMap((group) => group.sections);
 
+const afterVenueYes: ReadonlySet<GigSectionId> = new Set<GigSectionId>([
+  "timetable",
+  "setlist",
+  "lineup",
+  "tech",
+  "hospitality",
+  "accommodation",
+]);
+
 export function emptySections(
-  gig: Pick<SectionGig, "venue" | "contacts" | "lineup" | "hospitality" | "accommodation">,
+  gig: Pick<SectionGig, "venue" | "contacts" | "lineup" | "hospitality" | "accommodation"> & {
+    basics: { status: GigStatus };
+  },
   counts: SectionCounts,
 ): GigSectionId[] {
+  const requested = gig.basics.status === "requested";
   const empty: Partial<Record<GigSectionId, boolean>> = {
     setlist: counts.songs === 0,
     lineup: gig.lineup.length === 0,
@@ -53,7 +66,9 @@ export function emptySections(
     accommodation: !hasAccommodation(gig.accommodation),
     files: counts.files === 0,
   };
-  return sectionOrder.filter((section) => empty[section] === true);
+  return sectionOrder.filter(
+    (section) => empty[section] === true || (requested && afterVenueYes.has(section)),
+  );
 }
 
 export function filledSections(gig: SectionGig, counts: SectionCounts): GigSectionId[] {

@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 
 import { buildSettings } from "#lib/testing/fixtures.js";
 
-import { enabledNotices } from "./notices";
+import { announcesChange, enabledNotices } from "./notices";
 import type { NoticeStatus } from "./notices";
 
 describe("enabledNotices", () => {
@@ -19,5 +19,18 @@ describe("enabledNotices", () => {
     });
 
     expect(enabledNotices(settings)).toStrictEqual(expected);
+  });
+});
+
+describe("announcesChange", () => {
+  test.for([
+    { from: null, to: "confirmed", announced: true },
+    { from: "pending", to: "confirmed", announced: true },
+    { from: "pending", to: "declined", announced: true },
+    { from: "confirmed", to: "cancelled", announced: true },
+    { from: "requested", to: "confirmed", announced: true },
+    { from: "requested", to: "declined", announced: false },
+  ] as const)("announces a $from gig becoming $to: $announced", ({ from, to, announced }) => {
+    expect(announcesChange(from, to)).toBe(announced);
   });
 });

@@ -9,6 +9,13 @@ enum GigStatus {
   cancelled = "cancelled"
 }
 
+enum RequestOutcome {
+  @@type("sqlite/text@1")
+  venueDeclined = "venueDeclined"
+  noAnswer      = "noAnswer"
+  withdrawn     = "withdrawn"
+}
+
 enum GigType {
   @@type("sqlite/text@1")
   club      = "club"
@@ -304,7 +311,13 @@ model Gig {
   closedById         String?           @map("closed_by_id")
   closedBy           User?             @relation("GigClosedBy", fields: [closedById], references: [id], onDelete: SetNull)
   closeReason        String?           @map("close_reason")
-  createdAt          DateTime          @default(now()) @map("created_at")
+  requestedAt        String?           @map("requested_at")
+  requestedById      String?           @map("requested_by_id")
+  requestedBy        User?             @relation("GigRequestedBy", fields: [requestedById], references: [id], onDelete: SetNull)
+  followUpOn         String?           @map("follow_up_on")
+  requestOutcome     RequestOutcome?   @map("request_outcome")
+  venueToldAt        DateTime?         @map("venue_told_at")
+  createdAt         DateTime          @default(now()) @map("created_at")
   contacts           GigContact[]
   cars               GigCar[]
   timetable          TimetableEntry[]
@@ -323,6 +336,7 @@ model Gig {
   @@index([soundEngineerId])
   @@index([date])
   @@index([closedById])
+  @@index([requestedById])
   @@map("gigs")
 }
 
@@ -472,6 +486,7 @@ model User {
   rehearsalRsvps RehearsalRsvp[]
   rehearsalSeriesAutoYes RehearsalSeriesAutoYes[]
   closedGigs  Gig[]     @relation("GigClosedBy")
+  requestedGigs Gig[]   @relation("GigRequestedBy")
   attachments Attachment[]
   bandDocuments BandDocument[]
   lodgings    LodgingGuest[]

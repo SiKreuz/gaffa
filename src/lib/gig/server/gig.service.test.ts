@@ -77,6 +77,7 @@ describe("gig service", () => {
       requestAnnouncedAt: null,
       answerReminderSentAt: null,
       closure: null,
+      request: null,
     });
   });
 

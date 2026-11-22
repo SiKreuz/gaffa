@@ -6,6 +6,7 @@ import {
   canCancel,
   canChange,
   displayStatus,
+  nextFollowUp,
   reopenedStatus,
   requestState,
   shiftAnswerBy,
@@ -86,16 +87,21 @@ describe("canChange", () => {
 
 describe("reopenedStatus", () => {
   test.for([
-    { status: "declined", expected: "pending" },
-    { status: "cancelled", expected: "confirmed" },
-    { status: "requested", expected: undefined },
-    { status: "pending", expected: undefined },
-    { status: "confirmed", expected: undefined },
-  ] as const)("reopens a $status gig as $expected", ({ status, expected }) => {
-    const reopened = reopenedStatus(status);
+    { status: "declined", requestedAt: null, expected: "pending" },
+    { status: "declined", requestedAt: "2027-01-04", expected: "requested" },
+    { status: "cancelled", requestedAt: null, expected: "confirmed" },
+    { status: "cancelled", requestedAt: "2027-01-04", expected: "confirmed" },
+    { status: "requested", requestedAt: "2027-01-04", expected: undefined },
+    { status: "pending", requestedAt: null, expected: undefined },
+    { status: "confirmed", requestedAt: null, expected: undefined },
+  ] as const)(
+    "reopens a $status gig requested on $requestedAt as $expected",
+    ({ status, requestedAt, expected }) => {
+      const reopened = reopenedStatus({ status, requestedAt });
 
-    expect(reopened).toBe(expected);
-  });
+      expect(reopened).toBe(expected);
+    },
+  );
 });
 
 describe("canCancel", () => {
@@ -210,5 +216,19 @@ describe("shiftAnswerBy", () => {
     const answerBy = shiftAnswerBy({ current, today: "2027-05-10", gigDate: "2027-06-12" }, days);
 
     expect(answerBy).toBe(expected);
+  });
+});
+
+describe("nextFollowUp", () => {
+  test.for([
+    { current: "2027-05-12", gigDate: "2027-06-12", expected: "2027-05-19" },
+    { current: "2027-05-08", gigDate: "2027-06-12", expected: "2027-05-17" },
+    { current: "2027-05-12", gigDate: "2027-05-15", expected: "2027-05-15" },
+    { current: "2027-05-08", gigDate: "2027-05-10", expected: null },
+    { current: "2027-05-08", gigDate: "2027-05-01", expected: null },
+  ])("moves $current before a gig on $gigDate to $expected", ({ current, gigDate, expected }) => {
+    const followUpOn = nextFollowUp({ current, today: "2027-05-10", gigDate });
+
+    expect(followUpOn).toBe(expected);
   });
 });

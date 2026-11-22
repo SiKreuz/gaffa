@@ -1,11 +1,12 @@
 import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
+import { closeRequest, markVenueTold } from "#lib/booking/server/request.service.js";
 import { buildGigBasicsInput, test } from "#lib/server/testing.js";
 
 import { getGig, updateBasics } from "./gig.service";
 import { markAnswerReminderSent } from "./gigNotice.service";
-import { changeStatus, reopenGig } from "./gigStatus.service";
+import { changeStatus, gigStatusOf, reopenGig } from "./gigStatus.service";
 
 const today = "2026-11-14";
 
@@ -93,6 +94,20 @@ describe("gig status", () => {
     expect(result).toBe("changed");
   });
 
+  test("reads a gig's status", async ({ db, insertGig }) => {
+    const { id } = await insertGig({ status: "requested" });
+
+    const status = await gigStatusOf(db, id);
+
+    expect(status).toBe("requested");
+  });
+
+  test("reads no status for an unknown gig", async ({ db }) => {
+    const status = await gigStatusOf(db, faker.string.uuid());
+
+    expect(status).toBeUndefined();
+  });
+
   test("reports an unknown gig", async ({ db, insertUser }) => {
     const user = await insertUser();
     const change = { id: faker.string.uuid(), to: "confirmed" as const, userId: user.id };
@@ -124,6 +139,43 @@ describe("gig status", () => {
       expect(result).toBe("changed");
       expect(gig?.basics.status).toBe(reopened);
       expect(gig?.closure).toBeNull();
+    },
+  );
+
+  test("reopens a closed request as requested, with a fresh outcome", async ({
+    db,
+    insertGig,
+    insertUser,
+  }) => {
+    const { id } = await insertGig({ status: "requested", followUpOn: "2026-11-20" });
+    const user = await insertUser();
+    await closeRequest(db, { id, outcome: "withdrawn", note: faker.lorem.word(), userId: user.id });
+    await markVenueTold(db, id);
+
+    await reopenGig(db, id, today);
+    const gig = await getGig(db, id);
+
+    expect(gig?.basics.status).toBe("requested");
+    expect(gig?.closure).toBeNull();
+    expect(gig?.request).toMatchObject({ outcome: null, venueToldAt: null });
+  });
+
+  test.for([
+    { followUpOn: "2026-11-13", reset: "2026-11-21" },
+    { followUpOn: "2026-11-14", reset: "2026-11-14" },
+    { followUpOn: "2026-11-13", date: "2026-11-17", reset: "2026-11-17" },
+    { followUpOn: "2026-11-13", date: "2026-11-14", reset: null },
+  ])(
+    "reopens a request with follow-up $followUpOn as $reset",
+    async ({ followUpOn, date = "2027-03-01", reset }, { db, insertGig, insertUser }) => {
+      const { id } = await insertGig({ status: "requested", date, followUpOn });
+      const user = await insertUser();
+      await closeRequest(db, { id, outcome: "noAnswer", note: "", userId: user.id });
+
+      await reopenGig(db, id, today);
+      const gig = await getGig(db, id);
+
+      expect(gig?.request?.followUpOn).toBe(reset);
     },
   );
 

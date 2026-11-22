@@ -11,7 +11,7 @@
   import DiscordRequestStatus from "#lib/discord/components/DiscordRequestStatus.svelte";
   import DiscordStatus from "#lib/discord/components/DiscordStatus.svelte";
   import { reminderStatus } from "#lib/discord/reminder.js";
-  import type { DealType, InvoiceStatus } from "#lib/enums.js";
+  import type { DealType, InvoiceStatus, RequestOutcome } from "#lib/enums.js";
   import type { TourLeg } from "#lib/tour/tour.types.js";
   import type { Member } from "#lib/user/user.types.js";
   import type { Venue } from "#lib/venue/venue.types.js";
@@ -28,6 +28,7 @@
     invoiceStatus,
     dealType,
     closure,
+    outcome = null,
     venue,
     tourLeg,
     today,
@@ -54,6 +55,7 @@
     invoiceStatus: InvoiceStatus;
     dealType: DealType;
     closure: GigClosure | null;
+    outcome?: RequestOutcome | null;
     venue: Venue | null;
     tourLeg: TourLeg | null;
     today: string;
@@ -134,6 +136,7 @@
   <GigDecision
     status={basics.status}
     {closure}
+    {outcome}
     {members}
     {rsvps}
     {userId}

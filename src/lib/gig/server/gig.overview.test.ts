@@ -56,6 +56,8 @@ describe("gig overview", () => {
       date: early.date,
       status: early.status,
       answerBy: null,
+      requestedAt: null,
+      followUpOn: null,
       invoiceStatus: "open",
       dealType: "fixedFee",
       type: "club",

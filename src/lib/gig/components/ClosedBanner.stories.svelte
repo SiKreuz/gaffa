@@ -36,6 +36,15 @@
 />
 
 <Story
+  name="ClosedRequest"
+  args={{ outcome: "withdrawn" }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.status.declined)).toBeVisible();
+    await expect(canvas.getByText(de.outcome.withdrawn)).toBeVisible();
+  }}
+/>
+
+<Story
   name="CancelledWithoutReason"
   args={{ status: "cancelled", closure: { at, by: null, reason: "" } }}
   play={async ({ canvas }) => {

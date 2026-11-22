@@ -113,6 +113,7 @@ export function withDetail(db: Reader) {
       engineer.select("id", "name", "email", "avatarUpdatedAt"),
     )
     .include("closedBy", (user) => user.select("name"))
+    .include("requestedBy", (user) => user.select("name"))
     .include("lodgings", (lodging) => lodging.include("guests", (guest) => guest.select("userId")))
     .include("rsvps", (rsvp) =>
       rsvp

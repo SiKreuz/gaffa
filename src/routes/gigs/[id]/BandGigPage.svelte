@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { showsRequest } from "#lib/booking/booking.js";
+  import RequestBlock from "#lib/booking/components/RequestBlock.svelte";
   import ChecklistSheet from "#lib/checklist/components/ChecklistSheet.svelte";
   import { timeNow, todayIso } from "#lib/format.js";
   import BasicsForm from "#lib/gig/components/BasicsForm.svelte";
@@ -67,6 +69,7 @@
       invoiceStatus={gig.deal.invoiceStatus}
       dealType={gig.deal.dealType}
       closure={gig.closure}
+      outcome={gig.request?.outcome ?? null}
       venue={gig.venue}
       tourLeg={gig.tourLeg}
       {today}
@@ -131,6 +134,17 @@
         errors={errorsFor("basics")}
         onclose={() => (editingBasics = false)}
         answerReminderDays={data.discordAnswerReminderDays}
+      />
+    {/if}
+
+    {#if gig.request && showsRequest({ status: gig.basics.status, request: gig.request })}
+      <RequestBlock
+        request={gig.request}
+        status={gig.basics.status}
+        date={gig.basics.date}
+        contacts={gig.contacts}
+        {today}
+        errors={errorsFor("request")}
       />
     {/if}
 

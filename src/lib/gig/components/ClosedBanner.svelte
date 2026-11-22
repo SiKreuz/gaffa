@@ -4,6 +4,7 @@
   import { RotateCcw } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import type { RequestOutcome } from "#lib/enums.js";
   import { todayIso } from "#lib/format.js";
   import { useFormat } from "#lib/i18n/context.js";
   import { allowed } from "#lib/user/access.svelte.js";
@@ -14,9 +15,11 @@
   let {
     status,
     closure,
+    outcome = null,
   }: {
     status: "declined" | "cancelled";
     closure: GigClosure | null;
+    outcome?: RequestOutcome | null;
   } = $props();
 
   const content = useIntlayer("ClosedBanner");
@@ -42,6 +45,10 @@
   <div class="flex flex-col gap-0.5 text-sm">
     <p>
       <strong class="font-semibold">{$content.status[status]}</strong>
+      {#if outcome}
+        <span aria-hidden="true">·</span>
+        <span>{$content.outcome[outcome]}</span>
+      {/if}
       {closedOn}
     </p>
     {#if closure && closure.reason !== ""}

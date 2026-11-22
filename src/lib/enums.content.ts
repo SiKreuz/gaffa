@@ -14,6 +14,7 @@ import type {
   GigType,
   LodgingType,
   QuickDue,
+  RequestOutcome,
   Role,
   RsvpAnswer,
   TimetableKind,
@@ -141,5 +142,10 @@ export default {
       gigWeek: t({ de: "Gig-Woche", en: "Gig week" }),
       after: t({ de: "Nach dem Gig", en: "After the gig" }),
     } satisfies Record<ChecklistPhase, unknown>,
+    requestOutcome: {
+      venueDeclined: t({ de: "Venue hat abgesagt", en: "Venue declined" }),
+      noAnswer: t({ de: "Keine Antwort", en: "No answer" }),
+      withdrawn: t({ de: "Zurückgezogen", en: "Withdrawn" }),
+    } satisfies Record<RequestOutcome, unknown>,
   },
 } satisfies Dictionary;

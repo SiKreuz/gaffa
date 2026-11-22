@@ -1,20 +1,30 @@
+import type { GigStatus } from "#lib/enums.js";
 import { getGig } from "#lib/gig/server/gig.service.js";
 import type { Db } from "#lib/server/db.js";
 import { getDiscordConfig } from "#lib/settings/server/settings.service.js";
 import { listMembers } from "#lib/user/server/user.service.js";
 
+import { announcesChange } from "../notices";
 import type { NoticeStatus } from "../notices";
 import { toStatusNotice } from "../statusNotice";
 import type { ReminderContext } from "./reminder.service";
 import { postWebhookMessage } from "./webhook";
 
-export type StatusChange = { gigId: string; status: NoticeStatus; actorName: string };
+export type StatusChange = {
+  gigId: string;
+  from: GigStatus | null;
+  status: NoticeStatus;
+  actorName: string;
+};
 
 async function postNotice(
   db: Db,
-  { gigId, status, actorName }: StatusChange,
+  { gigId, from, status, actorName }: StatusChange,
   context: ReminderContext,
 ): Promise<void> {
+  if (!announcesChange(from, status)) {
+    return;
+  }
   const [gig, config] = await Promise.all([getGig(db, gigId), getDiscordConfig(db)]);
   if (gig?.basics.status !== status || config.webhookUrl === "" || !config.notices[status]) {
     return;

@@ -1,0 +1,119 @@
+<script lang="ts">
+  import { enhance } from "$app/forms";
+  import Badge from "@gaffa/ui/Badge.svelte";
+  import Button from "@gaffa/ui/Button.svelte";
+  import Card from "@gaffa/ui/Card.svelte";
+  import CardBody from "@gaffa/ui/CardBody.svelte";
+  import CardHeader from "@gaffa/ui/CardHeader.svelte";
+  import Fact from "@gaffa/ui/Fact.svelte";
+  import FactList from "@gaffa/ui/FactList.svelte";
+  import Message from "@gaffa/ui/Message.svelte";
+  import { Send } from "@lucide/svelte";
+  import { useIntlayer } from "svelte-intlayer";
+
+  import type { GigContact } from "#lib/contact/contact.types.js";
+  import type { GigStatus } from "#lib/enums.js";
+  import type { GigRequest } from "#lib/gig/gig.types.js";
+  import { followUpState } from "#lib/gig/status.js";
+  import { useFormat } from "#lib/i18n/context.js";
+  import { allowed } from "#lib/user/access.svelte.js";
+
+  import { canFollowUp, requestContact } from "../booking";
+  import CloseRequestDialog from "./CloseRequestDialog.svelte";
+
+  let {
+    request,
+    status,
+    date,
+    contacts,
+    today,
+    errors,
+  }: {
+    request: GigRequest;
+    status: GigStatus;
+    date: string;
+    contacts: GigContact[];
+    today: string;
+    errors: Record<string, string>;
+  } = $props();
+
+  const content = useIntlayer("RequestBlock");
+  const format = useFormat();
+
+  const followUp = $derived(followUpState({ ...request, status, date }, today));
+  const contact = $derived(requestContact(contacts));
+  const open = $derived(status === "requested");
+  const followable = $derived(canFollowUp({ status, date }, today));
+
+  let closing = $state(false);
+  let pending = $state(false);
+
+  const submitting = () => {
+    pending = true;
+    return async ({ update }: { update: () => Promise<void> }) => {
+      await update();
+      pending = false;
+    };
+  };
+</script>
+
+<Card as="section" id="request" class="scroll-mt-24">
+  <CardHeader title={$content.title.value} icon={Send} divider={false}>
+    {#snippet actions()}
+      {#if followUp?.kind === "due"}
+        <Badge tone="warning">
+          {followUp.days === 0 ? $content.dueToday : $content.dueSince({ count: followUp.days })}
+        </Badge>
+      {:else if followUp?.kind === "stale"}
+        <Badge tone="warning">{$content.stale({ count: followUp.weeks })}</Badge>
+      {/if}
+    {/snippet}
+  </CardHeader>
+  <CardBody class="flex flex-col gap-4">
+    <FactList>
+      <Fact label={$content.requestedOn.value}>
+        {request.requestedBy === null
+          ? format.date(request.requestedAt)
+          : $content.requestedOnBy({
+              date: format.date(request.requestedAt),
+              name: request.requestedBy,
+            })}
+      </Fact>
+      <Fact label={$content.with.value}>
+        {#if contact === null}
+          {$content.infoAddress}
+        {:else}
+          {contact.contact.name} · {$content.contactRole.booker}
+        {/if}
+      </Fact>
+      {#if open && request.followUpOn !== null}
+        <Fact label={$content.followUpOn.value}>{format.date(request.followUpOn)}</Fact>
+      {/if}
+    </FactList>
+    {#if errors._}
+      <Message tone="danger">{errors._}</Message>
+    {/if}
+    {#if open && allowed("edit")}
+      <div class="flex flex-wrap gap-2">
+        {#if followable}
+          <form method="POST" action="?/followedUp" use:enhance={submitting}>
+            <Button type="submit" size="md" loading={pending}>{$content.followedUp}</Button>
+          </form>
+        {/if}
+        <Button variant="danger" size="md" onclick={() => (closing = true)}>
+          {$content.close}
+        </Button>
+      </div>
+      <CloseRequestDialog bind:open={closing} />
+    {:else if !open}
+      <div class="flex flex-wrap items-center justify-between gap-3 text-sm">
+        <p>{$content.tellVenue}</p>
+        {#if allowed("edit")}
+          <form method="POST" action="?/venueTold" use:enhance={submitting}>
+            <Button type="submit" size="md" loading={pending}>{$content.venueTold}</Button>
+          </form>
+        {/if}
+      </div>
+    {/if}
+  </CardBody>
+</Card>

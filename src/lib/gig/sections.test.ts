@@ -4,6 +4,7 @@ import {
   buildBacklineItem,
   buildCar,
   buildGigAccommodation,
+  buildGigBasics,
   buildGigDeal,
   buildGigDetail,
   buildGigTech,
@@ -51,6 +52,29 @@ describe("emptySections", () => {
       "hospitality",
       "accommodation",
       "files",
+    ]);
+  });
+
+  test("leaves what matters only after the venue's yes empty while a gig is requested", () => {
+    const gig = buildGigDetail({
+      basics: buildGigBasics({ status: "requested" }),
+      timetable: [buildTimetableEntry({ start: "20:00" })],
+      lineup: [buildSupportAct()],
+      tech: buildGigTech({ riderSent: true }),
+      hospitality: buildGigHospitality({ catering: true }),
+      accommodation: buildGigAccommodation({ spots: [buildLodging()] }),
+      venue: buildVenue(),
+    });
+
+    const empty = emptySections(gig, { songs: 3, files: 1 });
+
+    expect(empty).toStrictEqual([
+      "timetable",
+      "setlist",
+      "lineup",
+      "tech",
+      "hospitality",
+      "accommodation",
     ]);
   });
 

@@ -19,6 +19,8 @@ const noticeSetting = {
   cancelled: "discordNoticeCancelled",
 } as const;
 
+const previous = { confirmed: "pending", declined: "pending", cancelled: "confirmed" } as const;
+
 describe("announceStatus", () => {
   test.for<NoticeStatus>(["confirmed", "declined", "cancelled"])(
     "posts a notice for a %s gig",
@@ -27,7 +29,11 @@ describe("announceStatus", () => {
       const { context, posted, fetch, url } = await discordWith(db, allNotices);
       const actorName = faker.person.firstName();
 
-      await announceStatus(db, { gigId: gig.id, status, actorName }, context);
+      await announceStatus(
+        db,
+        { gigId: gig.id, from: previous[status], status, actorName },
+        context,
+      );
 
       expect(fetch).toHaveBeenCalledWith(`${url}?wait=true`, expect.anything());
       expect(posted[0]?.content).toContain(gig.title);
@@ -47,7 +53,7 @@ describe("announceStatus", () => {
 
       await announceStatus(
         db,
-        { gigId: gig.id, status, actorName: faker.person.firstName() },
+        { gigId: gig.id, from: previous[status], status, actorName: faker.person.firstName() },
         context,
       );
 
@@ -61,7 +67,7 @@ describe("announceStatus", () => {
 
     await announceStatus(
       db,
-      { gigId: gig.id, status: "confirmed", actorName: faker.person.firstName() },
+      { gigId: gig.id, from: "pending", status: "confirmed", actorName: faker.person.firstName() },
       context,
     );
 
@@ -74,7 +80,23 @@ describe("announceStatus", () => {
 
     await announceStatus(
       db,
-      { gigId: gig.id, status: "confirmed", actorName: faker.person.firstName() },
+      { gigId: gig.id, from: "pending", status: "confirmed", actorName: faker.person.firstName() },
+      context,
+    );
+
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  test("posts nothing for a declined request the band was never offered", async ({
+    db,
+    insertGig,
+  }) => {
+    const gig = await insertGig({ status: "declined" });
+    const { context, fetch } = await discordWith(db, allNotices);
+
+    await announceStatus(
+      db,
+      { gigId: gig.id, from: "requested", status: "declined", actorName: faker.person.firstName() },
       context,
     );
 
@@ -86,7 +108,12 @@ describe("announceStatus", () => {
 
     await announceStatus(
       db,
-      { gigId: faker.string.uuid(), status: "declined", actorName: faker.person.firstName() },
+      {
+        gigId: faker.string.uuid(),
+        from: "pending",
+        status: "declined",
+        actorName: faker.person.firstName(),
+      },
       context,
     );
 
@@ -100,7 +127,12 @@ describe("announceStatus", () => {
 
     const run = announceStatus(
       db,
-      { gigId: gig.id, status: "cancelled", actorName: faker.person.firstName() },
+      {
+        gigId: gig.id,
+        from: "confirmed",
+        status: "cancelled",
+        actorName: faker.person.firstName(),
+      },
       context,
     );
 

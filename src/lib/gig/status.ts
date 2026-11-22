@@ -62,6 +62,37 @@ export function requestState(gig: RequestOfGig, today: string): RequestState | n
   return { kind: "open", answerBy: gig.answerBy, daysLeft: daysUntil(gig.answerBy, today) };
 }
 
+const staleAfterDays = 28;
+
+export type FollowUpState =
+  | { kind: "due"; days: number }
+  | { kind: "later"; on: string }
+  | { kind: "stale"; weeks: number };
+
+type FollowUpOfGig = {
+  status: GigStatus;
+  requestedAt: string | null;
+  followUpOn: string | null;
+  date: string;
+};
+
+export function followUpState(gig: FollowUpOfGig, today: string): FollowUpState | null {
+  if (gig.status !== "requested" || gig.date < today) {
+    return null;
+  }
+  if (gig.followUpOn !== null && gig.followUpOn > today) {
+    return { kind: "later", on: gig.followUpOn };
+  }
+  const waited = gig.requestedAt === null ? 0 : daysUntil(today, gig.requestedAt);
+  if (waited >= staleAfterDays) {
+    return { kind: "stale", weeks: Math.floor(waited / 7) };
+  }
+  if (gig.followUpOn === null) {
+    return null;
+  }
+  return { kind: "due", days: daysUntil(today, gig.followUpOn) };
+}
+
 type AnswerByShift = { current: string; today: string; gigDate: string };
 
 export function shiftAnswerBy({ current, today, gigDate }: AnswerByShift, days: number): string {
@@ -70,16 +101,32 @@ export function shiftAnswerBy({ current, today, gigDate }: AnswerByShift, days: 
   return gigDate !== "" && moved > gigDate ? gigDate : moved;
 }
 
+const followUpDays = 7;
+
+export function nextFollowUp(shift: AnswerByShift): string | null {
+  const followUpOn = shiftAnswerBy(shift, followUpDays);
+  return followUpOn > shift.today ? followUpOn : null;
+}
+
 export function canChange(from: GigStatus, to: GigStatus): boolean {
   return transitions[from].includes(to);
 }
 
-export function reopenedStatus(status: GigStatus): GigStatus | undefined {
+type ReopenOfGig = { status: GigStatus; requestedAt: string | null };
+
+export function reopenedStatus({ status, requestedAt }: ReopenOfGig): GigStatus | undefined {
+  if (status === "declined" && requestedAt !== null) {
+    return "requested";
+  }
   return reopened[status];
 }
 
+export function canCloseRequest({ status, requestedAt }: ReopenOfGig): boolean {
+  return requestedAt !== null && (status === "requested" || status === "pending");
+}
+
 export function isClosed(status: GigStatus): boolean {
-  return reopenedStatus(status) !== undefined;
+  return reopened[status] !== undefined;
 }
 
 export function canCancel(gig: Pick<StatusOfGig, "status" | "date">, today: string): boolean {

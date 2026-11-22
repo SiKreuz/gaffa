@@ -2,6 +2,7 @@ import { fail } from "@sveltejs/kit";
 import type { RequestEvent } from "@sveltejs/kit";
 
 import { failure } from "#lib/forms.js";
+import { gigStatusOf } from "#lib/gig/server/gigStatus.service.js";
 import { getDb } from "#lib/server/context.js";
 import { message, notFound, signedInUser } from "#lib/server/forms.js";
 
@@ -37,13 +38,17 @@ export function withStatusNotice<Event extends ActionEvent & Pick<GigEvent, "loc
   status: NoticeStatus,
   action: (event: Event) => Promise<Result>,
 ) {
-  return afterSuccess(action, (gigId, { locals }) =>
-    announceStatus(
-      getDb(),
-      { gigId, status, actorName: signedInUser(locals).name },
-      reminderContext(new Date()),
-    ),
-  );
+  return async (event: Event): Promise<Result> => {
+    const from = await gigStatusOf(getDb(), event.params.id);
+    const announced = afterSuccess(action, (gigId, { locals }) =>
+      announceStatus(
+        getDb(),
+        { gigId, from: from ?? null, status, actorName: signedInUser(locals).name },
+        reminderContext(new Date()),
+      ),
+    );
+    return announced(event);
+  };
 }
 
 export async function announceRequestAction({ params }: GigEvent) {

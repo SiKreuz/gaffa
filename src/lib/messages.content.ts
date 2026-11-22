@@ -139,6 +139,10 @@ export default {
         de: "Dieser Statuswechsel ist nicht möglich.",
         en: "This status change is not possible.",
       }),
+      requestNotOpen: t({
+        de: "Diese Anfrage ist nicht mehr offen.",
+        en: "This request is no longer open.",
+      }),
       notSignedIn: t({ de: "Nicht angemeldet", en: "Not signed in" }),
       forbidden: t({ de: "Keine Berechtigung", en: "Not allowed" }),
       checksItself: t({ de: "Hakt sich automatisch ab", en: "Ticks itself off automatically" }),

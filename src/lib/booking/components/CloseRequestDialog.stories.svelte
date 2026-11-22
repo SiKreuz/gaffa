@@ -1,0 +1,59 @@
+<script module lang="ts">
+  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { getIntlayer } from "intlayer";
+  import { expect } from "storybook/test";
+
+  import CloseRequestDialog from "./CloseRequestDialog.svelte";
+
+  const de = getIntlayer("CloseRequestDialog", "de");
+  const en = getIntlayer("CloseRequestDialog", "en");
+
+  const { Story } = defineMeta({
+    title: "Booking/CloseRequestDialog",
+    component: CloseRequestDialog,
+    args: { open: true },
+  });
+</script>
+
+<Story
+  name="Default"
+  play={async ({ canvas, userEvent }) => {
+    const dialog = canvas.getByRole("dialog", { name: de.title });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.querySelector("form")).toHaveAttribute("action", "?/closeRequest");
+    await expect(canvas.getByRole("radio", { name: de.outcome.venueDeclined })).toBeChecked();
+    await userEvent.click(canvas.getByRole("radio", { name: de.outcome.noAnswer }));
+    await expect(canvas.getByRole("radio", { name: de.outcome.noAnswer })).toBeChecked();
+    await userEvent.type(canvas.getByRole("textbox", { name: de.note }), "Zweimal gemailt");
+    await userEvent.click(canvas.getByRole("button", { name: de.submit }));
+    await expect(dialog).not.toBeVisible();
+  }}
+/>
+
+<Story
+  name="Withdraw"
+  args={{ outcome: "withdrawn" }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("radio", { name: de.outcome.withdrawn })).toBeChecked();
+    await expect(canvas.getByText(de.outcomeHint.withdrawn)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Back"
+  play={async ({ canvas, userEvent }) => {
+    const dialog = canvas.getByRole("dialog", { name: de.title });
+    await userEvent.click(canvas.getByRole("button", { name: de.back }));
+    await expect(dialog).not.toBeVisible();
+  }}
+/>
+
+<Story
+  name="English"
+  globals={{ locale: "en" }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("dialog", { name: en.title })).toBeVisible();
+    await expect(canvas.getByRole("radio", { name: en.outcome.withdrawn })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: en.submit })).toBeVisible();
+  }}
+/>

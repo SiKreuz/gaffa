@@ -11,6 +11,7 @@ import { createContact } from "#lib/contact/server/contact.service.js";
 import type { DealInput } from "#lib/deal/deal.schema.js";
 import { lodgingTypes, backlineProviders, contactRoles, dealTypes, fuelTypes } from "#lib/enums.js";
 import type { GigStatus } from "#lib/enums.js";
+import { addDays } from "#lib/format.js";
 import type { GigBasicsInput } from "#lib/gig/gig.schema.js";
 import { createGig } from "#lib/gig/server/gig.service.js";
 import type { NewGig } from "#lib/gig/server/gig.service.js";
@@ -35,6 +36,16 @@ import type { VenueInput } from "#lib/venue/venue.schema.js";
 
 import contractJson from "../../../prisma/contract.json" with { type: "json" };
 import { createDb, transaction } from "./db";
+import type { Models, Scalars } from "./db";
+
+type GigRequest = Pick<Scalars<Models.Gig>, "requestedAt" | "followUpOn" | "requestedById">;
+
+function buildGigRequest(status: GigStatus, overrides: Partial<GigRequest>): GigRequest {
+  const recent = faker.date.recent({ days: 14 }).toISOString().slice(0, 10);
+  const { requestedAt = status === "requested" ? recent : null } = overrides;
+  const { followUpOn = requestedAt === null ? null : addDays(requestedAt, 14) } = overrides;
+  return { requestedAt, followUpOn, requestedById: overrides.requestedById ?? null };
+}
 
 const migrationsDir = join(process.cwd(), "prisma/migrations");
 
@@ -261,12 +272,15 @@ export const test = base
   .extend(
     "insertGig",
     ({ db }) =>
-      async (overrides: Partial<Omit<NewGig, "status"> & { status: GigStatus }> = {}) => {
+      async (
+        overrides: Partial<Omit<NewGig, "status"> & { status: GigStatus } & GigRequest> = {},
+      ) => {
         const { title, date, venueId, answerBy } = buildGigBasicsInput(overrides);
         const input = { title, date, venueId };
         const { status = "pending" } = overrides;
+        const request = buildGigRequest(status, overrides);
         const id = await createGig(db, { ...input, answerBy });
-        await transaction(db, (tx) => tx.orm.Gig.where({ id }).update({ status }));
+        await transaction(db, (tx) => tx.orm.Gig.where({ id }).update({ status, ...request }));
         return { id, status, ...input };
       },
   )

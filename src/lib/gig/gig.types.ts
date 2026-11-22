@@ -8,6 +8,7 @@ import {
   gigStatuses,
   gigTypes,
   invoiceStatuses,
+  requestOutcomes,
   rsvpAnswers,
   timetableKinds,
 } from "#lib/enums.js";
@@ -35,6 +36,8 @@ export const gigSummarySchema = z.object({
   date: z.string(),
   status: z.enum(gigStatuses),
   answerBy: z.string().nullable(),
+  requestedAt: z.string().nullable(),
+  followUpOn: z.string().nullable(),
   invoiceStatus: z.enum(invoiceStatuses),
   dealType: z.enum(dealTypes),
   type: z.enum(gigTypes),
@@ -113,6 +116,16 @@ export const supportActSchema = z.object({
 
 export type SupportAct = z.output<typeof supportActSchema>;
 
+export const gigRequestSchema = z.object({
+  requestedAt: z.string(),
+  requestedBy: z.string().nullable(),
+  followUpOn: z.string().nullable(),
+  outcome: z.enum(requestOutcomes).nullable(),
+  venueToldAt: z.date().nullable(),
+});
+
+export type GigRequest = z.output<typeof gigRequestSchema>;
+
 const gigClosureSchema = z.object({
   at: z.date(),
   by: z.string().nullable(),
@@ -139,6 +152,7 @@ export const gigDetailSchema = z.object({
   requestAnnouncedAt: z.date().nullable(),
   answerReminderSentAt: z.date().nullable(),
   closure: gigClosureSchema.nullable(),
+  request: gigRequestSchema.nullable(),
 });
 
 export type GigDetail = z.output<typeof gigDetailSchema>;

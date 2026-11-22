@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { AnswerReminderSchedule } from "#lib/discord/discord.types.js";
-  import type { GigStatus } from "#lib/enums.js";
+  import type { GigStatus, RequestOutcome } from "#lib/enums.js";
   import { allowed } from "#lib/user/access.svelte.js";
   import type { Member } from "#lib/user/user.types.js";
 
@@ -23,6 +23,7 @@
     answerByError,
     answerBy = null,
     answerReminder = null,
+    outcome = null,
   }: {
     status: GigStatus;
     closure: GigClosure | null;
@@ -35,6 +36,7 @@
     answerByError?: string;
     answerBy?: string | null;
     answerReminder?: AnswerReminderSchedule | null;
+    outcome?: RequestOutcome | null;
   } = $props();
 
   const request = $derived(requestState({ status, date, answerBy }, today));
@@ -51,7 +53,7 @@
 {/snippet}
 
 {#if status === "declined" || status === "cancelled"}
-  <ClosedBanner {status} {closure} />
+  <ClosedBanner {status} {closure} {outcome} />
 {:else if userId}
   {#if request && request.kind !== "open"}
     <RequestBanner {request} onmove={() => (editingAnswerBy = true)} />

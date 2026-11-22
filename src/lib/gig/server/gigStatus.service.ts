@@ -1,19 +1,24 @@
 import type { GigStatus } from "#lib/enums.js";
 import { transaction } from "#lib/server/db.js";
-import type { Db } from "#lib/server/db.js";
+import type { Db, Reader } from "#lib/server/db.js";
 
-import { canCancel, canChange, isClosed, reopenedStatus } from "../status";
+import { canCancel, canChange, isClosed, nextFollowUp, reopenedStatus } from "../status";
 import { keepingRoutesCurrent } from "./gigTour.service";
 
 export type StatusChangeResult = "changed" | "notFound" | "notAllowed";
 
 type StatusChange = { id: string; to: GigStatus; userId: string; reason: string; today: string };
 
-function closureOf({ to, userId, reason }: Omit<StatusChange, "id" | "today">) {
+export function closureOf({ to, userId, reason }: Omit<StatusChange, "id" | "today">) {
   if (!isClosed(to)) {
     return { closedAt: null, closedById: null, closeReason: null };
   }
   return { closedAt: new Date(), closedById: userId, closeReason: reason === "" ? null : reason };
+}
+
+export async function gigStatusOf(db: Reader, id: string): Promise<GigStatus | undefined> {
+  const gig = await db.orm.Gig.where({ id }).select("status").first();
+  return gig?.status;
 }
 
 export function changeStatus(db: Db, change: StatusChange): Promise<StatusChangeResult> {
@@ -36,17 +41,29 @@ export function changeStatus(db: Db, change: StatusChange): Promise<StatusChange
   });
 }
 
+type ReopenedDates = { date: string; answerBy: string | null; followUpOn: string | null };
+
+function freshDates({ date, answerBy, followUpOn }: ReopenedDates, today: string) {
+  return {
+    ...(answerBy !== null && answerBy < today ? { answerBy: null } : {}),
+    ...(followUpOn !== null && followUpOn < today
+      ? { followUpOn: nextFollowUp({ current: followUpOn, today, gigDate: date }) }
+      : {}),
+  };
+}
+
 export function reopenGig(db: Db, id: string, today: string): Promise<StatusChangeResult> {
   return transaction(db, async (tx) => {
-    const gig = await tx.orm.Gig.where({ id }).select("status", "answerBy", "tourId").first();
+    const gig = await tx.orm.Gig.where({ id })
+      .select("status", "date", "answerBy", "requestedAt", "followUpOn", "tourId")
+      .first();
     if (gig === null) {
       return "notFound";
     }
-    const to = reopenedStatus(gig.status);
+    const to = reopenedStatus(gig);
     if (to === undefined) {
       return "notAllowed";
     }
-    const passed = gig.answerBy !== null && gig.answerBy < today;
     await keepingRoutesCurrent(tx, { id, tourIds: [gig.tourId] }, () =>
       tx.orm.Gig.where({ id }).update({
         status: to,
@@ -54,7 +71,9 @@ export function reopenGig(db: Db, id: string, today: string): Promise<StatusChan
         closedById: null,
         closeReason: null,
         answerReminderSentAt: null,
-        ...(passed ? { answerBy: null } : {}),
+        requestOutcome: null,
+        venueToldAt: null,
+        ...freshDates(gig, today),
       }),
     );
     return "changed";

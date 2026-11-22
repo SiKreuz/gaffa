@@ -2,6 +2,11 @@ import { resolve } from "$app/paths";
 import { redirect } from "@sveltejs/kit";
 
 import { fileActions } from "#lib/attachment/server/fileActions.js";
+import {
+  closeRequestAction,
+  followedUpAction,
+  venueToldAction,
+} from "#lib/booking/server/requestActions.js";
 import { applyChecklistTemplate } from "#lib/checklist/server/gigChecklist.service.js";
 import { toggleChecklistItemAction } from "#lib/checklist/server/toggleAction.js";
 import { announceAction } from "#lib/discord/server/announceAction.js";
@@ -46,4 +51,7 @@ export const gigActions = {
   decline: withRequestRefresh(withStatusNotice("declined", statusAction("declined"))),
   cancel: withRequestRefresh(withStatusNotice("cancelled", statusAction("cancelled"))),
   reopen: withRequestRefresh(withRequestPing(reopenAction)),
+  followedUp: followedUpAction,
+  closeRequest: withRequestRefresh(withStatusNotice("declined", closeRequestAction)),
+  venueTold: venueToldAction,
 } satisfies Actions;

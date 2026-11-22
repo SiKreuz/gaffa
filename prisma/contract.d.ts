@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-sqlite/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'82baecc2180e8cecd5155d7b3af0e61a94d1e7ed99ef8762e5deedd1e13324b8'>;
+  StorageHashBase<'86870cba6f0b2b7ebc929ffc9221cb084710883f293f07d1098088f486b968a3'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -275,6 +275,10 @@ type FieldTypeOverrides = {
           readonly output: 'open' | 'invoiced' | 'paid';
           readonly input: 'open' | 'invoiced' | 'paid';
         };
+        readonly requestOutcome: {
+          readonly output: 'venueDeclined' | 'noAnswer' | 'withdrawn';
+          readonly input: 'venueDeclined' | 'noAnswer' | 'withdrawn';
+        };
         readonly status: {
           readonly output: 'requested' | 'pending' | 'confirmed' | 'declined' | 'cancelled';
           readonly input: 'requested' | 'pending' | 'confirmed' | 'declined' | 'cancelled';
@@ -453,6 +457,10 @@ type ColumnTypeOverrides = {
       readonly invoice_status: {
         readonly output: 'open' | 'invoiced' | 'paid';
         readonly input: 'open' | 'invoiced' | 'paid';
+      };
+      readonly request_outcome: {
+        readonly output: 'venueDeclined' | 'noAnswer' | 'withdrawn';
+        readonly input: 'venueDeclined' | 'noAnswer' | 'withdrawn';
       };
       readonly type: {
         readonly output: 'club' | 'festival' | 'private' | 'support' | 'headliner';
@@ -649,6 +657,7 @@ export namespace Models {
     durationMin: FieldOutputTypes['__unbound__']['Gig']['durationMin'];
     expectedAttendance: FieldOutputTypes['__unbound__']['Gig']['expectedAttendance'];
     fee: FieldOutputTypes['__unbound__']['Gig']['fee'];
+    followUpOn: FieldOutputTypes['__unbound__']['Gig']['followUpOn'];
     gemaReported: FieldOutputTypes['__unbound__']['Gig']['gemaReported'];
     hospitalityNotes: FieldOutputTypes['__unbound__']['Gig']['hospitalityNotes'];
     houseEngineer: FieldOutputTypes['__unbound__']['Gig']['houseEngineer'];
@@ -660,6 +669,9 @@ export namespace Models {
     rent: FieldOutputTypes['__unbound__']['Gig']['rent'];
     requestAnnouncedAt: FieldOutputTypes['__unbound__']['Gig']['requestAnnouncedAt'];
     requestMessageId: FieldOutputTypes['__unbound__']['Gig']['requestMessageId'];
+    requestOutcome: FieldOutputTypes['__unbound__']['Gig']['requestOutcome'];
+    requestedAt: FieldOutputTypes['__unbound__']['Gig']['requestedAt'];
+    requestedById: FieldOutputTypes['__unbound__']['Gig']['requestedById'];
     returnKm: FieldOutputTypes['__unbound__']['Gig']['returnKm'];
     returnMin: FieldOutputTypes['__unbound__']['Gig']['returnMin'];
     riderSent: FieldOutputTypes['__unbound__']['Gig']['riderSent'];
@@ -673,6 +685,7 @@ export namespace Models {
     tourId: FieldOutputTypes['__unbound__']['Gig']['tourId'];
     type: FieldOutputTypes['__unbound__']['Gig']['type'];
     venueId: FieldOutputTypes['__unbound__']['Gig']['venueId'];
+    venueToldAt: FieldOutputTypes['__unbound__']['Gig']['venueToldAt'];
     attachments: Attachment[];
     backline: BacklineItem[];
     cars: GigCar[];
@@ -682,6 +695,7 @@ export namespace Models {
     lodgings: Lodging[];
     passengers: CarPassenger[];
     presaleLinks: PresaleLink[];
+    requestedBy: User | null;
     rsvps: GigRsvp[];
     setlist: SetlistEntry[];
     soundEngineer: User | null;
@@ -699,6 +713,7 @@ export namespace Models {
       | 'lodgings'
       | 'passengers'
       | 'presaleLinks'
+      | 'requestedBy'
       | 'rsvps'
       | 'setlist'
       | 'soundEngineer'
@@ -929,6 +944,7 @@ export namespace Models {
     lodgings: LodgingGuest[];
     rehearsalRsvps: RehearsalRsvp[];
     rehearsalSeriesAutoYes: RehearsalSeriesAutoYes[];
+    requestedGigs: Gig[];
     rsvps: GigRsvp[];
     rsvpsAnsweredForOthers: GigRsvp[];
     sessions: Session[];
@@ -942,6 +958,7 @@ export namespace Models {
       | 'lodgings'
       | 'rehearsalRsvps'
       | 'rehearsalSeriesAutoYes'
+      | 'requestedGigs'
       | 'rsvps'
       | 'rsvpsAnsweredForOthers'
       | 'sessions'
@@ -2060,6 +2077,12 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly follow_up_on: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly gema_reported: {
                   readonly dataType: 'sqlite/integer';
                   readonly codecId: 'sqlite/integer@1';
@@ -2150,6 +2173,24 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly request_outcome: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly requested_at: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly requested_by_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly return_km: {
                   readonly dataType: 'sqlite/real';
                   readonly codecId: 'sqlite/real@1';
@@ -2234,6 +2275,12 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly venue_told_at: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
@@ -2248,6 +2295,12 @@ type ContractBase = Omit<
                   readonly name: 'gigs_date_idx_b4ca319c';
                   readonly prefix: 'gigs_date_idx';
                   readonly columns: readonly ['date'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'gigs_requested_by_id_idx_d76f2dd3';
+                  readonly prefix: 'gigs_requested_by_id_idx';
+                  readonly columns: readonly ['requested_by_id'];
                   readonly unique: false;
                 },
                 {
@@ -2311,6 +2364,18 @@ type ContractBase = Omit<
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'gigs';
                     readonly columns: readonly ['closed_by_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'gigs';
+                    readonly columns: readonly ['requested_by_id'];
                   };
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
@@ -3840,6 +3905,10 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['hotel', 'guesthouse', 'private', 'promoter'];
             };
+            readonly RequestOutcome: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['venueDeclined', 'noAnswer', 'withdrawn'];
+            };
             readonly Role: {
               readonly kind: 'valueSet';
               readonly values: readonly ['admin', 'editor', 'viewer', 'crew'];
@@ -4628,6 +4697,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
               };
+              readonly followUpOn: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly gemaReported: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
@@ -4669,6 +4742,18 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
               };
               readonly requestMessageId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly requestOutcome: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly requestedAt: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly requestedById: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
@@ -4723,6 +4808,10 @@ type ContractBase = Omit<
               readonly venueId: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly venueToldAt: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
               };
             };
             readonly relations: {
@@ -4824,6 +4913,18 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['gigId'];
+                };
+              };
+              readonly requestedBy: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'User';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['requestedById'];
+                  readonly targetFields: readonly ['id'];
                 };
               };
               readonly rsvps: {
@@ -4933,6 +5034,7 @@ type ContractBase = Omit<
                 readonly durationMin: { readonly column: 'duration_min' };
                 readonly expectedAttendance: { readonly column: 'expected_attendance' };
                 readonly fee: { readonly column: 'fee' };
+                readonly followUpOn: { readonly column: 'follow_up_on' };
                 readonly gemaReported: { readonly column: 'gema_reported' };
                 readonly hospitalityNotes: { readonly column: 'hospitality_notes' };
                 readonly houseEngineer: { readonly column: 'house_engineer' };
@@ -4944,6 +5046,9 @@ type ContractBase = Omit<
                 readonly rent: { readonly column: 'rent' };
                 readonly requestAnnouncedAt: { readonly column: 'request_announced_at' };
                 readonly requestMessageId: { readonly column: 'request_message_id' };
+                readonly requestOutcome: { readonly column: 'request_outcome' };
+                readonly requestedAt: { readonly column: 'requested_at' };
+                readonly requestedById: { readonly column: 'requested_by_id' };
                 readonly returnKm: { readonly column: 'return_km' };
                 readonly returnMin: { readonly column: 'return_min' };
                 readonly riderSent: { readonly column: 'rider_sent' };
@@ -4957,6 +5062,7 @@ type ContractBase = Omit<
                 readonly tourId: { readonly column: 'tour_id' };
                 readonly type: { readonly column: 'type' };
                 readonly venueId: { readonly column: 'venue_id' };
+                readonly venueToldAt: { readonly column: 'venue_told_at' };
               };
             };
           };
@@ -6255,6 +6361,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['userId'];
                 };
               };
+              readonly requestedGigs: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'Gig';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['requestedById'];
+                };
+              };
               readonly rsvps: {
                 readonly to: {
                   readonly namespace: '__unbound__' & NamespaceId;
@@ -6528,6 +6645,14 @@ type ContractBase = Omit<
               { readonly name: 'promoter'; readonly value: 'promoter' },
             ];
           };
+          readonly RequestOutcome: {
+            readonly codecId: 'sqlite/text@1';
+            readonly members: readonly [
+              { readonly name: 'venueDeclined'; readonly value: 'venueDeclined' },
+              { readonly name: 'noAnswer'; readonly value: 'noAnswer' },
+              { readonly name: 'withdrawn'; readonly value: 'withdrawn' },
+            ];
+          };
           readonly Role: {
             readonly codecId: 'sqlite/text@1';
             readonly members: readonly [
@@ -6640,6 +6765,11 @@ type ContractBase = Omit<
             { readonly name: 'guesthouse'; readonly value: 'guesthouse' },
             { readonly name: 'private'; readonly value: 'private' },
             { readonly name: 'promoter'; readonly value: 'promoter' },
+          ];
+          readonly RequestOutcome: readonly [
+            { readonly name: 'venueDeclined'; readonly value: 'venueDeclined' },
+            { readonly name: 'noAnswer'; readonly value: 'noAnswer' },
+            { readonly name: 'withdrawn'; readonly value: 'withdrawn' },
           ];
           readonly Role: readonly [
             { readonly name: 'admin'; readonly value: 'admin' },

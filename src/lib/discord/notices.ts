@@ -16,3 +16,7 @@ type NoticeSettings = Pick<Settings, (typeof noticeSetting)[NoticeStatus]>;
 export function enabledNotices(settings: NoticeSettings): NoticeStatus[] {
   return noticeStatuses.filter((status) => settings[noticeSetting[status]]);
 }
+
+export function announcesChange(from: GigStatus | null, to: NoticeStatus): boolean {
+  return !(from === "requested" && to === "declined");
+}
