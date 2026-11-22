@@ -5,9 +5,8 @@
   import PageTitle from "@gaffa/ui/PageTitle.svelte";
   import {
     Building2,
+    CalendarDays,
     ChevronRight,
-    Drum,
-    Handshake,
     LogOut,
     Music,
     Route,
@@ -25,7 +24,7 @@
 
   const content = useIntlayer("MorePage");
 
-  const rehearsals = { href: resolve("/rehearsals"), label: "rehearsals", icon: Drum } as const;
+  const calendar = { href: resolve("/calendar"), label: "calendar", icon: CalendarDays } as const;
   const songs = { href: resolve("/songs"), label: "songs", icon: Music } as const;
   const settings = {
     href: resolve("/settings"),
@@ -35,16 +34,9 @@
   const admin = { href: resolve("/users"), label: "users", icon: UserCog } as const;
   const venues = { href: resolve("/venues"), label: "venues", icon: Building2 } as const;
   const tours = { href: resolve("/tours"), label: "tours", icon: Route } as const;
-  const booking = { href: resolve("/booking"), label: "booking", icon: Handshake } as const;
   const links = $derived(
     allowed("band")
-      ? [
-          ...(allowed("edit") ? [tours, venues] : [booking]),
-          songs,
-          rehearsals,
-          settings,
-          ...(allowed("manageUsers") ? [admin] : []),
-        ]
+      ? [calendar, songs, tours, venues, settings, ...(allowed("manageUsers") ? [admin] : [])]
       : [],
   );
 </script>

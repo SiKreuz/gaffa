@@ -11,16 +11,7 @@ import {
   buildSettings,
 } from "#lib/testing/fixtures.js";
 
-import {
-  byStatus,
-  defaultAnswerBy,
-  gigFigures,
-  gigOverview,
-  monthGroups,
-  listedCount,
-  playedCount,
-  statusCounts,
-} from "./gig";
+import { byStatus, defaultAnswerBy, gigFigures, gigOverview, monthGroups } from "./gig";
 
 const today = "2026-10-27";
 
@@ -45,7 +36,7 @@ describe("byStatus", () => {
   const requested = { date: "2026-11-07", status: "requested" as const };
 
   test.for([
-    { status: null, expected: [pending, confirmed] },
+    { status: null, expected: [pending, confirmed, requested] },
     { status: "pending" as const, expected: [pending] },
     { status: "declined" as const, expected: [declined] },
     { status: "requested" as const, expected: [requested] },
@@ -62,14 +53,15 @@ describe("gigOverview", () => {
   const declined = { id: faker.string.uuid(), date: "2026-10-28", status: "declined" as const };
   const pending = { id: faker.string.uuid(), date: "2026-11-02", status: "pending" as const };
   const confirmed = { id: faker.string.uuid(), date: "2026-11-05", status: "confirmed" as const };
-  const gigs = [played, cancelled, declined, pending, confirmed];
+  const requested = { id: faker.string.uuid(), date: "2026-11-07", status: "requested" as const };
+  const gigs = [played, cancelled, declined, pending, confirmed, requested];
 
   test.for([
     {
       name: "splits at today, hides declined gigs and skips cancelled ones for the next one",
       status: null,
       expected: {
-        upcoming: [cancelled, pending, confirmed],
+        upcoming: [cancelled, pending, confirmed, requested],
         past: [played],
         next: pending,
       },
@@ -98,13 +90,30 @@ describe("gigOverview", () => {
     expect(overview.past).toStrictEqual([played, older]);
   });
 
-  test("skips a request for the next gig", () => {
-    const requested = { id: faker.string.uuid(), date: "2026-10-30", status: "requested" as const };
+  test.for([null, "requested" as const])(
+    "skips a request for the next gig (filter %s)",
+    (status) => {
+      const request = { id: faker.string.uuid(), date: "2026-10-30", status: "requested" as const };
 
-    const overview = gigOverview([requested, pending], "requested", today);
+      const overview = gigOverview([request], status, today);
 
-    expect(overview.next).toBeUndefined();
-  });
+      expect(overview.next).toBeUndefined();
+    },
+  );
+
+  test.for([
+    { status: null, expected: [] },
+    { status: "requested" as const, expected: [{ date: "2026-10-20", status: "requested" }] },
+  ])(
+    "lists a passed request among past gigs only under its filter ($status)",
+    ({ status, expected }) => {
+      const request = { id: faker.string.uuid(), date: "2026-10-20", status: "requested" as const };
+
+      const overview = gigOverview([request], status, today);
+
+      expect(overview.past).toMatchObject(expected);
+    },
+  );
 });
 
 const answers = (...list: ("yes" | "no")[]) =>
@@ -215,55 +224,4 @@ describe("monthGroups", () => {
       ]);
     },
   );
-});
-
-describe("statusCounts", () => {
-  test("counts gigs per status", () => {
-    const gigs = [
-      { status: "pending" as const },
-      { status: "pending" as const },
-      { status: "declined" as const },
-      { status: "requested" as const },
-    ];
-
-    const counts = statusCounts(gigs);
-
-    expect(counts).toStrictEqual({
-      requested: 1,
-      pending: 2,
-      confirmed: 0,
-      declined: 1,
-      cancelled: 0,
-    });
-  });
-});
-
-describe("playedCount", () => {
-  test("counts confirmed gigs before today", () => {
-    const gigs = [
-      { date: "2026-10-31", status: "confirmed" as const },
-      { date: "2026-10-30", status: "confirmed" as const },
-      { date: "2026-11-01", status: "confirmed" as const },
-      { date: "2026-10-30", status: "cancelled" as const },
-      { date: "2026-10-30", status: "pending" as const },
-    ];
-
-    const count = playedCount(gigs, "2026-11-01");
-
-    expect(count).toBe(2);
-  });
-});
-
-describe("listedCount", () => {
-  test("counts every gig but the requested and declined ones", () => {
-    const count = listedCount({
-      requested: 5,
-      pending: 2,
-      confirmed: 3,
-      declined: 4,
-      cancelled: 1,
-    });
-
-    expect(count).toBe(6);
-  });
 });

@@ -92,8 +92,8 @@
   parameters={atPath("/calendar", "viewer")}
   play={async ({ canvas }) => {
     const links = canvas.getAllByRole("link").map((link) => link.textContent.trim());
-    await expect(links.indexOf(String(de.booking))).toBe(links.indexOf(String(de.gigs)) + 1);
-    await expect(links.indexOf(String(de.calendar))).toBe(links.indexOf(String(de.booking)) + 1);
+    await expect(links.indexOf(String(de.calendar))).toBe(links.indexOf(String(de.gigs)) + 1);
+    await expect(canvas.queryByRole("link", { name: de.booking })).toBeNull();
     await expect(canvas.getByRole("link", { name: de.calendar })).toHaveAttribute(
       "aria-current",
       "page",

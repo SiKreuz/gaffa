@@ -22,7 +22,7 @@
   play={async ({ canvas }) => {
     const pending = canvas.getByRole("link", { name: "Angebot 2" });
     await expect(pending).toHaveAttribute("aria-current", "page");
-    await expect(canvas.getByRole("link", { name: `${de.all} 11` })).toHaveAttribute(
+    await expect(canvas.getByRole("link", { name: `${de.all} 15` })).toHaveAttribute(
       "href",
       "/?past=1",
     );
@@ -50,7 +50,7 @@
   globals={{ locale: "en" }}
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("navigation", { name: en.status })).toBeVisible();
-    await expect(canvas.getByRole("link", { name: `${en.all} 11` })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: `${en.all} 15` })).toBeVisible();
     await expect(canvas.getByRole("link", { name: `${en.gigStatus.declined} 3` })).toBeVisible();
   }}
 />

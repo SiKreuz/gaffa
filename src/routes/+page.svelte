@@ -14,7 +14,13 @@
   import GigRow from "#lib/gig/components/GigRow.svelte";
   import NextGigCard from "#lib/gig/components/NextGigCard.svelte";
   import StatusFilter from "#lib/gig/components/StatusFilter.svelte";
-  import { byStatus, gigOverview, monthGroups, playedCount, statusCounts } from "#lib/gig/gig.js";
+  import {
+    gigOverview,
+    monthGroups,
+    playedCount,
+    statusCounts,
+    upcomingCount,
+  } from "#lib/gig/gig.js";
   import type { GigSummary } from "#lib/gig/gig.types.js";
   import { gigListSearch } from "#lib/gig/listQuery.js";
   import { useFormat } from "#lib/i18n/context.js";
@@ -30,9 +36,7 @@
 
   const { upcoming, past, next } = $derived(gigOverview(data.gigs, filter, today));
   const counts = $derived(statusCounts(data.gigs));
-  const upcomingCount = $derived(
-    byStatus(data.gigs, null).filter((gig) => gig.date >= today).length,
-  );
+  const upcomingTotal = $derived(upcomingCount(data.gigs, today));
 </script>
 
 <svelte:head>
@@ -78,7 +82,7 @@
       <div class="flex flex-col gap-0.5">
         <PageTitle>{$content.heading}</PageTitle>
         <p class="text-sm text-muted">
-          {$content.upcomingCount({ count: upcomingCount })} · {$content.playedCount({
+          {$content.upcomingCount({ count: upcomingTotal })} · {$content.playedCount({
             count: playedCount(data.gigs, today),
           })}
         </p>

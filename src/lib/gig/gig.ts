@@ -63,11 +63,9 @@ export function gigNeighbours(gigs: readonly NeighbourCandidate[], id: string): 
   return { previous: at(index - 1), next: at(index + 1) };
 }
 
-const hiddenByDefault: ReadonlySet<GigStatus> = new Set(["requested", "declined"]);
-
 export function byStatus<T extends ListedGig>(gigs: readonly T[], status: GigStatus | null): T[] {
   return gigs.filter((gig) =>
-    status === null ? !hiddenByDefault.has(gig.status) : gig.status === status,
+    status === null ? gig.status !== "declined" : gig.status === status,
   );
 }
 
@@ -78,9 +76,12 @@ export function gigOverview<T extends ListedGig>(
 ) {
   const visible = byStatus(gigs, status);
   const upcoming = visible.filter((gig) => gig.date >= today);
+  const past = visible.filter(
+    (gig) => gig.date < today && (status !== null || gig.status !== "requested"),
+  );
   return {
     upcoming,
-    past: visible.filter((gig) => gig.date < today).toReversed(),
+    past: past.toReversed(),
     next: upcoming.find((gig) => gig.status === "pending" || gig.status === "confirmed"),
   };
 }
@@ -174,7 +175,13 @@ export function statusCounts(gigs: readonly { status: GigStatus }[]): Record<Gig
 }
 
 export function listedCount(counts: Record<GigStatus, number>): number {
-  return counts.pending + counts.confirmed + counts.cancelled;
+  return counts.requested + counts.pending + counts.confirmed + counts.cancelled;
+}
+
+export function upcomingCount(gigs: readonly ListedGig[], today: string): number {
+  return gigs.filter(
+    (gig) => gig.date >= today && gig.status !== "requested" && gig.status !== "declined",
+  ).length;
 }
 
 export function playedCount(gigs: readonly ListedGig[], today: string): number {

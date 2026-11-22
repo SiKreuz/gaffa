@@ -34,7 +34,7 @@ When the venue says yes, the request becomes an offer (`pending`, with an answer
 
 Following up moves `followUpOn` 7 days on, capped at the gig date; when that leaves nothing before the gig, `followUpOn` is cleared. A request whose date passes without an answer stays on `/booking` in its own group until someone closes it.
 
-A request is the band's own planning, so it stays out of everything that faces outward or assumes a gig will happen: the iCal feed, Discord posts (declining or withdrawing a request the band was never offered posts no notice either; the request post goes out once the venue's yes makes it an offer), the "next gig", tour routing, the checklist overview and crew, who never see one. The app calendar shows it faded, and the gig list only under its own "Angefragt" filter. Band members can still say whether they could play ("Wer kann?").
+A request is the band's own planning, so it stays out of everything that faces outward or assumes a gig will happen: the iCal feed, Discord posts (declining or withdrawing a request the band was never offered posts no notice either; the request post goes out once the venue's yes makes it an offer), the "next gig", tour routing, the checklist overview and crew, who never see one. Inside the app it sits next to the other gigs: the calendar and the gig list show it faded, with its status. Band members can still say whether they could play ("Wer kann?"). `/booking` is the editors' working view and is linked only for them; viewers may still open it.
 
 ## Consequences
 

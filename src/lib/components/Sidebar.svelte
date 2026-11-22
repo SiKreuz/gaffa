@@ -104,9 +104,7 @@
     if (!allowed("band")) {
       return [gigs, calendar];
     }
-    return allowed("edit")
-      ? [gigs, booking, calendar, tasks, ...rest]
-      : [gigs, booking, calendar, ...rest];
+    return allowed("edit") ? [gigs, booking, calendar, tasks, ...rest] : [gigs, calendar, ...rest];
   });
   const settings: NavLink[] = [
     {
