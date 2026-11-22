@@ -1,5 +1,6 @@
 import { urgency } from "#lib/checklist/checklist.js";
 
+import { counterpart } from "./booking";
 import { bookingTaskSchema } from "./booking.types";
 import type { BookingOption, BookingTask } from "./booking.types";
 import { followUpDue } from "./options";
@@ -9,7 +10,7 @@ function taskOf(option: BookingOption, kind: BookingTask["kind"], today: string)
   return bookingTaskSchema.parse({
     id: `${kind}:${option.id}`,
     kind,
-    venue: option.venue?.name ?? option.title,
+    venue: counterpart(option).name,
     dueDate,
     level: urgency(dueDate, today) ?? "soon",
     gig: {

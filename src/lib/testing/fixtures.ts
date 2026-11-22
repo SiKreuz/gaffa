@@ -106,6 +106,7 @@ export const buildGigRequest = (overrides: Partial<GigRequest> = {}): GigRequest
     requestedBy: faker.person.firstName(),
     followUpOn: faker.date.soon({ days: 14 }).toISOString().slice(0, 10),
     outcome: null,
+    to: "venue",
     venueToldAt: null,
     venueAcceptedAt: null,
     ...overrides,

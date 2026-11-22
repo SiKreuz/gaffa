@@ -10,18 +10,24 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import { requestOutcomes } from "#lib/enums.js";
-  import type { RequestOutcome } from "#lib/enums.js";
+  import type { RequestOutcome, RequestTarget } from "#lib/enums.js";
   import { failureMessage } from "#lib/forms.js";
 
   let {
     open = $bindable(false),
     outcome = "venueDeclined",
     gigId,
-  }: { open?: boolean; outcome?: RequestOutcome; gigId?: string } = $props();
+    kind = "venue",
+  }: { open?: boolean; outcome?: RequestOutcome; gigId?: string; kind?: RequestTarget } = $props();
 
   const content = useIntlayer("CloseRequestDialog");
 
   let chosen = $derived<string>(outcome);
+  const hints = $derived({
+    venueDeclined: $content.outcomeHint.venueDeclined[kind],
+    noAnswer: $content.outcomeHint.noAnswer,
+    withdrawn: $content.outcomeHint.withdrawn[kind],
+  });
   let pending = $state(false);
   let error = $state<string | null>(null);
 
@@ -59,8 +65,8 @@
           name="outcome"
           {value}
           bind:group={chosen}
-          label={$content.outcome[value]}
-          description={$content.outcomeHint[value]}
+          label={$content.outcome[kind][value]}
+          description={hints[value]}
         />
       {/each}
     </fieldset>

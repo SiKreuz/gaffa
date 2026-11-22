@@ -84,7 +84,7 @@
 <Story
   name="VenueYesOffersTheSameDate"
   play={async ({ canvas, userEvent }) => {
-    const [first] = canvas.getAllByRole("button", { name: row.venueYes });
+    const [first] = canvas.getAllByRole("button", { name: row.venueYes.venue });
     if (first) {
       await userEvent.click(first);
     }

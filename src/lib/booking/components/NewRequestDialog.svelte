@@ -19,19 +19,28 @@
   import { findVenue, venueChoices } from "#lib/venue/venue.js";
   import type { VenueSummary } from "#lib/venue/venue.types.js";
 
-  import { bookerOf, defaultFollowUpWeeks, filledDates, followUpWeeks } from "../booking";
+  import {
+    bookerOf,
+    contactsOf,
+    defaultFollowUpWeeks,
+    filledDates,
+    findAct,
+    followUpWeeks,
+  } from "../booking";
   import type { BookingOption } from "../booking.types";
   import RequestDates from "./RequestDates.svelte";
 
   let {
     open = $bindable(false),
     venues,
+    acts,
     contacts,
     options,
     form = null,
   }: {
     open?: boolean;
     venues: VenueSummary[];
+    acts: { id: string; name: string }[];
     contacts: ContactSummary[];
     options: BookingOption[];
     form?: Partial<FormFailure> | null;
@@ -39,7 +48,10 @@
 
   const content = useIntlayer("NewRequestDialog");
 
+  let to = $state<BookingOption["to"]>("venue");
+  const targets = ["venue", "act"] as const satisfies readonly BookingOption["to"][];
   let venueName = $state("");
+  let actName = $state("");
   let dates = $state([""]);
   let weeks = $state<number>(defaultFollowUpWeeks);
   let pending = $state(false);
@@ -49,15 +61,33 @@
   const requestCount = $derived(Math.max(1, filledDates(dates).length));
   const choices = $derived(venueChoices(venues));
   const venue = $derived(findVenue(venues, venueName));
-  const venueContacts = $derived(contacts.filter((contact) => contact.venueId === venue?.id));
-  let contactId = $derived(bookerOf(venueContacts)?.id ?? "");
+  const act = $derived(findAct(acts, actName));
+  const toAct = $derived(to === "act");
+  const askedId = $derived(toAct ? act?.id : venue?.id);
+  const asked = $derived(
+    contactsOf(contacts, askedId === undefined ? null : { kind: to, id: askedId }),
+  );
+  let contactId = $derived(bookerOf(asked)?.id ?? "");
+  const venueHint = $derived.by(() => {
+    if (toAct) {
+      return $content.venueOptionalHint;
+    }
+    return venueName.trim() && venue === undefined ? $content.newVenue : undefined;
+  });
+  const nameHint = $derived(
+    toAct
+      ? $content.nameHintAct({ band: actName.trim() || $content.act.value })
+      : $content.nameHint,
+  );
 
   const contactLabel = (contact: ContactSummary) =>
     [contact.name, ...contact.roles.map((role) => $content.contactRole[role].value)].join(" · ");
 
   function reset() {
     formElement.reset();
+    to = "venue";
     venueName = "";
+    actName = "";
     dates = [""];
     weeks = defaultFollowUpWeeks;
   }
@@ -97,16 +127,60 @@
       };
     }}
   >
+    <div class="flex flex-col gap-2">
+      <Label as="span">{$content.to}</Label>
+      <SegmentedControl label={$content.to} size="sm" class="self-start">
+        {#each targets as target (target)}
+          <SegmentedItem active={to === target} onclick={() => (to = target)}>
+            {target === "act" ? $content.toAct : $content.toVenue}
+          </SegmentedItem>
+        {/each}
+      </SegmentedControl>
+      <input type="hidden" name="to" value={to} />
+    </div>
+    {#if toAct}
+      <Field
+        label={$content.act}
+        error={errors.actName}
+        hint={actName.trim() && act === undefined ? $content.newAct : undefined}
+      >
+        <Input
+          name="actName"
+          list="request-acts"
+          autocomplete="off"
+          required
+          bind:value={actName}
+        />
+        <datalist id="request-acts">
+          {#each acts as choice (choice.id)}
+            <option value={choice.name}></option>
+          {/each}
+        </datalist>
+      </Field>
+    {/if}
+    {#snippet contactField()}
+      <Field label={$content.contact} error={errors.contactId}>
+        <Select name="contactId" bind:value={contactId}>
+          <option value="">{$content.infoAddress}</option>
+          {#each asked as contact (contact.id)}
+            <option value={contact.id}>{contactLabel(contact)}</option>
+          {/each}
+        </Select>
+      </Field>
+    {/snippet}
+    {#if toAct}
+      {@render contactField()}
+    {/if}
     <Field
-      label={$content.venue}
+      label={toAct ? $content.venueOptional : $content.venue}
       error={errors.venueName}
-      hint={venueName.trim() && venue === undefined ? $content.newVenue : undefined}
+      hint={venueHint}
     >
       <Input
         name="venueName"
         list="request-venues"
         autocomplete="off"
-        required
+        required={!toAct}
         bind:value={venueName}
       />
       <datalist id="request-venues">
@@ -115,18 +189,13 @@
         {/each}
       </datalist>
     </Field>
-    <Field label={$content.contact} error={errors.contactId}>
-      <Select name="contactId" bind:value={contactId}>
-        <option value="">{$content.infoAddress}</option>
-        {#each venueContacts as contact (contact.id)}
-          <option value={contact.id}>{contactLabel(contact)}</option>
-        {/each}
-      </Select>
-    </Field>
-    <Field label={$content.name} error={errors.title} hint={$content.nameHint}>
+    {#if !toAct}
+      {@render contactField()}
+    {/if}
+    <Field label={$content.name} error={errors.title} hint={nameHint}>
       <Input name="title" maxlength={200} />
     </Field>
-    <RequestDates {options} error={errors.dates} bind:dates />
+    <RequestDates {options} error={errors.dates} support={toAct} bind:dates />
     <div class="grid gap-4 sm:grid-cols-2">
       <Field label={$content.deal}>
         <Select name="dealType" options={$content.dealType} value="fixedFee" />

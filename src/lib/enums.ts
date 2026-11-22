@@ -9,6 +9,7 @@ export const displayStatuses = [
   "cancelled",
 ] as const;
 export const requestOutcomes = ["venueDeclined", "noAnswer", "withdrawn"] as const;
+export const requestTargets = ["venue", "act"] as const;
 export const gigTypes = ["club", "festival", "private", "support", "headliner"] as const;
 export const dealTypes = [
   "fixedFee",
@@ -74,6 +75,7 @@ export const attachmentKinds = ["contract", "rider", "stagePlot", "invoice", "ot
 export type GigStatus = (typeof gigStatuses)[number];
 export type DisplayStatus = (typeof displayStatuses)[number];
 export type RequestOutcome = (typeof requestOutcomes)[number];
+export type RequestTarget = (typeof requestTargets)[number];
 export type GigType = (typeof gigTypes)[number];
 export type InvoiceStatus = (typeof invoiceStatuses)[number];
 export type LodgingType = (typeof lodgingTypes)[number];

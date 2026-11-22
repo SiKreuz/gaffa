@@ -110,6 +110,7 @@ function toRequest(row: GigRow) {
     requestedBy: row.requestedBy?.name ?? null,
     followUpOn: row.followUpOn,
     outcome: row.requestOutcome,
+    to: row.requestTo,
     venueToldAt: row.venueToldAt,
     venueAcceptedAt: row.venueAcceptedAt,
   };

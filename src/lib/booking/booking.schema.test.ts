@@ -46,8 +46,10 @@ describe("newRequestInputSchema", () => {
     expect(result).toStrictEqual({
       success: true,
       data: {
+        to: "venue",
         title: "",
         venueName,
+        actName: "",
         contactId: null,
         dates: ["2027-03-14", "2027-03-21"],
         dealType: "fixedFee",
@@ -105,6 +107,56 @@ describe("newRequestInputSchema", () => {
 
     assert(!result.success);
     expect(result.errors[field]).toBe(error);
+  });
+
+  test("reads a request to a band without a venue", () => {
+    const result = parseForm(
+      newRequestInputSchema,
+      formData({ to: "act", actName: "  Mondfabrik ", dates: '["2027-03-14"]' }),
+    );
+
+    expect(result).toMatchObject({
+      success: true,
+      data: { to: "act", actName: "Mondfabrik", venueName: "" },
+    });
+  });
+
+  test("keeps the venue of a request to a band", () => {
+    const result = parseForm(
+      newRequestInputSchema,
+      formData({ to: "act", actName: "Mondfabrik", venueName, dates: '["2027-03-14"]' }),
+    );
+
+    expect(result).toMatchObject({ success: true, data: { to: "act", venueName } });
+  });
+
+  test("drops the band of a request to a venue", () => {
+    const result = parseForm(
+      newRequestInputSchema,
+      formData({ to: "venue", actName: "Mondfabrik", venueName, dates: '["2027-03-14"]' }),
+    );
+
+    expect(result).toMatchObject({ success: true, data: { to: "venue", actName: "" } });
+  });
+
+  test("rejects a request to a band without the band", () => {
+    const result = parseForm(
+      newRequestInputSchema,
+      formData({ to: "act", venueName, dates: '["2027-03-14"]' }),
+    );
+
+    assert(!result.success);
+    expect(result.errors).toStrictEqual({ actName: "actRequired" });
+  });
+
+  test("rejects an unknown counterpart", () => {
+    const result = parseForm(
+      newRequestInputSchema,
+      formData({ to: "promoter", venueName, dates: '["2027-03-14"]' }),
+    );
+
+    assert(!result.success);
+    expect(Object.keys(result.errors)).toStrictEqual(["to"]);
   });
 
   test("rejects more than 20 dates", () => {

@@ -4,6 +4,7 @@ import { daysUntil } from "#lib/format.js";
 import { followUpState } from "#lib/gig/status.js";
 import { compareText } from "#lib/sort.js";
 
+import { counterpart } from "./booking";
 import type { BookingOption } from "./booking.types";
 
 export const bookingFilters = ["all", "requested", "pending", "due"] as const;
@@ -71,7 +72,7 @@ function openOptions(options: readonly BookingOption[], today: string): BookingO
 }
 
 const byDate = (a: BookingOption, b: BookingOption) =>
-  a.date.localeCompare(b.date) || compareText(a.venue?.name ?? a.title, b.venue?.name ?? b.title);
+  a.date.localeCompare(b.date) || compareText(counterpart(a).name, counterpart(b).name);
 
 export function datePassed(option: Pick<BookingOption, "status" | "date">, today: string): boolean {
   return option.status === "requested" && option.date < today;
@@ -113,10 +114,24 @@ export type BookingGroup = {
   confirmed: { id: string; title: string } | null;
 };
 
-const venueKey = ({ venue, id }: BookingOption) =>
-  venue ? `venue:${venue.name}:${venue.city}` : `gig:${id}`;
+function counterpartKey({ to, act, venue, id }: BookingOption): string {
+  if (to === "act") {
+    return act ? `act:${act.id}` : `gig:${id}`;
+  }
+  return venue ? `venue:${venue.name}:${venue.city}` : `gig:${id}`;
+}
 
-const placeName = (option: BookingOption | undefined) => option?.venue?.name ?? option?.title ?? "";
+function counterpartGroup([key, inGroup]: [string, BookingOption[]]): BookingGroup {
+  const [first] = inGroup;
+  return {
+    key,
+    title: first ? counterpart(first).name : "",
+    date: null,
+    venue: first?.to === "act" ? null : (first?.venue ?? null),
+    options: inGroup,
+    confirmed: null,
+  };
+}
 
 export function bookingOptions(
   options: readonly BookingOption[],
@@ -127,15 +142,8 @@ export function bookingOptions(
     .filter((option) => matches(option, filter, today))
     .toSorted(byDate);
   if (grouping === "venue") {
-    return [...Map.groupBy(shown, venueKey)]
-      .map(([key, inGroup]) => ({
-        key,
-        title: placeName(inGroup[0]),
-        date: null,
-        venue: inGroup[0]?.venue ?? null,
-        options: inGroup,
-        confirmed: null,
-      }))
+    return [...Map.groupBy(shown, counterpartKey)]
+      .map((group) => counterpartGroup(group))
       .toSorted((a, b) => compareText(a.title, b.title));
   }
   return [...Map.groupBy(shown, (option) => option.date)].map(([date, onDate]) => {
@@ -189,6 +197,9 @@ export function timeUntil(date: string, today: string): TimeUntil {
   return days < 7 ? { unit: "day", count: days } : { unit: "week", count: Math.floor(days / 7) };
 }
 
-export function optionPlace({ venue, title }: Pick<BookingOption, "venue" | "title">): string {
-  return venue ? [venue.name, venue.city].filter(Boolean).join(" · ") : title;
+type Placed = Pick<BookingOption, "venue" | "title"> & Partial<Pick<BookingOption, "to" | "act">>;
+
+export function optionPlace({ to = "venue", act = null, venue, title }: Placed): string {
+  const asked = counterpart({ to, act, venue, title });
+  return [asked.name, venue?.city ?? ""].filter(Boolean).join(" · ");
 }

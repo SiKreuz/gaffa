@@ -11,6 +11,7 @@ import {
   requestOutcomes,
   rsvpAnswers,
   timetableKinds,
+  requestTargets,
 } from "#lib/enums.js";
 import {
   gigAccommodationSchema,
@@ -122,6 +123,7 @@ export const gigRequestSchema = z.object({
   requestedBy: z.string().nullable(),
   followUpOn: z.string().nullable(),
   outcome: z.enum(requestOutcomes).nullable(),
+  to: z.enum(requestTargets).nullable(),
   venueToldAt: z.date().nullable(),
   venueAcceptedAt: z.date().nullable(),
 });

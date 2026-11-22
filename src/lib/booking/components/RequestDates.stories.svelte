@@ -76,3 +76,21 @@
     await expect(canvas.getByRole("button", { name: en.addDate })).toBeVisible();
   }}
 />
+
+<Story
+  name="Support"
+  args={{ support: true }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.supportHint)).toBeVisible();
+    await expect(canvas.queryByText(de.hint)).not.toBeInTheDocument();
+  }}
+/>
+
+<Story
+  name="Support in English"
+  args={{ support: true }}
+  globals={{ locale: "en" }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(en.supportHint)).toBeVisible();
+  }}
+/>

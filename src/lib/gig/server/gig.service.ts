@@ -9,7 +9,7 @@ import { gigNeighboursSchema } from "../gig.types";
 import type { GigDetail, GigNeighbours } from "../gig.types";
 import { toTimetableRows } from "./gig.mapper";
 import { saveBasics } from "./gigBasics.service";
-import { relinkContacts, venueOwner } from "./gigContact.service";
+import { actOwner, relinkContacts, venueOwner } from "./gigContact.service";
 import { toGigDetail } from "./gigDetail.mapper";
 
 export type NewGig = Pick<GigBasicsInput, "title" | "date" | "venueId" | "answerBy"> &
@@ -17,7 +17,15 @@ export type NewGig = Pick<GigBasicsInput, "title" | "date" | "venueId" | "answer
   Partial<
     Pick<
       Scalars<Models.Gig>,
-      "requestedAt" | "requestedById" | "followUpOn" | "dealType" | "fee" | "notes"
+      | "requestedAt"
+      | "requestedById"
+      | "requestTo"
+      | "followUpOn"
+      | "dealType"
+      | "fee"
+      | "notes"
+      | "type"
+      | "headlinerId"
     >
   >;
 
@@ -33,6 +41,7 @@ export async function insertGig(tx: Tx, gig: NewGig): Promise<string> {
   await addDefaultBackline(tx, id);
   await copyChecklistTemplate(tx, id);
   await relinkContacts(tx, id, { from: null, to: venueOwner(gig.venueId) });
+  await relinkContacts(tx, id, { from: null, to: actOwner(gig.headlinerId ?? null) });
   return id;
 }
 

@@ -15,7 +15,8 @@
     options,
     dates = $bindable([""]),
     error,
-  }: { options: BookingOption[]; dates?: string[]; error?: string } = $props();
+    support = false,
+  }: { options: BookingOption[]; dates?: string[]; error?: string; support?: boolean } = $props();
 
   const content = useIntlayer("RequestDates");
   const hints = $derived(dates.map((date) => dateHint(options, date)));
@@ -56,7 +57,7 @@
     <Plus />
     {$content.addDate}
   </Button>
-  <p class="text-xs text-muted">{$content.hint}</p>
+  <p class="text-xs text-muted">{support ? $content.supportHint : $content.hint}</p>
   {#if error}
     <Message tone="danger">{error}</Message>
   {/if}

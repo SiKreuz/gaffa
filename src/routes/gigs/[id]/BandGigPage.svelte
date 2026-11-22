@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { availabilityOf, showsRequest } from "#lib/booking/booking.js";
+  import { availabilityOf, counterpart, showsRequest } from "#lib/booking/booking.js";
   import RequestBlock from "#lib/booking/components/RequestBlock.svelte";
   import SameDateOptions from "#lib/booking/components/SameDateOptions.svelte";
   import ChecklistSheet from "#lib/checklist/components/ChecklistSheet.svelte";
@@ -57,6 +57,14 @@
         )}`
       : null,
   );
+  const asked = $derived(
+    counterpart({
+      to: gig.request?.to ?? "venue",
+      act: gig.headliner,
+      venue: gig.venue,
+      title: gig.basics.title,
+    }),
+  );
   const callable = $derived(
     gig.contacts.find((link) => link.contact.phone !== "")?.contact ?? null,
   );
@@ -74,6 +82,7 @@
       otherOptions={data.sameDateOptions}
       venue={gig.venue}
       headliner={gig.headliner}
+      asked={asked.kind}
       tourLeg={gig.tourLeg}
       {today}
       members={data.members}
@@ -149,7 +158,7 @@
         contacts={gig.contacts}
         {today}
         errors={errorsFor("request")}
-        place={{ name: gig.venue?.name ?? gig.basics.title, city: gig.venue?.city ?? "" }}
+        place={{ ...asked, city: gig.venue?.city ?? "" }}
         availability={availabilityOf(data.members, gig.rsvps)}
         options={data.sameDateOptions}
       />

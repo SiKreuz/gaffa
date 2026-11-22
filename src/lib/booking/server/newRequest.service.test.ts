@@ -12,8 +12,10 @@ const today = "2027-02-10";
 
 function buildNewRequestInput(overrides: Partial<NewRequestInput> = {}): NewRequestInput {
   return {
+    to: "venue",
     title: "",
     venueName: faker.company.name(),
+    actName: "",
     contactId: null,
     dates: ["2027-05-01"],
     dealType: "fixedFee",
@@ -57,6 +59,7 @@ describe("new request service", () => {
       requestedBy: user.name,
       followUpOn: "2027-02-24",
       outcome: null,
+      to: "venue",
       venueToldAt: null,
       venueAcceptedAt: null,
     });

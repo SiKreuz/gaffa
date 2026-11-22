@@ -25,9 +25,9 @@
     const dialog = canvas.getByRole("dialog", { name: de.title });
     await expect(dialog).toBeVisible();
     await expect(dialog.querySelector("form")).toHaveAttribute("action", "?/closeRequest");
-    await expect(canvas.getByRole("radio", { name: de.outcome.venueDeclined })).toBeChecked();
-    await userEvent.click(canvas.getByRole("radio", { name: de.outcome.noAnswer }));
-    await expect(canvas.getByRole("radio", { name: de.outcome.noAnswer })).toBeChecked();
+    await expect(canvas.getByRole("radio", { name: de.outcome.venue.venueDeclined })).toBeChecked();
+    await userEvent.click(canvas.getByRole("radio", { name: de.outcome.venue.noAnswer }));
+    await expect(canvas.getByRole("radio", { name: de.outcome.venue.noAnswer })).toBeChecked();
     await userEvent.type(canvas.getByRole("textbox", { name: de.note }), "Zweimal gemailt");
     await userEvent.click(canvas.getByRole("button", { name: de.submit }));
     await expect(dialog).not.toBeVisible();
@@ -38,8 +38,8 @@
   name="Withdraw"
   args={{ outcome: "withdrawn" }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("radio", { name: de.outcome.withdrawn })).toBeChecked();
-    await expect(canvas.getByText(de.outcomeHint.withdrawn)).toBeVisible();
+    await expect(canvas.getByRole("radio", { name: de.outcome.venue.withdrawn })).toBeChecked();
+    await expect(canvas.getByText(de.outcomeHint.withdrawn.venue)).toBeVisible();
   }}
 />
 
@@ -66,7 +66,7 @@
   globals={{ locale: "en" }}
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("dialog", { name: en.title })).toBeVisible();
-    await expect(canvas.getByRole("radio", { name: en.outcome.withdrawn })).toBeVisible();
+    await expect(canvas.getByRole("radio", { name: en.outcome.venue.withdrawn })).toBeVisible();
     await expect(canvas.getByRole("button", { name: en.submit })).toBeVisible();
   }}
 />
@@ -93,5 +93,27 @@
       ),
     );
     await expect(dialog).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Band"
+  args={{ kind: "act" }}
+  play={async ({ canvas }) => {
+    const declined = canvas.getByRole("radio", { name: de.outcome.act.venueDeclined });
+    await expect(declined).toBeChecked();
+    await expect(declined).toHaveAccessibleDescription(de.outcomeHint.venueDeclined.act);
+    await expect(canvas.getByText(de.outcomeHint.withdrawn.act)).toBeVisible();
+    await expect(canvas.getByText(de.outcomeHint.noAnswer)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Band in English"
+  args={{ kind: "act" }}
+  globals={{ locale: "en" }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("radio", { name: en.outcome.act.venueDeclined })).toBeVisible();
+    await expect(canvas.getByText(en.outcomeHint.withdrawn.act)).toBeVisible();
   }}
 />

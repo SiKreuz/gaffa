@@ -9,10 +9,7 @@ import { parseForm } from "#lib/forms.js";
 import { getDb } from "#lib/server/context.js";
 import { invalid, signedInUser } from "#lib/server/forms.js";
 
-const refusals = {
-  pastDate: { dates: "pastDate" },
-  foreignContact: { contactId: "contactNotAtVenue" },
-} as const;
+const foreignContact = { venue: "contactNotAtVenue", act: "contactNotWithAct" } as const;
 
 export async function createAction({ request, locals }: RequestEvent) {
   const result = parseForm(newRequestInputSchema, await request.formData());
@@ -22,7 +19,9 @@ export async function createAction({ request, locals }: RequestEvent) {
   const requester = { userId: signedInUser(locals).id, today: todayIso() };
   const ids = await createRequests(getDb(), result.data, requester);
   if (typeof ids === "string") {
-    return fail(400, invalid({ errors: refusals[ids], values: {} }, "create"));
+    const errors: Record<string, string> =
+      ids === "pastDate" ? { dates: ids } : { contactId: foreignContact[result.data.to] };
+    return fail(400, invalid({ errors, values: {} }, "create"));
   }
   const [first] = ids;
   if (ids.length === 1 && first !== undefined) {

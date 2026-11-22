@@ -1,12 +1,50 @@
+import { belongsTo } from "#lib/contact/contact.js";
+import type { ContactOwner } from "#lib/contact/contact.js";
 import type { ContactSummary, GigContact } from "#lib/contact/contact.types.js";
-import type { GigStatus } from "#lib/enums.js";
+import type { GigStatus, RequestTarget } from "#lib/enums.js";
 import type { GigRequest } from "#lib/gig/gig.types.js";
 import { shiftAnswerBy } from "#lib/gig/status.js";
 import { rsvpRoster } from "#lib/rsvp/roster.js";
 import type { MemberRsvp } from "#lib/rsvp/roster.js";
+import { findByName } from "#lib/sort.js";
 import type { Member } from "#lib/user/user.types.js";
 
 import type { Availability, BookingOption } from "./booking.types";
+
+export function findAct<Act extends { name: string }>(acts: Act[], typed: string): Act | undefined {
+  return findByName(acts, typed);
+}
+
+export function contactsOf<Owned extends Pick<ContactSummary, "venueId" | "actId">>(
+  contacts: Owned[],
+  owner: ContactOwner | null,
+): Owned[] {
+  return owner === null ? [] : contacts.filter((contact) => belongsTo(contact, owner));
+}
+
+const maxTitleLength = 200;
+
+type Named = { name: string };
+type TitleOf = { title: string; act: Named | null; venue: Named | null };
+
+export function requestTitle({ title, act, venue }: TitleOf): string {
+  if (title !== "") {
+    return title;
+  }
+  return act ? `Support ${act.name}`.slice(0, maxTitleLength) : (venue?.name ?? "");
+}
+
+export type Counterpart = { kind: RequestTarget; name: string };
+
+export function counterpart({
+  to,
+  act,
+  venue,
+  title,
+}: Pick<BookingOption, "to" | "act" | "venue" | "title">): Counterpart {
+  const asked = to === "act" ? act : venue;
+  return { kind: to, name: asked?.name ?? title };
+}
 
 export const followUpWeeks = [1, 2, 4] as const;
 export const defaultFollowUpWeeks = 2;

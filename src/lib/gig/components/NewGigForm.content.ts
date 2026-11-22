@@ -21,7 +21,10 @@ export default {
     namePlaceholder: t({ de: "z. B. Release-Show", en: "e.g. release show" }),
     stage: t({ de: "Stand", en: "Stage" }),
     requested: t({ de: "Angefragt", en: "Requested" }),
-    requestedDescription: t({ de: "Venue muss noch zusagen", en: "The venue still has to agree" }),
+    requestedDescription: t({
+      de: "Venue oder Band muss noch zusagen",
+      en: "The venue or band still has to agree",
+    }),
     requestedHint: t({
       de: plural({
         one: "Nachfassen ist in einer Woche fällig. Discord postet nichts.",

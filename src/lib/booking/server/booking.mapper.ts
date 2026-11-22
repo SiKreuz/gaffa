@@ -17,6 +17,8 @@ export function toBookingOption(
     date: gig.basics.date,
     status: gig.basics.status,
     venue: gig.venue ? { name: gig.venue.name, city: gig.venue.city } : null,
+    to: gig.request?.to ?? "venue",
+    act: gig.headliner,
     contact: requestContact(gig.contacts)?.contact.name ?? null,
     requestedAt: gig.request?.requestedAt ?? null,
     followUpOn: gig.request?.followUpOn ?? null,

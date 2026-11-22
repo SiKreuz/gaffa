@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { taskLevels } from "#lib/checklist/checklist.types.js";
-import { dealTypes, gigStatuses, requestOutcomes } from "#lib/enums.js";
+import { dealTypes, gigStatuses, requestOutcomes, requestTargets } from "#lib/enums.js";
 
 export const availabilitySchema = z.object({
   yes: z.number(),
@@ -19,6 +19,8 @@ export const bookingOptionSchema = z.object({
   date: z.string(),
   status: z.enum(gigStatuses),
   venue: z.object({ name: z.string(), city: z.string() }).nullable(),
+  to: z.enum(requestTargets),
+  act: z.object({ id: z.string(), name: z.string() }).nullable(),
   contact: z.string().nullable(),
   requestedAt: z.string().nullable(),
   followUpOn: z.string().nullable(),

@@ -10,6 +10,8 @@ export const buildBookingOption = (overrides: Partial<BookingOption> = {}): Book
     date: faker.date.future().toISOString().slice(0, 10),
     status: "requested",
     venue: { name: faker.company.name(), city: faker.location.city() },
+    to: "venue",
+    act: null,
     contact: faker.person.fullName(),
     requestedAt: faker.date.recent({ days: 14 }).toISOString().slice(0, 10),
     followUpOn: null,

@@ -46,6 +46,7 @@
     {#if allowed("edit")}
       <NewRequestDialog
         venues={data.venues}
+        acts={data.acts}
         contacts={data.contacts}
         options={data.options}
         {form}

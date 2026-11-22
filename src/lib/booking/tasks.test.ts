@@ -95,6 +95,21 @@ describe("bookingTasks", () => {
     expect(tasks.length > 0).toBe(asked);
   });
 
+  test("names the band of a request to a band, with the venue's city", () => {
+    const option = buildBookingOption({
+      date,
+      to: "act",
+      act: { id: "act-1", name: "Mondfabrik" },
+      venue: { name: "Halle 7", city: "Leipzig" },
+      status: "declined",
+      outcome: "withdrawn",
+    });
+
+    const [task] = bookingTasks([option], today);
+
+    expect(task).toMatchObject({ venue: "Mondfabrik", gig: { city: "Leipzig" } });
+  });
+
   test("names a request without a venue by its title", () => {
     const option = buildBookingOption({
       date,

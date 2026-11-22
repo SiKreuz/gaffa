@@ -13,7 +13,7 @@ export default {
     }),
     grouping: t({ de: "Gruppierung", en: "Grouping" }),
     byDate: t({ de: "Nach Datum", en: "By date" }),
-    byVenue: t({ de: "Nach Venue", en: "By venue" }),
+    byVenue: t({ de: "Nach Venue / Band", en: "By venue / band" }),
     showClosed: insert(
       t({
         de: "Abgeschlossen anzeigen · {{declined}}, {{withdrawn}}",

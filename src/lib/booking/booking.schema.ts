@@ -1,13 +1,12 @@
 import { z } from "zod";
 
-import { dealTypes, requestOutcomes } from "#lib/enums.js";
+import { dealTypes, requestOutcomes, requestTargets } from "#lib/enums.js";
 import {
   isoDate,
   jsonList,
   number,
   oneOf,
   optionalId,
-  required,
   text,
   validationMessage,
 } from "#lib/forms.js";
@@ -25,27 +24,39 @@ export type CloseRequestInput = z.output<typeof closeRequestInputSchema>;
 const distinct = (dates: readonly string[]) => new Set(dates).size === dates.length;
 const maxDates = 20;
 
-export const newRequestInputSchema = z.object({
-  title: text(200),
-  venueName: required("venueRequired"),
-  contactId: optionalId,
-  dates: jsonList(isoDate)
-    .pipe(
-      z
-        .array(z.string())
-        .min(1, validationMessage("dateRequired"))
-        .max(maxDates, validationMessage("tooManyDates")),
-    )
-    .refine(distinct, validationMessage("duplicateDate")),
-  dealType: oneOf(dealTypes).default("fixedFee"),
-  fee: number,
-  followUpWeeks: z
-    .string()
-    .default(String(defaultFollowUpWeeks))
-    .transform(Number)
-    .pipe(z.literal(followUpWeeks)),
-  note: text(5000),
-});
+export const newRequestInputSchema = z
+  .object({
+    to: oneOf(requestTargets).default("venue"),
+    title: text(200),
+    venueName: text(200),
+    actName: text(200),
+    contactId: optionalId,
+    dates: jsonList(isoDate)
+      .pipe(
+        z
+          .array(z.string())
+          .min(1, validationMessage("dateRequired"))
+          .max(maxDates, validationMessage("tooManyDates")),
+      )
+      .refine(distinct, validationMessage("duplicateDate")),
+    dealType: oneOf(dealTypes).default("fixedFee"),
+    fee: number,
+    followUpWeeks: z
+      .string()
+      .default(String(defaultFollowUpWeeks))
+      .transform(Number)
+      .pipe(z.literal(followUpWeeks)),
+    note: text(5000),
+  })
+  .refine((request) => request.to !== "venue" || request.venueName !== "", {
+    message: validationMessage("venueRequired"),
+    path: ["venueName"],
+  })
+  .refine((request) => request.to !== "act" || request.actName !== "", {
+    message: validationMessage("actRequired"),
+    path: ["actName"],
+  })
+  .transform((request) => (request.to === "act" ? request : { ...request, actName: "" }));
 
 export type NewRequestInput = z.output<typeof newRequestInputSchema>;
 

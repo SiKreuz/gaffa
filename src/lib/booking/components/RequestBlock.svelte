@@ -18,6 +18,7 @@
   import { allowed } from "#lib/user/access.svelte.js";
 
   import { canFollowUp, requestContact, venueMaySayYes } from "../booking";
+  import type { Counterpart } from "../booking";
   import type { Availability, BookingOption } from "../booking.types";
   import CloseRequestDialog from "./CloseRequestDialog.svelte";
   import VenueYesDialog from "./VenueYesDialog.svelte";
@@ -39,7 +40,7 @@
     contacts: GigContact[];
     today: string;
     errors: Record<string, string>;
-    place: { name: string; city: string };
+    place: Counterpart & { city: string };
     availability: Availability;
     options: BookingOption[];
   } = $props();
@@ -90,7 +91,9 @@
         </Fact>
       {/if}
       <Fact label={$content.with.value}>
-        {#if contact === null}
+        {#if place.kind === "act"}
+          {contact?.contact.name ?? $content.infoAddress.value} · {place.name}
+        {:else if contact === null}
           {$content.infoAddress}
         {:else}
           {contact.contact.name} · {$content.contactRole.booker}
@@ -107,7 +110,7 @@
       <div class="flex flex-wrap gap-2">
         {#if venueMaySayYes({ status, date }, today)}
           <Button variant="primary" size="md" onclick={() => (accepting = true)}>
-            {$content.venueYes}
+            {$content.venueYes[place.kind]}
           </Button>
         {/if}
         {#if followable}
@@ -119,14 +122,16 @@
           {$content.close}
         </Button>
       </div>
-      <CloseRequestDialog bind:open={closing} />
+      <CloseRequestDialog bind:open={closing} kind={place.kind} />
       <VenueYesDialog bind:open={accepting} {place} {date} {availability} {options} />
     {:else if !open}
       <div class="flex flex-wrap items-center justify-between gap-3 text-sm">
-        <p>{$content.tellVenue}</p>
+        <p>{$content.tellVenue[place.kind]}</p>
         {#if allowed("edit")}
           <form method="POST" action="?/venueTold" use:enhance={submitting}>
-            <Button type="submit" size="md" loading={pending}>{$content.venueTold}</Button>
+            <Button type="submit" size="md" loading={pending}
+              >{$content.venueTold[place.kind]}</Button
+            >
           </form>
         {/if}
       </div>

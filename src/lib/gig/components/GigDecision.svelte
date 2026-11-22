@@ -1,4 +1,6 @@
 <script lang="ts">
+  import type { ComponentProps } from "svelte";
+
   import type { BookingOption } from "#lib/booking/booking.types.js";
   import type { AnswerReminderSchedule } from "#lib/discord/discord.types.js";
   import type { GigStatus, RequestOutcome } from "#lib/enums.js";
@@ -25,6 +27,7 @@
     answerBy = null,
     answerReminder = null,
     outcome = null,
+    asked = "venue",
     otherOptions = [],
   }: {
     status: GigStatus;
@@ -39,6 +42,7 @@
     answerBy?: string | null;
     answerReminder?: AnswerReminderSchedule | null;
     outcome?: RequestOutcome | null;
+    asked?: ComponentProps<typeof ClosedBanner>["asked"];
     otherOptions?: BookingOption[];
   } = $props();
 
@@ -58,7 +62,7 @@
 {/snippet}
 
 {#if status === "declined" || status === "cancelled"}
-  <ClosedBanner {status} {closure} {outcome} />
+  <ClosedBanner {status} {closure} {outcome} {asked} />
 {:else if userId}
   {#if request && request.kind !== "open"}
     <RequestBanner {request} onmove={() => (editingAnswerBy = true)} />

@@ -33,14 +33,26 @@ export default {
         other: "No answer for {{count}} weeks",
       }),
     }),
-    venueYes: t({ de: "Venue sagt zu", en: "Venue says yes" }),
+    venueYes: {
+      venue: t({ de: "Venue sagt zu", en: "Venue says yes" }),
+      act: t({ de: "Band sagt zu", en: "Band says yes" }),
+    },
     followedUp: t({ de: "Nachgefasst · +7 Tage", en: "Followed up · +7 days" }),
     close: t({ de: "Absage oder zurückziehen", en: "Decline or withdraw" }),
-    tellVenue: t({
-      de: "Zurückgezogen. Sag der Venue noch ab.",
-      en: "Withdrawn. Let the venue know.",
-    }),
-    venueTold: t({ de: "Absage geschickt", en: "Venue told" }),
+    tellVenue: {
+      venue: t({
+        de: "Zurückgezogen. Sag der Venue noch ab.",
+        en: "Withdrawn. Let the venue know.",
+      }),
+      act: t({
+        de: "Zurückgezogen. Sag der Band noch ab.",
+        en: "Withdrawn. Let the band know.",
+      }),
+    },
+    venueTold: {
+      venue: t({ de: "Absage geschickt", en: "Venue told" }),
+      act: t({ de: "Absage geschickt", en: "Band told" }),
+    },
     contactRole: enumsContent.content.contactRole,
   },
 } satisfies Dictionary;

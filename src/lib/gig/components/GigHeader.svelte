@@ -32,6 +32,7 @@
     otherOptions = [],
     venue,
     headliner = null,
+    asked = "venue",
     tourLeg,
     today,
     members,
@@ -61,6 +62,7 @@
     otherOptions?: ComponentProps<typeof GigDecision>["otherOptions"];
     venue: Venue | null;
     headliner?: GigDetail["headliner"];
+    asked?: ComponentProps<typeof GigDecision>["asked"];
     tourLeg: TourLeg | null;
     today: string;
     members: Member[];
@@ -149,6 +151,7 @@
     status={basics.status}
     {closure}
     {outcome}
+    {asked}
     {otherOptions}
     {members}
     {rsvps}

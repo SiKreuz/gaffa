@@ -6,8 +6,8 @@ export default {
   content: {
     title: insert(t({ de: "Weitere Optionen am {{date}}", en: "More options on {{date}}" })),
     footnote: t({
-      de: "Sagt eine Venue zu, bietet Gaffa an, die anderen zurückzuziehen.",
-      en: "When a venue says yes, Gaffa offers to withdraw the others.",
+      de: "Sagt eine Seite zu, bietet Gaffa an, die anderen zurückzuziehen.",
+      en: "When one side says yes, Gaffa offers to withdraw the others.",
     }),
   },
 } satisfies Dictionary;

@@ -1,3 +1,4 @@
+import { faker } from "@faker-js/faker";
 import { describe, expect, test } from "vitest";
 
 import { buildBookingOption } from "#lib/testing/bookingFixtures.js";
@@ -12,14 +13,49 @@ import {
   availabilityOf,
   bookerOf,
   canFollowUp,
+  contactsOf,
+  counterpart,
   filledDates,
   requestContact,
   requestStart,
+  requestTitle,
   showsRequest,
   venueMaySayYes,
   venueYesDefault,
   withdrawnByDefault,
 } from "./booking";
+
+describe("counterpart", () => {
+  const act = { id: "act-1", name: "Mondfabrik" };
+  const venue = { name: "Halle 7", city: "Leipzig" };
+
+  test.for([
+    { to: "act", act, venue, expected: { kind: "act", name: "Mondfabrik" } },
+    { to: "act", act, venue: null, expected: { kind: "act", name: "Mondfabrik" } },
+    { to: "act", act: null, venue, expected: { kind: "act", name: "Sommerfest" } },
+    { to: "venue", act: null, venue, expected: { kind: "venue", name: "Halle 7" } },
+    { to: "venue", act, venue, expected: { kind: "venue", name: "Halle 7" } },
+    { to: "venue", act: null, venue: null, expected: { kind: "venue", name: "Sommerfest" } },
+  ] as const)("is $expected when the $to was asked", ({ expected, ...asked }) => {
+    const side = counterpart({ ...asked, title: "Sommerfest" });
+
+    expect(side).toStrictEqual(expected);
+  });
+});
+
+describe("requestTitle", () => {
+  const act = { name: "Mondfabrik" };
+  const venue = { name: "Halle 7" };
+
+  test.for([
+    { title: "Kneipenfestival", act, venue, expected: "Kneipenfestival" },
+    { title: "", act, venue, expected: "Support Mondfabrik" },
+    { title: "", act, venue: null, expected: "Support Mondfabrik" },
+    { title: "", act: null, venue, expected: "Halle 7" },
+  ])("names '$title' with act $act and venue $venue $expected", ({ expected, ...request }) => {
+    expect(requestTitle(request)).toBe(expected);
+  });
+});
 
 describe("requestStart", () => {
   test.for([
@@ -184,4 +220,31 @@ describe("venueMaySayYes", () => {
       expect(allowed).toBe(expected);
     },
   );
+});
+
+describe("requestTitle for a long band name", () => {
+  test("stays within the 200 characters a gig name may have", () => {
+    const title = requestTitle({ title: "", act: { name: "x".repeat(200) }, venue: null });
+
+    expect(title).toHaveLength(200);
+    expect(title.startsWith("Support x")).toBe(true);
+  });
+});
+
+describe("contactsOf", () => {
+  const venueId = faker.string.uuid();
+  const actId = faker.string.uuid();
+  const atVenue = buildContact({ venueId });
+  const withBand = buildContact({ venueId: null, actId });
+  const contacts = [atVenue, withBand];
+
+  test.for([
+    { owner: { kind: "venue", id: venueId }, expected: [atVenue] },
+    { owner: { kind: "act", id: actId }, expected: [withBand] },
+    { owner: null, expected: [] },
+  ] as const)("keeps the contacts of the asked venue or band", ({ owner, expected }) => {
+    const asked = contactsOf(contacts, owner);
+
+    expect(asked).toStrictEqual(expected);
+  });
 });

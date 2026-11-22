@@ -14,8 +14,8 @@ export default {
     ),
     status: enumsContent.content.gigStatus,
     note: t({
-      de: "Sie werden als „zurückgezogen“ geschlossen und erzeugen die Aufgabe, der Venue abzusagen.",
-      en: "They close as “withdrawn” and add a task to tell the venue.",
+      de: "Sie werden als „zurückgezogen“ geschlossen und erzeugen je die Aufgabe, dort abzusagen.",
+      en: "They close as “withdrawn” and each add a task to tell whoever was asked.",
     }),
   },
 } satisfies Dictionary;

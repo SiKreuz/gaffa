@@ -13,7 +13,7 @@
   import { useFormat } from "#lib/i18n/context.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
-  import { venueMaySayYes } from "../booking";
+  import { counterpart, venueMaySayYes } from "../booking";
   import type { BookingOption } from "../booking.types";
   import { datePassed, optionPlace } from "../options";
   import CloseRequestDialog from "./CloseRequestDialog.svelte";
@@ -30,7 +30,9 @@
   const format = useFormat();
 
   const followUp = $derived(followUpState(option, today));
-  const place = $derived(optionPlace(option));
+  const asked = $derived(counterpart(option));
+  const toAct = $derived(asked.kind === "act");
+  const place = $derived(toAct ? asked.name : optionPlace(option));
   const open = $derived(option.status === "requested" || option.status === "pending");
   const actions = $derived(open && allowed("edit"));
   const passed = $derived(datePassed(option, today));
@@ -44,7 +46,14 @@
       ? [$content.requestedOn({ date: day(option.requestedAt) }).value]
       : [];
   });
-  const who = $derived([option.contact ?? $content.infoAddress.value, ...since].join(" · "));
+  const venuePlace = $derived(
+    option.venue ? optionPlace({ venue: option.venue, title: "" }) : $content.venueOpen.value,
+  );
+  const who = $derived(
+    [...(toAct ? [venuePlace] : []), option.contact ?? $content.infoAddress.value, ...since].join(
+      " · ",
+    ),
+  );
 
   let withdrawing = $state(false);
   let closing = $state(false);
@@ -83,6 +92,7 @@
     >
       <span class="lg:hidden"><StatusDot status={option.status} /></span>
       <span class="truncate">{place}</span>
+      {#if toAct}<Badge>{$content.support}</Badge>{/if}
     </a>
     <span class="hidden truncate text-sm text-muted lg:block">{who}</span>
   </div>
@@ -92,7 +102,7 @@
   >
     {#if option.status === "declined"}
       <span class="text-muted">
-        {option.outcome ? $content.outcome[option.outcome] : $content.status.declined}
+        {option.outcome ? $content.outcome[asked.kind][option.outcome] : $content.status.declined}
       </span>
       {#if option.note}
         <span class="line-clamp-2 text-muted">{option.note}</span>
@@ -153,7 +163,12 @@
   <div class="relative z-10 hidden justify-end gap-1 lg:flex">
     {#if actions && passed}
       <Button size="sm" onclick={() => (closing = true)}>{$content.closePassed}</Button>
-      <CloseRequestDialog bind:open={closing} outcome="noAnswer" gigId={option.id} />
+      <CloseRequestDialog
+        bind:open={closing}
+        outcome="noAnswer"
+        gigId={option.id}
+        kind={asked.kind}
+      />
     {:else if actions && followUp?.kind === "due"}
       <form
         method="POST"
@@ -171,17 +186,22 @@
       </form>
     {:else if actions && followUp?.kind === "stale"}
       <Button size="sm" onclick={() => (withdrawing = true)}>{$content.withdraw}</Button>
-      <CloseRequestDialog bind:open={withdrawing} outcome="withdrawn" gigId={option.id} />
+      <CloseRequestDialog
+        bind:open={withdrawing}
+        outcome="withdrawn"
+        gigId={option.id}
+        kind={asked.kind}
+      />
     {:else if actions}
       <Button size="sm" href={resolve("/gigs/[id]", { id: option.id })}>{$content.open}</Button>
     {/if}
     {#if actions && venueMaySayYes(option, today)}
-      <IconButton label={$content.venueYes} onclick={() => (accepting = true)}>
+      <IconButton label={$content.venueYes[asked.kind]} onclick={() => (accepting = true)}>
         <ThumbsUp />
       </IconButton>
       <VenueYesDialog
         bind:open={accepting}
-        place={{ name: option.venue?.name ?? option.title, city: option.venue?.city ?? "" }}
+        place={{ name: asked.name, city: option.venue?.city ?? "" }}
         date={option.date}
         availability={option.availability}
         options={others}

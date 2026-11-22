@@ -45,6 +45,8 @@ describe("booking service", () => {
       date: "2027-03-14",
       status: "requested",
       venue: { name: venue.name, city: venue.city },
+      to: "venue",
+      act: null,
       contact: contact.name,
       requestedAt: "2027-02-01",
       followUpOn: "2027-02-08",

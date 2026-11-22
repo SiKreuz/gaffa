@@ -1,3 +1,4 @@
+import { listActs } from "#lib/act/server/act.service.js";
 import { parseBookingQuery } from "#lib/booking/options.js";
 import { listOptions } from "#lib/booking/server/booking.service.js";
 import {
@@ -19,14 +20,16 @@ import { createAction } from "./create.server";
 export const load: PageServerLoad = async ({ url }) => {
   const db = getDb();
   const today = todayIso();
-  const [settings, venues, contacts] = await Promise.all([
+  const [settings, venues, acts, contacts] = await Promise.all([
     getSettings(db),
     listVenues(db),
+    listActs(db),
     listAllContacts(db),
   ]);
   return {
     options: await listOptions(db, settings, today),
     venues,
+    acts,
     contacts,
     query: parseBookingQuery(url.searchParams),
     today,

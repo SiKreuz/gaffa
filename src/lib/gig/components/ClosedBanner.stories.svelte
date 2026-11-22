@@ -40,7 +40,24 @@
   args={{ outcome: "withdrawn" }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText(de.status.declined)).toBeVisible();
-    await expect(canvas.getByText(de.outcome.withdrawn)).toBeVisible();
+    await expect(canvas.getByText(de.outcome.venue.withdrawn)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="VenueDeclined"
+  args={{ outcome: "venueDeclined" }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.outcome.venue.venueDeclined)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="BandDeclined"
+  args={{ outcome: "venueDeclined", asked: "act" }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.outcome.act.venueDeclined)).toBeVisible();
+    await expect(canvas.queryByText(de.outcome.venue.venueDeclined)).toBeNull();
   }}
 />
 

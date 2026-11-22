@@ -12,6 +12,10 @@ export default {
       de: "Jeder Termin wird ein eigener Gig mit Status „Angefragt“.",
       en: "Each date becomes its own gig with the status “Requested”.",
     }),
+    supportHint: t({
+      de: "Jeder Termin wird ein eigener Gig vom Typ Support mit Status „Angefragt“.",
+      en: "Each date becomes its own support gig with the status “Requested”.",
+    }),
     otherOptions: t({
       de: plural({
         one: "schon {{count}} Option an diesem Tag",

@@ -6,13 +6,15 @@ import gigContent from "#lib/gig/gig.content.js";
 
 import bookingContent from "../booking.content";
 
-const { infoAddress, dueToday, dueSince, stale } = bookingContent.content;
+const { infoAddress, dueToday, dueSince, stale, requestOutcome } = bookingContent.content;
 
 export default {
   key: "BookingRow",
   content: {
     status: enumsContent.content.gigStatus,
-    outcome: enumsContent.content.requestOutcome,
+    outcome: requestOutcome,
+    support: enumsContent.content.gigType.support,
+    venueOpen: gigContent.content.venueOpen,
     infoAddress,
     distance: gigContent.content.distance,
     dueToday,
@@ -47,6 +49,9 @@ export default {
     withdraw: t({ de: "Zurückziehen", en: "Withdraw" }),
     closePassed: t({ de: "Abschließen", en: "Close" }),
     open: t({ de: "Öffnen", en: "Open" }),
-    venueYes: t({ de: "Venue sagt zu", en: "Venue says yes" }),
+    venueYes: {
+      venue: t({ de: "Venue sagt zu", en: "Venue says yes" }),
+      act: t({ de: "Band sagt zu", en: "Band says yes" }),
+    },
   },
 } satisfies Dictionary;

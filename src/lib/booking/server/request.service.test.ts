@@ -27,6 +27,7 @@ describe("request service", () => {
       requestedBy: user.name,
       followUpOn: "2027-02-15",
       outcome: null,
+      to: null,
       venueToldAt: null,
       venueAcceptedAt: null,
     });

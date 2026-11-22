@@ -22,6 +22,7 @@
   const dialog = getIntlayer("CloseRequestDialog", "de");
   const venueYes = getIntlayer("VenueYesDialog", "de");
   const failed = "Diese Anfrage ist nicht mehr offen.";
+  const band = { kind: "act", name: "Mondfabrik", city: "" } as const;
 
   const { Story } = defineMeta({
     title: "Booking/RequestBlock",
@@ -33,7 +34,7 @@
       contacts: [other, booker],
       today,
       errors: {},
-      place: { name: "Halle 7", city: "Leipzig" },
+      place: { kind: "venue", name: "Halle 7", city: "Leipzig" },
       availability: { yes: 5, answered: 5, total: 5, open: [], out: [] },
       options: [buildBookingOption({ date: "2027-03-14" })],
     },
@@ -60,8 +61,8 @@
   name="VenueYes"
   play={async ({ canvas, userEvent }) => {
     const buttons = canvas.getAllByRole("button");
-    await expect(buttons[0]).toHaveAccessibleName(de.venueYes);
-    await userEvent.click(canvas.getByRole("button", { name: de.venueYes }));
+    await expect(buttons[0]).toHaveAccessibleName(de.venueYes.venue);
+    await userEvent.click(canvas.getByRole("button", { name: de.venueYes.venue }));
     await expect(canvas.getByRole("dialog", { name: "Halle 7 sagt zu" })).toBeVisible();
     await expect(
       canvas.getByRole("button", { name: "Bestätigen und 1 zurückziehen" }),
@@ -115,7 +116,7 @@
   args={{ date: "2026-11-19" }}
   play={async ({ canvas }) => {
     await expect(canvas.queryByRole("button", { name: de.followedUp })).toBeNull();
-    await expect(canvas.queryByRole("button", { name: de.venueYes })).toBeNull();
+    await expect(canvas.queryByRole("button", { name: de.venueYes.venue })).toBeNull();
     await expect(canvas.getByRole("button", { name: de.close })).toBeVisible();
   }}
 />
@@ -125,7 +126,9 @@
   play={async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: de.close }));
     await expect(canvas.getByRole("dialog", { name: dialog.title })).toBeVisible();
-    await expect(canvas.getByRole("radio", { name: dialog.outcome.venueDeclined })).toBeChecked();
+    await expect(
+      canvas.getByRole("radio", { name: dialog.outcome.venue.venueDeclined }),
+    ).toBeChecked();
   }}
 />
 
@@ -133,11 +136,11 @@
   name="TellVenue"
   args={{ status: "declined", request: { ...request, outcome: "withdrawn" } }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByText(de.tellVenue)).toBeVisible();
-    const told = canvas.getByRole("button", { name: de.venueTold });
+    await expect(canvas.getByText(de.tellVenue.venue)).toBeVisible();
+    const told = canvas.getByRole("button", { name: de.venueTold.venue });
     await expect(told.closest("form")).toHaveAttribute("action", "?/venueTold");
     await expect(canvas.queryByRole("button", { name: de.followedUp })).toBeNull();
-    await expect(canvas.queryByRole("button", { name: de.venueYes })).toBeNull();
+    await expect(canvas.queryByRole("button", { name: de.venueYes.venue })).toBeNull();
   }}
 />
 
@@ -149,8 +152,8 @@
   }}
   play={async ({ canvas }) => {
     await expect(canvas.queryByText(de.requestedOn)).toBeNull();
-    await expect(canvas.getByText(de.tellVenue)).toBeVisible();
-    await expect(canvas.getByRole("button", { name: de.venueTold })).toBeVisible();
+    await expect(canvas.getByText(de.tellVenue.venue)).toBeVisible();
+    await expect(canvas.getByRole("button", { name: de.venueTold.venue })).toBeVisible();
   }}
 />
 
@@ -171,7 +174,7 @@
     await expect(canvas.getByRole("heading", { name: de.title })).toBeVisible();
     await expect(canvas.queryByRole("button", { name: de.followedUp })).toBeNull();
     await expect(canvas.queryByRole("button", { name: de.close })).toBeNull();
-    await expect(canvas.queryByRole("button", { name: de.venueYes })).toBeNull();
+    await expect(canvas.queryByRole("button", { name: de.venueYes.venue })).toBeNull();
   }}
 />
 
@@ -184,7 +187,7 @@
     await expect(canvas.getByText("Follow-up overdue by 4 days")).toBeVisible();
     await expect(canvas.getByRole("button", { name: en.followedUp })).toBeVisible();
     await expect(canvas.getByRole("button", { name: en.close })).toBeVisible();
-    await expect(canvas.getByRole("button", { name: en.venueYes })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: en.venueYes.venue })).toBeVisible();
   }}
 />
 
@@ -226,12 +229,60 @@
     });
   }}
   play={async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: de.venueYes }));
+    await userEvent.click(canvas.getByRole("button", { name: de.venueYes.venue }));
     const opened = canvas.getByRole("dialog", { name: /sagt zu$/u });
     await userEvent.click(within(opened).getAllByRole("button").at(-1) ?? opened);
     await waitFor(() => expect(within(opened).getByRole("alert")).toHaveTextContent(failed));
     await userEvent.click(within(opened).getByRole("button", { name: venueYes.cancel }));
-    await userEvent.click(canvas.getByRole("button", { name: de.venueYes }));
+    await userEvent.click(canvas.getByRole("button", { name: de.venueYes.venue }));
     await expect(within(opened).queryByRole("alert")).toBeNull();
+  }}
+/>
+
+<Story
+  name="Band"
+  args={{ place: band }}
+  play={async ({ canvas, userEvent }) => {
+    await expect(canvas.getByText(`${booker.contact.name} · ${band.name}`)).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: de.venueYes.act }));
+    await expect(canvas.getByRole("dialog", { name: "Mondfabrik sagt zu" })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="BandWithoutContact"
+  args={{ place: band, contacts: [] }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(`${de.infoAddress} · ${band.name}`)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="BandClose"
+  args={{ place: band }}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: de.close }));
+    const radio = canvas.getByRole("radio", { name: dialog.outcome.act.venueDeclined });
+    await expect(radio).toBeChecked();
+    await expect(radio).toHaveAccessibleDescription(dialog.outcomeHint.venueDeclined.act);
+  }}
+/>
+
+<Story
+  name="BandTellVenue"
+  args={{ place: band, status: "declined", request: { ...request, outcome: "withdrawn" } }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.tellVenue.act)).toBeVisible();
+    await expect(canvas.getByRole("button", { name: de.venueTold.act })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="BandEnglish"
+  args={{ place: band }}
+  globals={{ locale: "en" }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: en.venueYes.act })).toBeVisible();
+    await expect(canvas.getByText(`${booker.contact.name} · ${band.name}`)).toBeVisible();
   }}
 />
