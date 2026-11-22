@@ -37,6 +37,13 @@
     .toISOString()
     .slice(0, 10);
   const openRequest = buildGigSummary({ status: "pending", date: nextYear, answerBy: nextYear });
+  const requested = buildGigSummary({
+    status: "requested",
+    date: nextYear,
+    answerBy: null,
+    myRsvp: null,
+    answers: { yes: 1, total: 4 },
+  });
 
   const de = getIntlayer("GigRow", "de");
   const en = getIntlayer("GigRow", "en");
@@ -190,6 +197,16 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("img", { name: de.rsvpAnswer.yes })).toBeVisible();
     await expect(canvas.queryByRole("img", { name: de.awaitingAnswer })).toBeNull();
+  }}
+/>
+
+<Story
+  name="Requested"
+  args={{ gig: requested }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getAllByText(status.requested)).not.toHaveLength(0);
+    await expect(canvas.getByRole("img", { name: de.awaitingAnswer })).toBeVisible();
+    await expect(canvas.queryByText(de.inCount({ yes: 1, total: 4 }))).toBeNull();
   }}
 />
 

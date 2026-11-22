@@ -1,5 +1,6 @@
-export const gigStatuses = ["pending", "confirmed", "declined", "cancelled"] as const;
+export const gigStatuses = ["requested", "pending", "confirmed", "declined", "cancelled"] as const;
 export const displayStatuses = [
+  "requested",
   "pending",
   "confirmed",
   "played",

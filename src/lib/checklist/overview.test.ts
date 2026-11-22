@@ -52,6 +52,7 @@ const gig = (overrides: { date: string; status?: GigStatus }) => ({
 
 describe("countsGig", () => {
   test.for([
+    { status: "requested", expected: false },
     { status: "pending", expected: false },
     { status: "confirmed", expected: true },
     { status: "declined", expected: false },

@@ -5,7 +5,7 @@
 
   import StatusFilter from "./StatusFilter.svelte";
 
-  const counts = { pending: 2, confirmed: 7, declined: 3, cancelled: 2 };
+  const counts = { requested: 4, pending: 2, confirmed: 7, declined: 3, cancelled: 2 };
 
   const de = getIntlayer("StatusFilter", "de");
   const en = getIntlayer("StatusFilter", "en");
@@ -20,7 +20,7 @@
 <Story
   name="Pending"
   play={async ({ canvas }) => {
-    const pending = canvas.getByRole("link", { name: "Anfrage 2" });
+    const pending = canvas.getByRole("link", { name: "Angebot 2" });
     await expect(pending).toHaveAttribute("aria-current", "page");
     await expect(canvas.getByRole("link", { name: `${de.all} 11` })).toHaveAttribute(
       "href",
@@ -31,6 +31,11 @@
       "/?status=declined&past=1",
     );
     const order = canvas.getAllByRole("link").map((link) => link.textContent?.trim() ?? "");
+    await expect(order[1]).toMatch(/^Angefragt\s*4/u);
+    await expect(canvas.getByRole("link", { name: "Angefragt 4" })).toHaveAttribute(
+      "href",
+      "/?status=requested&past=1",
+    );
     await expect(order.at(-1)).toMatch(/^Abgelehnt/u);
     await expect(order.at(-2)).toMatch(/^Abgesagt/u);
     for (const link of canvas.getAllByRole("link")) {

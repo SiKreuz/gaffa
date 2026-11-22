@@ -40,4 +40,19 @@ describe("announceNewGig", () => {
     expect(posted).toHaveLength(1);
     expect(stored?.requestAnnouncedAt).not.toBeNull();
   });
+
+  test("posts nothing for a gig created as a request", async ({ db, insertGig }) => {
+    const gig = await insertGig({ status: "requested" });
+    const { context, posted } = await discordWith(db, everything);
+
+    await announceNewGig(
+      db,
+      { gigId: gig.id, status: "requested", actorName: faker.person.firstName() },
+      context,
+    );
+    const stored = await getGig(db, gig.id);
+
+    expect(posted).toHaveLength(0);
+    expect(stored?.requestAnnouncedAt).toBeNull();
+  });
 });

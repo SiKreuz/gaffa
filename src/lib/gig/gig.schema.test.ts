@@ -191,6 +191,7 @@ describe("statusFilter", () => {
   test.for([
     { param: "confirmed", expected: "confirmed" },
     { param: "cancelled", expected: "cancelled" },
+    { param: "requested", expected: "requested" },
     { param: null, expected: null },
     { param: "", expected: null },
     { param: "unknown", expected: null },

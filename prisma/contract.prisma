@@ -2,6 +2,7 @@
 
 enum GigStatus {
   @@type("sqlite/text@1")
+  requested = "requested"
   pending   = "pending"
   confirmed = "confirmed"
   declined  = "declined"

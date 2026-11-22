@@ -24,7 +24,8 @@ export default {
   key: "enums",
   content: {
     gigStatus: {
-      pending: t({ de: "Anfrage", en: "Request" }),
+      requested: t({ de: "Angefragt", en: "Requested" }),
+      pending: t({ de: "Angebot", en: "Offer" }),
       confirmed: t({ de: "Bestätigt", en: "Confirmed" }),
       played: t({ de: "Gespielt", en: "Played" }),
       settled: t({ de: "Abgerechnet", en: "Settled" }),

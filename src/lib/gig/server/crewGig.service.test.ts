@@ -107,6 +107,20 @@ describe("crew gigs", () => {
     );
   });
 
+  test("never hands a request to crew", async ({ db, insertGig, insertCrew }) => {
+    const request = await insertGig({ status: "requested" });
+    const crew = await insertCrew();
+    await updateTech(db, request.id, buildTechInput({ soundEngineer: crew.id }));
+
+    const seen = {
+      access: await isSoundEngineerOf(db, request.id, crew.id),
+      gigs: await listCrewGigs(db, crew.id),
+      events: await listCrewCalendarGigs(db, crew.id),
+    };
+
+    expect(seen).toStrictEqual({ access: false, gigs: [], events: [] });
+  });
+
   test("returns undefined for an unknown gig", async ({ db }) => {
     const gig = await getCrewGig(db, faker.string.uuid());
 

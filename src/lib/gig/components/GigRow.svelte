@@ -22,7 +22,7 @@
   const locale = useLocale();
 
   const cancelled = $derived(gig.status === "cancelled");
-  const muted = $derived(cancelled || gig.status === "declined");
+  const muted = $derived(cancelled || gig.status === "declined" || gig.status === "requested");
   const marker = $derived(rsvpMarker(gig, todayIso()));
   const status = $derived(displayStatus(gig, todayIso()));
   const request = $derived(requestState(gig, todayIso()));

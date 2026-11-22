@@ -4,6 +4,7 @@
   let { status }: { status: DisplayStatus } = $props();
 
   const dots: Record<DisplayStatus, string> = {
+    requested: "border-2 border-status-option",
     pending: "bg-status-option",
     confirmed: "bg-status-confirmed",
     played: "border-2 border-status-confirmed",

@@ -31,6 +31,7 @@
     venue: null,
   });
   const gigs = [tourStop, cancelled, sameDay];
+  const request = buildGigSummary({ date: "2026-11-27", status: "requested", venue: null });
   const rehearsal = buildRehearsal({ date: "2026-11-17", start: "19:00" });
   const cancelledRehearsal = buildRehearsal({
     date: "2026-11-24",
@@ -66,6 +67,17 @@
       canvas.getByRole("link", { name: (name) => name.includes(sameDay.title) }),
     ).toBeVisible();
     await expect(canvas.getByRole("deletion")).toHaveTextContent(cancelled.title);
+  }}
+/>
+
+<Story
+  name="Request"
+  args={{ gigs: [request] }}
+  play={async ({ canvas }) => {
+    await page.viewport(1280, 900);
+    await expect(
+      canvas.getByRole("link", { name: `${request.title} (${de.requested})` }),
+    ).toHaveAttribute("href", `/gigs/${request.id}`);
   }}
 />
 

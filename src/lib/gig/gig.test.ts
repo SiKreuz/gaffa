@@ -42,13 +42,15 @@ describe("byStatus", () => {
   const pending = { date: "2026-11-02", status: "pending" as const };
   const confirmed = { date: "2026-11-05", status: "confirmed" as const };
   const declined = { date: "2026-11-06", status: "declined" as const };
+  const requested = { date: "2026-11-07", status: "requested" as const };
 
   test.for([
     { status: null, expected: [pending, confirmed] },
     { status: "pending" as const, expected: [pending] },
     { status: "declined" as const, expected: [declined] },
+    { status: "requested" as const, expected: [requested] },
   ])("keeps the gigs with status $status", ({ status, expected }) => {
-    const visible = byStatus([pending, confirmed, declined], status);
+    const visible = byStatus([pending, confirmed, declined, requested], status);
 
     expect(visible).toStrictEqual(expected);
   });
@@ -94,6 +96,14 @@ describe("gigOverview", () => {
     const overview = gigOverview([older, played], null, today);
 
     expect(overview.past).toStrictEqual([played, older]);
+  });
+
+  test("skips a request for the next gig", () => {
+    const requested = { id: faker.string.uuid(), date: "2026-10-30", status: "requested" as const };
+
+    const overview = gigOverview([requested, pending], "requested", today);
+
+    expect(overview.next).toBeUndefined();
   });
 });
 
@@ -213,11 +223,13 @@ describe("statusCounts", () => {
       { status: "pending" as const },
       { status: "pending" as const },
       { status: "declined" as const },
+      { status: "requested" as const },
     ];
 
     const counts = statusCounts(gigs);
 
     expect(counts).toStrictEqual({
+      requested: 1,
       pending: 2,
       confirmed: 0,
       declined: 1,
@@ -243,8 +255,14 @@ describe("playedCount", () => {
 });
 
 describe("listedCount", () => {
-  test("counts every gig but the declined ones", () => {
-    const count = listedCount({ pending: 2, confirmed: 3, declined: 4, cancelled: 1 });
+  test("counts every gig but the requested and declined ones", () => {
+    const count = listedCount({
+      requested: 5,
+      pending: 2,
+      confirmed: 3,
+      declined: 4,
+      cancelled: 1,
+    });
 
     expect(count).toBe(6);
   });

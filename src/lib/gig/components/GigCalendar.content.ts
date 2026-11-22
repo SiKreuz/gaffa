@@ -18,6 +18,7 @@ export default {
     rehearsalCount: rehearsalContent.content.rehearsalCount,
     rehearsal: rehearsalContent.content.rehearsal,
     cancelled: t({ de: "abgesagt", en: "cancelled" }),
+    requested: t({ de: "angefragt", en: "requested" }),
     noGigs: t({
       de: "Keine Gigs oder Proben an diesem Tag.",
       en: "No gigs or rehearsals on this day.",

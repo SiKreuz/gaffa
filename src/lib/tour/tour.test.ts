@@ -18,9 +18,10 @@ describe("orderStops", () => {
     expect(orderStops(stops).map((stop) => stop.id)).toStrictEqual(["a1", "a2", "c"]);
   });
 
-  test("leaves declined and cancelled gigs off the route", () => {
+  test("leaves requested, declined and cancelled gigs off the route", () => {
     const withClosed = [
       ...stops,
+      { id: "r", date: "2026-11-02", status: "requested" as const },
       { id: "b", date: "2026-11-02", status: "declined" as const },
       { id: "d", date: "2026-11-04", status: "cancelled" as const },
     ];

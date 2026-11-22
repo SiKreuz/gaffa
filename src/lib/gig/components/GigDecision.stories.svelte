@@ -95,6 +95,19 @@
 />
 
 <Story
+  name="Requested"
+  args={{ status: "requested", answerBy: "2027-05-17" }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { name: rsvp.heading })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: rsvp.rsvpAnswer.yes })).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: decision.confirm })).toBeNull();
+    await expect(canvas.queryByRole("button", { name: close.decline.submit })).toBeNull();
+    await expect(canvas.queryByText(answerByText, { exact: false })).toBeNull();
+    await expect(canvas.queryByRole("button", { name: rsvp.setAnswerBy })).toBeNull();
+  }}
+/>
+
+<Story
   name="Confirmed"
   args={{ status: "confirmed", answerBy: "2027-05-17" }}
   play={async ({ canvas }) => {

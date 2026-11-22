@@ -9,14 +9,14 @@ export default {
   content: {
     title: t({ de: "Discord", en: "Discord" }),
     description: t({
-      de: "Anfragen und Erinnerungen im Kanal der Band",
-      en: "Requests and reminders in the band's channel",
+      de: "Angebote und Erinnerungen im Kanal der Band",
+      en: "Offers and reminders in the band's channel",
     }),
     connected: t({ de: "Verbunden", en: "Connected" }),
     notConfigured: t({ de: "Nicht eingerichtet", en: "Not set up" }),
     askAdmin: t({
-      de: "Ein Admin kann hier den Discord-Webhook eintragen. Dann postet Gaffa neue Anfragen im Kanal und erinnert vor jedem bestätigten Gig.",
-      en: "An admin can add the Discord webhook here. Gaffa then posts new requests to the channel and reminds it before every confirmed gig.",
+      de: "Ein Admin kann hier den Discord-Webhook eintragen. Dann postet Gaffa neue Angebote im Kanal und erinnert vor jedem bestätigten Gig.",
+      en: "An admin can add the Discord webhook here. Gaffa then posts new offers to the channel and reminds it before every confirmed gig.",
     }),
     setupHint: t({
       de: "Lege in Discord unter Kanal bearbeiten → Integrationen → Webhooks einen Webhook an und füge seine URL hier ein.",
@@ -68,8 +68,8 @@ export default {
     }),
     noticeDeclinedLabel: t({ de: "Ablehnung melden", en: "Post declines" }),
     noticeDeclinedHint: t({
-      de: "Postet eine Nachricht, wenn eine Anfrage abgelehnt wird.",
-      en: "Posts a message when a request is declined.",
+      de: "Postet eine Nachricht, wenn ein Angebot abgelehnt wird.",
+      en: "Posts a message when an offer is declined.",
     }),
     noticeCancelledLabel: t({ de: "Absage melden", en: "Post cancellations" }),
     noticeCancelledHint: t({

@@ -44,7 +44,7 @@ describe("gigNeighbours", () => {
     expect(found).toStrictEqual({ previous: null, next: neighbour(late) });
   });
 
-  test.for(["declined", "cancelled"] as const)("skips %s gigs", (status) => {
+  test.for(["requested", "declined", "cancelled"] as const)("skips %s gigs", (status) => {
     const first = gig("2026-11-01", "A");
     const middle = gig("2026-11-10", "B");
     const skipped = gig("2026-11-20", "C", status);

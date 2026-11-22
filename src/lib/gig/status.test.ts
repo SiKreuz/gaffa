@@ -17,6 +17,7 @@ describe("displayStatus", () => {
   const past = "2027-05-09";
 
   test.for([
+    { status: "requested", date: past, invoiceStatus: "paid", expected: "requested" },
     { status: "pending", date: past, invoiceStatus: "paid", expected: "pending" },
     { status: "confirmed", date: today, invoiceStatus: "paid", expected: "confirmed" },
     { status: "confirmed", date: past, invoiceStatus: "open", expected: "played" },
@@ -59,6 +60,11 @@ describe("displayStatus", () => {
 
 describe("canChange", () => {
   test.for([
+    { from: "requested", to: "pending", allowed: true },
+    { from: "requested", to: "confirmed", allowed: true },
+    { from: "requested", to: "declined", allowed: true },
+    { from: "requested", to: "cancelled", allowed: false },
+    { from: "pending", to: "requested", allowed: false },
     { from: "pending", to: "confirmed", allowed: true },
     { from: "pending", to: "declined", allowed: true },
     { from: "pending", to: "cancelled", allowed: false },
@@ -66,7 +72,9 @@ describe("canChange", () => {
     { from: "confirmed", to: "declined", allowed: false },
     { from: "confirmed", to: "pending", allowed: false },
     { from: "declined", to: "pending", allowed: true },
+    { from: "declined", to: "requested", allowed: true },
     { from: "declined", to: "confirmed", allowed: false },
+    { from: "confirmed", to: "requested", allowed: false },
     { from: "cancelled", to: "confirmed", allowed: true },
     { from: "cancelled", to: "pending", allowed: false },
   ] as const)("lets a $from gig become $to: $allowed", ({ from, to, allowed }) => {
@@ -80,6 +88,7 @@ describe("reopenedStatus", () => {
   test.for([
     { status: "declined", expected: "pending" },
     { status: "cancelled", expected: "confirmed" },
+    { status: "requested", expected: undefined },
     { status: "pending", expected: undefined },
     { status: "confirmed", expected: undefined },
   ] as const)("reopens a $status gig as $expected", ({ status, expected }) => {
@@ -147,7 +156,7 @@ describe("requestState", () => {
     expect(state).toBeNull();
   });
 
-  test.for(["confirmed", "declined", "cancelled"] as const)(
+  test.for(["requested", "confirmed", "declined", "cancelled"] as const)(
     "has no request state when %s",
     (status) => {
       const state = requestState({ status, date: "2027-04-01", answerBy: "2027-03-01" }, today);

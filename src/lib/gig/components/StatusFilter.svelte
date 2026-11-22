@@ -13,7 +13,7 @@
 
   const content = useIntlayer("StatusFilter");
 
-  const filters: GigStatus[] = ["pending", "confirmed", "cancelled", "declined"];
+  const filters: GigStatus[] = ["requested", "pending", "confirmed", "cancelled", "declined"];
   const total = $derived(listedCount(counts));
 
   function filterQuery(status: GigStatus | null) {

@@ -64,6 +64,12 @@
   const rehearsalHref = (id: string) => `${resolve("/rehearsals")}#rehearsal-${id}`;
 </script>
 
+{#snippet gigName(gig: CalendarGig)}
+  {#if gig.status === "cancelled"}<del>{gigLabel(gig)}</del>{:else}{gigLabel(
+      gig,
+    )}{/if}{#if gig.status === "requested"}<span class="sr-only"> ({$content.requested})</span>{/if}
+{/snippet}
+
 {#snippet rehearsalChip(rehearsal: Rehearsal)}
   <a
     href={rehearsalHref(rehearsal.id)}
@@ -146,15 +152,13 @@
                     class={[
                       "flex min-w-0 items-center gap-1.5 rounded px-1.5 py-1 text-xs hover:bg-surface-2",
                       gig.tour && "bg-accent-soft",
-                      gig.status === "cancelled" && "text-muted",
+                      (gig.status === "cancelled" || gig.status === "requested") && "text-muted",
                     ]}
                   >
                     <StatusDot status={displayStatus(gig, today)} />
                     {#if time}<span class="shrink-0 text-muted tabular-nums">{time.time}</span>{/if}
                     <span class="truncate font-medium">
-                      {#if gig.status === "cancelled"}<del>{gigLabel(gig)}</del>{:else}{gigLabel(
-                          gig,
-                        )}{/if}
+                      {@render gigName(gig)}
                     </span>
                   </a>
                 {/each}
@@ -221,12 +225,13 @@
         class={[
           "flex items-center gap-3 rounded-lg px-2 py-2.5 hover:bg-surface-2",
           gig.tour && "bg-accent-soft",
+          gig.status === "requested" && "text-muted",
         ]}
       >
         <StatusDot status={displayStatus(gig, today)} />
         <span class="flex min-w-0 flex-col">
           <span class="truncate font-medium">
-            {#if gig.status === "cancelled"}<del>{gigLabel(gig)}</del>{:else}{gigLabel(gig)}{/if}
+            {@render gigName(gig)}
           </span>
           <span class="truncate text-sm text-muted">
             {[

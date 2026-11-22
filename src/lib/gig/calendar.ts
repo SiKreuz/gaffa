@@ -52,6 +52,10 @@ export function gigsByDate<T extends { date: string }>(gigs: readonly T[]): Map<
   return Map.groupBy(gigs, (gig) => gig.date);
 }
 
+export function calendarGigs<T extends Pick<StatusOfGig, "status">>(gigs: readonly T[]): T[] {
+  return gigs.filter((gig) => gig.status !== "declined");
+}
+
 export function webcalUrl(feedUrl: string): string {
   return feedUrl.replace(/^https?:/u, "webcal:");
 }

@@ -152,11 +152,11 @@ describe("toICalendar", () => {
     expect(lines).toContain(`SUMMARY:${summary(gig.title)}`);
   });
 
-  test("leaves declined gigs out", () => {
-    const declined = buildGigCalendarEvent({ status: "declined" });
+  test.for(["requested", "declined"] as const)("leaves %s gigs out", (status) => {
+    const left = buildGigCalendarEvent({ status });
     const kept = buildGigCalendarEvent({ status: "confirmed" });
 
-    const events = gigEvents([declined, kept], options);
+    const events = gigEvents([left, kept], options);
 
     expect(events).toStrictEqual(gigEvents([kept], options));
   });

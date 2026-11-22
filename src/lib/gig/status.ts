@@ -27,9 +27,10 @@ export function displayStatus(gig: StatusOfGig, today: string): DisplayStatus {
 }
 
 const transitions: Record<GigStatus, readonly GigStatus[]> = {
+  requested: ["pending", "confirmed", "declined"],
   pending: ["confirmed", "declined"],
   confirmed: ["cancelled"],
-  declined: ["pending"],
+  declined: ["pending", "requested"],
   cancelled: ["confirmed"],
 };
 

@@ -2,8 +2,7 @@ import { resolve } from "$app/paths";
 import { error } from "@sveltejs/kit";
 
 import { todayIso } from "#lib/format.js";
-import { calendarMonth } from "#lib/gig/calendar.js";
-import { byStatus } from "#lib/gig/gig.js";
+import { calendarGigs, calendarMonth } from "#lib/gig/calendar.js";
 import { listCrewGigs } from "#lib/gig/server/crewGig.service.js";
 import { listGigs } from "#lib/gig/server/gigOverview.service.js";
 import { listRehearsals } from "#lib/rehearsal/server/rehearsal.service.js";
@@ -24,7 +23,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
   const today = todayIso();
   const band = can(locals.user.role, "band");
   const gigs = band
-    ? byStatus(await listGigs(db, await getSettings(db), locals.user.id), null)
+    ? calendarGigs(await listGigs(db, await getSettings(db), locals.user.id))
     : await listCrewGigs(db, locals.user.id);
   const token = await getCalendarToken(db, locals.user.id);
   const here = new URL(url.pathname, config.origin);

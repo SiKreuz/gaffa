@@ -20,6 +20,20 @@ describe("rsvpMarker", () => {
     },
     { name: "an open gig today", date: today, status: "pending", myRsvp: null, expected: "open" },
     {
+      name: "an open request",
+      date: upcoming,
+      status: "requested",
+      myRsvp: null,
+      expected: "open",
+    },
+    {
+      name: "a Zusage on a request",
+      date: upcoming,
+      status: "requested",
+      myRsvp: "yes",
+      expected: "yes",
+    },
+    {
       name: "a Zusage on a past gig",
       date: past,
       status: "confirmed",

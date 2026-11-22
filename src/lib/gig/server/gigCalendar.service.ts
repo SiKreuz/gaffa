@@ -28,6 +28,7 @@ export async function listCrewCalendarGigs(
   userId: string,
 ): Promise<GigCalendarEvent[]> {
   const gigs: CalendarGigRow[] = await db.orm.Gig.where({ soundEngineerId: userId })
+    .where((row) => row.status.neq("requested"))
     .select("id", "title", "date", "status")
     .include("venue", (venue) => venue.select("name", "address", "postalCode", "city"))
     .include("tour", (tour) =>

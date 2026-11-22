@@ -36,6 +36,7 @@ type Texts = ReturnType<typeof textsOf>;
 const minutesPerDay = 24 * 60;
 
 const icalStatus: Record<GigStatus, string> = {
+  requested: "TENTATIVE",
   pending: "TENTATIVE",
   confirmed: "CONFIRMED",
   declined: "CANCELLED",
@@ -137,9 +138,11 @@ function eventLines(
   ];
 }
 
+const leftOut: ReadonlySet<GigStatus> = new Set(["requested", "declined"]);
+
 export function gigEvents(
   gigs: readonly GigCalendarEvent[],
   options: ICalendarOptions,
 ): string[][] {
-  return gigs.filter((gig) => gig.status !== "declined").map((gig) => eventLines(gig, options));
+  return gigs.filter((gig) => !leftOut.has(gig.status)).map((gig) => eventLines(gig, options));
 }

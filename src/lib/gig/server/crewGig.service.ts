@@ -12,12 +12,16 @@ export async function isSoundEngineerOf(
   gigId: string,
   userId: string,
 ): Promise<boolean> {
-  const gig = await db.orm.Gig.where({ id: gigId, soundEngineerId: userId }).select("id").first();
+  const gig = await db.orm.Gig.where({ id: gigId, soundEngineerId: userId })
+    .where((row) => row.status.neq("requested"))
+    .select("id")
+    .first();
   return gig !== null;
 }
 
 export async function listCrewGigs(db: Reader, userId: string): Promise<CrewGigSummary[]> {
   const rows = await db.orm.Gig.where({ soundEngineerId: userId })
+    .where((row) => row.status.neq("requested"))
     .select("id", "title", "date", "status", "accommodationNotNeeded", "ownTravel")
     .include("venue", (venue) => venue.select("name", "city"))
     .include("tour", (tour) =>

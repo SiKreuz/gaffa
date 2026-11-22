@@ -5,6 +5,7 @@ import { buildGigSummary } from "#lib/testing/fixtures.js";
 
 import {
   calendarMonth,
+  calendarGigs,
   calendarSearch,
   dayTime,
   gigLabel,
@@ -116,6 +117,19 @@ describe("gigsByDate", () => {
 
     expect(byDate.get("2026-11-21")).toStrictEqual([first, second]);
     expect(byDate.get("2026-11-14")).toStrictEqual([other]);
+  });
+});
+
+describe("calendarGigs", () => {
+  test("keeps requests and drops declined gigs", () => {
+    const requested = buildGigSummary({ status: "requested" });
+    const pending = buildGigSummary({ status: "pending" });
+    const cancelled = buildGigSummary({ status: "cancelled" });
+    const declined = buildGigSummary({ status: "declined" });
+
+    const shown = calendarGigs([requested, pending, cancelled, declined]);
+
+    expect(shown).toStrictEqual([requested, pending, cancelled]);
   });
 });
 

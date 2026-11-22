@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-sqlite/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'f8657ec51ebf9acf8449ee0ed70d2394db8f0f985bf392777600ee630d19f682'>;
+  StorageHashBase<'82baecc2180e8cecd5155d7b3af0e61a94d1e7ed99ef8762e5deedd1e13324b8'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -276,8 +276,8 @@ type FieldTypeOverrides = {
           readonly input: 'open' | 'invoiced' | 'paid';
         };
         readonly status: {
-          readonly output: 'pending' | 'confirmed' | 'declined' | 'cancelled';
-          readonly input: 'pending' | 'confirmed' | 'declined' | 'cancelled';
+          readonly output: 'requested' | 'pending' | 'confirmed' | 'declined' | 'cancelled';
+          readonly input: 'requested' | 'pending' | 'confirmed' | 'declined' | 'cancelled';
         };
         readonly type: {
           readonly output: 'club' | 'festival' | 'private' | 'support' | 'headliner';
@@ -447,8 +447,8 @@ type ColumnTypeOverrides = {
         readonly input: 'fixedFee' | 'doorDeal' | 'versus' | 'venueRental' | 'donation' | 'unpaid';
       };
       readonly decision: {
-        readonly output: 'pending' | 'confirmed' | 'declined' | 'cancelled';
-        readonly input: 'pending' | 'confirmed' | 'declined' | 'cancelled';
+        readonly output: 'requested' | 'pending' | 'confirmed' | 'declined' | 'cancelled';
+        readonly input: 'requested' | 'pending' | 'confirmed' | 'declined' | 'cancelled';
       };
       readonly invoice_status: {
         readonly output: 'open' | 'invoiced' | 'paid';
@@ -3819,7 +3819,13 @@ type ContractBase = Omit<
             };
             readonly GigStatus: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['pending', 'confirmed', 'declined', 'cancelled'];
+              readonly values: readonly [
+                'requested',
+                'pending',
+                'confirmed',
+                'declined',
+                'cancelled',
+              ];
             };
             readonly GigType: {
               readonly kind: 'valueSet';
@@ -6481,6 +6487,7 @@ type ContractBase = Omit<
           readonly GigStatus: {
             readonly codecId: 'sqlite/text@1';
             readonly members: readonly [
+              { readonly name: 'requested'; readonly value: 'requested' },
               { readonly name: 'pending'; readonly value: 'pending' },
               { readonly name: 'confirmed'; readonly value: 'confirmed' },
               { readonly name: 'declined'; readonly value: 'declined' },
@@ -6606,6 +6613,7 @@ type ContractBase = Omit<
             { readonly name: 'diesel'; readonly value: 'diesel' },
           ];
           readonly GigStatus: readonly [
+            { readonly name: 'requested'; readonly value: 'requested' },
             { readonly name: 'pending'; readonly value: 'pending' },
             { readonly name: 'confirmed'; readonly value: 'confirmed' },
             { readonly name: 'declined'; readonly value: 'declined' },

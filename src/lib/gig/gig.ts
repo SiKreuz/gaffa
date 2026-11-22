@@ -45,7 +45,11 @@ export function byDateAndTitle(
 
 type NeighbourCandidate = { id: string; title: string; date: string; status: GigStatus };
 
-const skippedNeighbourStatuses: ReadonlySet<GigStatus> = new Set(["declined", "cancelled"]);
+const skippedNeighbourStatuses: ReadonlySet<GigStatus> = new Set([
+  "requested",
+  "declined",
+  "cancelled",
+]);
 
 export function gigNeighbours(gigs: readonly NeighbourCandidate[], id: string): GigNeighbours {
   const ordered = gigs
@@ -59,9 +63,11 @@ export function gigNeighbours(gigs: readonly NeighbourCandidate[], id: string): 
   return { previous: at(index - 1), next: at(index + 1) };
 }
 
+const hiddenByDefault: ReadonlySet<GigStatus> = new Set(["requested", "declined"]);
+
 export function byStatus<T extends ListedGig>(gigs: readonly T[], status: GigStatus | null): T[] {
   return gigs.filter((gig) =>
-    status === null ? gig.status !== "declined" : gig.status === status,
+    status === null ? !hiddenByDefault.has(gig.status) : gig.status === status,
   );
 }
 
@@ -159,6 +165,7 @@ export function monthGroups<T extends GroupedGig>(gigs: readonly T[]) {
 export function statusCounts(gigs: readonly { status: GigStatus }[]): Record<GigStatus, number> {
   const count = (status: GigStatus) => gigs.filter((gig) => gig.status === status).length;
   return {
+    requested: count("requested"),
     pending: count("pending"),
     confirmed: count("confirmed"),
     declined: count("declined"),

@@ -20,7 +20,7 @@ export default {
     }),
     namePlaceholder: t({ de: "z. B. Release-Show", en: "e.g. release show" }),
     stage: t({ de: "Stand", en: "Stage" }),
-    request: t({ de: "Anfrage", en: "Request" }),
+    request: t({ de: "Angebot", en: "Offer" }),
     requestDescription: t({ de: "Band muss noch zusagen", en: "The band still has to agree" }),
     confirmed: t({ de: "Schon fest", en: "Already agreed" }),
     confirmedDescription: t({ de: "Zugesagt", en: "Confirmed" }),
@@ -57,7 +57,7 @@ export default {
       en: "The gig is created as confirmed right away. Discord doesn't ask.",
     }),
     cancel: commonContent.content.cancel,
-    createRequest: t({ de: "Anfrage anlegen", en: "Create request" }),
+    createRequest: t({ de: "Angebot anlegen", en: "Create offer" }),
     create: t({ de: "Gig anlegen", en: "Create gig" }),
   },
 } satisfies Dictionary;
