@@ -55,6 +55,20 @@ describe("rehearsalEvents", () => {
     ]);
   });
 
+  test("ends a rehearsal over several days on its last day", () => {
+    const rehearsal = buildRehearsal({
+      date: "2026-11-13",
+      endDate: "2026-11-15",
+      start: "18:00",
+      end: "16:00",
+    });
+
+    const lines = feedOf([rehearsal], options);
+
+    expect(lines).toContain("DTSTART;TZID=Europe/Berlin:20261113T180000");
+    expect(lines).toContain("DTEND;TZID=Europe/Berlin:20261115T160000");
+  });
+
   test("marks a cancelled rehearsal as cancelled", () => {
     const rehearsal = buildRehearsal({ place: "", cancelled: true });
 

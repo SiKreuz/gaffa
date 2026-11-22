@@ -2,8 +2,8 @@ import { faker } from "@faker-js/faker";
 import { assert, describe, expect } from "vitest";
 
 import type { Db } from "#lib/server/db.js";
-import { buildRehearsalInput, test } from "#lib/server/testing.js";
-import { buildRehearsalSeriesInput } from "#lib/testing/rehearsalFixtures.js";
+import { test } from "#lib/server/testing.js";
+import { buildRehearsalInput, buildRehearsalSeriesInput } from "#lib/testing/rehearsalFixtures.js";
 
 import { listRehearsals, updateRehearsal } from "./rehearsal.service";
 import {

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { weekdays } from "#lib/enums.js";
 import { checkbox, isoDate, optionalIsoDate, text, time, validationMessage } from "#lib/forms.js";
 
-import { seriesDates } from "./rehearsal";
+import { isShortEnough, seriesDates } from "./rehearsal";
 
 const requiredTime = time.refine((value) => value !== "", validationMessage("timeRequired"));
 
@@ -20,8 +20,19 @@ const rehearsalFields = {
 };
 
 export const rehearsalInputSchema = z
-  .object({ date: isoDate, ...rehearsalFields })
-  .refine((rehearsal) => rehearsal.end > rehearsal.start, endAfterStart);
+  .object({ date: isoDate, endDate: optionalIsoDate, ...rehearsalFields })
+  .refine((rehearsal) => rehearsal.endDate === null || rehearsal.endDate > rehearsal.date, {
+    message: validationMessage("endDateAfterDate"),
+    path: ["endDate"],
+  })
+  .refine((rehearsal) => rehearsal.endDate === null || isShortEnough(rehearsal), {
+    message: validationMessage("spanTooLong"),
+    path: ["endDate"],
+  })
+  .refine(
+    (rehearsal) => rehearsal.endDate !== null || rehearsal.end > rehearsal.start,
+    endAfterStart,
+  );
 
 export type RehearsalInput = z.output<typeof rehearsalInputSchema>;
 

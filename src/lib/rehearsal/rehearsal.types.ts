@@ -13,6 +13,7 @@ export type RehearsalSeries = z.output<typeof rehearsalSeriesSchema>;
 export const rehearsalSchema = z.object({
   id: z.string(),
   date: z.string(),
+  endDate: z.string().nullable(),
   start: z.string(),
   end: z.string(),
   place: z.string(),

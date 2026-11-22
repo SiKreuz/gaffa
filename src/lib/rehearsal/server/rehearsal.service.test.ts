@@ -1,7 +1,8 @@
 import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
-import { buildRehearsalInput, test } from "#lib/server/testing.js";
+import { test } from "#lib/server/testing.js";
+import { buildRehearsalInput } from "#lib/testing/rehearsalFixtures.js";
 
 import {
   cancelRehearsal,
@@ -33,6 +34,32 @@ describe("rehearsal service", () => {
     expect(rehearsals).toStrictEqual([
       { id, ...input, cancelled: false, series: null, detached: false, rsvps: [] },
     ]);
+  });
+
+  test.for([
+    { name: "turns a single evening into several days", from: null, to: "2026-11-15" },
+    { name: "turns several days back into one", from: "2026-11-15", to: null },
+  ])("$name", async ({ from, to }, { db, insertRehearsal }) => {
+    const { id } = await insertRehearsal({ date: "2026-11-13", endDate: from });
+    const input = buildRehearsalInput({ date: "2026-11-13", endDate: to });
+
+    await updateRehearsal(db, id, input);
+    const [rehearsal] = await listRehearsals(db);
+
+    expect(rehearsal?.endDate).toBe(to);
+  });
+
+  test("keeps the end date of a rehearsal over several days", async ({ db, insertRehearsal }) => {
+    const { id } = await insertRehearsal({
+      date: "2026-11-13",
+      endDate: "2026-11-15",
+      start: "18:00",
+      end: "16:00",
+    });
+
+    const [rehearsal] = await listRehearsals(db);
+
+    expect(rehearsal).toMatchObject({ id, date: "2026-11-13", endDate: "2026-11-15" });
   });
 
   test("cancels and reinstates a rehearsal", async ({ db, insertRehearsal }) => {

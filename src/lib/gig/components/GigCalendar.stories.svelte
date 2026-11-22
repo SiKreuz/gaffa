@@ -39,6 +39,13 @@
     cancelled: true,
   });
   const rehearsals = [rehearsal, cancelledRehearsal];
+  const weekend = buildRehearsal({
+    date: "2026-11-20",
+    endDate: "2026-11-22",
+    start: "18:00",
+    end: "16:00",
+    place: "",
+  });
 
   const de = getIntlayer("GigCalendar", "de");
   const en = getIntlayer("GigCalendar", "en");
@@ -93,6 +100,31 @@
     await expect(
       canvas.getByRole("link", { name: `18:00 ${de.rehearsal} (${de.cancelled})` }),
     ).toBeVisible();
+  }}
+/>
+
+<Story
+  name="MultiDayRehearsal"
+  args={{ gigs: [], rehearsals: [weekend] }}
+  play={async ({ canvas, userEvent }) => {
+    await page.viewport(1280, 900);
+    const links = canvas
+      .getAllByRole("link")
+      .filter((link) => link.getAttribute("href") === `/rehearsals#rehearsal-${weekend.id}`);
+    await expect(links.map((link) => link.textContent.trim())).toStrictEqual([
+      `18:00 ${de.rehearsal}`,
+      String(de.rehearsal),
+      String(de.rehearsal),
+    ]);
+    await page.viewport(390, 844);
+    await userEvent.click(
+      canvas.getByRole("button", {
+        name: `Samstag, 21. November 2026, ${de.rehearsalCount({ count: 1 })}`,
+      }),
+    );
+    const list = canvas.getByRole("region", { name: "Samstag, 21. November 2026" });
+    await expect(within(list).getByText("Fr 20. Nov 18:00 – So 22. Nov 16:00")).toBeVisible();
+    await page.viewport(1280, 900);
   }}
 />
 

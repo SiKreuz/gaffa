@@ -26,9 +26,11 @@ export function updateRehearsal(db: Db, id: string, input: RehearsalInput): Prom
     if (row.seriesId !== null && row.date !== input.date) {
       await tx.orm.Rehearsal.createAndCount([{ id: newId(), ...row, deletedAt: new Date() }]);
     }
+    const inSeries = row.seriesId !== null;
     await tx.orm.Rehearsal.where({ id }).update({
       ...input,
-      detached: row.seriesId === null ? 0 : 1,
+      endDate: inSeries ? null : input.endDate,
+      detached: inSeries ? 1 : 0,
     });
     return true;
   });

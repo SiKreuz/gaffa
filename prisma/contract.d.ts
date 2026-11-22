@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-sqlite/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'cd402cd36f0fd9dc8348efb0842794ad7edb82b95ea11d91410a4e6b50e82314'>;
+  StorageHashBase<'8aaf2b3fb8dfb750be453c4cccfd85393dd6285c040018b31f99506a9c2a8c85'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -811,6 +811,7 @@ export namespace Models {
     deletedAt: FieldOutputTypes['__unbound__']['Rehearsal']['deletedAt'];
     detached: FieldOutputTypes['__unbound__']['Rehearsal']['detached'];
     end: FieldOutputTypes['__unbound__']['Rehearsal']['end'];
+    endDate: FieldOutputTypes['__unbound__']['Rehearsal']['endDate'];
     id: FieldOutputTypes['__unbound__']['Rehearsal']['id'];
     notes: FieldOutputTypes['__unbound__']['Rehearsal']['notes'];
     place: FieldOutputTypes['__unbound__']['Rehearsal']['place'];
@@ -3044,6 +3045,12 @@ type ContractBase = Omit<
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly end_date: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly id: {
@@ -5751,6 +5758,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly endDate: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -5807,6 +5818,7 @@ type ContractBase = Omit<
                 readonly deletedAt: { readonly column: 'deleted_at' };
                 readonly detached: { readonly column: 'detached' };
                 readonly end: { readonly column: 'end' };
+                readonly endDate: { readonly column: 'end_date' };
                 readonly id: { readonly column: 'id' };
                 readonly notes: { readonly column: 'notes' };
                 readonly place: { readonly column: 'place' };

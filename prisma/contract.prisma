@@ -584,6 +584,7 @@ model GigRsvp {
 model Rehearsal {
   id          String          @id
   date        String
+  endDate     String?          @map("end_date")
   start       String
   end         String
   place       String          @default("")

@@ -26,6 +26,7 @@ import type { BrandingInput, SettingsInput } from "#lib/settings/settings.schema
 import type { SongInput } from "#lib/song/song.schema.js";
 import type { BacklineItemInput, TechInput } from "#lib/tech/tech.schema.js";
 import { buildDealAmounts } from "#lib/testing/dealInputs.js";
+import { buildRehearsalInput } from "#lib/testing/rehearsalFixtures.js";
 import type { TourInput, TourTravelInput } from "#lib/tour/tour.schema.js";
 import type { CarInput } from "#lib/travel/car.schema.js";
 import type { TravelInput } from "#lib/travel/travel.schema.js";
@@ -217,15 +218,6 @@ export const buildTravelInput = (overrides: Partial<TravelInput> = {}): TravelIn
 export const buildSongInput = (overrides: Partial<SongInput> = {}): SongInput => ({
   title: faker.music.songName(),
   durationSec: faker.number.int({ min: 90, max: 420 }),
-  notes: faker.lorem.sentence(),
-  ...overrides,
-});
-
-export const buildRehearsalInput = (overrides: Partial<RehearsalInput> = {}): RehearsalInput => ({
-  date: faker.date.soon({ days: 60 }).toISOString().slice(0, 10),
-  start: "19:00",
-  end: "22:00",
-  place: faker.location.street(),
   notes: faker.lorem.sentence(),
   ...overrides,
 });

@@ -102,6 +102,21 @@ describe("rehearsal rsvp service", () => {
     expect(answers).toStrictEqual(["yes", "no", "yes", undefined, undefined]);
   });
 
+  test("answers a rehearsal over several days until its last day", async ({
+    db,
+    insertRehearsal,
+    insertUser,
+  }) => {
+    const user = await insertUser();
+    const running = await insertRehearsal({ date: "2026-11-12", endDate: today });
+
+    const count = await answerAllOpen(db, { userId: user.id, answer: "yes", today });
+    const answer = (await rsvpsOf(db, running.id))?.find((rsvp) => rsvp.userId === user.id)?.answer;
+
+    expect(count).toBe(1);
+    expect(answer).toBe("yes");
+  });
+
   test("leaves a rehearsal added later open", async ({ db, insertRehearsal, insertUser }) => {
     const user = await insertUser();
     await insertRehearsal({ date: "2026-11-20" });

@@ -9,6 +9,8 @@ export default {
   key: "RehearsalFields",
   content: {
     date: t({ de: "Datum", en: "Date" }),
+    firstDay: t({ de: "Erster Tag", en: "First day" }),
+    lastDay: t({ de: "Letzter Tag", en: "Last day" }),
     start,
     end,
     place,

@@ -14,7 +14,7 @@
   import { allowed } from "#lib/user/access.svelte.js";
   import type { Member } from "#lib/user/user.types.js";
 
-  import { isOpenFor } from "../rehearsal";
+  import { isOpenFor, rehearsalTimes } from "../rehearsal";
   import type { Rehearsal } from "../rehearsal.types";
   import RehearsalEditor from "./RehearsalEditor.svelte";
 
@@ -98,7 +98,7 @@
           class={["font-semibold tabular-nums", rehearsal.cancelled && "text-muted line-through"]}
         >
           <span class="sr-only">{longDate},</span>
-          {rehearsal.start}–{rehearsal.end}
+          {rehearsalTimes(rehearsal, format.shortDay)}
         </h3>
         {#if rehearsal.series}
           <Badge tone="accent"><Repeat />{$content.every[rehearsal.series.weekday]}</Badge>

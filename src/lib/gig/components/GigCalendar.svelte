@@ -9,6 +9,7 @@
   import StatusDot from "#lib/components/StatusDot.svelte";
   import { weekdays } from "#lib/enums.js";
   import { useFormat } from "#lib/i18n/context.js";
+  import { rehearsalsByDay, rehearsalTimes } from "#lib/rehearsal/rehearsal.js";
   import type { Rehearsal } from "#lib/rehearsal/rehearsal.types.js";
 
   import type { CalendarGig } from "../calendar";
@@ -40,7 +41,7 @@
 
   const weeks = $derived(monthGrid(month));
   const byDate = $derived(gigsByDate(gigs));
-  const rehearsalsByDate = $derived(gigsByDate(rehearsals));
+  const rehearsalsByDate = $derived(rehearsalsByDay(rehearsals));
   let selected = $derived(initialDay(month, today, [...byDate.keys(), ...rehearsalsByDate.keys()]));
   const selectedGigs = $derived(byDate.get(selected) ?? []);
   const selectedRehearsals = $derived(rehearsalsByDate.get(selected) ?? []);
@@ -70,7 +71,7 @@
     )}{/if}{#if gig.status === "requested"}<span class="sr-only"> ({$content.requested})</span>{/if}
 {/snippet}
 
-{#snippet rehearsalChip(rehearsal: Rehearsal)}
+{#snippet rehearsalChip(rehearsal: Rehearsal, date: string)}
   <a
     href={rehearsalHref(rehearsal.id)}
     class={[
@@ -79,7 +80,9 @@
     ]}
   >
     <Drum class="size-3 shrink-0" />
-    <span class="shrink-0 tabular-nums">{rehearsal.start}</span>
+    {#if date === rehearsal.date}
+      <span class="shrink-0 tabular-nums">{rehearsal.start}</span>
+    {/if}
     <span class="truncate font-medium">
       {#if rehearsal.cancelled}<del>{$content.rehearsal}</del><span class="sr-only">
           ({$content.cancelled})</span
@@ -163,7 +166,7 @@
                   </a>
                 {/each}
                 {#each rehearsalsByDate.get(day.date) ?? [] as rehearsal (rehearsal.id)}
-                  {@render rehearsalChip(rehearsal)}
+                  {@render rehearsalChip(rehearsal, day.date)}
                 {/each}
               </div>
             </td>
@@ -261,7 +264,9 @@
               >{:else}{$content.rehearsal}{/if}
           </span>
           <span class="truncate text-sm text-muted">
-            {[`${rehearsal.start}–${rehearsal.end}`, rehearsal.place].filter(Boolean).join(" · ")}
+            {[rehearsalTimes(rehearsal, format.shortDay), rehearsal.place]
+              .filter(Boolean)
+              .join(" · ")}
           </span>
         </span>
       </a>

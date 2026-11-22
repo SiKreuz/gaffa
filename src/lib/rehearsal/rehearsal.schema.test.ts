@@ -114,7 +114,19 @@ describe("rehearsalInputSchema", () => {
 
     expect(result).toStrictEqual({
       success: true,
-      data: { date: "2026-11-17", start: "19:00", end: "22:00", place, notes },
+      data: { date: "2026-11-17", endDate: null, start: "19:00", end: "22:00", place, notes },
+    });
+  });
+
+  test("parses a rehearsal over several days whose end time is before its start time", () => {
+    const result = parseForm(
+      rehearsalInputSchema,
+      formData({ date: "2026-11-13", endDate: "2026-11-15", start: "18:00", end: "16:00" }),
+    );
+
+    expect(result).toMatchObject({
+      success: true,
+      data: { date: "2026-11-13", endDate: "2026-11-15", start: "18:00", end: "16:00" },
     });
   });
 
@@ -128,12 +140,44 @@ describe("rehearsalInputSchema", () => {
   });
 
   test.for([
+    { name: "a last day 14 days after the first", endDate: "2026-12-01" },
+    { name: "an end time before the start time over several days", endDate: "2026-11-18" },
+  ])("accepts $name", ({ endDate }) => {
+    const result = parseForm(
+      rehearsalInputSchema,
+      formData({ date: "2026-11-17", endDate, start: "19:00", end: "10:00" }),
+    );
+
+    expect(result).toMatchObject({ success: true, data: { endDate } });
+  });
+
+  test.for<{ name: string; fields: Record<string, string>; errors: Record<string, string> }>([
     { name: "a missing date", fields: { date: "" }, errors: { date: "dateRequired" } },
     { name: "a missing start", fields: { start: "" }, errors: { start: "timeRequired" } },
     { name: "a missing end", fields: { end: "" }, errors: { end: "timeRequired" } },
     { name: "an invalid time", fields: { start: "25:00" }, errors: { start: "invalidTime" } },
     { name: "an end before the start", fields: { end: "18:00" }, errors: { end: "endAfterStart" } },
     { name: "an end at the start", fields: { end: "19:00" }, errors: { end: "endAfterStart" } },
+    {
+      name: "an invalid end date",
+      fields: { endDate: "2026-02-30" },
+      errors: { endDate: "dateRequired" },
+    },
+    {
+      name: "an end date on the start date",
+      fields: { endDate: "2026-11-17" },
+      errors: { endDate: "endDateAfterDate" },
+    },
+    {
+      name: "an end date before the start date",
+      fields: { endDate: "2026-11-16" },
+      errors: { endDate: "endDateAfterDate" },
+    },
+    {
+      name: "an end date more than 14 days after the start date",
+      fields: { endDate: "2026-12-02" },
+      errors: { endDate: "spanTooLong" },
+    },
   ])("rejects $name", ({ fields, errors }) => {
     const result = parseForm(
       rehearsalInputSchema,

@@ -63,6 +63,14 @@ export default {
         de: "Ende muss nach dem Beginn liegen",
         en: "The end must be after the start",
       }),
+      endDateAfterDate: t({
+        de: "Der letzte Tag muss nach dem ersten liegen",
+        en: "The last day must be after the first",
+      }),
+      spanTooLong: t({
+        de: "Höchstens 14 Tage nach dem ersten Tag",
+        en: "At most 14 days after the first day",
+      }),
       invalidLink: t({ de: "Ungültiger Link", en: "Invalid link" }),
       tooManySpots: t({
         de: "Höchstens 20 Schlafplätze",

@@ -3,6 +3,7 @@ import { transaction } from "#lib/server/db.js";
 import type { Db, Tx } from "#lib/server/db.js";
 import { hasMember } from "#lib/user/server/user.service.js";
 
+import { lastDay } from "../rehearsal";
 import { isAnswerable } from "./rehearsal.service";
 
 type RehearsalAnswer = RsvpInput & { rehearsalId: string; userId: string };
@@ -28,13 +29,19 @@ export async function answerOpen(
   tx: Tx,
   { userId, answer, today, seriesId }: OpenAnswer,
 ): Promise<number> {
-  const rehearsals = await tx.orm.Rehearsal.select("id", "date", "cancelledAt", "seriesId")
+  const rehearsals = await tx.orm.Rehearsal.select(
+    "id",
+    "date",
+    "endDate",
+    "cancelledAt",
+    "seriesId",
+  )
     .include("rsvps", (rsvp) => rsvp.where({ userId }).select("userId"))
     .all();
   const open = rehearsals.filter(
     (rehearsal) =>
       (seriesId === undefined || rehearsal.seriesId === seriesId) &&
-      rehearsal.date >= today &&
+      lastDay(rehearsal) >= today &&
       rehearsal.cancelledAt === null &&
       rehearsal.rsvps.length === 0,
   );

@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 
+import { formatter } from "#lib/format.js";
 import { buildRehearsal } from "#lib/testing/rehearsalFixtures.js";
 
 import {
@@ -7,9 +8,31 @@ import {
   fillUntil,
   openCount,
   previewDates,
+  rehearsalDays,
+  rehearsalsByDay,
+  rehearsalTimes,
   seriesDates,
   splitByDate,
 } from "./rehearsal";
+
+describe("rehearsalTimes", () => {
+  const { shortDay } = formatter("de");
+
+  test.for([
+    { name: "only the times of a single day", endDate: null, expected: "18:00–23:00" },
+    {
+      name: "both days with their times over several days",
+      endDate: "2026-11-15",
+      expected: "Fr 13. Nov 18:00 – So 15. Nov 23:00",
+    },
+  ])("shows $name", ({ endDate, expected }) => {
+    const rehearsal = buildRehearsal({ date: "2026-11-13", endDate, start: "18:00", end: "23:00" });
+
+    const times = rehearsalTimes(rehearsal, shortDay);
+
+    expect(times).toBe(expected);
+  });
+});
 
 describe("openCount", () => {
   const today = "2026-11-14";
@@ -26,6 +49,59 @@ describe("openCount", () => {
     const count = openCount(rehearsals, "me", today);
 
     expect(count).toBe(2);
+  });
+
+  test("counts a rehearsal over several days until its last day", () => {
+    const rehearsals = [
+      buildRehearsal({ date: "2026-11-13", endDate: today }),
+      buildRehearsal({ date: "2026-11-12", endDate: "2026-11-13" }),
+    ];
+
+    const count = openCount(rehearsals, "me", today);
+
+    expect(count).toBe(1);
+  });
+});
+
+describe("rehearsalDays", () => {
+  test.for([
+    { name: "a single day", date: "2026-11-14", endDate: null, expected: ["2026-11-14"] },
+    {
+      name: "every day up to the end date",
+      date: "2026-11-13",
+      endDate: "2026-11-15",
+      expected: ["2026-11-13", "2026-11-14", "2026-11-15"],
+    },
+    {
+      name: "days across a month",
+      date: "2026-11-30",
+      endDate: "2026-12-01",
+      expected: ["2026-11-30", "2026-12-01"],
+    },
+    {
+      name: "only the first day when the end date lies before it",
+      date: "2026-11-13",
+      endDate: "2026-11-12",
+      expected: ["2026-11-13"],
+    },
+  ])("covers $name", ({ date, endDate, expected }) => {
+    const days = rehearsalDays(buildRehearsal({ date, endDate }));
+
+    expect(days).toStrictEqual(expected);
+  });
+});
+
+describe("rehearsalsByDay", () => {
+  test("lists a rehearsal over several days on each of its days", () => {
+    const weekend = buildRehearsal({ date: "2026-11-13", endDate: "2026-11-14" });
+    const evening = buildRehearsal({ date: "2026-11-14" });
+
+    const byDay = rehearsalsByDay([weekend, evening]);
+
+    expect([...byDay]).toStrictEqual([
+      ["2026-11-13", [weekend]],
+      ["2026-11-14", [weekend, evening]],
+    ]);
   });
 });
 
@@ -139,6 +215,16 @@ describe("splitByDate", () => {
     const { past } = splitByDate([older, yesterday], today);
 
     expect(past).toStrictEqual([yesterday, older]);
+  });
+
+  test("keeps a rehearsal over several days upcoming until its last day", () => {
+    const running = buildRehearsal({ date: "2026-11-13", endDate: today });
+    const over = buildRehearsal({ date: "2026-11-12", endDate: "2026-11-13" });
+
+    const { upcoming, past } = splitByDate([running, over], today);
+
+    expect(upcoming).toStrictEqual([running]);
+    expect(past).toStrictEqual([over]);
   });
 
   test("orders rehearsals on the same day by start time", () => {

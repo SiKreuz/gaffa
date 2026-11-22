@@ -43,6 +43,64 @@
 </script>
 
 <Story
+  name="Multi-day"
+  args={{
+    rehearsal: {
+      ...rehearsal,
+      date: "2026-11-13",
+      endDate: "2026-11-15",
+      start: "18:00",
+      end: "16:00",
+    },
+  }}
+  play={async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("heading", { name: /Fr 13\. Nov 18:00 – So 15\. Nov 16:00/u }),
+    ).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Multi-day English"
+  globals={{ locale: "en" }}
+  args={{
+    rehearsal: {
+      ...rehearsal,
+      date: "2026-11-13",
+      endDate: "2026-11-15",
+      start: "18:00",
+      end: "16:00",
+    },
+  }}
+  play={async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("heading", { name: /Fri 13 Nov 18:00 – Sun 15 Nov 16:00/u }),
+    ).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Multi-day editing"
+  args={{
+    rehearsal: {
+      ...rehearsal,
+      date: "2026-11-13",
+      endDate: "2026-11-15",
+      start: "18:00",
+      end: "16:00",
+    },
+  }}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole("button", {
+        name: de.editRehearsal({ date: "Freitag, 13. November 2026" }),
+      }),
+    );
+    await expect(canvas.getByLabelText(fields.lastDay)).toHaveValue("2026-11-15");
+  }}
+/>
+
+<Story
   name="Series"
   args={{ rehearsal: { ...rehearsal, series: { id: "series", weekday: "tue", until: null } } }}
   play={async ({ canvas }) => {

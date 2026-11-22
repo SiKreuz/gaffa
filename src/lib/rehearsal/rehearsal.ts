@@ -7,17 +7,54 @@ import type { Rehearsal } from "./rehearsal.types";
 
 type Dated = { date: string; start: string };
 
+type Span = { date: string; endDate: string | null };
+
 export const byStartTime = (a: Dated, b: Dated): number =>
   a.date.localeCompare(b.date) || a.start.localeCompare(b.start);
 
-export function splitByDate<T extends Dated>(
+export const lastDay = ({ date, endDate }: Span): string => endDate ?? date;
+
+export function rehearsalTimes(
+  rehearsal: Span & { start: string; end: string },
+  shortDay: (isoDate: string) => string,
+): string {
+  if (rehearsal.endDate === null) {
+    return `${rehearsal.start}–${rehearsal.end}`;
+  }
+  return `${shortDay(rehearsal.date)} ${rehearsal.start} – ${shortDay(rehearsal.endDate)} ${rehearsal.end}`;
+}
+
+const maxSpanDays = 14;
+
+export const isShortEnough = (rehearsal: Span): boolean =>
+  lastDay(rehearsal) <= addDays(rehearsal.date, maxSpanDays);
+
+export function rehearsalDays(rehearsal: Span): string[] {
+  const days = [rehearsal.date];
+  for (let day = addDays(rehearsal.date, 1); day <= lastDay(rehearsal); day = addDays(day, 1)) {
+    days.push(day);
+  }
+  return days;
+}
+
+export function rehearsalsByDay<T extends Span>(rehearsals: readonly T[]): Map<string, T[]> {
+  const byDay = new Map<string, T[]>();
+  for (const rehearsal of rehearsals) {
+    for (const day of rehearsalDays(rehearsal)) {
+      byDay.set(day, [...(byDay.get(day) ?? []), rehearsal]);
+    }
+  }
+  return byDay;
+}
+
+export function splitByDate<T extends Dated & Span>(
   rehearsals: readonly T[],
   today: string,
 ): { upcoming: T[]; past: T[] } {
   const sorted = rehearsals.toSorted(byStartTime);
   return {
-    upcoming: sorted.filter((rehearsal) => rehearsal.date >= today),
-    past: sorted.filter((rehearsal) => rehearsal.date < today).toReversed(),
+    upcoming: sorted.filter((rehearsal) => lastDay(rehearsal) >= today),
+    past: sorted.filter((rehearsal) => lastDay(rehearsal) < today).toReversed(),
   };
 }
 
@@ -68,7 +105,9 @@ export function previewDates(
 
 export function isOpenFor(rehearsal: Rehearsal, userId: string, today: string): boolean {
   return (
-    rehearsal.date >= today && !rehearsal.cancelled && answerOf(rehearsal.rsvps, userId) === null
+    lastDay(rehearsal) >= today &&
+    !rehearsal.cancelled &&
+    answerOf(rehearsal.rsvps, userId) === null
   );
 }
 

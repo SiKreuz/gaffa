@@ -40,6 +40,18 @@
 />
 
 <Story
+  name="Multi-day"
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    const multiDay = canvas.getByRole("button", { name: de.multiDay });
+    await userEvent.click(multiDay);
+    await expect(multiDay).toHaveAttribute("aria-pressed", "true");
+    await expect(canvas.getByRole("heading", { name: de.newMultiDay })).toBeVisible();
+    await expect(canvas.getByLabelText(fields.lastDay)).toBeRequired();
+    await expect(canvasElement.querySelector("form")).toHaveAttribute("action", "?/create");
+  }}
+/>
+
+<Story
   name="Cancelling"
   play={async ({ canvas, args, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: sectionForm.cancel }));

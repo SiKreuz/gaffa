@@ -2,8 +2,8 @@ import { faker } from "@faker-js/faker";
 import { assert, describe, expect } from "vitest";
 
 import type { Db } from "#lib/server/db.js";
-import { buildRehearsalInput, test } from "#lib/server/testing.js";
-import { buildRehearsalSeriesInput } from "#lib/testing/rehearsalFixtures.js";
+import { test } from "#lib/server/testing.js";
+import { buildRehearsalInput, buildRehearsalSeriesInput } from "#lib/testing/rehearsalFixtures.js";
 
 import type { RehearsalSeriesInput } from "../rehearsal.schema";
 import type { Rehearsal } from "../rehearsal.types";
@@ -257,6 +257,19 @@ describe("moving a rehearsal series to another weekday", () => {
 });
 
 describe("changing one rehearsal of a series", () => {
+  test("keeps it to one day when an end date is posted", async ({ db }) => {
+    const before = await weeklyTuesdays(db, { until: "2026-11-17" });
+
+    await updateRehearsal(
+      db,
+      on(before, "2026-11-17").id,
+      buildRehearsalInput({ date: "2026-11-17", endDate: "2026-11-19" }),
+    );
+    const [after] = await listRehearsals(db);
+
+    expect(after?.endDate).toBeNull();
+  });
+
   test("marks it as changed on its own", async ({ db }) => {
     const before = await weeklyTuesdays(db, { until: "2026-11-24" });
 

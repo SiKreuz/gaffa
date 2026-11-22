@@ -14,6 +14,7 @@ export function toRehearsal(row: RehearsalRow): Rehearsal {
   return rehearsalSchema.parse({
     id: row.id,
     date: row.date,
+    endDate: row.endDate,
     start: row.start,
     end: row.end,
     place: row.place,

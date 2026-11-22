@@ -3092,6 +3092,13 @@
                   "kind": "scalar"
                 }
               },
+              "endDate": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -3180,6 +3187,9 @@
                 },
                 "end": {
                   "column": "end"
+                },
+                "endDate": {
+                  "column": "end_date"
                 },
                 "id": {
                   "column": "id"
@@ -7292,6 +7302,11 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "end_date": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
                 "id": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -8511,7 +8526,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "cd402cd36f0fd9dc8348efb0842794ad7edb82b95ea11d91410a4e6b50e82314"
+    "storageHash": "8aaf2b3fb8dfb750be453c4cccfd85393dd6285c040018b31f99506a9c2a8c85"
   },
   "capabilities": {
     "sql": {

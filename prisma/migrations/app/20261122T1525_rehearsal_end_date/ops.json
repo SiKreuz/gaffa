@@ -1,0 +1,54 @@
+[
+  {
+    "id": "column.rehearsals.end_date",
+    "label": "Add column end_date on rehearsals",
+    "summary": "Adds column end_date on rehearsals",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "end_date",
+        "table": "rehearsals"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"end_date\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "rehearsals",
+          "end_date"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"end_date\" on \"rehearsals\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"end_date\"",
+        "sql": "ALTER TABLE \"rehearsals\" ADD COLUMN \"end_date\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"end_date\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "rehearsals",
+          "end_date"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"end_date\" on \"rehearsals\""
+        }
+      },
+      {
+        "description": "verify column \"end_date\" on \"rehearsals\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('rehearsals') WHERE name = 'end_date' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  }
+]
