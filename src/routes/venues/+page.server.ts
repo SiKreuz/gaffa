@@ -11,13 +11,25 @@ import type { Actions, PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async () => ({ venues: await listVenues(getDb()) });
 
+async function createFrom(request: Request) {
+  const result = parseForm(venueInputSchema, await request.formData());
+  if (!result.success) {
+    return { failure: invalid(result) };
+  }
+  const id = await createVenue(getDb(), result.data);
+  return { created: { id, name: result.data.name, city: result.data.city } };
+}
+
 export const actions: Actions = {
-  default: async ({ request }) => {
-    const result = parseForm(venueInputSchema, await request.formData());
-    if (!result.success) {
-      return fail(400, invalid(result));
+  create: async ({ request }) => {
+    const outcome = await createFrom(request);
+    if ("failure" in outcome) {
+      return fail(400, outcome.failure);
     }
-    const id = await createVenue(getDb(), result.data);
-    redirect(303, resolve("/venues/[id]", { id }));
+    redirect(303, resolve("/venues/[id]", { id: outcome.created.id }));
+  },
+  quickCreate: async ({ request }) => {
+    const outcome = await createFrom(request);
+    return "failure" in outcome ? fail(400, outcome.failure) : outcome;
   },
 };

@@ -32,7 +32,7 @@
 
   {#if creating || form}
     <Card padding="lg">
-      <form method="POST" use:enhance class="flex flex-col gap-4">
+      <form method="POST" action="?/create" use:enhance class="flex flex-col gap-4">
         <h2 class="font-semibold">{$content.newAct}</h2>
         <ActFields values={form?.values} errors={form?.errors} />
         <div class="flex justify-end gap-2">

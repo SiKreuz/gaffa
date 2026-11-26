@@ -7,6 +7,7 @@ export default {
     save: t({ de: "Speichern", en: "Save" }),
     saved: t({ de: "Gespeichert", en: "Saved" }),
     cancel: t({ de: "Abbrechen", en: "Cancel" }),
+    close: t({ de: "Schließen", en: "Close" }),
     edit: t({ de: "Bearbeiten", en: "Edit" }),
     create: t({ de: "Anlegen", en: "Create" }),
     add: t({ de: "Hinzufügen", en: "Add" }),

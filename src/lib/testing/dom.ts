@@ -16,3 +16,11 @@ export function submittedActions(root: HTMLElement): (string | null)[] {
   });
   return actions;
 }
+
+export function hiddenValue(root: HTMLElement, name: string): string {
+  const input = root.querySelector<HTMLInputElement>(`input[type="hidden"][name="${name}"]`);
+  if (!input) {
+    throw new Error(`No hidden field "${name}"`);
+  }
+  return input.value;
+}

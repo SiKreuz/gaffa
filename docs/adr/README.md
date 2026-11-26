@@ -26,4 +26,5 @@ Each file here records one significant decision: its context, the options consid
 | [0020](0020-crew-role.md)                          | Crew is a role scoped to the gigs a person mixes                  | accepted           |
 | [0021](0021-booking-requests-are-gigs.md)          | Booking requests are gigs in a `requested` status                 | accepted           |
 | [0022](0022-support-requests-go-to-an-act.md)      | Support requests go to an act, which owns its contacts            | superseded by 0023 |
-| [0023](0023-lineup-rows-are-acts.md)               | Line-up rows are acts                                             | accepted           |
+| [0023](0023-lineup-rows-are-acts.md)               | Line-up rows are acts                                             | superseded by 0024 |
+| [0024](0024-entities-are-picked-not-typed.md)      | Venues, bands and tours are picked, never created from typed text | accepted           |

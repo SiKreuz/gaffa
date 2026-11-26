@@ -1,0 +1,80 @@
+<script module lang="ts">
+  import { faker } from "@faker-js/faker";
+  import Field from "@gaffa/ui/Field.svelte";
+  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { getIntlayer } from "intlayer";
+  import { expect, fn } from "storybook/test";
+  import type { ComponentProps } from "svelte";
+
+  import { buildVenue } from "#lib/testing/fixtures.js";
+
+  import VenuePicker from "./VenuePicker.svelte";
+
+  const de = getIntlayer("VenuePicker", "de");
+  const en = getIntlayer("VenuePicker", "en");
+  const form = getIntlayer("QuickCreateForm", "de");
+  const label = faker.lorem.words(2);
+  const venues = [buildVenue(), buildVenue()];
+  const typed = faker.company.name();
+  const city = faker.location.city();
+
+  const { Story } = defineMeta({
+    title: "Venue/VenuePicker",
+    component: VenuePicker,
+    args: {
+      venues,
+      name: "venueId",
+      quickCreate: fn(() =>
+        Promise.resolve({
+          ok: true as const,
+          created: { id: faker.string.uuid(), name: typed, city },
+        }),
+      ),
+    },
+  });
+</script>
+
+{#snippet field(args: ComponentProps<typeof VenuePicker>)}
+  <Field {label}><VenuePicker {...args} /></Field>
+{/snippet}
+
+<Story
+  name="Lists the venues with their city"
+  template={field}
+  play={async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole("button", { name: label });
+    await expect(trigger).toHaveTextContent(de.placeholder);
+    await userEvent.click(trigger);
+
+    for (const venue of venues) {
+      await expect(
+        canvas.getByRole("option", { name: new RegExp(venue.name, "u") }),
+      ).toHaveTextContent(venue.city);
+    }
+  }}
+/>
+
+<Story
+  name="Creates a venue with its city"
+  template={field}
+  play={async ({ args, canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: label }));
+    await userEvent.type(canvas.getByRole("combobox"), typed);
+    await userEvent.click(canvas.getByRole("option", { name: de.createLabel({ query: typed }) }));
+    await expect(await canvas.findByText(de.createTitle)).toBeVisible();
+    await userEvent.type(canvas.getByRole("textbox", { name: de.city }), city);
+    await userEvent.click(canvas.getByRole("button", { name: form.create }));
+
+    await expect(args.quickCreate).toHaveBeenCalledWith({ name: typed, city });
+    await expect(canvas.getByRole("button", { name: label })).toHaveTextContent(typed);
+  }}
+/>
+
+<Story
+  name="English"
+  globals={{ locale: "en" }}
+  template={field}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: label })).toHaveTextContent(en.placeholder);
+  }}
+/>

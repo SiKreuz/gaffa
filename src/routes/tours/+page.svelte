@@ -36,11 +36,11 @@
 
   {#if creating || form}
     <Card padding="lg">
-      <form method="POST" use:enhance class="flex flex-col gap-4">
-        <Field label={$content.tourName} error={form?.errors.name}>
+      <form method="POST" action="?/create" use:enhance class="flex flex-col gap-4">
+        <Field label={$content.tourName} error={form?.errors?.name}>
           <Input
             name="name"
-            value={form?.values.name ?? ""}
+            value={form?.values?.name ?? ""}
             placeholder={$content.namePlaceholder}
             required
           />
