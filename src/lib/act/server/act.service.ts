@@ -35,16 +35,6 @@ async function findActByName(db: Reader, name: string): Promise<ActRef | undefin
   return findByName(await listActNames(db), name);
 }
 
-export async function findOrInsertAct(tx: Tx, name: string): Promise<ActRef> {
-  const existing = await findActByName(tx, name);
-  if (existing) {
-    return existing;
-  }
-  const id = newId();
-  await tx.orm.Act.create({ id, name, city: "", link: "", notes: "" });
-  return { id, name };
-}
-
 export async function actName(db: Reader, id: string): Promise<string | undefined> {
   const act = await db.orm.Act.where({ id }).select("name").first();
   return act?.name;

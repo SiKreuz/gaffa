@@ -8,9 +8,11 @@
   import { ExternalLink, Mic } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import ActPicker from "#lib/act/components/ActPicker.svelte";
   import ListEditor from "#lib/components/ListEditor.svelte";
   import Section from "#lib/components/Section.svelte";
-  import { findByName } from "#lib/sort.js";
+  import { withCreated } from "#lib/quickCreate.js";
+  import type { Created } from "#lib/quickCreate.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
   import type { SupportActInput } from "../gig.schema";
@@ -29,18 +31,21 @@
     headliner?: GigDetail["headliner"];
     bandName?: string;
     showTime?: string;
-    acts?: { name: string }[];
+    acts?: { id: string; name: string; city?: string }[];
     errors: Record<string, string>;
     editing?: boolean;
   } = $props();
 
   const content = useIntlayer("LineupSection");
-  const uid = $props.id();
+  let created: Created[] = $state([]);
+  const known = $derived(
+    withCreated(acts, [...created, ...lineup.map((row) => ({ id: row.actId, name: row.name }))]),
+  );
 
-  const blank = (): SupportActInput => ({ name: "", stageTime: "", sharesBackline: false });
+  const blank = (): SupportActInput => ({ actId: "", stageTime: "", sharesBackline: false });
 
   const initial = $derived(
-    lineup.map(({ name, stageTime, sharesBackline }) => ({ name, stageTime, sharesBackline })),
+    lineup.map(({ actId, stageTime, sharesBackline }) => ({ actId, stageTime, sharesBackline })),
   );
 </script>
 
@@ -99,18 +104,15 @@
     <ListEditor name="acts" {initial} {blank} addLabel={$content.addAct}>
       {#snippet row(item: SupportActInput)}
         <div class="grid gap-2 sm:grid-cols-[1fr_7rem]">
-          <Input
-            bind:value={item.name}
-            placeholder={$content.name}
-            aria-label={$content.name}
-            list="{uid}-acts"
-            autocomplete="off"
-            required
+          <ActPicker
+            acts={known}
+            label={$content.band.value}
+            bind:value={
+              () => (item.actId === "" ? null : item.actId), (next) => (item.actId = next ?? "")
+            }
+            oncreated={(act: Created) => created.push(act)}
           />
           <Input type="time" bind:value={item.stageTime} aria-label={$content.stageTime} />
-          {#if item.name.trim() && findByName(acts, item.name) === undefined}
-            <p class="text-sm text-muted sm:col-span-2">{$content.newAct}</p>
-          {/if}
           <Checkbox
             class="sm:col-span-2"
             label={$content.sharesBacklineWithUs}
@@ -119,11 +121,6 @@
         </div>
       {/snippet}
     </ListEditor>
-    <datalist id="{uid}-acts">
-      {#each acts as act (act.name)}
-        <option value={act.name}></option>
-      {/each}
-    </datalist>
     {#if errors.acts}<Message tone="danger">{errors.acts}</Message>{/if}
   {/snippet}
 </Section>

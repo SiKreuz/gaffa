@@ -2,6 +2,7 @@
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
+  import { assert } from "vitest";
 
   import { buildAct } from "#lib/testing/actFixtures.js";
   import { posted } from "#lib/testing/dom.js";
@@ -18,6 +19,7 @@
   const de = getIntlayer("LineupSection", "de");
   const { validation } = getIntlayer("messages", "de");
   const en = getIntlayer("LineupSection", "en");
+  const picker = getIntlayer("ActPicker", "de");
 
   const { Story } = defineMeta({
     title: "Gig/LineupSection",
@@ -81,39 +83,35 @@
 <Story
   name="KnownActs"
   args={{ lineup: [], editing: true, acts: known }}
-  play={async ({ canvas, canvasElement, userEvent }) => {
+  play={async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: de.addAct }));
-    const name = canvas.getByRole("combobox", { name: de.name });
-    const list = canvasElement.querySelector(`datalist#${name.getAttribute("list")}`);
-    await expect([...(list?.querySelectorAll("option") ?? [])].map((o) => o.value)).toStrictEqual([
-      "Glasgarten",
-      "Nachtfalter",
-    ]);
-    await userEvent.type(name, "glasgarten");
-    await expect(canvas.queryByText(de.newAct)).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: `${de.band} ${picker.placeholder}` }));
+    const options = canvas.getAllByRole("option").map((option) => option.textContent.trim());
+    await expect(options).toStrictEqual(known.map((band) => `${band.name} ${band.city}`));
   }}
 />
 
 <Story
   name="Editing"
-  args={{ lineup: [], editing: true }}
+  args={{ lineup: [], editing: true, acts: known }}
   play={async ({ canvas, canvasElement, userEvent }) => {
+    const [, nachtfalter] = known;
+    assert(nachtfalter);
     await userEvent.click(canvas.getByRole("button", { name: de.addAct }));
-    await expect(canvas.queryByText(de.newAct)).toBeNull();
-    await userEvent.type(canvas.getByRole("combobox", { name: de.name }), "Die Vorband");
+    await userEvent.click(canvas.getByRole("button", { name: `${de.band} ${picker.placeholder}` }));
+    await userEvent.click(canvas.getByRole("option", { name: new RegExp(nachtfalter.name, "u") }));
     await userEvent.click(canvas.getByRole("checkbox", { name: de.sharesBacklineWithUs }));
-    await expect(canvas.getByText(de.newAct)).toBeVisible();
     await expect(posted(canvasElement, "acts")).toEqual([
-      { name: "Die Vorband", stageTime: "", sharesBackline: true },
+      { actId: nachtfalter.id, stageTime: "", sharesBackline: true },
     ]);
   }}
 />
 
 <Story
   name="Invalid"
-  args={{ editing: true, errors: { acts: validation.nameMissing } }}
+  args={{ editing: true, errors: { acts: validation.actRequired } }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByText(validation.nameMissing)).toBeVisible();
+    await expect(canvas.getByText(validation.actRequired)).toBeVisible();
   }}
 />
 
@@ -135,7 +133,9 @@
   play={async ({ canvas, userEvent }) => {
     await expect(canvas.getByText(en.sharesBackline)).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: `Edit ${en.title}` }));
-    await expect(canvas.getByRole("combobox", { name: en.name })).toHaveValue(act.name);
+    await expect(
+      canvas.getByRole("button", { name: new RegExp(`^${en.band} ${act.name}`, "u") }),
+    ).toBeVisible();
     await expect(canvas.getByRole("checkbox", { name: en.sharesBacklineWithUs })).toBeChecked();
     await expect(canvas.getByRole("button", { name: en.addAct })).toBeVisible();
   }}

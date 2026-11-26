@@ -78,10 +78,10 @@ export function toTimetableRows(entries: TimetableEntryInput[]) {
   return entries.map((entry) => ({ ...entry, fixed: entry.fixed ? 1 : 0 }));
 }
 
-export function toSupportActRow(act: SupportActInput, actId: string) {
+export function toSupportActRow(act: SupportActInput) {
   return {
     stageTime: act.stageTime,
     sharesBackline: act.sharesBackline ? 1 : 0,
-    actId,
+    actId: act.actId,
   };
 }

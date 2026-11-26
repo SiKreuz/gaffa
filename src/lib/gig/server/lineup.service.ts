@@ -1,23 +1,37 @@
-import { findOrInsertAct } from "#lib/act/server/act.service.js";
+import { hasAct } from "#lib/act/server/act.service.js";
 import { positioned, transaction } from "#lib/server/db.js";
-import type { Db } from "#lib/server/db.js";
+import type { Db, Tx } from "#lib/server/db.js";
 
 import type { SupportActInput } from "../gig.schema";
 import { toSupportActRow } from "./gig.mapper";
 import { hasGig } from "./gig.service";
 
-export function updateLineup(db: Db, gigId: string, acts: SupportActInput[]): Promise<boolean> {
+async function allActsExist(tx: Tx, acts: SupportActInput[]): Promise<boolean> {
+  const found = await Promise.all(
+    [...new Set(acts.map((act) => act.actId))].map((id) => hasAct(tx, id)),
+  );
+  return found.every(Boolean);
+}
+
+export function updateLineup(
+  db: Db,
+  gigId: string,
+  acts: SupportActInput[],
+): Promise<boolean | "unknownAct"> {
   return transaction(db, async (tx) => {
     if (!(await hasGig(tx, gigId))) {
       return false;
     }
-    await tx.orm.SupportAct.where({ gigId }).deleteAll();
-    const rows = [];
-    for (const act of acts) {
-      // oxlint-disable-next-line no-await-in-loop -- a new act must exist before the next row looks it up by name
-      rows.push(toSupportActRow(act, (await findOrInsertAct(tx, act.name)).id));
+    if (!(await allActsExist(tx, acts))) {
+      return "unknownAct";
     }
-    await tx.orm.SupportAct.createAndCount(positioned({ gigId }, rows));
+    await tx.orm.SupportAct.where({ gigId }).deleteAll();
+    await tx.orm.SupportAct.createAndCount(
+      positioned(
+        { gigId },
+        acts.map((act) => toSupportActRow(act)),
+      ),
+    );
     return true;
   });
 }

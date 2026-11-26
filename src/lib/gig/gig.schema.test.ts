@@ -149,7 +149,7 @@ describe("lineupInputSchema", () => {
   test("parses acts with a boolean backline flag", () => {
     const acts = [
       {
-        name: faker.music.artist(),
+        actId: faker.string.uuid(),
         stageTime: "20:00",
         sharesBackline: true,
       },
@@ -160,12 +160,12 @@ describe("lineupInputSchema", () => {
     expect(result).toStrictEqual({ success: true, data: { acts } });
   });
 
-  test("requires a name per act", () => {
-    const acts = [{ name: "", stageTime: "", sharesBackline: false }];
+  test("requires a band per row", () => {
+    const acts = [{ actId: "", stageTime: "", sharesBackline: false }];
 
     const result = parseForm(lineupInputSchema, formData({ acts: JSON.stringify(acts) }));
 
-    expect(result).toMatchObject({ success: false, errors: { acts: "nameMissing" } });
+    expect(result).toMatchObject({ success: false, errors: { acts: "actRequired" } });
   });
 });
 

@@ -44,7 +44,6 @@ export default {
         de: "Bitte den Verbrauch angeben",
         en: "Please enter the consumption",
       }),
-      nameMissing: t({ de: "Name fehlt", en: "Name missing" }),
       labelMissing: t({ de: "Bezeichnung fehlt", en: "Label missing" }),
       songMissing: t({ de: "Song fehlt", en: "Song missing" }),
       userMissing: t({ de: "Benutzer fehlt", en: "User missing" }),

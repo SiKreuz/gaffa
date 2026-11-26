@@ -20,7 +20,7 @@ export const buildActInput = (overrides: Partial<ActInput> = {}): ActInput => ({
 export const buildSupportActInput = (
   overrides: Partial<SupportActInput> = {},
 ): SupportActInput => ({
-  name: faker.music.artist(),
+  actId: faker.string.uuid(),
   stageTime: "",
   sharesBackline: false,
   ...overrides,

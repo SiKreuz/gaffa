@@ -2,13 +2,9 @@ import { checklistInputSchema, checklistItemInputSchema } from "#lib/checklist/c
 import { addChecklistItem, updateChecklist } from "#lib/checklist/server/gigChecklist.service.js";
 import { dealInputSchema } from "#lib/deal/deal.schema.js";
 import { updateDeal } from "#lib/deal/server/deal.service.js";
-import {
-  gigBasicsInputSchema,
-  lineupInputSchema,
-  timetableInputSchema,
-} from "#lib/gig/gig.schema.js";
+import { gigBasicsInputSchema, timetableInputSchema } from "#lib/gig/gig.schema.js";
 import { updateBasics, updateTimetable } from "#lib/gig/server/gig.service.js";
-import { updateLineup } from "#lib/gig/server/lineup.service.js";
+import { lineupAction } from "#lib/gig/server/lineupAction.js";
 import { hospitalityActions } from "#lib/hospitality/server/hospitalityActions.js";
 import { getDb } from "#lib/server/context.js";
 import { sectionAction as section } from "#lib/server/forms.js";
@@ -27,7 +23,7 @@ export const sectionActions = {
     updateTimetable(getDb(), id, data.entries),
   ),
   setlist: section("setlist", setlistInputSchema, (id, data) => updateSetlist(getDb(), id, data)),
-  lineup: section("lineup", lineupInputSchema, (id, data) => updateLineup(getDb(), id, data.acts)),
+  lineup: lineupAction,
   tech: section(
     "tech",
     techInputSchema,

@@ -83,7 +83,7 @@ export type TimetableEntryInput = z.output<typeof timetableEntryInputSchema>;
 export const timetableInputSchema = z.object({ entries: jsonList(timetableEntryInputSchema) });
 
 const supportActInputSchema = z.object({
-  name: required("nameMissing"),
+  actId: required("actRequired"),
   stageTime: time,
   sharesBackline: z.boolean(),
 });

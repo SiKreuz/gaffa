@@ -8,18 +8,9 @@ import {
   insertAct,
   insertActContact,
 } from "#lib/server/actTesting.js";
-import { transaction } from "#lib/server/db.js";
 import { test } from "#lib/server/testing.js";
 
-import {
-  actName,
-  createAct,
-  deleteAct,
-  findOrInsertAct,
-  getAct,
-  listActs,
-  updateAct,
-} from "./act.service";
+import { actName, createAct, deleteAct, getAct, listActs, updateAct } from "./act.service";
 
 describe("acts", () => {
   test("lists acts by name as summaries", async ({ db }) => {
@@ -57,8 +48,8 @@ describe("acts", () => {
     const early = await insertGig({ date: "2026-05-17" });
     const late = await insertGig({ date: "2026-09-04" });
     await insertGig();
-    await updateLineup(db, early.id, [buildSupportActInput({ name: act.name })]);
-    await updateLineup(db, late.id, [buildSupportActInput({ name: act.name })]);
+    await updateLineup(db, early.id, [buildSupportActInput({ actId: act.id })]);
+    await updateLineup(db, late.id, [buildSupportActInput({ actId: act.id })]);
 
     const detail = await getAct(db, act.id);
 
@@ -134,18 +125,6 @@ describe("acts", () => {
     const id = await createAct(db, buildActInput({ name: "  mondfabrik " }));
 
     expect(id).toBeUndefined();
-  });
-
-  test("inserts an act for a new name and reuses a known one", async ({ db }) => {
-    const known = await insertAct(db);
-    const name = faker.music.artist();
-
-    const reused = await transaction(db, (tx) => findOrInsertAct(tx, known.name));
-    const inserted = await transaction(db, (tx) => findOrInsertAct(tx, name));
-    const act = await getAct(db, inserted.id);
-
-    expect(reused.id).toBe(known.id);
-    expect(act).toMatchObject({ name, city: "", link: "", notes: "" });
   });
 });
 

@@ -1,3 +1,4 @@
+import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
 import { deleteAct, getAct, listActs } from "#lib/act/server/act.service.js";
@@ -21,8 +22,8 @@ describe("lineup rows and acts", () => {
     const { id } = await insertGig();
 
     await updateLineup(db, id, [
-      buildSupportActInput({ name: glasgarten.name, stageTime: "20:00", sharesBackline: true }),
-      buildSupportActInput({ name: nachtfalter.name, stageTime: "19:00", sharesBackline: false }),
+      buildSupportActInput({ actId: glasgarten.id, stageTime: "20:00", sharesBackline: true }),
+      buildSupportActInput({ actId: nachtfalter.id, stageTime: "19:00", sharesBackline: false }),
     ]);
     const gig = await getGig(db, id);
 
@@ -46,61 +47,48 @@ describe("lineup rows and acts", () => {
     ]);
   });
 
-  test("links a row to the act of the same name, whatever the case", async ({ db, insertGig }) => {
-    const act = await insertAct(db, { name: "Glasgarten" });
+  test("refuses an unknown act and keeps the rows and acts as they were", async ({
+    db,
+    insertGig,
+  }) => {
+    const act = await insertAct(db);
     const { id } = await insertGig();
+    await updateLineup(db, id, [buildSupportActInput({ actId: act.id })]);
 
-    await updateLineup(db, id, [buildSupportActInput({ name: " glasgarten " })]);
-    const gig = await getGig(db, id);
-
-    expect(gig?.lineup.map((row) => row.name)).toStrictEqual(["Glasgarten"]);
-    expect(await supportedIds(db, act.id)).toStrictEqual([id]);
-  });
-
-  test("creates an act for a name no act has yet", async ({ db, insertGig }) => {
-    const { id } = await insertGig();
-
-    await updateLineup(db, id, [buildSupportActInput({ name: "Nachtfalter" })]);
-    const acts = await listActs(db);
-    const gig = await getGig(db, id);
-
-    expect(acts.map((act) => act.name)).toStrictEqual(["Nachtfalter"]);
-    expect(gig?.lineup.map((row) => row.actId)).toStrictEqual(acts.map((act) => act.id));
-  });
-
-  test("moves the row to another act when renamed", async ({ db, insertGig }) => {
-    const act = await insertAct(db, { name: "Glasgarten" });
-    const { id } = await insertGig();
-    await updateLineup(db, id, [buildSupportActInput({ name: act.name })]);
-
-    await updateLineup(db, id, [buildSupportActInput({ name: "Nachtfalter" })]);
-
-    expect(await supportedIds(db, act.id)).toStrictEqual([]);
-  });
-
-  test("replaces the rows on every save without adding acts", async ({ db, insertGig }) => {
-    const { id } = await insertGig();
-    const rows = [buildSupportActInput(), buildSupportActInput()];
-
-    await updateLineup(db, id, rows);
-    await updateLineup(db, id, rows);
-    const gig = await getGig(db, id);
-    const acts = await listActs(db);
-
-    expect(gig?.lineup.map((row) => row.name)).toStrictEqual(rows.map((row) => row.name));
-    expect(acts).toHaveLength(2);
-  });
-
-  test("creates one act for a new name typed twice in one save", async ({ db, insertGig }) => {
-    const { id } = await insertGig();
-
-    await updateLineup(db, id, [
-      buildSupportActInput({ name: "Nachtfalter" }),
-      buildSupportActInput({ name: "nachtfalter" }),
+    const saved = await updateLineup(db, id, [
+      buildSupportActInput({ actId: act.id }),
+      buildSupportActInput({ actId: faker.string.uuid() }),
     ]);
+    const gig = await getGig(db, id);
     const acts = await listActs(db);
 
-    expect(acts.map((act) => act.name)).toStrictEqual(["Nachtfalter"]);
+    expect(saved).toBe("unknownAct");
+    expect(gig?.lineup.map((row) => row.actId)).toStrictEqual([act.id]);
+    expect(acts.map(({ id: actId }) => actId)).toStrictEqual([act.id]);
+  });
+
+  test("moves the row to another act when another one is picked", async ({ db, insertGig }) => {
+    const first = await insertAct(db);
+    const second = await insertAct(db);
+    const { id } = await insertGig();
+    await updateLineup(db, id, [buildSupportActInput({ actId: first.id })]);
+
+    await updateLineup(db, id, [buildSupportActInput({ actId: second.id })]);
+
+    expect(await supportedIds(db, first.id)).toStrictEqual([]);
+    expect(await supportedIds(db, second.id)).toStrictEqual([id]);
+  });
+
+  test("replaces the rows on every save", async ({ db, insertGig }) => {
+    const acts = [await insertAct(db), await insertAct(db)];
+    const { id } = await insertGig();
+    const rows = acts.map((act) => buildSupportActInput({ actId: act.id }));
+
+    await updateLineup(db, id, rows);
+    await updateLineup(db, id, rows);
+    const gig = await getGig(db, id);
+
+    expect(gig?.lineup.map((row) => row.actId)).toStrictEqual(acts.map((act) => act.id));
   });
 
   test("lists a gig once on the act's page when the act plays twice", async ({ db, insertGig }) => {
@@ -108,8 +96,8 @@ describe("lineup rows and acts", () => {
     const { id } = await insertGig();
 
     await updateLineup(db, id, [
-      buildSupportActInput({ name: act.name }),
-      buildSupportActInput({ name: act.name }),
+      buildSupportActInput({ actId: act.id }),
+      buildSupportActInput({ actId: act.id }),
     ]);
 
     expect(await supportedIds(db, act.id)).toStrictEqual([id]);
@@ -118,7 +106,7 @@ describe("lineup rows and acts", () => {
   test("removes the lineup row when its act is deleted", async ({ db, insertGig }) => {
     const act = await insertAct(db);
     const { id } = await insertGig();
-    await updateLineup(db, id, [buildSupportActInput({ name: act.name })]);
+    await updateLineup(db, id, [buildSupportActInput({ actId: act.id })]);
 
     await deleteAct(db, act.id);
     const gig = await getGig(db, id);

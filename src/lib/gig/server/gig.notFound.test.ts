@@ -9,7 +9,7 @@ import { linkContact, unlinkContact } from "./gigContact.service";
 import { deleteGig } from "./gigDelete.service";
 import { updateLineup } from "./lineup.service";
 
-const writes: { name: string; write: (db: Db, id: string) => Promise<boolean> }[] = [
+const writes: { name: string; write: (db: Db, id: string) => Promise<boolean | string> }[] = [
   { name: "updateBasics", write: (db, id) => updateBasics(db, id, buildGigBasicsInput()) },
   { name: "updateTimetable", write: (db, id) => updateTimetable(db, id, []) },
   { name: "updateLineup", write: (db, id) => updateLineup(db, id, []) },
