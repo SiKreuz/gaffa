@@ -3992,13 +3992,6 @@
           "SupportAct": {
             "fields": {
               "actId": {
-                "nullable": true,
-                "type": {
-                  "codecId": "sqlite/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "contact": {
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/text@1",
@@ -4013,20 +4006,6 @@
                 }
               },
               "id": {
-                "nullable": false,
-                "type": {
-                  "codecId": "sqlite/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "link": {
-                "nullable": false,
-                "type": {
-                  "codecId": "sqlite/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "name": {
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/text@1",
@@ -4058,7 +4037,7 @@
             "relations": {
               "act": {
                 "cardinality": "N:1",
-                "nullable": true,
+                "nullable": false,
                 "on": {
                   "localFields": [
                     "actId"
@@ -4094,20 +4073,11 @@
                 "actId": {
                   "column": "act_id"
                 },
-                "contact": {
-                  "column": "contact"
-                },
                 "gigId": {
                   "column": "gig_id"
                 },
                 "id": {
                   "column": "id"
-                },
-                "link": {
-                  "column": "link"
-                },
-                "name": {
-                  "column": "name"
                 },
                 "position": {
                   "column": "position"
@@ -7786,15 +7756,6 @@
                 "act_id": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
-                  "nullable": true
-                },
-                "contact": {
-                  "codecId": "sqlite/text@1",
-                  "dataType": "sqlite/text",
-                  "default": {
-                    "kind": "literal",
-                    "value": ""
-                  },
                   "nullable": false
                 },
                 "gig_id": {
@@ -7803,20 +7764,6 @@
                   "nullable": false
                 },
                 "id": {
-                  "codecId": "sqlite/text@1",
-                  "dataType": "sqlite/text",
-                  "nullable": false
-                },
-                "link": {
-                  "codecId": "sqlite/text@1",
-                  "dataType": "sqlite/text",
-                  "default": {
-                    "kind": "literal",
-                    "value": ""
-                  },
-                  "nullable": false
-                },
-                "name": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
@@ -7870,7 +7817,7 @@
                   "index": {
                     "name": "support_acts_act_id_idx_18c1a47a"
                   },
-                  "onDelete": "setNull",
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "act_id"
@@ -8526,7 +8473,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "8aaf2b3fb8dfb750be453c4cccfd85393dd6285c040018b31f99506a9c2a8c85"
+    "storageHash": "a100580c442ce264e9ff4aa96fb7abf2237561ab8935bed22f096fee97b0bf9c"
   },
   "capabilities": {
     "sql": {

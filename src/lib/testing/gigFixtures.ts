@@ -13,9 +13,9 @@ export const buildGigNeighbour = (overrides: Partial<GigNeighbour> = {}): GigNei
 export const buildSupportAct = (overrides: Partial<SupportAct> = {}): SupportAct =>
   supportActSchema.parse({
     id: faker.string.uuid(),
+    actId: faker.string.uuid(),
     name: faker.music.artist(),
     link: faker.internet.url(),
-    contact: faker.person.fullName(),
     stageTime: "20:00",
     sharesBackline: false,
     ...overrides,

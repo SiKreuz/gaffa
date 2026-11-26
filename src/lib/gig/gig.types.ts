@@ -109,9 +109,9 @@ export type GigCalendarEvent = z.output<typeof gigCalendarEventSchema>;
 
 export const supportActSchema = z.object({
   id: z.string(),
+  actId: z.string(),
   name: z.string(),
   link: z.string(),
-  contact: z.string(),
   stageTime: z.string(),
   sharesBackline: z.boolean(),
 });

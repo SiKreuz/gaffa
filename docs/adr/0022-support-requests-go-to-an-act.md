@@ -1,8 +1,8 @@
 ---
-status: accepted
+status: superseded
 date: 2026-11-22
 supersedes:
-superseded-by:
+superseded-by: ADR-0023
 paths:
   [
     "prisma/contract.prisma",

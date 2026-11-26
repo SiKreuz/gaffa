@@ -21,8 +21,6 @@ export const buildSupportActInput = (
   overrides: Partial<SupportActInput> = {},
 ): SupportActInput => ({
   name: faker.music.artist(),
-  link: "",
-  contact: "",
   stageTime: "",
   sharesBackline: false,
   ...overrides,

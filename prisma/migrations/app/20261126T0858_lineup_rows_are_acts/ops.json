@@ -1,0 +1,373 @@
+[
+  {
+    "id": "create-acts-for-lineup-rows",
+    "label": "Create a band for every unknown line-up name",
+    "summary": "Line-up rows become bands; a name no band has yet becomes a new band",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "acts"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Line-up rows become bands; a name no band has yet becomes a new band",
+        "sql": "INSERT INTO \"acts\" (\"id\", \"name\", \"link\")\n          SELECT lower(hex(randomblob(16))), MIN(trim(s.\"name\")), MAX(s.\"link\")\n          FROM \"support_acts\" s\n          WHERE s.\"act_id\" IS NULL AND trim(s.\"name\") <> ''\n            AND NOT EXISTS (SELECT 1 FROM \"acts\" a WHERE lower(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(trim(a.\"name\"), 'Ä', 'a'), 'À', 'a'), 'Á', 'a'), 'Â', 'a'), 'ä', 'a'), 'à', 'a'), 'á', 'a'), 'â', 'a'), 'Ö', 'o'), 'Ò', 'o'), 'Ó', 'o'), 'Ô', 'o'), 'ö', 'o'), 'ò', 'o'), 'ó', 'o'), 'ô', 'o'), 'Ü', 'u'), 'Ù', 'u'), 'Ú', 'u'), 'Û', 'u'), 'ü', 'u'), 'ù', 'u'), 'ú', 'u'), 'û', 'u'), 'É', 'e'), 'È', 'e'), 'Ê', 'e'), 'Ë', 'e'), 'é', 'e'), 'è', 'e'), 'ê', 'e'), 'ë', 'e'), 'Í', 'i'), 'Ì', 'i'), 'Î', 'i'), 'Ï', 'i'), 'í', 'i'), 'ì', 'i'), 'î', 'i'), 'ï', 'i'), 'Ç', 'c'), 'ç', 'c'), 'Ñ', 'n'), 'ñ', 'n'), 'ß', 'ss')) = lower(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(trim(s.\"name\"), 'Ä', 'a'), 'À', 'a'), 'Á', 'a'), 'Â', 'a'), 'ä', 'a'), 'à', 'a'), 'á', 'a'), 'â', 'a'), 'Ö', 'o'), 'Ò', 'o'), 'Ó', 'o'), 'Ô', 'o'), 'ö', 'o'), 'ò', 'o'), 'ó', 'o'), 'ô', 'o'), 'Ü', 'u'), 'Ù', 'u'), 'Ú', 'u'), 'Û', 'u'), 'ü', 'u'), 'ù', 'u'), 'ú', 'u'), 'û', 'u'), 'É', 'e'), 'È', 'e'), 'Ê', 'e'), 'Ë', 'e'), 'é', 'e'), 'è', 'e'), 'ê', 'e'), 'ë', 'e'), 'Í', 'i'), 'Ì', 'i'), 'Î', 'i'), 'Ï', 'i'), 'í', 'i'), 'ì', 'i'), 'î', 'i'), 'ï', 'i'), 'Ç', 'c'), 'ç', 'c'), 'Ñ', 'n'), 'ñ', 'n'), 'ß', 'ss')))\n          GROUP BY lower(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(trim(s.\"name\"), 'Ä', 'a'), 'À', 'a'), 'Á', 'a'), 'Â', 'a'), 'ä', 'a'), 'à', 'a'), 'á', 'a'), 'â', 'a'), 'Ö', 'o'), 'Ò', 'o'), 'Ó', 'o'), 'Ô', 'o'), 'ö', 'o'), 'ò', 'o'), 'ó', 'o'), 'ô', 'o'), 'Ü', 'u'), 'Ù', 'u'), 'Ú', 'u'), 'Û', 'u'), 'ü', 'u'), 'ù', 'u'), 'ú', 'u'), 'û', 'u'), 'É', 'e'), 'È', 'e'), 'Ê', 'e'), 'Ë', 'e'), 'é', 'e'), 'è', 'e'), 'ê', 'e'), 'ë', 'e'), 'Í', 'i'), 'Ì', 'i'), 'Î', 'i'), 'Ï', 'i'), 'í', 'i'), 'ì', 'i'), 'î', 'i'), 'ï', 'i'), 'Ç', 'c'), 'ç', 'c'), 'Ñ', 'n'), 'ñ', 'n'), 'ß', 'ss'))"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "link-lineup-rows-to-acts",
+    "label": "Link every line-up row to its band",
+    "summary": "Rows without a band get the band of the same name",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "support_acts"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Rows without a band get the band of the same name",
+        "sql": "UPDATE \"support_acts\" SET \"act_id\" = (\n            SELECT a.\"id\" FROM \"acts\" a WHERE lower(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(trim(a.\"name\"), 'Ä', 'a'), 'À', 'a'), 'Á', 'a'), 'Â', 'a'), 'ä', 'a'), 'à', 'a'), 'á', 'a'), 'â', 'a'), 'Ö', 'o'), 'Ò', 'o'), 'Ó', 'o'), 'Ô', 'o'), 'ö', 'o'), 'ò', 'o'), 'ó', 'o'), 'ô', 'o'), 'Ü', 'u'), 'Ù', 'u'), 'Ú', 'u'), 'Û', 'u'), 'ü', 'u'), 'ù', 'u'), 'ú', 'u'), 'û', 'u'), 'É', 'e'), 'È', 'e'), 'Ê', 'e'), 'Ë', 'e'), 'é', 'e'), 'è', 'e'), 'ê', 'e'), 'ë', 'e'), 'Í', 'i'), 'Ì', 'i'), 'Î', 'i'), 'Ï', 'i'), 'í', 'i'), 'ì', 'i'), 'î', 'i'), 'ï', 'i'), 'Ç', 'c'), 'ç', 'c'), 'Ñ', 'n'), 'ñ', 'n'), 'ß', 'ss')) = lower(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(trim(\"support_acts\".\"name\"), 'Ä', 'a'), 'À', 'a'), 'Á', 'a'), 'Â', 'a'), 'ä', 'a'), 'à', 'a'), 'á', 'a'), 'â', 'a'), 'Ö', 'o'), 'Ò', 'o'), 'Ó', 'o'), 'Ô', 'o'), 'ö', 'o'), 'ò', 'o'), 'ó', 'o'), 'ô', 'o'), 'Ü', 'u'), 'Ù', 'u'), 'Ú', 'u'), 'Û', 'u'), 'ü', 'u'), 'ù', 'u'), 'ú', 'u'), 'û', 'u'), 'É', 'e'), 'È', 'e'), 'Ê', 'e'), 'Ë', 'e'), 'é', 'e'), 'è', 'e'), 'ê', 'e'), 'ë', 'e'), 'Í', 'i'), 'Ì', 'i'), 'Î', 'i'), 'Ï', 'i'), 'í', 'i'), 'ì', 'i'), 'î', 'i'), 'ï', 'i'), 'Ç', 'c'), 'ç', 'c'), 'Ñ', 'n'), 'ñ', 'n'), 'ß', 'ss')) LIMIT 1\n          ) WHERE \"act_id\" IS NULL"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "copy-lineup-links-to-acts",
+    "label": "Copy line-up links to bands without one",
+    "summary": "The row link moves to the band",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "acts"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "The row link moves to the band",
+        "sql": "UPDATE \"acts\" SET \"link\" = (\n            SELECT s.\"link\" FROM \"support_acts\" s WHERE s.\"act_id\" = \"acts\".\"id\" AND s.\"link\" <> '' LIMIT 1\n          ) WHERE \"link\" = '' AND EXISTS (\n            SELECT 1 FROM \"support_acts\" s WHERE s.\"act_id\" = \"acts\".\"id\" AND s.\"link\" <> ''\n          )"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "copy-lineup-contacts-to-act-notes",
+    "label": "Append line-up contacts to the band notes",
+    "summary": "The free-text row contact is dropped; its text stays in the band notes",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "acts"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "The free-text row contact is dropped; its text stays in the band notes",
+        "sql": "UPDATE \"acts\" SET \"notes\" = substr(trim(\"notes\" || char(10) || (\n            SELECT group_concat(c, char(10)) FROM (\n              SELECT DISTINCT s.\"contact\" AS c FROM \"support_acts\" s WHERE s.\"act_id\" = \"acts\".\"id\" AND s.\"contact\" <> ''\n            )\n          ), char(10)), 1, 5000) WHERE EXISTS (\n            SELECT 1 FROM \"support_acts\" s WHERE s.\"act_id\" = \"acts\".\"id\" AND s.\"contact\" <> ''\n          )"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "drop-nameless-lineup-rows",
+    "label": "Drop line-up rows without a name",
+    "summary": "A row with an empty name has no band to point to",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "support_acts"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "A row with an empty name has no band to point to",
+        "sql": "DELETE FROM \"support_acts\" WHERE \"act_id\" IS NULL"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "recreateTable.support_acts",
+    "label": "Recreate table support_acts",
+    "summary": "Recreates table support_acts to apply schema changes: database/support_acts/column:act_id; database/support_acts/foreign-key:act_id->.acts(id)",
+    "operationClass": "destructive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "support_acts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"support_acts\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "support_acts"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"support_acts\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_support_acts\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_support_acts"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_support_acts\""
+        }
+      },
+      {
+        "description": "ensure table \"support_acts\" has exactly the columns the rebuild copies or leaves out (act_id, contact, gig_id, id, link, name, position, shares_backline, stage_time)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('support_acts')) = 9 AND (SELECT COUNT(*) FROM pragma_table_info('support_acts') WHERE name IN ('act_id', 'contact', 'gig_id', 'id', 'link', 'name', 'position', 'shares_backline', 'stage_time')) = 9"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_support_acts\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_support_acts\" (\n  \"act_id\" TEXT NOT NULL,\n  \"gig_id\" TEXT NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"position\" INTEGER NOT NULL,\n  \"shares_backline\" INTEGER DEFAULT 0 NOT NULL,\n  \"stage_time\" TEXT DEFAULT '' NOT NULL,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"gig_id\") REFERENCES \"gigs\" (\"id\") ON DELETE CASCADE,\n  FOREIGN KEY (\"act_id\") REFERENCES \"acts\" (\"id\") ON DELETE CASCADE\n)"
+      },
+      {
+        "description": "copy data from \"support_acts\" to \"_prisma_new_support_acts\"",
+        "sql": "INSERT INTO \"_prisma_new_support_acts\" (\"act_id\", \"gig_id\", \"id\", \"position\", \"shares_backline\", \"stage_time\") SELECT \"act_id\", \"gig_id\", \"id\", \"position\", \"shares_backline\", \"stage_time\" FROM \"support_acts\""
+      },
+      {
+        "description": "drop old table \"support_acts\"",
+        "sql": "DROP TABLE \"support_acts\""
+      },
+      {
+        "description": "rename \"_prisma_new_support_acts\" to \"support_acts\"",
+        "sql": "ALTER TABLE \"_prisma_new_support_acts\" RENAME TO \"support_acts\""
+      },
+      {
+        "description": "recreate index \"support_acts_act_id_idx_18c1a47a\" on \"support_acts\"",
+        "sql": "CREATE INDEX \"support_acts_act_id_idx_18c1a47a\" ON \"support_acts\" (\"act_id\")"
+      },
+      {
+        "description": "recreate index \"support_acts_gig_id_idx_f99649af\" on \"support_acts\"",
+        "sql": "CREATE INDEX \"support_acts_gig_id_idx_f99649af\" ON \"support_acts\" (\"gig_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"support_acts\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "support_acts"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"support_acts\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_support_acts\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_support_acts"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_support_acts\""
+        }
+      },
+      {
+        "description": "verify \"support_acts\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'support_acts') = 'CREATE TABLE \"support_acts\" (\n  \"act_id\" TEXT NOT NULL,\n  \"gig_id\" TEXT NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"position\" INTEGER NOT NULL,\n  \"shares_backline\" INTEGER DEFAULT 0 NOT NULL,\n  \"stage_time\" TEXT DEFAULT '''' NOT NULL,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"gig_id\") REFERENCES \"gigs\" (\"id\") ON DELETE CASCADE,\n  FOREIGN KEY (\"act_id\") REFERENCES \"acts\" (\"id\") ON DELETE CASCADE\n)'"
+      },
+      {
+        "description": "verify \"act_id\" nullability on \"support_acts\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('support_acts') WHERE name = 'act_id' AND \"notnull\" = 1",
+        "meta": {
+          "requiredColumn": {
+            "table": "support_acts",
+            "column": "act_id",
+            "reason": "nullValues"
+          }
+        }
+      },
+      {
+        "description": "verify foreign key (gig_id) → gigs(id) on \"support_acts\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_foreign_key_list('support_acts') f WHERE f.\"table\" = 'gigs' AND f.on_delete = 'CASCADE' AND f.on_update = 'NO ACTION' GROUP BY f.id HAVING COUNT(*) = 1 AND SUM(CASE WHEN (f.\"from\", f.\"to\") IN (('gig_id', 'id')) THEN 1 ELSE 0 END) = 1)"
+      },
+      {
+        "description": "verify foreign key (act_id) → acts(id) on \"support_acts\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_foreign_key_list('support_acts') f WHERE f.\"table\" = 'acts' AND f.on_delete = 'CASCADE' AND f.on_update = 'NO ACTION' GROUP BY f.id HAVING COUNT(*) = 1 AND SUM(CASE WHEN (f.\"from\", f.\"to\") IN (('act_id', 'id')) THEN 1 ELSE 0 END) = 1)"
+      },
+      {
+        "description": "verify \"support_acts\" has exactly 2 foreign keys",
+        "sql": "SELECT (SELECT COUNT(DISTINCT id) FROM pragma_foreign_key_list('support_acts')) = 2"
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.support_acts.contact",
+    "label": "Drop column \"contact\" from \"support_acts\"",
+    "summary": "Drops column contact on support_acts which is not in the contract",
+    "operationClass": "destructive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "contact",
+        "table": "support_acts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"contact\" exists on \"support_acts\"",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "support_acts",
+          "contact"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"contact\" on \"support_acts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"contact\" from \"support_acts\"",
+        "sql": "ALTER TABLE \"support_acts\" DROP COLUMN \"contact\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"contact\" is gone from \"support_acts\"",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "support_acts",
+          "contact"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"contact\" on \"support_acts\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.support_acts.link",
+    "label": "Drop column \"link\" from \"support_acts\"",
+    "summary": "Drops column link on support_acts which is not in the contract",
+    "operationClass": "destructive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "link",
+        "table": "support_acts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"link\" exists on \"support_acts\"",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "support_acts",
+          "link"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"link\" on \"support_acts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"link\" from \"support_acts\"",
+        "sql": "ALTER TABLE \"support_acts\" DROP COLUMN \"link\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"link\" is gone from \"support_acts\"",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "support_acts",
+          "link"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"link\" on \"support_acts\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.support_acts.name",
+    "label": "Drop column \"name\" from \"support_acts\"",
+    "summary": "Drops column name on support_acts which is not in the contract",
+    "operationClass": "destructive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "name",
+        "table": "support_acts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"name\" exists on \"support_acts\"",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "support_acts",
+          "name"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"name\" on \"support_acts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"name\" from \"support_acts\"",
+        "sql": "ALTER TABLE \"support_acts\" DROP COLUMN \"name\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"name\" is gone from \"support_acts\"",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "support_acts",
+          "name"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"name\" on \"support_acts\""
+        }
+      }
+    ]
+  }
+]

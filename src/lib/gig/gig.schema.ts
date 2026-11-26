@@ -6,7 +6,6 @@ import type { GigStatus } from "#lib/enums.js";
 import {
   isoDate,
   jsonList,
-  link,
   oneOf,
   optionalId,
   required,
@@ -85,8 +84,6 @@ export const timetableInputSchema = z.object({ entries: jsonList(timetableEntryI
 
 const supportActInputSchema = z.object({
   name: required("nameMissing"),
-  link,
-  contact: text(500),
   stageTime: time,
   sharesBackline: z.boolean(),
 });

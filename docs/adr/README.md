@@ -25,4 +25,5 @@ Each file here records one significant decision: its context, the options consid
 | [0019](0019-agpl-license.md)                       | License: AGPL-3.0-or-later                                        | accepted           |
 | [0020](0020-crew-role.md)                          | Crew is a role scoped to the gigs a person mixes                  | accepted           |
 | [0021](0021-booking-requests-are-gigs.md)          | Booking requests are gigs in a `requested` status                 | accepted           |
-| [0022](0022-support-requests-go-to-an-act.md)      | Support requests go to an act, which owns its contacts            | accepted           |
+| [0022](0022-support-requests-go-to-an-act.md)      | Support requests go to an act, which owns its contacts            | superseded by 0023 |
+| [0023](0023-lineup-rows-are-acts.md)               | Line-up rows are acts                                             | accepted           |

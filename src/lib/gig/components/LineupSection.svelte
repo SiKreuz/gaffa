@@ -10,6 +10,7 @@
 
   import ListEditor from "#lib/components/ListEditor.svelte";
   import Section from "#lib/components/Section.svelte";
+  import { findByName } from "#lib/sort.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
   import type { SupportActInput } from "../gig.schema";
@@ -36,13 +37,11 @@
   const content = useIntlayer("LineupSection");
   const uid = $props.id();
 
-  const blank = (): SupportActInput => ({
-    name: "",
-    link: "",
-    contact: "",
-    stageTime: "",
-    sharesBackline: false,
-  });
+  const blank = (): SupportActInput => ({ name: "", stageTime: "", sharesBackline: false });
+
+  const initial = $derived(
+    lineup.map(({ name, stageTime, sharesBackline }) => ({ name, stageTime, sharesBackline })),
+  );
 </script>
 
 <Section id="lineup" title={$content.title.value} icon={Mic} action="?/lineup" bind:editing>
@@ -71,20 +70,33 @@
       {#each lineup as act (act.id)}
         <li class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
           <span class="w-12 text-muted tabular-nums">{act.stageTime || "–"}</span>
-          <span class="font-medium">{act.name}</span>
+          {#if allowed("band")}
+            <Link
+              href={resolve("/acts/[id]", { id: act.actId })}
+              variant="quiet"
+              class="font-medium">{act.name}</Link
+            >
+          {:else}
+            <span class="font-medium">{act.name}</span>
+          {/if}
           {#if act.link}
-            <Link href={act.link} external variant="quiet" muted aria-label={$content.link}>
+            <Link
+              href={act.link}
+              external
+              variant="quiet"
+              muted
+              aria-label={$content.linkTo({ name: act.name })}
+            >
               <ExternalLink class="size-3.5" />
             </Link>
           {/if}
           {#if act.sharesBackline}<Badge>{$content.sharesBackline}</Badge>{/if}
-          {#if act.contact}<span class="text-muted">{act.contact}</span>{/if}
         </li>
       {/each}
     </ul>
   {/snippet}
   {#snippet form()}
-    <ListEditor name="acts" initial={lineup} {blank} addLabel={$content.addAct}>
+    <ListEditor name="acts" {initial} {blank} addLabel={$content.addAct}>
       {#snippet row(item: SupportActInput)}
         <div class="grid gap-2 sm:grid-cols-[1fr_7rem]">
           <Input
@@ -96,16 +108,9 @@
             required
           />
           <Input type="time" bind:value={item.stageTime} aria-label={$content.stageTime} />
-          <Input
-            bind:value={item.link}
-            placeholder={$content.linkPlaceholder}
-            aria-label={$content.link}
-          />
-          <Input
-            bind:value={item.contact}
-            placeholder={$content.contact}
-            aria-label={$content.contact}
-          />
+          {#if item.name.trim() && findByName(acts, item.name) === undefined}
+            <p class="text-sm text-muted sm:col-span-2">{$content.newAct}</p>
+          {/if}
           <Checkbox
             class="sm:col-span-2"
             label={$content.sharesBacklineWithUs}

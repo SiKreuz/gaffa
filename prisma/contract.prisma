@@ -401,13 +401,10 @@ model SupportAct {
   gigId          String  @map("gig_id")
   gig            Gig     @relation(fields: [gigId], references: [id], onDelete: Cascade)
   position       Int
-  name           String
-  link           String  @default("")
-  contact        String  @default("")
   stageTime      String  @default("") @map("stage_time")
   sharesBackline Int     @default(0) @map("shares_backline")
-  actId          String? @map("act_id")
-  act            Act?    @relation(fields: [actId], references: [id], onDelete: SetNull)
+  actId          String  @map("act_id")
+  act            Act     @relation(fields: [actId], references: [id], onDelete: Cascade)
 
   @@index([gigId])
   @@index([actId])

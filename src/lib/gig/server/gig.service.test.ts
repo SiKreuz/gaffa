@@ -7,7 +7,6 @@ import { deleteVenue } from "#lib/venue/server/venue.service.js";
 
 import { createGig, getGig, updateBasics, updateTimetable } from "./gig.service";
 import { deleteGig } from "./gigDelete.service";
-import { updateLineup } from "./lineup.service";
 
 const anyId: unknown = expect.any(String);
 const withId = <T extends object>(row: T) => ({ id: anyId, ...row });
@@ -250,32 +249,6 @@ describe("gig service", () => {
     const gig = await getGig(db, id);
 
     expect(gig?.timetable).toStrictEqual([]);
-  });
-
-  test("replaces the lineup", async ({ db, insertGig }) => {
-    const { id } = await insertGig();
-    const acts = [
-      {
-        name: faker.music.artist(),
-        link: faker.internet.url(),
-        contact: faker.person.fullName(),
-        stageTime: "20:00",
-        sharesBackline: true,
-      },
-      {
-        name: faker.music.artist(),
-        link: "",
-        contact: "",
-        stageTime: "19:00",
-        sharesBackline: false,
-      },
-    ];
-
-    await updateLineup(db, id, acts);
-    await updateLineup(db, id, acts);
-    const gig = await getGig(db, id);
-
-    expect(gig?.lineup).toStrictEqual(acts.map((row) => withId(row)));
   });
 
   test("deletes a gig", async ({ db, insertGig, root }) => {

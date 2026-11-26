@@ -80,6 +80,10 @@ export async function getAct(db: Reader, id: string): Promise<ActDetail | undefi
   return toActDetail(row, {
     contacts: contacts.map((contact) => toContactSummary(contact)).toSorted(byName),
     headlined: gigs,
-    supported: supportActs.map((slot) => slot.gig).filter((gig) => gig !== null),
+    supported: [
+      ...new Map(
+        supportActs.flatMap((slot) => (slot.gig ? [[slot.gig.id, slot.gig] as const] : [])),
+      ).values(),
+    ],
   });
 }

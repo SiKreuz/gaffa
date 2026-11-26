@@ -108,7 +108,7 @@ export function withDetail(db: Reader) {
     .include("cars", (link) => link.include("car"))
     .include("passengers", (seat) => seat.select("carId", "userId"))
     .include("timetable")
-    .include("supportActs")
+    .include("supportActs", (slot) => slot.include("act", (act) => act.select("name", "link")))
     .include("backline")
     .include("presaleLinks")
     .include("soundEngineer", (engineer) =>

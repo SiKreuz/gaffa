@@ -16,6 +16,7 @@
   const known = [buildAct({ name: "Glasgarten" }), buildAct({ name: "Nachtfalter" })];
 
   const de = getIntlayer("LineupSection", "de");
+  const { validation } = getIntlayer("messages", "de");
   const en = getIntlayer("LineupSection", "en");
 
   const { Story } = defineMeta({
@@ -28,9 +29,14 @@
 <Story
   name="Filled"
   play={async ({ canvas }) => {
-    await expect(canvas.getByText(act.name)).toBeVisible();
+    await expect(canvas.getByRole("link", { name: act.name })).toHaveAttribute(
+      "href",
+      `/acts/${act.actId}`,
+    );
     await expect(canvas.getByText(de.sharesBackline)).toBeVisible();
-    await expect(canvas.getByRole("link", { name: de.link })).toHaveAttribute("href", act.link);
+    await expect(
+      canvas.getByRole("link", { name: String(de.linkTo({ name: act.name })) }),
+    ).toHaveAttribute("href", act.link);
   }}
 />
 
@@ -67,6 +73,8 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByText(headliner.name)).toBeVisible();
     await expect(canvas.queryByRole("link", { name: headliner.name })).toBeNull();
+    await expect(canvas.getByText(act.name)).toBeVisible();
+    await expect(canvas.queryByRole("link", { name: act.name })).toBeNull();
   }}
 />
 
@@ -81,6 +89,8 @@
       "Glasgarten",
       "Nachtfalter",
     ]);
+    await userEvent.type(name, "glasgarten");
+    await expect(canvas.queryByText(de.newAct)).toBeNull();
   }}
 />
 
@@ -89,11 +99,21 @@
   args={{ lineup: [], editing: true }}
   play={async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: de.addAct }));
+    await expect(canvas.queryByText(de.newAct)).toBeNull();
     await userEvent.type(canvas.getByRole("combobox", { name: de.name }), "Die Vorband");
     await userEvent.click(canvas.getByRole("checkbox", { name: de.sharesBacklineWithUs }));
+    await expect(canvas.getByText(de.newAct)).toBeVisible();
     await expect(posted(canvasElement, "acts")).toEqual([
-      { name: "Die Vorband", link: "", contact: "", stageTime: "", sharesBackline: true },
+      { name: "Die Vorband", stageTime: "", sharesBackline: true },
     ]);
+  }}
+/>
+
+<Story
+  name="Invalid"
+  args={{ editing: true, errors: { acts: validation.nameMissing } }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(validation.nameMissing)).toBeVisible();
   }}
 />
 
@@ -102,6 +122,10 @@
   parameters={asRole("viewer")}
   play={async ({ canvas }) => {
     await expect(canvas.queryByRole("button", { name: /bearbeiten$/ })).toBeNull();
+    await expect(canvas.getByRole("link", { name: act.name })).toHaveAttribute(
+      "href",
+      `/acts/${act.actId}`,
+    );
   }}
 />
 
@@ -111,7 +135,7 @@
   play={async ({ canvas, userEvent }) => {
     await expect(canvas.getByText(en.sharesBackline)).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: `Edit ${en.title}` }));
-    await expect(canvas.getByRole("textbox", { name: en.contact })).toHaveValue(act.contact);
+    await expect(canvas.getByRole("combobox", { name: en.name })).toHaveValue(act.name);
     await expect(canvas.getByRole("checkbox", { name: en.sharesBacklineWithUs })).toBeChecked();
     await expect(canvas.getByRole("button", { name: en.addAct })).toBeVisible();
   }}

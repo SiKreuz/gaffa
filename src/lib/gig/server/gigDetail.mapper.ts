@@ -33,7 +33,9 @@ type GigRow = GigScalars & {
   cars: { car: Scalars<Models.Car> }[];
   passengers: Pick<Scalars<Models.CarPassenger>, "carId" | "userId">[];
   timetable: Scalars<Models.TimetableEntry>[];
-  supportActs: Scalars<Models.SupportAct>[];
+  supportActs: (Scalars<Models.SupportAct> & {
+    act: Pick<Scalars<Models.Act>, "name" | "link"> | null;
+  })[];
   backline: Scalars<Models.BacklineItem>[];
   presaleLinks: Scalars<Models.PresaleLink>[];
   soundEngineer: Pick<Scalars<Models.User>, "id" | "name" | "email" | "avatarUpdatedAt"> | null;
@@ -76,9 +78,9 @@ function toTimetable(row: GigRow) {
 function toLineup(row: GigRow) {
   return row.supportActs.toSorted(byPosition).map((act) => ({
     id: act.id,
-    name: act.name,
-    link: act.link,
-    contact: act.contact,
+    actId: act.actId,
+    name: act.act?.name,
+    link: act.act?.link,
     stageTime: act.stageTime,
     sharesBackline: act.sharesBackline === 1,
   }));
