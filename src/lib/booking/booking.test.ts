@@ -13,9 +13,11 @@ import {
   availabilityOf,
   bookerOf,
   canFollowUp,
+  contactLabel,
   contactsOf,
   counterpart,
   filledDates,
+  pickedName,
   requestContact,
   requestStart,
   requestTitle,
@@ -246,5 +248,39 @@ describe("contactsOf", () => {
     const asked = contactsOf(contacts, owner);
 
     expect(asked).toStrictEqual(expected);
+  });
+});
+
+describe("contactLabel", () => {
+  test("names the contact followed by its roles", () => {
+    const contact = buildContact({ roles: ["booker", "tech"] });
+
+    const label = contactLabel(contact, (role) => role.toUpperCase());
+
+    expect(label).toBe(`${contact.name} · BOOKER · TECH`);
+  });
+
+  test("names a contact without roles by name only", () => {
+    const contact = buildContact({ roles: [] });
+
+    const label = contactLabel(contact, (role) => role);
+
+    expect(label).toBe(contact.name);
+  });
+});
+
+describe("pickedName", () => {
+  const known = { id: faker.string.uuid(), name: faker.music.artist() };
+  const created = { id: faker.string.uuid(), name: faker.music.artist() };
+
+  test.for([
+    { what: "a known act", picked: known.id, expected: known.name },
+    { what: "a created act", picked: created.id, expected: created.name },
+    { what: "no pick", picked: null, expected: undefined },
+    { what: "an unknown id", picked: faker.string.uuid(), expected: undefined },
+  ])("names $what", ({ picked, expected }) => {
+    const name = pickedName([known], [created], picked);
+
+    expect(name).toBe(expected);
   });
 });

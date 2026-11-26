@@ -28,8 +28,8 @@ export const newRequestInputSchema = z
   .object({
     to: oneOf(requestTargets).default("venue"),
     title: text(200),
-    venueName: text(200),
-    actName: text(200),
+    venueId: optionalId,
+    actId: optionalId,
     contactId: optionalId,
     dates: jsonList(isoDate)
       .pipe(
@@ -48,15 +48,15 @@ export const newRequestInputSchema = z
       .pipe(z.literal(followUpWeeks)),
     note: text(5000),
   })
-  .refine((request) => request.to !== "venue" || request.venueName !== "", {
+  .refine((request) => request.to !== "venue" || request.venueId !== null, {
     message: validationMessage("venueRequired"),
-    path: ["venueName"],
+    path: ["venueId"],
   })
-  .refine((request) => request.to !== "act" || request.actName !== "", {
+  .refine((request) => request.to !== "act" || request.actId !== null, {
     message: validationMessage("actRequired"),
-    path: ["actName"],
+    path: ["actId"],
   })
-  .transform((request) => (request.to === "act" ? request : { ...request, actName: "" }));
+  .transform((request) => (request.to === "act" ? request : { ...request, actId: null }));
 
 export type NewRequestInput = z.output<typeof newRequestInputSchema>;
 

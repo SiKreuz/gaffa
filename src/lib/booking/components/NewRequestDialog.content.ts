@@ -11,21 +11,7 @@ export default {
     to: t({ de: "Anfrage an", en: "Request to" }),
     toVenue: t({ de: "Venue", en: "Venue" }),
     toAct: t({ de: "Band (Support)", en: "Band (support)" }),
-    venue: t({ de: "Venue", en: "Venue" }),
-    venueOptional: t({ de: "Venue (optional)", en: "Venue (optional)" }),
-    venueOptionalHint: t({
-      de: "Gilt für alle Termine. Leer lassen, wenn sie noch nicht feststeht oder je Termin anders ist.",
-      en: "Applies to every date. Leave it empty if it isn't fixed yet or differs per date.",
-    }),
     act: t({ de: "Band", en: "Band" }),
-    newAct: t({
-      de: "Neue Band – Kontakte kannst du später ergänzen.",
-      en: "New band – you can add contacts later.",
-    }),
-    newVenue: t({
-      de: "Neue Venue – Adresse kannst du später ergänzen.",
-      en: "New venue – you can add the address later.",
-    }),
     name: commonContent.content.name,
     nameHint: t({
       de: "Optional – sonst heißt der Gig wie die Venue. Gilt für alle Termine.",
@@ -37,9 +23,6 @@ export default {
         en: "Optional – the gig is named “Support {{band}}” otherwise. Applies to every date.",
       }),
     ),
-    contact: t({ de: "Angefragt bei", en: "Contact asked" }),
-    infoAddress: t({ de: "Info-Adresse", en: "General address" }),
-    contactRole: enumsContent.content.contactRole,
     deal: t({ de: "Deal", en: "Deal" }),
     dealType: enumsContent.content.dealType,
     fee: t({ de: "Gage (angefragt)", en: "Fee (asked)" }),

@@ -1,0 +1,81 @@
+<script lang="ts">
+  import Combobox from "@gaffa/ui/Combobox.svelte";
+  import Field from "@gaffa/ui/Field.svelte";
+  import { useIntlayer } from "svelte-intlayer";
+
+  import type { ActRef } from "#lib/act/act.types.js";
+  import ActPicker from "#lib/act/components/ActPicker.svelte";
+  import type { ContactSummary } from "#lib/contact/contact.types.js";
+  import type { Created } from "#lib/quickCreate.js";
+  import VenuePicker from "#lib/venue/components/VenuePicker.svelte";
+  import type { VenueSummary } from "#lib/venue/venue.types.js";
+
+  import { bookerOf, contactLabel, contactsOf } from "../booking";
+  import type { BookingOption } from "../booking.types";
+
+  let {
+    to,
+    venues,
+    acts,
+    contacts,
+    errors,
+    venueId = $bindable(null),
+    actId = $bindable(null),
+    onactcreated,
+  }: {
+    to: BookingOption["to"];
+    venues: VenueSummary[];
+    acts: ActRef[];
+    contacts: ContactSummary[];
+    errors: Record<string, string>;
+    venueId?: string | null;
+    actId?: string | null;
+    onactcreated: (created: Created) => void;
+  } = $props();
+
+  const content = useIntlayer("RequestCounterpart");
+  const toAct = $derived(to === "act");
+  const askedId = $derived(toAct ? actId : venueId);
+  const asked = $derived(contactsOf(contacts, askedId === null ? null : { kind: to, id: askedId }));
+  let contactId: string | null = $derived(bookerOf(asked)?.id ?? null);
+  const contactOptions = $derived(
+    asked.map((contact) => ({
+      value: contact.id,
+      label: contactLabel(contact, (role) => $content.contactRole[role].value),
+    })),
+  );
+</script>
+
+{#if toAct}
+  <Field label={$content.act} error={errors.actId}>
+    <ActPicker {acts} name="actId" bind:value={actId} oncreated={onactcreated} />
+  </Field>
+{/if}
+{#snippet contactField()}
+  <Field label={$content.contact} error={errors.contactId}>
+    <Combobox
+      options={contactOptions}
+      name="contactId"
+      bind:value={contactId}
+      placeholder={$content.infoAddress}
+      searchLabel={$content.contactSearch}
+      emptyText={$content.contactEmpty}
+      title={$content.contactTitle}
+      closeLabel={$content.close}
+      clearLabel={$content.contactClear}
+    />
+  </Field>
+{/snippet}
+{#if toAct}
+  {@render contactField()}
+{/if}
+<Field
+  label={toAct ? $content.venueOptional : $content.venue}
+  error={errors.venueId}
+  hint={toAct ? $content.venueOptionalHint : undefined}
+>
+  <VenuePicker {venues} name="venueId" clearable={toAct} bind:value={venueId} />
+</Field>
+{#if !toAct}
+  {@render contactField()}
+{/if}

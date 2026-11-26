@@ -7,17 +7,20 @@
   import { addDays, todayIso } from "#lib/format.js";
   import { buildAct } from "#lib/testing/actFixtures.js";
   import { buildBookingOption } from "#lib/testing/bookingFixtures.js";
-  import { posted } from "#lib/testing/dom.js";
+  import { hiddenValue, posted } from "#lib/testing/dom.js";
   import { buildContact, buildVenue } from "#lib/testing/fixtures.js";
 
   import NewRequestDialog from "./NewRequestDialog.svelte";
 
   const de = getIntlayer("NewRequestDialog", "de");
   const en = getIntlayer("NewRequestDialog", "en");
+  const who = getIntlayer("RequestCounterpart", "de");
+  const enWho = getIntlayer("RequestCounterpart", "en");
   const dates = getIntlayer("RequestDates", "de");
   const busy = addDays(todayIso(), 60);
   const free = addDays(todayIso(), 67);
   const venue = buildVenue();
+  const quiet = buildVenue();
   const booker = buildContact({ venueId: venue.id, name: "Jana Becker", roles: ["booker"] });
   const tech = buildContact({ venueId: venue.id, name: "Ali Tan", roles: ["tech"] });
   const elsewhere = buildContact({ name: "Zora Lind", roles: ["booker"] });
@@ -36,12 +39,28 @@
     component: NewRequestDialog,
     args: {
       open: true,
-      venues: [venue],
+      venues: [venue, quiet],
       acts: [act],
       contacts: [tech, booker, elsewhere, actBooker],
       options,
     },
   });
+
+  type Canvas = ReturnType<typeof within>;
+  type User = { click: (element: Element) => Promise<void> };
+
+  async function pick(canvas: Canvas, userEvent: User, label: string, option: string) {
+    await userEvent.click(canvas.getByLabelText(label));
+    await userEvent.click(canvas.getByRole("option", { name: new RegExp(option, "u") }));
+  }
+
+  async function contactChoices(canvas: Canvas, userEvent: User): Promise<string[]> {
+    await userEvent.click(canvas.getByLabelText(who.contact));
+    const listbox = canvas.getByRole("listbox");
+    return within(listbox)
+      .getAllByRole("option")
+      .map((option) => option.textContent.trim());
+  }
 </script>
 
 <Story
@@ -49,11 +68,11 @@
   play={async ({ canvas, canvasElement, userEvent }) => {
     const dialog = canvas.getByRole("dialog", { name: de.title });
     await expect(dialog.querySelector("form")).toHaveAttribute("action", "?/create");
-    await userEvent.type(canvas.getByLabelText(de.venue), venue.name);
-    await expect(canvas.getByLabelText(de.contact)).toHaveValue(booker.id);
-    const choices = within(canvas.getByLabelText(de.contact)).getAllByRole("option");
-    await expect(choices.map((option) => option.textContent)).toStrictEqual([
-      de.infoAddress,
+    await pick(canvas, userEvent, who.venue, venue.name);
+    await expect(hiddenValue(canvasElement, "venueId")).toBe(venue.id);
+    await expect(canvas.getByLabelText(who.contact)).toHaveTextContent("Jana Becker · Booking");
+    await expect(hiddenValue(canvasElement, "contactId")).toBe(booker.id);
+    await expect(await contactChoices(canvas, userEvent)).toStrictEqual([
       "Ali Tan · Technik",
       "Jana Becker · Booking",
     ]);
@@ -84,18 +103,13 @@
     await expect(to()).toHaveValue("venue");
     await userEvent.click(canvas.getByRole("button", { name: de.toAct }));
     await expect(to()).toHaveValue("act");
-    await expect(canvas.getByLabelText(de.act)).toHaveAttribute("name", "actName");
-    await userEvent.type(canvas.getByLabelText(de.act), act.name);
-    await expect(canvas.queryByText(de.newAct)).not.toBeInTheDocument();
-    await expect(canvas.getByLabelText(de.contact)).toHaveValue(actBooker.id);
-    const choices = within(canvas.getByLabelText(de.contact)).getAllByRole("option");
-    await expect(choices.map((option) => option.textContent)).toStrictEqual([
-      de.infoAddress,
-      "Mia Roth · Booking",
-    ]);
-    const venueField = canvas.getByLabelText(de.venueOptional);
-    await expect(venueField).not.toBeRequired();
-    await expect(venueField).toHaveAccessibleDescription(de.venueOptionalHint);
+    await pick(canvas, userEvent, who.act, act.name);
+    await expect(hiddenValue(canvasElement, "actId")).toBe(act.id);
+    await expect(hiddenValue(canvasElement, "contactId")).toBe(actBooker.id);
+    await expect(await contactChoices(canvas, userEvent)).toStrictEqual(["Mia Roth · Booking"]);
+    await expect(canvas.getByLabelText(who.venueOptional)).toHaveAccessibleDescription(
+      new RegExp(who.venueOptionalHint, "u"),
+    );
     await expect(canvas.getByLabelText(de.name)).toHaveAccessibleDescription(
       de.nameHintAct({ band: act.name }),
     );
@@ -104,21 +118,13 @@
 />
 
 <Story
-  name="New band"
-  play={async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: de.toAct }));
-    await userEvent.type(canvas.getByLabelText(de.act), faker.music.artist());
-    await expect(canvas.getByText(de.newAct)).toBeVisible();
-    await expect(within(canvas.getByLabelText(de.contact)).getAllByRole("option")).toHaveLength(1);
-  }}
-/>
-
-<Story
   name="Band missing"
-  args={{ form: { section: "create", errors: { actName: venueError }, values: {} } }}
+  args={{ form: { section: "create", errors: { actId: venueError }, values: {} } }}
   play={async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: de.toAct }));
-    await expect(canvas.getByLabelText(de.act)).toHaveAccessibleDescription(venueError);
+    await expect(canvas.getByLabelText(who.act)).toHaveAccessibleDescription(
+      new RegExp(venueError, "u"),
+    );
   }}
 />
 
@@ -127,8 +133,8 @@
   play={async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: de.toAct }));
     await userEvent.click(canvas.getByRole("button", { name: de.toVenue }));
-    await expect(canvas.queryByLabelText(de.act)).not.toBeInTheDocument();
-    await expect(canvas.getByLabelText(de.venue)).toBeRequired();
+    await expect(canvas.queryByLabelText(who.act)).not.toBeInTheDocument();
+    await expect(canvas.getByLabelText(who.venue)).toBeVisible();
     await expect(canvas.getByText(dates.hint)).toBeVisible();
   }}
 />
@@ -146,12 +152,21 @@
 />
 
 <Story
-  name="New venue"
-  play={async ({ canvas, userEvent }) => {
-    await userEvent.type(canvas.getByLabelText(de.venue), faker.company.name());
-    await expect(canvas.getByText(de.newVenue)).toBeVisible();
-    await expect(canvas.getByLabelText(de.contact)).toHaveValue("");
-    await expect(within(canvas.getByLabelText(de.contact)).getAllByRole("option")).toHaveLength(1);
+  name="Venue without contacts asks the general address"
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    await pick(canvas, userEvent, who.venue, quiet.name);
+    await expect(canvas.getByLabelText(who.contact)).toHaveTextContent(who.infoAddress);
+    await expect(hiddenValue(canvasElement, "contactId")).toBe("");
+  }}
+/>
+
+<Story
+  name="Falls back to the general address"
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    await pick(canvas, userEvent, who.venue, venue.name);
+    await userEvent.click(canvas.getByRole("button", { name: who.contactClear }));
+    await expect(canvas.getByLabelText(who.contact)).toHaveTextContent(who.infoAddress);
+    await expect(hiddenValue(canvasElement, "contactId")).toBe("");
   }}
 />
 
@@ -159,7 +174,7 @@
   name="Saved"
   play={async ({ canvas, userEvent }) => {
     const dialog = canvas.getByRole("dialog", { name: de.title });
-    await userEvent.type(canvas.getByLabelText(de.venue), venue.name);
+    await pick(canvas, userEvent, who.venue, venue.name);
     await userEvent.type(canvas.getByLabelText(dates.dateLabel({ number: 1 })), free);
     await userEvent.click(canvas.getByRole("button", { name: de.submit({ count: 1 }) }));
     await expect(dialog).not.toBeVisible();
@@ -168,16 +183,18 @@
 
 <Story
   name="Invalid"
-  args={{ form: { section: "create", errors: { venueName: venueError }, values: {} } }}
+  args={{ form: { section: "create", errors: { venueId: venueError }, values: {} } }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByLabelText(de.venue)).toHaveAccessibleDescription(venueError);
+    await expect(canvas.getByLabelText(who.venue)).toHaveAccessibleDescription(
+      new RegExp(venueError, "u"),
+    );
   }}
 />
 
 <Story
   name="Blank date row"
   play={async ({ canvas, canvasElement, userEvent }) => {
-    await userEvent.type(canvas.getByLabelText(de.venue), venue.name);
+    await pick(canvas, userEvent, who.venue, venue.name);
     await userEvent.type(canvas.getByLabelText(dates.dateLabel({ number: 1 })), free);
     await userEvent.click(canvas.getByRole("button", { name: dates.addDate }));
     await expect(posted(canvasElement, "dates")).toStrictEqual([free]);
@@ -189,21 +206,25 @@
   name="Contact elsewhere"
   args={{ form: { section: "create", errors: { contactId: venueError }, values: {} } }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByLabelText(de.contact)).toHaveAccessibleDescription(venueError);
+    await expect(canvas.getByLabelText(who.contact)).toHaveAccessibleDescription(
+      new RegExp(venueError, "u"),
+    );
   }}
 />
 
 <Story
   name="Reopens empty"
-  args={{ form: { section: "create", errors: { venueName: venueError }, values: {} } }}
-  play={async ({ canvas, userEvent }) => {
-    await userEvent.type(canvas.getByLabelText(de.venue), venue.name);
+  args={{ form: { section: "create", errors: { venueId: venueError }, values: {} } }}
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    await pick(canvas, userEvent, who.venue, venue.name);
     await userEvent.type(canvas.getByLabelText(de.fee), "800");
     await userEvent.click(canvas.getByRole("button", { name: de.cancel }));
     await userEvent.click(canvas.getByRole("button", { name: de.title }));
-    await expect(canvas.getByLabelText(de.venue)).toHaveValue("");
+    await expect(hiddenValue(canvasElement, "venueId")).toBe("");
     await expect(canvas.getByLabelText(de.fee)).toHaveValue("");
-    await expect(canvas.getByLabelText(de.venue)).not.toHaveAccessibleDescription(venueError);
+    await expect(canvas.getByLabelText(who.venue)).not.toHaveAccessibleDescription(
+      new RegExp(venueError, "u"),
+    );
   }}
 />
 
@@ -234,8 +255,7 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("dialog", { name: en.title })).toBeVisible();
     await expect(canvas.getByText(en.fee)).toBeVisible();
-    await expect(canvas.getByLabelText("Contact asked")).toBeVisible();
-    await expect(canvas.getByRole("option", { name: "General address" })).toBeInTheDocument();
+    await expect(canvas.getByLabelText(enWho.contact)).toHaveTextContent(enWho.infoAddress);
     await expect(canvas.getByRole("button", { name: en.submit({ count: 1 }) })).toBeVisible();
   }}
 />
@@ -245,11 +265,13 @@
   globals={{ locale: "en" }}
   play={async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: en.toAct }));
-    await expect(canvas.getByLabelText(en.venueOptional)).toBeVisible();
-    await userEvent.type(canvas.getByLabelText(en.act), "Neue Leute");
-    await expect(canvas.getByText(en.newAct)).toBeVisible();
+    await expect(canvas.getByLabelText(enWho.venueOptional)).toBeVisible();
     await expect(canvas.getByLabelText(en.name)).toHaveAccessibleDescription(
-      en.nameHintAct({ band: "Neue Leute" }),
+      en.nameHintAct({ band: en.act }),
+    );
+    await pick(canvas, userEvent, enWho.act, act.name);
+    await expect(canvas.getByLabelText(en.name)).toHaveAccessibleDescription(
+      en.nameHintAct({ band: act.name }),
     );
   }}
 />

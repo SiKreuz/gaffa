@@ -30,7 +30,7 @@ export async function listActNames(db: Reader): Promise<ActRef[]> {
   return acts;
 }
 
-export async function findActByName(db: Reader, name: string): Promise<ActRef | undefined> {
+async function findActByName(db: Reader, name: string): Promise<ActRef | undefined> {
   // SQLite cannot compare with German collation (case and accents), so the match runs in JS.
   return findByName(await listActNames(db), name);
 }
@@ -43,6 +43,11 @@ export async function findOrInsertAct(tx: Tx, name: string): Promise<ActRef> {
   const id = newId();
   await tx.orm.Act.create({ id, name, city: "", link: "", notes: "" });
   return { id, name };
+}
+
+export async function actName(db: Reader, id: string): Promise<string | undefined> {
+  const act = await db.orm.Act.where({ id }).select("name").first();
+  return act?.name;
 }
 
 export async function hasAct(tx: Tx, id: string): Promise<boolean> {

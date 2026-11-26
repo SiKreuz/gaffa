@@ -1,23 +1,24 @@
-import { findActByName, findOrInsertAct } from "#lib/act/server/act.service.js";
+import { actName } from "#lib/act/server/act.service.js";
 import { belongsTo } from "#lib/contact/contact.js";
+import type { ContactOwner } from "#lib/contact/contact.js";
 import type { ContactSummary } from "#lib/contact/contact.types.js";
 import { getContact } from "#lib/contact/server/contact.service.js";
 import { insertGig } from "#lib/gig/server/gig.service.js";
 import { dropOtherBookers, linkAsBooker } from "#lib/gig/server/gigContact.service.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
-import { findOrInsertVenue, findVenueByName } from "#lib/venue/server/venue.service.js";
+import { venueName } from "#lib/venue/server/venue.service.js";
 
 import { requestStart, requestTitle } from "../booking";
 import type { NewRequestInput } from "../booking.schema";
 
 type Requester = { userId: string; today: string };
 
-type NewRequestRefusal = "pastDate" | "foreignContact";
+type NewRequestRefusal = "pastDate" | "foreignContact" | "unknownVenue" | "unknownAct";
 
 type Named = { id: string; name: string };
 
-type Request = Omit<NewRequestInput, "venueName" | "actName" | "contactId" | "dates"> &
+type Request = Omit<NewRequestInput, "venueId" | "actId" | "contactId" | "dates"> &
   Requester & {
     venue: Named | null;
     act: Named | null;
@@ -44,45 +45,67 @@ async function insertRequest(tx: Tx, date: string, request: Request): Promise<st
   return id;
 }
 
-type Asked = Pick<NewRequestInput, "to" | "venueName" | "actName">;
+type Counterparts = { venue: Named | null; act: Named | null };
 
-async function belongsToCounterpart(db: Reader, contact: ContactSummary, asked: Asked) {
-  const known =
-    asked.to === "act"
-      ? await findActByName(db, asked.actName)
-      : await findVenueByName(db, asked.venueName);
-  return known !== undefined && belongsTo(contact, { kind: asked.to, id: known.id });
+async function named(
+  id: string | null,
+  nameOf: (id: string) => Promise<string | undefined>,
+): Promise<Named | null | undefined> {
+  if (id === null) {
+    return null;
+  }
+  const name = await nameOf(id);
+  return name === undefined ? undefined : { id, name };
 }
 
-async function askedContact(db: Reader, contactId: string | null, asked: Asked) {
+async function counterparts(
+  db: Reader,
+  { venueId, actId }: Pick<NewRequestInput, "venueId" | "actId">,
+): Promise<Counterparts | "unknownVenue" | "unknownAct"> {
+  const act = await named(actId, (id) => actName(db, id));
+  if (act === undefined) {
+    return "unknownAct";
+  }
+  const venue = await named(venueId, (id) => venueName(db, id));
+  return venue === undefined ? "unknownVenue" : { venue, act };
+}
+
+async function askedContact(db: Reader, contactId: string | null, owner: ContactOwner | null) {
   if (contactId === null) {
     return;
   }
   const contact = await getContact(db, contactId);
-  return contact !== undefined && (await belongsToCounterpart(db, contact, asked))
+  return contact !== undefined && owner !== null && belongsTo(contact, owner)
     ? contact
     : "foreignContact";
 }
 
+function ownerOf(to: NewRequestInput["to"], { venue, act }: Counterparts): ContactOwner | null {
+  const asked = to === "act" ? act : venue;
+  return asked === null ? null : { kind: to, id: asked.id };
+}
+
 export function createRequests(
   db: Db,
-  { to, venueName, actName, contactId, dates, ...terms }: NewRequestInput,
+  { to, venueId, actId, contactId, dates, ...terms }: NewRequestInput,
   requester: Requester,
 ): Promise<string[] | NewRequestRefusal> {
   if (dates.some((date) => date < requester.today)) {
     return Promise.resolve("pastDate");
   }
   return transaction(db, async (tx) => {
-    const contact = await askedContact(tx, contactId, { to, venueName, actName });
+    const found = await counterparts(tx, { venueId, actId });
+    if (typeof found === "string") {
+      return found;
+    }
+    const contact = await askedContact(tx, contactId, ownerOf(to, found));
     if (contact === "foreignContact") {
       return contact;
     }
-    const act = to === "act" ? await findOrInsertAct(tx, actName) : null;
-    const venue = venueName === "" ? null : await findOrInsertVenue(tx, venueName);
     const ids: string[] = [];
     for (const date of dates) {
       // oxlint-disable-next-line no-await-in-loop -- writes on one transaction connection run in order
-      ids.push(await insertRequest(tx, date, { ...terms, ...requester, to, venue, act, contact }));
+      ids.push(await insertRequest(tx, date, { ...terms, ...requester, to, ...found, contact }));
     }
     return ids;
   });

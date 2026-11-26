@@ -12,9 +12,9 @@ import { transaction } from "#lib/server/db.js";
 import { test } from "#lib/server/testing.js";
 
 import {
+  actName,
   createAct,
   deleteAct,
-  findActByName,
   findOrInsertAct,
   getAct,
   listActs,
@@ -128,12 +128,12 @@ describe("acts", () => {
     expect(found).toBe(true);
   });
 
-  test("finds an act by name regardless of case and spaces", async ({ db }) => {
-    const { id } = await insertAct(db, { name: "Mondfabrik" });
+  test("refuses a new act whose name differs only in case and spaces", async ({ db }) => {
+    await insertAct(db, { name: "Mondfabrik" });
 
-    const act = await findActByName(db, "  mondfabrik ");
+    const id = await createAct(db, buildActInput({ name: "  mondfabrik " }));
 
-    expect(act).toStrictEqual({ id, name: "Mondfabrik" });
+    expect(id).toBeUndefined();
   });
 
   test("inserts an act for a new name and reuses a known one", async ({ db }) => {
@@ -146,5 +146,15 @@ describe("acts", () => {
 
     expect(reused.id).toBe(known.id);
     expect(act).toMatchObject({ name, city: "", link: "", notes: "" });
+  });
+});
+
+describe("act names by id", () => {
+  test("names an act by id and returns undefined for an unknown one", async ({ db }) => {
+    const act = await insertAct(db);
+
+    const names = [await actName(db, act.id), await actName(db, faker.string.uuid())];
+
+    expect(names).toStrictEqual([act.name, undefined]);
   });
 });

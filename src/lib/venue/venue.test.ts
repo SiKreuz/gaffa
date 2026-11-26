@@ -1,49 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { findVenue, locationQuery, postalAddress, venueChoices } from "./venue";
-
-describe("venueChoices", () => {
-  test("adds the city to names that several venues share", () => {
-    const cologne = { id: "1", name: "Stadthalle", city: "Köln" };
-    const bremen = { id: "2", name: "Stadthalle", city: "Bremen" };
-    const unique = { id: "3", name: "Backstage", city: "München" };
-
-    const choices = venueChoices([cologne, bremen, unique]);
-
-    expect(choices).toStrictEqual([
-      { venue: cologne, value: "Stadthalle (Köln)" },
-      { venue: bremen, value: "Stadthalle (Bremen)" },
-      { venue: unique, value: "Backstage" },
-    ]);
-  });
-
-  test("keeps the bare name of a shared venue without a city", () => {
-    const withCity = { id: "1", name: "Stadthalle", city: "Köln" };
-    const withoutCity = { id: "2", name: "stadthalle", city: "" };
-
-    const values = venueChoices([withCity, withoutCity]).map((choice) => choice.value);
-
-    expect(values).toStrictEqual(["Stadthalle (Köln)", "stadthalle"]);
-  });
-});
-
-describe("findVenue", () => {
-  const shared = [
-    { id: "1", name: "Stadthalle", city: "Köln" },
-    { id: "2", name: "Stadthalle", city: "Bremen" },
-  ];
-
-  test.for([
-    { typed: "Stadthalle (Bremen)", id: "2" },
-    { typed: " stadthalle (köln) ", id: "1" },
-    { typed: "Stadthalle", id: "1" },
-    { typed: "Stadthalle (Hamburg)", id: undefined },
-  ])("finds $typed as venue $id", ({ typed, id }) => {
-    const found = findVenue(shared, typed);
-
-    expect(found?.id).toBe(id);
-  });
-});
+import { locationQuery, postalAddress } from "./venue";
 
 describe("postalAddress", () => {
   test.for([

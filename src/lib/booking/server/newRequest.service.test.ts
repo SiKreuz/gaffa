@@ -10,12 +10,15 @@ import { createRequests } from "./newRequest.service";
 
 const today = "2027-02-10";
 
-function buildNewRequestInput(overrides: Partial<NewRequestInput> = {}): NewRequestInput {
+function buildNewRequestInput(
+  venueId: string,
+  overrides: Partial<NewRequestInput> = {},
+): NewRequestInput {
   return {
     to: "venue",
     title: "",
-    venueName: faker.company.name(),
-    actName: "",
+    venueId,
+    actId: null,
     contactId: null,
     dates: ["2027-05-01"],
     dealType: "fixedFee",
@@ -42,10 +45,7 @@ describe("new request service", () => {
   }) => {
     const venue = await insertVenue();
     const user = await insertUser();
-    const input = buildNewRequestInput({
-      venueName: venue.name,
-      dates: ["2027-05-01", "2027-05-08"],
-    });
+    const input = buildNewRequestInput(venue.id, { dates: ["2027-05-01", "2027-05-08"] });
 
     const ids = await createRequests(db, input, { userId: user.id, today });
     assert(Array.isArray(ids));
@@ -65,21 +65,27 @@ describe("new request service", () => {
     });
   });
 
-  test("names the gig after the venue when no name is given", async ({ db, insertUser }) => {
+  test("names the gig after the venue when no name is given", async ({
+    db,
+    insertVenue,
+    insertUser,
+  }) => {
+    const venue = await insertVenue();
     const user = await insertUser();
-    const input = buildNewRequestInput();
+    const input = buildNewRequestInput(venue.id);
 
     const ids = await createRequests(db, input, { userId: user.id, today });
     assert(Array.isArray(ids));
     const [gig] = await requestedGigs(db, ids);
 
-    expect(gig?.basics.title).toBe(input.venueName);
+    expect(gig?.basics.title).toBe(venue.name);
   });
 
-  test("gives every date the typed name", async ({ db, insertUser }) => {
+  test("gives every date the typed name", async ({ db, insertVenue, insertUser }) => {
+    const venue = await insertVenue();
     const user = await insertUser();
     const title = faker.music.songName();
-    const input = buildNewRequestInput({ title, dates: ["2027-05-01", "2027-05-08"] });
+    const input = buildNewRequestInput(venue.id, { title, dates: ["2027-05-01", "2027-05-08"] });
 
     const ids = await createRequests(db, input, { userId: user.id, today });
     assert(Array.isArray(ids));
@@ -88,11 +94,16 @@ describe("new request service", () => {
     expect(gigs.map((gig) => gig.basics.title)).toStrictEqual([title, title]);
   });
 
-  test("stores the deal, the asked fee and the note on each gig", async ({ db, insertUser }) => {
+  test("stores the deal, the asked fee and the note on each gig", async ({
+    db,
+    insertVenue,
+    insertUser,
+  }) => {
+    const venue = await insertVenue();
     const user = await insertUser();
     const fee = faker.number.int({ min: 100, max: 3000 });
     const note = faker.lorem.sentence();
-    const input = buildNewRequestInput({ dealType: "doorDeal", fee, note });
+    const input = buildNewRequestInput(venue.id, { dealType: "doorDeal", fee, note });
 
     const ids = await createRequests(db, input, { userId: user.id, today });
     assert(Array.isArray(ids));
@@ -108,9 +119,13 @@ describe("new request service", () => {
     { weeks: 4, followUpOn: "2027-02-20" },
   ] as const)(
     "follows up after $weeks weeks on $followUpOn, never after the gig",
-    async ({ weeks, followUpOn }, { db, insertUser }) => {
+    async ({ weeks, followUpOn }, { db, insertVenue, insertUser }) => {
+      const venue = await insertVenue();
       const user = await insertUser();
-      const input = buildNewRequestInput({ dates: ["2027-02-20"], followUpWeeks: weeks });
+      const input = buildNewRequestInput(venue.id, {
+        dates: ["2027-02-20"],
+        followUpWeeks: weeks,
+      });
 
       const ids = await createRequests(db, input, { userId: user.id, today });
       assert(Array.isArray(ids));
@@ -120,16 +135,17 @@ describe("new request service", () => {
     },
   );
 
-  test("creates a venue typed by a new name", async ({ db, insertUser }) => {
+  test("creates neither venue nor gig for an unknown venue", async ({ db, insertUser }) => {
     const user = await insertUser();
-    const input = buildNewRequestInput();
+    const input = buildNewRequestInput(faker.string.uuid());
 
     const ids = await createRequests(db, input, { userId: user.id, today });
-    assert(Array.isArray(ids));
-    const [gig] = await requestedGigs(db, ids);
+    const venues = await db.orm.Venue.select("id").all();
+    const gigs = await db.orm.Gig.select("id").all();
 
-    expect(gig?.venue?.name).toBe(input.venueName);
-    expect(gig?.basics.title).toBe(input.venueName);
+    expect(ids).toBe("unknownVenue");
+    expect(venues).toStrictEqual([]);
+    expect(gigs).toStrictEqual([]);
   });
 
   test("links the asked contact as booker on each gig", async ({
@@ -142,8 +158,7 @@ describe("new request service", () => {
     const asked = await insertContact({ venueId: venue.id, roles: ["onSite"] });
     const tech = await insertContact({ venueId: venue.id, roles: ["tech"] });
     const user = await insertUser();
-    const input = buildNewRequestInput({
-      venueName: venue.name,
+    const input = buildNewRequestInput(venue.id, {
       contactId: asked.id,
       dates: ["2027-05-01", "2027-05-08"],
     });
@@ -163,9 +178,10 @@ describe("new request service", () => {
     }
   });
 
-  test("creates nothing when a date lies in the past", async ({ db, insertUser }) => {
+  test("creates nothing when a date lies in the past", async ({ db, insertVenue, insertUser }) => {
+    const venue = await insertVenue();
     const user = await insertUser();
-    const input = buildNewRequestInput({ dates: ["2027-05-01", "2027-02-09"] });
+    const input = buildNewRequestInput(venue.id, { dates: ["2027-05-01", "2027-02-09"] });
 
     const ids = await createRequests(db, input, { userId: user.id, today });
     const gigs = await db.orm.Gig.select("id").all();
@@ -183,31 +199,12 @@ describe("new request service", () => {
     const venue = await insertVenue();
     const elsewhere = await insertContact();
     const user = await insertUser();
-    const input = buildNewRequestInput({ venueName: venue.name, contactId: elsewhere.id });
+    const input = buildNewRequestInput(venue.id, { contactId: elsewhere.id });
 
     const ids = await createRequests(db, input, { userId: user.id, today });
     const gigs = await db.orm.Gig.select("id").all();
 
     expect(ids).toBe("foreignContact");
-    expect(gigs).toStrictEqual([]);
-  });
-
-  test("creates neither venue nor gig for a contact with a new venue name", async ({
-    db,
-    insertContact,
-    insertUser,
-  }) => {
-    const contact = await insertContact();
-    const user = await insertUser();
-    const venuesBefore = await db.orm.Venue.select("id").all();
-    const input = buildNewRequestInput({ contactId: contact.id });
-
-    const ids = await createRequests(db, input, { userId: user.id, today });
-    const venues = await db.orm.Venue.select("id").all();
-    const gigs = await db.orm.Gig.select("id").all();
-
-    expect(ids).toBe("foreignContact");
-    expect(venues).toStrictEqual(venuesBefore);
     expect(gigs).toStrictEqual([]);
   });
 
@@ -221,7 +218,7 @@ describe("new request service", () => {
     const asked = await insertContact({ venueId: venue.id, roles: [] });
     const usual = await insertContact({ venueId: venue.id, roles: ["booker", "tech"] });
     const user = await insertUser();
-    const input = buildNewRequestInput({ venueName: venue.name, contactId: asked.id });
+    const input = buildNewRequestInput(venue.id, { contactId: asked.id });
 
     const ids = await createRequests(db, input, { userId: user.id, today });
     assert(Array.isArray(ids));
@@ -246,7 +243,7 @@ describe("new request service", () => {
     const venue = await insertVenue();
     const usual = await insertContact({ venueId: venue.id, roles: ["booker", "tech"] });
     const user = await insertUser();
-    const input = buildNewRequestInput({ venueName: venue.name });
+    const input = buildNewRequestInput(venue.id);
 
     const ids = await createRequests(db, input, { userId: user.id, today });
     assert(Array.isArray(ids));

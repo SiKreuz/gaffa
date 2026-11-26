@@ -35,12 +35,13 @@ describe("closeRequestInputSchema", () => {
 });
 
 describe("newRequestInputSchema", () => {
-  const venueName = faker.company.name();
+  const venueId = faker.string.uuid();
+  const actId = faker.string.uuid();
 
   test("reads a request on two dates with the defaults", () => {
     const result = parseForm(
       newRequestInputSchema,
-      formData({ venueName, dates: JSON.stringify(["2027-03-14", "2027-03-21"]) }),
+      formData({ venueId, dates: JSON.stringify(["2027-03-14", "2027-03-21"]) }),
     );
 
     expect(result).toStrictEqual({
@@ -48,8 +49,8 @@ describe("newRequestInputSchema", () => {
       data: {
         to: "venue",
         title: "",
-        venueName,
-        actName: "",
+        venueId,
+        actId: null,
         contactId: null,
         dates: ["2027-03-14", "2027-03-21"],
         dealType: "fixedFee",
@@ -66,7 +67,7 @@ describe("newRequestInputSchema", () => {
       newRequestInputSchema,
       formData({
         title: "  Kneipenfestival  ",
-        venueName,
+        venueId,
         contactId,
         dates: JSON.stringify(["2027-03-14"]),
         dealType: "doorDeal",
@@ -91,15 +92,15 @@ describe("newRequestInputSchema", () => {
 
   test.for([
     {
-      field: "venueName",
-      values: { venueName: "", dates: '["2027-03-14"]' },
+      field: "venueId",
+      values: { venueId: "", dates: '["2027-03-14"]' },
       error: "venueRequired",
     },
-    { field: "dates", values: { venueName: "Halle", dates: "[]" }, error: "dateRequired" },
-    { field: "dates", values: { venueName: "Halle", dates: '[""]' }, error: "dateRequired" },
+    { field: "dates", values: { venueId, dates: "[]" }, error: "dateRequired" },
+    { field: "dates", values: { venueId, dates: '[""]' }, error: "dateRequired" },
     {
       field: "dates",
-      values: { venueName: "Halle", dates: '["2027-03-14","2027-03-14"]' },
+      values: { venueId, dates: '["2027-03-14","2027-03-14"]' },
       error: "duplicateDate",
     },
   ])("rejects $values.dates with $error on $field", ({ field, values, error }) => {
@@ -112,47 +113,47 @@ describe("newRequestInputSchema", () => {
   test("reads a request to a band without a venue", () => {
     const result = parseForm(
       newRequestInputSchema,
-      formData({ to: "act", actName: "  Mondfabrik ", dates: '["2027-03-14"]' }),
+      formData({ to: "act", actId, dates: '["2027-03-14"]' }),
     );
 
     expect(result).toMatchObject({
       success: true,
-      data: { to: "act", actName: "Mondfabrik", venueName: "" },
+      data: { to: "act", actId, venueId: null },
     });
   });
 
   test("keeps the venue of a request to a band", () => {
     const result = parseForm(
       newRequestInputSchema,
-      formData({ to: "act", actName: "Mondfabrik", venueName, dates: '["2027-03-14"]' }),
+      formData({ to: "act", actId, venueId, dates: '["2027-03-14"]' }),
     );
 
-    expect(result).toMatchObject({ success: true, data: { to: "act", venueName } });
+    expect(result).toMatchObject({ success: true, data: { to: "act", venueId } });
   });
 
   test("drops the band of a request to a venue", () => {
     const result = parseForm(
       newRequestInputSchema,
-      formData({ to: "venue", actName: "Mondfabrik", venueName, dates: '["2027-03-14"]' }),
+      formData({ to: "venue", actId, venueId, dates: '["2027-03-14"]' }),
     );
 
-    expect(result).toMatchObject({ success: true, data: { to: "venue", actName: "" } });
+    expect(result).toMatchObject({ success: true, data: { to: "venue", actId: null } });
   });
 
   test("rejects a request to a band without the band", () => {
     const result = parseForm(
       newRequestInputSchema,
-      formData({ to: "act", venueName, dates: '["2027-03-14"]' }),
+      formData({ to: "act", venueId, dates: '["2027-03-14"]' }),
     );
 
     assert(!result.success);
-    expect(result.errors).toStrictEqual({ actName: "actRequired" });
+    expect(result.errors).toStrictEqual({ actId: "actRequired" });
   });
 
   test("rejects an unknown counterpart", () => {
     const result = parseForm(
       newRequestInputSchema,
-      formData({ to: "promoter", venueName, dates: '["2027-03-14"]' }),
+      formData({ to: "promoter", venueId, dates: '["2027-03-14"]' }),
     );
 
     assert(!result.success);
@@ -167,7 +168,7 @@ describe("newRequestInputSchema", () => {
 
     const result = parseForm(
       newRequestInputSchema,
-      formData({ venueName, dates: JSON.stringify(dates) }),
+      formData({ venueId, dates: JSON.stringify(dates) }),
     );
 
     assert(!result.success);
@@ -175,7 +176,7 @@ describe("newRequestInputSchema", () => {
   });
 
   test("rejects a follow-up in three weeks", () => {
-    const values = { venueName, dates: '["2027-03-14"]', followUpWeeks: "3" };
+    const values = { venueId, dates: '["2027-03-14"]', followUpWeeks: "3" };
 
     const result = parseForm(newRequestInputSchema, formData(values));
 

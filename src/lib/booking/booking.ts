@@ -4,15 +4,28 @@ import type { ContactSummary, GigContact } from "#lib/contact/contact.types.js";
 import type { GigStatus, RequestTarget } from "#lib/enums.js";
 import type { GigRequest } from "#lib/gig/gig.types.js";
 import { shiftAnswerBy } from "#lib/gig/status.js";
+import { withCreated } from "#lib/quickCreate.js";
 import { rsvpRoster } from "#lib/rsvp/roster.js";
 import type { MemberRsvp } from "#lib/rsvp/roster.js";
-import { findByName } from "#lib/sort.js";
 import type { Member } from "#lib/user/user.types.js";
 
 import type { Availability, BookingOption } from "./booking.types";
 
-export function findAct<Act extends { name: string }>(acts: Act[], typed: string): Act | undefined {
-  return findByName(acts, typed);
+type Picked = { id: string; name: string };
+
+export function pickedName(
+  known: readonly Picked[],
+  created: readonly Picked[],
+  picked: string | null,
+): string | undefined {
+  return withCreated(known, created).find(({ id }) => id === picked)?.name;
+}
+
+export function contactLabel(
+  { name, roles }: Pick<ContactSummary, "name" | "roles">,
+  roleName: (role: ContactSummary["roles"][number]) => string,
+): string {
+  return [name, ...roles.map((role) => roleName(role))].join(" · ");
 }
 
 export function contactsOf<Owned extends Pick<ContactSummary, "venueId" | "actId">>(

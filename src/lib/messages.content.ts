@@ -15,8 +15,8 @@ export default {
       taskRequired: t({ de: "Bitte eine Aufgabe angeben", en: "Please enter a task" }),
       dateRequired: t({ de: "Bitte ein Datum angeben", en: "Please enter a date" }),
       contactRequired: t({ de: "Bitte einen Kontakt wählen", en: "Please choose a contact" }),
-      venueRequired: t({ de: "Bitte eine Venue angeben", en: "Please enter a venue" }),
-      actRequired: t({ de: "Bitte eine Band angeben", en: "Please enter a band" }),
+      venueRequired: t({ de: "Bitte eine Venue wählen", en: "Please choose a venue" }),
+      actRequired: t({ de: "Bitte eine Band wählen", en: "Please choose a band" }),
       duplicateDate: t({ de: "Jeden Termin nur einmal", en: "Each date only once" }),
       tooManyDates: t({ de: "Höchstens 20 Termine", en: "At most 20 dates" }),
       pastDate: t({ de: "Der Termin liegt in der Vergangenheit.", en: "The date is in the past." }),
@@ -31,6 +31,10 @@ export default {
       venueOrName: t({
         de: "Bitte Venue oder Namen angeben",
         en: "Please choose a venue or enter a name",
+      }),
+      actGone: t({
+        de: "Diese Band gibt es nicht mehr. Bitte wähl eine andere.",
+        en: "This band no longer exists. Please choose another.",
       }),
       venueGone: t({
         de: "Diese Venue gibt es nicht mehr. Bitte wähl eine andere.",

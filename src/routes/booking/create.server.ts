@@ -19,9 +19,13 @@ export async function createAction({ request, locals }: RequestEvent) {
   const requester = { userId: signedInUser(locals).id, today: todayIso() };
   const ids = await createRequests(getDb(), result.data, requester);
   if (typeof ids === "string") {
-    const errors: Record<string, string> =
-      ids === "pastDate" ? { dates: ids } : { contactId: foreignContact[result.data.to] };
-    return fail(400, invalid({ errors, values: {} }, "create"));
+    const refused = {
+      pastDate: { dates: "pastDate" },
+      unknownVenue: { venueId: "venueGone" },
+      unknownAct: { actId: "actGone" },
+      foreignContact: { contactId: foreignContact[result.data.to] },
+    } as const;
+    return fail(400, invalid({ errors: refused[ids], values: {} }, "create"));
   }
   const [first] = ids;
   if (ids.length === 1 && first !== undefined) {
