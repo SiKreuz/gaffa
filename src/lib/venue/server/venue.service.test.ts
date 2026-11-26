@@ -4,12 +4,12 @@ import { describe, expect } from "vitest";
 import { buildVenueInput, test } from "#lib/server/testing.js";
 
 import {
-  findOrCreateVenue,
   getVenue,
   getVenueLocation,
   listVenues,
   setVenueLocation,
   updateVenue,
+  venueName,
 } from "./venue.service";
 
 describe("venues", () => {
@@ -61,47 +61,6 @@ describe("venues", () => {
     const venue = await getVenue(db, faker.string.uuid());
 
     expect(venue).toBeUndefined();
-  });
-
-  test("finds a venue by name ignoring case", async ({ db, insertVenue }) => {
-    const { id } = await insertVenue({ name: "Backstage" });
-
-    const found = await findOrCreateVenue(db, "backstage");
-
-    expect(found).toStrictEqual({ id, name: "Backstage" });
-  });
-
-  test("finds the venue picked by name and city when two venues share a name", async ({
-    db,
-    insertVenue,
-  }) => {
-    const name = faker.company.name();
-    await insertVenue({ name, city: "Köln" });
-    const bremen = await insertVenue({ name, city: "Bremen" });
-
-    const found = await findOrCreateVenue(db, `${name} (Bremen)`);
-
-    expect(found).toStrictEqual({ id: bremen.id, name });
-  });
-
-  test("creates an empty venue for an unknown name", async ({ db }) => {
-    const { id } = await findOrCreateVenue(db, "Ampere");
-    const venue = await getVenue(db, id);
-
-    expect(venue).toStrictEqual({
-      id,
-      name: "Ampere",
-      address: "",
-      postalCode: "",
-      city: "",
-      capacity: null,
-      website: "",
-      loadIn: "",
-      stage: "",
-      notes: "",
-      gigs: [],
-      contacts: [],
-    });
   });
 
   test("keeps the cached location while the address stays", async ({ db, insertVenue }) => {
@@ -223,5 +182,16 @@ describe("venues with unknown ids", () => {
     const found = [await updateVenue(db, id, input), await updateVenue(db, unknown, input)];
 
     expect(found).toStrictEqual([true, false]);
+  });
+
+  test("names a venue by id and returns undefined for an unknown one", async ({
+    db,
+    insertVenue,
+  }) => {
+    const venue = await insertVenue();
+
+    const names = [await venueName(db, venue.id), await venueName(db, faker.string.uuid())];
+
+    expect(names).toStrictEqual([venue.name, undefined]);
   });
 });

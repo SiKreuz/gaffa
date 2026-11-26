@@ -5,6 +5,7 @@
   import { expect } from "storybook/test";
 
   import { addDays, todayIso } from "#lib/format.js";
+  import { hiddenValue } from "#lib/testing/dom.js";
   import { buildVenue } from "#lib/testing/fixtures.js";
 
   import NewGigForm from "./NewGigForm.svelte";
@@ -36,15 +37,29 @@
 />
 
 <Story
-  name="Venues sharing a name"
+  name="Picks a venue"
   args={{ venues: [cologne, bremen] }}
   play={async ({ canvas, canvasElement, userEvent }) => {
-    const suggestions = [...canvasElement.querySelectorAll("datalist option")].map((option) =>
-      option.getAttribute("value"),
-    );
-    await expect(suggestions).toStrictEqual([`${sharedName} (Köln)`, `${sharedName} (Bremen)`]);
-    await userEvent.type(canvas.getByLabelText(de.where), `${sharedName} (Bremen)`);
-    await expect(canvas.queryByText(de.newVenue)).toBeNull();
+    const where = canvas.getByRole("button", { name: de.where });
+    await userEvent.click(where);
+    await userEvent.click(canvas.getByRole("option", { name: new RegExp("Bremen", "u") }));
+
+    await expect(where).toHaveTextContent("Bremen");
+    await expect(hiddenValue(canvasElement, "venueId")).toBe(bremen.id);
+  }}
+/>
+
+<Story
+  name="Keeps the venue after a failed submit"
+  args={{
+    venues: [cologne, bremen],
+    form: { errors: { venueId: invalid }, values: { venueId: cologne.id } },
+  }}
+  play={async ({ canvas, canvasElement }) => {
+    const where = canvas.getByRole("button", { name: de.where });
+    await expect(where).toHaveTextContent("Köln");
+    await expect(where).toHaveAccessibleDescription(new RegExp(invalid, "u"));
+    await expect(hiddenValue(canvasElement, "venueId")).toBe(cologne.id);
   }}
 />
 
@@ -81,7 +96,7 @@
 
 <Story
   name="Failed submit keeps Angefragt"
-  args={{ form: { errors: { venueName: invalid }, values: { status: "requested" } } }}
+  args={{ form: { errors: { venueId: invalid }, values: { status: "requested" } } }}
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("radio", { name: de.requested })).toBeChecked();
   }}
@@ -138,7 +153,7 @@
 
 <Story
   name="Failed submit keeps Schon fest"
-  args={{ form: { errors: { venueName: invalid }, values: { status: "confirmed" } } }}
+  args={{ form: { errors: { venueId: invalid }, values: { status: "confirmed" } } }}
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("radio", { name: de.confirmed })).toBeChecked();
     await expect(canvas.queryByLabelText(de.answerBy)).toBeNull();

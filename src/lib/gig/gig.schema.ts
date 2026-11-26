@@ -39,13 +39,13 @@ export const newGigInputSchema = z
   .object({
     title: text(200),
     date: isoDate,
-    venueName: text(200),
+    venueId: optionalId,
     status: oneOf(newGigStatuses).default("pending"),
     answerBy,
   })
-  .refine((gig) => gig.title !== "" || gig.venueName !== "", {
+  .refine((gig) => gig.title !== "" || gig.venueId !== null, {
     message: validationMessage("venueOrName"),
-    path: ["venueName"],
+    path: ["venueId"],
     when: ({ issues }) => issues.length === 0,
   })
   .transform((gig) => (gig.status === "pending" ? gig : { ...gig, answerBy: null }))

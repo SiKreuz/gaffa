@@ -15,7 +15,7 @@ describe("newGigInputSchema", () => {
 
     expect(result).toMatchObject({
       success: false,
-      errors: { venueName: "venueOrName" },
+      errors: { venueId: "venueOrName" },
     });
   });
 
@@ -29,18 +29,26 @@ describe("newGigInputSchema", () => {
     });
   });
 
-  test("accepts a venue name without a title", () => {
-    const venueName = faker.company.name();
+  test("accepts a venue without a title", () => {
+    const venueId = faker.string.uuid();
 
-    const result = parseForm(newGigInputSchema, formData({ date, venueName: ` ${venueName} ` }));
+    const result = parseForm(newGigInputSchema, formData({ date, venueId }));
 
     expect(result).toStrictEqual({
       success: true,
-      data: { title: "", date, venueName, status: "pending" },
+      data: { title: "", date, venueId, status: "pending" },
     });
   });
 
-  const gig = { date: "2027-06-12", venueName: faker.company.name() };
+  test("accepts a title without a venue", () => {
+    const title = faker.lorem.words(2);
+
+    const result = parseForm(newGigInputSchema, formData({ date, title, venueId: "" }));
+
+    expect(result).toMatchObject({ success: true, data: { title, venueId: null } });
+  });
+
+  const gig = { date: "2027-06-12", venueId: faker.string.uuid() };
 
   test.for(["requested", "pending", "confirmed"] as const)("accepts the status %s", (status) => {
     const result = parseForm(newGigInputSchema, formData({ ...gig, status }));

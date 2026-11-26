@@ -52,8 +52,9 @@ export async function findOrInsertVenue(tx: Tx, name: string): Promise<NamedVenu
   return { id, name };
 }
 
-export function findOrCreateVenue(db: Db, name: string): Promise<NamedVenue> {
-  return transaction(db, (tx) => findOrInsertVenue(tx, name));
+export async function venueName(db: Reader, id: string): Promise<string | undefined> {
+  const venue = await db.orm.Venue.where({ id }).select("name").first();
+  return venue?.name;
 }
 
 export async function hasVenue(tx: Tx, id: string): Promise<boolean> {

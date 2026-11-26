@@ -8,11 +8,11 @@ import { reminderContext } from "#lib/discord/server/schedule.js";
 import { todayIso } from "#lib/format.js";
 import { parseForm } from "#lib/forms.js";
 import { newGigInputSchema } from "#lib/gig/gig.schema.js";
-import { createGig } from "#lib/gig/server/gig.service.js";
+import { createNewGig } from "#lib/gig/server/newGig.service.js";
 import { getDb } from "#lib/server/context.js";
 import { invalid, signedInUser } from "#lib/server/forms.js";
 import { getDiscordConfig, getSettings } from "#lib/settings/server/settings.service.js";
-import { findOrCreateVenue, listVenues } from "#lib/venue/server/venue.service.js";
+import { listVenues } from "#lib/venue/server/venue.service.js";
 
 import type { Actions, PageServerLoad } from "./$types";
 
@@ -36,9 +36,8 @@ export const actions: Actions = {
     if (!result.success) {
       return fail(400, invalid(result));
     }
-    const { title, date, venueName, status, answerBy = null } = result.data;
+    const { title, date, status, answerBy } = result.data;
     const db = getDb();
-    const venue = venueName === "" ? null : await findOrCreateVenue(db, venueName);
     const user = signedInUser(locals);
     const asked =
       status === "requested"
@@ -47,14 +46,12 @@ export const actions: Actions = {
             ...requestStart({ today: todayIso(), date, weeks: defaultFollowUpWeeks }),
           }
         : {};
-    const id = await createGig(db, {
-      title: title || (venue?.name ?? ""),
-      date,
-      venueId: venue?.id ?? null,
-      answerBy,
-      status,
-      ...asked,
-    });
+    const created = await createNewGig(db, result.data, asked);
+    if (created === "unknownVenue") {
+      const values = { title, date, status, answerBy: answerBy ?? "", venueId: "" };
+      return fail(400, invalid({ errors: { venueId: "venueGone" }, values }));
+    }
+    const { id } = created;
     const announced = { gigId: id, status, actorName: user.name };
     await announceNewGig(db, announced, reminderContext(new Date()));
     redirect(303, resolve("/gigs/[id]", { id }));

@@ -8,11 +8,6 @@ export default {
   content: {
     when: t({ de: "Wann?", en: "When?" }),
     where: t({ de: "Wo?", en: "Where?" }),
-    newVenue: t({
-      de: "Neue Venue – Adresse kannst du später ergänzen.",
-      en: "New venue – you can add the address later.",
-    }),
-    venue: t({ de: "Venue", en: "Venue" }),
     name: commonContent.content.name,
     nameHint: t({
       de: "Optional – sonst wird der Venue-Name verwendet.",

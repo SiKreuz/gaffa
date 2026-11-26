@@ -12,7 +12,7 @@
   import type { RequestPlan } from "#lib/discord/discord.types.js";
   import { todayIso } from "#lib/format.js";
   import type { FieldErrors } from "#lib/forms.js";
-  import { findVenue, venueChoices } from "#lib/venue/venue.js";
+  import VenuePicker from "#lib/venue/components/VenuePicker.svelte";
   import type { VenueSummary } from "#lib/venue/venue.types.js";
 
   import { defaultAnswerBy } from "../gig";
@@ -32,7 +32,9 @@
   const content = useIntlayer("NewGigForm");
 
   let date = $derived(form?.values?.date ?? "");
-  let venueName = $derived(form?.values?.venueName ?? "");
+  let venueId: string | null = $derived(
+    form?.values?.venueId === undefined || form.values.venueId === "" ? null : form.values.venueId,
+  );
   let status = $derived(
     form?.values?.status === "confirmed" || form?.values?.status === "requested"
       ? form.values.status
@@ -41,31 +43,14 @@
   let answerBy = $derived(
     form?.values?.answerBy ?? defaultAnswerBy(todayIso(), date, answerDays) ?? "",
   );
-  const choices = $derived(venueChoices(venues));
-  const known = $derived(findVenue(venues, venueName) !== undefined);
 </script>
 
 <form method="POST" use:enhance class="flex flex-col gap-5">
   <Field label={$content.when} error={form?.errors?.date}>
     <Input name="date" type="date" bind:value={date} required />
   </Field>
-  <Field
-    label={$content.where}
-    error={form?.errors?.venueName}
-    hint={venueName.trim() && !known ? $content.newVenue : undefined}
-  >
-    <Input
-      name="venueName"
-      list="venues"
-      placeholder={$content.venue}
-      autocomplete="off"
-      bind:value={venueName}
-    />
-    <datalist id="venues">
-      {#each choices as { venue, value } (venue.id)}
-        <option {value}>{venue.city}</option>
-      {/each}
-    </datalist>
+  <Field label={$content.where} error={form?.errors?.venueId}>
+    <VenuePicker {venues} name="venueId" clearable bind:value={venueId} />
   </Field>
   <Field label={$content.name} hint={$content.nameHint}>
     <Input name="title" value={form?.values?.title ?? ""} placeholder={$content.namePlaceholder} />

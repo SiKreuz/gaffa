@@ -32,6 +32,10 @@ export default {
         de: "Bitte Venue oder Namen angeben",
         en: "Please choose a venue or enter a name",
       }),
+      venueGone: t({
+        de: "Diese Venue gibt es nicht mehr. Bitte wähl eine andere.",
+        en: "This venue no longer exists. Please choose another.",
+      }),
       consumptionRequired: t({
         de: "Bitte den Verbrauch angeben",
         en: "Please enter the consumption",
