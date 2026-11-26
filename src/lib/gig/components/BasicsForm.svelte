@@ -7,8 +7,11 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import type { ActRef } from "#lib/act/act.types.js";
+  import ActPicker from "#lib/act/components/ActPicker.svelte";
   import ConfirmButton from "#lib/components/ConfirmButton.svelte";
   import SectionForm from "#lib/components/SectionForm.svelte";
+  import TourPicker from "#lib/tour/components/TourPicker.svelte";
+  import VenuePicker from "#lib/venue/components/VenuePicker.svelte";
 
   import type { GigBasics } from "../gig.types";
 
@@ -56,12 +59,7 @@
         </Field>
       {/if}
       <Field label={$content.venue}>
-        <Select name="venueId" value={basics.venueId ?? ""}>
-          <option value="">{$content.venueOpen}</option>
-          {#each venues as venue (venue.id)}
-            <option value={venue.id}>{venue.name}{venue.city ? ` (${venue.city})` : ""}</option>
-          {/each}
-        </Select>
+        <VenuePicker {venues} name="venueId" value={basics.venueId} clearable />
       </Field>
       <Field
         label={$content.type}
@@ -73,21 +71,11 @@
       </Field>
       {#if type === "support"}
         <Field label={$content.headliner} hint={$content.headlinerHint}>
-          <Select name="headlinerId" value={basics.headlinerId ?? ""}>
-            <option value="">{$content.headlinerOpen}</option>
-            {#each acts as act (act.id)}
-              <option value={act.id}>{act.name}</option>
-            {/each}
-          </Select>
+          <ActPicker {acts} name="headlinerId" value={basics.headlinerId} clearable />
         </Field>
       {/if}
       <Field label={$content.tour} hint={$content.tourHint}>
-        <Select name="tourId" value={basics.tourId ?? ""}>
-          <option value="">{$content.noTour}</option>
-          {#each tours as tour (tour.id)}
-            <option value={tour.id}>{tour.name}</option>
-          {/each}
-        </Select>
+        <TourPicker {tours} name="tourId" value={basics.tourId} />
       </Field>
       <div class="sm:col-span-2">
         <Field label={$content.notes}>

@@ -1,3 +1,4 @@
+import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
 import type { Db } from "#lib/server/db.js";
@@ -151,5 +152,19 @@ describe("changing a gig's tour", () => {
     const travel = await travelOf(db, gig.id);
 
     expect(travel?.ownTravel).toBe(true);
+  });
+
+  test("saves the basics without a tour that no longer exists", async ({ db, insertGig }) => {
+    const { id } = await insertGig();
+
+    const saved = await updateBasics(
+      db,
+      id,
+      buildGigBasicsInput({ date: "2027-05-01", tourId: faker.string.uuid() }),
+    );
+    const gig = await getGig(db, id);
+
+    expect(saved).toBe(true);
+    expect(gig?.basics.tourId).toBeNull();
   });
 });

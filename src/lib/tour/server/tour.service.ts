@@ -17,6 +17,10 @@ export function createTour(db: Db, input: TourInput): Promise<string> {
   });
 }
 
+export async function hasTour(tx: Tx, id: string): Promise<boolean> {
+  return (await tx.orm.Tour.where({ id }).select("id").first()) !== null;
+}
+
 export function updateTour(db: Db, id: string, input: TourInput): Promise<boolean> {
   return transaction(db, async (tx) => (await tx.orm.Tour.where({ id }).update(input)) !== null);
 }

@@ -1,11 +1,13 @@
 <script module lang="ts">
+  import { faker } from "@faker-js/faker";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
-  import { expect, fn } from "storybook/test";
+  import { expect, fn, within } from "storybook/test";
+  import { assert } from "vitest";
   import { userEvent as browserUserEvent } from "vitest/browser";
 
   import { buildAct } from "#lib/testing/actFixtures.js";
-  import { submittedActions } from "#lib/testing/dom.js";
+  import { hiddenValue, submittedActions } from "#lib/testing/dom.js";
   import { buildGigBasics, buildVenue } from "#lib/testing/fixtures.js";
   import { asRole } from "#lib/testing/roles.js";
 
@@ -15,6 +17,9 @@
   const basics = buildGigBasics({ venueId: venue.id });
   const act = buildAct();
   const support = buildGigBasics({ type: "support", headlinerId: act.id });
+  const tour = { id: faker.string.uuid(), name: faker.music.songName() };
+  const onTour = buildGigBasics({ tourId: tour.id });
+  const picker = getIntlayer("EntityPicker", "de");
   const enums = getIntlayer("enums", "de");
   const pending = buildGigBasics({ status: "pending", date: "2027-06-12", answerBy: "2027-05-17" });
 
@@ -32,9 +37,10 @@
 
 <Story
   name="Filled"
-  play={async ({ canvas }) => {
+  play={async ({ canvas, canvasElement }) => {
     await expect(canvas.getByRole("textbox", { name: de.title })).toHaveValue(basics.title);
-    await expect(canvas.getByRole("combobox", { name: de.venue })).toHaveValue(venue.id);
+    await expect(canvas.getByLabelText(de.venue)).toHaveTextContent(venue.name);
+    await expect(hiddenValue(canvasElement, "venueId")).toBe(venue.id);
     await expect(canvas.queryByRole("combobox", { name: common.status })).toBeNull();
     await expect(canvas.queryByLabelText(de.answerBy)).toBeNull();
   }}
@@ -125,23 +131,24 @@
 <Story
   name="Support"
   args={{ basics: support }}
-  play={async ({ canvas }) => {
-    const headliner = canvas.getByRole("combobox", { name: de.headliner });
-    await expect(headliner).toHaveAttribute("name", "headlinerId");
-    await expect(headliner).toHaveValue(act.id);
-    await expect(headliner).toHaveAccessibleDescription(de.headlinerHint);
+  play={async ({ canvas, canvasElement }) => {
+    const headliner = canvas.getByLabelText(de.headliner);
+    await expect(headliner).toHaveTextContent(act.name);
+    await expect(hiddenValue(canvasElement, "headlinerId")).toBe(act.id);
+    await expect(headliner).toHaveAccessibleDescription(new RegExp(de.headlinerHint, "u"));
   }}
 />
 
 <Story
   name="Headliner only for support gigs"
-  play={async ({ canvas, userEvent }) => {
-    await expect(canvas.queryByRole("combobox", { name: de.headliner })).toBeNull();
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    await expect(canvas.queryByLabelText(de.headliner)).toBeNull();
     await userEvent.selectOptions(
       canvas.getByRole("combobox", { name: de.type }),
       enums.gigType.support,
     );
-    await expect(canvas.getByRole("combobox", { name: de.headliner })).toHaveValue("");
+    await expect(canvas.getByLabelText(de.headliner)).toBeVisible();
+    await expect(hiddenValue(canvasElement, "headlinerId")).toBe("");
   }}
 />
 
@@ -150,7 +157,7 @@
   args={{ basics: support }}
   globals={{ locale: "en" }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("combobox", { name: en.headliner })).toBeVisible();
+    await expect(canvas.getByLabelText(en.headliner)).toHaveTextContent(act.name);
   }}
 />
 
@@ -164,6 +171,19 @@
       enums.gigType.club,
     );
     await expect(canvas.getByText(de.headlinerDropped)).toBeVisible();
-    await expect(canvas.queryByRole("combobox", { name: de.headliner })).toBeNull();
+    await expect(canvas.queryByLabelText(de.headliner)).toBeNull();
+  }}
+/>
+
+<Story
+  name="Tour"
+  args={{ basics: onTour, tours: [tour] }}
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    await expect(canvas.getByLabelText(de.tour)).toHaveTextContent(tour.name);
+    await expect(hiddenValue(canvasElement, "tourId")).toBe(tour.id);
+    const tourField = canvas.getByLabelText(de.tour).closest<HTMLElement>("[data-slot=field]");
+    assert(tourField);
+    await userEvent.click(within(tourField).getByRole("button", { name: picker.clear }));
+    await expect(hiddenValue(canvasElement, "tourId")).toBe("");
   }}
 />

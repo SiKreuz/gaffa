@@ -1,5 +1,6 @@
 import { hasAct } from "#lib/act/server/act.service.js";
 import type { Models, Scalars, Tx } from "#lib/server/db.js";
+import { hasTour } from "#lib/tour/server/tour.service.js";
 import { hasVenue } from "#lib/venue/server/venue.service.js";
 
 import type { GigBasicsInput } from "../gig.schema";
@@ -64,6 +65,10 @@ async function existingVenue(tx: Tx, venueId: string | null): Promise<string | n
   return venueId !== null && (await hasVenue(tx, venueId)) ? venueId : null;
 }
 
+async function existingTour(tx: Tx, tourId: string | null): Promise<string | null> {
+  return tourId !== null && (await hasTour(tx, tourId)) ? tourId : null;
+}
+
 export async function saveBasics(
   tx: Tx,
   id: string,
@@ -74,6 +79,7 @@ export async function saveBasics(
     ...input,
     venueId: await existingVenue(tx, input.venueId),
     headlinerId: await existingHeadliner(tx, input),
+    tourId: await existingTour(tx, input.tourId),
   };
   const tourIds = [before.tourId, basics.tourId];
   await keepingRoutesCurrent(tx, { id, tourIds }, () => writeBasics(tx, id, before, basics));

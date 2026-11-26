@@ -27,14 +27,12 @@ export default {
       }),
     }),
     venue: t({ de: "Venue", en: "Venue" }),
-    venueOpen: t({ de: "– noch offen –", en: "– still open –" }),
     type: commonContent.content.type,
     headliner: t({ de: "Headliner", en: "Headliner" }),
     headlinerDropped: t({
       de: "Beim Speichern verliert der Gig seinen Headliner und dessen Kontakte.",
       en: "Saving removes the headliner and its contacts from the gig.",
     }),
-    headlinerOpen: t({ de: "– noch offen –", en: "– still open –" }),
     headlinerHint: t({
       de: "Die Band, für die ihr eröffnet. Ihre Kontakte kommen zum Gig dazu.",
       en: "The band you open for. Its contacts are added to the gig.",
@@ -44,7 +42,6 @@ export default {
       de: "Auf Tour fährt ihr von Gig zu Gig statt nach Hause.",
       en: "On tour you drive from gig to gig instead of home.",
     }),
-    noTour: t({ de: "– keine –", en: "– none –" }),
     notes: gigContent.content.notes,
     deleteQuestion: t({ de: "Diesen Gig wirklich löschen?", en: "Really delete this gig?" }),
     deleteGig: t({ de: "Gig löschen", en: "Delete gig" }),
