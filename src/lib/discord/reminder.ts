@@ -10,13 +10,13 @@ import type { Locale } from "#lib/i18n/locale.js";
 import { rosterLines } from "#lib/rsvp/roster.js";
 import type { Member } from "#lib/user/user.types.js";
 
-export const reminderDaysRange = { min: 1, max: 60 } as const;
+export const reminderDaysRange = { min: 0, max: 60 } as const;
 
 export const answerReminderDaysRange = { min: 1, max: 14 } as const;
 
 const daysInAWeek = 7;
 
-export const runTime = "10:00";
+export type ReminderTiming = { days: number; time: string };
 
 export const rsvpUrl = (gigUrl: string) => `${gigUrl}#rsvp`;
 
@@ -90,7 +90,7 @@ export type ReminderStatus =
 export function reminderStatus(
   gig: DueCandidate,
   now: Date,
-  reminderDays: number,
+  { days: reminderDays, time }: ReminderTiming,
 ): ReminderStatus | null {
   if (!isReminded(gig.status)) {
     return null;
@@ -105,15 +105,15 @@ export function reminderStatus(
   if (days > reminderDays) {
     return { kind: "planned", on: shiftDays(gig.date, -reminderDays) };
   }
-  const beforeRun = timeNow(now) < runTime;
+  const beforeRun = timeNow(now) < time;
   if (days === 0 && !beforeRun) {
     return { kind: "missed" };
   }
   return { kind: "due", today: beforeRun };
 }
 
-export function isRunTime(now: Date, lastRunDay: string | null): boolean {
-  return todayIso(now) !== lastRunDay && timeNow(now) >= runTime;
+export function isRunTime(now: Date, lastRunDay: string | null, time: string): boolean {
+  return todayIso(now) !== lastRunDay && timeNow(now) >= time;
 }
 
 function when(days: number, texts: Texts): string {

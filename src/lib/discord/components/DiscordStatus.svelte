@@ -10,7 +10,8 @@
 
   import type { ReminderStatus } from "../reminder";
 
-  let { status, error }: { status: ReminderStatus; error: string | undefined } = $props();
+  let { status, time, error }: { status: ReminderStatus; time: string; error: string | undefined } =
+    $props();
 
   let sendState = $state<"idle" | "sending" | "sent" | "failed">("idle");
 
@@ -33,9 +34,9 @@
   <MessageCircle class="size-4 shrink-0" aria-hidden="true" />
   <span>
     {#if status.kind === "planned"}
-      {$content.planned({ date: format.date(status.on) })}
+      {$content.planned({ date: format.date(status.on), time })}
     {:else if status.kind === "due"}
-      {status.today ? $content.dueToday : $content.dueTomorrow}
+      {status.today ? $content.dueToday({ time }) : $content.dueTomorrow({ time })}
     {:else if status.kind === "missed"}
       {$content.missed}
     {:else}

@@ -214,7 +214,7 @@
   name="Discord reminded"
   args={{
     basics: buildGigBasics({ status: "confirmed" }),
-    discordReminderDays: 7,
+    discordReminder: { days: 7, time: "10:00" },
     announcedAt: new Date("2026-11-14T09:00:00Z"),
   }}
   play={async ({ canvas }) => {
@@ -227,10 +227,10 @@
   name="Discord planned"
   args={{
     basics: buildGigBasics({ status: "confirmed", date: "2099-06-20" }),
-    discordReminderDays: 3,
+    discordReminder: { days: 3, time: "10:00" },
   }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByText("Discord-Erinnerung am Mi. 17.06.2099")).toBeVisible();
+    await expect(canvas.getByText("Discord-Erinnerung am Mi. 17.06.2099 um 10:00")).toBeVisible();
   }}
 />
 
@@ -246,7 +246,7 @@
   name="Discord request unsent"
   args={{
     basics: { ...basics, status: "pending" },
-    discordReminderDays: 7,
+    discordReminder: { days: 7, time: "10:00" },
     discordRequestPing: true,
   }}
   play={async ({ canvas }) => {
@@ -259,7 +259,7 @@
   name="Discord request posted"
   args={{
     basics: { ...basics, status: "pending" },
-    discordReminderDays: 7,
+    discordReminder: { days: 7, time: "10:00" },
     discordRequestPing: true,
     requestAnnouncedAt: new Date("2026-11-14T09:00:00Z"),
   }}
@@ -273,7 +273,7 @@
   name="Discord request pings off"
   args={{
     basics: { ...basics, status: "pending" },
-    discordReminderDays: 7,
+    discordReminder: { days: 7, time: "10:00" },
     discordRequestPing: false,
   }}
   play={async ({ canvas }) => {
@@ -283,7 +283,7 @@
 
 <Story
   name="Discord request for a confirmed gig"
-  args={{ discordReminderDays: 7, discordRequestPing: true }}
+  args={{ discordReminder: { days: 7, time: "10:00" }, discordRequestPing: true }}
   play={async ({ canvas }) => {
     await expect(canvas.queryByText(request.unsent)).toBeNull();
   }}

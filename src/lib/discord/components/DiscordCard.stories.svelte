@@ -25,7 +25,7 @@
     component: DiscordCard,
     args: {
       configured: true,
-      settings: buildSettings(),
+      settings: buildSettings({ discordPostTime: "07:30" }),
       webhookUrl: null,
       errors: {},
       testError: undefined,
@@ -38,7 +38,7 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: de.title })).toBeVisible();
     await expect(canvas.getByText(de.connected)).toBeVisible();
-    await expect(canvas.getByText(de.schedule({ count: 7 }))).toBeVisible();
+    await expect(canvas.getByText(de.schedule({ count: 7, time: "07:30" }))).toBeVisible();
     await expect(canvas.getByText(de.forConfirmed)).toBeVisible();
     await expect(canvas.getByText(localeNames.de)).toBeVisible();
     await expect(canvas.queryByText(/@everyone/u)).toBeNull();
@@ -85,9 +85,35 @@
 
 <Story
   name="Day before"
-  args={{ settings: buildSettings({ discordReminderDays: 1 }) }}
+  args={{ settings: buildSettings({ discordReminderDays: 1, discordPostTime: "10:00" }) }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByText(de.schedule({ count: 1 }))).toBeVisible();
+    await expect(canvas.getByText(de.schedule({ count: 1, time: "10:00" }))).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Same day"
+  args={{ settings: buildSettings({ discordReminderDays: 0, discordPostTime: "08:00" }) }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.scheduleSameDay({ time: "08:00" }))).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Admin, editing the schedule"
+  args={{
+    webhookUrl,
+    settings: buildSettings({ discordReminderDays: 0, discordPostTime: "08:00" }),
+  }}
+  parameters={asRole("admin")}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: de.edit }));
+
+    await expect(canvas.getByLabelText(de.reminderDaysLabel)).toHaveValue("0");
+    const time = canvas.getByLabelText(de.postTimeLabel);
+    await expect(time).toHaveValue("08:00");
+    await expect(time).toHaveAttribute("name", "discordPostTime");
+    await expect(canvas.getByText(de.postTimeHint)).toBeVisible();
   }}
 />
 
@@ -235,7 +261,7 @@
   globals={{ locale: "en" }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText(en.connected)).toBeVisible();
-    await expect(canvas.getByText(en.schedule({ count: 7 }))).toBeVisible();
+    await expect(canvas.getByText(en.schedule({ count: 7, time: "10:00" }))).toBeVisible();
     await expect(canvas.getByText(localeNames.en)).toBeVisible();
     await expect(canvas.getByText(en.notices)).toBeVisible();
   }}

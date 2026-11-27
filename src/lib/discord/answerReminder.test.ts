@@ -70,6 +70,7 @@ describe("isAnswerReminderDue", () => {
 
 const beforeRun = new Date("2026-11-07T07:00:00Z");
 const afterRun = new Date("2026-11-07T10:00:00Z");
+const timing = { days: 2, time: "10:00" };
 
 describe("answerReminderSchedule", () => {
   test.for<[string, string, Date, AnswerReminderSchedule | null]>([
@@ -80,16 +81,32 @@ describe("answerReminderSchedule", () => {
     ["nothing on the answer-by day after the run", today, afterRun, null],
     ["nothing after the answer-by date", "2026-11-06", beforeRun, null],
   ])("plans %s", ([, due, now, expected]) => {
-    const schedule = answerReminderSchedule(candidate({ answerBy: due }), members, now, 2);
+    const schedule = answerReminderSchedule(candidate({ answerBy: due }), members, now, timing);
 
     expect(schedule).toStrictEqual(expected);
+  });
+
+  test.for<[string, Date, string]>([
+    ["today before the chosen time", new Date("2026-11-07T06:59:00Z"), today],
+    ["tomorrow after the chosen time", new Date("2026-11-07T07:00:00Z"), "2026-11-08"],
+  ])("plans the reminder %s", ([, now, on]) => {
+    const early = { days: 2, time: "08:00" };
+
+    const schedule = answerReminderSchedule(
+      candidate({ answerBy: "2026-11-08" }),
+      members,
+      now,
+      early,
+    );
+
+    expect(schedule).toStrictEqual({ kind: "planned", on });
   });
 
   test("reports the day the reminder went out, even after everyone answered", () => {
     const answerReminderSentAt = new Date("2026-11-05T10:00:00Z");
     const gig = candidate({ answerReminderSentAt, rsvps: [lenaIn, timOut] });
 
-    const schedule = answerReminderSchedule(gig, members, beforeRun, 2);
+    const schedule = answerReminderSchedule(gig, members, beforeRun, timing);
 
     expect(schedule).toStrictEqual({ kind: "sent", on: "2026-11-05" });
   });
@@ -99,7 +116,7 @@ describe("answerReminderSchedule", () => {
     ["there is no answer-by date", { answerBy: null }],
     ["everyone answered", { answerBy: "2026-11-20", rsvps: [lenaIn, timOut] }],
   ])("plans nothing when %s", ([, overrides]) => {
-    expect(answerReminderSchedule(candidate(overrides), members, beforeRun, 2)).toBeNull();
+    expect(answerReminderSchedule(candidate(overrides), members, beforeRun, timing)).toBeNull();
   });
 });
 
@@ -119,7 +136,7 @@ describe("answerReminderFor", () => {
       answerReminderSentAt: null,
     });
 
-    expect(answerReminderFor(gig, members, beforeRun, 2)).toStrictEqual({
+    expect(answerReminderFor(gig, members, beforeRun, timing)).toStrictEqual({
       kind: "planned",
       on: "2026-11-18",
     });

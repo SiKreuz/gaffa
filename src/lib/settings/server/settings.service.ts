@@ -1,3 +1,4 @@
+import type { ReminderTiming } from "#lib/discord/reminder.js";
 import type { Locale } from "#lib/i18n/locale.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Models, Scalars } from "#lib/server/db.js";
@@ -126,15 +127,16 @@ export async function getDiscordWebhookUrl(db: Db): Promise<string> {
   return (await settingsRow(db)).discordWebhookUrl;
 }
 
-export async function getDiscordAnswerReminderDays(db: Db): Promise<number | null> {
-  const { discordWebhookUrl, discordAnswerReminder, discordAnswerReminderDays } =
-    await settingsRow(db);
-  return discordWebhookUrl === "" || discordAnswerReminder === 0 ? null : discordAnswerReminderDays;
+export async function getDiscordAnswerReminder(db: Db): Promise<ReminderTiming | null> {
+  const row = await settingsRow(db);
+  return row.discordWebhookUrl === "" || row.discordAnswerReminder === 0
+    ? null
+    : { days: row.discordAnswerReminderDays, time: row.discordPostTime };
 }
 
-export async function getDiscordReminderDays(db: Db): Promise<number | null> {
-  const { discordWebhookUrl, discordReminderDays } = await settingsRow(db);
-  return discordWebhookUrl === "" ? null : discordReminderDays;
+export async function getDiscordReminder(db: Db): Promise<ReminderTiming | null> {
+  const { discordWebhookUrl, discordReminderDays, discordPostTime } = await settingsRow(db);
+  return discordWebhookUrl === "" ? null : { days: discordReminderDays, time: discordPostTime };
 }
 
 export async function getDiscordConfig(db: Db): Promise<DiscordConfig> {

@@ -69,7 +69,7 @@
       </div>
       <Field
         label={$content.answerReminderDaysLabel}
-        hint={$content.answerReminderDaysHint}
+        hint={$content.answerReminderDaysHint({ time: settings.discordPostTime })}
         error={errors.discordAnswerReminderDays}
         class="pl-6.5"
       >

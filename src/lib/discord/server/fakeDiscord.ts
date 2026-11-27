@@ -65,7 +65,8 @@ export const buildDiscordSettingsInput = (
 ): DiscordWebhookInput => ({
   discordLocale: faker.helpers.arrayElement(["de", "en"] as const),
   discordWebhookUrl: `https://discord.com/api/webhooks/${faker.string.numeric(18)}/${faker.string.alphanumeric(40)}`,
-  discordReminderDays: faker.number.int({ min: 1, max: 60 }),
+  discordReminderDays: faker.number.int({ min: 0, max: 60 }),
+  discordPostTime: `${String(faker.number.int({ min: 0, max: 23 })).padStart(2, "0")}:${faker.helpers.arrayElement(["00", "15", "30", "45"])}`,
   discordNoticeConfirmed: faker.datatype.boolean(),
   discordNoticeDeclined: faker.datatype.boolean(),
   discordNoticeCancelled: faker.datatype.boolean(),

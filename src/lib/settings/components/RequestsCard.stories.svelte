@@ -18,6 +18,7 @@
     discordRequestPing: true,
     discordAnswerReminder: true,
     discordAnswerReminderDays: 2,
+    discordPostTime: "07:30",
   });
 
   const { Story } = defineMeta({
@@ -58,6 +59,7 @@
     await expect(canvas.getByRole("checkbox", { name: de.requestPingLabel })).toBeChecked();
     await expect(canvas.getByRole("checkbox", { name: de.answerReminderLabel })).toBeChecked();
     await expect(canvas.getByLabelText(de.answerReminderDaysLabel)).toHaveValue("2");
+    await expect(canvas.getByText(de.answerReminderDaysHint({ time: "07:30" }))).toBeVisible();
     await expect(canvasElement.querySelector("form")).toHaveAttribute(
       "action",
       "?/requestsDiscord",

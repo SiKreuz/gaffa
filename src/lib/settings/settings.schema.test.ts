@@ -82,6 +82,7 @@ describe("discordInputSchema", () => {
 const discordDefaults = {
   discordLocale: "de",
   discordReminderDays: 7,
+  discordPostTime: "10:00",
   discordNoticeConfirmed: false,
   discordNoticeDeclined: false,
   discordNoticeCancelled: false,
@@ -92,6 +93,7 @@ function webhookForm(fields: Record<string, string>) {
     discordLocale: "de",
     discordWebhookUrl: "",
     discordReminderDays: "7",
+    discordPostTime: "10:00",
     ...fields,
   });
 }
@@ -137,6 +139,7 @@ describe("discordWebhookInputSchema", () => {
   });
 
   test.for([
+    ["0", 0],
     ["1", 1],
     [" 14 ", 14],
     ["60", 60],
@@ -151,7 +154,7 @@ describe("discordWebhookInputSchema", () => {
 
   test.for([
     ["", "reminderDaysRange"],
-    ["0", "reminderDaysRange"],
+    ["-1", "notNegative"],
     ["61", "reminderDaysRange"],
     ["2,5", "wholeNumber"],
     ["abc", "invalidNumber"],
@@ -162,6 +165,22 @@ describe("discordWebhookInputSchema", () => {
     );
 
     expect(result).toMatchObject({ success: false, errors: { discordReminderDays: message } });
+  });
+
+  test.for(["00:00", "07:30", "23:59"])("accepts the posting time %s", (time) => {
+    const result = parseForm(discordWebhookInputSchema, webhookForm({ discordPostTime: time }));
+
+    expect(result).toMatchObject({ success: true, data: { discordPostTime: time } });
+  });
+
+  test.for([
+    ["", "timeRequired"],
+    ["24:00", "invalidTime"],
+    ["7 Uhr", "invalidTime"],
+  ] as const)("rejects the posting time %o with %s", ([posted, message]) => {
+    const result = parseForm(discordWebhookInputSchema, webhookForm({ discordPostTime: posted }));
+
+    expect(result).toMatchObject({ success: false, errors: { discordPostTime: message } });
   });
 
   test("reads the status notice switches as checkboxes", () => {

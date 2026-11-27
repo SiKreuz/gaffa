@@ -5,13 +5,20 @@ export default {
   key: "DiscordStatus",
   content: {
     planned: insert(
-      t({ de: "Discord-Erinnerung am {{date}}", en: "Discord reminder on {{date}}" }),
+      t({
+        de: "Discord-Erinnerung am {{date}} um {{time}}",
+        en: "Discord reminder on {{date}} at {{time}}",
+      }),
     ),
-    dueToday: t({ de: "Discord-Erinnerung heute um 10:00", en: "Discord reminder today at 10:00" }),
-    dueTomorrow: t({
-      de: "Discord-Erinnerung morgen um 10:00",
-      en: "Discord reminder tomorrow at 10:00",
-    }),
+    dueToday: insert(
+      t({ de: "Discord-Erinnerung heute um {{time}}", en: "Discord reminder today at {{time}}" }),
+    ),
+    dueTomorrow: insert(
+      t({
+        de: "Discord-Erinnerung morgen um {{time}}",
+        en: "Discord reminder tomorrow at {{time}}",
+      }),
+    ),
     missed: t({ de: "Discord-Erinnerung nicht gesendet", en: "Discord reminder not sent" }),
     reminded: insert(
       t({ de: "In Discord erinnert am {{date}}", en: "Reminded in Discord on {{date}}" }),

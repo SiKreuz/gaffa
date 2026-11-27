@@ -8,8 +8,8 @@ import type { MemberRsvp } from "#lib/rsvp/roster.js";
 import type { Member } from "#lib/user/user.types.js";
 
 import type { AnswerReminderSchedule } from "./discord.types";
-import { field, noMentions, rsvpField, rsvpUrl, runTime, textsOf, venueField } from "./reminder";
-import type { DiscordField, DiscordMessage } from "./reminder";
+import { field, noMentions, rsvpField, rsvpUrl, textsOf, venueField } from "./reminder";
+import type { DiscordField, DiscordMessage, ReminderTiming } from "./reminder";
 
 export type AnswerReminderCandidate = {
   status: GigStatus;
@@ -44,10 +44,10 @@ export function isAnswerReminderDue(
   return days >= 0 && days <= leadDays && openNames(members, gig.rsvps).length > 0;
 }
 
-function plannedDay(answerBy: string, now: Date, leadDays: number): string | null {
+function plannedDay(answerBy: string, now: Date, { days, time }: ReminderTiming): string | null {
   const today = todayIso(now);
-  const earliest = timeNow(now) < runTime ? today : addDays(today, 1);
-  const planned = addDays(answerBy, -leadDays);
+  const earliest = timeNow(now) < time ? today : addDays(today, 1);
+  const planned = addDays(answerBy, -days);
   const on = planned < earliest ? earliest : planned;
   return on > answerBy ? null : on;
 }
@@ -56,7 +56,7 @@ export function answerReminderSchedule(
   gig: AnswerReminderCandidate,
   members: readonly Member[],
   now: Date,
-  leadDays: number,
+  timing: ReminderTiming,
 ): AnswerReminderSchedule | null {
   if (gig.status !== "pending") {
     return null;
@@ -67,7 +67,7 @@ export function answerReminderSchedule(
   if (gig.answerBy === null || openNames(members, gig.rsvps).length === 0) {
     return null;
   }
-  const on = plannedDay(gig.answerBy, now, leadDays);
+  const on = plannedDay(gig.answerBy, now, timing);
   return on === null ? null : { kind: "planned", on };
 }
 
@@ -75,9 +75,9 @@ export function answerReminderFor(
   gig: GigDetail,
   members: readonly Member[],
   now: Date,
-  leadDays: number | null,
+  timing: ReminderTiming | null,
 ): AnswerReminderSchedule | null {
-  if (leadDays === null) {
+  if (timing === null) {
     return null;
   }
   const { answerReminderSentAt, rsvps } = gig;
@@ -85,7 +85,7 @@ export function answerReminderFor(
     { ...gig.basics, answerReminderSentAt, rsvps },
     members,
     now,
-    leadDays,
+    timing,
   );
 }
 

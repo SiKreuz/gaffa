@@ -3753,6 +3753,13 @@
                   "kind": "scalar"
                 }
               },
+              "discordPostTime": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "discordReminderDays": {
                 "nullable": false,
                 "type": {
@@ -3870,6 +3877,9 @@
                 },
                 "discordNoticeDeclined": {
                   "column": "discord_notice_declined"
+                },
+                "discordPostTime": {
+                  "column": "discord_post_time"
                 },
                 "discordReminderDays": {
                   "column": "discord_reminder_days"
@@ -7608,6 +7618,15 @@
                   },
                   "nullable": false
                 },
+                "discord_post_time": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "10:00"
+                  },
+                  "nullable": false
+                },
                 "discord_reminder_days": {
                   "codecId": "sqlite/integer@1",
                   "dataType": "sqlite/integer",
@@ -8473,7 +8492,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "a100580c442ce264e9ff4aa96fb7abf2237561ab8935bed22f096fee97b0bf9c"
+    "storageHash": "0e694bc4f77097e92d2ea74bdcfef7c5248dbda3456bc09a069f7e310a35acce"
   },
   "capabilities": {
     "sql": {

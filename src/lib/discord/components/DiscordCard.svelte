@@ -95,19 +95,34 @@
     {#if admin}
       <fieldset class="flex flex-col gap-4 border-t pt-5">
         <Label as="legend" class="float-left w-full">{$content.gigReminderGroup}</Label>
-        <Field
-          label={$content.reminderDaysLabel}
-          hint={$content.reminderDaysHint}
-          error={errors.discordReminderDays}
-        >
-          <Input
-            name="discordReminderDays"
-            inputmode="numeric"
-            value={String(settings.discordReminderDays)}
-            class="max-w-24"
-            required
-          />
-        </Field>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <Field
+            label={$content.reminderDaysLabel}
+            hint={$content.reminderDaysHint}
+            error={errors.discordReminderDays}
+          >
+            <Input
+              name="discordReminderDays"
+              inputmode="numeric"
+              value={String(settings.discordReminderDays)}
+              class="max-w-24"
+              required
+            />
+          </Field>
+          <Field
+            label={$content.postTimeLabel}
+            hint={$content.postTimeHint}
+            error={errors.discordPostTime}
+          >
+            <Input
+              name="discordPostTime"
+              type="time"
+              value={settings.discordPostTime}
+              class="max-w-32"
+              required
+            />
+          </Field>
+        </div>
       </fieldset>
       <fieldset class="flex flex-col gap-4 border-t pt-5">
         <Label as="legend" class="float-left w-full">{$content.noticesGroup}</Label>
@@ -155,7 +170,12 @@
     <div class="flex flex-col gap-5">
       <FactList>
         <Fact label={$content.reminder}>
-          {$content.schedule({ count: settings.discordReminderDays })}
+          {settings.discordReminderDays === 0
+            ? $content.scheduleSameDay({ time: settings.discordPostTime })
+            : $content.schedule({
+                count: settings.discordReminderDays,
+                time: settings.discordPostTime,
+              })}
         </Fact>
         <Fact label={$content.for}>{$content.forConfirmed}</Fact>
         <Fact label={$content.language}>{localeNames[settings.discordLocale]}</Fact>

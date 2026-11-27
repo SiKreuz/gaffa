@@ -11,6 +11,7 @@ export const settingsSchema = z.object({
   answerDays: z.number().int().nullable(),
   discordLocale: localeSchema,
   discordReminderDays: z.number().int(),
+  discordPostTime: z.string(),
   discordRequestPing: z.boolean(),
   discordAnswerReminder: z.boolean(),
   discordAnswerReminderDays: z.number().int(),

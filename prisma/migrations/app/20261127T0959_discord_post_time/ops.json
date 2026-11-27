@@ -1,0 +1,54 @@
+[
+  {
+    "id": "column.settings.discord_post_time",
+    "label": "Add column discord_post_time on settings",
+    "summary": "Adds column discord_post_time on settings",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "discord_post_time",
+        "table": "settings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"discord_post_time\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "settings",
+          "discord_post_time"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"discord_post_time\" on \"settings\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"discord_post_time\"",
+        "sql": "ALTER TABLE \"settings\" ADD COLUMN \"discord_post_time\" TEXT DEFAULT '10:00' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"discord_post_time\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "settings",
+          "discord_post_time"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"discord_post_time\" on \"settings\""
+        }
+      },
+      {
+        "description": "verify column \"discord_post_time\" on \"settings\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('settings') WHERE name = 'discord_post_time' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  }
+]

@@ -1,4 +1,4 @@
-import { plural, t } from "intlayer";
+import { insert, plural, t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
 import commonContent from "../../common.content";
@@ -34,18 +34,26 @@ export default {
     reminder: t({ de: "Erinnerung", en: "Reminder" }),
     schedule: t({
       de: plural({
-        one: "Am Tag vor dem Gig, um 10:00",
-        other: "{{count}} Tage vor dem Gig, um 10:00",
+        one: "Am Tag vor dem Gig, um {{time}}",
+        other: "{{count}} Tage vor dem Gig, um {{time}}",
       }),
       en: plural({
-        one: "The day before the gig, at 10:00",
-        other: "{{count}} days before the gig, at 10:00",
+        one: "The day before the gig, at {{time}}",
+        other: "{{count}} days before the gig, at {{time}}",
       }),
     }),
+    scheduleSameDay: insert(
+      t({ de: "Am Tag des Gigs, um {{time}}", en: "On the day of the gig, at {{time}}" }),
+    ),
     reminderDaysLabel: t({ de: "Tage vor dem Gig", en: "Days before the gig" }),
     reminderDaysHint: t({
-      de: "Bei bestätigten Gigs geht die Erinnerung so viele Tage vorher um 10:00 in den Kanal (1 bis 60).",
-      en: "For confirmed gigs, the reminder goes to the channel this many days ahead, at 10:00 (1 to 60).",
+      de: "Bei bestätigten Gigs geht die Erinnerung so viele Tage vorher in den Kanal; 0 heißt am Tag des Gigs (0 bis 60).",
+      en: "For confirmed gigs, the reminder goes to the channel this many days ahead; 0 means on the day of the gig (0 to 60).",
+    }),
+    postTimeLabel: t({ de: "Uhrzeit", en: "Time" }),
+    postTimeHint: t({
+      de: "Um diese Uhrzeit gehen alle täglichen Erinnerungen raus, auch die an offene Angebote.",
+      en: "Every daily reminder goes out at this time, including those for open offers.",
     }),
     gigReminderGroup: t({ de: "Gig-Erinnerung", en: "Gig reminder" }),
     requestsOff: t({ de: "Werden nicht gepostet", en: "Not posted" }),

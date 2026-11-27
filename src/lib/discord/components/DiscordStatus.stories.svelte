@@ -17,14 +17,16 @@
   const { Story } = defineMeta({
     title: "Discord/DiscordStatus",
     component: DiscordStatus,
-    args: { status: { kind: "planned", on: "2026-11-07" }, error: undefined },
+    args: { status: { kind: "planned", on: "2026-11-07" }, time: "07:30", error: undefined },
   });
 </script>
 
 <Story
   name="Planned"
   play={async ({ canvas }) => {
-    await expect(canvas.getByText(de.planned({ date: formattedDate }))).toBeVisible();
+    await expect(
+      canvas.getByText(de.planned({ date: formattedDate, time: "07:30" })),
+    ).toBeVisible();
     await expect(canvas.queryByRole("button")).toBeNull();
   }}
 />
@@ -33,7 +35,7 @@
   name="Due tomorrow"
   args={{ status: { kind: "due", today: false } }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByText(de.dueTomorrow)).toBeVisible();
+    await expect(canvas.getByText(de.dueTomorrow({ time: "07:30" }))).toBeVisible();
     await expect(canvas.getByRole("button", { name: de.sendNow })).toBeVisible();
   }}
 />
@@ -42,7 +44,7 @@
   name="Due today"
   args={{ status: { kind: "due", today: true } }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByText(de.dueToday)).toBeVisible();
+    await expect(canvas.getByText(de.dueToday({ time: "07:30" }))).toBeVisible();
   }}
 />
 
@@ -51,7 +53,7 @@
   args={{ status: { kind: "missed" } }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText(de.missed)).toBeVisible();
-    await expect(canvas.queryByText(de.dueTomorrow)).toBeNull();
+    await expect(canvas.queryByText(de.dueTomorrow({ time: "07:30" }))).toBeNull();
     await expect(canvas.getByRole("button", { name: de.sendNow })).toBeVisible();
   }}
 />
@@ -96,7 +98,7 @@
   args={{ status: { kind: "due", today: false } }}
   globals={{ locale: "en" }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByText(en.dueTomorrow)).toBeVisible();
+    await expect(canvas.getByText(en.dueTomorrow({ time: "07:30" }))).toBeVisible();
     await expect(canvas.getByRole("button", { name: en.sendNow })).toBeVisible();
   }}
 />

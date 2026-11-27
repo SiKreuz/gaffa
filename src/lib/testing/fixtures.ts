@@ -263,6 +263,7 @@ export const buildSettings = (overrides: Partial<Settings> = {}): Settings =>
     answerDays: null,
     discordLocale: "de",
     discordReminderDays: 7,
+    discordPostTime: "10:00",
     discordRequestPing: true,
     discordAnswerReminder: true,
     discordAnswerReminderDays: 2,

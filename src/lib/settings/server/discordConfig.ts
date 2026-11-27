@@ -6,6 +6,7 @@ export const discordConfigSchema = z.object({
   webhookUrl: z.string(),
   locale: localeSchema,
   reminderDays: z.number().int(),
+  postTime: z.string(),
   requestPing: z.boolean(),
   answerReminder: z.boolean(),
   answerReminderDays: z.number().int(),

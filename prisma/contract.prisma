@@ -151,6 +151,7 @@ model Settings {
   discordLocale Locale @default(de) @map("discord_locale")
   discordWebhookUrl String @default("") @map("discord_webhook_url")
   discordReminderDays Int @default(7) @map("discord_reminder_days")
+  discordPostTime String @default("10:00") @map("discord_post_time")
   discordRequestPing Int @default(1) @map("discord_request_ping")
   discordAnswerReminder Int @default(1) @map("discord_answer_reminder")
   discordAnswerReminderDays Int @default(2) @map("discord_answer_reminder_days")

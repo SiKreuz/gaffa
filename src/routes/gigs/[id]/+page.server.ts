@@ -4,10 +4,7 @@ import { withRequestRefresh } from "#lib/discord/server/requestActions.js";
 import { getGig, getGigNeighbours } from "#lib/gig/server/gig.service.js";
 import { getDb } from "#lib/server/context.js";
 import { notFound } from "#lib/server/forms.js";
-import {
-  getDiscordAnswerReminderDays,
-  getSettings,
-} from "#lib/settings/server/settings.service.js";
+import { getDiscordAnswerReminder, getSettings } from "#lib/settings/server/settings.service.js";
 import { getSetlist, listSetlistSources, listSongs } from "#lib/song/server/song.service.js";
 import { listTours } from "#lib/tour/server/tour.service.js";
 import { listCars } from "#lib/travel/server/car.service.js";
@@ -52,7 +49,7 @@ async function bandData(
     songs,
     setlist,
     members,
-    discordAnswerReminderDays,
+    discordAnswerReminder,
     neighbours,
   ] = await Promise.all([
     listVenues(db),
@@ -62,7 +59,7 @@ async function bandData(
     listSongs(db),
     getSetlist(db, gig.id),
     listMembers(db),
-    getDiscordAnswerReminderDays(db),
+    getDiscordAnswerReminder(db),
     getGigNeighbours(db, gig.id),
   ]);
   return {
@@ -75,11 +72,11 @@ async function bandData(
     songs,
     setlist,
     members,
-    discordAnswerReminderDays,
+    discordAnswerReminder,
     neighbours,
     ...(await relatedData(db, gig, settings)),
     ...(await editorData(db, gig.id, role)),
-    answerReminder: answerReminderFor(gig, members, new Date(), discordAnswerReminderDays),
+    answerReminder: answerReminderFor(gig, members, new Date(), discordAnswerReminder),
   };
 }
 

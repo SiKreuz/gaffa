@@ -1,4 +1,4 @@
-import { t } from "intlayer";
+import { insert, t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
 export default {
@@ -31,10 +31,12 @@ export default {
       de: "Tage vor „Band antwortet bis“",
       en: "Days before “band answers by”",
     }),
-    answerReminderDaysHint: t({
-      de: "Die Erinnerung geht so viele Tage vor „Band antwortet bis“ um 10:00 raus (1 bis 14).",
-      en: "The reminder goes out this many days before “band answers by”, at 10:00 (1 to 14).",
-    }),
+    answerReminderDaysHint: insert(
+      t({
+        de: "Die Erinnerung geht so viele Tage vor „Band antwortet bis“ um {{time}} raus (1 bis 14).",
+        en: "The reminder goes out this many days before “band answers by”, at {{time}} (1 to 14).",
+      }),
+    ),
     connectHint: t({
       de: "Verbinde Discord, um Angebote im Kanal zu posten und an offene Antworten zu erinnern.",
       en: "Connect Discord to post offers to the channel and remind about open answers.",

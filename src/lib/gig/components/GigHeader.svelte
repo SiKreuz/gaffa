@@ -11,6 +11,7 @@
   import DiscordRequestStatus from "#lib/discord/components/DiscordRequestStatus.svelte";
   import DiscordStatus from "#lib/discord/components/DiscordStatus.svelte";
   import { reminderStatus } from "#lib/discord/reminder.js";
+  import type { ReminderTiming } from "#lib/discord/reminder.js";
   import type { DealType, InvoiceStatus, RequestOutcome } from "#lib/enums.js";
   import type { TourLeg } from "#lib/tour/tour.types.js";
   import type { Member } from "#lib/user/user.types.js";
@@ -41,7 +42,7 @@
     editing,
     onedit,
     announcedAt = null,
-    discordReminderDays = null,
+    discordReminder = null,
     answerReminder = null,
     discordError,
     requestAnnouncedAt = null,
@@ -71,7 +72,7 @@
     editing: boolean;
     onedit: () => void;
     announcedAt?: Date | null;
-    discordReminderDays?: number | null;
+    discordReminder?: ReminderTiming | null;
     answerReminder?: { kind: "planned" | "sent"; on: string } | null;
     discordError?: string;
     requestAnnouncedAt?: Date | null;
@@ -85,9 +86,9 @@
   } = $props();
 
   const reminder = $derived(
-    discordReminderDays === null
+    discordReminder === null
       ? null
-      : reminderStatus({ ...basics, announcedAt }, new Date(), discordReminderDays),
+      : reminderStatus({ ...basics, announcedAt }, new Date(), discordReminder),
   );
 
   const content = useIntlayer("GigHeader");
@@ -131,13 +132,13 @@
         {/if}
         {@render tasks?.()}
       </div>
-      {#if reminder}
-        <DiscordStatus status={reminder} error={discordError} />
+      {#if reminder && discordReminder}
+        <DiscordStatus status={reminder} time={discordReminder.time} error={discordError} />
       {/if}
       <DiscordRequestStatus
         gigStatus={basics.status}
         {requestAnnouncedAt}
-        connected={discordReminderDays !== null}
+        connected={discordReminder !== null}
         requestPing={discordRequestPing}
         error={requestError}
       />

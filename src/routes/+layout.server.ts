@@ -3,7 +3,7 @@ import { todayIso } from "#lib/format.js";
 import { countOverdueGigTasks } from "#lib/gig/server/gigOverview.service.js";
 import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
-import { getBranding, getDiscordReminderDays } from "#lib/settings/server/settings.service.js";
+import { getBranding, getDiscordReminder } from "#lib/settings/server/settings.service.js";
 import { accountUrl } from "#lib/user/account.js";
 import { can } from "#lib/user/permissions.js";
 
@@ -16,7 +16,7 @@ export const load: LayoutServerLoad = async ({ locals }) => ({
     ? await countOverdueGigTasks(getDb(), todayIso())
     : 0,
   dueFollowUps: can(locals.user?.role, "band") ? await countDueFollowUps(getDb(), todayIso()) : 0,
-  discordReminderDays: locals.user ? await getDiscordReminderDays(getDb()) : null,
+  discordReminder: locals.user ? await getDiscordReminder(getDb()) : null,
   branding: await getBranding(getDb()),
   accountUrl: locals.user ? accountUrl(config.oidcIssuer) : null,
 });

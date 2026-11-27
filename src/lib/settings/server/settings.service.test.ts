@@ -10,9 +10,9 @@ import { buildBrandingInput, buildSettingsInput, test } from "#lib/server/testin
 
 import {
   getBranding,
-  getDiscordAnswerReminderDays,
+  getDiscordAnswerReminder,
   getDiscordConfig,
-  getDiscordReminderDays,
+  getDiscordReminder,
   getDiscordWebhookUrl,
   getHome,
   getSettings,
@@ -28,6 +28,7 @@ import {
 const discordDefaults = {
   discordLocale: "de",
   discordReminderDays: 7,
+  discordPostTime: "10:00",
   discordRequestPing: true,
   discordAnswerReminder: true,
   discordAnswerReminderDays: 2,
@@ -120,6 +121,7 @@ describe("settings", () => {
       webhookUrl: input.discordWebhookUrl,
       locale: input.discordLocale,
       reminderDays: input.discordReminderDays,
+      postTime: input.discordPostTime,
       requestPing: input.discordRequestPing,
       answerReminder: input.discordAnswerReminder,
       answerReminderDays: input.discordAnswerReminderDays,
@@ -134,30 +136,38 @@ describe("settings", () => {
 
   test.for([
     ["", null],
-    ["https://discord.com/api/webhooks/1/abc", 3],
-  ] as const)("reports the reminder days for the webhook %o as %o", async ([url, days], { db }) => {
-    await updateDiscordSettings(
-      db,
-      buildDiscordSettingsInput({ discordWebhookUrl: url, discordReminderDays: 3 }),
-    );
+    ["https://discord.com/api/webhooks/1/abc", { days: 0, time: "07:30" }],
+  ] as const)(
+    "reports the reminder timing for the webhook %o as %o",
+    async ([url, timing], { db }) => {
+      await updateDiscordSettings(
+        db,
+        buildDiscordSettingsInput({
+          discordWebhookUrl: url,
+          discordReminderDays: 0,
+          discordPostTime: "07:30",
+        }),
+      );
 
-    expect(await getDiscordReminderDays(db)).toBe(days);
-  });
+      expect(await getDiscordReminder(db)).toStrictEqual(timing);
+    },
+  );
 
   test.for([
     ["", true, null],
     ["https://discord.com/api/webhooks/1/abc", false, null],
-    ["https://discord.com/api/webhooks/1/abc", true, 4],
+    ["https://discord.com/api/webhooks/1/abc", true, { days: 4, time: "07:30" }],
   ] as const)(
-    "reports the answer reminder days for the webhook %o, switched on %o, as %o",
-    async ([url, on, days], { db }) => {
+    "reports the answer reminder timing for the webhook %o, switched on %o, as %o",
+    async ([url, on, timing], { db }) => {
       await saveDiscordSettings(db, {
         discordWebhookUrl: url,
+        discordPostTime: "07:30",
         discordAnswerReminder: on,
         discordAnswerReminderDays: 4,
       });
 
-      expect(await getDiscordAnswerReminderDays(db)).toBe(days);
+      expect(await getDiscordAnswerReminder(db)).toStrictEqual(timing);
     },
   );
 

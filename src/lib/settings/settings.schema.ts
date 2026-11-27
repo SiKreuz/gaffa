@@ -9,6 +9,7 @@ import {
   required,
   requiredNumber,
   text,
+  time,
   validationMessage,
 } from "#lib/forms.js";
 import { answerDaysRange } from "#lib/gig/gig.js";
@@ -78,6 +79,7 @@ export const discordWebhookInputSchema = discordInputSchema.extend({
       .min(reminderDaysRange.min, reminderDaysOutOfRange)
       .max(reminderDaysRange.max, reminderDaysOutOfRange),
   ),
+  discordPostTime: time.refine((value) => value !== "", validationMessage("timeRequired")),
   discordNoticeConfirmed: checkbox,
   discordNoticeDeclined: checkbox,
   discordNoticeCancelled: checkbox,

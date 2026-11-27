@@ -92,8 +92,8 @@ export default {
         en: "Please enter a Discord webhook URL (https://discord.com/api/webhooks/…)",
       }),
       reminderDaysRange: t({
-        de: "Zwischen 1 und 60 Tagen angeben",
-        en: "Enter between 1 and 60 days",
+        de: "Zwischen 0 und 60 Tagen angeben",
+        en: "Enter between 0 and 60 days",
       }),
       answerReminderDaysRange: t({
         de: "Zwischen 1 und 14 Tagen angeben",

@@ -109,13 +109,13 @@
 
   <RequestsCard
     settings={data.settings}
-    connected={data.discordReminderDays !== null}
+    connected={data.discordReminder !== null}
     admin={data.discordWebhookUrl !== null}
     errors={errorsFor("requests")}
   />
 
   <DiscordCard
-    configured={data.discordReminderDays !== null}
+    configured={data.discordReminder !== null}
     settings={data.settings}
     webhookUrl={data.discordWebhookUrl}
     errors={{ ...errorsFor("discord"), ...errorsFor("discordWebhook") }}
