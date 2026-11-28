@@ -4,13 +4,13 @@ import type { Dictionary } from "intlayer";
 import commonContent from "#lib/common.content.js";
 
 import enumsContent from "../../enums.content";
+import techContent from "../tech.content";
 
 export default {
   key: "TechSection",
   content: {
     title: commonContent.content.tech,
-    unassigned: t({ de: "– offen –", en: "– open –" }),
-    houseEngineer: t({ de: "Haustechniker", en: "House engineer" }),
+    houseEngineer: techContent.content.houseEngineer,
     soundEngineerOpen: t({ de: "Tontechnik offen", en: "Sound engineer open" }),
     backlineProvider: enumsContent.content.backlineProvider,
     techRider: t({ de: "Techrider", en: "Tech rider" }),
@@ -23,10 +23,9 @@ export default {
     note: commonContent.content.note,
     notePlaceholder: t({ de: "Notiz (z. B. ohne Becken)", en: "Note (e.g. without cymbals)" }),
     soundEngineer: t({ de: "Tontechnik (FOH)", en: "Sound engineer (FOH)" }),
-    crew: t({ de: "Crew", en: "Crew" }),
     noCrew: t({
-      de: "Tontechnik wählst du hier, sobald jemand unter Mitglieder die Rolle Crew hat.",
-      en: "Pick your sound engineer here once someone has the Crew role under Members.",
+      de: "Noch niemand in der Crew: Tipp einen Namen ein, um die Tontechnik ohne Konto anzulegen.",
+      en: "Nobody in the crew yet: type a name to add your sound engineer without an account.",
     }),
     riderSent: t({ de: "Techrider verschickt", en: "Tech rider sent" }),
     techNotes: t({ de: "Technik-Notizen", en: "Tech notes" }),

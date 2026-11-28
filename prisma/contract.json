@@ -4780,7 +4780,7 @@
                 }
               },
               "subject": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "sqlite/text@1",
                   "kind": "scalar"
@@ -8824,7 +8824,7 @@
                 "subject": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
-                  "nullable": false
+                  "nullable": true
                 }
               },
               "foreignKeys": [],
@@ -9202,7 +9202,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "da9eea3cea1fbe85cbf75f1615bdc987f1c702283ab0a17e5068336af29f2d0d"
+    "storageHash": "b227c475c724fb7f1c8c295f2edab5ca31fa52ac5743fcaa6439ca074505de8f"
   },
   "capabilities": {
     "sql": {

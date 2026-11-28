@@ -207,6 +207,10 @@ export default {
         de: "Dein eigenes Konto kannst du hier nicht ändern.",
         en: "You can't change your own account here.",
       }),
+      withoutAccount: t({
+        de: "Für einen Eintrag ohne Konto geht das nicht.",
+        en: "Not possible for an entry without an account.",
+      }),
       noHome: t({
         de: "Bitte zuerst die Startadresse in den Einstellungen eintragen.",
         en: "Please enter the home address in the settings first.",

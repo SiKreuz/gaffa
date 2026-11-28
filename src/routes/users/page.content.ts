@@ -19,6 +19,11 @@ export default {
     roleLabel: t({ de: "Rolle", en: "Role" }),
     role: enumsContent.content.role,
     removed: t({ de: "entfernt", en: "removed" }),
+    noAccount: t({ de: "ohne Konto", en: "no account" }),
+    noAccountHint: t({
+      de: "Tontechnik ohne Konto, angelegt im Technik-Bereich eines Gigs.",
+      en: "Sound engineer without an account, added in a gig's Tech section.",
+    }),
     restore: t({ de: "Wiederherstellen", en: "Restore" }),
     remove: commonContent.content.remove,
     removeConfirm: insert(

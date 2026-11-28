@@ -552,7 +552,7 @@ model SetlistEntry {
 
 model User {
   id          String    @id
-  subject     String    @unique
+  subject     String?   @unique
   email       String    @default("")
   name        String    @default("")
   role        Role      @default(viewer)

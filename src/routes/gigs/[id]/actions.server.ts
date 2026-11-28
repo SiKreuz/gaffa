@@ -26,6 +26,7 @@ import { reopenAction, statusAction } from "#lib/gig/server/statusActions.js";
 import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
 import { notFound } from "#lib/server/forms.js";
+import { createEngineerAction } from "#lib/tech/server/engineerAction.js";
 
 import type { Actions } from "./$types";
 
@@ -57,4 +58,5 @@ export const gigActions = {
   closeRequest: onGigPage(closeRequestAction),
   venueTold: onGigPage(venueToldAction),
   venueYes: onGigPage(venueYesAction),
+  createEngineer: createEngineerAction,
 } satisfies Actions;

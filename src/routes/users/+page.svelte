@@ -57,11 +57,17 @@
             {user.name || user.email}{#if self}{" "}{$content.you}{/if}
           </div>
           <div class="truncate text-xs text-muted">
-            {user.email} · {$content.lastLogin({ date: lastLogin(user.lastLoginAt) })}
+            {#if user.hasAccount}
+              {user.email} · {$content.lastLogin({ date: lastLogin(user.lastLoginAt) })}
+            {:else}
+              {$content.noAccountHint}
+            {/if}
           </div>
         </div>
         {#if self}
           <Badge>{$content.role[user.role]}</Badge>
+        {:else if !user.hasAccount}
+          <Badge>{$content.noAccount}</Badge>
         {:else if user.deleted}
           <Badge>{$content.removed}</Badge>
           <form method="POST" action="?/restore" use:enhance>

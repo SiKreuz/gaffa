@@ -108,6 +108,7 @@ describe("users", () => {
       locale: null,
       avatarVersion: null,
       deleted: false,
+      hasAccount: true,
       lastLoginAt: user.lastLoginAt,
     });
     expect(user.lastLoginAt).toBeInstanceOf(Date);
@@ -180,6 +181,7 @@ describe("users", () => {
         locale: null,
         avatarVersion: null,
         deleted: false,
+        hasAccount: true,
         lastLoginAt: users[0]?.lastLoginAt,
       },
       {
@@ -190,6 +192,7 @@ describe("users", () => {
         locale: null,
         avatarVersion: null,
         deleted: false,
+        hasAccount: true,
         lastLoginAt: users[1]?.lastLoginAt,
       },
     ]);

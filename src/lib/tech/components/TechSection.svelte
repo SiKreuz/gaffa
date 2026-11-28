@@ -20,6 +20,7 @@
   import { withSoundEngineer } from "../tech";
   import { houseEngineer, techInputSchema } from "../tech.schema";
   import type { BacklineItem, GigTech } from "../tech.types";
+  import EngineerPicker from "./EngineerPicker.svelte";
 
   let {
     tech,
@@ -54,7 +55,7 @@
   };
   const engineers = $derived(withSoundEngineer(crew, tech.soundEngineer));
   const engineerChoice = $derived(
-    tech.soundEngineer?.id ?? (tech.houseEngineer ? houseEngineer : ""),
+    tech.soundEngineer?.id ?? (tech.houseEngineer ? houseEngineer : null),
   );
   const checks = $derived([{ label: $content.techRider.value, done: tech.riderSent }]);
 </script>
@@ -140,17 +141,7 @@
         label={$content.soundEngineer}
         hint={engineers.length === 0 ? $content.noCrew : undefined}
       >
-        <Select name="soundEngineer" value={engineerChoice}>
-          <option value="">{$content.unassigned}</option>
-          <option value={houseEngineer}>{$content.houseEngineer}</option>
-          {#if engineers.length > 0}
-            <optgroup label={$content.crew.value}>
-              {#each engineers as engineer (engineer.id)}
-                <option value={engineer.id}>{engineer.name}</option>
-              {/each}
-            </optgroup>
-          {/if}
-        </Select>
+        <EngineerPicker crew={engineers} name="soundEngineer" value={engineerChoice} />
       </Field>
     </div>
     <Checkbox name="riderSent" label={$content.riderSent} checked={tech.riderSent} />

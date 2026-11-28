@@ -30,3 +30,4 @@ Each file here records one significant decision: its context, the options consid
 | [0024](0024-entities-are-picked-not-typed.md)      | Venues, bands and tours are picked, never created from typed text | accepted           |
 | [0025](0025-contacts-stand-alone.md)               | Contacts stand alone and are assigned to owners                   | accepted           |
 | [0026](0026-festivals-are-yearly-entries.md)       | Festivals are yearly entries with their own days                  | accepted           |
+| [0027](0027-crew-without-account.md)               | Sound engineers without an account are crew users without a login | accepted           |

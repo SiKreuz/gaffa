@@ -1,0 +1,97 @@
+[
+  {
+    "id": "recreateTable.users",
+    "label": "Recreate table users",
+    "summary": "Recreates table users to apply schema changes: database/users/column:subject",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"users\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "users"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"users\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_users\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_users"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_users\""
+        }
+      },
+      {
+        "description": "ensure table \"users\" has exactly the columns the rebuild copies or leaves out (avatar_type, avatar_updated_at, calendar_token, created_at, deleted_at, email, id, last_login_at, locale, name, role, subject)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('users')) = 12 AND (SELECT COUNT(*) FROM pragma_table_info('users') WHERE name IN ('avatar_type', 'avatar_updated_at', 'calendar_token', 'created_at', 'deleted_at', 'email', 'id', 'last_login_at', 'locale', 'name', 'role', 'subject')) = 12"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_users\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_users\" (\n  \"avatar_type\" TEXT,\n  \"avatar_updated_at\" TEXT,\n  \"calendar_token\" TEXT,\n  \"created_at\" TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL,\n  \"deleted_at\" TEXT,\n  \"email\" TEXT DEFAULT '' NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"last_login_at\" TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL,\n  \"locale\" TEXT,\n  \"name\" TEXT DEFAULT '' NOT NULL,\n  \"role\" TEXT DEFAULT 'viewer' NOT NULL,\n  \"subject\" TEXT,\n  PRIMARY KEY (\"id\"),\n  UNIQUE (\"subject\"),\n  UNIQUE (\"calendar_token\")\n)"
+      },
+      {
+        "description": "copy data from \"users\" to \"_prisma_new_users\"",
+        "sql": "INSERT INTO \"_prisma_new_users\" (\"avatar_type\", \"avatar_updated_at\", \"calendar_token\", \"created_at\", \"deleted_at\", \"email\", \"id\", \"last_login_at\", \"locale\", \"name\", \"role\", \"subject\") SELECT \"avatar_type\", \"avatar_updated_at\", \"calendar_token\", \"created_at\", \"deleted_at\", \"email\", \"id\", \"last_login_at\", \"locale\", \"name\", \"role\", \"subject\" FROM \"users\""
+      },
+      {
+        "description": "drop old table \"users\"",
+        "sql": "DROP TABLE \"users\""
+      },
+      {
+        "description": "rename \"_prisma_new_users\" to \"users\"",
+        "sql": "ALTER TABLE \"_prisma_new_users\" RENAME TO \"users\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"users\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "users"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"users\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_users\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_users"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_users\""
+        }
+      },
+      {
+        "description": "verify \"users\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'users') = 'CREATE TABLE \"users\" (\n  \"avatar_type\" TEXT,\n  \"avatar_updated_at\" TEXT,\n  \"calendar_token\" TEXT,\n  \"created_at\" TEXT DEFAULT (strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')) NOT NULL,\n  \"deleted_at\" TEXT,\n  \"email\" TEXT DEFAULT '''' NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"last_login_at\" TEXT DEFAULT (strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')) NOT NULL,\n  \"locale\" TEXT,\n  \"name\" TEXT DEFAULT '''' NOT NULL,\n  \"role\" TEXT DEFAULT ''viewer'' NOT NULL,\n  \"subject\" TEXT,\n  PRIMARY KEY (\"id\"),\n  UNIQUE (\"subject\"),\n  UNIQUE (\"calendar_token\")\n)'"
+      },
+      {
+        "description": "verify \"subject\" nullability on \"users\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('users') WHERE name = 'subject' AND \"notnull\" = 0"
+      }
+    ]
+  }
+]

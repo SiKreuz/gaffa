@@ -9,3 +9,9 @@ export const userChangeInputSchema = z.object({
 });
 
 export type UserChangeInput = z.output<typeof userChangeInputSchema>;
+
+export const crewInputSchema = z.object({
+  name: required("nameRequired"),
+});
+
+export type CrewInput = z.output<typeof crewInputSchema>;

@@ -61,6 +61,7 @@ describe("route permissions", () => {
       "/gigs/[id]?/setlist": "edit",
       "/gigs/[id]?/lineup": "edit",
       "/gigs/[id]?/tech": "edit",
+      "/gigs/[id]?/createEngineer": "edit",
       "/gigs/[id]?/deal": "edit",
       "/gigs/[id]?/travel": "edit",
       "/gigs/[id]?/route": "edit",

@@ -5,7 +5,15 @@ import type { Auth, Member, User } from "../user.types";
 
 type UserRow = Pick<
   Scalars<Models.User>,
-  "id" | "email" | "name" | "role" | "locale" | "deletedAt" | "lastLoginAt" | "avatarUpdatedAt"
+  | "id"
+  | "subject"
+  | "email"
+  | "name"
+  | "role"
+  | "locale"
+  | "deletedAt"
+  | "lastLoginAt"
+  | "avatarUpdatedAt"
 >;
 type AuthUserRow = Pick<UserRow, "id" | "email" | "name" | "role" | "locale" | "avatarUpdatedAt">;
 type SessionRow = Pick<Scalars<Models.Session>, "id" | "expiresAt">;
@@ -19,6 +27,7 @@ export function toUser(row: UserRow): User {
     locale: row.locale,
     avatarVersion: row.deletedAt === null ? (row.avatarUpdatedAt?.getTime() ?? null) : null,
     deleted: row.deletedAt !== null,
+    hasAccount: row.subject !== null,
     lastLoginAt: row.lastLoginAt,
   });
 }

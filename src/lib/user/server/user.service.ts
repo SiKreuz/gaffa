@@ -7,7 +7,7 @@ import type { Db, Reader, Tx } from "#lib/server/db.js";
 import type { ErrorMessage } from "#lib/server/forms.js";
 import { byName } from "#lib/sort.js";
 
-import type { UserChangeInput } from "../user.schema";
+import type { CrewInput, UserChangeInput } from "../user.schema";
 import type { Member, User } from "../user.types";
 import { toMember, toUser } from "./user.mapper";
 
@@ -15,7 +15,12 @@ export type UserClaims = { sub: string; email: string; name: string };
 
 export class UserChangeRefusedError extends Error {
   override name = "UserChangeRefusedError";
-  readonly reason: ErrorMessage = "ownAccount";
+  readonly reason: ErrorMessage;
+
+  constructor(reason: ErrorMessage) {
+    super(`Refused user change: ${reason}`);
+    this.reason = reason;
+  }
 }
 
 function withDeleted(db: Reader) {
@@ -50,8 +55,15 @@ export function upsertUserFromClaims(db: Db, { sub, email, name }: UserClaims, a
   });
 }
 
+export async function insertCrewWithoutAccount(tx: Tx, { name }: CrewInput): Promise<string> {
+  const id = newId();
+  await tx.orm.User.create({ id, subject: null, name, role: "crew" });
+  return id;
+}
+
 const fields = [
   "id",
+  "subject",
   "email",
   "name",
   "role",
@@ -71,6 +83,7 @@ export async function getUser(db: Reader, id: string): Promise<User | undefined>
 
 export async function listUsers(db: Reader): Promise<User[]> {
   const users = await withDeleted(db)
+    .where((user) => or(user.deletedAt.isNull(), user.subject.isNotNull()))
     .select(...fields)
     .all();
   return users.map((user) => toUser(user)).toSorted(byName);
@@ -135,8 +148,12 @@ export async function findCalendarUser(db: Reader, token: string): Promise<User 
 
 function refuseSelf(actorId: string, id: string) {
   if (actorId === id) {
-    throw new UserChangeRefusedError("Refused to change the own account");
+    throw new UserChangeRefusedError("ownAccount");
   }
+}
+
+async function hasNoAccount(tx: Tx, id: string): Promise<boolean> {
+  return (await tx.orm.User.where({ id, subject: null }).select("id").first()) !== null;
 }
 
 export function changeUser(
@@ -146,6 +163,9 @@ export function changeUser(
 ): Promise<boolean> {
   return transaction(db, async (tx) => {
     refuseSelf(actorId, id);
+    if (role !== "crew" && (await hasNoAccount(tx, id))) {
+      throw new UserChangeRefusedError("withoutAccount");
+    }
     return (await tx.orm.User.where({ id }).update({ role })) !== null;
   });
 }
@@ -153,6 +173,9 @@ export function changeUser(
 export function deleteUser(db: Db, actorId: string, id: string): Promise<void> {
   return transaction(db, async (tx) => {
     refuseSelf(actorId, id);
+    if (await hasNoAccount(tx, id)) {
+      throw new UserChangeRefusedError("withoutAccount");
+    }
     await tx.orm.User.where({ id }).delete();
     await tx.orm.Session.where({ userId: id }).deleteAll();
   });
@@ -161,6 +184,10 @@ export function deleteUser(db: Db, actorId: string, id: string): Promise<void> {
 export function restoreUser(db: Db, id: string): Promise<boolean> {
   return transaction(
     db,
-    async (tx) => (await withDeleted(tx).where({ id }).update({ deletedAt: null })) !== null,
+    async (tx) =>
+      (await withDeleted(tx)
+        .where((user) => user.subject.isNotNull())
+        .where({ id })
+        .update({ deletedAt: null })) !== null,
   );
 }

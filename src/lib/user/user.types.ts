@@ -23,6 +23,7 @@ export type Auth = z.output<typeof authSchema>;
 
 export const userSchema = authUserSchema.extend({
   deleted: z.boolean(),
+  hasAccount: z.boolean(),
   lastLoginAt: z.date(),
 });
 

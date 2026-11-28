@@ -3,10 +3,11 @@
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
-  import { posted } from "#lib/testing/dom.js";
+  import { hiddenValue, posted } from "#lib/testing/dom.js";
   import { buildBacklineItem, buildGigTech, buildMember } from "#lib/testing/fixtures.js";
   import { asRole } from "#lib/testing/roles.js";
 
+  import { houseEngineer } from "../tech.schema";
   import TechSection from "./TechSection.svelte";
 
   const engineer = buildMember();
@@ -66,8 +67,10 @@
   name="Editing"
   args={{ tech: filled, editing: true }}
   play={async ({ canvas, canvasElement, userEvent }) => {
-    await expect(canvas.getByRole("combobox", { name: de.soundEngineer })).toHaveValue(engineer.id);
-    await expect(canvas.getByRole("group", { name: de.crew })).toBeInTheDocument();
+    await expect(canvas.getByRole("button", { name: de.soundEngineer })).toHaveTextContent(
+      engineer.name,
+    );
+    await expect(hiddenValue(canvasElement, "soundEngineer")).toBe(engineer.id);
     await expect(canvas.getByRole("checkbox", { name: de.riderSent })).toBeChecked();
     await expect(canvas.queryByRole("checkbox", { name: /Stageplot|Inputliste/ })).toBeNull();
     const providers = canvas.getAllByRole("combobox", { name: de.provider });
@@ -110,6 +113,14 @@
     await expect(canvas.getAllByRole("combobox", { name: en.provider })).toHaveLength(2);
     await expect(canvas.getByText(en.noCrew)).toBeVisible();
     await expect(canvas.getByRole("button", { name: en.addItem })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="HouseEngineerEditing"
+  args={{ tech: buildGigTech({ houseEngineer: true }), editing: true }}
+  play={async ({ canvasElement }) => {
+    await expect(hiddenValue(canvasElement, "soundEngineer")).toBe(houseEngineer);
   }}
 />
 
