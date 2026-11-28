@@ -179,6 +179,7 @@ describe("route permissions", () => {
 
     expect(access, newRouteHelp).toStrictEqual({
       "/": "signedIn",
+      "/addresses": "band",
       "/auth/callback": "anyone",
       "/booking": "band",
       "/branding/logo": "signedIn",
@@ -229,6 +230,7 @@ describe("route permissions", () => {
     );
 
     expect(methods, endpointHelp).toStrictEqual({
+      "/addresses": ["GET"],
       "/auth/callback": ["GET"],
       "/branding/logo": ["GET"],
       "/calendar/[token].ics": ["GET"],

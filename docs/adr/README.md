@@ -33,3 +33,4 @@ Each file here records one significant decision: its context, the options consid
 | [0027](0027-crew-without-account.md)               | Sound engineers without an account are crew users without a login | accepted           |
 | [0028](0028-routes-are-calculated-on-save.md)      | Routes are calculated on save, without a button                   | accepted           |
 | [0029](0029-venues-keep-their-drive-home.md)       | Venues keep their drive from and to home                          | accepted           |
+| [0030](0030-addresses-are-picked-from-photon.md)   | Addresses are picked from Photon suggestions, never typed         | accepted           |

@@ -1,4 +1,5 @@
 import {
+  ADDRESS_SEARCH_URL,
   ADMIN_SUBJECT,
   DATA_DIR,
   GEOCODER_URL,
@@ -13,6 +14,7 @@ export const config = {
   dataDir: DATA_DIR,
   geocoderUrl: GEOCODER_URL,
   routerUrl: ROUTER_URL,
+  addressSearchUrl: ADDRESS_SEARCH_URL,
   origin: ORIGIN,
   oidcIssuer: OIDC_ISSUER,
   oidcClientId: OIDC_CLIENT_ID,

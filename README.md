@@ -71,8 +71,9 @@ New members start as "Read only" after their first login. The Pocket ID user fro
 | `ADMIN_SUBJECT`      | –                                     | Pocket ID user ID that becomes admin on login         |
 | `GEOCODER_URL`       | `https://nominatim.openstreetmap.org` | Geocoding for route calculation                       |
 | `ROUTER_URL`         | `https://router.project-osrm.org`     | Routing (OSRM) for distance and driving time          |
+| `ADDRESS_SEARCH_URL` | `https://photon.komoot.io`            | Address suggestions (Photon) for every address field  |
 
-The public Nominatim and OSRM servers are meant for occasional queries. Coordinates are cached per venue and for the home address.
+The public Nominatim, OSRM and Photon servers are meant for occasional, fair-use queries; point the variables at your own instances for heavier use. Addresses are picked from Photon suggestions, which come with coordinates, so venues, the home address and sleeping spots store them right away; Nominatim only geocodes older addresses saved without them.
 
 ## Backup
 
