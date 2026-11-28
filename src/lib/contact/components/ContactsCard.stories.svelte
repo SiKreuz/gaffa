@@ -9,9 +9,12 @@
   import ContactsCard from "./ContactsCard.svelte";
 
   const venueId = "0195f0a4-7b3c-7d2e-9f10-2a3b4c5d6e7f";
-  const booker = buildContact({ venueId, roles: ["booker", "tech"] });
+  const booker = buildContact({
+    owners: [{ kind: "venue", id: venueId }],
+    roles: ["booker", "tech"],
+  });
   const actId = "0195f0a4-7b3c-7d2e-9f10-aaaaaaaaaaaa";
-  const manager = buildContact({ venueId: null, actId, roles: ["booker"] });
+  const manager = buildContact({ owners: [{ kind: "act", id: actId }], roles: ["booker"] });
 
   const { Story } = defineMeta({
     title: "Contact/ContactsCard",

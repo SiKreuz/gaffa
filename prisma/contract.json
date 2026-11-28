@@ -4,6 +4,10 @@
   "target": "sqlite",
   "profileHash": "260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53",
   "roots": {
+    "act_contacts": {
+      "model": "ActContact",
+      "namespace": "__unbound__"
+    },
     "acts": {
       "model": "Act",
       "namespace": "__unbound__"
@@ -118,6 +122,10 @@
     },
     "users": {
       "model": "User",
+      "namespace": "__unbound__"
+    },
+    "venue_contacts": {
+      "model": "VenueContact",
       "namespace": "__unbound__"
     },
     "venues": {
@@ -576,7 +584,7 @@
                   ]
                 },
                 "to": {
-                  "model": "Contact",
+                  "model": "ActContact",
                   "namespace": "__unbound__"
                 }
               },
@@ -634,6 +642,70 @@
               },
               "namespaceId": "__unbound__",
               "table": "acts"
+            }
+          },
+          "ActContact": {
+            "fields": {
+              "actId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "contactId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "act": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "actId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Act",
+                  "namespace": "__unbound__"
+                }
+              },
+              "contact": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "contactId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Contact",
+                  "namespace": "__unbound__"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "actId": {
+                  "column": "act_id"
+                },
+                "contactId": {
+                  "column": "contact_id"
+                }
+              },
+              "namespaceId": "__unbound__",
+              "table": "act_contacts"
             }
           },
           "Attachment": {
@@ -1452,13 +1524,6 @@
           },
           "Contact": {
             "fields": {
-              "actId": {
-                "nullable": true,
-                "type": {
-                  "codecId": "sqlite/text@1",
-                  "kind": "scalar"
-                }
-              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -1507,29 +1572,21 @@
                   "codecId": "sqlite/text@1",
                   "kind": "scalar"
                 }
-              },
-              "venueId": {
-                "nullable": true,
-                "type": {
-                  "codecId": "sqlite/text@1",
-                  "kind": "scalar"
-                }
               }
             },
             "relations": {
-              "act": {
-                "cardinality": "N:1",
-                "nullable": true,
+              "acts": {
+                "cardinality": "1:N",
                 "on": {
                   "localFields": [
-                    "actId"
+                    "id"
                   ],
                   "targetFields": [
-                    "id"
+                    "contactId"
                   ]
                 },
                 "to": {
-                  "model": "Act",
+                  "model": "ActContact",
                   "namespace": "__unbound__"
                 }
               },
@@ -1548,28 +1605,24 @@
                   "namespace": "__unbound__"
                 }
               },
-              "venue": {
-                "cardinality": "N:1",
-                "nullable": true,
+              "venues": {
+                "cardinality": "1:N",
                 "on": {
                   "localFields": [
-                    "venueId"
+                    "id"
                   ],
                   "targetFields": [
-                    "id"
+                    "contactId"
                   ]
                 },
                 "to": {
-                  "model": "Venue",
+                  "model": "VenueContact",
                   "namespace": "__unbound__"
                 }
               }
             },
             "storage": {
               "fields": {
-                "actId": {
-                  "column": "act_id"
-                },
                 "createdAt": {
                   "column": "created_at"
                 },
@@ -1590,9 +1643,6 @@
                 },
                 "roles": {
                   "column": "roles"
-                },
-                "venueId": {
-                  "column": "venue_id"
                 }
               },
               "namespaceId": "__unbound__",
@@ -4833,7 +4883,7 @@
                   ]
                 },
                 "to": {
-                  "model": "Contact",
+                  "model": "VenueContact",
                   "namespace": "__unbound__"
                 }
               },
@@ -4898,6 +4948,70 @@
               "namespaceId": "__unbound__",
               "table": "venues"
             }
+          },
+          "VenueContact": {
+            "fields": {
+              "contactId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "venueId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "contact": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "contactId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Contact",
+                  "namespace": "__unbound__"
+                }
+              },
+              "venue": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "venueId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Venue",
+                  "namespace": "__unbound__"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "contactId": {
+                  "column": "contact_id"
+                },
+                "venueId": {
+                  "column": "venue_id"
+                }
+              },
+              "namespaceId": "__unbound__",
+              "table": "venue_contacts"
+            }
           }
         }
       }
@@ -4908,6 +5022,87 @@
       "__unbound__": {
         "entries": {
           "table": {
+            "act_contacts": {
+              "columns": {
+                "act_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "contact_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "act_contacts_act_id_idx_18c1a47a"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "act_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "act_contacts"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "acts"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "act_contacts_contact_id_idx_f6f6ad79"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "contact_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "act_contacts"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "contacts"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "act_id"
+                  ],
+                  "name": "act_contacts_act_id_idx_18c1a47a",
+                  "prefix": "act_contacts_act_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "contact_id"
+                  ],
+                  "name": "act_contacts_contact_id_idx_f6f6ad79",
+                  "prefix": "act_contacts_contact_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "act_id",
+                  "contact_id"
+                ]
+              },
+              "uniques": []
+            },
             "acts": {
               "columns": {
                 "city": {
@@ -5664,11 +5859,6 @@
             },
             "contacts": {
               "columns": {
-                "act_id": {
-                  "codecId": "sqlite/text@1",
-                  "dataType": "sqlite/text",
-                  "nullable": true
-                },
                 "created_at": {
                   "codecId": "sqlite/datetime@1",
                   "dataType": "sqlite/datetime",
@@ -5723,73 +5913,10 @@
                     "value": "[]"
                   },
                   "nullable": false
-                },
-                "venue_id": {
-                  "codecId": "sqlite/text@1",
-                  "dataType": "sqlite/text",
-                  "nullable": true
                 }
               },
-              "foreignKeys": [
-                {
-                  "index": {
-                    "name": "contacts_venue_id_idx_7506cf3f"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "venue_id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "contacts"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "venues"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "contacts_act_id_idx_18c1a47a"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "act_id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "contacts"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "acts"
-                  }
-                }
-              ],
-              "indexes": [
-                {
-                  "columns": [
-                    "act_id"
-                  ],
-                  "name": "contacts_act_id_idx_18c1a47a",
-                  "prefix": "contacts_act_id_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "venue_id"
-                  ],
-                  "name": "contacts_venue_id_idx_7506cf3f",
-                  "prefix": "contacts_venue_id_idx",
-                  "unique": false
-                }
-              ],
+              "foreignKeys": [],
+              "indexes": [],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -8219,6 +8346,87 @@
                 }
               ]
             },
+            "venue_contacts": {
+              "columns": {
+                "contact_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "venue_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "venue_contacts_venue_id_idx_7506cf3f"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "venue_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "venue_contacts"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "venues"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "venue_contacts_contact_id_idx_f6f6ad79"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "contact_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "venue_contacts"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "contacts"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "contact_id"
+                  ],
+                  "name": "venue_contacts_contact_id_idx_f6f6ad79",
+                  "prefix": "venue_contacts_contact_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "venue_id"
+                  ],
+                  "name": "venue_contacts_venue_id_idx_7506cf3f",
+                  "prefix": "venue_contacts_venue_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "venue_id",
+                  "contact_id"
+                ]
+              },
+              "uniques": []
+            },
             "venues": {
               "columns": {
                 "address": {
@@ -8492,7 +8700,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "0e694bc4f77097e92d2ea74bdcfef7c5248dbda3456bc09a069f7e310a35acce"
+    "storageHash": "47c7bc25710bd179f020489bead7830caf2a11ceb08b2dbcc08e12d7a4df0f1e"
   },
   "capabilities": {
     "sql": {

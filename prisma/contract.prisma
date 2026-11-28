@@ -247,7 +247,7 @@ model Venue {
   lon       Float?
   createdAt DateTime @default(now()) @map("created_at")
   gigs      Gig[]
-  contacts  Contact[]
+  contacts  VenueContact[]
   attachments Attachment[]
 
   @@map("venues")
@@ -260,7 +260,7 @@ model Act {
   link      String   @default("")
   notes     String   @default("")
   createdAt DateTime @default(now()) @map("created_at")
-  contacts  Contact[]
+  contacts  ActContact[]
   gigs      Gig[]
   supportActs SupportAct[]
 
@@ -269,10 +269,6 @@ model Act {
 
 model Contact {
   id        String       @id
-  venueId   String?      @map("venue_id")
-  venue     Venue?       @relation(fields: [venueId], references: [id], onDelete: Cascade)
-  actId     String?      @map("act_id")
-  act       Act?         @relation(fields: [actId], references: [id], onDelete: Cascade)
   name      String
   phone     String       @default("")
   email     String       @default("")
@@ -280,10 +276,32 @@ model Contact {
   roles     String       @default("[]")
   createdAt DateTime     @default(now()) @map("created_at")
   gigs      GigContact[]
+  venues    VenueContact[]
+  acts      ActContact[]
 
-  @@index([venueId])
-  @@index([actId])
   @@map("contacts")
+}
+
+model VenueContact {
+  venueId   String  @map("venue_id")
+  venue     Venue   @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  contactId String  @map("contact_id")
+  contact   Contact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@id([venueId, contactId])
+  @@index([contactId])
+  @@map("venue_contacts")
+}
+
+model ActContact {
+  actId     String  @map("act_id")
+  act       Act     @relation(fields: [actId], references: [id], onDelete: Cascade)
+  contactId String  @map("contact_id")
+  contact   Contact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@id([actId, contactId])
+  @@index([contactId])
+  @@map("act_contacts")
 }
 
 model Gig {

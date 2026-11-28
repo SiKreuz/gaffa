@@ -255,11 +255,11 @@ export const test = base
       }: Partial<ContactInput> & { venueId?: string } = {}) => {
         const venueId = givenVenueId ?? (await createVenue(db, buildVenueInput()));
         const input = buildContactInput(overrides);
-        const id = await createContact(db, { kind: "venue", id: venueId }, input);
+        const id = await createContact(db, input, { kind: "venue", id: venueId });
         if (id === undefined) {
           throw new Error("insertContact needs an existing venue");
         }
-        return { id, venueId, actId: null, ...input };
+        return { id, venueId, owners: [{ kind: "venue" as const, id: venueId }], ...input };
       },
   )
   .extend(

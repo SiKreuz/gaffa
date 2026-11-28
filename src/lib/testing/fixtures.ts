@@ -83,8 +83,7 @@ export const buildPresaleLink = (overrides: Partial<PresaleLink> = {}): PresaleL
 export const buildContact = (overrides: Partial<Contact> = {}): Contact =>
   contactSchema.parse({
     id: faker.string.uuid(),
-    venueId: faker.string.uuid(),
-    actId: null,
+    owners: [{ kind: "venue", id: faker.string.uuid() }],
     name: faker.person.fullName(),
     phone: faker.phone.number(),
     email: faker.internet.email(),

@@ -11,22 +11,27 @@ import {
   gigContactSchema,
   rolesSchema,
 } from "../contact.types";
-import type { Contact, ContactSummary, GigContact } from "../contact.types";
+import type { Contact, ContactOwner, ContactSummary, GigContact } from "../contact.types";
 
-type ContactRow = Scalars<Models.Contact>;
-type ContactSummaryRow = Pick<
-  ContactRow,
-  "id" | "venueId" | "actId" | "name" | "phone" | "email" | "roles"
->;
+type Assignments = { venues: { venueId: string }[]; acts: { actId: string }[] };
+export type ContactRow = Scalars<Models.Contact> & Assignments;
+type ContactSummaryRow = Pick<ContactRow, "id" | "name" | "phone" | "email" | "roles"> &
+  Assignments;
 type GigContactRow = Scalars<Models.GigContact> & { contact: ContactRow };
+
+function toOwners({ venues, acts }: Assignments): ContactOwner[] {
+  return [
+    ...venues.map(({ venueId }) => ({ kind: "venue" as const, id: venueId })),
+    ...acts.map(({ actId }) => ({ kind: "act" as const, id: actId })),
+  ];
+}
 
 const storedRolesSchema = z.array(z.string());
 
 export function toContactSummary(row: ContactSummaryRow): ContactSummary {
   return contactSummarySchema.parse({
     id: row.id,
-    venueId: row.venueId,
-    actId: row.actId,
+    owners: toOwners(row),
     name: row.name,
     phone: row.phone,
     email: row.email,

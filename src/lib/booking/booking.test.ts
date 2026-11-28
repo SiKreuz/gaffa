@@ -236,8 +236,8 @@ describe("requestTitle for a long band name", () => {
 describe("contactsOf", () => {
   const venueId = faker.string.uuid();
   const actId = faker.string.uuid();
-  const atVenue = buildContact({ venueId });
-  const withBand = buildContact({ venueId: null, actId });
+  const atVenue = buildContact({ owners: [{ kind: "venue", id: venueId }] });
+  const withBand = buildContact({ owners: [{ kind: "act", id: actId }] });
   const contacts = [atVenue, withBand];
 
   test.for([

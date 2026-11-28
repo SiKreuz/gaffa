@@ -7,8 +7,8 @@ export default {
     allVenues: t({ de: "Alle Venues", en: "All venues" }),
     deleteVenue: t({ de: "Venue löschen", en: "Delete venue" }),
     deleteConfirm: t({
-      de: "Venue löschen? Ihre Kontakte werden mitgelöscht, die Gigs bleiben erhalten.",
-      en: "Delete this venue? Its contacts are deleted too, the gigs stay.",
+      de: "Venue löschen? Ihre Kontakte bleiben unter Kontakte, die Gigs bleiben erhalten.",
+      en: "Delete this venue? Its contacts stay under Contacts, the gigs stay.",
     }),
     gigsHere: t({ de: "Gigs hier", en: "Gigs here" }),
   },

@@ -13,8 +13,7 @@
   import { allowed } from "#lib/user/access.svelte.js";
 
   import { contactRoutes, roleLabel } from "../contact";
-  import type { ContactOwner } from "../contact";
-  import type { ContactSummary } from "../contact.types";
+  import type { ContactOwner, ContactSummary } from "../contact.types";
   import ContactFields from "./ContactFields.svelte";
 
   let {

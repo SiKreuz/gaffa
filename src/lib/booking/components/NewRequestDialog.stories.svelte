@@ -21,13 +21,20 @@
   const free = addDays(todayIso(), 67);
   const venue = buildVenue();
   const quiet = buildVenue();
-  const booker = buildContact({ venueId: venue.id, name: "Jana Becker", roles: ["booker"] });
-  const tech = buildContact({ venueId: venue.id, name: "Ali Tan", roles: ["tech"] });
+  const booker = buildContact({
+    owners: [{ kind: "venue", id: venue.id }],
+    name: "Jana Becker",
+    roles: ["booker"],
+  });
+  const tech = buildContact({
+    owners: [{ kind: "venue", id: venue.id }],
+    name: "Ali Tan",
+    roles: ["tech"],
+  });
   const elsewhere = buildContact({ name: "Zora Lind", roles: ["booker"] });
   const act = buildAct({ name: "Mondfabrik" });
   const actBooker = buildContact({
-    venueId: null,
-    actId: act.id,
+    owners: [{ kind: "act", id: act.id }],
     name: "Mia Roth",
     roles: ["booker"],
   });

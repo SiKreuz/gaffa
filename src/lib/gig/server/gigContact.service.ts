@@ -1,6 +1,5 @@
 import { belongsTo } from "#lib/contact/contact.js";
-import type { ContactOwner } from "#lib/contact/contact.js";
-import type { ContactSummary } from "#lib/contact/contact.types.js";
+import type { ContactOwner, ContactSummary } from "#lib/contact/contact.types.js";
 import { toRoles, toRolesColumn } from "#lib/contact/server/contact.mapper.js";
 import { getContact, listContacts } from "#lib/contact/server/contact.service.js";
 import { contactRoles } from "#lib/enums.js";
@@ -23,7 +22,8 @@ const ownersOf = ({ venueId, headlinerId }: GigOwners): ContactOwner[] =>
 
 export async function listGigContactChoices(db: Reader, gig: GigOwners): Promise<ContactSummary[]> {
   const lists = await Promise.all(ownersOf(gig).map((owner) => listContacts(db, owner)));
-  return lists.flat().toSorted(byName);
+  const unique = new Map(lists.flat().map((contact) => [contact.id, contact]));
+  return [...unique.values()].toSorted(byName);
 }
 
 export function linkContact(
@@ -34,10 +34,11 @@ export function linkContact(
   return transaction(db, async (tx) => {
     const gig = await tx.orm.Gig.where({ id: gigId }).select("venueId", "headlinerId").first();
     const contact = await getContact(tx, contactId);
+    const linked = (await tx.orm.GigContact.where({ gigId, contactId }).first()) !== null;
     if (
       gig === null ||
       contact === undefined ||
-      !ownersOf(gig).some((owner) => belongsTo(contact, owner))
+      (!linked && !ownersOf(gig).some((owner) => belongsTo(contact, owner)))
     ) {
       return false;
     }
@@ -77,8 +78,12 @@ export async function relinkContacts(
   gigId: string,
   { from, to }: { from: ContactOwner | null; to: ContactOwner | null },
 ) {
+  const gig = await tx.orm.Gig.where({ id: gigId }).select("venueId", "headlinerId").first();
+  const kept = gig === null ? [] : ownersOf(gig);
   const dropped = from === null ? [] : await listContacts(tx, from);
-  const droppedIds = dropped.map((contact) => contact.id);
+  const droppedIds = dropped
+    .filter((contact) => !kept.some((owner) => belongsTo(contact, owner)))
+    .map((contact) => contact.id);
   if (droppedIds.length > 0) {
     await tx.orm.GigContact.where({ gigId })
       .where((link) => link.contactId.in(droppedIds))
@@ -88,14 +93,20 @@ export async function relinkContacts(
   if (added.length === 0) {
     return;
   }
-  const kept = await tx.orm.GigContact.where({ gigId }).select("roles").all();
-  const booked = kept.some((link) => hasBooker(link.roles));
+  const links = await tx.orm.GigContact.where({ gigId }).select("contactId", "roles").all();
+  const booked = links.some((link) => hasBooker(link.roles));
+  const linked = new Set(links.map((link) => link.contactId));
+  const fresh = added.filter((contact) => !linked.has(contact.id));
+  if (fresh.length === 0) {
+    return;
+  }
+  const booker = booked ? undefined : fresh.find((contact) => contact.roles.includes("booker"));
   await tx.orm.GigContact.createAndCount(
-    added.map((contact) => ({
+    fresh.map((contact) => ({
       gigId,
       contactId: contact.id,
       roles: toRolesColumn(
-        booked ? contact.roles.filter((role) => role !== "booker") : contact.roles,
+        contact === booker ? contact.roles : contact.roles.filter((role) => role !== "booker"),
       ),
     })),
   );

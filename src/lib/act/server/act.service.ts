@@ -64,7 +64,13 @@ export async function listActs(db: Reader): Promise<ActSummary[]> {
 
 export async function getAct(db: Reader, id: string): Promise<ActDetail | undefined> {
   const act = await db.orm.Act.where({ id })
-    .include("contacts")
+    .include("contacts", (link) =>
+      link.include("contact", (contact) =>
+        contact
+          .include("venues", (assigned) => assigned.select("venueId"))
+          .include("acts", (assigned) => assigned.select("actId")),
+      ),
+    )
     .include("gigs", (gig) => gig.include("venue"))
     .include("supportActs", (slot) => slot.include("gig", (gig) => gig.include("venue")))
     .first();
@@ -73,7 +79,9 @@ export async function getAct(db: Reader, id: string): Promise<ActDetail | undefi
   }
   const { contacts, gigs, supportActs, ...row } = act;
   return toActDetail(row, {
-    contacts: contacts.map((contact) => toContactSummary(contact)).toSorted(byName),
+    contacts: contacts
+      .flatMap(({ contact }) => (contact ? [toContactSummary(contact)] : []))
+      .toSorted(byName),
     headlined: gigs,
     supported: [
       ...new Map(

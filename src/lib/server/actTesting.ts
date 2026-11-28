@@ -43,9 +43,9 @@ export async function insertActContact(
 ) {
   const actId = given ?? (await insertAct(db)).id;
   const input = buildContactInput(overrides);
-  const id = await createContact(db, { kind: "act", id: actId }, input);
+  const id = await createContact(db, input, { kind: "act", id: actId });
   if (id === undefined) {
     throw new Error("insertActContact needs an existing act");
   }
-  return { id, venueId: null, actId, ...input };
+  return { id, actId, owners: [{ kind: "act" as const, id: actId }], ...input };
 }

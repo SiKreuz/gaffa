@@ -13,8 +13,8 @@
   const en = getIntlayer("RequestCounterpart", "en");
   const venue = buildVenue();
   const act = buildAct();
-  const booker = buildContact({ venueId: venue.id, roles: ["booker"] });
-  const actBooker = buildContact({ venueId: null, actId: act.id, roles: ["booker"] });
+  const booker = buildContact({ owners: [{ kind: "venue", id: venue.id }], roles: ["booker"] });
+  const actBooker = buildContact({ owners: [{ kind: "act", id: act.id }], roles: ["booker"] });
 
   const { Story } = defineMeta({
     title: "Booking/RequestCounterpart",

@@ -1,7 +1,6 @@
 import { actName } from "#lib/act/server/act.service.js";
 import { belongsTo } from "#lib/contact/contact.js";
-import type { ContactOwner } from "#lib/contact/contact.js";
-import type { ContactSummary } from "#lib/contact/contact.types.js";
+import type { ContactOwner, ContactSummary } from "#lib/contact/contact.types.js";
 import { getContact } from "#lib/contact/server/contact.service.js";
 import { insertGig } from "#lib/gig/server/gig.service.js";
 import { dropOtherBookers, linkAsBooker } from "#lib/gig/server/gigContact.service.js";

@@ -4,10 +4,18 @@ import { contactRoles } from "#lib/enums.js";
 
 export const rolesSchema = z.array(z.enum(contactRoles));
 
+export const contactOwnerKinds = ["venue", "act"] as const;
+
+export const contactOwnerSchema = z.object({
+  kind: z.enum(contactOwnerKinds),
+  id: z.string(),
+});
+
+export type ContactOwner = z.output<typeof contactOwnerSchema>;
+
 export const contactSummarySchema = z.object({
   id: z.string(),
-  venueId: z.string().nullable(),
-  actId: z.string().nullable(),
+  owners: z.array(contactOwnerSchema),
   name: z.string(),
   phone: z.string(),
   email: z.string(),

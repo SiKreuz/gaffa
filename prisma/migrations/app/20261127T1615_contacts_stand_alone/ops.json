@@ -1,0 +1,643 @@
+[
+  {
+    "id": "table.act_contacts",
+    "label": "Create table act_contacts",
+    "summary": "Creates table act_contacts with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "act_contacts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"act_contacts\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "act_contacts"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"act_contacts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"act_contacts\"",
+        "sql": "CREATE TABLE \"act_contacts\" (\n  \"act_id\" TEXT NOT NULL,\n  \"contact_id\" TEXT NOT NULL,\n  PRIMARY KEY (\"act_id\", \"contact_id\"),\n  FOREIGN KEY (\"act_id\") REFERENCES \"acts\" (\"id\") ON DELETE CASCADE,\n  FOREIGN KEY (\"contact_id\") REFERENCES \"contacts\" (\"id\") ON DELETE CASCADE\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"act_contacts\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "act_contacts"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"act_contacts\""
+        }
+      },
+      {
+        "description": "verify table \"act_contacts\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('act_contacts')) = 2 AND (SELECT COUNT(*) FROM pragma_table_info('act_contacts') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('act_id', 'text', 1, 1), ('contact_id', 'text', 1, 2))) = 2"
+      }
+    ]
+  },
+  {
+    "id": "table.venue_contacts",
+    "label": "Create table venue_contacts",
+    "summary": "Creates table venue_contacts with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "venue_contacts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"venue_contacts\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "venue_contacts"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"venue_contacts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"venue_contacts\"",
+        "sql": "CREATE TABLE \"venue_contacts\" (\n  \"contact_id\" TEXT NOT NULL,\n  \"venue_id\" TEXT NOT NULL,\n  PRIMARY KEY (\"venue_id\", \"contact_id\"),\n  FOREIGN KEY (\"venue_id\") REFERENCES \"venues\" (\"id\") ON DELETE CASCADE,\n  FOREIGN KEY (\"contact_id\") REFERENCES \"contacts\" (\"id\") ON DELETE CASCADE\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"venue_contacts\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "venue_contacts"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"venue_contacts\""
+        }
+      },
+      {
+        "description": "verify table \"venue_contacts\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('venue_contacts')) = 2 AND (SELECT COUNT(*) FROM pragma_table_info('venue_contacts') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('contact_id', 'text', 1, 2), ('venue_id', 'text', 1, 1))) = 2"
+      }
+    ]
+  },
+  {
+    "id": "index.act_contacts.act_contacts_act_id_idx_18c1a47a",
+    "label": "Create index act_contacts_act_id_idx_18c1a47a on act_contacts",
+    "summary": "Creates index act_contacts_act_id_idx_18c1a47a on act_contacts",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "act_contacts_act_id_idx_18c1a47a",
+        "table": "act_contacts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"act_contacts_act_id_idx_18c1a47a\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "act_contacts_act_id_idx_18c1a47a"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"act_contacts_act_id_idx_18c1a47a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"act_contacts_act_id_idx_18c1a47a\"",
+        "sql": "CREATE INDEX \"act_contacts_act_id_idx_18c1a47a\" ON \"act_contacts\" (\"act_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"act_contacts_act_id_idx_18c1a47a\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "act_contacts_act_id_idx_18c1a47a"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"act_contacts_act_id_idx_18c1a47a\""
+        }
+      },
+      {
+        "description": "verify index \"act_contacts_act_id_idx_18c1a47a\" on \"act_contacts\" covers (act_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('act_contacts') WHERE name = 'act_contacts_act_id_idx_18c1a47a' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('act_contacts_act_id_idx_18c1a47a')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('act_contacts_act_id_idx_18c1a47a') WHERE (seqno, name) IN (VALUES (0, 'act_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.act_contacts.act_contacts_contact_id_idx_f6f6ad79",
+    "label": "Create index act_contacts_contact_id_idx_f6f6ad79 on act_contacts",
+    "summary": "Creates index act_contacts_contact_id_idx_f6f6ad79 on act_contacts",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "act_contacts_contact_id_idx_f6f6ad79",
+        "table": "act_contacts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"act_contacts_contact_id_idx_f6f6ad79\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "act_contacts_contact_id_idx_f6f6ad79"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"act_contacts_contact_id_idx_f6f6ad79\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"act_contacts_contact_id_idx_f6f6ad79\"",
+        "sql": "CREATE INDEX \"act_contacts_contact_id_idx_f6f6ad79\" ON \"act_contacts\" (\"contact_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"act_contacts_contact_id_idx_f6f6ad79\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "act_contacts_contact_id_idx_f6f6ad79"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"act_contacts_contact_id_idx_f6f6ad79\""
+        }
+      },
+      {
+        "description": "verify index \"act_contacts_contact_id_idx_f6f6ad79\" on \"act_contacts\" covers (contact_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('act_contacts') WHERE name = 'act_contacts_contact_id_idx_f6f6ad79' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('act_contacts_contact_id_idx_f6f6ad79')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('act_contacts_contact_id_idx_f6f6ad79') WHERE (seqno, name) IN (VALUES (0, 'contact_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.venue_contacts.venue_contacts_contact_id_idx_f6f6ad79",
+    "label": "Create index venue_contacts_contact_id_idx_f6f6ad79 on venue_contacts",
+    "summary": "Creates index venue_contacts_contact_id_idx_f6f6ad79 on venue_contacts",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "venue_contacts_contact_id_idx_f6f6ad79",
+        "table": "venue_contacts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"venue_contacts_contact_id_idx_f6f6ad79\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "venue_contacts_contact_id_idx_f6f6ad79"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"venue_contacts_contact_id_idx_f6f6ad79\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"venue_contacts_contact_id_idx_f6f6ad79\"",
+        "sql": "CREATE INDEX \"venue_contacts_contact_id_idx_f6f6ad79\" ON \"venue_contacts\" (\"contact_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"venue_contacts_contact_id_idx_f6f6ad79\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "venue_contacts_contact_id_idx_f6f6ad79"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"venue_contacts_contact_id_idx_f6f6ad79\""
+        }
+      },
+      {
+        "description": "verify index \"venue_contacts_contact_id_idx_f6f6ad79\" on \"venue_contacts\" covers (contact_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('venue_contacts') WHERE name = 'venue_contacts_contact_id_idx_f6f6ad79' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('venue_contacts_contact_id_idx_f6f6ad79')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('venue_contacts_contact_id_idx_f6f6ad79') WHERE (seqno, name) IN (VALUES (0, 'contact_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.venue_contacts.venue_contacts_venue_id_idx_7506cf3f",
+    "label": "Create index venue_contacts_venue_id_idx_7506cf3f on venue_contacts",
+    "summary": "Creates index venue_contacts_venue_id_idx_7506cf3f on venue_contacts",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "venue_contacts_venue_id_idx_7506cf3f",
+        "table": "venue_contacts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"venue_contacts_venue_id_idx_7506cf3f\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "venue_contacts_venue_id_idx_7506cf3f"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"venue_contacts_venue_id_idx_7506cf3f\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"venue_contacts_venue_id_idx_7506cf3f\"",
+        "sql": "CREATE INDEX \"venue_contacts_venue_id_idx_7506cf3f\" ON \"venue_contacts\" (\"venue_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"venue_contacts_venue_id_idx_7506cf3f\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "venue_contacts_venue_id_idx_7506cf3f"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"venue_contacts_venue_id_idx_7506cf3f\""
+        }
+      },
+      {
+        "description": "verify index \"venue_contacts_venue_id_idx_7506cf3f\" on \"venue_contacts\" covers (venue_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('venue_contacts') WHERE name = 'venue_contacts_venue_id_idx_7506cf3f' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('venue_contacts_venue_id_idx_7506cf3f')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('venue_contacts_venue_id_idx_7506cf3f') WHERE (seqno, name) IN (VALUES (0, 'venue_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "assign-contacts-to-their-venue",
+    "label": "Assign every venue contact to its venue",
+    "summary": "The former owner venue becomes the first assignment",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "venue_contacts"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "The former owner venue becomes the first assignment",
+        "sql": "INSERT INTO \"venue_contacts\" (\"venue_id\", \"contact_id\")\n          SELECT \"venue_id\", \"id\" FROM \"contacts\" WHERE \"venue_id\" IS NOT NULL"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "assign-contacts-to-their-act",
+    "label": "Assign every band contact to its band",
+    "summary": "The former owner band becomes the first assignment",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "act_contacts"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "The former owner band becomes the first assignment",
+        "sql": "INSERT INTO \"act_contacts\" (\"act_id\", \"contact_id\")\n          SELECT \"act_id\", \"id\" FROM \"contacts\" WHERE \"act_id\" IS NOT NULL"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "recreateTable.contacts",
+    "label": "Recreate table contacts",
+    "summary": "Recreates table contacts to apply schema changes: database/contacts/foreign-key:venue_id->.venues(id); database/contacts/foreign-key:act_id->.acts(id)",
+    "operationClass": "destructive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "contacts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"contacts\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "contacts"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"contacts\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_contacts\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_contacts"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_contacts\""
+        }
+      },
+      {
+        "description": "ensure table \"contacts\" has exactly the columns the rebuild copies or leaves out (act_id, created_at, email, id, name, notes, phone, roles, venue_id)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('contacts')) = 9 AND (SELECT COUNT(*) FROM pragma_table_info('contacts') WHERE name IN ('act_id', 'created_at', 'email', 'id', 'name', 'notes', 'phone', 'roles', 'venue_id')) = 9"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_contacts\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_contacts\" (\n  \"created_at\" TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL,\n  \"email\" TEXT DEFAULT '' NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"name\" TEXT NOT NULL,\n  \"notes\" TEXT DEFAULT '' NOT NULL,\n  \"phone\" TEXT DEFAULT '' NOT NULL,\n  \"roles\" TEXT DEFAULT '[]' NOT NULL,\n  PRIMARY KEY (\"id\")\n)"
+      },
+      {
+        "description": "copy data from \"contacts\" to \"_prisma_new_contacts\"",
+        "sql": "INSERT INTO \"_prisma_new_contacts\" (\"created_at\", \"email\", \"id\", \"name\", \"notes\", \"phone\", \"roles\") SELECT \"created_at\", \"email\", \"id\", \"name\", \"notes\", \"phone\", \"roles\" FROM \"contacts\""
+      },
+      {
+        "description": "drop old table \"contacts\"",
+        "sql": "DROP TABLE \"contacts\""
+      },
+      {
+        "description": "rename \"_prisma_new_contacts\" to \"contacts\"",
+        "sql": "ALTER TABLE \"_prisma_new_contacts\" RENAME TO \"contacts\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"contacts\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "contacts"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"contacts\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_contacts\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_contacts"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_contacts\""
+        }
+      },
+      {
+        "description": "verify \"contacts\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'contacts') = 'CREATE TABLE \"contacts\" (\n  \"created_at\" TEXT DEFAULT (strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')) NOT NULL,\n  \"email\" TEXT DEFAULT '''' NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"name\" TEXT NOT NULL,\n  \"notes\" TEXT DEFAULT '''' NOT NULL,\n  \"phone\" TEXT DEFAULT '''' NOT NULL,\n  \"roles\" TEXT DEFAULT ''[]'' NOT NULL,\n  PRIMARY KEY (\"id\")\n)'"
+      },
+      {
+        "description": "verify \"contacts\" has exactly 0 foreign keys",
+        "sql": "SELECT (SELECT COUNT(DISTINCT id) FROM pragma_foreign_key_list('contacts')) = 0"
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.contacts.act_id",
+    "label": "Drop column \"act_id\" from \"contacts\"",
+    "summary": "Drops column act_id on contacts which is not in the contract",
+    "operationClass": "destructive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "act_id",
+        "table": "contacts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"act_id\" exists on \"contacts\"",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "contacts",
+          "act_id"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"act_id\" on \"contacts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"act_id\" from \"contacts\"",
+        "sql": "ALTER TABLE \"contacts\" DROP COLUMN \"act_id\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"act_id\" is gone from \"contacts\"",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "contacts",
+          "act_id"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"act_id\" on \"contacts\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.contacts.venue_id",
+    "label": "Drop column \"venue_id\" from \"contacts\"",
+    "summary": "Drops column venue_id on contacts which is not in the contract",
+    "operationClass": "destructive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "venue_id",
+        "table": "contacts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"venue_id\" exists on \"contacts\"",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "contacts",
+          "venue_id"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"venue_id\" on \"contacts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"venue_id\" from \"contacts\"",
+        "sql": "ALTER TABLE \"contacts\" DROP COLUMN \"venue_id\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"venue_id\" is gone from \"contacts\"",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "contacts",
+          "venue_id"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"venue_id\" on \"contacts\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropIndex.contacts.contacts_act_id_idx_18c1a47a",
+    "label": "Drop index contacts_act_id_idx_18c1a47a on contacts",
+    "summary": "Drops index contacts_act_id_idx_18c1a47a on contacts which is not in the contract",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "contacts_act_id_idx_18c1a47a",
+        "table": "contacts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"contacts_act_id_idx_18c1a47a\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "contacts_act_id_idx_18c1a47a"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"contacts_act_id_idx_18c1a47a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop index \"contacts_act_id_idx_18c1a47a\"",
+        "sql": "DROP INDEX IF EXISTS \"contacts_act_id_idx_18c1a47a\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"contacts_act_id_idx_18c1a47a\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "contacts_act_id_idx_18c1a47a"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"contacts_act_id_idx_18c1a47a\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropIndex.contacts.contacts_venue_id_idx_7506cf3f",
+    "label": "Drop index contacts_venue_id_idx_7506cf3f on contacts",
+    "summary": "Drops index contacts_venue_id_idx_7506cf3f on contacts which is not in the contract",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "contacts_venue_id_idx_7506cf3f",
+        "table": "contacts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"contacts_venue_id_idx_7506cf3f\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "contacts_venue_id_idx_7506cf3f"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"contacts_venue_id_idx_7506cf3f\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop index \"contacts_venue_id_idx_7506cf3f\"",
+        "sql": "DROP INDEX IF EXISTS \"contacts_venue_id_idx_7506cf3f\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"contacts_venue_id_idx_7506cf3f\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "contacts_venue_id_idx_7506cf3f"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"contacts_venue_id_idx_7506cf3f\""
+        }
+      }
+    ]
+  }
+]

@@ -1,4 +1,5 @@
 import { toGigContact } from "#lib/contact/server/contact.mapper.js";
+import type { ContactRow } from "#lib/contact/server/contact.mapper.js";
 import { toGigDeal } from "#lib/deal/server/deal.mapper.js";
 import {
   toGigAccommodation,
@@ -29,7 +30,7 @@ type GigRow = GigScalars & {
           })[];
         })
     | null;
-  contacts: (Scalars<Models.GigContact> & { contact: Scalars<Models.Contact> })[];
+  contacts: (Scalars<Models.GigContact> & { contact: ContactRow | null })[];
   cars: { car: Scalars<Models.Car> }[];
   passengers: Pick<Scalars<Models.CarPassenger>, "carId" | "userId">[];
   timetable: Scalars<Models.TimetableEntry>[];
@@ -129,7 +130,7 @@ export function toGigDetail(row: GigRow): GigDetail {
     timetable: toTimetable(row),
     lineup: toLineup(row),
     contacts: row.contacts
-      .map((link) => toGigContact(link))
+      .flatMap(({ contact, ...link }) => (contact ? [toGigContact({ ...link, contact })] : []))
       .toSorted((a, b) => compareText(a.contact.name, b.contact.name)),
     deal: toGigDeal(row),
     travel: toGigTravel(row, tourTravel),

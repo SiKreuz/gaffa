@@ -104,7 +104,13 @@ export function updateTimetable(
 export function withDetail(db: Reader) {
   return db.orm.Gig.include("venue")
     .include("headliner", (act) => act.select("id", "name"))
-    .include("contacts", (link) => link.include("contact"))
+    .include("contacts", (link) =>
+      link.include("contact", (contact) =>
+        contact
+          .include("venues", (assigned) => assigned.select("venueId"))
+          .include("acts", (assigned) => assigned.select("actId")),
+      ),
+    )
     .include("cars", (link) => link.include("car"))
     .include("passengers", (seat) => seat.select("carId", "userId"))
     .include("timetable")

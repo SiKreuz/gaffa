@@ -66,7 +66,13 @@ export async function getVenue(db: Reader, id: string): Promise<VenueDetail | un
     .include("gigs", (gig) =>
       gig.select("id", "title", "date", "status", "invoiceStatus", "dealType"),
     )
-    .include("contacts")
+    .include("contacts", (link) =>
+      link.include("contact", (contact) =>
+        contact
+          .include("venues", (assigned) => assigned.select("venueId"))
+          .include("acts", (assigned) => assigned.select("actId")),
+      ),
+    )
     .first();
   if (!venue) {
     return;
@@ -75,7 +81,9 @@ export async function getVenue(db: Reader, id: string): Promise<VenueDetail | un
   return toVenueDetail(
     row,
     gigs.toSorted((a, b) => b.date.localeCompare(a.date)),
-    contacts.map((contact) => toContactSummary(contact)).toSorted(byName),
+    contacts
+      .flatMap(({ contact }) => (contact ? [toContactSummary(contact)] : []))
+      .toSorted(byName),
   );
 }
 

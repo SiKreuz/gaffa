@@ -14,7 +14,7 @@
 
   import Section from "#lib/components/Section.svelte";
   import RolesInput from "#lib/contact/components/RolesInput.svelte";
-  import { contactRoutes, ownerOf, roleLabel } from "#lib/contact/contact.js";
+  import { belongsTo, contactRoutes, roleLabel } from "#lib/contact/contact.js";
   import type { ContactSummary, GigContact } from "#lib/contact/contact.types.js";
   import { mapsSearchUrl } from "#lib/format.js";
   import { useLocale } from "#lib/i18n/context.js";
@@ -47,14 +47,15 @@
   const linkedIds = $derived(new Set(linked.map((link) => link.contact.id)));
   let pickedId = $state("");
 
+  const fromHeadliner = (contact: ContactSummary) =>
+    headliner !== null && belongsTo(contact, { kind: "act", id: headliner.id });
+
   const choiceLabel = (contact: ContactSummary) =>
-    headliner && contact.actId === headliner.id
-      ? `${contact.name} · ${headliner.name}`
-      : contact.name;
+    headliner && fromHeadliner(contact) ? `${contact.name} · ${headliner.name}` : contact.name;
 
   function contactHref(contact: ContactSummary) {
-    const owner = ownerOf(contact);
-    return resolve(contactRoutes[owner.kind], { id: owner.id, contactId: contact.id });
+    const [owner] = contact.owners;
+    return owner && resolve(contactRoutes[owner.kind], { id: owner.id, contactId: contact.id });
   }
   const pickedRoles = $derived(contacts.find((contact) => contact.id === pickedId)?.roles ?? []);
 </script>
@@ -66,7 +67,7 @@
         >{link.contact.name}</Link
       >
       {#each link.roles as role (role)}<Badge>{roleLabel(role, locale.current)}</Badge>{/each}
-      {#if headliner && link.contact.actId === headliner.id}
+      {#if headliner && fromHeadliner(link.contact)}
         <Badge tone="accent">{headliner.name}</Badge>
       {/if}
     </div>

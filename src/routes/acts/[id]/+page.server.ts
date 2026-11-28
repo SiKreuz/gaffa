@@ -39,7 +39,7 @@ export const actions: Actions = {
     if (!result.success) {
       return fail(400, invalid(result, "contacts"));
     }
-    if ((await createContact(getDb(), { kind: "act", id: params.id }, result.data)) === undefined) {
+    if ((await createContact(getDb(), result.data, { kind: "act", id: params.id })) === undefined) {
       notFound("act");
     }
     return { section: "contacts", success: true as const };

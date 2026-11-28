@@ -1,6 +1,7 @@
 import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
+import { unassignContact } from "#lib/contact/server/contact.service.js";
 import { contactRoles } from "#lib/enums.js";
 import type { ContactRole } from "#lib/enums.js";
 import { buildGigBasicsInput, test } from "#lib/server/testing.js";
@@ -38,16 +39,14 @@ describe("gig contacts", () => {
     await linkContact(db, id, { contactId: anna.id, roles: [] });
     const summary = ({
       id: contactId,
-      venueId,
-      actId,
+      owners,
       name,
       phone,
       email,
       roles: defaults,
     }: typeof zoe) => ({
       id: contactId,
-      venueId,
-      actId,
+      owners,
       name,
       phone,
       email,
@@ -148,5 +147,41 @@ describe("venue contacts on a gig", () => {
     const gig = await getGig(db, id);
 
     expect(gig?.contacts).toMatchObject([{ roles: ["onSite"], contact: { id: kept.id } }]);
+  });
+});
+
+describe("gig contacts left by their owner", () => {
+  test("keep their roles editable after the venue drops them", async ({
+    db,
+    insertVenue,
+    insertGig,
+    insertContact,
+  }) => {
+    const venue = await insertVenue();
+    const contact = await insertContact({ venueId: venue.id });
+    const { id } = await insertGig({ venueId: venue.id });
+    await unassignContact(db, { owner: { kind: "venue", id: venue.id }, contactId: contact.id });
+
+    const saved = await linkContact(db, id, { contactId: contact.id, roles: ["tech"] });
+    const gig = await getGig(db, id);
+
+    expect(saved).toBe(true);
+    expect(gig?.contacts.map((link) => link.roles)).toStrictEqual([["tech"]]);
+  });
+
+  test("bring at most one booker to a gig", async ({
+    db,
+    insertVenue,
+    insertGig,
+    insertContact,
+  }) => {
+    const venue = await insertVenue();
+    await insertContact({ venueId: venue.id, roles: ["booker"] });
+    await insertContact({ venueId: venue.id, roles: ["booker"] });
+
+    const { id } = await insertGig({ venueId: venue.id });
+    const gig = await getGig(db, id);
+
+    expect(gig?.contacts.filter((link) => link.roles.includes("booker"))).toHaveLength(1);
   });
 });

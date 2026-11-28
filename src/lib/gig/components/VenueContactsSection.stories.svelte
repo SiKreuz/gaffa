@@ -16,9 +16,9 @@
   const headliner = buildAct();
   const manager = buildGigContact({
     roles: ["booker"],
-    contact: buildContact({ venueId: null, actId: headliner.id }),
+    contact: buildContact({ owners: [{ kind: "act", id: headliner.id }] }),
   });
-  const roadie = buildContact({ venueId: null, actId: headliner.id });
+  const roadie = buildContact({ owners: [{ kind: "act", id: headliner.id }] });
 
   const roles = getIntlayer("RolesInput", "de").contactRole;
   const de = getIntlayer("VenueContactsSection", "de");

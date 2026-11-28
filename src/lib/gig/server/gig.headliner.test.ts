@@ -2,6 +2,7 @@ import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
 import { getAct } from "#lib/act/server/act.service.js";
+import { assignContact } from "#lib/contact/server/contact.service.js";
 import { insertAct, insertActContact } from "#lib/server/actTesting.js";
 import { buildGigBasicsInput, test } from "#lib/server/testing.js";
 
@@ -109,6 +110,44 @@ describe("headliner contacts on a gig", () => {
     const gig = await getGig(db, id);
 
     expect(gig?.contacts.map((link) => link.contact.id)).toStrictEqual([actContact.id]);
+  });
+
+  test("keeps a contact of the venue and the headliner when the venue goes", async ({
+    db,
+    insertGig,
+    insertContact,
+  }) => {
+    const shared = await insertContact();
+    const act = await insertAct(db);
+    await assignContact(db, { owner: { kind: "act", id: act.id }, contactId: shared.id });
+    const { id } = await insertGig();
+    await updateBasics(db, id, support(act.id, { venueId: shared.venueId }));
+
+    await updateBasics(db, id, support(act.id, { venueId: null }));
+    const gig = await getGig(db, id);
+
+    expect(gig?.contacts.map((link) => link.contact.id)).toStrictEqual([shared.id]);
+  });
+
+  test("offers a contact of the venue and the headliner once", async ({
+    db,
+    insertGig,
+    insertContact,
+  }) => {
+    const shared = await insertContact();
+    const act = await insertAct(db);
+    await assignContact(db, { owner: { kind: "act", id: act.id }, contactId: shared.id });
+    const { id } = await insertGig();
+    await updateBasics(db, id, support(act.id, { venueId: shared.venueId }));
+
+    const choices = await listGigContactChoices(db, {
+      venueId: shared.venueId,
+      headlinerId: act.id,
+    });
+    const gig = await getGig(db, id);
+
+    expect(choices.map((contact) => contact.id)).toStrictEqual([shared.id]);
+    expect(gig?.contacts.map((link) => link.contact.id)).toStrictEqual([shared.id]);
   });
 
   test("removes only the headliner's contacts when the headliner goes", async ({

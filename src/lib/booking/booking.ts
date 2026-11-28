@@ -1,6 +1,5 @@
 import { belongsTo } from "#lib/contact/contact.js";
-import type { ContactOwner } from "#lib/contact/contact.js";
-import type { ContactSummary, GigContact } from "#lib/contact/contact.types.js";
+import type { ContactOwner, ContactSummary, GigContact } from "#lib/contact/contact.types.js";
 import type { GigStatus, RequestTarget } from "#lib/enums.js";
 import type { GigRequest } from "#lib/gig/gig.types.js";
 import { shiftAnswerBy } from "#lib/gig/status.js";
@@ -28,7 +27,7 @@ export function contactLabel(
   return [name, ...roles.map((role) => roleName(role))].join(" · ");
 }
 
-export function contactsOf<Owned extends Pick<ContactSummary, "venueId" | "actId">>(
+export function contactsOf<Owned extends Pick<ContactSummary, "owners">>(
   contacts: Owned[],
   owner: ContactOwner | null,
 ): Owned[] {
