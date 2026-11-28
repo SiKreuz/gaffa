@@ -89,7 +89,7 @@
   <Plus />
 </IconButton>
 
-<Dialog bind:open={() => open, setOpen} title={$content.title.value} class="max-w-lg">
+<Dialog bind:open={() => open, setOpen} title={$content.title.value} size="lg">
   <form
     method="POST"
     action="?/create"

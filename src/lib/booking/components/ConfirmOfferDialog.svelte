@@ -30,7 +30,7 @@
   }
 </script>
 
-<Dialog bind:open={() => open, setOpen} title={$content.title.value} class="max-w-md">
+<Dialog bind:open={() => open, setOpen} title={$content.title.value} size="md">
   <form
     method="POST"
     action="?/confirm"

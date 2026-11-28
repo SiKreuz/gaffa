@@ -96,7 +96,7 @@
 <Dialog
   bind:open={() => open, setOpen}
   title={$content.title({ venue: place.name }).value}
-  class="max-w-md"
+  size="md"
 >
   <form
     method="POST"

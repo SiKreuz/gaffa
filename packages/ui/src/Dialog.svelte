@@ -1,13 +1,17 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
 
+  import { dialog as dialogClasses } from "./dialog.js";
+  import type { DialogVariants } from "./dialog.js";
+
   let {
     open = $bindable(false),
     title,
+    size,
     class: className,
     children,
     actions,
-  }: {
+  }: DialogVariants & {
     open?: boolean;
     title: string;
     class?: string;
@@ -38,10 +42,7 @@
   bind:this={dialog}
   aria-labelledby={titleId}
   data-slot="dialog"
-  class={[
-    "m-auto w-full max-w-sm rounded-xl border border-border bg-surface text-text backdrop:bg-overlay",
-    className,
-  ]}
+  class={dialogClasses({ size, class: className })}
   onclick={closeOnBackdrop}
   onclose={() => (open = false)}
 >
