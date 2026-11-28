@@ -66,6 +66,7 @@ export const gigBasicsSchema = z.object({
   venueId: z.string().nullable(),
   tourId: z.string().nullable(),
   headlinerId: z.string().nullable(),
+  festivalId: z.string().nullable(),
   answerBy: z.string().nullable(),
 });
 

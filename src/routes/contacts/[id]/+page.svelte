@@ -31,6 +31,7 @@
     assignments={data.contact.assignments}
     venues={data.venues}
     acts={data.acts}
+    festivals={data.festivals}
     errors={sectionErrors(form, "assignments")}
   />
   {#if data.contact.gigs.length > 0}

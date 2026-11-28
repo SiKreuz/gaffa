@@ -40,7 +40,8 @@ function dateFormats(tag: string) {
     day: "numeric",
     month: "short",
   });
-  return { shortDate, longDate, month, tile };
+  const dayRange = new Intl.DateTimeFormat(tag, { ...utc, day: "2-digit", month: "2-digit" });
+  return { shortDate, longDate, month, tile, dayRange };
 }
 
 function fileFormats(tag: string) {
@@ -66,7 +67,7 @@ function shortDayText({ weekday, day, month }: DateTile, locale: Locale): string
 
 function createFormatter(locale: Locale) {
   const tag = intlLocale(locale);
-  const { shortDate, longDate, month, tile } = dateFormats(tag);
+  const { shortDate, longDate, month, tile, dayRange } = dateFormats(tag);
   const money = new Intl.NumberFormat(tag, {
     style: "currency",
     currency: "EUR",
@@ -99,6 +100,7 @@ function createFormatter(locale: Locale) {
       locale === "de" ? germanDate(isoDate) : shortDate.format(parse(isoDate)),
     longDate: (isoDate: string) => longDate.format(parse(isoDate)),
     month: (isoDate: string) => month.format(parse(isoDate)),
+    dayRange: (start: string, end: string) => dayRange.formatRange(parse(start), parse(end)),
     money: (value: number | null) => (value === null ? "–" : money.format(value)),
     number: (value: number | null) => (value === null ? "" : number.format(value)),
     duration: durationText,

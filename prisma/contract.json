@@ -44,6 +44,14 @@
       "model": "Contact",
       "namespace": "__unbound__"
     },
+    "festival_contacts": {
+      "model": "FestivalContact",
+      "namespace": "__unbound__"
+    },
+    "festivals": {
+      "model": "Festival",
+      "namespace": "__unbound__"
+    },
     "gig_cars": {
       "model": "GigCar",
       "namespace": "__unbound__"
@@ -1590,6 +1598,21 @@
                   "namespace": "__unbound__"
                 }
               },
+              "festivals": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "contactId"
+                  ]
+                },
+                "to": {
+                  "model": "FestivalContact",
+                  "namespace": "__unbound__"
+                }
+              },
               "gigs": {
                 "cardinality": "1:N",
                 "on": {
@@ -1647,6 +1670,208 @@
               },
               "namespaceId": "__unbound__",
               "table": "contacts"
+            }
+          },
+          "Festival": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "endDate": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "link": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "notes": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "startDate": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "venueId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "contacts": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "festivalId"
+                  ]
+                },
+                "to": {
+                  "model": "FestivalContact",
+                  "namespace": "__unbound__"
+                }
+              },
+              "gigs": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "festivalId"
+                  ]
+                },
+                "to": {
+                  "model": "Gig",
+                  "namespace": "__unbound__"
+                }
+              },
+              "venue": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "venueId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Venue",
+                  "namespace": "__unbound__"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "endDate": {
+                  "column": "end_date"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "link": {
+                  "column": "link"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "notes": {
+                  "column": "notes"
+                },
+                "startDate": {
+                  "column": "start_date"
+                },
+                "venueId": {
+                  "column": "venue_id"
+                }
+              },
+              "namespaceId": "__unbound__",
+              "table": "festivals"
+            }
+          },
+          "FestivalContact": {
+            "fields": {
+              "contactId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "festivalId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "contact": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "contactId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Contact",
+                  "namespace": "__unbound__"
+                }
+              },
+              "festival": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "festivalId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Festival",
+                  "namespace": "__unbound__"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "contactId": {
+                  "column": "contact_id"
+                },
+                "festivalId": {
+                  "column": "festival_id"
+                }
+              },
+              "namespaceId": "__unbound__",
+              "table": "festival_contacts"
             }
           },
           "Gig": {
@@ -1808,6 +2033,13 @@
                 "nullable": true,
                 "type": {
                   "codecId": "sqlite/real@1",
+                  "kind": "scalar"
+                }
+              },
+              "festivalId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
                   "kind": "scalar"
                 }
               },
@@ -2158,6 +2390,22 @@
                   "namespace": "__unbound__"
                 }
               },
+              "festival": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "festivalId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Festival",
+                  "namespace": "__unbound__"
+                }
+              },
               "headliner": {
                 "cardinality": "N:1",
                 "nullable": true,
@@ -2411,6 +2659,9 @@
                 },
                 "fee": {
                   "column": "fee"
+                },
+                "festivalId": {
+                  "column": "festival_id"
                 },
                 "followUpOn": {
                   "column": "follow_up_on"
@@ -4887,6 +5138,21 @@
                   "namespace": "__unbound__"
                 }
               },
+              "festivals": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "venueId"
+                  ]
+                },
+                "to": {
+                  "model": "Festival",
+                  "namespace": "__unbound__"
+                }
+              },
               "gigs": {
                 "cardinality": "1:N",
                 "on": {
@@ -5924,6 +6190,189 @@
               },
               "uniques": []
             },
+            "festival_contacts": {
+              "columns": {
+                "contact_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "festival_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "festival_contacts_festival_id_idx_c3d8d8d9"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "festival_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "festival_contacts"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "festivals"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "festival_contacts_contact_id_idx_f6f6ad79"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "contact_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "festival_contacts"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "contacts"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "contact_id"
+                  ],
+                  "name": "festival_contacts_contact_id_idx_f6f6ad79",
+                  "prefix": "festival_contacts_contact_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "festival_id"
+                  ],
+                  "name": "festival_contacts_festival_id_idx_c3d8d8d9",
+                  "prefix": "festival_contacts_festival_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "festival_id",
+                  "contact_id"
+                ]
+              },
+              "uniques": []
+            },
+            "festivals": {
+              "columns": {
+                "created_at": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "end_date": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "link": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "notes": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                },
+                "start_date": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "venue_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "festivals_venue_id_idx_7506cf3f"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "venue_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "festivals"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "venues"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "start_date"
+                  ],
+                  "name": "festivals_start_date_idx_4d291a64",
+                  "prefix": "festivals_start_date_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "venue_id"
+                  ],
+                  "name": "festivals_venue_id_idx_7506cf3f",
+                  "prefix": "festivals_venue_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "gig_cars": {
               "columns": {
                 "car_id": {
@@ -6386,6 +6835,11 @@
                   "dataType": "sqlite/real",
                   "nullable": true
                 },
+                "festival_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
                 "follow_up_on": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -6665,6 +7119,26 @@
                 },
                 {
                   "index": {
+                    "name": "gigs_festival_id_idx_c3d8d8d9"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "festival_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "gigs"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "festivals"
+                  }
+                },
+                {
+                  "index": {
                     "name": "gigs_sound_engineer_id_idx_19ca55aa"
                   },
                   "onDelete": "setNull",
@@ -6739,6 +7213,14 @@
                   ],
                   "name": "gigs_date_idx_b4ca319c",
                   "prefix": "gigs_date_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "festival_id"
+                  ],
+                  "name": "gigs_festival_id_idx_c3d8d8d9",
+                  "prefix": "gigs_festival_id_idx",
                   "unique": false
                 },
                 {
@@ -8700,7 +9182,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "47c7bc25710bd179f020489bead7830caf2a11ceb08b2dbcc08e12d7a4df0f1e"
+    "storageHash": "d2d1add7f70eeb85f246a683c254f29e72488eda184d0f55d80317ab918111bb"
   },
   "capabilities": {
     "sql": {

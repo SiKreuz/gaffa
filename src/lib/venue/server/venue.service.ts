@@ -70,7 +70,8 @@ export async function getVenue(db: Reader, id: string): Promise<VenueDetail | un
       link.include("contact", (contact) =>
         contact
           .include("venues", (assigned) => assigned.select("venueId"))
-          .include("acts", (assigned) => assigned.select("actId")),
+          .include("acts", (assigned) => assigned.select("actId"))
+          .include("festivals", (assigned) => assigned.select("festivalId")),
       ),
     )
     .first();

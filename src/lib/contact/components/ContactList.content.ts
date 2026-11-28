@@ -13,6 +13,7 @@ export default {
       all: t({ de: "Alle", en: "All" }),
       venue: t({ de: "Venues", en: "Venues" }),
       act: t({ de: "Bands", en: "Bands" }),
+      festival: t({ de: "Festivals", en: "Festivals" }),
       none: t({ de: "Ohne Zuordnung", en: "Unassigned" }),
     },
     unassigned: t({ de: "nicht zugeordnet", en: "not assigned" }),

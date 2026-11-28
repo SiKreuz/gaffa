@@ -4,6 +4,7 @@
   import { expect } from "storybook/test";
 
   import { buildAct } from "#lib/testing/actFixtures.js";
+  import { buildFestivalSummary } from "#lib/testing/festivalFixtures.js";
   import { buildVenue } from "#lib/testing/fixtures.js";
   import { asRole } from "#lib/testing/roles.js";
 
@@ -16,7 +17,13 @@
   const { Story } = defineMeta({
     title: "Contact/ContactAssignments",
     component: ContactAssignments,
-    args: { assignments: [assigned], venues: [venue], acts: [act], errors: {} },
+    args: {
+      assignments: [assigned],
+      venues: [venue],
+      acts: [act],
+      festivals: [buildFestivalSummary()],
+      errors: {},
+    },
   });
 
   const de = getIntlayer("ContactAssignments", "de");

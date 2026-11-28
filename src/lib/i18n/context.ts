@@ -24,6 +24,7 @@ export function useFormat(): Formatter {
     date: (isoDate) => current().date(isoDate),
     longDate: (isoDate) => current().longDate(isoDate),
     month: (isoDate) => current().month(isoDate),
+    dayRange: (start, end) => current().dayRange(start, end),
     money: (value) => current().money(value),
     number: (value) => current().number(value),
     duration: (minutes) => current().duration(minutes),

@@ -143,6 +143,7 @@
         basics={gig.basics}
         venues={data.venues}
         acts={data.acts}
+        festivals={data.festivals}
         tours={data.tours}
         errors={errorsFor("basics")}
         onclose={() => (editingBasics = false)}

@@ -61,6 +61,7 @@ export const gigBasicsInputSchema = z
     venueId: optionalId,
     tourId: optionalId,
     headlinerId: optionalId,
+    festivalId: optionalId,
     notes: text(5000),
     answerBy,
   })

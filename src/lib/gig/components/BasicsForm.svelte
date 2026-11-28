@@ -10,6 +10,8 @@
   import ActPicker from "#lib/act/components/ActPicker.svelte";
   import ConfirmButton from "#lib/components/ConfirmButton.svelte";
   import SectionForm from "#lib/components/SectionForm.svelte";
+  import FestivalPicker from "#lib/festival/components/FestivalPicker.svelte";
+  import type { FestivalSummary } from "#lib/festival/festival.types.js";
   import TourPicker from "#lib/tour/components/TourPicker.svelte";
   import VenuePicker from "#lib/venue/components/VenuePicker.svelte";
 
@@ -19,6 +21,7 @@
     basics,
     venues,
     acts,
+    festivals = [],
     tours,
     errors,
     onclose,
@@ -27,6 +30,7 @@
     basics: GigBasics;
     venues: { id: string; name: string; city: string }[];
     acts: ActRef[];
+    festivals?: FestivalSummary[];
     tours: { id: string; name: string }[];
     errors: Record<string, string>;
     onclose: () => void;
@@ -65,13 +69,20 @@
         label={$content.type}
         hint={type !== "support" && basics.headlinerId !== null
           ? $content.headlinerDropped
-          : undefined}
+          : type !== "festival" && basics.festivalId !== null
+            ? $content.festivalDropped
+            : undefined}
       >
         <Select name="type" options={$content.gigType} bind:value={type} />
       </Field>
       {#if type === "support"}
         <Field label={$content.headliner} hint={$content.headlinerHint}>
           <ActPicker {acts} name="headlinerId" value={basics.headlinerId} clearable />
+        </Field>
+      {/if}
+      {#if type === "festival"}
+        <Field label={$content.festival} hint={$content.festivalHint}>
+          <FestivalPicker {festivals} name="festivalId" value={basics.festivalId} clearable />
         </Field>
       {/if}
       <Field label={$content.tour} hint={$content.tourHint}>

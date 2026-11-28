@@ -1,10 +1,11 @@
 import { hasAct } from "#lib/act/server/act.service.js";
+import { festivalSite } from "#lib/festival/server/festival.service.js";
 import type { Models, Scalars, Tx } from "#lib/server/db.js";
 import { hasTour } from "#lib/tour/server/tour.service.js";
 import { hasVenue } from "#lib/venue/server/venue.service.js";
 
 import type { GigBasicsInput } from "../gig.schema";
-import { actOwner, relinkContacts, venueOwner } from "./gigContact.service";
+import { actOwner, festivalOwner, relinkContacts, venueOwner } from "./gigContact.service";
 import { changeTour, keepingRoutesCurrent } from "./gigTour.service";
 
 function keptAnswerBy(input: GigBasicsInput, stored: string | null) {
@@ -28,7 +29,7 @@ function remindersToReset(
 
 type StoredBasics = Pick<
   Scalars<Models.Gig>,
-  "tourId" | "ownTravel" | "venueId" | "headlinerId" | "date" | "answerBy"
+  "tourId" | "ownTravel" | "venueId" | "headlinerId" | "festivalId" | "date" | "answerBy"
 >;
 
 async function writeBasics(tx: Tx, id: string, before: StoredBasics, input: GigBasicsInput) {
@@ -53,12 +54,43 @@ async function writeBasics(tx: Tx, id: string, before: StoredBasics, input: GigB
       to: actOwner(input.headlinerId),
     });
   }
+  if (before.festivalId !== input.festivalId) {
+    await relinkContacts(tx, id, {
+      from: festivalOwner(before.festivalId),
+      to: festivalOwner(input.festivalId),
+    });
+  }
 }
 
 async function existingHeadliner(tx: Tx, { type, headlinerId }: GigBasicsInput) {
   return type === "support" && headlinerId !== null && (await hasAct(tx, headlinerId))
     ? headlinerId
     : null;
+}
+
+async function existingFestival(tx: Tx, { type, festivalId }: GigBasicsInput) {
+  if (type !== "festival" || festivalId === null) {
+    return null;
+  }
+  return (await festivalSite(tx, festivalId)) ?? null;
+}
+
+type VenueChoice = {
+  before: Pick<StoredBasics, "venueId" | "festivalId">;
+  input: GigBasicsInput;
+  festival: { id: string; venueId: string | null } | null;
+};
+
+async function festivalVenue(tx: Tx, { before, input, festival }: VenueChoice) {
+  const posted = await existingVenue(tx, input.venueId);
+  const left = before.festivalId === null ? null : await festivalSite(tx, before.festivalId);
+  const keptOldSite =
+    festival !== null &&
+    festival.id !== before.festivalId &&
+    posted !== null &&
+    posted === before.venueId &&
+    posted === (left?.venueId ?? null);
+  return keptOldSite ? festival.venueId : (posted ?? festival?.venueId ?? null);
 }
 
 async function existingVenue(tx: Tx, venueId: string | null): Promise<string | null> {
@@ -75,10 +107,12 @@ export async function saveBasics(
   before: StoredBasics,
   input: GigBasicsInput,
 ): Promise<void> {
+  const festival = await existingFestival(tx, input);
   const basics = {
     ...input,
-    venueId: await existingVenue(tx, input.venueId),
+    venueId: await festivalVenue(tx, { before, input, festival }),
     headlinerId: await existingHeadliner(tx, input),
+    festivalId: festival?.id ?? null,
     tourId: await existingTour(tx, input.tourId),
   };
   const tourIds = [before.tourId, basics.tourId];

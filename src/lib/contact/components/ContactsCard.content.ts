@@ -22,6 +22,10 @@ export default {
         en: "No contacts for this venue yet.",
       }),
       act: t({ de: "Noch keine Kontakte für diese Band.", en: "No contacts for this band yet." }),
+      festival: t({
+        de: "Noch keine Kontakte für dieses Festival.",
+        en: "No contacts for this festival yet.",
+      }),
     },
     inherited: {
       venue: t({
@@ -31,6 +35,10 @@ export default {
       act: t({
         de: "Gigs als Support dieser Band übernehmen die Kontakte mit ihren Rollen.",
         en: "Gigs supporting this band take over these contacts with their roles.",
+      }),
+      festival: t({
+        de: "Gigs und Anfragen bei diesem Festival übernehmen die Kontakte mit ihren Rollen.",
+        en: "Gigs and requests at this festival take over these contacts with their roles.",
       }),
     },
   },

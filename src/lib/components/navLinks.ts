@@ -11,6 +11,7 @@ import {
   Guitar,
   Route,
   SlidersHorizontal,
+  Tent,
   UserCog,
 } from "@lucide/svelte";
 
@@ -29,6 +30,7 @@ export function navLinks(): Record<NavKey, NavLink> {
     songs: { href: resolve("/songs"), icon: EighthNotes },
     venues: { href: resolve("/venues"), icon: BuildingComplex },
     acts: { href: resolve("/acts"), icon: Guitar },
+    festivals: { href: resolve("/festivals"), icon: Tent },
     contacts: { href: resolve("/contacts"), icon: BookUser },
     settings: { href: resolve("/settings"), icon: SlidersHorizontal },
     users: { href: resolve("/users"), icon: UserCog },

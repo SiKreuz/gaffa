@@ -33,3 +33,16 @@
     );
   }}
 />
+
+<Story
+  name="Festival"
+  args={{
+    owner: { kind: "festival", id: "0195f0a4-7b3c-7d2e-9f10-bbbbbbbbbbbb", name: "Waldrock 2027" },
+  }}
+  play={async ({ canvas, args }) => {
+    await expect(canvas.getByRole("link", { name: args.owner.name })).toHaveAttribute(
+      "href",
+      `/festivals/${args.owner.id}`,
+    );
+  }}
+/>

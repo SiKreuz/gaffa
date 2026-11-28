@@ -45,7 +45,7 @@ export function postedRoles(value: string): ContactRole[] {
   return result.success ? result.data : [];
 }
 
-export const contactFilters = ["all", "venue", "act", "none"] as const;
+export const contactFilters = ["all", "venue", "act", "festival", "none"] as const;
 
 export type ContactFilter = (typeof contactFilters)[number];
 

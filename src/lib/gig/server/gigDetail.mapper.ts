@@ -61,6 +61,7 @@ function toBasics(row: GigRow) {
     venueId: row.venueId,
     tourId: row.tourId,
     headlinerId: row.headlinerId,
+    festivalId: row.festivalId,
     answerBy: row.answerBy,
   };
 }

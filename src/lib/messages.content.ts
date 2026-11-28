@@ -11,6 +11,14 @@ export default {
         de: "Eine Band mit diesem Namen gibt es schon.",
         en: "A band with this name already exists.",
       }),
+      festivalNameTaken: t({
+        de: "Dieses Festival gibt es in diesem Jahr schon.",
+        en: "This festival already exists for that year.",
+      }),
+      lastDayBeforeFirst: t({
+        de: "Der letzte Tag darf nicht vor dem ersten liegen",
+        en: "The last day must not be before the first",
+      }),
       titleRequired: t({ de: "Bitte einen Titel angeben", en: "Please enter a title" }),
       taskRequired: t({ de: "Bitte eine Aufgabe angeben", en: "Please enter a task" }),
       dateRequired: t({ de: "Bitte ein Datum angeben", en: "Please enter a date" }),
@@ -239,6 +247,7 @@ export default {
       tour: t({ de: "Tour nicht gefunden", en: "Tour not found" }),
       venue: t({ de: "Venue nicht gefunden", en: "Venue not found" }),
       act: t({ de: "Band nicht gefunden", en: "Band not found" }),
+      festival: t({ de: "Festival nicht gefunden", en: "Festival not found" }),
       contact: t({ de: "Kontakt nicht gefunden", en: "Contact not found" }),
       song: t({ de: "Song nicht gefunden", en: "Song not found" }),
       rehearsal: t({ de: "Probe nicht gefunden", en: "Rehearsal not found" }),

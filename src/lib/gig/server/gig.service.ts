@@ -9,7 +9,7 @@ import { gigNeighboursSchema } from "../gig.types";
 import type { GigDetail, GigNeighbours } from "../gig.types";
 import { toTimetableRows } from "./gig.mapper";
 import { saveBasics } from "./gigBasics.service";
-import { actOwner, relinkContacts, venueOwner } from "./gigContact.service";
+import { actOwner, festivalOwner, relinkContacts, venueOwner } from "./gigContact.service";
 import { toGigDetail } from "./gigDetail.mapper";
 
 export type NewGig = Pick<GigBasicsInput, "title" | "date" | "venueId" | "answerBy"> &
@@ -26,6 +26,7 @@ export type NewGig = Pick<GigBasicsInput, "title" | "date" | "venueId" | "answer
       | "notes"
       | "type"
       | "headlinerId"
+      | "festivalId"
     >
   >;
 
@@ -42,6 +43,7 @@ export async function insertGig(tx: Tx, gig: NewGig): Promise<string> {
   await copyChecklistTemplate(tx, id);
   await relinkContacts(tx, id, { from: null, to: venueOwner(gig.venueId) });
   await relinkContacts(tx, id, { from: null, to: actOwner(gig.headlinerId ?? null) });
+  await relinkContacts(tx, id, { from: null, to: festivalOwner(gig.festivalId ?? null) });
   return id;
 }
 
@@ -56,7 +58,7 @@ export async function hasGig(tx: Tx, id: string): Promise<boolean> {
 export function updateBasics(db: Db, id: string, input: GigBasicsInput): Promise<boolean> {
   return transaction(db, async (tx) => {
     const before = await tx.orm.Gig.where({ id })
-      .select("tourId", "ownTravel", "venueId", "headlinerId", "date", "answerBy")
+      .select("tourId", "ownTravel", "venueId", "headlinerId", "festivalId", "date", "answerBy")
       .first();
     if (!before) {
       return false;
@@ -108,7 +110,8 @@ export function withDetail(db: Reader) {
       link.include("contact", (contact) =>
         contact
           .include("venues", (assigned) => assigned.select("venueId"))
-          .include("acts", (assigned) => assigned.select("actId")),
+          .include("acts", (assigned) => assigned.select("actId"))
+          .include("festivals", (assigned) => assigned.select("festivalId")),
       ),
     )
     .include("cars", (link) => link.include("car"))

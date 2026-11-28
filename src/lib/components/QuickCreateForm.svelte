@@ -14,6 +14,7 @@
     key: string;
     label: string;
     inputmode?: "url";
+    type?: "date";
     placeholder?: string;
   };
 
@@ -82,6 +83,7 @@
   {#each fields as field (field.key)}
     <Field label={field.label} error={errors[field.key]}>
       <Input
+        type={field.type}
         inputmode={field.inputmode}
         placeholder={field.placeholder}
         bind:value={values[field.key]}

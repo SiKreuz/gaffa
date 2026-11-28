@@ -131,6 +131,7 @@ export const buildGigBasics = (overrides: Partial<GigBasics> = {}): GigBasics =>
     venueId: null,
     tourId: null,
     headlinerId: null,
+    festivalId: null,
     answerBy: null,
     ...overrides,
   });

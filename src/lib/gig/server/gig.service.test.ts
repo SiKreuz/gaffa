@@ -28,6 +28,7 @@ describe("gig service", () => {
         notes: "",
         tourId: null,
         headlinerId: null,
+        festivalId: null,
         answerBy: null,
       },
       venue: null,

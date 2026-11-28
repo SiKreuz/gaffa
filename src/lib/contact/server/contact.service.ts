@@ -1,4 +1,5 @@
 import { hasAct } from "#lib/act/server/act.service.js";
+import { hasFestival } from "#lib/festival/server/festival.service.js";
 import { newId, transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
 import { byName } from "#lib/sort.js";
@@ -23,20 +24,50 @@ import {
 type Assignment = { owner: ContactOwner; contactId: string };
 
 function ownerExists(tx: Tx, { kind, id }: ContactOwner): Promise<boolean> {
-  return kind === "act" ? hasAct(tx, id) : hasVenue(tx, id);
+  switch (kind) {
+    case "act": {
+      return hasAct(tx, id);
+    }
+    case "festival": {
+      return hasFestival(tx, id);
+    }
+    case "venue": {
+      return hasVenue(tx, id);
+    }
+  }
 }
 
 async function assign(tx: Tx, { owner, contactId }: Assignment): Promise<void> {
   await unassign(tx, { owner, contactId });
-  await (owner.kind === "act"
-    ? tx.orm.ActContact.create({ actId: owner.id, contactId })
-    : tx.orm.VenueContact.create({ venueId: owner.id, contactId }));
+  switch (owner.kind) {
+    case "act": {
+      await tx.orm.ActContact.create({ actId: owner.id, contactId });
+      return;
+    }
+    case "festival": {
+      await tx.orm.FestivalContact.create({ festivalId: owner.id, contactId });
+      return;
+    }
+    case "venue": {
+      await tx.orm.VenueContact.create({ venueId: owner.id, contactId });
+    }
+  }
 }
 
 async function unassign(tx: Tx, { owner, contactId }: Assignment): Promise<void> {
-  await (owner.kind === "act"
-    ? tx.orm.ActContact.where({ actId: owner.id, contactId }).deleteAll()
-    : tx.orm.VenueContact.where({ venueId: owner.id, contactId }).deleteAll());
+  switch (owner.kind) {
+    case "act": {
+      await tx.orm.ActContact.where({ actId: owner.id, contactId }).deleteAll();
+      return;
+    }
+    case "festival": {
+      await tx.orm.FestivalContact.where({ festivalId: owner.id, contactId }).deleteAll();
+      return;
+    }
+    case "venue": {
+      await tx.orm.VenueContact.where({ venueId: owner.id, contactId }).deleteAll();
+    }
+  }
 }
 
 export function createContact(db: Db, input: ContactInput): Promise<string> {
@@ -95,17 +126,30 @@ export async function hasContact(db: Reader, id: string): Promise<boolean> {
   return (await db.orm.Contact.where({ id }).select("id").first()) !== null;
 }
 
-async function assignedIds(db: Reader, { kind, id }: ContactOwner): Promise<string[]> {
-  const rows = await (kind === "act"
-    ? db.orm.ActContact.where({ actId: id }).select("contactId").all()
-    : db.orm.VenueContact.where({ venueId: id }).select("contactId").all());
+function assignedRows(db: Reader, { kind, id }: ContactOwner) {
+  switch (kind) {
+    case "act": {
+      return db.orm.ActContact.where({ actId: id }).select("contactId").all();
+    }
+    case "festival": {
+      return db.orm.FestivalContact.where({ festivalId: id }).select("contactId").all();
+    }
+    case "venue": {
+      return db.orm.VenueContact.where({ venueId: id }).select("contactId").all();
+    }
+  }
+}
+
+async function assignedIds(db: Reader, owner: ContactOwner): Promise<string[]> {
+  const rows = await assignedRows(db, owner);
   return rows.map((row) => row.contactId);
 }
 
 function withAssignments(db: Reader) {
   return db.orm.Contact.select("id", "name", "phone", "email", "roles")
     .include("venues", (assigned) => assigned.select("venueId"))
-    .include("acts", (assigned) => assigned.select("actId"));
+    .include("acts", (assigned) => assigned.select("actId"))
+    .include("festivals", (assigned) => assigned.select("festivalId"));
 }
 
 export async function listContacts(db: Reader, owner: ContactOwner): Promise<ContactSummary[]> {
@@ -128,6 +172,7 @@ export async function getContact(db: Reader, id: string): Promise<Contact | unde
   const row = await db.orm.Contact.where({ id })
     .include("venues", (assigned) => assigned.select("venueId"))
     .include("acts", (assigned) => assigned.select("actId"))
+    .include("festivals", (assigned) => assigned.select("festivalId"))
     .first();
   return row ? toContact(row) : undefined;
 }
@@ -135,7 +180,11 @@ export async function getContact(db: Reader, id: string): Promise<Contact | unde
 function withNamedAssignments(db: Reader) {
   return db.orm.Contact.include("venues", (assigned) =>
     assigned.include("venue", (venue) => venue.select("id", "name")),
-  ).include("acts", (assigned) => assigned.include("act", (act) => act.select("id", "name")));
+  )
+    .include("acts", (assigned) => assigned.include("act", (act) => act.select("id", "name")))
+    .include("festivals", (assigned) =>
+      assigned.include("festival", (festival) => festival.select("id", "name", "startDate")),
+    );
 }
 
 export async function listContactDirectory(db: Reader): Promise<ContactListItem[]> {

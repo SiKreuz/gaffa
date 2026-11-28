@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import type { ContactRole } from "#lib/enums.js";
+import { festivalLabel } from "#lib/festival/festival.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 
 import { toRole } from "../contact";
@@ -23,16 +24,21 @@ import type {
   GigContact,
 } from "../contact.types";
 
-type Assignments = { venues: { venueId: string }[]; acts: { actId: string }[] };
+type Assignments = {
+  venues: { venueId: string }[];
+  acts: { actId: string }[];
+  festivals: { festivalId: string }[];
+};
 export type ContactRow = Scalars<Models.Contact> & Assignments;
 type ContactSummaryRow = Pick<ContactRow, "id" | "name" | "phone" | "email" | "roles"> &
   Assignments;
 type GigContactRow = Scalars<Models.GigContact> & { contact: ContactRow };
 
-function toOwners({ venues, acts }: Assignments): ContactOwner[] {
+function toOwners({ venues, acts, festivals }: Assignments): ContactOwner[] {
   return [
     ...venues.map(({ venueId }) => ({ kind: "venue" as const, id: venueId })),
     ...acts.map(({ actId }) => ({ kind: "act" as const, id: actId })),
+    ...festivals.map(({ festivalId }) => ({ kind: "festival" as const, id: festivalId })),
   ];
 }
 
@@ -75,16 +81,26 @@ export function toContactRow(input: ContactInput) {
 }
 
 type Named = { id: string; name: string } | null;
-type NamedAssignments = { venues: { venue: Named }[]; acts: { act: Named }[] };
+type NamedFestival = { id: string; name: string; startDate: string } | null;
+type NamedAssignments = {
+  venues: { venue: Named }[];
+  acts: { act: Named }[];
+  festivals: { festival: NamedFestival }[];
+};
 type ContactListRow = Scalars<Models.Contact> & NamedAssignments;
 type ContactGigRow = {
   gig: Pick<Scalars<Models.Gig>, "id" | "title" | "date" | "status"> | null;
 };
 
-function toAssignments({ venues, acts }: NamedAssignments): ContactAssignment[] {
+function toAssignments({ venues, acts, festivals }: NamedAssignments): ContactAssignment[] {
   return [
     ...venues.flatMap(({ venue }) => (venue ? [{ kind: "venue" as const, ...venue }] : [])),
     ...acts.flatMap(({ act }) => (act ? [{ kind: "act" as const, ...act }] : [])),
+    ...festivals.flatMap(({ festival }) =>
+      festival
+        ? [{ kind: "festival" as const, id: festival.id, name: festivalLabel(festival) }]
+        : [],
+    ),
   ];
 }
 

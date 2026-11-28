@@ -249,6 +249,7 @@ model Venue {
   gigs      Gig[]
   contacts  VenueContact[]
   attachments Attachment[]
+  festivals Festival[]
 
   @@map("venues")
 }
@@ -278,6 +279,7 @@ model Contact {
   gigs      GigContact[]
   venues    VenueContact[]
   acts      ActContact[]
+  festivals FestivalContact[]
 
   @@map("contacts")
 }
@@ -291,6 +293,35 @@ model VenueContact {
   @@id([venueId, contactId])
   @@index([contactId])
   @@map("venue_contacts")
+}
+
+model Festival {
+  id        String            @id
+  name      String
+  startDate String            @map("start_date")
+  endDate   String            @map("end_date")
+  venueId   String?           @map("venue_id")
+  venue     Venue?            @relation(fields: [venueId], references: [id], onDelete: SetNull)
+  link      String            @default("")
+  notes     String            @default("")
+  createdAt DateTime          @default(now()) @map("created_at")
+  gigs      Gig[]
+  contacts  FestivalContact[]
+
+  @@index([venueId])
+  @@index([startDate])
+  @@map("festivals")
+}
+
+model FestivalContact {
+  festivalId String   @map("festival_id")
+  festival   Festival @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+  contactId  String   @map("contact_id")
+  contact    Contact  @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@id([festivalId, contactId])
+  @@index([contactId])
+  @@map("festival_contacts")
 }
 
 model ActContact {
@@ -316,6 +347,8 @@ model Gig {
   tour               Tour?             @relation(fields: [tourId], references: [id], onDelete: SetNull)
   headlinerId        String?           @map("headliner_id")
   headliner          Act?              @relation(fields: [headlinerId], references: [id], onDelete: SetNull)
+  festivalId         String?           @map("festival_id")
+  festival           Festival?         @relation(fields: [festivalId], references: [id], onDelete: SetNull)
   soundEngineerId    String?           @map("sound_engineer_id")
   soundEngineer      User?             @relation("GigSoundEngineer", fields: [soundEngineerId], references: [id], onDelete: SetNull)
   houseEngineer      Int               @default(0) @map("house_engineer")
@@ -385,6 +418,7 @@ model Gig {
   @@index([closedById])
   @@index([requestedById])
   @@index([headlinerId])
+  @@index([festivalId])
   @@map("gigs")
 }
 

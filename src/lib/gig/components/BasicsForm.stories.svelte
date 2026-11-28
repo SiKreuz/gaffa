@@ -8,6 +8,7 @@
 
   import { buildAct } from "#lib/testing/actFixtures.js";
   import { hiddenValue, submittedActions } from "#lib/testing/dom.js";
+  import { buildFestivalSummary } from "#lib/testing/festivalFixtures.js";
   import { buildGigBasics, buildVenue } from "#lib/testing/fixtures.js";
   import { asRole } from "#lib/testing/roles.js";
 
@@ -17,6 +18,8 @@
   const basics = buildGigBasics({ venueId: venue.id });
   const act = buildAct();
   const support = buildGigBasics({ type: "support", headlinerId: act.id });
+  const festival = buildFestivalSummary({ name: "Waldrock", startDate: "2027-06-11" });
+  const atFestival = buildGigBasics({ type: "festival", festivalId: festival.id });
   const tour = { id: faker.string.uuid(), name: faker.music.songName() };
   const onTour = buildGigBasics({ tourId: tour.id });
   const picker = getIntlayer("EntityPicker", "de");
@@ -136,6 +139,41 @@
     await expect(headliner).toHaveTextContent(act.name);
     await expect(hiddenValue(canvasElement, "headlinerId")).toBe(act.id);
     await expect(headliner).toHaveAccessibleDescription(new RegExp(de.headlinerHint, "u"));
+  }}
+/>
+
+<Story
+  name="Festival"
+  args={{ basics: atFestival, festivals: [festival] }}
+  play={async ({ canvas, canvasElement }) => {
+    const picked = canvas.getByLabelText(de.festival);
+    await expect(picked).toHaveTextContent("Waldrock 2027");
+    await expect(hiddenValue(canvasElement, "festivalId")).toBe(festival.id);
+    await expect(picked).toHaveAccessibleDescription(new RegExp(de.festivalHint, "u"));
+  }}
+/>
+
+<Story
+  name="Warns before dropping the festival"
+  args={{ basics: atFestival, festivals: [festival] }}
+  play={async ({ canvas, userEvent }) => {
+    const type = canvas.getByRole("combobox", { name: de.type });
+    await userEvent.selectOptions(type, enums.gigType.club);
+
+    await expect(type).toHaveAccessibleDescription(de.festivalDropped);
+  }}
+/>
+
+<Story
+  name="Festival only for festival gigs"
+  args={{ festivals: [festival] }}
+  play={async ({ canvas, userEvent }) => {
+    await expect(canvas.queryByLabelText(de.festival)).toBeNull();
+    await userEvent.selectOptions(
+      canvas.getByRole("combobox", { name: de.type }),
+      enums.gigType.festival,
+    );
+    await expect(canvas.getByLabelText(de.festival)).toBeVisible();
   }}
 />
 

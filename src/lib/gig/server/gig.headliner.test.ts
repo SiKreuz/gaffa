@@ -143,6 +143,7 @@ describe("headliner contacts on a gig", () => {
     const choices = await listGigContactChoices(db, {
       venueId: shared.venueId,
       headlinerId: act.id,
+      festivalId: null,
     });
     const gig = await getGig(db, id);
 
@@ -208,6 +209,7 @@ describe("headliner contacts on a gig", () => {
     const choices = await listGigContactChoices(db, {
       venueId: atVenue.venueId,
       headlinerId: withHeadliner.actId,
+      festivalId: null,
     });
 
     expect(choices.map((contact) => contact.id)).toStrictEqual([withHeadliner.id, atVenue.id]);

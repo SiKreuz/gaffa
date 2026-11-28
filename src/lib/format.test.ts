@@ -148,6 +148,16 @@ describe("formatter", () => {
     expect([de.fileSize(bytes), en.fileSize(bytes)]).toStrictEqual([german, english]);
   });
 
+  test.for([
+    { start: "2027-06-11", end: "2027-06-13", expected: ["11.–13.06.", "6/11 – 6/13"] },
+    { start: "2027-06-30", end: "2027-07-02", expected: ["30.06. – 02.07.", "6/30 – 7/2"] },
+    { start: "2027-06-11", end: "2027-06-11", expected: ["11.06.", "06/11"] },
+  ])("writes the days from $start to $end", ({ start, end, expected }) => {
+    const ranges = [de.dayRange(start, end), en.dayRange(start, end)];
+
+    expect(ranges).toStrictEqual(expected);
+  });
+
   test("writes the Berlin day and month of a moment", () => {
     const moment = new Date("2026-10-11T22:30:00Z");
 

@@ -68,7 +68,8 @@ export async function getAct(db: Reader, id: string): Promise<ActDetail | undefi
       link.include("contact", (contact) =>
         contact
           .include("venues", (assigned) => assigned.select("venueId"))
-          .include("acts", (assigned) => assigned.select("actId")),
+          .include("acts", (assigned) => assigned.select("actId"))
+          .include("festivals", (assigned) => assigned.select("festivalId")),
       ),
     )
     .include("gigs", (gig) => gig.include("venue"))

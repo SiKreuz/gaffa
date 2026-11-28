@@ -96,6 +96,7 @@ export const buildGigBasicsInput = (overrides: Partial<GigBasicsInput> = {}): Gi
   venueId: null,
   tourId: null,
   headlinerId: null,
+  festivalId: null,
   notes: "",
   answerBy: null,
   ...overrides,

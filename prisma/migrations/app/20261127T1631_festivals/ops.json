@@ -1,0 +1,473 @@
+[
+  {
+    "id": "table.festival_contacts",
+    "label": "Create table festival_contacts",
+    "summary": "Creates table festival_contacts with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "festival_contacts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"festival_contacts\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "festival_contacts"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"festival_contacts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"festival_contacts\"",
+        "sql": "CREATE TABLE \"festival_contacts\" (\n  \"contact_id\" TEXT NOT NULL,\n  \"festival_id\" TEXT NOT NULL,\n  PRIMARY KEY (\"festival_id\", \"contact_id\"),\n  FOREIGN KEY (\"festival_id\") REFERENCES \"festivals\" (\"id\") ON DELETE CASCADE,\n  FOREIGN KEY (\"contact_id\") REFERENCES \"contacts\" (\"id\") ON DELETE CASCADE\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"festival_contacts\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "festival_contacts"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"festival_contacts\""
+        }
+      },
+      {
+        "description": "verify table \"festival_contacts\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('festival_contacts')) = 2 AND (SELECT COUNT(*) FROM pragma_table_info('festival_contacts') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('contact_id', 'text', 1, 2), ('festival_id', 'text', 1, 1))) = 2"
+      }
+    ]
+  },
+  {
+    "id": "table.festivals",
+    "label": "Create table festivals",
+    "summary": "Creates table festivals with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "festivals"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"festivals\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "festivals"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"festivals\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"festivals\"",
+        "sql": "CREATE TABLE \"festivals\" (\n  \"created_at\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"end_date\" TEXT NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"link\" TEXT NOT NULL DEFAULT '',\n  \"name\" TEXT NOT NULL,\n  \"notes\" TEXT NOT NULL DEFAULT '',\n  \"start_date\" TEXT NOT NULL,\n  \"venue_id\" TEXT,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"venue_id\") REFERENCES \"venues\" (\"id\") ON DELETE SET NULL\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"festivals\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "festivals"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"festivals\""
+        }
+      },
+      {
+        "description": "verify table \"festivals\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('festivals')) = 8 AND (SELECT COUNT(*) FROM pragma_table_info('festivals') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('created_at', 'text', 1, 0), ('end_date', 'text', 1, 0), ('id', 'text', 1, 1), ('link', 'text', 1, 0), ('name', 'text', 1, 0), ('notes', 'text', 1, 0), ('start_date', 'text', 1, 0), ('venue_id', 'text', 0, 0))) = 8"
+      }
+    ]
+  },
+  {
+    "id": "index.festival_contacts.festival_contacts_contact_id_idx_f6f6ad79",
+    "label": "Create index festival_contacts_contact_id_idx_f6f6ad79 on festival_contacts",
+    "summary": "Creates index festival_contacts_contact_id_idx_f6f6ad79 on festival_contacts",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "festival_contacts_contact_id_idx_f6f6ad79",
+        "table": "festival_contacts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"festival_contacts_contact_id_idx_f6f6ad79\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "festival_contacts_contact_id_idx_f6f6ad79"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"festival_contacts_contact_id_idx_f6f6ad79\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"festival_contacts_contact_id_idx_f6f6ad79\"",
+        "sql": "CREATE INDEX \"festival_contacts_contact_id_idx_f6f6ad79\" ON \"festival_contacts\" (\"contact_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"festival_contacts_contact_id_idx_f6f6ad79\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "festival_contacts_contact_id_idx_f6f6ad79"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"festival_contacts_contact_id_idx_f6f6ad79\""
+        }
+      },
+      {
+        "description": "verify index \"festival_contacts_contact_id_idx_f6f6ad79\" on \"festival_contacts\" covers (contact_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('festival_contacts') WHERE name = 'festival_contacts_contact_id_idx_f6f6ad79' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('festival_contacts_contact_id_idx_f6f6ad79')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('festival_contacts_contact_id_idx_f6f6ad79') WHERE (seqno, name) IN (VALUES (0, 'contact_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.festival_contacts.festival_contacts_festival_id_idx_c3d8d8d9",
+    "label": "Create index festival_contacts_festival_id_idx_c3d8d8d9 on festival_contacts",
+    "summary": "Creates index festival_contacts_festival_id_idx_c3d8d8d9 on festival_contacts",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "festival_contacts_festival_id_idx_c3d8d8d9",
+        "table": "festival_contacts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"festival_contacts_festival_id_idx_c3d8d8d9\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "festival_contacts_festival_id_idx_c3d8d8d9"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"festival_contacts_festival_id_idx_c3d8d8d9\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"festival_contacts_festival_id_idx_c3d8d8d9\"",
+        "sql": "CREATE INDEX \"festival_contacts_festival_id_idx_c3d8d8d9\" ON \"festival_contacts\" (\"festival_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"festival_contacts_festival_id_idx_c3d8d8d9\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "festival_contacts_festival_id_idx_c3d8d8d9"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"festival_contacts_festival_id_idx_c3d8d8d9\""
+        }
+      },
+      {
+        "description": "verify index \"festival_contacts_festival_id_idx_c3d8d8d9\" on \"festival_contacts\" covers (festival_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('festival_contacts') WHERE name = 'festival_contacts_festival_id_idx_c3d8d8d9' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('festival_contacts_festival_id_idx_c3d8d8d9')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('festival_contacts_festival_id_idx_c3d8d8d9') WHERE (seqno, name) IN (VALUES (0, 'festival_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.festivals.festivals_start_date_idx_4d291a64",
+    "label": "Create index festivals_start_date_idx_4d291a64 on festivals",
+    "summary": "Creates index festivals_start_date_idx_4d291a64 on festivals",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "festivals_start_date_idx_4d291a64",
+        "table": "festivals"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"festivals_start_date_idx_4d291a64\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "festivals_start_date_idx_4d291a64"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"festivals_start_date_idx_4d291a64\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"festivals_start_date_idx_4d291a64\"",
+        "sql": "CREATE INDEX \"festivals_start_date_idx_4d291a64\" ON \"festivals\" (\"start_date\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"festivals_start_date_idx_4d291a64\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "festivals_start_date_idx_4d291a64"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"festivals_start_date_idx_4d291a64\""
+        }
+      },
+      {
+        "description": "verify index \"festivals_start_date_idx_4d291a64\" on \"festivals\" covers (start_date)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('festivals') WHERE name = 'festivals_start_date_idx_4d291a64' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('festivals_start_date_idx_4d291a64')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('festivals_start_date_idx_4d291a64') WHERE (seqno, name) IN (VALUES (0, 'start_date'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.festivals.festivals_venue_id_idx_7506cf3f",
+    "label": "Create index festivals_venue_id_idx_7506cf3f on festivals",
+    "summary": "Creates index festivals_venue_id_idx_7506cf3f on festivals",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "festivals_venue_id_idx_7506cf3f",
+        "table": "festivals"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"festivals_venue_id_idx_7506cf3f\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "festivals_venue_id_idx_7506cf3f"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"festivals_venue_id_idx_7506cf3f\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"festivals_venue_id_idx_7506cf3f\"",
+        "sql": "CREATE INDEX \"festivals_venue_id_idx_7506cf3f\" ON \"festivals\" (\"venue_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"festivals_venue_id_idx_7506cf3f\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "festivals_venue_id_idx_7506cf3f"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"festivals_venue_id_idx_7506cf3f\""
+        }
+      },
+      {
+        "description": "verify index \"festivals_venue_id_idx_7506cf3f\" on \"festivals\" covers (venue_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('festivals') WHERE name = 'festivals_venue_id_idx_7506cf3f' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('festivals_venue_id_idx_7506cf3f')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('festivals_venue_id_idx_7506cf3f') WHERE (seqno, name) IN (VALUES (0, 'venue_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "recreateTable.gigs",
+    "label": "Recreate table gigs",
+    "summary": "Recreates table gigs to apply schema changes: database/gigs/foreign-key:festival_id->.festivals(id); database/gigs/column:festival_id",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "gigs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"gigs\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "gigs"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"gigs\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_gigs\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_gigs"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_gigs\""
+        }
+      },
+      {
+        "description": "ensure table \"gigs\" has exactly the columns the rebuild copies or leaves out (accommodation_not_needed, announced_at, answer_by, answer_reminder_sent_at, buyout, catering, close_reason, closed_at, closed_by_id, costs, created_at, date, deal_notes, deal_type, decision, deposit, diesel_price, distance_km, door_percent, drinks, duration_min, expected_attendance, fee, follow_up_on, gema_reported, headliner_id, hospitality_notes, house_engineer, id, invoice_status, notes, own_travel, petrol_price, rent, request_announced_at, request_message_id, request_outcome, request_to, requested_at, requested_by_id, return_km, return_min, rider_sent, sound_engineer_id, tech_notes, ticket_door, ticket_presale, title, tolls, tour_id, type, venue_accepted_at, venue_id, venue_told_at)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('gigs')) = 54 AND (SELECT COUNT(*) FROM pragma_table_info('gigs') WHERE name IN ('accommodation_not_needed', 'announced_at', 'answer_by', 'answer_reminder_sent_at', 'buyout', 'catering', 'close_reason', 'closed_at', 'closed_by_id', 'costs', 'created_at', 'date', 'deal_notes', 'deal_type', 'decision', 'deposit', 'diesel_price', 'distance_km', 'door_percent', 'drinks', 'duration_min', 'expected_attendance', 'fee', 'follow_up_on', 'gema_reported', 'headliner_id', 'hospitality_notes', 'house_engineer', 'id', 'invoice_status', 'notes', 'own_travel', 'petrol_price', 'rent', 'request_announced_at', 'request_message_id', 'request_outcome', 'request_to', 'requested_at', 'requested_by_id', 'return_km', 'return_min', 'rider_sent', 'sound_engineer_id', 'tech_notes', 'ticket_door', 'ticket_presale', 'title', 'tolls', 'tour_id', 'type', 'venue_accepted_at', 'venue_id', 'venue_told_at')) = 54"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_gigs\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_gigs\" (\n  \"accommodation_not_needed\" INTEGER DEFAULT 0 NOT NULL,\n  \"announced_at\" TEXT,\n  \"answer_by\" TEXT,\n  \"answer_reminder_sent_at\" TEXT,\n  \"buyout\" REAL,\n  \"catering\" INTEGER DEFAULT 0 NOT NULL,\n  \"close_reason\" TEXT,\n  \"closed_at\" TEXT,\n  \"closed_by_id\" TEXT,\n  \"costs\" REAL,\n  \"created_at\" TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL,\n  \"date\" TEXT NOT NULL,\n  \"deal_notes\" TEXT DEFAULT '' NOT NULL,\n  \"deal_type\" TEXT DEFAULT 'fixedFee' NOT NULL,\n  \"decision\" TEXT DEFAULT 'pending' NOT NULL,\n  \"deposit\" REAL,\n  \"diesel_price\" REAL,\n  \"distance_km\" REAL,\n  \"door_percent\" REAL,\n  \"drinks\" TEXT DEFAULT '' NOT NULL,\n  \"duration_min\" INTEGER,\n  \"expected_attendance\" INTEGER,\n  \"fee\" REAL,\n  \"festival_id\" TEXT,\n  \"follow_up_on\" TEXT,\n  \"gema_reported\" INTEGER DEFAULT 0 NOT NULL,\n  \"headliner_id\" TEXT,\n  \"hospitality_notes\" TEXT DEFAULT '' NOT NULL,\n  \"house_engineer\" INTEGER DEFAULT 0 NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"invoice_status\" TEXT DEFAULT 'open' NOT NULL,\n  \"notes\" TEXT DEFAULT '' NOT NULL,\n  \"own_travel\" INTEGER DEFAULT 0 NOT NULL,\n  \"petrol_price\" REAL,\n  \"rent\" REAL,\n  \"request_announced_at\" TEXT,\n  \"request_message_id\" TEXT,\n  \"request_outcome\" TEXT,\n  \"request_to\" TEXT,\n  \"requested_at\" TEXT,\n  \"requested_by_id\" TEXT,\n  \"return_km\" REAL,\n  \"return_min\" INTEGER,\n  \"rider_sent\" INTEGER DEFAULT 0 NOT NULL,\n  \"sound_engineer_id\" TEXT,\n  \"tech_notes\" TEXT DEFAULT '' NOT NULL,\n  \"ticket_door\" REAL,\n  \"ticket_presale\" REAL,\n  \"title\" TEXT NOT NULL,\n  \"tolls\" REAL,\n  \"tour_id\" TEXT,\n  \"type\" TEXT DEFAULT 'club' NOT NULL,\n  \"venue_accepted_at\" TEXT,\n  \"venue_id\" TEXT,\n  \"venue_told_at\" TEXT,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"venue_id\") REFERENCES \"venues\" (\"id\") ON DELETE SET NULL,\n  FOREIGN KEY (\"tour_id\") REFERENCES \"tours\" (\"id\") ON DELETE SET NULL,\n  FOREIGN KEY (\"headliner_id\") REFERENCES \"acts\" (\"id\") ON DELETE SET NULL,\n  FOREIGN KEY (\"festival_id\") REFERENCES \"festivals\" (\"id\") ON DELETE SET NULL,\n  FOREIGN KEY (\"sound_engineer_id\") REFERENCES \"users\" (\"id\") ON DELETE SET NULL,\n  FOREIGN KEY (\"closed_by_id\") REFERENCES \"users\" (\"id\") ON DELETE SET NULL,\n  FOREIGN KEY (\"requested_by_id\") REFERENCES \"users\" (\"id\") ON DELETE SET NULL\n)"
+      },
+      {
+        "description": "copy data from \"gigs\" to \"_prisma_new_gigs\"",
+        "sql": "INSERT INTO \"_prisma_new_gigs\" (\"accommodation_not_needed\", \"announced_at\", \"answer_by\", \"answer_reminder_sent_at\", \"buyout\", \"catering\", \"close_reason\", \"closed_at\", \"closed_by_id\", \"costs\", \"created_at\", \"date\", \"deal_notes\", \"deal_type\", \"decision\", \"deposit\", \"diesel_price\", \"distance_km\", \"door_percent\", \"drinks\", \"duration_min\", \"expected_attendance\", \"fee\", \"follow_up_on\", \"gema_reported\", \"headliner_id\", \"hospitality_notes\", \"house_engineer\", \"id\", \"invoice_status\", \"notes\", \"own_travel\", \"petrol_price\", \"rent\", \"request_announced_at\", \"request_message_id\", \"request_outcome\", \"request_to\", \"requested_at\", \"requested_by_id\", \"return_km\", \"return_min\", \"rider_sent\", \"sound_engineer_id\", \"tech_notes\", \"ticket_door\", \"ticket_presale\", \"title\", \"tolls\", \"tour_id\", \"type\", \"venue_accepted_at\", \"venue_id\", \"venue_told_at\") SELECT \"accommodation_not_needed\", \"announced_at\", \"answer_by\", \"answer_reminder_sent_at\", \"buyout\", \"catering\", \"close_reason\", \"closed_at\", \"closed_by_id\", \"costs\", \"created_at\", \"date\", \"deal_notes\", \"deal_type\", \"decision\", \"deposit\", \"diesel_price\", \"distance_km\", \"door_percent\", \"drinks\", \"duration_min\", \"expected_attendance\", \"fee\", \"follow_up_on\", \"gema_reported\", \"headliner_id\", \"hospitality_notes\", \"house_engineer\", \"id\", \"invoice_status\", \"notes\", \"own_travel\", \"petrol_price\", \"rent\", \"request_announced_at\", \"request_message_id\", \"request_outcome\", \"request_to\", \"requested_at\", \"requested_by_id\", \"return_km\", \"return_min\", \"rider_sent\", \"sound_engineer_id\", \"tech_notes\", \"ticket_door\", \"ticket_presale\", \"title\", \"tolls\", \"tour_id\", \"type\", \"venue_accepted_at\", \"venue_id\", \"venue_told_at\" FROM \"gigs\""
+      },
+      {
+        "description": "drop old table \"gigs\"",
+        "sql": "DROP TABLE \"gigs\""
+      },
+      {
+        "description": "rename \"_prisma_new_gigs\" to \"gigs\"",
+        "sql": "ALTER TABLE \"_prisma_new_gigs\" RENAME TO \"gigs\""
+      },
+      {
+        "description": "recreate index \"gigs_closed_by_id_idx_faa103f9\" on \"gigs\"",
+        "sql": "CREATE INDEX \"gigs_closed_by_id_idx_faa103f9\" ON \"gigs\" (\"closed_by_id\")"
+      },
+      {
+        "description": "recreate index \"gigs_date_idx_b4ca319c\" on \"gigs\"",
+        "sql": "CREATE INDEX \"gigs_date_idx_b4ca319c\" ON \"gigs\" (\"date\")"
+      },
+      {
+        "description": "recreate index \"gigs_festival_id_idx_c3d8d8d9\" on \"gigs\"",
+        "sql": "CREATE INDEX \"gigs_festival_id_idx_c3d8d8d9\" ON \"gigs\" (\"festival_id\")"
+      },
+      {
+        "description": "recreate index \"gigs_headliner_id_idx_d149bf93\" on \"gigs\"",
+        "sql": "CREATE INDEX \"gigs_headliner_id_idx_d149bf93\" ON \"gigs\" (\"headliner_id\")"
+      },
+      {
+        "description": "recreate index \"gigs_requested_by_id_idx_d76f2dd3\" on \"gigs\"",
+        "sql": "CREATE INDEX \"gigs_requested_by_id_idx_d76f2dd3\" ON \"gigs\" (\"requested_by_id\")"
+      },
+      {
+        "description": "recreate index \"gigs_sound_engineer_id_idx_19ca55aa\" on \"gigs\"",
+        "sql": "CREATE INDEX \"gigs_sound_engineer_id_idx_19ca55aa\" ON \"gigs\" (\"sound_engineer_id\")"
+      },
+      {
+        "description": "recreate index \"gigs_tour_id_idx_be575d54\" on \"gigs\"",
+        "sql": "CREATE INDEX \"gigs_tour_id_idx_be575d54\" ON \"gigs\" (\"tour_id\")"
+      },
+      {
+        "description": "recreate index \"gigs_venue_id_idx_7506cf3f\" on \"gigs\"",
+        "sql": "CREATE INDEX \"gigs_venue_id_idx_7506cf3f\" ON \"gigs\" (\"venue_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"gigs\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "gigs"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"gigs\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_gigs\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_gigs"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_gigs\""
+        }
+      },
+      {
+        "description": "verify \"gigs\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'gigs') = 'CREATE TABLE \"gigs\" (\n  \"accommodation_not_needed\" INTEGER DEFAULT 0 NOT NULL,\n  \"announced_at\" TEXT,\n  \"answer_by\" TEXT,\n  \"answer_reminder_sent_at\" TEXT,\n  \"buyout\" REAL,\n  \"catering\" INTEGER DEFAULT 0 NOT NULL,\n  \"close_reason\" TEXT,\n  \"closed_at\" TEXT,\n  \"closed_by_id\" TEXT,\n  \"costs\" REAL,\n  \"created_at\" TEXT DEFAULT (strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')) NOT NULL,\n  \"date\" TEXT NOT NULL,\n  \"deal_notes\" TEXT DEFAULT '''' NOT NULL,\n  \"deal_type\" TEXT DEFAULT ''fixedFee'' NOT NULL,\n  \"decision\" TEXT DEFAULT ''pending'' NOT NULL,\n  \"deposit\" REAL,\n  \"diesel_price\" REAL,\n  \"distance_km\" REAL,\n  \"door_percent\" REAL,\n  \"drinks\" TEXT DEFAULT '''' NOT NULL,\n  \"duration_min\" INTEGER,\n  \"expected_attendance\" INTEGER,\n  \"fee\" REAL,\n  \"festival_id\" TEXT,\n  \"follow_up_on\" TEXT,\n  \"gema_reported\" INTEGER DEFAULT 0 NOT NULL,\n  \"headliner_id\" TEXT,\n  \"hospitality_notes\" TEXT DEFAULT '''' NOT NULL,\n  \"house_engineer\" INTEGER DEFAULT 0 NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"invoice_status\" TEXT DEFAULT ''open'' NOT NULL,\n  \"notes\" TEXT DEFAULT '''' NOT NULL,\n  \"own_travel\" INTEGER DEFAULT 0 NOT NULL,\n  \"petrol_price\" REAL,\n  \"rent\" REAL,\n  \"request_announced_at\" TEXT,\n  \"request_message_id\" TEXT,\n  \"request_outcome\" TEXT,\n  \"request_to\" TEXT,\n  \"requested_at\" TEXT,\n  \"requested_by_id\" TEXT,\n  \"return_km\" REAL,\n  \"return_min\" INTEGER,\n  \"rider_sent\" INTEGER DEFAULT 0 NOT NULL,\n  \"sound_engineer_id\" TEXT,\n  \"tech_notes\" TEXT DEFAULT '''' NOT NULL,\n  \"ticket_door\" REAL,\n  \"ticket_presale\" REAL,\n  \"title\" TEXT NOT NULL,\n  \"tolls\" REAL,\n  \"tour_id\" TEXT,\n  \"type\" TEXT DEFAULT ''club'' NOT NULL,\n  \"venue_accepted_at\" TEXT,\n  \"venue_id\" TEXT,\n  \"venue_told_at\" TEXT,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"venue_id\") REFERENCES \"venues\" (\"id\") ON DELETE SET NULL,\n  FOREIGN KEY (\"tour_id\") REFERENCES \"tours\" (\"id\") ON DELETE SET NULL,\n  FOREIGN KEY (\"headliner_id\") REFERENCES \"acts\" (\"id\") ON DELETE SET NULL,\n  FOREIGN KEY (\"festival_id\") REFERENCES \"festivals\" (\"id\") ON DELETE SET NULL,\n  FOREIGN KEY (\"sound_engineer_id\") REFERENCES \"users\" (\"id\") ON DELETE SET NULL,\n  FOREIGN KEY (\"closed_by_id\") REFERENCES \"users\" (\"id\") ON DELETE SET NULL,\n  FOREIGN KEY (\"requested_by_id\") REFERENCES \"users\" (\"id\") ON DELETE SET NULL\n)'"
+      },
+      {
+        "description": "verify \"festival_id\" nullability on \"gigs\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('gigs') WHERE name = 'festival_id' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify foreign key (venue_id) → venues(id) on \"gigs\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_foreign_key_list('gigs') f WHERE f.\"table\" = 'venues' AND f.on_delete = 'SET NULL' AND f.on_update = 'NO ACTION' GROUP BY f.id HAVING COUNT(*) = 1 AND SUM(CASE WHEN (f.\"from\", f.\"to\") IN (('venue_id', 'id')) THEN 1 ELSE 0 END) = 1)"
+      },
+      {
+        "description": "verify foreign key (tour_id) → tours(id) on \"gigs\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_foreign_key_list('gigs') f WHERE f.\"table\" = 'tours' AND f.on_delete = 'SET NULL' AND f.on_update = 'NO ACTION' GROUP BY f.id HAVING COUNT(*) = 1 AND SUM(CASE WHEN (f.\"from\", f.\"to\") IN (('tour_id', 'id')) THEN 1 ELSE 0 END) = 1)"
+      },
+      {
+        "description": "verify foreign key (headliner_id) → acts(id) on \"gigs\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_foreign_key_list('gigs') f WHERE f.\"table\" = 'acts' AND f.on_delete = 'SET NULL' AND f.on_update = 'NO ACTION' GROUP BY f.id HAVING COUNT(*) = 1 AND SUM(CASE WHEN (f.\"from\", f.\"to\") IN (('headliner_id', 'id')) THEN 1 ELSE 0 END) = 1)"
+      },
+      {
+        "description": "verify foreign key (festival_id) → festivals(id) on \"gigs\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_foreign_key_list('gigs') f WHERE f.\"table\" = 'festivals' AND f.on_delete = 'SET NULL' AND f.on_update = 'NO ACTION' GROUP BY f.id HAVING COUNT(*) = 1 AND SUM(CASE WHEN (f.\"from\", f.\"to\") IN (('festival_id', 'id')) THEN 1 ELSE 0 END) = 1)"
+      },
+      {
+        "description": "verify foreign key (sound_engineer_id) → users(id) on \"gigs\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_foreign_key_list('gigs') f WHERE f.\"table\" = 'users' AND f.on_delete = 'SET NULL' AND f.on_update = 'NO ACTION' GROUP BY f.id HAVING COUNT(*) = 1 AND SUM(CASE WHEN (f.\"from\", f.\"to\") IN (('sound_engineer_id', 'id')) THEN 1 ELSE 0 END) = 1)"
+      },
+      {
+        "description": "verify foreign key (closed_by_id) → users(id) on \"gigs\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_foreign_key_list('gigs') f WHERE f.\"table\" = 'users' AND f.on_delete = 'SET NULL' AND f.on_update = 'NO ACTION' GROUP BY f.id HAVING COUNT(*) = 1 AND SUM(CASE WHEN (f.\"from\", f.\"to\") IN (('closed_by_id', 'id')) THEN 1 ELSE 0 END) = 1)"
+      },
+      {
+        "description": "verify foreign key (requested_by_id) → users(id) on \"gigs\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_foreign_key_list('gigs') f WHERE f.\"table\" = 'users' AND f.on_delete = 'SET NULL' AND f.on_update = 'NO ACTION' GROUP BY f.id HAVING COUNT(*) = 1 AND SUM(CASE WHEN (f.\"from\", f.\"to\") IN (('requested_by_id', 'id')) THEN 1 ELSE 0 END) = 1)"
+      },
+      {
+        "description": "verify \"gigs\" has exactly 7 foreign keys",
+        "sql": "SELECT (SELECT COUNT(DISTINCT id) FROM pragma_foreign_key_list('gigs')) = 7"
+      }
+    ]
+  }
+]

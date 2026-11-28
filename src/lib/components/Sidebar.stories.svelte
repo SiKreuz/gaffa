@@ -73,7 +73,7 @@
       labels("tasks", "booking"),
     );
     await expect(linksIn(canvas.getByRole("list", { name: de.library }))).toStrictEqual(
-      labels("tours", "songs", "venues", "acts", "contacts"),
+      labels("tours", "songs", "venues", "acts", "festivals", "contacts"),
     );
     await expect(canvas.getByRole("link", { name: de.venues })).toHaveAttribute(
       "aria-current",
@@ -112,7 +112,7 @@
     await expect(linksIn(upcoming)).toStrictEqual(labels("gigs", "rehearsals", "calendar"));
     await expect(canvas.queryByRole("list", { name: de.organisation })).toBeNull();
     await expect(linksIn(canvas.getByRole("list", { name: de.library }))).toStrictEqual(
-      labels("tours", "songs", "venues", "acts", "contacts"),
+      labels("tours", "songs", "venues", "acts", "festivals", "contacts"),
     );
     await expect(canvas.queryByRole("link", { name: de.booking })).toBeNull();
     await expect(canvas.getByRole("link", { name: de.calendar })).toHaveAttribute(
@@ -176,6 +176,7 @@
       de.songs,
       de.venues,
       de.acts,
+      de.festivals,
       de.contacts,
       de.settings,
       de.tasks,

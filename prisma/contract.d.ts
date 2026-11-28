@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-sqlite/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'47c7bc25710bd179f020489bead7830caf2a11ceb08b2dbcc08e12d7a4df0f1e'>;
+  StorageHashBase<'d2d1add7f70eeb85f246a683c254f29e72488eda184d0f55d80317ab918111bb'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -651,9 +651,31 @@ export namespace Models {
     phone: FieldOutputTypes['__unbound__']['Contact']['phone'];
     roles: FieldOutputTypes['__unbound__']['Contact']['roles'];
     acts: ActContact[];
+    festivals: FestivalContact[];
     gigs: GigContact[];
     venues: VenueContact[];
-    readonly [RelationKeys]?: 'acts' | 'gigs' | 'venues';
+    readonly [RelationKeys]?: 'acts' | 'festivals' | 'gigs' | 'venues';
+  };
+  export type Festival = {
+    createdAt: FieldOutputTypes['__unbound__']['Festival']['createdAt'];
+    endDate: FieldOutputTypes['__unbound__']['Festival']['endDate'];
+    id: FieldOutputTypes['__unbound__']['Festival']['id'];
+    link: FieldOutputTypes['__unbound__']['Festival']['link'];
+    name: FieldOutputTypes['__unbound__']['Festival']['name'];
+    notes: FieldOutputTypes['__unbound__']['Festival']['notes'];
+    startDate: FieldOutputTypes['__unbound__']['Festival']['startDate'];
+    venueId: FieldOutputTypes['__unbound__']['Festival']['venueId'];
+    contacts: FestivalContact[];
+    gigs: Gig[];
+    venue: Venue | null;
+    readonly [RelationKeys]?: 'contacts' | 'gigs' | 'venue';
+  };
+  export type FestivalContact = {
+    contactId: FieldOutputTypes['__unbound__']['FestivalContact']['contactId'];
+    festivalId: FieldOutputTypes['__unbound__']['FestivalContact']['festivalId'];
+    contact: Contact;
+    festival: Festival;
+    readonly [RelationKeys]?: 'contact' | 'festival';
   };
   export type Gig = {
     accommodationNotNeeded: FieldOutputTypes['__unbound__']['Gig']['accommodationNotNeeded'];
@@ -678,6 +700,7 @@ export namespace Models {
     durationMin: FieldOutputTypes['__unbound__']['Gig']['durationMin'];
     expectedAttendance: FieldOutputTypes['__unbound__']['Gig']['expectedAttendance'];
     fee: FieldOutputTypes['__unbound__']['Gig']['fee'];
+    festivalId: FieldOutputTypes['__unbound__']['Gig']['festivalId'];
     followUpOn: FieldOutputTypes['__unbound__']['Gig']['followUpOn'];
     gemaReported: FieldOutputTypes['__unbound__']['Gig']['gemaReported'];
     headlinerId: FieldOutputTypes['__unbound__']['Gig']['headlinerId'];
@@ -716,6 +739,7 @@ export namespace Models {
     checklist: ChecklistItem[];
     closedBy: User | null;
     contacts: GigContact[];
+    festival: Festival | null;
     headliner: Act | null;
     lodgings: Lodging[];
     passengers: CarPassenger[];
@@ -735,6 +759,7 @@ export namespace Models {
       | 'checklist'
       | 'closedBy'
       | 'contacts'
+      | 'festival'
       | 'headliner'
       | 'lodgings'
       | 'passengers'
@@ -1007,8 +1032,9 @@ export namespace Models {
     website: FieldOutputTypes['__unbound__']['Venue']['website'];
     attachments: Attachment[];
     contacts: VenueContact[];
+    festivals: Festival[];
     gigs: Gig[];
-    readonly [RelationKeys]?: 'attachments' | 'contacts' | 'gigs';
+    readonly [RelationKeys]?: 'attachments' | 'contacts' | 'festivals' | 'gigs';
   };
   export type VenueContact = {
     contactId: FieldOutputTypes['__unbound__']['VenueContact']['contactId'];
@@ -1030,6 +1056,8 @@ export declare const models: {
   ChecklistItem: Models.ChecklistItem;
   ChecklistTemplateItem: Models.ChecklistTemplateItem;
   Contact: Models.Contact;
+  Festival: Models.Festival;
+  FestivalContact: Models.FestivalContact;
   Gig: Models.Gig;
   GigCar: Models.GigCar;
   GigContact: Models.GigContact;
@@ -1817,6 +1845,155 @@ type ContractBase = Omit<
               indexes: readonly [];
               foreignKeys: readonly [];
             };
+            readonly festival_contacts: {
+              columns: {
+                readonly contact_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly festival_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['festival_id', 'contact_id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'festival_contacts_contact_id_idx_f6f6ad79';
+                  readonly prefix: 'festival_contacts_contact_id_idx';
+                  readonly columns: readonly ['contact_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'festival_contacts_festival_id_idx_c3d8d8d9';
+                  readonly prefix: 'festival_contacts_festival_id_idx';
+                  readonly columns: readonly ['festival_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'festival_contacts';
+                    readonly columns: readonly ['festival_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'festivals';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'festival_contacts';
+                    readonly columns: readonly ['contact_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'contacts';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly festivals: {
+              columns: {
+                readonly created_at: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly end_date: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly link: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly notes: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
+                readonly start_date: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly venue_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'festivals_start_date_idx_4d291a64';
+                  readonly prefix: 'festivals_start_date_idx';
+                  readonly columns: readonly ['start_date'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'festivals_venue_id_idx_7506cf3f';
+                  readonly prefix: 'festivals_venue_id_idx';
+                  readonly columns: readonly ['venue_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'festivals';
+                    readonly columns: readonly ['venue_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'venues';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly gig_cars: {
               columns: {
                 readonly car_id: {
@@ -2203,6 +2380,12 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly festival_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly follow_up_on: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -2442,6 +2625,12 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
                 {
+                  readonly name: 'gigs_festival_id_idx_c3d8d8d9';
+                  readonly prefix: 'gigs_festival_id_idx';
+                  readonly columns: readonly ['festival_id'];
+                  readonly unique: false;
+                },
+                {
                   readonly name: 'gigs_headliner_id_idx_d149bf93';
                   readonly prefix: 'gigs_headliner_id_idx';
                   readonly columns: readonly ['headliner_id'];
@@ -2506,6 +2695,18 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'acts';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'gigs';
+                    readonly columns: readonly ['festival_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'festivals';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -4220,6 +4421,14 @@ type ContractBase = Omit<
       readonly namespace: '__unbound__' & NamespaceId;
       readonly model: 'Contact';
     };
+    readonly festival_contacts: {
+      readonly namespace: '__unbound__' & NamespaceId;
+      readonly model: 'FestivalContact';
+    };
+    readonly festivals: {
+      readonly namespace: '__unbound__' & NamespaceId;
+      readonly model: 'Festival';
+    };
     readonly gig_cars: {
       readonly namespace: '__unbound__' & NamespaceId;
       readonly model: 'GigCar';
@@ -4943,6 +5152,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['contactId'];
                 };
               };
+              readonly festivals: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'FestivalContact';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['contactId'];
+                };
+              };
               readonly gigs: {
                 readonly to: {
                   readonly namespace: '__unbound__' & NamespaceId;
@@ -4977,6 +5197,138 @@ type ContractBase = Omit<
                 readonly notes: { readonly column: 'notes' };
                 readonly phone: { readonly column: 'phone' };
                 readonly roles: { readonly column: 'roles' };
+              };
+            };
+          };
+          readonly Festival: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
+              readonly endDate: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly link: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly notes: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly startDate: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly venueId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly contacts: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'FestivalContact';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['festivalId'];
+                };
+              };
+              readonly gigs: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'Gig';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['festivalId'];
+                };
+              };
+              readonly venue: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'Venue';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['venueId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'festivals';
+              readonly namespaceId: '__unbound__';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly endDate: { readonly column: 'end_date' };
+                readonly id: { readonly column: 'id' };
+                readonly link: { readonly column: 'link' };
+                readonly name: { readonly column: 'name' };
+                readonly notes: { readonly column: 'notes' };
+                readonly startDate: { readonly column: 'start_date' };
+                readonly venueId: { readonly column: 'venue_id' };
+              };
+            };
+          };
+          readonly FestivalContact: {
+            readonly fields: {
+              readonly contactId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly festivalId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly contact: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'Contact';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['contactId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly festival: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'Festival';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['festivalId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'festival_contacts';
+              readonly namespaceId: '__unbound__';
+              readonly fields: {
+                readonly contactId: { readonly column: 'contact_id' };
+                readonly festivalId: { readonly column: 'festival_id' };
               };
             };
           };
@@ -5069,6 +5421,10 @@ type ContractBase = Omit<
               readonly fee: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
+              };
+              readonly festivalId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
               readonly followUpOn: {
                 readonly nullable: true;
@@ -5267,6 +5623,18 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['gigId'];
                 };
               };
+              readonly festival: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'Festival';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['festivalId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly headliner: {
                 readonly to: {
                   readonly namespace: '__unbound__' & NamespaceId;
@@ -5431,6 +5799,7 @@ type ContractBase = Omit<
                 readonly durationMin: { readonly column: 'duration_min' };
                 readonly expectedAttendance: { readonly column: 'expected_attendance' };
                 readonly fee: { readonly column: 'fee' };
+                readonly festivalId: { readonly column: 'festival_id' };
                 readonly followUpOn: { readonly column: 'follow_up_on' };
                 readonly gemaReported: { readonly column: 'gema_reported' };
                 readonly headlinerId: { readonly column: 'headliner_id' };
@@ -6919,6 +7288,17 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: '__unbound__' & NamespaceId;
                   readonly model: 'VenueContact';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['venueId'];
+                };
+              };
+              readonly festivals: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'Festival';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {

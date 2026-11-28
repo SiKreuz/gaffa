@@ -9,7 +9,11 @@ import { byName } from "#lib/sort.js";
 
 import type { LinkContactInput } from "../gig.schema";
 
-type GigOwners = { venueId: string | null; headlinerId: string | null };
+type GigOwners = {
+  venueId: string | null;
+  headlinerId: string | null;
+  festivalId: string | null;
+};
 
 export const venueOwner = (id: string | null): ContactOwner | null =>
   id === null ? null : { kind: "venue", id };
@@ -17,8 +21,13 @@ export const venueOwner = (id: string | null): ContactOwner | null =>
 export const actOwner = (id: string | null): ContactOwner | null =>
   id === null ? null : { kind: "act", id };
 
-const ownersOf = ({ venueId, headlinerId }: GigOwners): ContactOwner[] =>
-  [venueOwner(venueId), actOwner(headlinerId)].filter((owner) => owner !== null);
+export const festivalOwner = (id: string | null): ContactOwner | null =>
+  id === null ? null : { kind: "festival", id };
+
+const ownersOf = ({ venueId, headlinerId, festivalId }: GigOwners): ContactOwner[] =>
+  [venueOwner(venueId), actOwner(headlinerId), festivalOwner(festivalId)].filter(
+    (owner) => owner !== null,
+  );
 
 export async function listGigContactChoices(db: Reader, gig: GigOwners): Promise<ContactSummary[]> {
   const lists = await Promise.all(ownersOf(gig).map((owner) => listContacts(db, owner)));
@@ -32,7 +41,9 @@ export function linkContact(
   { contactId, roles }: LinkContactInput,
 ): Promise<boolean> {
   return transaction(db, async (tx) => {
-    const gig = await tx.orm.Gig.where({ id: gigId }).select("venueId", "headlinerId").first();
+    const gig = await tx.orm.Gig.where({ id: gigId })
+      .select("venueId", "headlinerId", "festivalId")
+      .first();
     const contact = await getContact(tx, contactId);
     const linked = (await tx.orm.GigContact.where({ gigId, contactId }).first()) !== null;
     if (
@@ -78,7 +89,9 @@ export async function relinkContacts(
   gigId: string,
   { from, to }: { from: ContactOwner | null; to: ContactOwner | null },
 ) {
-  const gig = await tx.orm.Gig.where({ id: gigId }).select("venueId", "headlinerId").first();
+  const gig = await tx.orm.Gig.where({ id: gigId })
+    .select("venueId", "headlinerId", "festivalId")
+    .first();
   const kept = gig === null ? [] : ownersOf(gig);
   const dropped = from === null ? [] : await listContacts(tx, from);
   const droppedIds = dropped

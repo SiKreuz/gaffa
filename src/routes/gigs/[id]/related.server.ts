@@ -1,17 +1,19 @@
 import { listActs } from "#lib/act/server/act.service.js";
 import { listGigFiles } from "#lib/attachment/server/attachment.service.js";
 import { listSameDateOptions } from "#lib/booking/server/booking.service.js";
+import { listFestivals } from "#lib/festival/server/festival.service.js";
 import type { GigDetail } from "#lib/gig/gig.types.js";
 import { listGigContactChoices } from "#lib/gig/server/gigContact.service.js";
 import type { Reader } from "#lib/server/db.js";
 import type { Settings } from "#lib/settings/settings.types.js";
 
 export async function relatedData(db: Reader, gig: GigDetail, settings: Settings) {
-  const [files, sameDateOptions, acts, contacts] = await Promise.all([
+  const [files, sameDateOptions, acts, festivals, contacts] = await Promise.all([
     listGigFiles(db, gig),
     listSameDateOptions(db, settings, gig),
     listActs(db),
+    listFestivals(db),
     listGigContactChoices(db, gig.basics),
   ]);
-  return { ...files, sameDateOptions, acts, contacts };
+  return { ...files, sameDateOptions, acts, festivals, contacts };
 }

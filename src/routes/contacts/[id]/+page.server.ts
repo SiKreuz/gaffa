@@ -11,6 +11,7 @@ import {
   unassignContact,
   updateContact,
 } from "#lib/contact/server/contact.service.js";
+import { listFestivals } from "#lib/festival/server/festival.service.js";
 import { parseForm } from "#lib/forms.js";
 import { getDb } from "#lib/server/context.js";
 import { invalid, notFound } from "#lib/server/forms.js";
@@ -20,15 +21,16 @@ import type { Actions, PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async ({ params }) => {
   const db = getDb();
-  const [contact, venues, acts] = await Promise.all([
+  const [contact, venues, acts, festivals] = await Promise.all([
     getContactDetail(db, params.id),
     listVenues(db),
     listActs(db),
+    listFestivals(db),
   ]);
   if (contact === undefined) {
     notFound("contact");
   }
-  return { contact, venues, acts };
+  return { contact, venues, acts, festivals };
 };
 
 async function postedOwner(request: Request) {

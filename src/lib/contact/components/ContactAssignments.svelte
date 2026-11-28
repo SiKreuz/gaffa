@@ -10,6 +10,8 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import ActPicker from "#lib/act/components/ActPicker.svelte";
+  import FestivalPicker from "#lib/festival/components/FestivalPicker.svelte";
+  import type { FestivalSummary } from "#lib/festival/festival.types.js";
   import { allowed } from "#lib/user/access.svelte.js";
   import VenuePicker from "#lib/venue/components/VenuePicker.svelte";
 
@@ -23,11 +25,13 @@
     assignments,
     venues,
     acts,
+    festivals,
     errors,
   }: {
     assignments: ContactAssignment[];
     venues: Pickable[];
     acts: Pickable[];
+    festivals: FestivalSummary[];
     errors: Record<string, string>;
   } = $props();
 
@@ -35,7 +39,7 @@
   let kind: ContactOwner["kind"] = $state("venue");
   let picked: string | null = $state(null);
   const taken = $derived(new Set(assignments.map((owner) => `${owner.kind}-${owner.id}`)));
-  const free = (list: Pickable[], of: ContactOwner["kind"]) =>
+  const free = <Entry extends { id: string }>(list: Entry[], of: ContactOwner["kind"]) =>
     list.filter((entry) => !taken.has(`${of}-${entry.id}`));
 
   function choose(next: ContactOwner["kind"]) {
@@ -89,7 +93,15 @@
         {/each}
       </SegmentedControl>
       <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
-        {#if kind === "act"}
+        {#if kind === "festival"}
+          <Field label={$content.pickFestival} error={errors.ownerId} class="sm:flex-1">
+            <FestivalPicker
+              festivals={free(festivals, "festival")}
+              name="ownerId"
+              bind:value={picked}
+            />
+          </Field>
+        {:else if kind === "act"}
           <Field label={$content.pickAct} error={errors.ownerId} class="sm:flex-1">
             <ActPicker acts={free(acts, "act")} name="ownerId" bind:value={picked} />
           </Field>

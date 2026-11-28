@@ -29,3 +29,4 @@ Each file here records one significant decision: its context, the options consid
 | [0023](0023-lineup-rows-are-acts.md)               | Line-up rows are acts                                             | superseded by 0024 |
 | [0024](0024-entities-are-picked-not-typed.md)      | Venues, bands and tours are picked, never created from typed text | accepted           |
 | [0025](0025-contacts-stand-alone.md)               | Contacts stand alone and are assigned to owners                   | accepted           |
+| [0026](0026-festivals-are-yearly-entries.md)       | Festivals are yearly entries with their own days                  | accepted           |

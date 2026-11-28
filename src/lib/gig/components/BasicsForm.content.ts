@@ -37,6 +37,15 @@ export default {
       de: "Die Band, für die ihr eröffnet. Ihre Kontakte kommen zum Gig dazu.",
       en: "The band you open for. Its contacts are added to the gig.",
     }),
+    festival: t({ de: "Festival", en: "Festival" }),
+    festivalDropped: t({
+      de: "Beim Speichern verliert der Gig sein Festival und dessen Kontakte.",
+      en: "Saving removes the festival and its contacts from the gig.",
+    }),
+    festivalHint: t({
+      de: "Seine Kontakte kommen zum Gig dazu, ohne eigene Venue auch sein Gelände.",
+      en: "Its contacts are added to the gig, and its site when the gig has no venue.",
+    }),
     tour: t({ de: "Tour", en: "Tour" }),
     tourHint: t({
       de: "Auf Tour fährt ihr von Gig zu Gig statt nach Hause.",
