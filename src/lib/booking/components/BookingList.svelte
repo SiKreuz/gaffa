@@ -44,7 +44,10 @@
   <section class="flex flex-col gap-2" aria-labelledby="booking-group-{index}">
     <div class="flex flex-wrap items-baseline justify-between gap-x-3 px-1">
       <h2 id="booking-group-{index}" class="font-semibold">
-        {#if group.date}
+        {#if group.date && group.until}
+          {format.dayRange(group.date, group.until)}
+          <span class="sm:hidden"> · {count}</span>
+        {:else if group.date}
           <span class="hidden sm:inline">{format.longDate(group.date)}</span>
           <span class="sm:hidden">{format.shortDay(group.date)} · {count}</span>
         {:else}

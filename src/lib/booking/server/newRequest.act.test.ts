@@ -21,6 +21,7 @@ function buildBandRequestInput(
     title: "",
     venueId: null,
     actId,
+    festivalId: null,
     contactId: null,
     dates: ["2027-05-01"],
     dealType: "fixedFee",

@@ -93,6 +93,7 @@
       <span class="lg:hidden"><StatusDot status={option.status} /></span>
       <span class="truncate">{place}</span>
       {#if toAct}<Badge>{$content.support}</Badge>{/if}
+      {#if option.openUntil}<Badge tone="neutral">{$content.dateOpen}</Badge>{/if}
     </a>
     <span class="hidden truncate text-sm text-muted lg:block">{who}</span>
   </div>

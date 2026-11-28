@@ -1,3 +1,4 @@
+import { moveOpenRequests } from "#lib/booking/server/request.service.js";
 import { toContactSummary } from "#lib/contact/server/contact.mapper.js";
 import { newId, transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
@@ -43,7 +44,11 @@ export function updateFestival(
       return "nameTaken";
     }
     const venueId = await knownVenue(tx, input.venueId);
-    return (await tx.orm.Festival.where({ id }).update({ ...input, venueId })) !== null;
+    if ((await tx.orm.Festival.where({ id }).update({ ...input, venueId })) === null) {
+      return false;
+    }
+    await moveOpenRequests(tx, { id, startDate: input.startDate, endDate: input.endDate });
+    return true;
   });
 }
 
@@ -55,11 +60,19 @@ export async function hasFestival(tx: Reader, id: string): Promise<boolean> {
   return (await tx.orm.Festival.where({ id }).select("id").first()) !== null;
 }
 
-export async function festivalSite(
-  db: Reader,
-  id: string,
-): Promise<{ id: string; venueId: string | null } | undefined> {
-  return (await db.orm.Festival.where({ id }).select("id", "venueId").first()) ?? undefined;
+type FestivalSpan = {
+  id: string;
+  name: string;
+  startDate: string;
+  endDate: string;
+  venueId: string | null;
+};
+
+export async function festivalSpan(db: Reader, id: string): Promise<FestivalSpan | undefined> {
+  const row = await db.orm.Festival.where({ id })
+    .select("id", "name", "startDate", "endDate", "venueId")
+    .first();
+  return row ?? undefined;
 }
 
 export async function listFestivals(db: Reader): Promise<FestivalSummary[]> {

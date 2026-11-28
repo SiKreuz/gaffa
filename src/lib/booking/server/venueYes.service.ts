@@ -50,7 +50,9 @@ export async function venueYes(db: Db, change: VenueYes): Promise<VenueYesResult
   const { id, next, withdraw, userId, today } = change;
   const { answerDays } = await getSettings(db);
   return transaction(db, async (tx) => {
-    const gig = await tx.orm.Gig.where({ id }).select("status", "date", "tourId").first();
+    const gig = await tx.orm.Gig.where({ id })
+      .select("status", "date", "openUntil", "tourId")
+      .first();
     if (gig === null) {
       return refused("notFound");
     }

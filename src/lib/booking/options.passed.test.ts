@@ -19,6 +19,15 @@ describe("requests whose date passed", () => {
     expect(passed).toStrictEqual([older, recent]);
   });
 
+  test("counts an open-date request as passed only after its last possible day", () => {
+    const open = buildBookingOption({ date: "2027-02-08", openUntil: today });
+    const over = buildBookingOption({ date: "2027-02-07", openUntil: "2027-02-09" });
+
+    const passed = passedRequests([open, over], today, "all");
+
+    expect(passed).toStrictEqual([over]);
+  });
+
   test.for(["all", "requested"] as const)("shows them under the filter %s", (filter) => {
     const option = buildBookingOption({ date: "2027-02-09", followUpOn: "2027-02-01" });
 

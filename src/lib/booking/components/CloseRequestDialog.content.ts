@@ -21,6 +21,10 @@ export default {
           de: "Die Band hat den Termin abgelehnt.",
           en: "The band turned the date down.",
         }),
+        festival: t({
+          de: "Das Festival hat abgesagt.",
+          en: "The festival turned us down.",
+        }),
       },
       noAnswer: t({
         de: "Trotz Nachfassen kam nichts zurück.",
@@ -34,6 +38,10 @@ export default {
         act: t({
           de: "Wir ziehen die Anfrage zurück. Gaffa erinnert daran, der Band abzusagen.",
           en: "We withdraw the request. Gaffa reminds you to tell the band.",
+        }),
+        festival: t({
+          de: "Wir ziehen die Anfrage zurück. Gaffa erinnert daran, dem Festival abzusagen.",
+          en: "We withdraw the request. Gaffa reminds you to tell the festival.",
         }),
       },
     },

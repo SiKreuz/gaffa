@@ -87,4 +87,18 @@ describe("followUpState", () => {
 
     expect(state).toBeNull();
   });
+
+  test("keeps following up an open-date request until its last possible day", () => {
+    const gig = {
+      status: "requested",
+      requestedAt: "2027-02-01",
+      followUpOn: "2027-02-05",
+      date: "2027-02-08",
+      openUntil: today,
+    } as const;
+
+    const state = followUpState(gig, today);
+
+    expect(state?.kind).toBe("due");
+  });
 });

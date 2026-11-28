@@ -1,3 +1,4 @@
+import { festivalLabel } from "#lib/festival/festival.js";
 import type { GigFigures } from "#lib/gig/gig.js";
 import type { GigDetail } from "#lib/gig/gig.types.js";
 import type { Member } from "#lib/user/user.types.js";
@@ -15,10 +16,12 @@ export function toBookingOption(
     id: gig.id,
     title: gig.basics.title,
     date: gig.basics.date,
+    openUntil: gig.basics.openUntil,
     status: gig.basics.status,
     venue: gig.venue ? { name: gig.venue.name, city: gig.venue.city } : null,
     to: gig.request?.to ?? "venue",
     act: gig.headliner,
+    festival: gig.festival && { ...gig.festival, name: festivalLabel(gig.festival) },
     contact: requestContact(gig.contacts)?.contact.name ?? null,
     requestedAt: gig.request?.requestedAt ?? null,
     followUpOn: gig.request?.followUpOn ?? null,

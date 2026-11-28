@@ -2,7 +2,8 @@ import { belongsTo } from "#lib/contact/contact.js";
 import type { ContactOwner, ContactSummary, GigContact } from "#lib/contact/contact.types.js";
 import type { GigStatus, RequestTarget } from "#lib/enums.js";
 import type { GigRequest } from "#lib/gig/gig.types.js";
-import { shiftAnswerBy } from "#lib/gig/status.js";
+import { lastDay, shiftAnswerBy } from "#lib/gig/status.js";
+import type { Dated } from "#lib/gig/status.js";
 import { withCreated } from "#lib/quickCreate.js";
 import { rsvpRoster } from "#lib/rsvp/roster.js";
 import type { MemberRsvp } from "#lib/rsvp/roster.js";
@@ -48,13 +49,12 @@ export function requestTitle({ title, act, venue }: TitleOf): string {
 
 export type Counterpart = { kind: RequestTarget; name: string };
 
-export function counterpart({
-  to,
-  act,
-  venue,
-  title,
-}: Pick<BookingOption, "to" | "act" | "venue" | "title">): Counterpart {
-  const asked = to === "act" ? act : venue;
+type Asked = Pick<BookingOption, "to" | "act" | "venue" | "title"> & {
+  festival?: { name: string } | null;
+};
+
+export function counterpart({ to, act, venue, festival = null, title }: Asked): Counterpart {
+  const asked = { act, venue, festival }[to];
   return { kind: to, name: asked?.name ?? title };
 }
 
@@ -84,10 +84,10 @@ export function requestContact(contacts: readonly GigContact[]): GigContact | nu
   return contacts.find((link) => link.roles.includes("booker")) ?? null;
 }
 
-type FollowUpOfGig = { status: GigStatus; date: string };
+type FollowUpOfGig = Dated & { status: GigStatus };
 
-export function canFollowUp({ status, date }: FollowUpOfGig, today: string): boolean {
-  return status === "requested" && date >= today;
+export function canFollowUp(gig: FollowUpOfGig, today: string): boolean {
+  return gig.status === "requested" && lastDay(gig) >= today;
 }
 
 type RequestOfGig = { status: GigStatus; request: GigRequest | null };
@@ -119,10 +119,10 @@ export function availabilityOf(
   };
 }
 
-type VenueYesGig = { status: GigStatus; date: string };
+type VenueYesGig = Dated & { status: GigStatus };
 
-export function venueMaySayYes({ status, date }: VenueYesGig, today: string): boolean {
-  return status === "requested" && date >= today;
+export function venueMaySayYes(gig: VenueYesGig, today: string): boolean {
+  return gig.status === "requested" && lastDay(gig) >= today;
 }
 
 export const venueYesNexts = ["confirm", "offer"] as const;

@@ -17,10 +17,14 @@ export const bookingOptionSchema = z.object({
   id: z.string(),
   title: z.string(),
   date: z.string(),
+  openUntil: z.string().nullable(),
   status: z.enum(gigStatuses),
   venue: z.object({ name: z.string(), city: z.string() }).nullable(),
   to: z.enum(requestTargets),
   act: z.object({ id: z.string(), name: z.string() }).nullable(),
+  festival: z
+    .object({ id: z.string(), name: z.string(), startDate: z.string(), endDate: z.string() })
+    .nullable(),
   contact: z.string().nullable(),
   requestedAt: z.string().nullable(),
   followUpOn: z.string().nullable(),

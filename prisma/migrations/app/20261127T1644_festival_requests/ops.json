@@ -1,0 +1,54 @@
+[
+  {
+    "id": "column.gigs.open_until",
+    "label": "Add column open_until on gigs",
+    "summary": "Adds column open_until on gigs",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "open_until",
+        "table": "gigs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"open_until\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "open_until"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"open_until\" on \"gigs\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"open_until\"",
+        "sql": "ALTER TABLE \"gigs\" ADD COLUMN \"open_until\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"open_until\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "open_until"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"open_until\" on \"gigs\""
+        }
+      },
+      {
+        "description": "verify column \"open_until\" on \"gigs\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('gigs') WHERE name = 'open_until' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  }
+]

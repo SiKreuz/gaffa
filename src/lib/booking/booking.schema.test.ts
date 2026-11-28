@@ -51,6 +51,7 @@ describe("newRequestInputSchema", () => {
         title: "",
         venueId,
         actId: null,
+        festivalId: null,
         contactId: null,
         dates: ["2027-03-14", "2027-03-21"],
         dealType: "fixedFee",
@@ -148,6 +149,34 @@ describe("newRequestInputSchema", () => {
 
     assert(!result.success);
     expect(result.errors).toStrictEqual({ actId: "actRequired" });
+  });
+
+  test("reads a request to a festival without dates or venue", () => {
+    const festivalId = faker.string.uuid();
+
+    const result = parseForm(
+      newRequestInputSchema,
+      formData({ to: "festival", venueId, actId, festivalId, dates: '["2027-03-14"]' }),
+    );
+
+    expect(result).toMatchObject({
+      success: true,
+      data: { to: "festival", festivalId, venueId: null, actId: null, dates: [] },
+    });
+  });
+
+  test("rejects a request to a festival without the festival", () => {
+    const result = parseForm(newRequestInputSchema, formData({ to: "festival" }));
+
+    assert(!result.success);
+    expect(result.errors).toStrictEqual({ festivalId: "festivalRequired" });
+  });
+
+  test("still asks a venue or band request for a date", () => {
+    const result = parseForm(newRequestInputSchema, formData({ venueId }));
+
+    assert(!result.success);
+    expect(result.errors).toStrictEqual({ dates: "dateRequired" });
   });
 
   test("rejects an unknown counterpart", () => {

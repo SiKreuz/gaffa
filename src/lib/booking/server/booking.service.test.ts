@@ -43,10 +43,12 @@ describe("booking service", () => {
       id,
       title,
       date: "2027-03-14",
+      openUntil: null,
       status: "requested",
       venue: { name: venue.name, city: venue.city },
       to: "venue",
       act: null,
+      festival: null,
       contact: contact.name,
       requestedAt: "2027-02-01",
       followUpOn: "2027-02-08",
@@ -127,7 +129,10 @@ describe("booking service", () => {
     const other = await insertGig({ status: "pending", date: "2027-03-14" });
     await insertGig({ status: "requested", date: "2027-03-15" });
 
-    const options = await listSameDateOptions(db, settings, { id, basics: { date, status } });
+    const options = await listSameDateOptions(db, settings, {
+      id,
+      basics: { date, openUntil: null, status },
+    });
 
     expect(options.map((option) => option.id)).toStrictEqual([other.id]);
   });
@@ -136,7 +141,10 @@ describe("booking service", () => {
     const { id, status, date } = await insertGig({ status: "confirmed", date: "2027-03-14" });
     await insertGig({ status: "requested", date: "2027-03-14" });
 
-    const options = await listSameDateOptions(db, settings, { id, basics: { date, status } });
+    const options = await listSameDateOptions(db, settings, {
+      id,
+      basics: { date, openUntil: null, status },
+    });
 
     expect(options).toStrictEqual([]);
   });

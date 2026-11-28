@@ -1,4 +1,5 @@
 import { urgency } from "#lib/checklist/checklist.js";
+import { lastDay } from "#lib/gig/status.js";
 
 import { counterpart } from "./booking";
 import { bookingTaskSchema } from "./booking.types";
@@ -27,7 +28,7 @@ function taskKind(option: BookingOption, today: string): BookingTask["kind"] | n
     return "followUp";
   }
   const withdrawn = option.status === "declined" && option.outcome === "withdrawn";
-  return withdrawn && !option.venueTold && option.date >= today ? "tellVenue" : null;
+  return withdrawn && !option.venueTold && lastDay(option) >= today ? "tellVenue" : null;
 }
 
 export function bookingTasks(options: readonly BookingOption[], today: string): BookingTask[] {

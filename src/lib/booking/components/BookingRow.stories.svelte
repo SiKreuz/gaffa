@@ -40,6 +40,19 @@
     contact: "Mia Roth",
   });
   const bandPlaced = { ...band, venue: { name: "Zollhaus", city: "Passau" } };
+  const atFestival = buildBookingOption({
+    ...requested,
+    to: "festival",
+    festival: {
+      id: offer.id,
+      name: "Waldrock 2027",
+      startDate: "2027-06-11",
+      endDate: "2027-06-13",
+    },
+    date: "2027-06-11",
+    openUntil: "2027-06-13",
+    venue: { name: "Festplatz", city: "Lauterbach" },
+  });
 
   const de = getIntlayer("BookingRow", "de");
   const en = getIntlayer("BookingRow", "en");
@@ -51,6 +64,16 @@
     args: { option: requested, today },
   });
 </script>
+
+<Story
+  name="Festival with an open day"
+  args={{ option: atFestival }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("link", { name: /Waldrock 2027 · Lauterbach/u })).toBeVisible();
+    await expect(canvas.getByText(de.dateOpen)).toBeVisible();
+    await expect(canvas.getByRole("button", { name: de.venueYes.festival })).toBeVisible();
+  }}
+/>
 
 <Story
   name="Requested"

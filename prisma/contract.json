@@ -414,6 +414,10 @@
               {
                 "name": "act",
                 "value": "act"
+              },
+              {
+                "name": "festival",
+                "value": "festival"
               }
             ]
           },
@@ -2105,6 +2109,13 @@
                   "kind": "scalar"
                 }
               },
+              "openUntil": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "ownTravel": {
                 "nullable": false,
                 "type": {
@@ -2686,6 +2697,9 @@
                 },
                 "notes": {
                   "column": "notes"
+                },
+                "openUntil": {
+                  "column": "open_until"
                 },
                 "ownTravel": {
                   "column": "own_travel"
@@ -6906,6 +6920,11 @@
                   },
                   "nullable": false
                 },
+                "open_until": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
                 "own_travel": {
                   "codecId": "sqlite/integer@1",
                   "dataType": "sqlite/integer",
@@ -9130,7 +9149,8 @@
               "kind": "valueSet",
               "values": [
                 "venue",
-                "act"
+                "act",
+                "festival"
               ]
             },
             "Role": {
@@ -9182,7 +9202,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "d2d1add7f70eeb85f246a683c254f29e72488eda184d0f55d80317ab918111bb"
+    "storageHash": "da9eea3cea1fbe85cbf75f1615bdc987f1c702283ab0a17e5068336af29f2d0d"
   },
   "capabilities": {
     "sql": {

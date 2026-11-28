@@ -29,10 +29,12 @@ describe("gig service", () => {
         tourId: null,
         headlinerId: null,
         festivalId: null,
+        openUntil: null,
         answerBy: null,
       },
       venue: null,
       headliner: null,
+      festival: null,
       tourLeg: null,
       timetable: [
         { kind: "getin", start: "", end: "", label: "", fixed: true },
@@ -135,7 +137,7 @@ describe("gig service", () => {
     await updateBasics(db, id, basics);
     const gig = await getGig(db, id);
 
-    expect(gig?.basics).toStrictEqual({ ...basics, status: "pending" });
+    expect(gig?.basics).toStrictEqual({ ...basics, openUntil: null, status: "pending" });
     expect(gig?.venue).toStrictEqual(venue);
   });
 

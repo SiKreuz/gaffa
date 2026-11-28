@@ -1,7 +1,8 @@
 import { z } from "zod";
 
 import { daysUntil } from "#lib/format.js";
-import { followUpState } from "#lib/gig/status.js";
+import { followUpState, lastDay } from "#lib/gig/status.js";
+import type { Dated } from "#lib/gig/status.js";
 import { compareText } from "#lib/sort.js";
 
 import { counterpart } from "./booking";
@@ -68,14 +69,24 @@ function matches(option: BookingOption, filter: BookingFilter, today: string): b
 }
 
 function openOptions(options: readonly BookingOption[], today: string): BookingOption[] {
-  return options.filter((option) => isOpen(option) && option.date >= today);
+  return options.filter((option) => isOpen(option) && lastDay(option) >= today);
+}
+
+const spanKey = ({ date, openUntil }: BookingOption) =>
+  openUntil === null ? date : `${date}..${openUntil}`;
+
+export function overlaps(a: Dated, b: Dated): boolean {
+  return a.date <= lastDay(b) && b.date <= lastDay(a);
 }
 
 const byDate = (a: BookingOption, b: BookingOption) =>
   a.date.localeCompare(b.date) || compareText(counterpart(a).name, counterpart(b).name);
 
-export function datePassed(option: Pick<BookingOption, "status" | "date">, today: string): boolean {
-  return option.status === "requested" && option.date < today;
+export function datePassed(
+  option: Pick<BookingOption, "status" | "date" | "openUntil">,
+  today: string,
+): boolean {
+  return option.status === "requested" && lastDay(option) < today;
 }
 
 export function passedRequests(
@@ -109,14 +120,18 @@ export type BookingGroup = {
   key: string;
   title: string;
   date: string | null;
+  until: string | null;
   venue: BookingOption["venue"];
   options: BookingOption[];
   confirmed: { id: string; title: string } | null;
 };
 
-function counterpartKey({ to, act, venue, id }: BookingOption): string {
+function counterpartKey({ to, act, festival, venue, id }: BookingOption): string {
   if (to === "act") {
     return act ? `act:${act.id}` : `gig:${id}`;
+  }
+  if (to === "festival") {
+    return festival ? `festival:${festival.id}` : `gig:${id}`;
   }
   return venue ? `venue:${venue.name}:${venue.city}` : `gig:${id}`;
 }
@@ -127,7 +142,8 @@ function counterpartGroup([key, inGroup]: [string, BookingOption[]]): BookingGro
     key,
     title: first ? counterpart(first).name : "",
     date: null,
-    venue: first?.to === "act" ? null : (first?.venue ?? null),
+    until: null,
+    venue: first?.to === "venue" ? first.venue : null,
     options: inGroup,
     confirmed: null,
   };
@@ -146,12 +162,15 @@ export function bookingOptions(
       .map((group) => counterpartGroup(group))
       .toSorted((a, b) => compareText(a.title, b.title));
   }
-  return [...Map.groupBy(shown, (option) => option.date)].map(([date, onDate]) => {
-    const confirmed = options.find((gig) => gig.status === "confirmed" && gig.date === date);
+  return [...Map.groupBy(shown, (option) => spanKey(option))].map(([key, onDate]) => {
+    const [{ date, openUntil } = { date: key, openUntil: null }] = onDate;
+    const span = { date, openUntil };
+    const confirmed = options.find((gig) => gig.status === "confirmed" && overlaps(gig, span));
     return {
-      key: date,
+      key,
       title: date,
       date,
+      until: openUntil,
       venue: null,
       options: onDate,
       confirmed: confirmed ? { id: confirmed.id, title: confirmed.title } : null,
@@ -174,10 +193,10 @@ export function closedRequests(options: readonly BookingOption[]): ClosedRequest
 
 export function sameDateOptions(
   options: readonly BookingOption[],
-  gig: { id: string; date: string },
+  gig: Dated & { id: string },
 ): BookingOption[] {
   return options.filter(
-    (option) => isOpen(option) && option.date === gig.date && option.id !== gig.id,
+    (option) => isOpen(option) && overlaps(option, gig) && option.id !== gig.id,
   );
 }
 
@@ -197,9 +216,10 @@ export function timeUntil(date: string, today: string): TimeUntil {
   return days < 7 ? { unit: "day", count: days } : { unit: "week", count: Math.floor(days / 7) };
 }
 
-type Placed = Pick<BookingOption, "venue" | "title"> & Partial<Pick<BookingOption, "to" | "act">>;
+type Placed = Pick<BookingOption, "venue" | "title"> &
+  Partial<Pick<BookingOption, "to" | "act" | "festival">>;
 
-export function optionPlace({ to = "venue", act = null, venue, title }: Placed): string {
-  const asked = counterpart({ to, act, venue, title });
+export function optionPlace({ to = "venue", act = null, festival, venue, title }: Placed): string {
+  const asked = counterpart({ to, act, festival, venue, title });
   return [asked.name, venue?.city ?? ""].filter(Boolean).join(" · ");
 }

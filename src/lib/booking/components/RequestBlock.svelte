@@ -27,6 +27,7 @@
     request,
     status,
     date,
+    openUntil = null,
     contacts,
     today,
     errors,
@@ -37,6 +38,7 @@
     request: GigRequest;
     status: BookingOption["status"];
     date: string;
+    openUntil?: string | null;
     contacts: GigContact[];
     today: string;
     errors: Record<string, string>;
@@ -48,10 +50,10 @@
   const content = useIntlayer("RequestBlock");
   const format = useFormat();
 
-  const followUp = $derived(followUpState({ ...request, status, date }, today));
+  const followUp = $derived(followUpState({ ...request, status, date, openUntil }, today));
   const contact = $derived(requestContact(contacts));
   const open = $derived(status === "requested");
-  const followable = $derived(canFollowUp({ status, date }, today));
+  const followable = $derived(canFollowUp({ status, date, openUntil }, today));
 
   let closing = $state(false);
   let accepting = $state(false);
@@ -99,6 +101,11 @@
           {contact.contact.name} · {$content.contactRole.booker}
         {/if}
       </Fact>
+      {#if openUntil !== null}
+        <Fact label={$content.date.value}>
+          {$content.dateOpen} · {format.dayRange(date, openUntil)}
+        </Fact>
+      {/if}
       {#if open && request.followUpOn !== null}
         <Fact label={$content.followUpOn.value}>{format.date(request.followUpOn)}</Fact>
       {/if}
@@ -108,7 +115,7 @@
     {/if}
     {#if open && allowed("edit")}
       <div class="flex flex-wrap gap-2">
-        {#if venueMaySayYes({ status, date }, today)}
+        {#if venueMaySayYes({ status, date, openUntil }, today)}
           <Button variant="primary" size="md" onclick={() => (accepting = true)}>
             {$content.venueYes[place.kind]}
           </Button>

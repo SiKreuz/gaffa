@@ -6,6 +6,8 @@ import enumsContent from "#lib/enums.content.js";
 export default {
   key: "RequestBlock",
   content: {
+    date: t({ de: "Termin", en: "Date" }),
+    dateOpen: t({ de: "Tag offen", en: "Day open" }),
     title: t({ de: "Anfrage", en: "Request" }),
     requestedOn: t({ de: "Angefragt am", en: "Requested on" }),
     requestedOnBy: insert(t({ de: "{{date}} von {{name}}", en: "{{date}} by {{name}}" })),
@@ -36,6 +38,7 @@ export default {
     venueYes: {
       venue: t({ de: "Venue sagt zu", en: "Venue says yes" }),
       act: t({ de: "Band sagt zu", en: "Band says yes" }),
+      festival: t({ de: "Festival sagt zu", en: "Festival says yes" }),
     },
     followedUp: t({ de: "Nachgefasst · +7 Tage", en: "Followed up · +7 days" }),
     close: t({ de: "Absage oder zurückziehen", en: "Decline or withdraw" }),
@@ -48,10 +51,15 @@ export default {
         de: "Zurückgezogen. Sag der Band noch ab.",
         en: "Withdrawn. Let the band know.",
       }),
+      festival: t({
+        de: "Zurückgezogen. Sag dem Festival noch ab.",
+        en: "Withdrawn. Let the festival know.",
+      }),
     },
     venueTold: {
       venue: t({ de: "Absage geschickt", en: "Venue told" }),
       act: t({ de: "Absage geschickt", en: "Band told" }),
+      festival: t({ de: "Absage geschickt", en: "Festival told" }),
     },
     contactRole: enumsContent.content.contactRole,
   },

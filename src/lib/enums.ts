@@ -9,7 +9,7 @@ export const displayStatuses = [
   "cancelled",
 ] as const;
 export const requestOutcomes = ["venueDeclined", "noAnswer", "withdrawn"] as const;
-export const requestTargets = ["venue", "act"] as const;
+export const requestTargets = ["venue", "act", "festival"] as const;
 export const gigTypes = ["club", "festival", "private", "support", "headliner"] as const;
 export const dealTypes = [
   "fixedFee",

@@ -8,6 +8,7 @@
   import { buildAct } from "#lib/testing/actFixtures.js";
   import { buildBookingOption } from "#lib/testing/bookingFixtures.js";
   import { hiddenValue, posted } from "#lib/testing/dom.js";
+  import { buildFestivalSummary } from "#lib/testing/festivalFixtures.js";
   import { buildContact, buildVenue } from "#lib/testing/fixtures.js";
 
   import NewRequestDialog from "./NewRequestDialog.svelte";
@@ -17,6 +18,11 @@
   const who = getIntlayer("RequestCounterpart", "de");
   const enWho = getIntlayer("RequestCounterpart", "en");
   const dates = getIntlayer("RequestDates", "de");
+  const target = {
+    de: getIntlayer("RequestTargetSwitch", "de"),
+    en: getIntlayer("RequestTargetSwitch", "en"),
+  };
+  const weeks = getIntlayer("FollowUpWeeks", "de");
   const busy = addDays(todayIso(), 60);
   const free = addDays(todayIso(), 67);
   const venue = buildVenue();
@@ -38,6 +44,16 @@
     name: "Mia Roth",
     roles: ["booker"],
   });
+  const festival = buildFestivalSummary({
+    name: "Waldrock",
+    startDate: "2027-06-11",
+    endDate: "2027-06-13",
+  });
+  const festivalBooker = buildContact({
+    owners: [{ kind: "festival", id: festival.id }],
+    name: "Kim Ross",
+    roles: ["booker"],
+  });
   const options = [buildBookingOption({ date: busy }), buildBookingOption({ date: busy })];
   const venueError = faker.lorem.sentence();
 
@@ -48,7 +64,8 @@
       open: true,
       venues: [venue, quiet],
       acts: [act],
-      contacts: [tech, booker, elsewhere, actBooker],
+      festivals: [festival],
+      contacts: [tech, booker, elsewhere, actBooker, festivalBooker],
       options,
     },
   });
@@ -104,11 +121,26 @@
 />
 
 <Story
+  name="To a festival"
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: target.de.target.festival }));
+    await pick(canvas, userEvent, who.festival, "Waldrock 2027");
+
+    await expect(hiddenValue(canvasElement, "festivalId")).toBe(festival.id);
+    await expect(hiddenValue(canvasElement, "contactId")).toBe(festivalBooker.id);
+    await expect(canvas.getByText(`${who.dateOpen} · 11.–13.06.`)).toBeVisible();
+    await expect(canvas.queryByLabelText(de.name)).toBeNull();
+    await expect(canvas.queryByLabelText(who.venue)).toBeNull();
+    await expect(canvas.getByRole("button", { name: de.submit({ count: 1 }) })).toBeVisible();
+  }}
+/>
+
+<Story
   name="To a band"
   play={async ({ canvas, canvasElement, userEvent }) => {
     const to = () => canvasElement.querySelector('input[type="hidden"][name="to"]');
     await expect(to()).toHaveValue("venue");
-    await userEvent.click(canvas.getByRole("button", { name: de.toAct }));
+    await userEvent.click(canvas.getByRole("button", { name: target.de.target.act }));
     await expect(to()).toHaveValue("act");
     await pick(canvas, userEvent, who.act, act.name);
     await expect(hiddenValue(canvasElement, "actId")).toBe(act.id);
@@ -128,7 +160,7 @@
   name="Band missing"
   args={{ form: { section: "create", errors: { actId: venueError }, values: {} } }}
   play={async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: de.toAct }));
+    await userEvent.click(canvas.getByRole("button", { name: target.de.target.act }));
     await expect(canvas.getByLabelText(who.act)).toHaveAccessibleDescription(
       new RegExp(venueError, "u"),
     );
@@ -138,8 +170,8 @@
 <Story
   name="Back to a venue"
   play={async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: de.toAct }));
-    await userEvent.click(canvas.getByRole("button", { name: de.toVenue }));
+    await userEvent.click(canvas.getByRole("button", { name: target.de.target.act }));
+    await userEvent.click(canvas.getByRole("button", { name: target.de.target.venue }));
     await expect(canvas.queryByLabelText(who.act)).not.toBeInTheDocument();
     await expect(canvas.getByLabelText(who.venue)).toBeVisible();
     await expect(canvas.getByText(dates.hint)).toBeVisible();
@@ -149,11 +181,11 @@
 <Story
   name="Follow-up"
   play={async ({ canvas, canvasElement, userEvent }) => {
-    await expect(canvas.getByRole("button", { name: de.weeks({ count: 2 }) })).toHaveAttribute(
+    await expect(canvas.getByRole("button", { name: weeks.weeks({ count: 2 }) })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
-    await userEvent.click(canvas.getByRole("button", { name: de.weeks({ count: 4 }) }));
+    await userEvent.click(canvas.getByRole("button", { name: weeks.weeks({ count: 4 }) }));
     await expect(posted(canvasElement, "followUpWeeks")).toBe(4);
   }}
 />
@@ -271,7 +303,7 @@
   name="English to a band"
   globals={{ locale: "en" }}
   play={async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: en.toAct }));
+    await userEvent.click(canvas.getByRole("button", { name: target.en.target.act }));
     await expect(canvas.getByLabelText(enWho.venueOptional)).toBeVisible();
     await expect(canvas.getByLabelText(en.name)).toHaveAccessibleDescription(
       en.nameHintAct({ band: en.act }),

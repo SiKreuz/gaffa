@@ -62,6 +62,12 @@ export function requestState(gig: RequestOfGig, today: string): RequestState | n
   return { kind: "open", answerBy: gig.answerBy, daysLeft: daysUntil(gig.answerBy, today) };
 }
 
+export type Dated = { date: string; openUntil?: string | null };
+
+export function lastDay({ date, openUntil }: Dated): string {
+  return openUntil ?? date;
+}
+
 const staleAfterDays = 28;
 
 export type FollowUpState =
@@ -69,15 +75,14 @@ export type FollowUpState =
   | { kind: "later"; on: string }
   | { kind: "stale"; weeks: number };
 
-type FollowUpOfGig = {
+type FollowUpOfGig = Dated & {
   status: GigStatus;
   requestedAt: string | null;
   followUpOn: string | null;
-  date: string;
 };
 
 export function followUpState(gig: FollowUpOfGig, today: string): FollowUpState | null {
-  if (gig.status !== "requested" || gig.date < today) {
+  if (gig.status !== "requested" || lastDay(gig) < today) {
     return null;
   }
   if (gig.followUpOn !== null && gig.followUpOn > today) {

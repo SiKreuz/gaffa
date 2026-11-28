@@ -132,6 +132,7 @@ export const buildGigBasics = (overrides: Partial<GigBasics> = {}): GigBasics =>
     tourId: null,
     headlinerId: null,
     festivalId: null,
+    openUntil: null,
     answerBy: null,
     ...overrides,
   });
@@ -141,6 +142,7 @@ export const buildGigSummary = (overrides: Partial<GigSummary> = {}): GigSummary
     id: faker.string.uuid(),
     title: faker.music.songName(),
     date: faker.date.future().toISOString().slice(0, 10),
+    openUntil: null,
     status: "confirmed",
     answerBy: null,
     requestedAt: null,
@@ -237,6 +239,7 @@ export const buildGigDetail = (overrides: Partial<GigDetail> = {}): GigDetail =>
     basics: buildGigBasics(),
     venue: null,
     headliner: null,
+    festival: null,
     tourLeg: null,
     timetable: [],
     lineup: [],

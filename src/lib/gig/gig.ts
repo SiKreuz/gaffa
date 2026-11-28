@@ -34,7 +34,9 @@ export function defaultAnswerBy(
   return answerBy < gigDate ? answerBy : gigDate;
 }
 
-type ListedGig = { date: string; status: GigStatus };
+type ListedGig = { date: string; openUntil?: string | null; status: GigStatus };
+
+const stillOn = (gig: ListedGig, today: string) => (gig.openUntil ?? gig.date) >= today;
 
 export function byDateAndTitle(
   a: { date: string; title: string },
@@ -75,9 +77,9 @@ export function gigOverview<T extends ListedGig>(
   today: string,
 ) {
   const visible = byStatus(gigs, status);
-  const upcoming = visible.filter((gig) => gig.date >= today);
+  const upcoming = visible.filter((gig) => stillOn(gig, today));
   const past = visible.filter(
-    (gig) => gig.date < today && (status !== null || gig.status !== "requested"),
+    (gig) => !stillOn(gig, today) && (status !== null || gig.status !== "requested"),
   );
   return {
     upcoming,

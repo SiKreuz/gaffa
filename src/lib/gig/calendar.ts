@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import type { TimetableKind } from "#lib/enums.js";
+import { addDays } from "#lib/format.js";
 
 import type { StatusOfGig } from "./status";
 
@@ -48,8 +49,24 @@ export function monthGrid(month: string): CalendarDay[][] {
   return Array.from({ length: count / 7 }, (_, week) => days.slice(week * 7, week * 7 + 7));
 }
 
-export function gigsByDate<T extends { date: string }>(gigs: readonly T[]): Map<string, T[]> {
-  return Map.groupBy(gigs, (gig) => gig.date);
+function daysOf({ date, openUntil = null }: { date: string; openUntil?: string | null }) {
+  const days: string[] = [];
+  for (let day = date; day <= (openUntil ?? date); day = addDays(day, 1)) {
+    days.push(day);
+  }
+  return days;
+}
+
+export function gigsByDate<T extends { date: string; openUntil?: string | null }>(
+  gigs: readonly T[],
+): Map<string, T[]> {
+  const byDate = new Map<string, T[]>();
+  for (const gig of gigs) {
+    for (const day of daysOf(gig)) {
+      byDate.set(day, [...(byDate.get(day) ?? []), gig]);
+    }
+  }
+  return byDate;
 }
 
 export function calendarGigs<T extends Pick<StatusOfGig, "status">>(gigs: readonly T[]): T[] {

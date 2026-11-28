@@ -2,18 +2,20 @@ import { faker } from "@faker-js/faker";
 
 import type { FestivalInput } from "#lib/festival/festival.schema.js";
 import { createFestival } from "#lib/festival/server/festival.service.js";
+import { addDays } from "#lib/format.js";
 
 import type { Db } from "./db";
 
 export function buildFestivalInput(overrides: Partial<FestivalInput> = {}): FestivalInput {
-  const start = faker.date.future({ years: 1 }).toISOString().slice(0, 10);
-  const end = new Date(Date.parse(`${start}T00:00:00Z`) + 2 * 86_400_000)
+  const startDate = faker.date
+    .between({ from: "2028-01-01", to: "2028-12-01" })
     .toISOString()
     .slice(0, 10);
+  const endDate = addDays(startDate, faker.number.int({ min: 0, max: 3 }));
   return {
     name: `${faker.word.adjective()} ${faker.music.genre()}`,
-    startDate: start,
-    endDate: end,
+    startDate,
+    endDate,
     venueId: null,
     link: "",
     notes: faker.lorem.sentence(),

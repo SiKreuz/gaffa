@@ -8,9 +8,6 @@ export default {
   key: "NewRequestDialog",
   content: {
     title: t({ de: "Neue Anfrage", en: "New request" }),
-    to: t({ de: "Anfrage an", en: "Request to" }),
-    toVenue: t({ de: "Venue", en: "Venue" }),
-    toAct: t({ de: "Band (Support)", en: "Band (support)" }),
     act: t({ de: "Band", en: "Band" }),
     name: commonContent.content.name,
     nameHint: t({
@@ -26,11 +23,6 @@ export default {
     deal: t({ de: "Deal", en: "Deal" }),
     dealType: enumsContent.content.dealType,
     fee: t({ de: "Gage (angefragt)", en: "Fee (asked)" }),
-    followUp: t({ de: "Nachfassen in", en: "Follow up in" }),
-    weeks: t({
-      de: plural({ one: "{{count}} Woche", other: "{{count}} Wochen" }),
-      en: plural({ one: "{{count}} week", other: "{{count}} weeks" }),
-    }),
     note: t({ de: "Notiz", en: "Note" }),
     cancel: commonContent.content.cancel,
     submit: t({

@@ -11,13 +11,13 @@ import { venueName } from "#lib/venue/server/venue.service.js";
 import { requestStart, requestTitle } from "../booking";
 import type { NewRequestInput } from "../booking.schema";
 
-type Requester = { userId: string; today: string };
+export type Requester = { userId: string; today: string };
 
 type NewRequestRefusal = "pastDate" | "foreignContact" | "unknownVenue" | "unknownAct";
 
 type Named = { id: string; name: string };
 
-type Request = Omit<NewRequestInput, "venueId" | "actId" | "contactId" | "dates"> &
+type Request = Omit<NewRequestInput, "venueId" | "actId" | "festivalId" | "contactId" | "dates"> &
   Requester & {
     venue: Named | null;
     act: Named | null;
@@ -69,7 +69,11 @@ async function counterparts(
   return venue === undefined ? "unknownVenue" : { venue, act };
 }
 
-async function askedContact(db: Reader, contactId: string | null, owner: ContactOwner | null) {
+export async function askedContact(
+  db: Reader,
+  contactId: string | null,
+  owner: ContactOwner | null,
+) {
   if (contactId === null) {
     return;
   }
@@ -86,9 +90,10 @@ function ownerOf(to: NewRequestInput["to"], { venue, act }: Counterparts): Conta
 
 export function createRequests(
   db: Db,
-  { to, venueId, actId, contactId, dates, ...terms }: NewRequestInput,
+  request: NewRequestInput,
   requester: Requester,
 ): Promise<string[] | NewRequestRefusal> {
+  const { to, venueId, actId, contactId, dates, festivalId: _festivalId, ...terms } = request;
   if (dates.some((date) => date < requester.today)) {
     return Promise.resolve("pastDate");
   }

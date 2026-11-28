@@ -38,8 +38,10 @@ describe("counterpart", () => {
     { to: "venue", act: null, venue, expected: { kind: "venue", name: "Halle 7" } },
     { to: "venue", act, venue, expected: { kind: "venue", name: "Halle 7" } },
     { to: "venue", act: null, venue: null, expected: { kind: "venue", name: "Sommerfest" } },
+    { to: "festival", act: null, venue, expected: { kind: "festival", name: "Waldrock 2027" } },
   ] as const)("is $expected when the $to was asked", ({ expected, ...asked }) => {
-    const side = counterpart({ ...asked, title: "Sommerfest" });
+    const festival = { name: "Waldrock 2027" };
+    const side = counterpart({ ...asked, festival, title: "Sommerfest" });
 
     expect(side).toStrictEqual(expected);
   });

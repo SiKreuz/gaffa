@@ -17,6 +17,10 @@ export default {
         ...requestOutcome,
         venueDeclined: t({ de: "Band hat abgesagt", en: "Band declined" }),
       },
+      festival: {
+        ...requestOutcome,
+        venueDeclined: t({ de: "Festival hat abgesagt", en: "Festival declined" }),
+      },
     },
     infoAddress: t({ de: "Info-Adresse", en: "General address" }),
     dueToday: t({ de: "Nachfassen heute fällig", en: "Follow-up due today" }),

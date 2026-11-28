@@ -33,6 +33,7 @@
     otherOptions = [],
     venue,
     headliner = null,
+    festival = null,
     asked = "venue",
     tourLeg,
     today,
@@ -63,6 +64,7 @@
     otherOptions?: ComponentProps<typeof GigDecision>["otherOptions"];
     venue: Venue | null;
     headliner?: GigDetail["headliner"];
+    festival?: { id: string; name: string } | null;
     asked?: ComponentProps<typeof GigDecision>["asked"];
     tourLeg: TourLeg | null;
     today: string;
@@ -114,6 +116,12 @@
           <span>
             {$content.supportFor}
             <Link href={resolve("/acts/[id]", { id: headliner.id })}>{headliner.name}</Link>
+          </span>
+        {/if}
+        {#if festival}
+          <span>
+            {$content.atFestival}
+            <Link href={resolve("/festivals/[id]", { id: festival.id })}>{festival.name}</Link>
           </span>
         {/if}
         {#if venue}

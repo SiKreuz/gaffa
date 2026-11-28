@@ -18,8 +18,9 @@ enum RequestOutcome {
 
 enum RequestTarget {
   @@type("sqlite/text@1")
-  venue = "venue"
-  act   = "act"
+  venue    = "venue"
+  act      = "act"
+  festival = "festival"
 }
 
 enum GigType {
@@ -348,6 +349,7 @@ model Gig {
   headlinerId        String?           @map("headliner_id")
   headliner          Act?              @relation(fields: [headlinerId], references: [id], onDelete: SetNull)
   festivalId         String?           @map("festival_id")
+  openUntil          String?           @map("open_until")
   festival           Festival?         @relation(fields: [festivalId], references: [id], onDelete: SetNull)
   soundEngineerId    String?           @map("sound_engineer_id")
   soundEngineer      User?             @relation("GigSoundEngineer", fields: [soundEngineerId], references: [id], onDelete: SetNull)

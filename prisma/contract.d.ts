@@ -19,7 +19,7 @@ import type {
 } from '@prisma/orm-sqlite/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'d2d1add7f70eeb85f246a683c254f29e72488eda184d0f55d80317ab918111bb'>;
+  StorageHashBase<'da9eea3cea1fbe85cbf75f1615bdc987f1c702283ab0a17e5068336af29f2d0d'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -279,7 +279,10 @@ type FieldTypeOverrides = {
           readonly output: 'venueDeclined' | 'noAnswer' | 'withdrawn';
           readonly input: 'venueDeclined' | 'noAnswer' | 'withdrawn';
         };
-        readonly requestTo: { readonly output: 'venue' | 'act'; readonly input: 'venue' | 'act' };
+        readonly requestTo: {
+          readonly output: 'venue' | 'act' | 'festival';
+          readonly input: 'venue' | 'act' | 'festival';
+        };
         readonly status: {
           readonly output: 'requested' | 'pending' | 'confirmed' | 'declined' | 'cancelled';
           readonly input: 'requested' | 'pending' | 'confirmed' | 'declined' | 'cancelled';
@@ -463,7 +466,10 @@ type ColumnTypeOverrides = {
         readonly output: 'venueDeclined' | 'noAnswer' | 'withdrawn';
         readonly input: 'venueDeclined' | 'noAnswer' | 'withdrawn';
       };
-      readonly request_to: { readonly output: 'venue' | 'act'; readonly input: 'venue' | 'act' };
+      readonly request_to: {
+        readonly output: 'venue' | 'act' | 'festival';
+        readonly input: 'venue' | 'act' | 'festival';
+      };
       readonly type: {
         readonly output: 'club' | 'festival' | 'private' | 'support' | 'headliner';
         readonly input: 'club' | 'festival' | 'private' | 'support' | 'headliner';
@@ -709,6 +715,7 @@ export namespace Models {
     id: FieldOutputTypes['__unbound__']['Gig']['id'];
     invoiceStatus: FieldOutputTypes['__unbound__']['Gig']['invoiceStatus'];
     notes: FieldOutputTypes['__unbound__']['Gig']['notes'];
+    openUntil: FieldOutputTypes['__unbound__']['Gig']['openUntil'];
     ownTravel: FieldOutputTypes['__unbound__']['Gig']['ownTravel'];
     petrolPrice: FieldOutputTypes['__unbound__']['Gig']['petrolPrice'];
     rent: FieldOutputTypes['__unbound__']['Gig']['rent'];
@@ -2452,6 +2459,12 @@ type ContractBase = Omit<
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'sqlite/text@1', ''>;
                   };
+                  readonly many: false;
+                };
+                readonly open_until: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly own_travel: {
@@ -4346,7 +4359,7 @@ type ContractBase = Omit<
             };
             readonly RequestTarget: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['venue', 'act'];
+              readonly values: readonly ['venue', 'act', 'festival'];
             };
             readonly Role: {
               readonly kind: 'valueSet';
@@ -5458,6 +5471,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly openUntil: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly ownTravel: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
@@ -5808,6 +5825,7 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly invoiceStatus: { readonly column: 'invoice_status' };
                 readonly notes: { readonly column: 'notes' };
+                readonly openUntil: { readonly column: 'open_until' };
                 readonly ownTravel: { readonly column: 'own_travel' };
                 readonly petrolPrice: { readonly column: 'petrol_price' };
                 readonly rent: { readonly column: 'rent' };
@@ -7497,6 +7515,7 @@ type ContractBase = Omit<
             readonly members: readonly [
               { readonly name: 'venue'; readonly value: 'venue' },
               { readonly name: 'act'; readonly value: 'act' },
+              { readonly name: 'festival'; readonly value: 'festival' },
             ];
           };
           readonly Role: {
@@ -7621,6 +7640,7 @@ type ContractBase = Omit<
           readonly RequestTarget: readonly [
             { readonly name: 'venue'; readonly value: 'venue' },
             { readonly name: 'act'; readonly value: 'act' },
+            { readonly name: 'festival'; readonly value: 'festival' },
           ];
           readonly Role: readonly [
             { readonly name: 'admin'; readonly value: 'admin' },

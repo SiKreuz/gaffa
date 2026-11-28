@@ -54,6 +54,7 @@ describe("gig overview", () => {
       id: early.id,
       title: early.title,
       date: early.date,
+      openUntil: null,
       status: early.status,
       answerBy: null,
       requestedAt: null,

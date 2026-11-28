@@ -86,6 +86,17 @@
 />
 
 <Story
+  name="At a festival"
+  args={{ festival: { id: "0195f0a4-7b3c-7d2e-9f10-cccccccccccc", name: "Waldrock 2027" } }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("link", { name: "Waldrock 2027" })).toHaveAttribute(
+      "href",
+      "/festivals/0195f0a4-7b3c-7d2e-9f10-cccccccccccc",
+    );
+  }}
+/>
+
+<Story
   name="Support"
   args={{ headliner, venue: null }}
   play={async ({ canvas }) => {

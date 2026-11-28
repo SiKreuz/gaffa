@@ -35,6 +35,7 @@ export const gigSummarySchema = z.object({
   id: z.string(),
   title: z.string(),
   date: z.string(),
+  openUntil: z.string().nullable(),
   status: z.enum(gigStatuses),
   answerBy: z.string().nullable(),
   requestedAt: z.string().nullable(),
@@ -67,6 +68,7 @@ export const gigBasicsSchema = z.object({
   tourId: z.string().nullable(),
   headlinerId: z.string().nullable(),
   festivalId: z.string().nullable(),
+  openUntil: z.string().nullable(),
   answerBy: z.string().nullable(),
 });
 
@@ -144,6 +146,9 @@ export const gigDetailSchema = z.object({
   basics: gigBasicsSchema,
   venue: venueSchema.nullable(),
   headliner: z.object({ id: z.string(), name: z.string() }).nullable(),
+  festival: z
+    .object({ id: z.string(), name: z.string(), startDate: z.string(), endDate: z.string() })
+    .nullable(),
   tourLeg: tourLegSchema.nullable(),
   timetable: z.array(timetableEntrySchema),
   lineup: z.array(supportActSchema),

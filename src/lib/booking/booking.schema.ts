@@ -30,14 +30,10 @@ export const newRequestInputSchema = z
     title: text(200),
     venueId: optionalId,
     actId: optionalId,
+    festivalId: optionalId,
     contactId: optionalId,
     dates: jsonList(isoDate)
-      .pipe(
-        z
-          .array(z.string())
-          .min(1, validationMessage("dateRequired"))
-          .max(maxDates, validationMessage("tooManyDates")),
-      )
+      .pipe(z.array(z.string()).max(maxDates, validationMessage("tooManyDates")))
       .refine(distinct, validationMessage("duplicateDate")),
     dealType: oneOf(dealTypes).default("fixedFee"),
     fee: number,
@@ -56,7 +52,24 @@ export const newRequestInputSchema = z
     message: validationMessage("actRequired"),
     path: ["actId"],
   })
-  .transform((request) => (request.to === "act" ? request : { ...request, actId: null }));
+  .refine((request) => request.to !== "festival" || request.festivalId !== null, {
+    message: validationMessage("festivalRequired"),
+    path: ["festivalId"],
+  })
+  .refine((request) => request.to === "festival" || request.dates.length > 0, {
+    message: validationMessage("dateRequired"),
+    path: ["dates"],
+  })
+  .transform((request) => {
+    const toFestival = request.to === "festival";
+    return {
+      ...request,
+      venueId: toFestival ? null : request.venueId,
+      actId: request.to === "act" ? request.actId : null,
+      festivalId: toFestival ? request.festivalId : null,
+      dates: toFestival ? [] : request.dates,
+    };
+  });
 
 export type NewRequestInput = z.output<typeof newRequestInputSchema>;
 

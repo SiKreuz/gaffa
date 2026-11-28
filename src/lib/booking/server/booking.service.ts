@@ -43,20 +43,23 @@ export async function listOptions(
 
 export async function countDueFollowUps(db: Reader, today: string): Promise<number> {
   const requests = await db.orm.Gig.where({ status: "requested" })
-    .select("status", "date", "requestedAt", "followUpOn")
+    .select("status", "date", "openUntil", "requestedAt", "followUpOn")
     .all();
   return requests.filter((gig) => followUpDue(gig, today)).length;
 }
 
-type OptionGig = { id: string; basics: { date: string; status: GigStatus } };
+type OptionGig = {
+  id: string;
+  basics: { date: string; openUntil: string | null; status: GigStatus };
+};
 
 export async function listSameDateOptions(
   db: Reader,
   settings: TravelSettings,
-  { id, basics: { date, status } }: OptionGig,
+  { id, basics: { date, openUntil, status } }: OptionGig,
 ): Promise<BookingOption[]> {
   if (status !== "requested" && status !== "pending") {
     return [];
   }
-  return sameDateOptions(await listOptions(db, settings, date), { id, date });
+  return sameDateOptions(await listOptions(db, settings, date), { id, date, openUntil });
 }

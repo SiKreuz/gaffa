@@ -6,6 +6,9 @@
   import type { ActRef } from "#lib/act/act.types.js";
   import ActPicker from "#lib/act/components/ActPicker.svelte";
   import type { ContactSummary } from "#lib/contact/contact.types.js";
+  import FestivalPicker from "#lib/festival/components/FestivalPicker.svelte";
+  import type { FestivalSummary } from "#lib/festival/festival.types.js";
+  import { useFormat } from "#lib/i18n/context.js";
   import type { Created } from "#lib/quickCreate.js";
   import VenuePicker from "#lib/venue/components/VenuePicker.svelte";
   import type { VenueSummary } from "#lib/venue/venue.types.js";
@@ -17,25 +20,32 @@
     to,
     venues,
     acts,
+    festivals = [],
     contacts,
     errors,
     venueId = $bindable(null),
     actId = $bindable(null),
+    festivalId = $bindable(null),
     onactcreated,
   }: {
     to: BookingOption["to"];
     venues: VenueSummary[];
     acts: ActRef[];
+    festivals?: FestivalSummary[];
     contacts: ContactSummary[];
     errors: Record<string, string>;
     venueId?: string | null;
     actId?: string | null;
+    festivalId?: string | null;
     onactcreated: (created: Created) => void;
   } = $props();
 
   const content = useIntlayer("RequestCounterpart");
+  const format = useFormat();
+  const festival = $derived(festivals.find((entry) => entry.id === festivalId));
   const toAct = $derived(to === "act");
-  const askedId = $derived(toAct ? actId : venueId);
+  const toFestival = $derived(to === "festival");
+  const askedId = $derived({ venue: venueId, act: actId, festival: festivalId }[to]);
   const asked = $derived(contactsOf(contacts, askedId === null ? null : { kind: to, id: askedId }));
   let contactId: string | null = $derived(bookerOf(asked)?.id ?? null);
   const contactOptions = $derived(
@@ -66,16 +76,31 @@
     />
   </Field>
 {/snippet}
-{#if toAct}
+{#if toFestival}
+  <Field label={$content.festival} error={errors.festivalId}>
+    <FestivalPicker {festivals} name="festivalId" bind:value={festivalId} />
+  </Field>
   {@render contactField()}
-{/if}
-<Field
-  label={toAct ? $content.venueOptional : $content.venue}
-  error={errors.venueId}
-  hint={toAct ? $content.venueOptionalHint : undefined}
->
-  <VenuePicker {venues} name="venueId" clearable={toAct} bind:value={venueId} />
-</Field>
-{#if !toAct}
-  {@render contactField()}
+  <div class="flex flex-col gap-1 rounded-lg border border-dashed border-border p-3">
+    <p class="text-sm font-medium">
+      {$content.dateOpen}{festival
+        ? ` · ${format.dayRange(festival.startDate, festival.endDate)}`
+        : ""}
+    </p>
+    <p class="text-sm text-muted">{$content.dateOpenHint}</p>
+  </div>
+{:else}
+  {#if toAct}
+    {@render contactField()}
+  {/if}
+  <Field
+    label={toAct ? $content.venueOptional : $content.venue}
+    error={errors.venueId}
+    hint={toAct ? $content.venueOptionalHint : undefined}
+  >
+    <VenuePicker {venues} name="venueId" clearable={toAct} bind:value={venueId} />
+  </Field>
+  {#if !toAct}
+    {@render contactField()}
+  {/if}
 {/if}

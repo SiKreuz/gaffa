@@ -27,6 +27,7 @@ export type NewGig = Pick<GigBasicsInput, "title" | "date" | "venueId" | "answer
       | "type"
       | "headlinerId"
       | "festivalId"
+      | "openUntil"
     >
   >;
 
@@ -58,7 +59,16 @@ export async function hasGig(tx: Tx, id: string): Promise<boolean> {
 export function updateBasics(db: Db, id: string, input: GigBasicsInput): Promise<boolean> {
   return transaction(db, async (tx) => {
     const before = await tx.orm.Gig.where({ id })
-      .select("tourId", "ownTravel", "venueId", "headlinerId", "festivalId", "date", "answerBy")
+      .select(
+        "tourId",
+        "ownTravel",
+        "venueId",
+        "headlinerId",
+        "festivalId",
+        "openUntil",
+        "date",
+        "answerBy",
+      )
       .first();
     if (!before) {
       return false;
@@ -106,6 +116,7 @@ export function updateTimetable(
 export function withDetail(db: Reader) {
   return db.orm.Gig.include("venue")
     .include("headliner", (act) => act.select("id", "name"))
+    .include("festival", (festival) => festival.select("id", "name", "startDate", "endDate"))
     .include("contacts", (link) =>
       link.include("contact", (contact) =>
         contact

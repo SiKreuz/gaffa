@@ -3,6 +3,7 @@
   import RequestBlock from "#lib/booking/components/RequestBlock.svelte";
   import SameDateOptions from "#lib/booking/components/SameDateOptions.svelte";
   import ChecklistSheet from "#lib/checklist/components/ChecklistSheet.svelte";
+  import { festivalLabel } from "#lib/festival/festival.js";
   import { timeNow, todayIso } from "#lib/format.js";
   import BasicsForm from "#lib/gig/components/BasicsForm.svelte";
   import GigHeader from "#lib/gig/components/GigHeader.svelte";
@@ -61,6 +62,7 @@
     counterpart({
       to: gig.request?.to ?? "venue",
       act: gig.headliner,
+      festival: gig.festival && { name: festivalLabel(gig.festival) },
       venue: gig.venue,
       title: gig.basics.title,
     }),
@@ -82,6 +84,7 @@
       otherOptions={data.sameDateOptions}
       venue={gig.venue}
       headliner={gig.headliner}
+      festival={gig.festival && { id: gig.festival.id, name: festivalLabel(gig.festival) }}
       asked={asked.kind}
       tourLeg={gig.tourLeg}
       {today}
@@ -156,6 +159,7 @@
         request={gig.request}
         status={gig.basics.status}
         date={gig.basics.date}
+        openUntil={gig.basics.openUntil}
         contacts={gig.contacts}
         {today}
         errors={errorsFor("request")}

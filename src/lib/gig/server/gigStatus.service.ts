@@ -2,7 +2,7 @@ import type { GigStatus } from "#lib/enums.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
 
-import { canCancel, canChange, isClosed, nextFollowUp, reopenedStatus } from "../status";
+import { canCancel, canChange, isClosed, lastDay, nextFollowUp, reopenedStatus } from "../status";
 import { keepingRoutesCurrent } from "./gigTour.service";
 
 export type StatusChangeResult = "changed" | "notFound" | "notAllowed";
@@ -41,13 +41,19 @@ export function changeStatus(db: Db, change: StatusChange): Promise<StatusChange
   return transaction(db, (tx) => changeStatusIn(tx, change));
 }
 
-type ReopenedDates = { date: string; answerBy: string | null; followUpOn: string | null };
+type ReopenedDates = {
+  date: string;
+  openUntil: string | null;
+  answerBy: string | null;
+  followUpOn: string | null;
+};
 
-function freshDates({ date, answerBy, followUpOn }: ReopenedDates, today: string) {
+function freshDates(gig: ReopenedDates, today: string) {
+  const { answerBy, followUpOn } = gig;
   return {
     ...(answerBy !== null && answerBy < today ? { answerBy: null } : {}),
     ...(followUpOn !== null && followUpOn < today
-      ? { followUpOn: nextFollowUp({ current: followUpOn, today, gigDate: date }) }
+      ? { followUpOn: nextFollowUp({ current: followUpOn, today, gigDate: lastDay(gig) }) }
       : {}),
   };
 }
@@ -58,6 +64,7 @@ export function reopenGig(db: Db, id: string, today: string): Promise<StatusChan
       .select(
         "status",
         "date",
+        "openUntil",
         "answerBy",
         "requestedAt",
         "venueAcceptedAt",

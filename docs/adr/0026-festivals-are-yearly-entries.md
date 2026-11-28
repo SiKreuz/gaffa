@@ -28,9 +28,12 @@ The band plays and asks for festivals, which a gig could only express as type `f
 
 A `Festival` is one entry per festival and year (`festivals`): name, `startDate`, `endDate` (ISO days, at most 14), an optional `venueId` for its site (set null when the venue goes), link and notes. The same name twice in one year is refused (`festivalNameTaken`, matched like act names); other years are separate entries. Everywhere it is shown as "Name Year" (`festivalLabel`), with its days as a range. Contacts are assigned to it through `FestivalContact` (ADR-0025). It is picked with `FestivalPicker`, whose create step asks for both days and saves through `/festivals?/quickCreate` (ADR-0024). A gig of type `festival` may name its festival (`Gig.festivalId`, cleared for any other type); it then takes the festival's contacts and, when it has no venue of its own, the festival's site.
 
+A booking request to a festival (`requestTo: festival`) has no day yet. It is one gig of type `festival` with the festival, its site and contacts, titled "Name Year", whose `date` is the festival's first day and whose `openUntil` is its last. `date` stays a real day, so sorting and every date calculation keep working; rules that ask whether a request is still open or already past use `lastDay()` (`openUntil ?? date`). The request counts as on every festival day for overlaps and the calendar, follows the festival when its days change, and is refused once the festival is over. `openUntil` is cleared when the festival names the day.
+
 ## Consequences
 
 - Good: the year is part of every label, so last year's entry is never picked by mistake.
-- Good: the festival's days are known before the band knows its day, which open-date requests build on.
+- Good: the festival's days are known before the band knows its day, so a request needs no made-up date.
+- Bad: every rule that compares a request's date with today must use `lastDay()`.
 - Bad: next year's entry repeats name, site and contacts; a "next year" copy is a separate step.
 - Bad: a series has no page of its own; past years are found by name in the list.

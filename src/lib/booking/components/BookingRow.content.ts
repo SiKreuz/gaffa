@@ -11,6 +11,7 @@ const { infoAddress, dueToday, dueSince, stale, requestOutcome } = bookingConten
 export default {
   key: "BookingRow",
   content: {
+    dateOpen: t({ de: "Tag offen", en: "Day open" }),
     status: enumsContent.content.gigStatus,
     outcome: requestOutcome,
     support: enumsContent.content.gigType.support,
@@ -52,6 +53,7 @@ export default {
     venueYes: {
       venue: t({ de: "Venue sagt zu", en: "Venue says yes" }),
       act: t({ de: "Band sagt zu", en: "Band says yes" }),
+      festival: t({ de: "Festival sagt zu", en: "Festival says yes" }),
     },
   },
 } satisfies Dictionary;

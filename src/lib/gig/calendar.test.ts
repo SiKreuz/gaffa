@@ -118,6 +118,14 @@ describe("gigsByDate", () => {
     expect(byDate.get("2026-11-21")).toStrictEqual([first, second]);
     expect(byDate.get("2026-11-14")).toStrictEqual([other]);
   });
+
+  test("puts an open-date request on each day it may still fall on", () => {
+    const open = buildGigSummary({ date: "2027-06-11", openUntil: "2027-06-13" });
+
+    const byDate = gigsByDate([open]);
+
+    expect([...byDate.keys()]).toStrictEqual(["2027-06-11", "2027-06-12", "2027-06-13"]);
+  });
 });
 
 describe("calendarGigs", () => {

@@ -19,6 +19,7 @@ function buildNewRequestInput(
     title: "",
     venueId,
     actId: null,
+    festivalId: null,
     contactId: null,
     dates: ["2027-05-01"],
     dealType: "fixedFee",

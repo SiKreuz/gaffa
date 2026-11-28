@@ -3,7 +3,12 @@ import type { MemberAnswer } from "#lib/rsvp/rsvp.schema.js";
 
 import type { GigRsvp } from "./gig.types";
 
-type AnswerableGig = { date: string; status: GigStatus; myRsvp: RsvpAnswer | null };
+type AnswerableGig = {
+  date: string;
+  openUntil?: string | null;
+  status: GigStatus;
+  myRsvp: RsvpAnswer | null;
+};
 
 export type RsvpMarker = RsvpAnswer | "open";
 
@@ -14,7 +19,7 @@ export function rsvpMarker(gig: AnswerableGig, today: string): RsvpMarker | null
   if (gig.myRsvp !== null) {
     return gig.myRsvp;
   }
-  return gig.date >= today ? "open" : null;
+  return (gig.openUntil ?? gig.date) >= today ? "open" : null;
 }
 
 type AnswerChange = { userId: string; answer: MemberAnswer; answeredBy?: string | null };

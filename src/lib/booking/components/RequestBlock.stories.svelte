@@ -42,6 +42,19 @@
 </script>
 
 <Story
+  name="Festival with an open day"
+  args={{
+    date: "2027-06-11",
+    openUntil: "2027-06-13",
+    place: { kind: "festival", name: "Waldrock 2027", city: "Lauterbach" },
+  }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(`${de.dateOpen} · 11.–13.06.`)).toBeVisible();
+    await expect(canvas.getByRole("button", { name: de.venueYes.festival })).toBeVisible();
+  }}
+/>
+
+<Story
   name="Requested"
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: de.title })).toBeVisible();

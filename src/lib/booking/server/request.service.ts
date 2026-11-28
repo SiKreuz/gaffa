@@ -1,16 +1,18 @@
 import { closureOf } from "#lib/gig/server/gigStatus.service.js";
 import type { StatusChangeResult } from "#lib/gig/server/gigStatus.service.js";
 import { keepingRoutesCurrent } from "#lib/gig/server/gigTour.service.js";
-import { canCloseRequest, nextFollowUp } from "#lib/gig/status.js";
+import { canCloseRequest, lastDay, nextFollowUp } from "#lib/gig/status.js";
 import { transaction } from "#lib/server/db.js";
-import type { Db } from "#lib/server/db.js";
+import type { Db, Tx } from "#lib/server/db.js";
 
 import { canFollowUp } from "../booking";
 import type { CloseRequestInput } from "../booking.schema";
 
 export function followedUp(db: Db, id: string, today: string): Promise<StatusChangeResult> {
   return transaction(db, async (tx) => {
-    const gig = await tx.orm.Gig.where({ id }).select("status", "date", "followUpOn").first();
+    const gig = await tx.orm.Gig.where({ id })
+      .select("status", "date", "openUntil", "followUpOn")
+      .first();
     if (gig === null) {
       return "notFound";
     }
@@ -18,7 +20,7 @@ export function followedUp(db: Db, id: string, today: string): Promise<StatusCha
       return "notAllowed";
     }
     const current = gig.followUpOn ?? "";
-    const followUpOn = nextFollowUp({ current, today, gigDate: gig.date });
+    const followUpOn = nextFollowUp({ current, today, gigDate: lastDay(gig) });
     await tx.orm.Gig.where({ id }).update({ followUpOn });
     return "changed";
   });
@@ -55,4 +57,17 @@ export function markVenueTold(db: Db, id: string): Promise<boolean> {
     }
     return true;
   });
+}
+
+type FestivalDays = { id: string; startDate: string; endDate: string };
+
+export async function moveOpenRequests(tx: Tx, festival: FestivalDays): Promise<void> {
+  const open = await tx.orm.Gig.where({ festivalId: festival.id }).select("id", "openUntil").all();
+  const ids = open.filter((gig) => gig.openUntil !== null).map((gig) => gig.id);
+  if (ids.length > 0) {
+    await tx.orm.Gig.where((gig) => gig.id.in(ids)).updateAll({
+      date: festival.startDate,
+      openUntil: festival.endDate,
+    });
+  }
 }

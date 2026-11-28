@@ -9,6 +9,8 @@ import {
 } from "#lib/booking/server/requestActions.js";
 import { venueYesAction } from "#lib/booking/server/venueYesActions.js";
 import { listAllContacts } from "#lib/contact/server/contact.service.js";
+import { isPastFestival } from "#lib/festival/festival.js";
+import { listFestivals } from "#lib/festival/server/festival.service.js";
 import { todayIso } from "#lib/format.js";
 import { getDb } from "#lib/server/context.js";
 import { getSettings } from "#lib/settings/server/settings.service.js";
@@ -20,16 +22,18 @@ import { createAction } from "./create.server";
 export const load: PageServerLoad = async ({ url }) => {
   const db = getDb();
   const today = todayIso();
-  const [settings, venues, acts, contacts] = await Promise.all([
+  const [settings, venues, acts, festivals, contacts] = await Promise.all([
     getSettings(db),
     listVenues(db),
     listActs(db),
+    listFestivals(db),
     listAllContacts(db),
   ]);
   return {
     options: await listOptions(db, settings, today),
     venues,
     acts,
+    festivals: festivals.filter((festival) => !isPastFestival(festival, today)),
     contacts,
     query: parseBookingQuery(url.searchParams),
     today,

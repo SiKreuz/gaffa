@@ -15,6 +15,7 @@ type GigSummaryRow = Pick<
   | "id"
   | "title"
   | "date"
+  | "openUntil"
   | "status"
   | "answerBy"
   | "requestedAt"
@@ -53,6 +54,7 @@ export function toGigSummary(
     id: row.id,
     title: row.title,
     date: row.date,
+    openUntil: row.openUntil,
     status: row.status,
     answerBy: row.answerBy,
     requestedAt: row.requestedAt,

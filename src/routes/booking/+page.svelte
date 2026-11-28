@@ -47,6 +47,7 @@
       <NewRequestDialog
         venues={data.venues}
         acts={data.acts}
+        festivals={data.festivals}
         contacts={data.contacts}
         options={data.options}
         {form}

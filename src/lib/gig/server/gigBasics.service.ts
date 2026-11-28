@@ -1,5 +1,5 @@
 import { hasAct } from "#lib/act/server/act.service.js";
-import { festivalSite } from "#lib/festival/server/festival.service.js";
+import { festivalSpan } from "#lib/festival/server/festival.service.js";
 import type { Models, Scalars, Tx } from "#lib/server/db.js";
 import { hasTour } from "#lib/tour/server/tour.service.js";
 import { hasVenue } from "#lib/venue/server/venue.service.js";
@@ -29,10 +29,19 @@ function remindersToReset(
 
 type StoredBasics = Pick<
   Scalars<Models.Gig>,
-  "tourId" | "ownTravel" | "venueId" | "headlinerId" | "festivalId" | "date" | "answerBy"
+  | "tourId"
+  | "ownTravel"
+  | "venueId"
+  | "headlinerId"
+  | "festivalId"
+  | "openUntil"
+  | "date"
+  | "answerBy"
 >;
 
-async function writeBasics(tx: Tx, id: string, before: StoredBasics, input: GigBasicsInput) {
+type Basics = GigBasicsInput & Pick<StoredBasics, "openUntil">;
+
+async function writeBasics(tx: Tx, id: string, before: StoredBasics, input: Basics) {
   if (before.tourId !== input.tourId) {
     await changeTour(tx, id, before, input.tourId);
   }
@@ -72,7 +81,15 @@ async function existingFestival(tx: Tx, { type, festivalId }: GigBasicsInput) {
   if (type !== "festival" || festivalId === null) {
     return null;
   }
-  return (await festivalSite(tx, festivalId)) ?? null;
+  return (await festivalSpan(tx, festivalId)) ?? null;
+}
+
+function keptOpenDay(
+  before: Pick<StoredBasics, "openUntil" | "date" | "festivalId">,
+  after: { date: string; festivalId: string | null },
+): string | null {
+  const unchanged = before.date === after.date && before.festivalId === after.festivalId;
+  return unchanged ? before.openUntil : null;
 }
 
 type VenueChoice = {
@@ -83,7 +100,7 @@ type VenueChoice = {
 
 async function festivalVenue(tx: Tx, { before, input, festival }: VenueChoice) {
   const posted = await existingVenue(tx, input.venueId);
-  const left = before.festivalId === null ? null : await festivalSite(tx, before.festivalId);
+  const left = before.festivalId === null ? null : await festivalSpan(tx, before.festivalId);
   const keptOldSite =
     festival !== null &&
     festival.id !== before.festivalId &&
@@ -113,6 +130,7 @@ export async function saveBasics(
     venueId: await festivalVenue(tx, { before, input, festival }),
     headlinerId: await existingHeadliner(tx, input),
     festivalId: festival?.id ?? null,
+    openUntil: keptOpenDay(before, { date: input.date, festivalId: festival?.id ?? null }),
     tourId: await existingTour(tx, input.tourId),
   };
   const tourIds = [before.tourId, basics.tourId];
