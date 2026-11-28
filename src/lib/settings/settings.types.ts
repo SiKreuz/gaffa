@@ -6,6 +6,8 @@ import { brandColorPattern } from "./brandColor";
 
 export const settingsSchema = z.object({
   homeAddress: z.string(),
+  homeLat: z.number().nullable(),
+  homeLon: z.number().nullable(),
   petrolPrice: z.number(),
   dieselPrice: z.number(),
   answerDays: z.number().int().nullable(),

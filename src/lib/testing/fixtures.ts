@@ -264,6 +264,8 @@ export const buildGigDetail = (overrides: Partial<GigDetail> = {}): GigDetail =>
 export const buildSettings = (overrides: Partial<Settings> = {}): Settings =>
   settingsSchema.parse({
     homeAddress: faker.location.streetAddress(),
+    homeLat: null,
+    homeLon: null,
     petrolPrice: faker.number.float({ min: 1.5, max: 2.1, fractionDigits: 2 }),
     dieselPrice: faker.number.float({ min: 1.4, max: 2, fractionDigits: 2 }),
     answerDays: null,

@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { latitude, longitude, picked, pickedIssue } from "#lib/address/address.schema.js";
 import { answerReminderDaysRange, reminderDaysRange } from "#lib/discord/reminder.js";
 import { webhookUrlPattern } from "#lib/discord/webhookUrl.js";
 import {
@@ -21,11 +22,19 @@ import type { BrandImage } from "./logo";
 
 const answerDaysOutOfRange = validationMessage("answerDaysRange");
 
-export const settingsInputSchema = z.object({
-  homeAddress: text(500),
-  petrolPrice: requiredNumber(1.8),
-  dieselPrice: requiredNumber(1.7),
-});
+export const settingsInputSchema = z
+  .object({
+    homeAddress: text(500),
+    petrolPrice: requiredNumber(1.8),
+    dieselPrice: requiredNumber(1.7),
+    homeLat: latitude,
+    homeLon: longitude,
+  })
+  .refine(
+    (settings) =>
+      picked({ line: settings.homeAddress, lat: settings.homeLat, lon: settings.homeLon }),
+    { ...pickedIssue, path: ["homeAddress"] },
+  );
 
 export type SettingsInput = z.output<typeof settingsInputSchema>;
 

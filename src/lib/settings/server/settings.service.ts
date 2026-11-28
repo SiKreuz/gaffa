@@ -108,10 +108,10 @@ export async function getHome(db: Db): Promise<Home> {
 export async function updateSettings(db: Db, input: SettingsInput): Promise<"saved" | "moved"> {
   const current = await settingsRow(db);
   const moved = current.homeAddress !== input.homeAddress;
+  const located = current.homeLat !== null && current.homeLon !== null;
+  const { homeLat: _lat, homeLon: _lon, ...fields } = input;
   await transaction(db, async (tx) => {
-    await tx.orm.Settings.where({ id }).update(
-      moved ? { ...input, homeLat: null, homeLon: null } : input,
-    );
+    await tx.orm.Settings.where({ id }).update(!moved && located ? fields : input);
     if (moved) {
       await forgetHomeRoutes(tx);
     }

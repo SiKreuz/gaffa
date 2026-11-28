@@ -43,6 +43,8 @@ describe("settings", () => {
 
     expect(settings).toStrictEqual({
       homeAddress: "",
+      homeLat: null,
+      homeLon: null,
       petrolPrice: 1.8,
       dieselPrice: 1.7,
       ...discordDefaults,
@@ -192,6 +194,35 @@ describe("settings", () => {
 
     expect(home).toStrictEqual({ homeAddress: input.homeAddress, homeLat: lat, homeLon: lon });
     expect(result).toBe("saved");
+  });
+
+  test("stores the picked home location when the address changes", async ({ db }) => {
+    await updateSettings(db, buildSettingsInput());
+    const input = buildSettingsInput({
+      homeLat: faker.location.latitude(),
+      homeLon: faker.location.longitude(),
+    });
+
+    await updateSettings(db, input);
+    const home = await getHome(db);
+
+    expect(home).toStrictEqual({
+      homeAddress: input.homeAddress,
+      homeLat: input.homeLat,
+      homeLon: input.homeLon,
+    });
+  });
+
+  test("stores coordinates picked for an unchanged home that had none", async ({ db }) => {
+    const input = buildSettingsInput();
+    await updateSettings(db, input);
+    const homeLat = faker.location.latitude();
+    const homeLon = faker.location.longitude();
+
+    await updateSettings(db, { ...input, homeLat, homeLon });
+    const home = await getHome(db);
+
+    expect(home).toMatchObject({ homeLat, homeLon });
   });
 
   test("forgets the home location when the address changes", async ({ db }) => {

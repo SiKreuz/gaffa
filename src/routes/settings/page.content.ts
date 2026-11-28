@@ -14,12 +14,6 @@ export default {
       de: "Standardwerte – pro Gig anpassbar.",
       en: "Defaults – adjustable per gig.",
     }),
-    homeAddress: t({ de: "Startadresse (Proberaum)", en: "Start address (rehearsal room)" }),
-    homeAddressHint: t({
-      de: "Von hier aus wird die Route zur Venue berechnet.",
-      en: "The route to the venue is calculated from here.",
-    }),
-    homeAddressPlaceholder: t({ de: "Straße, PLZ Ort", en: "Street, postcode, city" }),
     dieselPrice: t({ de: "Diesel (€/l)", en: "Diesel (€/l)" }),
     petrolPrice: t({ de: "Benzin (€/l)", en: "Petrol (€/l)" }),
     checklist: commonContent.content.checklist,

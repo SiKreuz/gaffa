@@ -14,6 +14,7 @@
   import { sectionErrors } from "#lib/forms.js";
   import { useFormat } from "#lib/i18n/context.js";
   import BrandingCard from "#lib/settings/components/BrandingCard.svelte";
+  import HomeAddressField from "#lib/settings/components/HomeAddressField.svelte";
   import RequestsCard from "#lib/settings/components/RequestsCard.svelte";
   import { allowed } from "#lib/user/access.svelte.js";
 
@@ -39,13 +40,7 @@
     description={$content.bandDescription}
   >
     <SectionForm action="?/settings">
-      <Field label={$content.homeAddress} hint={$content.homeAddressHint}>
-        <Input
-          name="homeAddress"
-          value={data.settings.homeAddress}
-          placeholder={$content.homeAddressPlaceholder}
-        />
-      </Field>
+      <HomeAddressField home={data.settings} error={errorsFor("settings").homeAddress} />
       <div class="grid gap-4 sm:grid-cols-2">
         <Field label={$content.dieselPrice} error={errorsFor("settings").dieselPrice}>
           <Input

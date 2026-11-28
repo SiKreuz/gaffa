@@ -16,6 +16,8 @@ type SettingsRow = Scalars<Models.Settings>;
 export function toSettings(row: SettingsRow): Settings {
   return settingsSchema.parse({
     homeAddress: row.homeAddress,
+    homeLat: row.homeLat,
+    homeLon: row.homeLon,
     petrolPrice: row.petrolPrice,
     dieselPrice: row.dieselPrice,
     answerDays: row.answerDays,
