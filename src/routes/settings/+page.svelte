@@ -1,20 +1,16 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
   import Button from "@gaffa/ui/Button.svelte";
   import Field from "@gaffa/ui/Field.svelte";
   import Input from "@gaffa/ui/Input.svelte";
   import PageTitle from "@gaffa/ui/PageTitle.svelte";
-  import Select from "@gaffa/ui/Select.svelte";
-  import { Car as CarIcon, ChevronRight, ListChecks, Plus, Settings, Trash2 } from "@lucide/svelte";
+  import { ChevronRight, ListChecks, Settings } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import BandDocumentsCard from "#lib/attachment/components/BandDocumentsCard.svelte";
-  import ConfirmButton from "#lib/components/ConfirmButton.svelte";
   import SectionCard from "#lib/components/SectionCard.svelte";
   import SectionForm from "#lib/components/SectionForm.svelte";
   import DiscordCard from "#lib/discord/components/DiscordCard.svelte";
-  import { fuelTypes } from "#lib/enums.js";
   import { sectionErrors } from "#lib/forms.js";
   import { useFormat } from "#lib/i18n/context.js";
   import BrandingCard from "#lib/settings/components/BrandingCard.svelte";
@@ -26,39 +22,12 @@
   const content = useIntlayer("SettingsPage");
   const format = useFormat();
 
-  const fuelOptions = $derived(
-    Object.fromEntries(fuelTypes.map((key) => [key, $content.fuelType[key]])),
-  );
-
   const errorsFor = (name: string) => sectionErrors(form, name);
-  let adding = $state(false);
 </script>
 
 <svelte:head>
   <title>{$content.pageTitle}</title>
 </svelte:head>
-
-{#snippet carFields(car: (typeof data.cars)[number] | undefined, errors: Record<string, string>)}
-  <div class="grid gap-3 sm:grid-cols-[1fr_7rem_9rem_6rem]">
-    <Field label={$content.name} error={errors.name}>
-      <Input name="name" value={car?.name ?? ""} placeholder={$content.carPlaceholder} required />
-    </Field>
-    <Field label={$content.fuel}>
-      <Select name="fuel" options={fuelOptions} value={car?.fuel ?? "diesel"} />
-    </Field>
-    <Field label={$content.consumption} error={errors.consumption}>
-      <Input
-        name="consumption"
-        inputmode="decimal"
-        value={format.number(car?.consumption ?? null)}
-        required
-      />
-    </Field>
-    <Field label={$content.seats} error={errors.seats}>
-      <Input name="seats" inputmode="numeric" value={format.number(car?.seats ?? null)} />
-    </Field>
-  </div>
-{/snippet}
 
 <div class="mx-auto flex max-w-3xl flex-col gap-6">
   <PageTitle>{$content.title}</PageTitle>
@@ -135,60 +104,4 @@
       </Button>
     </SectionCard>
   {/if}
-
-  <SectionCard
-    id="cars"
-    title={$content.cars}
-    icon={CarIcon}
-    description={$content.carsDescription}
-  >
-    <div class="flex flex-col gap-4">
-      {#each data.cars as car (car.id)}
-        <div class="rounded-xl border border-border bg-bg p-4">
-          <SectionForm action="?/updateCar">
-            <input type="hidden" name="id" value={car.id} />
-            {@render carFields(car, errorsFor(car.id))}
-            {#snippet extra()}
-              <div class="mr-auto">
-                <ConfirmButton
-                  message={$content.deleteCar({ name: car.name })}
-                  label={$content.delete}
-                  formaction="?/deleteCar"
-                >
-                  <Trash2 class="size-4" />
-                </ConfirmButton>
-              </div>
-            {/snippet}
-          </SectionForm>
-        </div>
-      {:else}
-        {#if !adding}<p class="text-sm text-muted">{$content.noCars}</p>{/if}
-      {/each}
-
-      {#if allowed("edit")}
-        {#if adding || (form?.section === "new" && !form.success)}
-          <form
-            method="POST"
-            action="?/createCar"
-            class="flex flex-col gap-4 rounded-xl border border-accent/40 p-4"
-            use:enhance={() =>
-              async ({ result, update }) => {
-                await update();
-                if (result.type === "success") adding = false;
-              }}
-          >
-            {@render carFields(undefined, errorsFor("new"))}
-            <div class="flex justify-end gap-2">
-              <Button onclick={() => (adding = false)}>{$content.cancel}</Button>
-              <Button type="submit" variant="primary">{$content.createCar}</Button>
-            </div>
-          </form>
-        {:else}
-          <div>
-            <Button onclick={() => (adding = true)}><Plus /> {$content.addCar}</Button>
-          </div>
-        {/if}
-      {/if}
-    </div>
-  </SectionCard>
 </div>

@@ -6,7 +6,7 @@ import { sendTestReminder } from "#lib/discord/server/reminder.service.js";
 import { reminderContext } from "#lib/discord/server/schedule.js";
 import { failure, parseForm } from "#lib/forms.js";
 import { getDb } from "#lib/server/context.js";
-import { invalid, message, notFound, postedId } from "#lib/server/forms.js";
+import { invalid, message } from "#lib/server/forms.js";
 import { brandingActions } from "#lib/settings/server/brandingActions.js";
 import {
   getDiscordWebhookUrl,
@@ -23,9 +23,7 @@ import {
   requestWindowInputSchema,
   settingsInputSchema,
 } from "#lib/settings/settings.schema.js";
-import { carInputSchema } from "#lib/travel/car.schema.js";
 import { rerouteAround } from "#lib/travel/server/autoRoute.js";
-import { createCar, deleteCar, listCars, updateCar } from "#lib/travel/server/car.service.js";
 import { can } from "#lib/user/permissions.js";
 
 import type { Actions, PageServerLoad } from "./$types";
@@ -35,7 +33,6 @@ export const load: PageServerLoad = async ({ locals }) => {
   const webhookUrl = await getDiscordWebhookUrl(db);
   return {
     settings: await getSettings(db),
-    cars: await listCars(db),
     bandDocuments: await listBandDocuments(db),
     discordWebhookUrl: can(locals.user?.role, "manageUsers") ? webhookUrl : null,
   };
@@ -92,30 +89,5 @@ export const actions: Actions = {
       return fail(400, failure(message(result.message), "discordTest"));
     }
     return { section: "discordTest", success: true as const };
-  },
-  createCar: async ({ request }) => {
-    const result = parseForm(carInputSchema, await request.formData());
-    if (!result.success) {
-      return fail(400, invalid(result, "new"));
-    }
-    await createCar(getDb(), result.data);
-    return { section: "new", success: true as const };
-  },
-  updateCar: async ({ request }) => {
-    const formData = await request.formData();
-    const id = postedId(formData);
-    const result = parseForm(carInputSchema, formData);
-    if (!result.success) {
-      return fail(400, invalid(result, id));
-    }
-    if (!(await updateCar(getDb(), id, result.data))) {
-      notFound("car");
-    }
-    return { section: id, success: true as const };
-  },
-  deleteCar: async ({ request }) => {
-    const id = postedId(await request.formData());
-    await deleteCar(getDb(), id);
-    return { section: "delete", success: true as const };
   },
 };
