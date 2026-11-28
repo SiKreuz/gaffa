@@ -8,15 +8,27 @@
     message,
     label,
     formaction,
+    destructive = true,
     children,
-  }: { message: string; label: string; formaction?: string; children?: Snippet } = $props();
+  }: {
+    message: string;
+    label: string;
+    formaction?: string;
+    destructive?: boolean;
+    children?: Snippet;
+  } = $props();
 
   let open = $state(false);
 
   const content = useIntlayer("ConfirmButton");
 </script>
 
-<Button variant="danger" size="md" onclick={() => (open = true)} aria-label={label}>
+<Button
+  variant={destructive ? "danger" : "secondary"}
+  size="md"
+  onclick={() => (open = true)}
+  aria-label={label}
+>
   {#if children}
     {@render children()}
   {:else}
@@ -29,7 +41,7 @@
     <Button onclick={() => (open = false)}>{$content.cancel}</Button>
     <Button
       type="submit"
-      variant="danger"
+      variant={destructive ? "danger" : "primary"}
       {formaction}
       formnovalidate
       onclick={() => (open = false)}

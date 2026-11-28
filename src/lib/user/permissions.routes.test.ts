@@ -143,6 +143,8 @@ describe("route permissions", () => {
       "/users?/change": "manageUsers",
       "/users?/delete": "manageUsers",
       "/users?/restore": "manageUsers",
+      "/users?/merge": "manageUsers",
+      "/users?/removeWithoutAccount": "manageUsers",
       "/acts?/create": "edit",
       "/acts?/quickCreate": "edit",
       "/acts/[id]?/update": "edit",

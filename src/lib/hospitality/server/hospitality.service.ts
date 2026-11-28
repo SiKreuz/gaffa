@@ -134,3 +134,18 @@ export async function removeGuest(db: Db, placement: Placement): Promise<void> {
 export async function releaseGuest(tx: Tx, gigId: string, userId: string): Promise<void> {
   await tx.orm.LodgingGuest.where({ gigId, userId }).deleteAll();
 }
+
+export async function handOverGuests(tx: Tx, fromId: string, toId: string | null): Promise<void> {
+  const guests = await tx.orm.LodgingGuest.where({ userId: fromId }).all();
+  await tx.orm.LodgingGuest.where({ userId: fromId }).deleteAll();
+  if (toId === null) {
+    return;
+  }
+  const taken = await tx.orm.LodgingGuest.where({ userId: toId }).select("gigId").all();
+  const takenGigs = new Set(taken.map((guest) => guest.gigId));
+  await tx.orm.LodgingGuest.createAndCount(
+    guests
+      .filter((guest) => !takenGigs.has(guest.gigId))
+      .map(({ lodgingId, gigId }) => ({ lodgingId, gigId, userId: toId })),
+  );
+}

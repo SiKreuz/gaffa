@@ -14,8 +14,13 @@
   import { useLocale } from "#lib/i18n/context.js";
   import { intlLocale } from "#lib/i18n/locale.js";
   import MemberAvatar from "#lib/user/components/MemberAvatar.svelte";
+  import MergeIntoAccount from "#lib/user/components/MergeIntoAccount.svelte";
+  import { mergeTargets } from "#lib/user/merge.js";
+  import type { User } from "#lib/user/user.types.js";
 
   let { data, form } = $props();
+
+  const accounts = $derived(mergeTargets(data.users));
 
   const content = useIntlayer("UsersPage");
   const locale = useLocale();
@@ -27,6 +32,20 @@
       year: "numeric",
     });
 </script>
+
+{#snippet remove(user: User)}
+  <form method="POST" action={user.hasAccount ? "?/delete" : "?/removeWithoutAccount"} use:enhance>
+    <input type="hidden" name="id" value={user.id} />
+    <ConfirmButton
+      message={user.hasAccount
+        ? $content.removeConfirm({ name: user.name || user.email }).value
+        : $content.removeWithoutAccountConfirm({ name: user.name }).value}
+      label={$content.remove}
+    >
+      <Trash2 class="size-4" />
+    </ConfirmButton>
+  </form>
+{/snippet}
 
 <svelte:head>
   <title>{$content.title} · Gaffa</title>
@@ -66,14 +85,16 @@
         </div>
         {#if self}
           <Badge>{$content.role[user.role]}</Badge>
-        {:else if !user.hasAccount}
-          <Badge>{$content.noAccount}</Badge>
         {:else if user.deleted}
           <Badge>{$content.removed}</Badge>
           <form method="POST" action="?/restore" use:enhance>
             <input type="hidden" name="id" value={user.id} />
             <Button type="submit" size="md"><Undo2 />{$content.restore}</Button>
           </form>
+        {:else if !user.hasAccount}
+          <Badge>{$content.noAccount}</Badge>
+          <MergeIntoAccount engineer={user} {accounts} />
+          {@render remove(user)}
         {:else}
           <form method="POST" action="?/change" use:enhance class="flex items-center gap-2">
             <input type="hidden" name="id" value={user.id} />
@@ -91,15 +112,7 @@
               {/each}
             </Select>
           </form>
-          <form method="POST" action="?/delete" use:enhance>
-            <input type="hidden" name="id" value={user.id} />
-            <ConfirmButton
-              message={$content.removeConfirm({ name: user.name || user.email })}
-              label={$content.remove}
-            >
-              <Trash2 class="size-4" />
-            </ConfirmButton>
-          </form>
+          {@render remove(user)}
         {/if}
       </div>
     {/each}

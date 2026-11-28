@@ -11,8 +11,8 @@ export default {
     title: navigationContent.content.users,
     invite: t({ de: "In Pocket ID einladen", en: "Invite in Pocket ID" }),
     intro: t({
-      de: "Neue Mitglieder lädst du in Pocket ID ein. Nach ihrer ersten Anmeldung erscheinen sie hier mit Leserechten. Eure Tontechnik bekommt die Rolle Crew: Sie sieht nur die Gigs, die sie mischt, und keine Finanzen.",
-      en: "Invite new members in Pocket ID. After their first sign-in they appear here with read-only access. Give your sound engineer the Crew role: they only see the gigs they mix, and no money.",
+      de: "Neue Mitglieder lädst du in Pocket ID ein. Nach ihrer ersten Anmeldung erscheinen sie hier mit Leserechten. Eure Tontechnik bekommt die Rolle Crew: Sie sieht nur die Gigs, die sie mischt, und keine Finanzen. Tontechnik ohne Konto legt ihr direkt im Technik-Bereich eines Gigs an; meldet sie sich später an, führst du beides hier zusammen.",
+      en: "Invite new members in Pocket ID. After their first sign-in they appear here with read-only access. Give your sound engineer the Crew role: they only see the gigs they mix, and no money. Add a sound engineer without an account right in a gig's Tech section; if they sign in later, merge both here.",
     }),
     you: t({ de: "(du)", en: "(you)" }),
     lastLogin: insert(t({ de: "zuletzt angemeldet {{date}}", en: "last signed in {{date}}" })),
@@ -21,8 +21,8 @@ export default {
     removed: t({ de: "entfernt", en: "removed" }),
     noAccount: t({ de: "ohne Konto", en: "no account" }),
     noAccountHint: t({
-      de: "Tontechnik ohne Konto, angelegt im Technik-Bereich eines Gigs.",
-      en: "Sound engineer without an account, added in a gig's Tech section.",
+      de: "Meldet sich die Person an, wähle hier ihr Konto.",
+      en: "Once they sign in, pick their account here.",
     }),
     restore: t({ de: "Wiederherstellen", en: "Restore" }),
     remove: commonContent.content.remove,
@@ -30,6 +30,12 @@ export default {
       t({
         de: "{{name}} aus Gaffa entfernen? Das Konto kann sich danach nicht mehr anmelden und verschwindet aus allen Gigs, bis du es wiederherstellst.",
         en: "Remove {{name}} from Gaffa? The account can no longer sign in and disappears from all gigs until you restore it.",
+      }),
+    ),
+    removeWithoutAccountConfirm: insert(
+      t({
+        de: "{{name}} endgültig entfernen? Die Gigs, die {{name}} mischt, haben danach keine Tontechnik mehr, und Auto- und Schlafplatz werden frei.",
+        en: "Remove {{name}} for good? The gigs {{name}} mixes no longer have a sound engineer, and their car seat and sleeping spot become free.",
       }),
     ),
   },

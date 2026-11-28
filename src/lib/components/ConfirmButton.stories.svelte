@@ -94,3 +94,25 @@
     await expect(args.onsubmit).not.toHaveBeenCalled();
   }}
 />
+
+{#snippet harmless(args: { onsubmit: (formaction: string | null | undefined) => void })}
+  <form
+    onsubmit={(event) => {
+      event.preventDefault();
+      args.onsubmit(event.submitter?.getAttribute("formaction"));
+    }}
+  >
+    <ConfirmButton {message} {label} formaction="?/merge" destructive={false} />
+  </form>
+{/snippet}
+
+<Story
+  name="Not destructive"
+  args={{ onsubmit: fn() }}
+  template={harmless}
+  play={async ({ args, canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: label }));
+    await userEvent.click(within(canvas.getByRole("dialog")).getByRole("button", { name: label }));
+    await expect(args.onsubmit).toHaveBeenCalledWith("?/merge");
+  }}
+/>

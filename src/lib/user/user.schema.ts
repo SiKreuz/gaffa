@@ -15,3 +15,10 @@ export const crewInputSchema = z.object({
 });
 
 export type CrewInput = z.output<typeof crewInputSchema>;
+
+export const mergeInputSchema = z.object({
+  engineerId: z.uuid(),
+  accountId: z.uuid(),
+});
+
+export type MergeInput = z.output<typeof mergeInputSchema>;

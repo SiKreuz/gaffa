@@ -26,6 +26,10 @@ function knownEngineer(tx: Tx, choice: string, current: string | null): Promise<
   return isCrew(tx, choice);
 }
 
+export async function handOverEngineer(tx: Tx, fromId: string, toId: string | null): Promise<void> {
+  await tx.orm.Gig.where({ soundEngineerId: fromId }).updateAll({ soundEngineerId: toId });
+}
+
 export async function addDefaultBackline(tx: Tx, gigId: string) {
   await replaceBackline(tx, gigId, defaultBackline);
 }

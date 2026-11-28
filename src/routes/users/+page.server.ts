@@ -4,6 +4,7 @@ import { failure, parseForm } from "#lib/forms.js";
 import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
 import { message, notFound, postedId } from "#lib/server/forms.js";
+import { mergeIntoAccount, removeCrewWithoutAccount } from "#lib/user/server/merge.service.js";
 import {
   changeUser,
   deleteUser,
@@ -11,7 +12,7 @@ import {
   restoreUser,
   UserChangeRefusedError,
 } from "#lib/user/server/user.service.js";
-import { userChangeInputSchema } from "#lib/user/user.schema.js";
+import { mergeInputSchema, userChangeInputSchema } from "#lib/user/user.schema.js";
 
 import type { Actions, PageServerLoad } from "./$types";
 
@@ -50,6 +51,20 @@ export const actions: Actions = {
       await deleteUser(getDb(), locals.user?.id ?? "", id);
       return true;
     });
+  },
+  merge: async ({ request }) => {
+    const result = parseForm(mergeInputSchema, await request.formData());
+    if (!result.success) {
+      return fail(400, failure(message("invalidChange")));
+    }
+    if (!(await mergeIntoAccount(getDb(), result.data))) {
+      return fail(400, failure(message("mergeRefused")));
+    }
+    return { success: true as const };
+  },
+  removeWithoutAccount: async ({ request }) => {
+    await removeCrewWithoutAccount(getDb(), postedId(await request.formData()));
+    return { success: true as const };
   },
   restore: async ({ request }) => {
     const id = postedId(await request.formData());
