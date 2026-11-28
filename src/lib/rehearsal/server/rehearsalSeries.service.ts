@@ -99,8 +99,8 @@ async function updateInPlace(
   await tx.orm.RehearsalSeries.where({ id: series.id }).update({ ...times, until });
   await rowsFrom(tx, series.id, date)
     .where((rehearsal) => rehearsal.deletedAt.isNull())
-    .where((rehearsal) => or(rehearsal.detached.eq(0), rehearsal.id.eq(rowId)))
-    .updateAndCount({ ...times, detached: 0 });
+    .where((rehearsal) => or(rehearsal.detached.eq(false), rehearsal.id.eq(rowId)))
+    .updateAndCount({ ...times, detached: false });
   await removeAfter(tx, series.id, until);
   const from = series.from > today ? series.from : today;
   await fillSeries(tx, [{ ...series, ...times, until, from }], today);
@@ -119,7 +119,7 @@ async function moveWeekday(
   await copyAutoYes(tx, series.id, moved.id);
   await rowsFrom(tx, series.id, from)
     .where((rehearsal) => rehearsal.deletedAt.isNull())
-    .where((rehearsal) => rehearsal.detached.eq(1))
+    .where((rehearsal) => rehearsal.detached.eq(true))
     .where((rehearsal) => rehearsal.id.neq(rowId))
     .updateAndCount({ seriesId: moved.id });
   await removeAfter(tx, series.id, until);

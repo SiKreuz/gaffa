@@ -22,12 +22,12 @@ export function toSettings(row: SettingsRow): Settings {
     discordLocale: row.discordLocale,
     discordReminderDays: row.discordReminderDays,
     discordPostTime: row.discordPostTime,
-    discordRequestPing: row.discordRequestPing === 1,
-    discordAnswerReminder: row.discordAnswerReminder === 1,
+    discordRequestPing: row.discordRequestPing,
+    discordAnswerReminder: row.discordAnswerReminder,
     discordAnswerReminderDays: row.discordAnswerReminderDays,
-    discordNoticeConfirmed: row.discordNoticeConfirmed === 1,
-    discordNoticeDeclined: row.discordNoticeDeclined === 1,
-    discordNoticeCancelled: row.discordNoticeCancelled === 1,
+    discordNoticeConfirmed: row.discordNoticeConfirmed,
+    discordNoticeDeclined: row.discordNoticeDeclined,
+    discordNoticeCancelled: row.discordNoticeCancelled,
   });
 }
 
@@ -46,19 +46,17 @@ export function toDiscordConfig(row: SettingsRow): DiscordConfig {
     locale: row.discordLocale,
     reminderDays: row.discordReminderDays,
     postTime: row.discordPostTime,
-    requestPing: row.discordRequestPing === 1,
-    answerReminder: row.discordAnswerReminder === 1,
+    requestPing: row.discordRequestPing,
+    answerReminder: row.discordAnswerReminder,
     answerReminderDays: row.discordAnswerReminderDays,
     notices: {
-      confirmed: row.discordNoticeConfirmed === 1,
-      declined: row.discordNoticeDeclined === 1,
-      cancelled: row.discordNoticeCancelled === 1,
+      confirmed: row.discordNoticeConfirmed,
+      declined: row.discordNoticeDeclined,
+      cancelled: row.discordNoticeCancelled,
     },
     color: discordColor(row.brandColor),
   });
 }
-
-const flag = (value: boolean) => (value ? 1 : 0);
 
 export function toDiscordSettingsRow(input: DiscordWebhookInput) {
   return {
@@ -66,9 +64,9 @@ export function toDiscordSettingsRow(input: DiscordWebhookInput) {
     discordWebhookUrl: input.discordWebhookUrl,
     discordReminderDays: input.discordReminderDays,
     discordPostTime: input.discordPostTime,
-    discordNoticeConfirmed: flag(input.discordNoticeConfirmed),
-    discordNoticeDeclined: flag(input.discordNoticeDeclined),
-    discordNoticeCancelled: flag(input.discordNoticeCancelled),
+    discordNoticeConfirmed: input.discordNoticeConfirmed,
+    discordNoticeDeclined: input.discordNoticeDeclined,
+    discordNoticeCancelled: input.discordNoticeCancelled,
   };
 }
 
@@ -80,7 +78,5 @@ export function toRequestSettingsRow(input: RequestWindowInput | RequestSettings
   return {
     ...rest,
     ...(discordAnswerReminderDays === null ? {} : { discordAnswerReminderDays }),
-    discordRequestPing: flag(input.discordRequestPing),
-    discordAnswerReminder: flag(input.discordAnswerReminder),
   };
 }

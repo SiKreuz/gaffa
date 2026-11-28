@@ -31,7 +31,7 @@ function sleepsAt(row: CrewGigRow, userId: string) {
 }
 
 function carOf(row: CrewGigRow, userId: string): string | null {
-  const links = row.tour !== null && row.ownTravel === 0 ? row.tour.cars : row.cars;
+  const links = row.tour !== null && !row.ownTravel ? row.tour.cars : row.cars;
   const carIds = new Set(links.map((link) => link.carId));
   const seat = row.passengers.find(
     (passenger) => passenger.userId === userId && carIds.has(passenger.carId),
@@ -51,7 +51,7 @@ export function toCrewGigSummary(row: CrewGigRow, userId: string): CrewGigSummar
     getIn: startOf(row, "getin"),
     showTime: startOf(row, "show"),
     sleepsAt: sleepsAt(row, userId),
-    accommodationNotNeeded: row.accommodationNotNeeded === 1,
+    accommodationNotNeeded: row.accommodationNotNeeded,
     car: carOf(row, userId),
   });
 }

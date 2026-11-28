@@ -14,7 +14,7 @@ export async function setInvoiceStatus(
 }
 
 export async function setGemaReported(tx: Tx, gigId: string, gemaReported: boolean) {
-  await tx.orm.Gig.where({ id: gigId }).update({ gemaReported: gemaReported ? 1 : 0 });
+  await tx.orm.Gig.where({ id: gigId }).update({ gemaReported });
 }
 
 export function updateDeal(db: Db, gigId: string, input: DealInput): Promise<boolean> {

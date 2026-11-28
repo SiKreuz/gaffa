@@ -32,7 +32,7 @@ export function toGigDeal(row: DealRow): GigDeal {
     ticketDoor: row.ticketDoor,
     expectedAttendance: row.expectedAttendance,
     invoiceStatus: row.invoiceStatus,
-    gemaReported: row.gemaReported === 1,
+    gemaReported: row.gemaReported,
     dealNotes: row.dealNotes,
     presaleLinks: row.presaleLinks
       .toSorted(byPosition)

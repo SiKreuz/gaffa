@@ -7,7 +7,6 @@ import { defaultTimetable, gigNeighbours } from "../gig";
 import type { GigBasicsInput, NewGigInput, TimetableEntryInput } from "../gig.schema";
 import { gigNeighboursSchema } from "../gig.types";
 import type { GigDetail, GigNeighbours } from "../gig.types";
-import { toTimetableRows } from "./gig.mapper";
 import { saveBasics } from "./gigBasics.service";
 import { actOwner, festivalOwner, relinkContacts, venueOwner } from "./gigContact.service";
 import { toGigDetail } from "./gigDetail.mapper";
@@ -33,7 +32,7 @@ export type NewGig = Pick<GigBasicsInput, "title" | "date" | "venueId" | "answer
 
 async function replaceTimetable(tx: Tx, gigId: string, entries: TimetableEntryInput[]) {
   await tx.orm.TimetableEntry.where({ gigId }).deleteAll();
-  await tx.orm.TimetableEntry.createAndCount(positioned({ gigId }, toTimetableRows(entries)));
+  await tx.orm.TimetableEntry.createAndCount(positioned({ gigId }, entries));
 }
 
 export async function insertGig(tx: Tx, gig: NewGig): Promise<string> {

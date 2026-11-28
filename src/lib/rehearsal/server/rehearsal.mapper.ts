@@ -24,7 +24,7 @@ export function toRehearsal(row: RehearsalRow): Rehearsal {
       row.series === null
         ? null
         : { id: row.series.id, weekday: row.series.weekday, until: row.series.until },
-    detached: row.detached === 1,
+    detached: row.detached,
     rsvps: row.rsvps
       .filter((rsvp) => rsvp.user !== null)
       .map((rsvp) => ({ userId: rsvp.userId, answer: rsvp.answer })),

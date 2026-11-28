@@ -17,7 +17,7 @@ async function carsOf(tx: Tx, gigId: string): Promise<SeatedCar[]> {
   if (gig === null) {
     return [];
   }
-  const inherited = gig.tour !== null && gig.ownTravel === 0;
+  const inherited = gig.tour !== null && !gig.ownTravel;
   const links = inherited && gig.tour ? gig.tour.cars : gig.cars;
   return links.map(({ car }) => ({ id: car.id, seats: car.seats }));
 }

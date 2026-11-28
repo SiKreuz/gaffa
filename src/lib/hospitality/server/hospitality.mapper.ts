@@ -1,7 +1,7 @@
 import type { Models, Scalars } from "#lib/server/db.js";
 import { byPosition } from "#lib/sort.js";
 
-import type { HospitalityInput, LodgingInput } from "../hospitality.schema";
+import type { LodgingInput } from "../hospitality.schema";
 import { gigAccommodationSchema, gigHospitalitySchema } from "../hospitality.types";
 import type { GigAccommodation, GigHospitality } from "../hospitality.types";
 
@@ -14,7 +14,7 @@ type AccommodationRow = Pick<GigScalars, "accommodationNotNeeded"> & { lodgings:
 
 export function toGigHospitality(row: HospitalityRow): GigHospitality {
   return gigHospitalitySchema.parse({
-    catering: row.catering === 1,
+    catering: row.catering,
     drinks: row.drinks,
     buyout: row.buyout,
     hospitalityNotes: row.hospitalityNotes,
@@ -31,8 +31,8 @@ function toLodging(row: LodgingRow) {
     link: row.link,
     beds: row.beds,
     checkIn: row.checkIn,
-    breakfast: row.breakfast === 1,
-    paid: row.paid === 1,
+    breakfast: row.breakfast,
+    paid: row.paid,
     notes: row.notes,
     guestIds: row.guests.map((guest) => guest.userId),
   };
@@ -40,13 +40,9 @@ function toLodging(row: LodgingRow) {
 
 export function toGigAccommodation(row: AccommodationRow): GigAccommodation {
   return gigAccommodationSchema.parse({
-    notNeeded: row.accommodationNotNeeded === 1,
+    notNeeded: row.accommodationNotNeeded,
     spots: row.lodgings.toSorted(byPosition).map((lodging) => toLodging(lodging)),
   });
-}
-
-export function toHospitalityRow(input: HospitalityInput) {
-  return { ...input, catering: input.catering ? 1 : 0 };
 }
 
 export function toLodgingRow(spot: LodgingInput & { id: string; gigId: string; position: number }) {
@@ -61,8 +57,8 @@ export function toLodgingRow(spot: LodgingInput & { id: string; gigId: string; p
     link: spot.link,
     beds: spot.beds,
     checkIn: spot.checkIn,
-    breakfast: spot.breakfast ? 1 : 0,
-    paid: spot.paid ? 1 : 0,
+    breakfast: spot.breakfast,
+    paid: spot.paid,
     notes: spot.notes,
   };
 }

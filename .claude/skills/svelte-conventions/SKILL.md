@@ -65,7 +65,7 @@ A `.svelte` file renders and wires events. Rules (fallbacks, totals, which field
 - `<form method="POST" action="?/deal" use:enhance={…}>`. The action name equals the section id and the failure's `section` (English: `timetable`, `travel`, `tech`, `accommodation`, …).
 - Field errors come from `sectionErrors(form, section)` (`#lib/forms.js`), or `form?.errors` on a single-form page, and show through `Field`'s `error` prop, which sets `aria-invalid` and `aria-describedby`. A message that belongs to no field arrives as `errors._`.
 - Internal links use `resolve()` from `$app/paths` (`href={resolve("/gigs/[id]", { id })}`); external links use `Link external` from `@gaffa/ui`.
-- Boolean DTO fields bind directly (`checked={deal.gemaReported}`). There are no `=== 1` checks: the mapper already turned 0/1 into booleans.
+- Boolean DTO fields bind directly (`checked={deal.gemaReported}`).
 - Never use native `alert`/`confirm`. Use `ConfirmButton`, which confirms in an in-app `<dialog>`.
 
 ## Accessibility (WCAG 2.2 AA; the story axe check enforces part of it)

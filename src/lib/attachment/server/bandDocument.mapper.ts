@@ -12,7 +12,7 @@ export function toBandDocument(row: Scalars<Models.BandDocument>): BandDocument 
     mimeType: row.mimeType,
     size: row.size,
     version: row.version,
-    onEveryGig: row.onEveryGig === 1,
+    onEveryGig: row.onEveryGig,
     updatedAt: row.updatedAt,
   });
 }

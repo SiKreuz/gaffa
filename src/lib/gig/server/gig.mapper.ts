@@ -5,7 +5,7 @@ import type { Models, Scalars } from "#lib/server/db.js";
 import { byPosition } from "#lib/sort.js";
 
 import type { GigFigures } from "../gig";
-import type { SupportActInput, TimetableEntryInput } from "../gig.schema";
+import type { SupportActInput } from "../gig.schema";
 import { gigSummarySchema } from "../gig.types";
 import type { GigRsvp, GigSummary } from "../gig.types";
 import { yesCount } from "../rsvp";
@@ -76,14 +76,10 @@ export function toGigSummary(
   });
 }
 
-export function toTimetableRows(entries: TimetableEntryInput[]) {
-  return entries.map((entry) => ({ ...entry, fixed: entry.fixed ? 1 : 0 }));
-}
-
 export function toSupportActRow(act: SupportActInput) {
   return {
     stageTime: act.stageTime,
-    sharesBackline: act.sharesBackline ? 1 : 0,
+    sharesBackline: act.sharesBackline,
     actId: act.actId,
   };
 }

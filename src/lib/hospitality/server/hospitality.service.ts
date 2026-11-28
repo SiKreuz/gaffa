@@ -4,7 +4,7 @@ import type { Db, Tx } from "#lib/server/db.js";
 
 import { joinsFullSpot, movesOthers } from "../accommodation";
 import type { AccommodationInput, HospitalityInput, LodgingInput } from "../hospitality.schema";
-import { toHospitalityRow, toLodgingRow } from "./hospitality.mapper";
+import { toLodgingRow } from "./hospitality.mapper";
 
 export type AccommodationResult = "saved" | "notFound" | "othersMoved" | "full";
 
@@ -19,7 +19,7 @@ export function updateHospitality(
 ): Promise<boolean> {
   return transaction(
     db,
-    async (tx) => (await tx.orm.Gig.where({ id: gigId }).update(toHospitalityRow(input))) !== null,
+    async (tx) => (await tx.orm.Gig.where({ id: gigId }).update(input)) !== null,
   );
 }
 
@@ -70,7 +70,7 @@ export function updateAccommodation(
       return refused;
     }
     await tx.orm.Gig.where({ id: gigId }).update({
-      accommodationNotNeeded: input.notNeeded ? 1 : 0,
+      accommodationNotNeeded: input.notNeeded,
     });
     await replaceSpots(tx, gigId, spots);
     return "saved";

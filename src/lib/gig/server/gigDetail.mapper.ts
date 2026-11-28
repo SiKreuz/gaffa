@@ -75,7 +75,7 @@ function toTimetable(row: GigRow) {
     start: entry.start,
     end: entry.end,
     label: entry.label,
-    fixed: entry.fixed === 1,
+    fixed: entry.fixed,
   }));
 }
 
@@ -86,7 +86,7 @@ function toLineup(row: GigRow) {
     name: act.act?.name,
     link: act.act?.link,
     stageTime: act.stageTime,
-    sharesBackline: act.sharesBackline === 1,
+    sharesBackline: act.sharesBackline,
   }));
 }
 

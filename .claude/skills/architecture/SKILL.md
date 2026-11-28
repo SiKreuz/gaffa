@@ -67,7 +67,7 @@ Logic that several domains share without owning data lives in a plain module fol
 
 ### DTO schemas
 
-- Shape the DTO for the UI: booleans instead of 0/1 flags, `z.enum(gigStatuses)` (a tuple from `enums.ts`) for enums, only the fields the UI reads, and gig sections as nested objects.
+- Shape the DTO for the UI: `z.enum(gigStatuses)` (a tuple from `enums.ts`) for enums, only the fields the UI reads, and gig sections as nested objects.
 - Naming:
   - `xSchema` → `X`: the entity itself, also when it is embedded in another DTO.
   - `xSummarySchema` → `XSummary`: a list row or picker entry.
@@ -96,14 +96,14 @@ export function toCar(row: Scalars<Models.Car>): Car {
     name: row.name,
     consumption: row.consumption,
     fuel: row.fuel,
-    standard: row.standard === 1,
+    standard: row.standard,
   });
 }
 ```
 
-- ❌ `return { ...row, standard: row.standard === 1 }`. A spread forwards every new column to the client.
+- ❌ `return { ...row }`. A spread forwards every new column to the client.
 - ✅ Name each field the DTO has.
-- A write mapper exists only when it converts or renames, e.g. booleans → 0/1, or `soundEngineer` → `soundEngineerId` + `houseEngineer`. Otherwise spread the Input into the ORM call.
+- A write mapper exists only when it converts or renames, e.g. `soundEngineer` → `soundEngineerId` + `houseEngineer`. Otherwise spread the Input into the ORM call.
 - Mappers get no separate spec: service tests cover them.
 
 ## Services

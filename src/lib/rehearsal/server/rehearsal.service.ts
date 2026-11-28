@@ -30,7 +30,7 @@ export function updateRehearsal(db: Db, id: string, input: RehearsalInput): Prom
     await tx.orm.Rehearsal.where({ id }).update({
       ...input,
       endDate: inSeries ? null : input.endDate,
-      detached: inSeries ? 1 : 0,
+      detached: inSeries,
     });
     return true;
   });

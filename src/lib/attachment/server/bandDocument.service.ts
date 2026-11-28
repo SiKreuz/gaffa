@@ -33,7 +33,7 @@ export async function listBandDocuments(
   db: Reader,
   { onEveryGig = false } = {},
 ): Promise<BandDocument[]> {
-  const query = onEveryGig ? db.orm.BandDocument.where({ onEveryGig: 1 }) : db.orm.BandDocument;
+  const query = onEveryGig ? db.orm.BandDocument.where({ onEveryGig: true }) : db.orm.BandDocument;
   const rows = await query.orderBy((document) => document.position.asc()).all();
   return rows.map((row) => toBandDocument(row));
 }
@@ -103,7 +103,7 @@ export async function setBandDocumentOnEveryGig(
   onEveryGig: boolean,
 ): Promise<boolean> {
   const updated = await transaction(db, (tx) =>
-    tx.orm.BandDocument.where({ id }).update({ onEveryGig: onEveryGig ? 1 : 0 }),
+    tx.orm.BandDocument.where({ id }).update({ onEveryGig }),
   );
   return updated !== null;
 }

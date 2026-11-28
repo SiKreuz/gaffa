@@ -6,10 +6,10 @@ import { staleRoutes } from "#lib/tour/tour.js";
 import { clearRoutes, readGigTravel, setGigTravel } from "#lib/travel/server/travel.service.js";
 import { hasTravel, noTravel, sameTravel } from "#lib/travel/travel.js";
 
-type TourMembership = { tourId: string | null; ownTravel: number };
+type TourMembership = { tourId: string | null; ownTravel: boolean };
 
 async function leaveTour(tx: Tx, gigId: string, { tourId, ownTravel }: TourMembership) {
-  if (tourId === null || ownTravel === 1) {
+  if (tourId === null || ownTravel) {
     return;
   }
   const travel = await readTourTravel(tx, tourId);
@@ -38,7 +38,7 @@ export async function changeTour(
   tourId: string | null,
 ) {
   await leaveTour(tx, gigId, before);
-  const keepsOverride = before.tourId !== null && before.ownTravel === 1;
+  const keepsOverride = before.tourId !== null && before.ownTravel;
   if (tourId !== null && !keepsOverride) {
     await joinTour(tx, gigId, tourId);
   }

@@ -58,7 +58,7 @@ export async function deleteTour(db: Db, id: string): Promise<void> {
   await transaction(db, async (tx) => {
     const travel = await readTourTravel(tx, id);
     if (travel) {
-      const stops = await tx.orm.Gig.where({ tourId: id, ownTravel: 0 }).select("id").all();
+      const stops = await tx.orm.Gig.where({ tourId: id, ownTravel: false }).select("id").all();
       await Promise.all(stops.map((stop) => setGigTravel(tx, stop.id, travel, false)));
     }
     await tx.orm.Tour.where({ id }).delete();

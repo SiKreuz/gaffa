@@ -1016,7 +1016,7 @@
               "onEveryGig": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/boolean@1",
                   "kind": "scalar"
                 }
               },
@@ -1883,7 +1883,7 @@
               "accommodationNotNeeded": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/boolean@1",
                   "kind": "scalar"
                 }
               },
@@ -1918,7 +1918,7 @@
               "catering": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/boolean@1",
                   "kind": "scalar"
                 }
               },
@@ -2057,7 +2057,7 @@
               "gemaReported": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/boolean@1",
                   "kind": "scalar"
                 }
               },
@@ -2078,7 +2078,7 @@
               "houseEngineer": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/boolean@1",
                   "kind": "scalar"
                 }
               },
@@ -2119,7 +2119,7 @@
               "ownTravel": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/boolean@1",
                   "kind": "scalar"
                 }
               },
@@ -2208,7 +2208,7 @@
               "riderSent": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/boolean@1",
                   "kind": "scalar"
                 }
               },
@@ -3051,7 +3051,7 @@
               "breakfast": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/boolean@1",
                   "kind": "scalar"
                 }
               },
@@ -3107,7 +3107,7 @@
               "paid": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/boolean@1",
                   "kind": "scalar"
                 }
               },
@@ -3396,7 +3396,7 @@
               "detached": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/boolean@1",
                   "kind": "scalar"
                 }
               },
@@ -4023,7 +4023,7 @@
               "discordAnswerReminder": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/boolean@1",
                   "kind": "scalar"
                 }
               },
@@ -4050,21 +4050,21 @@
               "discordNoticeCancelled": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/boolean@1",
                   "kind": "scalar"
                 }
               },
               "discordNoticeConfirmed": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/boolean@1",
                   "kind": "scalar"
                 }
               },
               "discordNoticeDeclined": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/boolean@1",
                   "kind": "scalar"
                 }
               },
@@ -4085,7 +4085,7 @@
               "discordRequestPing": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/boolean@1",
                   "kind": "scalar"
                 }
               },
@@ -4347,7 +4347,7 @@
               "sharesBackline": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/boolean@1",
                   "kind": "scalar"
                 }
               },
@@ -4430,7 +4430,7 @@
               "fixed": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/boolean@1",
                   "kind": "scalar"
                 }
               },
@@ -5714,11 +5714,11 @@
                   "nullable": false
                 },
                 "on_every_gig": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
                   "default": {
                     "kind": "literal",
-                    "value": "1"
+                    "value": true
                   },
                   "nullable": false
                 },
@@ -6695,11 +6695,11 @@
             "gigs": {
               "columns": {
                 "accommodation_not_needed": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
                   "default": {
                     "kind": "literal",
-                    "value": "0"
+                    "value": false
                   },
                   "nullable": false
                 },
@@ -6724,11 +6724,11 @@
                   "nullable": true
                 },
                 "catering": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
                   "default": {
                     "kind": "literal",
-                    "value": "0"
+                    "value": false
                   },
                   "nullable": false
                 },
@@ -6860,11 +6860,11 @@
                   "nullable": true
                 },
                 "gema_reported": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
                   "default": {
                     "kind": "literal",
-                    "value": "0"
+                    "value": false
                   },
                   "nullable": false
                 },
@@ -6883,11 +6883,11 @@
                   "nullable": false
                 },
                 "house_engineer": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
                   "default": {
                     "kind": "literal",
-                    "value": "0"
+                    "value": false
                   },
                   "nullable": false
                 },
@@ -6926,11 +6926,11 @@
                   "nullable": true
                 },
                 "own_travel": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
                   "default": {
                     "kind": "literal",
-                    "value": "0"
+                    "value": false
                   },
                   "nullable": false
                 },
@@ -6997,11 +6997,11 @@
                   "nullable": true
                 },
                 "rider_sent": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
                   "default": {
                     "kind": "literal",
-                    "value": "0"
+                    "value": false
                   },
                   "nullable": false
                 },
@@ -7400,11 +7400,11 @@
                   "nullable": true
                 },
                 "breakfast": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
                   "default": {
                     "kind": "literal",
-                    "value": "0"
+                    "value": false
                   },
                   "nullable": false
                 },
@@ -7464,11 +7464,11 @@
                   "nullable": false
                 },
                 "paid": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
                   "default": {
                     "kind": "literal",
-                    "value": "0"
+                    "value": false
                   },
                   "nullable": false
                 },
@@ -7897,11 +7897,11 @@
                   "nullable": true
                 },
                 "detached": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
                   "default": {
                     "kind": "literal",
-                    "value": "0"
+                    "value": false
                   },
                   "nullable": false
                 },
@@ -8187,11 +8187,11 @@
                   "nullable": false
                 },
                 "discord_answer_reminder": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
                   "default": {
                     "kind": "literal",
-                    "value": "1"
+                    "value": true
                   },
                   "nullable": false
                 },
@@ -8220,29 +8220,29 @@
                   }
                 },
                 "discord_notice_cancelled": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
                   "default": {
                     "kind": "literal",
-                    "value": "1"
+                    "value": true
                   },
                   "nullable": false
                 },
                 "discord_notice_confirmed": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
                   "default": {
                     "kind": "literal",
-                    "value": "1"
+                    "value": true
                   },
                   "nullable": false
                 },
                 "discord_notice_declined": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
                   "default": {
                     "kind": "literal",
-                    "value": "1"
+                    "value": true
                   },
                   "nullable": false
                 },
@@ -8265,11 +8265,11 @@
                   "nullable": false
                 },
                 "discord_request_ping": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
                   "default": {
                     "kind": "literal",
-                    "value": "1"
+                    "value": true
                   },
                   "nullable": false
                 },
@@ -8421,11 +8421,11 @@
                   "nullable": false
                 },
                 "shares_backline": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
                   "default": {
                     "kind": "literal",
-                    "value": "0"
+                    "value": false
                   },
                   "nullable": false
                 },
@@ -8518,11 +8518,11 @@
                   "nullable": false
                 },
                 "fixed": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
                   "default": {
                     "kind": "literal",
-                    "value": "0"
+                    "value": false
                   },
                   "nullable": false
                 },
@@ -9202,7 +9202,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "b227c475c724fb7f1c8c295f2edab5ca31fa52ac5743fcaa6439ca074505de8f"
+    "storageHash": "81a0d7e1bfad2e13f5f5033f8964095213e7cb56a8603afdf291fd2d44b4dec8"
   },
   "capabilities": {
     "sql": {

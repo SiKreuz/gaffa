@@ -50,7 +50,7 @@ export function toGigTravel(row: TravelRow, tour: TravelDefaults | null): GigTra
     dieselPrice: row.dieselPrice,
     tolls: row.tolls,
     cars: toCars(row.cars),
-    ownTravel: row.ownTravel === 1,
+    ownTravel: row.ownTravel,
     passengers: (row.passengers ?? []).map(({ carId, userId }) => ({ carId, userId })),
   });
   const travel = inheritTravel(own, tour);

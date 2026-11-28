@@ -153,12 +153,12 @@ model Settings {
   discordWebhookUrl String @default("") @map("discord_webhook_url")
   discordReminderDays Int @default(7) @map("discord_reminder_days")
   discordPostTime String @default("10:00") @map("discord_post_time")
-  discordRequestPing Int @default(1) @map("discord_request_ping")
-  discordAnswerReminder Int @default(1) @map("discord_answer_reminder")
+  discordRequestPing Boolean @default(true) @map("discord_request_ping")
+  discordAnswerReminder Boolean @default(true) @map("discord_answer_reminder")
   discordAnswerReminderDays Int @default(2) @map("discord_answer_reminder_days")
-  discordNoticeConfirmed Int @default(1) @map("discord_notice_confirmed")
-  discordNoticeDeclined Int @default(1) @map("discord_notice_declined")
-  discordNoticeCancelled Int @default(1) @map("discord_notice_cancelled")
+  discordNoticeConfirmed Boolean @default(true) @map("discord_notice_confirmed")
+  discordNoticeDeclined Boolean @default(true) @map("discord_notice_declined")
+  discordNoticeCancelled Boolean @default(true) @map("discord_notice_cancelled")
   answerDays Int? @map("answer_days")
   bandName String @default("twiceasmad") @map("band_name")
   brandColor String @default("#933D83") @map("brand_color")
@@ -353,7 +353,7 @@ model Gig {
   festival           Festival?         @relation(fields: [festivalId], references: [id], onDelete: SetNull)
   soundEngineerId    String?           @map("sound_engineer_id")
   soundEngineer      User?             @relation("GigSoundEngineer", fields: [soundEngineerId], references: [id], onDelete: SetNull)
-  houseEngineer      Int               @default(0) @map("house_engineer")
+  houseEngineer      Boolean               @default(false) @map("house_engineer")
   notes              String            @default("")
   dealType           DealType          @default(fixedFee) @map("deal_type")
   fee                Float?
@@ -365,7 +365,7 @@ model Gig {
   ticketDoor         Float?            @map("ticket_door")
   expectedAttendance Int?              @map("expected_attendance")
   invoiceStatus      InvoiceStatus     @default(open)   @map("invoice_status")
-  gemaReported       Int               @default(0) @map("gema_reported")
+  gemaReported       Boolean               @default(false) @map("gema_reported")
   dealNotes          String            @default("") @map("deal_notes")
   distanceKm         Float?            @map("distance_km")
   durationMin        Int?              @map("duration_min")
@@ -374,14 +374,14 @@ model Gig {
   petrolPrice        Float?            @map("petrol_price")
   dieselPrice        Float?            @map("diesel_price")
   tolls              Float?
-  ownTravel          Int               @default(0) @map("own_travel")
-  riderSent          Int               @default(0) @map("rider_sent")
+  ownTravel          Boolean               @default(false) @map("own_travel")
+  riderSent          Boolean               @default(false) @map("rider_sent")
   techNotes          String            @default("") @map("tech_notes")
-  catering           Int               @default(0)
+  catering           Boolean               @default(false)
   drinks             String            @default("")
   buyout             Float?
   hospitalityNotes   String            @default("") @map("hospitality_notes")
-  accommodationNotNeeded Int           @default(0) @map("accommodation_not_needed")
+  accommodationNotNeeded Boolean           @default(false) @map("accommodation_not_needed")
   answerBy           String?           @map("answer_by")
   announcedAt        DateTime?         @map("announced_at")
   requestAnnouncedAt DateTime?         @map("request_announced_at")
@@ -445,7 +445,7 @@ model TimetableEntry {
   start    String        @default("")
   end      String        @default("")
   label    String        @default("")
-  fixed    Int           @default(0)
+  fixed    Boolean           @default(false)
 
   @@index([gigId])
   @@map("timetable_entries")
@@ -457,7 +457,7 @@ model SupportAct {
   gig            Gig     @relation(fields: [gigId], references: [id], onDelete: Cascade)
   position       Int
   stageTime      String  @default("") @map("stage_time")
-  sharesBackline Int     @default(0) @map("shares_backline")
+  sharesBackline Boolean     @default(false) @map("shares_backline")
   actId          String  @map("act_id")
   act            Act     @relation(fields: [actId], references: [id], onDelete: Cascade)
 
@@ -478,8 +478,8 @@ model Lodging {
   link      String         @default("")
   beds      Int?
   checkIn   String         @default("") @map("check_in")
-  breakfast Int            @default(0)
-  paid      Int            @default(0)
+  breakfast Boolean            @default(false)
+  paid      Boolean            @default(false)
   notes     String         @default("")
   guests    LodgingGuest[]
 
@@ -644,7 +644,7 @@ model Rehearsal {
   cancelledAt DateTime?        @map("cancelled_at")
   seriesId    String?          @map("series_id")
   series      RehearsalSeries? @relation(fields: [seriesId], references: [id], onDelete: SetNull)
-  detached    Int              @default(0)
+  detached    Boolean              @default(false)
   deletedAt   DateTime?        @map("deleted_at")
   createdAt   DateTime         @default(now()) @map("created_at")
   rsvps       RehearsalRsvp[]
@@ -725,7 +725,7 @@ model BandDocument {
   mimeType    String         @map("mime_type")
   size        Int
   version     Int            @default(1)
-  onEveryGig  Int            @default(1) @map("on_every_gig")
+  onEveryGig  Boolean            @default(true) @map("on_every_gig")
   position    Int
   updatedById String?        @map("updated_by_id")
   updatedBy   User?          @relation(fields: [updatedById], references: [id], onDelete: SetNull)

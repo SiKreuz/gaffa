@@ -24,7 +24,6 @@ Improve structure without changing behaviour.
 | The same rule in several places                     | One function in the domain that owns it           |
 | A hand-written type duplicating a schema            | `z.output<typeof schema>`                         |
 | A row type or `ReturnType<…>` in a component        | A DTO schema, plus a mapper in `server/`          |
-| `=== 1` on a flag in UI code                        | Map to a boolean in the mapper                    |
 | `as` on external input                              | Parse with Zod                                    |
 | A long function (> 20 statements)                   | Named steps                                       |
 | More than 4 parameters                              | A parameter object                                |

@@ -16,7 +16,7 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'b227c475c724fb7f1c8c295f2edab5ca31fa52ac5743fcaa6439ca074505de8f'>;
+  StorageHashBase<'81a0d7e1bfad2e13f5f5033f8964095213e7cb56a8603afdf291fd2d44b4dec8'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -1443,12 +1443,12 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly on_every_gig: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '1'>;
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', true>;
                   };
                   readonly many: false;
                 };
@@ -2222,12 +2222,12 @@ type ContractBase = Omit<
             readonly gigs: {
               columns: {
                 readonly accommodation_not_needed: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '0'>;
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', false>;
                   };
                   readonly many: false;
                 };
@@ -2256,12 +2256,12 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly catering: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '0'>;
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', false>;
                   };
                   readonly many: false;
                 };
@@ -2397,12 +2397,12 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly gema_reported: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '0'>;
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', false>;
                   };
                   readonly many: false;
                 };
@@ -2423,12 +2423,12 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly house_engineer: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '0'>;
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', false>;
                   };
                   readonly many: false;
                 };
@@ -2465,12 +2465,12 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly own_travel: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '0'>;
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', false>;
                   };
                   readonly many: false;
                 };
@@ -2535,12 +2535,12 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly rider_sent: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '0'>;
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', false>;
                   };
                   readonly many: false;
                 };
@@ -2841,12 +2841,12 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly breakfast: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '0'>;
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', false>;
                   };
                   readonly many: false;
                 };
@@ -2913,12 +2913,12 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly paid: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '0'>;
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', false>;
                   };
                   readonly many: false;
                 };
@@ -3263,12 +3263,12 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly detached: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '0'>;
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', false>;
                   };
                   readonly many: false;
                 };
@@ -3519,12 +3519,12 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly discord_answer_reminder: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '1'>;
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', true>;
                   };
                   readonly many: false;
                 };
@@ -3549,32 +3549,32 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly discord_notice_cancelled: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '1'>;
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', true>;
                   };
                   readonly many: false;
                 };
                 readonly discord_notice_confirmed: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '1'>;
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', true>;
                   };
                   readonly many: false;
                 };
                 readonly discord_notice_declined: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '1'>;
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', true>;
                   };
                   readonly many: false;
                 };
@@ -3599,12 +3599,12 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly discord_request_ping: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '1'>;
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', true>;
                   };
                   readonly many: false;
                 };
@@ -3764,12 +3764,12 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly shares_backline: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '0'>;
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', false>;
                   };
                   readonly many: false;
                 };
@@ -3840,12 +3840,12 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly fixed: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '0'>;
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', false>;
                   };
                   readonly many: false;
                 };
@@ -4809,7 +4809,7 @@ type ContractBase = Omit<
               };
               readonly onEveryGig: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
               };
               readonly position: {
                 readonly nullable: false;
@@ -5346,7 +5346,7 @@ type ContractBase = Omit<
             readonly fields: {
               readonly accommodationNotNeeded: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
               };
               readonly announcedAt: {
                 readonly nullable: true;
@@ -5366,7 +5366,7 @@ type ContractBase = Omit<
               };
               readonly catering: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
               };
               readonly closeReason: {
                 readonly nullable: true;
@@ -5442,7 +5442,7 @@ type ContractBase = Omit<
               };
               readonly gemaReported: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
               };
               readonly headlinerId: {
                 readonly nullable: true;
@@ -5454,7 +5454,7 @@ type ContractBase = Omit<
               };
               readonly houseEngineer: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
               };
               readonly id: {
                 readonly nullable: false;
@@ -5474,7 +5474,7 @@ type ContractBase = Omit<
               };
               readonly ownTravel: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
               };
               readonly petrolPrice: {
                 readonly nullable: true;
@@ -5518,7 +5518,7 @@ type ContractBase = Omit<
               };
               readonly riderSent: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
               };
               readonly soundEngineerId: {
                 readonly nullable: true;
@@ -6032,7 +6032,7 @@ type ContractBase = Omit<
               };
               readonly breakfast: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
               };
               readonly checkIn: {
                 readonly nullable: false;
@@ -6064,7 +6064,7 @@ type ContractBase = Omit<
               };
               readonly paid: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
               };
               readonly position: {
                 readonly nullable: false;
@@ -6240,7 +6240,7 @@ type ContractBase = Omit<
               };
               readonly detached: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
               };
               readonly end: {
                 readonly nullable: false;
@@ -6626,7 +6626,7 @@ type ContractBase = Omit<
               };
               readonly discordAnswerReminder: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
               };
               readonly discordAnswerReminderDays: {
                 readonly nullable: false;
@@ -6638,15 +6638,15 @@ type ContractBase = Omit<
               };
               readonly discordNoticeCancelled: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
               };
               readonly discordNoticeConfirmed: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
               };
               readonly discordNoticeDeclined: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
               };
               readonly discordPostTime: {
                 readonly nullable: false;
@@ -6658,7 +6658,7 @@ type ContractBase = Omit<
               };
               readonly discordRequestPing: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
               };
               readonly discordWebhookUrl: {
                 readonly nullable: false;
@@ -6802,7 +6802,7 @@ type ContractBase = Omit<
               };
               readonly sharesBackline: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
               };
               readonly stageTime: {
                 readonly nullable: false;
@@ -6856,7 +6856,7 @@ type ContractBase = Omit<
               };
               readonly fixed: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
               };
               readonly gigId: {
                 readonly nullable: false;

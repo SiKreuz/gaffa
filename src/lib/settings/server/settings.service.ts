@@ -129,7 +129,7 @@ export async function getDiscordWebhookUrl(db: Db): Promise<string> {
 
 export async function getDiscordAnswerReminder(db: Db): Promise<ReminderTiming | null> {
   const row = await settingsRow(db);
-  return row.discordWebhookUrl === "" || row.discordAnswerReminder === 0
+  return row.discordWebhookUrl === "" || !row.discordAnswerReminder
     ? null
     : { days: row.discordAnswerReminderDays, time: row.discordPostTime };
 }

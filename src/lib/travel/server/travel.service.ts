@@ -25,7 +25,7 @@ export async function setGigTravel(
   { carIds, ...values }: TravelValues,
   ownTravel: boolean,
 ): Promise<void> {
-  await tx.orm.Gig.where({ id: gigId }).update({ ...values, ownTravel: ownTravel ? 1 : 0 });
+  await tx.orm.Gig.where({ id: gigId }).update({ ...values, ownTravel });
   await tx.orm.GigCar.where({ gigId }).deleteAll();
   await tx.orm.GigCar.createAndCount([...new Set(carIds)].map((carId) => ({ gigId, carId })));
 }

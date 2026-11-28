@@ -15,8 +15,8 @@ type TechRow = Pick<Scalars<Models.Gig>, "houseEngineer" | "riderSent" | "techNo
 export function toGigTech(row: TechRow): GigTech {
   return gigTechSchema.parse({
     soundEngineer: row.soundEngineer ? toMember(row.soundEngineer) : null,
-    houseEngineer: row.houseEngineer === 1,
-    riderSent: row.riderSent === 1,
+    houseEngineer: row.houseEngineer,
+    riderSent: row.riderSent,
     techNotes: row.techNotes,
     backline: row.backline.toSorted(byPosition).map((item) => ({
       id: item.id,
@@ -30,8 +30,8 @@ export function toGigTech(row: TechRow): GigTech {
 export function toTechRow({ soundEngineer, ...tech }: Omit<TechInput, "backline">) {
   return {
     soundEngineerId: soundEngineer === "" || soundEngineer === houseEngineer ? null : soundEngineer,
-    houseEngineer: soundEngineer === houseEngineer ? 1 : 0,
-    riderSent: tech.riderSent ? 1 : 0,
+    houseEngineer: soundEngineer === houseEngineer,
+    riderSent: tech.riderSent,
     techNotes: tech.techNotes,
   };
 }
