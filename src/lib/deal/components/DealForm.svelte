@@ -174,8 +174,8 @@
     {#if result.breakEven !== null}
       <div class="mt-2 rounded-lg bg-surface/70 p-2.5 text-xs">
         {$content.breakEven.from}
-        <strong>{$content.breakEven.tickets({ count: result.breakEven })}</strong>
-        {dealType === "versus" ? $content.breakEven.versus : $content.breakEven.covered}
+        <strong>{$content.breakEven.tickets({ count: result.breakEven.tickets })}</strong>
+        {$content.breakEven.covers[result.breakEven.covers]}
       </div>
     {/if}
   </aside>

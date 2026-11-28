@@ -85,6 +85,42 @@
 />
 
 <Story
+  name="BreakEvenWithoutTravel"
+  args={{
+    deal: buildGigDeal({ dealType: "doorDeal", doorPercent: 50, costs: 100, ticketPresale: 10 }),
+    travel: null,
+  }}
+  play={async ({ canvas }) => {
+    const hint = canvas.getByText(de.breakEven.tickets({ count: 10 })).parentElement;
+    await expect(hint).toHaveTextContent(de.breakEven.covers.costs);
+    await expect(hint).not.toHaveTextContent(de.breakEven.covers.costsAndTravel);
+  }}
+/>
+
+<Story
+  name="BreakEvenWithTravel"
+  args={{
+    deal: buildGigDeal({ dealType: "doorDeal", doorPercent: 50, costs: 100, ticketPresale: 10 }),
+    travel: 100,
+  }}
+  play={async ({ canvas }) => {
+    const hint = canvas.getByText(de.breakEven.tickets({ count: 30 })).parentElement;
+    await expect(hint).toHaveTextContent(de.breakEven.covers.costsAndTravel);
+  }}
+/>
+
+<Story
+  name="NothingToCover"
+  args={{
+    deal: buildGigDeal({ dealType: "doorDeal", doorPercent: 70, costs: null, ticketPresale: 10 }),
+    travel: null,
+  }}
+  play={async ({ canvas }) => {
+    await expect(canvas.queryByText(de.breakEven.tickets({ count: 0 }))).toBeNull();
+  }}
+/>
+
+<Story
   name="English"
   globals={{ locale: "en" }}
   args={{ deal: versus }}

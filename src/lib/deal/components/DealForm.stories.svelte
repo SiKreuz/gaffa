@@ -85,6 +85,19 @@
 />
 
 <Story
+  name="BreakEvenWithoutTravel"
+  args={{
+    deal: buildGigDeal({ dealType: "doorDeal", doorPercent: 50, costs: 100, ticketPresale: 10 }),
+    travel: null,
+  }}
+  play={async ({ canvas }) => {
+    const hint = canvas.getByText(de.breakEven.tickets({ count: 10 })).parentElement;
+    await expect(hint).toHaveTextContent(de.breakEven.covers.costs);
+    await expect(hint).not.toHaveTextContent(de.breakEven.covers.costsAndTravel);
+  }}
+/>
+
+<Story
   name="Versus"
   args={{ deal: buildGigDeal({ dealType: "versus" }) }}
   play={async ({ canvas, canvasElement }) => {

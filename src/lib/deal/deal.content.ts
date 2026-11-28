@@ -10,14 +10,20 @@ export default {
     breakEven: {
       from: t({ de: "Ab", en: "From" }),
       tickets: insert(t({ de: "{{count}} Tickets", en: "{{count}} tickets" })),
-      versus: t({
-        de: "liegt der Prozentanteil über der Garantie.",
-        en: "on, the percentage beats the guarantee.",
-      }),
-      covered: t({
-        de: "sind Kosten und Fahrt gedeckt.",
-        en: "on, costs and travel are covered.",
-      }),
+      covers: {
+        guarantee: t({
+          de: "liegt der Prozentanteil über der Garantie.",
+          en: "on, the percentage beats the guarantee.",
+        }),
+        costs: t({
+          de: "sind die Kosten gedeckt.",
+          en: "on, the costs are covered.",
+        }),
+        costsAndTravel: t({
+          de: "sind Kosten und Fahrt gedeckt.",
+          en: "on, costs and travel are covered.",
+        }),
+      },
     },
   },
 } satisfies Dictionary;

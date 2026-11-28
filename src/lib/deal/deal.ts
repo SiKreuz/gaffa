@@ -11,13 +11,18 @@ export type DealTerms = {
   expectedAttendance: number | null;
 };
 
+type BreakEven = {
+  tickets: number;
+  covers: "guarantee" | "costs" | "costsAndTravel";
+};
+
 export type Estimate = {
   revenue: number | null;
   income: number | null;
   travel: number | null;
   net: number | null;
   perPerson: number | null;
-  breakEven: number | null;
+  breakEven: BreakEven | null;
 };
 
 function round(value: number) {
@@ -54,21 +59,18 @@ function income(deal: DealTerms, revenue: number | null): number | null {
   }
 }
 
-function breakEven(deal: DealTerms, price: number | null, travel: number): number | null {
-  if (price === null || price <= 0) {
-    return null;
-  }
+function breakEvenTickets(deal: DealTerms, price: number, travel: number): number | null {
   const share = (deal.doorPercent ?? 0) / 100;
   const costs = deal.costs ?? 0;
   switch (deal.dealType) {
     case "doorDeal": {
-      return share > 0 ? Math.ceil((costs + travel / share) / price) : null;
+      return share > 0 ? (costs + travel / share) / price : null;
     }
     case "versus": {
-      return share > 0 ? Math.ceil((costs + (deal.fee ?? 0) / share) / price) : null;
+      return share > 0 ? (costs + (deal.fee ?? 0) / share) / price : null;
     }
     case "venueRental": {
-      return Math.ceil(((deal.rent ?? 0) + costs + travel) / price);
+      return ((deal.rent ?? 0) + costs + travel) / price;
     }
     case "fixedFee":
     case "donation":
@@ -76,6 +78,21 @@ function breakEven(deal: DealTerms, price: number | null, travel: number): numbe
       return null;
     }
   }
+}
+
+function breakEven(deal: DealTerms, price: number | null, travel: number | null): BreakEven | null {
+  if (price === null || price <= 0) {
+    return null;
+  }
+  const exact = breakEvenTickets(deal, price, travel ?? 0);
+  const tickets = exact === null ? null : Math.ceil(round(exact));
+  if (tickets === null || tickets <= 0) {
+    return null;
+  }
+  if (deal.dealType === "versus") {
+    return { tickets, covers: "guarantee" };
+  }
+  return { tickets, covers: travel === null ? "costs" : "costsAndTravel" };
 }
 
 export function estimate(deal: DealTerms, travel: number | null, people: number): Estimate {
@@ -90,7 +107,7 @@ export function estimate(deal: DealTerms, travel: number | null, people: number)
     travel,
     net,
     perPerson: net === null || people <= 0 ? null : round(net / people),
-    breakEven: breakEven(deal, price, travel ?? 0),
+    breakEven: breakEven(deal, price, travel),
   };
 }
 
