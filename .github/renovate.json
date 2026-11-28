@@ -1,6 +1,11 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:best-practices", ":semanticCommits", ":semanticCommitTypeAll(chore)"],
+  "extends": [
+    "config:best-practices",
+    ":semanticCommits",
+    ":semanticCommitTypeAll(chore)",
+    "group:vitePlus"
+  ],
   "labels": ["dependencies"],
   "timezone": "Europe/Berlin",
   "schedule": ["before 6am on monday"],
@@ -19,14 +24,16 @@
       "matchPackageNames": ["bun", "oven/bun", "@types/bun"]
     },
     {
-      "description": "Group Vite+ packages; vite is an alias of @voidzero-dev/vite-plus-core and @vitest/browser-playwright must match the Vitest bundled in vite-plus",
+      "description": "Group Vite+ packages, including Vitest (whose override tracks the Vitest bundled in vite-plus); vite is an alias of @voidzero-dev/vite-plus-core, whose own version moves in majors, so majors stay in the same PR",
       "groupName": "Vite+ packages",
       "matchPackageNames": [
         "vite",
         "vite-plus",
         "@voidzero-dev/vite-plus-core",
-        "@vitest/browser-playwright"
-      ]
+        "vitest",
+        "@vitest/**"
+      ],
+      "separateMajorMinor": false
     },
     {
       "description": "The CI test container ships the browsers for this Playwright version",
