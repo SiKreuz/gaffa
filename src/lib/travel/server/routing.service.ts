@@ -4,14 +4,18 @@ import { z } from "zod";
 
 import type { RouteProblem } from "#lib/enums.js";
 import { getGig } from "#lib/gig/server/gig.service.js";
+import { transaction } from "#lib/server/db.js";
 import type { Db } from "#lib/server/db.js";
-import { getHome, setHomeLocation } from "#lib/settings/server/settings.service.js";
-import { getVenueLocation, setVenueLocation } from "#lib/venue/server/venue.service.js";
+import { getHome, hasHomeAt, setHomeLocation } from "#lib/settings/server/settings.service.js";
+import {
+  getVenueLocation,
+  setVenueHomeRoutes,
+  setVenueLocation,
+} from "#lib/venue/server/venue.service.js";
 import type { VenueLocation } from "#lib/venue/server/venue.service.js";
 import { locationQuery } from "#lib/venue/venue.js";
 
 import { saveReturnRoute, saveRoute } from "./travel.service";
-import type { RoutedGig } from "./travel.service";
 
 type Point = { lat: number; lon: number };
 type Route = { distanceKm: number; durationMin: number };
@@ -137,11 +141,8 @@ async function locateVenue(
   return point;
 }
 
-async function locateOrigin(db: Db, config: RoutingConfig, fromGigId: string | undefined) {
-  if (fromGigId === undefined) {
-    return locateHome(db, config);
-  }
-  const previous = await getGig(db, fromGigId);
+async function locateStop(db: Db, config: RoutingConfig, gigId: string) {
+  const previous = await getGig(db, gigId);
   const venue = previous?.venue ? await getVenueLocation(db, previous.venue.id) : undefined;
   if (!venue) {
     return "previousGigNoVenue";
@@ -149,23 +150,87 @@ async function locateOrigin(db: Db, config: RoutingConfig, fromGigId: string | u
   return locateVenue(db, config, venue);
 }
 
-type RouteFailure = Extract<RouteResult, { ok: false }>;
-
-async function routeHome(
+async function routeFromStop(
   db: Db,
   config: RoutingConfig,
-  gig: RoutedGig,
-  from: Point,
-): Promise<RouteFailure | undefined> {
+  { gigId, venue }: { gigId: string; venue: VenueLocation },
+): Promise<Route | RouteProblem> {
+  const origin = await locateStop(db, config, gigId);
+  if (typeof origin === "string") {
+    return origin;
+  }
+  const target = await locateVenue(db, config, venue);
+  return typeof target === "string" ? target : drivingRoute(config, origin, target);
+}
+
+type Direction = "fromHome" | "toHome";
+
+function storedRoute(venue: VenueLocation, direction: Direction): Route | undefined {
+  const distanceKm = direction === "fromHome" ? venue.fromHomeKm : venue.toHomeKm;
+  const durationMin = direction === "fromHome" ? venue.fromHomeMin : venue.toHomeMin;
+  return distanceKm === null || durationMin === null ? undefined : { distanceKm, durationMin };
+}
+
+function storableRoute(direction: Direction, { distanceKm, durationMin }: Route) {
+  return direction === "fromHome"
+    ? { fromHomeKm: distanceKm, fromHomeMin: durationMin }
+    : { toHomeKm: distanceKm, toHomeMin: durationMin };
+}
+
+async function storeHomeRoute(
+  db: Db,
+  { venue, home, direction }: { venue: Point & { id: string }; home: Point; direction: Direction },
+  route: Route,
+): Promise<void> {
+  await transaction(db, async (tx) => {
+    if (await hasHomeAt(tx, home.lat, home.lon)) {
+      await setVenueHomeRoutes(tx, venue, storableRoute(direction, route));
+    }
+  });
+}
+
+async function homeRoute(
+  db: Db,
+  config: RoutingConfig,
+  { venueId, direction }: { venueId: string; direction: Direction },
+): Promise<Route | RouteProblem> {
+  const venue = await getVenueLocation(db, venueId);
+  if (!venue) {
+    return "venueAddressNotFound";
+  }
+  const stored = storedRoute(venue, direction);
+  if (stored) {
+    return stored;
+  }
   const home = await locateHome(db, config);
   if (typeof home === "string") {
-    return { ok: false, message: home };
+    return home;
   }
-  const back = await drivingRoute(config, from, home);
-  if (typeof back === "string") {
-    return { ok: false, message: back };
+  const target = await locateVenue(db, config, venue);
+  if (typeof target === "string") {
+    return target;
   }
-  await saveReturnRoute(db, gig, back);
+  const route = await (direction === "fromHome"
+    ? drivingRoute(config, home, target)
+    : drivingRoute(config, target, home));
+  if (typeof route !== "string") {
+    await storeHomeRoute(db, { venue: { id: venueId, ...target }, home, direction }, route);
+  }
+  return route;
+}
+
+export async function prepareVenue(
+  db: Db,
+  config: RoutingConfig,
+  venueId: string,
+): Promise<RouteProblem | undefined> {
+  for (const direction of ["fromHome", "toHome"] as const) {
+    // oxlint-disable-next-line no-await-in-loop -- the geocoder allows one request per second
+    const route = await homeRoute(db, config, { venueId, direction });
+    if (typeof route === "string") {
+      return route;
+    }
+  }
   return undefined;
 }
 
@@ -179,28 +244,22 @@ export async function routeToGig(
   if (!gig || !venue) {
     return { ok: false, message: "noVenue" };
   }
-  const leg = gig.tourLeg;
-
-  const origin = await locateOrigin(db, config, leg?.from?.id);
-  if (typeof origin === "string") {
-    return { ok: false, message: origin };
-  }
-  const target = await locateVenue(db, config, venue);
-  if (typeof target === "string") {
-    return { ok: false, message: target };
-  }
-
-  const route = await drivingRoute(config, origin, target);
+  const routed = { id: gigId, venueId: venue.id };
+  const from = gig.tourLeg?.from;
+  const route = await (from
+    ? routeFromStop(db, config, { gigId: from.id, venue })
+    : homeRoute(db, config, { venueId: venue.id, direction: "fromHome" }));
   if (typeof route === "string") {
     return { ok: false, message: route };
   }
-  await saveRoute(db, { id: gigId, venueId: venue.id }, route);
+  await saveRoute(db, routed, route);
 
-  if (leg?.returnsHome === true) {
-    const failure = await routeHome(db, config, { id: gigId, venueId: venue.id }, target);
-    if (failure) {
-      return failure;
+  if (gig.tourLeg?.returnsHome === true) {
+    const back = await homeRoute(db, config, { venueId: venue.id, direction: "toHome" });
+    if (typeof back === "string") {
+      return { ok: false, message: back };
     }
+    await saveReturnRoute(db, routed, back);
   }
   return { ok: true, ...route };
 }

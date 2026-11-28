@@ -256,6 +256,10 @@ model Venue {
   notes     String   @default("")
   lat       Float?
   lon       Float?
+  fromHomeKm  Float? @map("from_home_km")
+  fromHomeMin Int?   @map("from_home_min")
+  toHomeKm    Float? @map("to_home_km")
+  toHomeMin   Int?   @map("to_home_min")
   createdAt DateTime @default(now()) @map("created_at")
   gigs      Gig[]
   contacts  VenueContact[]

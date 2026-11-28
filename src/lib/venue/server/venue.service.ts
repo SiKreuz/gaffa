@@ -1,3 +1,5 @@
+import { or } from "@prisma/orm-sqlite/orm-client";
+
 import { removeFolder, venueFolder } from "#lib/attachment/server/attachmentStore.js";
 import { toContactSummary } from "#lib/contact/server/contact.mapper.js";
 import { newId, transaction } from "#lib/server/db.js";
@@ -9,10 +11,23 @@ import type { VenueInput } from "../venue.schema";
 import type { VenueDetail, VenueSummary } from "../venue.types";
 import { toVenueDetail, toVenueSummary } from "./venue.mapper";
 
-export type VenueLocation = Pick<
-  Scalars<Models.Venue>,
-  "id" | "name" | "address" | "postalCode" | "city" | "lat" | "lon"
->;
+const homeRouteFields = ["fromHomeKm", "fromHomeMin", "toHomeKm", "toHomeMin"] as const;
+const locationFields = [
+  "id",
+  "name",
+  "address",
+  "postalCode",
+  "city",
+  "lat",
+  "lon",
+  ...homeRouteFields,
+] as const;
+
+export type VenueLocation = Pick<Scalars<Models.Venue>, (typeof locationFields)[number]>;
+export type HomeRoutes = Pick<Scalars<Models.Venue>, (typeof homeRouteFields)[number]>;
+type LocatedVenue = { id: string; lat: number; lon: number };
+
+const noHomeRoutes = { fromHomeKm: null, fromHomeMin: null, toHomeKm: null, toHomeMin: null };
 
 export function createVenue(db: Db, input: VenueInput): Promise<string> {
   return transaction(db, async (tx) => {
@@ -44,13 +59,29 @@ export function updateVenue(
       return false;
     }
     const moved = locationQuery(current) !== locationQuery(input);
-    await tx.orm.Venue.where({ id }).update(moved ? { ...input, lat: null, lon: null } : input);
+    await tx.orm.Venue.where({ id }).update(
+      moved ? { ...input, lat: null, lon: null, ...noHomeRoutes } : input,
+    );
     return { moved };
   });
 }
 
 export async function setVenueLocation(db: Db, id: string, lat: number, lon: number) {
   await transaction(db, (tx) => tx.orm.Venue.where({ id }).update({ lat, lon }));
+}
+
+export async function setVenueHomeRoutes(
+  tx: Tx,
+  venue: LocatedVenue,
+  routes: Partial<HomeRoutes>,
+): Promise<void> {
+  await tx.orm.Venue.where(venue).update(routes);
+}
+
+export async function forgetHomeRoutes(tx: Tx): Promise<void> {
+  await tx.orm.Venue.where((venue) =>
+    or(venue.fromHomeKm.isNotNull(), venue.toHomeKm.isNotNull()),
+  ).updateAll(noHomeRoutes);
 }
 
 export async function deleteVenue(db: Db, dataDir: string, id: string): Promise<void> {
@@ -94,7 +125,7 @@ export async function getVenue(db: Reader, id: string): Promise<VenueDetail | un
 
 export async function getVenueLocation(db: Reader, id: string): Promise<VenueLocation | undefined> {
   const location = await db.orm.Venue.where({ id })
-    .select("id", "name", "address", "postalCode", "city", "lat", "lon")
+    .select(...locationFields)
     .first();
   return location ?? undefined;
 }

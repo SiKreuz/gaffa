@@ -8,25 +8,42 @@ import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
 
 import { refreshRoutes } from "./routeRefresh.service";
+import { prepareVenue } from "./routing.service";
 
 const patienceMs = 4000;
 const geocoderGapMs = 1000;
 
 let queue: Promise<void> = Promise.resolve();
 
+function routing() {
+  return { ...config, fetch, geocoderGapMs };
+}
+
 async function sweepAfter(previous: Promise<void>, gigIds: readonly string[]): Promise<void> {
   await previous;
   try {
-    const routing = { ...config, fetch, geocoderGapMs };
-    await refreshRoutes(getDb(), routing, { today: todayIso(), gigIds });
+    await refreshRoutes(getDb(), routing(), { today: todayIso(), gigIds });
   } catch (error: unknown) {
     console.error("Route refresh failed", error);
+  }
+}
+
+async function prepareAfter(previous: Promise<void>, venueId: string): Promise<void> {
+  await previous;
+  try {
+    await prepareVenue(getDb(), routing(), venueId);
+  } catch (error: unknown) {
+    console.error("Venue preparation failed", error);
   }
 }
 
 export async function updateRoutes(gigIds: readonly string[] = []): Promise<void> {
   queue = sweepAfter(queue, gigIds);
   await Promise.race([queue, sleep(patienceMs)]);
+}
+
+export function prepareVenueInBackground(venueId: string): void {
+  queue = prepareAfter(queue, venueId);
 }
 
 export function withRoutes<Call extends { params: { id: string } }, Result>(

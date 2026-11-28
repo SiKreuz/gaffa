@@ -1,16 +1,27 @@
 import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
+import { transaction } from "#lib/server/db.js";
 import { buildVenueInput, test } from "#lib/server/testing.js";
 
 import {
   getVenue,
   getVenueLocation,
   listVenues,
+  setVenueHomeRoutes,
   setVenueLocation,
   updateVenue,
   venueName,
 } from "./venue.service";
+
+function buildHomeRoutes() {
+  return {
+    fromHomeKm: faker.number.float({ min: 1, max: 900, fractionDigits: 1 }),
+    fromHomeMin: faker.number.int({ min: 1, max: 600 }),
+    toHomeKm: faker.number.float({ min: 1, max: 900, fractionDigits: 1 }),
+    toHomeMin: faker.number.int({ min: 1, max: 600 }),
+  };
+}
 
 describe("venues", () => {
   test("lists venues by name as summaries", async ({ db, insertVenue }) => {
@@ -67,7 +78,9 @@ describe("venues", () => {
     const lat = faker.location.latitude();
     const lon = faker.location.longitude();
     const notes = faker.lorem.sentence();
+    const homeRoutes = buildHomeRoutes();
     await setVenueLocation(db, id, lat, lon);
+    await transaction(db, (tx) => setVenueHomeRoutes(tx, { id, lat, lon }, homeRoutes));
 
     const result = await updateVenue(db, id, { ...input, notes });
     const location = await getVenueLocation(db, id);
@@ -81,14 +94,21 @@ describe("venues", () => {
       city: input.city,
       lat,
       lon,
+      ...homeRoutes,
     });
     expect(venue?.notes).toBe(notes);
     expect(result).toStrictEqual({ moved: false });
   });
 
-  test("forgets the cached location when the address changes", async ({ db, insertVenue }) => {
+  test("forgets the cached location and drives when the address changes", async ({
+    db,
+    insertVenue,
+  }) => {
     const { id } = await insertVenue();
-    await setVenueLocation(db, id, faker.location.latitude(), faker.location.longitude());
+    const lat = faker.location.latitude();
+    const lon = faker.location.longitude();
+    await setVenueLocation(db, id, lat, lon);
+    await transaction(db, (tx) => setVenueHomeRoutes(tx, { id, lat, lon }, buildHomeRoutes()));
     const input = buildVenueInput();
 
     const result = await updateVenue(db, id, input);
@@ -102,6 +122,10 @@ describe("venues", () => {
       city: input.city,
       lat: null,
       lon: null,
+      fromHomeKm: null,
+      fromHomeMin: null,
+      toHomeKm: null,
+      toHomeMin: null,
     });
     expect(result).toStrictEqual({ moved: true });
   });
@@ -145,6 +169,23 @@ describe("venues", () => {
     const location = await getVenueLocation(db, id);
 
     expect(location).toMatchObject({ lat, lon });
+  });
+
+  test("ignores drives calculated for a location the venue no longer has", async ({
+    db,
+    insertVenue,
+  }) => {
+    const { id } = await insertVenue();
+    const lat = faker.location.latitude();
+    const lon = faker.location.longitude();
+    await setVenueLocation(db, id, lat, lon);
+
+    await transaction(db, (tx) =>
+      setVenueHomeRoutes(tx, { id, lat: lat + 1, lon }, buildHomeRoutes()),
+    );
+    const location = await getVenueLocation(db, id);
+
+    expect(location).toMatchObject({ fromHomeKm: null, toHomeKm: null });
   });
 
   test("lists the gigs at a venue, newest first", async ({ db, insertVenue, insertGig }) => {

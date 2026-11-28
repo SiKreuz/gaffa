@@ -32,3 +32,4 @@ Each file here records one significant decision: its context, the options consid
 | [0026](0026-festivals-are-yearly-entries.md)       | Festivals are yearly entries with their own days                  | accepted           |
 | [0027](0027-crew-without-account.md)               | Sound engineers without an account are crew users without a login | accepted           |
 | [0028](0028-routes-are-calculated-on-save.md)      | Routes are calculated on save, without a button                   | accepted           |
+| [0029](0029-venues-keep-their-drive-home.md)       | Venues keep their drive from and to home                          | accepted           |

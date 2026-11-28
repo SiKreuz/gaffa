@@ -5102,6 +5102,20 @@
                   "kind": "scalar"
                 }
               },
+              "fromHomeKm": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/real@1",
+                  "kind": "scalar"
+                }
+              },
+              "fromHomeMin": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -5155,6 +5169,20 @@
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "toHomeKm": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/real@1",
+                  "kind": "scalar"
+                }
+              },
+              "toHomeMin": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
                   "kind": "scalar"
                 }
               },
@@ -5242,6 +5270,12 @@
                 "createdAt": {
                   "column": "created_at"
                 },
+                "fromHomeKm": {
+                  "column": "from_home_km"
+                },
+                "fromHomeMin": {
+                  "column": "from_home_min"
+                },
                 "id": {
                   "column": "id"
                 },
@@ -5265,6 +5299,12 @@
                 },
                 "stage": {
                   "column": "stage"
+                },
+                "toHomeKm": {
+                  "column": "to_home_km"
+                },
+                "toHomeMin": {
+                  "column": "to_home_min"
                 },
                 "website": {
                   "column": "website"
@@ -9018,6 +9058,16 @@
                   },
                   "nullable": false
                 },
+                "from_home_km": {
+                  "codecId": "sqlite/real@1",
+                  "dataType": "sqlite/real",
+                  "nullable": true
+                },
+                "from_home_min": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
+                },
                 "id": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -9073,6 +9123,16 @@
                     "value": ""
                   },
                   "nullable": false
+                },
+                "to_home_km": {
+                  "codecId": "sqlite/real@1",
+                  "dataType": "sqlite/real",
+                  "nullable": true
+                },
+                "to_home_min": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
                 },
                 "website": {
                   "codecId": "sqlite/text@1",
@@ -9269,7 +9329,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "294480d99171fd1ba053e3743cc8d17f1bc8fe79e8d74ae29e1e7a52a3e740e2"
+    "storageHash": "bfb2bb009f23880a160e9b253a2ab469093495c95ea1945a25ea1e8731b9c0be"
   },
   "capabilities": {
     "sql": {

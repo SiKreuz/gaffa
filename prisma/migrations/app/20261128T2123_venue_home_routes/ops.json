@@ -1,0 +1,210 @@
+[
+  {
+    "id": "column.venues.from_home_km",
+    "label": "Add column from_home_km on venues",
+    "summary": "Adds column from_home_km on venues",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "from_home_km",
+        "table": "venues"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"from_home_km\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "venues",
+          "from_home_km"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"from_home_km\" on \"venues\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"from_home_km\"",
+        "sql": "ALTER TABLE \"venues\" ADD COLUMN \"from_home_km\" REAL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"from_home_km\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "venues",
+          "from_home_km"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"from_home_km\" on \"venues\""
+        }
+      },
+      {
+        "description": "verify column \"from_home_km\" on \"venues\" has type REAL and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('venues') WHERE name = 'from_home_km' AND LOWER(type) = 'real' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.venues.from_home_min",
+    "label": "Add column from_home_min on venues",
+    "summary": "Adds column from_home_min on venues",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "from_home_min",
+        "table": "venues"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"from_home_min\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "venues",
+          "from_home_min"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"from_home_min\" on \"venues\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"from_home_min\"",
+        "sql": "ALTER TABLE \"venues\" ADD COLUMN \"from_home_min\" INTEGER"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"from_home_min\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "venues",
+          "from_home_min"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"from_home_min\" on \"venues\""
+        }
+      },
+      {
+        "description": "verify column \"from_home_min\" on \"venues\" has type INTEGER and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('venues') WHERE name = 'from_home_min' AND LOWER(type) = 'integer' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.venues.to_home_km",
+    "label": "Add column to_home_km on venues",
+    "summary": "Adds column to_home_km on venues",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "to_home_km",
+        "table": "venues"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"to_home_km\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "venues",
+          "to_home_km"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"to_home_km\" on \"venues\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"to_home_km\"",
+        "sql": "ALTER TABLE \"venues\" ADD COLUMN \"to_home_km\" REAL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"to_home_km\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "venues",
+          "to_home_km"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"to_home_km\" on \"venues\""
+        }
+      },
+      {
+        "description": "verify column \"to_home_km\" on \"venues\" has type REAL and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('venues') WHERE name = 'to_home_km' AND LOWER(type) = 'real' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.venues.to_home_min",
+    "label": "Add column to_home_min on venues",
+    "summary": "Adds column to_home_min on venues",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "to_home_min",
+        "table": "venues"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"to_home_min\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "venues",
+          "to_home_min"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"to_home_min\" on \"venues\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"to_home_min\"",
+        "sql": "ALTER TABLE \"venues\" ADD COLUMN \"to_home_min\" INTEGER"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"to_home_min\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "venues",
+          "to_home_min"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"to_home_min\" on \"venues\""
+        }
+      },
+      {
+        "description": "verify column \"to_home_min\" on \"venues\" has type INTEGER and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('venues') WHERE name = 'to_home_min' AND LOWER(type) = 'integer' AND \"notnull\" = 0"
+      }
+    ]
+  }
+]

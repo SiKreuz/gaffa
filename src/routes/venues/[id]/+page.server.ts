@@ -9,7 +9,7 @@ import { parseForm } from "#lib/forms.js";
 import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
 import { invalid, notFound } from "#lib/server/forms.js";
-import { rerouteAround } from "#lib/travel/server/autoRoute.js";
+import { prepareVenueInBackground, rerouteAround } from "#lib/travel/server/autoRoute.js";
 import { deleteVenue, getVenue, updateVenue } from "#lib/venue/server/venue.service.js";
 import { venueInputSchema } from "#lib/venue/venue.schema.js";
 
@@ -41,6 +41,7 @@ export const actions: Actions = {
       notFound("venue");
     }
     if (saved.moved) {
+      prepareVenueInBackground(params.id);
       await rerouteAround(params.id);
     }
     return { section: "venue", success: true as const };

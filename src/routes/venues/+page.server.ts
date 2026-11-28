@@ -4,6 +4,7 @@ import { fail, redirect } from "@sveltejs/kit";
 import { parseForm } from "#lib/forms.js";
 import { getDb } from "#lib/server/context.js";
 import { invalid } from "#lib/server/forms.js";
+import { prepareVenueInBackground } from "#lib/travel/server/autoRoute.js";
 import { createVenue, listVenues } from "#lib/venue/server/venue.service.js";
 import { venueInputSchema } from "#lib/venue/venue.schema.js";
 
@@ -17,6 +18,7 @@ async function createFrom(request: Request) {
     return { failure: invalid(result) };
   }
   const id = await createVenue(getDb(), result.data);
+  prepareVenueInBackground(id);
   return { created: { id, name: result.data.name, city: result.data.city } };
 }
 

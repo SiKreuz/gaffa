@@ -1,7 +1,8 @@
 import type { ReminderTiming } from "#lib/discord/reminder.js";
 import type { Locale } from "#lib/i18n/locale.js";
 import { transaction } from "#lib/server/db.js";
-import type { Db, Models, Scalars } from "#lib/server/db.js";
+import type { Db, Models, Scalars, Tx } from "#lib/server/db.js";
+import { forgetHomeRoutes } from "#lib/venue/server/venue.service.js";
 
 import { isLogoFormat } from "../logo";
 import type { BrandImage, LogoFormat } from "../logo";
@@ -107,16 +108,23 @@ export async function getHome(db: Db): Promise<Home> {
 export async function updateSettings(db: Db, input: SettingsInput): Promise<"saved" | "moved"> {
   const current = await settingsRow(db);
   const moved = current.homeAddress !== input.homeAddress;
-  await transaction(db, (tx) =>
-    tx.orm.Settings.where({ id }).update(
+  await transaction(db, async (tx) => {
+    await tx.orm.Settings.where({ id }).update(
       moved ? { ...input, homeLat: null, homeLon: null } : input,
-    ),
-  );
+    );
+    if (moved) {
+      await forgetHomeRoutes(tx);
+    }
+  });
   return moved ? "moved" : "saved";
 }
 
 export async function setHomeLocation(db: Db, homeLat: number, homeLon: number) {
   await transaction(db, (tx) => tx.orm.Settings.where({ id }).update({ homeLat, homeLon }));
+}
+
+export async function hasHomeAt(tx: Tx, homeLat: number, homeLon: number): Promise<boolean> {
+  return (await tx.orm.Settings.where({ id, homeLat, homeLon }).select("id").first()) !== null;
 }
 
 export async function setDiscordLocale(db: Db, discordLocale: Locale) {

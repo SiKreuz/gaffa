@@ -16,7 +16,7 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'294480d99171fd1ba053e3743cc8d17f1bc8fe79e8d74ae29e1e7a52a3e740e2'>;
+  StorageHashBase<'bfb2bb009f23880a160e9b253a2ab469093495c95ea1945a25ea1e8731b9c0be'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -1058,6 +1058,8 @@ export namespace Models {
     capacity: FieldOutputTypes['__unbound__']['Venue']['capacity'];
     city: FieldOutputTypes['__unbound__']['Venue']['city'];
     createdAt: FieldOutputTypes['__unbound__']['Venue']['createdAt'];
+    fromHomeKm: FieldOutputTypes['__unbound__']['Venue']['fromHomeKm'];
+    fromHomeMin: FieldOutputTypes['__unbound__']['Venue']['fromHomeMin'];
     id: FieldOutputTypes['__unbound__']['Venue']['id'];
     lat: FieldOutputTypes['__unbound__']['Venue']['lat'];
     loadIn: FieldOutputTypes['__unbound__']['Venue']['loadIn'];
@@ -1066,6 +1068,8 @@ export namespace Models {
     notes: FieldOutputTypes['__unbound__']['Venue']['notes'];
     postalCode: FieldOutputTypes['__unbound__']['Venue']['postalCode'];
     stage: FieldOutputTypes['__unbound__']['Venue']['stage'];
+    toHomeKm: FieldOutputTypes['__unbound__']['Venue']['toHomeKm'];
+    toHomeMin: FieldOutputTypes['__unbound__']['Venue']['toHomeMin'];
     website: FieldOutputTypes['__unbound__']['Venue']['website'];
     attachments: Attachment[];
     contacts: VenueContact[];
@@ -4245,6 +4249,18 @@ type ContractBase = Omit<
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
                 };
+                readonly from_home_km: {
+                  readonly dataType: 'sqlite/real';
+                  readonly codecId: 'sqlite/real@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly from_home_min: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly id: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -4307,6 +4323,18 @@ type ContractBase = Omit<
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'sqlite/text@1', ''>;
                   };
+                  readonly many: false;
+                };
+                readonly to_home_km: {
+                  readonly dataType: 'sqlite/real';
+                  readonly codecId: 'sqlite/real@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly to_home_min: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly website: {
@@ -7305,6 +7333,14 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
               };
+              readonly fromHomeKm: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
+              };
+              readonly fromHomeMin: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -7336,6 +7372,14 @@ type ContractBase = Omit<
               readonly stage: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly toHomeKm: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
+              };
+              readonly toHomeMin: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
               };
               readonly website: {
                 readonly nullable: false;
@@ -7396,6 +7440,8 @@ type ContractBase = Omit<
                 readonly capacity: { readonly column: 'capacity' };
                 readonly city: { readonly column: 'city' };
                 readonly createdAt: { readonly column: 'created_at' };
+                readonly fromHomeKm: { readonly column: 'from_home_km' };
+                readonly fromHomeMin: { readonly column: 'from_home_min' };
                 readonly id: { readonly column: 'id' };
                 readonly lat: { readonly column: 'lat' };
                 readonly loadIn: { readonly column: 'load_in' };
@@ -7404,6 +7450,8 @@ type ContractBase = Omit<
                 readonly notes: { readonly column: 'notes' };
                 readonly postalCode: { readonly column: 'postal_code' };
                 readonly stage: { readonly column: 'stage' };
+                readonly toHomeKm: { readonly column: 'to_home_km' };
+                readonly toHomeMin: { readonly column: 'to_home_min' };
                 readonly website: { readonly column: 'website' };
               };
             };
