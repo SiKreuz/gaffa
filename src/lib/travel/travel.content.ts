@@ -9,5 +9,6 @@ export default {
     fuelType: enumsContent.content.fuelType,
     cars: t({ de: "Autos", en: "Cars" }),
     home: t({ de: "zu Hause", en: "home" }),
+    routeProblem: enumsContent.content.routeProblem,
   },
 } satisfies Dictionary;

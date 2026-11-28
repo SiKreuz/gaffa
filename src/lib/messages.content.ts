@@ -215,31 +215,6 @@ export default {
         de: "Zusammenführen geht nur von einem Eintrag ohne Konto in ein aktives Konto.",
         en: "You can only merge an entry without an account into an active account.",
       }),
-      noHome: t({
-        de: "Bitte zuerst die Startadresse in den Einstellungen eintragen.",
-        en: "Please enter the home address in the settings first.",
-      }),
-      homeNotFound: t({
-        de: "Die Startadresse wurde nicht gefunden.",
-        en: "The home address could not be found.",
-      }),
-      previousGigNoVenue: t({
-        de: "Der vorherige Gig der Tour hat keine Venue.",
-        en: "The tour's previous gig has no venue.",
-      }),
-      noVenue: t({ de: "Dem Gig ist keine Venue zugeordnet.", en: "The gig has no venue." }),
-      venueAddressNotFound: t({
-        de: "Die Adresse der Venue wurde nicht gefunden.",
-        en: "The venue's address could not be found.",
-      }),
-      noRoute: t({
-        de: "Es konnte keine Route berechnet werden.",
-        en: "No route could be calculated.",
-      }),
-      routeServiceUnavailable: t({
-        de: "Der Routendienst ist gerade nicht erreichbar. Bitte später erneut versuchen.",
-        en: "The route service is unavailable right now. Please try again later.",
-      }),
       noUpcomingGig: t({
         de: "Es steht kein bestätigter Gig an.",
         en: "There is no upcoming confirmed gig.",

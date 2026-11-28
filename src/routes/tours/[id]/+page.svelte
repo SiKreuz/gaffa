@@ -5,7 +5,6 @@
   import Field from "@gaffa/ui/Field.svelte";
   import Input from "@gaffa/ui/Input.svelte";
   import Link from "@gaffa/ui/Link.svelte";
-  import Message from "@gaffa/ui/Message.svelte";
   import PageTitle from "@gaffa/ui/PageTitle.svelte";
   import { ArrowLeft, Pencil } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
@@ -17,7 +16,6 @@
   import TourStopList from "#lib/tour/components/TourStopList.svelte";
   import TourTravelSection from "#lib/tour/components/TourTravelSection.svelte";
   import { tourLegs, tourTotals } from "#lib/tour/tour.js";
-  import RouteButton from "#lib/travel/components/RouteButton.svelte";
   import { allowed } from "#lib/user/access.svelte.js";
 
   let { data, form } = $props();
@@ -31,7 +29,6 @@
   const tour = $derived(data.tour);
   const legs = $derived(tourLegs(tour.stops, data.settings));
   const totals = $derived(tourTotals(legs));
-  const routeError = $derived(sectionErrors(form, "route")._);
   const nameError = $derived(sectionErrors(form, "update").name);
   const travelErrors = $derived(sectionErrors(form, "travel"));
 </script>
@@ -101,9 +98,7 @@
           {$content.roundTrip({ km: format.number(totals.km) })}
         </div>
       </div>
-      <RouteButton label={$content.routeAll.value} disabled={!allowed("edit")} />
     </div>
-    {#if routeError}<Message tone="danger">{routeError}</Message>{/if}
 
     <TourStopList {legs} />
   {:else}

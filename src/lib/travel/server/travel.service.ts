@@ -1,3 +1,4 @@
+import type { RouteProblem } from "#lib/enums.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Tx } from "#lib/server/db.js";
 
@@ -36,7 +37,7 @@ export function updateTravel(
   { carIds, ownTravel, petrolPrice, dieselPrice, ...leg }: TravelInput,
 ): Promise<boolean> {
   return transaction(db, async (tx) => {
-    const gig = await tx.orm.Gig.where({ id: gigId }).update(leg);
+    const gig = await tx.orm.Gig.where({ id: gigId }).update({ ...leg, routeError: null });
     if (gig === null) {
       return false;
     }
@@ -47,13 +48,19 @@ export function updateTravel(
   });
 }
 
-export async function saveRoute(db: Db, gigId: string, route: Route) {
-  await transaction(db, (tx) => tx.orm.Gig.where({ id: gigId }).update(route));
+export type RoutedGig = { id: string; venueId: string };
+
+export async function saveRoute(db: Db, gig: RoutedGig, route: Route) {
+  await transaction(db, (tx) => tx.orm.Gig.where(gig).update({ ...route, routeError: null }));
 }
 
-export async function saveReturnRoute(db: Db, gigId: string, route: Route) {
+export async function saveRouteError(db: Db, gig: RoutedGig, routeError: RouteProblem) {
+  await transaction(db, (tx) => tx.orm.Gig.where(gig).update({ routeError }));
+}
+
+export async function saveReturnRoute(db: Db, gig: RoutedGig, route: Route) {
   await transaction(db, (tx) =>
-    tx.orm.Gig.where({ id: gigId }).update({
+    tx.orm.Gig.where(gig).update({
       returnKm: route.distanceKm,
       returnMin: route.durationMin,
     }),
@@ -68,12 +75,14 @@ export async function clearRoutes(
     await tx.orm.Gig.where((gig) => gig.id.in(legs)).updateAll({
       distanceKm: null,
       durationMin: null,
+      routeError: null,
     });
   }
   if (returns.length > 0) {
     await tx.orm.Gig.where((gig) => gig.id.in(returns)).updateAll({
       returnKm: null,
       returnMin: null,
+      routeError: null,
     });
   }
 }

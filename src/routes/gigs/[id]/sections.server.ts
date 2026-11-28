@@ -12,13 +12,15 @@ import { updateSetlist } from "#lib/song/server/song.service.js";
 import { setlistInputSchema } from "#lib/song/song.schema.js";
 import { updateTech } from "#lib/tech/server/tech.service.js";
 import { techInputSchema } from "#lib/tech/tech.schema.js";
-import { routeAction } from "#lib/travel/server/routeAction.js";
+import { withRoutes } from "#lib/travel/server/autoRoute.js";
 import { seatActions } from "#lib/travel/server/seatActions.js";
 import { updateTravel } from "#lib/travel/server/travel.service.js";
 import { travelInputSchema } from "#lib/travel/travel.schema.js";
 
 export const sectionActions = {
-  basics: section("basics", gigBasicsInputSchema, (id, data) => updateBasics(getDb(), id, data)),
+  basics: withRoutes(
+    section("basics", gigBasicsInputSchema, (id, data) => updateBasics(getDb(), id, data)),
+  ),
   timetable: section("timetable", timetableInputSchema, (id, data) =>
     updateTimetable(getDb(), id, data.entries),
   ),
@@ -31,8 +33,9 @@ export const sectionActions = {
     "gigOrSoundEngineer",
   ),
   deal: section("deal", dealInputSchema, (id, data) => updateDeal(getDb(), id, data)),
-  travel: section("travel", travelInputSchema, (id, data) => updateTravel(getDb(), id, data)),
-  route: routeAction,
+  travel: withRoutes(
+    section("travel", travelInputSchema, (id, data) => updateTravel(getDb(), id, data)),
+  ),
   ...hospitalityActions,
   ...seatActions,
   checklist: section(

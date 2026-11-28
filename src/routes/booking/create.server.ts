@@ -9,6 +9,7 @@ import { todayIso } from "#lib/format.js";
 import { parseForm } from "#lib/forms.js";
 import { getDb } from "#lib/server/context.js";
 import { invalid, signedInUser } from "#lib/server/forms.js";
+import { updateRoutes } from "#lib/travel/server/autoRoute.js";
 
 const foreignContact = {
   venue: "contactNotAtVenue",
@@ -36,6 +37,7 @@ export async function createAction({ request, locals }: RequestEvent) {
     } as const;
     return fail(400, invalid({ errors: refused[ids], values: {} }, "create"));
   }
+  await updateRoutes(ids);
   const [first] = ids;
   if (ids.length === 1 && first !== undefined) {
     redirect(303, resolve("/gigs/[id]", { id: first }));

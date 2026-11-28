@@ -1,0 +1,54 @@
+[
+  {
+    "id": "column.gigs.route_error",
+    "label": "Add column route_error on gigs",
+    "summary": "Adds column route_error on gigs",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "route_error",
+        "table": "gigs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"route_error\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "route_error"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"route_error\" on \"gigs\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"route_error\"",
+        "sql": "ALTER TABLE \"gigs\" ADD COLUMN \"route_error\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"route_error\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "route_error"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"route_error\" on \"gigs\""
+        }
+      },
+      {
+        "description": "verify column \"route_error\" on \"gigs\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('gigs') WHERE name = 'route_error' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  }
+]

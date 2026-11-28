@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 import { buildCar } from "#lib/testing/fixtures.js";
 import { buildTourStop } from "#lib/testing/tourFixtures.js";
 
-import { legOf, orderStops, staleRoutes, tourLegs, tourTotals } from "./tour";
+import { legOf, orderStops, routesTouching, staleRoutes, tourLegs, tourTotals } from "./tour";
 import type { Stop } from "./tour";
 import type { TourStop } from "./tour.types";
 
@@ -115,6 +115,23 @@ describe("staleRoutes", () => {
     const stale = staleRoutes([first, middle, last], after);
 
     expect(stale).toStrictEqual({ legs, returns });
+  });
+});
+
+describe("routesTouching", () => {
+  const first = placed("first", "2026-11-01", "v1");
+  const middle = placed("middle", "2026-11-02", "v2");
+  const last = placed("last", "2026-11-03", "v3");
+  const solo = { ...placed("solo", "2026-11-02", "v2"), tourId: null };
+
+  test.for([
+    { place: "v2", legs: ["middle", "last", "solo"], returns: ["solo"] },
+    { place: "v3", legs: ["last"], returns: ["last"] },
+    { place: null, legs: ["first", "solo"], returns: ["last", "solo"] },
+  ])("finds the routes that start or end at $place", ({ place, legs, returns }) => {
+    const touching = routesTouching([first, middle, last, solo], place);
+
+    expect(touching).toStrictEqual({ legs, returns });
   });
 });
 

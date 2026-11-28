@@ -81,6 +81,16 @@ enum BacklineProvider {
   headliner = "headliner"
 }
 
+enum RouteProblem {
+  @@type("sqlite/text@1")
+  noHome = "noHome"
+  homeNotFound = "homeNotFound"
+  previousGigNoVenue = "previousGigNoVenue"
+  venueAddressNotFound = "venueAddressNotFound"
+  noRoute = "noRoute"
+  routeServiceUnavailable = "routeServiceUnavailable"
+}
+
 enum FuelType {
   @@type("sqlite/text@1")
   petrol = "petrol"
@@ -371,6 +381,7 @@ model Gig {
   durationMin        Int?              @map("duration_min")
   returnKm           Float?            @map("return_km")
   returnMin          Int?              @map("return_min")
+  routeError         RouteProblem?     @map("route_error")
   petrolPrice        Float?            @map("petrol_price")
   dieselPrice        Float?            @map("diesel_price")
   tolls              Float?

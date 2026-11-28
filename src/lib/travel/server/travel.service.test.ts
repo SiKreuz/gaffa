@@ -39,13 +39,19 @@ describe("travel service", () => {
 
     expect(gig?.travel).toStrictEqual({
       ...travel,
+      routeError: null,
       cars: [{ id: kombiId, ...kombi }],
       passengers: [],
     });
   });
 
-  test("stores the route there and back without touching the rest", async ({ db, insertGig }) => {
-    const { id } = await insertGig();
+  test("stores the route there and back without touching the rest", async ({
+    db,
+    insertGig,
+    insertVenue,
+  }) => {
+    const { id: venueId } = await insertVenue();
+    const { id } = await insertGig({ venueId });
     const { carIds: _, ...travel } = buildTravelInput();
     await updateTravel(db, id, { ...travel, carIds: [] });
     const there = {
@@ -57,18 +63,37 @@ describe("travel service", () => {
       durationMin: faker.number.int(300),
     };
 
-    await saveRoute(db, id, there);
-    await saveReturnRoute(db, id, back);
+    await saveRoute(db, { id, venueId }, there);
+    await saveReturnRoute(db, { id, venueId }, back);
     const gig = await getGig(db, id);
 
     expect(gig?.travel).toStrictEqual({
       ...travel,
+      routeError: null,
       ...there,
       returnKm: back.distanceKm,
       returnMin: back.durationMin,
       cars: [],
       passengers: [],
     });
+  });
+
+  test("drops a route that was calculated for the gig's former venue", async ({
+    db,
+    insertGig,
+    insertVenue,
+  }) => {
+    const { id: venueId } = await insertVenue();
+    const { id } = await insertGig({ venueId });
+    const route = {
+      distanceKm: faker.number.float({ max: 500 }),
+      durationMin: faker.number.int(300),
+    };
+
+    await saveRoute(db, { id, venueId: (await insertVenue()).id }, route);
+    const gig = await getGig(db, id);
+
+    expect(gig?.travel.distanceKm).toBeNull();
   });
 });
 
@@ -131,6 +156,7 @@ describe("travel on a tour", () => {
 
     expect(gig?.travel).toStrictEqual({
       ...travel,
+      routeError: null,
       cars: [{ id: ownCarId, ...ownCar }],
       passengers: [],
     });

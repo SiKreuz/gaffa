@@ -25,6 +25,7 @@ export const buildTourStop = (overrides: Partial<TourStop> = {}): TourStop =>
     venue: null,
     distanceKm: null,
     returnKm: null,
+    routeError: null,
     tolls: null,
     petrolPrice: null,
     dieselPrice: null,

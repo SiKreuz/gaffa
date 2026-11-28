@@ -22,7 +22,6 @@ export default {
         en: "{{km}} km round trip including the drive home",
       }),
     ),
-    routeAll: t({ de: "Alle Routen berechnen", en: "Calculate all routes" }),
     noGigs: t({
       de: "Noch keine Gigs auf dieser Tour. Ordne Gigs über „Bearbeiten“ auf der Gig-Seite der Tour zu.",
       en: "No gigs on this tour yet. Assign gigs to the tour with “Edit” on the gig page.",

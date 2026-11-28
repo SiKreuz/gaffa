@@ -187,10 +187,11 @@ describe("settings", () => {
     await updateSettings(db, input);
     await setHomeLocation(db, lat, lon);
 
-    await updateSettings(db, { ...input, petrolPrice: input.petrolPrice + 0.1 });
+    const result = await updateSettings(db, { ...input, petrolPrice: input.petrolPrice + 0.1 });
     const home = await getHome(db);
 
     expect(home).toStrictEqual({ homeAddress: input.homeAddress, homeLat: lat, homeLon: lon });
+    expect(result).toBe("saved");
   });
 
   test("forgets the home location when the address changes", async ({ db }) => {
@@ -199,10 +200,11 @@ describe("settings", () => {
     await updateSettings(db, input);
     await setHomeLocation(db, faker.location.latitude(), faker.location.longitude());
 
-    await updateSettings(db, { ...input, homeAddress: moved.homeAddress });
+    const result = await updateSettings(db, { ...input, homeAddress: moved.homeAddress });
     const home = await getHome(db);
 
     expect(home).toStrictEqual({ homeAddress: moved.homeAddress, homeLat: null, homeLon: null });
+    expect(result).toBe("moved");
   });
 });
 

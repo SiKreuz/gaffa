@@ -54,6 +54,9 @@
         {/if}
         <span class="ml-auto font-medium text-text">{format.money(leg.cost)}</span>
       </div>
+      {#if leg.stop.routeError}
+        <p class="text-sm text-warning sm:pl-27">{$content.routeProblem[leg.stop.routeError]}</p>
+      {/if}
     </li>
   {/each}
 </Card>

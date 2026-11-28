@@ -1,10 +1,9 @@
 import { resolve } from "$app/paths";
 import { fail, redirect } from "@sveltejs/kit";
 
-import { failure, parseForm } from "#lib/forms.js";
-import { config } from "#lib/server/config.js";
+import { parseForm } from "#lib/forms.js";
 import { getDb } from "#lib/server/context.js";
-import { invalid, notFound, message } from "#lib/server/forms.js";
+import { invalid, notFound } from "#lib/server/forms.js";
 import { getSettings } from "#lib/settings/server/settings.service.js";
 import {
   deleteTour,
@@ -14,7 +13,6 @@ import {
 } from "#lib/tour/server/tour.service.js";
 import { tourInputSchema, tourTravelInputSchema } from "#lib/tour/tour.schema.js";
 import { listCars } from "#lib/travel/server/car.service.js";
-import { routeTour } from "#lib/travel/server/routing.service.js";
 
 import type { Actions, PageServerLoad } from "./$types";
 
@@ -47,16 +45,6 @@ export const actions: Actions = {
       notFound("tour");
     }
     return { section: "travel", success: true as const };
-  },
-  route: async ({ params }) => {
-    const result = await routeTour(getDb(), { ...config, fetch }, params.id);
-    if (result === undefined) {
-      notFound("tour");
-    }
-    if (!result.ok) {
-      return fail(400, failure(`${result.stop}: ${message(result.message)}`, "route"));
-    }
-    return { section: "route", success: true as const };
   },
   delete: async ({ params }) => {
     await deleteTour(getDb(), params.id);

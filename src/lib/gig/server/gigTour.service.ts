@@ -1,10 +1,11 @@
 import { or } from "@prisma/orm-sqlite/orm-client";
 
-import type { Tx } from "#lib/server/db.js";
+import { transaction } from "#lib/server/db.js";
+import type { Db, Tx } from "#lib/server/db.js";
 import { readTourTravel, setTourTravel } from "#lib/tour/server/tour.service.js";
-import { staleRoutes } from "#lib/tour/tour.js";
+import { routesTouching, staleRoutes } from "#lib/tour/tour.js";
 import { clearRoutes, readGigTravel, setGigTravel } from "#lib/travel/server/travel.service.js";
-import { hasTravel, noTravel, sameTravel } from "#lib/travel/travel.js";
+import { hasTravel, noTravel, routedStatuses, sameTravel } from "#lib/travel/travel.js";
 
 type TourMembership = { tourId: string | null; ownTravel: boolean };
 
@@ -61,4 +62,14 @@ export async function keepingRoutesCurrent<T>(
   const after = await placedStops(tx, gig.id, gig.tourIds);
   await clearRoutes(tx, staleRoutes(before, after));
   return result;
+}
+
+export function clearRoutesAround(db: Db, place: string | null, today: string): Promise<void> {
+  return transaction(db, async (tx) => {
+    const upcoming = await tx.orm.Gig.where((gig) => gig.date.gte(today))
+      .where((gig) => gig.status.in([...routedStatuses]))
+      .select("id", "date", "status", "venueId", "tourId")
+      .all();
+    await clearRoutes(tx, routesTouching(upcoming, place));
+  });
 }

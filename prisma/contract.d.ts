@@ -16,7 +16,7 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'81a0d7e1bfad2e13f5f5033f8964095213e7cb56a8603afdf291fd2d44b4dec8'>;
+  StorageHashBase<'294480d99171fd1ba053e3743cc8d17f1bc8fe79e8d74ae29e1e7a52a3e740e2'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -280,6 +280,22 @@ type FieldTypeOverrides = {
           readonly output: 'venue' | 'act' | 'festival';
           readonly input: 'venue' | 'act' | 'festival';
         };
+        readonly routeError: {
+          readonly output:
+            | 'noHome'
+            | 'homeNotFound'
+            | 'previousGigNoVenue'
+            | 'venueAddressNotFound'
+            | 'noRoute'
+            | 'routeServiceUnavailable';
+          readonly input:
+            | 'noHome'
+            | 'homeNotFound'
+            | 'previousGigNoVenue'
+            | 'venueAddressNotFound'
+            | 'noRoute'
+            | 'routeServiceUnavailable';
+        };
         readonly status: {
           readonly output: 'requested' | 'pending' | 'confirmed' | 'declined' | 'cancelled';
           readonly input: 'requested' | 'pending' | 'confirmed' | 'declined' | 'cancelled';
@@ -466,6 +482,22 @@ type ColumnTypeOverrides = {
       readonly request_to: {
         readonly output: 'venue' | 'act' | 'festival';
         readonly input: 'venue' | 'act' | 'festival';
+      };
+      readonly route_error: {
+        readonly output:
+          | 'noHome'
+          | 'homeNotFound'
+          | 'previousGigNoVenue'
+          | 'venueAddressNotFound'
+          | 'noRoute'
+          | 'routeServiceUnavailable';
+        readonly input:
+          | 'noHome'
+          | 'homeNotFound'
+          | 'previousGigNoVenue'
+          | 'venueAddressNotFound'
+          | 'noRoute'
+          | 'routeServiceUnavailable';
       };
       readonly type: {
         readonly output: 'club' | 'festival' | 'private' | 'support' | 'headliner';
@@ -725,6 +757,7 @@ export namespace Models {
     returnKm: FieldOutputTypes['__unbound__']['Gig']['returnKm'];
     returnMin: FieldOutputTypes['__unbound__']['Gig']['returnMin'];
     riderSent: FieldOutputTypes['__unbound__']['Gig']['riderSent'];
+    routeError: FieldOutputTypes['__unbound__']['Gig']['routeError'];
     soundEngineerId: FieldOutputTypes['__unbound__']['Gig']['soundEngineerId'];
     status: FieldOutputTypes['__unbound__']['Gig']['status'];
     techNotes: FieldOutputTypes['__unbound__']['Gig']['techNotes'];
@@ -2542,6 +2575,12 @@ type ContractBase = Omit<
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'sqlite/boolean@1', false>;
                   };
+                  readonly many: false;
+                };
+                readonly route_error: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly sound_engineer_id: {
@@ -4362,6 +4401,17 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['admin', 'editor', 'viewer', 'crew'];
             };
+            readonly RouteProblem: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'noHome',
+                'homeNotFound',
+                'previousGigNoVenue',
+                'venueAddressNotFound',
+                'noRoute',
+                'routeServiceUnavailable',
+              ];
+            };
             readonly RsvpAnswer: {
               readonly kind: 'valueSet';
               readonly values: readonly ['yes', 'no'];
@@ -5520,6 +5570,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
               };
+              readonly routeError: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly soundEngineerId: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -5835,6 +5889,7 @@ type ContractBase = Omit<
                 readonly returnKm: { readonly column: 'return_km' };
                 readonly returnMin: { readonly column: 'return_min' };
                 readonly riderSent: { readonly column: 'rider_sent' };
+                readonly routeError: { readonly column: 'route_error' };
                 readonly soundEngineerId: { readonly column: 'sound_engineer_id' };
                 readonly status: { readonly column: 'decision' };
                 readonly techNotes: { readonly column: 'tech_notes' };
@@ -7524,6 +7579,20 @@ type ContractBase = Omit<
               { readonly name: 'crew'; readonly value: 'crew' },
             ];
           };
+          readonly RouteProblem: {
+            readonly codecId: 'sqlite/text@1';
+            readonly members: readonly [
+              { readonly name: 'noHome'; readonly value: 'noHome' },
+              { readonly name: 'homeNotFound'; readonly value: 'homeNotFound' },
+              { readonly name: 'previousGigNoVenue'; readonly value: 'previousGigNoVenue' },
+              { readonly name: 'venueAddressNotFound'; readonly value: 'venueAddressNotFound' },
+              { readonly name: 'noRoute'; readonly value: 'noRoute' },
+              {
+                readonly name: 'routeServiceUnavailable';
+                readonly value: 'routeServiceUnavailable';
+              },
+            ];
+          };
           readonly RsvpAnswer: {
             readonly codecId: 'sqlite/text@1';
             readonly members: readonly [
@@ -7644,6 +7713,14 @@ type ContractBase = Omit<
             { readonly name: 'editor'; readonly value: 'editor' },
             { readonly name: 'viewer'; readonly value: 'viewer' },
             { readonly name: 'crew'; readonly value: 'crew' },
+          ];
+          readonly RouteProblem: readonly [
+            { readonly name: 'noHome'; readonly value: 'noHome' },
+            { readonly name: 'homeNotFound'; readonly value: 'homeNotFound' },
+            { readonly name: 'previousGigNoVenue'; readonly value: 'previousGigNoVenue' },
+            { readonly name: 'venueAddressNotFound'; readonly value: 'venueAddressNotFound' },
+            { readonly name: 'noRoute'; readonly value: 'noRoute' },
+            { readonly name: 'routeServiceUnavailable'; readonly value: 'routeServiceUnavailable' },
           ];
           readonly RsvpAnswer: readonly [
             { readonly name: 'yes'; readonly value: 'yes' },

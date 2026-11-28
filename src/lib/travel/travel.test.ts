@@ -8,6 +8,7 @@ import {
   fuelsInUse,
   hasTravel,
   inheritTravel,
+  needsRoute,
   noTravel,
   routeDestination,
   sameTravel,
@@ -229,5 +230,52 @@ describe("routeDestination", () => {
     const destination = routeDestination(venue);
 
     expect(destination).toBe(expected);
+  });
+});
+
+describe("needsRoute", () => {
+  test.for([
+    {
+      case: "no venue",
+      hasVenue: false,
+      distanceKm: null,
+      returnKm: null,
+      returnsHome: true,
+      needed: false,
+    },
+    {
+      case: "no leg yet",
+      hasVenue: true,
+      distanceKm: null,
+      returnKm: 10,
+      returnsHome: false,
+      needed: true,
+    },
+    {
+      case: "a leg and no way home needed",
+      hasVenue: true,
+      distanceKm: 10,
+      returnKm: null,
+      returnsHome: false,
+      needed: false,
+    },
+    {
+      case: "the way home missing",
+      hasVenue: true,
+      distanceKm: 10,
+      returnKm: null,
+      returnsHome: true,
+      needed: true,
+    },
+    {
+      case: "both stored",
+      hasVenue: true,
+      distanceKm: 10,
+      returnKm: 12,
+      returnsHome: true,
+      needed: false,
+    },
+  ])("is $needed with $case", ({ needed, ...gig }) => {
+    expect(needsRoute(gig)).toBe(needed);
   });
 });

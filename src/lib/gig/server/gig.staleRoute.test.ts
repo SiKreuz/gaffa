@@ -8,11 +8,13 @@ import {
   test,
 } from "#lib/server/testing.js";
 import { createTour } from "#lib/tour/server/tour.service.js";
-import { updateTravel } from "#lib/travel/server/travel.service.js";
+import { saveRouteError, updateTravel } from "#lib/travel/server/travel.service.js";
 import type { TravelInput } from "#lib/travel/travel.schema.js";
 
 import { getGig, updateBasics } from "./gig.service";
+import { deleteGig } from "./gigDelete.service";
 import { changeStatus } from "./gigStatus.service";
+import { clearRoutesAround } from "./gigTour.service";
 
 type Placed = { id: string; title: string; date: string; venueId: string | null };
 
@@ -54,6 +56,17 @@ describe("a stored route of a changed leg", () => {
     const route = await routeOf(db, gig.id);
 
     expect(route).toStrictEqual({ ...noLeg, ...noReturn });
+  });
+
+  test("drops its stored route problem along with it", async ({ db, insertGig, insertVenue }) => {
+    const { id: venueId } = await insertVenue();
+    const gig = await insertGig({ venueId });
+    await saveRouteError(db, { id: gig.id, venueId }, "venueAddressNotFound");
+
+    await move(db, gig, { venueId: (await insertVenue()).id, tourId: null });
+    const travel = (await getGig(db, gig.id))?.travel;
+
+    expect(travel?.routeError).toBeNull();
   });
 
   test("stays when only the title changes", async ({ db, insertGig, insertVenue }) => {
@@ -157,5 +170,74 @@ describe("a stored route of a changed leg", () => {
     const route = await routeOf(db, second.id);
 
     expect(route).toMatchObject(noLeg);
+  });
+
+  test("is cleared for the next stop when the gig before it is deleted", async ({
+    db,
+    root,
+    insertGig,
+    insertVenue,
+  }) => {
+    const tourId = await createTour(db, buildTourInput());
+    const first = await insertGig({ date: "2027-07-01", venueId: (await insertVenue()).id });
+    const second = await insertGig({ date: "2027-07-02", venueId: (await insertVenue()).id });
+    await routed(db, first, tourId);
+    const secondTravel = await routed(db, second, tourId);
+
+    await deleteGig(db, root, first.id);
+    const route = await routeOf(db, second.id);
+
+    expect(route).toStrictEqual({ ...noLeg, ...returnOf(secondTravel) });
+  });
+});
+
+describe("the routes around a moved place", () => {
+  const today = "2027-01-01";
+
+  test("are cleared for active upcoming gigs at a moved venue and the stops after them", async ({
+    db,
+    insertGig,
+    insertVenue,
+  }) => {
+    const tourId = await createTour(db, buildTourInput());
+    const [moved, other] = [(await insertVenue()).id, (await insertVenue()).id];
+    const first = await insertGig({ date: "2027-02-01", venueId: moved });
+    const second = await insertGig({ date: "2027-02-02", venueId: other });
+    const solo = await insertGig({ date: "2027-02-02", venueId: moved });
+    const past = await insertGig({ date: "2026-12-01", venueId: moved });
+    const cancelled = await insertGig({ date: "2027-02-03", venueId: moved, status: "cancelled" });
+    const firstTravel = await routed(db, first, tourId);
+    const secondTravel = await routed(db, second, tourId);
+    await routed(db, solo, null);
+    const pastTravel = await routed(db, past, null);
+    const cancelledTravel = await routed(db, cancelled, null);
+
+    await clearRoutesAround(db, moved, today);
+    const gigs = [first, second, solo, past, cancelled];
+    const routes = await Promise.all(gigs.map(({ id }) => routeOf(db, id)));
+
+    expect(routes).toStrictEqual([
+      { ...noLeg, ...returnOf(firstTravel) },
+      { ...noLeg, ...returnOf(secondTravel) },
+      { ...noLeg, ...noReturn },
+      { ...legOf(pastTravel), ...returnOf(pastTravel) },
+      { ...legOf(cancelledTravel), ...returnOf(cancelledTravel) },
+    ]);
+  });
+
+  test("are cleared from and to home when home moves", async ({ db, insertGig, insertVenue }) => {
+    const tourId = await createTour(db, buildTourInput());
+    const first = await insertGig({ date: "2027-02-01", venueId: (await insertVenue()).id });
+    const second = await insertGig({ date: "2027-02-02", venueId: (await insertVenue()).id });
+    const firstTravel = await routed(db, first, tourId);
+    const secondTravel = await routed(db, second, tourId);
+
+    await clearRoutesAround(db, null, today);
+    const routes = await Promise.all([first, second].map(({ id }) => routeOf(db, id)));
+
+    expect(routes).toStrictEqual([
+      { ...noLeg, ...returnOf(firstTravel) },
+      { ...legOf(secondTravel), ...noReturn },
+    ]);
   });
 });

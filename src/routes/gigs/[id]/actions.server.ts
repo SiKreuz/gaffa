@@ -27,6 +27,7 @@ import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
 import { notFound } from "#lib/server/forms.js";
 import { createEngineerAction } from "#lib/tech/server/engineerAction.js";
+import { updateRoutes, withRoutes } from "#lib/travel/server/autoRoute.js";
 
 import type { Actions } from "./$types";
 
@@ -47,16 +48,19 @@ export const gigActions = {
   ...fileActions((gigId) => ({ gigId }), "gig"),
   delete: async ({ params }) => {
     await deleteGig(getDb(), config.dataDir, params.id);
+    await updateRoutes();
     redirect(303, resolve("/"));
   },
   announceRequest: announceRequestAction,
-  confirm: withRequestRefresh(withStatusNotice("confirmed", onGigPage(confirmAction))),
-  decline: withRequestRefresh(withStatusNotice("declined", statusAction("declined"))),
-  cancel: withRequestRefresh(withStatusNotice("cancelled", statusAction("cancelled"))),
-  reopen: withRequestRefresh(withStatusNotice("confirmed", withRequestPing(reopenAction))),
+  confirm: withRequestRefresh(withRoutes(withStatusNotice("confirmed", onGigPage(confirmAction)))),
+  decline: withRequestRefresh(withRoutes(withStatusNotice("declined", statusAction("declined")))),
+  cancel: withRequestRefresh(withRoutes(withStatusNotice("cancelled", statusAction("cancelled")))),
+  reopen: withRequestRefresh(
+    withRoutes(withStatusNotice("confirmed", withRequestPing(reopenAction))),
+  ),
   followedUp: onGigPage(followedUpAction),
-  closeRequest: onGigPage(closeRequestAction),
+  closeRequest: onGigPage(withRoutes(closeRequestAction)),
   venueTold: onGigPage(venueToldAction),
-  venueYes: onGigPage(venueYesAction),
+  venueYes: onGigPage(withRoutes(venueYesAction)),
   createEngineer: createEngineerAction,
 } satisfies Actions;

@@ -60,8 +60,8 @@ The UI speaks German (default) and English. Every visible string lives in a `*.c
 
 ## On the server
 
-- Schemas and services return English message ids, never text. `required("nameRequired")`, `validationMessage("invalidNumber")` (`#lib/forms.js`), `{ ok: false, message: "noRoute" }`.
-- Routes translate at the boundary with `#lib/server/forms.js`: `invalid(result, section)` translates field errors, `failure(message("noRoute"), "travel")` a form-wide one, `notFound("gig")` answers a 404, `postedId()` a 400. Each defaults to the request's locale.
+- Schemas and services return English message ids, never text. `required("nameRequired")`, `validationMessage("invalidNumber")` (`#lib/forms.js`), `"notAllowed"` from a status change.
+- Routes translate at the boundary with `#lib/server/forms.js`: `invalid(result, section)` translates field errors, `failure(message("statusNotAllowed"), "status")` a form-wide one, `notFound("gig")` answers a 404, `postedId()` a 400. Each defaults to the request's locale.
 - New message: add it to `messages.content.ts` under `validation`, `errors` or `notFound`; the id types follow.
 
 ## Stories and tests

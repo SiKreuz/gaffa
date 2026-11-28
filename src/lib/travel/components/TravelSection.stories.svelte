@@ -36,7 +36,6 @@
   const deForm = getIntlayer("TravelForm", "de");
   const enForm = getIntlayer("TravelForm", "en");
   const deSection = getIntlayer("Section", "de");
-  const failures = getIntlayer("messages", "de").errors;
   const deFacts = getIntlayer("TravelDefaultsFacts", "de");
   const enFacts = getIntlayer("TravelDefaultsFacts", "en");
   const deFields = getIntlayer("TravelDefaultsFields", "de");
@@ -61,8 +60,8 @@
 <Story
   name="Empty"
   play={async ({ canvas }) => {
-    await expect(canvas.getByText(de.noRoute)).toBeVisible();
-    await expect(canvas.getByRole("button", { name: de.calculateRoute })).toBeDisabled();
+    await expect(canvas.getByText(de.waitingForVenue)).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: /route/i })).toBeNull();
   }}
 />
 
@@ -73,7 +72,6 @@
     await expect(canvas.getByText(/100 km · 1 h 15 min/)).toBeVisible();
     await expect(canvas.getByText(deFacts.onlySeats({ seats: 3 }))).toBeVisible();
     await expect(canvas.getByText(/^27,2\s€$/)).toBeVisible();
-    await expect(canvas.getByRole("button", { name: de.calculateRoute })).toBeEnabled();
   }}
 />
 
@@ -110,10 +108,41 @@
 />
 
 <Story
-  name="RouteError"
-  args={{ ...filledArgs, errors: { _: failures.noRoute } }}
+  name="NotRoutedYet"
+  args={{ ...filledArgs, travel: buildGigTravel() }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByText(failures.noRoute)).toBeVisible();
+    await expect(canvas.getByText(de.noRoute)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="RouteProblem"
+  args={{ ...filledArgs, travel: buildGigTravel({ routeError: "venueAddressNotFound" }) }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.routeProblem.venueAddressNotFound)).toBeVisible();
+    await expect(canvas.queryByText(de.noRoute)).toBeNull();
+  }}
+/>
+
+<Story
+  name="ReturnMissing"
+  args={{
+    ...filledArgs,
+    leg: buildTourLeg({ returnsHome: true }),
+    travel: buildGigTravel({ distanceKm: 100, durationMin: 75, routeError: "homeNotFound" }),
+  }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.returnMissing)).toBeVisible();
+    await expect(canvas.getByText(de.routeProblem.homeNotFound)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="EnglishRouteProblem"
+  globals={{ locale: "en" }}
+  args={{ ...filledArgs, travel: buildGigTravel({ routeError: "routeServiceUnavailable" }) }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(en.routeProblem.routeServiceUnavailable)).toBeVisible();
   }}
 />
 
@@ -125,7 +154,6 @@
     await expect(
       canvas.queryByRole("button", { name: String(deSection.editTitle({ title: de.title })) }),
     ).toBeNull();
-    await expect(canvas.getByRole("button", { name: de.calculateRoute })).toBeDisabled();
   }}
 />
 
@@ -202,7 +230,6 @@
     await expect(canvas.getByText(enFacts.onlySeats({ seats: 3 }))).toBeVisible();
     await expect(canvas.getByText("Diesel 1.7 €/l")).toBeVisible();
     await expect(canvas.getByText(/^€27\.2$/)).toBeVisible();
-    await expect(canvas.getByRole("button", { name: en.calculateRoute })).toBeEnabled();
   }}
 />
 

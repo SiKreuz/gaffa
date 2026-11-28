@@ -13,13 +13,11 @@
   import { useFormat } from "#lib/i18n/context.js";
   import type { Settings } from "#lib/settings/settings.types.js";
   import type { TourLeg } from "#lib/tour/tour.types.js";
-  import { allowed } from "#lib/user/access.svelte.js";
   import type { Venue } from "#lib/venue/venue.types.js";
 
   import { routeDestination } from "../travel";
   import type { FuelPrices } from "../travel";
   import type { GigTravel } from "../travel.types";
-  import RouteButton from "./RouteButton.svelte";
   import TravelDefaultsFacts from "./TravelDefaultsFacts.svelte";
   import TravelForm from "./TravelForm.svelte";
 
@@ -87,11 +85,12 @@
                 {/if}
               </div>
             {/if}
-          {:else}
+          {:else if !venue}
+            <div class="text-sm text-muted">{$content.waitingForVenue}</div>
+          {:else if !travel.routeError}
             <div class="text-sm text-muted">{$content.noRoute}</div>
           {/if}
         </div>
-        <RouteButton label={$content.calculateRoute.value} disabled={!venue || !allowed("edit")} />
         {#if venue && origin}
           <IconButton
             href={mapsUrl}
@@ -103,6 +102,9 @@
           </IconButton>
         {/if}
       </div>
+      {#if travel.routeError}
+        <Message tone="warning">{$content.routeProblem[travel.routeError]}</Message>
+      {/if}
       {#if errors._}<Message tone="danger">{errors._}</Message>{/if}
       {#if !settings.homeAddress}
         <p class="text-xs text-muted">

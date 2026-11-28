@@ -69,7 +69,7 @@ describe("venues", () => {
     const notes = faker.lorem.sentence();
     await setVenueLocation(db, id, lat, lon);
 
-    await updateVenue(db, id, { ...input, notes });
+    const result = await updateVenue(db, id, { ...input, notes });
     const location = await getVenueLocation(db, id);
     const venue = await getVenue(db, id);
 
@@ -83,6 +83,7 @@ describe("venues", () => {
       lon,
     });
     expect(venue?.notes).toBe(notes);
+    expect(result).toStrictEqual({ moved: false });
   });
 
   test("forgets the cached location when the address changes", async ({ db, insertVenue }) => {
@@ -90,7 +91,7 @@ describe("venues", () => {
     await setVenueLocation(db, id, faker.location.latitude(), faker.location.longitude());
     const input = buildVenueInput();
 
-    await updateVenue(db, id, input);
+    const result = await updateVenue(db, id, input);
     const location = await getVenueLocation(db, id);
 
     expect(location).toStrictEqual({
@@ -102,6 +103,7 @@ describe("venues", () => {
       lat: null,
       lon: null,
     });
+    expect(result).toStrictEqual({ moved: true });
   });
 
   test("forgets the cached location when only the postal code changes", async ({
@@ -180,7 +182,7 @@ describe("venues with unknown ids", () => {
 
     const found = [await updateVenue(db, id, input), await updateVenue(db, unknown, input)];
 
-    expect(found).toStrictEqual([true, false]);
+    expect(found).toStrictEqual([{ moved: false }, false]);
   });
 
   test("names a venue by id and returns undefined for an unknown one", async ({

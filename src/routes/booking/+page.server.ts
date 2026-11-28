@@ -14,6 +14,7 @@ import { listFestivals } from "#lib/festival/server/festival.service.js";
 import { todayIso } from "#lib/format.js";
 import { getDb } from "#lib/server/context.js";
 import { getSettings } from "#lib/settings/server/settings.service.js";
+import { withRoutes } from "#lib/travel/server/autoRoute.js";
 import { listVenues } from "#lib/venue/server/venue.service.js";
 
 import type { Actions, PageServerLoad } from "./$types";
@@ -43,7 +44,7 @@ export const load: PageServerLoad = async ({ url }) => {
 export const actions: Actions = {
   create: createAction,
   followedUp: onBookingPage(followedUpAction),
-  closeRequest: onBookingPage(closeRequestAction),
+  closeRequest: onBookingPage(withRoutes(closeRequestAction)),
   venueTold: onBookingPage(venueToldAction),
-  venueYes: onBookingPage(venueYesAction),
+  venueYes: onBookingPage(withRoutes(venueYesAction)),
 };

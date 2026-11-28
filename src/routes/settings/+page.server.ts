@@ -24,6 +24,7 @@ import {
   settingsInputSchema,
 } from "#lib/settings/settings.schema.js";
 import { carInputSchema } from "#lib/travel/car.schema.js";
+import { rerouteAround } from "#lib/travel/server/autoRoute.js";
 import { createCar, deleteCar, listCars, updateCar } from "#lib/travel/server/car.service.js";
 import { can } from "#lib/user/permissions.js";
 
@@ -48,7 +49,9 @@ export const actions: Actions = {
     if (!result.success) {
       return fail(400, invalid(result, "settings"));
     }
-    await updateSettings(getDb(), result.data);
+    if ((await updateSettings(getDb(), result.data)) === "moved") {
+      await rerouteAround(null);
+    }
     return { section: "settings", success: true as const };
   },
   requests: async ({ request }) => {

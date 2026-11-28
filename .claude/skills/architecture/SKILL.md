@@ -127,11 +127,6 @@ export const actions: Actions = {
     if (!(await updateDeal(getDb(), params.id, result.data))) notFound("gig");
     return { section: "deal", success: true as const };
   },
-  route: async ({ params }) => {
-    const result = await routeToGig(getDb(), { ...config, fetch }, params.id);
-    if (!result.ok) return fail(400, failure(message(result.message), "travel"));
-    return { section: "travel", success: true as const };
-  },
 };
 ```
 

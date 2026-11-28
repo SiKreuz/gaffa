@@ -44,10 +44,10 @@ describe("invalid", () => {
 
 describe("message", () => {
   test.for([
-    ["de", de.errors.noRoute],
-    ["en", en.errors.noRoute],
+    ["de", de.errors.noUpcomingGig],
+    ["en", en.errors.noUpcomingGig],
   ] as const)("translates an error into %s", ([locale, expected]) => {
-    expect(message("noRoute", locale)).toBe(expected);
+    expect(message("noUpcomingGig", locale)).toBe(expected);
   });
 });
 

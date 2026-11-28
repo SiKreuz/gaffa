@@ -40,6 +40,7 @@ function toTourStop(row: StopRow, defaults: TravelDefaults) {
     venue: row.venue ? toVenueSummary(row.venue) : null,
     distanceKm: travel.distanceKm,
     returnKm: travel.returnKm,
+    routeError: travel.routeError,
     tolls: travel.tolls,
     petrolPrice: travel.petrolPrice,
     dieselPrice: travel.dieselPrice,

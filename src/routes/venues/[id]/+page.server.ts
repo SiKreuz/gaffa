@@ -9,6 +9,7 @@ import { parseForm } from "#lib/forms.js";
 import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
 import { invalid, notFound } from "#lib/server/forms.js";
+import { rerouteAround } from "#lib/travel/server/autoRoute.js";
 import { deleteVenue, getVenue, updateVenue } from "#lib/venue/server/venue.service.js";
 import { venueInputSchema } from "#lib/venue/venue.schema.js";
 
@@ -35,8 +36,12 @@ export const actions: Actions = {
     if (!result.success) {
       return fail(400, invalid(result, "venue"));
     }
-    if (!(await updateVenue(getDb(), params.id, result.data))) {
+    const saved = await updateVenue(getDb(), params.id, result.data);
+    if (saved === false) {
       notFound("venue");
+    }
+    if (saved.moved) {
+      await rerouteAround(params.id);
     }
     return { section: "venue", success: true as const };
   },

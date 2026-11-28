@@ -26,16 +26,21 @@ export function legOf<T extends Stop>(stops: readonly T[], id: string) {
 
 type PlacedStop = Stop & { venueId: string | null; tourId: string | null };
 
-type RouteEnds = { fromId: string | null; fromVenueId: string | null; venueId: string | null };
+type RouteEnds = {
+  fromId: string | null;
+  fromVenueId: string | null;
+  venueId: string | null;
+  returnsHome: boolean;
+};
 
 function routeEnds(stops: readonly PlacedStop[]): Map<string, RouteEnds> {
   const runs = Map.groupBy(stops, (stop) => stop.tourId ?? stop.id);
   return new Map(
     [...runs.values()].flatMap((run) =>
       run.map((stop) => {
-        const { from } = legOf(run, stop.id);
+        const { from, returnsHome } = legOf(run, stop.id);
         const ends = { fromId: from?.id ?? null, fromVenueId: from?.venueId ?? null };
-        return [stop.id, { ...ends, venueId: stop.venueId }] as const;
+        return [stop.id, { ...ends, venueId: stop.venueId, returnsHome }] as const;
       }),
     ),
   );
@@ -55,6 +60,17 @@ export function staleRoutes(before: readonly PlacedStop[], after: readonly Place
       old.fromVenueId !== now.fromVenueId,
   );
   return { legs: rerouted.map(({ id }) => id), returns: moved.map(({ id }) => id) };
+}
+
+export function routesTouching(stops: readonly PlacedStop[], place: string | null) {
+  const ends = [...routeEnds(stops)];
+  const starts = (end: RouteEnds) =>
+    place === null ? end.fromId === null : end.fromVenueId === place || end.venueId === place;
+  const homeward = (end: RouteEnds) => end.returnsHome && (place === null || end.venueId === place);
+  return {
+    legs: ends.filter(([, end]) => starts(end)).map(([id]) => id),
+    returns: ends.filter(([, end]) => homeward(end)).map(([id]) => id),
+  };
 }
 
 export type PlannedLeg = {

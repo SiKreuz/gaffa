@@ -42,3 +42,20 @@
     await expect(canvas.getByText(en.distanceMissing, { exact: false })).toBeVisible();
   }}
 />
+
+<Story
+  name="RouteProblem"
+  args={{
+    legs: [
+      {
+        stop: buildTourStop({ routeError: "venueAddressNotFound" }),
+        from: null,
+        returnsHome: true,
+        cost: null,
+      },
+    ],
+  }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.routeProblem.venueAddressNotFound)).toBeVisible();
+  }}
+/>

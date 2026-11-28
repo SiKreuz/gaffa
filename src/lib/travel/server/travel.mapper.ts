@@ -15,6 +15,7 @@ type TravelRow = Pick<
   | "durationMin"
   | "returnKm"
   | "returnMin"
+  | "routeError"
   | "petrolPrice"
   | "dieselPrice"
   | "tolls"
@@ -46,6 +47,7 @@ export function toGigTravel(row: TravelRow, tour: TravelDefaults | null): GigTra
     durationMin: row.durationMin,
     returnKm: row.returnKm,
     returnMin: row.returnMin,
+    routeError: row.routeError,
     petrolPrice: row.petrolPrice,
     dieselPrice: row.dieselPrice,
     tolls: row.tolls,

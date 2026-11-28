@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { dealTypes, gigStatuses, invoiceStatuses } from "#lib/enums.js";
+import { dealTypes, gigStatuses, invoiceStatuses, routeProblems } from "#lib/enums.js";
 import { carSchema } from "#lib/travel/car.types.js";
 import { travelDefaultsSchema } from "#lib/travel/travel.types.js";
 import { venueSummarySchema } from "#lib/venue/venue.types.js";
@@ -28,6 +28,7 @@ export const tourStopSchema = z.object({
   venue: venueSummarySchema.nullable(),
   distanceKm: z.number().nullable(),
   returnKm: z.number().nullable(),
+  routeError: z.enum(routeProblems).nullable(),
   tolls: z.number().nullable(),
   petrolPrice: z.number().nullable(),
   dieselPrice: z.number().nullable(),

@@ -12,6 +12,7 @@ import { createNewGig } from "#lib/gig/server/newGig.service.js";
 import { getDb } from "#lib/server/context.js";
 import { invalid, signedInUser } from "#lib/server/forms.js";
 import { getDiscordConfig, getSettings } from "#lib/settings/server/settings.service.js";
+import { updateRoutes } from "#lib/travel/server/autoRoute.js";
 import { listVenues } from "#lib/venue/server/venue.service.js";
 
 import type { Actions, PageServerLoad } from "./$types";
@@ -52,6 +53,7 @@ export const actions: Actions = {
       return fail(400, invalid({ errors: { venueId: "venueGone" }, values }));
     }
     const { id } = created;
+    await updateRoutes([id]);
     const announced = { gigId: id, status, actorName: user.name };
     await announceNewGig(db, announced, reminderContext(new Date()));
     redirect(303, resolve("/gigs/[id]", { id }));

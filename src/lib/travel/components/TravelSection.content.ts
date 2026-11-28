@@ -12,13 +12,17 @@ export default {
     home: travelContent.content.home,
     from: insert(t({ de: "Anfahrt von {{origin}}", en: "Drive from {{origin}}" })),
     oneWay: t({ de: "einfache Strecke", en: "one way" }),
-    returnMissing: t({
-      de: "Heimfahrt fehlt – Route berechnen",
-      en: "Drive home missing – calculate the route",
-    }),
+    returnMissing: t({ de: "Heimfahrt fehlt", en: "Drive home missing" }),
     returnTrip: t({ de: "Heimfahrt", en: "drive home" }),
-    noRoute: t({ de: "Noch keine Strecke.", en: "No route yet." }),
-    calculateRoute: t({ de: "Route berechnen", en: "Calculate route" }),
+    noRoute: t({
+      de: "Noch keine Strecke – sie wird beim nächsten Speichern berechnet.",
+      en: "No route yet – it is calculated on the next save.",
+    }),
+    waitingForVenue: t({
+      de: "Die Strecke wird berechnet, sobald der Gig eine Venue hat.",
+      en: "The route is calculated once the gig has a venue.",
+    }),
+    routeProblem: travelContent.content.routeProblem,
     openInMaps: t({ de: "In Google Maps öffnen", en: "Open in Google Maps" }),
     noHomeAddress: t({
       de: "Für die Route fehlt die Startadresse –",

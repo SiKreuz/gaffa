@@ -36,6 +36,14 @@ export const timetableKinds = [
 ] as const;
 export const backlineProviders = ["unclear", "venue", "band", "support", "headliner"] as const;
 export const fuelTypes = ["diesel", "petrol"] as const;
+export const routeProblems = [
+  "noHome",
+  "homeNotFound",
+  "previousGigNoVenue",
+  "venueAddressNotFound",
+  "noRoute",
+  "routeServiceUnavailable",
+] as const;
 export const roles = ["admin", "editor", "viewer", "crew"] as const;
 export const contactRoles = ["booker", "onSite", "tech"] as const;
 export const rsvpAnswers = ["yes", "no"] as const;
@@ -83,6 +91,7 @@ export type DealType = (typeof dealTypes)[number];
 export type BacklineProvider = (typeof backlineProviders)[number];
 export type TimetableKind = (typeof timetableKinds)[number];
 export type FuelType = (typeof fuelTypes)[number];
+export type RouteProblem = (typeof routeProblems)[number];
 export type Role = (typeof roles)[number];
 export type ContactRole = (typeof contactRoles)[number];
 export type RsvpAnswer = (typeof rsvpAnswers)[number];

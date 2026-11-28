@@ -442,6 +442,35 @@
               }
             ]
           },
+          "RouteProblem": {
+            "codecId": "sqlite/text@1",
+            "members": [
+              {
+                "name": "noHome",
+                "value": "noHome"
+              },
+              {
+                "name": "homeNotFound",
+                "value": "homeNotFound"
+              },
+              {
+                "name": "previousGigNoVenue",
+                "value": "previousGigNoVenue"
+              },
+              {
+                "name": "venueAddressNotFound",
+                "value": "venueAddressNotFound"
+              },
+              {
+                "name": "noRoute",
+                "value": "noRoute"
+              },
+              {
+                "name": "routeServiceUnavailable",
+                "value": "routeServiceUnavailable"
+              }
+            ]
+          },
           "RsvpAnswer": {
             "codecId": "sqlite/text@1",
             "members": [
@@ -2212,6 +2241,19 @@
                   "kind": "scalar"
                 }
               },
+              "routeError": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "RouteProblem",
+                  "namespaceId": "__unbound__",
+                  "plane": "domain"
+                }
+              },
               "soundEngineerId": {
                 "nullable": true,
                 "type": {
@@ -2736,6 +2778,9 @@
                 },
                 "riderSent": {
                   "column": "rider_sent"
+                },
+                "routeError": {
+                  "column": "route_error"
                 },
                 "soundEngineerId": {
                   "column": "sound_engineer_id"
@@ -7005,6 +7050,17 @@
                   },
                   "nullable": false
                 },
+                "route_error": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "RouteProblem",
+                    "namespaceId": "__unbound__",
+                    "plane": "storage"
+                  }
+                },
                 "sound_engineer_id": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -9162,6 +9218,17 @@
                 "crew"
               ]
             },
+            "RouteProblem": {
+              "kind": "valueSet",
+              "values": [
+                "noHome",
+                "homeNotFound",
+                "previousGigNoVenue",
+                "venueAddressNotFound",
+                "noRoute",
+                "routeServiceUnavailable"
+              ]
+            },
             "RsvpAnswer": {
               "kind": "valueSet",
               "values": [
@@ -9202,7 +9269,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "81a0d7e1bfad2e13f5f5033f8964095213e7cb56a8603afdf291fd2d44b4dec8"
+    "storageHash": "294480d99171fd1ba053e3743cc8d17f1bc8fe79e8d74ae29e1e7a52a3e740e2"
   },
   "capabilities": {
     "sql": {

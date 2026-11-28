@@ -31,7 +31,11 @@ export async function hasVenue(tx: Tx, id: string): Promise<boolean> {
   return (await tx.orm.Venue.where({ id }).select("id").first()) !== null;
 }
 
-export function updateVenue(db: Db, id: string, input: VenueInput): Promise<boolean> {
+export function updateVenue(
+  db: Db,
+  id: string,
+  input: VenueInput,
+): Promise<false | { moved: boolean }> {
   return transaction(db, async (tx) => {
     const current = await tx.orm.Venue.where({ id })
       .select("name", "address", "postalCode", "city")
@@ -41,7 +45,7 @@ export function updateVenue(db: Db, id: string, input: VenueInput): Promise<bool
     }
     const moved = locationQuery(current) !== locationQuery(input);
     await tx.orm.Venue.where({ id }).update(moved ? { ...input, lat: null, lon: null } : input);
-    return true;
+    return { moved };
   });
 }
 

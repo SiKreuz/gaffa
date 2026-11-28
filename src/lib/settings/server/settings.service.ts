@@ -104,7 +104,7 @@ export async function getHome(db: Db): Promise<Home> {
   return { homeAddress, homeLat, homeLon };
 }
 
-export async function updateSettings(db: Db, input: SettingsInput) {
+export async function updateSettings(db: Db, input: SettingsInput): Promise<"saved" | "moved"> {
   const current = await settingsRow(db);
   const moved = current.homeAddress !== input.homeAddress;
   await transaction(db, (tx) =>
@@ -112,6 +112,7 @@ export async function updateSettings(db: Db, input: SettingsInput) {
       moved ? { ...input, homeLat: null, homeLon: null } : input,
     ),
   );
+  return moved ? "moved" : "saved";
 }
 
 export async function setHomeLocation(db: Db, homeLat: number, homeLon: number) {

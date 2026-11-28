@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { routeProblems } from "#lib/enums.js";
+
 import { carSchema } from "./car.types";
 
 export const gigTravelSchema = z.object({
@@ -7,6 +9,7 @@ export const gigTravelSchema = z.object({
   durationMin: z.number().nullable(),
   returnKm: z.number().nullable(),
   returnMin: z.number().nullable(),
+  routeError: z.enum(routeProblems).nullable(),
   petrolPrice: z.number().nullable(),
   dieselPrice: z.number().nullable(),
   tolls: z.number().nullable(),

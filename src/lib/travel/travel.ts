@@ -1,5 +1,5 @@
 import { fuelTypes } from "#lib/enums.js";
-import type { FuelType } from "#lib/enums.js";
+import type { FuelType, GigStatus } from "#lib/enums.js";
 import type { Formatter } from "#lib/format.js";
 import type { Settings } from "#lib/settings/settings.types.js";
 import { postalAddress } from "#lib/venue/venue.js";
@@ -8,6 +8,8 @@ import type { GigTravel, TravelDefaults } from "./travel.types";
 
 type Trip = { distanceKm: number | null; returnKm: number | null; tolls: number | null };
 export type FuelPrices = Record<FuelType, number>;
+
+export const routedStatuses = ["requested", "pending", "confirmed"] as const satisfies GigStatus[];
 
 export function travelCost(
   trip: Trip,
@@ -31,6 +33,17 @@ export function tripOf(gig: Trip, leg: { returnsHome: boolean } | null): Trip {
     return { ...gig, returnKm: gig.distanceKm };
   }
   return leg.returnsHome ? gig : { ...gig, returnKm: 0 };
+}
+
+type RouteState = {
+  hasVenue: boolean;
+  distanceKm: number | null;
+  returnKm: number | null;
+  returnsHome: boolean;
+};
+
+export function needsRoute(gig: RouteState): boolean {
+  return gig.hasVenue && (gig.distanceKm === null || (gig.returnsHome && gig.returnKm === null));
 }
 
 type PriceOverrides = { petrolPrice: number | null; dieselPrice: number | null };

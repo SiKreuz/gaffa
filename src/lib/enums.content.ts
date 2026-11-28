@@ -15,6 +15,7 @@ import type {
   LodgingType,
   QuickDue,
   RequestOutcome,
+  RouteProblem,
   Role,
   RsvpAnswer,
   TimetableKind,
@@ -78,6 +79,32 @@ export default {
       diesel: t({ de: "Diesel", en: "Diesel" }),
       petrol: t({ de: "Benzin", en: "Petrol" }),
     } satisfies Record<FuelType, unknown>,
+    routeProblem: {
+      noHome: t({
+        de: "Für die Route fehlt die Startadresse.",
+        en: "The route needs a start address.",
+      }),
+      homeNotFound: t({
+        de: "Die Startadresse wurde nicht gefunden.",
+        en: "The start address was not found.",
+      }),
+      previousGigNoVenue: t({
+        de: "Der vorherige Gig der Tour hat keine Venue.",
+        en: "The previous gig of the tour has no venue.",
+      }),
+      venueAddressNotFound: t({
+        de: "Die Adresse der Venue wurde nicht gefunden.",
+        en: "The venue's address was not found.",
+      }),
+      noRoute: t({
+        de: "Es konnte keine Route berechnet werden.",
+        en: "No route could be calculated.",
+      }),
+      routeServiceUnavailable: t({
+        de: "Der Routendienst war nicht erreichbar. Beim nächsten Speichern wird es erneut versucht.",
+        en: "The route service was unreachable. It is tried again on the next save.",
+      }),
+    } satisfies Record<RouteProblem, unknown>,
     role: {
       admin: t({ de: "Admin", en: "Admin" }),
       editor: t({ de: "Bearbeiten", en: "Editor" }),

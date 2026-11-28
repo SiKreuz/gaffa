@@ -67,7 +67,7 @@ The package owns look and behaviour; the app owns meaning. These stay in the app
 - Mapping domain values to tones: backline provider to a Select tone, RSVP answer to a toggle tone, gig status colours in `StatusChip` and `StatusDot`.
 - Data typography: `tabular-nums` on numbers, the monospace calendar URL, the bold fixed start time.
 - The app shell with its `side-*` tokens (Sidebar, TabBar), and one-off shapes such as GigCalendar day cells, GigRow and StatusFilter.
-- Components that need intlayer, `$app/*` or permissions: Section, SectionForm, ConfirmButton, ListEditor, RouteButton.
+- Components that need intlayer, `$app/*` or permissions: Section, SectionForm, ConfirmButton, ListEditor.
 
 A pattern earns a primitive when it is design, not meaning, and repeats. A single use waits for its second.
 

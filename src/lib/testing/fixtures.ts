@@ -188,6 +188,7 @@ export const buildGigTravel = (overrides: Partial<GigTravel> = {}): GigTravel =>
     durationMin: null,
     returnKm: null,
     returnMin: null,
+    routeError: null,
     petrolPrice: null,
     dieselPrice: null,
     tolls: null,
