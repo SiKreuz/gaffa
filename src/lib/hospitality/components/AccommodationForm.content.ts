@@ -2,6 +2,7 @@ import { t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
 import commonContent from "#lib/common.content.js";
+import messagesContent from "#lib/messages.content.js";
 
 import hospitalityContent from "../hospitality.content";
 
@@ -18,6 +19,7 @@ export default {
     lodgingType: hospitalityContent.content.lodgingType,
     name: t({ de: "Bei / Name", en: "Host / name" }),
     address: t({ de: "Adresse", en: "Address" }),
+    addressNotPicked: messagesContent.content.validation.addressNotPicked,
     contact: hospitalityContent.content.contact,
     beds: t({ de: "Schlafplätze", en: "Beds" }),
     checkIn: t({ de: "Ankommen ab", en: "Arrive from" }),

@@ -3128,10 +3128,24 @@
                   "kind": "scalar"
                 }
               },
+              "lat": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/real@1",
+                  "kind": "scalar"
+                }
+              },
               "link": {
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "lon": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/real@1",
                   "kind": "scalar"
                 }
               },
@@ -3233,8 +3247,14 @@
                 "id": {
                   "column": "id"
                 },
+                "lat": {
+                  "column": "lat"
+                },
                 "link": {
                   "column": "link"
+                },
+                "lon": {
+                  "column": "lon"
                 },
                 "name": {
                   "column": "name"
@@ -7532,6 +7552,11 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "lat": {
+                  "codecId": "sqlite/real@1",
+                  "dataType": "sqlite/real",
+                  "nullable": true
+                },
                 "link": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -7540,6 +7565,11 @@
                     "value": ""
                   },
                   "nullable": false
+                },
+                "lon": {
+                  "codecId": "sqlite/real@1",
+                  "dataType": "sqlite/real",
+                  "nullable": true
                 },
                 "name": {
                   "codecId": "sqlite/text@1",
@@ -9329,7 +9359,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "bfb2bb009f23880a160e9b253a2ab469093495c95ea1945a25ea1e8731b9c0be"
+    "storageHash": "2c6e252aba0c917965f5dec43c4fdf1bdfffe3047f84abc33eec90987edac7f6"
   },
   "capabilities": {
     "sql": {

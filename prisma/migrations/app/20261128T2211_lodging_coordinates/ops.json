@@ -1,0 +1,106 @@
+[
+  {
+    "id": "column.lodgings.lat",
+    "label": "Add column lat on lodgings",
+    "summary": "Adds column lat on lodgings",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "lat",
+        "table": "lodgings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"lat\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "lodgings",
+          "lat"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"lat\" on \"lodgings\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"lat\"",
+        "sql": "ALTER TABLE \"lodgings\" ADD COLUMN \"lat\" REAL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"lat\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "lodgings",
+          "lat"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"lat\" on \"lodgings\""
+        }
+      },
+      {
+        "description": "verify column \"lat\" on \"lodgings\" has type REAL and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('lodgings') WHERE name = 'lat' AND LOWER(type) = 'real' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.lodgings.lon",
+    "label": "Add column lon on lodgings",
+    "summary": "Adds column lon on lodgings",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "lon",
+        "table": "lodgings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"lon\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "lodgings",
+          "lon"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"lon\" on \"lodgings\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"lon\"",
+        "sql": "ALTER TABLE \"lodgings\" ADD COLUMN \"lon\" REAL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"lon\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "lodgings",
+          "lon"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"lon\" on \"lodgings\""
+        }
+      },
+      {
+        "description": "verify column \"lon\" on \"lodgings\" has type REAL and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('lodgings') WHERE name = 'lon' AND LOWER(type) = 'real' AND \"notnull\" = 0"
+      }
+    ]
+  }
+]

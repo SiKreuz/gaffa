@@ -16,7 +16,7 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'bfb2bb009f23880a160e9b253a2ab469093495c95ea1945a25ea1e8731b9c0be'>;
+  StorageHashBase<'2c6e252aba0c917965f5dec43c4fdf1bdfffe3047f84abc33eec90987edac7f6'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -844,7 +844,9 @@ export namespace Models {
     contact: FieldOutputTypes['__unbound__']['Lodging']['contact'];
     gigId: FieldOutputTypes['__unbound__']['Lodging']['gigId'];
     id: FieldOutputTypes['__unbound__']['Lodging']['id'];
+    lat: FieldOutputTypes['__unbound__']['Lodging']['lat'];
     link: FieldOutputTypes['__unbound__']['Lodging']['link'];
+    lon: FieldOutputTypes['__unbound__']['Lodging']['lon'];
     name: FieldOutputTypes['__unbound__']['Lodging']['name'];
     notes: FieldOutputTypes['__unbound__']['Lodging']['notes'];
     paid: FieldOutputTypes['__unbound__']['Lodging']['paid'];
@@ -2925,6 +2927,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly lat: {
+                  readonly dataType: 'sqlite/real';
+                  readonly codecId: 'sqlite/real@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly link: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -2933,6 +2941,12 @@ type ContractBase = Omit<
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'sqlite/text@1', ''>;
                   };
+                  readonly many: false;
+                };
+                readonly lon: {
+                  readonly dataType: 'sqlite/real';
+                  readonly codecId: 'sqlite/real@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly name: {
@@ -6133,9 +6147,17 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly lat: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
+              };
               readonly link: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly lon: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
               };
               readonly name: {
                 readonly nullable: false;
@@ -6194,7 +6216,9 @@ type ContractBase = Omit<
                 readonly contact: { readonly column: 'contact' };
                 readonly gigId: { readonly column: 'gig_id' };
                 readonly id: { readonly column: 'id' };
+                readonly lat: { readonly column: 'lat' };
                 readonly link: { readonly column: 'link' };
+                readonly lon: { readonly column: 'lon' };
                 readonly name: { readonly column: 'name' };
                 readonly notes: { readonly column: 'notes' };
                 readonly paid: { readonly column: 'paid' };

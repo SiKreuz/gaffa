@@ -496,6 +496,8 @@ model Lodging {
   breakfast Boolean            @default(false)
   paid      Boolean            @default(false)
   notes     String         @default("")
+  lat       Float?
+  lon       Float?
   guests    LodgingGuest[]
 
   @@index([gigId])

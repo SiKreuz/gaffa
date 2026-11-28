@@ -24,6 +24,8 @@ export const lodgingSchema = z.object({
   paid: z.boolean(),
   notes: z.string(),
   guestIds: z.array(z.string()),
+  lat: z.number().nullable(),
+  lon: z.number().nullable(),
 });
 
 export type Lodging = z.output<typeof lodgingSchema>;

@@ -1,3 +1,6 @@
+import { addressLine, storedAddress } from "#lib/address/address.js";
+import { picked } from "#lib/address/address.schema.js";
+import type { AddressValue } from "#lib/address/address.types.js";
 import { lodgingTypes } from "#lib/enums.js";
 import type { LodgingType } from "#lib/enums.js";
 import type { Member } from "#lib/user/user.types.js";
@@ -5,6 +8,7 @@ import type { Member } from "#lib/user/user.types.js";
 import type { GigAccommodation, Lodging } from "./hospitality.types";
 
 type WithGuests = { guestIds: string[] };
+type Placed = { address: string; lat: number | null; lon: number | null };
 
 export type SpotLabels = {
   type: (type: LodgingType) => string;
@@ -143,4 +147,20 @@ export function openSlots(spot: Lodging): number {
     return 0;
   }
   return Math.min(Math.max(spot.beds - spot.guestIds.length, 0), shownOpenSlots);
+}
+
+export function spotAddress(spot: Placed): AddressValue | null {
+  return storedAddress({ street: spot.address, postalCode: "", city: "", ...spot });
+}
+
+export function placing(spot: Placed): (address: AddressValue | null) => void {
+  return (address) => {
+    spot.address = address ? addressLine(address) : "";
+    spot.lat = address?.lat ?? null;
+    spot.lon = address?.lon ?? null;
+  };
+}
+
+export function needsPicking(spot: Placed): boolean {
+  return !picked({ line: spot.address, lat: spot.lat, lon: spot.lon });
 }

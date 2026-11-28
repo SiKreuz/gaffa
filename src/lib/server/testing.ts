@@ -196,6 +196,8 @@ export const buildLodgingInput = (overrides: Partial<LodgingInput> = {}): Lodgin
   paid: faker.datatype.boolean(),
   notes: faker.lorem.sentence(),
   guestIds: [],
+  lat: null,
+  lon: null,
   ...overrides,
 });
 

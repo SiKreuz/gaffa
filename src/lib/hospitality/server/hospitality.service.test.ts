@@ -48,6 +48,19 @@ describe("hospitality service", () => {
     });
   });
 
+  test("stores the picked coordinates of a spot", async ({ db, insertGig }) => {
+    const { id } = await insertGig();
+    const spot = buildLodgingInput({
+      lat: faker.location.latitude(),
+      lon: faker.location.longitude(),
+    });
+
+    await updateAccommodation(db, id, buildAccommodationInput({ spots: [spot] }));
+    const gig = await getGig(db, id);
+
+    expect(gig?.accommodation.spots).toMatchObject([{ lat: spot.lat, lon: spot.lon }]);
+  });
+
   test("replaces the spots wholesale", async ({ db, insertGig }) => {
     const { id } = await insertGig();
     await updateAccommodation(db, id, buildAccommodationInput());

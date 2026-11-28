@@ -35,6 +35,8 @@ function toLodging(row: LodgingRow) {
     paid: row.paid,
     notes: row.notes,
     guestIds: row.guests.map((guest) => guest.userId),
+    lat: row.lat,
+    lon: row.lon,
   };
 }
 
@@ -60,5 +62,7 @@ export function toLodgingRow(spot: LodgingInput & { id: string; gigId: string; p
     breakfast: spot.breakfast,
     paid: spot.paid,
     notes: spot.notes,
+    lat: spot.lat,
+    lon: spot.lon,
   };
 }

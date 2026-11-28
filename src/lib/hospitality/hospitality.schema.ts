@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { picked, pickedIssue } from "#lib/address/address.schema.js";
 import { lodgingTypes } from "#lib/enums.js";
 import {
   checkbox,
@@ -42,7 +43,14 @@ export const lodgingInputSchema = z.object({
   paid: z.boolean().default(false),
   notes: text(5000),
   guestIds: z.array(z.string()).max(maxGuests, validationMessage("invalid")).default([]),
+  lat: z.number().min(-90).max(90).nullable().default(null),
+  lon: z.number().min(-180).max(180).nullable().default(null),
 });
+
+const pickedLodgingSchema = lodgingInputSchema.refine(
+  (spot) => picked({ line: spot.address, lat: spot.lat, lon: spot.lon }),
+  pickedIssue,
+);
 
 export type LodgingInput = z.output<typeof lodgingInputSchema>;
 
@@ -55,7 +63,7 @@ function eachGuestOnce(spots: LodgingInput[]): boolean {
 
 export const accommodationInputSchema = z.object({
   notNeeded: checkbox,
-  spots: jsonList(lodgingInputSchema)
+  spots: jsonList(pickedLodgingSchema)
     .refine((spots) => spots.length <= maxSpots, validationMessage("tooManySpots"))
     .refine(eachGuestOnce, validationMessage("guestTwice")),
 });

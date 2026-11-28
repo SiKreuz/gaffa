@@ -63,6 +63,8 @@ describe("accommodationInputSchema", () => {
             paid: false,
             notes: "",
             guestIds: [guestId],
+            lat: null,
+            lon: null,
           },
         ],
       },
@@ -81,6 +83,22 @@ describe("accommodationInputSchema", () => {
     const result = parseSpots([{ id }, {}]);
 
     expect(result).toMatchObject({ success: true, data: { spots: [{ id }, { id: "" }] } });
+  });
+
+  test("takes a picked address with its coordinates", () => {
+    const address = faker.location.streetAddress();
+    const lat = faker.location.latitude();
+    const lon = faker.location.longitude();
+
+    const result = parseSpots([{ address, lat, lon }]);
+
+    expect(result).toMatchObject({ success: true, data: { spots: [{ address, lat, lon }] } });
+  });
+
+  test("refuses an address that was typed instead of picked", () => {
+    const result = parseSpots([{ address: faker.location.streetAddress() }]);
+
+    expect(result).toMatchObject({ success: false, errors: { spots: "addressNotPicked" } });
   });
 
   test("leaves the type unset when none is chosen", () => {

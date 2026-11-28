@@ -1,9 +1,11 @@
 <script module lang="ts">
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
-  import { expect, within } from "storybook/test";
+  import { expect, spyOn, within } from "storybook/test";
   import { assert } from "vitest";
 
+  import { addressLine } from "#lib/address/address.js";
+  import { buildPickedAddress } from "#lib/testing/addressFixtures.js";
   import { posted } from "#lib/testing/dom.js";
   import { buildGigAccommodation, buildMember } from "#lib/testing/fixtures.js";
   import { buildLodging } from "#lib/testing/hospitalityFixtures.js";
@@ -21,11 +23,18 @@
   const en = getIntlayer("AccommodationForm", "en");
   const picker = getIntlayer("GuestPicker", "de");
   const { validation } = getIntlayer("messages", "de");
+  const addressSearch = getIntlayer("AddressPicker", "de");
+  const hotel = buildPickedAddress({ name: "Hotel Garni" });
 
   const { Story } = defineMeta({
     title: "Hospitality/AccommodationForm",
     component: AccommodationForm,
-    args: { accommodation: several, coming, members, errors: {} },
+    args: {
+      accommodation: several,
+      coming,
+      members,
+      errors: {},
+    },
   });
 </script>
 
@@ -97,12 +106,50 @@
   play={async ({ canvas }) => {
     for (const [name, max] of [
       [de.name, 200],
-      [de.address, 500],
       [de.contact, 200],
       [de.notes, 5000],
     ] as const) {
       const [first] = canvas.getAllByRole("textbox", { name: String(name) });
       await expect(first).toHaveAttribute("maxlength", String(max));
     }
+  }}
+/>
+
+<Story
+  name="Picks a spot's address"
+  beforeEach={() => {
+    spyOn(globalThis, "fetch").mockResolvedValue(Response.json([hotel]));
+  }}
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    const [first] = canvas.getAllByRole("button", { name: de.address });
+    assert(first);
+    await expect(first).toHaveTextContent(friends.address);
+    await userEvent.click(first);
+    await userEvent.type(canvas.getByRole("combobox", { name: addressSearch.search }), "Garni");
+    await userEvent.click(await canvas.findByRole("option", { name: /Hotel Garni/u }));
+
+    await expect(posted(canvasElement, "spots")).toMatchObject([
+      { address: addressLine(hotel), lat: hotel.lat, lon: hotel.lon },
+      { address: backstage.address, lat: null, lon: null },
+    ]);
+  }}
+/>
+
+<Story
+  name="Marks an address that needs picking again"
+  args={{
+    accommodation: buildGigAccommodation({
+      spots: [friends, { ...backstage, lat: 48.4, lon: 9.98 }],
+    }),
+  }}
+  play={async ({ canvas }) => {
+    const [unpicked, picked] = canvas.getAllByRole("button", { name: de.address });
+    assert(unpicked && picked);
+    await expect(unpicked).toHaveAccessibleDescription(
+      new RegExp(validation.addressNotPicked, "u"),
+    );
+    await expect(picked).not.toHaveAccessibleDescription(
+      new RegExp(validation.addressNotPicked, "u"),
+    );
   }}
 />

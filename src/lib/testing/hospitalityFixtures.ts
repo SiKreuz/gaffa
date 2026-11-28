@@ -18,5 +18,7 @@ export const buildLodging = (overrides: Partial<Lodging> = {}): Lodging =>
     paid: false,
     notes: "",
     guestIds: [],
+    lat: null,
+    lon: null,
     ...overrides,
   });

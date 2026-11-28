@@ -10,13 +10,22 @@
   import Textarea from "@gaffa/ui/Textarea.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import AddressPicker from "#lib/address/components/AddressPicker.svelte";
   import ListEditor from "#lib/components/ListEditor.svelte";
   import { lodgingTypes } from "#lib/enums.js";
   import { maxLength } from "#lib/forms.js";
   import { useFormat } from "#lib/i18n/context.js";
   import type { Member } from "#lib/user/user.types.js";
 
-  import { guestCandidates, moveGuest, otherSpotLabels, spotLabel } from "../accommodation";
+  import {
+    guestCandidates,
+    moveGuest,
+    needsPicking,
+    otherSpotLabels,
+    placing,
+    spotAddress,
+    spotLabel,
+  } from "../accommodation";
   import { lodgingInputSchema } from "../hospitality.schema";
   import type { LodgingFormRow } from "../hospitality.schema";
   import type { GigAccommodation } from "../hospitality.types";
@@ -56,6 +65,8 @@
       paid: spot.paid,
       notes: spot.notes,
       guestIds: [...spot.guestIds],
+      lat: spot.lat,
+      lon: spot.lon,
     })),
   );
 
@@ -72,6 +83,8 @@
     paid: false,
     notes: "",
     guestIds: [],
+    lat: null,
+    lon: null,
   });
 
   const rowLabel = (row: LodgingFormRow, position: number) =>
@@ -108,8 +121,11 @@
             <Field label={$content.name}>
               <Input bind:value={item.name} maxlength={maxLength(fields.name)} />
             </Field>
-            <Field label={$content.address}>
-              <Input bind:value={item.address} maxlength={maxLength(fields.address)} />
+            <Field
+              label={$content.address}
+              error={needsPicking(item) ? $content.addressNotPicked.value : undefined}
+            >
+              <AddressPicker value={spotAddress(item)} onchange={placing(item)} />
             </Field>
             <Field label={$content.contact}>
               <Input bind:value={item.contact} maxlength={maxLength(fields.contact)} />
