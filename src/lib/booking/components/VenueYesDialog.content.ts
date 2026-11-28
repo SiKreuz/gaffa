@@ -8,6 +8,14 @@ export default {
   content: {
     title: insert(t({ de: "{{venue}} sagt zu", en: "{{venue}} says yes" })),
     legend: t({ de: "Wie geht es weiter?", en: "What happens next?" }),
+    daysLegend: t({ de: "Angebotene Tage", en: "Offered days" }),
+    pickDay: t({ de: "Mindestens einen Tag wählen.", en: "Choose at least one day." }),
+    daysChosen: insert(
+      t({
+        de: "{{count}} Tage · jeder Tag wird ein eigenes Angebot",
+        en: "{{count}} days · each day becomes its own offer",
+      }),
+    ),
     confirm: t({ de: "Gig bestätigen", en: "Confirm the gig" }),
     everyoneIn: insert(
       t({ de: "Alle {{count}} haben schon zugesagt.", en: "All {{count}} have said yes." }),

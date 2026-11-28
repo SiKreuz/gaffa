@@ -44,12 +44,13 @@ export async function announceWithdrawals(
   );
 }
 
-export async function noticeVenueYes(notice: VenueYesNotice, withdrawals: Withdrawals) {
+export async function noticeVenueYes(notices: readonly VenueYesNotice[], withdrawals: Withdrawals) {
   const context = reminderContext(new Date());
-  await Promise.all([
-    announceVenueYes(getDb(), notice, context),
-    announceWithdrawals(getDb(), withdrawals, context),
-  ]);
+  for (const notice of notices) {
+    // oxlint-disable-next-line no-await-in-loop -- one post per day, in day order
+    await announceVenueYes(getDb(), notice, context);
+  }
+  await announceWithdrawals(getDb(), withdrawals, context);
 }
 
 export async function noticeWithdrawals(withdrawals: Withdrawals) {

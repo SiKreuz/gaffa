@@ -75,7 +75,11 @@ export type NewRequestInput = z.output<typeof newRequestInputSchema>;
 
 const withdraw = jsonList(z.uuid());
 
-export const venueYesInputSchema = z.object({ next: oneOf(venueYesNexts), withdraw });
+export const venueYesInputSchema = z.object({
+  next: oneOf(venueYesNexts),
+  days: jsonList(isoDate),
+  withdraw,
+});
 
 export type VenueYesInput = z.output<typeof venueYesInputSchema>;
 

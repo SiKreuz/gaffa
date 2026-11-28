@@ -69,7 +69,16 @@
     {/if}
     <Card as="ul" divided padding="none">
       {#each group.options as option (option.id)}
-        <li><BookingRow {option} {today} others={sameDateOptions(options, option)} /></li>
+        <li>
+          <BookingRow
+            {option}
+            {today}
+            others={sameDateOptions(options, {
+              ...option,
+              festivalId: option.festival?.id ?? null,
+            })}
+          />
+        </li>
       {/each}
     </Card>
   </section>

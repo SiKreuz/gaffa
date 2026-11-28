@@ -4,7 +4,9 @@
   import { getIntlayer } from "intlayer";
   import { expect, waitFor, within } from "storybook/test";
 
+  import { formatter } from "#lib/format.js";
   import { buildBookingOption } from "#lib/testing/bookingFixtures.js";
+  import { posted } from "#lib/testing/dom.js";
   import { setActionResult } from "#lib/testing/forms.js";
 
   import VenueYesDialog from "./VenueYesDialog.svelte";
@@ -35,6 +37,34 @@
     },
   });
 </script>
+
+<Story
+  name="Festival offering days"
+  args={{
+    place: { name: "Waldrock 2027", city: "Lauterbach" },
+    date: "2027-06-11",
+    openUntil: "2027-06-13",
+    today: "2027-06-11",
+    options: [
+      buildBookingOption({ date: "2027-06-12", venue: { name: "Zum Löwen", city: "Kassel" } }),
+    ],
+  }}
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    const day = (iso: string) => formatter("de").shortDay(iso);
+    await expect(canvas.getByRole("dialog", { name: "Waldrock 2027 sagt zu" })).toBeVisible();
+    await expect(posted(canvasElement, "days")).toStrictEqual([]);
+    await expect(canvas.getByText(de.pickDay)).toBeVisible();
+
+    await userEvent.click(canvas.getByRole("checkbox", { name: day("2027-06-11") }));
+    await userEvent.click(canvas.getByRole("checkbox", { name: day("2027-06-12") }));
+
+    await expect(posted(canvasElement, "days")).toStrictEqual(["2027-06-11", "2027-06-12"]);
+    await expect(canvas.getByText(de.daysChosen({ count: 2 }))).toBeVisible();
+    await expect(canvas.getByRole("checkbox", { name: /^Zum Löwen/u })).toBeVisible();
+    await userEvent.click(canvas.getByRole("checkbox", { name: day("2027-06-12") }));
+    await expect(canvas.queryByRole("checkbox", { name: /^Zum Löwen/u })).toBeNull();
+  }}
+/>
 
 <Story
   name="EveryoneIn"

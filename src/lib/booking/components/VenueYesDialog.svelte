@@ -1,23 +1,28 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import Button from "@gaffa/ui/Button.svelte";
+  import Checkbox from "@gaffa/ui/Checkbox.svelte";
   import Dialog from "@gaffa/ui/Dialog.svelte";
   import Label from "@gaffa/ui/Label.svelte";
   import Message from "@gaffa/ui/Message.svelte";
   import RadioCard from "@gaffa/ui/RadioCard.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import { festivalDays } from "#lib/festival/festival.js";
   import { failureMessage } from "#lib/forms.js";
   import { useFormat } from "#lib/i18n/context.js";
 
   import { venueYesDefault, withdrawnByDefault } from "../booking";
   import type { Availability, BookingOption } from "../booking.types";
+  import { overlaps } from "../options";
   import WithdrawOptions from "./WithdrawOptions.svelte";
 
   let {
     open = $bindable(false),
     place,
     date,
+    openUntil = null,
+    today = "",
     availability,
     options,
     gigId,
@@ -25,6 +30,8 @@
     open?: boolean;
     place: { name: string; city: string };
     date: string;
+    openUntil?: string | null;
+    today?: string;
     availability: Availability;
     options: BookingOption[];
     gigId?: string;
@@ -35,8 +42,27 @@
 
   let next = $derived<string>(venueYesDefault(availability));
   let chosen = $state<string[] | null>(null);
-  const selected = $derived(chosen ?? withdrawnByDefault(next, options));
+  const relevant = $derived(
+    openUntil === null
+      ? options
+      : options.filter((option) => days.some((day) => overlaps(option, { date: day }))),
+  );
+  const relevantIds = $derived(new Set(relevant.map((option) => option.id)));
+  const selected = $derived(
+    (chosen ?? withdrawnByDefault(next, relevant)).filter((id) => relevantIds.has(id)),
+  );
   let pending = $state(false);
+  const offered = $derived(
+    openUntil === null
+      ? []
+      : festivalDays({ startDate: date, endDate: openUntil }).filter((day) => day >= today),
+  );
+  let days = $state<string[]>([]);
+  const missingDay = $derived(openUntil !== null && days.length === 0);
+
+  function toggleDay(day: string, checked: boolean) {
+    days = offered.filter((entry) => (entry === day ? checked : days.includes(entry)));
+  }
   let error = $state<string | null>(null);
 
   function setOpen(value: boolean) {
@@ -44,10 +70,15 @@
     if (!value) {
       error = null;
       chosen = null;
+      days = [];
     }
   }
 
-  const subtitle = $derived([format.longDate(date), place.city].filter(Boolean).join(" · "));
+  const subtitle = $derived(
+    [openUntil === null ? format.longDate(date) : format.dayRange(date, openUntil), place.city]
+      .filter(Boolean)
+      .join(" · "),
+  );
   const confirmHint = $derived(
     availability.total > 0 && availability.yes === availability.total
       ? $content.everyoneIn({ count: availability.total }).value
@@ -86,6 +117,23 @@
       <input type="hidden" name="id" value={gigId} />
     {/if}
     <p class="text-sm text-muted">{subtitle}</p>
+    {#if openUntil !== null}
+      <fieldset class="flex flex-col gap-2">
+        <Label as="legend" class="mb-2">{$content.daysLegend}</Label>
+        <div class="grid gap-2 sm:grid-cols-3">
+          {#each offered as day (day)}
+            <Checkbox
+              label={format.shortDay(day)}
+              bind:checked={() => days.includes(day), (checked) => toggleDay(day, checked)}
+            />
+          {/each}
+        </div>
+        <p class="text-sm text-muted" aria-live="polite">
+          {missingDay ? $content.pickDay : $content.daysChosen({ count: days.length })}
+        </p>
+      </fieldset>
+    {/if}
+    <input type="hidden" name="days" value={JSON.stringify(days)} />
     <fieldset class="flex flex-col gap-2">
       <Label as="legend" class="mb-2">{$content.legend}</Label>
       <RadioCard
@@ -103,15 +151,21 @@
         description={$content.offerHint}
       />
     </fieldset>
-    {#if options.length > 0}
-      <WithdrawOptions {date} {options} bind:selected={() => selected, (ids) => (chosen = ids)} />
+    {#if relevant.length > 0}
+      <WithdrawOptions
+        {date}
+        options={relevant}
+        bind:selected={() => selected, (ids) => (chosen = ids)}
+      />
     {/if}
     {#if error}
       <Message tone="danger">{error}</Message>
     {/if}
     <div class="flex justify-end gap-2">
       <Button onclick={() => setOpen(false)}>{$content.cancel}</Button>
-      <Button type="submit" variant="primary" loading={pending}>{submit}</Button>
+      <Button type="submit" variant="primary" loading={pending} disabled={missingDay}
+        >{submit}</Button
+      >
     </div>
   </form>
 </Dialog>

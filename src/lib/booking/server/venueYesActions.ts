@@ -19,10 +19,10 @@ export async function venueYesAction({ params, locals, formData }: RequestCall) 
     return fail(400, invalid(result, "request"));
   }
   const change = { id: params.id, ...result.data, userId: user.id, today: todayIso() };
-  const { result: outcome, withdrawn } = await venueYes(getDb(), change);
+  const { result: outcome, withdrawn, accepted } = await venueYes(getDb(), change);
   if (outcome === "changed") {
-    const notice = { gigId: params.id, next: change.next, actorName: user.name };
-    await noticeVenueYes(notice, { withdrawn, actorName: user.name });
+    const notices = accepted.map((gigId) => ({ gigId, next: change.next, actorName: user.name }));
+    await noticeVenueYes(notices, { withdrawn, actorName: user.name });
   }
   return requestOutcome(outcome);
 }

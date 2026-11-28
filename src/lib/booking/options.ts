@@ -193,10 +193,15 @@ export function closedRequests(options: readonly BookingOption[]): ClosedRequest
 
 export function sameDateOptions(
   options: readonly BookingOption[],
-  gig: Dated & { id: string },
+  gig: Dated & { id: string; festivalId?: string | null },
 ): BookingOption[] {
+  const sameFestival = (option: BookingOption) =>
+    gig.festivalId !== undefined &&
+    gig.festivalId !== null &&
+    option.festival?.id === gig.festivalId;
   return options.filter(
-    (option) => isOpen(option) && overlaps(option, gig) && option.id !== gig.id,
+    (option) =>
+      isOpen(option) && (overlaps(option, gig) || sameFestival(option)) && option.id !== gig.id,
   );
 }
 

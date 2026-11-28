@@ -76,3 +76,14 @@ describe("open-date festival requests", () => {
     expect(same).toStrictEqual([onSunday]);
   });
 });
+
+describe("offers of one festival", () => {
+  test("count as other options of each other on any day", () => {
+    const friday = buildBookingOption({ status: "pending", festival, date: "2027-06-11" });
+    const saturday = buildBookingOption({ status: "pending", festival, date: "2027-06-12" });
+
+    const same = sameDateOptions([friday, saturday], { ...saturday, festivalId: festival.id });
+
+    expect(same).toStrictEqual([friday]);
+  });
+});

@@ -130,7 +130,15 @@
         </Button>
       </div>
       <CloseRequestDialog bind:open={closing} kind={place.kind} />
-      <VenueYesDialog bind:open={accepting} {place} {date} {availability} {options} />
+      <VenueYesDialog
+        bind:open={accepting}
+        {place}
+        {date}
+        {openUntil}
+        {today}
+        {availability}
+        {options}
+      />
     {:else if !open}
       <div class="flex flex-wrap items-center justify-between gap-3 text-sm">
         <p>{$content.tellVenue[place.kind]}</p>

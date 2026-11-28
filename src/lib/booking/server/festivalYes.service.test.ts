@@ -1,0 +1,163 @@
+import { assert, describe, expect } from "vitest";
+
+import { assignContact } from "#lib/contact/server/contact.service.js";
+import { getGig } from "#lib/gig/server/gig.service.js";
+import type { Db } from "#lib/server/db.js";
+import { insertFestival } from "#lib/server/festivalTesting.js";
+import { test } from "#lib/server/testing.js";
+
+import { createFestivalRequest } from "./festivalRequest.service";
+import { daysFit } from "./festivalYes.service";
+import { confirmOffer, venueYes } from "./venueYes.service";
+
+const today = "2027-02-10";
+
+async function openRequest(db: Db, userId: string, contactId: string | null = null) {
+  const festival = await insertFestival(db, { startDate: "2027-06-11", endDate: "2027-06-13" });
+  if (contactId !== null) {
+    await assignContact(db, { owner: { kind: "festival", id: festival.id }, contactId });
+  }
+  const ids = await createFestivalRequest(
+    db,
+    {
+      to: "festival",
+      title: "",
+      venueId: null,
+      actId: null,
+      festivalId: festival.id,
+      contactId,
+      dates: [],
+      dealType: "fixedFee",
+      fee: 900,
+      followUpWeeks: 2,
+      note: "",
+    },
+    { userId, today },
+  );
+  assert(Array.isArray(ids));
+  const [id] = ids;
+  assert(id !== undefined);
+  return { id, festival };
+}
+
+describe("a festival saying yes", () => {
+  test("fixes the request on the first chosen day and adds an offer per further day", async ({
+    db,
+    insertUser,
+    insertContact,
+  }) => {
+    const user = await insertUser();
+    const contact = await insertContact();
+    const { id, festival } = await openRequest(db, user.id, contact.id);
+    const days = ["2027-06-11", "2027-06-12"];
+
+    const outcome = await venueYes(db, {
+      id,
+      next: "offer",
+      days,
+      withdraw: [],
+      userId: user.id,
+      today,
+    });
+    const [first, second] = await Promise.all(outcome.accepted.map((gigId) => getGig(db, gigId)));
+
+    expect(outcome.accepted[0]).toBe(id);
+    expect(first?.basics).toMatchObject({ date: "2027-06-11", openUntil: null, status: "pending" });
+    expect(second?.basics).toMatchObject({
+      date: "2027-06-12",
+      openUntil: null,
+      status: "pending",
+      festivalId: festival.id,
+      title: first?.basics.title,
+    });
+    expect(second?.deal).toStrictEqual(first?.deal);
+    expect(second?.request?.venueAcceptedAt).toBeInstanceOf(Date);
+    expect(second?.contacts).toStrictEqual(first?.contacts);
+  });
+
+  test.for([
+    { name: "no day", days: [] },
+    { name: "a day outside the festival", days: ["2027-06-14"] },
+  ])("refuses $name for an open-date request", async ({ days }, { db, insertUser }) => {
+    const user = await insertUser();
+    const { id } = await openRequest(db, user.id);
+
+    const outcome = await venueYes(db, {
+      id,
+      next: "offer",
+      days,
+      withdraw: [],
+      userId: user.id,
+      today,
+    });
+    const gig = await getGig(db, id);
+
+    expect(outcome.result).toBe("notAllowed");
+    expect(gig?.basics.status).toBe("requested");
+  });
+
+  test("withdraws the listed options on the chosen days only", async ({
+    db,
+    insertGig,
+    insertUser,
+  }) => {
+    const user = await insertUser();
+    const { id } = await openRequest(db, user.id);
+    const saturday = await insertGig({ status: "requested", date: "2027-06-12" });
+    const sunday = await insertGig({ status: "requested", date: "2027-06-13" });
+    const withdraw = [saturday.id, sunday.id];
+
+    const outcome = await venueYes(db, {
+      id,
+      next: "confirm",
+      days: ["2027-06-12"],
+      withdraw,
+      userId: user.id,
+      today,
+    });
+
+    expect(outcome.withdrawn).toStrictEqual([{ id: saturday.id, from: "requested" }]);
+  });
+
+  test("withdraws the festival's other days when one day is confirmed", async ({
+    db,
+    insertUser,
+  }) => {
+    const user = await insertUser();
+    const { id } = await openRequest(db, user.id);
+    const days = ["2027-06-11", "2027-06-12"];
+    const { accepted } = await venueYes(db, {
+      id,
+      next: "offer",
+      days,
+      withdraw: [],
+      userId: user.id,
+      today,
+    });
+    const [friday, saturday] = accepted;
+    assert(friday !== undefined);
+    assert(saturday !== undefined);
+
+    const outcome = await confirmOffer(db, {
+      id: saturday,
+      withdraw: [friday],
+      userId: user.id,
+      reason: "",
+      today,
+    });
+    const gig = await getGig(db, friday);
+
+    expect(outcome.withdrawn).toStrictEqual([{ id: friday, from: "pending" }]);
+    expect(gig?.basics.status).toBe("declined");
+  });
+
+  test.for([
+    { days: ["2027-02-09"], fits: false },
+    { days: ["2027-02-10", "2027-02-11"], fits: true },
+    { days: ["2027-02-10", "2027-02-10"], fits: false },
+  ])("accepts $days of a running festival: $fits", ({ days, fits }) => {
+    const running = { date: "2027-02-09", openUntil: "2027-02-11" };
+
+    expect(daysFit(running, days, today)).toBe(fits);
+  });
+});

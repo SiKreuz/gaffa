@@ -223,13 +223,25 @@ describe("venueYesInputSchema", () => {
       formData({ next: "offer", withdraw: JSON.stringify(withdraw) }),
     );
 
-    expect(result).toStrictEqual({ success: true, data: { next: "offer", withdraw } });
+    expect(result).toStrictEqual({ success: true, data: { next: "offer", days: [], withdraw } });
+  });
+
+  test("reads the chosen festival days", () => {
+    const result = parseForm(
+      venueYesInputSchema,
+      formData({ next: "offer", days: JSON.stringify(["2027-06-11", "2027-06-12"]) }),
+    );
+
+    expect(result).toMatchObject({ success: true, data: { days: ["2027-06-11", "2027-06-12"] } });
   });
 
   test("withdraws nothing when the list is missing", () => {
     const result = parseForm(venueYesInputSchema, formData({ next: "confirm" }));
 
-    expect(result).toStrictEqual({ success: true, data: { next: "confirm", withdraw: [] } });
+    expect(result).toStrictEqual({
+      success: true,
+      data: { next: "confirm", days: [], withdraw: [] },
+    });
   });
 
   test.for([

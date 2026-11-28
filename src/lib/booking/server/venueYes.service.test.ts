@@ -24,7 +24,7 @@ describe("venueYes", () => {
     const outcome = await venueYes(db, { id, next: "offer", withdraw: [], userId: user.id, today });
     const gig = await getGig(db, id);
 
-    expect(outcome).toStrictEqual({ result: "changed", withdrawn: [] });
+    expect(outcome).toStrictEqual({ result: "changed", withdrawn: [], accepted: [id] });
     expect(gig?.basics.status).toBe("pending");
     expect(gig?.basics.answerBy).toBe("2027-02-24");
     expect(gig?.request?.venueAcceptedAt).toBeInstanceOf(Date);
@@ -94,7 +94,7 @@ describe("venueYes", () => {
     const outcome = await venueYes(db, { id, next: "offer", withdraw: [], userId: user.id, today });
     const gig = await getGig(db, id);
 
-    expect(outcome).toStrictEqual({ result: "notAllowed", withdrawn: [] });
+    expect(outcome).toStrictEqual({ result: "notAllowed", withdrawn: [], accepted: [] });
     expect(gig?.basics.status).toBe("requested");
   });
 
@@ -130,7 +130,7 @@ describe("venueYes", () => {
     });
     const untouched = await getGig(db, other.id);
 
-    expect(outcome).toStrictEqual({ result: "notAllowed", withdrawn: [] });
+    expect(outcome).toStrictEqual({ result: "notAllowed", withdrawn: [], accepted: [] });
     expect(untouched?.basics.status).toBe("requested");
   });
 
@@ -183,6 +183,7 @@ describe("confirmOffer", () => {
     expect(outcome).toStrictEqual({
       result: "changed",
       withdrawn: [{ id: other.id, from: "requested" }],
+      accepted: [id],
     });
     expect(gig?.basics.status).toBe("confirmed");
     assert(withdrawn);
@@ -205,7 +206,7 @@ describe("confirmOffer", () => {
     const outcome = await confirmOffer(db, confirmation);
     const untouched = await getGig(db, other.id);
 
-    expect(outcome).toStrictEqual({ result: "notAllowed", withdrawn: [] });
+    expect(outcome).toStrictEqual({ result: "notAllowed", withdrawn: [], accepted: [] });
     expect(untouched?.basics.status).toBe("requested");
   });
 
@@ -222,7 +223,7 @@ describe("confirmOffer", () => {
     });
     const gig = await getGig(db, id);
 
-    expect(outcome).toStrictEqual({ result: "notAllowed", withdrawn: [] });
+    expect(outcome).toStrictEqual({ result: "notAllowed", withdrawn: [], accepted: [] });
     expect(gig?.basics.status).toBe("requested");
   });
 });

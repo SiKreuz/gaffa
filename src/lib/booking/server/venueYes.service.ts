@@ -9,25 +9,39 @@ import { getSettings } from "#lib/settings/server/settings.service.js";
 
 import { venueMaySayYes } from "../booking";
 import type { VenueYesInput } from "../booking.schema";
+import { overlaps } from "../options";
+import { acceptDays, daysFit } from "./festivalYes.service";
 
 type Withdrawn = { id: string; from: GigStatus };
 
-export type VenueYesResult = { result: StatusChangeResult; withdrawn: Withdrawn[] };
+export type VenueYesResult = {
+  result: StatusChangeResult;
+  withdrawn: Withdrawn[];
+  accepted: string[];
+};
 
-type Withdrawal = { keep: string; date: string; ids: readonly string[]; userId: string };
+type Withdrawal = {
+  keep: string;
+  date: string;
+  festivalId?: string | null;
+  ids: readonly string[];
+  userId: string;
+};
 
 const openStatuses = ["requested", "pending"] as const satisfies GigStatus[];
 
-async function withdrawOthers(tx: Tx, { keep, date, ids, userId }: Withdrawal) {
+async function withdrawOthers(tx: Tx, { keep, date, festivalId, ids, userId }: Withdrawal) {
   const others = ids.filter((id) => id !== keep);
   if (others.length === 0) {
     return [];
   }
-  const gigs = await tx.orm.Gig.where((gig) => gig.id.in(others))
+  const candidates = await tx.orm.Gig.where((gig) => gig.id.in(others))
     .where((gig) => gig.status.in([...openStatuses]))
-    .where({ date })
-    .select("id", "status", "tourId")
+    .select("id", "status", "tourId", "date", "openUntil", "festivalId")
     .all();
+  const sameFestival = (gig: { festivalId: string | null }) =>
+    festivalId !== undefined && festivalId !== null && gig.festivalId === festivalId;
+  const gigs = candidates.filter((gig) => overlaps(gig, { date }) || sameFestival(gig));
   if (gigs.length > 0) {
     const closed = closureOf({ to: "declined", userId, reason: "" });
     const tourIds = gigs.map((gig) => gig.tourId);
@@ -42,12 +56,21 @@ async function withdrawOthers(tx: Tx, { keep, date, ids, userId }: Withdrawal) {
   return gigs.map(({ id, status }) => ({ id, from: status }));
 }
 
-type VenueYes = VenueYesInput & { id: string; userId: string; today: string };
+type VenueYes = Omit<VenueYesInput, "days"> & {
+  days?: readonly string[];
+  id: string;
+  userId: string;
+  today: string;
+};
 
-const refused = (result: StatusChangeResult): VenueYesResult => ({ result, withdrawn: [] });
+const refused = (result: StatusChangeResult): VenueYesResult => ({
+  result,
+  withdrawn: [],
+  accepted: [],
+});
 
 export async function venueYes(db: Db, change: VenueYes): Promise<VenueYesResult> {
-  const { id, next, withdraw, userId, today } = change;
+  const { id, next, days = [], withdraw, userId, today } = change;
   const { answerDays } = await getSettings(db);
   return transaction(db, async (tx) => {
     const gig = await tx.orm.Gig.where({ id })
@@ -56,18 +79,26 @@ export async function venueYes(db: Db, change: VenueYes): Promise<VenueYesResult
     if (gig === null) {
       return refused("notFound");
     }
-    if (!venueMaySayYes(gig, today)) {
+    const chosen = gig.openUntil === null ? [gig.date] : days.toSorted();
+    if (!venueMaySayYes(gig, today) || !daysFit(gig, chosen, today)) {
       return refused("notAllowed");
     }
-    const accepted =
+    const accept = (date: string) =>
       next === "confirm"
-        ? { status: "confirmed" as const }
-        : { status: "pending" as const, answerBy: defaultAnswerBy(today, gig.date, answerDays) };
-    await keepingRoutesCurrent(tx, { id, tourIds: [gig.tourId] }, () =>
-      tx.orm.Gig.where({ id }).update({ ...accepted, venueAcceptedAt: new Date() }),
-    );
-    const withdrawal = { keep: id, date: gig.date, ids: withdraw, userId };
-    return { result: "changed", withdrawn: await withdrawOthers(tx, withdrawal) };
+        ? { status: "confirmed" as const, venueAcceptedAt: new Date() }
+        : {
+            status: "pending" as const,
+            answerBy: defaultAnswerBy(today, date, answerDays),
+            venueAcceptedAt: new Date(),
+          };
+    const accepted = await acceptDays(tx, { id, tourId: gig.tourId, days: chosen, accept });
+    const withdrawn = [];
+    for (const [index, date] of chosen.entries()) {
+      const keep = accepted[index] ?? id;
+      // oxlint-disable-next-line no-await-in-loop -- writes on one transaction connection run in order
+      withdrawn.push(...(await withdrawOthers(tx, { keep, date, ids: withdraw, userId })));
+    }
+    return { result: "changed", withdrawn, accepted };
   });
 }
 
@@ -83,11 +114,11 @@ export function confirmOffer(db: Db, confirmation: OfferConfirmation): Promise<V
   const { id, withdraw, userId, reason, today } = confirmation;
   return transaction(db, async (tx) => {
     const result = await changeStatusIn(tx, { id, to: "confirmed", userId, reason, today });
-    const gig = await tx.orm.Gig.where({ id }).select("date").first();
+    const gig = await tx.orm.Gig.where({ id }).select("date", "festivalId").first();
     if (result !== "changed" || gig === null) {
       return refused(result);
     }
-    const withdrawal = { keep: id, date: gig.date, ids: withdraw, userId };
-    return { result, withdrawn: await withdrawOthers(tx, withdrawal) };
+    const withdrawal = { keep: id, ...gig, ids: withdraw, userId };
+    return { result, withdrawn: await withdrawOthers(tx, withdrawal), accepted: [id] };
   });
 }

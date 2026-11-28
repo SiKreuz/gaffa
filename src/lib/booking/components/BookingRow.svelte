@@ -204,6 +204,8 @@
         bind:open={accepting}
         place={{ name: asked.name, city: option.venue?.city ?? "" }}
         date={option.date}
+        openUntil={option.openUntil}
+        {today}
         availability={option.availability}
         options={others}
         gigId={option.id}

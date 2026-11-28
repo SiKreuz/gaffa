@@ -50,16 +50,18 @@ export async function countDueFollowUps(db: Reader, today: string): Promise<numb
 
 type OptionGig = {
   id: string;
-  basics: { date: string; openUntil: string | null; status: GigStatus };
+  basics: { date: string; openUntil: string | null; festivalId: string | null; status: GigStatus };
 };
 
 export async function listSameDateOptions(
   db: Reader,
   settings: TravelSettings,
-  { id, basics: { date, openUntil, status } }: OptionGig,
+  { id, basics: { date, openUntil, festivalId, status } }: OptionGig,
+  today: string,
 ): Promise<BookingOption[]> {
   if (status !== "requested" && status !== "pending") {
     return [];
   }
-  return sameDateOptions(await listOptions(db, settings, date), { id, date, openUntil });
+  const options = await listOptions(db, settings, today);
+  return sameDateOptions(options, { id, date, openUntil, festivalId });
 }
