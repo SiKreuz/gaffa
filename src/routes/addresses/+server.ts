@@ -1,5 +1,4 @@
-import { error } from "@sveltejs/kit";
-
+import { searchable } from "#lib/address/address.js";
 import { searchAddresses } from "#lib/address/server/addressSearch.service.js";
 import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
@@ -7,11 +6,11 @@ import { getHome } from "#lib/settings/server/settings.service.js";
 
 import type { RequestHandler } from "./$types";
 
-const shortest = 3;
+const longestQuery = 200;
 
 export const GET: RequestHandler = async ({ url, locals, fetch }) => {
-  const query = url.searchParams.get("q")?.trim() ?? "";
-  if (query.length < shortest) {
+  const query = url.searchParams.get("q")?.trim().slice(0, longestQuery) ?? "";
+  if (!searchable(query)) {
     return Response.json([]);
   }
   const { homeLat, homeLon } = await getHome(getDb());
@@ -21,7 +20,7 @@ export const GET: RequestHandler = async ({ url, locals, fetch }) => {
     { query, lang: locals.locale, near },
   );
   if (found === "unavailable") {
-    error(503, "addressSearchUnavailable");
+    return new Response(null, { status: 503 });
   }
   return Response.json(found);
 };

@@ -53,7 +53,7 @@ export const combobox = tv({
     list: "flex max-h-72 flex-col gap-0.5 overflow-y-auto overscroll-contain p-1 max-sm:max-h-none max-sm:flex-1 max-sm:border-t max-sm:border-border max-sm:p-0",
     option:
       "flex cursor-pointer items-baseline gap-2 rounded-md px-2.5 py-1.5 max-sm:min-h-13 max-sm:items-center max-sm:rounded-none max-sm:border-b max-sm:border-border max-sm:px-4 max-sm:text-base aria-selected:bg-surface-2",
-    optionDetail: "ml-auto shrink-0 text-xs text-muted max-sm:text-sm",
+    optionDetail: "ml-auto min-w-0 truncate text-xs text-muted max-sm:text-sm",
     empty: "px-2.5 py-1.5 text-muted max-sm:px-4 max-sm:py-3 max-sm:text-base",
     create:
       "sticky bottom-0 flex cursor-pointer items-center gap-2 border-t border-border bg-surface px-3.5 py-2 font-medium text-accent max-sm:min-h-13 max-sm:px-4 max-sm:text-base aria-selected:bg-surface-2 [&_svg]:size-4",
@@ -62,5 +62,6 @@ export const combobox = tv({
   variants: {
     empty: { true: { label: "text-muted" } },
     clearable: { true: { trigger: "pr-16" } },
+    hidden: { true: { empty: "sr-only" } },
   },
 });

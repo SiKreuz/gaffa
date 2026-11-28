@@ -18,11 +18,13 @@
     > & {
       label?: string;
       options: ComboboxOption<K>[];
+      chosen?: ComboboxOption<K>;
       value?: K | null;
       name?: string;
       placeholder?: string;
       searchLabel: string;
       emptyText: string;
+      statusText?: string;
       title: string;
       closeLabel: string;
       clearLabel?: string;
@@ -30,17 +32,20 @@
       create?: Snippet<[ComboboxCreate<K>]>;
       oncreate?: (step: ComboboxCreate<K>) => void;
       onchange?: (value: K | null) => void;
+      onsearch?: (query: string) => void;
       class?: string;
     };
 
   let {
     label,
     options,
+    chosen,
     value = $bindable(null),
     name,
     placeholder = "",
     searchLabel,
     emptyText,
+    statusText = "",
     title,
     closeLabel,
     clearLabel,
@@ -48,6 +53,7 @@
     create,
     oncreate,
     onchange,
+    onsearch,
     tone,
     size,
     class: className,
@@ -64,7 +70,10 @@
 
   const field = useField();
   const styles = combobox();
-  const selected = $derived(options.find((option) => option.value === value));
+  const selected = $derived(
+    options.find((option) => option.value === value) ??
+      (chosen?.value === value ? chosen : undefined),
+  );
   const fieldAttributes = $derived(controlAttributes(field));
   const naming = $derived(
     label === undefined
@@ -90,7 +99,7 @@
   let search: HTMLInputElement | undefined = $state();
   let step: HTMLDivElement | undefined = $state();
 
-  const matches = $derived(matchOptions(options, query));
+  const matches = $derived(onsearch === undefined ? matchOptions(options, query) : options);
   const canCreate = $derived(
     createLabel !== undefined &&
       (create !== undefined || oncreate !== undefined) &&
@@ -189,6 +198,7 @@
       return;
     }
     query = "";
+    onsearch?.("");
     active = Math.max(
       0,
       options.findIndex((option) => option.value === value),
@@ -274,7 +284,10 @@
         <input
           bind:this={search}
           bind:value={query}
-          oninput={() => (active = 0)}
+          oninput={() => {
+            active = 0;
+            onsearch?.(query);
+          }}
           {onkeydown}
           role="combobox"
           aria-expanded={count > 0}
@@ -287,9 +300,9 @@
           class={styles.input()}
         />
       </div>
-      {#if matches.length === 0}
-        <p role="status" class={styles.empty()}>{String(emptyText)}</p>
-      {/if}
+      <p role="status" class={styles.empty({ hidden: matches.length > 0 })}>
+        {matches.length === 0 ? String(emptyText) : String(statusText)}
+      </p>
       {#if count > 0}
         <ul id={listId} role="listbox" aria-label={String(title)} class={styles.list()}>
           {#each matches as option, index (option.value)}

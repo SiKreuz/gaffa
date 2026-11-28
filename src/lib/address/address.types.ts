@@ -10,3 +10,9 @@ export const pickedAddressSchema = z.object({
   lon: z.number().min(-180).max(180),
 });
 export type PickedAddress = z.output<typeof pickedAddressSchema>;
+
+const addressValueSchema = pickedAddressSchema.extend({
+  lat: pickedAddressSchema.shape.lat.nullable(),
+  lon: pickedAddressSchema.shape.lon.nullable(),
+});
+export type AddressValue = z.output<typeof addressValueSchema>;

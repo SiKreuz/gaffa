@@ -340,3 +340,42 @@
     await expect(hidden(canvasElement)).toBe("");
   }}
 />
+
+<Story
+  name="Leaves the search to onsearch"
+  args={{ onsearch: fn() }}
+  template={field}
+  play={async ({ args, canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: label }));
+    await expect(args.onsearch).toHaveBeenCalledWith("");
+    await userEvent.type(canvas.getByRole("combobox", { name: searchLabel }), "zzz");
+
+    await expect(args.onsearch).toHaveBeenLastCalledWith("zzz");
+    await expect(canvas.getAllByRole("option")).toHaveLength(options.length);
+  }}
+/>
+
+<Story
+  name="Shows a chosen option that is not among the options"
+  args={{
+    options: [],
+    value: "elsewhere",
+    chosen: { value: "elsewhere", label: "Hauptstraße 1", detail: "Ulm" },
+  }}
+  template={field}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: label })).toHaveTextContent("Hauptstraße 1");
+  }}
+/>
+
+<Story
+  name="Announces a status next to the options"
+  args={{ statusText: "3 found" }}
+  template={field}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: label }));
+
+    await expect(canvas.getByRole("status")).toHaveTextContent("3 found");
+    await expect(canvas.getAllByRole("option")).toHaveLength(options.length);
+  }}
+/>
