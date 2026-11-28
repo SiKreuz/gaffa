@@ -19,15 +19,16 @@ type Named = { id: string; name: string };
 
 type Request = Omit<NewRequestInput, "venueId" | "actId" | "festivalId" | "contactId" | "dates"> &
   Requester & {
-    venue: Named | null;
     act: Named | null;
     contact: ContactSummary | undefined;
   };
 
-async function insertRequest(tx: Tx, date: string, request: Request): Promise<string> {
-  const { venue, act, contact, userId, today, followUpWeeks, dealType, fee, note } = request;
+type Stop = { date: string; venue: Named | null };
+
+async function insertRequest(tx: Tx, { date, venue }: Stop, request: Request): Promise<string> {
+  const { title, act, contact, userId, today, followUpWeeks, dealType, fee, note } = request;
   const id = await insertGig(tx, {
-    title: requestTitle(request),
+    title: requestTitle({ title, act, venue }),
     date,
     venueId: venue?.id ?? null,
     answerBy: null,
@@ -44,7 +45,7 @@ async function insertRequest(tx: Tx, date: string, request: Request): Promise<st
   return id;
 }
 
-type Counterparts = { venue: Named | null; act: Named | null };
+type Counterparts = { act: Named | null; stops: Stop[] };
 
 async function named(
   id: string | null,
@@ -57,16 +58,32 @@ async function named(
   return name === undefined ? undefined : { id, name };
 }
 
+async function stopsOf(
+  db: Reader,
+  dates: NewRequestInput["dates"],
+): Promise<Stop[] | "unknownVenue"> {
+  const stops: Stop[] = [];
+  for (const { date, venueId } of dates) {
+    // oxlint-disable-next-line no-await-in-loop -- reads on one transaction connection run in order
+    const venue = await named(venueId, (id) => venueName(db, id));
+    if (venue === undefined) {
+      return "unknownVenue";
+    }
+    stops.push({ date, venue });
+  }
+  return stops;
+}
+
 async function counterparts(
   db: Reader,
-  { venueId, actId }: Pick<NewRequestInput, "venueId" | "actId">,
+  { actId, dates }: Pick<NewRequestInput, "actId" | "dates">,
 ): Promise<Counterparts | "unknownVenue" | "unknownAct"> {
   const act = await named(actId, (id) => actName(db, id));
   if (act === undefined) {
     return "unknownAct";
   }
-  const venue = await named(venueId, (id) => venueName(db, id));
-  return venue === undefined ? "unknownVenue" : { venue, act };
+  const stops = await stopsOf(db, dates);
+  return typeof stops === "string" ? stops : { act, stops };
 }
 
 export async function askedContact(
@@ -83,8 +100,8 @@ export async function askedContact(
     : "foreignContact";
 }
 
-function ownerOf(to: NewRequestInput["to"], { venue, act }: Counterparts): ContactOwner | null {
-  const asked = to === "act" ? act : venue;
+function ownerOf(to: NewRequestInput["to"], { act, stops }: Counterparts): ContactOwner | null {
+  const asked = to === "act" ? act : (stops[0]?.venue ?? null);
   return asked === null ? null : { kind: to, id: asked.id };
 }
 
@@ -93,12 +110,20 @@ export function createRequests(
   request: NewRequestInput,
   requester: Requester,
 ): Promise<string[] | NewRequestRefusal> {
-  const { to, venueId, actId, contactId, dates, festivalId: _festivalId, ...terms } = request;
-  if (dates.some((date) => date < requester.today)) {
+  const {
+    to,
+    actId,
+    contactId,
+    dates,
+    venueId: _venueId,
+    festivalId: _festivalId,
+    ...terms
+  } = request;
+  if (dates.some(({ date }) => date < requester.today)) {
     return Promise.resolve("pastDate");
   }
   return transaction(db, async (tx) => {
-    const found = await counterparts(tx, { venueId, actId });
+    const found = await counterparts(tx, { actId, dates });
     if (typeof found === "string") {
       return found;
     }
@@ -106,10 +131,11 @@ export function createRequests(
     if (contact === "foreignContact") {
       return contact;
     }
+    const asked = { ...terms, ...requester, to, act: found.act, contact };
     const ids: string[] = [];
-    for (const date of dates) {
+    for (const stop of found.stops) {
       // oxlint-disable-next-line no-await-in-loop -- writes on one transaction connection run in order
-      ids.push(await insertRequest(tx, date, { ...terms, ...requester, to, ...found, contact }));
+      ids.push(await insertRequest(tx, stop, asked));
     }
     return ids;
   });

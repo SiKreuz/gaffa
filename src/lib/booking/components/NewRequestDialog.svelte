@@ -16,7 +16,7 @@
   import type { FormFailure } from "#lib/forms.js";
   import type { VenueSummary } from "#lib/venue/venue.types.js";
 
-  import { defaultFollowUpWeeks, filledDates, pickedName } from "../booking";
+  import { defaultFollowUpWeeks, filledDates, newDateRow, pickedName } from "../booking";
   import type { BookingOption } from "../booking.types";
   import FollowUpWeeks from "./FollowUpWeeks.svelte";
   import RequestCounterpart from "./RequestCounterpart.svelte";
@@ -48,7 +48,8 @@
   let actId: string | null = $state(null);
   let festivalId: string | null = $state(null);
   const createdActs: typeof acts = $state([]);
-  let dates = $state([""]);
+  const createdVenues: Pick<VenueSummary, "id" | "name" | "city">[] = $state([]);
+  let dates = $state([newDateRow()]);
   let weeks = $state<number>(defaultFollowUpWeeks);
   let pending = $state(false);
   let dismissed = $state(false);
@@ -68,7 +69,7 @@
     venueId = null;
     actId = null;
     festivalId = null;
-    dates = [""];
+    dates = [newDateRow()];
     weeks = defaultFollowUpWeeks;
   }
 
@@ -119,12 +120,22 @@
       bind:actId
       bind:festivalId
       onactcreated={(created) => createdActs.push(created)}
+      {createdVenues}
+      onvenuecreated={(created) => createdVenues.push(created)}
     />
     {#if !toFestival}
       <Field label={$content.name} error={errors.title} hint={nameHint}>
         <Input name="title" maxlength={200} />
       </Field>
-      <RequestDates {options} error={errors.dates} support={toAct} bind:dates />
+      <RequestDates
+        {options}
+        {venues}
+        created={createdVenues}
+        oncreated={(created) => createdVenues.push(created)}
+        error={errors.dates}
+        support={toAct}
+        bind:dates
+      />
     {/if}
     <div class="grid gap-4 sm:grid-cols-2">
       <Field label={$content.deal}>

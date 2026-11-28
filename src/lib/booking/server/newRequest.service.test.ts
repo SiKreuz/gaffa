@@ -12,7 +12,12 @@ const today = "2027-02-10";
 
 function buildNewRequestInput(
   venueId: string,
-  overrides: Partial<NewRequestInput> = {},
+  {
+    dates = ["2027-05-01"],
+    ...overrides
+  }: Partial<Omit<NewRequestInput, "dates">> & {
+    dates?: string[];
+  } = {},
 ): NewRequestInput {
   return {
     to: "venue",
@@ -21,7 +26,7 @@ function buildNewRequestInput(
     actId: null,
     festivalId: null,
     contactId: null,
-    dates: ["2027-05-01"],
+    dates: dates.map((date) => ({ date, venueId })),
     dealType: "fixedFee",
     fee: null,
     followUpWeeks: 2,

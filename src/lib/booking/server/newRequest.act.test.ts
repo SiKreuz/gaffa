@@ -23,13 +23,21 @@ function buildBandRequestInput(
     actId,
     festivalId: null,
     contactId: null,
-    dates: ["2027-05-01"],
+    dates: [{ date: "2027-05-01", venueId: null }],
     dealType: "fixedFee",
     fee: null,
     followUpWeeks: 2,
     note: "",
     ...overrides,
   };
+}
+
+function toVenue(venueId: string): NewRequestInput {
+  return buildBandRequestInput(null, {
+    to: "venue",
+    venueId,
+    dates: [{ date: "2027-05-01", venueId }],
+  });
 }
 
 async function requested(db: Db, input: NewRequestInput, userId: string) {
@@ -49,7 +57,12 @@ describe("new request to a band", () => {
   }) => {
     const user = await insertUser();
     const act = await insertAct(db);
-    const input = buildBandRequestInput(act.id, { dates: ["2027-05-01", "2027-05-08"] });
+    const input = buildBandRequestInput(act.id, {
+      dates: [
+        { date: "2027-05-01", venueId: null },
+        { date: "2027-05-08", venueId: null },
+      ],
+    });
 
     const gigs = await requested(db, input, user.id);
 
@@ -96,28 +109,47 @@ describe("new request to a band", () => {
     expect(gigs).toStrictEqual([]);
   });
 
-  test("creates nothing for an unknown venue of a band request", async ({ db, insertUser }) => {
-    const user = await insertUser();
-    const act = await insertAct(db);
-    const input = buildBandRequestInput(act.id, { venueId: faker.string.uuid() });
-
-    const ids = await createRequests(db, input, { userId: user.id, today });
-    const venues = await db.orm.Venue.select("id").all();
-
-    expect(ids).toBe("unknownVenue");
-    expect(venues).toStrictEqual([]);
-  });
-
-  test("stores the venue when one is given", async ({ db, insertUser, insertVenue }) => {
+  test("creates nothing when one date names an unknown venue", async ({
+    db,
+    insertUser,
+    insertVenue,
+  }) => {
     const user = await insertUser();
     const venue = await insertVenue();
     const act = await insertAct(db);
-    const input = buildBandRequestInput(act.id, { venueId: venue.id });
+    const input = buildBandRequestInput(act.id, {
+      dates: [
+        { date: "2027-05-01", venueId: venue.id },
+        { date: "2027-05-08", venueId: faker.string.uuid() },
+      ],
+    });
 
-    const [gig] = await requested(db, input, user.id);
+    const ids = await createRequests(db, input, { userId: user.id, today });
+    const gigs = await db.orm.Gig.select("id").all();
 
-    expect(gig?.basics.venueId).toBe(venue.id);
-    expect(gig?.basics.title).toBe(`Support ${act.name}`);
+    expect(ids).toBe("unknownVenue");
+    expect(gigs).toStrictEqual([]);
+  });
+
+  test("gives each date its own venue, or none", async ({ db, insertUser, insertVenue }) => {
+    const user = await insertUser();
+    const first = await insertVenue();
+    const third = await insertVenue();
+    const act = await insertAct(db);
+    const input = buildBandRequestInput(act.id, {
+      dates: [
+        { date: "2027-05-01", venueId: first.id },
+        { date: "2027-05-02", venueId: null },
+        { date: "2027-05-04", venueId: third.id },
+      ],
+    });
+
+    const gigs = await requested(db, input, user.id);
+
+    expect(gigs.map((gig) => gig.basics.venueId)).toStrictEqual([first.id, null, third.id]);
+    expect(gigs.map((gig) => gig.basics.title)).toStrictEqual(
+      Array.from({ length: 3 }, () => `Support ${act.name}`),
+    );
   });
 
   test("links the band's contacts and makes the asked one the booker", async ({
@@ -174,7 +206,10 @@ describe("new request to a band", () => {
     const act = await insertAct(db);
     const venue = await insertVenue();
     const foreign = await insertContact({ venueId: venue.id });
-    const input = buildBandRequestInput(act.id, { venueId: venue.id, contactId: foreign.id });
+    const input = buildBandRequestInput(act.id, {
+      dates: [{ date: "2027-05-01", venueId: venue.id }],
+      contactId: foreign.id,
+    });
 
     const ids = await createRequests(db, input, { userId: user.id, today });
     const gigs = await db.orm.Gig.select("id").all();
@@ -200,7 +235,7 @@ describe("new request to a band", () => {
   test("gives a request to a venue no headliner", async ({ db, insertUser, insertVenue }) => {
     const user = await insertUser();
     const venue = await insertVenue();
-    const input = buildBandRequestInput(null, { to: "venue", venueId: venue.id });
+    const input = toVenue(venue.id);
 
     const [gig] = await requested(db, input, user.id);
 
@@ -232,7 +267,7 @@ describe("new request to a band", () => {
     const user = await insertUser();
     const venue = await insertVenue();
     const act = await insertAct(db);
-    const input = buildBandRequestInput(null, { to: "venue", venueId: venue.id });
+    const input = toVenue(venue.id);
     const [before] = await requested(db, input, user.id);
     assert(before);
 

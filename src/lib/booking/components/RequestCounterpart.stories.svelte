@@ -12,6 +12,7 @@
   const de = getIntlayer("RequestCounterpart", "de");
   const en = getIntlayer("RequestCounterpart", "en");
   const venue = buildVenue();
+  const fresh = buildVenue();
   const act = buildAct();
   const booker = buildContact({ owners: [{ kind: "venue", id: venue.id }], roles: ["booker"] });
   const actBooker = buildContact({ owners: [{ kind: "act", id: act.id }], roles: ["booker"] });
@@ -26,6 +27,7 @@
       contacts: [booker, actBooker],
       errors: {},
       onactcreated: fn(),
+      onvenuecreated: fn(),
     },
   });
 </script>
@@ -45,8 +47,16 @@
   args={{ to: "act", actId: act.id }}
   play={async ({ canvas, canvasElement }) => {
     await expect(canvas.getByLabelText(de.act)).toHaveTextContent(act.name);
-    await expect(canvas.getByLabelText(de.venueOptional)).toBeVisible();
+    await expect(canvas.queryByLabelText(de.venue)).toBeNull();
     await expect(hiddenValue(canvasElement, "contactId")).toBe(actBooker.id);
+  }}
+/>
+
+<Story
+  name="To a venue offers a venue created for a date"
+  args={{ createdVenues: [fresh], venueId: fresh.id }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByLabelText(de.venue)).toHaveTextContent(fresh.name);
   }}
 />
 

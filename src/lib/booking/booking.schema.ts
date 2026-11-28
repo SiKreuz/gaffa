@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { dealTypes, requestOutcomes, requestTargets } from "#lib/enums.js";
+import type { RequestTarget } from "#lib/enums.js";
 import {
   isoDate,
   jsonList,
@@ -21,8 +22,20 @@ export const closeRequestInputSchema = z.object({
 
 export type CloseRequestInput = z.output<typeof closeRequestInputSchema>;
 
-const distinct = (dates: readonly string[]) => new Set(dates).size === dates.length;
+const requestDate = z.object({ date: isoDate, venueId: z.uuid().nullable().default(null) });
+
+export type RequestDate = z.output<typeof requestDate>;
+
+const distinct = (rows: readonly RequestDate[]) =>
+  new Set(rows.map((row) => row.date)).size === rows.length;
 const maxDates = 20;
+
+function datesFor(to: RequestTarget, venueId: string | null, rows: RequestDate[]): RequestDate[] {
+  if (to === "festival") {
+    return [];
+  }
+  return to === "act" ? rows : rows.map((row) => ({ ...row, venueId }));
+}
 
 export const newRequestInputSchema = z
   .object({
@@ -32,8 +45,8 @@ export const newRequestInputSchema = z
     actId: optionalId,
     festivalId: optionalId,
     contactId: optionalId,
-    dates: jsonList(isoDate)
-      .pipe(z.array(z.string()).max(maxDates, validationMessage("tooManyDates")))
+    dates: jsonList(requestDate)
+      .refine((rows) => rows.length <= maxDates, validationMessage("tooManyDates"))
       .refine(distinct, validationMessage("duplicateDate")),
     dealType: oneOf(dealTypes).default("fixedFee"),
     fee: number,
@@ -61,13 +74,14 @@ export const newRequestInputSchema = z
     path: ["dates"],
   })
   .transform((request) => {
+    const toVenue = request.to === "venue";
     const toFestival = request.to === "festival";
     return {
       ...request,
-      venueId: toFestival ? null : request.venueId,
+      venueId: toVenue ? request.venueId : null,
       actId: request.to === "act" ? request.actId : null,
       festivalId: toFestival ? request.festivalId : null,
-      dates: toFestival ? [] : request.dates,
+      dates: datesFor(request.to, request.venueId, request.dates),
     };
   });
 

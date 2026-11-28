@@ -74,10 +74,19 @@ describe("requestStart", () => {
 });
 
 describe("filledDates", () => {
-  test("leaves out blank date rows", () => {
-    expect(filledDates(["2027-03-14", "", "2027-03-21"])).toStrictEqual([
-      "2027-03-14",
-      "2027-03-21",
+  test("leaves out rows without a date, even with a venue", () => {
+    const venueId = faker.string.uuid();
+    const rows = [
+      { date: "2027-03-14", venueId },
+      { date: "", venueId },
+      { date: "2027-03-21", venueId: null },
+    ];
+
+    const filled = filledDates(rows);
+
+    expect(filled).toStrictEqual([
+      { date: "2027-03-14", venueId },
+      { date: "2027-03-21", venueId: null },
     ]);
   });
 });

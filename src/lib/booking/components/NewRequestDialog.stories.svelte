@@ -18,6 +18,7 @@
   const who = getIntlayer("RequestCounterpart", "de");
   const enWho = getIntlayer("RequestCounterpart", "en");
   const dates = getIntlayer("RequestDates", "de");
+  const enDates = getIntlayer("RequestDates", "en");
   const target = {
     de: getIntlayer("RequestTargetSwitch", "de"),
     en: getIntlayer("RequestTargetSwitch", "en"),
@@ -104,7 +105,11 @@
     await expect(canvas.getByText(dates.otherOptions({ count: 2 }))).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: dates.addDate }));
     await userEvent.type(canvas.getByLabelText(dates.dateLabel({ number: 2 })), free);
-    await expect(posted(canvasElement, "dates")).toStrictEqual([busy, free]);
+    await expect(posted(canvasElement, "dates")).toStrictEqual([
+      { date: busy, venueId: null },
+      { date: free, venueId: null },
+    ]);
+    await expect(canvas.queryByLabelText(dates.venueLabel({ number: 1 }))).toBeNull();
     await expect(canvas.getByRole("button", { name: de.submit({ count: 2 }) })).toBeVisible();
   }}
 />
@@ -146,13 +151,39 @@
     await expect(hiddenValue(canvasElement, "actId")).toBe(act.id);
     await expect(hiddenValue(canvasElement, "contactId")).toBe(actBooker.id);
     await expect(await contactChoices(canvas, userEvent)).toStrictEqual(["Mia Roth · Booking"]);
-    await expect(canvas.getByLabelText(who.venueOptional)).toHaveAccessibleDescription(
-      new RegExp(who.venueOptionalHint, "u"),
-    );
+    await expect(canvas.queryByLabelText(who.venue)).toBeNull();
     await expect(canvas.getByLabelText(de.name)).toHaveAccessibleDescription(
       de.nameHintAct({ band: act.name }),
     );
     await expect(canvas.getByText(dates.supportHint)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="To a band with a venue per date"
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: target.de.target.act }));
+    await pick(canvas, userEvent, who.act, act.name);
+    await userEvent.type(canvas.getByLabelText(dates.dateLabel({ number: 1 })), busy);
+    await pick(canvas, userEvent, dates.venueLabel({ number: 1 }), venue.name);
+    await userEvent.click(canvas.getByRole("button", { name: dates.addDate }));
+    await userEvent.type(canvas.getByLabelText(dates.dateLabel({ number: 2 })), free);
+    await pick(canvas, userEvent, dates.venueLabel({ number: 2 }), quiet.name);
+    await expect(posted(canvasElement, "dates")).toStrictEqual([
+      { date: busy, venueId: venue.id },
+      { date: free, venueId: quiet.id },
+    ]);
+    await expect(canvas.queryByText(venueError)).toBeNull();
+    await expect(canvas.getByRole("button", { name: de.submit({ count: 2 }) })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Venue of a date gone"
+  args={{ form: { section: "create", errors: { dates: venueError }, values: {} } }}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: target.de.target.act }));
+    await expect(canvas.getByText(venueError)).toBeVisible();
   }}
 />
 
@@ -236,7 +267,7 @@
     await pick(canvas, userEvent, who.venue, venue.name);
     await userEvent.type(canvas.getByLabelText(dates.dateLabel({ number: 1 })), free);
     await userEvent.click(canvas.getByRole("button", { name: dates.addDate }));
-    await expect(posted(canvasElement, "dates")).toStrictEqual([free]);
+    await expect(posted(canvasElement, "dates")).toStrictEqual([{ date: free, venueId: null }]);
     await expect(canvas.getByRole("button", { name: de.submit({ count: 1 }) })).toBeVisible();
   }}
 />
@@ -304,7 +335,7 @@
   globals={{ locale: "en" }}
   play={async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: target.en.target.act }));
-    await expect(canvas.getByLabelText(enWho.venueOptional)).toBeVisible();
+    await expect(canvas.getByLabelText(enDates.venueLabel({ number: 1 }))).toBeVisible();
     await expect(canvas.getByLabelText(en.name)).toHaveAccessibleDescription(
       en.nameHintAct({ band: en.act }),
     );

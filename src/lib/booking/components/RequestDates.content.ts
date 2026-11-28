@@ -8,13 +8,16 @@ export default {
     dateLabel: insert(t({ de: "Termin {{number}}", en: "Date {{number}}" })),
     removeDate: insert(t({ de: "Termin {{number}} entfernen", en: "Remove date {{number}}" })),
     addDate: t({ de: "Weiterer Termin", en: "Another date" }),
+    dateColumn: t({ de: "Datum", en: "Date" }),
+    venueColumn: t({ de: "Venue (optional)", en: "Venue (optional)" }),
+    venueLabel: insert(t({ de: "Venue für Termin {{number}}", en: "Venue for date {{number}}" })),
     hint: t({
       de: "Jeder Termin wird ein eigener Gig mit Status „Angefragt“.",
       en: "Each date becomes its own gig with the status “Requested”.",
     }),
     supportHint: t({
-      de: "Jeder Termin wird ein eigener Gig vom Typ Support mit Status „Angefragt“.",
-      en: "Each date becomes its own support gig with the status “Requested”.",
+      de: "Jeder Termin wird ein eigener Gig vom Typ Support mit Status „Angefragt“. Die Venue darf je Termin offen bleiben.",
+      en: "Each date becomes its own support gig with the status “Requested”. The venue may stay open for any date.",
     }),
     otherOptions: t({
       de: plural({

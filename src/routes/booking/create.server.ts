@@ -27,9 +27,10 @@ export async function createAction({ request, locals }: RequestEvent) {
     ? createFestivalRequest(getDb(), result.data, requester)
     : createRequests(getDb(), result.data, requester));
   if (typeof ids === "string") {
+    const venueField = result.data.to === "act" ? "dates" : "venueId";
     const refused = {
       pastDate: { dates: "pastDate" },
-      unknownVenue: { venueId: "venueGone" },
+      unknownVenue: { [venueField]: "venueGone" },
       unknownAct: { actId: "actGone" },
       unknownFestival: { festivalId: "festivalGone" },
       festivalOver: { festivalId: "festivalOver" },

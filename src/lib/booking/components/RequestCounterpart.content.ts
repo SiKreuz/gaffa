@@ -15,11 +15,6 @@ export default {
     act: t({ de: "Band", en: "Band" }),
     venue: t({ de: "Venue", en: "Venue" }),
     festival: t({ de: "Festival", en: "Festival" }),
-    venueOptional: t({ de: "Venue (optional)", en: "Venue (optional)" }),
-    venueOptionalHint: t({
-      de: "Gilt für alle Termine. Leer lassen, wenn sie noch nicht feststeht oder je Termin anders ist.",
-      en: "Applies to every date. Leave it empty if it isn't fixed yet or differs per date.",
-    }),
     contact: t({ de: "Angefragt bei", en: "Contact asked" }),
     infoAddress: t({ de: "Info-Adresse", en: "General address" }),
     contactSearch: t({ de: "Kontakt suchen …", en: "Search contacts …" }),

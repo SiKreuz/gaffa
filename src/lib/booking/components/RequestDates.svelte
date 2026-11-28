@@ -4,56 +4,100 @@
   import Input from "@gaffa/ui/Input.svelte";
   import Label from "@gaffa/ui/Label.svelte";
   import Message from "@gaffa/ui/Message.svelte";
-  import { Plus, X } from "@lucide/svelte";
+  import { Plus, Trash2 } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
-  import { filledDates } from "../booking";
+  import { withCreated } from "#lib/quickCreate.js";
+  import type { Created } from "#lib/quickCreate.js";
+  import VenuePicker from "#lib/venue/components/VenuePicker.svelte";
+
+  import { filledDates, newDateRow } from "../booking";
+  import type { RequestDate } from "../booking.schema";
   import type { BookingOption } from "../booking.types";
   import { dateHint } from "../dateHint";
 
   let {
     options,
-    dates = $bindable([""]),
+    venues = [],
+    created = [],
+    oncreated,
+    dates = $bindable([newDateRow()]),
     error,
     support = false,
-  }: { options: BookingOption[]; dates?: string[]; error?: string; support?: boolean } = $props();
+  }: {
+    options: BookingOption[];
+    venues?: Created[];
+    created?: Created[];
+    oncreated?: (venue: Created) => void;
+    dates?: RequestDate[];
+    error?: string;
+    support?: boolean;
+  } = $props();
 
   const content = useIntlayer("RequestDates");
-  const hints = $derived(dates.map((date) => dateHint(options, date)));
+  const hints = $derived(dates.map((row) => dateHint(options, row.date)));
+  const choices = $derived(withCreated(venues, created));
 </script>
 
 <fieldset class="flex flex-col gap-2">
   <Label as="legend" class="mb-2">{$content.dates}</Label>
-  {#each dates as _, index (index)}
-    {@const hint = hints[index]}
-    <div class="flex flex-col gap-1">
-      <div class="flex items-center gap-2">
-        <Input
-          type="date"
-          aria-label={$content.dateLabel({ number: index + 1 })}
-          bind:value={dates[index]}
-          class="flex-1"
-        />
-        {#if dates.length > 1}
-          <IconButton
-            label={$content.removeDate({ number: index + 1 })}
-            onclick={() => dates.splice(index, 1)}
-          >
-            <X />
-          </IconButton>
+  {#if support}
+    <div
+      class="hidden grid-cols-[10rem_minmax(0,1fr)_2.5rem] gap-2 text-xs text-muted sm:grid"
+      aria-hidden="true"
+    >
+      <span>{$content.dateColumn}</span>
+      <span>{$content.venueColumn}</span>
+    </div>
+  {/if}
+  <div class={["flex flex-col", support ? "divide-y divide-border sm:divide-y-0" : "gap-2"]}>
+    {#each dates as row, index (row)}
+      {@const hint = hints[index]}
+      <div class={["flex flex-col gap-1", support && "py-3 first:pt-0 sm:py-1 sm:first:pt-0"]}>
+        <div
+          class={support
+            ? "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:grid-cols-[10rem_minmax(0,1fr)_2.5rem]"
+            : "flex items-center gap-2"}
+        >
+          <Input
+            type="date"
+            aria-label={$content.dateLabel({ number: index + 1 })}
+            bind:value={row.date}
+            class="flex-1"
+          />
+          {#if support}
+            <div class="col-span-2 row-start-2 sm:col-span-1 sm:col-start-2 sm:row-start-1">
+              <VenuePicker
+                venues={choices}
+                label={$content.venueLabel({ number: index + 1 }).value}
+                clearable
+                bind:value={row.venueId}
+                {oncreated}
+              />
+            </div>
+          {/if}
+          {#if dates.length > 1}
+            <IconButton
+              label={$content.removeDate({ number: index + 1 })}
+              class={support ? "col-start-2 row-start-1 sm:col-start-3" : undefined}
+              onclick={() => dates.splice(index, 1)}
+            >
+              <Trash2 />
+            </IconButton>
+          {/if}
+        </div>
+        {#if hint}
+          <p class="flex flex-wrap gap-x-3 text-xs text-warning">
+            {#if hint.options > 0}<span>{$content.otherOptions({ count: hint.options })}</span>{/if}
+            {#if hint.confirmed !== null}
+              <span>{$content.confirmedOnDate({ title: hint.confirmed })}</span>
+            {/if}
+          </p>
         {/if}
       </div>
-      {#if hint}
-        <p class="flex flex-wrap gap-x-3 text-xs text-warning">
-          {#if hint.options > 0}<span>{$content.otherOptions({ count: hint.options })}</span>{/if}
-          {#if hint.confirmed !== null}
-            <span>{$content.confirmedOnDate({ title: hint.confirmed })}</span>
-          {/if}
-        </p>
-      {/if}
-    </div>
-  {/each}
-  <Button variant="subtle" size="sm" class="self-start" onclick={() => dates.push("")}>
+    {/each}
+  </div>
+  <Button variant="subtle" size="sm" class="self-start" onclick={() => dates.push(newDateRow())}>
     <Plus />
     {$content.addDate}
   </Button>

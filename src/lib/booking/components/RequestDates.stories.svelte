@@ -7,6 +7,7 @@
   import { addDays, todayIso } from "#lib/format.js";
   import { buildBookingOption } from "#lib/testing/bookingFixtures.js";
   import { posted } from "#lib/testing/dom.js";
+  import { buildVenue } from "#lib/testing/fixtures.js";
 
   import RequestDates from "./RequestDates.svelte";
 
@@ -22,11 +23,17 @@
     confirmed,
   ];
   const dateError = faker.lorem.sentence();
+  const club = buildVenue();
+  const hall = buildVenue();
+  const fresh = buildVenue();
+  const picker = getIntlayer("EntityPicker", "de");
+  const blank = { date: "", venueId: null };
+  const on = (date: string, venueId: string | null = null) => ({ date, venueId });
 
   const { Story } = defineMeta({
     title: "Booking/RequestDates",
     component: RequestDates,
-    args: { options, dates: [""] },
+    args: { options, venues: [club, hall], dates: [blank] },
   });
 </script>
 
@@ -37,14 +44,14 @@
     await expect(canvas.getByText(de.otherOptions({ count: 2 }))).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: de.addDate }));
     await userEvent.type(canvas.getByLabelText(de.dateLabel({ number: 2 })), free);
-    await expect(posted(canvasElement, "dates")).toStrictEqual([busy, free]);
+    await expect(posted(canvasElement, "dates")).toStrictEqual([on(busy), on(free)]);
     await expect(canvas.getAllByText(de.otherOptions({ count: 2 }))).toHaveLength(1);
   }}
 />
 
 <Story
   name="Confirmed on the date"
-  args={{ dates: [taken] }}
+  args={{ dates: [on(taken)] }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText(de.confirmedOnDate({ title: confirmed.title }))).toBeVisible();
   }}
@@ -52,10 +59,10 @@
 
 <Story
   name="Remove a date"
-  args={{ dates: [busy, free] }}
+  args={{ dates: [on(busy), on(free)] }}
   play={async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: de.removeDate({ number: 1 }) }));
-    await expect(posted(canvasElement, "dates")).toStrictEqual([free]);
+    await expect(posted(canvasElement, "dates")).toStrictEqual([on(free)]);
     await expect(canvas.queryByRole("button", { name: de.removeDate({ number: 1 }) })).toBeNull();
   }}
 />
@@ -78,6 +85,15 @@
 />
 
 <Story
+  name="No venue per date for a venue request"
+  args={{ dates: [on(busy)] }}
+  play={async ({ canvas }) => {
+    await expect(canvas.queryByLabelText(de.venueLabel({ number: 1 }))).toBeNull();
+    await expect(canvas.queryByText(de.venueColumn)).toBeNull();
+  }}
+/>
+
+<Story
   name="Support"
   args={{ support: true }}
   play={async ({ canvas }) => {
@@ -87,10 +103,67 @@
 />
 
 <Story
+  name="Support picks a venue per date"
+  args={{ support: true, dates: [on(busy), on(free), on(taken, club.id)] }}
+  globals={{ viewport: { value: "tablet" } }}
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    await expect(canvas.getByText(de.venueColumn)).toBeVisible();
+    await userEvent.click(canvas.getByLabelText(de.venueLabel({ number: 2 })));
+    await userEvent.click(canvas.getByRole("option", { name: new RegExp(hall.name, "u") }));
+    await expect(posted(canvasElement, "dates")).toStrictEqual([
+      on(busy),
+      on(free, hall.id),
+      on(taken, club.id),
+    ]);
+  }}
+/>
+
+<Story
+  name="Support keeps venues when a date is removed"
+  args={{ support: true, dates: [on(busy, club.id), on(free, hall.id)] }}
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: de.removeDate({ number: 1 }) }));
+    await expect(posted(canvasElement, "dates")).toStrictEqual([on(free, hall.id)]);
+    await expect(canvas.getByLabelText(de.venueLabel({ number: 1 }))).toHaveTextContent(hall.name);
+  }}
+/>
+
+<Story
+  name="Support offers a venue created elsewhere"
+  args={{ support: true, created: [fresh], dates: [on(busy, fresh.id)] }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByLabelText(de.venueLabel({ number: 1 }))).toHaveTextContent(fresh.name);
+  }}
+/>
+
+<Story
+  name="Support clears the venue of a date"
+  args={{ support: true, dates: [on(busy, club.id)] }}
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: picker.clear }));
+    await expect(posted(canvasElement, "dates")).toStrictEqual([on(busy)]);
+  }}
+/>
+
+<Story
+  name="Support on a phone"
+  args={{ support: true, dates: [on(busy, club.id), on(free)] }}
+  globals={{ viewport: { value: "mobile2" } }}
+  play={async ({ canvas }) => {
+    await expect(canvas.queryByText(de.venueColumn)).not.toBeVisible();
+    await expect(canvas.getByLabelText(de.dateLabel({ number: 2 }))).toBeVisible();
+    await expect(canvas.getByLabelText(de.venueLabel({ number: 2 }))).toBeVisible();
+    await expect(canvas.getByRole("button", { name: de.removeDate({ number: 2 }) })).toBeVisible();
+  }}
+/>
+
+<Story
   name="Support in English"
-  args={{ support: true }}
-  globals={{ locale: "en" }}
+  args={{ support: true, dates: [on(busy)] }}
+  globals={{ locale: "en", viewport: { value: "tablet" } }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText(en.supportHint)).toBeVisible();
+    await expect(canvas.getByText(en.venueColumn)).toBeVisible();
+    await expect(canvas.getByLabelText(en.venueLabel({ number: 1 }))).toBeVisible();
   }}
 />

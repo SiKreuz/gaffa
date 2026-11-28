@@ -9,6 +9,7 @@ import { rsvpRoster } from "#lib/rsvp/roster.js";
 import type { MemberRsvp } from "#lib/rsvp/roster.js";
 import type { Member } from "#lib/user/user.types.js";
 
+import type { RequestDate } from "./booking.schema";
 import type { Availability, BookingOption } from "./booking.types";
 
 type Picked = { id: string; name: string };
@@ -70,8 +71,12 @@ export function requestStart({ today, date, weeks }: RequestStartOf) {
   };
 }
 
-export function filledDates(dates: readonly string[]): string[] {
-  return dates.filter((date) => date !== "");
+export function newDateRow(): RequestDate {
+  return { date: "", venueId: null };
+}
+
+export function filledDates(rows: readonly RequestDate[]): RequestDate[] {
+  return rows.filter((row) => row.date !== "");
 }
 
 export function bookerOf<Contact extends Pick<ContactSummary, "roles">>(

@@ -9,6 +9,7 @@
   import FestivalPicker from "#lib/festival/components/FestivalPicker.svelte";
   import type { FestivalSummary } from "#lib/festival/festival.types.js";
   import { useFormat } from "#lib/i18n/context.js";
+  import { withCreated } from "#lib/quickCreate.js";
   import type { Created } from "#lib/quickCreate.js";
   import VenuePicker from "#lib/venue/components/VenuePicker.svelte";
   import type { VenueSummary } from "#lib/venue/venue.types.js";
@@ -27,6 +28,8 @@
     actId = $bindable(null),
     festivalId = $bindable(null),
     onactcreated,
+    createdVenues = [],
+    onvenuecreated,
   }: {
     to: BookingOption["to"];
     venues: VenueSummary[];
@@ -38,6 +41,8 @@
     actId?: string | null;
     festivalId?: string | null;
     onactcreated: (created: Created) => void;
+    createdVenues?: Created[];
+    onvenuecreated: (created: Created) => void;
   } = $props();
 
   const content = useIntlayer("RequestCounterpart");
@@ -89,18 +94,16 @@
     </p>
     <p class="text-sm text-muted">{$content.dateOpenHint}</p>
   </div>
+{:else if toAct}
+  {@render contactField()}
 {:else}
-  {#if toAct}
-    {@render contactField()}
-  {/if}
-  <Field
-    label={toAct ? $content.venueOptional : $content.venue}
-    error={errors.venueId}
-    hint={toAct ? $content.venueOptionalHint : undefined}
-  >
-    <VenuePicker {venues} name="venueId" clearable={toAct} bind:value={venueId} />
+  <Field label={$content.venue} error={errors.venueId}>
+    <VenuePicker
+      venues={withCreated<Created>(venues, createdVenues)}
+      name="venueId"
+      bind:value={venueId}
+      oncreated={onvenuecreated}
+    />
   </Field>
-  {#if !toAct}
-    {@render contactField()}
-  {/if}
+  {@render contactField()}
 {/if}
