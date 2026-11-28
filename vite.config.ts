@@ -60,8 +60,9 @@ export default defineConfig({
         cache: { input: generated },
       },
       intlayer: { command: "intlayer build", cache: { input: generated } },
+      patches: { command: "bun scripts/checkPatches.ts", cache: false },
       check: {
-        dependsOn: ["intlayer"],
+        dependsOn: ["patches", "intlayer"],
         command:
           "svelte-kit sync && vp check && svelte-check --tsgo --fail-on-warnings --tsconfig ./tsconfig.json && knip --no-progress",
         cache: { input: generated },

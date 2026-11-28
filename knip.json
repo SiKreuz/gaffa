@@ -6,6 +6,7 @@
         "intlayer.config.ts",
         "src/**/*.content.ts",
         ".claude/hooks/*.ts",
+        "scripts/*.ts",
         "prisma/migrations/app/*/migration.ts",
         "prisma.config.ts",
         "src/env.ts",
