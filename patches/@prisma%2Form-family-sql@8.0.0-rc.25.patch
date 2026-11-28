@@ -1,8 +1,8 @@
 diff --git a/dist/orm-client.d.mts b/dist/orm-client.d.mts
-index c848e32d1f12f9fbb9722729967b5d6c33a86700..6b60bc7d22a586b52a01e8f61baf4e3d9a9dc3cd 100644
+index 8b3ab1c0bac2fb63415eae568f7b46ade88c6824..429511453a1c2235a47c90345827b3467983d4c5 100644
 --- a/dist/orm-client.d.mts
 +++ b/dist/orm-client.d.mts
-@@ -93,7 +93,7 @@ type UniquelyFiltered<C> = C & HasWhere & HasUniqueFilter;
+@@ -94,7 +94,7 @@ type UniquelyFiltered<C> = C & HasWhere & HasUniqueFilter;
  /** A collection with an order applied: `C & HasOrderBy`. */
  type Ordered<C> = C & HasOrderBy;
  /** A collection whose rows also have the fields of `Added`, such as an included relation. */
