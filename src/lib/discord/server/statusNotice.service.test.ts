@@ -61,6 +61,28 @@ describe("announceStatus", () => {
     },
   );
 
+  test("posts a confirmed notice for a cancelled gig that was reopened", async ({
+    db,
+    insertGig,
+  }) => {
+    const gig = await insertGig({ status: "confirmed" });
+    const { context, posted } = await discordWith(db, allNotices);
+
+    await announceStatus(
+      db,
+      {
+        gigId: gig.id,
+        from: "cancelled",
+        status: "confirmed",
+        actorName: faker.person.firstName(),
+      },
+      context,
+    );
+
+    expect(posted).toHaveLength(1);
+    expect(posted[0]?.content).toContain("wir spielen");
+  });
+
   test("posts nothing without a webhook", async ({ db, insertGig }) => {
     const gig = await insertGig({ status: "confirmed" });
     const { context, fetch } = await discordWith(db, { ...allNotices, discordWebhookUrl: "" });

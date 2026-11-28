@@ -52,7 +52,7 @@ export const gigActions = {
   confirm: withRequestRefresh(withStatusNotice("confirmed", onGigPage(confirmAction))),
   decline: withRequestRefresh(withStatusNotice("declined", statusAction("declined"))),
   cancel: withRequestRefresh(withStatusNotice("cancelled", statusAction("cancelled"))),
-  reopen: withRequestRefresh(withRequestPing(reopenAction)),
+  reopen: withRequestRefresh(withStatusNotice("confirmed", withRequestPing(reopenAction))),
   followedUp: onGigPage(followedUpAction),
   closeRequest: onGigPage(closeRequestAction),
   venueTold: onGigPage(venueToldAction),
