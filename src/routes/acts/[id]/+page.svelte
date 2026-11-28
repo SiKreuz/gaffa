@@ -86,7 +86,7 @@
   <ContactsCard
     owner={{ kind: "act", id: data.act.id }}
     contacts={data.act.contacts}
-    values={form?.section === "contacts" ? form.values : undefined}
+    choices={data.contactChoices}
     errors={sectionErrors(form, "contacts")}
   />
   {@render gigList(

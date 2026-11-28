@@ -17,6 +17,10 @@ export default {
       contactRequired: t({ de: "Bitte einen Kontakt wählen", en: "Please choose a contact" }),
       venueRequired: t({ de: "Bitte eine Venue wählen", en: "Please choose a venue" }),
       actRequired: t({ de: "Bitte eine Band wählen", en: "Please choose a band" }),
+      ownerRequired: t({
+        de: "Bitte eine Venue oder Band wählen",
+        en: "Please choose a venue or band",
+      }),
       duplicateDate: t({ de: "Jeden Termin nur einmal", en: "Each date only once" }),
       tooManyDates: t({ de: "Höchstens 20 Termine", en: "At most 20 dates" }),
       pastDate: t({ de: "Der Termin liegt in der Vergangenheit.", en: "The date is in the past." }),

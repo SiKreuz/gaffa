@@ -137,7 +137,7 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("link", { name: manager.contact.name })).toHaveAttribute(
       "href",
-      `/acts/${headliner.id}/contacts/${manager.contact.id}`,
+      `/contacts/${manager.contact.id}`,
     );
     await expect(canvas.getByText(headliner.name)).toBeVisible();
   }}

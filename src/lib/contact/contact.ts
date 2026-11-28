@@ -6,12 +6,7 @@ import { locales } from "#lib/i18n/locale.js";
 import type { Locale } from "#lib/i18n/locale.js";
 
 import { rolesSchema } from "./contact.types";
-import type { ContactOwner, ContactSummary } from "./contact.types";
-
-export const contactRoutes = {
-  venue: "/venues/[id]/contacts/[contactId]",
-  act: "/acts/[id]/contacts/[contactId]",
-} as const;
+import type { ContactListItem, ContactOwner, ContactSummary } from "./contact.types";
 
 export function belongsTo(contact: Pick<ContactSummary, "owners">, owner: ContactOwner): boolean {
   return contact.owners.some(({ kind, id }) => kind === owner.kind && id === owner.id);
@@ -48,4 +43,31 @@ function parseJson(value: string): unknown {
 export function postedRoles(value: string): ContactRole[] {
   const result = rolesSchema.safeParse(parseJson(value));
   return result.success ? result.data : [];
+}
+
+export const contactFilters = ["all", "venue", "act", "none"] as const;
+
+export type ContactFilter = (typeof contactFilters)[number];
+
+function inFilter({ assignments }: ContactListItem, filter: ContactFilter): boolean {
+  if (filter === "all") {
+    return true;
+  }
+  if (filter === "none") {
+    return assignments.length === 0;
+  }
+  return assignments.some((owner) => owner.kind === filter);
+}
+
+function matches({ name, email, phone, assignments }: ContactListItem, query: string): boolean {
+  const words = [name, email, phone, ...assignments.map((owner) => owner.name)];
+  return words.some((word) => word.toLowerCase().includes(query));
+}
+
+export function filterContacts(
+  contacts: readonly ContactListItem[],
+  { filter, query }: { filter: ContactFilter; query: string },
+): ContactListItem[] {
+  const typed = query.trim().toLowerCase();
+  return contacts.filter((contact) => inFilter(contact, filter) && matches(contact, typed));
 }

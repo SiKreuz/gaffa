@@ -14,7 +14,7 @@
 
   import Section from "#lib/components/Section.svelte";
   import RolesInput from "#lib/contact/components/RolesInput.svelte";
-  import { belongsTo, contactRoutes, roleLabel } from "#lib/contact/contact.js";
+  import { belongsTo, roleLabel } from "#lib/contact/contact.js";
   import type { ContactSummary, GigContact } from "#lib/contact/contact.types.js";
   import { mapsSearchUrl } from "#lib/format.js";
   import { useLocale } from "#lib/i18n/context.js";
@@ -53,18 +53,16 @@
   const choiceLabel = (contact: ContactSummary) =>
     headliner && fromHeadliner(contact) ? `${contact.name} · ${headliner.name}` : contact.name;
 
-  function contactHref(contact: ContactSummary) {
-    const [owner] = contact.owners;
-    return owner && resolve(contactRoutes[owner.kind], { id: owner.id, contactId: contact.id });
-  }
   const pickedRoles = $derived(contacts.find((contact) => contact.id === pickedId)?.roles ?? []);
 </script>
 
 {#snippet contactDetails(link: GigContact)}
   <div class="min-w-0 flex-1 text-sm">
     <div class="flex flex-wrap items-center gap-2">
-      <Link href={contactHref(link.contact)} variant="quiet" class="font-medium"
-        >{link.contact.name}</Link
+      <Link
+        href={resolve("/contacts/[id]", { id: link.contact.id })}
+        variant="quiet"
+        class="font-medium">{link.contact.name}</Link
       >
       {#each link.roles as role (role)}<Badge>{roleLabel(role, locale.current)}</Badge>{/each}
       {#if headliner && fromHeadliner(link.contact)}
@@ -144,7 +142,7 @@
         <div class="flex flex-col gap-2 rounded-lg border border-border p-3">
           <div class="flex items-center gap-3">
             <Link
-              href={contactHref(link.contact)}
+              href={resolve("/contacts/[id]", { id: link.contact.id })}
               id="{uid}-{link.contact.id}"
               variant="quiet"
               class="min-w-0 flex-1 text-sm font-medium">{link.contact.name}</Link

@@ -6,12 +6,22 @@ import type { Models, Scalars } from "#lib/server/db.js";
 import { toRole } from "../contact";
 import type { ContactInput } from "../contact.schema";
 import {
+  contactDetailSchema,
+  contactListItemSchema,
   contactSchema,
   contactSummarySchema,
   gigContactSchema,
   rolesSchema,
 } from "../contact.types";
-import type { Contact, ContactOwner, ContactSummary, GigContact } from "../contact.types";
+import type {
+  Contact,
+  ContactAssignment,
+  ContactDetail,
+  ContactListItem,
+  ContactOwner,
+  ContactSummary,
+  GigContact,
+} from "../contact.types";
 
 type Assignments = { venues: { venueId: string }[]; acts: { actId: string }[] };
 export type ContactRow = Scalars<Models.Contact> & Assignments;
@@ -62,4 +72,41 @@ export function toRolesColumn(roles: ContactRole[]): string {
 
 export function toContactRow(input: ContactInput) {
   return { ...input, roles: toRolesColumn(input.roles) };
+}
+
+type Named = { id: string; name: string } | null;
+type NamedAssignments = { venues: { venue: Named }[]; acts: { act: Named }[] };
+type ContactListRow = Scalars<Models.Contact> & NamedAssignments;
+type ContactGigRow = {
+  gig: Pick<Scalars<Models.Gig>, "id" | "title" | "date" | "status"> | null;
+};
+
+function toAssignments({ venues, acts }: NamedAssignments): ContactAssignment[] {
+  return [
+    ...venues.flatMap(({ venue }) => (venue ? [{ kind: "venue" as const, ...venue }] : [])),
+    ...acts.flatMap(({ act }) => (act ? [{ kind: "act" as const, ...act }] : [])),
+  ];
+}
+
+export function toContactListItem(row: ContactListRow): ContactListItem {
+  const assignments = toAssignments(row);
+  return contactListItemSchema.parse({
+    id: row.id,
+    owners: assignments.map(({ kind, id }) => ({ kind, id })),
+    name: row.name,
+    phone: row.phone,
+    email: row.email,
+    roles: toRoles(row.roles),
+    assignments,
+  });
+}
+
+export function toContactDetail(row: ContactListRow & { gigs: ContactGigRow[] }): ContactDetail {
+  return contactDetailSchema.parse({
+    ...toContactListItem(row),
+    notes: row.notes,
+    gigs: row.gigs
+      .flatMap(({ gig }) => (gig ? [gig] : []))
+      .toSorted((a, b) => b.date.localeCompare(a.date)),
+  });
 }

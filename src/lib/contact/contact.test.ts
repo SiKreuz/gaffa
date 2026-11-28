@@ -1,8 +1,9 @@
 import { describe, expect, test } from "vitest";
 
+import { buildContactListItem } from "#lib/testing/contactFixtures.js";
 import { buildContact } from "#lib/testing/fixtures.js";
 
-import { belongsTo, postedRoles, roleLabel, toRole } from "./contact";
+import { belongsTo, filterContacts, postedRoles, roleLabel, toRole } from "./contact";
 
 describe("belongsTo", () => {
   test.for([
@@ -74,5 +75,28 @@ describe("postedRoles", () => {
     const roles = postedRoles(value);
 
     expect(roles).toStrictEqual(expected);
+  });
+});
+
+describe("filterContacts", () => {
+  const venue = { kind: "venue", id: "venue-1", name: "Kulturfabrik" } as const;
+  const act = { kind: "act", id: "act-1", name: "Neon Ferns" } as const;
+  const atVenue = buildContactListItem({ name: "Jana Krüger", assignments: [venue] });
+  const withBand = buildContactListItem({ name: "Lars Otto", assignments: [act] });
+  const loose = buildContactListItem({ name: "Paula Witt", assignments: [] });
+  const contacts = [atVenue, withBand, loose];
+
+  test.for([
+    { filter: "all", query: "", expected: [atVenue, withBand, loose] },
+    { filter: "venue", query: "", expected: [atVenue] },
+    { filter: "act", query: "", expected: [withBand] },
+    { filter: "none", query: "", expected: [loose] },
+    { filter: "all", query: "  krü ", expected: [atVenue] },
+    { filter: "all", query: "neon", expected: [withBand] },
+    { filter: "venue", query: "lars", expected: [] },
+  ] as const)("keeps $filter contacts matching '$query'", ({ filter, query, expected }) => {
+    const kept = filterContacts(contacts, { filter, query });
+
+    expect(kept).toStrictEqual(expected);
   });
 });

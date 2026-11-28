@@ -4,7 +4,10 @@ import { isActive, moreGroups, navFooter, navGroups, tabs, underMore } from "./n
 
 const upcoming = { heading: null, items: ["gigs", "rehearsals", "calendar"] } as const;
 const organisation = { heading: "organisation", items: ["tasks", "booking"] } as const;
-const library = { heading: "library", items: ["tours", "songs", "venues", "acts"] } as const;
+const library = {
+  heading: "library",
+  items: ["tours", "songs", "venues", "acts", "contacts"],
+} as const;
 
 describe("navigation", () => {
   test.for([
@@ -65,10 +68,19 @@ describe("navigation", () => {
 
   test.for([
     { role: "crew", paths: [] },
-    { role: "viewer", paths: ["/tours", "/songs", "/venues", "/acts", "/settings"] },
+    { role: "viewer", paths: ["/tours", "/songs", "/venues", "/acts", "/contacts", "/settings"] },
     {
       role: "admin",
-      paths: ["/calendar", "/tours", "/songs", "/venues", "/acts", "/settings", "/users"],
+      paths: [
+        "/calendar",
+        "/tours",
+        "/songs",
+        "/venues",
+        "/acts",
+        "/contacts",
+        "/settings",
+        "/users",
+      ],
     },
   ] as const)("marks the more tab active for $role under $paths", ({ role, paths }) => {
     const result = underMore(role);

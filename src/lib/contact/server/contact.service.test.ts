@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import { assert, describe, expect } from "vitest";
+import { describe, expect } from "vitest";
 
 import { deleteAct } from "#lib/act/server/act.service.js";
 import { insertAct, insertActContact } from "#lib/server/actTesting.js";
@@ -9,6 +9,7 @@ import { deleteVenue } from "#lib/venue/server/venue.service.js";
 
 import {
   assignContact,
+  createAssignedContact,
   createContact,
   deleteContact,
   getContact,
@@ -122,7 +123,6 @@ describe("contacts", () => {
     const input = buildContactInput();
 
     const id = await createContact(db, input);
-    assert(id !== undefined);
     const contact = await getContact(db, id);
 
     expect(contact).toStrictEqual({ id, owners: [], ...input });
@@ -142,7 +142,10 @@ describe("contacts", () => {
   test.for(["act", "venue"] as const)(
     "creates no contact for an unknown %s",
     async (kind, { db }) => {
-      const id = await createContact(db, buildContactInput(), { kind, id: faker.string.uuid() });
+      const id = await createAssignedContact(db, buildContactInput(), {
+        kind,
+        id: faker.string.uuid(),
+      });
 
       expect(id).toBeUndefined();
     },

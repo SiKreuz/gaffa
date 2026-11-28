@@ -1,5 +1,6 @@
 import { resolve } from "$app/paths";
 import {
+  BookUser,
   BuildingComplex,
   CalendarDays,
   Drum,
@@ -28,6 +29,7 @@ export function navLinks(): Record<NavKey, NavLink> {
     songs: { href: resolve("/songs"), icon: EighthNotes },
     venues: { href: resolve("/venues"), icon: BuildingComplex },
     acts: { href: resolve("/acts"), icon: Guitar },
+    contacts: { href: resolve("/contacts"), icon: BookUser },
     settings: { href: resolve("/settings"), icon: SlidersHorizontal },
     users: { href: resolve("/users"), icon: UserCog },
   };

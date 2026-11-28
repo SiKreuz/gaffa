@@ -21,8 +21,14 @@ export default {
     chooseContact: t({ de: "Kontakt wählen …", en: "Choose a contact …" }),
     link: t({ de: "Verknüpfen", en: "Link" }),
     newContact: t({ de: "Neuer Kontakt?", en: "New contact?" }),
-    createAtVenue: t({ de: "Bei der Venue anlegen", en: "Create it at the venue" }),
-    createAtAct: t({ de: "Bei der Band anlegen", en: "Create it at the band" }),
+    createAtVenue: t({
+      de: "Bei der Venue zuordnen oder anlegen",
+      en: "Assign or create it at the venue",
+    }),
+    createAtAct: t({
+      de: "Bei der Band zuordnen oder anlegen",
+      en: "Assign or create it at the band",
+    }),
     venueFirst: t({
       de: "Wähle zuerst eine Venue oder einen Headliner, dann kannst du ihre Kontakte verknüpfen.",
       en: "Choose a venue or a headliner first, then you can link their contacts.",

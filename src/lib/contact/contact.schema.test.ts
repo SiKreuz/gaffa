@@ -5,7 +5,7 @@ import { z } from "zod";
 import { parseForm } from "#lib/forms.js";
 import { formData } from "#lib/testing/formData.js";
 
-import { contactInputSchema, roles } from "./contact.schema";
+import { assignOwnerInputSchema, contactInputSchema, roles } from "./contact.schema";
 
 describe("contactInputSchema", () => {
   test("trims text and fills empty fields", () => {
@@ -52,5 +52,21 @@ describe("roles", () => {
     const result = parseForm(schema, formData({}));
 
     expect(result).toStrictEqual({ success: true, data: { roles: [] } });
+  });
+});
+
+describe("assignOwnerInputSchema", () => {
+  test("parses the owner kind and id", () => {
+    const ownerId = faker.string.uuid();
+
+    const result = parseForm(assignOwnerInputSchema, formData({ kind: "act", ownerId }));
+
+    expect(result).toStrictEqual({ success: true, data: { kind: "act", ownerId } });
+  });
+
+  test("asks for an owner when none was picked", () => {
+    const result = parseForm(assignOwnerInputSchema, formData({ kind: "venue", ownerId: "" }));
+
+    expect(result).toMatchObject({ success: false, errors: { ownerId: "ownerRequired" } });
   });
 });

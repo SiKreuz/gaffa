@@ -3,7 +3,7 @@ import { faker } from "@faker-js/faker";
 import type { ActInput } from "#lib/act/act.schema.js";
 import { createAct } from "#lib/act/server/act.service.js";
 import type { ContactInput } from "#lib/contact/contact.schema.js";
-import { createContact } from "#lib/contact/server/contact.service.js";
+import { createAssignedContact } from "#lib/contact/server/contact.service.js";
 import type { SupportActInput } from "#lib/gig/gig.schema.js";
 
 import type { Db } from "./db";
@@ -43,7 +43,7 @@ export async function insertActContact(
 ) {
   const actId = given ?? (await insertAct(db)).id;
   const input = buildContactInput(overrides);
-  const id = await createContact(db, input, { kind: "act", id: actId });
+  const id = await createAssignedContact(db, input, { kind: "act", id: actId });
   if (id === undefined) {
     throw new Error("insertActContact needs an existing act");
   }

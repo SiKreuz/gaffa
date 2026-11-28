@@ -7,7 +7,7 @@ import { createSqliteControlClient } from "@prisma/orm-sqlite/control";
 import { test as base } from "vitest";
 
 import type { ContactInput } from "#lib/contact/contact.schema.js";
-import { createContact } from "#lib/contact/server/contact.service.js";
+import { createAssignedContact } from "#lib/contact/server/contact.service.js";
 import type { DealInput } from "#lib/deal/deal.schema.js";
 import { lodgingTypes, backlineProviders, contactRoles, dealTypes, fuelTypes } from "#lib/enums.js";
 import type { GigStatus } from "#lib/enums.js";
@@ -255,7 +255,7 @@ export const test = base
       }: Partial<ContactInput> & { venueId?: string } = {}) => {
         const venueId = givenVenueId ?? (await createVenue(db, buildVenueInput()));
         const input = buildContactInput(overrides);
-        const id = await createContact(db, input, { kind: "venue", id: venueId });
+        const id = await createAssignedContact(db, input, { kind: "venue", id: venueId });
         if (id === undefined) {
           throw new Error("insertContact needs an existing venue");
         }

@@ -3,8 +3,8 @@ import { fail, redirect } from "@sveltejs/kit";
 
 import { listAttachments } from "#lib/attachment/server/attachment.service.js";
 import { fileActions } from "#lib/attachment/server/fileActions.js";
-import { contactInputSchema } from "#lib/contact/contact.schema.js";
-import { createContact } from "#lib/contact/server/contact.service.js";
+import { listAllContacts } from "#lib/contact/server/contact.service.js";
+import { contactActions } from "#lib/contact/server/contactActions.js";
 import { parseForm } from "#lib/forms.js";
 import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
@@ -20,10 +20,15 @@ export const load: PageServerLoad = async ({ params }) => {
   if (venue === undefined) {
     notFound("venue");
   }
-  return { venue, files: await listAttachments(db, { venueId: venue.id }) };
+  const [files, contactChoices] = await Promise.all([
+    listAttachments(db, { venueId: venue.id }),
+    listAllContacts(db),
+  ]);
+  return { venue, files, contactChoices };
 };
 
 export const actions: Actions = {
+  ...contactActions("venue"),
   ...fileActions((venueId) => ({ venueId }), "venue"),
   update: async ({ params, request }) => {
     const result = parseForm(venueInputSchema, await request.formData());
@@ -34,18 +39,6 @@ export const actions: Actions = {
       notFound("venue");
     }
     return { section: "venue", success: true as const };
-  },
-  createContact: async ({ params, request }) => {
-    const result = parseForm(contactInputSchema, await request.formData());
-    if (!result.success) {
-      return fail(400, invalid(result, "contacts"));
-    }
-    if (
-      (await createContact(getDb(), result.data, { kind: "venue", id: params.id })) === undefined
-    ) {
-      notFound("venue");
-    }
-    return { section: "contacts", success: true as const };
   },
   delete: async ({ params }) => {
     await deleteVenue(getDb(), config.dataDir, params.id);

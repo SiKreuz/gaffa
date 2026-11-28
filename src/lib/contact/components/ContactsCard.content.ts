@@ -7,7 +7,13 @@ export default {
   key: "ContactsCard",
   content: {
     contacts: commonContent.content.contacts,
-    newContact: t({ de: "Neuer Kontakt", en: "New contact" }),
+    pick: t({ de: "Kontakt zuordnen", en: "Assign a contact" }),
+    assign: t({ de: "Zuordnen", en: "Assign" }),
+    remove: insert(t({ de: "{{name}} entfernen", en: "Remove {{name}}" })),
+    removeHint: t({
+      de: "Entfernen löst nur die Zuordnung; der Kontakt bleibt unter Kontakte.",
+      en: "Removing only drops the assignment; the contact stays under Contacts.",
+    }),
     call: insert(t({ de: "{{name}} anrufen", en: "Call {{name}}" })),
     write: insert(t({ de: "{{name}} schreiben", en: "Email {{name}}" })),
     empty: {
@@ -27,7 +33,5 @@ export default {
         en: "Gigs supporting this band take over these contacts with their roles.",
       }),
     },
-    cancel: commonContent.content.cancel,
-    create: commonContent.content.create,
   },
 } satisfies Dictionary;

@@ -4,49 +4,46 @@
   import Badge from "@gaffa/ui/Badge.svelte";
   import Button from "@gaffa/ui/Button.svelte";
   import Card from "@gaffa/ui/Card.svelte";
+  import Field from "@gaffa/ui/Field.svelte";
   import IconButton from "@gaffa/ui/IconButton.svelte";
   import Link from "@gaffa/ui/Link.svelte";
-  import { Mail, Phone, Plus } from "@lucide/svelte";
+  import { Mail, Phone, X } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import { useLocale } from "#lib/i18n/context.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
-  import { contactRoutes, roleLabel } from "../contact";
+  import { roleLabel } from "../contact";
   import type { ContactOwner, ContactSummary } from "../contact.types";
-  import ContactFields from "./ContactFields.svelte";
+  import ContactPicker from "./ContactPicker.svelte";
 
   let {
     owner,
     contacts,
-    values,
+    choices,
     errors,
   }: {
     owner: ContactOwner;
     contacts: ContactSummary[];
-    values?: Record<string, string>;
+    choices: ContactSummary[];
     errors: Record<string, string>;
   } = $props();
 
   const content = useIntlayer("ContactsCard");
   const locale = useLocale();
-
-  let open = $derived(values !== undefined);
+  const assigned = $derived(new Set(contacts.map((contact) => contact.id)));
+  const open = $derived(choices.filter((contact) => !assigned.has(contact.id)));
+  let picked: string | null = $state(null);
 </script>
 
 <Card as="section" padding="lg" class="flex flex-col gap-4">
-  <div class="flex items-center justify-between gap-4">
-    <h2 class="font-semibold">{$content.contacts}</h2>
-    {#if !open && allowed("edit")}
-      <Button onclick={() => (open = true)}><Plus /> {$content.newContact}</Button>
-    {/if}
-  </div>
+  <h2 class="font-semibold">{$content.contacts}</h2>
 
   {#each contacts as contact (contact.id)}
     <div class="flex items-center gap-3">
       <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-sm">
         <Link
-          href={resolve(contactRoutes[owner.kind], { id: owner.id, contactId: contact.id })}
+          href={resolve("/contacts/[id]", { id: contact.id })}
           variant="quiet"
           class="font-medium">{contact.name}</Link
         >
@@ -62,31 +59,40 @@
           ><Mail /></IconButton
         >
       {/if}
+      {#if allowed("edit")}
+        <form method="POST" action="?/unassignContact" use:enhance>
+          <input type="hidden" name="contactId" value={contact.id} />
+          <IconButton type="submit" label={$content.remove({ name: contact.name })}
+            ><X /></IconButton
+          >
+        </form>
+      {/if}
     </div>
   {:else}
-    {#if !open}<p class="text-sm text-muted">{$content.empty[owner.kind]}</p>{/if}
+    <p class="text-sm text-muted">{$content.empty[owner.kind]}</p>
   {/each}
   {#if contacts.length > 0}
     <p class="text-xs text-muted">{$content.inherited[owner.kind]}</p>
   {/if}
 
-  {#if open}
+  {#if allowed("edit")}
     <form
       method="POST"
-      action="?/createContact"
+      action="?/assignContact"
       use:enhance={() =>
         async ({ result, update }) => {
           await update();
-          if (result.type === "success") open = false;
+          if (result.type === "success") picked = null;
         }}
-      class="flex flex-col gap-4 border-t border-border pt-4"
+      class="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-end"
     >
-      <h3 class="text-sm font-semibold">{$content.newContact}</h3>
-      <ContactFields {values} {errors} />
-      <div class="flex justify-end gap-2">
-        <Button onclick={() => (open = false)}>{$content.cancel}</Button>
-        <Button type="submit" variant="primary">{$content.create}</Button>
-      </div>
+      <Field label={$content.pick} error={errors.contactId} class="sm:flex-1">
+        <ContactPicker contacts={open} name="contactId" bind:value={picked} />
+      </Field>
+      <Button type="submit" variant="primary">{$content.assign}</Button>
     </form>
+    {#if contacts.length > 0}
+      <p class="text-xs text-muted">{$content.removeHint}</p>
+    {/if}
   {/if}
 </Card>

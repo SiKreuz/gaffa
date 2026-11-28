@@ -4,6 +4,8 @@ import { contactRoles } from "#lib/enums.js";
 import type { ContactRole } from "#lib/enums.js";
 import { jsonList, oneOf, required, text } from "#lib/forms.js";
 
+import { contactOwnerKinds } from "./contact.types";
+
 const contactRole = oneOf(contactRoles);
 
 function knownRoles(list: unknown[]): ContactRole[] {
@@ -25,3 +27,16 @@ export const contactInputSchema = z.object({
 });
 
 export type ContactInput = z.output<typeof contactInputSchema>;
+
+export const assignOwnerInputSchema = z.object({
+  kind: oneOf(contactOwnerKinds),
+  ownerId: required("ownerRequired"),
+});
+
+export type AssignOwnerInput = z.output<typeof assignOwnerInputSchema>;
+
+export const assignContactInputSchema = z.object({
+  contactId: required("contactRequired"),
+});
+
+export type AssignContactInput = z.output<typeof assignContactInputSchema>;

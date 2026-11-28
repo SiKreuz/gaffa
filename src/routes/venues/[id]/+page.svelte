@@ -55,7 +55,7 @@
   <ContactsCard
     owner={{ kind: "venue", id: data.venue.id }}
     contacts={data.venue.contacts}
-    values={form?.section === "contacts" ? form.values : undefined}
+    choices={data.contactChoices}
     errors={sectionErrors(form, "contacts")}
   />
   <FilesSection owner={{ venueId: data.venue.id }} files={data.files} />

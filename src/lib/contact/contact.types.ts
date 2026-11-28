@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { contactRoles } from "#lib/enums.js";
+import { contactRoles, gigStatuses } from "#lib/enums.js";
 
 export const rolesSchema = z.array(z.enum(contactRoles));
 
@@ -36,3 +36,27 @@ export const gigContactSchema = z.object({
 });
 
 export type GigContact = z.output<typeof gigContactSchema>;
+
+export const contactAssignmentSchema = contactOwnerSchema.extend({ name: z.string() });
+
+export type ContactAssignment = z.output<typeof contactAssignmentSchema>;
+
+export const contactListItemSchema = contactSummarySchema.extend({
+  assignments: z.array(contactAssignmentSchema),
+});
+
+export type ContactListItem = z.output<typeof contactListItemSchema>;
+
+const contactGigSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  date: z.string(),
+  status: z.enum(gigStatuses),
+});
+
+export const contactDetailSchema = contactSchema.extend({
+  assignments: z.array(contactAssignmentSchema),
+  gigs: z.array(contactGigSchema),
+});
+
+export type ContactDetail = z.output<typeof contactDetailSchema>;

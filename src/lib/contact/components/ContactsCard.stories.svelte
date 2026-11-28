@@ -15,11 +15,17 @@
   });
   const actId = "0195f0a4-7b3c-7d2e-9f10-aaaaaaaaaaaa";
   const manager = buildContact({ owners: [{ kind: "act", id: actId }], roles: ["booker"] });
+  const other = buildContact({ owners: [] });
 
   const { Story } = defineMeta({
     title: "Contact/ContactsCard",
     component: ContactsCard,
-    args: { owner: { kind: "venue", id: venueId }, contacts: [booker], errors: {} },
+    args: {
+      owner: { kind: "venue", id: venueId },
+      contacts: [booker],
+      choices: [booker, other],
+      errors: {},
+    },
   });
 
   const de = getIntlayer("ContactsCard", "de");
@@ -33,12 +39,44 @@
     await expect(canvas.getByRole("heading", { name: de.contacts })).toBeVisible();
     await expect(canvas.getByRole("link", { name: booker.name })).toHaveAttribute(
       "href",
-      `/venues/${venueId}/contacts/${booker.id}`,
+      `/contacts/${booker.id}`,
     );
-    await expect(canvas.getByText(enums.de.contactRole.booker)).toBeVisible();
-    await expect(canvas.getByText(enums.de.contactRole.tech)).toBeVisible();
+    const badge = { selector: "[data-slot=badge]" };
+    await expect(canvas.getByText(enums.de.contactRole.booker, badge)).toBeVisible();
+    await expect(canvas.getByText(enums.de.contactRole.tech, badge)).toBeVisible();
     await expect(canvas.getByRole("link", { name: de.call({ name: booker.name }) })).toBeVisible();
     await expect(canvas.getByText(de.inherited.venue)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Removes an assignment"
+  play={async ({ canvas }) => {
+    const remove = canvas.getByRole("button", { name: de.remove({ name: booker.name }) });
+
+    await expect(remove.closest("form")).toHaveAttribute("action", "?/unassignContact");
+    await expect(remove.closest("form")?.querySelector("[name=contactId]")).toHaveValue(booker.id);
+  }}
+/>
+
+<Story
+  name="Assigns a contact"
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: de.pick }));
+    await userEvent.click(canvas.getByRole("option", { name: new RegExp(other.name, "u") }));
+
+    const submit = canvas.getByRole("button", { name: de.assign });
+    await expect(submit.closest("form")).toHaveAttribute("action", "?/assignContact");
+    await expect(submit.closest("form")?.querySelector("[name=contactId]")).toHaveValue(other.id);
+  }}
+/>
+
+<Story
+  name="Offers only unassigned contacts"
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: de.pick }));
+
+    await expect(canvas.queryByRole("option", { name: new RegExp(booker.name, "u") })).toBeNull();
   }}
 />
 
@@ -48,17 +86,9 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("link", { name: manager.name })).toHaveAttribute(
       "href",
-      `/acts/${actId}/contacts/${manager.id}`,
+      `/contacts/${manager.id}`,
     );
     await expect(canvas.getByText(de.inherited.act)).toBeVisible();
-  }}
-/>
-
-<Story
-  name="ActEmpty"
-  args={{ owner: { kind: "act", id: actId }, contacts: [] }}
-  play={async ({ canvas }) => {
-    await expect(canvas.getByText(de.empty.act)).toBeVisible();
   }}
 />
 
@@ -71,33 +101,10 @@
 />
 
 <Story
-  name="Creating"
-  play={async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: de.newContact }));
-
-    const name = canvas.getByRole("textbox", { name: getIntlayer("ContactFields", "de").name });
-    await expect(name).toBeVisible();
-    await expect(name.closest("form")).toHaveAttribute("action", "?/createContact");
-    await expect(canvas.getByRole("button", { name: de.create })).toBeVisible();
-  }}
-/>
-
-<Story
   name="Invalid"
-  args={{ values: { name: "" }, errors: { name: "Bitte einen Namen angeben" } }}
+  args={{ errors: { contactId: "Bitte einen Kontakt wählen" } }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByText("Bitte einen Namen angeben")).toBeVisible();
-  }}
-/>
-
-<Story
-  name="InvalidCancelled"
-  args={{ values: { name: "" }, errors: { name: "Bitte einen Namen angeben" } }}
-  play={async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: de.cancel }));
-
-    await expect(canvas.queryByRole("button", { name: de.create })).toBeNull();
-    await expect(canvas.getByRole("button", { name: de.newContact })).toBeVisible();
+    await expect(canvas.getByText("Bitte einen Kontakt wählen")).toBeVisible();
   }}
 />
 
@@ -106,22 +113,22 @@
   parameters={asRole("viewer")}
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("link", { name: booker.name })).toBeVisible();
-    await expect(canvas.queryByRole("button", { name: de.newContact })).toBeNull();
+    await expect(canvas.queryByRole("button", { name: de.assign })).toBeNull();
+    await expect(
+      canvas.queryByRole("button", { name: de.remove({ name: booker.name }) }),
+    ).toBeNull();
   }}
 />
 
 <Story
   name="English"
   globals={{ locale: "en" }}
-  play={async ({ canvas, userEvent }) => {
+  play={async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: en.contacts })).toBeVisible();
-    await expect(canvas.getByText(enums.en.contactRole.tech)).toBeVisible();
-    await expect(canvas.getByRole("link", { name: en.write({ name: booker.name }) })).toBeVisible();
+    await expect(
+      canvas.getByText(enums.en.contactRole.tech, { selector: "[data-slot=badge]" }),
+    ).toBeVisible();
+    await expect(canvas.getByRole("button", { name: en.assign })).toBeVisible();
     await expect(canvas.getByText(en.inherited.venue)).toBeVisible();
-
-    await userEvent.click(canvas.getByRole("button", { name: en.newContact }));
-
-    await expect(canvas.getByRole("button", { name: en.cancel })).toBeVisible();
-    await expect(canvas.getByRole("button", { name: en.create })).toBeVisible();
   }}
 />
