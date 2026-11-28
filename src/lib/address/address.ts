@@ -10,6 +10,18 @@ export function addressLine({ street, postalCode, city }: PostalParts): string {
   return [street, place].filter(Boolean).join(", ");
 }
 
+export function storedAddress(
+  parts: PostalParts & { lat: number | null; lon: number | null },
+): AddressValue | null {
+  return addressLine(parts) === "" ? null : { name: "", country: "", ...parts };
+}
+
+export function coordinateOf(posted: string | undefined): number | null {
+  const text = posted?.trim() ?? "";
+  const value = Number(text);
+  return text !== "" && Number.isFinite(value) ? value : null;
+}
+
 export function postedAddress(address: AddressValue | null): PostedParts {
   return {
     line: address ? addressLine(address) : "",
@@ -19,6 +31,11 @@ export function postedAddress(address: AddressValue | null): PostedParts {
     lat: String(address?.lat ?? ""),
     lon: String(address?.lon ?? ""),
   };
+}
+
+export function addressFields(address: AddressValue | null): Record<string, string> {
+  const { line: _line, street, ...rest } = postedAddress(address);
+  return { address: street, ...rest };
 }
 
 export function addressOption(address: AddressValue): { label: string; detail: string } {

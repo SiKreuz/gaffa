@@ -5,6 +5,7 @@
   import { expect, fn } from "storybook/test";
 
   import type { QuickCreateResult } from "#lib/quickCreate.js";
+  import { buildPickedAddress } from "#lib/testing/addressFixtures.js";
 
   import QuickCreateForm from "./QuickCreateForm.svelte";
 
@@ -16,6 +17,10 @@
   const linkLabel = faker.lorem.words(2);
   const created = { id: faker.string.uuid(), name: query, city: "" };
   const message = faker.lorem.sentence();
+  const addressLabel = faker.lorem.word();
+  const found = buildPickedAddress();
+  const search = fn(() => Promise.resolve([found]));
+  const addressSearch = getIntlayer("AddressPicker", "de");
 
   function answering(result: QuickCreateResult) {
     return fn(() => Promise.resolve(result));
@@ -52,6 +57,31 @@
     await expect(args.quickCreate).toHaveBeenCalledWith({ name: query, city: "", link: "band.de" });
     await expect(args.oncreated).toHaveBeenCalledWith(created);
     await expect(args.step.select).toHaveBeenCalledWith(created.id);
+  }}
+/>
+
+<Story
+  name="Creates with a picked address"
+  args={{
+    step: step(),
+    fields: [{ key: "address", label: addressLabel, kind: "address", search }],
+  }}
+  play={async ({ args, canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: addressLabel }));
+    await userEvent.type(canvas.getByRole("combobox", { name: addressSearch.search }), "Ulm");
+    await userEvent.click(
+      await canvas.findByRole("option", { name: new RegExp(found.street, "u") }),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: de.create }));
+
+    await expect(args.quickCreate).toHaveBeenCalledWith({
+      name: query,
+      address: found.street,
+      postalCode: found.postalCode,
+      city: found.city,
+      lat: String(found.lat),
+      lon: String(found.lon),
+    });
   }}
 />
 

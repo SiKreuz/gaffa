@@ -53,15 +53,16 @@ export function updateVenue(
 ): Promise<false | { moved: boolean }> {
   return transaction(db, async (tx) => {
     const current = await tx.orm.Venue.where({ id })
-      .select("name", "address", "postalCode", "city")
+      .select("name", "address", "postalCode", "city", "lat", "lon")
       .first();
     if (current === null) {
       return false;
     }
     const moved = locationQuery(current) !== locationQuery(input);
-    await tx.orm.Venue.where({ id }).update(
-      moved ? { ...input, lat: null, lon: null, ...noHomeRoutes } : input,
-    );
+    const located = current.lat !== null && current.lon !== null;
+    const { lat: _lat, lon: _lon, ...fields } = input;
+    const kept = located ? fields : input;
+    await tx.orm.Venue.where({ id }).update(moved ? { ...input, ...noHomeRoutes } : kept);
     return { moved };
   });
 }

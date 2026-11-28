@@ -7,6 +7,10 @@ export default {
     validation: {
       invalid: t({ de: "Ungültige Eingabe", en: "Invalid input" }),
       nameRequired: t({ de: "Bitte einen Namen angeben", en: "Please enter a name" }),
+      addressNotPicked: t({
+        de: "Bitte eine Adresse aus der Liste wählen",
+        en: "Please choose an address from the list",
+      }),
       actNameTaken: t({
         de: "Eine Band mit diesem Namen gibt es schon.",
         en: "A band with this name already exists.",

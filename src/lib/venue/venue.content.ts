@@ -4,6 +4,6 @@ import type { Dictionary } from "intlayer";
 export default {
   key: "venue",
   content: {
-    city: t({ de: "Ort", en: "City" }),
+    address: t({ de: "Adresse", en: "Address" }),
   },
 } satisfies Dictionary;

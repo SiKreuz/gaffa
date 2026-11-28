@@ -2,6 +2,7 @@ import { faker } from "@faker-js/faker";
 import { describe, expect, test } from "vitest";
 
 import { parseForm } from "#lib/forms.js";
+import { buildPickedAddress } from "#lib/testing/addressFixtures.js";
 import { formData } from "#lib/testing/formData.js";
 
 import { venueInputSchema } from "./venue.schema";
@@ -24,6 +25,8 @@ describe("venueInputSchema", () => {
         loadIn: "",
         stage: "",
         notes: "",
+        lat: null,
+        lon: null,
       },
     });
   });
@@ -59,5 +62,35 @@ describe("venueInputSchema", () => {
     );
 
     expect(result).toMatchObject({ success: false, errors: { capacity: "wholeNumber" } });
+  });
+
+  test("takes a picked address with its coordinates", () => {
+    const address = buildPickedAddress();
+
+    const result = parseForm(
+      venueInputSchema,
+      formData({
+        name: faker.company.name(),
+        address: address.street,
+        postalCode: address.postalCode,
+        city: address.city,
+        lat: String(address.lat),
+        lon: String(address.lon),
+      }),
+    );
+
+    expect(result).toMatchObject({
+      success: true,
+      data: { address: address.street, lat: address.lat, lon: address.lon },
+    });
+  });
+
+  test("refuses an address that was typed instead of picked", () => {
+    const result = parseForm(
+      venueInputSchema,
+      formData({ name: faker.company.name(), city: faker.location.city() }),
+    );
+
+    expect(result).toMatchObject({ success: false, errors: { address: "addressNotPicked" } });
   });
 });

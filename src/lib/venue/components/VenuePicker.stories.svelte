@@ -6,6 +6,7 @@
   import { expect, fn } from "storybook/test";
   import type { ComponentProps } from "svelte";
 
+  import { buildPickedAddress } from "#lib/testing/addressFixtures.js";
   import { buildVenue } from "#lib/testing/fixtures.js";
 
   import VenuePicker from "./VenuePicker.svelte";
@@ -16,7 +17,9 @@
   const label = faker.lorem.words(2);
   const venues = [buildVenue(), buildVenue()];
   const typed = faker.company.name();
-  const city = faker.location.city();
+  const found = buildPickedAddress();
+  const { city } = found;
+  const addressSearch = getIntlayer("AddressPicker", "de");
 
   const { Story } = defineMeta({
     title: "Venue/VenuePicker",
@@ -24,6 +27,7 @@
     args: {
       venues,
       name: "venueId",
+      addressSearch: fn(() => Promise.resolve([found])),
       quickCreate: fn(() =>
         Promise.resolve({
           ok: true as const,
@@ -55,17 +59,28 @@
 />
 
 <Story
-  name="Creates a venue with its city"
+  name="Creates a venue with its address"
   template={field}
   play={async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: label }));
     await userEvent.type(canvas.getByRole("combobox"), typed);
     await userEvent.click(canvas.getByRole("option", { name: de.createLabel({ query: typed }) }));
     await expect(await canvas.findByText(de.createTitle)).toBeVisible();
-    await userEvent.type(canvas.getByRole("textbox", { name: de.city }), city);
+    await userEvent.click(canvas.getByRole("button", { name: de.address }));
+    await userEvent.type(canvas.getByRole("combobox", { name: addressSearch.search }), city);
+    await userEvent.click(
+      await canvas.findByRole("option", { name: new RegExp(found.street, "u") }),
+    );
     await userEvent.click(canvas.getByRole("button", { name: form.create }));
 
-    await expect(args.quickCreate).toHaveBeenCalledWith({ name: typed, city });
+    await expect(args.quickCreate).toHaveBeenCalledWith({
+      name: typed,
+      address: found.street,
+      postalCode: found.postalCode,
+      city,
+      lat: String(found.lat),
+      lon: String(found.lon),
+    });
     await expect(canvas.getByRole("button", { name: label })).toHaveTextContent(typed);
   }}
 />

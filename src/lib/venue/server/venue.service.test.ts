@@ -130,6 +130,43 @@ describe("venues", () => {
     expect(result).toStrictEqual({ moved: true });
   });
 
+  test("stores the picked coordinates of a new venue", async ({ db, insertVenue }) => {
+    const lat = faker.location.latitude();
+    const lon = faker.location.longitude();
+    const { id } = await insertVenue({ lat, lon });
+
+    const location = await getVenueLocation(db, id);
+
+    expect(location).toMatchObject({ lat, lon });
+  });
+
+  test("stores the picked coordinates when the address moves", async ({ db, insertVenue }) => {
+    const { id } = await insertVenue();
+    const input = buildVenueInput({
+      lat: faker.location.latitude(),
+      lon: faker.location.longitude(),
+    });
+
+    await updateVenue(db, id, input);
+    const location = await getVenueLocation(db, id);
+
+    expect(location).toMatchObject({ address: input.address, lat: input.lat, lon: input.lon });
+  });
+
+  test("stores coordinates picked for an unchanged address that had none", async ({
+    db,
+    insertVenue,
+  }) => {
+    const { id, ...input } = await insertVenue();
+    const lat = faker.location.latitude();
+    const lon = faker.location.longitude();
+
+    await updateVenue(db, id, { ...input, lat, lon });
+    const location = await getVenueLocation(db, id);
+
+    expect(location).toMatchObject({ lat, lon });
+  });
+
   test("forgets the cached location when only the postal code changes", async ({
     db,
     insertVenue,

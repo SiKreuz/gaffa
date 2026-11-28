@@ -7,6 +7,10 @@
   import { untrack } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import { addressFields } from "#lib/address/address.js";
+  import type { AddressValue } from "#lib/address/address.types.js";
+  import type { AddressSearch } from "#lib/address/addressSearch.js";
+  import AddressPicker from "#lib/address/components/AddressPicker.svelte";
   import { formError } from "#lib/quickCreate.js";
   import type { Created, QuickCreate } from "#lib/quickCreate.js";
 
@@ -16,6 +20,8 @@
     inputmode?: "url";
     type?: "date";
     placeholder?: string;
+    kind?: "address";
+    search?: AddressSearch;
   };
 
   let {
@@ -39,7 +45,11 @@
   const values: Record<string, string> = $state(
     untrack(() => ({
       name: step.query,
-      ...Object.fromEntries(fields.map((field) => [field.key, ""])),
+      ...Object.fromEntries(
+        fields.flatMap((field) =>
+          field.kind === "address" ? Object.entries(addressFields(null)) : [[field.key, ""]],
+        ),
+      ),
     })),
   );
   let errors: Record<string, string> = $state({});
@@ -67,6 +77,10 @@
     step.select(result.created.id);
   }
 
+  function pickAddress(address: AddressValue | null) {
+    Object.assign(values, addressFields(address));
+  }
+
   async function submitOnEnter(event: KeyboardEvent) {
     if (event.key === "Enter") {
       event.preventDefault();
@@ -82,14 +96,18 @@
   </Field>
   {#each fields as field (field.key)}
     <Field label={field.label} error={errors[field.key]}>
-      <Input
-        type={field.type}
-        inputmode={field.inputmode}
-        placeholder={field.placeholder}
-        bind:value={values[field.key]}
-        onkeydown={submitOnEnter}
-        autocomplete="off"
-      />
+      {#if field.kind === "address"}
+        <AddressPicker search={field.search} onchange={pickAddress} />
+      {:else}
+        <Input
+          type={field.type}
+          inputmode={field.inputmode}
+          placeholder={field.placeholder}
+          bind:value={values[field.key]}
+          onkeydown={submitOnEnter}
+          autocomplete="off"
+        />
+      {/if}
     </Field>
   {/each}
   {#if hint}<p class="text-xs text-muted">{hint}</p>{/if}

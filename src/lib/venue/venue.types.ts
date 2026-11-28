@@ -14,6 +14,8 @@ export const venueSchema = z.object({
   loadIn: z.string(),
   stage: z.string(),
   notes: z.string(),
+  lat: z.number().nullable(),
+  lon: z.number().nullable(),
 });
 
 export type Venue = z.output<typeof venueSchema>;

@@ -2,15 +2,25 @@
   import { faker } from "@faker-js/faker";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
-  import { expect } from "storybook/test";
+  import { expect, fn } from "storybook/test";
 
+  import { buildPickedAddress } from "#lib/testing/addressFixtures.js";
   import { buildVenue } from "#lib/testing/fixtures.js";
 
   import VenueFields from "./VenueFields.svelte";
 
   const venue = buildVenue();
+  const found = buildPickedAddress({ name: venue.name });
 
-  const { Story } = defineMeta({ title: "Venue/VenueFields", component: VenueFields });
+  const { Story } = defineMeta({
+    title: "Venue/VenueFields",
+    component: VenueFields,
+    args: { search: fn(() => Promise.resolve([found])) },
+  });
+
+  function posted(canvasElement: HTMLElement, name: string): string | undefined {
+    return canvasElement.querySelector<HTMLInputElement>(`input[name=${name}]`)?.value;
+  }
 
   const de = getIntlayer("VenueFields", "de");
   const en = getIntlayer("VenueFields", "en");
@@ -33,6 +43,35 @@
     await expect(canvas.getByRole("textbox", { name: de.capacity })).toHaveValue(
       String(venue.capacity),
     );
+    await expect(canvas.getByRole("button", { name: de.address })).toHaveTextContent(venue.address);
+  }}
+/>
+
+<Story
+  name="Picks an address"
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: de.address }));
+    await userEvent.keyboard(venue.name);
+    await userEvent.click(await canvas.findByRole("option", { name: new RegExp(venue.name, "u") }));
+
+    await expect(posted(canvasElement, "address")).toBe(found.street);
+    await expect(posted(canvasElement, "postalCode")).toBe(found.postalCode);
+    await expect(posted(canvasElement, "city")).toBe(found.city);
+    await expect(posted(canvasElement, "lat")).toBe(String(found.lat));
+    await expect(posted(canvasElement, "lon")).toBe(String(found.lon));
+  }}
+/>
+
+<Story
+  name="Address not picked"
+  args={{
+    values: { address: venue.address, postalCode: "", city: "", lat: "", lon: "" },
+    errors: { address: validation.addressNotPicked },
+  }}
+  play={async ({ canvas }) => {
+    const address = canvas.getByRole("button", { name: de.address });
+    await expect(address).toHaveTextContent(venue.address);
+    await expect(address).toHaveAccessibleDescription(new RegExp(validation.addressNotPicked, "u"));
   }}
 />
 
@@ -60,11 +99,7 @@
   args={{ venue }}
   globals={{ locale: "en" }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("textbox", { name: en.postalCode })).toHaveValue(
-      venue.postalCode,
-    );
-    await expect(canvas.getByRole("textbox", { name: en.city })).toHaveValue(venue.city);
-    await expect(canvas.getByRole("textbox", { name: en.address })).toHaveValue(venue.address);
+    await expect(canvas.getByRole("button", { name: en.address })).toHaveTextContent(venue.address);
     await expect(canvas.getByRole("textbox", { name: en.stage })).toHaveAttribute(
       "placeholder",
       en.stagePlaceholder,
@@ -76,9 +111,6 @@
   name="MaxLengths"
   play={async ({ canvas }) => {
     for (const [name, max] of [
-      [de.address, 500],
-      [de.postalCode, 20],
-      [de.city, 200],
       [de.stage, 500],
       [de.loadIn, 2000],
       [de.notes, 5000],

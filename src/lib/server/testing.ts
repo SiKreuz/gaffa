@@ -77,6 +77,8 @@ export const buildVenueInput = (overrides: Partial<VenueInput> = {}): VenueInput
   loadIn: faker.lorem.sentence(),
   stage: "6x4m",
   notes: faker.lorem.sentence(),
+  lat: null,
+  lon: null,
   ...overrides,
 });
 

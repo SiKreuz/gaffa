@@ -9,9 +9,7 @@ export default {
   key: "VenueFields",
   content: {
     name: commonContent.content.name,
-    address: t({ de: "Straße & Hausnummer", en: "Street & number" }),
-    postalCode: t({ de: "PLZ", en: "Postcode" }),
-    city: venueContent.content.city,
+    address: venueContent.content.address,
     capacity: t({ de: "Kapazität", en: "Capacity" }),
     stage: t({ de: "Bühne", en: "Stage" }),
     stagePlaceholder: t({ de: "z. B. 6 × 4 m, 60 cm hoch", en: "e.g. 6 × 4 m, 60 cm high" }),

@@ -4,8 +4,11 @@
   import Textarea from "@gaffa/ui/Textarea.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import type { AddressSearch } from "#lib/address/addressSearch.js";
+  import AddressPicker from "#lib/address/components/AddressPicker.svelte";
   import { maxLength } from "#lib/forms.js";
-  import { venueInputSchema } from "#lib/venue/venue.schema.js";
+  import { venueAddress } from "#lib/venue/venue.js";
+  import { venueFieldsSchema } from "#lib/venue/venue.schema.js";
   import type { VenueInput } from "#lib/venue/venue.schema.js";
   import type { Venue } from "#lib/venue/venue.types.js";
 
@@ -13,12 +16,26 @@
     venue,
     values,
     errors = {},
-  }: { venue?: Venue; values?: Record<string, string>; errors?: Record<string, string> } = $props();
+    search,
+  }: {
+    venue?: Venue;
+    values?: Record<string, string>;
+    errors?: Record<string, string>;
+    search?: AddressSearch;
+  } = $props();
 
   const content = useIntlayer("VenueFields");
-  const fields = venueInputSchema.shape;
+  const fields = venueFieldsSchema.shape;
+  const addressNames = {
+    street: "address",
+    postalCode: "postalCode",
+    city: "city",
+    lat: "lat",
+    lon: "lon",
+  };
 
   const value = (key: keyof VenueInput) => values?.[key] ?? String(venue?.[key] ?? "");
+  const address = $derived(venueAddress(venue, values));
 </script>
 
 <div class="grid gap-4 sm:grid-cols-2">
@@ -27,21 +44,9 @@
       <Input name="name" value={value("name")} required />
     </Field>
   </div>
-  <Field label={$content.address}>
-    <Input name="address" value={value("address")} maxlength={maxLength(fields.address)} />
-  </Field>
-  <div class="grid grid-cols-[6rem_minmax(0,1fr)] gap-4">
-    <Field label={$content.postalCode}>
-      <Input
-        name="postalCode"
-        inputmode="numeric"
-        autocomplete="postal-code"
-        value={value("postalCode")}
-        maxlength={maxLength(fields.postalCode)}
-      />
-    </Field>
-    <Field label={$content.city}>
-      <Input name="city" value={value("city")} maxlength={maxLength(fields.city)} />
+  <div class="sm:col-span-2">
+    <Field label={$content.address} error={errors.address}>
+      <AddressPicker value={address} names={addressNames} {search} />
     </Field>
   </div>
   <Field label={$content.capacity} error={errors.capacity}>

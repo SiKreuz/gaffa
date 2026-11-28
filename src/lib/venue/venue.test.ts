@@ -1,6 +1,8 @@
 import { describe, expect, test } from "vitest";
 
-import { locationQuery, postalAddress } from "./venue";
+import { buildVenue } from "#lib/testing/fixtures.js";
+
+import { locationQuery, postalAddress, venueAddress } from "./venue";
 
 describe("postalAddress", () => {
   test.for([
@@ -42,4 +44,42 @@ describe("locationQuery", () => {
       expect(query).toBe(expected);
     },
   );
+});
+
+describe("venueAddress", () => {
+  test("shows the stored address with its coordinates", () => {
+    const venue = buildVenue({ lat: 48.39, lon: 9.98 });
+
+    const address = venueAddress(venue);
+
+    expect(address).toStrictEqual({
+      name: "",
+      country: "",
+      street: venue.address,
+      postalCode: venue.postalCode,
+      city: venue.city,
+      lat: 48.39,
+      lon: 9.98,
+    });
+  });
+
+  test("shows the posted address after a failed save", () => {
+    const posted = {
+      address: "Hauptstr. 1",
+      postalCode: "89073",
+      city: "Ulm",
+      lat: "48.4",
+      lon: "",
+    };
+
+    const address = venueAddress(buildVenue(), posted);
+
+    expect(address).toMatchObject({ street: "Hauptstr. 1", city: "Ulm", lat: 48.4, lon: null });
+  });
+
+  test("is empty for a venue without address", () => {
+    const address = venueAddress();
+
+    expect(address).toBeNull();
+  });
 });

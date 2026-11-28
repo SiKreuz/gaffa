@@ -3,6 +3,7 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import { quickCreateAt } from "#lib/actions.js";
+  import type { AddressSearch } from "#lib/address/addressSearch.js";
   import EntityPicker from "#lib/components/EntityPicker.svelte";
   import type { Created, QuickCreate } from "#lib/quickCreate.js";
 
@@ -15,6 +16,7 @@
     label,
     clearable = false,
     quickCreate = (fields) => quickCreateAt(`${resolve("/venues")}?/quickCreate`)(fields),
+    addressSearch,
     oncreated,
     onchange,
   }: {
@@ -24,6 +26,7 @@
     label?: string;
     clearable?: boolean;
     quickCreate?: QuickCreate;
+    addressSearch?: AddressSearch;
     oncreated?: (created: Created) => void;
     onchange?: (value: string | null) => void;
   } = $props();
@@ -47,5 +50,7 @@
   createLabel={(query: string) => $content.createLabel({ query }).value}
   createTitle={$content.createTitle}
   createHint={$content.createHint}
-  fields={[{ key: "city", label: $content.city.value }]}
+  fields={[
+    { key: "address", label: $content.address.value, kind: "address", search: addressSearch },
+  ]}
 />

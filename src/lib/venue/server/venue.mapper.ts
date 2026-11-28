@@ -23,6 +23,8 @@ export function toVenue(row: VenueRow): Venue {
     loadIn: row.loadIn,
     stage: row.stage,
     notes: row.notes,
+    lat: row.lat,
+    lon: row.lon,
   });
 }
 

@@ -15,9 +15,9 @@ export default {
     ),
     createTitle: t({ de: "Neue Venue", en: "New venue" }),
     createHint: t({
-      de: "Adresse und Kontakte ergänzt du später auf der Seite der Venue.",
-      en: "Add the address and contacts later on the venue's page.",
+      de: "Kontakte und Details ergänzt du später auf der Seite der Venue.",
+      en: "Add contacts and details later on the venue's page.",
     }),
-    city: venueContent.content.city,
+    address: venueContent.content.address,
   },
 } satisfies Dictionary;

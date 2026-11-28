@@ -49,6 +49,8 @@ export const buildVenue = (overrides: Partial<Venue> = {}): Venue =>
     loadIn: "",
     stage: "",
     notes: "",
+    lat: null,
+    lon: null,
     ...overrides,
   });
 
