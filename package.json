@@ -35,7 +35,7 @@
     "@tailwindcss/vite": "4.3.5",
     "@types/bun": "1.4.5",
     "@typescript/native": "npm:typescript@7.0.2",
-    "@vitest/browser-playwright": "5.1.0",
+    "@vitest/browser-playwright": "5.1.2",
     "knip": "6.45.1",
     "playwright": "1.65.1",
     "storybook": "10.6.7",
@@ -43,13 +43,13 @@
     "svelte-check": "4.7.8",
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
-    "vite": "npm:@voidzero-dev/vite-plus-core@1.6.0",
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
     "vite-intlayer": "9.9.0",
-    "vite-plus": "1.6.0"
+    "vite-plus": "1.8.0"
   },
   "overrides": {
     "valibot": "1.5.0",
-    "vitest": "5.1.0"
+    "vitest": "5.1.2"
   },
   "packageManager": "bun@1.4.5",
   "patchedDependencies": {
