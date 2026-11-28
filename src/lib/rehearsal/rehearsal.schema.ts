@@ -64,5 +64,3 @@ export const rehearsalSeriesInputSchema = z
 export type RehearsalSeriesInput = z.output<typeof rehearsalSeriesInputSchema>;
 
 export const autoYesInputSchema = z.object({ on: checkbox });
-
-export type AutoYesInput = z.output<typeof autoYesInputSchema>;

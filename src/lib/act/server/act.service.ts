@@ -25,7 +25,7 @@ export function createAct(db: Db, input: ActInput): Promise<string | undefined> 
   });
 }
 
-export async function listActNames(db: Reader): Promise<ActRef[]> {
+async function listActNames(db: Reader): Promise<ActRef[]> {
   const acts = await db.orm.Act.select("id", "name").all();
   return acts;
 }

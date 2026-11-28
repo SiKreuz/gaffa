@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const createdSchema = z.object({
+const createdSchema = z.object({
   id: z.string(),
   name: z.string(),
   city: z.string(),

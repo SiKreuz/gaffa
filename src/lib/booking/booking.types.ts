@@ -3,7 +3,7 @@ import { z } from "zod";
 import { taskLevels } from "#lib/checklist/checklist.types.js";
 import { dealTypes, gigStatuses, requestOutcomes, requestTargets } from "#lib/enums.js";
 
-export const availabilitySchema = z.object({
+const availabilitySchema = z.object({
   yes: z.number(),
   answered: z.number(),
   total: z.number(),

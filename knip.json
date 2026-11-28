@@ -1,6 +1,5 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "ignoreIssues": { "tsconfig.json": ["unlisted"] },
   "workspaces": {
     ".": {
       "entry": [
@@ -17,8 +16,7 @@
       "prisma": false
     },
     "packages/ui": {
-      "entry": ["src/*.svelte"],
-      "storybook": false
+      "entry": ["src/*.svelte"]
     }
   }
 }

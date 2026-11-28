@@ -33,10 +33,6 @@ export const assignOwnerInputSchema = z.object({
   ownerId: required("ownerRequired"),
 });
 
-export type AssignOwnerInput = z.output<typeof assignOwnerInputSchema>;
-
 export const assignContactInputSchema = z.object({
   contactId: required("contactRequired"),
 });
-
-export type AssignContactInput = z.output<typeof assignContactInputSchema>;

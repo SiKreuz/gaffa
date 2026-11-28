@@ -13,7 +13,7 @@ export const actSchema = z.object({
 
 export type Act = z.output<typeof actSchema>;
 
-export const actRefSchema = actSchema.pick({ id: true, name: true });
+const actRefSchema = actSchema.pick({ id: true, name: true });
 
 export type ActRef = z.output<typeof actRefSchema>;
 

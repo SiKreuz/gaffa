@@ -12,7 +12,7 @@ export const gigSectionGroups = [
   { id: "money", sections: ["deal", "travel"] },
 ] as const;
 
-export const crewSectionGroups = [
+const crewSectionGroups = [
   { id: "flow", sections: ["timetable", "setlist", "lineup"] },
   { id: "place", sections: ["contacts"] },
   { id: "supplies", sections: ["tech", "hospitality", "accommodation", "files"] },

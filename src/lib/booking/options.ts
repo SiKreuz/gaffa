@@ -8,7 +8,7 @@ import { compareText } from "#lib/sort.js";
 import { counterpart } from "./booking";
 import type { BookingOption } from "./booking.types";
 
-export const bookingFilters = ["all", "requested", "pending", "due"] as const;
+const bookingFilters = ["all", "requested", "pending", "due"] as const;
 export type BookingFilter = (typeof bookingFilters)[number];
 
 const bookingGroupings = ["date", "venue"] as const;

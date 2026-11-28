@@ -6,7 +6,7 @@ export const rolesSchema = z.array(z.enum(contactRoles));
 
 export const contactOwnerKinds = ["venue", "act", "festival"] as const;
 
-export const contactOwnerSchema = z.object({
+const contactOwnerSchema = z.object({
   kind: z.enum(contactOwnerKinds),
   id: z.string(),
 });
@@ -37,7 +37,7 @@ export const gigContactSchema = z.object({
 
 export type GigContact = z.output<typeof gigContactSchema>;
 
-export const contactAssignmentSchema = contactOwnerSchema.extend({ name: z.string() });
+const contactAssignmentSchema = contactOwnerSchema.extend({ name: z.string() });
 
 export type ContactAssignment = z.output<typeof contactAssignmentSchema>;
 
