@@ -8,6 +8,7 @@ export type NavKey =
   | "tasks"
   | "booking"
   | "tours"
+  | "cars"
   | "songs"
   | "venues"
   | "acts"
@@ -27,6 +28,7 @@ export const navMatch: Record<NavKey, readonly string[]> = {
   tasks: ["/tasks"],
   booking: ["/booking"],
   tours: ["/tours"],
+  cars: ["/cars"],
   songs: ["/songs"],
   venues: ["/venues"],
   acts: ["/acts"],
@@ -49,7 +51,7 @@ export function navGroups(role: Role | undefined): NavGroup[] {
     { heading: "organisation", items: can(role, "edit") ? ["tasks", "booking"] : [] },
     {
       heading: "library",
-      items: band ? ["tours", "songs", "venues", "acts", "festivals", "contacts"] : [],
+      items: band ? ["tours", "cars", "songs", "venues", "acts", "festivals", "contacts"] : [],
     },
   ];
   return groups.filter((group) => group.items.length > 0);

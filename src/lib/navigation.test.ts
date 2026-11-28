@@ -6,7 +6,7 @@ const upcoming = { heading: null, items: ["gigs", "rehearsals", "calendar"] } as
 const organisation = { heading: "organisation", items: ["tasks", "booking"] } as const;
 const library = {
   heading: "library",
-  items: ["tours", "songs", "venues", "acts", "festivals", "contacts"],
+  items: ["tours", "cars", "songs", "venues", "acts", "festivals", "contacts"],
 } as const;
 
 describe("navigation", () => {
@@ -70,13 +70,23 @@ describe("navigation", () => {
     { role: "crew", paths: [] },
     {
       role: "viewer",
-      paths: ["/tours", "/songs", "/venues", "/acts", "/festivals", "/contacts", "/settings"],
+      paths: [
+        "/tours",
+        "/cars",
+        "/songs",
+        "/venues",
+        "/acts",
+        "/festivals",
+        "/contacts",
+        "/settings",
+      ],
     },
     {
       role: "admin",
       paths: [
         "/calendar",
         "/tours",
+        "/cars",
         "/songs",
         "/venues",
         "/acts",

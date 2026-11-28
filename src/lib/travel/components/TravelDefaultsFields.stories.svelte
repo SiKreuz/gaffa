@@ -58,7 +58,7 @@
   name="NoCars"
   args={{ cars: [], defaults: buildTravelDefaults() }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("link", { name: de.addInSettings })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: de.addCars })).toHaveAttribute("href", "/cars");
   }}
 />
 

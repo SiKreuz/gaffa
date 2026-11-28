@@ -87,7 +87,7 @@
   {:else}
     <p class="text-sm text-muted">
       {$content.noCars}
-      <Link href={resolve("/settings")}>{$content.addInSettings}</Link>.
+      <Link href={resolve("/cars")}>{$content.addCars}</Link>.
     </p>
   {/if}
 </div>

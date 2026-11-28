@@ -95,7 +95,7 @@
   name="Unconfigured"
   args={{ cars: [], settings: { ...settings, homeAddress: "" }, editing: true }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("link", { name: deFields.addInSettings })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: deFields.addCars })).toBeVisible();
   }}
 />
 

@@ -11,6 +11,7 @@ export default {
     tasks: t({ de: "Aufgaben", en: "Tasks" }),
     rehearsals: t({ de: "Proben", en: "Rehearsals" }),
     tours: t({ de: "Touren", en: "Tours" }),
+    cars: t({ de: "Autos", en: "Cars" }),
     songs: t({ de: "Songs", en: "Songs" }),
     venues: t({ de: "Venues", en: "Venues" }),
     acts: t({ de: "Bands", en: "Bands" }),
