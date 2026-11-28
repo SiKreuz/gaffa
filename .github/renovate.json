@@ -56,6 +56,11 @@
       "matchPackageNames": ["svelte", "svelte-check", "@sveltejs/**"]
     },
     {
+      "description": "Group Intlayer packages; they release in lockstep",
+      "groupName": "intlayer",
+      "matchPackageNames": ["intlayer", "svelte-intlayer", "vite-intlayer", "@intlayer/**"]
+    },
+    {
       "description": "Group Tailwind CSS packages",
       "groupName": "tailwindcss",
       "matchPackageNames": ["tailwindcss", "@tailwindcss/**"]
