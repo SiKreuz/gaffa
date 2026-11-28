@@ -100,7 +100,10 @@
     {/if}
   </a>
 
-  <nav aria-label={$content.mainNavigation} class="flex flex-1 flex-col gap-6">
+  <nav
+    aria-label={$content.mainNavigation}
+    class="-mx-3 -my-1 flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-3 py-1"
+  >
     {#each groups as group (group.heading)}
       {#if group.heading}
         <div class="flex flex-col gap-1.5">
