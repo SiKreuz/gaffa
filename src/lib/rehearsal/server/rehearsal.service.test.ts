@@ -1,7 +1,7 @@
-import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
 import { test } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 import { buildRehearsalInput } from "#lib/testing/rehearsalFixtures.js";
 
 import {
@@ -90,7 +90,7 @@ describe("rehearsal service", () => {
   test.for(["update", "cancel", "reinstate"] as const)(
     "returns false when asked to %s an unknown rehearsal",
     async (action, { db }) => {
-      const id = faker.string.uuid();
+      const id = fakeId("rehearsal");
       const run = {
         update: () => updateRehearsal(db, id, buildRehearsalInput()),
         cancel: () => cancelRehearsal(db, id),

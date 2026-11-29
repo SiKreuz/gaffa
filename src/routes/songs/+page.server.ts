@@ -1,6 +1,7 @@
 import { fail } from "@sveltejs/kit";
 
 import { parseForm } from "#lib/forms.js";
+import { songIdSchema } from "#lib/ids.js";
 import { getDb } from "#lib/server/context.js";
 import { invalid, notFound, postedId } from "#lib/server/forms.js";
 import { createSong, deleteSong, listSongs, updateSong } from "#lib/song/server/song.service.js";
@@ -21,7 +22,7 @@ export const actions: Actions = {
   },
   update: async ({ request }) => {
     const formData = await request.formData();
-    const id = postedId(formData);
+    const id = postedId(songIdSchema, formData);
     const result = parseForm(songInputSchema, formData);
     if (!result.success) {
       return fail(400, invalid(result, id));
@@ -32,7 +33,7 @@ export const actions: Actions = {
     return { section: id, success: true as const };
   },
   delete: async ({ request }) => {
-    const id = postedId(await request.formData());
+    const id = postedId(songIdSchema, await request.formData());
     await deleteSong(getDb(), id);
     return { section: "delete", success: true as const };
   },

@@ -4,6 +4,7 @@ import {
   openTaskList,
   taskOverview,
 } from "#lib/checklist/server/checklistOverview.service.js";
+import type { UserId } from "#lib/ids.js";
 import type { Reader } from "#lib/server/db.js";
 import type { TravelSettings } from "#lib/travel/travel.js";
 import { listMembers } from "#lib/user/server/user.service.js";
@@ -28,7 +29,7 @@ export async function overviewRows(db: Reader) {
 export async function listGigs(
   db: Reader,
   settings: TravelSettings,
-  userId: string,
+  userId: UserId,
 ): Promise<GigSummary[]> {
   const [gigs, members] = await Promise.all([overviewRows(db), listMembers(db)]);
   return gigs
@@ -45,7 +46,7 @@ export async function listGigs(
 export async function listGigsWithTasks(
   db: Reader,
   settings: TravelSettings,
-  userId: string,
+  userId: UserId,
   today: string,
 ): Promise<{ gigs: GigSummary[]; due: DueSummary }> {
   const [gigs, members] = await Promise.all([overviewRows(db), listMembers(db)]);

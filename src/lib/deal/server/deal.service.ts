@@ -1,3 +1,5 @@
+import { presaleLinkIdSchema } from "#lib/ids.js";
+import type { GigId } from "#lib/ids.js";
 import { positioned, transaction } from "#lib/server/db.js";
 import type { Db, Tx } from "#lib/server/db.js";
 
@@ -7,17 +9,17 @@ import type { GigDeal } from "../deal.types";
 
 export async function setInvoiceStatus(
   tx: Tx,
-  gigId: string,
+  gigId: GigId,
   invoiceStatus: GigDeal["invoiceStatus"],
 ) {
   await tx.orm.Gig.where({ id: gigId }).update({ invoiceStatus });
 }
 
-export async function setGemaReported(tx: Tx, gigId: string, gemaReported: boolean) {
+export async function setGemaReported(tx: Tx, gigId: GigId, gemaReported: boolean) {
   await tx.orm.Gig.where({ id: gigId }).update({ gemaReported });
 }
 
-export function updateDeal(db: Db, gigId: string, input: DealInput): Promise<boolean> {
+export function updateDeal(db: Db, gigId: GigId, input: DealInput): Promise<boolean> {
   return transaction(db, async (tx) => {
     const current = await tx.orm.Gig.where({ id: gigId })
       .select("dealType", "invoiceStatus")
@@ -29,7 +31,9 @@ export function updateDeal(db: Db, gigId: string, input: DealInput): Promise<boo
     const invoiceStatus = paymentStatus(current.dealType, deal.dealType, current.invoiceStatus);
     await tx.orm.Gig.where({ id: gigId }).update({ ...deal, invoiceStatus });
     await tx.orm.PresaleLink.where({ gigId }).deleteAll();
-    await tx.orm.PresaleLink.createAndCount(positioned({ gigId }, presaleLinks));
+    await tx.orm.PresaleLink.createAndCount(
+      positioned(presaleLinkIdSchema, { gigId }, presaleLinks),
+    );
     return true;
   });
 }

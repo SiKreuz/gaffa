@@ -7,18 +7,19 @@
 
   import { buildBookingTask } from "#lib/testing/bookingFixtures.js";
   import { buildOpenTask } from "#lib/testing/checklistFixtures.js";
+  import { fakeId } from "#lib/testing/ids.js";
 
   import TaskBoard from "./TaskBoard.svelte";
 
   const today = "2026-10-28";
   const club = {
-    id: faker.string.uuid(),
+    id: fakeId("gig"),
     title: faker.company.name(),
     date: "2026-11-05",
     city: faker.location.city(),
   };
   const fest = {
-    id: faker.string.uuid(),
+    id: fakeId("gig"),
     title: faker.company.name(),
     date: "2026-12-12",
     city: null,
@@ -41,7 +42,7 @@
     effect: "invoice",
   });
 
-  const halle = { id: faker.string.uuid(), title: "Halle 7", date: "2027-03-14", city: "Leipzig" };
+  const halle = { id: fakeId("gig"), title: "Halle 7", date: "2027-03-14", city: "Leipzig" };
   const followUp = buildBookingTask({
     venue: "Halle 7",
     dueDate: "2026-10-27",

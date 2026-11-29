@@ -18,6 +18,8 @@
   import type { ContactSummary, GigContact } from "#lib/contact/contact.types.js";
   import { mapsSearchUrl } from "#lib/format.js";
   import { useLocale } from "#lib/i18n/context.js";
+  import { contactIdSchema } from "#lib/ids.js";
+  import type { ActId, ContactId } from "#lib/ids.js";
   import { postalAddress } from "#lib/venue/venue.js";
   import type { Venue } from "#lib/venue/venue.types.js";
 
@@ -30,7 +32,7 @@
     editing = $bindable(false),
   }: {
     venue: Venue | null;
-    headliner?: { id: string; name: string } | null;
+    headliner?: { id: ActId; name: string } | null;
     linked: GigContact[];
     contacts: ContactSummary[];
     errors: Record<string, string>;
@@ -45,7 +47,7 @@
     venue ? mapsSearchUrl([venue.name, postalAddress(venue)].filter(Boolean).join(", ")) : "",
   );
   const linkedIds = $derived(new Set(linked.map((link) => link.contact.id)));
-  let pickedId = $state("");
+  let pickedId: ContactId | null = $state(null);
 
   const fromHeadliner = (contact: ContactSummary) =>
     headliner !== null && belongsTo(contact, { kind: "act", id: headliner.id });
@@ -179,7 +181,10 @@
         >
           <Select
             name="contactId"
-            bind:value={pickedId}
+            bind:value={
+              () => pickedId ?? "",
+              (next) => (pickedId = contactIdSchema.safeParse(next).data ?? null)
+            }
             class="sm:flex-1"
             aria-label={$content.contact}
           >

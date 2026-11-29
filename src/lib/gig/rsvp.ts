@@ -1,4 +1,5 @@
 import type { GigStatus, RsvpAnswer } from "#lib/enums.js";
+import type { UserId } from "#lib/ids.js";
 import type { MemberAnswer } from "#lib/rsvp/rsvp.schema.js";
 
 import type { GigRsvp } from "./gig.types";
@@ -22,7 +23,7 @@ export function rsvpMarker(gig: AnswerableGig, today: string): RsvpMarker | null
   return (gig.openUntil ?? gig.date) >= today ? "open" : null;
 }
 
-type AnswerChange = { userId: string; answer: MemberAnswer; answeredBy?: string | null };
+type AnswerChange = { userId: UserId; answer: MemberAnswer; answeredBy?: string | null };
 
 export function withAnswer(
   rsvps: readonly GigRsvp[],

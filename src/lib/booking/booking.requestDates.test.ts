@@ -1,8 +1,8 @@
-import { faker } from "@faker-js/faker";
 import { describe, expect, test } from "vitest";
 
 import { parseForm } from "#lib/forms.js";
 import { formData } from "#lib/testing/formData.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import { newDateRow } from "./booking";
 import { newRequestInputSchema } from "./booking.schema";
@@ -22,11 +22,11 @@ describe("newDateRow", () => {
 });
 
 describe("venues of the requested dates", () => {
-  const venueId = faker.string.uuid();
-  const actId = faker.string.uuid();
+  const venueId = fakeId("venue");
+  const actId = fakeId("act");
 
   test("gives each date of a request to a band its own venue, or none", () => {
-    const otherVenueId = faker.string.uuid();
+    const otherVenueId = fakeId("venue");
     const dates = rows(
       { date: "2027-03-14", venueId },
       { date: "2027-03-15" },
@@ -60,10 +60,7 @@ describe("venues of the requested dates", () => {
   });
 
   test("puts the venue of a request to a venue on every date", () => {
-    const dates = rows(
-      { date: "2027-03-14", venueId: faker.string.uuid() },
-      { date: "2027-03-21" },
-    );
+    const dates = rows({ date: "2027-03-14", venueId: fakeId("venue") }, { date: "2027-03-21" });
 
     const result = parseForm(newRequestInputSchema, formData({ venueId, dates }));
 

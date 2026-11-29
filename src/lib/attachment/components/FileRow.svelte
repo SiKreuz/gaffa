@@ -10,7 +10,7 @@
   import { allowed } from "#lib/user/access.svelte.js";
 
   import { kindTone } from "../attachment";
-  import type { Attachment } from "../attachment.types";
+  import type { Attachment, BandDocument } from "../attachment.types";
   import FileTile from "./FileTile.svelte";
 
   let {
@@ -19,7 +19,7 @@
     meta,
     source,
   }: {
-    file: Pick<Attachment, "id" | "name" | "kind">;
+    file: Pick<Attachment | BandDocument, "id" | "name" | "kind">;
     href: string;
     meta: string[];
     source?: { label: string; href: string };

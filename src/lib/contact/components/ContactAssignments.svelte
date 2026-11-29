@@ -9,17 +9,18 @@
   import { X } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import type { ActSummary } from "#lib/act/act.types.js";
   import ActPicker from "#lib/act/components/ActPicker.svelte";
   import FestivalPicker from "#lib/festival/components/FestivalPicker.svelte";
   import type { FestivalSummary } from "#lib/festival/festival.types.js";
+  import type { ActId, FestivalId, VenueId } from "#lib/ids.js";
   import { allowed } from "#lib/user/access.svelte.js";
   import VenuePicker from "#lib/venue/components/VenuePicker.svelte";
+  import type { VenueSummary } from "#lib/venue/venue.types.js";
 
   import { contactOwnerKinds } from "../contact.types";
   import type { ContactAssignment, ContactOwner } from "../contact.types";
   import OwnerChip from "./OwnerChip.svelte";
-
-  type Pickable = { id: string; name: string; city: string };
 
   let {
     assignments,
@@ -29,22 +30,32 @@
     errors,
   }: {
     assignments: ContactAssignment[];
-    venues: Pickable[];
-    acts: Pickable[];
+    venues: VenueSummary[];
+    acts: ActSummary[];
     festivals: FestivalSummary[];
     errors: Record<string, string>;
   } = $props();
 
   const content = useIntlayer("ContactAssignments");
   let kind: ContactOwner["kind"] = $state("venue");
-  let picked: string | null = $state(null);
+  let pickedVenue: VenueId | null = $state(null);
+  let pickedAct: ActId | null = $state(null);
+  let pickedFestival: FestivalId | null = $state(null);
   const taken = $derived(new Set(assignments.map((owner) => `${owner.kind}-${owner.id}`)));
-  const free = <Entry extends { id: string }>(list: Entry[], of: ContactOwner["kind"]) =>
-    list.filter((entry) => !taken.has(`${of}-${entry.id}`));
+  const free = <Entry extends { id: ContactOwner["id"] }>(
+    list: Entry[],
+    of: ContactOwner["kind"],
+  ) => list.filter((entry) => !taken.has(`${of}-${entry.id}`));
+
+  function clearPicks() {
+    pickedVenue = null;
+    pickedAct = null;
+    pickedFestival = null;
+  }
 
   function choose(next: ContactOwner["kind"]) {
     kind = next;
-    picked = null;
+    clearPicks();
   }
 </script>
 
@@ -80,7 +91,7 @@
       use:enhance={() =>
         async ({ result, update }) => {
           await update();
-          if (result.type === "success") picked = null;
+          if (result.type === "success") clearPicks();
         }}
       class="flex flex-col gap-3 border-t border-border pt-4"
     >
@@ -98,16 +109,16 @@
             <FestivalPicker
               festivals={free(festivals, "festival")}
               name="ownerId"
-              bind:value={picked}
+              bind:value={pickedFestival}
             />
           </Field>
         {:else if kind === "act"}
           <Field label={$content.pickAct} error={errors.ownerId} class="sm:flex-1">
-            <ActPicker acts={free(acts, "act")} name="ownerId" bind:value={picked} />
+            <ActPicker acts={free(acts, "act")} name="ownerId" bind:value={pickedAct} />
           </Field>
         {:else}
           <Field label={$content.pickVenue} error={errors.ownerId} class="sm:flex-1">
-            <VenuePicker venues={free(venues, "venue")} name="ownerId" bind:value={picked} />
+            <VenuePicker venues={free(venues, "venue")} name="ownerId" bind:value={pickedVenue} />
           </Field>
         {/if}
         <Button type="submit" variant="primary">{$content.assign}</Button>

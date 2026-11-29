@@ -1,17 +1,19 @@
 import { mkdir, rename, rm } from "node:fs/promises";
 import { join } from "node:path";
 
+import type { GigId, VenueId } from "#lib/ids.js";
+
 import type { FileOwner } from "../attachment";
 
 const safeSegment = /^[\w-]+$/u;
 
 export type Folder = readonly string[];
 
-export function gigFolder(gigId: string): Folder {
+export function gigFolder(gigId: GigId): Folder {
   return ["attachments", gigId];
 }
 
-export function venueFolder(venueId: string): Folder {
+export function venueFolder(venueId: VenueId): Folder {
   return ["attachments", "venues", venueId];
 }
 
@@ -33,13 +35,13 @@ function pathOf(dataDir: string, segments: Folder): string {
   return join(dataDir, ...segments);
 }
 
-export function filePath(dataDir: string, folder: Folder, id: string): string {
-  return pathOf(dataDir, [...folder, id]);
+export function filePath(dataDir: string, folder: Folder, name: string): string {
+  return pathOf(dataDir, [...folder, name]);
 }
 
-export async function saveFile(dataDir: string, folder: Folder, id: string, file: Blob) {
+export async function saveFile(dataDir: string, folder: Folder, name: string, file: Blob) {
   await mkdir(pathOf(dataDir, folder), { recursive: true });
-  await Bun.write(filePath(dataDir, folder, id), file);
+  await Bun.write(filePath(dataDir, folder, name), file);
 }
 
 export async function moveFile(
@@ -51,8 +53,8 @@ export async function moveFile(
   await rename(filePath(dataDir, folder, from), filePath(dataDir, folder, to));
 }
 
-export async function removeFile(dataDir: string, folder: Folder, id: string): Promise<void> {
-  await rm(filePath(dataDir, folder, id), { force: true });
+export async function removeFile(dataDir: string, folder: Folder, name: string): Promise<void> {
+  await rm(filePath(dataDir, folder, name), { force: true });
 }
 
 export async function removeFolder(dataDir: string, folder: Folder): Promise<void> {

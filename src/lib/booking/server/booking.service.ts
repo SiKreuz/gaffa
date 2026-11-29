@@ -2,6 +2,7 @@ import type { GigStatus } from "#lib/enums.js";
 import { byDateAndTitle, gigFigures } from "#lib/gig/gig.js";
 import type { GigDetail } from "#lib/gig/gig.types.js";
 import { overviewRows } from "#lib/gig/server/gigOverview.service.js";
+import type { FestivalId, GigId } from "#lib/ids.js";
 import type { Reader } from "#lib/server/db.js";
 import type { TravelSettings } from "#lib/travel/travel.js";
 import { listMembers } from "#lib/user/server/user.service.js";
@@ -49,8 +50,13 @@ export async function countDueFollowUps(db: Reader, today: string): Promise<numb
 }
 
 type OptionGig = {
-  id: string;
-  basics: { date: string; openUntil: string | null; festivalId: string | null; status: GigStatus };
+  id: GigId;
+  basics: {
+    date: string;
+    openUntil: string | null;
+    festivalId: FestivalId | null;
+    status: GigStatus;
+  };
 };
 
 export async function listSameDateOptions(

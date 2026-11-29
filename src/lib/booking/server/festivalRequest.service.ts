@@ -3,6 +3,7 @@ import { festivalLabel } from "#lib/festival/festival.js";
 import { festivalSpan } from "#lib/festival/server/festival.service.js";
 import { insertGig } from "#lib/gig/server/gig.service.js";
 import { dropOtherBookers, linkAsBooker } from "#lib/gig/server/gigContact.service.js";
+import type { GigId } from "#lib/ids.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Tx } from "#lib/server/db.js";
 
@@ -25,7 +26,7 @@ async function insertFestivalRequest(
     followUpWeeks,
     ...terms
   }: Terms & Requester & { contact: ContactSummary | undefined },
-): Promise<string> {
+): Promise<GigId> {
   const id = await insertGig(tx, {
     title: festivalLabel(festival),
     date: festival.startDate,
@@ -50,7 +51,7 @@ export function createFestivalRequest(
   db: Db,
   { festivalId, contactId, ...terms }: NewRequestInput,
   requester: Requester,
-): Promise<string[] | FestivalRequestRefusal> {
+): Promise<GigId[] | FestivalRequestRefusal> {
   return transaction(db, async (tx) => {
     const festival = festivalId === null ? undefined : await festivalSpan(tx, festivalId);
     if (festival === undefined) {

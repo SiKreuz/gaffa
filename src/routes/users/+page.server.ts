@@ -1,9 +1,10 @@
 import { fail } from "@sveltejs/kit";
 
 import { failure, parseForm } from "#lib/forms.js";
+import { userIdSchema } from "#lib/ids.js";
 import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
-import { message, notFound, postedId } from "#lib/server/forms.js";
+import { message, notFound, postedId, signedInUser } from "#lib/server/forms.js";
 import { mergeIntoAccount, removeCrewWithoutAccount } from "#lib/user/server/merge.service.js";
 import {
   changeUser,
@@ -43,12 +44,12 @@ export const actions: Actions = {
     if (!result.success) {
       return fail(400, failure(message("invalidChange")));
     }
-    return refusable(() => changeUser(getDb(), locals.user?.id ?? "", result.data));
+    return refusable(() => changeUser(getDb(), signedInUser(locals).id, result.data));
   },
   delete: async ({ request, locals }) => {
-    const id = postedId(await request.formData());
+    const id = postedId(userIdSchema, await request.formData());
     return refusable(async () => {
-      await deleteUser(getDb(), locals.user?.id ?? "", id);
+      await deleteUser(getDb(), signedInUser(locals).id, id);
       return true;
     });
   },
@@ -63,11 +64,11 @@ export const actions: Actions = {
     return { success: true as const };
   },
   removeWithoutAccount: async ({ request }) => {
-    await removeCrewWithoutAccount(getDb(), postedId(await request.formData()));
+    await removeCrewWithoutAccount(getDb(), postedId(userIdSchema, await request.formData()));
     return { success: true as const };
   },
   restore: async ({ request }) => {
-    const id = postedId(await request.formData());
+    const id = postedId(userIdSchema, await request.formData());
     if (!(await restoreUser(getDb(), id))) {
       notFound("user");
     }

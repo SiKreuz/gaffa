@@ -2,8 +2,10 @@ import { getChecklist } from "#lib/checklist/server/gigChecklist.service.js";
 import { answerReminderFor } from "#lib/discord/answerReminder.js";
 import { withRequestRefresh } from "#lib/discord/server/requestActions.js";
 import { getGig, getGigNeighbours } from "#lib/gig/server/gig.service.js";
+import { gigIdSchema } from "#lib/ids.js";
+import type { GigId } from "#lib/ids.js";
 import { getDb } from "#lib/server/context.js";
-import { notFound } from "#lib/server/forms.js";
+import { notFound, routeId } from "#lib/server/forms.js";
 import { getDiscordAnswerReminder, getSettings } from "#lib/settings/server/settings.service.js";
 import { getSetlist, listSetlistSources, listSongs } from "#lib/song/server/song.service.js";
 import { listTours } from "#lib/tour/server/tour.service.js";
@@ -20,7 +22,7 @@ import { sectionActions } from "./sections.server";
 
 async function editorData(
   db: ReturnType<typeof getDb>,
-  gigId: string,
+  gigId: GigId,
   role: Parameters<typeof can>[0],
 ) {
   const edit = can(role, "edit");
@@ -34,7 +36,7 @@ async function editorData(
 
 async function bandData(
   db: ReturnType<typeof getDb>,
-  gigId: string,
+  gigId: GigId,
   role: Parameters<typeof can>[0],
 ) {
   const gig = await getGig(db, gigId);
@@ -83,7 +85,8 @@ async function bandData(
 export const load: PageServerLoad = ({ params, locals }) => {
   const db = getDb();
   const role = locals.user?.role;
-  return can(role, "band") ? bandData(db, params.id, role) : crewData(db, params.id);
+  const gigId = routeId(gigIdSchema, params.id, "gig");
+  return can(role, "band") ? bandData(db, gigId, role) : crewData(db, gigId);
 };
 
 export const actions: Actions = {

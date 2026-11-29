@@ -1,10 +1,10 @@
 <script module lang="ts">
-  import { faker } from "@faker-js/faker";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
   import { submittedActions } from "#lib/testing/dom.js";
+  import { fakeId } from "#lib/testing/ids.js";
 
   import TakeSeat from "./TakeSeat.svelte";
 
@@ -15,7 +15,7 @@
   const { Story } = defineMeta({
     title: "Travel/TakeSeat",
     component: TakeSeat,
-    args: { carId: faker.string.uuid(), car: "Bandbus", choice: "join" },
+    args: { carId: fakeId("car"), car: "Bandbus", choice: "join" },
   });
 </script>
 

@@ -1,7 +1,7 @@
-import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
 import { test } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import { getGigNeighbours } from "./gig.service";
 
@@ -32,7 +32,7 @@ describe("gig neighbours", () => {
   test("returns no neighbours for an unknown gig", async ({ insertGig, db }) => {
     await insertGig();
 
-    const neighbours = await getGigNeighbours(db, faker.string.uuid());
+    const neighbours = await getGigNeighbours(db, fakeId("gig"));
 
     expect(neighbours).toStrictEqual({ previous: null, next: null });
   });

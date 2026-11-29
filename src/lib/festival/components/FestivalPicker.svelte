@@ -5,6 +5,8 @@
   import { quickCreateAt } from "#lib/actions.js";
   import EntityPicker from "#lib/components/EntityPicker.svelte";
   import { useFormat } from "#lib/i18n/context.js";
+  import { festivalIdSchema } from "#lib/ids.js";
+  import type { FestivalId } from "#lib/ids.js";
   import type { Created, QuickCreate } from "#lib/quickCreate.js";
 
   import { festivalLabel } from "../festival";
@@ -16,19 +18,20 @@
     name,
     label,
     clearable = false,
-    quickCreate = (fields) => quickCreateAt(`${resolve("/festivals")}?/quickCreate`)(fields),
+    quickCreate = (fields) =>
+      quickCreateAt(`${resolve("/festivals")}?/quickCreate`, festivalIdSchema)(fields),
     oncreated,
     onchange,
     class: className,
   }: {
     festivals: FestivalSummary[];
-    value?: string | null;
+    value?: FestivalId | null;
     name?: string;
     label?: string;
     clearable?: boolean;
-    quickCreate?: QuickCreate;
-    oncreated?: (created: Created) => void;
-    onchange?: (value: string | null) => void;
+    quickCreate?: QuickCreate<FestivalId>;
+    oncreated?: (created: Created<FestivalId>) => void;
+    onchange?: (value: FestivalId | null) => void;
     class?: string;
   } = $props();
 

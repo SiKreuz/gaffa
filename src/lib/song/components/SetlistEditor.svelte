@@ -8,6 +8,7 @@
   import type { Snippet } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import type { SongId } from "#lib/ids.js";
   import {
     edgeScroll,
     insertAt,
@@ -23,7 +24,7 @@
   import type { Song } from "#lib/song/song.types.js";
 
   type Row = SetlistInput["entries"][number];
-  type Source = { kind: "row"; index: number } | { kind: "song"; songId: string };
+  type Source = { kind: "row"; index: number } | { kind: "song"; songId: SongId };
   type Drag = { source: Source; title: string; x: number; y: number; slot: number | null };
 
   let {

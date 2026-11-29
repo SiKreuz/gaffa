@@ -9,6 +9,7 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import { useFormat } from "#lib/i18n/context.js";
+  import type { CarId } from "#lib/ids.js";
 
   import type { Car } from "../car.types";
   import { scarceSeats, travelDefaultsDraft } from "../travel";
@@ -37,7 +38,7 @@
   const selected = $derived(cars.filter((car) => values.carIds.includes(car.id)));
   const seats = $derived(people === null ? null : scarceSeats(selected, people));
 
-  function toggle(id: string) {
+  function toggle(id: CarId) {
     const carIds = values.carIds.includes(id)
       ? values.carIds.filter((carId) => carId !== id)
       : [...values.carIds, id];

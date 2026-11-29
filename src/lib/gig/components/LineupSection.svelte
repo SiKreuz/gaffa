@@ -11,12 +11,15 @@
   import ActPicker from "#lib/act/components/ActPicker.svelte";
   import ListEditor from "#lib/components/ListEditor.svelte";
   import Section from "#lib/components/Section.svelte";
+  import type { ActId } from "#lib/ids.js";
   import { withCreated } from "#lib/quickCreate.js";
   import type { Created } from "#lib/quickCreate.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
   import type { SupportActInput } from "../gig.schema";
   import type { GigDetail, SupportAct } from "../gig.types";
+
+  type LineupRow = Omit<SupportActInput, "actId"> & { actId: ActId | "" };
 
   let {
     lineup,
@@ -31,18 +34,18 @@
     headliner?: GigDetail["headliner"];
     bandName?: string;
     showTime?: string;
-    acts?: { id: string; name: string; city?: string }[];
+    acts?: { id: ActId; name: string; city?: string }[];
     errors: Record<string, string>;
     editing?: boolean;
   } = $props();
 
   const content = useIntlayer("LineupSection");
-  let created: Created[] = $state([]);
+  let created: Created<ActId>[] = $state([]);
   const known = $derived(
     withCreated(acts, [...created, ...lineup.map((row) => ({ id: row.actId, name: row.name }))]),
   );
 
-  const blank = (): SupportActInput => ({ actId: "", stageTime: "", sharesBackline: false });
+  const blank = (): LineupRow => ({ actId: "", stageTime: "", sharesBackline: false });
 
   const initial = $derived(
     lineup.map(({ actId, stageTime, sharesBackline }) => ({ actId, stageTime, sharesBackline })),
@@ -102,7 +105,7 @@
   {/snippet}
   {#snippet form()}
     <ListEditor name="acts" {initial} {blank} addLabel={$content.addAct}>
-      {#snippet row(item: SupportActInput)}
+      {#snippet row(item: LineupRow)}
         <div class="grid gap-2 sm:grid-cols-[1fr_7rem]">
           <ActPicker
             acts={known}
@@ -110,7 +113,7 @@
             bind:value={
               () => (item.actId === "" ? null : item.actId), (next) => (item.actId = next ?? "")
             }
-            oncreated={(act: Created) => created.push(act)}
+            oncreated={(act: Created<ActId>) => created.push(act)}
           />
           <Input type="time" bind:value={item.stageTime} aria-label={$content.stageTime} />
           <Checkbox

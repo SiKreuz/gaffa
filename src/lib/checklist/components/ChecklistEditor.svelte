@@ -7,6 +7,7 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import type { DueUnit } from "#lib/enums.js";
+  import type { ChecklistItemId } from "#lib/ids.js";
 
   import { offsetToDue, postedDue } from "../checklist";
   import type { ChecklistItem } from "../checklist.types";
@@ -17,7 +18,7 @@
 
   const content = useIntlayer("ChecklistEditor");
 
-  type Row = { id: string; label: string; amount: number | null; unit: DueUnit };
+  type Row = { id: ChecklistItemId; label: string; amount: number | null; unit: DueUnit };
 
   const rows: Row[] = $state(
     untrack(() =>

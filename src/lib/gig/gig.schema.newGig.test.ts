@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest";
 
 import { parseForm } from "#lib/forms.js";
 import { formData } from "#lib/testing/formData.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import { newGigInputSchema } from "./gig.schema";
 
@@ -30,7 +31,7 @@ describe("newGigInputSchema", () => {
   });
 
   test("accepts a venue without a title", () => {
-    const venueId = faker.string.uuid();
+    const venueId = fakeId("venue");
 
     const result = parseForm(newGigInputSchema, formData({ date, venueId }));
 
@@ -48,7 +49,7 @@ describe("newGigInputSchema", () => {
     expect(result).toMatchObject({ success: true, data: { title, venueId: null } });
   });
 
-  const gig = { date: "2027-06-12", venueId: faker.string.uuid() };
+  const gig = { date: "2027-06-12", venueId: fakeId("venue") };
 
   test.for(["requested", "pending", "confirmed"] as const)("accepts the status %s", (status) => {
     const result = parseForm(newGigInputSchema, formData({ ...gig, status }));

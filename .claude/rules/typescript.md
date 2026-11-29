@@ -7,6 +7,7 @@ paths:
 # TypeScript
 
 - No `as` except `as const`, no `!`, no `any`. Parse untrusted strings with Zod; never cast them.
+- Every id is branded (`GigId`, `VenueId`, … from `#lib/ids.js`); no id is typed `string`. Brand a row's id with its schema's `parse`, never with `as` (ADR-0031).
 - Never hand-write a type a schema or the Prisma contract defines. Inputs and DTOs are `z.output<…>`.
 - `type`, not `interface`. Function declarations. At most 4 params and 20 statements.
 - Files are camelCase/PascalCase with role suffixes: `deal.schema.ts`, `deal.types.ts`, `deal.service.ts`, `deal.mapper.ts`.

@@ -2,13 +2,16 @@ import { setTimeout as sleep } from "node:timers/promises";
 
 import { z } from "zod";
 
+import { discordMessageIdSchema } from "#lib/ids.js";
+import type { DiscordMessageId } from "#lib/ids.js";
+
 export type WebhookFetch = (url: string, init: RequestInit) => Promise<Response>;
 
 export type WebhookClient = { fetch: WebhookFetch; wait: (ms: number) => Promise<unknown> };
 
 export type EditResult = "ok" | "gone" | "failed";
 
-export type PostResult = { ok: true; messageId: string | null } | { ok: false };
+export type PostResult = { ok: true; messageId: DiscordMessageId | null } | { ok: false };
 
 type WebhookRequest = { method: "POST" | "PATCH"; payload: unknown };
 
@@ -16,7 +19,7 @@ export const webhookClient: WebhookClient = { fetch: (url, init) => fetch(url, i
 
 const rateLimitSchema = z.object({ retry_after: z.number() });
 
-const postedMessageSchema = z.object({ id: z.string() });
+const postedMessageSchema = z.object({ id: discordMessageIdSchema });
 
 const tooManyRequests = 429;
 
@@ -84,7 +87,7 @@ export async function postWebhookMessage(
 
 export async function editWebhookMessage(
   url: string,
-  messageId: string,
+  messageId: DiscordMessageId,
   payload: unknown,
   client: WebhookClient,
 ): Promise<EditResult> {

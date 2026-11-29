@@ -7,6 +7,7 @@
   import type { ComponentProps } from "svelte";
 
   import { buildFestivalSummary } from "#lib/testing/festivalFixtures.js";
+  import { fakeId } from "#lib/testing/ids.js";
 
   import FestivalPicker from "./FestivalPicker.svelte";
 
@@ -31,7 +32,7 @@
       quickCreate: fn(() =>
         Promise.resolve({
           ok: true as const,
-          created: { id: faker.string.uuid(), name: `${typed} 2027`, city: "" },
+          created: { id: fakeId("festival"), name: `${typed} 2027`, city: "" },
         }),
       ),
     },

@@ -5,14 +5,16 @@ import { withRequestRefresh, withStatusNotice } from "#lib/discord/server/reques
 import { todayIso } from "#lib/format.js";
 import { failure, parseForm } from "#lib/forms.js";
 import type { StatusChangeResult } from "#lib/gig/server/gigStatus.service.js";
+import { gigIdSchema } from "#lib/ids.js";
+import type { GigId } from "#lib/ids.js";
 import { getDb } from "#lib/server/context.js";
-import { invalid, message, notFound, postedId, signedInUser } from "#lib/server/forms.js";
+import { invalid, message, notFound, postedId, routeId, signedInUser } from "#lib/server/forms.js";
 
 import { closeRequestInputSchema } from "../booking.schema";
 import { closeRequest, followedUp, markVenueTold } from "./request.service";
 
 export type RequestCall = {
-  params: { id: string };
+  params: { id: GigId };
   locals: App.Locals;
   formData: FormData;
 };
@@ -20,7 +22,7 @@ export type RequestCall = {
 export function onGigPage<Result>(action: (call: RequestCall) => Promise<Result>) {
   return async (event: RequestEvent<{ id: string }>) =>
     action({
-      params: event.params,
+      params: { id: routeId(gigIdSchema, event.params.id, "gig") },
       locals: event.locals,
       formData: await event.request.formData(),
     });
@@ -29,7 +31,11 @@ export function onGigPage<Result>(action: (call: RequestCall) => Promise<Result>
 export function onBookingPage<Result>(action: (call: RequestCall) => Promise<Result>) {
   return async (event: RequestEvent) => {
     const formData = await event.request.formData();
-    return action({ params: { id: postedId(formData) }, locals: event.locals, formData });
+    return action({
+      params: { id: postedId(gigIdSchema, formData) },
+      locals: event.locals,
+      formData,
+    });
   };
 }
 

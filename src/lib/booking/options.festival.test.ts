@@ -1,13 +1,14 @@
 import { describe, expect, test } from "vitest";
 
 import { buildBookingOption } from "#lib/testing/bookingFixtures.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import { dateHint } from "./dateHint";
 import { bookingOptions, sameDateOptions } from "./options";
 
 const today = "2027-02-10";
 const festival = {
-  id: "f-1",
+  id: fakeId("festival"),
   name: "Waldrock 2027",
   startDate: "2027-06-11",
   endDate: "2027-06-13",
@@ -44,7 +45,7 @@ describe("open-date festival requests", () => {
     const groups = bookingOptions([openDay], today, { filter: "all", grouping: "venue" });
 
     expect(groups.map(({ key, title }) => ({ key, title }))).toStrictEqual([
-      { key: "festival:f-1", title: "Waldrock 2027" },
+      { key: `festival:${festival.id}`, title: "Waldrock 2027" },
     ]);
   });
 

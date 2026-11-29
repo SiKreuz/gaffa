@@ -2,9 +2,10 @@ import { z } from "zod";
 
 import { contactSummarySchema } from "#lib/contact/contact.types.js";
 import { gigStatuses } from "#lib/enums.js";
+import { actIdSchema, gigIdSchema } from "#lib/ids.js";
 
 export const actSchema = z.object({
-  id: z.string(),
+  id: actIdSchema,
   name: z.string(),
   city: z.string(),
   link: z.string(),
@@ -18,7 +19,7 @@ const actRefSchema = actSchema.pick({ id: true, name: true });
 export type ActRef = z.output<typeof actRefSchema>;
 
 export const actSummarySchema = z.object({
-  id: z.string(),
+  id: actIdSchema,
   name: z.string(),
   city: z.string(),
 });
@@ -26,7 +27,7 @@ export const actSummarySchema = z.object({
 export type ActSummary = z.output<typeof actSummarySchema>;
 
 export const actGigSchema = z.object({
-  id: z.string(),
+  id: gigIdSchema,
   title: z.string(),
   date: z.string(),
   status: z.enum(gigStatuses),

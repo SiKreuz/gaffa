@@ -5,6 +5,7 @@
 
   import Section from "#lib/components/Section.svelte";
   import { useFormat } from "#lib/i18n/context.js";
+  import type { UserId } from "#lib/ids.js";
   import type { Member } from "#lib/user/user.types.js";
   import type { Venue } from "#lib/venue/venue.types.js";
 
@@ -21,8 +22,8 @@
     travel: CrewTravel;
     venue: Venue | null;
     members?: Member[];
-    coming?: string[];
-    userId?: string;
+    coming?: UserId[];
+    userId?: UserId;
   } = $props();
 
   const content = useIntlayer("CrewTravelSection");

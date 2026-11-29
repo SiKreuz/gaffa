@@ -7,11 +7,12 @@
   import { submittedActions } from "#lib/testing/dom.js";
   import { buildMember } from "#lib/testing/fixtures.js";
   import { setActionResult } from "#lib/testing/forms.js";
+  import { fakeId } from "#lib/testing/ids.js";
 
   import GuestAssign from "./GuestAssign.svelte";
 
   const [tom, lena, finn] = [buildMember(), buildMember(), buildMember()];
-  const lodgingId = faker.string.uuid();
+  const lodgingId = fakeId("lodging");
 
   function submittedForms(root: HTMLElement): FormData[] {
     const forms: FormData[] = [];

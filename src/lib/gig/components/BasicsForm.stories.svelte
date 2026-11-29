@@ -10,6 +10,7 @@
   import { hiddenValue, submittedActions } from "#lib/testing/dom.js";
   import { buildFestivalSummary } from "#lib/testing/festivalFixtures.js";
   import { buildGigBasics, buildVenue } from "#lib/testing/fixtures.js";
+  import { fakeId } from "#lib/testing/ids.js";
   import { asRole } from "#lib/testing/roles.js";
 
   import BasicsForm from "./BasicsForm.svelte";
@@ -20,7 +21,7 @@
   const support = buildGigBasics({ type: "support", headlinerId: act.id });
   const festival = buildFestivalSummary({ name: "Waldrock", startDate: "2027-06-11" });
   const atFestival = buildGigBasics({ type: "festival", festivalId: festival.id });
-  const tour = { id: faker.string.uuid(), name: faker.music.songName() };
+  const tour = { id: fakeId("tour"), name: faker.music.songName() };
   const onTour = buildGigBasics({ tourId: tour.id });
   const picker = getIntlayer("EntityPicker", "de");
   const enums = getIntlayer("enums", "de");

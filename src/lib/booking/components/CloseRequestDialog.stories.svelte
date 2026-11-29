@@ -1,14 +1,14 @@
 <script module lang="ts">
-  import { faker } from "@faker-js/faker";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect, waitFor, within } from "storybook/test";
 
   import { setActionResult } from "#lib/testing/forms.js";
+  import { fakeId } from "#lib/testing/ids.js";
 
   import CloseRequestDialog from "./CloseRequestDialog.svelte";
 
-  const gigId = faker.string.uuid();
+  const gigId = fakeId("gig");
   const de = getIntlayer("CloseRequestDialog", "de");
   const en = getIntlayer("CloseRequestDialog", "en");
 

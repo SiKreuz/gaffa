@@ -1,3 +1,4 @@
+import type { UserId } from "#lib/ids.js";
 import type { Reader } from "#lib/server/db.js";
 
 import type { GigCalendarEvent } from "../gig.types";
@@ -6,7 +7,7 @@ import type { CalendarGigRow } from "./gigCalendar.mapper";
 
 const byDate = (a: GigCalendarEvent, b: GigCalendarEvent) => a.date.localeCompare(b.date);
 
-export async function listCalendarGigs(db: Reader, userId: string): Promise<GigCalendarEvent[]> {
+export async function listCalendarGigs(db: Reader, userId: UserId): Promise<GigCalendarEvent[]> {
   const rsvps = await db.orm.GigRsvp.where({ userId, answer: "yes" })
     .select("gigId")
     .include("gig", (gig) =>
@@ -25,7 +26,7 @@ export async function listCalendarGigs(db: Reader, userId: string): Promise<GigC
 
 export async function listCrewCalendarGigs(
   db: Reader,
-  userId: string,
+  userId: UserId,
 ): Promise<GigCalendarEvent[]> {
   const gigs: CalendarGigRow[] = await db.orm.Gig.where({ soundEngineerId: userId })
     .where((row) => row.status.neq("requested"))

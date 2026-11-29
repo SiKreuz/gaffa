@@ -3,25 +3,35 @@ import type { ContactOwner, ContactSummary } from "#lib/contact/contact.types.js
 import { toRoles, toRolesColumn } from "#lib/contact/server/contact.mapper.js";
 import { getContact, listContacts } from "#lib/contact/server/contact.service.js";
 import { contactRoles } from "#lib/enums.js";
+import { actIdSchema, contactIdSchema, festivalIdSchema, venueIdSchema } from "#lib/ids.js";
+import type { ActId, ContactId, FestivalId, GigId, VenueId } from "#lib/ids.js";
 import { transaction } from "#lib/server/db.js";
-import type { Db, Reader, Tx } from "#lib/server/db.js";
+import type { Db, Models, Reader, Scalars, Tx } from "#lib/server/db.js";
 import { byName } from "#lib/sort.js";
 
 import type { LinkContactInput } from "../gig.schema";
 
 type GigOwners = {
-  venueId: string | null;
-  headlinerId: string | null;
-  festivalId: string | null;
+  venueId: VenueId | null;
+  headlinerId: ActId | null;
+  festivalId: FestivalId | null;
 };
 
-export const venueOwner = (id: string | null): ContactOwner | null =>
+type GigOwnersRow = Pick<Scalars<Models.Gig>, "venueId" | "headlinerId" | "festivalId">;
+
+const toGigOwners = (row: GigOwnersRow): GigOwners => ({
+  venueId: venueIdSchema.nullable().parse(row.venueId),
+  headlinerId: actIdSchema.nullable().parse(row.headlinerId),
+  festivalId: festivalIdSchema.nullable().parse(row.festivalId),
+});
+
+export const venueOwner = (id: VenueId | null): ContactOwner | null =>
   id === null ? null : { kind: "venue", id };
 
-export const actOwner = (id: string | null): ContactOwner | null =>
+export const actOwner = (id: ActId | null): ContactOwner | null =>
   id === null ? null : { kind: "act", id };
 
-export const festivalOwner = (id: string | null): ContactOwner | null =>
+export const festivalOwner = (id: FestivalId | null): ContactOwner | null =>
   id === null ? null : { kind: "festival", id };
 
 const ownersOf = ({ venueId, headlinerId, festivalId }: GigOwners): ContactOwner[] =>
@@ -37,7 +47,7 @@ export async function listGigContactChoices(db: Reader, gig: GigOwners): Promise
 
 export function linkContact(
   db: Db,
-  gigId: string,
+  gigId: GigId,
   { contactId, roles }: LinkContactInput,
 ): Promise<boolean> {
   return transaction(db, async (tx) => {
@@ -49,7 +59,7 @@ export function linkContact(
     if (
       gig === null ||
       contact === undefined ||
-      (!linked && !ownersOf(gig).some((owner) => belongsTo(contact, owner)))
+      (!linked && !ownersOf(toGigOwners(gig)).some((owner) => belongsTo(contact, owner)))
     ) {
       return false;
     }
@@ -59,18 +69,18 @@ export function linkContact(
   });
 }
 
-export async function unlinkContact(db: Db, gigId: string, contactId: string): Promise<void> {
+export async function unlinkContact(db: Db, gigId: GigId, contactId: ContactId): Promise<void> {
   await transaction(db, (tx) => tx.orm.GigContact.where({ gigId, contactId }).delete());
 }
 
-export async function linkAsBooker(tx: Tx, gigId: string, contact: ContactSummary) {
+export async function linkAsBooker(tx: Tx, gigId: GigId, contact: ContactSummary) {
   const roles = contactRoles.filter((role) => role === "booker" || contact.roles.includes(role));
   await tx.orm.GigContact.where({ gigId, contactId: contact.id }).delete();
   await tx.orm.GigContact.create({ gigId, contactId: contact.id, roles: toRolesColumn(roles) });
   await dropOtherBookers(tx, gigId, contact.id);
 }
 
-export async function dropOtherBookers(tx: Tx, gigId: string, bookerId: string | null) {
+export async function dropOtherBookers(tx: Tx, gigId: GigId, bookerId: ContactId | null) {
   const links = await tx.orm.GigContact.where({ gigId }).select("contactId", "roles").all();
   for (const { contactId, roles: column } of links) {
     const roles = toRoles(column);
@@ -86,13 +96,13 @@ const hasBooker = (column: string) => toRoles(column).includes("booker");
 
 export async function relinkContacts(
   tx: Tx,
-  gigId: string,
+  gigId: GigId,
   { from, to }: { from: ContactOwner | null; to: ContactOwner | null },
 ) {
   const gig = await tx.orm.Gig.where({ id: gigId })
     .select("venueId", "headlinerId", "festivalId")
     .first();
-  const kept = gig === null ? [] : ownersOf(gig);
+  const kept = gig === null ? [] : ownersOf(toGigOwners(gig));
   const dropped = from === null ? [] : await listContacts(tx, from);
   const droppedIds = dropped
     .filter((contact) => !kept.some((owner) => belongsTo(contact, owner)))
@@ -108,7 +118,7 @@ export async function relinkContacts(
   }
   const links = await tx.orm.GigContact.where({ gigId }).select("contactId", "roles").all();
   const booked = links.some((link) => hasBooker(link.roles));
-  const linked = new Set(links.map((link) => link.contactId));
+  const linked = new Set(links.map((link) => contactIdSchema.parse(link.contactId)));
   const fresh = added.filter((contact) => !linked.has(contact.id));
   if (fresh.length === 0) {
     return;

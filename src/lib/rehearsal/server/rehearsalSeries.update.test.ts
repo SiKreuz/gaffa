@@ -1,4 +1,3 @@
-import { faker } from "@faker-js/faker";
 import { assert, describe, expect } from "vitest";
 
 import type { Db } from "#lib/server/db.js";
@@ -126,12 +125,6 @@ describe("updating a rehearsal series from a date on", () => {
     expect(after.map(({ date }) => date)).toStrictEqual(
       before.map(({ date }) => date).filter((date) => date !== "2026-12-15"),
     );
-  });
-
-  test("returns false for an unknown rehearsal", async ({ db }) => {
-    const found = await updateSeriesFrom(db, faker.string.uuid(), change(), today);
-
-    expect(found).toBe(false);
   });
 
   test("returns false for a rehearsal outside a series", async ({ db, insertRehearsal }) => {

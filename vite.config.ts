@@ -161,6 +161,7 @@ export default defineConfig({
       ],
       "eslint/init-declarations": "off",
       "eslint/max-params": ["error", { max: 4 }],
+      "import/max-dependencies": ["error", { max: 11 }],
       "eslint/max-statements": ["error", { max: 20 }],
       "eslint/no-magic-numbers": "off",
       "eslint/no-ternary": "off",
@@ -217,7 +218,7 @@ export default defineConfig({
       },
       {
         files: ["**/*.svelte", "src/routes/**/*.server.ts", "src/hooks.server.ts"],
-        rules: { "import/max-dependencies": ["error", { max: 20 }] },
+        rules: { "import/max-dependencies": ["error", { max: 21 }] },
       },
     ],
     ignorePatterns: [

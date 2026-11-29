@@ -1,16 +1,17 @@
-import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
 import { deleteAct, getAct, listActs } from "#lib/act/server/act.service.js";
+import type { ActId } from "#lib/ids.js";
 import { buildSupportActInput, insertAct } from "#lib/server/actTesting.js";
 import { test } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import { getGig } from "./gig.service";
 import { updateLineup } from "./lineup.service";
 
 const anyId: unknown = expect.any(String);
 
-async function supportedIds(db: Parameters<typeof getAct>[0], actId: string) {
+async function supportedIds(db: Parameters<typeof getAct>[0], actId: ActId) {
   const act = await getAct(db, actId);
   return act?.supported.map((gig) => gig.id);
 }
@@ -57,7 +58,7 @@ describe("lineup rows and acts", () => {
 
     const saved = await updateLineup(db, id, [
       buildSupportActInput({ actId: act.id }),
-      buildSupportActInput({ actId: faker.string.uuid() }),
+      buildSupportActInput({ actId: fakeId("act") }),
     ]);
     const gig = await getGig(db, id);
     const acts = await listActs(db);

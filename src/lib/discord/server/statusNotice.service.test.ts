@@ -2,6 +2,7 @@ import { faker } from "@faker-js/faker";
 import { describe, expect, vi } from "vitest";
 
 import { test } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import type { NoticeStatus } from "../notices";
 import { discordWith } from "./fakeDiscord";
@@ -131,7 +132,7 @@ describe("announceStatus", () => {
     await announceStatus(
       db,
       {
-        gigId: faker.string.uuid(),
+        gigId: fakeId("gig"),
         from: "pending",
         status: "declined",
         actorName: faker.person.firstName(),

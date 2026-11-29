@@ -1,20 +1,32 @@
 import { z } from "zod";
 
 import { contactRoles, gigStatuses } from "#lib/enums.js";
+import {
+  actIdSchema,
+  contactIdSchema,
+  festivalIdSchema,
+  gigIdSchema,
+  venueIdSchema,
+} from "#lib/ids.js";
 
 export const rolesSchema = z.array(z.enum(contactRoles));
 
 export const contactOwnerKinds = ["venue", "act", "festival"] as const;
 
-const contactOwnerSchema = z.object({
-  kind: z.enum(contactOwnerKinds),
-  id: z.string(),
-});
+const venueOwnerSchema = z.object({ kind: z.literal("venue"), id: venueIdSchema });
+const actOwnerSchema = z.object({ kind: z.literal("act"), id: actIdSchema });
+const festivalOwnerSchema = z.object({ kind: z.literal("festival"), id: festivalIdSchema });
+
+export const contactOwnerSchema = z.discriminatedUnion("kind", [
+  venueOwnerSchema,
+  actOwnerSchema,
+  festivalOwnerSchema,
+]);
 
 export type ContactOwner = z.output<typeof contactOwnerSchema>;
 
 export const contactSummarySchema = z.object({
-  id: z.string(),
+  id: contactIdSchema,
   owners: z.array(contactOwnerSchema),
   name: z.string(),
   phone: z.string(),
@@ -37,7 +49,13 @@ export const gigContactSchema = z.object({
 
 export type GigContact = z.output<typeof gigContactSchema>;
 
-const contactAssignmentSchema = contactOwnerSchema.extend({ name: z.string() });
+const named = { name: z.string() };
+
+const contactAssignmentSchema = z.discriminatedUnion("kind", [
+  venueOwnerSchema.extend(named),
+  actOwnerSchema.extend(named),
+  festivalOwnerSchema.extend(named),
+]);
 
 export type ContactAssignment = z.output<typeof contactAssignmentSchema>;
 
@@ -48,7 +66,7 @@ export const contactListItemSchema = contactSummarySchema.extend({
 export type ContactListItem = z.output<typeof contactListItemSchema>;
 
 const contactGigSchema = z.object({
-  id: z.string(),
+  id: gigIdSchema,
   title: z.string(),
   date: z.string(),
   status: z.enum(gigStatuses),

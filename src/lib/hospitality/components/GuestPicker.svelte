@@ -4,6 +4,7 @@
   import { Check } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import type { UserId } from "#lib/ids.js";
   import MemberAvatar from "#lib/user/components/MemberAvatar.svelte";
   import type { Member } from "#lib/user/user.types.js";
 
@@ -14,9 +15,9 @@
     ontoggle,
   }: {
     candidates: Member[];
-    guestIds: string[];
-    elsewhere: Record<string, string>;
-    ontoggle: (userId: string) => void;
+    guestIds: UserId[];
+    elsewhere: Partial<Record<UserId, string>>;
+    ontoggle: (userId: UserId) => void;
   } = $props();
 
   const content = useIntlayer("GuestPicker");

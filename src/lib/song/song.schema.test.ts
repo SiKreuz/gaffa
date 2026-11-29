@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest";
 
 import { parseForm } from "#lib/forms.js";
 import { formData } from "#lib/testing/formData.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import { setlistInputSchema, songInputSchema } from "./song.schema";
 
@@ -32,11 +33,13 @@ describe("songInputSchema", () => {
 });
 
 describe("setlistInputSchema", () => {
+  const [a, b] = [fakeId("song"), fakeId("song")];
+
   test("parses songs and trimmed transitions from JSON in order", () => {
     const entries = JSON.stringify([
-      { kind: "song", songId: "a" },
+      { kind: "song", songId: a },
       { kind: "transition", text: "  straight into  " },
-      { kind: "song", songId: "b" },
+      { kind: "song", songId: b },
     ]);
 
     const result = parseForm(setlistInputSchema, formData({ entries }));
@@ -45,9 +48,9 @@ describe("setlistInputSchema", () => {
       success: true,
       data: {
         entries: [
-          { kind: "song", songId: "a" },
+          { kind: "song", songId: a },
           { kind: "transition", text: "straight into" },
-          { kind: "song", songId: "b" },
+          { kind: "song", songId: b },
         ],
       },
     });
@@ -56,14 +59,14 @@ describe("setlistInputSchema", () => {
   test("drops empty transitions", () => {
     const entries = JSON.stringify([
       { kind: "transition", text: "   " },
-      { kind: "song", songId: "a" },
+      { kind: "song", songId: a },
     ]);
 
     const result = parseForm(setlistInputSchema, formData({ entries }));
 
     expect(result).toStrictEqual({
       success: true,
-      data: { entries: [{ kind: "song", songId: "a" }] },
+      data: { entries: [{ kind: "song", songId: a }] },
     });
   });
 

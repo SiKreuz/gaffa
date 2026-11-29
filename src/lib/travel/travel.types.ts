@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { routeProblems } from "#lib/enums.js";
+import { carIdSchema, userIdSchema } from "#lib/ids.js";
 
 import { carSchema } from "./car.types";
 
@@ -15,7 +16,7 @@ export const gigTravelSchema = z.object({
   tolls: z.number().nullable(),
   cars: z.array(carSchema),
   ownTravel: z.boolean(),
-  passengers: z.array(z.object({ carId: z.string(), userId: z.string() })),
+  passengers: z.array(z.object({ carId: carIdSchema, userId: userIdSchema })),
 });
 
 export type GigTravel = z.output<typeof gigTravelSchema>;

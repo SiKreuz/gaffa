@@ -1,5 +1,7 @@
 import { hasAct } from "#lib/act/server/act.service.js";
 import { hasFestival } from "#lib/festival/server/festival.service.js";
+import { contactIdSchema } from "#lib/ids.js";
+import type { ContactId } from "#lib/ids.js";
 import { newId, transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
 import { byName } from "#lib/sort.js";
@@ -21,7 +23,7 @@ import {
   toContactSummary,
 } from "./contact.mapper";
 
-type Assignment = { owner: ContactOwner; contactId: string };
+type Assignment = { owner: ContactOwner; contactId: ContactId };
 
 function ownerExists(tx: Tx, { kind, id }: ContactOwner): Promise<boolean> {
   switch (kind) {
@@ -70,9 +72,9 @@ async function unassign(tx: Tx, { owner, contactId }: Assignment): Promise<void>
   }
 }
 
-export function createContact(db: Db, input: ContactInput): Promise<string> {
+export function createContact(db: Db, input: ContactInput): Promise<ContactId> {
   return transaction(db, async (tx) => {
-    const id = newId();
+    const id = newId(contactIdSchema);
     await tx.orm.Contact.create({ id, ...toContactRow(input) });
     return id;
   });
@@ -82,26 +84,26 @@ export function createAssignedContact(
   db: Db,
   input: ContactInput,
   owner: ContactOwner,
-): Promise<string | undefined> {
+): Promise<ContactId | undefined> {
   return transaction(db, async (tx) => {
     if (!(await ownerExists(tx, owner))) {
       return;
     }
-    const id = newId();
+    const id = newId(contactIdSchema);
     await tx.orm.Contact.create({ id, ...toContactRow(input) });
     await assign(tx, { owner, contactId: id });
     return id;
   });
 }
 
-export function updateContact(db: Db, id: string, input: ContactInput): Promise<boolean> {
+export function updateContact(db: Db, id: ContactId, input: ContactInput): Promise<boolean> {
   return transaction(db, async (tx) => {
     const row = await tx.orm.Contact.where({ id }).update(toContactRow(input));
     return row !== null;
   });
 }
 
-export async function deleteContact(db: Db, id: string): Promise<void> {
+export async function deleteContact(db: Db, id: ContactId): Promise<void> {
   await transaction(db, (tx) => tx.orm.Contact.where({ id }).delete());
 }
 
@@ -122,7 +124,7 @@ export async function unassignContact(db: Db, assignment: Assignment): Promise<v
   await transaction(db, (tx) => unassign(tx, assignment));
 }
 
-export async function hasContact(db: Reader, id: string): Promise<boolean> {
+export async function hasContact(db: Reader, id: ContactId): Promise<boolean> {
   return (await db.orm.Contact.where({ id }).select("id").first()) !== null;
 }
 
@@ -140,9 +142,9 @@ function assignedRows(db: Reader, { kind, id }: ContactOwner) {
   }
 }
 
-async function assignedIds(db: Reader, owner: ContactOwner): Promise<string[]> {
+async function assignedIds(db: Reader, owner: ContactOwner): Promise<ContactId[]> {
   const rows = await assignedRows(db, owner);
-  return rows.map((row) => row.contactId);
+  return rows.map((row) => contactIdSchema.parse(row.contactId));
 }
 
 function withAssignments(db: Reader) {
@@ -168,7 +170,7 @@ export async function listAllContacts(db: Reader): Promise<ContactSummary[]> {
   return rows.map((row) => toContactSummary(row)).toSorted(byName);
 }
 
-export async function getContact(db: Reader, id: string): Promise<Contact | undefined> {
+export async function getContact(db: Reader, id: ContactId): Promise<Contact | undefined> {
   const row = await db.orm.Contact.where({ id })
     .include("venues", (assigned) => assigned.select("venueId"))
     .include("acts", (assigned) => assigned.select("actId"))
@@ -192,7 +194,10 @@ export async function listContactDirectory(db: Reader): Promise<ContactListItem[
   return rows.map((row) => toContactListItem(row)).toSorted(byName);
 }
 
-export async function getContactDetail(db: Reader, id: string): Promise<ContactDetail | undefined> {
+export async function getContactDetail(
+  db: Reader,
+  id: ContactId,
+): Promise<ContactDetail | undefined> {
   const row = await withNamedAssignments(db)
     .where({ id })
     .include("gigs", (link) =>

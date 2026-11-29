@@ -3,6 +3,7 @@ import { assert, describe, expect } from "vitest";
 
 import { getGig, updateBasics } from "#lib/gig/server/gig.service.js";
 import { buildGigBasicsInput, test } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 import { deleteVenue } from "#lib/venue/server/venue.service.js";
 
 import {
@@ -52,7 +53,7 @@ describe("venue attachments", () => {
   });
 
   test("returns false for an unknown venue", async ({ db, root }) => {
-    const created = await createAttachment(db, root, { venueId: faker.string.uuid() }, upload());
+    const created = await createAttachment(db, root, { venueId: fakeId("venue") }, upload());
 
     expect(created).toBe(false);
   });

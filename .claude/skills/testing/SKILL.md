@@ -77,7 +77,7 @@ When a service test file grows too long, move one behaviour group into a second 
 
 ## Faker data
 
-- Incidental data (names, addresses, ids, notes, titles) comes from a factory or faker. Whatever stays literal is what the test is about: deal math inputs, boundary and ordering dates, parse edge cases (`"9,5"`, `""`, `"25:00"`), sort-order names, defaults, role names, protocol values.
+- Incidental data (names, addresses, ids, notes, titles) comes from a factory or faker. An id comes from `fakeId("gig")` (`#lib/testing/ids.js`), never a bare `faker.string.uuid()`. Whatever stays literal is what the test is about: deal math inputs, boundary and ordering dates, parse edge cases (`"9,5"`, `""`, `"25:00"`), sort-order names, defaults, role names, protocol values.
 - Faker is unseeded in unit tests, so every run gets fresh data. A test must pass for any value faker can produce.
 - Constrain faker where the assertion depends on the shape: ranges (`faker.number.int({ min, max })`), `fractionDigits` for money, `faker.date.future()` for dates that must lie ahead. Don't fall back to literals for formatted output; narrow the input instead.
 - A value inside snapshot content must be a pinned literal, since faker changes it on every run.
@@ -97,5 +97,5 @@ When a service test file grows too long, move one behaviour group into a second 
 
 - `bunx vp run test:unit`: the unit project only, no browser.
 - `bunx vp run test:stories`: the story tests only.
-- One file: `bun --bun vp test run --project unit src/lib/deal/deal.test.ts` (`--bun` runs Vitest on Bun, which `newId()` needs).
+- One file: `bun --bun vp test run --project unit src/lib/deal/deal.test.ts` (`--bun` runs Vitest on Bun, which `newId(schema)` needs).
 - Everything, stories included: `bunx vp run test`.

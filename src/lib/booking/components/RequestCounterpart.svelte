@@ -9,12 +9,13 @@
   import FestivalPicker from "#lib/festival/components/FestivalPicker.svelte";
   import type { FestivalSummary } from "#lib/festival/festival.types.js";
   import { useFormat } from "#lib/i18n/context.js";
+  import type { ActId, ContactId, FestivalId, VenueId } from "#lib/ids.js";
   import { withCreated } from "#lib/quickCreate.js";
   import type { Created } from "#lib/quickCreate.js";
   import VenuePicker from "#lib/venue/components/VenuePicker.svelte";
   import type { VenueSummary } from "#lib/venue/venue.types.js";
 
-  import { bookerOf, contactLabel, contactsOf } from "../booking";
+  import { askedOwner, bookerOf, contactLabel, contactsOf } from "../booking";
   import type { BookingOption } from "../booking.types";
 
   let {
@@ -37,12 +38,12 @@
     festivals?: FestivalSummary[];
     contacts: ContactSummary[];
     errors: Record<string, string>;
-    venueId?: string | null;
-    actId?: string | null;
-    festivalId?: string | null;
-    onactcreated: (created: Created) => void;
-    createdVenues?: Created[];
-    onvenuecreated: (created: Created) => void;
+    venueId?: VenueId | null;
+    actId?: ActId | null;
+    festivalId?: FestivalId | null;
+    onactcreated: (created: Created<ActId>) => void;
+    createdVenues?: Created<VenueId>[];
+    onvenuecreated: (created: Created<VenueId>) => void;
   } = $props();
 
   const content = useIntlayer("RequestCounterpart");
@@ -50,9 +51,8 @@
   const festival = $derived(festivals.find((entry) => entry.id === festivalId));
   const toAct = $derived(to === "act");
   const toFestival = $derived(to === "festival");
-  const askedId = $derived({ venue: venueId, act: actId, festival: festivalId }[to]);
-  const asked = $derived(contactsOf(contacts, askedId === null ? null : { kind: to, id: askedId }));
-  let contactId: string | null = $derived(bookerOf(asked)?.id ?? null);
+  const asked = $derived(contactsOf(contacts, askedOwner(to, { venueId, actId, festivalId })));
+  let contactId: ContactId | null = $derived(bookerOf(asked)?.id ?? null);
   const contactOptions = $derived(
     asked.map((contact) => ({
       value: contact.id,
@@ -99,7 +99,7 @@
 {:else}
   <Field label={$content.venue} error={errors.venueId}>
     <VenuePicker
-      venues={withCreated<Created>(venues, createdVenues)}
+      venues={withCreated<Created<VenueId>>(venues, createdVenues)}
       name="venueId"
       bind:value={venueId}
       oncreated={onvenuecreated}

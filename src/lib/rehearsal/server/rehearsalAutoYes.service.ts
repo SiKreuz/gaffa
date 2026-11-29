@@ -1,6 +1,7 @@
 import { or } from "@prisma/orm-sqlite/orm-client";
 
 import { weekdays } from "#lib/enums.js";
+import type { RehearsalId, RehearsalSeriesId, UserId } from "#lib/ids.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
 import { hasMember } from "#lib/user/server/user.service.js";
@@ -9,7 +10,7 @@ import type { RehearsalSeriesSummary } from "../rehearsal.types";
 import { toRehearsalSeriesSummary } from "./rehearsal.mapper";
 import { answerOpen } from "./rehearsalRsvp.service";
 
-type AutoYes = { seriesId: string; userId: string; on: boolean; today: string };
+type AutoYes = { seriesId: RehearsalSeriesId; userId: UserId; on: boolean; today: string };
 
 export function setAutoYes(db: Db, { seriesId, userId, on, today }: AutoYes): Promise<boolean> {
   return transaction(db, async (tx) => {
@@ -26,7 +27,7 @@ export function setAutoYes(db: Db, { seriesId, userId, on, today }: AutoYes): Pr
   });
 }
 
-type NewRow = { id: string; seriesId: string };
+type NewRow = { id: RehearsalId; seriesId: RehearsalSeriesId };
 
 export async function answerAutoYes(tx: Tx, rows: NewRow[]): Promise<void> {
   const seriesIds = [...new Set(rows.map((row) => row.seriesId))];
@@ -48,7 +49,11 @@ export async function answerAutoYes(tx: Tx, rows: NewRow[]): Promise<void> {
   }
 }
 
-export async function copyAutoYes(tx: Tx, fromId: string, toId: string): Promise<void> {
+export async function copyAutoYes(
+  tx: Tx,
+  fromId: RehearsalSeriesId,
+  toId: RehearsalSeriesId,
+): Promise<void> {
   const subscriptions = await tx.orm.RehearsalSeriesAutoYes.where({ seriesId: fromId })
     .select("userId")
     .all();
@@ -64,7 +69,7 @@ const weekdayOrder = (series: RehearsalSeriesSummary) => weekdays.indexOf(series
 
 export async function listSeriesFor(
   db: Reader,
-  userId: string,
+  userId: UserId,
   today: string,
 ): Promise<RehearsalSeriesSummary[]> {
   const rows = await db.orm.RehearsalSeries.where((series) =>

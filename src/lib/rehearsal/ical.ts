@@ -2,6 +2,7 @@ import { getIntlayer } from "intlayer";
 
 import type { Locale } from "#lib/i18n/locale.js";
 import { descriptionText, escapeText, rosterBlock, stampLine, timedLines } from "#lib/ical/ical.js";
+import type { RehearsalId } from "#lib/ids.js";
 import type { Member } from "#lib/user/user.types.js";
 
 import { lastDay } from "./rehearsal";
@@ -9,7 +10,7 @@ import type { Rehearsal } from "./rehearsal.types";
 
 export type RehearsalEventOptions = {
   now: Date;
-  rehearsalUrl: (id: string) => string;
+  rehearsalUrl: (id: RehearsalId) => string;
   locale: Locale;
   members: readonly Member[];
 };

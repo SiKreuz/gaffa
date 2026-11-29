@@ -1,4 +1,6 @@
 import type { Role } from "#lib/enums.js";
+import { gigIdSchema } from "#lib/ids.js";
+import type { GigId } from "#lib/ids.js";
 
 export type Action = "edit" | "manageUsers" | "answerForOthers" | "band";
 
@@ -49,19 +51,25 @@ const everyoneGigActions = new Set(["sleepHere", "leaveLodging", "takeSeat", "le
 
 const isGigPage = (path: string) => /^\/gigs\/[^/]+$/u.test(path) && path !== "/gigs/new";
 
-export function gigIdOf(path: string): string | undefined {
-  const id = /^\/gigs\/(?<id>[^/]+)(?:\/|$)/u.exec(path)?.groups?.id;
-  return id === "new" ? undefined : id;
+function gigSegment(path: string): string | undefined {
+  const segment = /^\/gigs\/(?<id>[^/]+)(?:\/|$)/u.exec(path)?.groups?.id;
+  return segment === "new" ? undefined : segment;
+}
+
+export function isGigPath(path: string): boolean {
+  return gigSegment(path) !== undefined;
+}
+
+export function gigIdOf(path: string): GigId | undefined {
+  const parsed = gigIdSchema.safeParse(gigSegment(path));
+  return parsed.success ? parsed.data : undefined;
 }
 
 const crewPages = new Set(["/", "/calendar", "/more", "/branding/logo"]);
 
 function crewMayRead(path: string): boolean {
   return (
-    crewPages.has(path) ||
-    isPublicPath(path) ||
-    gigIdOf(path) !== undefined ||
-    /^\/avatars\/[^/]+$/u.test(path)
+    crewPages.has(path) || isPublicPath(path) || isGigPath(path) || /^\/avatars\/[^/]+$/u.test(path)
   );
 }
 

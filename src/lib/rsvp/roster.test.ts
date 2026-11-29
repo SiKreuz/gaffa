@@ -2,6 +2,7 @@ import { faker } from "@faker-js/faker";
 import { describe, expect, test } from "vitest";
 
 import { buildMember } from "#lib/testing/fixtures.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import { answerOf, comingIds, rosterGroups, rosterLines, rsvpRoster, rsvpSummary } from "./roster";
 
@@ -28,7 +29,7 @@ describe("rsvpRoster", () => {
 
     const roster = rsvpRoster(
       [member],
-      [{ userId: faker.string.uuid(), answer: "yes", answeredBy: null }],
+      [{ userId: fakeId("user"), answer: "yes", answeredBy: null }],
     );
 
     expect(roster).toStrictEqual([{ ...member, answer: null, answeredBy: null }]);
@@ -62,7 +63,7 @@ describe("rosterGroups", () => {
   });
 
   test("returns no groups without members", () => {
-    const groups = rosterGroups([], [{ userId: faker.string.uuid(), answer: "yes" }]);
+    const groups = rosterGroups([], [{ userId: fakeId("user"), answer: "yes" }]);
 
     expect(groups).toStrictEqual([]);
   });
@@ -111,14 +112,14 @@ describe("rsvpSummary", () => {
   });
 
   test("ignores answers of people who are not members", () => {
-    const summary = rsvpSummary([], [{ userId: faker.string.uuid(), answer: "yes" }]);
+    const summary = rsvpSummary([], [{ userId: fakeId("user"), answer: "yes" }]);
 
     expect(summary).toStrictEqual({ yes: 0, total: 0 });
   });
 });
 
 describe("comingIds", () => {
-  const [yes, no] = [faker.string.uuid(), faker.string.uuid()];
+  const [yes, no] = [fakeId("user"), fakeId("user")];
   const rsvps = [
     { userId: yes, answer: "yes" as const },
     { userId: no, answer: "no" as const },

@@ -1,8 +1,8 @@
-import { faker } from "@faker-js/faker";
 import { describe, expect, test } from "vitest";
 
 import { buildGigAccommodation, buildMember } from "#lib/testing/fixtures.js";
 import { buildLodging } from "#lib/testing/hospitalityFixtures.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import {
   bedCount,
@@ -36,7 +36,7 @@ describe("hasAccommodation", () => {
 
 describe("unplacedMembers", () => {
   test("lists the people coming who sleep nowhere", () => {
-    const [placed, unplaced] = [faker.string.uuid(), faker.string.uuid()];
+    const [placed, unplaced] = [fakeId("user"), fakeId("user")];
     const accommodation = buildGigAccommodation({
       spots: [buildLodging({ guestIds: [placed] })],
     });
@@ -49,7 +49,7 @@ describe("unplacedMembers", () => {
   test("is empty when no accommodation is needed", () => {
     const accommodation = buildGigAccommodation({ notNeeded: true });
 
-    const result = unplacedMembers(accommodation, [faker.string.uuid()]);
+    const result = unplacedMembers(accommodation, [fakeId("user")]);
 
     expect(result).toStrictEqual([]);
   });
@@ -77,7 +77,7 @@ describe("openSlots", () => {
   ])("is $expected when $name", ({ beds, guests, expected }) => {
     const spot = buildLodging({
       beds,
-      guestIds: Array.from({ length: guests }, () => faker.string.uuid()),
+      guestIds: Array.from({ length: guests }, () => fakeId("user")),
     });
 
     const result = openSlots(spot);
@@ -88,7 +88,7 @@ describe("openSlots", () => {
 
 describe("spotOf", () => {
   test("finds the spot a member sleeps in", () => {
-    const member = faker.string.uuid();
+    const member = fakeId("user");
     const spot = buildLodging({ guestIds: [member] });
     const accommodation = buildGigAccommodation({ spots: [buildLodging(), spot] });
 
@@ -100,7 +100,7 @@ describe("spotOf", () => {
   test("returns undefined for a member without a spot", () => {
     const accommodation = buildGigAccommodation({ spots: [buildLodging()] });
 
-    const result = spotOf(accommodation, faker.string.uuid());
+    const result = spotOf(accommodation, fakeId("user"));
 
     expect(result).toBeUndefined();
   });
@@ -135,8 +135,8 @@ describe("membersWithIds", () => {
 });
 
 describe("moveGuest", () => {
-  const member = faker.string.uuid();
-  const other = faker.string.uuid();
+  const member = fakeId("user");
+  const other = fakeId("user");
 
   test("moves a member into the chosen spot and out of every other", () => {
     const spots = [{ guestIds: [member, other] }, { guestIds: [] }];
@@ -184,7 +184,7 @@ describe("guestCandidates", () => {
 
 describe("otherSpotLabels", () => {
   test("names the other spot each member already sleeps in", () => {
-    const [here, there] = [faker.string.uuid(), faker.string.uuid()];
+    const [here, there] = [fakeId("user"), fakeId("user")];
     const spots = [
       { guestIds: [here], name: "A" },
       { guestIds: [there], name: "B" },

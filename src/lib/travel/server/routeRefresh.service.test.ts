@@ -2,6 +2,7 @@ import { assert, describe, expect } from "vitest";
 
 import { createGig, getGig, updateBasics } from "#lib/gig/server/gig.service.js";
 import { clearRoutesAround } from "#lib/gig/server/gigTour.service.js";
+import type { GigId, VenueId } from "#lib/ids.js";
 import type { Db } from "#lib/server/db.js";
 import { fakeServices } from "#lib/server/routingTesting.js";
 import {
@@ -22,12 +23,12 @@ const today = "2026-10-01";
 
 async function tourOfTwo(
   db: Db,
-  insertVenue: (input: ReturnType<typeof buildVenueInput>) => Promise<{ id: string }>,
+  insertVenue: (input: ReturnType<typeof buildVenueInput>) => Promise<{ id: VenueId }>,
 ) {
   const tour = await createTour(db, buildTourInput());
   const augsburg = buildVenueInput();
   const ulm = buildVenueInput();
-  const stops: string[] = [];
+  const stops: GigId[] = [];
   for (const [date, venue] of [
     ["2026-11-01", augsburg],
     ["2026-11-02", ulm],
@@ -44,7 +45,7 @@ async function tourOfTwo(
   return { augsburg, ulm, stops };
 }
 
-const travelOf = async (db: Db, id: string) => (await getGig(db, id))?.travel;
+const travelOf = async (db: Db, id: GigId) => (await getGig(db, id))?.travel;
 
 describe("refreshRoutes", () => {
   test("drives a tour from stop to stop and home after the last one", async ({

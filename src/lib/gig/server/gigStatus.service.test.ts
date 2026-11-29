@@ -3,6 +3,7 @@ import { describe, expect } from "vitest";
 
 import { closeRequest, markVenueTold } from "#lib/booking/server/request.service.js";
 import { buildGigBasicsInput, test } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import { getGig, updateBasics } from "./gig.service";
 import { markAnswerReminderSent } from "./gigNotice.service";
@@ -103,14 +104,14 @@ describe("gig status", () => {
   });
 
   test("reads no status for an unknown gig", async ({ db }) => {
-    const status = await gigStatusOf(db, faker.string.uuid());
+    const status = await gigStatusOf(db, fakeId("gig"));
 
     expect(status).toBeUndefined();
   });
 
   test("reports an unknown gig", async ({ db, insertUser }) => {
     const user = await insertUser();
-    const change = { id: faker.string.uuid(), to: "confirmed" as const, userId: user.id };
+    const change = { id: fakeId("gig"), to: "confirmed" as const, userId: user.id };
 
     const result = await changeStatus(db, { ...change, reason: "", today });
 

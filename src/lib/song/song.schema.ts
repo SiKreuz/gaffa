@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { jsonList, required, text, validationMessage } from "#lib/forms.js";
+import { songIdSchema } from "#lib/ids.js";
 
 import { parseSongDuration } from "./song";
 
@@ -21,7 +22,7 @@ export const songInputSchema = z
 export type SongInput = z.output<typeof songInputSchema>;
 
 const setlistEntryInput = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("song"), songId: required("songMissing") }),
+  z.object({ kind: z.literal("song"), songId: required("songMissing").pipe(songIdSchema) }),
   z.object({ kind: z.literal("transition"), text: text(200) }),
 ]);
 

@@ -9,6 +9,7 @@
 
   import type { RsvpAnswer } from "#lib/enums.js";
   import { useFormat } from "#lib/i18n/context.js";
+  import type { UserId } from "#lib/ids.js";
   import RsvpAvatars from "#lib/rsvp/components/RsvpAvatars.svelte";
   import { answerOf } from "#lib/rsvp/roster.js";
   import { allowed } from "#lib/user/access.svelte.js";
@@ -28,7 +29,7 @@
   }: {
     rehearsal: Rehearsal;
     members: Member[];
-    userId: string;
+    userId: UserId;
     today: string;
     errors: Record<string, string>;
     editing?: boolean;

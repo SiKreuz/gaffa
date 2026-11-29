@@ -1,9 +1,9 @@
-import { faker } from "@faker-js/faker";
 import { describe, expect, vi } from "vitest";
 
 import { getGig } from "#lib/gig/server/gig.service.js";
 import { buildBrandingInput, test } from "#lib/server/testing.js";
 import { updateBranding } from "#lib/settings/server/settings.service.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import { discordWith, fakeClient, now } from "./fakeDiscord";
 import type { ReminderContext } from "./reminder.service";
@@ -101,7 +101,7 @@ describe("announceRequest", () => {
   test("ignores an unknown gig", async ({ db }) => {
     const { context, fetch } = await discordWith(db);
 
-    await announceRequest(db, faker.string.uuid(), context);
+    await announceRequest(db, fakeId("gig"), context);
 
     expect(fetch).not.toHaveBeenCalled();
   });
@@ -179,7 +179,7 @@ describe("sendRequestNow", () => {
   test("returns undefined for an unknown gig", async ({ db }) => {
     const { context } = await discordWith(db);
 
-    const result = await sendRequestNow(db, faker.string.uuid(), context);
+    const result = await sendRequestNow(db, fakeId("gig"), context);
 
     expect(result).toBeUndefined();
   });

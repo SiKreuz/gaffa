@@ -1,7 +1,7 @@
-import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
 import { test } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import { getUser, setUserLocale } from "./user.service";
 
@@ -24,7 +24,7 @@ describe("user locale", () => {
   });
 
   test("ignores an unknown user", async ({ db }) => {
-    const run = setUserLocale(db, faker.string.uuid(), "en");
+    const run = setUserLocale(db, fakeId("user"), "en");
 
     await expect(run).resolves.toBeUndefined();
   });

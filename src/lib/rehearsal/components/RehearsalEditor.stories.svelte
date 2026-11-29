@@ -5,9 +5,12 @@
   import { userEvent as browserUserEvent } from "vitest/browser";
 
   import { submittedActions } from "#lib/testing/dom.js";
+  import { fakeId } from "#lib/testing/ids.js";
   import { buildRehearsal } from "#lib/testing/rehearsalFixtures.js";
 
   import RehearsalEditor from "./RehearsalEditor.svelte";
+
+  const seriesId = fakeId("rehearsalSeries");
 
   const de = getIntlayer("RehearsalEditor", "de");
   const en = getIntlayer("RehearsalEditor", "en");
@@ -19,7 +22,7 @@
   const rehearsal = buildRehearsal({ date: "2026-11-17", start: "19:00", end: "22:00" });
   const inSeries = {
     ...rehearsal,
-    series: { id: "series", weekday: "tue" as const, until: null },
+    series: { id: seriesId, weekday: "tue" as const, until: null },
   };
 
   const { Story } = defineMeta({

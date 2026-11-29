@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import type { IdSchema } from "./ids";
 import type messagesContent from "./messages.content";
 
 export type ValidationMessage = keyof (typeof messagesContent)["content"]["validation"];
@@ -43,10 +44,12 @@ export const requiredNumber = (fallback: number) => number.transform((value) => 
 export const jsonList = <T extends z.ZodType>(item: T) =>
   z.string().default("[]").transform(parseJson).pipe(z.array(item));
 export const oneOf = <K extends string>(values: readonly [K, ...K[]]) => z.enum(values);
-export const optionalId = z
-  .string()
-  .default("")
-  .transform((value) => (value === "" ? null : value));
+export const optionalId = <S extends IdSchema>(schema: S) =>
+  z
+    .string()
+    .default("")
+    .transform((value) => (value === "" ? null : value))
+    .pipe(schema.nullable());
 const scheme = /^[a-z][a-z\d+.-]*:/iu;
 const hostWithPort = /^[^/:]+:\d+(?:[/?#]|$)/u;
 const hasScheme = (value: string) => scheme.test(value) && !hostWithPort.test(value);

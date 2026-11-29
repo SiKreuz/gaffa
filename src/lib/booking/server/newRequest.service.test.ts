@@ -2,8 +2,10 @@ import { faker } from "@faker-js/faker";
 import { assert, describe, expect } from "vitest";
 
 import { getGig } from "#lib/gig/server/gig.service.js";
+import type { GigId, VenueId } from "#lib/ids.js";
 import type { Db } from "#lib/server/db.js";
 import { test } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import type { NewRequestInput } from "../booking.schema";
 import { createRequests } from "./newRequest.service";
@@ -11,7 +13,7 @@ import { createRequests } from "./newRequest.service";
 const today = "2027-02-10";
 
 function buildNewRequestInput(
-  venueId: string,
+  venueId: VenueId,
   {
     dates = ["2027-05-01"],
     ...overrides
@@ -35,7 +37,7 @@ function buildNewRequestInput(
   };
 }
 
-async function requestedGigs(db: Db, ids: readonly string[]) {
+async function requestedGigs(db: Db, ids: readonly GigId[]) {
   const gigs = await Promise.all(ids.map((id) => getGig(db, id)));
   return gigs.map((gig) => {
     assert(gig);
@@ -143,7 +145,7 @@ describe("new request service", () => {
 
   test("creates neither venue nor gig for an unknown venue", async ({ db, insertUser }) => {
     const user = await insertUser();
-    const input = buildNewRequestInput(faker.string.uuid());
+    const input = buildNewRequestInput(fakeId("venue"));
 
     const ids = await createRequests(db, input, { userId: user.id, today });
     const venues = await db.orm.Venue.select("id").all();

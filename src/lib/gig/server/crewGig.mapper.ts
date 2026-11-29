@@ -1,3 +1,4 @@
+import type { UserId } from "#lib/ids.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 import { byPosition } from "#lib/sort.js";
 
@@ -23,14 +24,14 @@ type CrewGigRow = Pick<
   })[];
 };
 
-function sleepsAt(row: CrewGigRow, userId: string) {
+function sleepsAt(row: CrewGigRow, userId: UserId) {
   const spots = row.lodgings.toSorted(byPosition);
   const position = spots.findIndex((spot) => spot.guests.some((guest) => guest.userId === userId));
   const spot = spots[position];
   return spot === undefined ? null : { name: spot.name, type: spot.type, position };
 }
 
-function carOf(row: CrewGigRow, userId: string): string | null {
+function carOf(row: CrewGigRow, userId: UserId): string | null {
   const links = row.tour !== null && !row.ownTravel ? row.tour.cars : row.cars;
   const carIds = new Set(links.map((link) => link.carId));
   const seat = row.passengers.find(
@@ -39,7 +40,7 @@ function carOf(row: CrewGigRow, userId: string): string | null {
   return seat?.car?.name ?? null;
 }
 
-export function toCrewGigSummary(row: CrewGigRow, userId: string): CrewGigSummary {
+export function toCrewGigSummary(row: CrewGigRow, userId: UserId): CrewGigSummary {
   return crewGigSummarySchema.parse({
     id: row.id,
     title: row.title,

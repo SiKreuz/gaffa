@@ -1,10 +1,11 @@
 import type { GigStatus } from "#lib/enums.js";
+import type { GigId, TourId, VenueId } from "#lib/ids.js";
 import { fuelPrices, travelCost, tripOf } from "#lib/travel/travel.js";
 import type { TravelSettings } from "#lib/travel/travel.js";
 
 import type { TourStop } from "./tour.types";
 
-export type Stop = { id: string; date: string; status: GigStatus };
+export type Stop = { id: GigId; date: string; status: GigStatus };
 
 export const onRoute = (stop: Pick<Stop, "status">) =>
   stop.status === "pending" || stop.status === "confirmed";
@@ -15,7 +16,7 @@ export function orderStops<T extends Stop>(stops: readonly T[]): T[] {
     .toSorted((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
 }
 
-export function legOf<T extends Stop>(stops: readonly T[], id: string) {
+export function legOf<T extends Stop>(stops: readonly T[], id: GigId) {
   const ordered = orderStops(stops);
   const index = ordered.findIndex((stop) => stop.id === id);
   if (index === -1) {
@@ -24,16 +25,16 @@ export function legOf<T extends Stop>(stops: readonly T[], id: string) {
   return { from: ordered[index - 1] ?? null, returnsHome: index === ordered.length - 1 };
 }
 
-type PlacedStop = Stop & { venueId: string | null; tourId: string | null };
+type PlacedStop = Stop & { venueId: VenueId | null; tourId: TourId | null };
 
 type RouteEnds = {
-  fromId: string | null;
-  fromVenueId: string | null;
-  venueId: string | null;
+  fromId: GigId | null;
+  fromVenueId: VenueId | null;
+  venueId: VenueId | null;
   returnsHome: boolean;
 };
 
-function routeEnds(stops: readonly PlacedStop[]): Map<string, RouteEnds> {
+function routeEnds(stops: readonly PlacedStop[]): Map<GigId, RouteEnds> {
   const runs = Map.groupBy(stops, (stop) => stop.tourId ?? stop.id);
   return new Map(
     [...runs.values()].flatMap((run) =>
@@ -62,7 +63,7 @@ export function staleRoutes(before: readonly PlacedStop[], after: readonly Place
   return { legs: rerouted.map(({ id }) => id), returns: moved.map(({ id }) => id) };
 }
 
-export function routesTouching(stops: readonly PlacedStop[], place: string | null) {
+export function routesTouching(stops: readonly PlacedStop[], place: VenueId | null) {
   const ends = [...routeEnds(stops)];
   const starts = (end: RouteEnds) =>
     place === null ? end.fromId === null : end.fromVenueId === place || end.venueId === place;

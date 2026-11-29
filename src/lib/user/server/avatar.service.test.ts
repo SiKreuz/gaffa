@@ -2,7 +2,9 @@ import { faker } from "@faker-js/faker";
 import { assert, describe, expect } from "vitest";
 
 import { avatarFolder, filePath } from "#lib/attachment/server/attachmentStore.js";
+import type { UserId } from "#lib/ids.js";
 import { test } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import { openAvatar, syncAvatar } from "./avatar.service";
 import { deleteUser, getUser, listMembers } from "./user.service";
@@ -29,7 +31,7 @@ const source = (root: string, fetch: ReturnType<typeof serving>["fetch"]) => ({
   fetch,
 });
 
-const storedText = (root: string, id: string) => Bun.file(filePath(root, avatarFolder, id)).text();
+const storedText = (root: string, id: UserId) => Bun.file(filePath(root, avatarFolder, id)).text();
 
 describe("avatars", () => {
   test("stores the picture and versions it on the member", async ({ db, root, insertUser }) => {
@@ -139,7 +141,7 @@ describe("avatars", () => {
   });
 
   test("opens nothing for an id that is no user", async ({ db, root }) => {
-    const avatar = await openAvatar(db, root, "not.a-user");
+    const avatar = await openAvatar(db, root, fakeId("user"));
 
     expect(avatar).toBeUndefined();
   });

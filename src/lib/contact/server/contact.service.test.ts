@@ -1,12 +1,13 @@
-import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
 import { deleteAct } from "#lib/act/server/act.service.js";
 import { insertAct, insertActContact } from "#lib/server/actTesting.js";
 import { transaction } from "#lib/server/db.js";
 import { buildContactInput, test } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 import { deleteVenue } from "#lib/venue/server/venue.service.js";
 
+import type { ContactOwner } from "../contact.types";
 import {
   assignContact,
   createAssignedContact,
@@ -56,7 +57,7 @@ describe("contacts", () => {
   });
 
   test("reports an unknown contact on update", async ({ db }) => {
-    const found = await updateContact(db, faker.string.uuid(), buildContactInput());
+    const found = await updateContact(db, fakeId("contact"), buildContactInput());
 
     expect(found).toBe(false);
   });
@@ -71,7 +72,7 @@ describe("contacts", () => {
   });
 
   test("returns undefined for an unknown contact", async ({ db }) => {
-    const contact = await getContact(db, faker.string.uuid());
+    const contact = await getContact(db, fakeId("contact"));
 
     expect(contact).toBeUndefined();
   });
@@ -139,17 +140,14 @@ describe("contacts", () => {
     expect(contacts.map((contact) => contact.id)).toStrictEqual([anna.id, zoe.id]);
   });
 
-  test.for(["act", "venue"] as const)(
-    "creates no contact for an unknown %s",
-    async (kind, { db }) => {
-      const id = await createAssignedContact(db, buildContactInput(), {
-        kind,
-        id: faker.string.uuid(),
-      });
+  test.for<ContactOwner>([
+    { kind: "act", id: fakeId("act") },
+    { kind: "venue", id: fakeId("venue") },
+  ])("creates no contact for an unknown $kind", async (owner, { db }) => {
+    const id = await createAssignedContact(db, buildContactInput(), owner);
 
-      expect(id).toBeUndefined();
-    },
-  );
+    expect(id).toBeUndefined();
+  });
 
   test("keeps the contact when its act is deleted", async ({ db }) => {
     const { id, actId } = await insertActContact(db);
@@ -199,10 +197,10 @@ describe("contact assignments", () => {
     const act = await insertAct(db);
 
     const found = [
-      await assignContact(db, { owner: { kind: "act", id: faker.string.uuid() }, contactId: id }),
+      await assignContact(db, { owner: { kind: "act", id: fakeId("act") }, contactId: id }),
       await assignContact(db, {
         owner: { kind: "act", id: act.id },
-        contactId: faker.string.uuid(),
+        contactId: fakeId("contact"),
       }),
     ];
 

@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 
 import { formatter } from "#lib/format.js";
+import { fakeId } from "#lib/testing/ids.js";
 import { buildRehearsal } from "#lib/testing/rehearsalFixtures.js";
 
 import {
@@ -36,17 +37,18 @@ describe("rehearsalTimes", () => {
 
 describe("openCount", () => {
   const today = "2026-11-14";
+  const [me, other] = [fakeId("user"), fakeId("user")];
 
   test("counts upcoming, not cancelled rehearsals the member has not answered", () => {
     const rehearsals = [
       buildRehearsal({ date: today }),
-      buildRehearsal({ date: "2026-11-20", rsvps: [{ userId: "other", answer: "yes" }] }),
-      buildRehearsal({ date: "2026-11-21", rsvps: [{ userId: "me", answer: "no" }] }),
+      buildRehearsal({ date: "2026-11-20", rsvps: [{ userId: other, answer: "yes" }] }),
+      buildRehearsal({ date: "2026-11-21", rsvps: [{ userId: me, answer: "no" }] }),
       buildRehearsal({ date: "2026-11-13" }),
       buildRehearsal({ date: "2026-11-22", cancelled: true }),
     ];
 
-    const count = openCount(rehearsals, "me", today);
+    const count = openCount(rehearsals, me, today);
 
     expect(count).toBe(2);
   });
@@ -57,7 +59,7 @@ describe("openCount", () => {
       buildRehearsal({ date: "2026-11-12", endDate: "2026-11-13" }),
     ];
 
-    const count = openCount(rehearsals, "me", today);
+    const count = openCount(rehearsals, me, today);
 
     expect(count).toBe(1);
   });

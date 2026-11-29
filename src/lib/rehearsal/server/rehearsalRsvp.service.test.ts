@@ -1,7 +1,8 @@
-import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
+import type { RehearsalId } from "#lib/ids.js";
 import { test } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 import { deleteUser } from "#lib/user/server/user.service.js";
 
 import { cancelRehearsal, listRehearsals } from "./rehearsal.service";
@@ -9,7 +10,7 @@ import { answerAllOpen, answerRehearsal } from "./rehearsalRsvp.service";
 
 const today = "2026-11-14";
 
-async function rsvpsOf(db: Parameters<typeof listRehearsals>[0], id: string) {
+async function rsvpsOf(db: Parameters<typeof listRehearsals>[0], id: RehearsalId) {
   const rehearsals = await listRehearsals(db);
   return rehearsals.find((rehearsal) => rehearsal.id === id)?.rsvps;
 }
@@ -31,7 +32,7 @@ describe("rehearsal rsvp service", () => {
     const user = await insertUser();
 
     const found = await answerRehearsal(db, {
-      rehearsalId: faker.string.uuid(),
+      rehearsalId: fakeId("rehearsal"),
       userId: user.id,
       answer: "yes",
     });

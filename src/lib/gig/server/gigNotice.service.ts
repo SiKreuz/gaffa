@@ -1,3 +1,5 @@
+import { discordMessageIdSchema } from "#lib/ids.js";
+import type { DiscordMessageId, GigId } from "#lib/ids.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Reader } from "#lib/server/db.js";
 
@@ -5,7 +7,7 @@ import type { GigDetail } from "../gig.types";
 import { withDetail } from "./gig.service";
 import { toGigDetail } from "./gigDetail.mapper";
 
-export function claimRequestPost(db: Db, id: string, at: Date): Promise<boolean> {
+export function claimRequestPost(db: Db, id: GigId, at: Date): Promise<boolean> {
   return transaction(db, async (tx) => {
     const claimed = await tx.orm.Gig.where({ id, status: "pending" })
       .where((gig) => gig.requestAnnouncedAt.isNull())
@@ -14,7 +16,7 @@ export function claimRequestPost(db: Db, id: string, at: Date): Promise<boolean>
   });
 }
 
-export async function releaseRequestPost(db: Db, id: string): Promise<void> {
+export async function releaseRequestPost(db: Db, id: GigId): Promise<void> {
   await transaction(db, (tx) => tx.orm.Gig.where({ id }).update({ requestAnnouncedAt: null }));
 }
 
@@ -32,19 +34,23 @@ export async function listPendingWithAnswerByBetween(
   return rows.map((row) => toGigDetail(row));
 }
 
-export async function markAnswerReminderSent(db: Db, id: string, at: Date): Promise<void> {
+export async function markAnswerReminderSent(db: Db, id: GigId, at: Date): Promise<void> {
   await transaction(db, (tx) => tx.orm.Gig.where({ id }).update({ answerReminderSentAt: at }));
 }
 
-export async function storeRequestMessage(db: Db, id: string, messageId: string): Promise<void> {
+export async function storeRequestMessage(
+  db: Db,
+  id: GigId,
+  messageId: DiscordMessageId,
+): Promise<void> {
   await transaction(db, (tx) => tx.orm.Gig.where({ id }).update({ requestMessageId: messageId }));
 }
 
-export async function requestMessageId(db: Db, id: string): Promise<string | null> {
+export async function requestMessageId(db: Db, id: GigId): Promise<DiscordMessageId | null> {
   const row = await db.orm.Gig.where({ id }).select("requestMessageId").first();
-  return row?.requestMessageId ?? null;
+  return discordMessageIdSchema.nullable().parse(row?.requestMessageId ?? null);
 }
 
-export async function forgetRequestMessage(db: Db, id: string): Promise<void> {
+export async function forgetRequestMessage(db: Db, id: GigId): Promise<void> {
   await transaction(db, (tx) => tx.orm.Gig.where({ id }).update({ requestMessageId: null }));
 }

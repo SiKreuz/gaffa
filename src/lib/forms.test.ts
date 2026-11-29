@@ -2,6 +2,7 @@ import { faker } from "@faker-js/faker";
 import { describe, expect, test } from "vitest";
 import { z } from "zod";
 
+import { venueIdSchema } from "#lib/ids.js";
 import { formData } from "#lib/testing/formData.js";
 
 import {
@@ -13,6 +14,7 @@ import {
   link,
   maxLength,
   number,
+  optionalId,
   parseForm,
   requiredLink,
   sectionErrors,
@@ -171,5 +173,23 @@ describe("maxLength", () => {
     const limit = maxLength(text(max));
 
     expect(limit).toBe(max);
+  });
+});
+
+describe("optionalId", () => {
+  const venueId = optionalId(venueIdSchema);
+
+  test.for([undefined, ""])("turns %o into null", (value) => {
+    const result = venueId.parse(value);
+
+    expect(result).toBeNull();
+  });
+
+  test("keeps a posted id", () => {
+    const id = faker.string.uuid();
+
+    const result = venueId.parse(id);
+
+    expect(result).toBe(id);
   });
 });

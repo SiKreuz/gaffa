@@ -2,12 +2,14 @@ import { fail } from "@sveltejs/kit";
 import type { RequestEvent } from "@sveltejs/kit";
 
 import { failure, parseForm } from "#lib/forms.js";
+import { gigIdSchema, lodgingIdSchema, userIdSchema } from "#lib/ids.js";
 import { getDb } from "#lib/server/context.js";
 import {
   invalid,
   message,
   notFound,
   postedId,
+  routeId,
   sectionAction,
   signedInUser,
 } from "#lib/server/forms.js";
@@ -32,6 +34,8 @@ type GigEvent = RequestEvent<{ id: string }>;
 const section = "accommodation";
 const saved = { section, success: true as const };
 
+const gigOf = (event: GigEvent) => routeId(gigIdSchema, event.params.id, "gig");
+
 const refusals = { full: "lodgingFull", othersMoved: "othersMoved" } as const;
 
 function placeOutcome(result: PlaceResult) {
@@ -51,7 +55,7 @@ async function accommodationAction(event: GigEvent) {
     return fail(400, invalid(result, section));
   }
   const onlyGuest = can(user.role, "edit") ? undefined : user.id;
-  const outcome = await updateAccommodation(getDb(), event.params.id, result.data, onlyGuest);
+  const outcome = await updateAccommodation(getDb(), gigOf(event), result.data, onlyGuest);
   if (outcome === "notFound") {
     notFound("gig");
   }
@@ -60,23 +64,23 @@ async function accommodationAction(event: GigEvent) {
 
 async function sleepHereAction(event: GigEvent) {
   const user = signedInUser(event.locals);
-  const lodgingId = postedId(await event.request.formData(), "lodgingId");
-  const placement = { gigId: event.params.id, lodgingId, userId: user.id };
+  const lodgingId = postedId(lodgingIdSchema, await event.request.formData(), "lodgingId");
+  const placement = { gigId: gigOf(event), lodgingId, userId: user.id };
   return placeOutcome(await placeGuest(getDb(), placement, { respectBeds: true }));
 }
 
 async function leaveLodgingAction(event: GigEvent) {
   const user = signedInUser(event.locals);
-  await leaveLodging(getDb(), { gigId: event.params.id, userId: user.id });
+  await leaveLodging(getDb(), { gigId: gigOf(event), userId: user.id });
   return saved;
 }
 
 async function placeGuestAction(event: GigEvent) {
   const formData = await event.request.formData();
   const placement = {
-    gigId: event.params.id,
-    lodgingId: postedId(formData, "lodgingId"),
-    userId: postedId(formData, "userId"),
+    gigId: gigOf(event),
+    lodgingId: postedId(lodgingIdSchema, formData, "lodgingId"),
+    userId: postedId(userIdSchema, formData, "userId"),
   };
   const result = parseForm(placeGuestInputSchema, formData);
   if (!result.success) {

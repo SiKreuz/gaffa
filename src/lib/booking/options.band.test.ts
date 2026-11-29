@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 
 import { buildBookingOption } from "#lib/testing/bookingFixtures.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import { bookingOptions, optionPlace } from "./options";
 import type { BookingQuery } from "./options";
@@ -12,7 +13,7 @@ const defaults: BookingQuery = { filter: "all", grouping: "date", closed: false 
 
 describe("options of requests to a band", () => {
   test("groups requests to a band under the band, whatever the venue", () => {
-    const act = { id: "act-1", name: "Mondfabrik" };
+    const act = { id: fakeId("act"), name: "Mondfabrik" };
     const open = buildBookingOption({ date: "2027-03-14", to: "act", act, venue: null });
     const placed = buildBookingOption({
       date: "2027-03-21",
@@ -31,7 +32,7 @@ describe("options of requests to a band", () => {
     });
 
     expect(groups.map(({ key, title, venue }) => ({ key, title, venue }))).toStrictEqual([
-      { key: "act:act-1", title: "Mondfabrik", venue: null },
+      { key: `act:${act.id}`, title: "Mondfabrik", venue: null },
       { key: "venue:Zollhaus:Passau", title: "Zollhaus", venue: venueOnly.venue },
     ]);
     expect(groups[0]?.options).toStrictEqual([open, placed]);
@@ -42,7 +43,7 @@ describe("options of requests to a band", () => {
     const band = buildBookingOption({
       date: optionDate,
       to: "act",
-      act: { id: "act-1", name: "Mondfabrik" },
+      act: { id: fakeId("act"), name: "Mondfabrik" },
       venue: { name: "Ätna", city: "" },
     });
 
@@ -55,7 +56,7 @@ describe("options of requests to a band", () => {
     { venue: { name: "Halle 7", city: "Leipzig" }, place: "Mondfabrik · Leipzig" },
     { venue: null, place: "Mondfabrik" },
   ])("names a request to a band by the band, with the city of $venue", ({ venue, place }) => {
-    const act = { id: "act-1", name: "Mondfabrik" };
+    const act = { id: fakeId("act"), name: "Mondfabrik" };
 
     expect(optionPlace({ to: "act", act, venue, title: "Support Mondfabrik" })).toBe(place);
   });

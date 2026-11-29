@@ -1,5 +1,6 @@
 import type { AttachmentKind } from "#lib/enums.js";
 import type { ValidationMessage } from "#lib/forms.js";
+import type { GigId, VenueId } from "#lib/ids.js";
 
 export const maxFileSize = 25 * 1024 * 1024;
 export const maxFileNameLength = 200;
@@ -116,7 +117,7 @@ export function opensInline(mimeType: string): boolean {
   return inlineTypes.has(mimeType);
 }
 
-export type FileOwner = { gigId: string } | { venueId: string };
+export type FileOwner = { gigId: GigId } | { venueId: VenueId };
 
 const moneyKinds: ReadonlySet<AttachmentKind> = new Set<AttachmentKind>(["contract", "invoice"]);
 

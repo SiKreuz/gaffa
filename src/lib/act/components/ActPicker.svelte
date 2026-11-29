@@ -4,9 +4,11 @@
 
   import { quickCreateAt } from "#lib/actions.js";
   import EntityPicker from "#lib/components/EntityPicker.svelte";
+  import { actIdSchema } from "#lib/ids.js";
+  import type { ActId } from "#lib/ids.js";
   import type { Created, QuickCreate } from "#lib/quickCreate.js";
 
-  type PickedAct = { id: string; name: string; city?: string };
+  type PickedAct = { id: ActId; name: string; city?: string };
 
   let {
     acts,
@@ -14,19 +16,20 @@
     name,
     label,
     clearable = false,
-    quickCreate = (fields) => quickCreateAt(`${resolve("/acts")}?/quickCreate`)(fields),
+    quickCreate = (fields) =>
+      quickCreateAt(`${resolve("/acts")}?/quickCreate`, actIdSchema)(fields),
     oncreated,
     onchange,
     class: className,
   }: {
     acts: PickedAct[];
-    value?: string | null;
+    value?: ActId | null;
     name?: string;
     label?: string;
     clearable?: boolean;
-    quickCreate?: QuickCreate;
-    oncreated?: (created: Created) => void;
-    onchange?: (value: string | null) => void;
+    quickCreate?: QuickCreate<ActId>;
+    oncreated?: (created: Created<ActId>) => void;
+    onchange?: (value: ActId | null) => void;
     class?: string;
   } = $props();
 

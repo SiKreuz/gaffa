@@ -4,6 +4,7 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import { useFormat } from "#lib/i18n/context.js";
+  import type { GigId } from "#lib/ids.js";
 
   import type { BookingOption } from "../booking.types";
   import { optionPlace } from "../options";
@@ -12,14 +13,14 @@
     date,
     options,
     selected = $bindable([]),
-  }: { date: string; options: BookingOption[]; selected?: string[] } = $props();
+  }: { date: string; options: BookingOption[]; selected?: GigId[] } = $props();
 
   const content = useIntlayer("WithdrawOptions");
   const format = useFormat();
 
   const day = $derived(format.dayMonth(new Date(`${date}T12:00:00Z`)));
 
-  function toggle(id: string, on: boolean) {
+  function toggle(id: GigId, on: boolean) {
     selected = on ? [...selected, id] : selected.filter((other) => other !== id);
   }
 </script>

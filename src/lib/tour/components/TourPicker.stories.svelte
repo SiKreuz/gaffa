@@ -7,6 +7,7 @@
   import type { ComponentProps } from "svelte";
 
   import { hiddenValue } from "#lib/testing/dom.js";
+  import { fakeId } from "#lib/testing/ids.js";
 
   import TourPicker from "./TourPicker.svelte";
 
@@ -17,7 +18,7 @@
   const label = faker.lorem.words(2);
   const tours = faker.helpers
     .uniqueArray(faker.music.songName, 2)
-    .map((name) => ({ id: faker.string.uuid(), name }));
+    .map((name) => ({ id: fakeId("tour"), name }));
   const typed = faker.lorem.words(2);
 
   const { Story } = defineMeta({
@@ -29,7 +30,7 @@
       quickCreate: fn(() =>
         Promise.resolve({
           ok: true as const,
-          created: { id: faker.string.uuid(), name: typed, city: "" },
+          created: { id: fakeId("tour"), name: typed, city: "" },
         }),
       ),
     },

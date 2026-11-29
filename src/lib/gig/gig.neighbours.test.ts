@@ -1,15 +1,16 @@
-import { faker } from "@faker-js/faker";
 import { describe, expect, test } from "vitest";
 
 import type { GigStatus } from "#lib/enums.js";
+import type { GigId } from "#lib/ids.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import { gigNeighbours } from "./gig";
 
 function gig(date: string, title: string, status: GigStatus = "confirmed") {
-  return { id: faker.string.uuid(), title, date, status };
+  return { id: fakeId("gig"), title, date, status };
 }
 
-function neighbour(entry: { id: string; date: string }) {
+function neighbour(entry: { id: GigId; date: string }) {
   return { id: entry.id, date: entry.date };
 }
 
@@ -66,7 +67,7 @@ describe("gigNeighbours", () => {
   });
 
   test("returns no neighbours for an unknown gig", () => {
-    const found = gigNeighbours([gig("2026-11-01", "A")], faker.string.uuid());
+    const found = gigNeighbours([gig("2026-11-01", "A")], fakeId("gig"));
 
     expect(found).toStrictEqual({ previous: null, next: null });
   });

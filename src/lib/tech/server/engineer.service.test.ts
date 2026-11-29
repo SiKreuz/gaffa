@@ -2,6 +2,7 @@ import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
 import { test } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 import { listCrew } from "#lib/user/server/user.service.js";
 
 import { createEngineer } from "./engineer.service";
@@ -17,7 +18,7 @@ describe("creating a sound engineer from a gig", () => {
   });
 
   test("returns undefined and creates nobody for an unknown gig", async ({ db }) => {
-    const engineerId = await createEngineer(db, faker.string.uuid(), {
+    const engineerId = await createEngineer(db, fakeId("gig"), {
       name: faker.person.fullName(),
     });
 

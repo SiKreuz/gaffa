@@ -5,6 +5,7 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import ConfirmButton from "#lib/components/ConfirmButton.svelte";
+  import type { UserId } from "#lib/ids.js";
 
   import { becomesCrew } from "../merge";
   import type { User } from "../user.types";
@@ -12,7 +13,7 @@
   let { engineer, accounts }: { engineer: User; accounts: User[] } = $props();
 
   const content = useIntlayer("MergeIntoAccount");
-  let accountId = $state("");
+  let accountId = $state<UserId | "">("");
   const chosen = $derived(accounts.find((account) => account.id === accountId));
   const displayName = (user: User) => user.name || user.email;
 </script>

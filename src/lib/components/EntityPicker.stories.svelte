@@ -7,8 +7,10 @@
   import type { ComponentProps } from "svelte";
   import { assert } from "vitest";
 
+  import type { VenueId } from "#lib/ids.js";
   import type { QuickCreateResult } from "#lib/quickCreate.js";
   import { hiddenValue } from "#lib/testing/dom.js";
+  import { fakeId } from "#lib/testing/ids.js";
 
   import EntityPicker from "./EntityPicker.svelte";
 
@@ -19,15 +21,15 @@
   const cityLabel = faker.lorem.word();
   const entities = faker.helpers
     .uniqueArray(faker.company.name, 3)
-    .map((name) => ({ id: faker.string.uuid(), name, city: faker.location.city() }));
+    .map((name) => ({ id: fakeId("venue"), name, city: faker.location.city() }));
   const typed = faker.lorem.words(3);
   const city = faker.location.city();
-  const createdId = faker.string.uuid();
+  const createdId = fakeId("venue");
   const nameError = faker.lorem.sentence();
   const generalError = faker.lorem.sentence();
   const submit = fn();
 
-  function answering(result: QuickCreateResult) {
+  function answering(result: QuickCreateResult<VenueId>) {
     return fn(() => Promise.resolve(result));
   }
 

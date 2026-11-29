@@ -1,18 +1,23 @@
-import { faker } from "@faker-js/faker";
 import { describe, expect, test } from "vitest";
 
+import type { LodgingId, UserId } from "#lib/ids.js";
 import { buildGigAccommodation } from "#lib/testing/fixtures.js";
 import { buildLodging } from "#lib/testing/hospitalityFixtures.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import { joinsFullSpot, movesOthers, sleepChoice } from "./accommodation";
 
-const spotWith = (id: string, guestIds: string[]) => ({ id, guestIds });
-const someone = (count: number) => Array.from({ length: count }, () => faker.string.uuid());
-const withBeds = (id: string, guestIds: string[], beds: number | null) => ({ id, guestIds, beds });
+const spotWith = (id: LodgingId | "", guestIds: UserId[]) => ({ id, guestIds });
+const someone = (count: number) => Array.from({ length: count }, () => fakeId("user"));
+const withBeds = (id: LodgingId | "", guestIds: UserId[], beds: number | null) => ({
+  id,
+  guestIds,
+  beds,
+});
 
 describe("movesOthers", () => {
-  const [self, other] = [faker.string.uuid(), faker.string.uuid()];
-  const [hotel, bus] = [faker.string.uuid(), faker.string.uuid()];
+  const [self, other] = [fakeId("user"), fakeId("user")];
+  const [hotel, bus] = [fakeId("lodging"), fakeId("lodging")];
 
   test.for([
     {
@@ -71,8 +76,8 @@ describe("movesOthers", () => {
 });
 
 describe("joinsFullSpot", () => {
-  const self = faker.string.uuid();
-  const [hotel, bus] = [faker.string.uuid(), faker.string.uuid()];
+  const self = fakeId("user");
+  const [hotel, bus] = [fakeId("lodging"), fakeId("lodging")];
 
   test.for([
     {
@@ -113,7 +118,7 @@ describe("joinsFullSpot", () => {
 });
 
 describe("sleepChoice", () => {
-  const self = faker.string.uuid();
+  const self = fakeId("user");
 
   test.for([
     {

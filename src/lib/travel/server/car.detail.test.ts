@@ -1,4 +1,3 @@
-import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
 import {
@@ -8,6 +7,7 @@ import {
   buildTravelInput,
   test,
 } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 import { createTour, updateTourTravel } from "#lib/tour/server/tour.service.js";
 
 import { createCar, getCar } from "./car.service";
@@ -79,7 +79,7 @@ describe("car detail", () => {
   });
 
   test("returns undefined for an unknown car", async ({ db }) => {
-    const detail = await getCar(db, faker.string.uuid());
+    const detail = await getCar(db, fakeId("car"));
 
     expect(detail).toBeUndefined();
   });

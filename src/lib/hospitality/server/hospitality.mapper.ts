@@ -1,3 +1,4 @@
+import type { GigId, LodgingId } from "#lib/ids.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 import { byPosition } from "#lib/sort.js";
 
@@ -47,7 +48,9 @@ export function toGigAccommodation(row: AccommodationRow): GigAccommodation {
   });
 }
 
-export function toLodgingRow(spot: LodgingInput & { id: string; gigId: string; position: number }) {
+export function toLodgingRow(
+  spot: LodgingInput & { id: LodgingId; gigId: GigId; position: number },
+) {
   return {
     id: spot.id,
     gigId: spot.gigId,

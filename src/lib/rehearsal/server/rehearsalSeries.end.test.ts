@@ -1,8 +1,9 @@
-import { faker } from "@faker-js/faker";
 import { assert, describe, expect } from "vitest";
 
+import type { RehearsalId } from "#lib/ids.js";
 import type { Db } from "#lib/server/db.js";
 import { test } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 import { buildRehearsalInput, buildRehearsalSeriesInput } from "#lib/testing/rehearsalFixtures.js";
 
 import { listRehearsals, updateRehearsal } from "./rehearsal.service";
@@ -15,7 +16,7 @@ import {
 
 const today = "2026-11-14";
 
-async function tuesdayIdOn(db: Db, date: string): Promise<string> {
+async function tuesdayIdOn(db: Db, date: string): Promise<RehearsalId> {
   const rehearsals = await listRehearsals(db);
   const rehearsal = rehearsals.find((candidate) => candidate.date === date);
   assert(rehearsal, `no rehearsal on ${date}`);
@@ -102,7 +103,7 @@ describe("ending a rehearsal series", () => {
     const { id } = await insertRehearsal();
 
     await endSeries(db, id);
-    await endSeries(db, faker.string.uuid());
+    await endSeries(db, fakeId("rehearsal"));
     const left = await listRehearsals(db);
 
     expect(left.map((rehearsal) => rehearsal.id)).toStrictEqual([id]);

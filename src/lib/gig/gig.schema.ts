@@ -13,6 +13,13 @@ import {
   time,
   validationMessage,
 } from "#lib/forms.js";
+import {
+  actIdSchema,
+  contactIdSchema,
+  festivalIdSchema,
+  tourIdSchema,
+  venueIdSchema,
+} from "#lib/ids.js";
 
 const answerByDate = z
   .string()
@@ -39,7 +46,7 @@ export const newGigInputSchema = z
   .object({
     title: text(200),
     date: isoDate,
-    venueId: optionalId,
+    venueId: optionalId(venueIdSchema),
     status: oneOf(newGigStatuses).default("pending"),
     answerBy,
   })
@@ -58,10 +65,10 @@ export const gigBasicsInputSchema = z
     title: required("nameRequired"),
     date: isoDate,
     type: oneOf(gigTypes),
-    venueId: optionalId,
-    tourId: optionalId,
-    headlinerId: optionalId,
-    festivalId: optionalId,
+    venueId: optionalId(venueIdSchema),
+    tourId: optionalId(tourIdSchema),
+    headlinerId: optionalId(actIdSchema),
+    festivalId: optionalId(festivalIdSchema),
     notes: text(5000),
     answerBy,
   })
@@ -84,7 +91,7 @@ export type TimetableEntryInput = z.output<typeof timetableEntryInputSchema>;
 export const timetableInputSchema = z.object({ entries: jsonList(timetableEntryInputSchema) });
 
 const supportActInputSchema = z.object({
-  actId: required("actRequired"),
+  actId: required("actRequired").pipe(actIdSchema),
   stageTime: time,
   sharesBackline: z.boolean(),
 });
@@ -94,7 +101,7 @@ export type SupportActInput = z.output<typeof supportActInputSchema>;
 export const lineupInputSchema = z.object({ acts: jsonList(supportActInputSchema) });
 
 export const linkContactInputSchema = z.object({
-  contactId: required("contactRequired"),
+  contactId: required("contactRequired").pipe(contactIdSchema),
   roles,
 });
 

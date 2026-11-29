@@ -6,6 +6,7 @@
   import type { ComponentProps } from "svelte";
 
   import { formatter } from "#lib/format.js";
+  import { festivalIdSchema, gigIdSchema } from "#lib/ids.js";
   import { buildAct } from "#lib/testing/actFixtures.js";
   import { buildGigBasics, buildMember, buildVenue } from "#lib/testing/fixtures.js";
   import { buildGigNeighbour } from "#lib/testing/gigFixtures.js";
@@ -27,6 +28,7 @@
   const request = getIntlayer("DiscordRequestStatus", "de");
   const en = getIntlayer("GigActions", "en");
   const close = getIntlayer("CloseGigButton", "de");
+  const festivalId = festivalIdSchema.parse("0195f0a4-7b3c-7d2e-9f10-cccccccccccc");
   const decision = getIntlayer("DecisionFooter", "de");
   const banner = getIntlayer("ClosedBanner", "de");
   const rsvp = getIntlayer("RsvpBlock", "de");
@@ -35,7 +37,7 @@
     title: "Gig/GigHeader",
     component: GigHeader,
     args: {
-      id: "019a0000-0000-7000-8000-000000000000",
+      id: gigIdSchema.parse("019a0000-0000-7000-8000-000000000000"),
       basics,
       invoiceStatus: "open",
       dealType: "fixedFee",
@@ -87,11 +89,11 @@
 
 <Story
   name="At a festival"
-  args={{ festival: { id: "0195f0a4-7b3c-7d2e-9f10-cccccccccccc", name: "Waldrock 2027" } }}
+  args={{ festival: { id: festivalId, name: "Waldrock 2027" } }}
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("link", { name: "Waldrock 2027" })).toHaveAttribute(
       "href",
-      "/festivals/0195f0a4-7b3c-7d2e-9f10-cccccccccccc",
+      `/festivals/${festivalId}`,
     );
   }}
 />

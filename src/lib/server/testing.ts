@@ -20,6 +20,7 @@ import type {
   HospitalityInput,
   LodgingInput,
 } from "#lib/hospitality/hospitality.schema.js";
+import type { VenueId } from "#lib/ids.js";
 import type { RehearsalInput } from "#lib/rehearsal/rehearsal.schema.js";
 import { createRehearsal } from "#lib/rehearsal/server/rehearsal.service.js";
 import type { BrandingInput, SettingsInput } from "#lib/settings/settings.schema.js";
@@ -37,9 +38,8 @@ import type { VenueInput } from "#lib/venue/venue.schema.js";
 
 import contractJson from "../../../prisma/contract.json" with { type: "json" };
 import { createDb, transaction } from "./db";
-import type { Models, Scalars } from "./db";
 
-type GigRequest = Pick<Scalars<Models.Gig>, "requestedAt" | "followUpOn" | "requestedById">;
+type GigRequest = Required<Pick<NewGig, "requestedAt" | "followUpOn" | "requestedById">>;
 
 function buildGigRequest(status: GigStatus, overrides: Partial<GigRequest>): GigRequest {
   const recent = faker.date.recent({ days: 14 }).toISOString().slice(0, 10);
@@ -259,7 +259,7 @@ export const test = base
       async ({
         venueId: givenVenueId,
         ...overrides
-      }: Partial<ContactInput> & { venueId?: string } = {}) => {
+      }: Partial<ContactInput> & { venueId?: VenueId } = {}) => {
         const venueId = givenVenueId ?? (await createVenue(db, buildVenueInput()));
         const input = buildContactInput(overrides);
         const id = await createAssignedContact(db, input, { kind: "venue", id: venueId });

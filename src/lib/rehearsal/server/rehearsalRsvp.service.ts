@@ -1,3 +1,4 @@
+import type { RehearsalId, RehearsalSeriesId, UserId } from "#lib/ids.js";
 import type { RsvpInput } from "#lib/rsvp/rsvp.schema.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Tx } from "#lib/server/db.js";
@@ -6,8 +7,8 @@ import { hasMember } from "#lib/user/server/user.service.js";
 import { lastDay } from "../rehearsal";
 import { isAnswerable } from "./rehearsal.service";
 
-type RehearsalAnswer = RsvpInput & { rehearsalId: string; userId: string };
-type AnswerAll = RsvpInput & { userId: string; today: string };
+type RehearsalAnswer = RsvpInput & { rehearsalId: RehearsalId; userId: UserId };
+type AnswerAll = RsvpInput & { userId: UserId; today: string };
 
 export function answerRehearsal(
   db: Db,
@@ -23,7 +24,7 @@ export function answerRehearsal(
   });
 }
 
-type OpenAnswer = AnswerAll & { seriesId?: string };
+type OpenAnswer = AnswerAll & { seriesId?: RehearsalSeriesId };
 
 export async function answerOpen(
   tx: Tx,

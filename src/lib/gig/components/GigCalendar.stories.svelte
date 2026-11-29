@@ -6,11 +6,12 @@
   import { page } from "vitest/browser";
 
   import { buildGigSummary } from "#lib/testing/fixtures.js";
+  import { fakeId } from "#lib/testing/ids.js";
   import { buildRehearsal } from "#lib/testing/rehearsalFixtures.js";
 
   import GigCalendar from "./GigCalendar.svelte";
 
-  const tour = { id: faker.string.uuid(), name: faker.music.album() };
+  const tour = { id: fakeId("tour"), name: faker.music.album() };
   const titles = faker.helpers.uniqueArray(faker.music.songName, 3);
   const tourStop = buildGigSummary({
     title: titles[0],

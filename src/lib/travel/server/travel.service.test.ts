@@ -3,6 +3,7 @@ import { describe, expect } from "vitest";
 
 import type { GigBasicsInput } from "#lib/gig/gig.schema.js";
 import { getGig, updateBasics } from "#lib/gig/server/gig.service.js";
+import type { GigId } from "#lib/ids.js";
 import type { Db } from "#lib/server/db.js";
 import {
   buildCarInput,
@@ -12,6 +13,7 @@ import {
   buildTravelInput,
   test,
 } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 import { createTour, updateTourTravel } from "#lib/tour/server/tour.service.js";
 
 import { createCar } from "./car.service";
@@ -99,7 +101,7 @@ describe("travel service", () => {
 
 async function insertTourStop(
   db: Db,
-  insertGig: () => Promise<{ id: string } & Partial<GigBasicsInput>>,
+  insertGig: () => Promise<{ id: GigId } & Partial<GigBasicsInput>>,
 ) {
   const tourId = await createTour(db, buildTourInput());
   const carId = await createCar(db, buildCarInput());
@@ -181,7 +183,7 @@ describe("travel service for unknown ids", () => {
 
     const found = [
       await updateTravel(db, id, travel),
-      await updateTravel(db, faker.string.uuid(), travel),
+      await updateTravel(db, fakeId("gig"), travel),
     ];
 
     expect(found).toStrictEqual([true, false]);

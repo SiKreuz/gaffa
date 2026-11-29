@@ -1,5 +1,7 @@
 import { describe, expect, test } from "vitest";
 
+import type { SongId } from "#lib/ids.js";
+import { fakeId } from "#lib/testing/ids.js";
 import { buildSetlistEntry, buildSong } from "#lib/testing/songFixtures.js";
 
 import {
@@ -20,7 +22,8 @@ import {
 } from "./song";
 
 const entry = (kind: string, start: string, end: string) => ({ kind, start, end });
-const song = (songId: string) => ({ kind: "song" as const, songId });
+const song = (songId: SongId) => ({ kind: "song" as const, songId });
+const [a, b, gone] = [fakeId("song"), fakeId("song"), fakeId("song")];
 const transition = (text: string) => ({ kind: "transition" as const, text });
 
 describe("song", () => {
@@ -78,15 +81,15 @@ describe("song", () => {
 
 describe("setlistDuration", () => {
   const songs = [
-    { id: "a", durationSec: 200 },
-    { id: "b", durationSec: 185 },
+    { id: a, durationSec: 200 },
+    { id: b, durationSec: 185 },
   ];
 
   test.for([
     { name: "is zero for an empty setlist", rows: [], expected: 0 },
-    { name: "adds up every song", rows: ["a", "b"], expected: 385 },
-    { name: "counts a song played twice twice", rows: ["a", "a"], expected: 400 },
-    { name: "counts an unknown song as zero", rows: ["a", "gone"], expected: 200 },
+    { name: "adds up every song", rows: [a, b], expected: 385 },
+    { name: "counts a song played twice twice", rows: [a, a], expected: 400 },
+    { name: "counts an unknown song as zero", rows: [a, gone], expected: 200 },
   ])("$name", ({ rows, expected }) => {
     const total = setlistDuration(
       rows.map((songId) => song(songId)),
@@ -97,7 +100,7 @@ describe("setlistDuration", () => {
   });
 
   test("ignores transitions", () => {
-    const total = setlistDuration([song("a"), transition("segue"), song("b")], songs);
+    const total = setlistDuration([song(a), transition("segue"), song(b)], songs);
 
     expect(total).toBe(385);
   });
@@ -106,8 +109,8 @@ describe("setlistDuration", () => {
 describe("hasTransitions", () => {
   test.for([
     { name: "is false for an empty setlist", entries: [], expected: false },
-    { name: "is false for songs only", entries: [song("a"), song("b")], expected: false },
-    { name: "is true with one transition", entries: [song("a"), transition("x")], expected: true },
+    { name: "is false for songs only", entries: [song(a), song(b)], expected: false },
+    { name: "is true with one transition", entries: [song(a), transition("x")], expected: true },
   ])("$name", ({ entries, expected }) => {
     const result = hasTransitions(entries);
 
@@ -118,8 +121,8 @@ describe("hasTransitions", () => {
 describe("songCount", () => {
   test.for([
     { name: "is 0 for an empty setlist", entries: [], expected: 0 },
-    { name: "counts repeated songs", entries: [song("a"), song("a")], expected: 2 },
-    { name: "skips transitions", entries: [transition("x"), song("a")], expected: 1 },
+    { name: "counts repeated songs", entries: [song(a), song(a)], expected: 2 },
+    { name: "skips transitions", entries: [transition("x"), song(a)], expected: 1 },
   ])("$name", ({ entries, expected }) => {
     const result = songCount(entries);
 
@@ -227,15 +230,15 @@ describe("repertoireDuration", () => {
 
 describe("songIdsIn", () => {
   test("collects the songs of a setlist and skips transitions", () => {
-    const ids = songIdsIn([song("a"), transition("x"), song("b"), song("a")]);
+    const ids = songIdsIn([song(a), transition("x"), song(b), song(a)]);
 
-    expect([...ids]).toStrictEqual(["a", "b"]);
+    expect([...ids]).toStrictEqual([a, b]);
   });
 });
 
 describe("songNumbers", () => {
   test("numbers the songs and leaves transitions without a number", () => {
-    const numbers = songNumbers([transition("intro"), song("a"), transition("x"), song("b")]);
+    const numbers = songNumbers([transition("intro"), song(a), transition("x"), song(b)]);
 
     expect(numbers).toStrictEqual([null, 1, null, 2]);
   });

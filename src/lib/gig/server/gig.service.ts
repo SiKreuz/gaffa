@@ -1,4 +1,6 @@
 import { copyChecklistTemplate } from "#lib/checklist/server/checklist.service.js";
+import { gigIdSchema, timetableEntryIdSchema } from "#lib/ids.js";
+import type { ActId, FestivalId, GigId, UserId } from "#lib/ids.js";
 import { newId, positioned, transaction } from "#lib/server/db.js";
 import type { Db, Models, Reader, Scalars, Tx } from "#lib/server/db.js";
 import { addDefaultBackline } from "#lib/tech/server/tech.service.js";
@@ -17,26 +19,29 @@ export type NewGig = Pick<GigBasicsInput, "title" | "date" | "venueId" | "answer
     Pick<
       Scalars<Models.Gig>,
       | "requestedAt"
-      | "requestedById"
       | "requestTo"
       | "followUpOn"
       | "dealType"
       | "fee"
       | "notes"
       | "type"
-      | "headlinerId"
-      | "festivalId"
       | "openUntil"
     >
-  >;
+  > & {
+    requestedById?: UserId | null;
+    headlinerId?: ActId | null;
+    festivalId?: FestivalId | null;
+  };
 
-async function replaceTimetable(tx: Tx, gigId: string, entries: TimetableEntryInput[]) {
+async function replaceTimetable(tx: Tx, gigId: GigId, entries: TimetableEntryInput[]) {
   await tx.orm.TimetableEntry.where({ gigId }).deleteAll();
-  await tx.orm.TimetableEntry.createAndCount(positioned({ gigId }, entries));
+  await tx.orm.TimetableEntry.createAndCount(
+    positioned(timetableEntryIdSchema, { gigId }, entries),
+  );
 }
 
-export async function insertGig(tx: Tx, gig: NewGig): Promise<string> {
-  const id = newId();
+export async function insertGig(tx: Tx, gig: NewGig): Promise<GigId> {
+  const id = newId(gigIdSchema);
   await tx.orm.Gig.create({ id, ...gig });
   await replaceTimetable(tx, id, defaultTimetable);
   await addDefaultBackline(tx, id);
@@ -47,15 +52,15 @@ export async function insertGig(tx: Tx, gig: NewGig): Promise<string> {
   return id;
 }
 
-export function createGig(db: Db, gig: NewGig): Promise<string> {
+export function createGig(db: Db, gig: NewGig): Promise<GigId> {
   return transaction(db, (tx) => insertGig(tx, gig));
 }
 
-export async function hasGig(tx: Tx, id: string): Promise<boolean> {
+export async function hasGig(tx: Tx, id: GigId): Promise<boolean> {
   return (await tx.orm.Gig.where({ id }).select("id").first()) !== null;
 }
 
-export function updateBasics(db: Db, id: string, input: GigBasicsInput): Promise<boolean> {
+export function updateBasics(db: Db, id: GigId, input: GigBasicsInput): Promise<boolean> {
   return transaction(db, async (tx) => {
     const before = await tx.orm.Gig.where({ id })
       .select(
@@ -81,7 +86,7 @@ export type AnswerByResult = "updated" | "notFound" | "afterGig";
 
 export function updateAnswerBy(
   db: Db,
-  id: string,
+  id: GigId,
   answerBy: string | null,
 ): Promise<AnswerByResult> {
   return transaction(db, async (tx) => {
@@ -100,7 +105,7 @@ export function updateAnswerBy(
 
 export function updateTimetable(
   db: Db,
-  id: string,
+  id: GigId,
   entries: TimetableEntryInput[],
 ): Promise<boolean> {
   return transaction(db, async (tx) => {
@@ -154,12 +159,13 @@ export function withDetail(db: Reader) {
     );
 }
 
-export async function getGigNeighbours(db: Reader, id: string): Promise<GigNeighbours> {
-  const gigs = await db.orm.Gig.select("id", "title", "date", "status").all();
+export async function getGigNeighbours(db: Reader, id: GigId): Promise<GigNeighbours> {
+  const rows = await db.orm.Gig.select("id", "title", "date", "status").all();
+  const gigs = rows.map((gig) => ({ ...gig, id: gigIdSchema.parse(gig.id) }));
   return gigNeighboursSchema.parse(gigNeighbours(gigs, id));
 }
 
-export async function getGig(db: Reader, id: string): Promise<GigDetail | undefined> {
+export async function getGig(db: Reader, id: GigId): Promise<GigDetail | undefined> {
   const gig = await withDetail(db).where({ id }).first();
   if (!gig) {
     return;

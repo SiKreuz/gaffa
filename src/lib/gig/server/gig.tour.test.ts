@@ -1,6 +1,6 @@
-import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
+import type { GigId, TourId } from "#lib/ids.js";
 import type { Db } from "#lib/server/db.js";
 import {
   buildCarInput,
@@ -10,6 +10,7 @@ import {
   buildTravelInput,
   test,
 } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 import { createTour, getTour, updateTourTravel } from "#lib/tour/server/tour.service.js";
 import type { TourTravelInput } from "#lib/tour/tour.schema.js";
 import { createCar } from "#lib/travel/server/car.service.js";
@@ -17,7 +18,7 @@ import { updateTravel } from "#lib/travel/server/travel.service.js";
 
 import { getGig, updateBasics } from "./gig.service";
 
-type InsertGig = () => Promise<{ id: string; title: string; date: string }>;
+type InsertGig = () => Promise<{ id: GigId; title: string; date: string }>;
 
 async function insertTour(db: Db, travel: Partial<TourTravelInput> = {}) {
   const carId = await createCar(db, buildCarInput());
@@ -29,13 +30,13 @@ async function insertTour(db: Db, travel: Partial<TourTravelInput> = {}) {
 
 async function moveTo(
   db: Db,
-  gig: { id: string; title: string; date: string },
-  tourId: string | null,
+  gig: { id: GigId; title: string; date: string },
+  tourId: TourId | null,
 ) {
   await updateBasics(db, gig.id, buildGigBasicsInput({ title: gig.title, date: gig.date, tourId }));
 }
 
-async function travelOf(db: Db, id: string) {
+async function travelOf(db: Db, id: GigId) {
   const travel = (await getGig(db, id))?.travel;
   return (
     travel && {
@@ -160,7 +161,7 @@ describe("changing a gig's tour", () => {
     const saved = await updateBasics(
       db,
       id,
-      buildGigBasicsInput({ date: "2027-05-01", tourId: faker.string.uuid() }),
+      buildGigBasicsInput({ date: "2027-05-01", tourId: fakeId("tour") }),
     );
     const gig = await getGig(db, id);
 

@@ -1,5 +1,4 @@
 <script module lang="ts">
-  import { faker } from "@faker-js/faker";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect, waitFor, within } from "storybook/test";
@@ -8,6 +7,7 @@
   import { buildBookingOption } from "#lib/testing/bookingFixtures.js";
   import { posted } from "#lib/testing/dom.js";
   import { setActionResult } from "#lib/testing/forms.js";
+  import { fakeId } from "#lib/testing/ids.js";
 
   import VenueYesDialog from "./VenueYesDialog.svelte";
 
@@ -20,7 +20,7 @@
   });
   const allIn = { yes: 5, answered: 5, total: 5, open: [], out: [] };
   const waiting = { yes: 3, answered: 3, total: 5, open: ["Max", "Lea"], out: [] };
-  const gigId = faker.string.uuid();
+  const gigId = fakeId("gig");
 
   const de = getIntlayer("VenueYesDialog", "de");
   const en = getIntlayer("VenueYesDialog", "en");

@@ -15,6 +15,7 @@ import {
 } from "#lib/testing/fixtures.js";
 import { buildSupportAct } from "#lib/testing/gigFixtures.js";
 import { buildLodging } from "#lib/testing/hospitalityFixtures.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import type { GigDetail } from "./gig.types";
 import {
@@ -81,7 +82,7 @@ describe("emptySections", () => {
   test("keeps the lineup of a requested support gig empty, headliner or not", () => {
     const gig = buildGigDetail({
       basics: buildGigBasics({ status: "requested" }),
-      headliner: { id: "act-1", name: "Mondfabrik" },
+      headliner: { id: fakeId("act"), name: "Mondfabrik" },
     });
 
     const empty = emptySections(gig, { songs: 0, files: 0 });
@@ -91,7 +92,7 @@ describe("emptySections", () => {
 
   test.for<{ filled: GigSectionId; gig: Partial<GigDetail>; songs?: number; files?: number }>([
     { filled: "setlist", gig: {}, songs: 3 },
-    { filled: "lineup", gig: { headliner: { id: "act-1", name: "Mondfabrik" } } },
+    { filled: "lineup", gig: { headliner: { id: fakeId("act"), name: "Mondfabrik" } } },
     { filled: "files", gig: {}, files: 1 },
     { filled: "lineup", gig: { lineup: [buildSupportAct()] } },
     { filled: "contacts", gig: { venue: buildVenue() } },
@@ -141,7 +142,7 @@ describe("filledSections", () => {
   test.for<{ section: GigSectionId; gig: Partial<GigDetail>; songs?: number; files?: number }>([
     { section: "timetable", gig: { timetable: [buildTimetableEntry()] } },
     { section: "setlist", gig: {}, songs: 2 },
-    { section: "lineup", gig: { headliner: { id: "act-1", name: "Mondfabrik" } } },
+    { section: "lineup", gig: { headliner: { id: fakeId("act"), name: "Mondfabrik" } } },
     { section: "files", gig: {}, files: 1 },
     { section: "tech", gig: { tech: buildGigTech({ houseEngineer: true }) } },
     {

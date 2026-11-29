@@ -1,11 +1,13 @@
 import { getRequestEvent } from "$app/server";
 import { error, fail } from "@sveltejs/kit";
 import { getIntlayer } from "intlayer";
-import { z } from "zod";
+import type { z } from "zod";
 
 import { parseForm } from "#lib/forms.js";
 import type { FieldErrors, FormFailure } from "#lib/forms.js";
 import type { Locale } from "#lib/i18n/locale.js";
+import { gigIdSchema } from "#lib/ids.js";
+import type { GigId, IdSchema } from "#lib/ids.js";
 import type messagesContent from "#lib/messages.content.js";
 
 type Messages = (typeof messagesContent)["content"];
@@ -55,12 +57,28 @@ export function notFound(subject: NotFoundSubject, locale = requestLocale()): ne
   error(404, messages(locale).notFound[subject]);
 }
 
-const idSchema = z.uuid();
-
-export function postedId(formData: FormData, field = "id", locale?: Locale): string {
-  const result = idSchema.safeParse(formData.get(field));
+export function postedId<S extends IdSchema>(
+  schema: S,
+  formData: FormData,
+  field = "id",
+  locale?: Locale,
+): z.output<S> {
+  const result = schema.safeParse(formData.get(field));
   if (!result.success) {
     error(400, message("invalidRequest", locale));
+  }
+  return result.data;
+}
+
+export function routeId<S extends IdSchema>(
+  schema: S,
+  value: string,
+  subject: NotFoundSubject,
+  locale?: Locale,
+): z.output<S> {
+  const result = schema.safeParse(value);
+  if (!result.success) {
+    notFound(subject, locale);
   }
   return result.data;
 }
@@ -70,7 +88,7 @@ type Schema = Parameters<typeof parseForm>[0];
 export function sectionAction<S extends Schema>(
   section: string,
   schema: S,
-  save: (id: string, data: z.output<S>) => Promise<boolean>,
+  save: (id: GigId, data: z.output<S>) => Promise<boolean>,
   subject: NotFoundSubject = "gig",
 ) {
   return async ({ params, request }: { params: { id: string }; request: Request }) => {
@@ -78,7 +96,7 @@ export function sectionAction<S extends Schema>(
     if (!result.success) {
       return fail(400, invalid(result, section));
     }
-    if (!(await save(params.id, result.data))) {
+    if (!(await save(routeId(gigIdSchema, params.id, subject), result.data))) {
       notFound(subject);
     }
     return { section, success: true as const };

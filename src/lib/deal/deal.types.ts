@@ -1,9 +1,10 @@
 import { z } from "zod";
 
 import { dealTypes, invoiceStatuses } from "#lib/enums.js";
+import { presaleLinkIdSchema } from "#lib/ids.js";
 
 export const presaleLinkSchema = z.object({
-  id: z.string(),
+  id: presaleLinkIdSchema,
   label: z.string(),
   url: z.string(),
 });

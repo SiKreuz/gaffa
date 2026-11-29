@@ -1,6 +1,7 @@
 import { fuelTypes } from "#lib/enums.js";
 import type { FuelType, GigStatus } from "#lib/enums.js";
 import type { Formatter } from "#lib/format.js";
+import type { CarId } from "#lib/ids.js";
 import type { Settings } from "#lib/settings/settings.types.js";
 import { postalAddress } from "#lib/venue/venue.js";
 
@@ -73,7 +74,7 @@ export function scarceSeats(
 }
 
 export type TravelDefaultsDraft = {
-  carIds: string[];
+  carIds: CarId[];
   petrolPrice: string;
   dieselPrice: string;
 };
@@ -104,7 +105,7 @@ export function inheritTravel(own: GigTravel, tour: TravelDefaults | null): GigT
 export type TravelValues = {
   petrolPrice: number | null;
   dieselPrice: number | null;
-  carIds: string[];
+  carIds: CarId[];
 };
 
 export const noTravel: TravelValues = {

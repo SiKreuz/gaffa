@@ -5,6 +5,7 @@ import { updateChecklistTemplate } from "#lib/checklist/server/checklist.service
 import { addChecklistItem } from "#lib/checklist/server/gigChecklist.service.js";
 import { test } from "#lib/server/testing.js";
 import { updateSetlist } from "#lib/song/server/song.service.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import {
   countOverdueGigTasks,
@@ -15,7 +16,7 @@ import {
 
 const settings = { petrolPrice: 1.8, dieselPrice: 1.7 };
 const today = "2026-10-28";
-const userId = faker.string.uuid();
+const userId = fakeId("user");
 
 describe("gig tasks", () => {
   test("adds task counts and the due tasks for editors", async ({ db, insertGig }) => {

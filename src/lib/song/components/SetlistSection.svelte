@@ -10,6 +10,7 @@
 
   import Section from "#lib/components/Section.svelte";
   import { useFormat } from "#lib/i18n/context.js";
+  import type { GigId } from "#lib/ids.js";
   import {
     formatSongDuration,
     overrun,
@@ -34,7 +35,7 @@
     errors,
     editing = $bindable(false),
   }: {
-    gigId: string;
+    gigId: GigId;
     timetable: Slot[];
     songs: Song[];
     setlist: SetlistEntry[];
@@ -50,7 +51,7 @@
   const pickerId = $props.id();
 
   let editor = $state<SetlistEditor>();
-  let picked = $state("");
+  let picked = $state<GigId | "">("");
   let confirming = $state(false);
   const source = $derived(sources.find((candidate) => candidate.gigId === picked));
 

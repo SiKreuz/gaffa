@@ -1,4 +1,3 @@
-import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
 import { getGig, updateBasics } from "#lib/gig/server/gig.service.js";
@@ -10,6 +9,7 @@ import {
   buildTravelInput,
   test,
 } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 import { createCar } from "#lib/travel/server/car.service.js";
 import { updateTravel } from "#lib/travel/server/travel.service.js";
 
@@ -135,7 +135,7 @@ describe("tours", () => {
   });
 
   test("returns undefined for an unknown tour", async ({ db }) => {
-    const detail = await getTour(db, faker.string.uuid());
+    const detail = await getTour(db, fakeId("tour"));
 
     expect(detail).toBeUndefined();
   });
@@ -239,7 +239,7 @@ describe("deleting a tour", () => {
 describe("tours with unknown ids", () => {
   test("reports whether the tour exists", async ({ db }) => {
     const id = await createTour(db, buildTourInput());
-    const unknown = faker.string.uuid();
+    const unknown = fakeId("tour");
     const renamed = buildTourInput();
 
     const found = [await updateTour(db, id, renamed), await updateTour(db, unknown, renamed)];
@@ -253,7 +253,7 @@ describe("tours with unknown ids", () => {
 
     const found = [
       await updateTourTravel(db, id, travel),
-      await updateTourTravel(db, faker.string.uuid(), travel),
+      await updateTourTravel(db, fakeId("tour"), travel),
     ];
 
     expect(found).toStrictEqual([true, false]);

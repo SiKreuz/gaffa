@@ -1,10 +1,12 @@
-import { faker } from "@faker-js/faker";
 import { fail } from "@sveltejs/kit";
 import { describe, expect, test, vi } from "vitest";
 
+import type { GigId } from "#lib/ids.js";
+import { fakeId } from "#lib/testing/ids.js";
+
 import { afterSuccess } from "./afterSuccess";
 
-const event = { params: { id: faker.string.uuid() } };
+const event = { params: { id: fakeId("gig") } };
 
 const saved = () => Promise.resolve({ section: "rsvp", success: true as const });
 
@@ -16,7 +18,7 @@ const stalled = () => Promise.withResolvers<undefined>().promise;
 
 describe("afterSuccess", () => {
   test("runs the follow-up for the gig and its event after a successful action", async () => {
-    const followUp = vi.fn<(gigId: string, from: typeof event) => Promise<void>>(() =>
+    const followUp = vi.fn<(gigId: GigId, from: typeof event) => Promise<void>>(() =>
       Promise.resolve(),
     );
 
@@ -27,7 +29,7 @@ describe("afterSuccess", () => {
   });
 
   test("skips the follow-up when the action fails", async () => {
-    const followUp = vi.fn<(gigId: string) => Promise<void>>(() => Promise.resolve());
+    const followUp = vi.fn<(gigId: GigId) => Promise<void>>(() => Promise.resolve());
 
     await afterSuccess(rejected, followUp)(event);
 

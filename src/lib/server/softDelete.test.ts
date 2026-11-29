@@ -1,16 +1,17 @@
 import { assert, describe, expect } from "vitest";
 
+import type { UserId } from "#lib/ids.js";
 import { createSession } from "#lib/user/server/session.service.js";
 
 import { transaction } from "./db";
 import type { Db } from "./db";
 import { test } from "./testing";
 
-function deleteRow(db: Db, id: string) {
+function deleteRow(db: Db, id: UserId) {
   return transaction(db, (tx) => tx.orm.User.where({ id }).delete());
 }
 
-function findRemoved(db: Db, id: string) {
+function findRemoved(db: Db, id: UserId) {
   return db.orm.User.where({ id })
     .where((user) => user.deletedAt.isNotNull())
     .first();

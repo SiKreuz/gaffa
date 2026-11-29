@@ -11,6 +11,7 @@
   import { festivalDays } from "#lib/festival/festival.js";
   import { failureMessage } from "#lib/forms.js";
   import { useFormat } from "#lib/i18n/context.js";
+  import type { GigId } from "#lib/ids.js";
 
   import { venueYesDefault, withdrawnByDefault } from "../booking";
   import type { Availability, BookingOption } from "../booking.types";
@@ -34,14 +35,14 @@
     today?: string;
     availability: Availability;
     options: BookingOption[];
-    gigId?: string;
+    gigId?: GigId;
   } = $props();
 
   const content = useIntlayer("VenueYesDialog");
   const format = useFormat();
 
   let next = $derived<string>(venueYesDefault(availability));
-  let chosen = $state<string[] | null>(null);
+  let chosen = $state<GigId[] | null>(null);
   const relevant = $derived(
     openUntil === null
       ? options

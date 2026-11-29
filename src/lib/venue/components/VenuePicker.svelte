@@ -5,9 +5,11 @@
   import { quickCreateAt } from "#lib/actions.js";
   import type { AddressSearch } from "#lib/address/addressSearch.js";
   import EntityPicker from "#lib/components/EntityPicker.svelte";
+  import { venueIdSchema } from "#lib/ids.js";
+  import type { VenueId } from "#lib/ids.js";
   import type { Created, QuickCreate } from "#lib/quickCreate.js";
 
-  type PickedVenue = { id: string; name: string; city: string };
+  type PickedVenue = { id: VenueId; name: string; city: string };
 
   let {
     venues,
@@ -15,20 +17,21 @@
     name,
     label,
     clearable = false,
-    quickCreate = (fields) => quickCreateAt(`${resolve("/venues")}?/quickCreate`)(fields),
+    quickCreate = (fields) =>
+      quickCreateAt(`${resolve("/venues")}?/quickCreate`, venueIdSchema)(fields),
     addressSearch,
     oncreated,
     onchange,
   }: {
     venues: PickedVenue[];
-    value?: string | null;
+    value?: VenueId | null;
     name?: string;
     label?: string;
     clearable?: boolean;
-    quickCreate?: QuickCreate;
+    quickCreate?: QuickCreate<VenueId>;
     addressSearch?: AddressSearch;
-    oncreated?: (created: Created) => void;
-    onchange?: (value: string | null) => void;
+    oncreated?: (created: Created<VenueId>) => void;
+    onchange?: (value: VenueId | null) => void;
   } = $props();
 
   const content = useIntlayer("VenuePicker");

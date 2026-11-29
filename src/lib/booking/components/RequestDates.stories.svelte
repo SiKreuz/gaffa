@@ -5,6 +5,7 @@
   import { expect } from "storybook/test";
 
   import { addDays, todayIso } from "#lib/format.js";
+  import type { VenueId } from "#lib/ids.js";
   import { buildBookingOption } from "#lib/testing/bookingFixtures.js";
   import { posted } from "#lib/testing/dom.js";
   import { buildVenue } from "#lib/testing/fixtures.js";
@@ -28,7 +29,7 @@
   const fresh = buildVenue();
   const picker = getIntlayer("EntityPicker", "de");
   const blank = { date: "", venueId: null };
-  const on = (date: string, venueId: string | null = null) => ({ date, venueId });
+  const on = (date: string, venueId: VenueId | null = null) => ({ date, venueId });
 
   const { Story } = defineMeta({
     title: "Booking/RequestDates",

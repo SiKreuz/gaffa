@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 
 import { buildBookingOption } from "#lib/testing/bookingFixtures.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import { bookingTasks } from "./tasks";
 
@@ -99,7 +100,7 @@ describe("bookingTasks", () => {
     const option = buildBookingOption({
       date,
       to: "act",
-      act: { id: "act-1", name: "Mondfabrik" },
+      act: { id: fakeId("act"), name: "Mondfabrik" },
       venue: { name: "Halle 7", city: "Leipzig" },
       status: "declined",
       outcome: "withdrawn",

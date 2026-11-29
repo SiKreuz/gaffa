@@ -1,5 +1,7 @@
 import { moveOpenRequests } from "#lib/booking/server/request.service.js";
 import { toContactSummary } from "#lib/contact/server/contact.mapper.js";
+import { festivalIdSchema, venueIdSchema } from "#lib/ids.js";
+import type { FestivalId, VenueId } from "#lib/ids.js";
 import { newId, transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
 import { byName, findByName } from "#lib/sort.js";
@@ -12,23 +14,23 @@ import { toFestivalDetail, toFestivalSummary } from "./festival.mapper";
 
 type NameTaken = "nameTaken";
 
-async function nameTaken(tx: Tx, input: FestivalInput, ownId?: string): Promise<boolean> {
+async function nameTaken(tx: Tx, input: FestivalInput, ownId?: FestivalId): Promise<boolean> {
   const year = festivalYear(input);
   const rows = await tx.orm.Festival.select("id", "name", "startDate").all();
   const sameYear = rows.filter((row) => row.id !== ownId && festivalYear(row) === year);
   return findByName(sameYear, input.name) !== undefined;
 }
 
-async function knownVenue(tx: Tx, venueId: string | null): Promise<string | null> {
+async function knownVenue(tx: Tx, venueId: VenueId | null): Promise<VenueId | null> {
   return venueId !== null && (await hasVenue(tx, venueId)) ? venueId : null;
 }
 
-export function createFestival(db: Db, input: FestivalInput): Promise<string | undefined> {
+export function createFestival(db: Db, input: FestivalInput): Promise<FestivalId | undefined> {
   return transaction(db, async (tx) => {
     if (await nameTaken(tx, input)) {
       return;
     }
-    const id = newId();
+    const id = newId(festivalIdSchema);
     await tx.orm.Festival.create({ id, ...input, venueId: await knownVenue(tx, input.venueId) });
     return id;
   });
@@ -36,7 +38,7 @@ export function createFestival(db: Db, input: FestivalInput): Promise<string | u
 
 export function updateFestival(
   db: Db,
-  id: string,
+  id: FestivalId,
   input: FestivalInput,
 ): Promise<boolean | NameTaken> {
   return transaction(db, async (tx) => {
@@ -52,27 +54,34 @@ export function updateFestival(
   });
 }
 
-export async function deleteFestival(db: Db, id: string): Promise<void> {
+export async function deleteFestival(db: Db, id: FestivalId): Promise<void> {
   await transaction(db, (tx) => tx.orm.Festival.where({ id }).delete());
 }
 
-export async function hasFestival(tx: Reader, id: string): Promise<boolean> {
+export async function hasFestival(tx: Reader, id: FestivalId): Promise<boolean> {
   return (await tx.orm.Festival.where({ id }).select("id").first()) !== null;
 }
 
 type FestivalSpan = {
-  id: string;
+  id: FestivalId;
   name: string;
   startDate: string;
   endDate: string;
-  venueId: string | null;
+  venueId: VenueId | null;
 };
 
-export async function festivalSpan(db: Reader, id: string): Promise<FestivalSpan | undefined> {
+export async function festivalSpan(db: Reader, id: FestivalId): Promise<FestivalSpan | undefined> {
   const row = await db.orm.Festival.where({ id })
     .select("id", "name", "startDate", "endDate", "venueId")
     .first();
-  return row ?? undefined;
+  if (!row) {
+    return;
+  }
+  return {
+    ...row,
+    id: festivalIdSchema.parse(row.id),
+    venueId: venueIdSchema.nullable().parse(row.venueId),
+  };
 }
 
 export async function listFestivals(db: Reader): Promise<FestivalSummary[]> {
@@ -84,7 +93,7 @@ export async function listFestivals(db: Reader): Promise<FestivalSummary[]> {
     .toSorted((a, b) => a.startDate.localeCompare(b.startDate) || byName(a, b));
 }
 
-export async function getFestival(db: Reader, id: string): Promise<FestivalDetail | undefined> {
+export async function getFestival(db: Reader, id: FestivalId): Promise<FestivalDetail | undefined> {
   const row = await db.orm.Festival.where({ id })
     .include("venue", (venue) => venue.select("id", "name", "city"))
     .include("contacts", (link) =>

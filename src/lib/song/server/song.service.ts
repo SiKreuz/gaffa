@@ -1,4 +1,6 @@
 import { hasGig } from "#lib/gig/server/gig.service.js";
+import { setlistEntryIdSchema, songIdSchema } from "#lib/ids.js";
+import type { GigId, SongId } from "#lib/ids.js";
 import { newId, positioned, transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
 import { byPosition, compareText } from "#lib/sort.js";
@@ -8,19 +10,19 @@ import type { SetlistInput, SongInput } from "../song.schema";
 import type { SetlistEntry, SetlistSource, Song } from "../song.types";
 import { toSetlistEntry, toSetlistSource, toSong } from "./song.mapper";
 
-export function createSong(db: Db, input: SongInput): Promise<string> {
+export function createSong(db: Db, input: SongInput): Promise<SongId> {
   return transaction(db, async (tx) => {
-    const id = newId();
+    const id = newId(songIdSchema);
     await tx.orm.Song.create({ id, ...input });
     return id;
   });
 }
 
-export function updateSong(db: Db, id: string, input: SongInput): Promise<boolean> {
+export function updateSong(db: Db, id: SongId, input: SongInput): Promise<boolean> {
   return transaction(db, async (tx) => (await tx.orm.Song.where({ id }).update(input)) !== null);
 }
 
-export async function deleteSong(db: Db, id: string): Promise<void> {
+export async function deleteSong(db: Db, id: SongId): Promise<void> {
   await transaction(db, (tx) => tx.orm.Song.where({ id }).delete());
 }
 
@@ -29,12 +31,12 @@ export async function listSongs(db: Reader): Promise<Song[]> {
   return rows.map((row) => toSong(row)).toSorted((a, b) => compareText(a.title, b.title));
 }
 
-export async function getSetlist(db: Reader, gigId: string): Promise<SetlistEntry[]> {
+export async function getSetlist(db: Reader, gigId: GigId): Promise<SetlistEntry[]> {
   const rows = await db.orm.SetlistEntry.where({ gigId }).include("song").all();
   return rows.toSorted(byPosition).map((row) => toSetlistEntry(row));
 }
 
-export async function listSetlistSources(db: Reader, gigId: string): Promise<SetlistSource[]> {
+export async function listSetlistSources(db: Reader, gigId: GigId): Promise<SetlistSource[]> {
   const rows = await db.orm.SetlistEntry.include("song")
     .include("gig", (gig) =>
       gig.select("id", "title", "date").include("venue", (venue) => venue.select("name")),
@@ -52,7 +54,7 @@ export async function listSetlistSources(db: Reader, gigId: string): Promise<Set
     .toSorted((a, b) => b.date.localeCompare(a.date));
 }
 
-export function updateSetlist(db: Db, gigId: string, input: SetlistInput): Promise<boolean> {
+export function updateSetlist(db: Db, gigId: GigId, input: SetlistInput): Promise<boolean> {
   return transaction(db, async (tx) => {
     if (!(await hasGig(tx, gigId))) {
       return false;
@@ -61,6 +63,7 @@ export function updateSetlist(db: Db, gigId: string, input: SetlistInput): Promi
     await tx.orm.SetlistEntry.where({ gigId }).deleteAll();
     await tx.orm.SetlistEntry.createAndCount(
       positioned(
+        setlistEntryIdSchema,
         { gigId },
         input.entries
           .filter((entry) => entry.kind === "transition" || songs.has(entry.songId))
@@ -73,10 +76,10 @@ export function updateSetlist(db: Db, gigId: string, input: SetlistInput): Promi
   });
 }
 
-async function existingSongIds(tx: Tx, entries: SetlistInput["entries"]): Promise<Set<string>> {
+async function existingSongIds(tx: Tx, entries: SetlistInput["entries"]): Promise<Set<SongId>> {
   const ids = [...songIdsIn(entries)];
   const rows = await tx.orm.Song.where((song) => song.id.in(ids))
     .select("id")
     .all();
-  return new Set(rows.map((row) => row.id));
+  return new Set(rows.map((row) => songIdSchema.parse(row.id)));
 }

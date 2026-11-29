@@ -1,6 +1,7 @@
 import { estimate } from "#lib/deal/deal.js";
 import type { GigDeal } from "#lib/deal/deal.types.js";
 import type { GigStatus } from "#lib/enums.js";
+import type { GigId, TourId } from "#lib/ids.js";
 import { comingIds } from "#lib/rsvp/roster.js";
 import { compareText } from "#lib/sort.js";
 import { onRoute } from "#lib/tour/tour.js";
@@ -45,7 +46,7 @@ export function byDateAndTitle(
   return a.date.localeCompare(b.date) || compareText(a.title, b.title);
 }
 
-type NeighbourCandidate = { id: string; title: string; date: string; status: GigStatus };
+type NeighbourCandidate = { id: GigId; title: string; date: string; status: GigStatus };
 
 const skippedNeighbourStatuses: ReadonlySet<GigStatus> = new Set([
   "requested",
@@ -53,7 +54,7 @@ const skippedNeighbourStatuses: ReadonlySet<GigStatus> = new Set([
   "cancelled",
 ]);
 
-export function gigNeighbours(gigs: readonly NeighbourCandidate[], id: string): GigNeighbours {
+export function gigNeighbours(gigs: readonly NeighbourCandidate[], id: GigId): GigNeighbours {
   const ordered = gigs
     .filter((gig) => gig.id === id || !skippedNeighbourStatuses.has(gig.status))
     .toSorted(byDateAndTitle);
@@ -126,15 +127,15 @@ export function gigFigures(gig: FiguresGig, settings: TravelSettings): GigFigure
 }
 
 type GroupedGig = {
-  id: string;
+  id: GigId;
   date: string;
   status: GigStatus;
-  tour: { id: string; name: string } | null;
+  tour: { id: TourId; name: string } | null;
   tripKm: number | null;
 };
 
 export type TourRun<T extends GroupedGig> = {
-  key: string;
+  key: GigId;
   tour: T["tour"];
   km: number | null;
   gigs: T[];

@@ -1,8 +1,8 @@
-import { faker } from "@faker-js/faker";
 import { assert, describe, expect, test } from "vitest";
 
 import { parseForm } from "#lib/forms.js";
 import { formData } from "#lib/testing/formData.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import {
   closeRequestInputSchema,
@@ -41,8 +41,8 @@ function rows(...posted: PostedRow[]): string {
 }
 
 describe("newRequestInputSchema", () => {
-  const venueId = faker.string.uuid();
-  const actId = faker.string.uuid();
+  const venueId = fakeId("venue");
+  const actId = fakeId("act");
 
   test("reads a request on two dates with the defaults", () => {
     const result = parseForm(
@@ -72,7 +72,7 @@ describe("newRequestInputSchema", () => {
   });
 
   test("reads the name, contact, deal, a fee with a decimal comma, the weeks and the note", () => {
-    const contactId = faker.string.uuid();
+    const contactId = fakeId("contact");
     const result = parseForm(
       newRequestInputSchema,
       formData({
@@ -152,7 +152,7 @@ describe("newRequestInputSchema", () => {
   });
 
   test("reads a request to a festival without dates or venue", () => {
-    const festivalId = faker.string.uuid();
+    const festivalId = fakeId("festival");
 
     const result = parseForm(
       newRequestInputSchema,
@@ -212,7 +212,7 @@ describe("newRequestInputSchema", () => {
 
 describe("venueYesInputSchema", () => {
   test("reads the next step and the options to withdraw", () => {
-    const withdraw = [faker.string.uuid(), faker.string.uuid()];
+    const withdraw = [fakeId("gig"), fakeId("gig")];
 
     const result = parseForm(
       venueYesInputSchema,
@@ -258,7 +258,7 @@ describe("confirmInputSchema", () => {
   });
 
   test("reads the options to withdraw", () => {
-    const withdraw = [faker.string.uuid()];
+    const withdraw = [fakeId("gig")];
 
     const result = parseForm(confirmInputSchema, formData({ withdraw: JSON.stringify(withdraw) }));
 

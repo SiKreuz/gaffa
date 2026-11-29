@@ -1,6 +1,8 @@
 import { faker } from "@faker-js/faker";
 import { describe, expect, test, vi } from "vitest";
 
+import { discordMessageIdSchema } from "#lib/ids.js";
+
 import { editWebhookMessage, postWebhook, postWebhookMessage } from "./webhook";
 import type { WebhookFetch } from "./webhook";
 
@@ -143,7 +145,7 @@ describe("postWebhookMessage", () => {
 });
 
 describe("editWebhookMessage", () => {
-  const messageId = faker.string.numeric(19);
+  const messageId = discordMessageIdSchema.parse(faker.string.numeric(19));
 
   test("patches the message with the payload", async () => {
     const fetch = fakeFetch(() => Response.json({ id: messageId }));

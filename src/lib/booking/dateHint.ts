@@ -4,7 +4,7 @@ import { overlaps, sameDateOptions } from "./options";
 export type DateHint = { options: number; confirmed: string | null };
 
 export function dateHint(options: readonly BookingOption[], date: string): DateHint | null {
-  const open = sameDateOptions(options, { id: "", date }).length;
+  const open = sameDateOptions(options, { date }).length;
   const confirmed =
     options.find((option) => option.status === "confirmed" && overlaps(option, { date }))?.title ??
     null;

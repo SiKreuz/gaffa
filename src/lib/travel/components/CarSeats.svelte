@@ -8,6 +8,7 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import { guestCandidates, membersWithIds } from "#lib/hospitality/accommodation.js";
+  import type { UserId } from "#lib/ids.js";
   import { allowed } from "#lib/user/access.svelte.js";
   import MemberAvatar from "#lib/user/components/MemberAvatar.svelte";
   import type { Member } from "#lib/user/user.types.js";
@@ -27,8 +28,8 @@
     cars: Car[];
     passengers: Passenger[];
     members: Member[];
-    coming: string[];
-    userId?: string;
+    coming: UserId[];
+    userId?: UserId;
   } = $props();
 
   const content = useIntlayer("CarSeats");
@@ -50,7 +51,7 @@
   }
 </script>
 
-{#snippet assign(car: Car, inCar: string[])}
+{#snippet assign(car: Car, inCar: UserId[])}
   {@const label = $content.assign({ car: car.name }).value}
   <Popover {label}>
     {#snippet trigger(attributes: PopoverTrigger)}

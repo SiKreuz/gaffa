@@ -16,10 +16,8 @@ import {
 } from "../contact.types";
 import type {
   Contact,
-  ContactAssignment,
   ContactDetail,
   ContactListItem,
-  ContactOwner,
   ContactSummary,
   GigContact,
 } from "../contact.types";
@@ -34,7 +32,7 @@ type ContactSummaryRow = Pick<ContactRow, "id" | "name" | "phone" | "email" | "r
   Assignments;
 type GigContactRow = Scalars<Models.GigContact> & { contact: ContactRow };
 
-function toOwners({ venues, acts, festivals }: Assignments): ContactOwner[] {
+function toOwners({ venues, acts, festivals }: Assignments) {
   return [
     ...venues.map(({ venueId }) => ({ kind: "venue" as const, id: venueId })),
     ...acts.map(({ actId }) => ({ kind: "act" as const, id: actId })),
@@ -92,7 +90,7 @@ type ContactGigRow = {
   gig: Pick<Scalars<Models.Gig>, "id" | "title" | "date" | "status"> | null;
 };
 
-function toAssignments({ venues, acts, festivals }: NamedAssignments): ContactAssignment[] {
+function toAssignments({ venues, acts, festivals }: NamedAssignments) {
   return [
     ...venues.flatMap(({ venue }) => (venue ? [{ kind: "venue" as const, ...venue }] : [])),
     ...acts.flatMap(({ act }) => (act ? [{ kind: "act" as const, ...act }] : [])),

@@ -23,9 +23,10 @@ import { linkContactAction, unlinkContactAction } from "#lib/gig/server/gigConta
 import { deleteGig } from "#lib/gig/server/gigDelete.service.js";
 import { memberRsvpAction, rsvpAction } from "#lib/gig/server/rsvpAction.js";
 import { reopenAction, statusAction } from "#lib/gig/server/statusActions.js";
+import { gigIdSchema } from "#lib/ids.js";
 import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
-import { notFound } from "#lib/server/forms.js";
+import { notFound, routeId } from "#lib/server/forms.js";
 import { createEngineerAction } from "#lib/tech/server/engineerAction.js";
 import { updateRoutes, withRoutes } from "#lib/travel/server/autoRoute.js";
 
@@ -37,7 +38,7 @@ export const gigActions = {
   answerBy: withRequestRefresh(answerByAction),
   toggleChecklistItem: toggleChecklistItemAction,
   applyChecklistTemplate: async ({ params }) => {
-    if (!(await applyChecklistTemplate(getDb(), params.id))) {
+    if (!(await applyChecklistTemplate(getDb(), routeId(gigIdSchema, params.id, "gig")))) {
       notFound("gig");
     }
     return { section: "checklist", success: true as const };
@@ -45,9 +46,9 @@ export const gigActions = {
   linkContact: linkContactAction,
   unlinkContact: unlinkContactAction,
   announce: announceAction,
-  ...fileActions((gigId) => ({ gigId }), "gig"),
+  ...fileActions("gig"),
   delete: async ({ params }) => {
-    await deleteGig(getDb(), config.dataDir, params.id);
+    await deleteGig(getDb(), config.dataDir, routeId(gigIdSchema, params.id, "gig"));
     await updateRoutes();
     redirect(303, resolve("/"));
   },

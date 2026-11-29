@@ -7,6 +7,7 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import { useFormat } from "#lib/i18n/context.js";
+  import type { AttachmentId, VenueId } from "#lib/ids.js";
 
   import type { FileOwner } from "../attachment";
   import type { Attachment, BandDocument } from "../attachment.types";
@@ -21,7 +22,7 @@
   }: {
     owner: FileOwner;
     files: Attachment[];
-    venue?: { id: string; files: Attachment[] };
+    venue?: { id: VenueId; files: Attachment[] };
     bandDocuments?: BandDocument[];
   } = $props();
 
@@ -33,7 +34,7 @@
   const grouped = $derived(always > 0);
   const total = $derived(files.length + always);
 
-  function fileHref(fileOwner: FileOwner, fileId: string): string {
+  function fileHref(fileOwner: FileOwner, fileId: AttachmentId): string {
     return "gigId" in fileOwner
       ? resolve("/gigs/[id]/files/[fileId]", { id: fileOwner.gigId, fileId })
       : resolve("/venues/[id]/files/[fileId]", { id: fileOwner.venueId, fileId });

@@ -1,3 +1,4 @@
+import type { GigId } from "#lib/ids.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db } from "#lib/server/db.js";
 import { venueName } from "#lib/venue/server/venue.service.js";
@@ -12,7 +13,7 @@ export function createNewGig(
   db: Db,
   { title, date, venueId, status, answerBy = null }: NewGigInput,
   asked: Asked,
-): Promise<{ id: string } | "unknownVenue"> {
+): Promise<{ id: GigId } | "unknownVenue"> {
   return transaction(db, async (tx) => {
     const venue = venueId === null ? "" : await venueName(tx, venueId);
     if (venue === undefined) {

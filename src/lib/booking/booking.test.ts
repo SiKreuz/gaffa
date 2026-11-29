@@ -8,6 +8,7 @@ import {
   buildGigRequest,
   buildMember,
 } from "#lib/testing/fixtures.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import {
   availabilityOf,
@@ -28,7 +29,7 @@ import {
 } from "./booking";
 
 describe("counterpart", () => {
-  const act = { id: "act-1", name: "Mondfabrik" };
+  const act = { id: fakeId("act"), name: "Mondfabrik" };
   const venue = { name: "Halle 7", city: "Leipzig" };
 
   test.for([
@@ -75,7 +76,7 @@ describe("requestStart", () => {
 
 describe("filledDates", () => {
   test("leaves out rows without a date, even with a venue", () => {
-    const venueId = faker.string.uuid();
+    const venueId = fakeId("venue");
     const rows = [
       { date: "2027-03-14", venueId },
       { date: "", venueId },
@@ -245,8 +246,8 @@ describe("requestTitle for a long band name", () => {
 });
 
 describe("contactsOf", () => {
-  const venueId = faker.string.uuid();
-  const actId = faker.string.uuid();
+  const venueId = fakeId("venue");
+  const actId = fakeId("act");
   const atVenue = buildContact({ owners: [{ kind: "venue", id: venueId }] });
   const withBand = buildContact({ owners: [{ kind: "act", id: actId }] });
   const contacts = [atVenue, withBand];
@@ -281,14 +282,14 @@ describe("contactLabel", () => {
 });
 
 describe("pickedName", () => {
-  const known = { id: faker.string.uuid(), name: faker.music.artist() };
-  const created = { id: faker.string.uuid(), name: faker.music.artist() };
+  const known = { id: fakeId("act"), name: faker.music.artist() };
+  const created = { id: fakeId("act"), name: faker.music.artist() };
 
   test.for([
     { what: "a known act", picked: known.id, expected: known.name },
     { what: "a created act", picked: created.id, expected: created.name },
     { what: "no pick", picked: null, expected: undefined },
-    { what: "an unknown id", picked: faker.string.uuid(), expected: undefined },
+    { what: "an unknown id", picked: fakeId("act"), expected: undefined },
   ])("names $what", ({ picked, expected }) => {
     const name = pickedName([known], [created], picked);
 

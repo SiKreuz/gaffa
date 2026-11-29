@@ -1,4 +1,6 @@
 import type { RouteProblem } from "#lib/enums.js";
+import { carIdSchema } from "#lib/ids.js";
+import type { GigId, VenueId } from "#lib/ids.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Tx } from "#lib/server/db.js";
 
@@ -8,7 +10,7 @@ import type { TravelInput } from "../travel.schema";
 
 type Route = { distanceKm: number; durationMin: number };
 
-export async function readGigTravel(tx: Tx, gigId: string): Promise<TravelValues | undefined> {
+export async function readGigTravel(tx: Tx, gigId: GigId): Promise<TravelValues | undefined> {
   const gig = await tx.orm.Gig.where({ id: gigId })
     .select("petrolPrice", "dieselPrice")
     .include("cars", (link) => link.select("carId"))
@@ -17,12 +19,12 @@ export async function readGigTravel(tx: Tx, gigId: string): Promise<TravelValues
     return;
   }
   const { cars, ...values } = gig;
-  return { ...values, carIds: cars.map((link) => link.carId) };
+  return { ...values, carIds: cars.map((link) => carIdSchema.parse(link.carId)) };
 }
 
 export async function setGigTravel(
   tx: Tx,
-  gigId: string,
+  gigId: GigId,
   { carIds, ...values }: TravelValues,
   ownTravel: boolean,
 ): Promise<void> {
@@ -33,7 +35,7 @@ export async function setGigTravel(
 
 export function updateTravel(
   db: Db,
-  gigId: string,
+  gigId: GigId,
   { carIds, ownTravel, petrolPrice, dieselPrice, ...leg }: TravelInput,
 ): Promise<boolean> {
   return transaction(db, async (tx) => {
@@ -48,7 +50,7 @@ export function updateTravel(
   });
 }
 
-export type RoutedGig = { id: string; venueId: string };
+export type RoutedGig = { id: GigId; venueId: VenueId };
 
 export async function saveRoute(db: Db, gig: RoutedGig, route: Route) {
   await transaction(db, (tx) => tx.orm.Gig.where(gig).update({ ...route, routeError: null }));
@@ -69,7 +71,7 @@ export async function saveReturnRoute(db: Db, gig: RoutedGig, route: Route) {
 
 export async function clearRoutes(
   tx: Tx,
-  { legs, returns }: { legs: string[]; returns: string[] },
+  { legs, returns }: { legs: GigId[]; returns: GigId[] },
 ): Promise<void> {
   if (legs.length > 0) {
     await tx.orm.Gig.where((gig) => gig.id.in(legs)).updateAll({

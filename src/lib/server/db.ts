@@ -2,6 +2,9 @@ import { DatabaseSync } from "node:sqlite";
 
 import sqlite from "@prisma/orm-sqlite/runtime";
 import { contractFromJson } from "@prisma/orm-sqlite/static";
+import type { z } from "zod";
+
+import type { IdSchema } from "#lib/ids.js";
 
 import type { Contract } from "../../../prisma/contract";
 import contractJson from "../../../prisma/contract.json" with { type: "json" };
@@ -27,19 +30,20 @@ export async function ping(db: Reader): Promise<void> {
   await db.orm.Gig.select("id").first();
 }
 
-export function newId(): string {
-  return Bun.randomUUIDv7();
+export function newId<S extends IdSchema>(schema: S): z.output<S> {
+  return schema.parse(Bun.randomUUIDv7());
 }
 
 export function newToken(): string {
   return Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("base64url");
 }
 
-export function positioned<Parent extends object, R extends object>(
+export function positioned<S extends IdSchema, Parent extends object, R extends object>(
+  schema: S,
   parent: Parent,
   rows: readonly R[],
-): (Parent & R & { id: string; position: number })[] {
-  return rows.map((row, position) => ({ id: newId(), ...parent, position, ...row }));
+): (Parent & R & { id: z.output<S>; position: number })[] {
+  return rows.map((row, position) => ({ id: newId(schema), ...parent, position, ...row }));
 }
 
 // Each Prisma transaction opens its own connection, so overlapping writes fail with SQLITE_BUSY.

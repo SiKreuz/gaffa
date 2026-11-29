@@ -1,12 +1,13 @@
 import { z } from "zod";
 
 import { dealTypes, gigStatuses, invoiceStatuses, routeProblems } from "#lib/enums.js";
+import { gigIdSchema, tourIdSchema } from "#lib/ids.js";
 import { carSchema } from "#lib/travel/car.types.js";
 import { travelDefaultsSchema } from "#lib/travel/travel.types.js";
 import { venueSummarySchema } from "#lib/venue/venue.types.js";
 
 const tourSchema = z.object({
-  id: z.string(),
+  id: tourIdSchema,
   name: z.string(),
 });
 
@@ -19,7 +20,7 @@ export const tourSummarySchema = tourSchema.extend({
 export type TourSummary = z.output<typeof tourSummarySchema>;
 
 export const tourStopSchema = z.object({
-  id: z.string(),
+  id: gigIdSchema,
   title: z.string(),
   date: z.string(),
   status: z.enum(gigStatuses),
@@ -48,7 +49,7 @@ export type TourDetail = z.output<typeof tourDetailSchema>;
 const legVenueSchema = z.object({ name: z.string(), city: z.string() });
 
 const legOriginSchema = z.object({
-  id: z.string(),
+  id: gigIdSchema,
   title: z.string(),
   venue: legVenueSchema.nullable(),
 });

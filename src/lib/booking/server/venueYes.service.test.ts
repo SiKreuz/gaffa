@@ -1,10 +1,10 @@
-import { faker } from "@faker-js/faker";
 import { assert, describe, expect } from "vitest";
 
 import { getGig } from "#lib/gig/server/gig.service.js";
 import { changeStatus, reopenGig } from "#lib/gig/server/gigStatus.service.js";
 import { test } from "#lib/server/testing.js";
 import { updateRequestSettings } from "#lib/settings/server/settings.service.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import { confirmOffer, venueYes } from "./venueYes.service";
 
@@ -107,7 +107,7 @@ describe("venueYes", () => {
     const elsewhen = await insertGig({ status: "requested", date: "2027-05-02" });
     const confirmed = await insertGig({ status: "confirmed", date });
     const user = await insertUser();
-    const withdraw = [elsewhen.id, confirmed.id, id, faker.string.uuid()];
+    const withdraw = [elsewhen.id, confirmed.id, id, fakeId("gig")];
 
     const outcome = await venueYes(db, { id, next: "offer", withdraw, userId: user.id, today });
     const gigs = await Promise.all([getGig(db, elsewhen.id), getGig(db, confirmed.id)]);
@@ -136,7 +136,7 @@ describe("venueYes", () => {
 
   test("reports an unknown gig", async ({ db, insertUser }) => {
     const user = await insertUser();
-    const id = faker.string.uuid();
+    const id = fakeId("gig");
 
     const outcome = await venueYes(db, { id, next: "offer", withdraw: [], userId: user.id, today });
 

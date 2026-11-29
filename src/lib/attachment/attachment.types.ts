@@ -1,9 +1,10 @@
 import { z } from "zod";
 
 import { attachmentKinds } from "#lib/enums.js";
+import { attachmentIdSchema, bandDocumentIdSchema } from "#lib/ids.js";
 
 export const attachmentSchema = z.object({
-  id: z.string(),
+  id: attachmentIdSchema,
   name: z.string(),
   kind: z.enum(attachmentKinds),
   mimeType: z.string(),
@@ -14,7 +15,7 @@ export const attachmentSchema = z.object({
 export type Attachment = z.output<typeof attachmentSchema>;
 
 export const bandDocumentSchema = z.object({
-  id: z.string(),
+  id: bandDocumentIdSchema,
   title: z.string(),
   kind: z.enum(attachmentKinds),
   name: z.string(),

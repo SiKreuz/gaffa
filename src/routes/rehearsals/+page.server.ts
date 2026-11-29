@@ -2,6 +2,7 @@ import { fail } from "@sveltejs/kit";
 
 import { todayIso } from "#lib/format.js";
 import { failure, parseForm } from "#lib/forms.js";
+import { rehearsalIdSchema, rehearsalSeriesIdSchema } from "#lib/ids.js";
 import {
   autoYesInputSchema,
   rehearsalInputSchema,
@@ -40,7 +41,7 @@ export const load: PageServerLoad = async ({ locals }) => {
     listMembers(db),
     listSeriesFor(db, user.id, today),
   ]);
-  return { rehearsals, members, series, today };
+  return { rehearsals, members, series, today, userId: user.id };
 };
 
 export const actions: Actions = {
@@ -62,7 +63,7 @@ export const actions: Actions = {
   },
   update: async ({ request }) => {
     const formData = await request.formData();
-    const id = postedId(formData);
+    const id = postedId(rehearsalIdSchema, formData);
     const result = parseForm(rehearsalInputSchema, formData);
     if (!result.success) {
       return fail(400, invalid(result, id));
@@ -74,7 +75,7 @@ export const actions: Actions = {
   },
   updateSeries: async ({ request }) => {
     const formData = await request.formData();
-    const id = postedId(formData);
+    const id = postedId(rehearsalIdSchema, formData);
     const result = parseForm(rehearsalSeriesInputSchema, formData);
     if (!result.success) {
       return fail(400, invalid(result, id));
@@ -85,14 +86,14 @@ export const actions: Actions = {
     return { section: id, success: true as const };
   },
   cancel: async ({ request }) => {
-    const id = postedId(await request.formData());
+    const id = postedId(rehearsalIdSchema, await request.formData());
     if (!(await cancelRehearsal(getDb(), id))) {
       notFound("rehearsal");
     }
     return { section: id, success: true as const };
   },
   reinstate: async ({ request }) => {
-    const id = postedId(await request.formData());
+    const id = postedId(rehearsalIdSchema, await request.formData());
     if (!(await reinstateRehearsal(getDb(), id))) {
       notFound("rehearsal");
     }
@@ -101,7 +102,7 @@ export const actions: Actions = {
   rsvp: async (event) => {
     const user = signedInUser(event.locals);
     const formData = await event.request.formData();
-    const rehearsalId = postedId(formData);
+    const rehearsalId = postedId(rehearsalIdSchema, formData);
     const result = parseForm(rsvpInputSchema, formData);
     if (!result.success) {
       return fail(400, failure(message("invalidAnswer"), rehearsalId));
@@ -124,7 +125,7 @@ export const actions: Actions = {
   autoYes: async (event) => {
     const user = signedInUser(event.locals);
     const formData = await event.request.formData();
-    const seriesId = postedId(formData);
+    const seriesId = postedId(rehearsalSeriesIdSchema, formData);
     const result = parseForm(autoYesInputSchema, formData);
     if (!result.success) {
       return fail(400, invalid(result, "autoYes"));
@@ -136,11 +137,11 @@ export const actions: Actions = {
     return { section: "autoYes", success: true as const };
   },
   delete: async ({ request }) => {
-    await deleteRehearsal(getDb(), postedId(await request.formData()));
+    await deleteRehearsal(getDb(), postedId(rehearsalIdSchema, await request.formData()));
     return { section: "delete", success: true as const };
   },
   endSeries: async ({ request }) => {
-    await endSeries(getDb(), postedId(await request.formData()));
+    await endSeries(getDb(), postedId(rehearsalIdSchema, await request.formData()));
     return { section: "delete", success: true as const };
   },
 };

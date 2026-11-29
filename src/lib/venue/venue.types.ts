@@ -2,9 +2,10 @@ import { z } from "zod";
 
 import { contactSummarySchema } from "#lib/contact/contact.types.js";
 import { dealTypes, gigStatuses, invoiceStatuses } from "#lib/enums.js";
+import { gigIdSchema, venueIdSchema } from "#lib/ids.js";
 
 export const venueSchema = z.object({
-  id: z.string(),
+  id: venueIdSchema,
   name: z.string(),
   address: z.string(),
   postalCode: z.string(),
@@ -21,7 +22,7 @@ export const venueSchema = z.object({
 export type Venue = z.output<typeof venueSchema>;
 
 export const venueSummarySchema = z.object({
-  id: z.string(),
+  id: venueIdSchema,
   name: z.string(),
   city: z.string(),
   capacity: z.number().nullable(),
@@ -30,7 +31,7 @@ export const venueSummarySchema = z.object({
 export type VenueSummary = z.output<typeof venueSummarySchema>;
 
 const venueGigSchema = z.object({
-  id: z.string(),
+  id: gigIdSchema,
   title: z.string(),
   date: z.string(),
   status: z.enum(gigStatuses),

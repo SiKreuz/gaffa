@@ -12,6 +12,8 @@
   import type { RequestPlan } from "#lib/discord/discord.types.js";
   import { todayIso } from "#lib/format.js";
   import type { FieldErrors } from "#lib/forms.js";
+  import { venueIdSchema } from "#lib/ids.js";
+  import type { VenueId } from "#lib/ids.js";
   import VenuePicker from "#lib/venue/components/VenuePicker.svelte";
   import type { VenueSummary } from "#lib/venue/venue.types.js";
 
@@ -32,8 +34,8 @@
   const content = useIntlayer("NewGigForm");
 
   let date = $derived(form?.values?.date ?? "");
-  let venueId: string | null = $derived(
-    form?.values?.venueId === undefined || form.values.venueId === "" ? null : form.values.venueId,
+  let venueId: VenueId | null = $derived(
+    venueIdSchema.safeParse(form?.values?.venueId).data ?? null,
   );
   let status = $derived(
     form?.values?.status === "confirmed" || form?.values?.status === "requested"

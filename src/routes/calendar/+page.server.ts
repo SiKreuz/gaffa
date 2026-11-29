@@ -39,7 +39,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
 export const actions: Actions = {
   token: async ({ locals }) => {
-    if (!(await rotateCalendarToken(getDb(), locals.user?.id ?? ""))) {
+    if (!locals.user || !(await rotateCalendarToken(getDb(), locals.user.id))) {
       notFound("user");
     }
     return { success: true as const };

@@ -1,18 +1,19 @@
-import { faker } from "@faker-js/faker";
 import { assert, describe, expect } from "vitest";
 
 import { assignContact } from "#lib/contact/server/contact.service.js";
 import { updateFestival } from "#lib/festival/server/festival.service.js";
 import { getGig, updateBasics } from "#lib/gig/server/gig.service.js";
+import type { FestivalId, GigId } from "#lib/ids.js";
 import { insertFestival } from "#lib/server/festivalTesting.js";
 import { test } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import type { NewRequestInput } from "../booking.schema";
 import { createFestivalRequest } from "./festivalRequest.service";
 
 const today = "2027-02-10";
 
-function festivalRequest(festivalId: string, overrides: Partial<NewRequestInput> = {}) {
+function festivalRequest(festivalId: FestivalId, overrides: Partial<NewRequestInput> = {}) {
   return {
     to: "festival",
     title: "",
@@ -29,7 +30,7 @@ function festivalRequest(festivalId: string, overrides: Partial<NewRequestInput>
   } satisfies NewRequestInput;
 }
 
-function onlyId(result: Awaited<ReturnType<typeof createFestivalRequest>>): string {
+function onlyId(result: Awaited<ReturnType<typeof createFestivalRequest>>): GigId {
   assert(Array.isArray(result));
   const [id] = result;
   assert(id !== undefined);
@@ -107,7 +108,7 @@ describe("requests to a festival", () => {
   test("refuses an unknown festival", async ({ db, insertUser }) => {
     const user = await insertUser();
 
-    const result = await createFestivalRequest(db, festivalRequest(faker.string.uuid()), {
+    const result = await createFestivalRequest(db, festivalRequest(fakeId("festival")), {
       userId: user.id,
       today,
     });

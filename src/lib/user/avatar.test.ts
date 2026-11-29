@@ -1,11 +1,12 @@
-import { faker } from "@faker-js/faker";
 import { describe, expect, test } from "vitest";
+
+import { fakeId } from "#lib/testing/ids.js";
 
 import { avatarSrc } from "./avatar";
 
 describe("avatarSrc", () => {
   test("links the picture with its version", () => {
-    const id = faker.string.uuid();
+    const id = fakeId("user");
 
     const src = avatarSrc({ id, avatarVersion: 1_794_787_636_717 });
 
@@ -13,7 +14,7 @@ describe("avatarSrc", () => {
   });
 
   test("has no picture without a version", () => {
-    const src = avatarSrc({ id: faker.string.uuid(), avatarVersion: null });
+    const src = avatarSrc({ id: fakeId("user"), avatarVersion: null });
 
     expect(src).toBeNull();
   });

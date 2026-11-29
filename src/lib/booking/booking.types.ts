@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { taskLevels } from "#lib/checklist/checklist.types.js";
 import { dealTypes, gigStatuses, requestOutcomes, requestTargets } from "#lib/enums.js";
+import { actIdSchema, festivalIdSchema, gigIdSchema } from "#lib/ids.js";
 
 const availabilitySchema = z.object({
   yes: z.number(),
@@ -14,16 +15,16 @@ const availabilitySchema = z.object({
 export type Availability = z.output<typeof availabilitySchema>;
 
 export const bookingOptionSchema = z.object({
-  id: z.string(),
+  id: gigIdSchema,
   title: z.string(),
   date: z.string(),
   openUntil: z.string().nullable(),
   status: z.enum(gigStatuses),
   venue: z.object({ name: z.string(), city: z.string() }).nullable(),
   to: z.enum(requestTargets),
-  act: z.object({ id: z.string(), name: z.string() }).nullable(),
+  act: z.object({ id: actIdSchema, name: z.string() }).nullable(),
   festival: z
-    .object({ id: z.string(), name: z.string(), startDate: z.string(), endDate: z.string() })
+    .object({ id: festivalIdSchema, name: z.string(), startDate: z.string(), endDate: z.string() })
     .nullable(),
   contact: z.string().nullable(),
   requestedAt: z.string().nullable(),
@@ -42,14 +43,16 @@ export const bookingOptionSchema = z.object({
 
 export type BookingOption = z.output<typeof bookingOptionSchema>;
 
+const bookingTaskKinds = ["followUp", "tellVenue"] as const;
+
 export const bookingTaskSchema = z.object({
-  id: z.string(),
-  kind: z.enum(["followUp", "tellVenue"]),
+  id: z.templateLiteral([z.enum(bookingTaskKinds), ":", gigIdSchema]),
+  kind: z.enum(bookingTaskKinds),
   venue: z.string(),
   dueDate: z.string().nullable(),
   level: z.enum(taskLevels),
   gig: z.object({
-    id: z.string(),
+    id: gigIdSchema,
     title: z.string(),
     date: z.string(),
     city: z.string().nullable(),

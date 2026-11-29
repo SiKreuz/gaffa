@@ -6,9 +6,11 @@
   import { tick } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import type { LodgingId } from "#lib/ids.js";
+
   import type { SleepChoice } from "../accommodation";
 
-  let { lodgingId, spot, choice }: { lodgingId: string; spot: string; choice: SleepChoice } =
+  let { lodgingId, spot, choice }: { lodgingId: LodgingId; spot: string; choice: SleepChoice } =
     $props();
 
   const content = useIntlayer("SleepHere");

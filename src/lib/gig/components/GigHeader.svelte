@@ -13,6 +13,7 @@
   import { reminderStatus } from "#lib/discord/reminder.js";
   import type { ReminderTiming } from "#lib/discord/reminder.js";
   import type { DealType, InvoiceStatus, RequestOutcome } from "#lib/enums.js";
+  import type { FestivalId, GigId, UserId } from "#lib/ids.js";
   import type { TourLeg } from "#lib/tour/tour.types.js";
   import type { Member } from "#lib/user/user.types.js";
   import type { Venue } from "#lib/venue/venue.types.js";
@@ -55,7 +56,7 @@
     tasks,
     pager,
   }: {
-    id: string;
+    id: GigId;
     basics: GigBasics;
     invoiceStatus: InvoiceStatus;
     dealType: DealType;
@@ -64,13 +65,13 @@
     otherOptions?: ComponentProps<typeof GigDecision>["otherOptions"];
     venue: Venue | null;
     headliner?: GigDetail["headliner"];
-    festival?: { id: string; name: string } | null;
+    festival?: { id: FestivalId; name: string } | null;
     asked?: ComponentProps<typeof GigDecision>["asked"];
     tourLeg: TourLeg | null;
     today: string;
     members: Member[];
     rsvps: GigRsvp[];
-    userId: string | undefined;
+    userId: UserId | undefined;
     editing: boolean;
     onedit: () => void;
     announcedAt?: Date | null;

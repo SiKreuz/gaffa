@@ -13,7 +13,7 @@ The must-follow rules are injected from `.claude/rules/prisma.md`. For anything 
 ## Changing the schema
 
 1. Edit `prisma/contract.prisma` (PSL, `// use prisma-8`).
-   - IDs are `String @id`, filled with `newId()` (UUIDv7) in the service.
+   - IDs are `String @id`, filled with `newId(schema)` (UUIDv7) in the service; add the entity's branded id schema to `src/lib/ids.ts` (ADR-0031).
    - Flags are `Boolean` with `@default(false)` or `@default(true)`; SQLite stores them as 0/1 integers.
    - Enums are `enum X { @@type("sqlite/text@1") … }`; keep their keys in `src/lib/enums.ts` and their labels in `src/lib/enums.content.ts` in sync.
    - Money is `Float` in euros.

@@ -4,6 +4,7 @@ import { describe, expect, test } from "vitest";
 
 import type { TimetableEntry } from "#lib/gig/gig.types.js";
 import { calendarFeed, escapeText } from "#lib/ical/ical.js";
+import type { GigId } from "#lib/ids.js";
 import { buildGigCalendarEvent } from "#lib/testing/calendarFixtures.js";
 
 import { eventTimes, gigEvents } from "./ical";
@@ -16,7 +17,7 @@ const toICalendar = (...args: Parameters<typeof gigEvents>) =>
 const now = new Date("2026-10-28T12:00:00Z");
 const options = {
   now,
-  gigUrl: (id: string) => `https://gigs.example.org/gigs/${id}`,
+  gigUrl: (id: GigId) => `https://gigs.example.org/gigs/${id}`,
   locale: "de",
   members: [],
 } as const;

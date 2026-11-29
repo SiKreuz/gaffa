@@ -1,8 +1,9 @@
 import { fail } from "@sveltejs/kit";
 
 import { parseForm } from "#lib/forms.js";
+import { gigIdSchema } from "#lib/ids.js";
 import { getDb } from "#lib/server/context.js";
-import { invalid, notFound } from "#lib/server/forms.js";
+import { invalid, notFound, routeId } from "#lib/server/forms.js";
 
 import { lineupInputSchema } from "../gig.schema";
 import { updateLineup } from "./lineup.service";
@@ -14,7 +15,8 @@ export async function lineupAction({ params, request }: LineupRequest) {
   if (!result.success) {
     return fail(400, invalid(result, "lineup"));
   }
-  const saved = await updateLineup(getDb(), params.id, result.data.acts);
+  const gigId = routeId(gigIdSchema, params.id, "gig");
+  const saved = await updateLineup(getDb(), gigId, result.data.acts);
   if (saved === "unknownAct") {
     return fail(400, invalid({ errors: { acts: "actGone" }, values: {} }, "lineup"));
   }

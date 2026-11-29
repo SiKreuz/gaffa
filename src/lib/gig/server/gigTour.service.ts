@@ -1,15 +1,17 @@
 import { or } from "@prisma/orm-sqlite/orm-client";
 
+import { gigIdSchema, tourIdSchema, venueIdSchema } from "#lib/ids.js";
+import type { GigId, TourId, VenueId } from "#lib/ids.js";
 import { transaction } from "#lib/server/db.js";
-import type { Db, Tx } from "#lib/server/db.js";
+import type { Db, Models, Scalars, Tx } from "#lib/server/db.js";
 import { readTourTravel, setTourTravel } from "#lib/tour/server/tour.service.js";
 import { routesTouching, staleRoutes } from "#lib/tour/tour.js";
 import { clearRoutes, readGigTravel, setGigTravel } from "#lib/travel/server/travel.service.js";
 import { hasTravel, noTravel, routedStatuses, sameTravel } from "#lib/travel/travel.js";
 
-type TourMembership = { tourId: string | null; ownTravel: boolean };
+type TourMembership = { tourId: TourId | null; ownTravel: boolean };
 
-async function leaveTour(tx: Tx, gigId: string, { tourId, ownTravel }: TourMembership) {
+async function leaveTour(tx: Tx, gigId: GigId, { tourId, ownTravel }: TourMembership) {
   if (tourId === null || ownTravel) {
     return;
   }
@@ -19,7 +21,7 @@ async function leaveTour(tx: Tx, gigId: string, { tourId, ownTravel }: TourMembe
   }
 }
 
-async function joinTour(tx: Tx, gigId: string, tourId: string) {
+async function joinTour(tx: Tx, gigId: GigId, tourId: TourId) {
   const own = await readGigTravel(tx, gigId);
   const tour = await readTourTravel(tx, tourId);
   if (!own || !tour) {
@@ -34,9 +36,9 @@ async function joinTour(tx: Tx, gigId: string, tourId: string) {
 
 export async function changeTour(
   tx: Tx,
-  gigId: string,
+  gigId: GigId,
   before: TourMembership,
-  tourId: string | null,
+  tourId: TourId | null,
 ) {
   await leaveTour(tx, gigId, before);
   const keepsOverride = before.tourId !== null && before.ownTravel;
@@ -45,16 +47,28 @@ export async function changeTour(
   }
 }
 
-function placedStops(tx: Tx, gigId: string, tourIds: readonly (string | null)[]) {
+type StopRow = Pick<Scalars<Models.Gig>, "id" | "date" | "status" | "venueId" | "tourId">;
+
+function toPlacedStop(row: StopRow) {
+  return {
+    ...row,
+    id: gigIdSchema.parse(row.id),
+    venueId: venueIdSchema.nullable().parse(row.venueId),
+    tourId: tourIdSchema.nullable().parse(row.tourId),
+  };
+}
+
+async function placedStops(tx: Tx, gigId: GigId, tourIds: readonly (TourId | null)[]) {
   const tours = tourIds.filter((id) => id !== null);
-  return tx.orm.Gig.where((gig) => or(gig.id.eq(gigId), gig.tourId.in(tours)))
+  const rows = await tx.orm.Gig.where((gig) => or(gig.id.eq(gigId), gig.tourId.in(tours)))
     .select("id", "date", "status", "venueId", "tourId")
     .all();
+  return rows.map((row) => toPlacedStop(row));
 }
 
 export async function keepingRoutesCurrent<T>(
   tx: Tx,
-  gig: { id: string; tourIds: readonly (string | null)[] },
+  gig: { id: GigId; tourIds: readonly (TourId | null)[] },
   change: () => Promise<T>,
 ): Promise<T> {
   const before = await placedStops(tx, gig.id, gig.tourIds);
@@ -64,12 +78,18 @@ export async function keepingRoutesCurrent<T>(
   return result;
 }
 
-export function clearRoutesAround(db: Db, place: string | null, today: string): Promise<void> {
+export function clearRoutesAround(db: Db, place: VenueId | null, today: string): Promise<void> {
   return transaction(db, async (tx) => {
-    const upcoming = await tx.orm.Gig.where((gig) => gig.date.gte(today))
+    const rows = await tx.orm.Gig.where((gig) => gig.date.gte(today))
       .where((gig) => gig.status.in([...routedStatuses]))
       .select("id", "date", "status", "venueId", "tourId")
       .all();
-    await clearRoutes(tx, routesTouching(upcoming, place));
+    await clearRoutes(
+      tx,
+      routesTouching(
+        rows.map((row) => toPlacedStop(row)),
+        place,
+      ),
+    );
   });
 }

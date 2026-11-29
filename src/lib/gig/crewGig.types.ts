@@ -1,17 +1,18 @@
 import { z } from "zod";
 
 import { gigStatuses, lodgingTypes } from "#lib/enums.js";
+import { gigIdSchema, tourIdSchema, userIdSchema } from "#lib/ids.js";
 import { crewTravelSchema } from "#lib/travel/travel.types.js";
 
 import { gigBasicsSchema, gigDetailSchema } from "./gig.types";
 
 export const crewGigSummarySchema = z.object({
-  id: z.string(),
+  id: gigIdSchema,
   title: z.string(),
   date: z.string(),
   status: z.enum(gigStatuses),
   venue: z.object({ name: z.string(), city: z.string() }).nullable(),
-  tour: z.object({ id: z.string(), name: z.string() }).nullable(),
+  tour: z.object({ id: tourIdSchema, name: z.string() }).nullable(),
   departure: z.string(),
   getIn: z.string(),
   showTime: z.string(),
@@ -39,7 +40,7 @@ export const crewGigSchema = gigDetailSchema
   .extend({
     basics: gigBasicsSchema.omit({ notes: true }),
     travel: crewTravelSchema,
-    coming: z.array(z.string()),
+    coming: z.array(userIdSchema),
   });
 
 export type CrewGig = z.output<typeof crewGigSchema>;

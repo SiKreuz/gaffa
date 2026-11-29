@@ -2,6 +2,8 @@ import { and, or } from "@prisma/orm-sqlite/orm-client";
 
 import type { RouteProblem } from "#lib/enums.js";
 import { getGig } from "#lib/gig/server/gig.service.js";
+import { gigIdSchema } from "#lib/ids.js";
+import type { GigId } from "#lib/ids.js";
 import type { Db } from "#lib/server/db.js";
 
 import { needsRoute, routedStatuses } from "../travel";
@@ -9,12 +11,12 @@ import { routeToGig, unavailable } from "./routing.service";
 import type { RoutingConfig } from "./routing.service";
 import { saveRouteError } from "./travel.service";
 
-export type RouteScope = { today: string; gigIds?: readonly string[] };
+export type RouteScope = { today: string; gigIds?: readonly GigId[] };
 
 async function refreshRoute(
   db: Db,
   config: RoutingConfig,
-  gigId: string,
+  gigId: GigId,
 ): Promise<RouteProblem | undefined> {
   const gig = await getGig(db, gigId);
   if (!gig?.venue) {
@@ -33,7 +35,7 @@ async function refreshRoute(
   return result.message;
 }
 
-async function routeCandidates(db: Db, { today, gigIds = [] }: RouteScope): Promise<string[]> {
+async function routeCandidates(db: Db, { today, gigIds = [] }: RouteScope): Promise<GigId[]> {
   const rows = await db.orm.Gig.where((gig) =>
     and(
       gigIds.length > 0 ? or(gig.date.gte(today), gig.id.in([...gigIds])) : gig.date.gte(today),
@@ -46,7 +48,7 @@ async function routeCandidates(db: Db, { today, gigIds = [] }: RouteScope): Prom
     .select("id")
     .orderBy((gig) => gig.date.asc())
     .all();
-  return rows.map((row) => row.id);
+  return rows.map((row) => gigIdSchema.parse(row.id));
 }
 
 export async function refreshRoutes(

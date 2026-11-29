@@ -1,6 +1,7 @@
 import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
+import type { VenueId } from "#lib/ids.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db } from "#lib/server/db.js";
 import { buildSettingsInput, test } from "#lib/server/testing.js";
@@ -12,7 +13,7 @@ import {
 
 import { updateSettings } from "./settings.service";
 
-async function venueWithDrives(db: Db, id: string) {
+async function venueWithDrives(db: Db, id: VenueId) {
   const lat = faker.location.latitude();
   const lon = faker.location.longitude();
   await setVenueLocation(db, id, lat, lon);

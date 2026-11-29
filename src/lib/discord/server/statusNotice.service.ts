@@ -1,5 +1,6 @@
 import type { GigStatus } from "#lib/enums.js";
 import { getGig } from "#lib/gig/server/gig.service.js";
+import type { GigId } from "#lib/ids.js";
 import type { Db } from "#lib/server/db.js";
 import { getDiscordConfig } from "#lib/settings/server/settings.service.js";
 import { listMembers } from "#lib/user/server/user.service.js";
@@ -11,7 +12,7 @@ import type { ReminderContext } from "./reminder.service";
 import { postWebhookMessage } from "./webhook";
 
 export type StatusChange = {
-  gigId: string;
+  gigId: GigId;
   from: GigStatus | null;
   status: NoticeStatus;
   actorName: string;

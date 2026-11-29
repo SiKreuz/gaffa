@@ -1,9 +1,9 @@
-import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
 import { assignContact, getContact } from "#lib/contact/server/contact.service.js";
 import { buildFestivalInput, insertFestival } from "#lib/server/festivalTesting.js";
 import { test } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 import { deleteVenue } from "#lib/venue/server/venue.service.js";
 
 import {
@@ -31,7 +31,7 @@ describe("festivals", () => {
   });
 
   test("stores no unknown venue", async ({ db }) => {
-    const { id } = await insertFestival(db, { venueId: faker.string.uuid() });
+    const { id } = await insertFestival(db, { venueId: fakeId("venue") });
 
     const festival = await getFestival(db, id);
 
@@ -62,7 +62,7 @@ describe("festivals", () => {
 
     const found = [
       await updateFestival(db, id, input),
-      await updateFestival(db, faker.string.uuid(), buildFestivalInput()),
+      await updateFestival(db, fakeId("festival"), buildFestivalInput()),
     ];
     const festival = await getFestival(db, id);
 
@@ -122,7 +122,7 @@ describe("festivals", () => {
   });
 
   test("returns undefined for an unknown festival", async ({ db }) => {
-    const festival = await getFestival(db, faker.string.uuid());
+    const festival = await getFestival(db, fakeId("festival"));
 
     expect(festival).toBeUndefined();
   });

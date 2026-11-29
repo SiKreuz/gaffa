@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { checkbox, integer, jsonList, number } from "#lib/forms.js";
+import { carIdSchema } from "#lib/ids.js";
 
 const unlessHidden = <T extends z.ZodType>(field: T) => z.union([z.undefined(), field]);
 
@@ -12,7 +13,7 @@ export const travelInputSchema = z.object({
   petrolPrice: number,
   dieselPrice: number,
   tolls: number,
-  carIds: jsonList(z.string()),
+  carIds: jsonList(carIdSchema),
   ownTravel: checkbox,
 });
 

@@ -1,7 +1,7 @@
-import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
 import { buildCarInput, test } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import { createCar, deleteCar, listCars, updateCar } from "./car.service";
 
@@ -38,7 +38,7 @@ describe("cars with unknown ids", () => {
   test("reports whether the car exists", async ({ db }) => {
     const bus = buildCarInput();
     const id = await createCar(db, bus);
-    const unknown = faker.string.uuid();
+    const unknown = fakeId("car");
 
     const found = [await updateCar(db, id, bus), await updateCar(db, unknown, bus)];
 

@@ -2,6 +2,8 @@ import { or } from "@prisma/orm-sqlite/orm-client";
 
 import { roles } from "#lib/enums.js";
 import type { Locale } from "#lib/i18n/locale.js";
+import { userIdSchema } from "#lib/ids.js";
+import type { UserId } from "#lib/ids.js";
 import { newId, newToken, transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
 import type { ErrorMessage } from "#lib/server/forms.js";
@@ -38,7 +40,7 @@ export function upsertUserFromClaims(db: Db, { sub, email, name }: UserClaims, a
       .select("id", "deletedAt")
       .first();
     if (existing?.deletedAt) {
-      return { id: existing.id, deleted: true };
+      return { id: userIdSchema.parse(existing.id), deleted: true };
     }
     if (existing) {
       await tx.orm.User.where({ id: existing.id }).update({
@@ -47,16 +49,16 @@ export function upsertUserFromClaims(db: Db, { sub, email, name }: UserClaims, a
         lastLoginAt: new Date(),
         ...promote,
       });
-      return { id: existing.id, deleted: false };
+      return { id: userIdSchema.parse(existing.id), deleted: false };
     }
-    const id = newId();
+    const id = newId(userIdSchema);
     await tx.orm.User.create({ id, subject: sub, email, name, ...promote });
     return { id, deleted: false };
   });
 }
 
-export async function insertCrewWithoutAccount(tx: Tx, { name }: CrewInput): Promise<string> {
-  const id = newId();
+export async function insertCrewWithoutAccount(tx: Tx, { name }: CrewInput): Promise<UserId> {
+  const id = newId(userIdSchema);
   await tx.orm.User.create({ id, subject: null, name, role: "crew" });
   return id;
 }
@@ -73,7 +75,7 @@ const fields = [
   "avatarUpdatedAt",
 ] as const;
 
-export async function getUser(db: Reader, id: string): Promise<User | undefined> {
+export async function getUser(db: Reader, id: UserId): Promise<User | undefined> {
   const user = await withDeleted(db)
     .where({ id })
     .select(...fields)
@@ -107,32 +109,32 @@ export async function listCrew(db: Reader): Promise<Member[]> {
   return users.map((user) => toMember(user)).toSorted(byName);
 }
 
-export async function isCrew(tx: Tx, id: string): Promise<boolean> {
+export async function isCrew(tx: Tx, id: UserId): Promise<boolean> {
   return (await tx.orm.User.where({ id, role: "crew" }).select("id").first()) !== null;
 }
 
-export async function memberIds(tx: Tx, ids: readonly string[]): Promise<Set<string>> {
+export async function memberIds(tx: Tx, ids: readonly UserId[]): Promise<Set<UserId>> {
   const users = await bandMembers(tx)
     .where((user) => user.id.in([...ids]))
     .select("id")
     .all();
-  return new Set(users.map((user) => user.id));
+  return new Set(users.map((user) => userIdSchema.parse(user.id)));
 }
 
-export async function hasMember(tx: Tx, id: string): Promise<boolean> {
+export async function hasMember(tx: Tx, id: UserId): Promise<boolean> {
   return (await bandMembers(tx).where({ id }).select("id").first()) !== null;
 }
 
-export async function getCalendarToken(db: Reader, id: string): Promise<string | undefined> {
+export async function getCalendarToken(db: Reader, id: UserId): Promise<string | undefined> {
   const user = await db.orm.User.where({ id }).select("calendarToken").first();
   return user?.calendarToken ?? undefined;
 }
 
-export async function setUserLocale(db: Db, id: string, locale: Locale): Promise<void> {
+export async function setUserLocale(db: Db, id: UserId, locale: Locale): Promise<void> {
   await transaction(db, (tx) => tx.orm.User.where({ id }).update({ locale }));
 }
 
-export function rotateCalendarToken(db: Db, id: string): Promise<boolean> {
+export function rotateCalendarToken(db: Db, id: UserId): Promise<boolean> {
   return transaction(
     db,
     async (tx) => (await tx.orm.User.where({ id }).update({ calendarToken: newToken() })) !== null,
@@ -146,19 +148,19 @@ export async function findCalendarUser(db: Reader, token: string): Promise<User 
   return user ? toUser(user) : undefined;
 }
 
-function refuseSelf(actorId: string, id: string) {
+function refuseSelf(actorId: UserId, id: UserId) {
   if (actorId === id) {
     throw new UserChangeRefusedError("ownAccount");
   }
 }
 
-async function hasNoAccount(tx: Tx, id: string): Promise<boolean> {
+async function hasNoAccount(tx: Tx, id: UserId): Promise<boolean> {
   return (await tx.orm.User.where({ id, subject: null }).select("id").first()) !== null;
 }
 
 export function changeUser(
   db: Db,
-  actorId: string,
+  actorId: UserId,
   { id, role }: UserChangeInput,
 ): Promise<boolean> {
   return transaction(db, async (tx) => {
@@ -170,7 +172,7 @@ export function changeUser(
   });
 }
 
-export function deleteUser(db: Db, actorId: string, id: string): Promise<void> {
+export function deleteUser(db: Db, actorId: UserId, id: UserId): Promise<void> {
   return transaction(db, async (tx) => {
     refuseSelf(actorId, id);
     if (await hasNoAccount(tx, id)) {
@@ -181,7 +183,7 @@ export function deleteUser(db: Db, actorId: string, id: string): Promise<void> {
   });
 }
 
-export function restoreUser(db: Db, id: string): Promise<boolean> {
+export function restoreUser(db: Db, id: UserId): Promise<boolean> {
   return transaction(
     db,
     async (tx) =>

@@ -2,9 +2,10 @@ import { z } from "zod";
 
 import { roles } from "#lib/enums.js";
 import { localeSchema } from "#lib/i18n/locale.js";
+import { sessionIdSchema, userIdSchema } from "#lib/ids.js";
 
 export const authUserSchema = z.object({
-  id: z.string(),
+  id: userIdSchema,
   email: z.string(),
   name: z.string(),
   role: z.enum(roles),
@@ -16,7 +17,7 @@ export type AuthUser = z.output<typeof authUserSchema>;
 
 export const authSchema = z.object({
   user: authUserSchema,
-  session: z.object({ id: z.string(), expiresAt: z.date() }),
+  session: z.object({ id: sessionIdSchema, expiresAt: z.date() }),
 });
 
 export type Auth = z.output<typeof authSchema>;
@@ -30,7 +31,7 @@ export const userSchema = authUserSchema.extend({
 export type User = z.output<typeof userSchema>;
 
 export const memberSchema = z.object({
-  id: z.string(),
+  id: userIdSchema,
   name: z.string(),
   avatarVersion: z.number().nullable(),
 });

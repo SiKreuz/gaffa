@@ -4,8 +4,11 @@ import { isActionFailure } from "@sveltejs/kit";
 
 import { todayIso } from "#lib/format.js";
 import { clearRoutesAround } from "#lib/gig/server/gigTour.service.js";
+import { gigIdSchema } from "#lib/ids.js";
+import type { GigId, VenueId } from "#lib/ids.js";
 import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
+import { routeId } from "#lib/server/forms.js";
 
 import { refreshRoutes } from "./routeRefresh.service";
 import { prepareVenue } from "./routing.service";
@@ -19,7 +22,7 @@ function routing() {
   return { ...config, fetch, geocoderGapMs };
 }
 
-async function sweepAfter(previous: Promise<void>, gigIds: readonly string[]): Promise<void> {
+async function sweepAfter(previous: Promise<void>, gigIds: readonly GigId[]): Promise<void> {
   await previous;
   try {
     await refreshRoutes(getDb(), routing(), { today: todayIso(), gigIds });
@@ -28,7 +31,7 @@ async function sweepAfter(previous: Promise<void>, gigIds: readonly string[]): P
   }
 }
 
-async function prepareAfter(previous: Promise<void>, venueId: string): Promise<void> {
+async function prepareAfter(previous: Promise<void>, venueId: VenueId): Promise<void> {
   await previous;
   try {
     await prepareVenue(getDb(), routing(), venueId);
@@ -37,12 +40,12 @@ async function prepareAfter(previous: Promise<void>, venueId: string): Promise<v
   }
 }
 
-export async function updateRoutes(gigIds: readonly string[] = []): Promise<void> {
+export async function updateRoutes(gigIds: readonly GigId[] = []): Promise<void> {
   queue = sweepAfter(queue, gigIds);
   await Promise.race([queue, sleep(patienceMs)]);
 }
 
-export function prepareVenueInBackground(venueId: string): void {
+export function prepareVenueInBackground(venueId: VenueId): void {
   queue = prepareAfter(queue, venueId);
 }
 
@@ -52,13 +55,13 @@ export function withRoutes<Call extends { params: { id: string } }, Result>(
   return async (call: Call): Promise<Result> => {
     const result = await action(call);
     if (!isActionFailure(result)) {
-      await updateRoutes([call.params.id]);
+      await updateRoutes([routeId(gigIdSchema, call.params.id, "gig")]);
     }
     return result;
   };
 }
 
-export async function rerouteAround(place: string | null): Promise<void> {
+export async function rerouteAround(place: VenueId | null): Promise<void> {
   await clearRoutesAround(getDb(), place, todayIso());
   await updateRoutes();
 }

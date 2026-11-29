@@ -4,6 +4,7 @@
   import { expect } from "storybook/test";
 
   import { buildBookingOption } from "#lib/testing/bookingFixtures.js";
+  import { fakeId } from "#lib/testing/ids.js";
 
   import type { BookingGroup } from "../options";
   import BookingList from "./BookingList.svelte";
@@ -25,7 +26,7 @@
     date: "2026-11-14",
     venue: { name: "Posthalle", city: "Würzburg" },
   });
-  const confirmed = { id: "0193e4a0-0000-7000-8000-000000000001", title: "Stadtfest Landshut" };
+  const confirmed = { id: fakeId("gig"), title: "Stadtfest Landshut" };
   const byDate: BookingGroup[] = [
     {
       key: halle.date,

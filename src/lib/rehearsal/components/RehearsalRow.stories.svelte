@@ -5,10 +5,13 @@
 
   import { buildMember } from "#lib/testing/fixtures.js";
   import { setActionResult } from "#lib/testing/forms.js";
+  import { fakeId } from "#lib/testing/ids.js";
   import { buildRehearsal } from "#lib/testing/rehearsalFixtures.js";
   import { asRole } from "#lib/testing/roles.js";
 
   import RehearsalRow from "./RehearsalRow.svelte";
+
+  const seriesId = fakeId("rehearsalSeries");
 
   const rehearsal = buildRehearsal({
     date: "2026-11-17",
@@ -102,7 +105,7 @@
 
 <Story
   name="Series"
-  args={{ rehearsal: { ...rehearsal, series: { id: "series", weekday: "tue", until: null } } }}
+  args={{ rehearsal: { ...rehearsal, series: { id: seriesId, weekday: "tue", until: null } } }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText(de.every.tue)).toBeVisible();
     await expect(canvas.queryByText(de.detached)).toBeNull();
@@ -114,7 +117,7 @@
   args={{
     rehearsal: {
       ...rehearsal,
-      series: { id: "series", weekday: "tue", until: null },
+      series: { id: seriesId, weekday: "tue", until: null },
       detached: true,
     },
   }}

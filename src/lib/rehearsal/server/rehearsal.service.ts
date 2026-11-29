@@ -1,3 +1,5 @@
+import { rehearsalIdSchema } from "#lib/ids.js";
+import type { RehearsalId, UserId } from "#lib/ids.js";
 import { answerOf } from "#lib/rsvp/roster.js";
 import { newId, transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
@@ -7,15 +9,15 @@ import type { RehearsalInput } from "../rehearsal.schema";
 import type { Rehearsal } from "../rehearsal.types";
 import { toRehearsal } from "./rehearsal.mapper";
 
-export function createRehearsal(db: Db, input: RehearsalInput): Promise<string> {
+export function createRehearsal(db: Db, input: RehearsalInput): Promise<RehearsalId> {
   return transaction(db, async (tx) => {
-    const id = newId();
+    const id = newId(rehearsalIdSchema);
     await tx.orm.Rehearsal.create({ id, ...input });
     return id;
   });
 }
 
-export function updateRehearsal(db: Db, id: string, input: RehearsalInput): Promise<boolean> {
+export function updateRehearsal(db: Db, id: RehearsalId, input: RehearsalInput): Promise<boolean> {
   return transaction(db, async (tx) => {
     const row = await tx.orm.Rehearsal.where({ id })
       .select("seriesId", "date", "start", "end")
@@ -24,7 +26,9 @@ export function updateRehearsal(db: Db, id: string, input: RehearsalInput): Prom
       return false;
     }
     if (row.seriesId !== null && row.date !== input.date) {
-      await tx.orm.Rehearsal.createAndCount([{ id: newId(), ...row, deletedAt: new Date() }]);
+      await tx.orm.Rehearsal.createAndCount([
+        { id: newId(rehearsalIdSchema), ...row, deletedAt: new Date() },
+      ]);
     }
     const inSeries = row.seriesId !== null;
     await tx.orm.Rehearsal.where({ id }).update({
@@ -36,27 +40,27 @@ export function updateRehearsal(db: Db, id: string, input: RehearsalInput): Prom
   });
 }
 
-function setCancelled(db: Db, id: string, cancelledAt: Date | null): Promise<boolean> {
+function setCancelled(db: Db, id: RehearsalId, cancelledAt: Date | null): Promise<boolean> {
   return transaction(
     db,
     async (tx) => (await tx.orm.Rehearsal.where({ id }).update({ cancelledAt })) !== null,
   );
 }
 
-export function cancelRehearsal(db: Db, id: string): Promise<boolean> {
+export function cancelRehearsal(db: Db, id: RehearsalId): Promise<boolean> {
   return setCancelled(db, id, new Date());
 }
 
-export function reinstateRehearsal(db: Db, id: string): Promise<boolean> {
+export function reinstateRehearsal(db: Db, id: RehearsalId): Promise<boolean> {
   return setCancelled(db, id, null);
 }
 
-export async function isAnswerable(tx: Tx, id: string): Promise<boolean> {
+export async function isAnswerable(tx: Tx, id: RehearsalId): Promise<boolean> {
   const rehearsal = await tx.orm.Rehearsal.where({ id }).select("cancelledAt").first();
   return rehearsal?.cancelledAt === null;
 }
 
-export async function deleteRehearsal(db: Db, id: string): Promise<void> {
+export async function deleteRehearsal(db: Db, id: RehearsalId): Promise<void> {
   await transaction(db, (tx) => tx.orm.Rehearsal.where({ id }).delete());
 }
 
@@ -71,7 +75,7 @@ export async function listRehearsals(db: Reader): Promise<Rehearsal[]> {
   return rows.map((row) => toRehearsal(row)).toSorted(byStartTime);
 }
 
-export async function listCalendarRehearsals(db: Reader, userId: string): Promise<Rehearsal[]> {
+export async function listCalendarRehearsals(db: Reader, userId: UserId): Promise<Rehearsal[]> {
   const rehearsals = await listRehearsals(db);
   return rehearsals.filter((rehearsal) => answerOf(rehearsal.rsvps, userId) === "yes");
 }

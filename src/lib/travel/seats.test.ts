@@ -1,11 +1,11 @@
-import { faker } from "@faker-js/faker";
 import { describe, expect, test } from "vitest";
 
 import { buildCar } from "#lib/testing/fixtures.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import { currentPassengers, passengerIds, seatChoice, unseated } from "./seats";
 
-const [me, other] = [faker.string.uuid(), faker.string.uuid()];
+const [me, other] = [fakeId("user"), fakeId("user")];
 
 describe("passengerIds", () => {
   test("lists who sits in a car", () => {

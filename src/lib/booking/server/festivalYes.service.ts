@@ -1,13 +1,15 @@
 import { insertGig } from "#lib/gig/server/gig.service.js";
 import { keepingRoutesCurrent } from "#lib/gig/server/gigTour.service.js";
 import { lastDay } from "#lib/gig/status.js";
+import { festivalIdSchema, userIdSchema, venueIdSchema } from "#lib/ids.js";
+import type { GigId, TourId } from "#lib/ids.js";
 import type { Models, Scalars, Tx } from "#lib/server/db.js";
 
 type Acceptance = Partial<Pick<Scalars<Models.Gig>, "status" | "answerBy" | "venueAcceptedAt">>;
 
 type AcceptedDays = {
-  id: string;
-  tourId: string | null;
+  id: GigId;
+  tourId: TourId | null;
   days: readonly string[];
   accept: (date: string) => Acceptance;
 };
@@ -35,7 +37,7 @@ const dealColumns = [
   "dealNotes",
 ] as const;
 
-async function copyDay(tx: Tx, sourceId: string, date: string): Promise<string> {
+async function copyDay(tx: Tx, sourceId: GigId, date: string): Promise<GigId> {
   const source = await tx.orm.Gig.where({ id: sourceId })
     .select(
       "title",
@@ -57,7 +59,15 @@ async function copyDay(tx: Tx, sourceId: string, date: string): Promise<string> 
   }
   const { doorPercent, costs, rent, deposit, ticketPresale, ticketDoor, ...basics } = source;
   const { expectedAttendance, dealNotes, ...request } = basics;
-  const id = await insertGig(tx, { ...request, date, answerBy: null, status: "requested" });
+  const id = await insertGig(tx, {
+    ...request,
+    venueId: venueIdSchema.nullable().parse(request.venueId),
+    festivalId: festivalIdSchema.nullable().parse(request.festivalId),
+    requestedById: userIdSchema.nullable().parse(request.requestedById),
+    date,
+    answerBy: null,
+    status: "requested",
+  });
   const deal = { doorPercent, costs, rent, deposit, ticketPresale, ticketDoor };
   await tx.orm.Gig.where({ id }).update({ ...deal, expectedAttendance, dealNotes });
   const links = await tx.orm.GigContact.where({ gigId: sourceId })
@@ -73,7 +83,7 @@ async function copyDay(tx: Tx, sourceId: string, date: string): Promise<string> 
 export async function acceptDays(
   tx: Tx,
   { id, tourId, days, accept }: AcceptedDays,
-): Promise<string[]> {
+): Promise<GigId[]> {
   const [first, ...rest] = days;
   if (first === undefined) {
     return [];

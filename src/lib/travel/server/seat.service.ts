@@ -1,14 +1,16 @@
 import { gigPeople } from "#lib/gig/server/gigPeople.service.js";
+import { carIdSchema, gigIdSchema } from "#lib/ids.js";
+import type { CarId, GigId, UserId } from "#lib/ids.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Tx } from "#lib/server/db.js";
 
 export type SeatResult = "seated" | "full" | "notFound" | "memberNotFound";
 
-type Seat = { gigId: string; carId: string; userId: string };
+type Seat = { gigId: GigId; carId: CarId; userId: UserId };
 
-type SeatedCar = { id: string; seats: number | null };
+type SeatedCar = { id: CarId; seats: number | null };
 
-async function carsOf(tx: Tx, gigId: string): Promise<SeatedCar[]> {
+async function carsOf(tx: Tx, gigId: GigId): Promise<SeatedCar[]> {
   const gig = await tx.orm.Gig.where({ id: gigId })
     .select("tourId", "ownTravel")
     .include("cars", (link) => link.include("car"))
@@ -19,7 +21,7 @@ async function carsOf(tx: Tx, gigId: string): Promise<SeatedCar[]> {
   }
   const inherited = gig.tour !== null && !gig.ownTravel;
   const links = inherited && gig.tour ? gig.tour.cars : gig.cars;
-  return links.map(({ car }) => ({ id: car.id, seats: car.seats }));
+  return links.map(({ car }) => ({ id: carIdSchema.parse(car.id), seats: car.seats }));
 }
 
 export function takeSeat(
@@ -60,7 +62,7 @@ export async function removePassenger(db: Db, seat: Seat): Promise<void> {
   });
 }
 
-export async function releasePassenger(tx: Tx, gigId: string, userId: string): Promise<void> {
+export async function releasePassenger(tx: Tx, gigId: GigId, userId: UserId): Promise<void> {
   await tx.orm.CarPassenger.where({ gigId, userId }).deleteAll();
 }
 
@@ -68,10 +70,14 @@ async function inUsedCar(tx: Tx, { gigId, carId }: Omit<Seat, "userId">): Promis
   return (await carsOf(tx, gigId)).some((car) => car.id === carId);
 }
 
-async function visibleSeatGigs(tx: Tx, userId: string, gigIds: string[]): Promise<Set<string>> {
-  const seats = await tx.orm.CarPassenger.where({ userId })
+async function visibleSeatGigs(tx: Tx, userId: UserId, gigIds: GigId[]): Promise<Set<GigId>> {
+  const rows = await tx.orm.CarPassenger.where({ userId })
     .where((seat) => seat.gigId.in(gigIds))
     .all();
+  const seats = rows.map((row) => ({
+    gigId: gigIdSchema.parse(row.gigId),
+    carId: carIdSchema.parse(row.carId),
+  }));
   const checked = await Promise.all(
     seats.map(async (seat) => ({ gigId: seat.gigId, used: await inUsedCar(tx, seat) })),
   );
@@ -82,8 +88,11 @@ async function visibleSeatGigs(tx: Tx, userId: string, gigIds: string[]): Promis
   return new Set(checked.filter((seat) => seat.used).map((seat) => seat.gigId));
 }
 
-export async function handOverSeats(tx: Tx, fromId: string, toId: string | null): Promise<void> {
-  const seats = await tx.orm.CarPassenger.where({ userId: fromId }).all();
+export async function handOverSeats(tx: Tx, fromId: UserId, toId: UserId | null): Promise<void> {
+  const seats = (await tx.orm.CarPassenger.where({ userId: fromId }).all()).map((seat) => ({
+    gigId: gigIdSchema.parse(seat.gigId),
+    carId: seat.carId,
+  }));
   await tx.orm.CarPassenger.where({ userId: fromId }).deleteAll();
   if (toId === null) {
     return;

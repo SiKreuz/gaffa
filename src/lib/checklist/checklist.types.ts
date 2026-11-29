@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { checklistChecks } from "#lib/enums.js";
+import { checklistItemIdSchema, checklistTemplateItemIdSchema, gigIdSchema } from "#lib/ids.js";
 
 export const linkedChecks = ["invoice", "paid", "rentPaid", "gema"] as const;
 
@@ -43,7 +44,7 @@ const checkLinkSchema = z.object({
 export type CheckLink = z.output<typeof checkLinkSchema>;
 
 export const checklistTemplateItemSchema = z.object({
-  id: z.string(),
+  id: checklistTemplateItemIdSchema,
   label: z.string(),
   dueOffsetDays: z.number().int().nullable(),
   check: z.enum(checklistChecks).nullable(),
@@ -52,7 +53,7 @@ export const checklistTemplateItemSchema = z.object({
 export type ChecklistTemplateItem = z.output<typeof checklistTemplateItemSchema>;
 
 export const checklistItemSchema = z.object({
-  id: z.string(),
+  id: checklistItemIdSchema,
   label: z.string(),
   dueOffsetDays: z.number().int().nullable(),
   check: z.enum(checklistChecks).nullable(),
@@ -83,7 +84,7 @@ export const openTaskSchema = checklistItemSchema.extend({
   effect: z.enum(linkedChecks).nullable(),
   link: checkLinkSchema.nullable(),
   gig: z.object({
-    id: z.string(),
+    id: gigIdSchema,
     title: z.string(),
     date: z.string(),
     city: z.string().nullable(),

@@ -1,4 +1,6 @@
 import { toContactSummary } from "#lib/contact/server/contact.mapper.js";
+import { actIdSchema } from "#lib/ids.js";
+import type { ActId } from "#lib/ids.js";
 import { newId, transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
 import { byName, findByName } from "#lib/sort.js";
@@ -9,17 +11,17 @@ import { toActDetail, toActSummary } from "./act.mapper";
 
 type NameTaken = "nameTaken";
 
-async function nameTaken(tx: Tx, name: string, ownId?: string): Promise<boolean> {
+async function nameTaken(tx: Tx, name: string, ownId?: ActId): Promise<boolean> {
   const existing = await findActByName(tx, name);
   return existing !== undefined && existing.id !== ownId;
 }
 
-export function createAct(db: Db, input: ActInput): Promise<string | undefined> {
+export function createAct(db: Db, input: ActInput): Promise<ActId | undefined> {
   return transaction(db, async (tx) => {
     if (await nameTaken(tx, input.name)) {
       return;
     }
-    const id = newId();
+    const id = newId(actIdSchema);
     await tx.orm.Act.create({ id, ...input });
     return id;
   });
@@ -27,7 +29,7 @@ export function createAct(db: Db, input: ActInput): Promise<string | undefined> 
 
 async function listActNames(db: Reader): Promise<ActRef[]> {
   const acts = await db.orm.Act.select("id", "name").all();
-  return acts;
+  return acts.map(({ id, name }) => ({ id: actIdSchema.parse(id), name }));
 }
 
 async function findActByName(db: Reader, name: string): Promise<ActRef | undefined> {
@@ -35,16 +37,16 @@ async function findActByName(db: Reader, name: string): Promise<ActRef | undefin
   return findByName(await listActNames(db), name);
 }
 
-export async function actName(db: Reader, id: string): Promise<string | undefined> {
+export async function actName(db: Reader, id: ActId): Promise<string | undefined> {
   const act = await db.orm.Act.where({ id }).select("name").first();
   return act?.name;
 }
 
-export async function hasAct(tx: Tx, id: string): Promise<boolean> {
+export async function hasAct(tx: Tx, id: ActId): Promise<boolean> {
   return (await tx.orm.Act.where({ id }).select("id").first()) !== null;
 }
 
-export function updateAct(db: Db, id: string, input: ActInput): Promise<boolean | NameTaken> {
+export function updateAct(db: Db, id: ActId, input: ActInput): Promise<boolean | NameTaken> {
   return transaction(db, async (tx) => {
     if (await nameTaken(tx, input.name, id)) {
       return "nameTaken";
@@ -53,7 +55,7 @@ export function updateAct(db: Db, id: string, input: ActInput): Promise<boolean 
   });
 }
 
-export async function deleteAct(db: Db, id: string): Promise<void> {
+export async function deleteAct(db: Db, id: ActId): Promise<void> {
   await transaction(db, (tx) => tx.orm.Act.where({ id }).delete());
 }
 
@@ -62,7 +64,7 @@ export async function listActs(db: Reader): Promise<ActSummary[]> {
   return rows.map((row) => toActSummary(row)).toSorted(byName);
 }
 
-export async function getAct(db: Reader, id: string): Promise<ActDetail | undefined> {
+export async function getAct(db: Reader, id: ActId): Promise<ActDetail | undefined> {
   const act = await db.orm.Act.where({ id })
     .include("contacts", (link) =>
       link.include("contact", (contact) =>

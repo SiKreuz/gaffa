@@ -12,13 +12,14 @@
   import { requestOutcomes } from "#lib/enums.js";
   import type { RequestOutcome, RequestTarget } from "#lib/enums.js";
   import { failureMessage } from "#lib/forms.js";
+  import type { GigId } from "#lib/ids.js";
 
   let {
     open = $bindable(false),
     outcome = "venueDeclined",
     gigId,
     kind = "venue",
-  }: { open?: boolean; outcome?: RequestOutcome; gigId?: string; kind?: RequestTarget } = $props();
+  }: { open?: boolean; outcome?: RequestOutcome; gigId?: GigId; kind?: RequestTarget } = $props();
 
   const content = useIntlayer("CloseRequestDialog");
 

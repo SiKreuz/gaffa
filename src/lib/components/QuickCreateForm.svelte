@@ -1,18 +1,5 @@
-<script lang="ts">
-  import Button from "@gaffa/ui/Button.svelte";
-  import type { ComboboxCreate } from "@gaffa/ui/combobox.js";
-  import Field from "@gaffa/ui/Field.svelte";
-  import Input from "@gaffa/ui/Input.svelte";
-  import Message from "@gaffa/ui/Message.svelte";
-  import { untrack } from "svelte";
-  import { useIntlayer } from "svelte-intlayer";
-
-  import { addressFields } from "#lib/address/address.js";
-  import type { AddressValue } from "#lib/address/address.types.js";
+<script module lang="ts">
   import type { AddressSearch } from "#lib/address/addressSearch.js";
-  import AddressPicker from "#lib/address/components/AddressPicker.svelte";
-  import { formError } from "#lib/quickCreate.js";
-  import type { Created, QuickCreate } from "#lib/quickCreate.js";
 
   export type QuickCreateField = {
     key: string;
@@ -23,6 +10,22 @@
     kind?: "address";
     search?: AddressSearch;
   };
+</script>
+
+<script lang="ts" generics="Id extends string">
+  import Button from "@gaffa/ui/Button.svelte";
+  import type { ComboboxCreate } from "@gaffa/ui/combobox.js";
+  import Field from "@gaffa/ui/Field.svelte";
+  import Input from "@gaffa/ui/Input.svelte";
+  import Message from "@gaffa/ui/Message.svelte";
+  import { untrack } from "svelte";
+  import { useIntlayer } from "svelte-intlayer";
+
+  import { addressFields } from "#lib/address/address.js";
+  import type { AddressValue } from "#lib/address/address.types.js";
+  import AddressPicker from "#lib/address/components/AddressPicker.svelte";
+  import { formError } from "#lib/quickCreate.js";
+  import type { Created, QuickCreate } from "#lib/quickCreate.js";
 
   let {
     step,
@@ -32,12 +35,12 @@
     quickCreate,
     oncreated,
   }: {
-    step: ComboboxCreate<string>;
+    step: ComboboxCreate<Id>;
     title: string;
     hint?: string;
     fields: QuickCreateField[];
-    quickCreate: QuickCreate;
-    oncreated: (created: Created) => void;
+    quickCreate: QuickCreate<Id>;
+    oncreated: (created: Created<Id>) => void;
   } = $props();
 
   const content = useIntlayer("QuickCreateForm");

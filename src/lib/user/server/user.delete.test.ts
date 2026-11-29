@@ -1,7 +1,7 @@
-import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
 import { test } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import { createSession, validateSession } from "./session.service";
 import {
@@ -95,7 +95,7 @@ describe("deleting and restoring users", () => {
   test("reports whether the restored user exists", async ({ db, insertUser }) => {
     const user = await insertUser();
 
-    const found = [await restoreUser(db, user.id), await restoreUser(db, faker.string.uuid())];
+    const found = [await restoreUser(db, user.id), await restoreUser(db, fakeId("user"))];
 
     expect(found).toStrictEqual([true, false]);
   });

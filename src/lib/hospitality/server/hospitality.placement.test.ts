@@ -1,12 +1,13 @@
-import { faker } from "@faker-js/faker";
 import { assert, describe, expect } from "vitest";
 
 import { getGig } from "#lib/gig/server/gig.service.js";
+import type { GigId } from "#lib/ids.js";
 import { buildAccommodationInput, buildLodgingInput, test } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import { leaveLodging, placeGuest, removeGuest, updateAccommodation } from "./hospitality.service";
 
-async function spotOfGig(db: Parameters<typeof getGig>[0], gigId: string, index = 0) {
+async function spotOfGig(db: Parameters<typeof getGig>[0], gigId: GigId, index = 0) {
   const gig = await getGig(db, gigId);
   const spot = gig?.accommodation.spots[index];
   assert(spot);
@@ -75,7 +76,7 @@ describe("hospitality service placing a guest", () => {
 
     const results = [
       await placeGuest(db, { gigId: second.id, lodgingId, userId: user.id }),
-      await placeGuest(db, { gigId: first.id, lodgingId, userId: faker.string.uuid() }),
+      await placeGuest(db, { gigId: first.id, lodgingId, userId: fakeId("user") }),
     ];
 
     expect(results).toStrictEqual(["notFound", "memberNotFound"]);

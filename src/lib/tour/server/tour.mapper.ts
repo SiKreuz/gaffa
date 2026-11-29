@@ -1,3 +1,5 @@
+import { gigIdSchema } from "#lib/ids.js";
+import type { GigId } from "#lib/ids.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 import { toGigTravel, toTravelDefaults } from "#lib/travel/server/travel.mapper.js";
 import type { TravelDefaultsRow } from "#lib/travel/server/travel.mapper.js";
@@ -55,16 +57,19 @@ export function toTourDetail(row: TourRow & TravelDefaultsRow, stops: StopRow[])
     id: row.id,
     name: row.name,
     travel,
-    stops: orderStops(stops).map((stop) => toTourStop(stop, travel)),
+    stops: orderStops(stops.map((stop) => ({ ...stop, id: gigIdSchema.parse(stop.id) }))).map(
+      (stop) => toTourStop(stop, travel),
+    ),
   });
 }
 
 export function toTourLeg(
   row: TourRow & { gigs: LegStopRow[] },
-  gigId: string,
+  gigId: GigId,
   travel: TravelDefaults,
 ): TourLeg {
-  const { from, returnsHome } = legOf(row.gigs, gigId);
+  const gigs = row.gigs.map((gig) => ({ ...gig, id: gigIdSchema.parse(gig.id) }));
+  const { from, returnsHome } = legOf(gigs, gigId);
   return tourLegSchema.parse({
     tour: { id: row.id, name: row.name },
     from: from === null ? null : { id: from.id, title: from.title, venue: from.venue },

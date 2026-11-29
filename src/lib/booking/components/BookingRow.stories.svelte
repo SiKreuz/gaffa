@@ -4,6 +4,7 @@
   import { expect } from "storybook/test";
 
   import { buildBookingOption } from "#lib/testing/bookingFixtures.js";
+  import { fakeId } from "#lib/testing/ids.js";
   import { asRole } from "#lib/testing/roles.js";
 
   import BookingRow from "./BookingRow.svelte";
@@ -35,7 +36,7 @@
   const band = buildBookingOption({
     ...requested,
     to: "act",
-    act: { id: offer.id, name: "Mondfabrik" },
+    act: { id: fakeId("act"), name: "Mondfabrik" },
     venue: null,
     contact: "Mia Roth",
   });
@@ -44,7 +45,7 @@
     ...requested,
     to: "festival",
     festival: {
-      id: offer.id,
+      id: fakeId("festival"),
       name: "Waldrock 2027",
       startDate: "2027-06-11",
       endDate: "2027-06-13",

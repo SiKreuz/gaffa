@@ -1,9 +1,9 @@
-import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
 import { linkContact } from "#lib/gig/server/gigContact.service.js";
 import { insertAct } from "#lib/server/actTesting.js";
 import { test } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import { assignContact, getContactDetail, listContactDirectory } from "./contact.service";
 
@@ -51,7 +51,7 @@ describe("contact directory", () => {
   });
 
   test("returns undefined for an unknown contact", async ({ db }) => {
-    const contact = await getContactDetail(db, faker.string.uuid());
+    const contact = await getContactDetail(db, fakeId("contact"));
 
     expect(contact).toBeUndefined();
   });

@@ -1,17 +1,18 @@
-import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
 import type { InvoiceStatus } from "#lib/enums.js";
 import { getGig } from "#lib/gig/server/gig.service.js";
+import type { GigId } from "#lib/ids.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db } from "#lib/server/db.js";
 import { buildDealInput, test } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import { setGemaReported, setInvoiceStatus, updateDeal } from "./deal.service";
 
 const anyId: unknown = expect.any(String);
 
-async function markPayment(db: Db, gigId: string, status: InvoiceStatus) {
+async function markPayment(db: Db, gigId: GigId, status: InvoiceStatus) {
   await transaction(db, (tx) => setInvoiceStatus(tx, gigId, status));
 }
 
@@ -118,7 +119,7 @@ describe("deal service for unknown ids", () => {
     const { id } = await insertGig();
     const deal = buildDealInput();
 
-    const found = [await updateDeal(db, id, deal), await updateDeal(db, faker.string.uuid(), deal)];
+    const found = [await updateDeal(db, id, deal), await updateDeal(db, fakeId("gig"), deal)];
 
     expect(found).toStrictEqual([true, false]);
   });

@@ -15,6 +15,7 @@
   import { lodgingTypes } from "#lib/enums.js";
   import { maxLength } from "#lib/forms.js";
   import { useFormat } from "#lib/i18n/context.js";
+  import type { UserId } from "#lib/ids.js";
   import type { Member } from "#lib/user/user.types.js";
 
   import {
@@ -39,9 +40,9 @@
     errors,
   }: {
     accommodation: GigAccommodation;
-    coming: string[];
+    coming: UserId[];
     members: Member[];
-    onlyGuest?: string;
+    onlyGuest?: UserId;
     errors: Record<string, string>;
   } = $props();
 

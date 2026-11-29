@@ -5,6 +5,7 @@ import {
   toGigAccommodation,
   toGigHospitality,
 } from "#lib/hospitality/server/hospitality.mapper.js";
+import { gigIdSchema } from "#lib/ids.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 import { byPosition, compareText } from "#lib/sort.js";
 import { toGigTech } from "#lib/tech/server/tech.mapper.js";
@@ -123,9 +124,10 @@ function toRequest(row: GigRow) {
 }
 
 export function toGigDetail(row: GigRow): GigDetail {
+  const id = gigIdSchema.parse(row.id);
   const tourTravel = row.tour ? toTravelDefaults(row.tour) : null;
   return gigDetailSchema.parse({
-    id: row.id,
+    id,
     basics: toBasics(row),
     venue: row.venue ? toVenue(row.venue) : null,
     headliner: row.headliner && { id: row.headliner.id, name: row.headliner.name },
@@ -135,7 +137,7 @@ export function toGigDetail(row: GigRow): GigDetail {
       startDate: row.festival.startDate,
       endDate: row.festival.endDate,
     },
-    tourLeg: row.tour && tourTravel ? toTourLeg(row.tour, row.id, tourTravel) : null,
+    tourLeg: row.tour && tourTravel ? toTourLeg(row.tour, id, tourTravel) : null,
     timetable: toTimetable(row),
     lineup: toLineup(row),
     contacts: row.contacts

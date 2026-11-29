@@ -1,6 +1,8 @@
 import { deserialize } from "$app/forms";
 import type { ActionResult } from "$app/forms";
+import type { z } from "zod";
 
+import type { IdSchema } from "./ids";
 import { quickCreateResult } from "./quickCreate";
 import type { QuickCreate } from "./quickCreate";
 
@@ -21,12 +23,15 @@ export async function postAction(
   }
 }
 
-export function quickCreateAt(action: string): QuickCreate {
+export function quickCreateAt<S extends IdSchema>(
+  action: string,
+  idSchema: S,
+): QuickCreate<z.output<S>> {
   return async (fields) => {
     const body = new FormData();
     for (const [key, value] of Object.entries(fields)) {
       body.set(key, value);
     }
-    return quickCreateResult(await postAction(action, body));
+    return quickCreateResult(await postAction(action, body), idSchema);
   };
 }

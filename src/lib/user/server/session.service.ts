@@ -1,3 +1,5 @@
+import { sessionIdSchema } from "#lib/ids.js";
+import type { SessionId, UserId } from "#lib/ids.js";
 import { newToken, transaction } from "#lib/server/db.js";
 import type { Db } from "#lib/server/db.js";
 
@@ -6,11 +8,11 @@ import { toAuth } from "./user.mapper";
 
 const lifetime = 30 * 24 * 60 * 60 * 1000;
 
-function hashToken(token: string) {
-  return new Bun.CryptoHasher("sha256").update(token).digest("hex");
+function hashToken(token: string): SessionId {
+  return sessionIdSchema.parse(new Bun.CryptoHasher("sha256").update(token).digest("hex"));
 }
 
-export function createSession(db: Db, userId: string, now = new Date()) {
+export function createSession(db: Db, userId: UserId, now = new Date()) {
   const token = newToken();
   const expiresAt = new Date(now.getTime() + lifetime);
   const id = hashToken(token);
@@ -42,6 +44,6 @@ export async function validateSession(
   return toAuth(user, session);
 }
 
-export async function invalidateSession(db: Db, id: string) {
+export async function invalidateSession(db: Db, id: SessionId) {
   await transaction(db, (tx) => tx.orm.Session.where({ id }).delete());
 }

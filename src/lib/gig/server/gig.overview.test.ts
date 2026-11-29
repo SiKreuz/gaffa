@@ -11,6 +11,7 @@ import {
   test,
 } from "#lib/server/testing.js";
 import { createSong, updateSetlist } from "#lib/song/server/song.service.js";
+import { fakeId } from "#lib/testing/ids.js";
 import { createTour } from "#lib/tour/server/tour.service.js";
 import { updateTravel } from "#lib/travel/server/travel.service.js";
 
@@ -19,7 +20,7 @@ import { listGigs } from "./gigOverview.service";
 import { answerGig } from "./rsvp.service";
 
 const settings = { petrolPrice: 1.8, dieselPrice: 1.7 };
-const userId = faker.string.uuid();
+const userId = fakeId("user");
 
 describe("gig overview", () => {
   test("names the tour of a tour stop", async ({ db, insertGig }) => {

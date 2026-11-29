@@ -5,12 +5,14 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import { maxLength } from "#lib/forms.js";
+  import { venueIdSchema } from "#lib/ids.js";
+  import type { VenueId } from "#lib/ids.js";
   import VenuePicker from "#lib/venue/components/VenuePicker.svelte";
 
   import { festivalInputSchema } from "../festival.schema";
   import type { Festival } from "../festival.types";
 
-  type PickedVenue = { id: string; name: string; city: string };
+  type PickedVenue = { id: VenueId; name: string; city: string };
 
   let {
     festival,
@@ -29,7 +31,13 @@
 
   const value = (key: "name" | "startDate" | "endDate" | "link" | "notes") =>
     values?.[key] ?? festival?.[key] ?? "";
-  let venueId: string | null = $derived(values?.venueId ?? festival?.venueId ?? null);
+  function posted(id: string): VenueId | null {
+    const parsed = venueIdSchema.safeParse(id);
+    return parsed.success ? parsed.data : null;
+  }
+  let venueId: VenueId | null = $derived(
+    values?.venueId === undefined ? (festival?.venueId ?? null) : posted(values.venueId),
+  );
 </script>
 
 <div class="grid gap-4 sm:grid-cols-2">

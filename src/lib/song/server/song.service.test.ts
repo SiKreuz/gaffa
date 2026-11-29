@@ -1,7 +1,9 @@
 import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
+import type { SongId } from "#lib/ids.js";
 import { buildSongInput, test } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import {
   createSong,
@@ -13,7 +15,7 @@ import {
   updateSong,
 } from "./song.service";
 
-const song = (songId: string) => ({ kind: "song" as const, songId });
+const song = (songId: SongId) => ({ kind: "song" as const, songId });
 
 describe("songs", () => {
   test("lists songs by title as DTOs", async ({ db }) => {
@@ -113,7 +115,7 @@ describe("songs", () => {
 describe("songs with unknown ids", () => {
   test("reports whether the song exists", async ({ db }) => {
     const id = await createSong(db, buildSongInput());
-    const unknown = faker.string.uuid();
+    const unknown = fakeId("song");
     const hit = buildSongInput();
 
     const found = [await updateSong(db, id, hit), await updateSong(db, unknown, hit)];
@@ -126,7 +128,7 @@ describe("songs with unknown ids", () => {
 
     const found = [
       await updateSetlist(db, id, { entries: [] }),
-      await updateSetlist(db, faker.string.uuid(), { entries: [] }),
+      await updateSetlist(db, fakeId("gig"), { entries: [] }),
     ];
 
     expect(found).toStrictEqual([true, false]);

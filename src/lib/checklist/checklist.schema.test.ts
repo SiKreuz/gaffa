@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest";
 
 import { parseForm } from "#lib/forms.js";
 import { formData } from "#lib/testing/formData.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import {
   checklistInputSchema,
@@ -29,7 +30,7 @@ const items = (rows: object[]) => formData({ items: JSON.stringify(rows) });
 
 describe("checklistInputSchema", () => {
   test("keeps the id and turns the due choice into an offset", () => {
-    const id = faker.string.uuid();
+    const id = fakeId("checklistItem");
     const label = faker.lorem.words();
 
     const result = parseForm(

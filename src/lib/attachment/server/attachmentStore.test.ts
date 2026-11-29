@@ -2,12 +2,13 @@ import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
 import { test } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import { filePath, gigFolder, removeFile, removeFolder, saveFile } from "./attachmentStore";
 
 describe("attachment store", () => {
   test("saves a file under the gig's folder", async ({ root }) => {
-    const gigId = faker.string.uuid();
+    const gigId = fakeId("gig");
     const id = faker.string.uuid();
     const content = faker.lorem.paragraph();
 
@@ -18,7 +19,7 @@ describe("attachment store", () => {
   });
 
   test("removes a file, and a missing file is no error", async ({ root }) => {
-    const folder = gigFolder(faker.string.uuid());
+    const folder = gigFolder(fakeId("gig"));
     const id = faker.string.uuid();
     await saveFile(root, folder, id, new Blob(["x"]));
 
@@ -29,7 +30,7 @@ describe("attachment store", () => {
   });
 
   test("removes a whole folder", async ({ root }) => {
-    const folder = gigFolder(faker.string.uuid());
+    const folder = gigFolder(fakeId("gig"));
     const id = faker.string.uuid();
     await saveFile(root, folder, id, new Blob(["x"]));
 
@@ -40,7 +41,7 @@ describe("attachment store", () => {
   });
 
   test.for(["..", "../etc", "a/b", ""])("refuses the path segment %o", (segment, { root }) => {
-    expect(() => filePath(root, gigFolder(segment), faker.string.uuid())).toThrow(
+    expect(() => filePath(root, ["attachments", segment], faker.string.uuid())).toThrow(
       "Unsafe path segment",
     );
   });

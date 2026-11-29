@@ -2,6 +2,7 @@ import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
 import { buildGigBasicsInput, buildTourInput, test } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 import { createTour } from "#lib/tour/server/tour.service.js";
 import { deleteVenue } from "#lib/venue/server/venue.service.js";
 
@@ -125,7 +126,7 @@ describe("gig service", () => {
   });
 
   test("returns undefined for an unknown gig", async ({ db }) => {
-    const gig = await getGig(db, faker.string.uuid());
+    const gig = await getGig(db, fakeId("gig"));
 
     expect(gig).toBeUndefined();
   });

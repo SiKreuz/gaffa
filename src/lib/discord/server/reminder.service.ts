@@ -2,6 +2,7 @@ import { todayIso } from "#lib/format.js";
 import type { GigDetail } from "#lib/gig/gig.types.js";
 import { getGig, withDetail } from "#lib/gig/server/gig.service.js";
 import { toGigDetail } from "#lib/gig/server/gigDetail.mapper.js";
+import type { GigId } from "#lib/ids.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Reader } from "#lib/server/db.js";
 import type { ErrorMessage } from "#lib/server/forms.js";
@@ -21,7 +22,7 @@ import type { WebhookClient } from "./webhook";
 export type ReminderContext = {
   client: WebhookClient;
   now: Date;
-  gigUrl: (id: string) => string;
+  gigUrl: (id: GigId) => string;
 };
 
 export type ReminderRun = { sent: number; failed: number };
@@ -43,7 +44,7 @@ export async function listDueGigs(
     .filter((gig) => isDue({ ...gig.basics, announcedAt: gig.announcedAt }, today, reminderDays));
 }
 
-async function markAnnounced(db: Db, id: string, at: Date): Promise<void> {
+async function markAnnounced(db: Db, id: GigId, at: Date): Promise<void> {
   await transaction(db, (tx) => tx.orm.Gig.where({ id }).update({ announcedAt: at }));
 }
 
@@ -115,7 +116,7 @@ export async function sendTestReminder(db: Db, context: ReminderContext): Promis
 
 export async function announceGig(
   db: Db,
-  id: string,
+  id: GigId,
   context: ReminderContext,
 ): Promise<SendResult | undefined> {
   const gig = await getGig(db, id);

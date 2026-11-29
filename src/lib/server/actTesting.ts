@@ -5,6 +5,8 @@ import { createAct } from "#lib/act/server/act.service.js";
 import type { ContactInput } from "#lib/contact/contact.schema.js";
 import { createAssignedContact } from "#lib/contact/server/contact.service.js";
 import type { SupportActInput } from "#lib/gig/gig.schema.js";
+import type { ActId } from "#lib/ids.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import type { Db } from "./db";
 import { buildContactInput } from "./testing";
@@ -20,7 +22,7 @@ export const buildActInput = (overrides: Partial<ActInput> = {}): ActInput => ({
 export const buildSupportActInput = (
   overrides: Partial<SupportActInput> = {},
 ): SupportActInput => ({
-  actId: faker.string.uuid(),
+  actId: fakeId("act"),
   stageTime: "",
   sharesBackline: false,
   ...overrides,
@@ -35,7 +37,7 @@ export async function insertAct(db: Db, overrides: Partial<ActInput> = {}) {
   return { id, ...input };
 }
 
-type ActContactOverrides = Partial<ContactInput> & { actId?: string };
+type ActContactOverrides = Partial<ContactInput> & { actId?: ActId };
 
 export async function insertActContact(
   db: Db,

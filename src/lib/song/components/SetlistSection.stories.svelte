@@ -6,6 +6,7 @@
 
   import { posted } from "#lib/testing/dom.js";
   import { buildTimetableEntry } from "#lib/testing/fixtures.js";
+  import { fakeId } from "#lib/testing/ids.js";
   import { asRole } from "#lib/testing/roles.js";
   import {
     buildSetlistEntry,
@@ -56,7 +57,7 @@
   const { Story } = defineMeta({
     title: "Song/SetlistSection",
     component: SetlistSection,
-    args: { gigId: faker.string.uuid(), timetable, songs, setlist, sources: [], errors: {} },
+    args: { gigId: fakeId("gig"), timetable, songs, setlist, sources: [], errors: {} },
   });
 </script>
 

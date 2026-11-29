@@ -1,12 +1,12 @@
-import { faker } from "@faker-js/faker";
 import { describe, expect, test } from "vitest";
 
 import { buildCar, buildGigTech, buildGigTravel, buildMember } from "#lib/testing/fixtures.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import { headcount } from "./gig";
 
 const answers = (...list: ("yes" | "no")[]) =>
-  list.map((answer) => ({ userId: faker.string.uuid(), answer, answeredBy: null }));
+  list.map((answer) => ({ userId: fakeId("user"), answer, answeredBy: null }));
 
 describe("headcount", () => {
   const engineer = buildMember();
@@ -58,7 +58,7 @@ describe("headcount", () => {
     const car = buildCar();
     const travel = buildGigTravel({
       cars: [car],
-      passengers: [{ carId: car.id, userId: faker.string.uuid() }],
+      passengers: [{ carId: car.id, userId: fakeId("user") }],
     });
 
     const people = headcount({

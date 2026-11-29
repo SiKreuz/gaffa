@@ -7,13 +7,16 @@
   import { formatter } from "#lib/format.js";
   import { buildGigTasks } from "#lib/testing/checklistFixtures.js";
   import { buildGigSummary } from "#lib/testing/fixtures.js";
+  import { fakeId } from "#lib/testing/ids.js";
   import { asRole } from "#lib/testing/roles.js";
 
   import type { GigSummary } from "../gig.types";
   import GigRow from "./GigRow.svelte";
 
   const gig = buildGigSummary({ getIn: "16:00", tripKm: 459, net: 1240 });
-  const onTour = buildGigSummary({ tour: { id: faker.string.uuid(), name: faker.lorem.words(2) } });
+  const onTour = buildGigSummary({
+    tour: { id: fakeId("tour"), name: faker.lorem.words(2) },
+  });
   const cancelled = buildGigSummary({ status: "cancelled" });
   const withoutCity = buildGigSummary({ venue: { name: faker.company.name(), city: "" } });
   const overdue = buildGigSummary({ tasks: buildGigTasks({ open: 3, level: "overdue" }) });

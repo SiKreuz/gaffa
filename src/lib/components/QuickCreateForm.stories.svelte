@@ -4,8 +4,10 @@
   import { getIntlayer } from "intlayer";
   import { expect, fn } from "storybook/test";
 
+  import type { VenueId } from "#lib/ids.js";
   import type { QuickCreateResult } from "#lib/quickCreate.js";
   import { buildPickedAddress } from "#lib/testing/addressFixtures.js";
+  import { fakeId } from "#lib/testing/ids.js";
 
   import QuickCreateForm from "./QuickCreateForm.svelte";
 
@@ -15,14 +17,14 @@
   const title = faker.lorem.words(2);
   const cityLabel = faker.lorem.word();
   const linkLabel = faker.lorem.words(2);
-  const created = { id: faker.string.uuid(), name: query, city: "" };
+  const created = { id: fakeId("venue"), name: query, city: "" };
   const message = faker.lorem.sentence();
   const addressLabel = faker.lorem.word();
   const found = buildPickedAddress();
   const search = fn(() => Promise.resolve([found]));
   const addressSearch = getIntlayer("AddressPicker", "de");
 
-  function answering(result: QuickCreateResult) {
+  function answering(result: QuickCreateResult<VenueId>) {
     return fn(() => Promise.resolve(result));
   }
 
@@ -99,7 +101,7 @@
 
 <Story
   name="Creates once on a double Enter"
-  args={{ step: step(), quickCreate: fn(() => new Promise<QuickCreateResult>(() => {})) }}
+  args={{ step: step(), quickCreate: fn(() => new Promise<QuickCreateResult<VenueId>>(() => {})) }}
   play={async ({ args, canvas, userEvent }) => {
     await userEvent.type(canvas.getByRole("textbox", { name: de.name }), "{Enter}{Enter}");
 

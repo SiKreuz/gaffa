@@ -2,9 +2,11 @@ import { faker } from "@faker-js/faker";
 import { assert, describe, expect } from "vitest";
 
 import { getGig, updateBasics } from "#lib/gig/server/gig.service.js";
+import type { ActId, UserId, VenueId } from "#lib/ids.js";
 import { insertAct, insertActContact } from "#lib/server/actTesting.js";
 import type { Db } from "#lib/server/db.js";
 import { buildGigBasicsInput, test } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import type { NewRequestInput } from "../booking.schema";
 import { listOptions } from "./booking.service";
@@ -13,7 +15,7 @@ import { createRequests } from "./newRequest.service";
 const today = "2027-02-10";
 
 function buildBandRequestInput(
-  actId: string | null,
+  actId: ActId | null,
   overrides: Partial<NewRequestInput> = {},
 ): NewRequestInput {
   return {
@@ -32,7 +34,7 @@ function buildBandRequestInput(
   };
 }
 
-function toVenue(venueId: string): NewRequestInput {
+function toVenue(venueId: VenueId): NewRequestInput {
   return buildBandRequestInput(null, {
     to: "venue",
     venueId,
@@ -40,7 +42,7 @@ function toVenue(venueId: string): NewRequestInput {
   });
 }
 
-async function requested(db: Db, input: NewRequestInput, userId: string) {
+async function requested(db: Db, input: NewRequestInput, userId: UserId) {
   const ids = await createRequests(db, input, { userId, today });
   assert(Array.isArray(ids));
   const gigs = await Promise.all(ids.map((id) => getGig(db, id)));
@@ -98,7 +100,7 @@ describe("new request to a band", () => {
 
   test("creates neither band nor gig for an unknown band", async ({ db, insertUser }) => {
     const user = await insertUser();
-    const input = buildBandRequestInput(faker.string.uuid());
+    const input = buildBandRequestInput(fakeId("act"));
 
     const ids = await createRequests(db, input, { userId: user.id, today });
     const acts = await db.orm.Act.select("id").all();
@@ -120,7 +122,7 @@ describe("new request to a band", () => {
     const input = buildBandRequestInput(act.id, {
       dates: [
         { date: "2027-05-01", venueId: venue.id },
-        { date: "2027-05-08", venueId: faker.string.uuid() },
+        { date: "2027-05-08", venueId: fakeId("venue") },
       ],
     });
 

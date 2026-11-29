@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import type { TimetableKind } from "#lib/enums.js";
 import { addDays } from "#lib/format.js";
+import type { GigId } from "#lib/ids.js";
 
 import type { StatusOfGig } from "./status";
 
@@ -83,7 +84,7 @@ type TimedGig = { departure: string; getIn: string; showTime: string };
 
 export type CalendarGig = StatusOfGig &
   TimedGig & {
-    id: string;
+    id: GigId;
     title: string;
     venue: { name: string; city: string } | null;
     tour: { name: string } | null;

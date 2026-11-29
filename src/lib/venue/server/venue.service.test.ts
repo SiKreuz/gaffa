@@ -3,6 +3,7 @@ import { describe, expect } from "vitest";
 
 import { transaction } from "#lib/server/db.js";
 import { buildVenueInput, test } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import {
   getVenue,
@@ -68,7 +69,7 @@ describe("venues", () => {
   });
 
   test("returns undefined for an unknown venue", async ({ db }) => {
-    const venue = await getVenue(db, faker.string.uuid());
+    const venue = await getVenue(db, fakeId("venue"));
 
     expect(venue).toBeUndefined();
   });
@@ -256,7 +257,7 @@ describe("venues", () => {
 describe("venues with unknown ids", () => {
   test("reports whether the venue exists", async ({ db, insertVenue }) => {
     const { id, ...input } = await insertVenue();
-    const unknown = faker.string.uuid();
+    const unknown = fakeId("venue");
 
     const found = [await updateVenue(db, id, input), await updateVenue(db, unknown, input)];
 
@@ -269,7 +270,7 @@ describe("venues with unknown ids", () => {
   }) => {
     const venue = await insertVenue();
 
-    const names = [await venueName(db, venue.id), await venueName(db, faker.string.uuid())];
+    const names = [await venueName(db, venue.id), await venueName(db, fakeId("venue"))];
 
     expect(names).toStrictEqual([venue.name, undefined]);
   });

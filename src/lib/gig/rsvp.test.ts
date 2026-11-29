@@ -1,6 +1,8 @@
 import { faker } from "@faker-js/faker";
 import { describe, expect, test } from "vitest";
 
+import { fakeId } from "#lib/testing/ids.js";
+
 import { everyoneIn, rsvpMarker, withAnswer, yesCount } from "./rsvp";
 
 describe("rsvpMarker", () => {
@@ -49,7 +51,7 @@ describe("rsvpMarker", () => {
 });
 
 describe("withAnswer", () => {
-  const [me, other] = [faker.string.uuid(), faker.string.uuid()];
+  const [me, other] = [fakeId("user"), fakeId("user")];
   const rsvps = [
     { userId: me, answer: "no" as const, answeredBy: null },
     { userId: other, answer: "yes" as const, answeredBy: null },
@@ -85,9 +87,9 @@ describe("withAnswer", () => {
 describe("yesCount", () => {
   test("counts only the Zusagen", () => {
     const rsvps = [
-      { userId: faker.string.uuid(), answer: "yes" as const, answeredBy: null },
-      { userId: faker.string.uuid(), answer: "no" as const, answeredBy: null },
-      { userId: faker.string.uuid(), answer: "yes" as const, answeredBy: null },
+      { userId: fakeId("user"), answer: "yes" as const, answeredBy: null },
+      { userId: fakeId("user"), answer: "no" as const, answeredBy: null },
+      { userId: fakeId("user"), answer: "yes" as const, answeredBy: null },
     ];
 
     expect(yesCount(rsvps)).toBe(2);

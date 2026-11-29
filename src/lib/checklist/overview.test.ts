@@ -3,6 +3,7 @@ import { assert, describe, expect, test } from "vitest";
 
 import type { GigStatus } from "#lib/enums.js";
 import { buildChecklistItem, buildOpenTask } from "#lib/testing/checklistFixtures.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import type { ChecklistFacts } from "./checks";
 import { resolveChecklist } from "./checks";
@@ -42,7 +43,7 @@ const items = (...overrides: Parameters<typeof buildChecklistItem>[0][]) =>
   );
 
 const gig = (overrides: { date: string; status?: GigStatus }) => ({
-  id: faker.string.uuid(),
+  id: fakeId("gig"),
   title: faker.music.songName(),
   city: faker.location.city(),
   status: "confirmed" as const,

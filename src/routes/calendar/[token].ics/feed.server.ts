@@ -5,6 +5,7 @@ import { gigEvents } from "#lib/gig/ical.js";
 import { listCalendarGigs, listCrewCalendarGigs } from "#lib/gig/server/gigCalendar.service.js";
 import type { Locale } from "#lib/i18n/locale.js";
 import { calendarFeed } from "#lib/ical/ical.js";
+import type { UserId } from "#lib/ids.js";
 import { rehearsalEvents } from "#lib/rehearsal/ical.js";
 import { listCalendarRehearsals } from "#lib/rehearsal/server/rehearsal.service.js";
 import type { Db } from "#lib/server/db.js";
@@ -12,7 +13,7 @@ import { getBranding } from "#lib/settings/server/settings.service.js";
 import { can } from "#lib/user/permissions.js";
 import { listMembers } from "#lib/user/server/user.service.js";
 
-type FeedUser = { id: string; role: Role; locale: Locale };
+type FeedUser = { id: UserId; role: Role; locale: Locale };
 
 export async function feedFor(db: Db, user: FeedUser, here: URL): Promise<string> {
   const band = can(user.role, "band");

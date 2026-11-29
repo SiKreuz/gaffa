@@ -12,6 +12,14 @@ import {
   validationMessage,
 } from "#lib/forms.js";
 import { statusChangeInputSchema } from "#lib/gig/gig.schema.js";
+import {
+  actIdSchema,
+  contactIdSchema,
+  festivalIdSchema,
+  gigIdSchema,
+  venueIdSchema,
+} from "#lib/ids.js";
+import type { VenueId } from "#lib/ids.js";
 
 import { defaultFollowUpWeeks, followUpWeeks, venueYesNexts } from "./booking";
 
@@ -22,7 +30,7 @@ export const closeRequestInputSchema = z.object({
 
 export type CloseRequestInput = z.output<typeof closeRequestInputSchema>;
 
-const requestDate = z.object({ date: isoDate, venueId: z.uuid().nullable().default(null) });
+const requestDate = z.object({ date: isoDate, venueId: venueIdSchema.nullable().default(null) });
 
 export type RequestDate = z.output<typeof requestDate>;
 
@@ -30,7 +38,7 @@ const distinct = (rows: readonly RequestDate[]) =>
   new Set(rows.map((row) => row.date)).size === rows.length;
 const maxDates = 20;
 
-function datesFor(to: RequestTarget, venueId: string | null, rows: RequestDate[]): RequestDate[] {
+function datesFor(to: RequestTarget, venueId: VenueId | null, rows: RequestDate[]): RequestDate[] {
   if (to === "festival") {
     return [];
   }
@@ -41,10 +49,10 @@ export const newRequestInputSchema = z
   .object({
     to: oneOf(requestTargets).default("venue"),
     title: text(200),
-    venueId: optionalId,
-    actId: optionalId,
-    festivalId: optionalId,
-    contactId: optionalId,
+    venueId: optionalId(venueIdSchema),
+    actId: optionalId(actIdSchema),
+    festivalId: optionalId(festivalIdSchema),
+    contactId: optionalId(contactIdSchema),
     dates: jsonList(requestDate)
       .refine((rows) => rows.length <= maxDates, validationMessage("tooManyDates"))
       .refine(distinct, validationMessage("duplicateDate")),
@@ -87,7 +95,7 @@ export const newRequestInputSchema = z
 
 export type NewRequestInput = z.output<typeof newRequestInputSchema>;
 
-const withdraw = jsonList(z.uuid());
+const withdraw = jsonList(gigIdSchema);
 
 export const venueYesInputSchema = z.object({
   next: oneOf(venueYesNexts),

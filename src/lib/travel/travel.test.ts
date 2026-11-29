@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 
 import { formatter } from "#lib/format.js";
 import { buildCar, buildGigTravel, buildTravelDefaults } from "#lib/testing/fixtures.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import {
   fuelPrices,
@@ -189,30 +190,32 @@ describe("inheritTravel", () => {
   });
 });
 
+const [bus, golf, van] = [fakeId("car"), fakeId("car"), fakeId("car")];
+
 describe("hasTravel", () => {
   test.for([
     { name: "nothing set", values: noTravel, expected: false },
     { name: "a petrol price", values: { ...noTravel, petrolPrice: 1.9 }, expected: true },
     { name: "a diesel price", values: { ...noTravel, dieselPrice: 1.7 }, expected: true },
-    { name: "a car", values: { ...noTravel, carIds: ["bus"] }, expected: true },
+    { name: "a car", values: { ...noTravel, carIds: [bus] }, expected: true },
   ])("is $expected with $name", ({ values, expected }) => {
     expect(hasTravel(values)).toBe(expected);
   });
 });
 
 describe("sameTravel", () => {
-  const values = { petrolPrice: 1.9, dieselPrice: null, carIds: ["bus", "golf"] };
+  const values = { petrolPrice: 1.9, dieselPrice: null, carIds: [bus, golf] };
 
   test.for([
     {
       name: "the cars in another order",
-      other: { ...values, carIds: ["golf", "bus"] },
+      other: { ...values, carIds: [golf, bus] },
       expected: true,
     },
     { name: "another petrol price", other: { ...values, petrolPrice: 1.8 }, expected: false },
     { name: "another diesel price", other: { ...values, dieselPrice: 1.7 }, expected: false },
-    { name: "fewer cars", other: { ...values, carIds: ["bus"] }, expected: false },
-    { name: "other cars", other: { ...values, carIds: ["bus", "van"] }, expected: false },
+    { name: "fewer cars", other: { ...values, carIds: [bus] }, expected: false },
+    { name: "other cars", other: { ...values, carIds: [bus, van] }, expected: false },
   ])("is $expected with $name", ({ other, expected }) => {
     expect(sameTravel(values, other)).toBe(expected);
   });

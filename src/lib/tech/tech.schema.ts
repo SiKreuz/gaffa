@@ -2,8 +2,11 @@ import { z } from "zod";
 
 import { backlineProviders } from "#lib/enums.js";
 import { checkbox, jsonList, oneOf, required, text } from "#lib/forms.js";
+import { userIdSchema } from "#lib/ids.js";
 
 export const houseEngineer = "haus";
+
+const soundEngineerChoice = z.union([z.literal(""), z.literal(houseEngineer), userIdSchema]);
 
 const backlineItemInputSchema = z.object({
   name: required("labelMissing"),
@@ -14,7 +17,7 @@ const backlineItemInputSchema = z.object({
 export type BacklineItemInput = z.output<typeof backlineItemInputSchema>;
 
 export const techInputSchema = z.object({
-  soundEngineer: z.string().default(""),
+  soundEngineer: soundEngineerChoice.default(""),
   riderSent: checkbox,
   techNotes: text(5000),
   backline: jsonList(backlineItemInputSchema),

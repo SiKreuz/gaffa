@@ -3,8 +3,9 @@ import type { RequestEvent } from "@sveltejs/kit";
 
 import { failure } from "#lib/forms.js";
 import { gigStatusOf } from "#lib/gig/server/gigStatus.service.js";
+import { gigIdSchema } from "#lib/ids.js";
 import { getDb } from "#lib/server/context.js";
-import { message, notFound, signedInUser } from "#lib/server/forms.js";
+import { message, notFound, routeId, signedInUser } from "#lib/server/forms.js";
 
 import type { NoticeStatus } from "../notices";
 import { afterSuccess } from "./afterSuccess";
@@ -39,7 +40,7 @@ export function withStatusNotice<Event extends ActionEvent & Pick<GigEvent, "loc
   action: (event: Event) => Promise<Result>,
 ) {
   return async (event: Event): Promise<Result> => {
-    const from = await gigStatusOf(getDb(), event.params.id);
+    const from = await gigStatusOf(getDb(), routeId(gigIdSchema, event.params.id, "gig"));
     const announced = afterSuccess(action, (gigId, { locals }) =>
       announceStatus(
         getDb(),
@@ -52,7 +53,8 @@ export function withStatusNotice<Event extends ActionEvent & Pick<GigEvent, "loc
 }
 
 export async function announceRequestAction({ params }: GigEvent) {
-  const result = await sendRequestNow(getDb(), params.id, reminderContext(new Date()));
+  const id = routeId(gigIdSchema, params.id, "gig");
+  const result = await sendRequestNow(getDb(), id, reminderContext(new Date()));
   if (result === undefined) {
     notFound("gig");
   }

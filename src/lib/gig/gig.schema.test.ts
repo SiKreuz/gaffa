@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest";
 
 import { parseForm } from "#lib/forms.js";
 import { formData } from "#lib/testing/formData.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import {
   answerByInputSchema,
@@ -39,8 +40,8 @@ describe("gigBasicsInputSchema", () => {
   });
 
   test("keeps a chosen venue and tour", () => {
-    const venueId = faker.string.uuid();
-    const tourId = faker.string.uuid();
+    const venueId = fakeId("venue");
+    const tourId = fakeId("tour");
 
     const result = parseForm(gigBasicsInputSchema, formData({ ...basics, venueId, tourId }));
 
@@ -109,7 +110,7 @@ describe("answerByInputSchema", () => {
 
 describe("linkContactInputSchema", () => {
   test("parses a contact with its roles", () => {
-    const contactId = faker.string.uuid();
+    const contactId = fakeId("contact");
     const roles = ["booker", "tech"];
 
     const result = parseForm(
@@ -156,7 +157,7 @@ describe("lineupInputSchema", () => {
   test("parses acts with a boolean backline flag", () => {
     const acts = [
       {
-        actId: faker.string.uuid(),
+        actId: fakeId("act"),
         stageTime: "20:00",
         sharesBackline: true,
       },

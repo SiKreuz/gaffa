@@ -7,6 +7,7 @@ import {
   requestMessageId,
   storeRequestMessage,
 } from "#lib/gig/server/gigNotice.service.js";
+import type { GigId } from "#lib/ids.js";
 import type { Db } from "#lib/server/db.js";
 import type { DiscordConfig } from "#lib/settings/server/discordConfig.js";
 import { getDiscordConfig } from "#lib/settings/server/settings.service.js";
@@ -69,7 +70,7 @@ function isUnsent(gig: GigDetail, config: DiscordConfig): boolean {
   return requestStatus(candidate, settings)?.kind === "unsent";
 }
 
-export async function announceRequest(db: Db, id: string, context: ReminderContext): Promise<void> {
+export async function announceRequest(db: Db, id: GigId, context: ReminderContext): Promise<void> {
   try {
     const [gig, config] = await Promise.all([getGig(db, id), getDiscordConfig(db)]);
     if (gig !== undefined && isUnsent(gig, config)) {
@@ -82,7 +83,7 @@ export async function announceRequest(db: Db, id: string, context: ReminderConte
 
 export async function sendRequestNow(
   db: Db,
-  id: string,
+  id: GigId,
   context: ReminderContext,
 ): Promise<SendResult | undefined> {
   const [gig, config] = await Promise.all([getGig(db, id), getDiscordConfig(db)]);
@@ -99,7 +100,7 @@ export async function sendRequestNow(
   return outcome === "failed" ? { ok: false, message: "discordFailed" } : { ok: true };
 }
 
-async function editRequestMessage(db: Db, id: string, context: ReminderContext): Promise<void> {
+async function editRequestMessage(db: Db, id: GigId, context: ReminderContext): Promise<void> {
   const [messageId, config, gig] = await Promise.all([
     requestMessageId(db, id),
     getDiscordConfig(db),
@@ -115,7 +116,7 @@ async function editRequestMessage(db: Db, id: string, context: ReminderContext):
   }
 }
 
-const refreshes = new Map<string, Promise<unknown>>();
+const refreshes = new Map<GigId, Promise<unknown>>();
 
 async function afterPrevious(previous: Promise<unknown> | undefined, edit: () => Promise<unknown>) {
   await Promise.allSettled(previous === undefined ? [] : [previous]);
@@ -124,7 +125,7 @@ async function afterPrevious(previous: Promise<unknown> | undefined, edit: () =>
 
 export async function refreshRequestMessage(
   db: Db,
-  id: string,
+  id: GigId,
   context: ReminderContext,
 ): Promise<void> {
   const current = afterPrevious(refreshes.get(id), () => editRequestMessage(db, id, context));

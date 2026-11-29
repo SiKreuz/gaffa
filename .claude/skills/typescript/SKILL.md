@@ -13,6 +13,7 @@ The must-follow rules are injected from `.claude/rules/typescript.md`; this skil
 
 - No `as`, except `as const`. Narrow with a type guard, a discriminated union or a Zod parse instead. Untrusted strings (form data, URL params, env, JSON) are parsed, never cast.
 - A disable comment needs a reason after `--`, or it fails `reportUnusedDisableDirectives` review.
+- Ids are branded types from `#lib/ids.js` (`GigId`, `UserId`, …), never `string`, also as map keys and in props (ADR-0031).
 - No `!` and no `any`. `unknown` plus narrowing.
 - `type`, never `interface` (`consistent-type-definitions`). Annotate by default. Use `satisfies` only when a consumer needs the narrower literal type.
 - Types come from their source, never a hand-written copy:
@@ -34,7 +35,7 @@ export const venueInputSchema = z.object({
 export type VenueInput = z.output<typeof venueInputSchema>;
 ```
 
-- Zod 4 (`import { z } from "zod"`). Build input schemas from the field helpers in `#lib/forms.js` (`text`, `required`, `time`, `checkbox`, `number`, `integer`, `requiredNumber`, `isoDate`, `jsonList`, `oneOf`, `optionalId`). They handle trimming, the German decimal comma and empty strings.
+- Zod 4 (`import { z } from "zod"`). Build input schemas from the field helpers in `#lib/forms.js` (`text`, `required`, `time`, `checkbox`, `number`, `integer`, `requiredNumber`, `isoDate`, `jsonList`, `oneOf`, `optionalId(schema)`). They handle trimming, the German decimal comma and empty strings.
 - Validation messages are ids from `src/lib/messages.content.ts` (`required("nameRequired")`, `validationMessage("invalidNumber")`); `invalid()` translates them on the server.
 - A checkbox that is always posted with its form uses `checkbox` (missing means `false`). A flag a form may leave out, where missing means "unchanged", is `.optional()` instead.
 - A schema reshapes only what the form needs to look like. Converting to DB columns is the write mapper's job.

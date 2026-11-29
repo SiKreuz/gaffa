@@ -3,13 +3,15 @@ import { assert, describe, expect } from "vitest";
 
 import { updateDeal } from "#lib/deal/server/deal.service.js";
 import { getGig } from "#lib/gig/server/gig.service.js";
+import type { GigId } from "#lib/ids.js";
 import type { Db } from "#lib/server/db.js";
 import { buildDealInput, test } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 import { deleteUser } from "#lib/user/server/user.service.js";
 
 import { addChecklistItem, getChecklist, toggleChecklistItem } from "./gigChecklist.service";
 
-async function addManualItem(db: Db, gigId: string) {
+async function addManualItem(db: Db, gigId: GigId) {
   const label = faker.lorem.words();
   await addChecklistItem(db, gigId, { label, dueOffsetDays: -5 });
   return (await getChecklist(db, gigId)).find((item) => item.label === label);
@@ -163,7 +165,7 @@ describe("ticking", () => {
     const user = await insertUser();
 
     const result = await toggleChecklistItem(db, {
-      id: faker.string.uuid(),
+      id: fakeId("checklistItem"),
       done: true,
       userId: user.id,
     });

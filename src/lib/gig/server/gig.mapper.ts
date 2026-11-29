@@ -1,5 +1,6 @@
 import type { GigTasks } from "#lib/checklist/checklist.types.js";
 import type { RsvpAnswer } from "#lib/enums.js";
+import type { UserId } from "#lib/ids.js";
 import { answerOf } from "#lib/rsvp/roster.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 import { byPosition } from "#lib/sort.js";
@@ -38,7 +39,7 @@ type SummaryAnswers = { myRsvp: RsvpAnswer | null; yes: number; members: number 
 
 export function summaryAnswers(
   rsvps: readonly GigRsvp[],
-  userId: string,
+  userId: UserId,
   members: number,
 ): SummaryAnswers {
   return { myRsvp: answerOf(rsvps, userId), yes: yesCount(rsvps), members };

@@ -3,6 +3,7 @@ import { getIntlayer } from "intlayer";
 import type { BookingTask } from "#lib/booking/booking.types.js";
 import type { GigStatus } from "#lib/enums.js";
 import type { Locale } from "#lib/i18n/locale.js";
+import type { GigId } from "#lib/ids.js";
 
 import { dueDate, urgency } from "./checklist";
 import type { Urgency } from "./checklist";
@@ -11,7 +12,7 @@ import { nextOpen, progress, rowDetails } from "./checks";
 import type { ChecklistFacts, ResolvedChecklistItem } from "./checks";
 
 export type ChecklistGigOverview = {
-  id: string;
+  id: GigId;
   title: string;
   date: string;
   city: string | null;
@@ -137,7 +138,7 @@ export function taskBuckets<T extends Pick<Task, "level">>(
 export function tasksByGig<T extends Pick<Task, "gig">>(
   tasks: readonly T[],
 ): { gig: T["gig"]; tasks: T[] }[] {
-  const groups = new Map<string, { gig: T["gig"]; tasks: T[] }>();
+  const groups = new Map<GigId, { gig: T["gig"]; tasks: T[] }>();
   for (const task of tasks) {
     const fresh: { gig: T["gig"]; tasks: T[] } = { gig: task.gig, tasks: [] };
     const group = groups.get(task.gig.id) ?? fresh;

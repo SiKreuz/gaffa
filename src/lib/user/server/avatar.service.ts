@@ -7,6 +7,7 @@ import {
   removeFile,
   saveFile,
 } from "#lib/attachment/server/attachmentStore.js";
+import type { UserId } from "#lib/ids.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Reader } from "#lib/server/db.js";
 
@@ -53,14 +54,14 @@ async function fetchAvatar({ issuer, fetch }: AvatarSource, picture: string): Pr
   return readCapped(response, type);
 }
 
-async function removeAvatar(db: Db, dataDir: string, userId: string): Promise<void> {
+async function removeAvatar(db: Db, dataDir: string, userId: UserId): Promise<void> {
   await transaction(db, (tx) =>
     tx.orm.User.where({ id: userId }).update({ avatarType: null, avatarUpdatedAt: null }),
   );
   await removeFile(dataDir, avatarFolder, userId);
 }
 
-async function isStored(db: Db, dataDir: string, userId: string, image: Blob): Promise<boolean> {
+async function isStored(db: Db, dataDir: string, userId: UserId, image: Blob): Promise<boolean> {
   const user = await db.orm.User.where({ id: userId }).select("avatarType").first();
   const stored = Bun.file(filePath(dataDir, avatarFolder, userId));
   if (user?.avatarType !== image.type || !(await stored.exists())) {
@@ -72,7 +73,7 @@ async function isStored(db: Db, dataDir: string, userId: string, image: Blob): P
 export async function syncAvatar(
   db: Db,
   source: AvatarSource,
-  userId: string,
+  userId: UserId,
   picture: string,
 ): Promise<void> {
   if (picture === "") {
@@ -101,7 +102,7 @@ export async function syncAvatar(
 export async function openAvatar(
   db: Reader,
   dataDir: string,
-  userId: string,
+  userId: UserId,
 ): Promise<{ file: BunFile; type: string } | undefined> {
   const user = await db.orm.User.where({ id: userId }).select("avatarType").first();
   const type = user?.avatarType ?? "";

@@ -2,6 +2,7 @@ import { faker } from "@faker-js/faker";
 import { assert, describe, expect } from "vitest";
 
 import { test } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import {
   deleteUser,
@@ -65,7 +66,7 @@ describe("calendar token", () => {
   });
 
   test("returns false for an unknown user", async ({ db }) => {
-    const rotated = await rotateCalendarToken(db, faker.string.uuid());
+    const rotated = await rotateCalendarToken(db, fakeId("user"));
 
     expect(rotated).toBe(false);
   });

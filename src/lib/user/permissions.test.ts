@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { can, gigIdOf, isPublicPath, requiredAction } from "./permissions";
+import { can, gigIdOf, isGigPath, isPublicPath, requiredAction } from "./permissions";
 
 describe("isPublicPath", () => {
   test.for([
@@ -20,14 +20,29 @@ describe("isPublicPath", () => {
   });
 });
 
-describe("gigIdOf", () => {
+describe("isGigPath", () => {
   test.for([
-    ["/gigs/123", "123"],
-    ["/gigs/123/daysheet", "123"],
-    ["/gigs/123/files/456", "123"],
+    ["/gigs/123", true],
+    ["/gigs/123/daysheet", true],
+    ["/gigs/new", false],
+    ["/gigs", false],
+    ["/venues/123", false],
+  ] as const)("%s is under one gig: %s", ([path, expected]) => {
+    expect(isGigPath(path)).toBe(expected);
+  });
+});
+
+describe("gigIdOf", () => {
+  const id = "019a3f00-0000-7000-8000-000000000000";
+
+  test.for([
+    [`/gigs/${id}`, id],
+    [`/gigs/${id}/daysheet`, id],
+    [`/gigs/${id}/files/019a3f00-0000-7000-8000-000000000001`, id],
+    ["/gigs/123", undefined],
     ["/gigs/new", undefined],
     ["/gigs", undefined],
-    ["/venues/123", undefined],
+    [`/venues/${id}`, undefined],
   ] as const)("%s belongs to gig %s", ([path, expected]) => {
     expect(gigIdOf(path)).toBe(expected);
   });

@@ -3,6 +3,7 @@ import { getIntlayer } from "intlayer";
 import { describe, expect, test } from "vitest";
 
 import { calendarFeed } from "#lib/ical/ical.js";
+import type { RehearsalId } from "#lib/ids.js";
 import { buildMember } from "#lib/testing/fixtures.js";
 import { buildRehearsal } from "#lib/testing/rehearsalFixtures.js";
 
@@ -10,7 +11,7 @@ import { rehearsalEvents } from "./ical";
 
 const options = {
   now: new Date("2026-11-14T12:00:00Z"),
-  rehearsalUrl: (id: string) => `https://gigs.example.org/rehearsals#rehearsal-${id}`,
+  rehearsalUrl: (id: RehearsalId) => `https://gigs.example.org/rehearsals#rehearsal-${id}`,
   locale: "de",
   members: [],
 } as const;

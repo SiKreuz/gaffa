@@ -7,6 +7,7 @@
   import type { ComponentProps } from "svelte";
 
   import { buildAct } from "#lib/testing/actFixtures.js";
+  import { fakeId } from "#lib/testing/ids.js";
 
   import ActPicker from "./ActPicker.svelte";
 
@@ -28,7 +29,7 @@
       quickCreate: fn(() =>
         Promise.resolve({
           ok: true as const,
-          created: { id: faker.string.uuid(), name: typed, city },
+          created: { id: fakeId("act"), name: typed, city },
         }),
       ),
     },

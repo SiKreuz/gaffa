@@ -1,8 +1,8 @@
-import { faker } from "@faker-js/faker";
 import { describe, expect, test } from "vitest";
 
 import { parseForm } from "#lib/forms.js";
 import { formData } from "#lib/testing/formData.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import { userChangeInputSchema } from "./user.schema";
 
@@ -11,7 +11,7 @@ describe("userChangeInputSchema", () => {
     [{ role: "editor" }, { role: "editor" }],
     [{ role: "admin" }, { role: "admin" }],
   ] as const)("parses %o", ([fields, data]) => {
-    const id = faker.string.uuid();
+    const id = fakeId("user");
 
     const result = parseForm(userChangeInputSchema, formData({ id, ...fields }));
 
@@ -19,10 +19,7 @@ describe("userChangeInputSchema", () => {
   });
 
   test.for<Record<string, string>>([{ role: "chef" }, {}])("rejects %o", (fields) => {
-    const result = parseForm(
-      userChangeInputSchema,
-      formData({ id: faker.string.uuid(), ...fields }),
-    );
+    const result = parseForm(userChangeInputSchema, formData({ id: fakeId("user"), ...fields }));
 
     expect(result.success).toBe(false);
   });

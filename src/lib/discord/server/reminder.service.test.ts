@@ -10,6 +10,7 @@ import {
   setDiscordWebhookUrl,
   updateBranding,
 } from "#lib/settings/server/settings.service.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import { saveDiscordSettings } from "./fakeDiscord";
 import type { DiscordSettings } from "./fakeDiscord";
@@ -277,7 +278,7 @@ describe("announceGig", () => {
   test("returns undefined for an unknown gig", async ({ db }) => {
     const { context, fetch } = await fakeDiscord(db);
 
-    const result = await announceGig(db, faker.string.uuid(), context);
+    const result = await announceGig(db, fakeId("gig"), context);
 
     expect(result).toBeUndefined();
     expect(fetch).not.toHaveBeenCalled();

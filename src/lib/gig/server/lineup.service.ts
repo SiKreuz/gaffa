@@ -1,4 +1,6 @@
 import { hasAct } from "#lib/act/server/act.service.js";
+import { supportActIdSchema } from "#lib/ids.js";
+import type { GigId } from "#lib/ids.js";
 import { positioned, transaction } from "#lib/server/db.js";
 import type { Db, Tx } from "#lib/server/db.js";
 
@@ -15,7 +17,7 @@ async function allActsExist(tx: Tx, acts: SupportActInput[]): Promise<boolean> {
 
 export function updateLineup(
   db: Db,
-  gigId: string,
+  gigId: GigId,
   acts: SupportActInput[],
 ): Promise<boolean | "unknownAct"> {
   return transaction(db, async (tx) => {
@@ -28,6 +30,7 @@ export function updateLineup(
     await tx.orm.SupportAct.where({ gigId }).deleteAll();
     await tx.orm.SupportAct.createAndCount(
       positioned(
+        supportActIdSchema,
         { gigId },
         acts.map((act) => toSupportActRow(act)),
       ),

@@ -3,14 +3,17 @@
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
+  import { fakeId } from "#lib/testing/ids.js";
   import { buildRehearsal } from "#lib/testing/rehearsalFixtures.js";
 
   import RehearsalSeriesEditFields from "./RehearsalSeriesEditFields.svelte";
 
+  const seriesId = fakeId("rehearsalSeries");
+
   const de = getIntlayer("RehearsalSeriesEditFields", "de");
   const en = getIntlayer("RehearsalSeriesEditFields", "en");
 
-  const series = { id: "series", weekday: "tue" as const, until: "2027-06-29" };
+  const series = { id: seriesId, weekday: "tue" as const, until: "2027-06-29" };
   const rehearsal = buildRehearsal({
     date: "2026-11-24",
     start: "19:00",

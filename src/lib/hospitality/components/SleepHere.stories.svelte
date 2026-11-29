@@ -5,10 +5,11 @@
   import { expect } from "storybook/test";
 
   import { submittedActions } from "#lib/testing/dom.js";
+  import { fakeId } from "#lib/testing/ids.js";
 
   import SleepHere from "./SleepHere.svelte";
 
-  const lodgingId = faker.string.uuid();
+  const lodgingId = fakeId("lodging");
   const spot = faker.lorem.word();
   const de = getIntlayer("SleepHere", "de");
   const en = getIntlayer("SleepHere", "en");

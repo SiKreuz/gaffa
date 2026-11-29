@@ -2,8 +2,9 @@ import { resolve } from "$app/paths";
 import { fail, redirect } from "@sveltejs/kit";
 
 import { parseForm } from "#lib/forms.js";
+import { tourIdSchema } from "#lib/ids.js";
 import { getDb } from "#lib/server/context.js";
-import { invalid, notFound } from "#lib/server/forms.js";
+import { invalid, notFound, routeId } from "#lib/server/forms.js";
 import { getSettings } from "#lib/settings/server/settings.service.js";
 import {
   deleteTour,
@@ -16,9 +17,11 @@ import { listCars } from "#lib/travel/server/car.service.js";
 
 import type { Actions, PageServerLoad } from "./$types";
 
+const tourOf = (params: { id: string }) => routeId(tourIdSchema, params.id, "tour");
+
 export const load: PageServerLoad = async ({ params }) => {
   const db = getDb();
-  const tour = await getTour(db, params.id);
+  const tour = await getTour(db, tourOf(params));
   if (tour === undefined) {
     notFound("tour");
   }
@@ -31,7 +34,7 @@ export const actions: Actions = {
     if (!result.success) {
       return fail(400, invalid(result, "update"));
     }
-    if (!(await updateTour(getDb(), params.id, result.data))) {
+    if (!(await updateTour(getDb(), tourOf(params), result.data))) {
       notFound("tour");
     }
     return { section: "update", success: true as const };
@@ -41,13 +44,13 @@ export const actions: Actions = {
     if (!result.success) {
       return fail(400, invalid(result, "travel"));
     }
-    if (!(await updateTourTravel(getDb(), params.id, result.data))) {
+    if (!(await updateTourTravel(getDb(), tourOf(params), result.data))) {
       notFound("tour");
     }
     return { section: "travel", success: true as const };
   },
   delete: async ({ params }) => {
-    await deleteTour(getDb(), params.id);
+    await deleteTour(getDb(), tourOf(params));
     redirect(303, resolve("/tours"));
   },
 };

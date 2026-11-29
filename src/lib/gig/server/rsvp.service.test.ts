@@ -1,7 +1,7 @@
-import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
 import { test } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 import { deleteUser } from "#lib/user/server/user.service.js";
 
 import { getGig } from "./gig.service";
@@ -47,7 +47,7 @@ describe("rsvp service", () => {
     const user = await insertUser();
 
     const result = await answerGig(db, {
-      gigId: faker.string.uuid(),
+      gigId: fakeId("gig"),
       userId: user.id,
       answer: "yes",
     });
@@ -113,7 +113,7 @@ describe("rsvp service", () => {
   test("reports an unknown member", async ({ db, insertGig }) => {
     const { id } = await insertGig();
 
-    const result = await answerGig(db, { gigId: id, userId: faker.string.uuid(), answer: "yes" });
+    const result = await answerGig(db, { gigId: id, userId: fakeId("user"), answer: "yes" });
 
     expect(result).toBe("notFound");
   });

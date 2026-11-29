@@ -4,28 +4,29 @@ import type { ContactOwner, ContactSummary } from "#lib/contact/contact.types.js
 import { getContact } from "#lib/contact/server/contact.service.js";
 import { insertGig } from "#lib/gig/server/gig.service.js";
 import { dropOtherBookers, linkAsBooker } from "#lib/gig/server/gigContact.service.js";
+import type { ActId, ContactId, GigId, UserId, VenueId } from "#lib/ids.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
 import { venueName } from "#lib/venue/server/venue.service.js";
 
-import { requestStart, requestTitle } from "../booking";
+import { askedOwner, requestStart, requestTitle } from "../booking";
 import type { NewRequestInput } from "../booking.schema";
 
-export type Requester = { userId: string; today: string };
+export type Requester = { userId: UserId; today: string };
 
 type NewRequestRefusal = "pastDate" | "foreignContact" | "unknownVenue" | "unknownAct";
 
-type Named = { id: string; name: string };
+type Named<Id extends string> = { id: Id; name: string };
 
 type Request = Omit<NewRequestInput, "venueId" | "actId" | "festivalId" | "contactId" | "dates"> &
   Requester & {
-    act: Named | null;
+    act: Named<ActId> | null;
     contact: ContactSummary | undefined;
   };
 
-type Stop = { date: string; venue: Named | null };
+type Stop = { date: string; venue: Named<VenueId> | null };
 
-async function insertRequest(tx: Tx, { date, venue }: Stop, request: Request): Promise<string> {
+async function insertRequest(tx: Tx, { date, venue }: Stop, request: Request): Promise<GigId> {
   const { title, act, contact, userId, today, followUpWeeks, dealType, fee, note } = request;
   const id = await insertGig(tx, {
     title: requestTitle({ title, act, venue }),
@@ -45,12 +46,12 @@ async function insertRequest(tx: Tx, { date, venue }: Stop, request: Request): P
   return id;
 }
 
-type Counterparts = { act: Named | null; stops: Stop[] };
+type Counterparts = { act: Named<ActId> | null; stops: Stop[] };
 
-async function named(
-  id: string | null,
-  nameOf: (id: string) => Promise<string | undefined>,
-): Promise<Named | null | undefined> {
+async function named<Id extends string>(
+  id: Id | null,
+  nameOf: (id: Id) => Promise<string | undefined>,
+): Promise<Named<Id> | null | undefined> {
   if (id === null) {
     return null;
   }
@@ -88,7 +89,7 @@ async function counterparts(
 
 export async function askedContact(
   db: Reader,
-  contactId: string | null,
+  contactId: ContactId | null,
   owner: ContactOwner | null,
 ) {
   if (contactId === null) {
@@ -101,15 +102,15 @@ export async function askedContact(
 }
 
 function ownerOf(to: NewRequestInput["to"], { act, stops }: Counterparts): ContactOwner | null {
-  const asked = to === "act" ? act : (stops[0]?.venue ?? null);
-  return asked === null ? null : { kind: to, id: asked.id };
+  const venueId = stops[0]?.venue?.id ?? null;
+  return askedOwner(to, { venueId, actId: act?.id ?? null, festivalId: null });
 }
 
 export function createRequests(
   db: Db,
   request: NewRequestInput,
   requester: Requester,
-): Promise<string[] | NewRequestRefusal> {
+): Promise<GigId[] | NewRequestRefusal> {
   const {
     to,
     actId,
@@ -132,7 +133,7 @@ export function createRequests(
       return contact;
     }
     const asked = { ...terms, ...requester, to, act: found.act, contact };
-    const ids: string[] = [];
+    const ids: GigId[] = [];
     for (const stop of found.stops) {
       // oxlint-disable-next-line no-await-in-loop -- writes on one transaction connection run in order
       ids.push(await insertRequest(tx, stop, asked));

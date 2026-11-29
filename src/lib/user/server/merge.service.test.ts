@@ -3,6 +3,7 @@ import { describe, expect } from "vitest";
 
 import { test } from "#lib/server/testing.js";
 import { createCrewWithoutAccount } from "#lib/server/userTesting.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import { mergeIntoAccount, removeCrewWithoutAccount } from "./merge.service";
 import { changeUser, deleteUser, getUser, listUsers, restoreUser } from "./user.service";
@@ -25,7 +26,7 @@ describe("merging a crew member without an account", () => {
   test("leaves an editor's role as it is", async ({ db, insertUser }) => {
     const engineerId = await createCrewWithoutAccount(db, faker.person.fullName());
     const editor = await insertUser();
-    await changeUser(db, faker.string.uuid(), { id: editor.id, role: "editor" });
+    await changeUser(db, fakeId("user"), { id: editor.id, role: "editor" });
 
     await mergeIntoAccount(db, { engineerId, accountId: editor.id });
 

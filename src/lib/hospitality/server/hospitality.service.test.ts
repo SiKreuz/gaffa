@@ -2,12 +2,14 @@ import { faker } from "@faker-js/faker";
 import { assert, describe, expect } from "vitest";
 
 import { getGig } from "#lib/gig/server/gig.service.js";
+import type { GigId } from "#lib/ids.js";
 import {
   buildAccommodationInput,
   buildHospitalityInput,
   buildLodgingInput,
   test,
 } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import { updateAccommodation, updateHospitality } from "./hospitality.service";
 
@@ -75,7 +77,7 @@ describe("hospitality service", () => {
   test("keeps only guests who are members", async ({ db, insertGig, insertUser }) => {
     const { id } = await insertGig();
     const member = await insertUser();
-    const guestIds = [member.id, faker.string.uuid()];
+    const guestIds = [member.id, fakeId("user")];
 
     await updateAccommodation(
       db,
@@ -101,7 +103,7 @@ describe("hospitality service", () => {
 describe("hospitality service for unknown ids", () => {
   test("reports whether the gig exists", async ({ db, insertGig }) => {
     const { id } = await insertGig();
-    const unknown = faker.string.uuid();
+    const unknown = fakeId("gig");
     const hospitality = buildHospitalityInput();
     const accommodation = buildAccommodationInput();
 
@@ -116,7 +118,7 @@ describe("hospitality service for unknown ids", () => {
   });
 });
 
-async function spotOfGig(db: Parameters<typeof getGig>[0], gigId: string, index = 0) {
+async function spotOfGig(db: Parameters<typeof getGig>[0], gigId: GigId, index = 0) {
   const gig = await getGig(db, gigId);
   const spot = gig?.accommodation.spots[index];
   assert(spot);
@@ -229,7 +231,7 @@ describe("hospitality service for a member without edit rights", () => {
 
     const result = await updateAccommodation(
       db,
-      faker.string.uuid(),
+      fakeId("gig"),
       buildAccommodationInput({ spots }),
       self.id,
     );

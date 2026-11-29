@@ -1,24 +1,25 @@
-import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
 import { getGig } from "#lib/gig/server/gig.service.js";
+import type { CarId, GigId } from "#lib/ids.js";
 import type { Db } from "#lib/server/db.js";
 import { buildCarInput, buildTechInput, buildTravelInput, test } from "#lib/server/testing.js";
 import { updateTech } from "#lib/tech/server/tech.service.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import { createCar } from "./car.service";
 import { leaveCar, removePassenger, takeSeat } from "./seat.service";
 import { updateTravel } from "./travel.service";
 
-function newCar(db: Db, seats: number | null = 5): Promise<string> {
+function newCar(db: Db, seats: number | null = 5): Promise<CarId> {
   return createCar(db, buildCarInput({ seats }));
 }
 
-async function useCars(db: Db, gigId: string, carIds: string[]): Promise<void> {
+async function useCars(db: Db, gigId: GigId, carIds: CarId[]): Promise<void> {
   await updateTravel(db, gigId, buildTravelInput({ carIds, ownTravel: false }));
 }
 
-async function passengersOf(db: Db, gigId: string) {
+async function passengersOf(db: Db, gigId: GigId) {
   return (await getGig(db, gigId))?.travel.passengers;
 }
 
@@ -132,8 +133,8 @@ describe("seat service", () => {
     const user = await insertUser();
 
     const result = await takeSeat(db, {
-      gigId: faker.string.uuid(),
-      carId: faker.string.uuid(),
+      gigId: fakeId("gig"),
+      carId: fakeId("car"),
       userId: user.id,
     });
 

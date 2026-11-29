@@ -1,7 +1,9 @@
 import { z } from "zod";
 
+import { gigIdSchema, songIdSchema } from "#lib/ids.js";
+
 export const songSchema = z.object({
-  id: z.string(),
+  id: songIdSchema,
   title: z.string(),
   durationSec: z.number(),
   notes: z.string(),
@@ -11,7 +13,7 @@ export type Song = z.output<typeof songSchema>;
 
 export const setlistSongSchema = z.object({
   kind: z.literal("song"),
-  songId: z.string(),
+  songId: songIdSchema,
   title: z.string(),
   durationSec: z.number(),
 });
@@ -33,7 +35,7 @@ export const setlistEntrySchema = z.discriminatedUnion("kind", [
 export type SetlistEntry = z.output<typeof setlistEntrySchema>;
 
 export const setlistSourceSchema = z.object({
-  gigId: z.string(),
+  gigId: gigIdSchema,
   label: z.string(),
   date: z.string(),
   entries: z.array(setlistEntrySchema),

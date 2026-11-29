@@ -9,6 +9,7 @@
   import StatusDot from "#lib/components/StatusDot.svelte";
   import { weekdays } from "#lib/enums.js";
   import { useFormat } from "#lib/i18n/context.js";
+  import type { RehearsalId } from "#lib/ids.js";
   import { rehearsalsByDay, rehearsalTimes } from "#lib/rehearsal/rehearsal.js";
   import type { Rehearsal } from "#lib/rehearsal/rehearsal.types.js";
 
@@ -62,7 +63,7 @@
       .join(", ");
   }
 
-  const rehearsalHref = (id: string) => `${resolve("/rehearsals")}#rehearsal-${id}`;
+  const rehearsalHref = (id: RehearsalId) => `${resolve("/rehearsals")}#rehearsal-${id}`;
 </script>
 
 {#snippet gigName(gig: CalendarGig)}

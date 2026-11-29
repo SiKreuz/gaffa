@@ -1,9 +1,10 @@
 import type { RsvpAnswer } from "#lib/enums.js";
+import type { UserId } from "#lib/ids.js";
 import type { Member } from "#lib/user/user.types.js";
 
 export type RosterEntry = Member & { answer: RsvpAnswer | null; answeredBy: string | null };
 
-export type MemberRsvp = { userId: string; answer: RsvpAnswer; answeredBy?: string | null };
+export type MemberRsvp = { userId: UserId; answer: RsvpAnswer; answeredBy?: string | null };
 
 export function rsvpRoster(
   members: readonly Member[],
@@ -16,7 +17,7 @@ export function rsvpRoster(
   });
 }
 
-export function answerOf(rsvps: readonly MemberRsvp[], userId: string): RsvpAnswer | null {
+export function answerOf(rsvps: readonly MemberRsvp[], userId: UserId): RsvpAnswer | null {
   return rsvps.find((rsvp) => rsvp.userId === userId)?.answer ?? null;
 }
 
@@ -54,8 +55,8 @@ export function rsvpSummary(members: readonly Member[], rsvps: readonly MemberRs
 
 export function comingIds(
   rsvps: readonly MemberRsvp[],
-  soundEngineer: { id: string } | null,
-): string[] {
+  soundEngineer: { id: UserId } | null,
+): UserId[] {
   const yes = rsvps.filter((rsvp) => rsvp.answer === "yes").map((rsvp) => rsvp.userId);
   return soundEngineer === null || yes.includes(soundEngineer.id)
     ? yes

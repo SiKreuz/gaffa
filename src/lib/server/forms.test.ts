@@ -1,10 +1,11 @@
 import { getIntlayer } from "intlayer";
 import { describe, expect, test } from "vitest";
 
+import { contactIdSchema, gigIdSchema } from "#lib/ids.js";
 import { formData } from "#lib/testing/formData.js";
 import { buildAuthUser } from "#lib/testing/roles.js";
 
-import { invalid, message, postedId, signedInUser } from "./forms";
+import { invalid, message, postedId, routeId, signedInUser } from "./forms";
 
 const de = getIntlayer("messages", "de");
 const en = getIntlayer("messages", "en");
@@ -55,13 +56,13 @@ describe("postedId", () => {
   const id = "0199f3a4-5b6c-7d8e-9f01-23456789abcd";
 
   test("returns the posted id", () => {
-    const result = postedId(formData({ id }));
+    const result = postedId(gigIdSchema, formData({ id }));
 
     expect(result).toBe(id);
   });
 
   test("reads the id from another field", () => {
-    const result = postedId(formData({ contactId: id }), "contactId");
+    const result = postedId(contactIdSchema, formData({ contactId: id }), "contactId");
 
     expect(result).toBe(id);
   });
@@ -69,11 +70,27 @@ describe("postedId", () => {
   test.for<Record<string, string>>([{}, { id: "" }, { id: "not-an-id" }])(
     "answers %o with a 400",
     (values) => {
-      expect(() => postedId(formData(values), "id", "de")).toThrow(
+      expect(() => postedId(gigIdSchema, formData(values), "id", "de")).toThrow(
         expect.objectContaining({ status: 400 }),
       );
     },
   );
+});
+
+describe("routeId", () => {
+  test("returns the id from the path", () => {
+    const id = "0199f3a4-5b6c-7d8e-9f01-23456789abcd";
+
+    const result = routeId(gigIdSchema, id, "gig", "de");
+
+    expect(result).toBe(id);
+  });
+
+  test("answers a malformed id with a 404", () => {
+    expect(() => routeId(gigIdSchema, "not-an-id", "gig", "de")).toThrow(
+      expect.objectContaining({ status: 404 }),
+    );
+  });
 });
 
 describe("signedInUser", () => {

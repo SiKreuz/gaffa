@@ -3,6 +3,8 @@
 
   import { quickCreateAt } from "#lib/actions.js";
   import EntityPicker from "#lib/components/EntityPicker.svelte";
+  import { userIdSchema } from "#lib/ids.js";
+  import type { UserId } from "#lib/ids.js";
   import type { QuickCreate } from "#lib/quickCreate.js";
   import type { Member } from "#lib/user/user.types.js";
 
@@ -12,12 +14,12 @@
     crew,
     value = null,
     name,
-    quickCreate = quickCreateAt("?/createEngineer"),
+    quickCreate = quickCreateAt("?/createEngineer", userIdSchema),
   }: {
     crew: Member[];
-    value?: string | null;
+    value?: UserId | typeof houseEngineer | null;
     name?: string;
-    quickCreate?: QuickCreate;
+    quickCreate?: QuickCreate<UserId>;
   } = $props();
 
   const content = useIntlayer("EngineerPicker");

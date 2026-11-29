@@ -1,10 +1,11 @@
 import { z } from "zod";
 
 import { backlineProviders } from "#lib/enums.js";
+import { backlineItemIdSchema } from "#lib/ids.js";
 import { memberSchema } from "#lib/user/user.types.js";
 
 export const backlineItemSchema = z.object({
-  id: z.string(),
+  id: backlineItemIdSchema,
   name: z.string(),
   provider: z.enum(backlineProviders),
   note: z.string(),

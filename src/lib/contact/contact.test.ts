@@ -1,25 +1,35 @@
 import { describe, expect, test } from "vitest";
 
+import { actIdSchema } from "#lib/ids.js";
 import { buildContactListItem } from "#lib/testing/contactFixtures.js";
 import { buildContact } from "#lib/testing/fixtures.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import { belongsTo, filterContacts, postedRoles, roleLabel, toRole } from "./contact";
+import type { ContactOwner } from "./contact.types";
 
 describe("belongsTo", () => {
-  test.for([
-    { kind: "venue", id: "venue-1", expected: true },
-    { kind: "act", id: "act-1", expected: true },
-    { kind: "act", id: "venue-1", expected: false },
-    { kind: "venue", id: "venue-2", expected: false },
-  ] as const)("answers $expected for $kind $id", ({ kind, id, expected }) => {
+  const venueId = fakeId("venue");
+  const actId = fakeId("act");
+
+  test.for<{ case: string; owner: ContactOwner; expected: boolean }>([
+    { case: "its venue", owner: { kind: "venue", id: venueId }, expected: true },
+    { case: "its band", owner: { kind: "act", id: actId }, expected: true },
+    {
+      case: "a band with its venue's id",
+      owner: { kind: "act", id: actIdSchema.parse(venueId) },
+      expected: false,
+    },
+    { case: "another venue", owner: { kind: "venue", id: fakeId("venue") }, expected: false },
+  ])("answers $expected for $case", ({ owner, expected }) => {
     const contact = buildContact({
       owners: [
-        { kind: "venue", id: "venue-1" },
-        { kind: "act", id: "act-1" },
+        { kind: "venue", id: venueId },
+        { kind: "act", id: actId },
       ],
     });
 
-    expect(belongsTo(contact, { kind, id })).toBe(expected);
+    expect(belongsTo(contact, owner)).toBe(expected);
   });
 });
 
@@ -79,8 +89,8 @@ describe("postedRoles", () => {
 });
 
 describe("filterContacts", () => {
-  const venue = { kind: "venue", id: "venue-1", name: "Kulturfabrik" } as const;
-  const act = { kind: "act", id: "act-1", name: "Neon Ferns" } as const;
+  const venue = { kind: "venue", id: fakeId("venue"), name: "Kulturfabrik" } as const;
+  const act = { kind: "act", id: fakeId("act"), name: "Neon Ferns" } as const;
   const atVenue = buildContactListItem({ name: "Jana Krüger", assignments: [venue] });
   const withBand = buildContactListItem({ name: "Lars Otto", assignments: [act] });
   const loose = buildContactListItem({ name: "Paula Witt", assignments: [] });

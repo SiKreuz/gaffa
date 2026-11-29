@@ -10,6 +10,7 @@ import {
   buildMember,
   buildSettings,
 } from "#lib/testing/fixtures.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import { byStatus, defaultAnswerBy, gigFigures, gigOverview, monthGroups } from "./gig";
 
@@ -48,12 +49,12 @@ describe("byStatus", () => {
 });
 
 describe("gigOverview", () => {
-  const played = { id: faker.string.uuid(), date: "2026-10-20", status: "confirmed" as const };
-  const cancelled = { id: faker.string.uuid(), date: "2026-10-27", status: "cancelled" as const };
-  const declined = { id: faker.string.uuid(), date: "2026-10-28", status: "declined" as const };
-  const pending = { id: faker.string.uuid(), date: "2026-11-02", status: "pending" as const };
-  const confirmed = { id: faker.string.uuid(), date: "2026-11-05", status: "confirmed" as const };
-  const requested = { id: faker.string.uuid(), date: "2026-11-07", status: "requested" as const };
+  const played = { id: fakeId("gig"), date: "2026-10-20", status: "confirmed" as const };
+  const cancelled = { id: fakeId("gig"), date: "2026-10-27", status: "cancelled" as const };
+  const declined = { id: fakeId("gig"), date: "2026-10-28", status: "declined" as const };
+  const pending = { id: fakeId("gig"), date: "2026-11-02", status: "pending" as const };
+  const confirmed = { id: fakeId("gig"), date: "2026-11-05", status: "confirmed" as const };
+  const requested = { id: fakeId("gig"), date: "2026-11-07", status: "requested" as const };
   const gigs = [played, cancelled, declined, pending, confirmed, requested];
 
   test.for([
@@ -83,7 +84,7 @@ describe("gigOverview", () => {
   });
 
   test("lists past gigs newest first", () => {
-    const older = { id: faker.string.uuid(), date: "2026-09-01", status: "confirmed" as const };
+    const older = { id: fakeId("gig"), date: "2026-09-01", status: "confirmed" as const };
 
     const overview = gigOverview([older, played], null, today);
 
@@ -93,7 +94,7 @@ describe("gigOverview", () => {
   test.for([null, "requested" as const])(
     "skips a request for the next gig (filter %s)",
     (status) => {
-      const request = { id: faker.string.uuid(), date: "2026-10-30", status: "requested" as const };
+      const request = { id: fakeId("gig"), date: "2026-10-30", status: "requested" as const };
 
       const overview = gigOverview([request], status, today);
 
@@ -107,7 +108,7 @@ describe("gigOverview", () => {
   ])(
     "lists a passed request among past gigs only under its filter ($status)",
     ({ status, expected }) => {
-      const request = { id: faker.string.uuid(), date: "2026-10-20", status: "requested" as const };
+      const request = { id: fakeId("gig"), date: "2026-10-20", status: "requested" as const };
 
       const overview = gigOverview([request], status, today);
 
@@ -117,7 +118,7 @@ describe("gigOverview", () => {
 });
 
 const answers = (...list: ("yes" | "no")[]) =>
-  list.map((answer) => ({ userId: faker.string.uuid(), answer, answeredBy: null }));
+  list.map((answer) => ({ userId: fakeId("user"), answer, answeredBy: null }));
 
 describe("gigFigures", () => {
   const deal = buildGigDeal({ dealType: "fixedFee", fee: 500 });
@@ -171,13 +172,13 @@ describe("gigFigures", () => {
 });
 
 describe("monthGroups", () => {
-  const tour = { id: faker.string.uuid(), name: faker.music.album() };
+  const tour = { id: fakeId("tour"), name: faker.music.album() };
   const listed = (
     date: string,
     onTour: typeof tour | null,
     tripKm: number | null,
     status: GigStatus = "confirmed",
-  ) => ({ id: faker.string.uuid(), date, status, tour: onTour, tripKm });
+  ) => ({ id: fakeId("gig"), date, status, tour: onTour, tripKm });
 
   test("groups gigs by month and runs of the same tour", () => {
     const solo = listed("2026-12-05", null, 212);

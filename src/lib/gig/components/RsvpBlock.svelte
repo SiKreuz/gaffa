@@ -11,6 +11,7 @@
 
   import type { RsvpAnswer } from "#lib/enums.js";
   import { useFormat } from "#lib/i18n/context.js";
+  import type { UserId } from "#lib/ids.js";
   import RsvpAvatars from "#lib/rsvp/components/RsvpAvatars.svelte";
   import { answerOf, rsvpRoster } from "#lib/rsvp/roster.js";
   import { memberAnswers } from "#lib/rsvp/rsvp.schema.js";
@@ -34,7 +35,7 @@
   }: {
     members: Member[];
     rsvps: GigRsvp[];
-    userId: string;
+    userId: UserId;
     footer?: Snippet<[GigRsvp[]]>;
     error?: string;
     answerBy?: string | null;

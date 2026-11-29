@@ -6,7 +6,9 @@ import type { SetlistEntry, SetlistSource, Song } from "../song.types";
 
 type SetlistEntryRow = Scalars<Models.SetlistEntry> & { song: Scalars<Models.Song> | null };
 
-type SourceGig = { id: string; title: string; date: string; venue: { name: string } | null };
+type SourceGig = Pick<Scalars<Models.Gig>, "id" | "title" | "date"> & {
+  venue: { name: string } | null;
+};
 
 export function toSong(row: Scalars<Models.Song>): Song {
   return songSchema.parse({

@@ -3,6 +3,8 @@ import { defaultAnswerBy } from "#lib/gig/gig.js";
 import { changeStatusIn, closureOf } from "#lib/gig/server/gigStatus.service.js";
 import type { StatusChangeResult } from "#lib/gig/server/gigStatus.service.js";
 import { keepingRoutesCurrent } from "#lib/gig/server/gigTour.service.js";
+import { festivalIdSchema, gigIdSchema, tourIdSchema } from "#lib/ids.js";
+import type { FestivalId, GigId, UserId } from "#lib/ids.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Tx } from "#lib/server/db.js";
 import { getSettings } from "#lib/settings/server/settings.service.js";
@@ -12,20 +14,20 @@ import type { VenueYesInput } from "../booking.schema";
 import { overlaps } from "../options";
 import { acceptDays, daysFit } from "./festivalYes.service";
 
-type Withdrawn = { id: string; from: GigStatus };
+type Withdrawn = { id: GigId; from: GigStatus };
 
 export type VenueYesResult = {
   result: StatusChangeResult;
   withdrawn: Withdrawn[];
-  accepted: string[];
+  accepted: GigId[];
 };
 
 type Withdrawal = {
-  keep: string;
+  keep: GigId;
   date: string;
-  festivalId?: string | null;
-  ids: readonly string[];
-  userId: string;
+  festivalId?: FestivalId | null;
+  ids: readonly GigId[];
+  userId: UserId;
 };
 
 const openStatuses = ["requested", "pending"] as const satisfies GigStatus[];
@@ -44,7 +46,7 @@ async function withdrawOthers(tx: Tx, { keep, date, festivalId, ids, userId }: W
   const gigs = candidates.filter((gig) => overlaps(gig, { date }) || sameFestival(gig));
   if (gigs.length > 0) {
     const closed = closureOf({ to: "declined", userId, reason: "" });
-    const tourIds = gigs.map((gig) => gig.tourId);
+    const tourIds = gigs.map((gig) => tourIdSchema.nullable().parse(gig.tourId));
     await keepingRoutesCurrent(tx, { id: keep, tourIds }, async () => {
       await tx.orm.Gig.where((gig) => gig.id.in(gigs.map(({ id }) => id))).updateAll({
         status: "declined",
@@ -53,13 +55,13 @@ async function withdrawOthers(tx: Tx, { keep, date, festivalId, ids, userId }: W
       });
     });
   }
-  return gigs.map(({ id, status }) => ({ id, from: status }));
+  return gigs.map(({ id, status }) => ({ id: gigIdSchema.parse(id), from: status }));
 }
 
 type VenueYes = Omit<VenueYesInput, "days"> & {
   days?: readonly string[];
-  id: string;
-  userId: string;
+  id: GigId;
+  userId: UserId;
   today: string;
 };
 
@@ -91,7 +93,12 @@ export async function venueYes(db: Db, change: VenueYes): Promise<VenueYesResult
             answerBy: defaultAnswerBy(today, date, answerDays),
             venueAcceptedAt: new Date(),
           };
-    const accepted = await acceptDays(tx, { id, tourId: gig.tourId, days: chosen, accept });
+    const accepted = await acceptDays(tx, {
+      id,
+      tourId: tourIdSchema.nullable().parse(gig.tourId),
+      days: chosen,
+      accept,
+    });
     const withdrawn = [];
     for (const [index, date] of chosen.entries()) {
       const keep = accepted[index] ?? id;
@@ -103,9 +110,9 @@ export async function venueYes(db: Db, change: VenueYes): Promise<VenueYesResult
 }
 
 type OfferConfirmation = {
-  id: string;
-  withdraw: readonly string[];
-  userId: string;
+  id: GigId;
+  withdraw: readonly GigId[];
+  userId: UserId;
   reason: string;
   today: string;
 };
@@ -118,7 +125,8 @@ export function confirmOffer(db: Db, confirmation: OfferConfirmation): Promise<V
     if (result !== "changed" || gig === null) {
       return refused(result);
     }
-    const withdrawal = { keep: id, ...gig, ids: withdraw, userId };
+    const festivalId = festivalIdSchema.nullable().parse(gig.festivalId);
+    const withdrawal = { keep: id, date: gig.date, festivalId, ids: withdraw, userId };
     return { result, withdrawn: await withdrawOthers(tx, withdrawal), accepted: [id] };
   });
 }

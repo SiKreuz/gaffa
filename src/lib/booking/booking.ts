@@ -4,6 +4,7 @@ import type { GigStatus, RequestTarget } from "#lib/enums.js";
 import type { GigRequest } from "#lib/gig/gig.types.js";
 import { lastDay, shiftAnswerBy } from "#lib/gig/status.js";
 import type { Dated } from "#lib/gig/status.js";
+import type { ActId, FestivalId, GigId, VenueId } from "#lib/ids.js";
 import { withCreated } from "#lib/quickCreate.js";
 import { rsvpRoster } from "#lib/rsvp/roster.js";
 import type { MemberRsvp } from "#lib/rsvp/roster.js";
@@ -12,14 +13,33 @@ import type { Member } from "#lib/user/user.types.js";
 import type { RequestDate } from "./booking.schema";
 import type { Availability, BookingOption } from "./booking.types";
 
-type Picked = { id: string; name: string };
+type Picked<Id extends string> = { id: Id; name: string };
 
-export function pickedName(
-  known: readonly Picked[],
-  created: readonly Picked[],
-  picked: string | null,
+export function pickedName<Id extends string>(
+  known: readonly Picked<Id>[],
+  created: readonly Picked<Id>[],
+  picked: Id | null,
 ): string | undefined {
   return withCreated(known, created).find(({ id }) => id === picked)?.name;
+}
+
+type PickedCounterparts = {
+  venueId: VenueId | null;
+  actId: ActId | null;
+  festivalId: FestivalId | null;
+};
+
+export function askedOwner(
+  to: RequestTarget,
+  { venueId, actId, festivalId }: PickedCounterparts,
+): ContactOwner | null {
+  if (to === "act") {
+    return actId === null ? null : { kind: "act", id: actId };
+  }
+  if (to === "festival") {
+    return festivalId === null ? null : { kind: "festival", id: festivalId };
+  }
+  return venueId === null ? null : { kind: "venue", id: venueId };
 }
 
 export function contactLabel(
@@ -136,7 +156,7 @@ export type VenueYesNext = (typeof venueYesNexts)[number];
 export function withdrawnByDefault(
   next: string,
   options: readonly Pick<BookingOption, "id">[],
-): string[] {
+): GigId[] {
   return next === "confirm" ? options.map(({ id }) => id) : [];
 }
 

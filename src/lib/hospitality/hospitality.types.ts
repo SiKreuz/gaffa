@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { lodgingTypes } from "#lib/enums.js";
+import { lodgingIdSchema, userIdSchema } from "#lib/ids.js";
 
 export const gigHospitalitySchema = z.object({
   catering: z.boolean(),
@@ -12,7 +13,7 @@ export const gigHospitalitySchema = z.object({
 export type GigHospitality = z.output<typeof gigHospitalitySchema>;
 
 export const lodgingSchema = z.object({
-  id: z.string(),
+  id: lodgingIdSchema,
   type: z.enum(lodgingTypes).nullable(),
   name: z.string(),
   address: z.string(),
@@ -23,7 +24,7 @@ export const lodgingSchema = z.object({
   breakfast: z.boolean(),
   paid: z.boolean(),
   notes: z.string(),
-  guestIds: z.array(z.string()),
+  guestIds: z.array(userIdSchema),
   lat: z.number().nullable(),
   lon: z.number().nullable(),
 });

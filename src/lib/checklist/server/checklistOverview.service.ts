@@ -1,4 +1,6 @@
 import type { GigDetail } from "#lib/gig/gig.types.js";
+import { gigIdSchema } from "#lib/ids.js";
+import type { GigId } from "#lib/ids.js";
 import type { Reader } from "#lib/server/db.js";
 
 import { orderItems } from "../checklist";
@@ -15,11 +17,12 @@ export type OverviewGig = {
   songCount: number;
 };
 
-async function listChecklists(db: Reader): Promise<Map<string, ChecklistItem[]>> {
+async function listChecklists(db: Reader): Promise<Map<GigId, ChecklistItem[]>> {
   const rows = await db.orm.ChecklistItem.include("doneBy", (user) => user.select("name")).all();
-  const byGig = new Map<string, ChecklistItem[]>();
+  const byGig = new Map<GigId, ChecklistItem[]>();
   for (const row of orderItems(rows)) {
-    byGig.set(row.gigId, [...(byGig.get(row.gigId) ?? []), toChecklistItem(row)]);
+    const gigId = gigIdSchema.parse(row.gigId);
+    byGig.set(gigId, [...(byGig.get(gigId) ?? []), toChecklistItem(row)]);
   }
   return byGig;
 }
@@ -42,7 +45,7 @@ export async function taskOverview(
   db: Reader,
   gigs: readonly OverviewGig[],
   today: string,
-): Promise<{ tasks: Map<string, GigTasks | null>; due: DueSummary }> {
+): Promise<{ tasks: Map<GigId, GigTasks | null>; due: DueSummary }> {
   const checklists = await checklistGigs(db, gigs);
   return {
     tasks: new Map(checklists.map((gig) => [gig.id, gigTasks(gig, today)])),

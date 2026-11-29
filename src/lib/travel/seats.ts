@@ -1,13 +1,15 @@
-export type Passenger = { carId: string; userId: string };
+import type { CarId, UserId } from "#lib/ids.js";
+
+export type Passenger = { carId: CarId; userId: UserId };
 
 export type SeatChoice = "mine" | "join" | "switch" | "full";
 
-export function passengerIds(passengers: readonly Passenger[], carId: string): string[] {
+export function passengerIds(passengers: readonly Passenger[], carId: CarId): UserId[] {
   return passengers.filter((passenger) => passenger.carId === carId).map((seat) => seat.userId);
 }
 
 export function currentPassengers(
-  cars: readonly { id: string }[],
+  cars: readonly { id: CarId }[],
   passengers: readonly Passenger[],
 ): Passenger[] {
   const carIds = new Set(cars.map((car) => car.id));
@@ -16,8 +18,8 @@ export function currentPassengers(
 
 export function seatChoice(
   passengers: readonly Passenger[],
-  car: { id: string; seats: number | null },
-  userId: string,
+  car: { id: CarId; seats: number | null },
+  userId: UserId,
 ): SeatChoice {
   const inCar = passengerIds(passengers, car.id);
   if (inCar.includes(userId)) {
@@ -29,7 +31,7 @@ export function seatChoice(
   return passengers.some((passenger) => passenger.userId === userId) ? "switch" : "join";
 }
 
-export function unseated(coming: readonly string[], passengers: readonly Passenger[]): string[] {
+export function unseated(coming: readonly UserId[], passengers: readonly Passenger[]): UserId[] {
   const seated = new Set(passengers.map((passenger) => passenger.userId));
   return coming.filter((userId) => !seated.has(userId));
 }

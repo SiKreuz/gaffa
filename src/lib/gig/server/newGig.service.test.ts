@@ -2,6 +2,7 @@ import { faker } from "@faker-js/faker";
 import { assert, describe, expect } from "vitest";
 
 import { test } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import type { NewGigInput } from "../gig.schema";
 import { getGig } from "./gig.service";
@@ -51,7 +52,7 @@ describe("new gig service", () => {
   });
 
   test("refuses an unknown venue and creates nothing", async ({ db }) => {
-    const input = buildNewGigInput({ venueId: faker.string.uuid() });
+    const input = buildNewGigInput({ venueId: fakeId("venue") });
 
     const id = await createNewGig(db, input, {});
     const gigs = await db.orm.Gig.select("id").all();

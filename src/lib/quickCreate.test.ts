@@ -1,13 +1,16 @@
 import { faker } from "@faker-js/faker";
 import { describe, expect, test } from "vitest";
 
+import { venueIdSchema } from "#lib/ids.js";
+import { fakeId } from "#lib/testing/ids.js";
+
 import { formError, quickCreateResult, withCreated } from "./quickCreate";
 
 describe("quickCreateResult", () => {
   test("returns what the action created", () => {
-    const created = { id: faker.string.uuid(), name: faker.company.name(), city: "" };
+    const created = { id: fakeId("venue"), name: faker.company.name(), city: "" };
 
-    const result = quickCreateResult({ type: "success", data: { created } });
+    const result = quickCreateResult({ type: "success", data: { created } }, venueIdSchema);
 
     expect(result).toStrictEqual({ ok: true, created });
   });
@@ -15,7 +18,7 @@ describe("quickCreateResult", () => {
   test("returns the field errors of a failure", () => {
     const errors = { name: faker.lorem.sentence() };
 
-    const result = quickCreateResult({ type: "failure", data: { errors } });
+    const result = quickCreateResult({ type: "failure", data: { errors } }, venueIdSchema);
 
     expect(result).toStrictEqual({ ok: false, errors });
   });
@@ -26,14 +29,14 @@ describe("quickCreateResult", () => {
     { type: "error" },
     { type: "redirect" },
   ] as const)("returns no field errors for an unusable $type result", (outcome) => {
-    const result = quickCreateResult(outcome);
+    const result = quickCreateResult(outcome, venueIdSchema);
 
     expect(result).toStrictEqual({ ok: false, errors: {} });
   });
 });
 
 function buildCreated() {
-  return { id: faker.string.uuid(), name: faker.company.name(), city: faker.location.city() };
+  return { id: fakeId("venue"), name: faker.company.name(), city: faker.location.city() };
 }
 
 describe("withCreated", () => {

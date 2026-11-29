@@ -7,9 +7,11 @@
   import { tick } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import type { CarId } from "#lib/ids.js";
+
   import type { SeatChoice } from "../seats";
 
-  let { carId, car, choice }: { carId: string; car: string; choice: SeatChoice } = $props();
+  let { carId, car, choice }: { carId: CarId; car: string; choice: SeatChoice } = $props();
 
   const content = useIntlayer("TakeSeat");
   let pending = $state(false);

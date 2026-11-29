@@ -3,12 +3,13 @@
   import { getIntlayer } from "intlayer";
   import { expect, fn } from "storybook/test";
 
+  import { gigIdSchema } from "#lib/ids.js";
   import { buildGigBasics } from "#lib/testing/fixtures.js";
   import { asRole } from "#lib/testing/roles.js";
 
   import GigActions from "./GigActions.svelte";
 
-  const id = "019a0000-0000-7000-8000-000000000000";
+  const id = gigIdSchema.parse("019a0000-0000-7000-8000-000000000000");
   const basics = buildGigBasics({ status: "confirmed", date: "2026-11-21" });
 
   const de = getIntlayer("GigActions", "de");

@@ -11,6 +11,7 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import { useLocale } from "#lib/i18n/context.js";
+  import type { ContactId } from "#lib/ids.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
   import { roleLabel } from "../contact";
@@ -33,7 +34,7 @@
   const locale = useLocale();
   const assigned = $derived(new Set(contacts.map((contact) => contact.id)));
   const open = $derived(choices.filter((contact) => !assigned.has(contact.id)));
-  let picked: string | null = $state(null);
+  let picked: ContactId | null = $state(null);
 </script>
 
 <Card as="section" padding="lg" class="flex flex-col gap-4">

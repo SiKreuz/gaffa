@@ -3,6 +3,7 @@ import { assert, describe, expect } from "vitest";
 
 import { transaction } from "#lib/server/db.js";
 import { test, userClaims } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import {
   changeUser,
@@ -115,7 +116,7 @@ describe("users", () => {
   });
 
   test("returns undefined for an unknown user", async ({ db }) => {
-    const user = await getUser(db, faker.string.uuid());
+    const user = await getUser(db, fakeId("user"));
 
     expect(user).toBeUndefined();
   });
@@ -222,7 +223,7 @@ describe("users with unknown ids", () => {
   test("reports whether the user exists", async ({ db, insertUser }) => {
     const admin = await insertUser();
     const other = await insertUser();
-    const unknown = faker.string.uuid();
+    const unknown = fakeId("user");
 
     const found = [
       await changeUser(db, admin.id, { id: other.id, role: "editor" }),

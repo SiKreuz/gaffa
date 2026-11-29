@@ -1,3 +1,4 @@
+import { gigIdSchema } from "#lib/ids.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 import { byPosition } from "#lib/sort.js";
 import { orderStops } from "#lib/tour/tour.js";
@@ -23,7 +24,8 @@ function toCalendarTour(row: CalendarGigRow) {
   if (!row.tour) {
     return null;
   }
-  const stops = orderStops(row.tour.gigs);
+  const gigs = row.tour.gigs.map((stop) => ({ ...stop, id: gigIdSchema.parse(stop.id) }));
+  const stops = orderStops(gigs);
   const position = stops.findIndex((stop) => stop.id === row.id) + 1;
   return position === 0 ? null : { name: row.tour.name, position, count: stops.length };
 }

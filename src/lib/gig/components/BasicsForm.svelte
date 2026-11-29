@@ -12,6 +12,7 @@
   import SectionForm from "#lib/components/SectionForm.svelte";
   import FestivalPicker from "#lib/festival/components/FestivalPicker.svelte";
   import type { FestivalSummary } from "#lib/festival/festival.types.js";
+  import type { TourId, VenueId } from "#lib/ids.js";
   import TourPicker from "#lib/tour/components/TourPicker.svelte";
   import VenuePicker from "#lib/venue/components/VenuePicker.svelte";
 
@@ -28,10 +29,10 @@
     answerReminderDays = null,
   }: {
     basics: GigBasics;
-    venues: { id: string; name: string; city: string }[];
+    venues: { id: VenueId; name: string; city: string }[];
     acts: ActRef[];
     festivals?: FestivalSummary[];
-    tours: { id: string; name: string }[];
+    tours: { id: TourId; name: string }[];
     errors: Record<string, string>;
     onclose: () => void;
     answerReminderDays?: number | null;

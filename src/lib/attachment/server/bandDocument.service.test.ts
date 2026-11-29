@@ -2,6 +2,7 @@ import { faker } from "@faker-js/faker";
 import { assert, describe, expect } from "vitest";
 
 import { test } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import { listGigFiles } from "./attachment.service";
 import { bandDocumentFolder, filePath } from "./attachmentStore";
@@ -74,7 +75,7 @@ describe("band document service", () => {
   });
 
   test("returns false and keeps no file for an unknown document", async ({ db, root }) => {
-    const replaced = await replaceBandDocument(db, root, faker.string.uuid(), {
+    const replaced = await replaceBandDocument(db, root, fakeId("bandDocument"), {
       file: pdf(),
       updatedById: null,
     });
@@ -96,7 +97,7 @@ describe("band document service", () => {
   });
 
   test("returns false when switching an unknown document", async ({ db }) => {
-    expect(await setBandDocumentOnEveryGig(db, faker.string.uuid(), true)).toBe(false);
+    expect(await setBandDocumentOnEveryGig(db, fakeId("bandDocument"), true)).toBe(false);
   });
 
   test("deletes row and file, and a second delete does nothing", async ({ db, root }) => {

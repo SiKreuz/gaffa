@@ -1,3 +1,4 @@
+import type { GigId, UserId } from "#lib/ids.js";
 import { comingIds } from "#lib/rsvp/roster.js";
 import type { Reader } from "#lib/server/db.js";
 
@@ -9,8 +10,8 @@ import { getGig } from "./gig.service";
 
 export async function isSoundEngineerOf(
   db: Reader,
-  gigId: string,
-  userId: string,
+  gigId: GigId,
+  userId: UserId,
 ): Promise<boolean> {
   const gig = await db.orm.Gig.where({ id: gigId, soundEngineerId: userId })
     .where((row) => row.status.neq("requested"))
@@ -19,7 +20,7 @@ export async function isSoundEngineerOf(
   return gig !== null;
 }
 
-export async function listCrewGigs(db: Reader, userId: string): Promise<CrewGigSummary[]> {
+export async function listCrewGigs(db: Reader, userId: UserId): Promise<CrewGigSummary[]> {
   const rows = await db.orm.Gig.where({ soundEngineerId: userId })
     .where((row) => row.status.neq("requested"))
     .select("id", "title", "date", "status", "accommodationNotNeeded", "ownTravel")
@@ -41,7 +42,7 @@ export async function listCrewGigs(db: Reader, userId: string): Promise<CrewGigS
   return rows.map((row) => toCrewGigSummary(row, userId)).toSorted(byDateAndTitle);
 }
 
-export async function getCrewGig(db: Reader, id: string): Promise<CrewGig | undefined> {
+export async function getCrewGig(db: Reader, id: GigId): Promise<CrewGig | undefined> {
   const gig = await getGig(db, id);
   return gig === undefined
     ? undefined

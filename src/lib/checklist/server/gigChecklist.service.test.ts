@@ -2,8 +2,10 @@ import { faker } from "@faker-js/faker";
 import { assert, describe, expect } from "vitest";
 
 import { deleteGig } from "#lib/gig/server/gigDelete.service.js";
+import type { GigId } from "#lib/ids.js";
 import type { Db } from "#lib/server/db.js";
 import { test } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import { listChecklistTemplate, updateChecklistTemplate } from "./checklist.service";
 import {
@@ -14,7 +16,7 @@ import {
   updateChecklist,
 } from "./gigChecklist.service";
 
-async function addManualItem(db: Db, gigId: string) {
+async function addManualItem(db: Db, gigId: GigId) {
   const label = faker.lorem.words();
   await addChecklistItem(db, gigId, { label, dueOffsetDays: -5 });
   return (await getChecklist(db, gigId)).find((item) => item.label === label);
@@ -69,7 +71,7 @@ describe("gig checklist", () => {
   });
 
   test("returns false when adding to an unknown gig", async ({ db }) => {
-    const added = await addChecklistItem(db, faker.string.uuid(), {
+    const added = await addChecklistItem(db, fakeId("gig"), {
       label: faker.lorem.words(),
       dueOffsetDays: null,
     });
@@ -127,7 +129,7 @@ describe("editing a gig checklist", () => {
   });
 
   test("returns false for an unknown gig", async ({ db }) => {
-    const updated = await updateChecklist(db, faker.string.uuid(), { items: [] });
+    const updated = await updateChecklist(db, fakeId("gig"), { items: [] });
 
     expect(updated).toBe(false);
   });
@@ -158,7 +160,7 @@ describe("applying the template", () => {
   });
 
   test("returns false for an unknown gig", async ({ db }) => {
-    const applied = await applyChecklistTemplate(db, faker.string.uuid());
+    const applied = await applyChecklistTemplate(db, fakeId("gig"));
 
     expect(applied).toBe(false);
   });

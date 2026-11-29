@@ -5,6 +5,7 @@
   import { Eye, Pencil, Printer } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import type { GigId } from "#lib/ids.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
   import type { GigBasics } from "../gig.types";
@@ -17,7 +18,7 @@
     today,
     editing,
     onedit,
-  }: { id: string; basics: GigBasics; today: string; editing: boolean; onedit: () => void } =
+  }: { id: GigId; basics: GigBasics; today: string; editing: boolean; onedit: () => void } =
     $props();
 
   const content = useIntlayer("GigActions");

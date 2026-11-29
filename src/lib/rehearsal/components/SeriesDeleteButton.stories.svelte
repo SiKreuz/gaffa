@@ -3,14 +3,17 @@
   import { getIntlayer } from "intlayer";
   import { expect, within } from "storybook/test";
 
+  import { fakeId } from "#lib/testing/ids.js";
   import { buildRehearsal } from "#lib/testing/rehearsalFixtures.js";
 
   import SeriesDeleteButton from "./SeriesDeleteButton.svelte";
 
+  const seriesId = fakeId("rehearsalSeries");
+
   const de = getIntlayer("SeriesDeleteButton", "de");
   const en = getIntlayer("SeriesDeleteButton", "en");
 
-  const series = { id: "series", weekday: "tue" as const, until: null };
+  const series = { id: seriesId, weekday: "tue" as const, until: null };
   const rehearsal = buildRehearsal({ date: "2026-11-24", start: "19:00", end: "22:00", series });
 
   const { Story } = defineMeta({

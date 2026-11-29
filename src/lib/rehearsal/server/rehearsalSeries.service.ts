@@ -1,5 +1,7 @@
 import { or } from "@prisma/orm-sqlite/orm-client";
 
+import { rehearsalIdSchema, rehearsalSeriesIdSchema } from "#lib/ids.js";
+import type { RehearsalId, RehearsalSeriesId } from "#lib/ids.js";
 import { newId, transaction } from "#lib/server/db.js";
 import type { Db, Models, Scalars, Tx } from "#lib/server/db.js";
 
@@ -7,16 +9,23 @@ import { endBefore, fillUntil, seriesDates } from "../rehearsal";
 import type { RehearsalSeriesInput } from "../rehearsal.schema";
 import { answerAutoYes, copyAutoYes } from "./rehearsalAutoYes.service";
 
-type SeriesRow = Scalars<Models.RehearsalSeries>;
+type SeriesRow = Omit<Scalars<Models.RehearsalSeries>, "id"> & { id: RehearsalSeriesId };
 
-const knownKey = (seriesId: string | null, date: string) => `${seriesId}/${date}`;
+const toSeriesRow = (row: Scalars<Models.RehearsalSeries>): SeriesRow => ({
+  ...row,
+  id: rehearsalSeriesIdSchema.parse(row.id),
+});
 
-async function knownDates(tx: Tx, seriesIds: string[]): Promise<Set<string>> {
+const knownKey = (seriesId: RehearsalSeriesId | null, date: string) => `${seriesId}/${date}`;
+
+async function knownDates(tx: Tx, seriesIds: RehearsalSeriesId[]): Promise<Set<string>> {
   const rows = await tx.orm.Rehearsal.where((rehearsal) => rehearsal.seriesId.in(seriesIds))
     .where((rehearsal) => or(rehearsal.deletedAt.isNull(), rehearsal.deletedAt.isNotNull()))
     .select("seriesId", "date")
     .all();
-  return new Set(rows.map((row) => knownKey(row.seriesId, row.date)));
+  return new Set(
+    rows.map((row) => knownKey(rehearsalSeriesIdSchema.nullable().parse(row.seriesId), row.date)),
+  );
 }
 
 async function fillSeries(tx: Tx, series: SeriesRow[], today: string): Promise<number> {
@@ -30,7 +39,15 @@ async function fillSeries(tx: Tx, series: SeriesRow[], today: string): Promise<n
   const rows = series.flatMap(({ id, weekday, from, until, start, end, place, notes }) =>
     seriesDates({ weekday, from, until: fillUntil(today, until) })
       .filter((date) => !known.has(knownKey(id, date)))
-      .map((date) => ({ id: newId(), date, start, end, place, notes, seriesId: id })),
+      .map((date) => ({
+        id: newId(rehearsalIdSchema),
+        date,
+        start,
+        end,
+        place,
+        notes,
+        seriesId: id,
+      })),
   );
   if (rows.length > 0) {
     await tx.orm.Rehearsal.createAndCount(rows);
@@ -45,8 +62,11 @@ export function createRehearsalSeries(
   today: string,
 ): Promise<number> {
   return transaction(db, async (tx) => {
-    const series = await tx.orm.RehearsalSeries.create({ id: newId(), ...input });
-    return fillSeries(tx, [series], today);
+    const series = await tx.orm.RehearsalSeries.create({
+      id: newId(rehearsalSeriesIdSchema),
+      ...input,
+    });
+    return fillSeries(tx, [toSeriesRow(series)], today);
   });
 }
 
@@ -57,29 +77,36 @@ export async function topUpSeries(db: Db, today: string): Promise<void> {
     ).all();
     await fillSeries(
       tx,
-      live.map((series) => ({ ...series, from: series.from > today ? series.from : today })),
+      live.map((series) => ({
+        ...toSeriesRow(series),
+        from: series.from > today ? series.from : today,
+      })),
       today,
     );
   });
 }
 
-type Following = { rowId: string; date: string; series: SeriesRow };
+type Following = { rowId: RehearsalId; date: string; series: SeriesRow };
 
-async function followingFrom(tx: Tx, rowId: string): Promise<Following | undefined> {
+async function followingFrom(tx: Tx, rowId: RehearsalId): Promise<Following | undefined> {
   const row = await tx.orm.Rehearsal.where({ id: rowId }).select("date", "seriesId").first();
   const seriesId = row?.seriesId ?? null;
   if (row === null || seriesId === null) {
     return undefined;
   }
   const series = await tx.orm.RehearsalSeries.where({ id: seriesId }).first();
-  return series === null ? undefined : { rowId, date: row.date, series };
+  return series === null ? undefined : { rowId, date: row.date, series: toSeriesRow(series) };
 }
 
-const rowsFrom = (tx: Tx, seriesId: string, date: string) =>
+const rowsFrom = (tx: Tx, seriesId: RehearsalSeriesId, date: string) =>
   tx.orm.Rehearsal.where({ seriesId }).where((rehearsal) => rehearsal.date.gte(date));
 
 // Rows past the end leave the series, so only dates deleted on their own stay tombstones.
-async function removeAfter(tx: Tx, seriesId: string, until: string | null): Promise<void> {
+async function removeAfter(
+  tx: Tx,
+  seriesId: RehearsalSeriesId,
+  until: string | null,
+): Promise<void> {
   if (until !== null) {
     await tx.orm.Rehearsal.where({ seriesId })
       .where((rehearsal) => rehearsal.date.gt(until))
@@ -115,7 +142,9 @@ async function moveWeekday(
   const from = date > today ? date : today;
   const until = endBefore(from);
   await tx.orm.RehearsalSeries.where({ id: series.id }).update({ until });
-  const moved = await tx.orm.RehearsalSeries.create({ ...input, id: newId(), from });
+  const moved = toSeriesRow(
+    await tx.orm.RehearsalSeries.create({ ...input, id: newId(rehearsalSeriesIdSchema), from }),
+  );
   await copyAutoYes(tx, series.id, moved.id);
   await rowsFrom(tx, series.id, from)
     .where((rehearsal) => rehearsal.deletedAt.isNull())
@@ -129,7 +158,7 @@ async function moveWeekday(
 
 export function updateSeriesFrom(
   db: Db,
-  rowId: string,
+  rowId: RehearsalId,
   input: RehearsalSeriesInput,
   today: string,
 ): Promise<boolean> {
@@ -145,7 +174,7 @@ export function updateSeriesFrom(
   });
 }
 
-export async function endSeries(db: Db, rowId: string): Promise<void> {
+export async function endSeries(db: Db, rowId: RehearsalId): Promise<void> {
   await transaction(db, async (tx) => {
     const following = await followingFrom(tx, rowId);
     if (following === undefined) {

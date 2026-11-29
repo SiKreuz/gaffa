@@ -2,13 +2,15 @@ import { closureOf } from "#lib/gig/server/gigStatus.service.js";
 import type { StatusChangeResult } from "#lib/gig/server/gigStatus.service.js";
 import { keepingRoutesCurrent } from "#lib/gig/server/gigTour.service.js";
 import { canCloseRequest, lastDay, nextFollowUp } from "#lib/gig/status.js";
+import { tourIdSchema } from "#lib/ids.js";
+import type { FestivalId, GigId, UserId } from "#lib/ids.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Tx } from "#lib/server/db.js";
 
 import { canFollowUp } from "../booking";
 import type { CloseRequestInput } from "../booking.schema";
 
-export function followedUp(db: Db, id: string, today: string): Promise<StatusChangeResult> {
+export function followedUp(db: Db, id: GigId, today: string): Promise<StatusChangeResult> {
   return transaction(db, async (tx) => {
     const gig = await tx.orm.Gig.where({ id })
       .select("status", "date", "openUntil", "followUpOn")
@@ -26,7 +28,7 @@ export function followedUp(db: Db, id: string, today: string): Promise<StatusCha
   });
 }
 
-type RequestClosure = CloseRequestInput & { id: string; userId: string };
+type RequestClosure = CloseRequestInput & { id: GigId; userId: UserId };
 
 export function closeRequest(db: Db, closure: RequestClosure): Promise<StatusChangeResult> {
   const { id, outcome, note, userId } = closure;
@@ -39,14 +41,17 @@ export function closeRequest(db: Db, closure: RequestClosure): Promise<StatusCha
       return "notAllowed";
     }
     const closed = closureOf({ to: "declined", userId, reason: note });
-    await keepingRoutesCurrent(tx, { id, tourIds: [gig.tourId] }, () =>
-      tx.orm.Gig.where({ id }).update({ status: "declined", requestOutcome: outcome, ...closed }),
+    await keepingRoutesCurrent(
+      tx,
+      { id, tourIds: [tourIdSchema.nullable().parse(gig.tourId)] },
+      () =>
+        tx.orm.Gig.where({ id }).update({ status: "declined", requestOutcome: outcome, ...closed }),
     );
     return "changed";
   });
 }
 
-export function markVenueTold(db: Db, id: string): Promise<boolean> {
+export function markVenueTold(db: Db, id: GigId): Promise<boolean> {
   return transaction(db, async (tx) => {
     const gig = await tx.orm.Gig.where({ id }).select("venueToldAt").first();
     if (gig === null) {
@@ -59,7 +64,7 @@ export function markVenueTold(db: Db, id: string): Promise<boolean> {
   });
 }
 
-type FestivalDays = { id: string; startDate: string; endDate: string };
+type FestivalDays = { id: FestivalId; startDate: string; endDate: string };
 
 export async function moveOpenRequests(tx: Tx, festival: FestivalDays): Promise<void> {
   const open = await tx.orm.Gig.where({ festivalId: festival.id }).select("id", "openUntil").all();

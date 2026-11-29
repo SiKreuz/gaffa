@@ -2,6 +2,8 @@ import { or } from "@prisma/orm-sqlite/orm-client";
 
 import { removeFolder, venueFolder } from "#lib/attachment/server/attachmentStore.js";
 import { toContactSummary } from "#lib/contact/server/contact.mapper.js";
+import { venueIdSchema } from "#lib/ids.js";
+import type { VenueId } from "#lib/ids.js";
 import { newId, transaction } from "#lib/server/db.js";
 import type { Db, Models, Reader, Scalars, Tx } from "#lib/server/db.js";
 import { byName } from "#lib/sort.js";
@@ -23,32 +25,37 @@ const locationFields = [
   ...homeRouteFields,
 ] as const;
 
-export type VenueLocation = Pick<Scalars<Models.Venue>, (typeof locationFields)[number]>;
+export type VenueLocation = Omit<
+  Pick<Scalars<Models.Venue>, (typeof locationFields)[number]>,
+  "id"
+> & {
+  id: VenueId;
+};
 export type HomeRoutes = Pick<Scalars<Models.Venue>, (typeof homeRouteFields)[number]>;
-type LocatedVenue = { id: string; lat: number; lon: number };
+type LocatedVenue = { id: VenueId; lat: number; lon: number };
 
 const noHomeRoutes = { fromHomeKm: null, fromHomeMin: null, toHomeKm: null, toHomeMin: null };
 
-export function createVenue(db: Db, input: VenueInput): Promise<string> {
+export function createVenue(db: Db, input: VenueInput): Promise<VenueId> {
   return transaction(db, async (tx) => {
-    const id = newId();
+    const id = newId(venueIdSchema);
     await tx.orm.Venue.create({ id, ...input });
     return id;
   });
 }
 
-export async function venueName(db: Reader, id: string): Promise<string | undefined> {
+export async function venueName(db: Reader, id: VenueId): Promise<string | undefined> {
   const venue = await db.orm.Venue.where({ id }).select("name").first();
   return venue?.name;
 }
 
-export async function hasVenue(tx: Tx, id: string): Promise<boolean> {
+export async function hasVenue(tx: Tx, id: VenueId): Promise<boolean> {
   return (await tx.orm.Venue.where({ id }).select("id").first()) !== null;
 }
 
 export function updateVenue(
   db: Db,
-  id: string,
+  id: VenueId,
   input: VenueInput,
 ): Promise<false | { moved: boolean }> {
   return transaction(db, async (tx) => {
@@ -67,7 +74,7 @@ export function updateVenue(
   });
 }
 
-export async function setVenueLocation(db: Db, id: string, lat: number, lon: number) {
+export async function setVenueLocation(db: Db, id: VenueId, lat: number, lon: number) {
   await transaction(db, (tx) => tx.orm.Venue.where({ id }).update({ lat, lon }));
 }
 
@@ -85,10 +92,10 @@ export async function forgetHomeRoutes(tx: Tx): Promise<void> {
   ).updateAll(noHomeRoutes);
 }
 
-export async function deleteVenue(db: Db, dataDir: string, id: string): Promise<void> {
+export async function deleteVenue(db: Db, dataDir: string, id: VenueId): Promise<void> {
   const deleted = await transaction(db, (tx) => tx.orm.Venue.where({ id }).delete());
   if (deleted) {
-    await removeFolder(dataDir, venueFolder(deleted.id));
+    await removeFolder(dataDir, venueFolder(id));
   }
 }
 
@@ -97,7 +104,7 @@ export async function listVenues(db: Reader): Promise<VenueSummary[]> {
   return rows.map((row) => toVenueSummary(row)).toSorted(byName);
 }
 
-export async function getVenue(db: Reader, id: string): Promise<VenueDetail | undefined> {
+export async function getVenue(db: Reader, id: VenueId): Promise<VenueDetail | undefined> {
   const venue = await db.orm.Venue.where({ id })
     .include("gigs", (gig) =>
       gig.select("id", "title", "date", "status", "invoiceStatus", "dealType"),
@@ -124,9 +131,12 @@ export async function getVenue(db: Reader, id: string): Promise<VenueDetail | un
   );
 }
 
-export async function getVenueLocation(db: Reader, id: string): Promise<VenueLocation | undefined> {
+export async function getVenueLocation(
+  db: Reader,
+  id: VenueId,
+): Promise<VenueLocation | undefined> {
   const location = await db.orm.Venue.where({ id })
     .select(...locationFields)
     .first();
-  return location ?? undefined;
+  return location ? { ...location, id: venueIdSchema.parse(location.id) } : undefined;
 }

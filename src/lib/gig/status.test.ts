@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 
+import type { UserId } from "#lib/ids.js";
 import { buildMember } from "#lib/testing/fixtures.js";
 
 import {
@@ -135,7 +136,7 @@ describe("canCancel", () => {
   );
 });
 
-const said = (member: { id: string }, answer: "yes" | "no") => ({ userId: member.id, answer });
+const said = (member: { id: UserId }, answer: "yes" | "no") => ({ userId: member.id, answer });
 
 describe("suggestion", () => {
   const [lena, mara, tim] = [buildMember(), buildMember(), buildMember()];

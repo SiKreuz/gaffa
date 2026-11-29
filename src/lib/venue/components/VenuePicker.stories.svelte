@@ -8,6 +8,7 @@
 
   import { buildPickedAddress } from "#lib/testing/addressFixtures.js";
   import { buildVenue } from "#lib/testing/fixtures.js";
+  import { fakeId } from "#lib/testing/ids.js";
 
   import VenuePicker from "./VenuePicker.svelte";
 
@@ -31,7 +32,7 @@
       quickCreate: fn(() =>
         Promise.resolve({
           ok: true as const,
-          created: { id: faker.string.uuid(), name: typed, city },
+          created: { id: fakeId("venue"), name: typed, city },
         }),
       ),
     },

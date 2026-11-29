@@ -31,7 +31,8 @@ src/lib/
   server/                  db.ts, context.ts, config.ts, oidc.ts, authCookies.ts, testing.ts
   testing/                 browser-safe fixtures and story helpers
   forms.ts                 Zod field helpers, parseForm, failure, sectionErrors
-  server/forms.ts          invalid, message, notFound, postedId, sectionAction (translate per request)
+  server/forms.ts          invalid, message, notFound, postedId, routeId, sectionAction (translate per request)
+  ids.ts                   one branded id schema per entity (gigIdSchema → GigId)
   format.ts                formatter(locale): dates, money, numbers
   *.content.ts             common, enums, messages, navigation dictionaries
   i18n/                    locale resolution, LocaleProvider, LanguageToggle, useFormat
@@ -61,6 +62,7 @@ Logic that several domains share without owning data lives in a plain module fol
 | Domain value | `<domain>.ts`        | plain `type` next to the logic                              | pure functions                           |
 
 - Never hand-write a type that a schema or the contract already defines.
+- Ids are branded (ADR-0031). Each entity has `xIdSchema` → `XId` in `src/lib/ids.ts`; DTO and Input schemas use it for `id` and every foreign key, and function parameters take `GigId`, `UserId`, …, never `string`. Prisma rows carry `string`, so a service that passes a row's id onward parses it (`venueIdSchema.parse(row.venueId)`); mappers brand through their DTO `parse`. Test data uses `fakeId("gig")` from `#lib/testing/ids.js`.
 - Never derive a DTO type from a function (`Awaited<ReturnType<typeof getGig>>`).
 - Never let a row cross into a route or a component.
 - Import Prisma types through `#lib/server/db.js`, which re-exports `Models` and `Scalars`; add `Shape` or `ResultType` to those re-exports when a service first needs them. The underlying paths are `@prisma/orm-sqlite/family-contract/types` and `@prisma/orm-sqlite/components/runtime`.
@@ -76,7 +78,7 @@ Logic that several domains share without owning data lives in a plain module fol
 
 ```ts
 export const carSchema = z.object({
-  id: z.string(),
+  id: carIdSchema,
   name: z.string(),
   consumption: z.number(),
   fuel: z.enum(keys(fuelTypes)),
@@ -109,7 +111,7 @@ export function toCar(row: Scalars<Models.Car>): Car {
 ## Services
 
 - Signature: `(db: Db | Reader, …args) => Promise<Dto>`. Writes go through `transaction()` from `#lib/server/db.js` (the write queue that keeps SQLite free of `SQLITE_BUSY`).
-- Ordered child lists (timetable, backline, …) are replaced wholesale: `deleteAll()` the old rows, then `createAndCount(positioned({ gigId }, rows))`. IDs come from `newId()` (UUIDv7).
+- Ordered child lists (timetable, backline, …) are replaced wholesale: `deleteAll()` the old rows, then `createAndCount(positioned(backlineItemIdSchema, { gigId }, rows))`. IDs come from `newId(schema)` (UUIDv7).
 - Not found is a value, never a silent no-op and never a thrown error:
   - A lookup that finds nothing returns `undefined`.
   - A write by id (update, link, list replacement) returns `Promise<boolean>`: `true` when the target row existed. The ORM's `update()` resolves to the row or `null`, so `(await tx.orm.Car.where({ id }).update(input)) !== null`. A list replacement checks its parent first (`if (!(await hasGig(tx, gigId))) return false;`).
@@ -132,7 +134,7 @@ export const actions: Actions = {
 
 - Every failure is `fail(400, FormFailure)`, shaped `{ section?, errors, values }`. Build it with `invalid(result, section?)` (`#lib/server/forms.js`, translates the field errors) from a failed `parseForm`, or `failure(message(id), section?)` for a message that belongs to no field; that message lands in `errors._`.
 - `section` names the form when a page has several. On the gig page it equals the action name and the section's element id (`timetable`, `travel`, `tech`, `accommodation`, …). Success results carry the same `section`. Pages read their errors with `sectionErrors(form, section)`.
-- An id posted in form data (a hidden `id`, `contactId`) is read with `postedId(formData, field?)` (`#lib/server/forms.js`), which parses a UUID and answers 400 otherwise. Never fall back to `""`.
+- An id posted in form data (a hidden `id`, `contactId`) is read with `postedId(contactIdSchema, formData, field?)` (`#lib/server/forms.js`), which parses the branded id and answers 400 otherwise. Never fall back to `""`. A path id is read with `routeId(gigIdSchema, params.id, "gig")`, which answers a malformed one with the 404 of its subject.
 - List sections post one JSON hidden field, which a `jsonList(...)` field in the input schema parses.
 - Redirects and internal links use `resolve()` from `$app/paths` (`redirect(303, resolve("/gigs/[id]", { id }))`), never a hand-built path. Append a query string to the resolved path: `` `${resolve("/login")}?error` ``.
 - Validate query params with a schema too: `z.enum(gigStatuses).safeParse(url.searchParams.get("status"))`, never `as`.

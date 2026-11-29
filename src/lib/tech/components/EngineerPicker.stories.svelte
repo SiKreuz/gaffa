@@ -8,6 +8,7 @@
 
   import { hiddenValue } from "#lib/testing/dom.js";
   import { buildMember } from "#lib/testing/fixtures.js";
+  import { fakeId } from "#lib/testing/ids.js";
 
   import { houseEngineer } from "../tech.schema";
   import EngineerPicker from "./EngineerPicker.svelte";
@@ -20,7 +21,7 @@
   const assigned = buildMember();
   const crew = [assigned, buildMember()];
   const typed = faker.person.fullName();
-  const createdId = faker.string.uuid();
+  const createdId = fakeId("user");
 
   const { Story } = defineMeta({
     title: "Tech/EngineerPicker",

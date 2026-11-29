@@ -1,6 +1,7 @@
 import { weekdays } from "#lib/enums.js";
 import type { Weekday } from "#lib/enums.js";
 import { addDays } from "#lib/format.js";
+import type { UserId } from "#lib/ids.js";
 import { answerOf } from "#lib/rsvp/roster.js";
 
 import type { Rehearsal } from "./rehearsal.types";
@@ -103,7 +104,7 @@ export function previewDates(
   return { dates: dates.slice(0, count), more: dates.length > count };
 }
 
-export function isOpenFor(rehearsal: Rehearsal, userId: string, today: string): boolean {
+export function isOpenFor(rehearsal: Rehearsal, userId: UserId, today: string): boolean {
   return (
     lastDay(rehearsal) >= today &&
     !rehearsal.cancelled &&
@@ -111,6 +112,6 @@ export function isOpenFor(rehearsal: Rehearsal, userId: string, today: string): 
   );
 }
 
-export function openCount(rehearsals: readonly Rehearsal[], userId: string, today: string): number {
+export function openCount(rehearsals: readonly Rehearsal[], userId: UserId, today: string): number {
   return rehearsals.filter((rehearsal) => isOpenFor(rehearsal, userId, today)).length;
 }

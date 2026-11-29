@@ -1,4 +1,5 @@
 import { playtime } from "#lib/gig/daysheet.js";
+import type { SongId } from "#lib/ids.js";
 
 import type { SetlistEntry, SetlistSong, Song } from "./song.types";
 
@@ -50,11 +51,11 @@ export function repertoireDuration(songs: readonly Song[]): number {
   return songs.reduce((sum, song) => sum + song.durationSec, 0);
 }
 
-export function songIdsIn(rows: readonly SetlistItem[]): Set<string> {
+export function songIdsIn(rows: readonly SetlistItem[]): Set<SongId> {
   return new Set(rows.flatMap((row) => (row.kind === "song" ? [row.songId] : [])));
 }
 
-type SetlistItem = { kind: "song"; songId: string } | { kind: "transition" };
+type SetlistItem = { kind: "song"; songId: SongId } | { kind: "transition" };
 
 export function songNumbers(rows: readonly SetlistItem[]): (number | null)[] {
   let count = 0;
@@ -68,7 +69,7 @@ export type SetlistLayout = {
 
 export function setlistDuration(
   rows: readonly SetlistItem[],
-  songs: readonly { id: string; durationSec: number }[],
+  songs: readonly { id: SongId; durationSec: number }[],
 ): number {
   const durations = new Map(songs.map((song) => [song.id, song.durationSec]));
   return rows.reduce(

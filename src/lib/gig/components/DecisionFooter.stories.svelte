@@ -4,6 +4,7 @@
   import { expect, waitFor, within } from "storybook/test";
 
   import { formatter } from "#lib/format.js";
+  import type { UserId } from "#lib/ids.js";
   import { buildBookingOption } from "#lib/testing/bookingFixtures.js";
   import { buildMember } from "#lib/testing/fixtures.js";
   import { setActionResult } from "#lib/testing/forms.js";
@@ -12,7 +13,7 @@
 
   const [lena, mara, tim] = [buildMember(), buildMember(), buildMember()];
   const members = [lena, mara, tim];
-  const said = (member: { id: string }, answer: "yes" | "no") => ({
+  const said = (member: { id: UserId }, answer: "yes" | "no") => ({
     userId: member.id,
     answer,
     answeredBy: null,

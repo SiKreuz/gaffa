@@ -1,5 +1,6 @@
 import { describe, expect } from "vitest";
 
+import type { GigId, TourId, VenueId } from "#lib/ids.js";
 import type { Db } from "#lib/server/db.js";
 import {
   buildGigBasicsInput,
@@ -16,7 +17,7 @@ import { deleteGig } from "./gigDelete.service";
 import { changeStatus } from "./gigStatus.service";
 import { clearRoutesAround } from "./gigTour.service";
 
-type Placed = { id: string; title: string; date: string; venueId: string | null };
+type Placed = { id: GigId; title: string; date: string; venueId: VenueId | null };
 
 const noLeg = { distanceKm: null, durationMin: null };
 const noReturn = { returnKm: null, returnMin: null };
@@ -25,18 +26,18 @@ const returnOf = ({ returnKm, returnMin }: TravelInput) => ({ returnKm, returnMi
 
 const basicsOf = ({ title, date, venueId }: Placed) => ({ title, date, venueId });
 
-async function routed(db: Db, gig: Placed, tourId: string | null) {
+async function routed(db: Db, gig: Placed, tourId: TourId | null) {
   await updateBasics(db, gig.id, buildGigBasicsInput({ ...basicsOf(gig), tourId }));
   const travel = buildTravelInput();
   await updateTravel(db, gig.id, travel);
   return travel;
 }
 
-async function move(db: Db, gig: Placed, changes: Partial<Placed> & { tourId: string | null }) {
+async function move(db: Db, gig: Placed, changes: Partial<Placed> & { tourId: TourId | null }) {
   await updateBasics(db, gig.id, buildGigBasicsInput({ ...basicsOf(gig), ...changes }));
 }
 
-async function routeOf(db: Db, id: string) {
+async function routeOf(db: Db, id: GigId) {
   const travel = (await getGig(db, id))?.travel;
   return {
     distanceKm: travel?.distanceKm,

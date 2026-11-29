@@ -7,6 +7,7 @@
   import { Plus, Trash2 } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import type { VenueId } from "#lib/ids.js";
   import { withCreated } from "#lib/quickCreate.js";
   import type { Created } from "#lib/quickCreate.js";
   import VenuePicker from "#lib/venue/components/VenuePicker.svelte";
@@ -26,9 +27,9 @@
     support = false,
   }: {
     options: BookingOption[];
-    venues?: Created[];
-    created?: Created[];
-    oncreated?: (venue: Created) => void;
+    venues?: Created<VenueId>[];
+    created?: Created<VenueId>[];
+    oncreated?: (venue: Created<VenueId>) => void;
     dates?: RequestDate[];
     error?: string;
     support?: boolean;

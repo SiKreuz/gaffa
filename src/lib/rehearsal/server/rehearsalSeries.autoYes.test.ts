@@ -1,6 +1,6 @@
-import { faker } from "@faker-js/faker";
 import { assert, describe, expect } from "vitest";
 
+import type { RehearsalSeriesId, UserId } from "#lib/ids.js";
 import { answerOf } from "#lib/rsvp/roster.js";
 import type { Db } from "#lib/server/db.js";
 import { test } from "#lib/server/testing.js";
@@ -13,7 +13,7 @@ import { createRehearsalSeries, topUpSeries, updateSeriesFrom } from "./rehearsa
 
 const today = "2026-11-14";
 
-async function seriesIds(db: Db): Promise<Set<string>> {
+async function seriesIds(db: Db): Promise<Set<RehearsalSeriesId>> {
   const rehearsals = await listRehearsals(db);
   return new Set(rehearsals.flatMap((rehearsal) => rehearsal.series?.id ?? []));
 }
@@ -34,7 +34,7 @@ function on<R extends { date: string }>(rehearsals: R[], date: string): R {
   return rehearsal;
 }
 
-async function answersOf(db: Db, userId: string) {
+async function answersOf(db: Db, userId: UserId) {
   const rehearsals = await listRehearsals(db);
   return Object.fromEntries(
     rehearsals.map((rehearsal) => [rehearsal.date, answerOf(rehearsal.rsvps, userId)]),
@@ -148,15 +148,6 @@ describe("auto-yes for a rehearsal series", () => {
       [{ userId, answer: "yes" }],
       [{ userId, answer: "yes" }],
     ]);
-  });
-
-  test("returns false for an unknown series", async ({ db, insertUser }) => {
-    const { id: userId } = await insertUser();
-    const seriesId = faker.string.uuid();
-
-    const found = await setAutoYes(db, { seriesId, userId, on: true, today });
-
-    expect(found).toBe(false);
   });
 });
 

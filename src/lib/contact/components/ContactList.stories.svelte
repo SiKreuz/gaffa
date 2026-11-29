@@ -3,18 +3,19 @@
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
+  import { actIdSchema, venueIdSchema } from "#lib/ids.js";
   import { buildContactListItem } from "#lib/testing/contactFixtures.js";
 
   import ContactList from "./ContactList.svelte";
 
   const venue = {
     kind: "venue",
-    id: "0195f0a4-7b3c-7d2e-9f10-2a3b4c5d6e7f",
+    id: venueIdSchema.parse("0195f0a4-7b3c-7d2e-9f10-2a3b4c5d6e7f"),
     name: "Kulturfabrik",
   } as const;
   const act = {
     kind: "act",
-    id: "0195f0a4-7b3c-7d2e-9f10-aaaaaaaaaaaa",
+    id: actIdSchema.parse("0195f0a4-7b3c-7d2e-9f10-aaaaaaaaaaaa"),
     name: "Neon Ferns",
   } as const;
   const jana = buildContactListItem({

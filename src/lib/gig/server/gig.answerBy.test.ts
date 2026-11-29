@@ -1,7 +1,7 @@
-import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
 import { test } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import { getGig, updateAnswerBy } from "./gig.service";
 import { markAnswerReminderSent } from "./gigNotice.service";
@@ -34,7 +34,7 @@ describe("answer-by date", () => {
   });
 
   test("reports an unknown gig", async ({ db }) => {
-    const result = await updateAnswerBy(db, faker.string.uuid(), null);
+    const result = await updateAnswerBy(db, fakeId("gig"), null);
 
     expect(result).toBe("notFound");
   });

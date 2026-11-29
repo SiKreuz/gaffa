@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import type { RouteProblem } from "#lib/enums.js";
 import { getGig } from "#lib/gig/server/gig.service.js";
+import type { GigId, VenueId } from "#lib/ids.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db } from "#lib/server/db.js";
 import { getHome, hasHomeAt, setHomeLocation } from "#lib/settings/server/settings.service.js";
@@ -141,7 +142,7 @@ async function locateVenue(
   return point;
 }
 
-async function locateStop(db: Db, config: RoutingConfig, gigId: string) {
+async function locateStop(db: Db, config: RoutingConfig, gigId: GigId) {
   const previous = await getGig(db, gigId);
   const venue = previous?.venue ? await getVenueLocation(db, previous.venue.id) : undefined;
   if (!venue) {
@@ -153,7 +154,7 @@ async function locateStop(db: Db, config: RoutingConfig, gigId: string) {
 async function routeFromStop(
   db: Db,
   config: RoutingConfig,
-  { gigId, venue }: { gigId: string; venue: VenueLocation },
+  { gigId, venue }: { gigId: GigId; venue: VenueLocation },
 ): Promise<Route | RouteProblem> {
   const origin = await locateStop(db, config, gigId);
   if (typeof origin === "string") {
@@ -179,7 +180,7 @@ function storableRoute(direction: Direction, { distanceKm, durationMin }: Route)
 
 async function storeHomeRoute(
   db: Db,
-  { venue, home, direction }: { venue: Point & { id: string }; home: Point; direction: Direction },
+  { venue, home, direction }: { venue: Point & { id: VenueId }; home: Point; direction: Direction },
   route: Route,
 ): Promise<void> {
   await transaction(db, async (tx) => {
@@ -192,7 +193,7 @@ async function storeHomeRoute(
 async function homeRoute(
   db: Db,
   config: RoutingConfig,
-  { venueId, direction }: { venueId: string; direction: Direction },
+  { venueId, direction }: { venueId: VenueId; direction: Direction },
 ): Promise<Route | RouteProblem> {
   const venue = await getVenueLocation(db, venueId);
   if (!venue) {
@@ -222,7 +223,7 @@ async function homeRoute(
 export async function prepareVenue(
   db: Db,
   config: RoutingConfig,
-  venueId: string,
+  venueId: VenueId,
 ): Promise<RouteProblem | undefined> {
   for (const direction of ["fromHome", "toHome"] as const) {
     // oxlint-disable-next-line no-await-in-loop -- the geocoder allows one request per second
@@ -237,7 +238,7 @@ export async function prepareVenue(
 export async function routeToGig(
   db: Db,
   config: RoutingConfig,
-  gigId: string,
+  gigId: GigId,
 ): Promise<RouteResult> {
   const gig = await getGig(db, gigId);
   const venue = gig?.venue ? await getVenueLocation(db, gig.venue.id) : undefined;

@@ -1,10 +1,11 @@
-import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
 import { getAct } from "#lib/act/server/act.service.js";
 import { assignContact } from "#lib/contact/server/contact.service.js";
+import type { ActId } from "#lib/ids.js";
 import { insertAct, insertActContact } from "#lib/server/actTesting.js";
 import { buildGigBasicsInput, test } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import type { GigDetail } from "../gig.types";
 import { getGig, updateBasics } from "./gig.service";
@@ -13,7 +14,7 @@ import { linkContact, listGigContactChoices } from "./gigContact.service";
 const rolesOf = (gig: GigDetail | undefined) =>
   Object.fromEntries((gig?.contacts ?? []).map((link) => [link.contact.id, link.roles]));
 
-const support = (headlinerId: string | null, overrides = {}) =>
+const support = (headlinerId: ActId | null, overrides = {}) =>
   buildGigBasicsInput({ type: "support", headlinerId, ...overrides });
 
 describe("a gig's headliner", () => {
@@ -50,7 +51,7 @@ describe("a gig's headliner", () => {
   test("saves the basics without a headliner deleted meanwhile", async ({ db, insertGig }) => {
     const { id } = await insertGig();
 
-    const found = await updateBasics(db, id, support(faker.string.uuid()));
+    const found = await updateBasics(db, id, support(fakeId("act")));
     const gig = await getGig(db, id);
 
     expect(found).toBe(true);

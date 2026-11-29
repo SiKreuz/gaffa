@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { checklistChecks, checklistQuickDues, dueUnits } from "#lib/enums.js";
 import { checkbox, jsonList, oneOf, required, validationMessage } from "#lib/forms.js";
+import { checklistItemIdSchema } from "#lib/ids.js";
 
 import { dueToOffset, hasAmount, quickDueOffsets } from "./checklist";
 import type { Due } from "./checklist";
@@ -37,7 +38,10 @@ export const checklistTemplateInputSchema = z.object({
 export type ChecklistTemplateInput = z.output<typeof checklistTemplateInputSchema>;
 
 const checklistItemEditSchema = z
-  .object({ id: z.uuid(validationMessage("invalidTask")), ...dueFields })
+  .object({
+    id: z.uuid(validationMessage("invalidTask")).pipe(checklistItemIdSchema),
+    ...dueFields,
+  })
   .refine(amountGiven, validationMessage("countMissing"))
   .transform(({ id, label, amount, unit }) => ({
     id,

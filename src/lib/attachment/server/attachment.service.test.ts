@@ -2,8 +2,10 @@ import { faker } from "@faker-js/faker";
 import { assert, describe, expect } from "vitest";
 
 import { deleteGig } from "#lib/gig/server/gigDelete.service.js";
+import type { AttachmentId, GigId } from "#lib/ids.js";
 import { transaction } from "#lib/server/db.js";
 import { test } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import {
   createAttachment,
@@ -17,7 +19,7 @@ function pdf(name = `${faker.system.fileName({ extensionCount: 0 })}.pdf`): File
   return new File([faker.lorem.paragraphs()], name, { type: "application/pdf" });
 }
 
-const stored = (root: string, gigId: string, id: string) =>
+const stored = (root: string, gigId: GigId, id: AttachmentId) =>
   Bun.file(filePath(root, gigFolder(gigId), id));
 
 describe("attachment service", () => {
@@ -68,7 +70,7 @@ describe("attachment service", () => {
   });
 
   test("returns false and stores nothing for an unknown gig", async ({ db, root }) => {
-    const gigId = faker.string.uuid();
+    const gigId = fakeId("gig");
 
     const created = await createAttachment(
       db,
@@ -95,7 +97,7 @@ describe("attachment service", () => {
       {
         file: pdf(),
         kind: "other",
-        uploadedById: faker.string.uuid(),
+        uploadedById: fakeId("user"),
       },
     );
 

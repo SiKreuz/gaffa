@@ -1,5 +1,7 @@
 import type { BunFile } from "bun";
 
+import { bandDocumentIdSchema, fileIdSchema } from "#lib/ids.js";
+import type { BandDocumentId, FileId, UserId } from "#lib/ids.js";
 import { newId, transaction } from "#lib/server/db.js";
 import type { Db, Reader } from "#lib/server/db.js";
 
@@ -9,15 +11,15 @@ import type { BandDocument } from "../attachment.types";
 import { filePath, bandDocumentFolder as folder, removeFile, saveFile } from "./attachmentStore";
 import { toBandDocument } from "./bandDocument.mapper";
 
-type Uploader = { updatedById: string | null };
+type Uploader = { updatedById: UserId | null };
 
-function fileColumns(fileId: string, file: File) {
+function fileColumns(fileId: FileId, file: File) {
   return { fileId, name: file.name, mimeType: mimeTypeOf(file.name), size: file.size };
 }
 
 async function withStoredFile<R>(
   dataDir: string,
-  { fileId, file }: { fileId: string; file: File },
+  { fileId, file }: { fileId: FileId; file: File },
   write: () => Promise<R>,
 ): Promise<R> {
   try {
@@ -41,7 +43,7 @@ export async function listBandDocuments(
 export async function openBandDocument(
   db: Reader,
   dataDir: string,
-  id: string,
+  id: BandDocumentId,
 ): Promise<{ document: BandDocument; file: BunFile } | undefined> {
   const row = await db.orm.BandDocument.where({ id }).first();
   if (!row) {
@@ -55,9 +57,9 @@ export async function addBandDocument(
   db: Db,
   dataDir: string,
   { title, kind, file, updatedById }: BandDocumentInput & Uploader,
-): Promise<string> {
-  const id = newId();
-  const fileId = newId();
+): Promise<BandDocumentId> {
+  const id = newId(bandDocumentIdSchema);
+  const fileId = newId(fileIdSchema);
   await withStoredFile(dataDir, { fileId, file }, () =>
     transaction(db, async (tx) => {
       const last = await tx.orm.BandDocument.orderBy((document) => document.position.desc())
@@ -74,10 +76,10 @@ export async function addBandDocument(
 export async function replaceBandDocument(
   db: Db,
   dataDir: string,
-  id: string,
+  id: BandDocumentId,
   { file, updatedById }: { file: File } & Uploader,
 ): Promise<boolean> {
-  const fileId = newId();
+  const fileId = newId(fileIdSchema);
   const replaced = await withStoredFile(dataDir, { fileId, file }, () =>
     transaction(db, async (tx) => {
       const before = await tx.orm.BandDocument.where({ id }).select("fileId", "version").first();
@@ -99,7 +101,7 @@ export async function replaceBandDocument(
 
 export async function setBandDocumentOnEveryGig(
   db: Db,
-  id: string,
+  id: BandDocumentId,
   onEveryGig: boolean,
 ): Promise<boolean> {
   const updated = await transaction(db, (tx) =>
@@ -108,7 +110,11 @@ export async function setBandDocumentOnEveryGig(
   return updated !== null;
 }
 
-export async function deleteBandDocument(db: Db, dataDir: string, id: string): Promise<void> {
+export async function deleteBandDocument(
+  db: Db,
+  dataDir: string,
+  id: BandDocumentId,
+): Promise<void> {
   const deleted = await transaction(db, (tx) => tx.orm.BandDocument.where({ id }).delete());
   if (deleted) {
     await removeFile(dataDir, folder, deleted.fileId);

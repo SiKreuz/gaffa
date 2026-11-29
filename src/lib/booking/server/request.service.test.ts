@@ -3,6 +3,7 @@ import { assert, describe, expect } from "vitest";
 
 import { getGig } from "#lib/gig/server/gig.service.js";
 import { test } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import { listOptions } from "./booking.service";
 import { closeRequest, followedUp, markVenueTold } from "./request.service";
@@ -100,7 +101,7 @@ describe("request service", () => {
   });
 
   test("reports a follow-up on an unknown gig", async ({ db }) => {
-    const result = await followedUp(db, faker.string.uuid(), today);
+    const result = await followedUp(db, fakeId("gig"), today);
 
     expect(result).toBe("notFound");
   });
@@ -152,7 +153,7 @@ describe("request service", () => {
     const user = await insertUser();
     const change = { outcome: "noAnswer", note: "", userId: user.id } as const;
 
-    const result = await closeRequest(db, { id: faker.string.uuid(), ...change });
+    const result = await closeRequest(db, { id: fakeId("gig"), ...change });
 
     expect(result).toBe("notFound");
   });
@@ -171,7 +172,7 @@ describe("request service", () => {
   });
 
   test("reports telling the venue of an unknown gig", async ({ db }) => {
-    const found = await markVenueTold(db, faker.string.uuid());
+    const found = await markVenueTold(db, fakeId("gig"));
 
     expect(found).toBe(false);
   });

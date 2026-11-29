@@ -3,8 +3,10 @@ import { getIntlayer } from "intlayer";
 import { describe, expect, test } from "vitest";
 
 import { calendarFeed } from "#lib/ical/ical.js";
+import type { GigId } from "#lib/ids.js";
 import { buildGigCalendarEvent } from "#lib/testing/calendarFixtures.js";
 import { buildMember } from "#lib/testing/fixtures.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import { gigEvents } from "./ical";
 
@@ -13,7 +15,7 @@ const toICalendar = (...args: Parameters<typeof gigEvents>) =>
 
 const options = {
   now: new Date(),
-  gigUrl: (id: string) => `https://gigs.example.org/gigs/${id}`,
+  gigUrl: (id: GigId) => `https://gigs.example.org/gigs/${id}`,
   locale: "de",
   members: [],
 } as const;
@@ -111,7 +113,7 @@ describe("toICalendar roster", () => {
     const gig = buildGigCalendarEvent({
       status: "confirmed",
       tour: null,
-      rsvps: [{ userId: faker.string.uuid(), answer: "yes" }],
+      rsvps: [{ userId: fakeId("user"), answer: "yes" }],
     });
 
     const feed = toICalendar([gig], options);

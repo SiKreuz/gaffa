@@ -1,9 +1,10 @@
 import { z } from "zod";
 
 import { rsvpAnswers, weekdays } from "#lib/enums.js";
+import { rehearsalIdSchema, rehearsalSeriesIdSchema, userIdSchema } from "#lib/ids.js";
 
 const rehearsalSeriesSchema = z.object({
-  id: z.string(),
+  id: rehearsalSeriesIdSchema,
   weekday: z.enum(weekdays),
   until: z.string().nullable(),
 });
@@ -11,7 +12,7 @@ const rehearsalSeriesSchema = z.object({
 export type RehearsalSeries = z.output<typeof rehearsalSeriesSchema>;
 
 export const rehearsalSchema = z.object({
-  id: z.string(),
+  id: rehearsalIdSchema,
   date: z.string(),
   endDate: z.string().nullable(),
   start: z.string(),
@@ -21,13 +22,13 @@ export const rehearsalSchema = z.object({
   cancelled: z.boolean(),
   series: rehearsalSeriesSchema.nullable(),
   detached: z.boolean(),
-  rsvps: z.array(z.object({ userId: z.string(), answer: z.enum(rsvpAnswers) })),
+  rsvps: z.array(z.object({ userId: userIdSchema, answer: z.enum(rsvpAnswers) })),
 });
 
 export type Rehearsal = z.output<typeof rehearsalSchema>;
 
 export const rehearsalSeriesSummarySchema = z.object({
-  id: z.string(),
+  id: rehearsalSeriesIdSchema,
   weekday: z.enum(weekdays),
   start: z.string(),
   end: z.string(),

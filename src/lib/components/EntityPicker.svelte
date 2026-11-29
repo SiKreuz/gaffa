@@ -1,4 +1,4 @@
-<script lang="ts">
+<script lang="ts" generics="Id extends string">
   import type { ComboboxCreate } from "@gaffa/ui/combobox.js";
   import Combobox from "@gaffa/ui/Combobox.svelte";
   import { useIntlayer } from "svelte-intlayer";
@@ -9,7 +9,7 @@
   import QuickCreateForm from "./QuickCreateForm.svelte";
   import type { QuickCreateField } from "./QuickCreateForm.svelte";
 
-  type Entity = { id: string; name: string; city?: string };
+  type Entity = { id: Id; name: string; city?: string };
 
   let {
     entities,
@@ -31,7 +31,7 @@
     class: className,
   }: {
     entities: Entity[];
-    value?: string | null;
+    value?: Id | null;
     name?: string;
     label?: string;
     placeholder: string;
@@ -43,14 +43,14 @@
     createHint?: string;
     fields?: QuickCreateField[];
     clearable?: boolean;
-    quickCreate: QuickCreate;
-    oncreated?: (created: Created) => void;
-    onchange?: (value: string | null) => void;
+    quickCreate: QuickCreate<Id>;
+    oncreated?: (created: Created<Id>) => void;
+    onchange?: (value: Id | null) => void;
     class?: string;
   } = $props();
 
   const content = useIntlayer("EntityPicker");
-  let created: Created[] = $state([]);
+  let created: Created<Id>[] = $state([]);
   const options = $derived(
     withCreated<Entity>(entities, created).map((entity) => ({
       value: entity.id,
@@ -59,13 +59,13 @@
     })),
   );
 
-  function added(entity: Created) {
+  function added(entity: Created<Id>) {
     created.push(entity);
     oncreated?.(entity);
   }
 </script>
 
-{#snippet createStep(step: ComboboxCreate<string>)}
+{#snippet createStep(step: ComboboxCreate<Id>)}
   <QuickCreateForm
     {step}
     title={createTitle}

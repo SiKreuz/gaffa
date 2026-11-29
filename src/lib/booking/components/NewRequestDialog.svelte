@@ -10,6 +10,7 @@
   import { Plus } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import type { ActRef } from "#lib/act/act.types.js";
   import type { ContactSummary } from "#lib/contact/contact.types.js";
   import type { FestivalSummary } from "#lib/festival/festival.types.js";
   import { sectionErrors } from "#lib/forms.js";
@@ -34,7 +35,7 @@
   }: {
     open?: boolean;
     venues: VenueSummary[];
-    acts: { id: string; name: string }[];
+    acts: ActRef[];
     festivals?: FestivalSummary[];
     contacts: ContactSummary[];
     options: BookingOption[];
@@ -44,9 +45,9 @@
   const content = useIntlayer("NewRequestDialog");
 
   let to = $state<BookingOption["to"]>("venue");
-  let venueId: string | null = $state(null);
-  let actId: string | null = $state(null);
-  let festivalId: string | null = $state(null);
+  let venueId: VenueSummary["id"] | null = $state(null);
+  let actId: ActRef["id"] | null = $state(null);
+  let festivalId: FestivalSummary["id"] | null = $state(null);
   const createdActs: typeof acts = $state([]);
   const createdVenues: Pick<VenueSummary, "id" | "name" | "city">[] = $state([]);
   let dates = $state([newDateRow()]);

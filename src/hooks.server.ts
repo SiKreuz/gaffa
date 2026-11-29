@@ -15,7 +15,7 @@ import { applySecurityHeaders } from "#lib/server/securityHeaders.js";
 import { fillShell } from "#lib/server/shell.js";
 import { brandStyle } from "#lib/settings/brandColor.js";
 import { getBranding } from "#lib/settings/server/settings.service.js";
-import { can, gigIdOf, isPublicPath, requiredAction } from "#lib/user/permissions.js";
+import { can, gigIdOf, isGigPath, isPublicPath, requiredAction } from "#lib/user/permissions.js";
 import { validateSession } from "#lib/user/server/session.service.js";
 import type { AuthUser } from "#lib/user/user.types.js";
 
@@ -37,11 +37,11 @@ async function authenticate(cookies: Cookies) {
 }
 
 async function guardCrewGig(user: AuthUser | undefined, path: string) {
-  const gigId = gigIdOf(path);
-  if (user === undefined || gigId === undefined || can(user.role, "band")) {
+  if (user === undefined || !isGigPath(path) || can(user.role, "band")) {
     return;
   }
-  if (!(await isSoundEngineerOf(getDb(), gigId, user.id))) {
+  const gigId = gigIdOf(path);
+  if (gigId === undefined || !(await isSoundEngineerOf(getDb(), gigId, user.id))) {
     notFound("gig");
   }
 }

@@ -4,6 +4,7 @@
   import type { BookingOption } from "#lib/booking/booking.types.js";
   import type { AnswerReminderSchedule } from "#lib/discord/discord.types.js";
   import type { GigStatus, RequestOutcome } from "#lib/enums.js";
+  import type { UserId } from "#lib/ids.js";
   import { allowed } from "#lib/user/access.svelte.js";
   import type { Member } from "#lib/user/user.types.js";
 
@@ -34,7 +35,7 @@
     closure: GigClosure | null;
     members: Member[];
     rsvps: GigRsvp[];
-    userId: string | undefined;
+    userId: UserId | undefined;
     date: string;
     today: string;
     rsvpError?: string;

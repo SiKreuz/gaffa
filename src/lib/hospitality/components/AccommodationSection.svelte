@@ -4,6 +4,7 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import Section from "#lib/components/Section.svelte";
+  import type { UserId } from "#lib/ids.js";
   import { allowed } from "#lib/user/access.svelte.js";
   import type { Member } from "#lib/user/user.types.js";
 
@@ -33,9 +34,9 @@
     editing = $bindable(false),
   }: {
     accommodation: GigAccommodation;
-    coming: string[];
+    coming: UserId[];
     members: Member[];
-    userId?: string;
+    userId?: UserId;
     errors: Record<string, string>;
     editing?: boolean;
   } = $props();

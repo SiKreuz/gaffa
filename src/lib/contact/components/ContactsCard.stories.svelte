@@ -3,17 +3,18 @@
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
+  import { actIdSchema, venueIdSchema } from "#lib/ids.js";
   import { buildContact } from "#lib/testing/fixtures.js";
   import { asRole } from "#lib/testing/roles.js";
 
   import ContactsCard from "./ContactsCard.svelte";
 
-  const venueId = "0195f0a4-7b3c-7d2e-9f10-2a3b4c5d6e7f";
+  const venueId = venueIdSchema.parse("0195f0a4-7b3c-7d2e-9f10-2a3b4c5d6e7f");
   const booker = buildContact({
     owners: [{ kind: "venue", id: venueId }],
     roles: ["booker", "tech"],
   });
-  const actId = "0195f0a4-7b3c-7d2e-9f10-aaaaaaaaaaaa";
+  const actId = actIdSchema.parse("0195f0a4-7b3c-7d2e-9f10-aaaaaaaaaaaa");
   const manager = buildContact({ owners: [{ kind: "act", id: actId }], roles: ["booker"] });
   const other = buildContact({ owners: [] });
 

@@ -1,8 +1,8 @@
-import { faker } from "@faker-js/faker";
 import { describe, expect, test } from "vitest";
 
 import { buildGigAccommodation, buildGigDetail } from "#lib/testing/fixtures.js";
 import { buildLodging } from "#lib/testing/hospitalityFixtures.js";
+import { fakeId } from "#lib/testing/ids.js";
 import { buildChecklistFacts } from "#lib/testing/inputs.js";
 
 import { checkDone, checklistFacts, derivedHint } from "./checks";
@@ -11,7 +11,7 @@ const placed = buildChecklistFacts({ hasAccommodation: true });
 
 describe("accommodation check", () => {
   test("counts the members who said yes and have no sleeping spot", () => {
-    const [guest, unplaced] = [faker.string.uuid(), faker.string.uuid()];
+    const [guest, unplaced] = [fakeId("user"), fakeId("user")];
     const gig = buildGigDetail({
       accommodation: buildGigAccommodation({ spots: [buildLodging({ guestIds: [guest] })] }),
       rsvps: [

@@ -2,6 +2,7 @@ import { faker } from "@faker-js/faker";
 
 import { bookingOptionSchema, bookingTaskSchema } from "#lib/booking/booking.types.js";
 import type { BookingOption, BookingTask } from "#lib/booking/booking.types.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 export const buildBookingOption = (overrides: Partial<BookingOption> = {}): BookingOption =>
   bookingOptionSchema.parse({
@@ -31,7 +32,7 @@ export const buildBookingOption = (overrides: Partial<BookingOption> = {}): Book
   });
 
 export const buildBookingTask = (overrides: Partial<BookingTask> = {}): BookingTask => {
-  const gigId = overrides.gig?.id ?? faker.string.uuid();
+  const gigId = overrides.gig?.id ?? fakeId("gig");
   return bookingTaskSchema.parse({
     id: `followUp:${gigId}`,
     kind: "followUp",

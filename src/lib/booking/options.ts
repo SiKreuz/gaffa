@@ -3,6 +3,7 @@ import { z } from "zod";
 import { daysUntil } from "#lib/format.js";
 import { followUpState, lastDay } from "#lib/gig/status.js";
 import type { Dated } from "#lib/gig/status.js";
+import type { FestivalId, GigId } from "#lib/ids.js";
 import { compareText } from "#lib/sort.js";
 
 import { counterpart } from "./booking";
@@ -123,7 +124,7 @@ export type BookingGroup = {
   until: string | null;
   venue: BookingOption["venue"];
   options: BookingOption[];
-  confirmed: { id: string; title: string } | null;
+  confirmed: { id: GigId; title: string } | null;
 };
 
 function counterpartKey({ to, act, festival, venue, id }: BookingOption): string {
@@ -193,7 +194,7 @@ export function closedRequests(options: readonly BookingOption[]): ClosedRequest
 
 export function sameDateOptions(
   options: readonly BookingOption[],
-  gig: Dated & { id: string; festivalId?: string | null },
+  gig: Dated & { id?: GigId; festivalId?: FestivalId | null },
 ): BookingOption[] {
   const sameFestival = (option: BookingOption) =>
     gig.festivalId !== undefined &&

@@ -1,4 +1,3 @@
-import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
 import { updateLineup } from "#lib/gig/server/lineup.service.js";
@@ -9,6 +8,7 @@ import {
   insertActContact,
 } from "#lib/server/actTesting.js";
 import { test } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import { actName, createAct, deleteAct, getAct, listActs, updateAct } from "./act.service";
 
@@ -58,7 +58,7 @@ describe("acts", () => {
   });
 
   test("returns undefined for an unknown act", async ({ db }) => {
-    const act = await getAct(db, faker.string.uuid());
+    const act = await getAct(db, fakeId("act"));
 
     expect(act).toBeUndefined();
   });
@@ -75,7 +75,7 @@ describe("acts", () => {
   });
 
   test("reports an unknown act on update", async ({ db }) => {
-    const found = await updateAct(db, faker.string.uuid(), buildActInput());
+    const found = await updateAct(db, fakeId("act"), buildActInput());
 
     expect(found).toBe(false);
   });
@@ -132,7 +132,7 @@ describe("act names by id", () => {
   test("names an act by id and returns undefined for an unknown one", async ({ db }) => {
     const act = await insertAct(db);
 
-    const names = [await actName(db, act.id), await actName(db, faker.string.uuid())];
+    const names = [await actName(db, act.id), await actName(db, fakeId("act"))];
 
     expect(names).toStrictEqual([act.name, undefined]);
   });

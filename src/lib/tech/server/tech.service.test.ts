@@ -1,9 +1,9 @@
-import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
 import { getGig } from "#lib/gig/server/gig.service.js";
 import { transaction } from "#lib/server/db.js";
 import { buildBacklineItemInput, buildTechInput, test } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import { houseEngineer } from "../tech.schema";
 import { updateTech } from "./tech.service";
@@ -102,8 +102,8 @@ describe("tech service for unknown ids", () => {
 
     const found = [
       await updateTech(db, id, techInput),
-      await updateTech(db, faker.string.uuid(), techInput),
-      await updateTech(db, id, buildTechInput({ soundEngineer: faker.string.uuid() })),
+      await updateTech(db, fakeId("gig"), techInput),
+      await updateTech(db, id, buildTechInput({ soundEngineer: fakeId("user") })),
     ];
 
     expect(found).toStrictEqual([true, false, false]);

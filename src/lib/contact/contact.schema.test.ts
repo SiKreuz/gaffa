@@ -1,9 +1,10 @@
 import { faker } from "@faker-js/faker";
-import { describe, expect, test } from "vitest";
+import { assert, describe, expect, test } from "vitest";
 import { z } from "zod";
 
 import { parseForm } from "#lib/forms.js";
 import { formData } from "#lib/testing/formData.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import { assignOwnerInputSchema, contactInputSchema, roles } from "./contact.schema";
 
@@ -57,16 +58,26 @@ describe("roles", () => {
 
 describe("assignOwnerInputSchema", () => {
   test("parses the owner kind and id", () => {
-    const ownerId = faker.string.uuid();
+    const ownerId = fakeId("act");
 
     const result = parseForm(assignOwnerInputSchema, formData({ kind: "act", ownerId }));
 
-    expect(result).toStrictEqual({ success: true, data: { kind: "act", ownerId } });
+    expect(result).toStrictEqual({ success: true, data: { kind: "act", id: ownerId } });
   });
 
   test("asks for an owner when none was picked", () => {
     const result = parseForm(assignOwnerInputSchema, formData({ kind: "venue", ownerId: "" }));
 
     expect(result).toMatchObject({ success: false, errors: { ownerId: "ownerRequired" } });
+  });
+
+  test("reports an owner id that is no id on the owner field", () => {
+    const result = parseForm(
+      assignOwnerInputSchema,
+      formData({ kind: "venue", ownerId: "Molotow" }),
+    );
+
+    assert(!result.success);
+    expect(Object.keys(result.errors)).toStrictEqual(["ownerId"]);
   });
 });

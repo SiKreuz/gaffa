@@ -21,7 +21,7 @@
 
   let adding = $state(false);
 
-  const userId = $derived(data.user?.id ?? "");
+  const userId = $derived(data.userId);
   const split = $derived(splitByDate(data.rehearsals, data.today));
   const linked = $derived(
     split.past.find((rehearsal) => page.url.hash === `#rehearsal-${rehearsal.id}`),

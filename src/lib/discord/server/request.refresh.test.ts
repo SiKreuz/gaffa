@@ -1,16 +1,17 @@
-import { faker } from "@faker-js/faker";
 import { describe, expect } from "vitest";
 
 import { changeStatus } from "#lib/gig/server/gigStatus.service.js";
 import { answerGig } from "#lib/gig/server/rsvp.service.js";
+import type { GigId } from "#lib/ids.js";
 import type { Db } from "#lib/server/db.js";
 import { test } from "#lib/server/testing.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import { discordWith, fakeClient, saveDiscordSettings } from "./fakeDiscord";
 import type { Posted } from "./fakeDiscord";
 import { announceRequest, refreshRequestMessage, sendRequestNow } from "./request.service";
 
-async function postedRequest(db: Db, gigId: string) {
+async function postedRequest(db: Db, gigId: GigId) {
   const discord = await discordWith(db);
   await announceRequest(db, gigId, discord.context);
   return discord;
@@ -126,7 +127,7 @@ describe("refreshRequestMessage", () => {
   test("ignores an unknown gig", async ({ db }) => {
     const { context, fetch } = await discordWith(db);
 
-    await refreshRequestMessage(db, faker.string.uuid(), context);
+    await refreshRequestMessage(db, fakeId("gig"), context);
 
     expect(fetch).not.toHaveBeenCalled();
   });

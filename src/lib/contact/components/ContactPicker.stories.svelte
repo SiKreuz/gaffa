@@ -7,6 +7,7 @@
   import type { ComponentProps } from "svelte";
 
   import { buildContact } from "#lib/testing/fixtures.js";
+  import { fakeId } from "#lib/testing/ids.js";
 
   import ContactPicker from "./ContactPicker.svelte";
 
@@ -29,7 +30,7 @@
       quickCreate: fn(() =>
         Promise.resolve({
           ok: true as const,
-          created: { id: faker.string.uuid(), name: typed, city: email },
+          created: { id: fakeId("contact"), name: typed, city: email },
         }),
       ),
     },

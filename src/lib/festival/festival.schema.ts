@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { isoDate, link, optionalId, required, text, validationMessage } from "#lib/forms.js";
+import { venueIdSchema } from "#lib/ids.js";
 
 import { festivalDays, maxFestivalDays } from "./festival";
 
@@ -9,7 +10,7 @@ export const festivalInputSchema = z
     name: required("nameRequired"),
     startDate: isoDate,
     endDate: isoDate,
-    venueId: optionalId,
+    venueId: optionalId(venueIdSchema),
     link,
     notes: text(5000),
   })

@@ -3,8 +3,9 @@ import { z } from "zod";
 import { contactRoles } from "#lib/enums.js";
 import type { ContactRole } from "#lib/enums.js";
 import { jsonList, oneOf, required, text } from "#lib/forms.js";
+import { actIdSchema, contactIdSchema, festivalIdSchema, venueIdSchema } from "#lib/ids.js";
 
-import { contactOwnerKinds } from "./contact.types";
+import type { ContactOwner } from "./contact.types";
 
 const contactRole = oneOf(contactRoles);
 
@@ -28,11 +29,32 @@ export const contactInputSchema = z.object({
 
 export type ContactInput = z.output<typeof contactInputSchema>;
 
-export const assignOwnerInputSchema = z.object({
-  kind: oneOf(contactOwnerKinds),
-  ownerId: required("ownerRequired"),
-});
+const ownerId = required("ownerRequired");
+
+const ownerInputSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("venue"), ownerId: ownerId.pipe(venueIdSchema) }),
+  z.object({ kind: z.literal("act"), ownerId: ownerId.pipe(actIdSchema) }),
+  z.object({ kind: z.literal("festival"), ownerId: ownerId.pipe(festivalIdSchema) }),
+]);
+
+type OwnerInput = z.output<typeof ownerInputSchema>;
+
+function toOwner(input: OwnerInput): ContactOwner {
+  switch (input.kind) {
+    case "venue": {
+      return { kind: "venue", id: input.ownerId };
+    }
+    case "act": {
+      return { kind: "act", id: input.ownerId };
+    }
+    case "festival": {
+      return { kind: "festival", id: input.ownerId };
+    }
+  }
+}
+
+export const assignOwnerInputSchema = ownerInputSchema.transform(toOwner);
 
 export const assignContactInputSchema = z.object({
-  contactId: required("contactRequired"),
+  contactId: required("contactRequired").pipe(contactIdSchema),
 });

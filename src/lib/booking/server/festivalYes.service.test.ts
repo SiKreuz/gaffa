@@ -2,6 +2,7 @@ import { assert, describe, expect } from "vitest";
 
 import { assignContact } from "#lib/contact/server/contact.service.js";
 import { getGig } from "#lib/gig/server/gig.service.js";
+import type { ContactId, UserId } from "#lib/ids.js";
 import type { Db } from "#lib/server/db.js";
 import { insertFestival } from "#lib/server/festivalTesting.js";
 import { test } from "#lib/server/testing.js";
@@ -12,7 +13,7 @@ import { confirmOffer, venueYes } from "./venueYes.service";
 
 const today = "2027-02-10";
 
-async function openRequest(db: Db, userId: string, contactId: string | null = null) {
+async function openRequest(db: Db, userId: UserId, contactId: ContactId | null = null) {
   const festival = await insertFestival(db, { startDate: "2027-06-11", endDate: "2027-06-13" });
   if (contactId !== null) {
     await assignContact(db, { owner: { kind: "festival", id: festival.id }, contactId });

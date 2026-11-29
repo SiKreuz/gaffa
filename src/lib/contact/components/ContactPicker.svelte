@@ -4,6 +4,8 @@
 
   import { quickCreateAt } from "#lib/actions.js";
   import EntityPicker from "#lib/components/EntityPicker.svelte";
+  import { contactIdSchema } from "#lib/ids.js";
+  import type { ContactId } from "#lib/ids.js";
   import type { Created, QuickCreate } from "#lib/quickCreate.js";
 
   import type { ContactSummary } from "../contact.types";
@@ -13,18 +15,19 @@
     value = $bindable(null),
     name,
     label,
-    quickCreate = (fields) => quickCreateAt(`${resolve("/contacts")}?/quickCreate`)(fields),
+    quickCreate = (fields) =>
+      quickCreateAt(`${resolve("/contacts")}?/quickCreate`, contactIdSchema)(fields),
     oncreated,
     onchange,
     class: className,
   }: {
     contacts: Pick<ContactSummary, "id" | "name" | "roles">[];
-    value?: string | null;
+    value?: ContactId | null;
     name?: string;
     label?: string;
-    quickCreate?: QuickCreate;
-    oncreated?: (created: Created) => void;
-    onchange?: (value: string | null) => void;
+    quickCreate?: QuickCreate<ContactId>;
+    oncreated?: (created: Created<ContactId>) => void;
+    onchange?: (value: ContactId | null) => void;
     class?: string;
   } = $props();
 

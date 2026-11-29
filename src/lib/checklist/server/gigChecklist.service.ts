@@ -1,6 +1,8 @@
 import { setGemaReported, setInvoiceStatus } from "#lib/deal/server/deal.service.js";
 import type { InvoiceStatus } from "#lib/enums.js";
 import { hasGig } from "#lib/gig/server/gig.service.js";
+import { checklistItemIdSchema, gigIdSchema } from "#lib/ids.js";
+import type { ChecklistItemId, GigId, UserId } from "#lib/ids.js";
 import { newId, transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
 
@@ -13,9 +15,9 @@ import { copyChecklistTemplate } from "./checklist.service";
 
 export type ToggleResult = "toggled" | "notFound" | "notTickable";
 
-type Toggle = { id: string; done: boolean; userId: string };
+type Toggle = { id: ChecklistItemId; done: boolean; userId: UserId };
 
-export async function getChecklist(db: Reader, gigId: string): Promise<ChecklistItem[]> {
+export async function getChecklist(db: Reader, gigId: GigId): Promise<ChecklistItem[]> {
   const rows = await db.orm.ChecklistItem.where({ gigId })
     .include("doneBy", (user) => user.select("name"))
     .all();
@@ -24,7 +26,7 @@ export async function getChecklist(db: Reader, gigId: string): Promise<Checklist
 
 export function addChecklistItem(
   db: Db,
-  gigId: string,
+  gigId: GigId,
   input: ChecklistItemInput,
 ): Promise<boolean> {
   return transaction(db, async (tx) => {
@@ -33,17 +35,23 @@ export function addChecklistItem(
     }
     const positions = await tx.orm.ChecklistItem.where({ gigId }).select("position").all();
     const position = Math.max(-1, ...positions.map((row) => row.position)) + 1;
-    await tx.orm.ChecklistItem.create({ id: newId(), gigId, position, ...input });
+    await tx.orm.ChecklistItem.create({
+      id: newId(checklistItemIdSchema),
+      gigId,
+      position,
+      ...input,
+    });
     return true;
   });
 }
 
-export function updateChecklist(db: Db, gigId: string, input: ChecklistInput): Promise<boolean> {
+export function updateChecklist(db: Db, gigId: GigId, input: ChecklistInput): Promise<boolean> {
   return transaction(db, async (tx) => {
     if (!(await hasGig(tx, gigId))) {
       return false;
     }
-    const existing = await tx.orm.ChecklistItem.where({ gigId }).select("id", "check").all();
+    const rows = await tx.orm.ChecklistItem.where({ gigId }).select("id", "check").all();
+    const existing = rows.map((row) => ({ ...row, id: checklistItemIdSchema.parse(row.id) }));
     const ids = new Set(existing.map((row) => row.id));
     if (input.items.some((item) => !ids.has(item.id))) {
       return false;
@@ -60,7 +68,7 @@ export function updateChecklist(db: Db, gigId: string, input: ChecklistInput): P
   });
 }
 
-export function applyChecklistTemplate(db: Db, gigId: string): Promise<boolean> {
+export function applyChecklistTemplate(db: Db, gigId: GigId): Promise<boolean> {
   return transaction(db, async (tx) => {
     if (!(await hasGig(tx, gigId))) {
       return false;
@@ -82,7 +90,7 @@ const invoiceStatusWhen: Record<
   rentPaid: { done: "paid", undone: "open" },
 };
 
-async function writeLinkedField(tx: Tx, gigId: string, check: LinkedCheck, done: boolean) {
+async function writeLinkedField(tx: Tx, gigId: GigId, check: LinkedCheck, done: boolean) {
   if (check === "gema") {
     await setGemaReported(tx, gigId, done);
     return;
@@ -104,7 +112,7 @@ export function toggleChecklistItem(db: Db, { id, done, userId }: Toggle): Promi
       return "notTickable";
     }
     if (item.check !== null && isLinked(item.check)) {
-      await writeLinkedField(tx, item.gigId, item.check, done);
+      await writeLinkedField(tx, gigIdSchema.parse(item.gigId), item.check, done);
       return "toggled";
     }
     await tx.orm.ChecklistItem.where({ id }).update(

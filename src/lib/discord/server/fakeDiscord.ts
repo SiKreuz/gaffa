@@ -2,6 +2,8 @@ import { faker } from "@faker-js/faker";
 import { vi } from "vitest";
 import { z } from "zod";
 
+import { discordMessageIdSchema } from "#lib/ids.js";
+import type { DiscordMessageId } from "#lib/ids.js";
 import type { Db } from "#lib/server/db.js";
 import {
   updateDiscordSettings,
@@ -33,14 +35,14 @@ export type Posted = z.output<typeof postedSchema>;
 
 type Edit = { url: string; body: Posted };
 
-function respond(status: number, messageId: string): Response {
+function respond(status: number, messageId: DiscordMessageId): Response {
   return status < 300
     ? Response.json({ id: messageId }, { status })
     : new Response(null, { status });
 }
 
 export function fakeClient(status = 200, editStatus = 200) {
-  const messageId = faker.string.numeric(19);
+  const messageId = discordMessageIdSchema.parse(faker.string.numeric(19));
   const posted: Posted[] = [];
   const edited: Edit[] = [];
   const fetch = vi.fn<WebhookFetch>((url, init) => {

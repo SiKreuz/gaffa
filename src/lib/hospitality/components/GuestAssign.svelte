@@ -7,6 +7,7 @@
   import { UserPlus } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import type { LodgingId, UserId } from "#lib/ids.js";
   import type { Member } from "#lib/user/user.types.js";
 
   let {
@@ -16,16 +17,16 @@
     guestIds,
     elsewhere,
   }: {
-    lodgingId: string;
+    lodgingId: LodgingId;
     spot: string;
     candidates: Member[];
-    guestIds: string[];
-    elsewhere: Record<string, string>;
+    guestIds: UserId[];
+    elsewhere: Partial<Record<UserId, string>>;
   } = $props();
 
   const content = useIntlayer("GuestAssign");
   const label = $derived($content.assign({ spot }).value);
-  const hintId = (memberId: string) => `${lodgingId}-${memberId}-hint`;
+  const hintId = (memberId: UserId) => `${lodgingId}-${memberId}-hint`;
 
   function submitOnChange(event: Event & { currentTarget: HTMLInputElement }) {
     event.currentTarget.form?.requestSubmit();

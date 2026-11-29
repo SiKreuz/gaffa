@@ -1,10 +1,11 @@
 <script module lang="ts">
-  import { faker } from "@faker-js/faker";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect, within } from "storybook/test";
 
+  import type { AttachmentId } from "#lib/ids.js";
   import { buildAttachment, buildBandDocument } from "#lib/testing/attachmentFixtures.js";
+  import { fakeId } from "#lib/testing/ids.js";
   import { asRole } from "#lib/testing/roles.js";
 
   import FilesSection from "./FilesSection.svelte";
@@ -24,15 +25,15 @@
     uploadedBy: "Max",
   });
   const files = [contract, flyer];
-  const venueId = faker.string.uuid();
+  const venueId = fakeId("venue");
   const venuePlan = buildAttachment({ name: "Bühnenplan.pdf", kind: "stagePlot" });
   const bandRider = buildBandDocument({
     name: "myband_Tech-Rider_2026.pdf",
     kind: "rider",
     updatedAt: new Date("2026-10-12T10:00:00Z"),
   });
-  const gigId = faker.string.uuid();
-  const fileHref = (file: { id: string }) => `/gigs/${gigId}/files/${file.id}`;
+  const gigId = fakeId("gig");
+  const fileHref = (file: { id: AttachmentId }) => `/gigs/${gigId}/files/${file.id}`;
 
   const de = getIntlayer("FilesSection", "de");
   const en = getIntlayer("FilesSection", "en");
@@ -92,11 +93,11 @@
 
 <Story
   name="Venue"
-  args={{ owner: { venueId: gigId } }}
+  args={{ owner: { venueId } }}
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("link", { name: contract.name })).toHaveAttribute(
       "href",
-      `/venues/${gigId}/files/${contract.id}`,
+      `/venues/${venueId}/files/${contract.id}`,
     );
   }}
 />

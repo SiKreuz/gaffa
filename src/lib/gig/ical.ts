@@ -11,6 +11,7 @@ import {
   stampLine,
   timedLines,
 } from "#lib/ical/ical.js";
+import type { GigId } from "#lib/ids.js";
 import type { Member } from "#lib/user/user.types.js";
 import { postalAddress } from "#lib/venue/venue.js";
 
@@ -24,7 +25,7 @@ export type EventTimes = { start: string; end: string; nextDay: boolean };
 
 export type ICalendarOptions = {
   now: Date;
-  gigUrl: (id: string) => string;
+  gigUrl: (id: GigId) => string;
   locale: Locale;
   members: readonly Member[];
 };

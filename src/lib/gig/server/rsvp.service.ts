@@ -1,3 +1,4 @@
+import type { GigId, UserId } from "#lib/ids.js";
 import type { RsvpInput } from "#lib/rsvp/rsvp.schema.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db } from "#lib/server/db.js";
@@ -5,8 +6,8 @@ import { hasMember } from "#lib/user/server/user.service.js";
 
 import { isClosed } from "../status";
 
-type MemberOfGig = { gigId: string; userId: string };
-type Rsvp = RsvpInput & MemberOfGig & { answeredById?: string };
+type MemberOfGig = { gigId: GigId; userId: UserId };
+type Rsvp = RsvpInput & MemberOfGig & { answeredById?: UserId };
 
 export type AnswerResult = "answered" | "notFound" | "closed";
 

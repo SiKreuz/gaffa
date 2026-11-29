@@ -1,4 +1,3 @@
-import { faker } from "@faker-js/faker";
 import { assert, describe, expect } from "vitest";
 
 import { updateAccommodation } from "#lib/hospitality/server/hospitality.service.js";
@@ -11,6 +10,7 @@ import {
   test,
 } from "#lib/server/testing.js";
 import { updateTech } from "#lib/tech/server/tech.service.js";
+import { fakeId } from "#lib/testing/ids.js";
 import { createCar } from "#lib/travel/server/car.service.js";
 import { takeSeat } from "#lib/travel/server/seat.service.js";
 import { updateTravel } from "#lib/travel/server/travel.service.js";
@@ -27,7 +27,7 @@ describe("crew gigs", () => {
     const access = [
       await isSoundEngineerOf(db, mixed.id, crew.id),
       await isSoundEngineerOf(db, other.id, crew.id),
-      await isSoundEngineerOf(db, faker.string.uuid(), crew.id),
+      await isSoundEngineerOf(db, fakeId("gig"), crew.id),
     ];
 
     expect(access).toStrictEqual([true, false, false]);
@@ -123,7 +123,7 @@ describe("crew gigs", () => {
   });
 
   test("returns undefined for an unknown gig", async ({ db }) => {
-    const gig = await getCrewGig(db, faker.string.uuid());
+    const gig = await getCrewGig(db, fakeId("gig"));
 
     expect(gig).toBeUndefined();
   });

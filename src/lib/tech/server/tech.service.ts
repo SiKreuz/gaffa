@@ -1,4 +1,6 @@
 import { releaseGuest } from "#lib/hospitality/server/hospitality.service.js";
+import { backlineItemIdSchema, userIdSchema } from "#lib/ids.js";
+import type { GigId, UserId } from "#lib/ids.js";
 import { positioned, transaction } from "#lib/server/db.js";
 import type { Db, Tx } from "#lib/server/db.js";
 import { releasePassenger } from "#lib/travel/server/seat.service.js";
@@ -9,34 +11,38 @@ import { houseEngineer } from "../tech.schema";
 import type { BacklineItemInput, TechInput } from "../tech.schema";
 import { toTechRow } from "./tech.mapper";
 
-async function replaceBackline(tx: Tx, gigId: string, items: BacklineItemInput[]) {
+async function replaceBackline(tx: Tx, gigId: GigId, items: BacklineItemInput[]) {
   await tx.orm.BacklineItem.where({ gigId }).deleteAll();
-  await tx.orm.BacklineItem.createAndCount(positioned({ gigId }, items));
+  await tx.orm.BacklineItem.createAndCount(positioned(backlineItemIdSchema, { gigId }, items));
 }
 
-async function currentEngineer(tx: Tx, gigId: string): Promise<string | null> {
+async function currentEngineer(tx: Tx, gigId: GigId): Promise<UserId | null> {
   const gig = await tx.orm.Gig.where({ id: gigId }).select("soundEngineerId").first();
-  return gig?.soundEngineerId ?? null;
+  return userIdSchema.nullable().parse(gig?.soundEngineerId ?? null);
 }
 
-function knownEngineer(tx: Tx, choice: string, current: string | null): Promise<boolean> {
+function knownEngineer(
+  tx: Tx,
+  choice: TechInput["soundEngineer"],
+  current: UserId | null,
+): Promise<boolean> {
   if (choice === "" || choice === houseEngineer || choice === current) {
     return Promise.resolve(true);
   }
   return isCrew(tx, choice);
 }
 
-export async function handOverEngineer(tx: Tx, fromId: string, toId: string | null): Promise<void> {
+export async function handOverEngineer(tx: Tx, fromId: UserId, toId: UserId | null): Promise<void> {
   await tx.orm.Gig.where({ soundEngineerId: fromId }).updateAll({ soundEngineerId: toId });
 }
 
-export async function addDefaultBackline(tx: Tx, gigId: string) {
+export async function addDefaultBackline(tx: Tx, gigId: GigId) {
   await replaceBackline(tx, gigId, defaultBackline);
 }
 
 export function updateTech(
   db: Db,
-  gigId: string,
+  gigId: GigId,
   { backline, ...tech }: TechInput,
 ): Promise<boolean> {
   return transaction(db, async (tx) => {

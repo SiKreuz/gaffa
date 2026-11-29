@@ -13,6 +13,8 @@ import {
   time,
   validationMessage,
 } from "#lib/forms.js";
+import { lodgingIdSchema, userIdSchema } from "#lib/ids.js";
+import type { LodgingId, UserId } from "#lib/ids.js";
 
 export const hospitalityInputSchema = z.object({
   catering: checkbox,
@@ -27,7 +29,7 @@ export const maxSpots = 20;
 const maxGuests = 50;
 
 export const lodgingInputSchema = z.object({
-  id: z.string().max(64, validationMessage("invalid")).default(""),
+  id: z.union([z.literal(""), lodgingIdSchema], validationMessage("invalid")).default(""),
   type: z
     .string()
     .default("")
@@ -42,7 +44,7 @@ export const lodgingInputSchema = z.object({
   breakfast: z.boolean().default(false),
   paid: z.boolean().default(false),
   notes: text(5000),
-  guestIds: z.array(z.string()).max(maxGuests, validationMessage("invalid")).default([]),
+  guestIds: z.array(userIdSchema).max(maxGuests, validationMessage("invalid")).default([]),
   lat: z.number().min(-90).max(90).nullable().default(null),
   lon: z.number().min(-180).max(180).nullable().default(null),
 });
@@ -54,7 +56,13 @@ const pickedLodgingSchema = lodgingInputSchema.refine(
 
 export type LodgingInput = z.output<typeof lodgingInputSchema>;
 
-export type LodgingFormRow = Required<z.input<typeof lodgingInputSchema>>;
+export type LodgingFormRow = Omit<
+  Required<z.input<typeof lodgingInputSchema>>,
+  "id" | "guestIds"
+> & {
+  id: LodgingId | "";
+  guestIds: UserId[];
+};
 
 function eachGuestOnce(spots: LodgingInput[]): boolean {
   const guestIds = spots.flatMap((spot) => spot.guestIds);

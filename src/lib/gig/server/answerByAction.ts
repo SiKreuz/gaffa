@@ -2,8 +2,9 @@ import { fail } from "@sveltejs/kit";
 import type { RequestEvent } from "@sveltejs/kit";
 
 import { parseForm } from "#lib/forms.js";
+import { gigIdSchema } from "#lib/ids.js";
 import { getDb } from "#lib/server/context.js";
-import { invalid, notFound } from "#lib/server/forms.js";
+import { invalid, notFound, routeId } from "#lib/server/forms.js";
 
 import { answerByInputSchema } from "../gig.schema";
 import { updateAnswerBy } from "./gig.service";
@@ -14,7 +15,8 @@ export async function answerByAction({ params, request }: RequestEvent<{ id: str
   if (!result.success) {
     return fail(400, invalid(result, "answerBy"));
   }
-  const outcome = await updateAnswerBy(getDb(), params.id, result.data.answerBy);
+  const gigId = routeId(gigIdSchema, params.id, "gig");
+  const outcome = await updateAnswerBy(getDb(), gigId, result.data.answerBy);
   if (outcome === "notFound") {
     notFound("gig");
   }
