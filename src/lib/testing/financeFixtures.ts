@@ -1,18 +1,24 @@
 import { faker } from "@faker-js/faker";
 
 import {
+  entryItemSchema,
+  financeTaskSchema,
   ledgerEntrySchema,
   scopedEntrySchema,
   settlementSchema,
+  shareItemSchema,
   shareSchema,
   tourGigBooksSchema,
 } from "#lib/finance/finance.types.js";
 import type {
+  EntryItem,
   EntryScope,
+  FinanceTask,
   LedgerEntry,
   ScopedEntry,
   Settlement,
   Share,
+  ShareItem,
   TourGigBooks,
 } from "#lib/finance/finance.types.js";
 import { gigChoiceSchema } from "#lib/gig/gig.types.js";
@@ -96,6 +102,33 @@ export const buildShare = (overrides: Partial<Share> = {}): Share =>
     ...overrides,
   });
 
+export const buildShareItem = (overrides: Partial<ShareItem> = {}): ShareItem =>
+  shareItemSchema.parse({
+    kind: "share",
+    id: faker.string.uuid(),
+    person: buildPerson(),
+    amount: faker.number.float({ min: 1, max: 300, fractionDigits: 2 }),
+    scope: onGig(),
+    paidAt: null,
+    paidBy: null,
+    ...overrides,
+  });
+
+export const buildEntryItem = (overrides: Partial<EntryItem> = {}): EntryItem =>
+  entryItemSchema.parse({
+    kind: "entry",
+    id: faker.string.uuid(),
+    direction: "expense",
+    category: "travel",
+    note: faker.lorem.words(2),
+    person: buildPerson(),
+    amount: faker.number.float({ min: 1, max: 300, fractionDigits: 2 }),
+    scope: onGig(),
+    paidAt: null,
+    paidBy: null,
+    ...overrides,
+  });
+
 export const buildSettlement = (overrides: Partial<Settlement> = {}): Settlement =>
   settlementSchema.parse({
     at: faker.date.recent(),
@@ -104,3 +137,16 @@ export const buildSettlement = (overrides: Partial<Settlement> = {}): Settlement
     shares: [buildShare(), buildShare()],
     ...overrides,
   });
+
+const taskOf = (task: Record<string, unknown>): FinanceTask =>
+  financeTaskSchema.parse({ dueDate: null, level: "soon", gig: null, ...task });
+
+export const buildSettleGigTask = (
+  gig: Extract<FinanceTask, { kind: "settleGig" }>["gig"],
+): FinanceTask => taskOf({ id: `settleGig:${gig.id}`, kind: "settleGig", gig });
+
+export const buildSettleTourTask = (tour: Tour = buildTour()): FinanceTask =>
+  taskOf({ id: `settleTour:${tour.id}`, kind: "settleTour", tour });
+
+export const buildPayoutsTask = (people = 2): FinanceTask =>
+  taskOf({ id: "payouts", kind: "payouts", people });

@@ -6,7 +6,7 @@
 
   import type { FinanceView } from "../finance";
 
-  let { view }: { view: FinanceView } = $props();
+  let { view }: { view: FinanceView | "payouts" } = $props();
 
   const content = useIntlayer("FinanceViews");
 </script>
@@ -21,5 +21,8 @@
     data-sveltekit-noscroll
   >
     {$content.everyone}
+  </SegmentedItem>
+  <SegmentedItem href={resolve("/finances/payouts")} active={view === "payouts"}>
+    {$content.payouts}
   </SegmentedItem>
 </SegmentedControl>

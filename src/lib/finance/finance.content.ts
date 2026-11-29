@@ -18,6 +18,7 @@ export default {
     addEntry: t({ de: "Buchung hinzufügen", en: "Add entry" }),
     allEntries: t({ de: "Alle Buchungen", en: "All entries" }),
     myEntries: t({ de: "Meine Buchungen", en: "My entries" }),
+    payouts: t({ de: "Auszahlungen", en: "Payouts" }),
     settle: t({ de: "Abrechnen", en: "Settle" }),
     bandCut: t({ de: "Bandanteil", en: "Band cut" }),
     shortfall: insert(

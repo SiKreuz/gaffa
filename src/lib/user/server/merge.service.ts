@@ -1,3 +1,4 @@
+import { handOverBooks } from "#lib/finance/server/handOver.service.js";
 import { handOverGuests } from "#lib/hospitality/server/hospitality.service.js";
 import type { UserId } from "#lib/ids.js";
 import { transaction } from "#lib/server/db.js";
@@ -24,6 +25,7 @@ export function mergeIntoAccount(db: Db, { engineerId, accountId }: MergeInput):
       return false;
     }
     await handOver(tx, engineerId, accountId);
+    await handOverBooks(tx, engineerId, accountId);
     await tx.orm.User.where({ id: accountId, role: "viewer" }).update({ role: "crew" });
     await tx.orm.User.where({ id: engineerId }).delete();
     return true;

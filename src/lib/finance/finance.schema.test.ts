@@ -8,6 +8,7 @@ import { fakeId } from "#lib/testing/ids.js";
 import {
   entryScopeInputSchema,
   ledgerEntryInputSchema,
+  payoutInputSchema,
   submittedEntryInputSchema,
 } from "./finance.schema";
 
@@ -175,5 +176,26 @@ describe("entryScopeInputSchema", () => {
     const result = parseForm(entryScopeInputSchema, formData({ scope: "tour", tourId }));
 
     expect(result).toStrictEqual({ success: true, data: { scope: "tour", tourId } });
+  });
+});
+
+describe("payoutInputSchema", () => {
+  test("reads the ticked entries and shares", () => {
+    const items = [
+      { kind: "entry", id: fakeId("ledgerEntry") },
+      { kind: "share", id: fakeId("share") },
+    ];
+
+    const result = parseForm(payoutInputSchema, formData({ items: JSON.stringify(items) }));
+
+    expect(result).toStrictEqual({ success: true, data: { items } });
+  });
+
+  test("refuses an item of another kind", () => {
+    const items = [{ kind: "gig", id: fakeId("gig") }];
+
+    const result = parseForm(payoutInputSchema, formData({ items: JSON.stringify(items) }));
+
+    expect(result.success).toBe(false);
   });
 });

@@ -14,7 +14,13 @@ import {
   validationMessage,
 } from "#lib/forms.js";
 import type { ValidationMessage } from "#lib/forms.js";
-import { gigIdSchema, tourIdSchema, userIdSchema } from "#lib/ids.js";
+import {
+  gigIdSchema,
+  ledgerEntryIdSchema,
+  shareIdSchema,
+  tourIdSchema,
+  userIdSchema,
+} from "#lib/ids.js";
 
 const maxAmount = 1_000_000;
 
@@ -65,3 +71,12 @@ export const settleInputSchema = z.object({
 });
 
 export type SettleInput = z.output<typeof settleInputSchema>;
+
+const payoutRefSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("entry"), id: ledgerEntryIdSchema }),
+  z.object({ kind: z.literal("share"), id: shareIdSchema }),
+]);
+
+export const payoutInputSchema = z.object({ items: jsonList(payoutRefSchema) });
+
+export type PayoutInput = z.output<typeof payoutInputSchema>;

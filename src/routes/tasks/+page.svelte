@@ -26,6 +26,7 @@
   <TaskBoard
     tasks={data.tasks}
     bookingTasks={data.bookingTasks}
+    financeTasks={data.financeTasks}
     grouping={data.grouping}
     today={todayIso()}
   />

@@ -7,6 +7,7 @@
 
   import { buildBookingTask } from "#lib/testing/bookingFixtures.js";
   import { buildOpenTask } from "#lib/testing/checklistFixtures.js";
+  import { buildPayoutsTask, buildSettleGigTask } from "#lib/testing/financeFixtures.js";
   import { fakeId } from "#lib/testing/ids.js";
 
   import TaskBoard from "./TaskBoard.svelte";
@@ -54,6 +55,10 @@
   const en = getIntlayer("TaskBoard", "en");
   const row = getIntlayer("ChecklistRow", "de");
   const toggle = getIntlayer("CollapseToggle", "de");
+
+  const settleClub = buildSettleGigTask(club);
+  const payouts = buildPayoutsTask(2);
+  const finance = getIntlayer("FinanceTaskRow", "de");
 
   let remaining = $state([posters]);
 
@@ -177,6 +182,32 @@
     await expect(canvas.getByRole("heading", { name: /Halle 7 · Leipzig/u })).toBeVisible();
     const done = canvas.getByRole("button", { name: /Nachfassen bei Halle 7/u });
     await expect(done.closest("form")).toHaveAttribute("action", "?group=gig&/followedUp");
+  }}
+/>
+
+<Story
+  name="WithFinanceTasks"
+  args={{ financeTasks: [settleClub, payouts] }}
+  play={async ({ canvas }) => {
+    const soon = canvas.getByRole("heading", { name: new RegExp(de.soon, "u") });
+    await expect(soon).toHaveTextContent("3");
+    await expect(canvas.getByRole("link", { name: finance.settleGig })).toHaveAttribute(
+      "href",
+      `/gigs/${club.id}#settlement`,
+    );
+    await expect(
+      canvas.getByRole("link", { name: String(finance.payouts({ count: 2 })) }),
+    ).toBeVisible();
+  }}
+/>
+
+<Story
+  name="FinanceTasksByGig"
+  args={{ grouping: "gig", financeTasks: [settleClub, payouts] }}
+  play={async ({ canvas }) => {
+    const group = canvas.getByRole("region", { name: de.finances });
+    await expect(group).toHaveTextContent(String(finance.payouts({ count: 2 })));
+    await expect(group).not.toHaveTextContent(finance.settleGig);
   }}
 />
 

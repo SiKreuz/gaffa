@@ -10,22 +10,33 @@
   import type { BookingTask } from "#lib/booking/booking.types.js";
   import BookingTaskRow from "#lib/booking/components/BookingTaskRow.svelte";
   import CollapseToggle from "#lib/components/CollapseToggle.svelte";
+  import FinanceTaskRow from "#lib/finance/components/FinanceTaskRow.svelte";
+  import type { FinanceTask } from "#lib/finance/finance.types.js";
   import { useFormat } from "#lib/i18n/context.js";
 
   import type { TaskGrouping } from "../checklist.schema";
   import type { OpenTask, TaskLevel } from "../checklist.types";
-  import { isBookingTask, mergedTasks, taskBuckets, tasksByGig, withTicked } from "../overview";
+  import {
+    isBookingTask,
+    isFinanceTask,
+    mergedTasks,
+    taskBuckets,
+    tasksByGig,
+    withTicked,
+  } from "../overview";
   import type { Task } from "../overview";
   import ChecklistRow from "./ChecklistRow.svelte";
 
   let {
     tasks,
     bookingTasks = [],
+    financeTasks = [],
     grouping,
     today,
   }: {
     tasks: OpenTask[];
     bookingTasks?: BookingTask[];
+    financeTasks?: FinanceTask[];
     grouping: TaskGrouping;
     today: string;
   } = $props();
@@ -34,9 +45,10 @@
   const format = useFormat();
 
   let ticked = $state<OpenTask[]>([]);
-  const shown = $derived(mergedTasks(withTicked(tasks, ticked), bookingTasks));
+  const shown = $derived(mergedTasks(withTicked(tasks, ticked), bookingTasks, financeTasks));
   const buckets = $derived(taskBuckets(shown));
   const gigs = $derived(tasksByGig(shown));
+  const withoutGig = $derived(shown.filter((task) => task.gig === null));
   const levels: TaskLevel[] = ["overdue", "soon", "later"];
   let laterCollapsed = $state(true);
 
@@ -70,11 +82,13 @@
     <div class="min-w-0 flex-1">
       {#if isBookingTask(task)}
         <BookingTaskRow {task} {today} grouped={grouping === "gig"} />
+      {:else if isFinanceTask(task)}
+        <FinanceTaskRow {task} />
       {:else}
         {@render checklistRow(task)}
       {/if}
     </div>
-    {#if showGig}
+    {#if showGig && task.gig !== null}
       <Link
         href={gigHref(task.gig)}
         variant="quiet"
@@ -157,5 +171,15 @@
         </ul>
       </Card>
     {/each}
+    {#if withoutGig.length > 0}
+      <Card as="section" aria-labelledby="tasks-finances" class="flex flex-col py-1">
+        <h2 id="tasks-finances" class="px-4 py-2 text-sm font-semibold">{$content.finances}</h2>
+        <ul class="flex flex-col divide-y divide-border">
+          {#each withoutGig as task (task.id)}
+            {@render row(task, false)}
+          {/each}
+        </ul>
+      </Card>
+    {/if}
   {/if}
 </div>

@@ -1,6 +1,8 @@
 import { t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
+import navigationContent from "#lib/navigation.content.js";
+
 export default {
   key: "TaskBoard",
   content: {
@@ -11,5 +13,6 @@ export default {
     soon: t({ de: "Diese Woche", en: "This week" }),
     later: t({ de: "Später", en: "Later" }),
     empty: t({ de: "Keine offenen Aufgaben.", en: "No open tasks." }),
+    finances: navigationContent.content.finances,
   },
 } satisfies Dictionary;

@@ -39,7 +39,10 @@ export type Scopes = {
   tours: ReadonlyMap<TourId, Tour>;
 };
 
-export function scopeOf(row: EntryRow, { gigs, tours }: Scopes): EntryScope | undefined {
+export function scopeOf(
+  row: Pick<EntryRow, "gigId" | "tourId">,
+  { gigs, tours }: Scopes,
+): EntryScope | undefined {
   if (row.gigId !== null) {
     const gig = gigs.get(gigIdSchema.parse(row.gigId));
     return gig && { kind: "gig", gig };

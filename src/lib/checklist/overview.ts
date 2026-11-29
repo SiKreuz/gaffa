@@ -2,6 +2,7 @@ import { getIntlayer } from "intlayer";
 
 import type { BookingTask } from "#lib/booking/booking.types.js";
 import type { GigStatus } from "#lib/enums.js";
+import type { FinanceTask } from "#lib/finance/finance.types.js";
 import type { Locale } from "#lib/i18n/locale.js";
 import type { GigId } from "#lib/ids.js";
 
@@ -76,11 +77,13 @@ export function tasksLabel(tasks: GigTasks | null, locale: Locale): string {
   return tasks.open === 0 ? texts.done : texts.open({ count: tasks.open });
 }
 
-type SortedTask = Pick<OpenTask, "dueDate" | "gig">;
+type TaskGig = OpenTask["gig"];
+
+type SortedTask = { dueDate: string | null; gig: TaskGig | null };
 
 function byDueDate(a: SortedTask, b: SortedTask): number {
   if (a.dueDate === b.dueDate) {
-    return a.gig.date.localeCompare(b.gig.date);
+    return (a.gig?.date ?? "").localeCompare(b.gig?.date ?? "");
   }
   if (a.dueDate === null || b.dueDate === null) {
     return a.dueDate === null ? 1 : -1;
@@ -115,14 +118,22 @@ export function withTicked(tasks: readonly OpenTask[], ticked: readonly OpenTask
   return [...tasks.filter((task) => !tickedIds.has(task.id)), ...ticked].toSorted(byDueDate);
 }
 
-export type Task = OpenTask | BookingTask;
+export type Task = OpenTask | BookingTask | FinanceTask;
 
 export function isBookingTask(task: Task): task is BookingTask {
   return task.kind === "followUp" || task.kind === "tellVenue";
 }
 
-export function mergedTasks(tasks: readonly OpenTask[], booking: readonly BookingTask[]): Task[] {
-  return [...tasks, ...booking].toSorted(byDueDate);
+export function isFinanceTask(task: Task): task is FinanceTask {
+  return task.kind === "settleGig" || task.kind === "settleTour" || task.kind === "payouts";
+}
+
+export function mergedTasks(
+  tasks: readonly OpenTask[],
+  booking: readonly BookingTask[],
+  finance: readonly FinanceTask[] = [],
+): Task[] {
+  return [...tasks, ...booking, ...finance].toSorted(byDueDate);
 }
 
 export function taskBuckets<T extends Pick<Task, "level">>(
@@ -135,15 +146,17 @@ export function taskBuckets<T extends Pick<Task, "level">>(
   };
 }
 
-export function tasksByGig<T extends Pick<Task, "gig">>(
+export function tasksByGig<T extends { gig: TaskGig | null }>(
   tasks: readonly T[],
-): { gig: T["gig"]; tasks: T[] }[] {
-  const groups = new Map<GigId, { gig: T["gig"]; tasks: T[] }>();
+): { gig: TaskGig; tasks: T[] }[] {
+  const groups = new Map<GigId, { gig: TaskGig; tasks: T[] }>();
   for (const task of tasks) {
-    const fresh: { gig: T["gig"]; tasks: T[] } = { gig: task.gig, tasks: [] };
-    const group = groups.get(task.gig.id) ?? fresh;
-    group.tasks.push(task);
-    groups.set(task.gig.id, group);
+    const { gig } = task;
+    if (gig !== null) {
+      const group = groups.get(gig.id) ?? { gig, tasks: [] };
+      group.tasks.push(task);
+      groups.set(gig.id, group);
+    }
   }
   return [...groups.values()].toSorted((a, b) => a.gig.date.localeCompare(b.gig.date));
 }

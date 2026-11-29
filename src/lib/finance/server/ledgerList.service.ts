@@ -9,7 +9,7 @@ import { userNames } from "#lib/user/server/user.service.js";
 
 import type { LedgerEntry, ScopedEntry } from "../finance.types";
 import { scopeOf, toLedgerEntry, toScopedEntry } from "./ledger.mapper";
-import type { EntryRow } from "./ledger.mapper";
+import type { EntryRow, Scopes } from "./ledger.mapper";
 
 function namesOf(db: Reader, rows: readonly EntryRow[]): Promise<Map<UserId, string>> {
   const ids = rows.flatMap((row) => (row.heldById === null ? [] : [row.heldById]));
@@ -36,20 +36,23 @@ export function listTourEntries(db: Reader, tourId: TourId): Promise<LedgerEntry
   return listByDate(db, { tourId });
 }
 
-async function withScopes(db: Reader, rows: readonly EntryRow[]): Promise<ScopedEntry[]> {
+export async function scopesFor(
+  db: Reader,
+  rows: readonly Pick<EntryRow, "gigId" | "tourId">[],
+): Promise<Scopes> {
   const gigIds = rows.flatMap((row) => (row.gigId === null ? [] : [gigIdSchema.parse(row.gigId)]));
   const tourIds = rows.flatMap((row) =>
     row.tourId === null ? [] : [tourIdSchema.parse(row.tourId)],
   );
-  const [names, gigs, tours] = await Promise.all([
-    namesOf(db, rows),
-    gigChoices(db, gigIds),
-    tourChoices(db, tourIds),
-  ]);
-  const scopes = {
+  const [gigs, tours] = await Promise.all([gigChoices(db, gigIds), tourChoices(db, tourIds)]);
+  return {
     gigs: new Map(gigs.map((gig) => [gig.id, gig])),
     tours: new Map(tours.map((tour) => [tour.id, tour])),
   };
+}
+
+async function withScopes(db: Reader, rows: readonly EntryRow[]): Promise<ScopedEntry[]> {
+  const [names, scopes] = await Promise.all([namesOf(db, rows), scopesFor(db, rows)]);
   return rows.flatMap((row) => {
     const scope = scopeOf(row, scopes);
     return scope ? [toScopedEntry(row, names, scope)] : [];

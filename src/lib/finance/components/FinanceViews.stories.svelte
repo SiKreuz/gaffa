@@ -41,6 +41,16 @@
 />
 
 <Story
+  name="Payouts"
+  args={{ view: "payouts" }}
+  play={async ({ canvas }) => {
+    const payouts = canvas.getByRole("link", { name: de.payouts });
+    await expect(payouts).toHaveAttribute("aria-current", "page");
+    await expect(payouts).toHaveAttribute("href", "/finances/payouts");
+  }}
+/>
+
+<Story
   name="English"
   globals={{ locale: "en" }}
   play={async ({ canvas }) => {

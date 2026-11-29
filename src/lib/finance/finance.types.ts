@@ -1,8 +1,9 @@
 import { z } from "zod";
 
+import { taskLevels } from "#lib/checklist/checklist.types.js";
 import { ledgerCategories, ledgerDirections } from "#lib/enums.js";
 import { gigChoiceSchema } from "#lib/gig/gig.types.js";
-import { ledgerEntryIdSchema, shareIdSchema, userIdSchema } from "#lib/ids.js";
+import { gigIdSchema, ledgerEntryIdSchema, shareIdSchema, userIdSchema } from "#lib/ids.js";
 import { tourSchema } from "#lib/tour/tour.types.js";
 
 export const ledgerEntrySchema = z.object({
@@ -52,6 +53,44 @@ export const settlementSchema = z.object({
 
 export type Settlement = z.output<typeof settlementSchema>;
 
+const payoutBase = {
+  person: z.object({ id: userIdSchema, name: z.string() }),
+  amount: z.number(),
+  scope: entryScopeSchema,
+  paidAt: z.date().nullable(),
+  paidBy: z.string().nullable(),
+};
+
+export const shareItemSchema = z.object({
+  kind: z.literal("share"),
+  id: shareIdSchema,
+  ...payoutBase,
+});
+
+export type ShareItem = z.output<typeof shareItemSchema>;
+
+export const entryItemSchema = z.object({
+  kind: z.literal("entry"),
+  id: ledgerEntryIdSchema,
+  direction: z.enum(ledgerDirections),
+  category: z.enum(ledgerCategories),
+  note: z.string(),
+  ...payoutBase,
+});
+
+export type EntryItem = z.output<typeof entryItemSchema>;
+
+const payoutItemSchema = z.discriminatedUnion("kind", [shareItemSchema, entryItemSchema]);
+
+export type PayoutItem = z.output<typeof payoutItemSchema>;
+
+export const payoutsSchema = z.object({
+  open: z.array(payoutItemSchema),
+  paid: z.array(payoutItemSchema),
+});
+
+export type Payouts = z.output<typeof payoutsSchema>;
+
 export const tourGigBooksSchema = gigChoiceSchema.extend({
   confirmed: z.boolean(),
   expected: z.object({
@@ -74,3 +113,22 @@ export const tourBooksSchema = z.object({
 });
 
 export type TourBooks = z.output<typeof tourBooksSchema>;
+
+const taskBase = { id: z.string(), dueDate: z.null(), level: z.enum(taskLevels) };
+
+export const financeTaskSchema = z.discriminatedUnion("kind", [
+  z.object({
+    ...taskBase,
+    kind: z.literal("settleGig"),
+    gig: z.object({
+      id: gigIdSchema,
+      title: z.string(),
+      date: z.string(),
+      city: z.string().nullable(),
+    }),
+  }),
+  z.object({ ...taskBase, kind: z.literal("settleTour"), gig: z.null(), tour: tourSchema }),
+  z.object({ ...taskBase, kind: z.literal("payouts"), gig: z.null(), people: z.number().int() }),
+]);
+
+export type FinanceTask = z.output<typeof financeTaskSchema>;

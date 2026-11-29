@@ -9,5 +9,6 @@ export default {
     views: t({ de: "Ansicht", en: "View" }),
     mine: financeContent.content.myEntries,
     everyone: financeContent.content.allEntries,
+    payouts: financeContent.content.payouts,
   },
 } satisfies Dictionary;
