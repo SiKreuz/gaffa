@@ -68,7 +68,9 @@
   parameters={atPath("/venues/3", "editor")}
   play={async ({ canvas }) => {
     const [upcoming] = canvas.getAllByRole("list");
-    await expect(linksIn(upcoming)).toStrictEqual(labels("gigs", "rehearsals", "calendar"));
+    await expect(linksIn(upcoming)).toStrictEqual(
+      labels("gigs", "rehearsals", "calendar", "finances"),
+    );
     await expect(linksIn(canvas.getByRole("list", { name: de.organisation }))).toStrictEqual(
       labels("tasks", "booking"),
     );
@@ -109,7 +111,9 @@
   parameters={atPath("/calendar", "viewer")}
   play={async ({ canvas }) => {
     const [upcoming] = canvas.getAllByRole("list");
-    await expect(linksIn(upcoming)).toStrictEqual(labels("gigs", "rehearsals", "calendar"));
+    await expect(linksIn(upcoming)).toStrictEqual(
+      labels("gigs", "rehearsals", "calendar", "finances"),
+    );
     await expect(canvas.queryByRole("list", { name: de.organisation })).toBeNull();
     await expect(linksIn(canvas.getByRole("list", { name: de.library }))).toStrictEqual(
       labels("tours", "cars", "songs", "venues", "acts", "festivals", "contacts"),
@@ -167,7 +171,11 @@
   parameters={atPath("/", "crew")}
   play={async ({ canvas }) => {
     const [upcoming] = canvas.getAllByRole("list");
-    await expect(linksIn(upcoming)).toStrictEqual(labels("gigs", "calendar"));
+    await expect(linksIn(upcoming)).toStrictEqual(labels("gigs", "calendar", "finances"));
+    await expect(canvas.getByRole("link", { name: de.finances })).toHaveAttribute(
+      "href",
+      "/finances",
+    );
     await expect(canvas.queryByRole("list", { name: de.library })).toBeNull();
     for (const name of [
       de.booking,

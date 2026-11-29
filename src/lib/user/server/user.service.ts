@@ -83,6 +83,17 @@ export async function getUser(db: Reader, id: UserId): Promise<User | undefined>
   return user ? toUser(user) : undefined;
 }
 
+export async function userNames(db: Reader, ids: readonly UserId[]): Promise<Map<UserId, string>> {
+  if (ids.length === 0) {
+    return new Map();
+  }
+  const users = await withDeleted(db)
+    .where((user) => user.id.in([...new Set(ids)]))
+    .select("id", "name")
+    .all();
+  return new Map(users.map((user) => [userIdSchema.parse(user.id), user.name]));
+}
+
 export async function listUsers(db: Reader): Promise<User[]> {
   const users = await withDeleted(db)
     .where((user) => or(user.deletedAt.isNull(), user.subject.isNotNull()))

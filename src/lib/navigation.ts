@@ -5,6 +5,7 @@ export type NavKey =
   | "gigs"
   | "rehearsals"
   | "calendar"
+  | "finances"
   | "tasks"
   | "booking"
   | "tours"
@@ -17,7 +18,7 @@ export type NavKey =
   | "settings"
   | "users";
 
-export type TabKey = "gigs" | "rehearsals" | "calendar" | "tasks" | "booking";
+export type TabKey = "gigs" | "rehearsals" | "calendar" | "finances" | "tasks" | "booking";
 
 export type NavGroup = { heading: "organisation" | "library" | null; items: NavKey[] };
 
@@ -25,6 +26,7 @@ export const navMatch: Record<NavKey, readonly string[]> = {
   gigs: ["/", "/gigs"],
   rehearsals: ["/rehearsals"],
   calendar: ["/calendar"],
+  finances: ["/finances"],
   tasks: ["/tasks"],
   booking: ["/booking"],
   tours: ["/tours"],
@@ -47,7 +49,12 @@ export function isActive(pathname: string, match: readonly string[]): boolean {
 export function navGroups(role: Role | undefined): NavGroup[] {
   const band = can(role, "band");
   const groups: NavGroup[] = [
-    { heading: null, items: band ? ["gigs", "rehearsals", "calendar"] : ["gigs", "calendar"] },
+    {
+      heading: null,
+      items: band
+        ? ["gigs", "rehearsals", "calendar", "finances"]
+        : ["gigs", "calendar", "finances"],
+    },
     { heading: "organisation", items: can(role, "edit") ? ["tasks", "booking"] : [] },
     {
       heading: "library",
@@ -66,7 +73,9 @@ export function tabs(role: Role | undefined): TabKey[] {
   if (can(role, "edit")) {
     return ["gigs", "rehearsals", "tasks", "booking"];
   }
-  return can(role, "band") ? ["gigs", "rehearsals", "calendar"] : ["gigs", "calendar"];
+  return can(role, "band")
+    ? ["gigs", "rehearsals", "calendar", "finances"]
+    : ["gigs", "calendar", "finances"];
 }
 
 export function moreGroups(role: Role | undefined): NavGroup[] {

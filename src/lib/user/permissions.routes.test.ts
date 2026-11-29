@@ -65,9 +65,10 @@ describe("route permissions", () => {
       "/gigs/[id]?/deal": "edit",
       "/gigs/[id]?/travel": "edit",
       "/gigs/[id]?/hospitality": "edit",
-      "/gigs/[id]?/addEntry": "edit",
-      "/gigs/[id]?/updateEntry": "edit",
-      "/gigs/[id]?/deleteEntry": "edit",
+      "/gigs/[id]?/addEntry": "signedIn",
+      "/gigs/[id]?/updateEntry": "signedIn",
+      "/gigs/[id]?/deleteEntry": "signedIn",
+      "/finances?/submit": "signedIn",
       "/gigs/[id]?/refreshEstimate": "edit",
       "/gigs/[id]?/accommodation": "band",
       "/gigs/[id]?/sleepHere": "signedIn",
@@ -193,6 +194,8 @@ describe("route permissions", () => {
       "/contacts/[id]": "band",
       "/festivals": "band",
       "/festivals/[id]": "band",
+      "/finances": "signedIn",
+      "/finances/receipts/[id]": "signedIn",
       "/favicon.svg": "anyone",
       "/apple-touch-icon.png": "anyone",
       "/gigs/[id]": "signedIn",
@@ -245,6 +248,7 @@ describe("route permissions", () => {
       "/venues/[id]/files/[fileId]": ["GET"],
       "/settings/band-documents/[id]": ["GET"],
       "/avatars/[id]": ["GET"],
+      "/finances/receipts/[id]": ["GET"],
     });
   });
 });

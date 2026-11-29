@@ -22,7 +22,7 @@
   const deleteLabel = faker.lorem.words(3);
 </script>
 
-{#snippet template(args: { oncancel?: () => void })}
+{#snippet template(args: { oncancel?: () => void; upload?: boolean })}
   <SectionForm action="?/save" {...args}>
     <label class="flex flex-col gap-1.5 text-sm">
       {fieldLabel}
@@ -87,6 +87,18 @@
   play={async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: de.cancel }));
     await expect(args.oncancel).toHaveBeenCalledOnce();
+  }}
+/>
+
+<Story
+  name="Upload"
+  args={{ upload: true }}
+  {template}
+  play={async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector("form")).toHaveAttribute(
+      "enctype",
+      "multipart/form-data",
+    );
   }}
 />
 

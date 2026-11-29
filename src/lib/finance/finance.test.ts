@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { buildLedgerEntry } from "#lib/testing/financeFixtures.js";
+import { buildGigChoice, buildLedgerEntry, buildPerson } from "#lib/testing/financeFixtures.js";
 import { buildGigDeal, buildGigDetail, buildSettings } from "#lib/testing/fixtures.js";
 
 import {
@@ -9,6 +9,10 @@ import {
   entryTotals,
   estimateDrafts,
   expectedFor,
+  expenseCategories,
+  gigPlace,
+  payerChoices,
+  receiptDraft,
   settlementComparison,
 } from "./finance";
 
@@ -157,6 +161,66 @@ describe("defaultDirection", () => {
     ["other", "expense"],
   ] as const)("books %s as %s", ([category, direction]) => {
     expect(defaultDirection(category)).toBe(direction);
+  });
+});
+
+describe("receiptDraft", () => {
+  test("starts a travel expense paid by the given person on the given day", () => {
+    const payer = buildPerson();
+
+    const draft = receiptDraft("2026-11-14", payer);
+
+    expect(draft).toStrictEqual({
+      id: null,
+      direction: "expense",
+      category: "travel",
+      amount: null,
+      date: "2026-11-14",
+      note: "",
+      heldBy: payer,
+      receipt: null,
+    });
+  });
+});
+
+describe("payerChoices", () => {
+  test("offers the people and keeps a payer who is no longer among them", () => {
+    const [lena, jonas, gone] = [buildPerson(), buildPerson(), buildPerson()];
+
+    const choices = payerChoices([lena, jonas], gone);
+
+    expect(choices).toStrictEqual([lena, jonas, gone]);
+  });
+
+  test("lists a payer among the people once", () => {
+    const [lena, jonas] = [buildPerson(), buildPerson()];
+
+    expect(payerChoices([lena, jonas], jonas)).toStrictEqual([lena, jonas]);
+  });
+});
+
+describe("gigPlace", () => {
+  test.for([
+    ["venue and city", { name: "Club Kabelsalat", city: "Leipzig" }, "Club Kabelsalat, Leipzig"],
+    ["venue without a city", { name: "Club Kabelsalat", city: "" }, "Club Kabelsalat"],
+    ["the title without a venue", null, "Support Fjørt"],
+  ] as const)("names %s", ([, venue, place]) => {
+    const gig = buildGigChoice({ title: "Support Fjørt", venue });
+
+    expect(gigPlace(gig)).toBe(place);
+  });
+});
+
+describe("expenseCategories", () => {
+  test("lists the categories booked as costs", () => {
+    expect(expenseCategories).toStrictEqual([
+      "travel",
+      "lodging",
+      "catering",
+      "crew",
+      "gear",
+      "other",
+    ]);
   });
 });
 

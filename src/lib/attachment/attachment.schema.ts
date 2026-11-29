@@ -13,6 +13,13 @@ const uploadedFile = (allowZip: boolean) =>
     }
   });
 
+const isEmptyField = (value: unknown) => value instanceof File && value.size === 0 && !value.name;
+
+export const optionalUpload = z.preprocess(
+  (value) => (isEmptyField(value) ? undefined : value),
+  uploadedFile(false).optional(),
+);
+
 export const attachmentInputSchema = z.object({
   kind: oneOf(attachmentKinds),
   file: uploadedFile(false),

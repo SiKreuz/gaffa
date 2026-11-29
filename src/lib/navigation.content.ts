@@ -8,6 +8,7 @@ export default {
     gigs: t({ de: "Gigs", en: "Gigs" }),
     booking: t({ de: "Booking", en: "Booking" }),
     calendar: t({ de: "Kalender", en: "Calendar" }),
+    finances: t({ de: "Finanzen", en: "Finances" }),
     tasks: t({ de: "Aufgaben", en: "Tasks" }),
     rehearsals: t({ de: "Proben", en: "Rehearsals" }),
     tours: t({ de: "Touren", en: "Tours" }),

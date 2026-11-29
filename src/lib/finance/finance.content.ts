@@ -1,0 +1,19 @@
+import { insert, t } from "intlayer";
+import type { Dictionary } from "intlayer";
+
+export default {
+  key: "finance",
+  content: {
+    bandAccount: t({ de: "Bandkonto", en: "Band account" }),
+    paidBy: insert(t({ de: "{{name}} · Selbst bezahlt", en: "{{name}} · paid themselves" })),
+    paidByMe: t({ de: "Selbst bezahlt", en: "Paid myself" }),
+    cashWith: insert(t({ de: "Bar bei {{name}}", en: "Cash with {{name}}" })),
+    states: {
+      open: t({ de: "Offen", en: "Open" }),
+      paidBack: t({ de: "Erstattet", en: "Paid back" }),
+      handedIn: t({ de: "Abgegeben", en: "Handed in" }),
+    },
+    openReceipt: insert(t({ de: "Beleg {{name}} öffnen", en: "Open receipt {{name}}" })),
+    submitReceipt: t({ de: "Beleg einreichen", en: "Submit a receipt" }),
+  },
+} satisfies Dictionary;

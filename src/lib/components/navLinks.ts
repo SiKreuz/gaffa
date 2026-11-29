@@ -14,6 +14,7 @@ import {
   SlidersHorizontal,
   Tent,
   UserCog,
+  Wallet,
 } from "@lucide/svelte";
 
 import type { NavKey } from "#lib/navigation.js";
@@ -25,6 +26,7 @@ export function navLinks(): Record<NavKey, NavLink> {
     gigs: { href: resolve("/"), icon: MicVocal },
     rehearsals: { href: resolve("/rehearsals"), icon: Drum },
     calendar: { href: resolve("/calendar"), icon: CalendarDays },
+    finances: { href: resolve("/finances"), icon: Wallet },
     tasks: { href: resolve("/tasks"), icon: ListChecks },
     booking: { href: resolve("/booking"), icon: Handshake },
     tours: { href: resolve("/tours"), icon: Route },

@@ -12,10 +12,10 @@
   import { displayStatus } from "#lib/gig/status.js";
   import { postalAddress } from "#lib/venue/venue.js";
 
-  import type { PageData } from "./$types";
+  import type { ActionData, PageData } from "./$types";
   import CrewGigSections from "./CrewGigSections.svelte";
 
-  let { data }: { data: Extract<PageData, { view: "crew" }> } = $props();
+  let { data, form }: { data: Extract<PageData, { view: "crew" }>; form: ActionData } = $props();
 
   const content = useIntlayer("CrewGigPage");
 
@@ -65,6 +65,6 @@
       />
     {/if}
 
-    <CrewGigSections {data} />
+    <CrewGigSections {data} {form} />
   </div>
 {/key}

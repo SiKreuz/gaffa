@@ -47,7 +47,15 @@ const memberRehearsalActions = new Set(["?/rsvp", "?/rsvpAll", "?/autoYes"]);
 
 const memberGigActions = new Set(["rsvp", "accommodation"]);
 
-const everyoneGigActions = new Set(["sleepHere", "leaveLodging", "takeSeat", "leaveCar"]);
+const everyoneGigActions = new Set([
+  "sleepHere",
+  "leaveLodging",
+  "takeSeat",
+  "leaveCar",
+  "addEntry",
+  "updateEntry",
+  "deleteEntry",
+]);
 
 const isGigPage = (path: string) => /^\/gigs\/[^/]+$/u.test(path) && path !== "/gigs/new";
 
@@ -65,18 +73,21 @@ export function gigIdOf(path: string): GigId | undefined {
   return parsed.success ? parsed.data : undefined;
 }
 
-const crewPages = new Set(["/", "/calendar", "/more", "/branding/logo"]);
+const crewPages = new Set(["/", "/calendar", "/more", "/finances", "/branding/logo"]);
+
+const crewFiles = /^\/(?:avatars|finances\/receipts)\/[^/]+$/u;
 
 function crewMayRead(path: string): boolean {
-  return (
-    crewPages.has(path) || isPublicPath(path) || isGigPath(path) || /^\/avatars\/[^/]+$/u.test(path)
-  );
+  return crewPages.has(path) || isPublicPath(path) || isGigPath(path) || crewFiles.test(path);
 }
 
 function postAction(path: string, search: string): Action | null {
   const name = actionName(search) ?? "";
   if (isGigPage(path) && name === "memberRsvp") {
     return "answerForOthers";
+  }
+  if (path === "/finances" && name === "submit") {
+    return null;
   }
   if (path === "/rehearsals" && memberRehearsalActions.has(search)) {
     return "band";

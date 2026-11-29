@@ -1,7 +1,9 @@
+import { ledgerCategories } from "#lib/enums.js";
 import type { LedgerCategory, LedgerDirection } from "#lib/enums.js";
 import { plannedFigures } from "#lib/gig/gig.js";
 import type { PlannedFigures } from "#lib/gig/gig.js";
-import type { GigDetail } from "#lib/gig/gig.types.js";
+import type { GigChoice, GigDetail } from "#lib/gig/gig.types.js";
+import type { LedgerEntryId } from "#lib/ids.js";
 import type { TravelSettings } from "#lib/travel/travel.js";
 
 import type { LedgerEntry } from "./finance.types";
@@ -27,6 +29,9 @@ export type Comparison = {
 export type EntryDraft = Pick<LedgerEntry, "direction" | "category" | "date" | "note"> & {
   amount: number | null;
 };
+
+export type OpenEntry = EntryDraft &
+  Pick<LedgerEntry, "heldBy" | "receipt"> & { id: LedgerEntryId | null };
 
 const lineOrder: readonly ComparisonKey[] = [
   "fee",
@@ -57,6 +62,36 @@ export function bookedAmount(entry: Booked): number {
 
 export function defaultDirection(category: LedgerCategory): LedgerDirection {
   return incomeCategories.has(category) ? "income" : "expense";
+}
+
+export const expenseCategories = ledgerCategories.filter(
+  (category) => defaultDirection(category) === "expense",
+);
+
+export function gigPlace({ title, venue }: GigChoice): string {
+  return venue ? [venue.name, venue.city].filter(Boolean).join(", ") : title;
+}
+
+type Person = NonNullable<LedgerEntry["heldBy"]>;
+
+export function payerChoices(people: readonly Person[], current: Person | null): Person[] {
+  const choices = people.map(({ id, name }) => ({ id, name }));
+  return current === null || choices.some((person) => person.id === current.id)
+    ? choices
+    : [...choices, current];
+}
+
+export function receiptDraft(date: string, payer: LedgerEntry["heldBy"]): OpenEntry {
+  return {
+    id: null,
+    direction: "expense",
+    category: "travel",
+    amount: null,
+    date,
+    note: "",
+    heldBy: payer,
+    receipt: null,
+  };
 }
 
 export function entryTotals(entries: readonly Booked[]) {

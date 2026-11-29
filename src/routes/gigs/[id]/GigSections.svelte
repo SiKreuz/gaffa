@@ -135,6 +135,8 @@
       {expected}
       planned={gig.planned}
       date={gig.basics.date}
+      people={data.payers}
+      userId={data.user?.id}
       errors={errorsFor("settlement")}
       bind:editing={editing.settlement}
     />

@@ -20,7 +20,7 @@ The app runs on http://localhost:3000; the data lives in the `gaffa-data` volume
 
 The port is only reachable from the host itself (`127.0.0.1:3000`). On a server, put a reverse proxy with TLS in front of it (e.g. Caddy or Traefik) and forward it to `localhost:3000`.
 
-Back up the volume regularly, for example nightly with `sqlite3 gaffa.db ".backup gaffa-backup.db"` (safe while the app is running) or continuously with [Litestream](https://litestream.io), together with the `attachments/` and `band-documents/` folders next to it.
+Back up the volume regularly, for example nightly with `sqlite3 gaffa.db ".backup gaffa-backup.db"` (safe while the app is running) or continuously with [Litestream](https://litestream.io), together with the `attachments/`, `band-documents/` and `receipts/` folders next to it.
 
 Uploads are limited to 25 MB per file. A reverse proxy in front must accept request bodies of at least 26 MB (Caddy and Traefik do by default; nginx needs `client_max_body_size 26m`).
 
@@ -80,7 +80,7 @@ The public Nominatim, OSRM and Photon servers are meant for occasional, fair-use
 
 ## Backup
 
-The database is one file: `gaffa.db` in `DATA_DIR` (in WAL mode plus `-wal`/`-shm`). To back it up, stop the container or use `sqlite3 gaffa.db ".backup backup.db"`. Uploaded files live in `DATA_DIR/attachments/` and `DATA_DIR/band-documents/` and need to be copied as well; a file without its row is harmless, a row without its file answers 404.
+The database is one file: `gaffa.db` in `DATA_DIR` (in WAL mode plus `-wal`/`-shm`). To back it up, stop the container or use `sqlite3 gaffa.db ".backup backup.db"`. Uploaded files live in `DATA_DIR/attachments/`, `DATA_DIR/band-documents/` and `DATA_DIR/receipts/` and need to be copied as well; a file without its row is harmless, a row without its file answers 404.
 
 ## License
 

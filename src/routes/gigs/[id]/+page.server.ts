@@ -1,14 +1,14 @@
 import { getChecklist } from "#lib/checklist/server/gigChecklist.service.js";
 import { answerReminderFor } from "#lib/discord/answerReminder.js";
 import { withRequestRefresh } from "#lib/discord/server/requestActions.js";
-import { listGigEntries } from "#lib/finance/server/ledger.service.js";
 import { getGig, getGigNeighbours } from "#lib/gig/server/gig.service.js";
 import { gigIdSchema } from "#lib/ids.js";
 import type { GigId } from "#lib/ids.js";
 import { getDb } from "#lib/server/context.js";
-import { notFound, routeId } from "#lib/server/forms.js";
+import { notFound, routeId, signedInUser } from "#lib/server/forms.js";
 import { getDiscordAnswerReminder, getSettings } from "#lib/settings/server/settings.service.js";
 import { getSetlist, listSetlistSources, listSongs } from "#lib/song/server/song.service.js";
+import { withSoundEngineer } from "#lib/tech/tech.js";
 import { listTours } from "#lib/tour/server/tour.service.js";
 import { listCars } from "#lib/travel/server/car.service.js";
 import { can } from "#lib/user/permissions.js";
@@ -54,7 +54,6 @@ async function bandData(
     members,
     discordAnswerReminder,
     neighbours,
-    ledger,
   ] = await Promise.all([
     listVenues(db),
     listCars(db),
@@ -65,7 +64,6 @@ async function bandData(
     listMembers(db),
     getDiscordAnswerReminder(db),
     getGigNeighbours(db, gig.id),
-    listGigEntries(db, gig.id),
   ]);
   return {
     view: "band" as const,
@@ -79,7 +77,7 @@ async function bandData(
     members,
     discordAnswerReminder,
     neighbours,
-    ledger,
+    payers: withSoundEngineer(members, gig.tech.soundEngineer),
     ...(await relatedData(db, gig, settings)),
     ...(await editorData(db, gig.id, role)),
     answerReminder: answerReminderFor(gig, members, new Date(), discordAnswerReminder),
@@ -88,9 +86,9 @@ async function bandData(
 
 export const load: PageServerLoad = ({ params, locals }) => {
   const db = getDb();
-  const role = locals.user?.role;
+  const user = signedInUser(locals);
   const gigId = routeId(gigIdSchema, params.id, "gig");
-  return can(role, "band") ? bandData(db, gigId, role) : crewData(db, gigId);
+  return can(user.role, "band") ? bandData(db, gigId, user.role) : crewData(db, gigId, user.id);
 };
 
 export const actions: Actions = {

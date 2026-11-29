@@ -34,7 +34,9 @@
   parameters={atPath("/", "viewer")}
   play={async ({ canvas }) => {
     const names = canvas.getAllByRole("link").map((link) => link.textContent.trim());
-    await expect(names).toStrictEqual([de.gigs, de.rehearsals, de.calendar, de.more].map(String));
+    await expect(names).toStrictEqual(
+      [de.gigs, de.rehearsals, de.calendar, de.finances, de.more].map(String),
+    );
   }}
 />
 
@@ -43,7 +45,18 @@
   parameters={atPath("/", "crew")}
   play={async ({ canvas }) => {
     const names = canvas.getAllByRole("link").map((link) => link.textContent.trim());
-    await expect(names).toStrictEqual([de.gigs, de.calendar, de.more].map(String));
+    await expect(names).toStrictEqual([de.gigs, de.calendar, de.finances, de.more].map(String));
+  }}
+/>
+
+<Story
+  name="CrewFinances"
+  parameters={atPath("/finances", "crew")}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("link", { name: de.finances })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
   }}
 />
 

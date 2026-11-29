@@ -14,7 +14,7 @@
 </svelte:head>
 
 {#if data.view === "crew"}
-  <CrewGigPage {data} />
+  <CrewGigPage {data} {form} />
 {:else}
   <BandGigPage {data} {form} />
 {/if}

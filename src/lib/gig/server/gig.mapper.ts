@@ -7,8 +7,8 @@ import { byPosition } from "#lib/sort.js";
 
 import type { GigFigures } from "../gig";
 import type { SupportActInput } from "../gig.schema";
-import { gigSummarySchema } from "../gig.types";
-import type { GigRsvp, GigSummary } from "../gig.types";
+import { gigChoiceSchema, gigSummarySchema } from "../gig.types";
+import type { GigChoice, GigRsvp, GigSummary } from "../gig.types";
 import { yesCount } from "../rsvp";
 
 type GigSummaryRow = Pick<
@@ -74,6 +74,19 @@ export function toGigSummary(
     tasks,
     myRsvp,
     answers: { yes, total: members },
+  });
+}
+
+export type GigChoiceRow = Pick<Scalars<Models.Gig>, "id" | "title" | "date"> & {
+  venue: Pick<Scalars<Models.Venue>, "name" | "city"> | null;
+};
+
+export function toGigChoice(row: GigChoiceRow): GigChoice {
+  return gigChoiceSchema.parse({
+    id: row.id,
+    title: row.title,
+    date: row.date,
+    venue: row.venue ? { name: row.venue.name, city: row.venue.city } : null,
   });
 }
 

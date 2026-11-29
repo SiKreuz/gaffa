@@ -617,7 +617,9 @@ model User {
   lodgings    LodgingGuest[]
   soundEngineerGigs Gig[] @relation("GigSoundEngineer")
   carSeats    CarPassenger[]
-  ledgerEntries LedgerEntry[]
+  ledgerEntries LedgerEntry[] @relation("LedgerEntryCreatedBy")
+  heldLedgerEntries LedgerEntry[] @relation("LedgerEntryHeldBy")
+  settledLedgerEntries LedgerEntry[] @relation("LedgerEntrySettledBy")
 
   @@map("users")
 }
@@ -786,11 +788,22 @@ model LedgerEntry {
   amount      Float
   date        String
   note        String          @default("")
+  heldById    String?         @map("held_by_id")
+  heldBy      User?           @relation("LedgerEntryHeldBy", fields: [heldById], references: [id], onDelete: Restrict)
+  settledAt   DateTime?       @map("settled_at")
+  settledById String?         @map("settled_by_id")
+  settledBy   User?           @relation("LedgerEntrySettledBy", fields: [settledById], references: [id], onDelete: SetNull)
+  fileId      String?         @map("file_id")
+  fileName    String?         @map("file_name")
+  mimeType    String?         @map("mime_type")
+  size        Int?
   createdById String?         @map("created_by_id")
-  createdBy   User?           @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdBy   User?           @relation("LedgerEntryCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
   createdAt   DateTime        @default(now()) @map("created_at")
 
   @@index([gigId])
+  @@index([heldById])
+  @@index([settledById])
   @@index([createdById])
   @@map("ledger_entries")
 }

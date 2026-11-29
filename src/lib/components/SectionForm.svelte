@@ -15,6 +15,7 @@
     onsaved,
     oncancel,
     editable = mayPost(action),
+    upload = false,
   }: {
     action: string;
     children: Snippet;
@@ -23,6 +24,7 @@
     onsaved?: () => void;
     oncancel?: () => void;
     editable?: boolean;
+    upload?: boolean;
   } = $props();
 
   let state = $state<"idle" | "saving" | "saved" | "error">("idle");
@@ -34,6 +36,7 @@
 <form
   method="POST"
   {action}
+  enctype={upload ? "multipart/form-data" : undefined}
   class="flex flex-col gap-5"
   use:enhance={() => {
     state = "saving";

@@ -2,7 +2,10 @@ import { describe, expect, test } from "vitest";
 
 import { isActive, moreGroups, navFooter, navGroups, tabs, underMore } from "./navigation";
 
-const upcoming = { heading: null, items: ["gigs", "rehearsals", "calendar"] } as const;
+const upcoming = {
+  heading: null,
+  items: ["gigs", "rehearsals", "calendar", "finances"],
+} as const;
 const organisation = { heading: "organisation", items: ["tasks", "booking"] } as const;
 const library = {
   heading: "library",
@@ -24,7 +27,7 @@ describe("navigation", () => {
   });
 
   test.for([
-    { role: "crew", groups: [{ heading: null, items: ["gigs", "calendar"] }] },
+    { role: "crew", groups: [{ heading: null, items: ["gigs", "calendar", "finances"] }] },
     { role: "viewer", groups: [upcoming, library] },
     { role: "editor", groups: [upcoming, organisation, library] },
     { role: "admin", groups: [upcoming, organisation, library] },
@@ -46,8 +49,8 @@ describe("navigation", () => {
   });
 
   test.for([
-    { role: "crew", keys: ["gigs", "calendar"] },
-    { role: "viewer", keys: ["gigs", "rehearsals", "calendar"] },
+    { role: "crew", keys: ["gigs", "calendar", "finances"] },
+    { role: "viewer", keys: ["gigs", "rehearsals", "calendar", "finances"] },
     { role: "editor", keys: ["gigs", "rehearsals", "tasks", "booking"] },
     { role: "admin", keys: ["gigs", "rehearsals", "tasks", "booking"] },
   ] as const)("gives $role the tabs $keys", ({ role, keys }) => {
@@ -59,7 +62,7 @@ describe("navigation", () => {
   test.for([
     { role: "crew", groups: [] },
     { role: "viewer", groups: [library] },
-    { role: "editor", groups: [{ heading: null, items: ["calendar"] }, library] },
+    { role: "editor", groups: [{ heading: null, items: ["calendar", "finances"] }, library] },
   ] as const)("lists what has no tab on the more page for $role", ({ role, groups }) => {
     const result = moreGroups(role);
 
@@ -85,6 +88,7 @@ describe("navigation", () => {
       role: "admin",
       paths: [
         "/calendar",
+        "/finances",
         "/tours",
         "/cars",
         "/songs",

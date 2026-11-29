@@ -209,7 +209,7 @@ describe("crewGroups", () => {
       { id: "flow", sections: ["timetable"] },
       { id: "place", sections: ["contacts"] },
       { id: "supplies", sections: ["tech", "hospitality", "accommodation"] },
-      { id: "trip", sections: ["travel"] },
+      { id: "trip", sections: ["travel", "settlement"] },
     ]);
   });
 

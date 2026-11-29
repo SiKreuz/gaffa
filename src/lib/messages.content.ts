@@ -37,6 +37,7 @@ export default {
       }),
       contactRequired: t({ de: "Bitte einen Kontakt wählen", en: "Please choose a contact" }),
       venueRequired: t({ de: "Bitte eine Venue wählen", en: "Please choose a venue" }),
+      gigRequired: t({ de: "Bitte einen Gig wählen", en: "Please choose a gig" }),
       actRequired: t({ de: "Bitte eine Band wählen", en: "Please choose a band" }),
       ownerRequired: t({
         de: "Bitte eine Venue oder Band wählen",
@@ -177,6 +178,15 @@ export default {
         de: "Dieser Gig hat Buchungen in der Abrechnung und kann nicht gelöscht werden.",
         en: "This gig has entries in its settlement and can't be deleted.",
       }),
+      entryNotYours: t({
+        de: "Du kannst nur eigene Ausgaben eintragen und ändern.",
+        en: "You can only enter and change your own expenses.",
+      }),
+      entrySettled: t({
+        de: "Diese Buchung ist schon ausgeglichen und kann nicht mehr geändert werden.",
+        en: "This entry has been settled and can no longer be changed.",
+      }),
+      personUnknown: t({ de: "Diese Person gibt es nicht.", en: "This person doesn't exist." }),
       logoUnreadable: t({
         de: "Die Datei ist kein lesbares SVG oder PNG.",
         en: "The file is not a readable SVG or PNG.",
@@ -274,6 +284,7 @@ export default {
       calendar: t({ de: "Kalender nicht gefunden", en: "Calendar not found" }),
       file: t({ de: "Datei nicht gefunden", en: "File not found" }),
       bandDocument: t({ de: "Band-Dokument nicht gefunden", en: "Band document not found" }),
+      receipt: t({ de: "Beleg nicht gefunden", en: "Receipt not found" }),
       logo: t({ de: "Kein Logo hinterlegt", en: "No logo set" }),
     },
   },

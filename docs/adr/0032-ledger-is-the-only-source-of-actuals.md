@@ -4,7 +4,12 @@ date: 2026-11-29
 supersedes:
 superseded-by:
 paths:
-  ["src/lib/finance/**", "src/lib/gig/server/frozenEstimate.service.ts", "prisma/contract.prisma"]
+  [
+    "src/lib/finance/**",
+    "src/lib/gig/server/frozenEstimate.service.ts",
+    "src/routes/finances/**",
+    "prisma/contract.prisma",
+  ]
 ---
 
 # The ledger is the only source of actuals
@@ -28,7 +33,10 @@ We keep a ledger (`LedgerEntry`, `src/lib/finance/`). The deal and travel fields
 - Entries are single rows with their own ids, added, edited and deleted one at a time (not a list replaced wholesale), because receipts and reimbursement attach to single entries. They are deleted for real: the ledger is no journal, so no tombstone (ADR-0009 is for rows that must keep their identity).
 - The estimate of a played gig is frozen once (`Gig.plannedIncome`, incl. the buyout, `plannedTravel`, `plannedPeople`, `plannedAt`), so "expected" stays what was expected. Gigs played before the freeze got today's settings. Editors can refresh a frozen estimate, for a deal filled in late; moving the gig to today or later thaws it until it is played again.
 - A gig with entries cannot be deleted.
-- Admins and editors keep the books; every band member reads them; crew see none of it.
+- Who holds the money is part of the entry (`heldById`): empty is the band account; on an expense it is the person who paid out of pocket, on an income the person who holds the cash and owes it to the band. Such an entry stays open until it is settled (`settledAt`, `settledById`); a settled entry cannot be edited or deleted, by anyone, until it is un-ticked. Names are read with deleted users included.
+- One receipt file per entry (photo or PDF, HEIC included), stored in `DATA_DIR/receipts/` like band documents (ADR-0012) and served by `GET /finances/receipts/[id]`.
+- Admins and editors keep the books and enter anything for anyone, the sound engineer included; every band member reads them. Any band member, viewers included, enters their own expenses (paid by themselves or from the band account) and edits or deletes them while they are open. The service decides: the action passes the person's access (`entryAccess`) and the service refuses everything else.
+- Crew see nothing of the books, with one exception: the sound engineer submits their own receipts, paid by themselves only, on the gigs they mix, and sees, edits and deletes only those (while open) and whether each was paid back. They get the receipt of their own entries and nothing else.
 
 ## Consequences
 

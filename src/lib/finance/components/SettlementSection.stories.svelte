@@ -1,10 +1,11 @@
 <script module lang="ts">
+  import { faker } from "@faker-js/faker";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect, within } from "storybook/test";
 
-  import { buildLedgerEntry } from "#lib/testing/financeFixtures.js";
-  import { asRole } from "#lib/testing/roles.js";
+  import { buildLedgerEntry, buildPerson, buildReceipt } from "#lib/testing/financeFixtures.js";
+  import { asRole, atPath } from "#lib/testing/roles.js";
 
   import SettlementSection from "./SettlementSection.svelte";
 
@@ -12,14 +13,47 @@
   const en = getIntlayer("SettlementSection", "en");
   const { validation } = getIntlayer("messages", "de");
   const deForm = getIntlayer("EntryForm", "de");
+  const deMeta = getIntlayer("EntryMeta", "de");
   const deSection = getIntlayer("Section", "de");
+
+  const [lena, jonas, me] = [buildPerson(), buildPerson(), buildPerson()];
+  const gigPage = `/gigs/${faker.string.uuid()}`;
+  const receipt = buildReceipt();
 
   const kabelsalat = [
     buildLedgerEntry({ direction: "income", category: "fee", amount: 800, date: "2026-11-16" }),
-    buildLedgerEntry({ direction: "income", category: "merch", amount: 235, date: "2026-11-14" }),
-    buildLedgerEntry({ direction: "expense", category: "travel", amount: 96.4 }),
-    buildLedgerEntry({ direction: "expense", category: "travel", amount: 12 }),
-    buildLedgerEntry({ direction: "expense", category: "travel", amount: 51.8 }),
+    buildLedgerEntry({
+      direction: "income",
+      category: "merch",
+      amount: 235,
+      date: "2026-11-14",
+      heldBy: lena,
+    }),
+    buildLedgerEntry({
+      direction: "expense",
+      category: "travel",
+      amount: 96.4,
+      date: "2026-11-14",
+      heldBy: jonas,
+      createdById: jonas.id,
+      receipt,
+    }),
+    buildLedgerEntry({
+      direction: "expense",
+      category: "travel",
+      amount: 12,
+      date: "2026-11-14",
+      heldBy: jonas,
+      settledAt: new Date("2026-11-20T10:00:00Z"),
+    }),
+    buildLedgerEntry({
+      direction: "expense",
+      category: "travel",
+      amount: 51.8,
+      date: "2026-11-15",
+      heldBy: me,
+      createdById: me.id,
+    }),
     buildLedgerEntry({ direction: "expense", category: "catering", amount: 38.5 }),
   ];
   const [fee] = kabelsalat;
@@ -41,6 +75,8 @@
       expected: { income: 800, travel: 142 },
       planned: null,
       date: "2026-11-14",
+      people: [lena, jonas, me],
+      userId: me.id,
       errors: {},
     },
   });
@@ -91,6 +127,35 @@
     const list = canvas.getByRole("list", { name: de.entries });
     await expect(within(list).getAllByRole("listitem")).toHaveLength(6);
     await expect(within(list).getByText(fee?.note ?? "")).toBeVisible();
+  }}
+/>
+
+<Story
+  name="WhoPaid"
+  args={{ entries: kabelsalat, planned: frozen }}
+  play={async ({ canvas }) => {
+    const list = canvas.getByRole("list", { name: de.entries });
+    await expect(within(list).getAllByText(deMeta.bandAccount)).toHaveLength(2);
+    await expect(
+      within(list).getByText(String(deMeta.cashWith({ name: lena.name }))),
+    ).toBeVisible();
+    await expect(
+      within(list).getAllByText(String(deMeta.paidBy({ name: jonas.name }))),
+    ).toHaveLength(2);
+    await expect(within(list).getAllByText(deMeta.states.open)).toHaveLength(3);
+    await expect(within(list).getByText(deMeta.states.paidBack)).toBeVisible();
+    await expect(
+      within(list).getByRole("link", { name: String(deMeta.openReceipt({ name: receipt.name })) }),
+    ).toBeVisible();
+  }}
+/>
+
+<Story
+  name="EditorSubmitsAReceipt"
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: de.submitReceipt }));
+    await expect(canvas.getByRole("heading", { name: deForm.newTitle })).toBeVisible();
+    await expect(canvas.getByRole("combobox", { name: deForm.whoPaid })).toHaveValue(me.id);
   }}
 />
 
@@ -161,7 +226,7 @@
 <Story
   name="Viewer"
   args={{ entries: kabelsalat, planned: frozen }}
-  parameters={asRole("viewer")}
+  parameters={atPath(gigPage, "viewer")}
   play={async ({ canvas }) => {
     await expect(canvas.getAllByText(/^836,30\s€$/u)[0]).toBeVisible();
     await expect(canvas.queryByRole("button", { name: de.add })).toBeNull();
@@ -169,6 +234,33 @@
     await expect(
       canvas.queryByRole("button", { name: String(deSection.editTitle({ title: de.title })) }),
     ).toBeNull();
+    await expect(canvas.getByRole("button", { name: de.submitReceipt })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="ViewerSubmitsAReceipt"
+  parameters={atPath(gigPage, "viewer")}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: de.submitReceipt }));
+    await expect(canvas.getByRole("heading", { name: deForm.submitTitle })).toBeVisible();
+    await expect(canvas.getByRole("radio", { name: deForm.paidMyself })).toBeChecked();
+    await expect(canvas.getByRole("button", { name: deForm.submit })).toBeEnabled();
+  }}
+/>
+
+<Story
+  name="ViewerChangesOnlyTheirOwn"
+  args={{ entries: kabelsalat, planned: frozen }}
+  parameters={atPath(gigPage, "viewer")}
+  play={async ({ canvas, userEvent }) => {
+    const own = String(de.editEntry({ category: de.categories.travel, date: "15.11." }));
+    const anyEntry = new RegExp(String(de.editEntry({ category: ".+", date: ".+" })), "u");
+    await expect(canvas.getAllByRole("button", { name: anyEntry })).toHaveLength(1);
+    await userEvent.click(canvas.getByRole("button", { name: own }));
+    await expect(canvas.getByRole("heading", { name: deForm.editTitle })).toBeVisible();
+    await expect(canvas.getByRole("textbox", { name: deForm.amount })).toHaveValue("51,8");
+    await expect(canvas.queryByRole("button", { name: de.refresh })).toBeNull();
   }}
 />
 

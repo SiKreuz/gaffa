@@ -3246,7 +3246,28 @@
                   "plane": "domain"
                 }
               },
+              "fileId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "fileName": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "gigId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "heldById": {
                 "nullable": true,
                 "type": {
                   "codecId": "sqlite/text@1",
@@ -3260,10 +3281,38 @@
                   "kind": "scalar"
                 }
               },
+              "mimeType": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "note": {
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "settledAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "settledById": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "size": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
                   "kind": "scalar"
                 }
               }
@@ -3300,6 +3349,38 @@
                   "model": "Gig",
                   "namespace": "__unbound__"
                 }
+              },
+              "heldBy": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "heldById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "__unbound__"
+                }
+              },
+              "settledBy": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "settledById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "__unbound__"
+                }
               }
             },
             "storage": {
@@ -3322,14 +3403,35 @@
                 "direction": {
                   "column": "direction"
                 },
+                "fileId": {
+                  "column": "file_id"
+                },
+                "fileName": {
+                  "column": "file_name"
+                },
                 "gigId": {
                   "column": "gig_id"
+                },
+                "heldById": {
+                  "column": "held_by_id"
                 },
                 "id": {
                   "column": "id"
                 },
+                "mimeType": {
+                  "column": "mime_type"
+                },
                 "note": {
                   "column": "note"
+                },
+                "settledAt": {
+                  "column": "settled_at"
+                },
+                "settledById": {
+                  "column": "settled_by_id"
+                },
+                "size": {
+                  "column": "size"
                 }
               },
               "namespaceId": "__unbound__",
@@ -5187,6 +5289,21 @@
                   "namespace": "__unbound__"
                 }
               },
+              "heldLedgerEntries": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "heldById"
+                  ]
+                },
+                "to": {
+                  "model": "LedgerEntry",
+                  "namespace": "__unbound__"
+                }
+              },
               "ledgerEntries": {
                 "cardinality": "1:N",
                 "on": {
@@ -5304,6 +5421,21 @@
                 },
                 "to": {
                   "model": "Session",
+                  "namespace": "__unbound__"
+                }
+              },
+              "settledLedgerEntries": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "settledById"
+                  ]
+                },
+                "to": {
+                  "model": "LedgerEntry",
                   "namespace": "__unbound__"
                 }
               },
@@ -7748,7 +7880,22 @@
                     "plane": "storage"
                   }
                 },
+                "file_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "file_name": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
                 "gig_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "held_by_id": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": true
@@ -7758,6 +7905,11 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "mime_type": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
                 "note": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -7766,6 +7918,21 @@
                     "value": ""
                   },
                   "nullable": false
+                },
+                "settled_at": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "settled_by_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "size": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
                 }
               },
               "foreignKeys": [
@@ -7787,6 +7954,46 @@
                     ],
                     "namespaceId": "__unbound__",
                     "tableName": "gigs"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ledger_entries_held_by_id_idx_2887eec0"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "held_by_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "ledger_entries"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "users"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ledger_entries_settled_by_id_idx_eeae7e93"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "settled_by_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "ledger_entries"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "users"
                   }
                 },
                 {
@@ -7825,6 +8032,22 @@
                   ],
                   "name": "ledger_entries_gig_id_idx_f99649af",
                   "prefix": "ledger_entries_gig_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "held_by_id"
+                  ],
+                  "name": "ledger_entries_held_by_id_idx_2887eec0",
+                  "prefix": "ledger_entries_held_by_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "settled_by_id"
+                  ],
+                  "name": "ledger_entries_settled_by_id_idx_eeae7e93",
+                  "prefix": "ledger_entries_settled_by_id_idx",
                   "unique": false
                 }
               ],
@@ -9809,7 +10032,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "05d8d77af10a0ad67f69a75b1221ac071bc37d49dbad44e2f04adc24f8af87d4"
+    "storageHash": "4ef40d8f0fe860bdd379243c7476135efa1b360b1c6c5d60d733cbf25c5bc3dc"
   },
   "capabilities": {
     "sql": {

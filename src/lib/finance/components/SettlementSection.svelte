@@ -2,28 +2,31 @@
   import { enhance } from "$app/forms";
   import Button from "@gaffa/ui/Button.svelte";
   import IconButton from "@gaffa/ui/IconButton.svelte";
-  import { Pencil, Plus, RefreshCw, Scale } from "@lucide/svelte";
+  import { Pencil, Plus, Receipt, RefreshCw, Scale } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import Section from "#lib/components/Section.svelte";
   import type { FrozenEstimate } from "#lib/gig/gig.types.js";
   import { useFormat } from "#lib/i18n/context.js";
-  import type { LedgerEntryId } from "#lib/ids.js";
-  import { allowed } from "#lib/user/access.svelte.js";
+  import type { UserId } from "#lib/ids.js";
+  import { currentRole } from "#lib/user/access.svelte.js";
+  import type { Member } from "#lib/user/user.types.js";
 
-  import { bookedAmount, estimateDrafts, settlementComparison } from "../finance";
-  import type { EntryDraft, Expected } from "../finance";
+  import { entryAccess, mayChange } from "../entryAccess";
+  import { bookedAmount, estimateDrafts, receiptDraft, settlementComparison } from "../finance";
+  import type { Expected, OpenEntry } from "../finance";
   import type { LedgerEntry } from "../finance.types";
   import { amountTone } from "../tone";
   import EntryForm from "./EntryForm.svelte";
-
-  type OpenEntry = EntryDraft & { id: LedgerEntryId | null };
+  import EntryMeta from "./EntryMeta.svelte";
 
   let {
     entries,
     expected,
     planned,
     date,
+    people,
+    userId,
     errors,
     editing = $bindable(false),
   }: {
@@ -31,6 +34,8 @@
     expected: Expected;
     planned: FrozenEstimate | null;
     date: string;
+    people: Pick<Member, "id" | "name">[];
+    userId: UserId | undefined;
     errors: Record<string, string>;
     editing?: boolean;
   } = $props();
@@ -39,9 +44,12 @@
   const format = useFormat();
   const listId = $props.id();
 
+  const access = $derived(entryAccess(currentRole()));
+  const books = $derived(access === "all");
   const comparison = $derived(settlementComparison(expected, entries));
   const drafts = $derived(estimateDrafts(expected, date));
   const result = $derived(comparison.result);
+  const me = $derived(people.find((person) => person.id === userId) ?? null);
 
   let open = $state<OpenEntry | null>(null);
 
@@ -57,25 +65,37 @@
     amount: null,
     date,
     note: "",
+    heldBy: null,
+    receipt: null,
   });
+
+  const ownReceipt = () =>
+    receiptDraft(date, userId === undefined ? null : { id: userId, name: me?.name ?? "" });
 </script>
 
 {#snippet addActions()}
-  {#if allowed("edit")}
-    <div class="flex flex-wrap items-center gap-2">
+  <div class="flex flex-wrap items-center gap-2">
+    {#if books}
       <Button size="sm" onclick={() => start(blank())}><Plus />{$content.add}</Button>
-      {#if drafts.length > 0}
-        <div role="group" aria-label={$content.takeOver} class="flex flex-wrap items-center gap-2">
-          <span class="text-xs text-muted" aria-hidden="true">{$content.takeOver}</span>
-          {#each drafts as draft (draft.category)}
-            <Button size="sm" variant="subtle" onclick={() => start({ id: null, ...draft })}>
-              {$content.categories[draft.category]} · {format.amount(draft.amount)}
-            </Button>
-          {/each}
-        </div>
-      {/if}
-    </div>
-  {/if}
+    {/if}
+    <Button size="sm" onclick={() => start(ownReceipt())}>
+      <Receipt />{$content.submitReceipt}
+    </Button>
+    {#if books && drafts.length > 0}
+      <div role="group" aria-label={$content.takeOver} class="flex flex-wrap items-center gap-2">
+        <span class="text-xs text-muted" aria-hidden="true">{$content.takeOver}</span>
+        {#each drafts as draft (draft.category)}
+          <Button
+            size="sm"
+            variant="subtle"
+            onclick={() => start({ id: null, heldBy: null, receipt: null, ...draft })}
+          >
+            {$content.categories[draft.category]} · {format.amount(draft.amount)}
+          </Button>
+        {/each}
+      </div>
+    {/if}
+  </div>
 {/snippet}
 
 {#snippet entryList(editable: boolean)}
@@ -87,13 +107,18 @@
       {#each entries as entry (entry.id)}
         {@const amount = bookedAmount(entry)}
         <li class="flex items-center gap-3 py-2 text-sm">
-          <span class="w-12 shrink-0 text-muted tabular-nums">{format.dayMonthOf(entry.date)}</span>
-          <span class="flex min-w-0 flex-1 flex-col">
-            <span class="font-medium">{$content.categories[entry.category]}</span>
-            {#if entry.note}<span class="truncate text-muted">{entry.note}</span>{/if}
+          <span class="w-12 shrink-0 self-start text-muted tabular-nums"
+            >{format.dayMonthOf(entry.date)}</span
+          >
+          <span class="flex min-w-0 flex-1 flex-col gap-1">
+            <span class="flex min-w-0 flex-col">
+              <span class="font-medium">{$content.categories[entry.category]}</span>
+              {#if entry.note}<span class="truncate text-muted">{entry.note}</span>{/if}
+            </span>
+            <EntryMeta {entry} />
           </span>
           <span class={["tabular-nums", amountTone(amount)]}>{format.signedAmount(amount)}</span>
-          {#if editable}
+          {#if editable && userId !== undefined && mayChange(access, userId, entry)}
             <IconButton
               label={$content.editEntry({
                 category: $content.categories[entry.category].value,
@@ -172,7 +197,7 @@
             </tfoot>
           </table>
         </div>
-        {@render entryList(false)}
+        {@render entryList(!books)}
       {/if}
       {@render addActions()}
     </div>
@@ -186,6 +211,9 @@
         {#key open}
           <EntryForm
             draft={open}
+            {access}
+            {userId}
+            {people}
             {errors}
             onsaved={() => (open = null)}
             oncancel={() => (open = null)}
@@ -194,7 +222,7 @@
       {:else}
         {@render addActions()}
       {/if}
-      {#if planned}
+      {#if planned && books}
         <form
           method="POST"
           action="?/refreshEstimate"

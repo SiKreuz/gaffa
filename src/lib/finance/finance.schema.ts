@@ -1,7 +1,17 @@
 import { z } from "zod";
 
+import { optionalUpload } from "#lib/attachment/attachment.schema.js";
 import { ledgerCategories, ledgerDirections } from "#lib/enums.js";
-import { isoDate, number, oneOf, text, validationMessage } from "#lib/forms.js";
+import {
+  checkbox,
+  isoDate,
+  number,
+  oneOf,
+  optionalId,
+  text,
+  validationMessage,
+} from "#lib/forms.js";
+import { gigIdSchema, userIdSchema } from "#lib/ids.js";
 
 const hasAtMostCents = (euros: number) => Math.abs(euros * 100 - Math.round(euros * 100)) < 1e-6;
 
@@ -21,6 +31,16 @@ export const ledgerEntryInputSchema = z.object({
   amount,
   date: isoDate,
   note: text(500),
+  heldById: optionalId(userIdSchema),
+  receipt: optionalUpload,
+  removeReceipt: checkbox,
 });
 
 export type LedgerEntryInput = z.output<typeof ledgerEntryInputSchema>;
+
+export const submittedEntryInputSchema = ledgerEntryInputSchema.extend({
+  gigId: z
+    .string({ error: validationMessage("gigRequired") })
+    .min(1, validationMessage("gigRequired"))
+    .pipe(gigIdSchema),
+});

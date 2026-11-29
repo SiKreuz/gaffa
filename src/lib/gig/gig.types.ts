@@ -41,6 +41,14 @@ export const gigNeighboursSchema = z.object({
 });
 export type GigNeighbours = z.output<typeof gigNeighboursSchema>;
 
+export const gigChoiceSchema = z.object({
+  id: gigIdSchema,
+  title: z.string(),
+  date: z.string(),
+  venue: z.object({ name: z.string(), city: z.string() }).nullable(),
+});
+export type GigChoice = z.output<typeof gigChoiceSchema>;
+
 export const gigSummarySchema = z.object({
   id: gigIdSchema,
   title: z.string(),

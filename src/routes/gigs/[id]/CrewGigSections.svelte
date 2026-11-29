@@ -1,5 +1,7 @@
 <script lang="ts">
   import FilesSection from "#lib/attachment/components/FilesSection.svelte";
+  import OwnEntriesSection from "#lib/finance/components/OwnEntriesSection.svelte";
+  import { sectionErrors } from "#lib/forms.js";
   import GigSectionGroup from "#lib/gig/components/GigSectionGroup.svelte";
   import LineupSection from "#lib/gig/components/LineupSection.svelte";
   import TimetableSection from "#lib/gig/components/TimetableSection.svelte";
@@ -14,18 +16,19 @@
   import TechSection from "#lib/tech/components/TechSection.svelte";
   import CrewTravelSection from "#lib/travel/components/CrewTravelSection.svelte";
 
-  import type { PageData } from "./$types";
+  import type { ActionData, PageData } from "./$types";
 
-  let { data }: { data: Extract<PageData, { view: "crew" }> } = $props();
+  let { data, form }: { data: Extract<PageData, { view: "crew" }>; form: ActionData } = $props();
 
   const gig = $derived(data.gig);
   const counts = $derived({
     songs: songCount(data.setlist),
     files: data.files.length,
-    entries: 0,
+    entries: data.entries.length,
   });
   const groups = $derived(crewGroups(emptySections(gig, counts)));
   const noErrors = {};
+  let editingEntries = $state(false);
 </script>
 
 {#snippet section(id: GigSectionId)}
@@ -63,6 +66,14 @@
     />
   {:else if id === "files"}
     <FilesSection owner={{ gigId: gig.id }} files={data.files} />
+  {:else if id === "settlement"}
+    <OwnEntriesSection
+      entries={data.entries}
+      date={gig.basics.date}
+      userId={data.user?.id}
+      errors={sectionErrors(form, "settlement")}
+      bind:editing={editingEntries}
+    />
   {:else if id === "travel"}
     <CrewTravelSection
       travel={gig.travel}
