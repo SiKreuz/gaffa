@@ -2159,6 +2159,34 @@
                   "kind": "scalar"
                 }
               },
+              "plannedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "plannedIncome": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/real@1",
+                  "kind": "scalar"
+                }
+              },
+              "plannedPeople": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "plannedTravel": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/real@1",
+                  "kind": "scalar"
+                }
+              },
               "rent": {
                 "nullable": true,
                 "type": {
@@ -2748,6 +2776,18 @@
                 },
                 "petrolPrice": {
                   "column": "petrol_price"
+                },
+                "plannedAt": {
+                  "column": "planned_at"
+                },
+                "plannedIncome": {
+                  "column": "planned_income"
+                },
+                "plannedPeople": {
+                  "column": "planned_people"
+                },
+                "plannedTravel": {
+                  "column": "planned_travel"
                 },
                 "rent": {
                   "column": "rent"
@@ -7044,6 +7084,26 @@
                   "dataType": "sqlite/real",
                   "nullable": true
                 },
+                "planned_at": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "planned_income": {
+                  "codecId": "sqlite/real@1",
+                  "dataType": "sqlite/real",
+                  "nullable": true
+                },
+                "planned_people": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
+                },
+                "planned_travel": {
+                  "codecId": "sqlite/real@1",
+                  "dataType": "sqlite/real",
+                  "nullable": true
+                },
                 "rent": {
                   "codecId": "sqlite/real@1",
                   "dataType": "sqlite/real",
@@ -9359,7 +9419,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "2c6e252aba0c917965f5dec43c4fdf1bdfffe3047f84abc33eec90987edac7f6"
+    "storageHash": "fc6dde8e65d15cbfef43ab0532e8eb87207e690e8963cf5e8df7d18ce7ed1f00"
   },
   "capabilities": {
     "sql": {

@@ -7,7 +7,7 @@ import { getDb } from "#lib/server/context.js";
 import { message, notFound, routeId } from "#lib/server/forms.js";
 
 import { announceGig } from "./reminder.service";
-import { reminderContext } from "./schedule";
+import { reminderContext } from "./reminderContext";
 
 export async function announceAction({ params }: RequestEvent<{ id: string }>) {
   const id = routeId(gigIdSchema, params.id, "gig");

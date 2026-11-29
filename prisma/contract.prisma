@@ -414,7 +414,11 @@ model Gig {
   requestTo          RequestTarget?    @map("request_to")
   venueToldAt        DateTime?         @map("venue_told_at")
   venueAcceptedAt    DateTime?         @map("venue_accepted_at")
-  createdAt         DateTime          @default(now()) @map("created_at")
+  plannedIncome      Float?            @map("planned_income")
+  plannedTravel      Float?            @map("planned_travel")
+  plannedPeople      Int?              @map("planned_people")
+  plannedAt          DateTime?         @map("planned_at")
+  createdAt        DateTime          @default(now()) @map("created_at")
   contacts           GigContact[]
   cars               GigCar[]
   timetable          TimetableEntry[]

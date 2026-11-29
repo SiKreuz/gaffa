@@ -1,0 +1,210 @@
+[
+  {
+    "id": "column.gigs.planned_at",
+    "label": "Add column planned_at on gigs",
+    "summary": "Adds column planned_at on gigs",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "planned_at",
+        "table": "gigs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"planned_at\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "planned_at"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"planned_at\" on \"gigs\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"planned_at\"",
+        "sql": "ALTER TABLE \"gigs\" ADD COLUMN \"planned_at\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"planned_at\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "planned_at"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"planned_at\" on \"gigs\""
+        }
+      },
+      {
+        "description": "verify column \"planned_at\" on \"gigs\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('gigs') WHERE name = 'planned_at' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.gigs.planned_income",
+    "label": "Add column planned_income on gigs",
+    "summary": "Adds column planned_income on gigs",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "planned_income",
+        "table": "gigs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"planned_income\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "planned_income"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"planned_income\" on \"gigs\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"planned_income\"",
+        "sql": "ALTER TABLE \"gigs\" ADD COLUMN \"planned_income\" REAL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"planned_income\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "planned_income"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"planned_income\" on \"gigs\""
+        }
+      },
+      {
+        "description": "verify column \"planned_income\" on \"gigs\" has type REAL and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('gigs') WHERE name = 'planned_income' AND LOWER(type) = 'real' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.gigs.planned_people",
+    "label": "Add column planned_people on gigs",
+    "summary": "Adds column planned_people on gigs",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "planned_people",
+        "table": "gigs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"planned_people\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "planned_people"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"planned_people\" on \"gigs\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"planned_people\"",
+        "sql": "ALTER TABLE \"gigs\" ADD COLUMN \"planned_people\" INTEGER"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"planned_people\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "planned_people"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"planned_people\" on \"gigs\""
+        }
+      },
+      {
+        "description": "verify column \"planned_people\" on \"gigs\" has type INTEGER and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('gigs') WHERE name = 'planned_people' AND LOWER(type) = 'integer' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.gigs.planned_travel",
+    "label": "Add column planned_travel on gigs",
+    "summary": "Adds column planned_travel on gigs",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "planned_travel",
+        "table": "gigs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"planned_travel\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "planned_travel"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"planned_travel\" on \"gigs\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"planned_travel\"",
+        "sql": "ALTER TABLE \"gigs\" ADD COLUMN \"planned_travel\" REAL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"planned_travel\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "planned_travel"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"planned_travel\" on \"gigs\""
+        }
+      },
+      {
+        "description": "verify column \"planned_travel\" on \"gigs\" has type REAL and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('gigs') WHERE name = 'planned_travel' AND LOWER(type) = 'real' AND \"notnull\" = 0"
+      }
+    ]
+  }
+]

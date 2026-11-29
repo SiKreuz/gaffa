@@ -4,7 +4,7 @@ import { fail, redirect } from "@sveltejs/kit";
 import { defaultFollowUpWeeks, requestStart } from "#lib/booking/booking.js";
 import { requestPlan } from "#lib/discord/request.js";
 import { announceNewGig } from "#lib/discord/server/newGig.service.js";
-import { reminderContext } from "#lib/discord/server/schedule.js";
+import { reminderContext } from "#lib/discord/server/reminderContext.js";
 import { todayIso } from "#lib/format.js";
 import { parseForm } from "#lib/forms.js";
 import { newGigInputSchema } from "#lib/gig/gig.schema.js";

@@ -126,6 +126,23 @@ export function gigFigures(gig: FiguresGig, settings: TravelSettings): GigFigure
   return { people, prices, tripKm, cost, net, perPerson };
 }
 
+type PlannedGig = FiguresGig & { hospitality: { buyout: number | null } };
+
+export type PlannedFigures = { income: number | null; travel: number | null; people: number };
+
+const cents = (euros: number) => Math.round(euros * 100);
+
+export function plannedFigures(gig: PlannedGig, settings: TravelSettings): PlannedFigures {
+  const { people, cost } = gigFigures(gig, settings);
+  const { income } = estimate(gig.deal, cost, people);
+  const buyout = gig.hospitality.buyout ?? 0;
+  return {
+    income: income === null ? null : (cents(income) + cents(buyout)) / 100,
+    travel: cost,
+    people,
+  };
+}
+
 type GroupedGig = {
   id: GigId;
   date: string;

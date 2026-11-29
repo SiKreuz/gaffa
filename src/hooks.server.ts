@@ -3,7 +3,6 @@ import { redirect } from "@sveltejs/kit";
 import type { Cookies } from "@sveltejs/kit";
 import type { Handle, HandleServerError, ServerInit } from "@sveltejs/kit/hooks";
 
-import { startReminderSchedule } from "#lib/discord/server/schedule.js";
 import { isSoundEngineerOf } from "#lib/gig/server/crewGig.service.js";
 import { localeCookie, resolveLocale, toLocale } from "#lib/i18n/locale.js";
 import { deleteSessionCookie, getSessionToken } from "#lib/server/authCookies.js";
@@ -11,6 +10,7 @@ import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
 import { errorBody } from "#lib/server/errors.js";
 import { message, notFound } from "#lib/server/forms.js";
+import { startDailySchedule } from "#lib/server/schedule.js";
 import { applySecurityHeaders } from "#lib/server/securityHeaders.js";
 import { fillShell } from "#lib/server/shell.js";
 import { brandStyle } from "#lib/settings/brandColor.js";
@@ -21,7 +21,7 @@ import type { AuthUser } from "#lib/user/user.types.js";
 
 export const init: ServerInit = () => {
   getDb();
-  startReminderSchedule();
+  startDailySchedule();
 };
 
 async function authenticate(cookies: Cookies) {

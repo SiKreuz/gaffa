@@ -4,8 +4,8 @@ import { getDb } from "#lib/server/context.js";
 import type { Db } from "#lib/server/db.js";
 
 import type { ReminderContext } from "./reminder.service";
+import { reminderContext } from "./reminderContext";
 import { announceRequest, refreshRequestMessage } from "./request.service";
-import { reminderContext } from "./schedule";
 import { announceStatus } from "./statusNotice.service";
 
 type VenueYesNotice = { gigId: GigId; next: "confirm" | "offer"; actorName: string };

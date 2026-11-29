@@ -16,7 +16,7 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'2c6e252aba0c917965f5dec43c4fdf1bdfffe3047f84abc33eec90987edac7f6'>;
+  StorageHashBase<'fc6dde8e65d15cbfef43ab0532e8eb87207e690e8963cf5e8df7d18ce7ed1f00'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -747,6 +747,10 @@ export namespace Models {
     openUntil: FieldOutputTypes['__unbound__']['Gig']['openUntil'];
     ownTravel: FieldOutputTypes['__unbound__']['Gig']['ownTravel'];
     petrolPrice: FieldOutputTypes['__unbound__']['Gig']['petrolPrice'];
+    plannedAt: FieldOutputTypes['__unbound__']['Gig']['plannedAt'];
+    plannedIncome: FieldOutputTypes['__unbound__']['Gig']['plannedIncome'];
+    plannedPeople: FieldOutputTypes['__unbound__']['Gig']['plannedPeople'];
+    plannedTravel: FieldOutputTypes['__unbound__']['Gig']['plannedTravel'];
     rent: FieldOutputTypes['__unbound__']['Gig']['rent'];
     requestAnnouncedAt: FieldOutputTypes['__unbound__']['Gig']['requestAnnouncedAt'];
     requestMessageId: FieldOutputTypes['__unbound__']['Gig']['requestMessageId'];
@@ -2514,6 +2518,30 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly petrol_price: {
+                  readonly dataType: 'sqlite/real';
+                  readonly codecId: 'sqlite/real@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly planned_at: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly planned_income: {
+                  readonly dataType: 'sqlite/real';
+                  readonly codecId: 'sqlite/real@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly planned_people: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly planned_travel: {
                   readonly dataType: 'sqlite/real';
                   readonly codecId: 'sqlite/real@1';
                   readonly nullable: true;
@@ -5572,6 +5600,22 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
               };
+              readonly plannedAt: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
+              readonly plannedIncome: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
+              };
+              readonly plannedPeople: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+              readonly plannedTravel: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
+              };
               readonly rent: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
@@ -5921,6 +5965,10 @@ type ContractBase = Omit<
                 readonly openUntil: { readonly column: 'open_until' };
                 readonly ownTravel: { readonly column: 'own_travel' };
                 readonly petrolPrice: { readonly column: 'petrol_price' };
+                readonly plannedAt: { readonly column: 'planned_at' };
+                readonly plannedIncome: { readonly column: 'planned_income' };
+                readonly plannedPeople: { readonly column: 'planned_people' };
+                readonly plannedTravel: { readonly column: 'planned_travel' };
                 readonly rent: { readonly column: 'rent' };
                 readonly requestAnnouncedAt: { readonly column: 'request_announced_at' };
                 readonly requestMessageId: { readonly column: 'request_message_id' };

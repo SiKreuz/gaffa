@@ -1,5 +1,6 @@
 import { hasAct } from "#lib/act/server/act.service.js";
 import { festivalSpan } from "#lib/festival/server/festival.service.js";
+import { todayIso } from "#lib/format.js";
 import { actIdSchema, festivalIdSchema, tourIdSchema, venueIdSchema } from "#lib/ids.js";
 import type { ActId, FestivalId, GigId, TourId, VenueId } from "#lib/ids.js";
 import type { Models, Scalars, Tx } from "#lib/server/db.js";
@@ -7,6 +8,7 @@ import { hasTour } from "#lib/tour/server/tour.service.js";
 import { hasVenue } from "#lib/venue/server/venue.service.js";
 
 import type { GigBasicsInput } from "../gig.schema";
+import { lastDay } from "../status";
 import { actOwner, festivalOwner, relinkContacts, venueOwner } from "./gigContact.service";
 import { changeTour, keepingRoutesCurrent } from "./gigTour.service";
 
@@ -27,6 +29,12 @@ function remindersToReset(
       ? {}
       : { answerReminderSentAt: null }),
   };
+}
+
+function thawedEstimate(input: Basics) {
+  return lastDay(input) < todayIso()
+    ? {}
+    : { plannedIncome: null, plannedTravel: null, plannedPeople: null, plannedAt: null };
 }
 
 type StoredRow = Pick<
@@ -69,6 +77,7 @@ async function writeBasics(tx: Tx, id: GigId, before: StoredBasics, input: Basic
     ...input,
     ...answerBy,
     ...remindersToReset(before, { ...input, ...answerBy }),
+    ...thawedEstimate(input),
   });
   if (before.venueId !== input.venueId) {
     await relinkContacts(tx, id, {

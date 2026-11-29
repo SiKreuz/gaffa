@@ -9,8 +9,8 @@ import { message, notFound, routeId, signedInUser } from "#lib/server/forms.js";
 
 import type { NoticeStatus } from "../notices";
 import { afterSuccess } from "./afterSuccess";
+import { reminderContext } from "./reminderContext";
 import { announceRequest, refreshRequestMessage, sendRequestNow } from "./request.service";
-import { reminderContext } from "./schedule";
 import { announceStatus } from "./statusNotice.service";
 
 type GigEvent = RequestEvent<{ id: string }>;

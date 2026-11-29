@@ -3,7 +3,7 @@ import { fail } from "@sveltejs/kit";
 import { listBandDocuments } from "#lib/attachment/server/bandDocument.service.js";
 import { bandDocumentActions } from "#lib/attachment/server/bandDocumentActions.js";
 import { sendTestReminder } from "#lib/discord/server/reminder.service.js";
-import { reminderContext } from "#lib/discord/server/schedule.js";
+import { reminderContext } from "#lib/discord/server/reminderContext.js";
 import { failure, parseForm } from "#lib/forms.js";
 import { getDb } from "#lib/server/context.js";
 import { invalid, message } from "#lib/server/forms.js";
