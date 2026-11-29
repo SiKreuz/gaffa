@@ -91,6 +91,7 @@ describe("gig service", () => {
       answerReminderSentAt: null,
       closure: null,
       request: null,
+      planned: null,
     });
   });
 

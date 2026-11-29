@@ -1,0 +1,158 @@
+[
+  {
+    "id": "table.ledger_entries",
+    "label": "Create table ledger_entries",
+    "summary": "Creates table ledger_entries with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "ledger_entries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ledger_entries\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "ledger_entries"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ledger_entries\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ledger_entries\"",
+        "sql": "CREATE TABLE \"ledger_entries\" (\n  \"amount\" REAL NOT NULL,\n  \"category\" TEXT NOT NULL,\n  \"created_at\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"created_by_id\" TEXT,\n  \"date\" TEXT NOT NULL,\n  \"direction\" TEXT NOT NULL,\n  \"gig_id\" TEXT,\n  \"id\" TEXT NOT NULL,\n  \"note\" TEXT NOT NULL DEFAULT '',\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"gig_id\") REFERENCES \"gigs\" (\"id\") ON DELETE RESTRICT,\n  FOREIGN KEY (\"created_by_id\") REFERENCES \"users\" (\"id\") ON DELETE SET NULL\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ledger_entries\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "ledger_entries"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ledger_entries\""
+        }
+      },
+      {
+        "description": "verify table \"ledger_entries\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('ledger_entries')) = 9 AND (SELECT COUNT(*) FROM pragma_table_info('ledger_entries') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('amount', 'real', 1, 0), ('category', 'text', 1, 0), ('created_at', 'text', 1, 0), ('created_by_id', 'text', 0, 0), ('date', 'text', 1, 0), ('direction', 'text', 1, 0), ('gig_id', 'text', 0, 0), ('id', 'text', 1, 1), ('note', 'text', 1, 0))) = 9"
+      }
+    ]
+  },
+  {
+    "id": "index.ledger_entries.ledger_entries_created_by_id_idx_2b1d9a03",
+    "label": "Create index ledger_entries_created_by_id_idx_2b1d9a03 on ledger_entries",
+    "summary": "Creates index ledger_entries_created_by_id_idx_2b1d9a03 on ledger_entries",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "ledger_entries_created_by_id_idx_2b1d9a03",
+        "table": "ledger_entries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ledger_entries_created_by_id_idx_2b1d9a03\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "ledger_entries_created_by_id_idx_2b1d9a03"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ledger_entries_created_by_id_idx_2b1d9a03\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ledger_entries_created_by_id_idx_2b1d9a03\"",
+        "sql": "CREATE INDEX \"ledger_entries_created_by_id_idx_2b1d9a03\" ON \"ledger_entries\" (\"created_by_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ledger_entries_created_by_id_idx_2b1d9a03\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "ledger_entries_created_by_id_idx_2b1d9a03"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"ledger_entries_created_by_id_idx_2b1d9a03\""
+        }
+      },
+      {
+        "description": "verify index \"ledger_entries_created_by_id_idx_2b1d9a03\" on \"ledger_entries\" covers (created_by_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('ledger_entries') WHERE name = 'ledger_entries_created_by_id_idx_2b1d9a03' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('ledger_entries_created_by_id_idx_2b1d9a03')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('ledger_entries_created_by_id_idx_2b1d9a03') WHERE (seqno, name) IN (VALUES (0, 'created_by_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.ledger_entries.ledger_entries_gig_id_idx_f99649af",
+    "label": "Create index ledger_entries_gig_id_idx_f99649af on ledger_entries",
+    "summary": "Creates index ledger_entries_gig_id_idx_f99649af on ledger_entries",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "ledger_entries_gig_id_idx_f99649af",
+        "table": "ledger_entries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ledger_entries_gig_id_idx_f99649af\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "ledger_entries_gig_id_idx_f99649af"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ledger_entries_gig_id_idx_f99649af\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ledger_entries_gig_id_idx_f99649af\"",
+        "sql": "CREATE INDEX \"ledger_entries_gig_id_idx_f99649af\" ON \"ledger_entries\" (\"gig_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ledger_entries_gig_id_idx_f99649af\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "ledger_entries_gig_id_idx_f99649af"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"ledger_entries_gig_id_idx_f99649af\""
+        }
+      },
+      {
+        "description": "verify index \"ledger_entries_gig_id_idx_f99649af\" on \"ledger_entries\" covers (gig_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('ledger_entries') WHERE name = 'ledger_entries_gig_id_idx_f99649af' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('ledger_entries_gig_id_idx_f99649af')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('ledger_entries_gig_id_idx_f99649af') WHERE (seqno, name) IN (VALUES (0, 'gig_id'))) = 1"
+      }
+    ]
+  }
+]

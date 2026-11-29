@@ -22,6 +22,7 @@
   const counts = $derived({
     songs: songCount(data.setlist),
     files: data.files.length,
+    entries: 0,
   });
   const groups = $derived(crewGroups(emptySections(gig, counts)));
   const noErrors = {};

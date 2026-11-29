@@ -16,7 +16,7 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'fc6dde8e65d15cbfef43ab0532e8eb87207e690e8963cf5e8df7d18ce7ed1f00'>;
+  StorageHashBase<'05d8d77af10a0ad67f69a75b1221ac071bc37d49dbad44e2f04adc24f8af87d4'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -308,6 +308,34 @@ type FieldTypeOverrides = {
       readonly GigRsvp: {
         readonly answer: { readonly output: 'yes' | 'no'; readonly input: 'yes' | 'no' };
       };
+      readonly LedgerEntry: {
+        readonly category: {
+          readonly output:
+            | 'fee'
+            | 'merch'
+            | 'buyout'
+            | 'travel'
+            | 'lodging'
+            | 'catering'
+            | 'crew'
+            | 'gear'
+            | 'other';
+          readonly input:
+            | 'fee'
+            | 'merch'
+            | 'buyout'
+            | 'travel'
+            | 'lodging'
+            | 'catering'
+            | 'crew'
+            | 'gear'
+            | 'other';
+        };
+        readonly direction: {
+          readonly output: 'income' | 'expense';
+          readonly input: 'income' | 'expense';
+        };
+      };
       readonly Lodging: {
         readonly type: {
           readonly output: 'hotel' | 'guesthouse' | 'private' | 'promoter';
@@ -502,6 +530,34 @@ type ColumnTypeOverrides = {
       readonly type: {
         readonly output: 'club' | 'festival' | 'private' | 'support' | 'headliner';
         readonly input: 'club' | 'festival' | 'private' | 'support' | 'headliner';
+      };
+    };
+    readonly ledger_entries: {
+      readonly category: {
+        readonly output:
+          | 'fee'
+          | 'merch'
+          | 'buyout'
+          | 'travel'
+          | 'lodging'
+          | 'catering'
+          | 'crew'
+          | 'gear'
+          | 'other';
+        readonly input:
+          | 'fee'
+          | 'merch'
+          | 'buyout'
+          | 'travel'
+          | 'lodging'
+          | 'catering'
+          | 'crew'
+          | 'gear'
+          | 'other';
+      };
+      readonly direction: {
+        readonly output: 'income' | 'expense';
+        readonly input: 'income' | 'expense';
       };
     };
     readonly lodgings: {
@@ -782,6 +838,7 @@ export namespace Models {
     contacts: GigContact[];
     festival: Festival | null;
     headliner: Act | null;
+    ledgerEntries: LedgerEntry[];
     lodgings: Lodging[];
     passengers: CarPassenger[];
     presaleLinks: PresaleLink[];
@@ -802,6 +859,7 @@ export namespace Models {
       | 'contacts'
       | 'festival'
       | 'headliner'
+      | 'ledgerEntries'
       | 'lodgings'
       | 'passengers'
       | 'presaleLinks'
@@ -839,6 +897,20 @@ export namespace Models {
     gig: Gig;
     user: User;
     readonly [RelationKeys]?: 'answeredBy' | 'gig' | 'user';
+  };
+  export type LedgerEntry = {
+    amount: FieldOutputTypes['__unbound__']['LedgerEntry']['amount'];
+    category: FieldOutputTypes['__unbound__']['LedgerEntry']['category'];
+    createdAt: FieldOutputTypes['__unbound__']['LedgerEntry']['createdAt'];
+    createdById: FieldOutputTypes['__unbound__']['LedgerEntry']['createdById'];
+    date: FieldOutputTypes['__unbound__']['LedgerEntry']['date'];
+    direction: FieldOutputTypes['__unbound__']['LedgerEntry']['direction'];
+    gigId: FieldOutputTypes['__unbound__']['LedgerEntry']['gigId'];
+    id: FieldOutputTypes['__unbound__']['LedgerEntry']['id'];
+    note: FieldOutputTypes['__unbound__']['LedgerEntry']['note'];
+    createdBy: User | null;
+    gig: Gig | null;
+    readonly [RelationKeys]?: 'createdBy' | 'gig';
   };
   export type Lodging = {
     address: FieldOutputTypes['__unbound__']['Lodging']['address'];
@@ -1036,6 +1108,7 @@ export namespace Models {
     carSeats: CarPassenger[];
     checklistItemsDone: ChecklistItem[];
     closedGigs: Gig[];
+    ledgerEntries: LedgerEntry[];
     lodgings: LodgingGuest[];
     rehearsalRsvps: RehearsalRsvp[];
     rehearsalSeriesAutoYes: RehearsalSeriesAutoYes[];
@@ -1050,6 +1123,7 @@ export namespace Models {
       | 'carSeats'
       | 'checklistItemsDone'
       | 'closedGigs'
+      | 'ledgerEntries'
       | 'lodgings'
       | 'rehearsalRsvps'
       | 'rehearsalSeriesAutoYes'
@@ -1109,6 +1183,7 @@ export declare const models: {
   GigCar: Models.GigCar;
   GigContact: Models.GigContact;
   GigRsvp: Models.GigRsvp;
+  LedgerEntry: Models.LedgerEntry;
   Lodging: Models.Lodging;
   LodgingGuest: Models.LodgingGuest;
   PresaleLink: Models.PresaleLink;
@@ -2831,6 +2906,111 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly ledger_entries: {
+              columns: {
+                readonly amount: {
+                  readonly dataType: 'sqlite/real';
+                  readonly codecId: 'sqlite/real@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly category: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly created_at: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly created_by_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly date: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly direction: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly gig_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly note: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'ledger_entries_created_by_id_idx_2b1d9a03';
+                  readonly prefix: 'ledger_entries_created_by_id_idx';
+                  readonly columns: readonly ['created_by_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ledger_entries_gig_id_idx_f99649af';
+                  readonly prefix: 'ledger_entries_gig_id_idx';
+                  readonly columns: readonly ['gig_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'ledger_entries';
+                    readonly columns: readonly ['gig_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'gigs';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'ledger_entries';
+                    readonly columns: readonly ['created_by_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly lodging_guests: {
               columns: {
                 readonly gig_id: {
@@ -4454,6 +4634,24 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['open', 'invoiced', 'paid'];
             };
+            readonly LedgerCategory: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'fee',
+                'merch',
+                'buyout',
+                'travel',
+                'lodging',
+                'catering',
+                'crew',
+                'gear',
+                'other',
+              ];
+            };
+            readonly LedgerDirection: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['income', 'expense'];
+            };
             readonly Locale: { readonly kind: 'valueSet'; readonly values: readonly ['de', 'en'] };
             readonly LodgingType: {
               readonly kind: 'valueSet';
@@ -4572,6 +4770,10 @@ type ContractBase = Omit<
       readonly model: 'GigRsvp';
     };
     readonly gigs: { readonly namespace: '__unbound__' & NamespaceId; readonly model: 'Gig' };
+    readonly ledger_entries: {
+      readonly namespace: '__unbound__' & NamespaceId;
+      readonly model: 'LedgerEntry';
+    };
     readonly lodging_guests: {
       readonly namespace: '__unbound__' & NamespaceId;
       readonly model: 'LodgingGuest';
@@ -5801,6 +6003,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly ledgerEntries: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'LedgerEntry';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['gigId'];
+                };
+              };
               readonly lodgings: {
                 readonly to: {
                   readonly namespace: '__unbound__' & NamespaceId;
@@ -6162,6 +6375,87 @@ type ContractBase = Omit<
                 readonly answeredById: { readonly column: 'answered_by_id' };
                 readonly gigId: { readonly column: 'gig_id' };
                 readonly userId: { readonly column: 'user_id' };
+              };
+            };
+          };
+          readonly LedgerEntry: {
+            readonly fields: {
+              readonly amount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
+              };
+              readonly category: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
+              readonly createdById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly date: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly direction: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly gigId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly note: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly createdBy: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'User';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['createdById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly gig: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'Gig';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['gigId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'ledger_entries';
+              readonly namespaceId: '__unbound__';
+              readonly fields: {
+                readonly amount: { readonly column: 'amount' };
+                readonly category: { readonly column: 'category' };
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly createdById: { readonly column: 'created_by_id' };
+                readonly date: { readonly column: 'date' };
+                readonly direction: { readonly column: 'direction' };
+                readonly gigId: { readonly column: 'gig_id' };
+                readonly id: { readonly column: 'id' };
+                readonly note: { readonly column: 'note' };
               };
             };
           };
@@ -7279,6 +7573,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['closedById'];
                 };
               };
+              readonly ledgerEntries: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'LedgerEntry';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['createdById'];
+                };
+              };
               readonly lodgings: {
                 readonly to: {
                   readonly namespace: '__unbound__' & NamespaceId;
@@ -7658,6 +7963,27 @@ type ContractBase = Omit<
               { readonly name: 'paid'; readonly value: 'paid' },
             ];
           };
+          readonly LedgerCategory: {
+            readonly codecId: 'sqlite/text@1';
+            readonly members: readonly [
+              { readonly name: 'fee'; readonly value: 'fee' },
+              { readonly name: 'merch'; readonly value: 'merch' },
+              { readonly name: 'buyout'; readonly value: 'buyout' },
+              { readonly name: 'travel'; readonly value: 'travel' },
+              { readonly name: 'lodging'; readonly value: 'lodging' },
+              { readonly name: 'catering'; readonly value: 'catering' },
+              { readonly name: 'crew'; readonly value: 'crew' },
+              { readonly name: 'gear'; readonly value: 'gear' },
+              { readonly name: 'other'; readonly value: 'other' },
+            ];
+          };
+          readonly LedgerDirection: {
+            readonly codecId: 'sqlite/text@1';
+            readonly members: readonly [
+              { readonly name: 'income'; readonly value: 'income' },
+              { readonly name: 'expense'; readonly value: 'expense' },
+            ];
+          };
           readonly Locale: {
             readonly codecId: 'sqlite/text@1';
             readonly members: readonly [
@@ -7807,6 +8133,21 @@ type ContractBase = Omit<
             { readonly name: 'open'; readonly value: 'open' },
             { readonly name: 'invoiced'; readonly value: 'invoiced' },
             { readonly name: 'paid'; readonly value: 'paid' },
+          ];
+          readonly LedgerCategory: readonly [
+            { readonly name: 'fee'; readonly value: 'fee' },
+            { readonly name: 'merch'; readonly value: 'merch' },
+            { readonly name: 'buyout'; readonly value: 'buyout' },
+            { readonly name: 'travel'; readonly value: 'travel' },
+            { readonly name: 'lodging'; readonly value: 'lodging' },
+            { readonly name: 'catering'; readonly value: 'catering' },
+            { readonly name: 'crew'; readonly value: 'crew' },
+            { readonly name: 'gear'; readonly value: 'gear' },
+            { readonly name: 'other'; readonly value: 'other' },
+          ];
+          readonly LedgerDirection: readonly [
+            { readonly name: 'income'; readonly value: 'income' },
+            { readonly name: 'expense'; readonly value: 'expense' },
           ];
           readonly Locale: readonly [
             { readonly name: 'de'; readonly value: 'de' },

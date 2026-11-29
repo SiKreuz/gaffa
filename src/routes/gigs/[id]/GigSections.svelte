@@ -3,6 +3,7 @@
 
   import FilesSection from "#lib/attachment/components/FilesSection.svelte";
   import DealSection from "#lib/deal/components/DealSection.svelte";
+  import SettlementSection from "#lib/finance/components/SettlementSection.svelte";
   import { gigCompany } from "#lib/gig/company.js";
   import EmptySection from "#lib/gig/components/EmptySection.svelte";
   import GigSectionGroup from "#lib/gig/components/GigSectionGroup.svelte";
@@ -10,7 +11,7 @@
   import TimetableSection from "#lib/gig/components/TimetableSection.svelte";
   import VenueContactsSection from "#lib/gig/components/VenueContactsSection.svelte";
   import { showStart } from "#lib/gig/daysheet.js";
-  import type { GigFigures } from "#lib/gig/gig.js";
+  import type { GigFigures, PlannedFigures } from "#lib/gig/gig.js";
   import { emptySections, gigSectionGroups, showsPlaceholder } from "#lib/gig/sections.js";
   import type { GigSectionId, SectionCounts } from "#lib/gig/sections.js";
   import AccommodationSection from "#lib/hospitality/components/AccommodationSection.svelte";
@@ -26,12 +27,14 @@
   let {
     data,
     figures,
+    expected,
     counts,
     errorsFor,
     editing = $bindable(),
   }: {
     data: Extract<PageData, { view: "band" }>;
     figures: GigFigures;
+    expected: Pick<PlannedFigures, "income" | "travel">;
     counts: SectionCounts;
     errorsFor: (section: string) => Record<string, string>;
     editing: Record<GigSectionId, boolean>;
@@ -125,6 +128,15 @@
       people={figures.people}
       errors={errorsFor("deal")}
       bind:editing={editing.deal}
+    />
+  {:else if id === "settlement"}
+    <SettlementSection
+      entries={data.ledger}
+      {expected}
+      planned={gig.planned}
+      date={gig.basics.date}
+      errors={errorsFor("settlement")}
+      bind:editing={editing.settlement}
     />
   {:else}
     <TravelSection

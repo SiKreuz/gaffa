@@ -28,11 +28,14 @@ export const checkbox = z
   .string()
   .default("")
   .transform((value) => value !== "");
+const plainDecimal = /^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/u;
+const decimalOf = (value: string) =>
+  plainDecimal.test(value) ? Number(value.replace(",", ".")) : Number.NaN;
 export const number = z
   .string()
   .default("")
   .transform((value) => value.trim())
-  .transform((value) => (value === "" ? null : Number(value.replace(",", "."))))
+  .transform((value) => (value === "" ? null : decimalOf(value)))
   .pipe(
     z
       .number({ error: validationMessage("invalidNumber") })

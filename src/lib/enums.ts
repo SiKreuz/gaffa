@@ -79,6 +79,18 @@ export const checklistQuickDues = [
 ] as const;
 export const checklistPhases = ["preparation", "gigWeek", "after"] as const;
 export const attachmentKinds = ["contract", "rider", "stagePlot", "invoice", "other"] as const;
+export const ledgerDirections = ["income", "expense"] as const;
+export const ledgerCategories = [
+  "fee",
+  "merch",
+  "buyout",
+  "travel",
+  "lodging",
+  "catering",
+  "crew",
+  "gear",
+  "other",
+] as const;
 
 export type GigStatus = (typeof gigStatuses)[number];
 export type DisplayStatus = (typeof displayStatuses)[number];
@@ -101,6 +113,8 @@ export type DueUnit = (typeof dueUnits)[number];
 export type ChecklistPhase = (typeof checklistPhases)[number];
 export type QuickDue = (typeof checklistQuickDues)[number];
 export type AttachmentKind = (typeof attachmentKinds)[number];
+export type LedgerDirection = (typeof ledgerDirections)[number];
+export type LedgerCategory = (typeof ledgerCategories)[number];
 
 export function keyOf<K extends string>(values: readonly K[], value: string): K {
   const found = values.find((candidate) => candidate === value);

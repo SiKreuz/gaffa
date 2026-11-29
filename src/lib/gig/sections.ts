@@ -9,7 +9,7 @@ export const gigSectionGroups = [
   { id: "flow", sections: ["timetable", "setlist", "lineup"] },
   { id: "place", sections: ["contacts"] },
   { id: "supplies", sections: ["tech", "hospitality", "accommodation", "files"] },
-  { id: "money", sections: ["deal", "travel"] },
+  { id: "money", sections: ["deal", "travel", "settlement"] },
 ] as const;
 
 const crewSectionGroups = [
@@ -39,7 +39,7 @@ type SectionGig = Pick<
   | "travel"
 >;
 
-export type SectionCounts = { songs: number; files: number };
+export type SectionCounts = { songs: number; files: number; entries: number };
 
 export const sectionOrder: GigSectionId[] = gigSectionGroups.flatMap((group) => group.sections);
 
@@ -50,6 +50,7 @@ const afterVenueYes: ReadonlySet<GigSectionId> = new Set<GigSectionId>([
   "tech",
   "hospitality",
   "accommodation",
+  "settlement",
 ]);
 
 const hasLineup = (gig: Pick<SectionGig, "lineup" | "headliner">) =>
@@ -91,6 +92,7 @@ export function filledSections(gig: SectionGig, counts: SectionCounts): GigSecti
     files: counts.files > 0,
     deal: dealSpecified(gig.deal),
     travel: gig.travel.cars.length > 0,
+    settlement: counts.entries > 0,
   };
   return sectionOrder.filter((section) => filled[section]);
 }

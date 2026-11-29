@@ -2,6 +2,7 @@
   import Card from "@gaffa/ui/Card.svelte";
   import Field from "@gaffa/ui/Field.svelte";
   import Input from "@gaffa/ui/Input.svelte";
+  import Message from "@gaffa/ui/Message.svelte";
   import Select from "@gaffa/ui/Select.svelte";
   import Textarea from "@gaffa/ui/Textarea.svelte";
   import { useIntlayer } from "svelte-intlayer";
@@ -49,6 +50,9 @@
 
 <Card id="basics" padding="lg">
   <SectionForm action="?/basics" onsaved={onclose} oncancel={onclose}>
+    {#if errors._}
+      <Message tone="danger">{errors._}</Message>
+    {/if}
     <div class="grid gap-4 sm:grid-cols-2">
       <div class="sm:col-span-2">
         <Field label={$content.title} error={errors.title}>

@@ -100,16 +100,26 @@ describe("refreshEstimate", () => {
     await freezeEstimates(db, today);
     await setFee(db, id, 900);
 
-    const found = await refreshEstimate(db, id);
+    const outcome = await refreshEstimate(db, id);
     const planned = await plannedOf(db, id);
 
-    expect(found).toBe(true);
+    expect(outcome).toBe("refreshed");
     expect(planned?.plannedIncome).toBe(900);
   });
 
-  test("returns false for an unknown gig", async ({ db }) => {
-    const found = await refreshEstimate(db, fakeId("gig"));
+  test("refuses a gig whose estimate isn't frozen yet", async ({ db, insertGig }) => {
+    const { id } = await insertGig({ status: "confirmed", date: "2026-12-02" });
 
-    expect(found).toBe(false);
+    const outcome = await refreshEstimate(db, id);
+    const planned = await plannedOf(db, id);
+
+    expect(outcome).toBe("notFrozen");
+    expect(planned?.plannedAt).toBeNull();
+  });
+
+  test("reports an unknown gig", async ({ db }) => {
+    const outcome = await refreshEstimate(db, fakeId("gig"));
+
+    expect(outcome).toBe("notFound");
   });
 });

@@ -53,7 +53,7 @@ describe("gig writes for unknown ids", () => {
   test("ignores a delete of an unknown gig", async ({ db, root }) => {
     const deleted = deleteGig(db, root, fakeId("gig"));
 
-    await expect(deleted).resolves.toBeUndefined();
+    await expect(deleted).resolves.toBe("deleted");
   });
 
   test("ignores an unlink of a contact that is not linked", async ({ db, insertGig }) => {

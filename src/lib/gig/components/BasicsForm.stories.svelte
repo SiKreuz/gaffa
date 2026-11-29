@@ -29,7 +29,7 @@
 
   const de = getIntlayer("BasicsForm", "de");
   const en = getIntlayer("BasicsForm", "en");
-  const { validation } = getIntlayer("messages", "de");
+  const { validation, errors: messages } = getIntlayer("messages", "de");
   const common = getIntlayer("common", "de");
 
   const { Story } = defineMeta({
@@ -224,5 +224,13 @@
     assert(tourField);
     await userEvent.click(within(tourField).getByRole("button", { name: picker.clear }));
     await expect(hiddenValue(canvasElement, "tourId")).toBe("");
+  }}
+/>
+
+<Story
+  name="DeleteRefused"
+  args={{ errors: { _: messages.gigHasEntries } }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("alert")).toHaveTextContent(messages.gigHasEntries);
   }}
 />

@@ -1,6 +1,7 @@
 import { getChecklist } from "#lib/checklist/server/gigChecklist.service.js";
 import { answerReminderFor } from "#lib/discord/answerReminder.js";
 import { withRequestRefresh } from "#lib/discord/server/requestActions.js";
+import { listGigEntries } from "#lib/finance/server/ledger.service.js";
 import { getGig, getGigNeighbours } from "#lib/gig/server/gig.service.js";
 import { gigIdSchema } from "#lib/ids.js";
 import type { GigId } from "#lib/ids.js";
@@ -53,6 +54,7 @@ async function bandData(
     members,
     discordAnswerReminder,
     neighbours,
+    ledger,
   ] = await Promise.all([
     listVenues(db),
     listCars(db),
@@ -63,6 +65,7 @@ async function bandData(
     listMembers(db),
     getDiscordAnswerReminder(db),
     getGigNeighbours(db, gig.id),
+    listGigEntries(db, gig.id),
   ]);
   return {
     view: "band" as const,
@@ -76,6 +79,7 @@ async function bandData(
     members,
     discordAnswerReminder,
     neighbours,
+    ledger,
     ...(await relatedData(db, gig, settings)),
     ...(await editorData(db, gig.id, role)),
     answerReminder: answerReminderFor(gig, members, new Date(), discordAnswerReminder),

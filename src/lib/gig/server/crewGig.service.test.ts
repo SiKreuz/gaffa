@@ -1,9 +1,13 @@
 import { assert, describe, expect } from "vitest";
 
-import { updateAccommodation } from "#lib/hospitality/server/hospitality.service.js";
+import {
+  updateAccommodation,
+  updateHospitality,
+} from "#lib/hospitality/server/hospitality.service.js";
 import {
   buildAccommodationInput,
   buildCarInput,
+  buildHospitalityInput,
   buildLodgingInput,
   buildTechInput,
   buildTravelInput,
@@ -106,6 +110,18 @@ describe("crew gigs", () => {
     expect(Object.keys(gig.travel).toSorted()).toStrictEqual(
       ["cars", "distanceKm", "durationMin", "passengers", "returnKm", "returnMin"].toSorted(),
     );
+  });
+
+  test("hands out the hospitality without the buyout", async ({ db, insertGig, insertCrew }) => {
+    const { id } = await insertGig();
+    const crew = await insertCrew();
+    await updateTech(db, id, buildTechInput({ soundEngineer: crew.id }));
+    const hospitality = buildHospitalityInput({ catering: true, buyout: 25 });
+    await updateHospitality(db, id, hospitality);
+
+    const gig = await getCrewGig(db, id);
+
+    expect(gig?.hospitality).toStrictEqual({ ...hospitality, buyout: null });
   });
 
   test("never hands a request to crew", async ({ db, insertGig, insertCrew }) => {

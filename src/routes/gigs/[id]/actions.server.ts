@@ -1,6 +1,3 @@
-import { resolve } from "$app/paths";
-import { redirect } from "@sveltejs/kit";
-
 import { fileActions } from "#lib/attachment/server/fileActions.js";
 import {
   closeRequestAction,
@@ -19,16 +16,15 @@ import {
   withStatusNotice,
 } from "#lib/discord/server/requestActions.js";
 import { answerByAction } from "#lib/gig/server/answerByAction.js";
+import { deleteGigAction } from "#lib/gig/server/deleteAction.js";
 import { linkContactAction, unlinkContactAction } from "#lib/gig/server/gigContactActions.js";
-import { deleteGig } from "#lib/gig/server/gigDelete.service.js";
 import { memberRsvpAction, rsvpAction } from "#lib/gig/server/rsvpAction.js";
 import { reopenAction, statusAction } from "#lib/gig/server/statusActions.js";
 import { gigIdSchema } from "#lib/ids.js";
-import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
 import { notFound, routeId } from "#lib/server/forms.js";
 import { createEngineerAction } from "#lib/tech/server/engineerAction.js";
-import { updateRoutes, withRoutes } from "#lib/travel/server/autoRoute.js";
+import { withRoutes } from "#lib/travel/server/autoRoute.js";
 
 import type { Actions } from "./$types";
 
@@ -47,11 +43,7 @@ export const gigActions = {
   unlinkContact: unlinkContactAction,
   announce: announceAction,
   ...fileActions("gig"),
-  delete: async ({ params }) => {
-    await deleteGig(getDb(), config.dataDir, routeId(gigIdSchema, params.id, "gig"));
-    await updateRoutes();
-    redirect(303, resolve("/"));
-  },
+  delete: deleteGigAction,
   announceRequest: announceRequestAction,
   confirm: withRequestRefresh(withRoutes(withStatusNotice("confirmed", onGigPage(confirmAction)))),
   decline: withRequestRefresh(withRoutes(withStatusNotice("declined", statusAction("declined")))),

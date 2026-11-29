@@ -36,11 +36,22 @@ export async function freezeEstimates(db: Db, today: string): Promise<void> {
   );
 }
 
-export async function refreshEstimate(db: Db, id: GigId): Promise<boolean> {
+export async function refreshEstimate(
+  db: Db,
+  id: GigId,
+): Promise<"refreshed" | "notFound" | "notFrozen"> {
   const row = await withDetail(db).where({ id }).first();
   if (!row) {
-    return false;
+    return "notFound";
+  }
+  if (row.plannedAt === null) {
+    return "notFrozen";
   }
   const columns = plannedColumns(toGigDetail(row), await getSettings(db), new Date());
-  return transaction(db, async (tx) => (await tx.orm.Gig.where({ id }).update(columns)) !== null);
+  const updated = await transaction(db, (tx) =>
+    tx.orm.Gig.where({ id })
+      .where((gig) => gig.plannedAt.isNotNull())
+      .update(columns),
+  );
+  return updated === null ? "notFrozen" : "refreshed";
 }

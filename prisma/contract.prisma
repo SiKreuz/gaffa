@@ -9,6 +9,25 @@ enum GigStatus {
   cancelled = "cancelled"
 }
 
+enum LedgerDirection {
+  @@type("sqlite/text@1")
+  income  = "income"
+  expense = "expense"
+}
+
+enum LedgerCategory {
+  @@type("sqlite/text@1")
+  fee      = "fee"
+  merch    = "merch"
+  buyout   = "buyout"
+  travel   = "travel"
+  lodging  = "lodging"
+  catering = "catering"
+  crew     = "crew"
+  gear     = "gear"
+  other    = "other"
+}
+
 enum RequestOutcome {
   @@type("sqlite/text@1")
   venueDeclined = "venueDeclined"
@@ -431,6 +450,7 @@ model Gig {
   attachments        Attachment[]
   lodgings           Lodging[]
   passengers         CarPassenger[]
+  ledgerEntries      LedgerEntry[]
 
   @@index([venueId])
   @@index([tourId])
@@ -597,6 +617,7 @@ model User {
   lodgings    LodgingGuest[]
   soundEngineerGigs Gig[] @relation("GigSoundEngineer")
   carSeats    CarPassenger[]
+  ledgerEntries LedgerEntry[]
 
   @@map("users")
 }
@@ -754,4 +775,22 @@ model BandDocument {
 
   @@index([updatedById])
   @@map("band_documents")
+}
+
+model LedgerEntry {
+  id          String          @id
+  gigId       String?         @map("gig_id")
+  gig         Gig?            @relation(fields: [gigId], references: [id], onDelete: Restrict)
+  direction   LedgerDirection
+  category    LedgerCategory
+  amount      Float
+  date        String
+  note        String          @default("")
+  createdById String?         @map("created_by_id")
+  createdBy   User?           @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime        @default(now()) @map("created_at")
+
+  @@index([gigId])
+  @@index([createdById])
+  @@map("ledger_entries")
 }

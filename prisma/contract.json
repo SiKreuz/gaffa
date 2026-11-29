@@ -68,6 +68,10 @@
       "model": "Gig",
       "namespace": "__unbound__"
     },
+    "ledger_entries": {
+      "model": "LedgerEntry",
+      "namespace": "__unbound__"
+    },
     "lodging_guests": {
       "model": "LodgingGuest",
       "namespace": "__unbound__"
@@ -350,6 +354,60 @@
               {
                 "name": "paid",
                 "value": "paid"
+              }
+            ]
+          },
+          "LedgerCategory": {
+            "codecId": "sqlite/text@1",
+            "members": [
+              {
+                "name": "fee",
+                "value": "fee"
+              },
+              {
+                "name": "merch",
+                "value": "merch"
+              },
+              {
+                "name": "buyout",
+                "value": "buyout"
+              },
+              {
+                "name": "travel",
+                "value": "travel"
+              },
+              {
+                "name": "lodging",
+                "value": "lodging"
+              },
+              {
+                "name": "catering",
+                "value": "catering"
+              },
+              {
+                "name": "crew",
+                "value": "crew"
+              },
+              {
+                "name": "gear",
+                "value": "gear"
+              },
+              {
+                "name": "other",
+                "value": "other"
+              }
+            ]
+          },
+          "LedgerDirection": {
+            "codecId": "sqlite/text@1",
+            "members": [
+              {
+                "name": "income",
+                "value": "income"
+              },
+              {
+                "name": "expense",
+                "value": "expense"
               }
             ]
           },
@@ -2503,6 +2561,21 @@
                   "namespace": "__unbound__"
                 }
               },
+              "ledgerEntries": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "gigId"
+                  ]
+                },
+                "to": {
+                  "model": "LedgerEntry",
+                  "namespace": "__unbound__"
+                }
+              },
               "lodgings": {
                 "cardinality": "1:N",
                 "on": {
@@ -3115,6 +3188,152 @@
               },
               "namespaceId": "__unbound__",
               "table": "gig_rsvps"
+            }
+          },
+          "LedgerEntry": {
+            "fields": {
+              "amount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/real@1",
+                  "kind": "scalar"
+                }
+              },
+              "category": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "LedgerCategory",
+                  "namespaceId": "__unbound__",
+                  "plane": "domain"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdById": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "date": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "direction": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "LedgerDirection",
+                  "namespaceId": "__unbound__",
+                  "plane": "domain"
+                }
+              },
+              "gigId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "note": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "createdBy": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "createdById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "__unbound__"
+                }
+              },
+              "gig": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "gigId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Gig",
+                  "namespace": "__unbound__"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "amount": {
+                  "column": "amount"
+                },
+                "category": {
+                  "column": "category"
+                },
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "createdById": {
+                  "column": "created_by_id"
+                },
+                "date": {
+                  "column": "date"
+                },
+                "direction": {
+                  "column": "direction"
+                },
+                "gigId": {
+                  "column": "gig_id"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "note": {
+                  "column": "note"
+                }
+              },
+              "namespaceId": "__unbound__",
+              "table": "ledger_entries"
             }
           },
           "Lodging": {
@@ -4965,6 +5184,21 @@
                 },
                 "to": {
                   "model": "Gig",
+                  "namespace": "__unbound__"
+                }
+              },
+              "ledgerEntries": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "createdById"
+                  ]
+                },
+                "to": {
+                  "model": "LedgerEntry",
                   "namespace": "__unbound__"
                 }
               },
@@ -7466,6 +7700,141 @@
               },
               "uniques": []
             },
+            "ledger_entries": {
+              "columns": {
+                "amount": {
+                  "codecId": "sqlite/real@1",
+                  "dataType": "sqlite/real",
+                  "nullable": false
+                },
+                "category": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "LedgerCategory",
+                    "namespaceId": "__unbound__",
+                    "plane": "storage"
+                  }
+                },
+                "created_at": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "created_by_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "date": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "direction": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "LedgerDirection",
+                    "namespaceId": "__unbound__",
+                    "plane": "storage"
+                  }
+                },
+                "gig_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "note": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "ledger_entries_gig_id_idx_f99649af"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "gig_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "ledger_entries"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "gigs"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ledger_entries_created_by_id_idx_2b1d9a03"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "created_by_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "ledger_entries"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "users"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "created_by_id"
+                  ],
+                  "name": "ledger_entries_created_by_id_idx_2b1d9a03",
+                  "prefix": "ledger_entries_created_by_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "gig_id"
+                  ],
+                  "name": "ledger_entries_gig_id_idx_f99649af",
+                  "prefix": "ledger_entries_gig_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "lodging_guests": {
               "columns": {
                 "gig_id": {
@@ -9327,6 +9696,27 @@
                 "paid"
               ]
             },
+            "LedgerCategory": {
+              "kind": "valueSet",
+              "values": [
+                "fee",
+                "merch",
+                "buyout",
+                "travel",
+                "lodging",
+                "catering",
+                "crew",
+                "gear",
+                "other"
+              ]
+            },
+            "LedgerDirection": {
+              "kind": "valueSet",
+              "values": [
+                "income",
+                "expense"
+              ]
+            },
             "Locale": {
               "kind": "valueSet",
               "values": [
@@ -9419,7 +9809,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "fc6dde8e65d15cbfef43ab0532e8eb87207e690e8963cf5e8df7d18ce7ed1f00"
+    "storageHash": "05d8d77af10a0ad67f69a75b1221ac071bc37d49dbad44e2f04adc24f8af87d4"
   },
   "capabilities": {
     "sql": {

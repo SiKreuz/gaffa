@@ -151,6 +151,15 @@ const gigClosureSchema = z.object({
 
 export type GigClosure = z.output<typeof gigClosureSchema>;
 
+const frozenEstimateSchema = z.object({
+  income: z.number().nullable(),
+  travel: z.number().nullable(),
+  people: z.number(),
+  at: z.date(),
+});
+
+export type FrozenEstimate = z.output<typeof frozenEstimateSchema>;
+
 export const gigDetailSchema = z.object({
   id: gigIdSchema,
   basics: gigBasicsSchema,
@@ -174,6 +183,7 @@ export const gigDetailSchema = z.object({
   answerReminderSentAt: z.date().nullable(),
   closure: gigClosureSchema.nullable(),
   request: gigRequestSchema.nullable(),
+  planned: frozenEstimateSchema.nullable(),
 });
 
 export type GigDetail = z.output<typeof gigDetailSchema>;

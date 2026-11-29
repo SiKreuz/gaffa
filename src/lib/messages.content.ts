@@ -26,6 +26,15 @@ export default {
       titleRequired: t({ de: "Bitte einen Titel angeben", en: "Please enter a title" }),
       taskRequired: t({ de: "Bitte eine Aufgabe angeben", en: "Please enter a task" }),
       dateRequired: t({ de: "Bitte ein Datum angeben", en: "Please enter a date" }),
+      amountRequired: t({
+        de: "Bitte einen Betrag über 0 angeben",
+        en: "Please enter an amount above 0",
+      }),
+      amountTooLarge: t({ de: "Höchstens 1.000.000 €", en: "At most €1,000,000" }),
+      atMostCents: t({
+        de: "Höchstens zwei Nachkommastellen",
+        en: "At most two decimal places",
+      }),
       contactRequired: t({ de: "Bitte einen Kontakt wählen", en: "Please choose a contact" }),
       venueRequired: t({ de: "Bitte eine Venue wählen", en: "Please choose a venue" }),
       actRequired: t({ de: "Bitte eine Band wählen", en: "Please choose a band" }),
@@ -164,6 +173,10 @@ export default {
       }),
       invalidAnswer: t({ de: "Ungültige Antwort", en: "Invalid answer" }),
       invalidChange: t({ de: "Ungültige Änderung", en: "Invalid change" }),
+      gigHasEntries: t({
+        de: "Dieser Gig hat Buchungen in der Abrechnung und kann nicht gelöscht werden.",
+        en: "This gig has entries in its settlement and can't be deleted.",
+      }),
       logoUnreadable: t({
         de: "Die Datei ist kein lesbares SVG oder PNG.",
         en: "The file is not a readable SVG or PNG.",
@@ -243,6 +256,7 @@ export default {
       gigOrTask: t({ de: "Gig oder Aufgabe nicht gefunden", en: "Gig or task not found" }),
       gigOrMember: t({ de: "Gig oder Mitglied nicht gefunden", en: "Gig or member not found" }),
       lodging: t({ de: "Schlafplatz nicht gefunden", en: "Sleeping spot not found" }),
+      ledgerEntry: t({ de: "Buchung nicht gefunden", en: "Entry not found" }),
       task: t({ de: "Aufgabe nicht gefunden", en: "Task not found" }),
       tour: t({ de: "Tour nicht gefunden", en: "Tour not found" }),
       venue: t({ de: "Venue nicht gefunden", en: "Venue not found" }),

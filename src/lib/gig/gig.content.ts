@@ -9,7 +9,7 @@ const timetable = t({ de: "Zeitplan", en: "Schedule" });
 const lineup = t({ de: "Line-up", en: "Line-up" });
 const contacts = t({ de: "Venue & Kontakte", en: "Venue & contacts" });
 const hospitality = t({ de: "Essen & Getränke", en: "Food & drinks" });
-const { accommodation, setlist, tech, deal, travel, files } = commonContent.content;
+const { accommodation, setlist, tech, deal, travel, files, settlement } = commonContent.content;
 
 export default {
   key: "gig",
@@ -39,6 +39,7 @@ export default {
       files,
       deal,
       travel,
+      settlement,
     } satisfies Record<GigSectionId, unknown>,
     sectionGroups: {
       flow: {

@@ -35,6 +35,9 @@ export type FileId = z.output<typeof fileIdSchema>;
 export const gigIdSchema = z.uuid().brand<"GigId">();
 export type GigId = z.output<typeof gigIdSchema>;
 
+export const ledgerEntryIdSchema = z.uuid().brand<"LedgerEntryId">();
+export type LedgerEntryId = z.output<typeof ledgerEntryIdSchema>;
+
 export const lodgingIdSchema = z.uuid().brand<"LodgingId">();
 export type LodgingId = z.output<typeof lodgingIdSchema>;
 

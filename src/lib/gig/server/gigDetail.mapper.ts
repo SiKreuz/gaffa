@@ -123,6 +123,18 @@ function toRequest(row: GigRow) {
   };
 }
 
+function toPlanned(row: GigRow) {
+  if (row.plannedAt === null) {
+    return null;
+  }
+  return {
+    income: row.plannedIncome,
+    travel: row.plannedTravel,
+    people: row.plannedPeople ?? 0,
+    at: row.plannedAt,
+  };
+}
+
 export function toGigDetail(row: GigRow): GigDetail {
   const id = gigIdSchema.parse(row.id);
   const tourTravel = row.tour ? toTravelDefaults(row.tour) : null;
@@ -154,5 +166,6 @@ export function toGigDetail(row: GigRow): GigDetail {
     answerReminderSentAt: row.answerReminderSentAt,
     closure: toClosure(row),
     request: toRequest(row),
+    planned: toPlanned(row),
   });
 }

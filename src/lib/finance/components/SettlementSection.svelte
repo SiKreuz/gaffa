@@ -1,0 +1,212 @@
+<script lang="ts">
+  import { enhance } from "$app/forms";
+  import Button from "@gaffa/ui/Button.svelte";
+  import IconButton from "@gaffa/ui/IconButton.svelte";
+  import { Pencil, Plus, RefreshCw, Scale } from "@lucide/svelte";
+  import { useIntlayer } from "svelte-intlayer";
+
+  import Section from "#lib/components/Section.svelte";
+  import type { FrozenEstimate } from "#lib/gig/gig.types.js";
+  import { useFormat } from "#lib/i18n/context.js";
+  import type { LedgerEntryId } from "#lib/ids.js";
+  import { allowed } from "#lib/user/access.svelte.js";
+
+  import { bookedAmount, estimateDrafts, settlementComparison } from "../finance";
+  import type { EntryDraft, Expected } from "../finance";
+  import type { LedgerEntry } from "../finance.types";
+  import { amountTone } from "../tone";
+  import EntryForm from "./EntryForm.svelte";
+
+  type OpenEntry = EntryDraft & { id: LedgerEntryId | null };
+
+  let {
+    entries,
+    expected,
+    planned,
+    date,
+    errors,
+    editing = $bindable(false),
+  }: {
+    entries: LedgerEntry[];
+    expected: Expected;
+    planned: FrozenEstimate | null;
+    date: string;
+    errors: Record<string, string>;
+    editing?: boolean;
+  } = $props();
+
+  const content = useIntlayer("SettlementSection");
+  const format = useFormat();
+  const listId = $props.id();
+
+  const comparison = $derived(settlementComparison(expected, entries));
+  const drafts = $derived(estimateDrafts(expected, date));
+  const result = $derived(comparison.result);
+
+  let open = $state<OpenEntry | null>(null);
+
+  function start(entry: OpenEntry) {
+    open = entry;
+    editing = true;
+  }
+
+  const blank = (): OpenEntry => ({
+    id: null,
+    direction: "income",
+    category: "fee",
+    amount: null,
+    date,
+    note: "",
+  });
+</script>
+
+{#snippet addActions()}
+  {#if allowed("edit")}
+    <div class="flex flex-wrap items-center gap-2">
+      <Button size="sm" onclick={() => start(blank())}><Plus />{$content.add}</Button>
+      {#if drafts.length > 0}
+        <div role="group" aria-label={$content.takeOver} class="flex flex-wrap items-center gap-2">
+          <span class="text-xs text-muted" aria-hidden="true">{$content.takeOver}</span>
+          {#each drafts as draft (draft.category)}
+            <Button size="sm" variant="subtle" onclick={() => start({ id: null, ...draft })}>
+              {$content.categories[draft.category]} · {format.amount(draft.amount)}
+            </Button>
+          {/each}
+        </div>
+      {/if}
+    </div>
+  {/if}
+{/snippet}
+
+{#snippet entryList(editable: boolean)}
+  <div class="flex flex-col gap-1">
+    <h3 id={listId} class="text-xs font-semibold tracking-wide text-muted uppercase">
+      {$content.entries}
+    </h3>
+    <ul aria-labelledby={listId} class="flex flex-col divide-y divide-border">
+      {#each entries as entry (entry.id)}
+        {@const amount = bookedAmount(entry)}
+        <li class="flex items-center gap-3 py-2 text-sm">
+          <span class="w-12 shrink-0 text-muted tabular-nums">{format.dayMonthOf(entry.date)}</span>
+          <span class="flex min-w-0 flex-1 flex-col">
+            <span class="font-medium">{$content.categories[entry.category]}</span>
+            {#if entry.note}<span class="truncate text-muted">{entry.note}</span>{/if}
+          </span>
+          <span class={["tabular-nums", amountTone(amount)]}>{format.signedAmount(amount)}</span>
+          {#if editable}
+            <IconButton
+              label={$content.editEntry({
+                category: $content.categories[entry.category].value,
+                date: format.dayMonthOf(entry.date),
+              })}
+              onclick={() => start(entry)}
+            >
+              <Pencil />
+            </IconButton>
+          {/if}
+        </li>
+      {/each}
+    </ul>
+  </div>
+{/snippet}
+
+<Section id="settlement" title={$content.title} icon={Scale} bind:editing>
+  {#snippet summary()}
+    <div class="flex flex-col gap-5">
+      {#if entries.length === 0}
+        <p class="flex flex-wrap gap-x-3 text-sm text-muted">
+          <span>{$content.noEntries}</span>
+          {#if result.expected !== null}
+            <span>{$content.planned({ amount: format.amount(result.expected) })}</span>
+          {/if}
+        </p>
+      {:else}
+        <div class="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <div class="text-xs text-muted">{$content.result}</div>
+            <div class={["text-xl font-semibold tabular-nums", result.actual < 0 && "text-danger"]}>
+              {format.amount(result.actual)}
+            </div>
+          </div>
+          {#if result.difference !== null}
+            <div class="text-sm text-muted tabular-nums">
+              {$content.versusPlan({ difference: format.signedAmount(result.difference) })}
+            </div>
+          {/if}
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm tabular-nums">
+            <caption class="sr-only">{$content.caption}</caption>
+            <thead class="text-xs text-muted">
+              <tr>
+                <th scope="col" class="py-1.5 pr-3 text-left font-medium">{$content.position}</th>
+                <th scope="col" class="py-1.5 pl-3 text-right font-medium">{$content.expected}</th>
+                <th scope="col" class="py-1.5 pl-3 text-right font-medium">{$content.actual}</th>
+                <th scope="col" class="py-1.5 pl-3 text-right font-medium">{$content.difference}</th
+                >
+              </tr>
+            </thead>
+            <tbody>
+              {#each comparison.lines as line (line.key)}
+                <tr class="border-t border-border">
+                  <th scope="row" class="py-1.5 pr-3 text-left font-normal">
+                    {$content.categories[line.key]}
+                  </th>
+                  <td class="py-1.5 pl-3 text-right text-muted">{format.amount(line.expected)}</td>
+                  <td class="py-1.5 pl-3 text-right">{format.amount(line.actual)}</td>
+                  <td class={["py-1.5 pl-3 text-right", amountTone(line.difference)]}>
+                    {format.signedAmount(line.difference)}
+                  </td>
+                </tr>
+              {/each}
+            </tbody>
+            <tfoot>
+              <tr class="border-t-2 border-border font-semibold">
+                <th scope="row" class="py-1.5 pr-3 text-left">{$content.result}</th>
+                <td class="py-1.5 pl-3 text-right">{format.amount(result.expected)}</td>
+                <td class="py-1.5 pl-3 text-right">{format.amount(result.actual)}</td>
+                <td class={["py-1.5 pl-3 text-right", amountTone(result.difference)]}>
+                  {format.signedAmount(result.difference)}
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        {@render entryList(false)}
+      {/if}
+      {@render addActions()}
+    </div>
+  {/snippet}
+  {#snippet form()}
+    <div class="flex flex-col gap-5">
+      {#if entries.length > 0}
+        {@render entryList(true)}
+      {/if}
+      {#if open}
+        {#key open}
+          <EntryForm
+            draft={open}
+            {errors}
+            onsaved={() => (open = null)}
+            oncancel={() => (open = null)}
+          />
+        {/key}
+      {:else}
+        {@render addActions()}
+      {/if}
+      {#if planned}
+        <form
+          method="POST"
+          action="?/refreshEstimate"
+          use:enhance
+          class="flex flex-wrap items-center gap-3 border-t border-border pt-4 text-sm"
+        >
+          <span class="flex-1 text-muted">
+            {$content.frozenAt({ date: format.dayMonthYear(planned.at) })} · {$content.refreshHint}
+          </span>
+          <Button type="submit" size="sm"><RefreshCw />{$content.refresh}</Button>
+        </form>
+      {/if}
+    </div>
+  {/snippet}
+</Section>

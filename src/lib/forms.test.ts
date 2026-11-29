@@ -77,6 +77,26 @@ describe("parseForm", () => {
 
     expect(result).toMatchObject({ success: false, errors: { price: "notNegative" } });
   });
+
+  test.for(["1e3", "1,5e2", "0x10", "Infinity", "1.234,5"])(
+    "rejects %s as no plain decimal number",
+    (price) => {
+      const result = parseForm(sampleSchema, formData({ price }));
+
+      expect(result).toMatchObject({ success: false, errors: { price: "invalidNumber" } });
+    },
+  );
+
+  test.for([
+    ["7", 7],
+    ["0,5", 0.5],
+    [",5", 0.5],
+    ["12.", 12],
+  ] as const)("reads %s as %d", ([price, expected]) => {
+    const result = parseForm(sampleSchema, formData({ price }));
+
+    expect(result).toMatchObject({ success: true, data: { price: expected } });
+  });
 });
 
 describe("form failures", () => {

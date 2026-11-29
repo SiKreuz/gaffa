@@ -55,7 +55,18 @@ function fileFormats(tag: string) {
         ? `${Math.max(1, Math.round(bytes / 1024))} KB`
         : `${megabytes.format(bytes / 1024 / 1024)} MB`,
     dayMonth: (moment: Date) => dayMonth.format(moment),
+    dayMonthOf: (isoDate: string) => dayMonth.format(new Date(`${isoDate}T12:00:00Z`)),
     dayMonthYear: (moment: Date) => dayMonthYear.format(moment),
+  };
+}
+
+function amountFormats(tag: string) {
+  const cents = { style: "currency", currency: "EUR", minimumFractionDigits: 2 } as const;
+  const amount = new Intl.NumberFormat(tag, cents);
+  const signed = new Intl.NumberFormat(tag, { ...cents, signDisplay: "exceptZero" });
+  return {
+    amount: (value: number | null) => (value === null ? "–" : amount.format(value)),
+    signedAmount: (value: number | null) => (value === null ? "–" : signed.format(value)),
   };
 }
 
@@ -106,6 +117,7 @@ function createFormatter(locale: Locale) {
     duration: durationText,
     list: (items: readonly string[]) => names.format(items),
     ...fileFormats(tag),
+    ...amountFormats(tag),
     relativeDay(isoDate: string, today: string) {
       const days = daysUntil(isoDate, today);
       return Math.abs(days) <= 1

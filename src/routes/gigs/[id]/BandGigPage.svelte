@@ -4,6 +4,7 @@
   import SameDateOptions from "#lib/booking/components/SameDateOptions.svelte";
   import ChecklistSheet from "#lib/checklist/components/ChecklistSheet.svelte";
   import { festivalLabel } from "#lib/festival/festival.js";
+  import { expectedFor } from "#lib/finance/finance.js";
   import { timeNow, todayIso } from "#lib/format.js";
   import BasicsForm from "#lib/gig/components/BasicsForm.svelte";
   import GigHeader from "#lib/gig/components/GigHeader.svelte";
@@ -24,10 +25,12 @@
 
   const gig = $derived(data.gig);
   const figures = $derived(gigFigures(gig, data.settings));
+  const expected = $derived(expectedFor(gig, data.settings));
   const songs = $derived(songCount(data.setlist));
   const counts = $derived({
     songs,
     files: data.files.length + data.venueFiles.length + data.bandDocuments.length,
+    entries: data.ledger.length,
   });
   const filled = $derived(filledSections(gig, counts));
 
@@ -39,6 +42,7 @@
     contacts: false,
     deal: false,
     travel: false,
+    settlement: false,
     tech: false,
     lineup: false,
     hospitality: false,
@@ -177,7 +181,7 @@
       <div class="contents xl:order-2 xl:block">
         <GigSectionNav {filled} />
       </div>
-      <GigSections {data} {figures} {counts} {errorsFor} bind:editing />
+      <GigSections {data} {figures} {expected} {counts} {errorsFor} bind:editing />
     </div>
   </div>
 {/key}

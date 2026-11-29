@@ -258,6 +258,7 @@ export const buildGigDetail = (overrides: Partial<GigDetail> = {}): GigDetail =>
     answerReminderSentAt: null,
     closure: null,
     request: null,
+    planned: null,
     ...overrides,
   });
 

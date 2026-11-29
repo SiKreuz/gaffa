@@ -126,6 +126,21 @@ describe("formatter", () => {
   });
 
   test.for([
+    [800, "800,00 €", "€800.00", "+800,00 €"],
+    [-18.2, "-18,20 €", "-€18.20", "-18,20 €"],
+    [0, "0,00 €", "€0.00", "0,00 €"],
+  ] as const)("writes the booked amount %s with cents", ([value, german, english, signed]) => {
+    expect(de.amount(value)).toBe(german);
+    expect(en.amount(value)).toBe(english);
+    expect(de.signedAmount(value)).toBe(signed);
+  });
+
+  test("writes a missing booked amount as a dash", () => {
+    expect(de.amount(null)).toBe("–");
+    expect(de.signedAmount(null)).toBe("–");
+  });
+
+  test.for([
     ["2026-10-17", "Heute", "Today"],
     ["2026-10-18", "Morgen", "Tomorrow"],
     ["2026-10-16", "Gestern", "Yesterday"],
@@ -156,6 +171,13 @@ describe("formatter", () => {
     const ranges = [de.dayRange(start, end), en.dayRange(start, end)];
 
     expect(ranges).toStrictEqual(expected);
+  });
+
+  test("writes the day and month of a date", () => {
+    expect([de.dayMonthOf("2027-06-01"), en.dayMonthOf("2027-06-01")]).toStrictEqual([
+      "01.06.",
+      "06/01",
+    ]);
   });
 
   test("writes the Berlin day and month of a moment", () => {

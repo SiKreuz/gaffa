@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { gigStatuses, lodgingTypes } from "#lib/enums.js";
+import { gigHospitalitySchema } from "#lib/hospitality/hospitality.types.js";
 import { gigIdSchema, tourIdSchema, userIdSchema } from "#lib/ids.js";
 import { crewTravelSchema } from "#lib/travel/travel.types.js";
 
@@ -34,10 +35,10 @@ export const crewGigSchema = gigDetailSchema
     lineup: true,
     contacts: true,
     tech: true,
-    hospitality: true,
     accommodation: true,
   })
   .extend({
+    hospitality: gigHospitalitySchema.extend({ buyout: z.null() }),
     basics: gigBasicsSchema.omit({ notes: true }),
     travel: crewTravelSchema,
     coming: z.array(userIdSchema),

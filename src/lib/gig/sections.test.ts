@@ -37,14 +37,14 @@ describe("gigSectionGroups", () => {
       ["flow", ["timetable", "setlist", "lineup"]],
       ["place", ["contacts"]],
       ["supplies", ["tech", "hospitality", "accommodation", "files"]],
-      ["money", ["deal", "travel"]],
+      ["money", ["deal", "travel", "settlement"]],
     ]);
   });
 });
 
 describe("emptySections", () => {
   test("lists every optional section of a bare gig", () => {
-    const empty = emptySections(buildGigDetail(), { songs: 0, files: 0 });
+    const empty = emptySections(buildGigDetail(), { songs: 0, files: 0, entries: 0 });
 
     expect(empty).toStrictEqual([
       "setlist",
@@ -67,7 +67,7 @@ describe("emptySections", () => {
       venue: buildVenue(),
     });
 
-    const empty = emptySections(gig, { songs: 3, files: 1 });
+    const empty = emptySections(gig, { songs: 3, files: 1, entries: 0 });
 
     expect(empty).toStrictEqual([
       "timetable",
@@ -76,6 +76,7 @@ describe("emptySections", () => {
       "tech",
       "hospitality",
       "accommodation",
+      "settlement",
     ]);
   });
 
@@ -85,7 +86,7 @@ describe("emptySections", () => {
       headliner: { id: fakeId("act"), name: "Mondfabrik" },
     });
 
-    const empty = emptySections(gig, { songs: 0, files: 0 });
+    const empty = emptySections(gig, { songs: 0, files: 0, entries: 0 });
 
     expect(empty).toContain("lineup");
   });
@@ -105,7 +106,7 @@ describe("emptySections", () => {
       gig: { accommodation: buildGigAccommodation({ spots: [buildLodging()] }) },
     },
   ])("leaves out a filled $filled section", ({ filled, gig, songs = 0, files = 0 }) => {
-    const empty = emptySections(buildGigDetail(gig), { songs, files });
+    const empty = emptySections(buildGigDetail(gig), { songs, files, entries: 0 });
 
     expect(empty).not.toContain(filled);
     expect(empty).toHaveLength(5);
@@ -134,13 +135,20 @@ describe("filledSections", () => {
       tech: buildGigTech({ backline: [buildBacklineItem()] }),
     });
 
-    const filled = filledSections(gig, { songs: 0, files: 0 });
+    const filled = filledSections(gig, { songs: 0, files: 0, entries: 0 });
 
     expect(filled).toStrictEqual([]);
   });
 
-  test.for<{ section: GigSectionId; gig: Partial<GigDetail>; songs?: number; files?: number }>([
+  test.for<{
+    section: GigSectionId;
+    gig: Partial<GigDetail>;
+    songs?: number;
+    files?: number;
+    entries?: number;
+  }>([
     { section: "timetable", gig: { timetable: [buildTimetableEntry()] } },
+    { section: "settlement", gig: {}, entries: 1 },
     { section: "setlist", gig: {}, songs: 2 },
     { section: "lineup", gig: { headliner: { id: fakeId("act"), name: "Mondfabrik" } } },
     { section: "files", gig: {}, files: 1 },
@@ -151,8 +159,8 @@ describe("filledSections", () => {
     },
     { section: "travel", gig: { travel: buildGigTravel({ cars: [buildCar()] }) } },
     { section: "contacts", gig: { venue: buildVenue() } },
-  ])("marks $section as filled", ({ section, gig, songs = 0, files = 0 }) => {
-    const filled = filledSections(buildGigDetail(gig), { songs, files });
+  ])("marks $section as filled", ({ section, gig, songs = 0, files = 0, entries = 0 }) => {
+    const filled = filledSections(buildGigDetail(gig), { songs, files, entries });
 
     expect(filled).toStrictEqual([section]);
   });

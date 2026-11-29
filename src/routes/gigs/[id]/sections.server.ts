@@ -2,6 +2,7 @@ import { checklistInputSchema, checklistItemInputSchema } from "#lib/checklist/c
 import { addChecklistItem, updateChecklist } from "#lib/checklist/server/gigChecklist.service.js";
 import { dealInputSchema } from "#lib/deal/deal.schema.js";
 import { updateDeal } from "#lib/deal/server/deal.service.js";
+import { settlementActions } from "#lib/finance/server/settlementActions.js";
 import { gigBasicsInputSchema, timetableInputSchema } from "#lib/gig/gig.schema.js";
 import { updateBasics, updateTimetable } from "#lib/gig/server/gig.service.js";
 import { lineupAction } from "#lib/gig/server/lineupAction.js";
@@ -37,6 +38,7 @@ export const sectionActions = {
     section("travel", travelInputSchema, (id, data) => updateTravel(getDb(), id, data)),
   ),
   ...hospitalityActions,
+  ...settlementActions,
   ...seatActions,
   checklist: section(
     "checklist",

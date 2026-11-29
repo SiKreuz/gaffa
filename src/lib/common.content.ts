@@ -29,6 +29,7 @@ export default {
     travel: t({ de: "Fahrt", en: "Travel" }),
     tech: t({ de: "Technik & Backline", en: "Tech & backline" }),
     deal: t({ de: "Deal & Tickets", en: "Deal & tickets" }),
+    settlement: t({ de: "Abrechnung", en: "Settlement" }),
     checkInput: t({ de: "Bitte Eingaben prüfen", en: "Please check your input" }),
   },
 } satisfies Dictionary;
