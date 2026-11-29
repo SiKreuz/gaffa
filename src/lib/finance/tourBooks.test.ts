@@ -15,16 +15,22 @@ const expense = (amount: number) => ({
   amount,
 });
 
+const plan = (planned: number | null, travel: number | null, support: number | null = null) => ({
+  income: planned,
+  travel,
+  support,
+});
+
 const dresden = buildTourGigBooks({
-  expected: { income: 600, travel: 100 },
+  expected: plan(600, 100),
   booked: [income(700), income(80), expense(160)],
 });
 const erfurt = buildTourGigBooks({
-  expected: { income: 300, travel: 100 },
+  expected: plan(300, 100),
   booked: [income(150), expense(210)],
 });
 const jena = buildTourGigBooks({
-  expected: { income: 520, travel: 70 },
+  expected: plan(520, 70),
   booked: [income(890), expense(180)],
 });
 const bus = buildLedgerEntry({ direction: "expense", category: "travel", amount: 270 });
@@ -47,7 +53,7 @@ describe("tourComparison", () => {
 
   test("sums odd cents without float drift", () => {
     const gig = buildTourGigBooks({
-      expected: { income: 0.3, travel: 0.1 },
+      expected: plan(0.3, 0.1),
       booked: [income(0.1), income(0.2), expense(0.3)],
     });
     const tip = buildLedgerEntry({ direction: "income", category: "merch", amount: 0.7 });
@@ -59,7 +65,7 @@ describe("tourComparison", () => {
   });
 
   test("shows the estimate of a gig without entries and names it", () => {
-    const unbooked = buildTourGigBooks({ expected: { income: 520, travel: 70 }, booked: [] });
+    const unbooked = buildTourGigBooks({ expected: plan(520, 70), booked: [] });
 
     const comparison = tourComparison({ gigs: [dresden, unbooked], entries: [] });
 
@@ -77,7 +83,7 @@ describe("tourComparison", () => {
   test("expects nothing from a gig that isn't confirmed, though its entries count", () => {
     const cancelled = buildTourGigBooks({
       confirmed: false,
-      expected: { income: 400, travel: 50 },
+      expected: plan(400, 50),
       booked: [expense(30)],
     });
 
@@ -88,7 +94,7 @@ describe("tourComparison", () => {
   });
 
   test("leaves the estimate of a gig without a deal open", () => {
-    const open = buildTourGigBooks({ expected: { income: null, travel: 80 }, booked: [] });
+    const open = buildTourGigBooks({ expected: plan(null, 80), booked: [] });
 
     const comparison = tourComparison({ gigs: [dresden, open], entries: [] });
 
@@ -96,8 +102,25 @@ describe("tourComparison", () => {
     expect(comparison.expected).toBe(500);
   });
 
+  test("plans the support fees as costs of the tour", () => {
+    const supported = buildTourGigBooks({ expected: plan(520, 70, 150.05), booked: [] });
+
+    const comparison = tourComparison({ gigs: [dresden, supported], entries: [] });
+
+    expect(comparison.rows[1]).toMatchObject({ income: 520, costs: 220.05, result: 299.95 });
+    expect(comparison.expected).toBe(799.95);
+  });
+
+  test("costs a gig with support fees but no route by its fees alone", () => {
+    const supported = buildTourGigBooks({ expected: plan(300, null, 100), booked: [] });
+
+    const comparison = tourComparison({ gigs: [supported], entries: [] });
+
+    expect(comparison.rows[0]).toMatchObject({ costs: 100, result: 200 });
+  });
+
   test("has no expectation when no gig has a deal", () => {
-    const open = buildTourGigBooks({ expected: { income: null, travel: null }, booked: [] });
+    const open = buildTourGigBooks({ expected: plan(null, null), booked: [] });
 
     const comparison = tourComparison({ gigs: [open], entries: [bus] });
 

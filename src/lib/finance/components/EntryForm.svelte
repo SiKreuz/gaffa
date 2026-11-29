@@ -20,7 +20,7 @@
   import type { Member } from "#lib/user/user.types.js";
 
   import type { EntryAccess } from "../entryAccess";
-  import { defaultDirection, expenseCategories, payerChoices } from "../finance";
+  import { defaultDirection, payerChoices, receiptCategories } from "../finance";
   import type { OpenEntry } from "../finance";
 
   let {
@@ -57,7 +57,7 @@
   let problem = $state<ValidationMessage>();
 
   const categories = $derived(
-    books ? ledgerCategories : [...new Set([...expenseCategories, draft.category])],
+    books ? ledgerCategories : [...new Set([...receiptCategories, draft.category])],
   );
   const directionOptions = $derived(
     Object.fromEntries(ledgerDirections.map((key) => [key, $content.directions[key].value])),

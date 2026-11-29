@@ -56,6 +56,7 @@ export async function getCrewGig(db: Reader, id: GigId): Promise<CrewGig | undef
     ? undefined
     : crewGigSchema.parse({
         ...gig,
+        lineup: gig.lineup.map((act) => ({ ...act, fee: null })),
         hospitality: { ...gig.hospitality, buyout: null },
         coming: comingIds(gig.rsvps, gig.tech.soundEngineer),
       });

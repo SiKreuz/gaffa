@@ -88,6 +88,7 @@ function toLineup(row: GigRow) {
     link: act.act?.link,
     stageTime: act.stageTime,
     sharesBackline: act.sharesBackline,
+    fee: act.fee,
   }));
 }
 
@@ -130,6 +131,7 @@ function toPlanned(row: GigRow) {
   return {
     income: row.plannedIncome,
     travel: row.plannedTravel,
+    support: row.plannedSupport,
     people: row.plannedPeople ?? 0,
     at: row.plannedAt,
   };

@@ -10,7 +10,7 @@ import type { FuelPrices, TravelSettings } from "#lib/travel/travel.js";
 import type { GigTravel } from "#lib/travel/travel.types.js";
 
 import type { TimetableEntryInput } from "./gig.schema";
-import type { GigDetail, GigNeighbours, GigRsvp } from "./gig.types";
+import type { GigDetail, GigNeighbours, GigRsvp, SupportAct } from "./gig.types";
 
 export const defaultTimetable: TimetableEntryInput[] = [
   { kind: "getin", start: "", end: "", label: "", fixed: true },
@@ -104,6 +104,7 @@ type FiguresGig = Crew & {
   deal: GigDeal;
   travel: GigTravel;
   tourLeg: { returnsHome: boolean } | null;
+  lineup: readonly Pick<SupportAct, "fee">[];
 };
 
 export type GigFigures = {
@@ -111,9 +112,17 @@ export type GigFigures = {
   prices: FuelPrices;
   tripKm: number | null;
   cost: number | null;
+  support: number | null;
   net: number | null;
   perPerson: number | null;
 };
+
+const cents = (euros: number) => Math.round(euros * 100);
+
+function supportFees(lineup: FiguresGig["lineup"]): number | null {
+  const fees = lineup.flatMap(({ fee }) => (fee === null ? [] : [cents(fee)]));
+  return fees.length === 0 ? null : fees.reduce((sum, fee) => sum + fee, 0) / 100;
+}
 
 export function gigFigures(gig: FiguresGig, settings: TravelSettings): GigFigures {
   const people = headcount(gig);
@@ -122,23 +131,28 @@ export function gigFigures(gig: FiguresGig, settings: TravelSettings): GigFigure
   const tripKm =
     trip.distanceKm === null || trip.returnKm === null ? null : trip.distanceKm + trip.returnKm;
   const cost = travelCost(trip, gig.travel.cars, prices);
-  const { net, perPerson } = estimate(gig.deal, cost, people);
-  return { people, prices, tripKm, cost, net, perPerson };
+  const support = supportFees(gig.lineup);
+  const { net, perPerson } = estimate(gig.deal, cost, people, support);
+  return { people, prices, tripKm, cost, support, net, perPerson };
 }
 
 type PlannedGig = FiguresGig & { hospitality: { buyout: number | null } };
 
-export type PlannedFigures = { income: number | null; travel: number | null; people: number };
-
-const cents = (euros: number) => Math.round(euros * 100);
+export type PlannedFigures = {
+  income: number | null;
+  travel: number | null;
+  support: number | null;
+  people: number;
+};
 
 export function plannedFigures(gig: PlannedGig, settings: TravelSettings): PlannedFigures {
-  const { people, cost } = gigFigures(gig, settings);
+  const { people, cost, support } = gigFigures(gig, settings);
   const { income } = estimate(gig.deal, cost, people);
   const buyout = gig.hospitality.buyout ?? 0;
   return {
     income: income === null ? null : (cents(income) + cents(buyout)) / 100,
     travel: cost,
+    support,
     people,
   };
 }

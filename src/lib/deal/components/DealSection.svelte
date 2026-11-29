@@ -16,6 +16,7 @@
     deal,
     capacity,
     travel,
+    support = null,
     people,
     errors,
     editing = $bindable(false),
@@ -23,6 +24,7 @@
     deal: GigDeal;
     capacity: number | null;
     travel: number | null;
+    support?: number | null;
     people: number;
     errors: Record<string, string>;
     editing?: boolean;
@@ -33,7 +35,7 @@
 
   const shown = $derived(usedDeal(deal));
   const profile = $derived(dealProfiles[shown.dealType]);
-  const result = $derived(estimate(shown, travel, people));
+  const result = $derived(estimate(shown, travel, people, support));
 
   const terms = $derived.by(() => {
     const percent =
@@ -151,6 +153,6 @@
     </div>
   {/snippet}
   {#snippet form()}
-    <DealForm {deal} {capacity} {travel} {people} {errors} />
+    <DealForm {deal} {capacity} {travel} {support} {people} {errors} />
   {/snippet}
 </Section>

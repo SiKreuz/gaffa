@@ -6,7 +6,7 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import Section from "#lib/components/Section.svelte";
-  import type { FrozenEstimate } from "#lib/gig/gig.types.js";
+  import type { FrozenEstimate, SupportAct } from "#lib/gig/gig.types.js";
   import { useFormat } from "#lib/i18n/context.js";
   import type { UserId } from "#lib/ids.js";
   import { currentRole } from "#lib/user/access.svelte.js";
@@ -23,6 +23,7 @@
   let {
     entries,
     expected,
+    lineup,
     planned,
     date,
     people,
@@ -32,6 +33,7 @@
   }: {
     entries: LedgerEntry[];
     expected: Expected;
+    lineup: Pick<SupportAct, "name" | "fee">[];
     planned: FrozenEstimate | null;
     date: string;
     people: Pick<Member, "id" | "name">[];
@@ -47,7 +49,7 @@
   const access = $derived(entryAccess(currentRole()));
   const books = $derived(access === "all");
   const comparison = $derived(settlementComparison(expected, entries));
-  const drafts = $derived(estimateDrafts(expected, date));
+  const drafts = $derived(estimateDrafts(expected, date, lineup));
   const result = $derived(comparison.result);
   const me = $derived(people.find((person) => person.id === userId) ?? null);
 
@@ -84,13 +86,15 @@
     {#if books && drafts.length > 0}
       <div role="group" aria-label={$content.takeOver} class="flex flex-wrap items-center gap-2">
         <span class="text-xs text-muted" aria-hidden="true">{$content.takeOver}</span>
-        {#each drafts as draft (draft.category)}
+        {#each drafts as draft, index (index)}
           <Button
             size="sm"
             variant="subtle"
             onclick={() => start({ id: null, heldBy: null, receipt: null, ...draft })}
           >
-            {$content.categories[draft.category]} · {format.amount(draft.amount)}
+            {$content.categories[draft.category]}{draft.note ? ` ${draft.note}` : ""} · {format.amount(
+              draft.amount,
+            )}
           </Button>
         {/each}
       </div>

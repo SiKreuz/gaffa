@@ -42,6 +42,11 @@ export const number = z
       .min(0, validationMessage("notNegative"))
       .nullable(),
   );
+export const hasAtMostCents = (euros: number) =>
+  Math.abs(euros * 100 - Math.round(euros * 100)) < 1e-6;
+export const money = number.pipe(
+  z.number().refine(hasAtMostCents, validationMessage("atMostCents")).nullable(),
+);
 export const integer = number.pipe(z.number().int(validationMessage("wholeNumber")).nullable());
 export const requiredNumber = (fallback: number) => number.transform((value) => value ?? fallback);
 export const jsonList = <T extends z.ZodType>(item: T) =>

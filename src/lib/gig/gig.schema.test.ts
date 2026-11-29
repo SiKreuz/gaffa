@@ -165,7 +165,31 @@ describe("lineupInputSchema", () => {
 
     const result = parseForm(lineupInputSchema, formData({ acts: JSON.stringify(acts) }));
 
-    expect(result).toStrictEqual({ success: true, data: { acts } });
+    expect(result).toStrictEqual({ success: true, data: { acts: [{ ...acts[0], fee: null }] } });
+  });
+
+  test.for([
+    { fee: "", expected: null },
+    { fee: "150", expected: 150 },
+    { fee: "99,95", expected: 99.95 },
+    { fee: "0", expected: 0 },
+  ])("reads the support fee $fee", ({ fee, expected }) => {
+    const acts = [{ actId: fakeId("act"), stageTime: "", sharesBackline: false, fee }];
+
+    const result = parseForm(lineupInputSchema, formData({ acts: JSON.stringify(acts) }));
+
+    expect(result).toMatchObject({ success: true, data: { acts: [{ fee: expected }] } });
+  });
+
+  test.for([
+    { fee: "-5", message: "notNegative" },
+    { fee: "12,345", message: "atMostCents" },
+  ])("refuses the support fee $fee", ({ fee, message }) => {
+    const acts = [{ actId: fakeId("act"), stageTime: "", sharesBackline: false, fee }];
+
+    const result = parseForm(lineupInputSchema, formData({ acts: JSON.stringify(acts) }));
+
+    expect(result).toMatchObject({ success: false, errors: { acts: message } });
   });
 
   test("requires a band per row", () => {

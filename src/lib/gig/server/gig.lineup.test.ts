@@ -23,8 +23,18 @@ describe("lineup rows and acts", () => {
     const { id } = await insertGig();
 
     await updateLineup(db, id, [
-      buildSupportActInput({ actId: glasgarten.id, stageTime: "20:00", sharesBackline: true }),
-      buildSupportActInput({ actId: nachtfalter.id, stageTime: "19:00", sharesBackline: false }),
+      buildSupportActInput({
+        actId: glasgarten.id,
+        stageTime: "20:00",
+        sharesBackline: true,
+        fee: 150.5,
+      }),
+      buildSupportActInput({
+        actId: nachtfalter.id,
+        stageTime: "19:00",
+        sharesBackline: false,
+        fee: null,
+      }),
     ]);
     const gig = await getGig(db, id);
 
@@ -36,6 +46,7 @@ describe("lineup rows and acts", () => {
         link: glasgarten.link,
         stageTime: "20:00",
         sharesBackline: true,
+        fee: 150.5,
       },
       {
         id: anyId,
@@ -44,8 +55,20 @@ describe("lineup rows and acts", () => {
         link: nachtfalter.link,
         stageTime: "19:00",
         sharesBackline: false,
+        fee: null,
       },
     ]);
+  });
+
+  test("replaces the support fees with the rows of the next save", async ({ db, insertGig }) => {
+    const act = await insertAct(db);
+    const { id } = await insertGig();
+    await updateLineup(db, id, [buildSupportActInput({ actId: act.id, fee: 200 })]);
+
+    await updateLineup(db, id, [buildSupportActInput({ actId: act.id, fee: 80 })]);
+    const gig = await getGig(db, id);
+
+    expect(gig?.lineup.map((row) => row.fee)).toStrictEqual([80]);
   });
 
   test("refuses an unknown act and keeps the rows and acts as they were", async ({

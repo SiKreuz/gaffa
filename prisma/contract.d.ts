@@ -16,7 +16,7 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'cc1bb547b5deaf8614665a98f931ca778ae1b47ce5c3267f74251e6a8e2c8022'>;
+  StorageHashBase<'ca3081d3c4178ac844eabe8194dc7d94f883b6f8588ec43944597b6b726316a7'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -315,6 +315,7 @@ type FieldTypeOverrides = {
             | 'merch'
             | 'buyout'
             | 'travel'
+            | 'support'
             | 'lodging'
             | 'catering'
             | 'crew'
@@ -325,6 +326,7 @@ type FieldTypeOverrides = {
             | 'merch'
             | 'buyout'
             | 'travel'
+            | 'support'
             | 'lodging'
             | 'catering'
             | 'crew'
@@ -539,6 +541,7 @@ type ColumnTypeOverrides = {
           | 'merch'
           | 'buyout'
           | 'travel'
+          | 'support'
           | 'lodging'
           | 'catering'
           | 'crew'
@@ -549,6 +552,7 @@ type ColumnTypeOverrides = {
           | 'merch'
           | 'buyout'
           | 'travel'
+          | 'support'
           | 'lodging'
           | 'catering'
           | 'crew'
@@ -806,6 +810,7 @@ export namespace Models {
     plannedAt: FieldOutputTypes['__unbound__']['Gig']['plannedAt'];
     plannedIncome: FieldOutputTypes['__unbound__']['Gig']['plannedIncome'];
     plannedPeople: FieldOutputTypes['__unbound__']['Gig']['plannedPeople'];
+    plannedSupport: FieldOutputTypes['__unbound__']['Gig']['plannedSupport'];
     plannedTravel: FieldOutputTypes['__unbound__']['Gig']['plannedTravel'];
     rent: FieldOutputTypes['__unbound__']['Gig']['rent'];
     requestAnnouncedAt: FieldOutputTypes['__unbound__']['Gig']['requestAnnouncedAt'];
@@ -1063,6 +1068,7 @@ export namespace Models {
   };
   export type SupportAct = {
     actId: FieldOutputTypes['__unbound__']['SupportAct']['actId'];
+    fee: FieldOutputTypes['__unbound__']['SupportAct']['fee'];
     gigId: FieldOutputTypes['__unbound__']['SupportAct']['gigId'];
     id: FieldOutputTypes['__unbound__']['SupportAct']['id'];
     position: FieldOutputTypes['__unbound__']['SupportAct']['position'];
@@ -2632,6 +2638,12 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly planned_support: {
+                  readonly dataType: 'sqlite/real';
+                  readonly codecId: 'sqlite/real@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly planned_travel: {
                   readonly dataType: 'sqlite/real';
                   readonly codecId: 'sqlite/real@1';
@@ -4128,6 +4140,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly fee: {
+                  readonly dataType: 'sqlite/real';
+                  readonly codecId: 'sqlite/real@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly gig_id: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -4759,6 +4777,7 @@ type ContractBase = Omit<
                 'merch',
                 'buyout',
                 'travel',
+                'support',
                 'lodging',
                 'catering',
                 'crew',
@@ -5932,6 +5951,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
               };
+              readonly plannedSupport: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
+              };
               readonly plannedTravel: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
@@ -6299,6 +6322,7 @@ type ContractBase = Omit<
                 readonly plannedAt: { readonly column: 'planned_at' };
                 readonly plannedIncome: { readonly column: 'planned_income' };
                 readonly plannedPeople: { readonly column: 'planned_people' };
+                readonly plannedSupport: { readonly column: 'planned_support' };
                 readonly plannedTravel: { readonly column: 'planned_travel' };
                 readonly rent: { readonly column: 'rent' };
                 readonly requestAnnouncedAt: { readonly column: 'request_announced_at' };
@@ -7431,6 +7455,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly fee: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
+              };
               readonly gigId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -7483,6 +7511,7 @@ type ContractBase = Omit<
               readonly namespaceId: '__unbound__';
               readonly fields: {
                 readonly actId: { readonly column: 'act_id' };
+                readonly fee: { readonly column: 'fee' };
                 readonly gigId: { readonly column: 'gig_id' };
                 readonly id: { readonly column: 'id' };
                 readonly position: { readonly column: 'position' };
@@ -8197,6 +8226,7 @@ type ContractBase = Omit<
               { readonly name: 'merch'; readonly value: 'merch' },
               { readonly name: 'buyout'; readonly value: 'buyout' },
               { readonly name: 'travel'; readonly value: 'travel' },
+              { readonly name: 'support'; readonly value: 'support' },
               { readonly name: 'lodging'; readonly value: 'lodging' },
               { readonly name: 'catering'; readonly value: 'catering' },
               { readonly name: 'crew'; readonly value: 'crew' },
@@ -8366,6 +8396,7 @@ type ContractBase = Omit<
             { readonly name: 'merch'; readonly value: 'merch' },
             { readonly name: 'buyout'; readonly value: 'buyout' },
             { readonly name: 'travel'; readonly value: 'travel' },
+            { readonly name: 'support'; readonly value: 'support' },
             { readonly name: 'lodging'; readonly value: 'lodging' },
             { readonly name: 'catering'; readonly value: 'catering' },
             { readonly name: 'crew'; readonly value: 'crew' },

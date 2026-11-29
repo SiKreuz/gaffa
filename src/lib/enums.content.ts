@@ -134,6 +134,7 @@ export default {
       merch: t({ de: "Merch", en: "Merch" }),
       buyout: t({ de: "Buyout", en: "Buyout" }),
       travel: t({ de: "Reise", en: "Travel" }),
+      support: t({ de: "Support-Gage", en: "Support fee" }),
       lodging: t({ de: "Übernachtung", en: "Lodging" }),
       catering: t({ de: "Verpflegung", en: "Catering" }),
       crew: t({ de: "Crew", en: "Crew" }),

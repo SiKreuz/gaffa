@@ -1,0 +1,54 @@
+[
+  {
+    "id": "column.support_acts.fee",
+    "label": "Add column fee on support_acts",
+    "summary": "Adds column fee on support_acts",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "fee",
+        "table": "support_acts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"fee\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "support_acts",
+          "fee"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"fee\" on \"support_acts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"fee\"",
+        "sql": "ALTER TABLE \"support_acts\" ADD COLUMN \"fee\" REAL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"fee\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "support_acts",
+          "fee"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"fee\" on \"support_acts\""
+        }
+      },
+      {
+        "description": "verify column \"fee\" on \"support_acts\" has type REAL and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('support_acts') WHERE name = 'fee' AND LOWER(type) = 'real' AND \"notnull\" = 0"
+      }
+    ]
+  }
+]

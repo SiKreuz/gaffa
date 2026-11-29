@@ -1,6 +1,8 @@
 import { describe, expect } from "vitest";
 
 import { updateDeal } from "#lib/deal/server/deal.service.js";
+import { updateLineup } from "#lib/gig/server/lineup.service.js";
+import { buildSupportActInput, insertAct } from "#lib/server/actTesting.js";
 import {
   actor,
   buildExpenseInput,
@@ -53,6 +55,17 @@ describe("tour books", () => {
     ]);
     expect(books.gigs[1]?.booked).toStrictEqual([]);
     expect(books.entries.map((entry) => entry.amount)).toStrictEqual([270]);
+  });
+
+  test("plans each gig's support fees", async ({ db, insertGig }) => {
+    const gig = await insertGig({ status: "confirmed" });
+    const tourId = await putOnTour(db, [gig]);
+    const act = await insertAct(db);
+    await updateLineup(db, gig.id, [buildSupportActInput({ actId: act.id, fee: 120 })]);
+
+    const books = await getTourBooks(db, tourId);
+
+    expect(books.gigs[0]?.expected.support).toBe(120);
   });
 
   test("leaves out a cancelled gig unless it has entries", async ({

@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 
 import { buildGigChoice, buildLedgerEntry, buildPerson } from "#lib/testing/financeFixtures.js";
 import { buildGigDeal, buildGigDetail, buildSettings } from "#lib/testing/fixtures.js";
+import { buildSupportAct } from "#lib/testing/gigFixtures.js";
 
 import {
   bookedAmount,
@@ -9,17 +10,19 @@ import {
   entryTotals,
   estimateDrafts,
   expectedFor,
-  expenseCategories,
   gigPlace,
   payerChoices,
+  receiptCategories,
   receiptDraft,
   settlementComparison,
 } from "./finance";
 
 const income = (amount: number, category: "fee" | "merch" | "buyout" = "fee") =>
   buildLedgerEntry({ direction: "income", category, amount });
-const expense = (amount: number, category: "travel" | "catering" | "merch" | "other" = "travel") =>
-  buildLedgerEntry({ direction: "expense", category, amount });
+const expense = (
+  amount: number,
+  category: "travel" | "support" | "catering" | "merch" | "other" = "travel",
+) => buildLedgerEntry({ direction: "expense", category, amount });
 
 describe("entryTotals", () => {
   test("sums odd cents without float drift", () => {
@@ -44,7 +47,7 @@ describe("settlementComparison", () => {
   ];
 
   test("compares the plan with the entries line by line", () => {
-    const { lines } = settlementComparison({ income: 800, travel: 142 }, kabelsalat);
+    const { lines } = settlementComparison({ income: 800, travel: 142, support: null }, kabelsalat);
 
     expect(lines).toStrictEqual([
       { key: "fee", expected: 800, actual: 800, difference: 0 },
@@ -55,7 +58,10 @@ describe("settlementComparison", () => {
   });
 
   test("compares the planned with the actual result", () => {
-    const { result } = settlementComparison({ income: 800, travel: 142 }, kabelsalat);
+    const { result } = settlementComparison(
+      { income: 800, travel: 142, support: null },
+      kabelsalat,
+    );
 
     expect(result).toStrictEqual({ expected: 658, actual: 836.3, difference: 178.3 });
   });
@@ -71,13 +77,13 @@ describe("settlementComparison", () => {
       }),
     ];
 
-    const { lines } = settlementComparison({ income: 530, travel: null }, entries);
+    const { lines } = settlementComparison({ income: 530, travel: null, support: null }, entries);
 
     expect(lines).toStrictEqual([{ key: "fee", expected: 530, actual: 529.99, difference: -0.01 }]);
   });
 
   test("shows only the planned lines without entries", () => {
-    const comparison = settlementComparison({ income: 800, travel: 142 }, []);
+    const comparison = settlementComparison({ income: 800, travel: 142, support: null }, []);
 
     expect(comparison).toStrictEqual({
       lines: [
@@ -89,13 +95,37 @@ describe("settlementComparison", () => {
   });
 
   test("has no planned result while the fee is open", () => {
-    const { result } = settlementComparison({ income: null, travel: 50 }, [expense(10, "other")]);
+    const { result } = settlementComparison({ income: null, travel: 50, support: null }, [
+      expense(10, "other"),
+    ]);
 
     expect(result).toStrictEqual({ expected: null, actual: -10, difference: null });
   });
 
+  test("compares the planned support fees with the booked ones", () => {
+    const entries = [income(500), expense(99.99, "support"), expense(50.02, "support")];
+
+    const comparison = settlementComparison({ income: 500, travel: null, support: 150 }, entries);
+
+    expect(comparison).toStrictEqual({
+      lines: [
+        { key: "fee", expected: 500, actual: 500, difference: 0 },
+        { key: "support", expected: -150, actual: -150.01, difference: -0.01 },
+      ],
+      result: { expected: 350, actual: 349.99, difference: -0.01 },
+    });
+  });
+
+  test("shows no support line without planned or booked support fees", () => {
+    const { lines } = settlementComparison({ income: 500, travel: 20, support: null }, [
+      income(500),
+    ]);
+
+    expect(lines.map((line) => line.key)).toStrictEqual(["fee", "travel"]);
+  });
+
   test("counts merch sales and merch costs on one line", () => {
-    const { lines } = settlementComparison({ income: null, travel: null }, [
+    const { lines } = settlementComparison({ income: null, travel: null, support: null }, [
       income(235.55, "merch"),
       expense(120.1, "merch"),
     ]);
@@ -112,42 +142,70 @@ describe("expectedFor", () => {
   test("takes the frozen estimate of a played gig", () => {
     const gig = buildGigDetail({
       deal: buildGigDeal({ dealType: "fixedFee", fee: 999 }),
-      planned: { income: 800, travel: 142, people: 4, at: new Date() },
+      planned: { income: 800, travel: 142, support: null, people: 4, at: new Date() },
     });
 
-    expect(expectedFor(gig, settings)).toStrictEqual({ income: 800, travel: 142 });
+    expect(expectedFor(gig, settings)).toStrictEqual({ income: 800, travel: 142, support: null });
   });
 
   test("takes the live estimate before the gig is frozen", () => {
     const gig = buildGigDetail({
       deal: buildGigDeal({ dealType: "fixedFee", fee: 999 }),
+      lineup: [buildSupportAct({ fee: 120 })],
       planned: null,
     });
 
-    expect(expectedFor(gig, settings).income).toBe(999);
+    expect(expectedFor(gig, settings)).toMatchObject({ income: 999, support: 120 });
   });
 });
 
 describe("estimateDrafts", () => {
+  const date = "2026-11-14";
+
   test("offers the planned fee as income and the planned travel as expense", () => {
-    const drafts = estimateDrafts({ income: 800, travel: 142 }, "2026-11-14");
+    const drafts = estimateDrafts({ income: 800, travel: 142, support: null }, date, []);
 
     expect(drafts).toStrictEqual([
-      { direction: "income", category: "fee", amount: 800, date: "2026-11-14", note: "" },
-      { direction: "expense", category: "travel", amount: 142, date: "2026-11-14", note: "" },
+      { direction: "income", category: "fee", amount: 800, date, note: "" },
+      { direction: "expense", category: "travel", amount: 142, date, note: "" },
     ]);
   });
 
   test("offers a planned loss of a rented venue as a fee expense", () => {
-    const drafts = estimateDrafts({ income: -120.5, travel: null }, "2026-11-14");
+    const drafts = estimateDrafts({ income: -120.5, travel: null, support: null }, date, []);
 
     expect(drafts).toStrictEqual([
-      { direction: "expense", category: "fee", amount: 120.5, date: "2026-11-14", note: "" },
+      { direction: "expense", category: "fee", amount: 120.5, date, note: "" },
+    ]);
+  });
+
+  test("offers each support act's fee with the act's name", () => {
+    const lineup = [
+      { name: "Glasgarten", fee: 150 },
+      { name: "Nachtfalter", fee: null },
+      { name: "Mondfabrik", fee: 80.5 },
+    ];
+
+    const drafts = estimateDrafts({ income: null, travel: null, support: 230.5 }, date, lineup);
+
+    expect(drafts).toStrictEqual([
+      { direction: "expense", category: "support", amount: 150, date, note: "Glasgarten" },
+      { direction: "expense", category: "support", amount: 80.5, date, note: "Mondfabrik" },
+    ]);
+  });
+
+  test("offers the planned support sum when no act in the line-up has a fee", () => {
+    const drafts = estimateDrafts({ income: null, travel: null, support: 120 }, date, []);
+
+    expect(drafts).toStrictEqual([
+      { direction: "expense", category: "support", amount: 120, date, note: "" },
     ]);
   });
 
   test("offers nothing the plan doesn't know", () => {
-    expect(estimateDrafts({ income: null, travel: 0 }, "2026-11-14")).toStrictEqual([]);
+    const drafts = estimateDrafts({ income: null, travel: 0, support: null }, date, []);
+
+    expect(drafts).toStrictEqual([]);
   });
 });
 
@@ -157,6 +215,7 @@ describe("defaultDirection", () => {
     ["merch", "income"],
     ["buyout", "income"],
     ["travel", "expense"],
+    ["support", "expense"],
     ["catering", "expense"],
     ["other", "expense"],
   ] as const)("books %s as %s", ([category, direction]) => {
@@ -211,9 +270,9 @@ describe("gigPlace", () => {
   });
 });
 
-describe("expenseCategories", () => {
-  test("lists the categories booked as costs", () => {
-    expect(expenseCategories).toStrictEqual([
+describe("receiptCategories", () => {
+  test("lists the costs a member pays, without the support fee editors book", () => {
+    expect(receiptCategories).toStrictEqual([
       "travel",
       "lodging",
       "catering",

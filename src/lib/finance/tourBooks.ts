@@ -1,4 +1,4 @@
-import { entryTotals } from "./finance";
+import { entryTotals, plannedResultCents } from "./finance";
 import type { TourBooks, TourGigBooks } from "./finance.types";
 
 type TourRow = {
@@ -19,8 +19,12 @@ export type TourComparison = {
 
 const toCents = (euros: number) => Math.round(euros * 100);
 
-function expectedCents({ expected }: TourGigBooks): number | null {
-  return expected.income === null ? null : toCents(expected.income) - toCents(expected.travel ?? 0);
+const expectedCents = ({ expected }: TourGigBooks) => plannedResultCents(expected);
+
+function plannedCosts({ travel, support }: TourGigBooks["expected"]): number | null {
+  return travel === null && support === null
+    ? null
+    : (toCents(travel ?? 0) + toCents(support ?? 0)) / 100;
 }
 
 function rowOf(gig: TourGigBooks): TourRow {
@@ -31,7 +35,7 @@ function rowOf(gig: TourGigBooks): TourRow {
   return {
     gig,
     income: gig.expected.income,
-    costs: gig.expected.travel,
+    costs: plannedCosts(gig.expected),
     result: result === null ? null : result / 100,
     estimated: true,
   };

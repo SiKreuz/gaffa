@@ -94,6 +94,7 @@ export function toSupportActRow(act: SupportActInput) {
   return {
     stageTime: act.stageTime,
     sharesBackline: act.sharesBackline,
+    fee: act.fee,
     actId: act.actId,
   };
 }

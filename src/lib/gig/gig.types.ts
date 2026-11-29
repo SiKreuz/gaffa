@@ -135,6 +135,7 @@ export const supportActSchema = z.object({
   link: z.string(),
   stageTime: z.string(),
   sharesBackline: z.boolean(),
+  fee: z.number().nullable(),
 });
 
 export type SupportAct = z.output<typeof supportActSchema>;
@@ -162,6 +163,7 @@ export type GigClosure = z.output<typeof gigClosureSchema>;
 const frozenEstimateSchema = z.object({
   income: z.number().nullable(),
   travel: z.number().nullable(),
+  support: z.number().nullable(),
   people: z.number(),
   at: z.date(),
 });

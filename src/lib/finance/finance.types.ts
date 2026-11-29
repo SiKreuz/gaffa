@@ -36,7 +36,11 @@ const bookedSchema = ledgerEntrySchema.pick({ direction: true, category: true, a
 
 export const tourGigBooksSchema = gigChoiceSchema.extend({
   confirmed: z.boolean(),
-  expected: z.object({ income: z.number().nullable(), travel: z.number().nullable() }),
+  expected: z.object({
+    income: z.number().nullable(),
+    travel: z.number().nullable(),
+    support: z.number().nullable(),
+  }),
   booked: z.array(bookedSchema),
 });
 

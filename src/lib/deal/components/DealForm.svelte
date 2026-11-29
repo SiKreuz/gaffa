@@ -22,12 +22,14 @@
     deal,
     capacity,
     travel,
+    support = null,
     people,
     errors,
   }: {
     deal: GigDeal;
     capacity: number | null;
     travel: number | null;
+    support?: number | null;
     people: number;
     errors: Record<string, string>;
   } = $props();
@@ -72,6 +74,7 @@
       }),
       travel,
       people,
+      support,
     ),
   );
 
@@ -160,6 +163,12 @@
       <span class="text-muted">{$content.travel}</span>
       <span>{result.travel === null ? "–" : `− ${format.money(result.travel)}`}</span>
     </div>
+    {#if support !== null}
+      <div class="flex justify-between">
+        <span class="text-muted">{$content.support}</span>
+        <span>− {format.money(support)}</span>
+      </div>
+    {/if}
     <div class="mt-1 flex justify-between border-t border-accent/20 pt-2 text-base font-semibold">
       <span>{$content.net}</span>
       <span class={result.net !== null && result.net < 0 ? "text-danger" : ""}

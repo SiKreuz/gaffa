@@ -47,6 +47,8 @@ describe("mayEnter", () => {
     ["own", "merch", null, false],
     ["own", "buyout", null, false],
     ["paidByMe", "fee", null, false],
+    ["own", "support", null, false],
+    ["paidByMe", "support", null, false],
     ["own", "travel", null, true],
     ["own", "fee", "fee", true],
     ["paidByMe", "merch", "merch", true],

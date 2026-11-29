@@ -21,6 +21,7 @@ enum LedgerCategory {
   merch    = "merch"
   buyout   = "buyout"
   travel   = "travel"
+  support  = "support"
   lodging  = "lodging"
   catering = "catering"
   crew     = "crew"
@@ -436,6 +437,7 @@ model Gig {
   venueAcceptedAt    DateTime?         @map("venue_accepted_at")
   plannedIncome      Float?            @map("planned_income")
   plannedTravel      Float?            @map("planned_travel")
+  plannedSupport     Float?            @map("planned_support")
   plannedPeople      Int?              @map("planned_people")
   plannedAt          DateTime?         @map("planned_at")
   createdAt        DateTime          @default(now()) @map("created_at")
@@ -498,6 +500,7 @@ model SupportAct {
   position       Int
   stageTime      String  @default("") @map("stage_time")
   sharesBackline Boolean     @default(false) @map("shares_backline")
+  fee            Float?
   actId          String  @map("act_id")
   act            Act     @relation(fields: [actId], references: [id], onDelete: Cascade)
 

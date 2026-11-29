@@ -1,0 +1,51 @@
+import { describe, expect } from "vitest";
+
+import { buildSupportActInput, insertAct } from "#lib/server/actTesting.js";
+import { test } from "#lib/server/testing.js";
+
+import { freezeEstimates, refreshEstimate } from "./frozenEstimate.service";
+import { getGig } from "./gig.service";
+import { updateLineup } from "./lineup.service";
+
+const today = "2026-11-29";
+const yesterday = "2026-11-28";
+
+describe("freezing the support fees", () => {
+  test("stamps the sum of the line-up's fees", async ({ db, insertGig }) => {
+    const { id } = await insertGig({ status: "confirmed", date: yesterday });
+    const glasgarten = await insertAct(db);
+    const nachtfalter = await insertAct(db);
+    await updateLineup(db, id, [
+      buildSupportActInput({ actId: glasgarten.id, fee: 100.1 }),
+      buildSupportActInput({ actId: nachtfalter.id, fee: 49.95 }),
+    ]);
+
+    await freezeEstimates(db, today);
+    const gig = await getGig(db, id);
+
+    expect(gig?.planned?.support).toBe(150.05);
+  });
+
+  test("stamps no support fee for a line-up without fees", async ({ db, insertGig }) => {
+    const { id } = await insertGig({ status: "confirmed", date: yesterday });
+    const act = await insertAct(db);
+    await updateLineup(db, id, [buildSupportActInput({ actId: act.id, fee: null })]);
+
+    await freezeEstimates(db, today);
+    const gig = await getGig(db, id);
+
+    expect(gig?.planned).toMatchObject({ support: null });
+  });
+
+  test("stamps the support fees again on a refresh", async ({ db, insertGig }) => {
+    const { id } = await insertGig({ status: "confirmed", date: yesterday });
+    await freezeEstimates(db, today);
+    const act = await insertAct(db);
+    await updateLineup(db, id, [buildSupportActInput({ actId: act.id, fee: 75 })]);
+
+    await refreshEstimate(db, id);
+    const gig = await getGig(db, id);
+
+    expect(gig?.planned?.support).toBe(75);
+  });
+});

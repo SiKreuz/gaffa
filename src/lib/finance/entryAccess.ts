@@ -2,7 +2,7 @@ import type { LedgerCategory, LedgerDirection, Role } from "#lib/enums.js";
 import type { UserId } from "#lib/ids.js";
 import { can } from "#lib/user/permissions.js";
 
-import { defaultDirection } from "./finance";
+import { receiptCategories } from "./finance";
 import type { LedgerEntry } from "./finance.types";
 
 export type EntryAccess = "all" | "own" | "paidByMe";
@@ -36,7 +36,7 @@ export function mayEnter(
   if (access === "all") {
     return true;
   }
-  const receipt = category === kept || defaultDirection(category) === "expense";
+  const receipt = category === kept || receiptCategories.includes(category);
   const paidByMe = heldById === userId;
   return (
     direction === "expense" && receipt && (paidByMe || (access === "own" && heldById === null))

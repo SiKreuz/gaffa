@@ -68,6 +68,17 @@
 />
 
 <Story
+  name="WithSupportFees"
+  args={{ deal: filled, support: 200 }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(/^480\s€$/)).toBeVisible();
+    await expect(
+      canvas.getByText(String(de.netPerPerson({ perPerson: "120 €", people: 4 }))),
+    ).toBeVisible();
+  }}
+/>
+
+<Story
   name="Versus"
   args={{ deal: versus }}
   play={async ({ canvas }) => {
@@ -106,6 +117,19 @@
   play={async ({ canvas }) => {
     const hint = canvas.getByText(de.breakEven.tickets({ count: 30 })).parentElement;
     await expect(hint).toHaveTextContent(de.breakEven.covers.costsAndTravel);
+  }}
+/>
+
+<Story
+  name="BreakEvenWithSupportFees"
+  args={{
+    deal: buildGigDeal({ dealType: "doorDeal", doorPercent: 50, costs: 100, ticketPresale: 10 }),
+    travel: 100,
+    support: 50,
+  }}
+  play={async ({ canvas }) => {
+    const hint = canvas.getByText(de.breakEven.tickets({ count: 40 })).parentElement;
+    await expect(hint).toHaveTextContent(de.breakEven.covers.costsTravelAndSupport);
   }}
 />
 

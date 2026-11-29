@@ -17,5 +17,8 @@ export default {
     us: t({ de: "wir", en: "us" }),
     band: t({ de: "Band", en: "Band" }),
     stageTime: t({ de: "Spielzeit", en: "Stage time" }),
+    fee: t({ de: "Gage (€)", en: "Fee (€)" }),
+    feeHint: t({ de: "0,00 €", en: "€0.00" }),
+    feeOf: insert(t({ de: "Gage {{amount}}", en: "fee {{amount}}" })),
   },
 } satisfies Dictionary;

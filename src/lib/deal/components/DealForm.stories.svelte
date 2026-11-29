@@ -66,6 +66,24 @@
 />
 
 <Story
+  name="WithSupportFees"
+  args={{ deal: buildGigDeal({ dealType: "fixedFee", fee: 800 }), support: 150.5 }}
+  play={async ({ canvas }) => {
+    const calculation = canvas.getByRole("complementary");
+    await expect(calculation).toHaveTextContent(new RegExp(`${de.support}\\s*− 150,5\\s€`, "u"));
+    await expect(calculation).toHaveTextContent(new RegExp(`${de.net}\\s*529,5\\s€`, "u"));
+  }}
+/>
+
+<Story
+  name="WithoutSupportFees"
+  args={{ deal: buildGigDeal({ dealType: "fixedFee", fee: 800 }) }}
+  play={async ({ canvas }) => {
+    await expect(canvas.queryByText(de.support)).toBeNull();
+  }}
+/>
+
+<Story
   name="DoorDeal"
   args={{ deal: buildGigDeal({ dealType: "doorDeal" }) }}
   play={async ({ canvas, canvasElement }) => {

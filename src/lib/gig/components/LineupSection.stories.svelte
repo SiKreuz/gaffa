@@ -12,6 +12,7 @@
   import LineupSection from "./LineupSection.svelte";
 
   const act = buildSupportAct({ sharesBackline: true });
+  const paid = buildSupportAct({ fee: 150.5 });
   const headliner = buildAct();
   const bandName = "myband";
   const known = [buildAct({ name: "Glasgarten" }), buildAct({ name: "Nachtfalter" })];
@@ -39,6 +40,41 @@
     await expect(
       canvas.getByRole("link", { name: String(de.linkTo({ name: act.name })) }),
     ).toHaveAttribute("href", act.link);
+  }}
+/>
+
+<Story
+  name="WithFee"
+  args={{ lineup: [paid] }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("listitem")).toHaveTextContent(
+      String(de.feeOf({ amount: "150,50 €" })),
+    );
+  }}
+/>
+
+<Story
+  name="FeeHiddenFromCrew"
+  args={{ lineup: [paid] }}
+  parameters={asRole("crew")}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(paid.name)).toBeVisible();
+    await expect(canvas.getByRole("listitem")).not.toHaveTextContent(/150/u);
+  }}
+/>
+
+<Story
+  name="EditingFee"
+  args={{ lineup: [paid], editing: true }}
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    const fee = canvas.getByRole("textbox", { name: de.fee });
+    await expect(fee).toHaveValue("150,5");
+    await expect(fee).toHaveAttribute("placeholder", de.feeHint);
+    await userEvent.clear(fee);
+    await userEvent.type(fee, "99,95");
+    await expect(posted(canvasElement, "acts")).toEqual([
+      { actId: paid.actId, stageTime: paid.stageTime, sharesBackline: false, fee: "99,95" },
+    ]);
   }}
 />
 
@@ -102,7 +138,7 @@
     await userEvent.click(canvas.getByRole("option", { name: new RegExp(nachtfalter.name, "u") }));
     await userEvent.click(canvas.getByRole("checkbox", { name: de.sharesBacklineWithUs }));
     await expect(posted(canvasElement, "acts")).toEqual([
-      { actId: nachtfalter.id, stageTime: "", sharesBackline: true },
+      { actId: nachtfalter.id, stageTime: "", sharesBackline: true, fee: "" },
     ]);
   }}
 />
@@ -137,6 +173,7 @@
       canvas.getByRole("button", { name: new RegExp(`^${en.band} ${act.name}`, "u") }),
     ).toBeVisible();
     await expect(canvas.getByRole("checkbox", { name: en.sharesBacklineWithUs })).toBeChecked();
+    await expect(canvas.getByRole("textbox", { name: en.fee })).toHaveValue("");
     await expect(canvas.getByRole("button", { name: en.addAct })).toBeVisible();
   }}
 />

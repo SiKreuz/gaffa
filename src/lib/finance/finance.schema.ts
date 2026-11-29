@@ -4,6 +4,7 @@ import { optionalUpload } from "#lib/attachment/attachment.schema.js";
 import { ledgerCategories, ledgerDirections } from "#lib/enums.js";
 import {
   checkbox,
+  hasAtMostCents,
   isoDate,
   number,
   oneOf,
@@ -13,8 +14,6 @@ import {
 } from "#lib/forms.js";
 import type { ValidationMessage } from "#lib/forms.js";
 import { gigIdSchema, tourIdSchema, userIdSchema } from "#lib/ids.js";
-
-const hasAtMostCents = (euros: number) => Math.abs(euros * 100 - Math.round(euros * 100)) < 1e-6;
 
 const maxAmount = 1_000_000;
 

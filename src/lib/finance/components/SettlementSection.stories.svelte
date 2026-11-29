@@ -58,7 +58,13 @@
   ];
   const [fee] = kabelsalat;
 
-  const frozen = { income: 800, travel: 142, people: 4, at: new Date("2026-11-15T03:00:00Z") };
+  const frozen = {
+    income: 800,
+    travel: 142,
+    support: null,
+    people: 4,
+    at: new Date("2026-11-15T03:00:00Z"),
+  };
 
   const cells = (canvas: HTMLElement, name: string) =>
     [
@@ -72,7 +78,8 @@
     component: SettlementSection,
     args: {
       entries: [],
-      expected: { income: 800, travel: 142 },
+      expected: { income: 800, travel: 142, support: null },
+      lineup: [],
       planned: null,
       date: "2026-11-14",
       people: [lena, jonas, me],
@@ -178,6 +185,53 @@
     await expect(canvas.getByRole("combobox", { name: deForm.category })).toHaveValue("travel");
     await expect(canvas.getByRole("combobox", { name: deForm.direction })).toHaveValue("expense");
     await expect(canvas.getByRole("textbox", { name: deForm.amount })).toHaveValue("142");
+  }}
+/>
+
+<Story
+  name="SupportFees"
+  args={{
+    entries: [
+      ...kabelsalat,
+      buildLedgerEntry({ direction: "expense", category: "support", amount: 150 }),
+    ],
+    expected: { income: 800, travel: 142, support: 200 },
+  }}
+  play={async ({ canvasElement }) => {
+    await expect(cells(canvasElement, de.categories.support)).toStrictEqual([
+      de.categories.support,
+      "-200,00 €",
+      "-150,00 €",
+      "+50,00 €",
+    ]);
+    await expect(cells(canvasElement, de.result)).toStrictEqual([
+      de.result,
+      "458,00 €",
+      "686,30 €",
+      "+228,30 €",
+    ]);
+  }}
+/>
+
+<Story
+  name="TakeOverSupportFees"
+  args={{
+    expected: { income: 800, travel: 142, support: 230.5 },
+    lineup: [
+      { name: "Glasgarten", fee: 150 },
+      { name: "Mondfabrik", fee: 80.5 },
+    ],
+  }}
+  play={async ({ canvas, userEvent }) => {
+    const takeOver = canvas.getByRole("group", { name: de.takeOver });
+    const support = within(takeOver).getAllByRole("button", {
+      name: new RegExp(de.categories.support, "u"),
+    });
+    await expect(support).toHaveLength(2);
+    await userEvent.click(within(takeOver).getByRole("button", { name: /Mondfabrik/u }));
+    await expect(canvas.getByRole("combobox", { name: deForm.category })).toHaveValue("support");
+    await expect(canvas.getByRole("textbox", { name: deForm.amount })).toHaveValue("80,5");
+    await expect(canvas.getByRole("textbox", { name: deForm.note })).toHaveValue("Mondfabrik");
   }}
 />
 

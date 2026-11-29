@@ -6,6 +6,7 @@ import type { GigStatus } from "#lib/enums.js";
 import {
   isoDate,
   jsonList,
+  money,
   oneOf,
   optionalId,
   required,
@@ -94,6 +95,7 @@ const supportActInputSchema = z.object({
   actId: required("actRequired").pipe(actIdSchema),
   stageTime: time,
   sharesBackline: z.boolean(),
+  fee: money,
 });
 
 export type SupportActInput = z.output<typeof supportActInputSchema>;

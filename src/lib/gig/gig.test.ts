@@ -131,7 +131,7 @@ describe("gigFigures", () => {
   });
   const tech = buildGigTech({ soundEngineer: buildMember() });
   const rsvps = answers("yes", "yes", "yes", "no");
-  const gig = { deal, travel, tech, rsvps, tourLeg: null };
+  const gig = { deal, travel, tech, rsvps, tourLeg: null, lineup: [] };
 
   test("counts a gig without a tour as a round trip from home, per Zusage and engineer", () => {
     const figures = gigFigures(gig, settings);
@@ -141,9 +141,18 @@ describe("gigFigures", () => {
       prices: { petrol: settings.petrolPrice, diesel: 2 },
       tripKm: 200,
       cost: 45,
+      support: null,
       net: 455,
       perPerson: 113.75,
     });
+  });
+
+  test("pays the support fees out of the net", () => {
+    const lineup = [{ fee: 100.1 }, { fee: null }, { fee: 49.9 }];
+
+    const figures = gigFigures({ ...gig, lineup }, settings);
+
+    expect(figures).toMatchObject({ support: 150, net: 305, perPerson: 76.25 });
   });
 
   test("leaves the share per person open without Zusagen", () => {

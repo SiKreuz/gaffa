@@ -11,8 +11,14 @@ import { withDetail } from "./gig.service";
 import { toGigDetail } from "./gigDetail.mapper";
 
 function plannedColumns(gig: GigDetail, settings: TravelSettings, at: Date) {
-  const { income, travel, people } = plannedFigures(gig, settings);
-  return { plannedIncome: income, plannedTravel: travel, plannedPeople: people, plannedAt: at };
+  const { income, travel, support, people } = plannedFigures(gig, settings);
+  return {
+    plannedIncome: income,
+    plannedTravel: travel,
+    plannedSupport: support,
+    plannedPeople: people,
+    plannedAt: at,
+  };
 }
 
 export async function freezeEstimates(db: Db, today: string): Promise<void> {

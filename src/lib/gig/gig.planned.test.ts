@@ -30,12 +30,36 @@ describe("plannedFigures", () => {
     rsvps: answers("yes", "yes", "no"),
     hospitality: buildGigHospitality({ buyout: 30 }),
     tourLeg: null,
+    lineup: [],
   };
 
   test("adds the buyout to the deal's income and counts a round trip from home", () => {
     const planned = plannedFigures(gig, settings);
 
-    expect(planned).toStrictEqual({ income: 530, travel: 45, people: 3 });
+    expect(planned).toStrictEqual({ income: 530, travel: 45, support: null, people: 3 });
+  });
+
+  test("plans the support fees as their sum in cents", () => {
+    const lineup = [{ fee: 0.1 }, { fee: 0.2 }, { fee: null }];
+
+    const planned = plannedFigures({ ...gig, lineup }, settings);
+
+    expect(planned).toMatchObject({ income: 530, support: 0.3 });
+  });
+
+  test("plans no support fee when no act has one", () => {
+    const planned = plannedFigures({ ...gig, lineup: [{ fee: null }] }, settings);
+
+    expect(planned.support).toBeNull();
+  });
+
+  test("plans the support fees of a tour stop like any other gig", () => {
+    const planned = plannedFigures(
+      { ...gig, tourLeg: { returnsHome: false }, lineup: [{ fee: 120 }] },
+      settings,
+    );
+
+    expect(planned).toMatchObject({ travel: 25, support: 120 });
   });
 
   test("sums income and buyout in cents", () => {
@@ -76,7 +100,7 @@ describe("plannedFigures", () => {
 
     const planned = plannedFigures(empty, settings);
 
-    expect(planned).toStrictEqual({ income: null, travel: null, people: 3 });
+    expect(planned).toStrictEqual({ income: null, travel: null, support: null, people: 3 });
   });
 
   test.for([

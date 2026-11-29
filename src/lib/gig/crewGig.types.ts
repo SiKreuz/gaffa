@@ -5,7 +5,7 @@ import { gigHospitalitySchema } from "#lib/hospitality/hospitality.types.js";
 import { gigIdSchema, tourIdSchema, userIdSchema } from "#lib/ids.js";
 import { crewTravelSchema } from "#lib/travel/travel.types.js";
 
-import { gigBasicsSchema, gigDetailSchema } from "./gig.types";
+import { gigBasicsSchema, gigDetailSchema, supportActSchema } from "./gig.types";
 
 export const crewGigSummarySchema = z.object({
   id: gigIdSchema,
@@ -32,12 +32,12 @@ export const crewGigSchema = gigDetailSchema
     venue: true,
     headliner: true,
     timetable: true,
-    lineup: true,
     contacts: true,
     tech: true,
     accommodation: true,
   })
   .extend({
+    lineup: z.array(supportActSchema.extend({ fee: z.null() })),
     hospitality: gigHospitalitySchema.extend({ buyout: z.null() }),
     basics: gigBasicsSchema.omit({ notes: true }),
     travel: crewTravelSchema,

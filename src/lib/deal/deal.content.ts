@@ -23,6 +23,14 @@ export default {
           de: "sind Kosten und Fahrt gedeckt.",
           en: "on, costs and travel are covered.",
         }),
+        costsAndSupport: t({
+          de: "sind Kosten und Support-Gagen gedeckt.",
+          en: "on, costs and support fees are covered.",
+        }),
+        costsTravelAndSupport: t({
+          de: "sind Kosten, Fahrt und Support-Gagen gedeckt.",
+          en: "on, costs, travel and support fees are covered.",
+        }),
       },
     },
   },

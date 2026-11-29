@@ -25,6 +25,7 @@ export const buildSupportActInput = (
   actId: fakeId("act"),
   stageTime: "",
   sharesBackline: false,
+  fee: null,
   ...overrides,
 });
 

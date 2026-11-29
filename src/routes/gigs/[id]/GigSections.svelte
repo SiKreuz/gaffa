@@ -34,7 +34,7 @@
   }: {
     data: Extract<PageData, { view: "band" }>;
     figures: GigFigures;
-    expected: Pick<PlannedFigures, "income" | "travel">;
+    expected: Pick<PlannedFigures, "income" | "travel" | "support">;
     counts: SectionCounts;
     errorsFor: (section: string) => Record<string, string>;
     editing: Record<GigSectionId, boolean>;
@@ -125,6 +125,7 @@
       deal={gig.deal}
       capacity={gig.venue?.capacity ?? null}
       travel={figures.cost}
+      support={figures.support}
       people={figures.people}
       errors={errorsFor("deal")}
       bind:editing={editing.deal}
@@ -133,6 +134,7 @@
     <SettlementSection
       entries={data.ledger}
       {expected}
+      lineup={gig.lineup}
       planned={gig.planned}
       date={gig.basics.date}
       people={data.payers}

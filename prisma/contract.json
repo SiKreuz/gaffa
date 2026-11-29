@@ -377,6 +377,10 @@
                 "value": "travel"
               },
               {
+                "name": "support",
+                "value": "support"
+              },
+              {
                 "name": "lodging",
                 "value": "lodging"
               },
@@ -2238,6 +2242,13 @@
                   "kind": "scalar"
                 }
               },
+              "plannedSupport": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/real@1",
+                  "kind": "scalar"
+                }
+              },
               "plannedTravel": {
                 "nullable": true,
                 "type": {
@@ -2858,6 +2869,9 @@
                 },
                 "plannedPeople": {
                   "column": "planned_people"
+                },
+                "plannedSupport": {
+                  "column": "planned_support"
                 },
                 "plannedTravel": {
                   "column": "planned_travel"
@@ -4775,6 +4789,13 @@
                   "kind": "scalar"
                 }
               },
+              "fee": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/real@1",
+                  "kind": "scalar"
+                }
+              },
               "gigId": {
                 "nullable": false,
                 "type": {
@@ -4849,6 +4870,9 @@
               "fields": {
                 "actId": {
                   "column": "act_id"
+                },
+                "fee": {
+                  "column": "fee"
                 },
                 "gigId": {
                   "column": "gig_id"
@@ -7506,6 +7530,11 @@
                   "dataType": "sqlite/integer",
                   "nullable": true
                 },
+                "planned_support": {
+                  "codecId": "sqlite/real@1",
+                  "dataType": "sqlite/real",
+                  "nullable": true
+                },
                 "planned_travel": {
                   "codecId": "sqlite/real@1",
                   "dataType": "sqlite/real",
@@ -9257,6 +9286,11 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "fee": {
+                  "codecId": "sqlite/real@1",
+                  "dataType": "sqlite/real",
+                  "nullable": true
+                },
                 "gig_id": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -10000,6 +10034,7 @@
                 "merch",
                 "buyout",
                 "travel",
+                "support",
                 "lodging",
                 "catering",
                 "crew",
@@ -10106,7 +10141,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "cc1bb547b5deaf8614665a98f931ca778ae1b47ce5c3267f74251e6a8e2c8022"
+    "storageHash": "ca3081d3c4178ac844eabe8194dc7d94f883b6f8588ec43944597b6b726316a7"
   },
   "capabilities": {
     "sql": {

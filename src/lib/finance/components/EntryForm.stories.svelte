@@ -156,6 +156,9 @@
     await expect(posted(canvasElement, "direction")).toBe("expense");
     const category = canvas.getByRole("combobox", { name: de.category });
     await expect(within(category).queryByRole("option", { name: de.categories.fee })).toBeNull();
+    await expect(
+      within(category).queryByRole("option", { name: de.categories.support }),
+    ).toBeNull();
     const payer = canvas.getByRole("group", { name: de.whoPaid });
     const form = canvasElement.querySelector("form");
     await expect(within(payer).getByRole("radio", { name: de.paidMyself })).toBeChecked();

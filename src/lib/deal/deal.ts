@@ -13,7 +13,7 @@ export type DealTerms = {
 
 type BreakEven = {
   tickets: number;
-  covers: "guarantee" | "costs" | "costsAndTravel";
+  covers: "guarantee" | "costs" | "costsAndTravel" | "costsAndSupport" | "costsTravelAndSupport";
 };
 
 export type Estimate = {
@@ -80,11 +80,21 @@ function breakEvenTickets(deal: DealTerms, price: number, travel: number): numbe
   }
 }
 
-function breakEven(deal: DealTerms, price: number | null, travel: number | null): BreakEven | null {
+type OwnCosts = { travel: number | null; support: number | null };
+
+function coveredCosts({ travel, support }: OwnCosts): BreakEven["covers"] {
+  const supported = support !== null && support > 0;
+  if (travel === null) {
+    return supported ? "costsAndSupport" : "costs";
+  }
+  return supported ? "costsTravelAndSupport" : "costsAndTravel";
+}
+
+function breakEven(deal: DealTerms, price: number | null, own: OwnCosts): BreakEven | null {
   if (price === null || price <= 0) {
     return null;
   }
-  const exact = breakEvenTickets(deal, price, travel ?? 0);
+  const exact = breakEvenTickets(deal, price, (own.travel ?? 0) + (own.support ?? 0));
   const tickets = exact === null ? null : Math.ceil(round(exact));
   if (tickets === null || tickets <= 0) {
     return null;
@@ -92,22 +102,28 @@ function breakEven(deal: DealTerms, price: number | null, travel: number | null)
   if (deal.dealType === "versus") {
     return { tickets, covers: "guarantee" };
   }
-  return { tickets, covers: travel === null ? "costs" : "costsAndTravel" };
+  return { tickets, covers: coveredCosts(own) };
 }
 
-export function estimate(deal: DealTerms, travel: number | null, people: number): Estimate {
+export function estimate(
+  deal: DealTerms,
+  travel: number | null,
+  people: number,
+  support: number | null = null,
+): Estimate {
   const price = deal.ticketPresale ?? deal.ticketDoor;
   const revenue =
     price === null || deal.expectedAttendance === null ? null : price * deal.expectedAttendance;
   const value = income(deal, revenue);
-  const net = value === null ? null : round(value - (travel ?? 0));
+  const ownCosts = (travel ?? 0) + (support ?? 0);
+  const net = value === null ? null : round(value - ownCosts);
   return {
     revenue: revenue === null ? null : round(revenue),
     income: value === null ? null : round(value),
     travel,
     net,
     perPerson: net === null || people <= 0 ? null : round(net / people),
-    breakEven: breakEven(deal, price, travel),
+    breakEven: breakEven(deal, price, { travel, support }),
   };
 }
 

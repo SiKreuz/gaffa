@@ -18,5 +18,6 @@ export const buildSupportAct = (overrides: Partial<SupportAct> = {}): SupportAct
     link: faker.internet.url(),
     stageTime: "20:00",
     sharesBackline: false,
+    fee: null,
     ...overrides,
   });

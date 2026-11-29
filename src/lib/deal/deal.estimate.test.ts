@@ -119,6 +119,38 @@ describe("estimate", () => {
     });
   });
 
+  test("pays the support fees out of the net like travel", () => {
+    expect(estimate(terms({ fee: 500 }), 100, 4, 150)).toMatchObject({
+      income: 500,
+      net: 250,
+      perPerson: 62.5,
+    });
+  });
+
+  test("subtracts support fees in cents", () => {
+    expect(estimate(terms({ fee: 100.3 }), 0.1, 1, 0.1).net).toBe(100.1);
+  });
+
+  test("counts support fees without a known travel cost", () => {
+    expect(estimate(terms({ fee: 500 }), null, 2, 99.99).net).toBe(400.01);
+  });
+
+  test.for([
+    ["door deal", { dealType: "doorDeal", doorPercent: 50, costs: 100, ticketPresale: 10 }, 40],
+    ["rental", { dealType: "venueRental", rent: 400, costs: 100, ticketPresale: 15 }, 44],
+  ] as const)("covers the support fees in the break-even of a %s", ([, deal, tickets]) => {
+    const result = estimate(terms(deal), 100, 4, 50);
+    expect(result.breakEven).toStrictEqual({ tickets, covers: "costsTravelAndSupport" });
+  });
+
+  test("names the support fees in the break-even while travel is unknown", () => {
+    const deal = { dealType: "venueRental", rent: 400, costs: 100, ticketPresale: 15 } as const;
+
+    const result = estimate(terms(deal), null, 4, 50);
+
+    expect(result.breakEven).toStrictEqual({ tickets: 37, covers: "costsAndSupport" });
+  });
+
   test("leaves net open while income is unknown", () => {
     expect(estimate(terms(), 20, 4)).toMatchObject({ income: null, net: null, perPerson: null });
   });

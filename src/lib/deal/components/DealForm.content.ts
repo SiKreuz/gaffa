@@ -61,6 +61,7 @@ export default {
     revenue: t({ de: "Ticketumsatz", en: "Ticket revenue" }),
     income: t({ de: "Unsere Einnahmen", en: "Our income" }),
     travel: t({ de: "Fahrtkosten", en: "Travel cost" }),
+    support: t({ de: "Support-Gagen", en: "Support fees" }),
     net: t({ de: "Netto", en: "Net" }),
     perPerson: insert(t({ de: "pro Person ({{people}})", en: "per person ({{people}})" })),
     presaleLinks: t({ de: "Vorverkaufs-Links", en: "Presale links" }),

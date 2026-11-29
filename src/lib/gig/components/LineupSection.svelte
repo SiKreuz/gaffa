@@ -11,6 +11,7 @@
   import ActPicker from "#lib/act/components/ActPicker.svelte";
   import ListEditor from "#lib/components/ListEditor.svelte";
   import Section from "#lib/components/Section.svelte";
+  import { useFormat } from "#lib/i18n/context.js";
   import type { ActId } from "#lib/ids.js";
   import { withCreated } from "#lib/quickCreate.js";
   import type { Created } from "#lib/quickCreate.js";
@@ -19,7 +20,7 @@
   import type { SupportActInput } from "../gig.schema";
   import type { GigDetail, SupportAct } from "../gig.types";
 
-  type LineupRow = Omit<SupportActInput, "actId"> & { actId: ActId | "" };
+  type LineupRow = Omit<SupportActInput, "actId" | "fee"> & { actId: ActId | ""; fee: string };
 
   let {
     lineup,
@@ -40,15 +41,21 @@
   } = $props();
 
   const content = useIntlayer("LineupSection");
+  const format = useFormat();
   let created: Created<ActId>[] = $state([]);
   const known = $derived(
     withCreated(acts, [...created, ...lineup.map((row) => ({ id: row.actId, name: row.name }))]),
   );
 
-  const blank = (): LineupRow => ({ actId: "", stageTime: "", sharesBackline: false });
+  const blank = (): LineupRow => ({ actId: "", stageTime: "", sharesBackline: false, fee: "" });
 
   const initial = $derived(
-    lineup.map(({ actId, stageTime, sharesBackline }) => ({ actId, stageTime, sharesBackline })),
+    lineup.map(({ actId, stageTime, sharesBackline, fee }) => ({
+      actId,
+      stageTime,
+      sharesBackline,
+      fee: format.number(fee),
+    })),
   );
 </script>
 
@@ -99,6 +106,11 @@
             </Link>
           {/if}
           {#if act.sharesBackline}<Badge>{$content.sharesBackline}</Badge>{/if}
+          {#if act.fee !== null && allowed("band")}
+            <span class="text-muted tabular-nums"
+              >{$content.feeOf({ amount: format.amount(act.fee) })}</span
+            >
+          {/if}
         </li>
       {/each}
     </ul>
@@ -106,7 +118,7 @@
   {#snippet form()}
     <ListEditor name="acts" {initial} {blank} addLabel={$content.addAct}>
       {#snippet row(item: LineupRow)}
-        <div class="grid gap-2 sm:grid-cols-[1fr_7rem]">
+        <div class="grid gap-2 sm:grid-cols-[1fr_7rem_7rem]">
           <ActPicker
             acts={known}
             label={$content.band.value}
@@ -116,8 +128,14 @@
             oncreated={(act: Created<ActId>) => created.push(act)}
           />
           <Input type="time" bind:value={item.stageTime} aria-label={$content.stageTime} />
+          <Input
+            inputmode="decimal"
+            bind:value={item.fee}
+            aria-label={$content.fee}
+            placeholder={$content.feeHint}
+          />
           <Checkbox
-            class="sm:col-span-2"
+            class="sm:col-span-3"
             label={$content.sharesBacklineWithUs}
             bind:checked={item.sharesBackline}
           />
