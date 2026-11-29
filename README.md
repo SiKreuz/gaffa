@@ -6,6 +6,9 @@ Self-hosted gig planning for the band: venue, contacts, timetable (with a fixed 
 
 Login goes through [Pocket ID](https://pocket-id.org) (OpenID Connect with passkeys). Who may use Gaffa is decided in Pocket ID.
 
+> [!WARNING]
+> **Built entirely with AI.** I made the product decisions (what Gaffa does, how it should behave, which tools it uses), but the code itself was written by AI coding agents, and no human has reviewed it line by line. The tests, type checks and linting pass, and it works for our band, but that's all the assurance there is. Read the code before you trust it with anything important, and run it at your own risk.
+
 ## Quick start (Docker)
 
 ```sh
