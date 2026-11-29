@@ -27,12 +27,12 @@ export default {
     returnMin: t({ de: "Heimfahrt (min)", en: "Drive home (min)" }),
     tolls: t({ de: "Maut / Parken (€)", en: "Tolls / parking (€)" }),
     roundTrip: t({
-      de: "Hin & zurück, je Auto mit eigenem Verbrauch",
-      en: "There and back, each car with its own consumption",
+      de: "Hin & zurück, je Auto mit eigenem Verbrauch und Km-Pauschale",
+      en: "There and back, each car with its own consumption and mileage rate",
     }),
     thereAndHome: t({
-      de: "Anfahrt und Heimfahrt, je Auto mit eigenem Verbrauch",
-      en: "Drive there and home, each car with its own consumption",
+      de: "Anfahrt und Heimfahrt, je Auto mit eigenem Verbrauch und Km-Pauschale",
+      en: "Drive there and home, each car with its own consumption and mileage rate",
     }),
     onlyThere: t({
       de: "Nur Anfahrt – danach geht es zum nächsten Tour-Gig",

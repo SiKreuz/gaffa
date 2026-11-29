@@ -14,6 +14,7 @@ export default {
     create: t({ de: "Anlegen", en: "Create" }),
     fuelType: travelContent.content.fuelType,
     consumption: travelContent.content.consumption,
+    ratePerKm: travelContent.content.ratePerKm,
     seats: travelContent.content.seatCount,
     noCars: t({
       de: "Noch keine Autos. Pro Gig und Tour wählt ihr aus, welche Autos fahren.",

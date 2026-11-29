@@ -12,6 +12,7 @@ export const carInputSchema = z.object({
   ),
   fuel: oneOf(fuelTypes),
   seats: integer,
+  ratePerKm: number.pipe(z.number().max(5, validationMessage("unrealisticRatePerKm")).nullable()),
 });
 
 export type CarInput = z.output<typeof carInputSchema>;

@@ -120,6 +120,7 @@ export const buildCar = (overrides: Partial<Car> = {}): Car =>
     consumption: faker.number.float({ min: 5, max: 12, fractionDigits: 1 }),
     fuel: "diesel",
     seats: 5,
+    ratePerKm: null,
     ...overrides,
   });
 

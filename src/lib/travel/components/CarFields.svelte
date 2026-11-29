@@ -18,7 +18,7 @@
   const content = useIntlayer("CarFields");
   const format = useFormat();
 
-  const value = (key: "consumption" | "seats") =>
+  const value = (key: "consumption" | "ratePerKm" | "seats") =>
     values?.[key] ?? format.number(car?.[key] ?? null);
 
   const fuelOptions = $derived(
@@ -26,8 +26,8 @@
   );
 </script>
 
-<div class="grid gap-3 sm:grid-cols-[1fr_7rem_9rem_6rem]">
-  <Field label={$content.name} error={errors.name}>
+<div class="grid gap-3 sm:grid-cols-4">
+  <Field label={$content.name} error={errors.name} class="sm:col-span-4">
     <Input
       name="name"
       value={values?.name ?? car?.name ?? ""}
@@ -40,6 +40,9 @@
   </Field>
   <Field label={$content.consumption} error={errors.consumption}>
     <Input name="consumption" inputmode="decimal" value={value("consumption")} required />
+  </Field>
+  <Field label={$content.ratePerKm} error={errors.ratePerKm}>
+    <Input name="ratePerKm" inputmode="decimal" value={value("ratePerKm")} />
   </Field>
   <Field label={$content.seats} error={errors.seats}>
     <Input name="seats" inputmode="numeric" value={value("seats")} />

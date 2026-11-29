@@ -14,7 +14,7 @@ export const routedStatuses = ["requested", "pending", "confirmed"] as const sat
 
 export function travelCost(
   trip: Trip,
-  cars: { consumption: number; fuel: FuelType }[],
+  cars: { consumption: number; fuel: FuelType; ratePerKm: number | null }[],
   prices: FuelPrices,
 ): number | null {
   const { distanceKm, returnKm } = trip;
@@ -22,11 +22,12 @@ export function travelCost(
     return null;
   }
   const km = distanceKm + returnKm;
-  const fuel = cars.reduce(
-    (sum, car) => sum + ((km * car.consumption) / 100) * prices[car.fuel],
+  const carCost = cars.reduce(
+    (sum, car) =>
+      sum + ((km * car.consumption) / 100) * prices[car.fuel] + km * (car.ratePerKm ?? 0),
     0,
   );
-  return Math.round((fuel + (trip.tolls ?? 0)) * 100) / 100;
+  return Math.round((carCost + (trip.tolls ?? 0)) * 100) / 100;
 }
 
 export function tripOf(gig: Trip, leg: { returnsHome: boolean } | null): Trip {

@@ -74,7 +74,10 @@
           <span>
             <span class="font-medium">{car.name}</span>
             <span class="block text-xs text-muted">
-              {$content.fuelType[car.fuel]} · {format.number(car.consumption)} l/100 km{car.seats
+              {$content.fuelType[car.fuel]} · {format.number(car.consumption)} l/100 km{car.ratePerKm ===
+              null
+                ? ""
+                : ` · ${$content.ratePerKm({ value: format.money(car.ratePerKm) })}`}{car.seats
                 ? ` · ${$content.seats({ seats: car.seats })}`
                 : ""}
             </span>

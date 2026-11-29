@@ -1262,6 +1262,13 @@
                   "kind": "scalar"
                 }
               },
+              "ratePerKm": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/real@1",
+                  "kind": "scalar"
+                }
+              },
               "seats": {
                 "nullable": true,
                 "type": {
@@ -1333,6 +1340,9 @@
                 },
                 "name": {
                   "column": "name"
+                },
+                "ratePerKm": {
+                  "column": "rate_per_km"
                 },
                 "seats": {
                   "column": "seats"
@@ -6891,6 +6901,11 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "rate_per_km": {
+                  "codecId": "sqlite/real@1",
+                  "dataType": "sqlite/real",
+                  "nullable": true
+                },
                 "seats": {
                   "codecId": "sqlite/integer@1",
                   "dataType": "sqlite/integer",
@@ -10760,7 +10775,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "26710e31b9c3763ec714f12f9a76ea0b3c63174921cf6ea01dcb3db8eb1756ac"
+    "storageHash": "0b01fa22ec4dfcd7a00aa22fe61af256ab015db6cbe82f2a660fe0681234767f"
   },
   "capabilities": {
     "sql": {

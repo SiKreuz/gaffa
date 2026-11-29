@@ -94,6 +94,7 @@ export default {
       wholeNumber: t({ de: "Ganze Zahl angeben", en: "Enter a whole number" }),
       atMostHundredPercent: t({ de: "Höchstens 100 %", en: "At most 100 %" }),
       unrealisticConsumption: t({ de: "Unrealistischer Verbrauch", en: "Unrealistic consumption" }),
+      unrealisticRatePerKm: t({ de: "Unrealistische Pauschale", en: "Unrealistic rate" }),
       invalidTime: t({ de: "Ungültige Uhrzeit", en: "Invalid time" }),
       invalidColor: t({ de: "Keine gültige Farbe", en: "Not a valid color" }),
       weekdayRequired: t({ de: "Bitte einen Wochentag wählen", en: "Please choose a weekday" }),

@@ -127,7 +127,7 @@ describe("gigFigures", () => {
     distanceKm: 100,
     returnKm: 90,
     tolls: 5,
-    cars: [buildCar({ consumption: 10, fuel: "diesel" })],
+    cars: [buildCar({ consumption: 10, fuel: "diesel", ratePerKm: null })],
   });
   const tech = buildGigTech({ soundEngineer: buildMember() });
   const rsvps = answers("yes", "yes", "yes", "no");

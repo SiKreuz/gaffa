@@ -208,6 +208,7 @@ model Car {
   consumption Float
   fuel        FuelType     @default(diesel)
   seats       Int?
+  ratePerKm   Float?       @map("rate_per_km")
   createdAt   DateTime     @default(now()) @map("created_at")
   gigs        GigCar[]
   tours       TourCar[]

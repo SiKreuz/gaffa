@@ -13,6 +13,7 @@ export default {
     fuel: t({ de: "Kraftstoff", en: "Fuel" }),
     fuelType: travelContent.content.fuelType,
     consumption: t({ de: "Verbrauch (l/100 km)", en: "Consumption (l/100 km)" }),
+    ratePerKm: t({ de: "Km-Pauschale (€/km)", en: "Mileage rate (€/km)" }),
     seats: t({ de: "Sitze", en: "Seats" }),
   },
 } satisfies Dictionary;

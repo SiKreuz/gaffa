@@ -13,7 +13,7 @@
   const { validation } = getIntlayer("messages", "de");
   const navigation = getIntlayer("navigation", "de");
 
-  const van = buildCar({ seats: 3 });
+  const van = buildCar({ seats: 3, ratePerKm: 0.3 });
   const golf = buildCar({ seats: null });
 
   const { Story } = defineMeta({
@@ -47,6 +47,18 @@
 />
 
 <Story
+  name="MileageRate"
+  play={async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("button", { name: (name) => name.includes(van.name) }),
+    ).toHaveTextContent(/0,3\s€\/km/u);
+    await expect(
+      canvas.getByRole("button", { name: (name) => name.includes(golf.name) }),
+    ).not.toHaveTextContent("€/km");
+  }}
+/>
+
+<Story
   name="Invalid"
   args={{ errors: { dieselPrice: validation.invalidNumber } }}
   play={async ({ canvas }) => {
@@ -76,7 +88,7 @@
   args={{ defaults: buildTravelDefaults({ cars: [van], petrolPrice: 1.85 }) }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText(en.cars)).toBeVisible();
-    await expect(canvas.getByText(/^Diesel · .+ l\/100 km · 3 seats$/)).toBeVisible();
+    await expect(canvas.getByText(/^Diesel · .+ l\/100 km · €0\.3\/km · 3 seats$/)).toBeVisible();
     await expect(canvas.getByText(en.scarceSeats({ seats: 3, people: 5 }))).toBeVisible();
     await expect(canvas.getByRole("textbox", { name: en.dieselPrice })).toHaveAttribute(
       "placeholder",

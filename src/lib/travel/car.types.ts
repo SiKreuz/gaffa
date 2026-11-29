@@ -9,6 +9,7 @@ export const carSchema = z.object({
   consumption: z.number(),
   fuel: z.enum(fuelTypes),
   seats: z.number().nullable(),
+  ratePerKm: z.number().nullable(),
 });
 
 export type Car = z.output<typeof carSchema>;

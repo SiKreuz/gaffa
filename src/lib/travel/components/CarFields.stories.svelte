@@ -11,7 +11,7 @@
   const en = getIntlayer("CarFields", "en");
   const { validation } = getIntlayer("messages", "de");
 
-  const car = buildCar({ fuel: "petrol", consumption: 7.5, seats: 5 });
+  const car = buildCar({ fuel: "petrol", consumption: 7.5, seats: 5, ratePerKm: 0.3 });
 
   const { Story } = defineMeta({
     title: "Travel/CarFields",
@@ -26,6 +26,7 @@
     await expect(canvas.getByRole("textbox", { name: de.name })).toHaveValue(car.name);
     await expect(canvas.getByRole("combobox", { name: de.fuel })).toHaveValue("petrol");
     await expect(canvas.getByRole("textbox", { name: de.consumption })).toHaveValue("7,5");
+    await expect(canvas.getByRole("textbox", { name: de.ratePerKm })).toHaveValue("0,3");
     await expect(canvas.getByRole("textbox", { name: de.seats })).toHaveValue("5");
   }}
 />
@@ -37,6 +38,7 @@
     await expect(canvas.getByRole("textbox", { name: de.name })).toHaveValue("");
     await expect(canvas.getByRole("combobox", { name: de.fuel })).toHaveValue("diesel");
     await expect(canvas.getByRole("textbox", { name: de.consumption })).toHaveValue("");
+    await expect(canvas.getByRole("textbox", { name: de.ratePerKm })).toHaveValue("");
     await expect(canvas.getByRole("textbox", { name: de.seats })).toHaveValue("");
   }}
 />
@@ -62,5 +64,6 @@
   globals={{ locale: "en" }}
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("textbox", { name: en.consumption })).toHaveValue("7.5");
+    await expect(canvas.getByRole("textbox", { name: en.ratePerKm })).toHaveValue("0.3");
   }}
 />

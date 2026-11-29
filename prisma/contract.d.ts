@@ -16,7 +16,7 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'26710e31b9c3763ec714f12f9a76ea0b3c63174921cf6ea01dcb3db8eb1756ac'>;
+  StorageHashBase<'0b01fa22ec4dfcd7a00aa22fe61af256ab015db6cbe82f2a660fe0681234767f'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -701,6 +701,7 @@ export namespace Models {
     fuel: FieldOutputTypes['__unbound__']['Car']['fuel'];
     id: FieldOutputTypes['__unbound__']['Car']['id'];
     name: FieldOutputTypes['__unbound__']['Car']['name'];
+    ratePerKm: FieldOutputTypes['__unbound__']['Car']['ratePerKm'];
     seats: FieldOutputTypes['__unbound__']['Car']['seats'];
     gigs: GigCar[];
     passengers: CarPassenger[];
@@ -1813,6 +1814,12 @@ type ContractBase = Omit<
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly rate_per_km: {
+                  readonly dataType: 'sqlite/real';
+                  readonly codecId: 'sqlite/real@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly seats: {
@@ -5606,6 +5613,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly ratePerKm: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
+              };
               readonly seats: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
@@ -5655,6 +5666,7 @@ type ContractBase = Omit<
                 readonly fuel: { readonly column: 'fuel' };
                 readonly id: { readonly column: 'id' };
                 readonly name: { readonly column: 'name' };
+                readonly ratePerKm: { readonly column: 'rate_per_km' };
                 readonly seats: { readonly column: 'seats' };
               };
             };

@@ -3,13 +3,14 @@ import type { Dictionary } from "intlayer";
 
 import travelContent from "../travel.content";
 
-const { fuelType, cars } = travelContent.content;
+const { fuelType, cars, ratePerKm } = travelContent.content;
 
 export default {
   key: "TravelDefaultsFields",
   content: {
     fuelType,
     cars,
+    ratePerKm,
     seats: insert(t({ de: "{{seats}} Plätze", en: "{{seats}} seats" })),
     scarceSeats: insert(
       t({

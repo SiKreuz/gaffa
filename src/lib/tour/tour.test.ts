@@ -164,7 +164,7 @@ describe("routesTouching", () => {
 });
 
 const settings = { petrolPrice: 2, dieselPrice: 1.5 };
-const van = buildCar({ consumption: 10, fuel: "diesel" });
+const van = buildCar({ consumption: 10, fuel: "diesel", ratePerKm: null });
 
 const tourStop = (overrides: Pick<Stop, "date"> & Partial<TourStop>): TourStop =>
   buildTourStop({ cars: [van], ...overrides });

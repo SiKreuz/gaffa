@@ -60,6 +60,9 @@
               {[
                 $content.fuelType[car.fuel].value,
                 $content.consumption({ value: format.number(car.consumption) }).value,
+                car.ratePerKm === null
+                  ? null
+                  : $content.ratePerKm({ value: format.money(car.ratePerKm) }).value,
                 car.seats === null ? null : $content.seats(car.seats).value,
               ]
                 .filter((part) => part !== null)
