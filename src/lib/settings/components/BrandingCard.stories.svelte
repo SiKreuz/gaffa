@@ -4,8 +4,8 @@
   import { getIntlayer } from "intlayer";
   import { expect, fireEvent } from "storybook/test";
 
-  import { buildBranding } from "#lib/testing/fixtures.js";
   import { asRole } from "#lib/testing/roles.js";
+  import { buildBranding } from "#lib/testing/settingsFixtures.js";
 
   import BrandingCard from "./BrandingCard.svelte";
 

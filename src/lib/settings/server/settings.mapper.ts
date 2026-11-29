@@ -30,6 +30,8 @@ export function toSettings(row: SettingsRow): Settings {
     discordNoticeConfirmed: row.discordNoticeConfirmed,
     discordNoticeDeclined: row.discordNoticeDeclined,
     discordNoticeCancelled: row.discordNoticeCancelled,
+    bandCutPercent: row.bandCutPercent,
+    engineerMinimum: row.engineerMinimum,
   });
 }
 

@@ -1,29 +1,22 @@
-import { dealProfiles } from "#lib/deal/deal.js";
-import type { DealType, DisplayStatus, GigStatus, InvoiceStatus } from "#lib/enums.js";
+import type { DisplayStatus, GigStatus } from "#lib/enums.js";
 import { addDays, daysUntil } from "#lib/format.js";
 import { rsvpRoster } from "#lib/rsvp/roster.js";
 import type { MemberRsvp } from "#lib/rsvp/roster.js";
 import type { Member } from "#lib/user/user.types.js";
 
-export type StatusOfGig = {
-  status: GigStatus;
-  date: string;
-  invoiceStatus?: InvoiceStatus;
-  dealType?: DealType;
-};
+export type StatusOfGig = { status: GigStatus; date: string; settled?: boolean };
 
-function settled({ dealType, invoiceStatus }: StatusOfGig): boolean {
-  if (dealType === undefined) {
-    return false;
-  }
-  return dealProfiles[dealType].payment === "none" || invoiceStatus === "paid";
+type Stamped = { settledAt: Date | null };
+
+export function isSettled(gig: Stamped, tour: Stamped | null): boolean {
+  return gig.settledAt !== null || (tour !== null && tour.settledAt !== null);
 }
 
 export function displayStatus(gig: StatusOfGig, today: string): DisplayStatus {
   if (gig.status !== "confirmed" || gig.date >= today) {
     return gig.status;
   }
-  return settled(gig) ? "settled" : "played";
+  return gig.settled === true ? "settled" : "played";
 }
 
 const transitions: Record<GigStatus, readonly GigStatus[]> = {

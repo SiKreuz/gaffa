@@ -11,7 +11,10 @@ import { deleteGig } from "./gigDelete.service";
 import { updateLineup } from "./lineup.service";
 
 const writes: { name: string; write: (db: Db, id: GigId) => Promise<boolean | string> }[] = [
-  { name: "updateBasics", write: (db, id) => updateBasics(db, id, buildGigBasicsInput()) },
+  {
+    name: "updateBasics",
+    write: async (db, id) => (await updateBasics(db, id, buildGigBasicsInput())) !== "notFound",
+  },
   { name: "updateTimetable", write: (db, id) => updateTimetable(db, id, []) },
   { name: "updateLineup", write: (db, id) => updateLineup(db, id, []) },
 ];

@@ -137,6 +137,19 @@ export async function memberIds(tx: Tx, ids: readonly UserId[]): Promise<Set<Use
   return new Set(users.map((user) => userIdSchema.parse(user.id)));
 }
 
+export async function removedMemberNames(
+  db: Reader,
+  ids: readonly UserId[],
+): Promise<Map<UserId, string>> {
+  const users = await withDeleted(db)
+    .where((user) => user.id.in([...new Set(ids)]))
+    .where((user) => user.deletedAt.isNotNull())
+    .where((user) => user.role.in(bandRoles))
+    .select("id", "name")
+    .all();
+  return new Map(users.map((user) => [userIdSchema.parse(user.id), user.name]));
+}
+
 export async function hasMember(tx: Tx, id: UserId): Promise<boolean> {
   return (await bandMembers(tx).where({ id }).select("id").first()) !== null;
 }

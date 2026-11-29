@@ -1,0 +1,42 @@
+import { insert, plural, t } from "intlayer";
+import type { Dictionary } from "intlayer";
+
+import commonContent from "#lib/common.content.js";
+
+import financeContent from "../finance.content";
+
+export default {
+  key: "SettleDialog",
+  content: {
+    titleGig: t({ de: "Gig abrechnen", en: "Settle gig" }),
+    titleTour: t({ de: "Tour abrechnen", en: "Settle tour" }),
+    whoPlayed: t({ de: "Wer hat gespielt?", en: "Who played?" }),
+    engineerName: insert(t({ de: "{{name}} (Tontechnik)", en: "{{name}} (sound engineer)" })),
+    equalShares: t({
+      de: plural({
+        one: "{{count}} Anteil zu {{amount}} · Bandanteil {{cut}}",
+        other: "{{count}} Anteile zu je {{amount}} · Bandanteil {{cut}}",
+      }),
+      en: plural({
+        one: "{{count}} share of {{amount}} · band cut {{cut}}",
+        other: "{{count}} shares of {{amount}} each · band cut {{cut}}",
+      }),
+    }),
+    shares: t({
+      de: plural({
+        one: "{{count}} Anteil · Bandanteil {{cut}}",
+        other: "{{count}} Anteile · Bandanteil {{cut}}",
+      }),
+      en: plural({
+        one: "{{count}} share · band cut {{cut}}",
+        other: "{{count}} shares · band cut {{cut}}",
+      }),
+    }),
+    lockHint: t({
+      de: "Danach sind keine neuen Buchungen möglich, bis die Abrechnung wieder geöffnet wird.",
+      en: "After this, no entries can be added or changed until the settlement is reopened.",
+    }),
+    cancel: commonContent.content.cancel,
+    settle: financeContent.content.settle,
+  },
+} satisfies Dictionary;

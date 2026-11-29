@@ -6,6 +6,7 @@ import {
   checkbox,
   hasAtMostCents,
   isoDate,
+  jsonList,
   number,
   oneOf,
   optionalId,
@@ -58,3 +59,9 @@ export const submittedEntryInputSchema = z.discriminatedUnion("scope", [
   ledgerEntryInputSchema.extend(onTour),
   ledgerEntryInputSchema.extend(onBand),
 ]);
+
+export const settleInputSchema = z.object({
+  played: jsonList(z.object({ gigId: gigIdSchema, userIds: z.array(userIdSchema) })),
+});
+
+export type SettleInput = z.output<typeof settleInputSchema>;

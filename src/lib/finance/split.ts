@@ -1,0 +1,207 @@
+import type { RsvpAnswer } from "#lib/enums.js";
+import type { GigId, UserId } from "#lib/ids.js";
+
+export type SplitPerson = { id: UserId; units: number; mixed: number };
+
+export type SplitRule = { cutPercent: number; minimum: number };
+
+export function ruleOf(settings: { bandCutPercent: number; engineerMinimum: number }): SplitRule {
+  return { cutPercent: settings.bandCutPercent, minimum: settings.engineerMinimum };
+}
+
+type SplitShare = { id: UserId; amount: number; atMinimum: boolean };
+
+export type Split = {
+  profit: number;
+  cut: number;
+  pool: number;
+  shortfall: number;
+  shares: SplitShare[];
+};
+
+type FormerMember = { id: UserId; name: string };
+
+export type PlayedGig = {
+  id: GigId;
+  engineerId: UserId | null;
+  played: readonly UserId[];
+  former?: readonly FormerMember[];
+};
+
+const toCents = (euros: number) => Math.round(euros * 100);
+
+const toEuros = (cents: number) => cents / 100;
+
+const minimumOf = (person: SplitPerson, minimum: number) => person.mixed * minimum;
+
+function proportional(rest: number, people: readonly SplitPerson[]): Map<UserId, number> {
+  const units = people.reduce((sum, person) => sum + person.units, 0);
+  return new Map(
+    people.map((person) => [
+      person.id,
+      rest > 0 && units > 0 ? Math.floor((rest * person.units) / units) : 0,
+    ]),
+  );
+}
+
+function atMinimum(pool: number, people: readonly SplitPerson[], minimum: number): Set<UserId> {
+  const fixed = new Set<UserId>();
+  let grown = true;
+  while (grown) {
+    const free = people.filter((person) => !fixed.has(person.id));
+    const reserved = people
+      .filter((person) => fixed.has(person.id))
+      .reduce((sum, person) => sum + minimumOf(person, minimum), 0);
+    const shares = proportional(pool - reserved, free);
+    const below = free.filter(
+      (person) => person.mixed > 0 && (shares.get(person.id) ?? 0) < minimumOf(person, minimum),
+    );
+    for (const person of below) {
+      fixed.add(person.id);
+    }
+    grown = below.length > 0;
+  }
+  return fixed;
+}
+
+export function split(profit: number, people: readonly SplitPerson[], rule: SplitRule): Split {
+  const profitCents = toCents(profit);
+  const minimum = toCents(rule.minimum);
+  const cut = Math.round((Math.max(profitCents, 0) * rule.cutPercent) / 100);
+  const pool = profitCents - cut;
+  const fixed = atMinimum(pool, people, minimum);
+  const free = people.filter((person) => !fixed.has(person.id));
+  const reserved = people
+    .filter((person) => fixed.has(person.id))
+    .reduce((sum, person) => sum + minimumOf(person, minimum), 0);
+  const rest = pool - reserved;
+  const proportions = proportional(rest, free);
+  const shares = people.map((person) => ({
+    id: person.id,
+    amount: fixed.has(person.id) ? minimumOf(person, minimum) : (proportions.get(person.id) ?? 0),
+    atMinimum: fixed.has(person.id),
+  }));
+  const paid = shares.reduce((sum, share) => sum + share.amount, 0);
+  const leftover = Math.max(rest, 0) - [...proportions.values()].reduce((sum, a) => sum + a, 0);
+  return {
+    profit: toEuros(profitCents),
+    cut: toEuros(cut + leftover),
+    pool: toEuros(pool - leftover),
+    shortfall: toEuros(Math.max(0, paid - pool)),
+    shares: shares.map((share) => ({ ...share, amount: toEuros(share.amount) })),
+  };
+}
+
+type PlayingGig = {
+  id: GigId;
+  rsvps: readonly { userId: UserId; answer: RsvpAnswer }[];
+  tech: { soundEngineer: { id: UserId } | null; houseEngineer: boolean };
+};
+
+export function playedGig(
+  { id, rsvps, tech }: PlayingGig,
+  members: readonly { id: UserId }[],
+  confirmed = true,
+  former: readonly FormerMember[] = [],
+): PlayedGig {
+  const engineerId = tech.houseEngineer ? null : (tech.soundEngineer?.id ?? null);
+  if (!confirmed) {
+    return { id, engineerId, played: [], former: [...former] };
+  }
+  const yes = rsvps
+    .filter((rsvp) => rsvp.answer === "yes" && members.some((member) => member.id === rsvp.userId))
+    .map((rsvp) => rsvp.userId);
+  const band = [...new Set([...yes, ...former.map((person) => person.id)])];
+  return {
+    id,
+    engineerId,
+    played: engineerId === null ? band : [...band, engineerId],
+    former: [...former],
+  };
+}
+
+export function shareUnits(gigs: readonly PlayedGig[]): SplitPerson[] {
+  const people = new Map<UserId, SplitPerson>();
+  for (const gig of gigs) {
+    for (const id of new Set(gig.played)) {
+      const person = people.get(id) ?? { id, units: 0, mixed: 0 };
+      people.set(id, {
+        id,
+        units: person.units + 1,
+        mixed: person.mixed + (gig.engineerId === id ? 1 : 0),
+      });
+    }
+  }
+  return [...people.values()];
+}
+
+export function candidates(gig: PlayedGig, members: readonly UserId[]): UserId[] {
+  const offered = [...members, ...(gig.former ?? []).map((person) => person.id)];
+  return [...new Set(gig.engineerId === null ? offered : [...offered, gig.engineerId])];
+}
+
+export function namedPeople<Person extends { id: UserId; name: string }>(
+  people: readonly Person[],
+  gigs: readonly PlayedGig[],
+): (Person | FormerMember)[] {
+  const named = new Map<UserId, Person | FormerMember>(people.map((person) => [person.id, person]));
+  for (const person of gigs.flatMap((gig) => gig.former ?? [])) {
+    if (!named.has(person.id)) {
+      named.set(person.id, person);
+    }
+  }
+  return [...named.values()];
+}
+
+type Toggle = { gigId: GigId; userId: UserId; on: boolean };
+
+export function togglePlayer<Gig extends PlayedGig>(
+  gigs: readonly Gig[],
+  { gigId, userId, on }: Toggle,
+  members: readonly UserId[],
+): Gig[] {
+  return gigs.map((gig) => {
+    if (gig.id !== gigId) {
+      return gig;
+    }
+    const chosen = new Set(gig.played);
+    if (on) {
+      chosen.add(userId);
+    } else {
+      chosen.delete(userId);
+    }
+    return { ...gig, played: candidates(gig, members).filter((id) => chosen.has(id)) };
+  });
+}
+
+export type PreviewLine = SplitPerson & { amount: number; atMinimum: boolean };
+
+export function splitPreview(
+  profit: number,
+  gigs: readonly PlayedGig[],
+  rule: SplitRule,
+): Split & { lines: PreviewLine[] } {
+  const units = shareUnits(gigs);
+  const result = split(profit, units, rule);
+  const amounts = new Map(result.shares.map((share) => [share.id, share]));
+  return {
+    ...result,
+    lines: units.map((person) => ({
+      ...person,
+      amount: amounts.get(person.id)?.amount ?? 0,
+      atMinimum: amounts.get(person.id)?.atMinimum ?? false,
+    })),
+  };
+}
+
+export function equalShare(amounts: readonly number[]): number | null {
+  const [first] = amounts;
+  return first !== undefined && amounts.every((amount) => amount === first) ? first : null;
+}
+
+type Settled = { bandCut: number; shares: readonly { amount: number }[] };
+
+export function settledShortfall({ bandCut, shares }: Settled, profit: number): number {
+  const paid = shares.reduce((sum, share) => sum + toCents(share.amount), toCents(bandCut));
+  return toEuros(Math.max(0, paid - toCents(profit)));
+}

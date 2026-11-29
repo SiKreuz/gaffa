@@ -196,6 +196,8 @@ model Settings {
   logoVersion Int @default(0) @map("logo_version")
   iconFile String? @map("icon_file")
   iconVersion Int @default(0) @map("icon_version")
+  bandCutPercent Float @default(0) @map("band_cut_percent")
+  engineerMinimum Float @default(0) @map("engineer_minimum")
 
   @@map("settings")
 }
@@ -257,9 +259,16 @@ model Tour {
   petrolPrice Float?    @map("petrol_price")
   dieselPrice Float?    @map("diesel_price")
   createdAt   DateTime  @default(now()) @map("created_at")
+  settledAt   DateTime? @map("settled_at")
+  settledById String?   @map("settled_by_id")
+  settledBy   User?     @relation("TourSettledBy", fields: [settledById], references: [id], onDelete: SetNull)
+  bandCut     Float?    @map("band_cut")
   gigs        Gig[]
   cars        TourCar[]
   ledgerEntries LedgerEntry[]
+  shares      Share[]
+
+  @@index([settledById])
 
   @@map("tours")
 }
@@ -440,7 +449,11 @@ model Gig {
   plannedSupport     Float?            @map("planned_support")
   plannedPeople      Int?              @map("planned_people")
   plannedAt          DateTime?         @map("planned_at")
-  createdAt        DateTime          @default(now()) @map("created_at")
+  settledAt          DateTime?         @map("settled_at")
+  settledById        String?           @map("settled_by_id")
+  settledBy          User?             @relation("GigSettledBy", fields: [settledById], references: [id], onDelete: SetNull)
+  bandCut            Float?            @map("band_cut")
+  createdAt         DateTime          @default(now()) @map("created_at")
   contacts           GigContact[]
   cars               GigCar[]
   timetable          TimetableEntry[]
@@ -454,6 +467,7 @@ model Gig {
   lodgings           Lodging[]
   passengers         CarPassenger[]
   ledgerEntries      LedgerEntry[]
+  shares             Share[]
 
   @@index([venueId])
   @@index([tourId])
@@ -463,6 +477,7 @@ model Gig {
   @@index([requestedById])
   @@index([headlinerId])
   @@index([festivalId])
+  @@index([settledById])
   @@map("gigs")
 }
 
@@ -624,6 +639,10 @@ model User {
   ledgerEntries LedgerEntry[] @relation("LedgerEntryCreatedBy")
   heldLedgerEntries LedgerEntry[] @relation("LedgerEntryHeldBy")
   settledLedgerEntries LedgerEntry[] @relation("LedgerEntrySettledBy")
+  settledGigs Gig[] @relation("GigSettledBy")
+  settledTours Tour[] @relation("TourSettledBy")
+  shares      Share[] @relation("ShareUser")
+  paidShares  Share[] @relation("SharePaidBy")
 
   @@map("users")
 }
@@ -813,4 +832,24 @@ model LedgerEntry {
   @@index([settledById])
   @@index([createdById])
   @@map("ledger_entries")
+}
+
+model Share {
+  id       String    @id
+  gigId    String?   @map("gig_id")
+  gig      Gig?      @relation(fields: [gigId], references: [id], onDelete: Restrict)
+  tourId   String?   @map("tour_id")
+  tour     Tour?     @relation(fields: [tourId], references: [id], onDelete: Restrict)
+  userId   String    @map("user_id")
+  user     User      @relation("ShareUser", fields: [userId], references: [id], onDelete: Restrict)
+  amount   Float
+  paidAt   DateTime? @map("paid_at")
+  paidById String?   @map("paid_by_id")
+  paidBy   User?     @relation("SharePaidBy", fields: [paidById], references: [id], onDelete: SetNull)
+
+  @@index([gigId])
+  @@index([tourId])
+  @@index([userId])
+  @@index([paidById])
+  @@map("shares")
 }

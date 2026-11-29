@@ -122,6 +122,8 @@
     people={data.people}
     userId={data.user?.id}
     errors={settlementErrors}
+    members={data.members}
+    settings={data.settings}
     bind:editing={editingSettlement}
   />
 </div>

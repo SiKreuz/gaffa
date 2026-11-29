@@ -140,6 +140,12 @@
       people={data.payers}
       userId={data.user?.id}
       errors={errorsFor("settlement")}
+      members={data.members}
+      played={data.played}
+      settings={data.settings}
+      settlement={data.settlement}
+      tour={gig.tourLeg?.tour ?? null}
+      locked={gig.settled}
       bind:editing={editing.settlement}
     />
   {:else}

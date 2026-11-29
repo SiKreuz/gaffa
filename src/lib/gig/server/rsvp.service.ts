@@ -1,8 +1,9 @@
+import { gigIdSchema, userIdSchema } from "#lib/ids.js";
 import type { GigId, UserId } from "#lib/ids.js";
 import type { RsvpInput } from "#lib/rsvp/rsvp.schema.js";
 import { transaction } from "#lib/server/db.js";
-import type { Db } from "#lib/server/db.js";
-import { hasMember } from "#lib/user/server/user.service.js";
+import type { Db, Reader } from "#lib/server/db.js";
+import { hasMember, removedMemberNames } from "#lib/user/server/user.service.js";
 
 import { isClosed } from "../status";
 
@@ -33,6 +34,32 @@ export function answerGig(
     });
     return "answered";
   });
+}
+
+type RemovedMember = { id: UserId; name: string };
+
+export async function removedYesSayers(
+  db: Reader,
+  gigIds: readonly GigId[],
+): Promise<Map<GigId, RemovedMember[]>> {
+  const rows = await db.orm.GigRsvp.where((rsvp) => rsvp.gigId.in([...gigIds]))
+    .where({ answer: "yes" })
+    .select("gigId", "userId")
+    .all();
+  const names = await removedMemberNames(
+    db,
+    rows.map((row) => userIdSchema.parse(row.userId)),
+  );
+  const removed = new Map<GigId, RemovedMember[]>();
+  for (const row of rows) {
+    const id = userIdSchema.parse(row.userId);
+    const name = names.get(id);
+    if (name !== undefined) {
+      const gigId = gigIdSchema.parse(row.gigId);
+      removed.set(gigId, [...(removed.get(gigId) ?? []), { id, name }]);
+    }
+  }
+  return removed;
 }
 
 export function clearAnswer(db: Db, { gigId, userId }: MemberOfGig): Promise<"cleared" | "closed"> {

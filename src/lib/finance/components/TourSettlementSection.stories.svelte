@@ -8,8 +8,10 @@
     buildGigChoice,
     buildLedgerEntry,
     buildPerson,
+    buildSettlement,
     buildTourGigBooks,
   } from "#lib/testing/financeFixtures.js";
+  import { buildSettings } from "#lib/testing/fixtures.js";
   import { atPath } from "#lib/testing/roles.js";
 
   import TourSettlementSection from "./TourSettlementSection.svelte";
@@ -18,6 +20,9 @@
   const en = getIntlayer("TourSettlementSection", "en");
   const deForm = getIntlayer("EntryForm", "de");
   const deMeta = getIntlayer("EntryMeta", "de");
+  const deSplit = getIntlayer("SplitBlock", "de");
+  const deSettled = getIntlayer("SettledSplit", "de");
+  const deDialog = getIntlayer("SettleDialog", "de");
 
   const simon = buildPerson({ name: "Simon" });
   const me = buildPerson();
@@ -60,7 +65,7 @@
     heldBy: simon,
     createdById: simon.id,
   });
-  const herbsttour = { gigs: [dresden, erfurt, jena], entries: [bus] };
+  const herbsttour = { gigs: [dresden, erfurt, jena], entries: [bus], settlement: null };
   const anyEntry = new RegExp(String(de.editEntry({ category: ".+", date: ".+" })), "u");
 
   const cells = (canvas: HTMLElement, name: string) =>
@@ -79,6 +84,8 @@
       people: [simon, me],
       userId: me.id,
       errors: {},
+      members: [simon, me],
+      settings: buildSettings({ bandCutPercent: 10, engineerMinimum: 150 }),
     },
   });
 </script>
@@ -122,7 +129,9 @@
 
 <Story
   name="GigWithoutEntries"
-  args={{ books: { gigs: [dresden, erfurt, { ...jena, booked: [] }], entries: [bus] } }}
+  args={{
+    books: { gigs: [dresden, erfurt, { ...jena, booked: [] }], entries: [bus], settlement: null },
+  }}
   play={async ({ canvas, canvasElement }) => {
     await expect(cells(canvasElement, "Jena")[0]).toContain(de.estimated);
     await expect(cells(canvasElement, "Jena").slice(1)).toStrictEqual([
@@ -142,6 +151,7 @@
     books: {
       gigs: [dresden, { ...jena, expected: { ...jena.expected, support: 120 }, booked: [] }],
       entries: [],
+      settlement: null,
     },
   }}
   play={async ({ canvas, canvasElement }) => {
@@ -157,7 +167,7 @@
 
 <Story
   name="Empty"
-  args={{ books: { gigs: [], entries: [] } }}
+  args={{ books: { gigs: [], entries: [], settlement: null } }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText(de.noGigs)).toBeVisible();
     await expect(canvas.queryByRole("table")).toBeNull();
@@ -202,5 +212,46 @@
     await expect(canvas.getByRole("heading", { name: en.title })).toBeVisible();
     await expect(canvas.getByRole("columnheader", { name: en.income })).toBeVisible();
     await expect(canvas.getByRole("rowheader", { name: en.total })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="SplitPreview"
+  args={{
+    books: {
+      ...herbsttour,
+      gigs: herbsttour.gigs.map((stop) => ({ ...stop, played: [simon.id, me.id] })),
+    },
+  }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { name: deSplit.title })).toBeVisible();
+    await expect(
+      canvas.getAllByText(String(deSplit.gigsPlayed({ count: 3, total: 3 }))),
+    ).toHaveLength(2);
+    await expect(canvas.getByRole("button", { name: deSplit.settle })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="SettlingLeavesOutAGigThatIsNotConfirmed"
+  args={{
+    books: { ...herbsttour, gigs: [dresden, { ...erfurt, confirmed: false }, jena] },
+  }}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: deSplit.settle }));
+    const dialog = within(canvas.getByRole("dialog", { name: deDialog.titleTour }));
+    await expect(dialog.getByRole("group", { name: /^Dresden/u })).toBeVisible();
+    await expect(dialog.queryByRole("group", { name: /^Erfurt/u })).toBeNull();
+  }}
+/>
+
+<Story
+  name="Settled"
+  args={{ books: { ...herbsttour, settlement: buildSettlement() } }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(deSettled.settled)).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: de.add })).toBeNull();
+    await expect(canvas.queryByRole("button", { name: de.submitReceipt })).toBeNull();
+    await expect(canvas.queryByRole("button", { name: anyEntry })).toBeNull();
   }}
 />

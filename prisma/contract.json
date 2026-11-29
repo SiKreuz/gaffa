@@ -112,6 +112,10 @@
       "model": "Settings",
       "namespace": "__unbound__"
     },
+    "shares": {
+      "model": "Share",
+      "namespace": "__unbound__"
+    },
     "songs": {
       "model": "Song",
       "namespace": "__unbound__"
@@ -1999,6 +2003,13 @@
                   "kind": "scalar"
                 }
               },
+              "bandCut": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/real@1",
+                  "kind": "scalar"
+                }
+              },
               "buyout": {
                 "nullable": true,
                 "type": {
@@ -2351,6 +2362,20 @@
                   "plane": "domain"
                 }
               },
+              "settledAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "settledById": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "soundEngineerId": {
                 "nullable": true,
                 "type": {
@@ -2678,6 +2703,37 @@
                   "namespace": "__unbound__"
                 }
               },
+              "settledBy": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "settledById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "__unbound__"
+                }
+              },
+              "shares": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "gigId"
+                  ]
+                },
+                "to": {
+                  "model": "Share",
+                  "namespace": "__unbound__"
+                }
+              },
               "soundEngineer": {
                 "cardinality": "N:1",
                 "nullable": true,
@@ -2770,6 +2826,9 @@
                 },
                 "answerReminderSentAt": {
                   "column": "answer_reminder_sent_at"
+                },
+                "bandCut": {
+                  "column": "band_cut"
                 },
                 "buyout": {
                   "column": "buyout"
@@ -2908,6 +2967,12 @@
                 },
                 "routeError": {
                   "column": "route_error"
+                },
+                "settledAt": {
+                  "column": "settled_at"
+                },
+                "settledById": {
+                  "column": "settled_by_id"
                 },
                 "soundEngineerId": {
                   "column": "sound_engineer_id"
@@ -4465,6 +4530,13 @@
                   "kind": "scalar"
                 }
               },
+              "bandCutPercent": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/real@1",
+                  "kind": "scalar"
+                }
+              },
               "bandName": {
                 "nullable": false,
                 "type": {
@@ -4562,6 +4634,13 @@
                   "kind": "scalar"
                 }
               },
+              "engineerMinimum": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/real@1",
+                  "kind": "scalar"
+                }
+              },
               "homeAddress": {
                 "nullable": false,
                 "type": {
@@ -4632,6 +4711,9 @@
                 "answerDays": {
                   "column": "answer_days"
                 },
+                "bandCutPercent": {
+                  "column": "band_cut_percent"
+                },
                 "bandName": {
                   "column": "band_name"
                 },
@@ -4671,6 +4753,9 @@
                 "discordWebhookUrl": {
                   "column": "discord_webhook_url"
                 },
+                "engineerMinimum": {
+                  "column": "engineer_minimum"
+                },
                 "homeAddress": {
                   "column": "home_address"
                 },
@@ -4701,6 +4786,152 @@
               },
               "namespaceId": "__unbound__",
               "table": "settings"
+            }
+          },
+          "Share": {
+            "fields": {
+              "amount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/real@1",
+                  "kind": "scalar"
+                }
+              },
+              "gigId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "paidAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "paidById": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tourId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "gig": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "gigId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Gig",
+                  "namespace": "__unbound__"
+                }
+              },
+              "paidBy": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "paidById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "__unbound__"
+                }
+              },
+              "tour": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "tourId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Tour",
+                  "namespace": "__unbound__"
+                }
+              },
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "__unbound__"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "amount": {
+                  "column": "amount"
+                },
+                "gigId": {
+                  "column": "gig_id"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "paidAt": {
+                  "column": "paid_at"
+                },
+                "paidById": {
+                  "column": "paid_by_id"
+                },
+                "tourId": {
+                  "column": "tour_id"
+                },
+                "userId": {
+                  "column": "user_id"
+                }
+              },
+              "namespaceId": "__unbound__",
+              "table": "shares"
             }
           },
           "Song": {
@@ -5010,6 +5241,13 @@
           },
           "Tour": {
             "fields": {
+              "bandCut": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/real@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -5042,6 +5280,20 @@
                 "nullable": true,
                 "type": {
                   "codecId": "sqlite/real@1",
+                  "kind": "scalar"
+                }
+              },
+              "settledAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "settledById": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
                   "kind": "scalar"
                 }
               }
@@ -5091,10 +5343,44 @@
                   "model": "LedgerEntry",
                   "namespace": "__unbound__"
                 }
+              },
+              "settledBy": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "settledById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "__unbound__"
+                }
+              },
+              "shares": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "tourId"
+                  ]
+                },
+                "to": {
+                  "model": "Share",
+                  "namespace": "__unbound__"
+                }
               }
             },
             "storage": {
               "fields": {
+                "bandCut": {
+                  "column": "band_cut"
+                },
                 "createdAt": {
                   "column": "created_at"
                 },
@@ -5109,6 +5395,12 @@
                 },
                 "petrolPrice": {
                   "column": "petrol_price"
+                },
+                "settledAt": {
+                  "column": "settled_at"
+                },
+                "settledById": {
+                  "column": "settled_by_id"
                 }
               },
               "namespaceId": "__unbound__",
@@ -5399,6 +5691,21 @@
                   "namespace": "__unbound__"
                 }
               },
+              "paidShares": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "paidById"
+                  ]
+                },
+                "to": {
+                  "model": "Share",
+                  "namespace": "__unbound__"
+                }
+              },
               "rehearsalRsvps": {
                 "cardinality": "1:N",
                 "on": {
@@ -5489,6 +5796,21 @@
                   "namespace": "__unbound__"
                 }
               },
+              "settledGigs": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "settledById"
+                  ]
+                },
+                "to": {
+                  "model": "Gig",
+                  "namespace": "__unbound__"
+                }
+              },
               "settledLedgerEntries": {
                 "cardinality": "1:N",
                 "on": {
@@ -5501,6 +5823,36 @@
                 },
                 "to": {
                   "model": "LedgerEntry",
+                  "namespace": "__unbound__"
+                }
+              },
+              "settledTours": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "settledById"
+                  ]
+                },
+                "to": {
+                  "model": "Tour",
+                  "namespace": "__unbound__"
+                }
+              },
+              "shares": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "Share",
                   "namespace": "__unbound__"
                 }
               },
@@ -7294,6 +7646,11 @@
                   "dataType": "sqlite/datetime",
                   "nullable": true
                 },
+                "band_cut": {
+                  "codecId": "sqlite/real@1",
+                  "dataType": "sqlite/real",
+                  "nullable": true
+                },
                 "buyout": {
                   "codecId": "sqlite/real@1",
                   "dataType": "sqlite/real",
@@ -7617,6 +7974,16 @@
                     "plane": "storage"
                   }
                 },
+                "settled_at": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "settled_by_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
                 "sound_engineer_id": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -7827,6 +8194,26 @@
                     "namespaceId": "__unbound__",
                     "tableName": "users"
                   }
+                },
+                {
+                  "index": {
+                    "name": "gigs_settled_by_id_idx_eeae7e93"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "settled_by_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "gigs"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "users"
+                  }
                 }
               ],
               "indexes": [
@@ -7868,6 +8255,14 @@
                   ],
                   "name": "gigs_requested_by_id_idx_d76f2dd3",
                   "prefix": "gigs_requested_by_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "settled_by_id"
+                  ],
+                  "name": "gigs_settled_by_id_idx_eeae7e93",
+                  "prefix": "gigs_settled_by_id_idx",
                   "unique": false
                 },
                 {
@@ -9040,6 +9435,15 @@
                   "dataType": "sqlite/integer",
                   "nullable": true
                 },
+                "band_cut_percent": {
+                  "codecId": "sqlite/real@1",
+                  "dataType": "sqlite/real",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
                 "band_name": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -9163,6 +9567,15 @@
                   },
                   "nullable": false
                 },
+                "engineer_minimum": {
+                  "codecId": "sqlite/real@1",
+                  "dataType": "sqlite/real",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
                 "home_address": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -9227,6 +9640,167 @@
               },
               "foreignKeys": [],
               "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "shares": {
+              "columns": {
+                "amount": {
+                  "codecId": "sqlite/real@1",
+                  "dataType": "sqlite/real",
+                  "nullable": false
+                },
+                "gig_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "paid_at": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "paid_by_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "tour_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "user_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "shares_gig_id_idx_f99649af"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "gig_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "shares"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "gigs"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "shares_tour_id_idx_be575d54"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "tour_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "shares"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "tours"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "shares_user_id_idx_6c952402"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "user_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "shares"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "users"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "shares_paid_by_id_idx_dc90a31b"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "paid_by_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "shares"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "users"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "gig_id"
+                  ],
+                  "name": "shares_gig_id_idx_f99649af",
+                  "prefix": "shares_gig_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "paid_by_id"
+                  ],
+                  "name": "shares_paid_by_id_idx_dc90a31b",
+                  "prefix": "shares_paid_by_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "tour_id"
+                  ],
+                  "name": "shares_tour_id_idx_be575d54",
+                  "prefix": "shares_tour_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "user_id"
+                  ],
+                  "name": "shares_user_id_idx_6c952402",
+                  "prefix": "shares_user_id_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -9579,6 +10153,11 @@
             },
             "tours": {
               "columns": {
+                "band_cut": {
+                  "codecId": "sqlite/real@1",
+                  "dataType": "sqlite/real",
+                  "nullable": true
+                },
                 "created_at": {
                   "codecId": "sqlite/datetime@1",
                   "dataType": "sqlite/datetime",
@@ -9607,10 +10186,50 @@
                   "codecId": "sqlite/real@1",
                   "dataType": "sqlite/real",
                   "nullable": true
+                },
+                "settled_at": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "settled_by_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "tours_settled_by_id_idx_eeae7e93"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "settled_by_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "tours"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "users"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "settled_by_id"
+                  ],
+                  "name": "tours_settled_by_id_idx_eeae7e93",
+                  "prefix": "tours_settled_by_id_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -10141,7 +10760,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "ca3081d3c4178ac844eabe8194dc7d94f883b6f8588ec43944597b6b726316a7"
+    "storageHash": "26710e31b9c3763ec714f12f9a76ea0b3c63174921cf6ea01dcb3db8eb1756ac"
   },
   "capabilities": {
     "sql": {

@@ -25,7 +25,7 @@ type GigRow = GigScalars & {
   headliner: Pick<Scalars<Models.Act>, "id" | "name"> | null;
   festival: Pick<Scalars<Models.Festival>, "id" | "name" | "startDate" | "endDate"> | null;
   tour:
-    | (Pick<Scalars<Models.Tour>, "id" | "name"> &
+    | (Pick<Scalars<Models.Tour>, "id" | "name" | "settledAt"> &
         TravelDefaultsRow & {
           gigs: (Pick<GigScalars, "id" | "title" | "date" | "status"> & {
             venue: VenueLabelRow | null;
@@ -169,5 +169,6 @@ export function toGigDetail(row: GigRow): GigDetail {
     closure: toClosure(row),
     request: toRequest(row),
     planned: toPlanned(row),
+    settled: row.settledAt !== null || (row.tour?.settledAt ?? null) !== null,
   });
 }

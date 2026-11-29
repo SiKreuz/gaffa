@@ -1,4 +1,5 @@
 import { copyChecklistTemplate } from "#lib/checklist/server/checklist.service.js";
+import { booksLocked, isSettled } from "#lib/finance/server/settle.service.js";
 import { gigIdSchema, timetableEntryIdSchema } from "#lib/ids.js";
 import type { ActId, FestivalId, GigId, TourId, UserId } from "#lib/ids.js";
 import { newId, positioned, transaction } from "#lib/server/db.js";
@@ -60,7 +61,17 @@ export async function hasGig(tx: Tx, id: GigId): Promise<boolean> {
   return (await tx.orm.Gig.where({ id }).select("id").first()) !== null;
 }
 
-export function updateBasics(db: Db, id: GigId, input: GigBasicsInput): Promise<boolean> {
+async function tourChangeLocked(tx: Tx, id: GigId, before: string | null, after: TourId | null) {
+  if (before === after) {
+    return false;
+  }
+  const locked = await booksLocked(tx, { gigId: id });
+  return locked || (after !== null && (await isSettled(tx, { tourId: after })));
+}
+
+export type BasicsOutcome = "saved" | "notFound" | "booksLocked";
+
+export function updateBasics(db: Db, id: GigId, input: GigBasicsInput): Promise<BasicsOutcome> {
   return transaction(db, async (tx) => {
     const before = await tx.orm.Gig.where({ id })
       .select(
@@ -75,10 +86,13 @@ export function updateBasics(db: Db, id: GigId, input: GigBasicsInput): Promise<
       )
       .first();
     if (!before) {
-      return false;
+      return "notFound";
+    }
+    if (await tourChangeLocked(tx, id, before.tourId, input.tourId)) {
+      return "booksLocked";
     }
     await saveBasics(tx, id, before, input);
-    return true;
+    return "saved";
   });
 }
 
@@ -149,7 +163,7 @@ export function withDetail(db: Reader) {
     )
     .include("tour", (tour) =>
       tour
-        .select("id", "name", "petrolPrice", "dieselPrice")
+        .select("id", "name", "petrolPrice", "dieselPrice", "settledAt")
         .include("cars", (link) => link.include("car"))
         .include("gigs", (stop) =>
           stop

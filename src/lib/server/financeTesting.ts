@@ -51,3 +51,12 @@ export async function settleEntry(db: Db, id: LedgerEntryId, settledById: UserId
     tx.orm.LedgerEntry.where({ id }).update({ settledAt: new Date(), settledById }),
   );
 }
+
+export const buildIncomeInput = (amount: number) =>
+  buildLedgerEntryInput({ direction: "income", category: "fee", amount });
+
+export async function payShare(db: Db, userId: UserId): Promise<void> {
+  await transaction(db, async (tx) => {
+    await tx.orm.Share.where({ userId }).updateAll({ paidAt: new Date() });
+  });
+}

@@ -54,7 +54,7 @@ describe("a gig's headliner", () => {
     const found = await updateBasics(db, id, support(fakeId("act")));
     const gig = await getGig(db, id);
 
-    expect(found).toBe(true);
+    expect(found).toBe("saved");
     expect(gig?.basics.headlinerId).toBeNull();
   });
 

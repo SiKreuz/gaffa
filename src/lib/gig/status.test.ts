@@ -19,41 +19,23 @@ describe("displayStatus", () => {
   const past = "2027-05-09";
 
   test.for([
-    { status: "requested", date: past, invoiceStatus: "paid", expected: "requested" },
-    { status: "pending", date: past, invoiceStatus: "paid", expected: "pending" },
-    { status: "confirmed", date: today, invoiceStatus: "paid", expected: "confirmed" },
-    { status: "confirmed", date: past, invoiceStatus: "open", expected: "played" },
-    { status: "confirmed", date: past, invoiceStatus: "invoiced", expected: "played" },
-    { status: "confirmed", date: past, invoiceStatus: "paid", expected: "settled" },
-    { status: "declined", date: past, invoiceStatus: "paid", expected: "declined" },
-    { status: "cancelled", date: past, invoiceStatus: "paid", expected: "cancelled" },
+    { status: "requested", date: past, settled: true, expected: "requested" },
+    { status: "pending", date: past, settled: true, expected: "pending" },
+    { status: "confirmed", date: today, settled: true, expected: "confirmed" },
+    { status: "confirmed", date: past, settled: false, expected: "played" },
+    { status: "confirmed", date: past, settled: true, expected: "settled" },
+    { status: "declined", date: past, settled: true, expected: "declined" },
+    { status: "cancelled", date: past, settled: true, expected: "cancelled" },
   ] as const)(
-    "shows a $status gig on $date with a $invoiceStatus invoice as $expected",
-    ({ status, date, invoiceStatus, expected }) => {
-      const shown = displayStatus({ status, date, invoiceStatus, dealType: "fixedFee" }, today);
+    "shows a $status gig on $date, settled $settled, as $expected",
+    ({ status, date, settled, expected }) => {
+      const shown = displayStatus({ status, date, settled }, today);
 
       expect(shown).toBe(expected);
     },
   );
 
-  test.for([
-    { dealType: "donation", date: past, expected: "settled" },
-    { dealType: "unpaid", date: past, expected: "settled" },
-    { dealType: "unpaid", date: today, expected: "confirmed" },
-    { dealType: "venueRental", date: past, expected: "played" },
-  ] as const)(
-    "shows a confirmed $dealType gig on $date with nothing paid as $expected",
-    ({ dealType, date, expected }) => {
-      const shown = displayStatus(
-        { status: "confirmed", date, invoiceStatus: "open", dealType },
-        today,
-      );
-
-      expect(shown).toBe(expected);
-    },
-  );
-
-  test("shows a past gig without money data as played", () => {
+  test("shows a past gig without settlement data as played", () => {
     const shown = displayStatus({ status: "confirmed", date: past }, today);
 
     expect(shown).toBe("played");

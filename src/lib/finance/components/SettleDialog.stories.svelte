@@ -1,0 +1,112 @@
+<script module lang="ts">
+  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { getIntlayer } from "intlayer";
+  import { expect, fn, within } from "storybook/test";
+
+  import { buildPerson } from "#lib/testing/financeFixtures.js";
+  import { setActionResult } from "#lib/testing/forms.js";
+  import { fakeId } from "#lib/testing/ids.js";
+
+  import SettleDialog from "./SettleDialog.svelte";
+
+  const de = getIntlayer("SettleDialog", "de");
+  const en = getIntlayer("SettleDialog", "en");
+  const messages = getIntlayer("messages", "de").errors;
+
+  const [lena, mara] = [buildPerson(), buildPerson()];
+  const tobi = buildPerson();
+  const kai = buildPerson();
+  const gig = { id: fakeId("gig"), label: "", engineerId: tobi.id, played: [lena.id, tobi.id] };
+  const summary = { cut: 83.65, amounts: [150.53, 150.53] };
+
+  const { Story } = defineMeta({
+    title: "Finance/SettleDialog",
+    component: SettleDialog,
+    args: {
+      open: true,
+      scope: "gig",
+      gigs: [gig],
+      members: [lena, mara],
+      people: [lena, mara, tobi],
+      summary,
+      onchange: fn(),
+    },
+  });
+</script>
+
+<Story
+  name="Who played"
+  play={async ({ canvas }) => {
+    const dialog = within(canvas.getByRole("dialog", { name: de.titleGig }));
+    await expect(dialog.getByRole("checkbox", { name: lena.name })).toBeChecked();
+    await expect(dialog.getByRole("checkbox", { name: mara.name })).not.toBeChecked();
+    await expect(dialog.getByRole("checkbox", { name: `${tobi.name} (Tontechnik)` })).toBeChecked();
+    await expect(
+      dialog.getByText(/^2 Anteile zu je 150,53\s€ · Bandanteil 83,65\s€$/u),
+    ).toBeVisible();
+    await expect(dialog.getByText(de.lockHint)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Ticking someone"
+  play={async ({ args, canvas, userEvent }) => {
+    const dialog = within(canvas.getByRole("dialog"));
+    await userEvent.click(dialog.getByRole("checkbox", { name: mara.name }));
+
+    await expect(args.onchange).toHaveBeenCalledWith([
+      { ...gig, played: [lena.id, mara.id, tobi.id] },
+    ]);
+  }}
+/>
+
+<Story
+  name="Tour"
+  args={{
+    scope: "tour",
+    gigs: [
+      { ...gig, label: "Dresden" },
+      { ...gig, id: fakeId("gig"), label: "Jena" },
+    ],
+  }}
+  play={async ({ canvas }) => {
+    const dialog = within(canvas.getByRole("dialog", { name: de.titleTour }));
+    await expect(dialog.getByRole("group", { name: "Dresden" })).toBeVisible();
+    await expect(dialog.getByRole("group", { name: "Jena" })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Removed member who played"
+  args={{ gigs: [{ ...gig, played: [lena.id, kai.id], former: [kai] }] }}
+  play={async ({ canvas }) => {
+    const dialog = within(canvas.getByRole("dialog", { name: de.titleGig }));
+    await expect(dialog.getByRole("checkbox", { name: kai.name })).toBeChecked();
+  }}
+/>
+
+<Story
+  name="Refused"
+  beforeEach={() => {
+    setActionResult({
+      type: "failure",
+      status: 400,
+      data: { section: "settlement", errors: { _: messages.booksLocked }, values: {} },
+    });
+  }}
+  play={async ({ canvas, userEvent }) => {
+    const dialog = within(canvas.getByRole("dialog", { name: de.titleGig }));
+    await userEvent.click(dialog.getByRole("button", { name: de.settle }));
+
+    await expect(await dialog.findByRole("alert")).toHaveTextContent(messages.booksLocked);
+    await expect(dialog.getByRole("checkbox", { name: lena.name })).toBeChecked();
+  }}
+/>
+
+<Story
+  name="English"
+  globals={{ locale: "en" }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("dialog", { name: en.titleGig })).toBeVisible();
+  }}
+/>

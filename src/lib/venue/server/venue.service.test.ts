@@ -239,16 +239,14 @@ describe("venues", () => {
         title: recent.title,
         date: recent.date,
         status: "confirmed",
-        invoiceStatus: "open",
-        dealType: "fixedFee",
+        settled: false,
       },
       {
         id: old.id,
         title: old.title,
         date: old.date,
         status: "pending",
-        invoiceStatus: "open",
-        dealType: "fixedFee",
+        settled: false,
       },
     ]);
   });

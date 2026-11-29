@@ -3,8 +3,9 @@ import { addChecklistItem, updateChecklist } from "#lib/checklist/server/gigChec
 import { dealInputSchema } from "#lib/deal/deal.schema.js";
 import { updateDeal } from "#lib/deal/server/deal.service.js";
 import { settlementActions } from "#lib/finance/server/settlementActions.js";
-import { gigBasicsInputSchema, timetableInputSchema } from "#lib/gig/gig.schema.js";
-import { updateBasics, updateTimetable } from "#lib/gig/server/gig.service.js";
+import { timetableInputSchema } from "#lib/gig/gig.schema.js";
+import { basicsAction } from "#lib/gig/server/basicsAction.js";
+import { updateTimetable } from "#lib/gig/server/gig.service.js";
 import { lineupAction } from "#lib/gig/server/lineupAction.js";
 import { hospitalityActions } from "#lib/hospitality/server/hospitalityActions.js";
 import { getDb } from "#lib/server/context.js";
@@ -19,9 +20,7 @@ import { updateTravel } from "#lib/travel/server/travel.service.js";
 import { travelInputSchema } from "#lib/travel/travel.schema.js";
 
 export const sectionActions = {
-  basics: withRoutes(
-    section("basics", gigBasicsInputSchema, (id, data) => updateBasics(getDb(), id, data)),
-  ),
+  basics: withRoutes(basicsAction),
   timetable: section("timetable", timetableInputSchema, (id, data) =>
     updateTimetable(getDb(), id, data.entries),
   ),

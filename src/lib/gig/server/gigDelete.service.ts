@@ -1,5 +1,6 @@
 import { gigFolder, removeFolder } from "#lib/attachment/server/attachmentStore.js";
 import { hasLedgerEntries } from "#lib/finance/server/ledger.service.js";
+import { booksLocked } from "#lib/finance/server/settle.service.js";
 import { tourIdSchema } from "#lib/ids.js";
 import type { GigId } from "#lib/ids.js";
 import { transaction } from "#lib/server/db.js";
@@ -13,7 +14,7 @@ export async function deleteGig(
   id: GigId,
 ): Promise<"deleted" | "hasEntries"> {
   const outcome = await transaction(db, async (tx) => {
-    if (await hasLedgerEntries(tx, { gigId: id })) {
+    if ((await hasLedgerEntries(tx, { gigId: id })) || (await booksLocked(tx, { gigId: id }))) {
       return "hasEntries" as const;
     }
     const gig = await tx.orm.Gig.where({ id }).select("tourId").first();

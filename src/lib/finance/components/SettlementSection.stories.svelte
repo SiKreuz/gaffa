@@ -4,7 +4,15 @@
   import { getIntlayer } from "intlayer";
   import { expect, within } from "storybook/test";
 
-  import { buildLedgerEntry, buildPerson, buildReceipt } from "#lib/testing/financeFixtures.js";
+  import {
+    buildLedgerEntry,
+    buildPerson,
+    buildReceipt,
+    buildSettlement,
+    buildTour,
+  } from "#lib/testing/financeFixtures.js";
+  import { buildSettings } from "#lib/testing/fixtures.js";
+  import { fakeId } from "#lib/testing/ids.js";
   import { asRole, atPath } from "#lib/testing/roles.js";
 
   import SettlementSection from "./SettlementSection.svelte";
@@ -15,6 +23,8 @@
   const deForm = getIntlayer("EntryForm", "de");
   const deMeta = getIntlayer("EntryMeta", "de");
   const deSection = getIntlayer("Section", "de");
+  const deSplit = getIntlayer("SplitBlock", "de");
+  const deSettled = getIntlayer("SettledSplit", "de");
 
   const [lena, jonas, me] = [buildPerson(), buildPerson(), buildPerson()];
   const gigPage = `/gigs/${faker.string.uuid()}`;
@@ -85,6 +95,12 @@
       people: [lena, jonas, me],
       userId: me.id,
       errors: {},
+      members: [lena, jonas, me],
+      played: { id: fakeId("gig"), engineerId: null, played: [lena.id, jonas.id, me.id] },
+      settings: buildSettings({ bandCutPercent: 10, engineerMinimum: 150 }),
+      settlement: null,
+      tour: null,
+      locked: false,
     },
   });
 </script>
@@ -327,5 +343,44 @@
     await expect(canvas.getAllByText(/^€836\.30$/u)[0]).toBeVisible();
     await expect(canvas.getByText(String(en.versusPlan({ difference: "+€178.30" })))).toBeVisible();
     await expect(canvas.getByRole("columnheader", { name: en.actual })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="SplitPreview"
+  args={{ entries: kabelsalat, planned: frozen }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { name: deSplit.title })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: deSplit.settle })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="NoSplitWithoutEntries"
+  play={async ({ canvas }) => {
+    await expect(canvas.queryByRole("heading", { name: deSplit.title })).toBeNull();
+  }}
+/>
+
+<Story
+  name="Settled"
+  args={{ entries: kabelsalat, planned: frozen, settlement: buildSettlement(), locked: true }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(deSettled.settled)).toBeVisible();
+    await expect(canvas.queryByRole("heading", { name: deSplit.title })).toBeNull();
+    await expect(canvas.queryByRole("button", { name: de.add })).toBeNull();
+    await expect(canvas.queryByRole("button", { name: de.submitReceipt })).toBeNull();
+    await expect(
+      canvas.queryByRole("button", { name: String(deSection.editTitle({ title: de.title })) }),
+    ).toBeNull();
+  }}
+/>
+
+<Story
+  name="OnATour"
+  args={{ entries: kabelsalat, planned: frozen, tour: buildTour({ name: "Herbsttour 2026" }) }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("link", { name: "Herbsttour 2026" })).toBeVisible();
+    await expect(canvas.queryByRole("heading", { name: deSplit.title })).toBeNull();
   }}
 />

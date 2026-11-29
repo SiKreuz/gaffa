@@ -1,3 +1,4 @@
+import { isSettled } from "#lib/gig/status.js";
 import { gigIdSchema } from "#lib/ids.js";
 import type { GigId } from "#lib/ids.js";
 import type { Models, Scalars } from "#lib/server/db.js";
@@ -11,6 +12,7 @@ import { tourDetailSchema, tourLegSchema, tourSummarySchema } from "../tour.type
 import type { TourDetail, TourLeg, TourSummary } from "../tour.types";
 
 type TourRow = Pick<Scalars<Models.Tour>, "id" | "name">;
+type Stamp = Pick<Scalars<Models.Tour>, "settledAt">;
 type StopRow = Scalars<Models.Gig> & {
   venue: Scalars<Models.Venue> | null;
   cars: { car: Scalars<Models.Car> }[];
@@ -30,15 +32,14 @@ export function toTourSummary(row: TourRow, dates: string[]): TourSummary {
   });
 }
 
-function toTourStop(row: StopRow, defaults: TravelDefaults) {
+function toTourStop(row: StopRow, defaults: TravelDefaults, tour: Stamp) {
   const travel = toGigTravel(row, defaults);
   return {
     id: row.id,
     title: row.title,
     date: row.date,
     status: row.status,
-    invoiceStatus: row.invoiceStatus,
-    dealType: row.dealType,
+    settled: isSettled(row, tour),
     venue: row.venue ? toVenueSummary(row.venue) : null,
     distanceKm: travel.distanceKm,
     returnKm: travel.returnKm,
@@ -51,14 +52,17 @@ function toTourStop(row: StopRow, defaults: TravelDefaults) {
   };
 }
 
-export function toTourDetail(row: TourRow & TravelDefaultsRow, stops: StopRow[]): TourDetail {
+export function toTourDetail(
+  row: TourRow & Stamp & TravelDefaultsRow,
+  stops: StopRow[],
+): TourDetail {
   const travel = toTravelDefaults(row);
   return tourDetailSchema.parse({
     id: row.id,
     name: row.name,
     travel,
     stops: orderStops(stops.map((stop) => ({ ...stop, id: gigIdSchema.parse(stop.id) }))).map(
-      (stop) => toTourStop(stop, travel),
+      (stop) => toTourStop(stop, travel, row),
     ),
   });
 }

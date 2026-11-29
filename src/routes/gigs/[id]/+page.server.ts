@@ -1,6 +1,7 @@
 import { getChecklist } from "#lib/checklist/server/gigChecklist.service.js";
 import { answerReminderFor } from "#lib/discord/answerReminder.js";
 import { withRequestRefresh } from "#lib/discord/server/requestActions.js";
+import { playedGig } from "#lib/finance/split.js";
 import { getGig, getGigNeighbours } from "#lib/gig/server/gig.service.js";
 import { gigIdSchema } from "#lib/ids.js";
 import type { GigId } from "#lib/ids.js";
@@ -65,6 +66,7 @@ async function bandData(
     getDiscordAnswerReminder(db),
     getGigNeighbours(db, gig.id),
   ]);
+  const related = await relatedData(db, gig, settings);
   return {
     view: "band" as const,
     gig,
@@ -78,7 +80,8 @@ async function bandData(
     discordAnswerReminder,
     neighbours,
     payers: withSoundEngineer(members, gig.tech.soundEngineer),
-    ...(await relatedData(db, gig, settings)),
+    played: playedGig(gig, members, true, related.formerPlayers),
+    ...related,
     ...(await editorData(db, gig.id, role)),
     answerReminder: answerReminderFor(gig, members, new Date(), discordAnswerReminder),
   };

@@ -12,7 +12,7 @@
   import DiscordStatus from "#lib/discord/components/DiscordStatus.svelte";
   import { reminderStatus } from "#lib/discord/reminder.js";
   import type { ReminderTiming } from "#lib/discord/reminder.js";
-  import type { DealType, InvoiceStatus, RequestOutcome } from "#lib/enums.js";
+  import type { RequestOutcome } from "#lib/enums.js";
   import type { FestivalId, GigId, UserId } from "#lib/ids.js";
   import type { TourLeg } from "#lib/tour/tour.types.js";
   import type { Member } from "#lib/user/user.types.js";
@@ -27,8 +27,7 @@
   let {
     id,
     basics,
-    invoiceStatus,
-    dealType,
+    settled,
     closure,
     outcome = null,
     otherOptions = [],
@@ -58,8 +57,7 @@
   }: {
     id: GigId;
     basics: GigBasics;
-    invoiceStatus: InvoiceStatus;
-    dealType: DealType;
+    settled: boolean;
     closure: GigClosure | null;
     outcome?: RequestOutcome | null;
     otherOptions?: ComponentProps<typeof GigDecision>["otherOptions"];
@@ -110,7 +108,7 @@
   <div class="flex flex-wrap items-start gap-4">
     <GigDateTile date={basics.date} />
     <div class="flex min-w-0 flex-1 flex-col gap-1">
-      <GigMetaLine {basics} {invoiceStatus} {dealType} {today} />
+      <GigMetaLine {basics} {settled} {today} />
       <PageTitle>{basics.title}</PageTitle>
       <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-muted">
         {#if headliner}

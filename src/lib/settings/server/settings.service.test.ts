@@ -20,12 +20,13 @@ import {
   setDiscordWebhookUrl,
   setHomeLocation,
   updateDiscordSettings,
+  updateFinanceSettings,
   updateRequestSettings,
   updateBranding,
   updateSettings,
 } from "./settings.service";
 
-const discordDefaults = {
+const storedDefaults = {
   discordLocale: "de",
   discordReminderDays: 7,
   discordPostTime: "10:00",
@@ -35,9 +36,23 @@ const discordDefaults = {
   discordNoticeConfirmed: true,
   discordNoticeDeclined: true,
   discordNoticeCancelled: true,
+  bandCutPercent: 0,
+  engineerMinimum: 0,
 } as const;
 
 describe("settings", () => {
+  test("stores the band cut and the engineer minimum", async ({ db }) => {
+    const input = {
+      bandCutPercent: faker.number.float({ min: 0, max: 100, fractionDigits: 1 }),
+      engineerMinimum: faker.number.float({ min: 0, max: 500, fractionDigits: 2 }),
+    };
+
+    await updateFinanceSettings(db, input);
+    const settings = await getSettings(db);
+
+    expect(settings).toMatchObject(input);
+  });
+
   test("starts with defaults", async ({ db }) => {
     const settings = await getSettings(db);
 
@@ -47,7 +62,7 @@ describe("settings", () => {
       homeLon: null,
       petrolPrice: 1.8,
       dieselPrice: 1.7,
-      ...discordDefaults,
+      ...storedDefaults,
       answerDays: null,
     });
   });
@@ -58,7 +73,7 @@ describe("settings", () => {
     await updateSettings(db, input);
     const settings = await getSettings(db);
 
-    expect(settings).toStrictEqual({ ...input, ...discordDefaults, answerDays: null });
+    expect(settings).toStrictEqual({ ...input, ...storedDefaults, answerDays: null });
   });
 
   test("stores the answer window alone and keeps the Discord request options", async ({ db }) => {
@@ -69,8 +84,8 @@ describe("settings", () => {
 
     expect(settings).toMatchObject({
       answerDays,
-      discordRequestPing: discordDefaults.discordRequestPing,
-      discordAnswerReminder: discordDefaults.discordAnswerReminder,
+      discordRequestPing: storedDefaults.discordRequestPing,
+      discordAnswerReminder: storedDefaults.discordAnswerReminder,
     });
   });
 

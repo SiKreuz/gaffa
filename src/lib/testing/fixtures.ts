@@ -24,8 +24,8 @@ import {
   gigHospitalitySchema,
 } from "#lib/hospitality/hospitality.types.js";
 import type { GigAccommodation, GigHospitality } from "#lib/hospitality/hospitality.types.js";
-import { brandingSchema, settingsSchema } from "#lib/settings/settings.types.js";
-import type { Branding, Settings } from "#lib/settings/settings.types.js";
+import { settingsSchema } from "#lib/settings/settings.types.js";
+import type { Settings } from "#lib/settings/settings.types.js";
 import { backlineItemSchema, gigTechSchema } from "#lib/tech/tech.types.js";
 import type { BacklineItem, GigTech } from "#lib/tech/tech.types.js";
 import { carSchema } from "#lib/travel/car.types.js";
@@ -149,8 +149,7 @@ export const buildGigSummary = (overrides: Partial<GigSummary> = {}): GigSummary
     answerBy: null,
     requestedAt: null,
     followUpOn: null,
-    invoiceStatus: "open",
-    dealType: "fixedFee",
+    settled: false,
     answers: { yes: 0, total: 4 },
     type: "club",
     venue: { name: faker.company.name(), city: faker.location.city() },
@@ -259,6 +258,7 @@ export const buildGigDetail = (overrides: Partial<GigDetail> = {}): GigDetail =>
     closure: null,
     request: null,
     planned: null,
+    settled: false,
     ...overrides,
   });
 
@@ -279,15 +279,8 @@ export const buildSettings = (overrides: Partial<Settings> = {}): Settings =>
     discordNoticeConfirmed: true,
     discordNoticeDeclined: true,
     discordNoticeCancelled: true,
-    ...overrides,
-  });
-
-export const buildBranding = (overrides: Partial<Branding> = {}): Branding =>
-  brandingSchema.parse({
-    bandName: faker.music.artist(),
-    brandColor: faker.color.rgb({ casing: "lower" }),
-    logoVersion: null,
-    iconVersion: null,
+    bandCutPercent: 0,
+    engineerMinimum: 0,
     ...overrides,
   });
 

@@ -25,8 +25,8 @@
   const declined = buildGigSummary({ myRsvp: "no" });
   const settled = buildGigSummary({ tasks: buildGigTasks({ open: 0, level: null }) });
   const lastYear = faker.date.past().toISOString().slice(0, 10);
-  const played = buildGigSummary({ date: lastYear, invoiceStatus: "invoiced" });
-  const paid = buildGigSummary({ date: lastYear, invoiceStatus: "paid" });
+  const played = buildGigSummary({ date: lastYear });
+  const paid = buildGigSummary({ date: lastYear, settled: true });
   const waiting = buildGigSummary({ status: "pending", answers: { yes: 2, total: 4 } });
   const allIn = buildGigSummary({ status: "pending", answers: { yes: 4, total: 4 } });
   const overdueRequest = buildGigSummary({
@@ -144,7 +144,7 @@
 />
 
 <Story
-  name="PlayedAndPaid"
+  name="PlayedAndSettled"
   args={{ gig: paid }}
   play={async ({ canvas }) => {
     await expect(canvas.getAllByText(status.settled)).not.toHaveLength(0);

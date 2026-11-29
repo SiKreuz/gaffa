@@ -9,6 +9,7 @@ import type { BrandImage, LogoFormat } from "../logo";
 import type {
   BrandingInput,
   DiscordWebhookInput,
+  FinanceSettingsInput,
   RequestSettingsInput,
   RequestWindowInput,
   SettingsInput,
@@ -168,4 +169,9 @@ export async function updateRequestSettings(
 export async function setDiscordWebhookUrl(db: Db, discordWebhookUrl: string) {
   await settingsRow(db);
   await transaction(db, (tx) => tx.orm.Settings.where({ id }).update({ discordWebhookUrl }));
+}
+
+export async function updateFinanceSettings(db: Db, input: FinanceSettingsInput) {
+  await settingsRow(db);
+  await transaction(db, (tx) => tx.orm.Settings.where({ id }).update(input));
 }

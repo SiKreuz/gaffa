@@ -49,7 +49,10 @@ function expectedOf(gigs: readonly TourGigBooks[]): number | null {
   return known.length === 0 ? null : known.reduce((sum, cents) => sum + cents, 0);
 }
 
-export function tourComparison({ gigs, entries }: TourBooks): TourComparison {
+export function tourComparison({
+  gigs,
+  entries,
+}: Pick<TourBooks, "gigs" | "entries">): TourComparison {
   const totals = entryTotals([...gigs.flatMap((gig) => gig.booked), ...entries]);
   const expected = expectedOf(gigs);
   return {

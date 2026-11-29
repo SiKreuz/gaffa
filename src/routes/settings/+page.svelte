@@ -14,6 +14,7 @@
   import { sectionErrors } from "#lib/forms.js";
   import { useFormat } from "#lib/i18n/context.js";
   import BrandingCard from "#lib/settings/components/BrandingCard.svelte";
+  import FinanceSettingsCard from "#lib/settings/components/FinanceSettingsCard.svelte";
   import HomeAddressField from "#lib/settings/components/HomeAddressField.svelte";
   import RequestsCard from "#lib/settings/components/RequestsCard.svelte";
   import { allowed } from "#lib/user/access.svelte.js";
@@ -70,6 +71,8 @@
   {/if}
 
   <BandDocumentsCard documents={data.bandDocuments} {form} />
+
+  <FinanceSettingsCard settings={data.settings} errors={errorsFor("finance")} />
 
   <RequestsCard
     settings={data.settings}

@@ -9,16 +9,20 @@
   import type { FrozenEstimate, SupportAct } from "#lib/gig/gig.types.js";
   import { useFormat } from "#lib/i18n/context.js";
   import type { UserId } from "#lib/ids.js";
-  import { currentRole } from "#lib/user/access.svelte.js";
+  import type { Settings } from "#lib/settings/settings.types.js";
+  import type { Tour } from "#lib/tour/tour.types.js";
+  import { allowed, currentRole } from "#lib/user/access.svelte.js";
   import type { Member } from "#lib/user/user.types.js";
 
   import { entryAccess, mayChange } from "../entryAccess";
   import { bookedAmount, estimateDrafts, receiptDraft, settlementComparison } from "../finance";
   import type { Expected, OpenEntry } from "../finance";
-  import type { LedgerEntry } from "../finance.types";
+  import type { LedgerEntry, Settlement } from "../finance.types";
+  import type { PlayedGig } from "../split";
   import { amountTone } from "../tone";
   import EntryForm from "./EntryForm.svelte";
   import EntryMeta from "./EntryMeta.svelte";
+  import SplitPanel from "./SplitPanel.svelte";
 
   let {
     entries,
@@ -29,6 +33,12 @@
     people,
     userId,
     errors,
+    members,
+    played,
+    settings,
+    settlement,
+    tour,
+    locked,
     editing = $bindable(false),
   }: {
     entries: LedgerEntry[];
@@ -39,6 +49,12 @@
     people: Pick<Member, "id" | "name">[];
     userId: UserId | undefined;
     errors: Record<string, string>;
+    members: Pick<Member, "id" | "name">[];
+    played: PlayedGig;
+    settings: Pick<Settings, "bandCutPercent" | "engineerMinimum">;
+    settlement: Settlement | null;
+    tour: Tour | null;
+    locked: boolean;
     editing?: boolean;
   } = $props();
 
@@ -76,30 +92,32 @@
 </script>
 
 {#snippet addActions()}
-  <div class="flex flex-wrap items-center gap-2">
-    {#if books}
-      <Button size="sm" onclick={() => start(blank())}><Plus />{$content.add}</Button>
-    {/if}
-    <Button size="sm" onclick={() => start(ownReceipt())}>
-      <Receipt />{$content.submitReceipt}
-    </Button>
-    {#if books && drafts.length > 0}
-      <div role="group" aria-label={$content.takeOver} class="flex flex-wrap items-center gap-2">
-        <span class="text-xs text-muted" aria-hidden="true">{$content.takeOver}</span>
-        {#each drafts as draft, index (index)}
-          <Button
-            size="sm"
-            variant="subtle"
-            onclick={() => start({ id: null, heldBy: null, receipt: null, ...draft })}
-          >
-            {$content.categories[draft.category]}{draft.note ? ` ${draft.note}` : ""} · {format.amount(
-              draft.amount,
-            )}
-          </Button>
-        {/each}
-      </div>
-    {/if}
-  </div>
+  {#if !locked}
+    <div class="flex flex-wrap items-center gap-2">
+      {#if books}
+        <Button size="sm" onclick={() => start(blank())}><Plus />{$content.add}</Button>
+      {/if}
+      <Button size="sm" onclick={() => start(ownReceipt())}>
+        <Receipt />{$content.submitReceipt}
+      </Button>
+      {#if books && drafts.length > 0}
+        <div role="group" aria-label={$content.takeOver} class="flex flex-wrap items-center gap-2">
+          <span class="text-xs text-muted" aria-hidden="true">{$content.takeOver}</span>
+          {#each drafts as draft, index (index)}
+            <Button
+              size="sm"
+              variant="subtle"
+              onclick={() => start({ id: null, heldBy: null, receipt: null, ...draft })}
+            >
+              {$content.categories[draft.category]}{draft.note ? ` ${draft.note}` : ""} · {format.amount(
+                draft.amount,
+              )}
+            </Button>
+          {/each}
+        </div>
+      {/if}
+    </div>
+  {/if}
 {/snippet}
 
 {#snippet entryList(editable: boolean)}
@@ -111,9 +129,9 @@
       {#each entries as entry (entry.id)}
         {@const amount = bookedAmount(entry)}
         <li class="flex items-center gap-3 py-2 text-sm">
-          <span class="w-12 shrink-0 self-start text-muted tabular-nums"
-            >{format.dayMonthOf(entry.date)}</span
-          >
+          <span class="w-12 shrink-0 self-start text-muted tabular-nums">
+            {format.dayMonthOf(entry.date)}
+          </span>
           <span class="flex min-w-0 flex-1 flex-col gap-1">
             <span class="flex min-w-0 flex-col">
               <span class="font-medium">{$content.categories[entry.category]}</span>
@@ -122,7 +140,7 @@
             <EntryMeta {entry} />
           </span>
           <span class={["tabular-nums", amountTone(amount)]}>{format.signedAmount(amount)}</span>
-          {#if editable && userId !== undefined && mayChange(access, userId, entry)}
+          {#if editable && !locked && userId !== undefined && mayChange(access, userId, entry)}
             <IconButton
               label={$content.editEntry({
                 category: $content.categories[entry.category].value,
@@ -139,7 +157,13 @@
   </div>
 {/snippet}
 
-<Section id="settlement" title={$content.title} icon={Scale} bind:editing>
+<Section
+  id="settlement"
+  title={$content.title}
+  icon={Scale}
+  editable={!locked && allowed("edit")}
+  bind:editing
+>
   {#snippet summary()}
     <div class="flex flex-col gap-5">
       {#if entries.length === 0}
@@ -203,6 +227,16 @@
         </div>
         {@render entryList(!books)}
       {/if}
+      <SplitPanel
+        {settlement}
+        profit={result.actual}
+        {settings}
+        gigs={[{ ...played, label: "" }]}
+        {members}
+        {people}
+        booked={entries.length > 0}
+        {tour}
+      />
       {@render addActions()}
     </div>
   {/snippet}

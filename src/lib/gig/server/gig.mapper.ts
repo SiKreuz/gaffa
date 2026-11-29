@@ -10,6 +10,7 @@ import type { SupportActInput } from "../gig.schema";
 import { gigChoiceSchema, gigSummarySchema } from "../gig.types";
 import type { GigChoice, GigRsvp, GigSummary } from "../gig.types";
 import { yesCount } from "../rsvp";
+import { isSettled } from "../status";
 
 type GigSummaryRow = Pick<
   Scalars<Models.Gig>,
@@ -21,12 +22,11 @@ type GigSummaryRow = Pick<
   | "answerBy"
   | "requestedAt"
   | "followUpOn"
-  | "invoiceStatus"
-  | "dealType"
+  | "settledAt"
   | "type"
 > & {
   venue: Pick<Scalars<Models.Venue>, "name" | "city"> | null;
-  tour: Pick<Scalars<Models.Tour>, "id" | "name"> | null;
+  tour: Pick<Scalars<Models.Tour>, "id" | "name" | "settledAt"> | null;
   timetable: Pick<Scalars<Models.TimetableEntry>, "position" | "kind" | "start">[];
   setlist: Pick<Scalars<Models.SetlistEntry>, "songId">[];
 };
@@ -60,8 +60,7 @@ export function toGigSummary(
     answerBy: row.answerBy,
     requestedAt: row.requestedAt,
     followUpOn: row.followUpOn,
-    invoiceStatus: row.invoiceStatus,
-    dealType: row.dealType,
+    settled: isSettled(row, row.tour),
     type: row.type,
     venue: row.venue ? { name: row.venue.name, city: row.venue.city } : null,
     tour: row.tour ? { id: row.tour.id, name: row.tour.name } : null,

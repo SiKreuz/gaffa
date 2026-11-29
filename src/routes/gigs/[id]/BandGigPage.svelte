@@ -81,8 +81,7 @@
     <GigHeader
       id={gig.id}
       basics={gig.basics}
-      invoiceStatus={gig.deal.invoiceStatus}
-      dealType={gig.deal.dealType}
+      settled={gig.settled}
       closure={gig.closure}
       outcome={gig.request?.outcome ?? null}
       otherOptions={data.sameDateOptions}

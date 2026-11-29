@@ -27,6 +27,7 @@ const refusals = {
   refused: "entryNotYours",
   unknownPerson: "personUnknown",
   settled: "entrySettled",
+  booksLocked: "booksLocked",
 } as const;
 
 type ScopeSource<Event extends RequestEvent> = (event: Event) => ScopeIds;

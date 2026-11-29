@@ -2,6 +2,7 @@ import { describe, expect } from "vitest";
 
 import { updateDeal } from "#lib/deal/server/deal.service.js";
 import { updateLineup } from "#lib/gig/server/lineup.service.js";
+import { answerGig } from "#lib/gig/server/rsvp.service.js";
 import { buildSupportActInput, insertAct } from "#lib/server/actTesting.js";
 import {
   actor,
@@ -9,7 +10,8 @@ import {
   buildLedgerEntryInput,
   putOnTour,
 } from "#lib/server/financeTesting.js";
-import { buildDealInput, test } from "#lib/server/testing.js";
+import { buildDealInput, buildTechInput, test } from "#lib/server/testing.js";
+import { updateTech } from "#lib/tech/server/tech.service.js";
 
 import { addEntry } from "./ledger.service";
 import { getTourBooks } from "./tourBooks.service";
@@ -86,5 +88,45 @@ describe("tour books", () => {
 
     expect(books.gigs.map((gig) => gig.id)).toStrictEqual([refunded.id]);
     expect(books.gigs[0]?.confirmed).toBe(false);
+  });
+
+  test("names the members who said yes and the sound engineer as who played", async ({
+    db,
+    insertGig,
+    insertUser,
+    insertCrew,
+  }) => {
+    const gig = await insertGig({ status: "confirmed" });
+    const tourId = await putOnTour(db, [gig]);
+    const [yes, no] = [await insertUser(), await insertUser()];
+    const engineer = await insertCrew();
+    await answerGig(db, { gigId: gig.id, userId: yes.id, answer: "yes" });
+    await answerGig(db, { gigId: gig.id, userId: no.id, answer: "no" });
+    await updateTech(db, gig.id, buildTechInput({ soundEngineer: engineer.id }));
+
+    const books = await getTourBooks(db, tourId);
+
+    expect(books.gigs[0]).toMatchObject({ engineerId: engineer.id, played: [yes.id, engineer.id] });
+    expect(books.settlement).toBeNull();
+  });
+
+  test("names nobody as having played a gig that isn't confirmed", async ({
+    db,
+    root,
+    insertGig,
+    insertUser,
+    insertCrew,
+  }) => {
+    const gig = await insertGig({ status: "cancelled" });
+    const tourId = await putOnTour(db, [gig]);
+    const yes = await insertUser();
+    const engineer = await insertCrew();
+    await answerGig(db, { gigId: gig.id, userId: yes.id, answer: "yes" });
+    await updateTech(db, gig.id, buildTechInput({ soundEngineer: engineer.id }));
+    await addEntry(db, root, { gigId: gig.id, actor: actor(yes.id) }, buildExpenseInput());
+
+    const books = await getTourBooks(db, tourId);
+
+    expect(books.gigs[0]).toMatchObject({ engineerId: engineer.id, played: [] });
   });
 });

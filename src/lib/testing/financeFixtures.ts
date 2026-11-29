@@ -3,12 +3,16 @@ import { faker } from "@faker-js/faker";
 import {
   ledgerEntrySchema,
   scopedEntrySchema,
+  settlementSchema,
+  shareSchema,
   tourGigBooksSchema,
 } from "#lib/finance/finance.types.js";
 import type {
   EntryScope,
   LedgerEntry,
   ScopedEntry,
+  Settlement,
+  Share,
   TourGigBooks,
 } from "#lib/finance/finance.types.js";
 import { gigChoiceSchema } from "#lib/gig/gig.types.js";
@@ -77,5 +81,26 @@ export const buildTourGigBooks = (overrides: Partial<TourGigBooks> = {}): TourGi
     ...buildGigChoice(),
     expected: { income: null, travel: null, support: null },
     booked: [],
+    engineerId: null,
+    played: [],
+    former: [],
+    ...overrides,
+  });
+
+export const buildShare = (overrides: Partial<Share> = {}): Share =>
+  shareSchema.parse({
+    id: faker.string.uuid(),
+    person: buildPerson(),
+    amount: faker.number.float({ min: 0, max: 300, fractionDigits: 2 }),
+    paidAt: null,
+    ...overrides,
+  });
+
+export const buildSettlement = (overrides: Partial<Settlement> = {}): Settlement =>
+  settlementSchema.parse({
+    at: faker.date.recent(),
+    by: faker.person.firstName(),
+    bandCut: faker.number.float({ min: 0, max: 200, fractionDigits: 2 }),
+    shares: [buildShare(), buildShare()],
     ...overrides,
   });

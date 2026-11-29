@@ -16,7 +16,7 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'ca3081d3c4178ac844eabe8194dc7d94f883b6f8588ec43944597b6b726316a7'>;
+  StorageHashBase<'26710e31b9c3763ec714f12f9a76ea0b3c63174921cf6ea01dcb3db8eb1756ac'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -777,6 +777,7 @@ export namespace Models {
     announcedAt: FieldOutputTypes['__unbound__']['Gig']['announcedAt'];
     answerBy: FieldOutputTypes['__unbound__']['Gig']['answerBy'];
     answerReminderSentAt: FieldOutputTypes['__unbound__']['Gig']['answerReminderSentAt'];
+    bandCut: FieldOutputTypes['__unbound__']['Gig']['bandCut'];
     buyout: FieldOutputTypes['__unbound__']['Gig']['buyout'];
     catering: FieldOutputTypes['__unbound__']['Gig']['catering'];
     closeReason: FieldOutputTypes['__unbound__']['Gig']['closeReason'];
@@ -823,6 +824,8 @@ export namespace Models {
     returnMin: FieldOutputTypes['__unbound__']['Gig']['returnMin'];
     riderSent: FieldOutputTypes['__unbound__']['Gig']['riderSent'];
     routeError: FieldOutputTypes['__unbound__']['Gig']['routeError'];
+    settledAt: FieldOutputTypes['__unbound__']['Gig']['settledAt'];
+    settledById: FieldOutputTypes['__unbound__']['Gig']['settledById'];
     soundEngineerId: FieldOutputTypes['__unbound__']['Gig']['soundEngineerId'];
     status: FieldOutputTypes['__unbound__']['Gig']['status'];
     techNotes: FieldOutputTypes['__unbound__']['Gig']['techNotes'];
@@ -850,6 +853,8 @@ export namespace Models {
     requestedBy: User | null;
     rsvps: GigRsvp[];
     setlist: SetlistEntry[];
+    settledBy: User | null;
+    shares: Share[];
     soundEngineer: User | null;
     supportActs: SupportAct[];
     timetable: TimetableEntry[];
@@ -871,6 +876,8 @@ export namespace Models {
       | 'requestedBy'
       | 'rsvps'
       | 'setlist'
+      | 'settledBy'
+      | 'shares'
       | 'soundEngineer'
       | 'supportActs'
       | 'timetable'
@@ -1033,6 +1040,7 @@ export namespace Models {
   };
   export type Settings = {
     answerDays: FieldOutputTypes['__unbound__']['Settings']['answerDays'];
+    bandCutPercent: FieldOutputTypes['__unbound__']['Settings']['bandCutPercent'];
     bandName: FieldOutputTypes['__unbound__']['Settings']['bandName'];
     brandColor: FieldOutputTypes['__unbound__']['Settings']['brandColor'];
     dieselPrice: FieldOutputTypes['__unbound__']['Settings']['dieselPrice'];
@@ -1046,6 +1054,7 @@ export namespace Models {
     discordReminderDays: FieldOutputTypes['__unbound__']['Settings']['discordReminderDays'];
     discordRequestPing: FieldOutputTypes['__unbound__']['Settings']['discordRequestPing'];
     discordWebhookUrl: FieldOutputTypes['__unbound__']['Settings']['discordWebhookUrl'];
+    engineerMinimum: FieldOutputTypes['__unbound__']['Settings']['engineerMinimum'];
     homeAddress: FieldOutputTypes['__unbound__']['Settings']['homeAddress'];
     homeLat: FieldOutputTypes['__unbound__']['Settings']['homeLat'];
     homeLon: FieldOutputTypes['__unbound__']['Settings']['homeLon'];
@@ -1056,6 +1065,20 @@ export namespace Models {
     logoVersion: FieldOutputTypes['__unbound__']['Settings']['logoVersion'];
     petrolPrice: FieldOutputTypes['__unbound__']['Settings']['petrolPrice'];
     readonly [RelationKeys]?: never;
+  };
+  export type Share = {
+    amount: FieldOutputTypes['__unbound__']['Share']['amount'];
+    gigId: FieldOutputTypes['__unbound__']['Share']['gigId'];
+    id: FieldOutputTypes['__unbound__']['Share']['id'];
+    paidAt: FieldOutputTypes['__unbound__']['Share']['paidAt'];
+    paidById: FieldOutputTypes['__unbound__']['Share']['paidById'];
+    tourId: FieldOutputTypes['__unbound__']['Share']['tourId'];
+    userId: FieldOutputTypes['__unbound__']['Share']['userId'];
+    gig: Gig | null;
+    paidBy: User | null;
+    tour: Tour | null;
+    user: User;
+    readonly [RelationKeys]?: 'gig' | 'paidBy' | 'tour' | 'user';
   };
   export type Song = {
     createdAt: FieldOutputTypes['__unbound__']['Song']['createdAt'];
@@ -1091,15 +1114,20 @@ export namespace Models {
     readonly [RelationKeys]?: 'gig';
   };
   export type Tour = {
+    bandCut: FieldOutputTypes['__unbound__']['Tour']['bandCut'];
     createdAt: FieldOutputTypes['__unbound__']['Tour']['createdAt'];
     dieselPrice: FieldOutputTypes['__unbound__']['Tour']['dieselPrice'];
     id: FieldOutputTypes['__unbound__']['Tour']['id'];
     name: FieldOutputTypes['__unbound__']['Tour']['name'];
     petrolPrice: FieldOutputTypes['__unbound__']['Tour']['petrolPrice'];
+    settledAt: FieldOutputTypes['__unbound__']['Tour']['settledAt'];
+    settledById: FieldOutputTypes['__unbound__']['Tour']['settledById'];
     cars: TourCar[];
     gigs: Gig[];
     ledgerEntries: LedgerEntry[];
-    readonly [RelationKeys]?: 'cars' | 'gigs' | 'ledgerEntries';
+    settledBy: User | null;
+    shares: Share[];
+    readonly [RelationKeys]?: 'cars' | 'gigs' | 'ledgerEntries' | 'settledBy' | 'shares';
   };
   export type TourCar = {
     carId: FieldOutputTypes['__unbound__']['TourCar']['carId'];
@@ -1129,13 +1157,17 @@ export namespace Models {
     heldLedgerEntries: LedgerEntry[];
     ledgerEntries: LedgerEntry[];
     lodgings: LodgingGuest[];
+    paidShares: Share[];
     rehearsalRsvps: RehearsalRsvp[];
     rehearsalSeriesAutoYes: RehearsalSeriesAutoYes[];
     requestedGigs: Gig[];
     rsvps: GigRsvp[];
     rsvpsAnsweredForOthers: GigRsvp[];
     sessions: Session[];
+    settledGigs: Gig[];
     settledLedgerEntries: LedgerEntry[];
+    settledTours: Tour[];
+    shares: Share[];
     soundEngineerGigs: Gig[];
     readonly [RelationKeys]?:
       | 'attachments'
@@ -1146,13 +1178,17 @@ export namespace Models {
       | 'heldLedgerEntries'
       | 'ledgerEntries'
       | 'lodgings'
+      | 'paidShares'
       | 'rehearsalRsvps'
       | 'rehearsalSeriesAutoYes'
       | 'requestedGigs'
       | 'rsvps'
       | 'rsvpsAnsweredForOthers'
       | 'sessions'
+      | 'settledGigs'
       | 'settledLedgerEntries'
+      | 'settledTours'
+      | 'shares'
       | 'soundEngineerGigs';
   };
   export type Venue = {
@@ -1216,6 +1252,7 @@ export declare const models: {
   Session: Models.Session;
   SetlistEntry: Models.SetlistEntry;
   Settings: Models.Settings;
+  Share: Models.Share;
   Song: Models.Song;
   SupportAct: Models.SupportAct;
   TimetableEntry: Models.TimetableEntry;
@@ -2389,6 +2426,12 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly band_cut: {
+                  readonly dataType: 'sqlite/real';
+                  readonly codecId: 'sqlite/real@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly buyout: {
                   readonly dataType: 'sqlite/real';
                   readonly codecId: 'sqlite/real@1';
@@ -2720,6 +2763,18 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly settled_at: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly settled_by_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly sound_engineer_id: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -2829,6 +2884,12 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
                 {
+                  readonly name: 'gigs_settled_by_id_idx_eeae7e93';
+                  readonly prefix: 'gigs_settled_by_id_idx';
+                  readonly columns: readonly ['settled_by_id'];
+                  readonly unique: false;
+                },
+                {
                   readonly name: 'gigs_sound_engineer_id_idx_19ca55aa';
                   readonly prefix: 'gigs_sound_engineer_id_idx';
                   readonly columns: readonly ['sound_engineer_id'];
@@ -2925,6 +2986,18 @@ type ContractBase = Omit<
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'gigs';
                     readonly columns: readonly ['requested_by_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'gigs';
+                    readonly columns: readonly ['settled_by_id'];
                   };
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
@@ -3883,6 +3956,16 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly band_cut_percent: {
+                  readonly dataType: 'sqlite/real';
+                  readonly codecId: 'sqlite/real@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/real@1', 0>;
+                  };
+                  readonly many: false;
+                };
                 readonly band_name: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -4013,6 +4096,16 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly engineer_minimum: {
+                  readonly dataType: 'sqlite/real';
+                  readonly codecId: 'sqlite/real@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/real@1', 0>;
+                  };
+                  readonly many: false;
+                };
                 readonly home_address: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -4088,6 +4181,130 @@ type ContractBase = Omit<
               uniques: readonly [];
               indexes: readonly [];
               foreignKeys: readonly [];
+            };
+            readonly shares: {
+              columns: {
+                readonly amount: {
+                  readonly dataType: 'sqlite/real';
+                  readonly codecId: 'sqlite/real@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly gig_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly paid_at: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly paid_by_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly tour_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly user_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'shares_gig_id_idx_f99649af';
+                  readonly prefix: 'shares_gig_id_idx';
+                  readonly columns: readonly ['gig_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'shares_paid_by_id_idx_dc90a31b';
+                  readonly prefix: 'shares_paid_by_id_idx';
+                  readonly columns: readonly ['paid_by_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'shares_tour_id_idx_be575d54';
+                  readonly prefix: 'shares_tour_id_idx';
+                  readonly columns: readonly ['tour_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'shares_user_id_idx_6c952402';
+                  readonly prefix: 'shares_user_id_idx';
+                  readonly columns: readonly ['user_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'shares';
+                    readonly columns: readonly ['gig_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'gigs';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'shares';
+                    readonly columns: readonly ['tour_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'tours';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'shares';
+                    readonly columns: readonly ['user_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'shares';
+                    readonly columns: readonly ['paid_by_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly songs: {
               columns: {
@@ -4380,6 +4597,12 @@ type ContractBase = Omit<
             };
             readonly tours: {
               columns: {
+                readonly band_cut: {
+                  readonly dataType: 'sqlite/real';
+                  readonly codecId: 'sqlite/real@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly created_at: {
                   readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
@@ -4411,11 +4634,43 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly settled_at: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly settled_by_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'tours_settled_by_id_idx_eeae7e93';
+                  readonly prefix: 'tours_settled_by_id_idx';
+                  readonly columns: readonly ['settled_by_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'tours';
+                    readonly columns: readonly ['settled_by_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly users: {
               columns: {
@@ -4951,6 +5206,7 @@ type ContractBase = Omit<
       readonly namespace: '__unbound__' & NamespaceId;
       readonly model: 'Settings';
     };
+    readonly shares: { readonly namespace: '__unbound__' & NamespaceId; readonly model: 'Share' };
     readonly songs: { readonly namespace: '__unbound__' & NamespaceId; readonly model: 'Song' };
     readonly support_acts: {
       readonly namespace: '__unbound__' & NamespaceId;
@@ -5819,6 +6075,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
               };
+              readonly bandCut: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
+              };
               readonly buyout: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
@@ -6000,6 +6260,14 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
               };
               readonly routeError: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly settledAt: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
+              readonly settledById: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
@@ -6222,6 +6490,29 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['gigId'];
                 };
               };
+              readonly settledBy: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'User';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['settledById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly shares: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'Share';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['gigId'];
+                };
+              };
               readonly soundEngineer: {
                 readonly to: {
                   readonly namespace: '__unbound__' & NamespaceId;
@@ -6289,6 +6580,7 @@ type ContractBase = Omit<
                 readonly announcedAt: { readonly column: 'announced_at' };
                 readonly answerBy: { readonly column: 'answer_by' };
                 readonly answerReminderSentAt: { readonly column: 'answer_reminder_sent_at' };
+                readonly bandCut: { readonly column: 'band_cut' };
                 readonly buyout: { readonly column: 'buyout' };
                 readonly catering: { readonly column: 'catering' };
                 readonly closeReason: { readonly column: 'close_reason' };
@@ -6335,6 +6627,8 @@ type ContractBase = Omit<
                 readonly returnMin: { readonly column: 'return_min' };
                 readonly riderSent: { readonly column: 'rider_sent' };
                 readonly routeError: { readonly column: 'route_error' };
+                readonly settledAt: { readonly column: 'settled_at' };
+                readonly settledById: { readonly column: 'settled_by_id' };
                 readonly soundEngineerId: { readonly column: 'sound_engineer_id' };
                 readonly status: { readonly column: 'decision' };
                 readonly techNotes: { readonly column: 'tech_notes' };
@@ -7279,6 +7573,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
               };
+              readonly bandCutPercent: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
+              };
               readonly bandName: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -7331,6 +7629,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly engineerMinimum: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
+              };
               readonly homeAddress: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -7374,6 +7676,7 @@ type ContractBase = Omit<
               readonly namespaceId: '__unbound__';
               readonly fields: {
                 readonly answerDays: { readonly column: 'answer_days' };
+                readonly bandCutPercent: { readonly column: 'band_cut_percent' };
                 readonly bandName: { readonly column: 'band_name' };
                 readonly brandColor: { readonly column: 'brand_color' };
                 readonly dieselPrice: { readonly column: 'diesel_price' };
@@ -7389,6 +7692,7 @@ type ContractBase = Omit<
                 readonly discordReminderDays: { readonly column: 'discord_reminder_days' };
                 readonly discordRequestPing: { readonly column: 'discord_request_ping' };
                 readonly discordWebhookUrl: { readonly column: 'discord_webhook_url' };
+                readonly engineerMinimum: { readonly column: 'engineer_minimum' };
                 readonly homeAddress: { readonly column: 'home_address' };
                 readonly homeLat: { readonly column: 'home_lat' };
                 readonly homeLon: { readonly column: 'home_lon' };
@@ -7398,6 +7702,101 @@ type ContractBase = Omit<
                 readonly logoFile: { readonly column: 'logo_file' };
                 readonly logoVersion: { readonly column: 'logo_version' };
                 readonly petrolPrice: { readonly column: 'petrol_price' };
+              };
+            };
+          };
+          readonly Share: {
+            readonly fields: {
+              readonly amount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
+              };
+              readonly gigId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly paidAt: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
+              readonly paidById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly tourId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly gig: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'Gig';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['gigId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly paidBy: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'User';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['paidById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly tour: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'Tour';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['tourId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'User';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'shares';
+              readonly namespaceId: '__unbound__';
+              readonly fields: {
+                readonly amount: { readonly column: 'amount' };
+                readonly gigId: { readonly column: 'gig_id' };
+                readonly id: { readonly column: 'id' };
+                readonly paidAt: { readonly column: 'paid_at' };
+                readonly paidById: { readonly column: 'paid_by_id' };
+                readonly tourId: { readonly column: 'tour_id' };
+                readonly userId: { readonly column: 'user_id' };
               };
             };
           };
@@ -7586,6 +7985,10 @@ type ContractBase = Omit<
           };
           readonly Tour: {
             readonly fields: {
+              readonly bandCut: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
@@ -7605,6 +8008,14 @@ type ContractBase = Omit<
               readonly petrolPrice: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
+              };
+              readonly settledAt: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
+              readonly settledById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
             };
             readonly relations: {
@@ -7641,16 +8052,42 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['tourId'];
                 };
               };
+              readonly settledBy: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'User';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['settledById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly shares: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'Share';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['tourId'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'tours';
               readonly namespaceId: '__unbound__';
               readonly fields: {
+                readonly bandCut: { readonly column: 'band_cut' };
                 readonly createdAt: { readonly column: 'created_at' };
                 readonly dieselPrice: { readonly column: 'diesel_price' };
                 readonly id: { readonly column: 'id' };
                 readonly name: { readonly column: 'name' };
                 readonly petrolPrice: { readonly column: 'petrol_price' };
+                readonly settledAt: { readonly column: 'settled_at' };
+                readonly settledById: { readonly column: 'settled_by_id' };
               };
             };
           };
@@ -7840,6 +8277,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['userId'];
                 };
               };
+              readonly paidShares: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'Share';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['paidById'];
+                };
+              };
               readonly rehearsalRsvps: {
                 readonly to: {
                   readonly namespace: '__unbound__' & NamespaceId;
@@ -7906,6 +8354,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['userId'];
                 };
               };
+              readonly settledGigs: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'Gig';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['settledById'];
+                };
+              };
               readonly settledLedgerEntries: {
                 readonly to: {
                   readonly namespace: '__unbound__' & NamespaceId;
@@ -7915,6 +8374,28 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['settledById'];
+                };
+              };
+              readonly settledTours: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'Tour';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['settledById'];
+                };
+              };
+              readonly shares: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'Share';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
                 };
               };
               readonly soundEngineerGigs: {

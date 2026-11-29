@@ -18,6 +18,14 @@ export default {
     addEntry: t({ de: "Buchung hinzufügen", en: "Add entry" }),
     allEntries: t({ de: "Alle Buchungen", en: "All entries" }),
     myEntries: t({ de: "Meine Buchungen", en: "My entries" }),
+    settle: t({ de: "Abrechnen", en: "Settle" }),
+    bandCut: t({ de: "Bandanteil", en: "Band cut" }),
+    shortfall: insert(
+      t({
+        de: "Fehlbetrag {{amount}}, den das Bandkonto trägt",
+        en: "Shortfall of {{amount}} the band account covers",
+      }),
+    ),
     scopes: {
       gig: t({ de: "Gig", en: "Gig" }),
       tour: t({ de: "Tour", en: "Tour" }),

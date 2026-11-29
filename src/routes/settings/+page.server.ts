@@ -13,12 +13,14 @@ import {
   getSettings,
   setDiscordLocale,
   updateDiscordSettings,
+  updateFinanceSettings,
   updateRequestSettings,
   updateSettings,
 } from "#lib/settings/server/settings.service.js";
 import {
   discordInputSchema,
   discordWebhookInputSchema,
+  financeSettingsInputSchema,
   requestSettingsInputSchema,
   requestWindowInputSchema,
   settingsInputSchema,
@@ -50,6 +52,14 @@ export const actions: Actions = {
       await rerouteAround(null);
     }
     return { section: "settings", success: true as const };
+  },
+  finance: async ({ request }) => {
+    const result = parseForm(financeSettingsInputSchema, await request.formData());
+    if (!result.success) {
+      return fail(400, invalid(result, "finance"));
+    }
+    await updateFinanceSettings(getDb(), result.data);
+    return { section: "finance", success: true as const };
   },
   requests: async ({ request }) => {
     const result = parseForm(requestWindowInputSchema, await request.formData());

@@ -9,6 +9,7 @@
   import Section from "#lib/components/Section.svelte";
   import { useFormat } from "#lib/i18n/context.js";
   import type { UserId } from "#lib/ids.js";
+  import type { Settings } from "#lib/settings/settings.types.js";
   import { currentRole } from "#lib/user/access.svelte.js";
   import type { Member } from "#lib/user/user.types.js";
 
@@ -20,6 +21,7 @@
   import { tourComparison } from "../tourBooks";
   import EntryForm from "./EntryForm.svelte";
   import EntryMeta from "./EntryMeta.svelte";
+  import SplitPanel from "./SplitPanel.svelte";
 
   let {
     books,
@@ -27,6 +29,8 @@
     people,
     userId,
     errors,
+    members,
+    settings,
     editing = $bindable(false),
   }: {
     books: TourBooks;
@@ -34,6 +38,8 @@
     people: Pick<Member, "id" | "name">[];
     userId: UserId | undefined;
     errors: Record<string, string>;
+    members: Pick<Member, "id" | "name">[];
+    settings: Pick<Settings, "bandCutPercent" | "engineerMinimum">;
     editing?: boolean;
   } = $props();
 
@@ -44,6 +50,15 @@
   const comparison = $derived(tourComparison(books));
   const me = $derived(people.find((person) => person.id === userId) ?? null);
   const empty = $derived(books.gigs.length === 0 && books.entries.length === 0);
+  const locked = $derived(books.settlement !== null);
+  const booked = $derived(
+    books.entries.length > 0 || books.gigs.some((gig) => gig.booked.length > 0),
+  );
+  const played = $derived(
+    books.gigs
+      .filter((gig) => gig.confirmed)
+      .map((gig) => ({ ...gig, label: `${gigPlace(gig)} · ${format.shortDay(gig.date)}` })),
+  );
 
   let open = $state<OpenEntry | null>(null);
 
@@ -145,7 +160,7 @@
                   <td colspan="4" class="pb-1.5">
                     <span class="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <EntryMeta {entry} />
-                      {#if userId !== undefined && mayChange(access, userId, entry)}
+                      {#if !locked && userId !== undefined && mayChange(access, userId, entry)}
                         <IconButton
                           label={$content.editEntry({
                             category: $content.categories[entry.category].value,
@@ -183,14 +198,26 @@
           </Message>
         {/if}
       {/if}
-      <div class="flex flex-wrap items-center gap-2">
-        {#if keepsBooks}
-          <Button size="sm" onclick={() => start(blank())}><Plus />{$content.add}</Button>
-        {/if}
-        <Button size="sm" onclick={() => start(ownReceipt())}>
-          <Receipt />{$content.submitReceipt}
-        </Button>
-      </div>
+      <SplitPanel
+        settlement={books.settlement}
+        profit={comparison.totals.result}
+        {settings}
+        gigs={played}
+        {members}
+        {people}
+        {booked}
+        scope="tour"
+      />
+      {#if !locked}
+        <div class="flex flex-wrap items-center gap-2">
+          {#if keepsBooks}
+            <Button size="sm" onclick={() => start(blank())}><Plus />{$content.add}</Button>
+          {/if}
+          <Button size="sm" onclick={() => start(ownReceipt())}>
+            <Receipt />{$content.submitReceipt}
+          </Button>
+        </div>
+      {/if}
     </div>
   {/snippet}
   {#snippet form()}

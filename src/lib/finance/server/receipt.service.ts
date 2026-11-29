@@ -21,7 +21,13 @@ import type { EntryRow } from "./ledger.mapper";
 
 export type Actor = { id: UserId; access: EntryAccess };
 
-export type EntryOutcome = "saved" | "notFound" | "refused" | "unknownPerson" | "settled";
+export type EntryOutcome =
+  | "saved"
+  | "notFound"
+  | "refused"
+  | "unknownPerson"
+  | "settled"
+  | "booksLocked";
 
 export type Written = { outcome: EntryOutcome; previous: string | null };
 

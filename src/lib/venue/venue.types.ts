@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { contactSummarySchema } from "#lib/contact/contact.types.js";
-import { dealTypes, gigStatuses, invoiceStatuses } from "#lib/enums.js";
+import { gigStatuses } from "#lib/enums.js";
 import { gigIdSchema, venueIdSchema } from "#lib/ids.js";
 
 export const venueSchema = z.object({
@@ -35,8 +35,7 @@ const venueGigSchema = z.object({
   title: z.string(),
   date: z.string(),
   status: z.enum(gigStatuses),
-  invoiceStatus: z.enum(invoiceStatuses),
-  dealType: z.enum(dealTypes),
+  settled: z.boolean(),
 });
 
 export const venueDetailSchema = venueSchema.extend({

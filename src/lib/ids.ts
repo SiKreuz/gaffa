@@ -51,6 +51,8 @@ export type RehearsalSeriesId = z.output<typeof rehearsalSeriesIdSchema>;
 
 export const setlistEntryIdSchema = z.uuid().brand<"SetlistEntryId">();
 
+export const shareIdSchema = z.uuid().brand<"ShareId">();
+
 export const songIdSchema = z.uuid().brand<"SongId">();
 export type SongId = z.output<typeof songIdSchema>;
 

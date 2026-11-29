@@ -6,6 +6,8 @@ import { webhookUrlPattern } from "#lib/discord/webhookUrl.js";
 import {
   checkbox,
   integer,
+  money,
+  number,
   oneOf,
   required,
   requiredNumber,
@@ -115,3 +117,12 @@ export const requestSettingsInputSchema = requestWindowInputSchema
   });
 
 export type RequestSettingsInput = z.output<typeof requestSettingsInputSchema>;
+
+export const financeSettingsInputSchema = z.object({
+  bandCutPercent: number
+    .pipe(z.number().max(100, validationMessage("atMostHundredPercent")).nullable())
+    .transform((value) => value ?? 0),
+  engineerMinimum: money.transform((value) => value ?? 0),
+});
+
+export type FinanceSettingsInput = z.output<typeof financeSettingsInputSchema>;

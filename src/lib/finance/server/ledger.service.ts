@@ -13,6 +13,7 @@ import { noReceipt, ownershipOf, toEntryColumns } from "./ledger.mapper";
 import type { EntryRow } from "./ledger.mapper";
 import { inputRefusal, removeReceipt, withReceipt } from "./receipt.service";
 import type { Actor, EntryOutcome, Written } from "./receipt.service";
+import { booksLocked } from "./settle.service";
 
 type Target = ScopeIds & { actor: Actor };
 
@@ -40,6 +41,14 @@ export async function hasLedgerEntries(
 }
 
 async function scopeRefusal(tx: Tx, scope: ScopeIds, actor: Actor): Promise<EntryOutcome | null> {
+  const refusal = await accessRefusal(tx, scope, actor);
+  if (refusal !== null) {
+    return refusal;
+  }
+  return (await booksLocked(tx, scope)) ? "booksLocked" : null;
+}
+
+async function accessRefusal(tx: Tx, scope: ScopeIds, actor: Actor): Promise<EntryOutcome | null> {
   const crew = actor.access === "paidByMe";
   if (scope.gigId !== undefined) {
     const found = crew
@@ -56,25 +65,23 @@ async function scopeRefusal(tx: Tx, scope: ScopeIds, actor: Actor): Promise<Entr
   return crew ? "refused" : null;
 }
 
+type Refusal = "settled" | "refused" | "booksLocked";
+
 async function stillMixes(tx: Tx, actor: Actor, row: EntryRow): Promise<boolean> {
   if (actor.access !== "paidByMe") {
     return true;
   }
-  return (await scopeRefusal(tx, scopeOfRow(row), actor)) === null;
+  return (await accessRefusal(tx, scopeOfRow(row), actor)) === null;
 }
 
-async function refusalOf(
-  tx: Tx,
-  actor: Actor,
-  row: EntryRow,
-): Promise<"settled" | "refused" | null> {
+async function refusalOf(tx: Tx, actor: Actor, row: EntryRow): Promise<Refusal | null> {
   if (row.settledAt !== null) {
     return "settled";
   }
   if (!mayChange(actor.access, actor.id, ownershipOf(row)) || !(await stillMixes(tx, actor, row))) {
     return "refused";
   }
-  return null;
+  return (await booksLocked(tx, scopeOfRow(row))) ? "booksLocked" : null;
 }
 
 export function addEntry(
@@ -131,7 +138,7 @@ export async function deleteEntry(
   db: Db,
   dataDir: string,
   { id, actor, ...scope }: Entry,
-): Promise<"deleted" | "refused" | "settled"> {
+): Promise<"deleted" | Refusal> {
   const result = await transaction(db, async (tx) => {
     const row = await tx.orm.LedgerEntry.where({ id, ...columnsOf(scope) }).first();
     if (row === null) {

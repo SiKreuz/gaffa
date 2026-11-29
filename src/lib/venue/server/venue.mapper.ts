@@ -1,4 +1,5 @@
 import type { ContactSummary } from "#lib/contact/contact.types.js";
+import { isSettled } from "#lib/gig/status.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 
 import { venueDetailSchema, venueSchema, venueSummarySchema } from "../venue.types";
@@ -6,10 +7,9 @@ import type { Venue, VenueDetail, VenueSummary } from "../venue.types";
 
 type VenueRow = Scalars<Models.Venue>;
 type VenueSummaryRow = Pick<VenueRow, "id" | "name" | "city" | "capacity">;
-type VenueGigRow = Pick<
-  Scalars<Models.Gig>,
-  "id" | "title" | "date" | "status" | "invoiceStatus" | "dealType"
->;
+type VenueGigRow = Pick<Scalars<Models.Gig>, "id" | "title" | "date" | "status" | "settledAt"> & {
+  tour: Pick<Scalars<Models.Tour>, "settledAt"> | null;
+};
 
 export function toVenue(row: VenueRow): Venue {
   return venueSchema.parse({
@@ -49,8 +49,7 @@ export function toVenueDetail(
       title: gig.title,
       date: gig.date,
       status: gig.status,
-      invoiceStatus: gig.invoiceStatus,
-      dealType: gig.dealType,
+      settled: isSettled(gig, gig.tour),
     })),
     contacts,
   });

@@ -4,10 +4,8 @@ import { gigTasksSchema } from "#lib/checklist/checklist.types.js";
 import { gigContactSchema } from "#lib/contact/contact.types.js";
 import { gigDealSchema } from "#lib/deal/deal.types.js";
 import {
-  dealTypes,
   gigStatuses,
   gigTypes,
-  invoiceStatuses,
   requestOutcomes,
   rsvpAnswers,
   timetableKinds,
@@ -58,8 +56,7 @@ export const gigSummarySchema = z.object({
   answerBy: z.string().nullable(),
   requestedAt: z.string().nullable(),
   followUpOn: z.string().nullable(),
-  invoiceStatus: z.enum(invoiceStatuses),
-  dealType: z.enum(dealTypes),
+  settled: z.boolean(),
   type: z.enum(gigTypes),
   venue: z.object({ name: z.string(), city: z.string() }).nullable(),
   tour: z.object({ id: tourIdSchema, name: z.string() }).nullable(),
@@ -194,6 +191,7 @@ export const gigDetailSchema = z.object({
   closure: gigClosureSchema.nullable(),
   request: gigRequestSchema.nullable(),
   planned: frozenEstimateSchema.nullable(),
+  settled: z.boolean(),
 });
 
 export type GigDetail = z.output<typeof gigDetailSchema>;

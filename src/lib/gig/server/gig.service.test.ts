@@ -92,6 +92,7 @@ describe("gig service", () => {
       closure: null,
       request: null,
       planned: null,
+      settled: false,
     });
   });
 
@@ -231,7 +232,7 @@ describe("gig service", () => {
     const found = await updateBasics(db, id, basics);
     const gig = await getGig(db, id);
 
-    expect(found).toBe(true);
+    expect(found).toBe("saved");
     expect(gig?.basics).toMatchObject({ title: basics.title, venueId: null });
   });
 

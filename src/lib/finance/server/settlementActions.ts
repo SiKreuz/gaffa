@@ -1,36 +1,79 @@
 import { fail } from "@sveltejs/kit";
 import type { RequestEvent } from "@sveltejs/kit";
 
-import { failure } from "#lib/forms.js";
+import { failure, parseForm } from "#lib/forms.js";
 import { refreshEstimate } from "#lib/gig/server/frozenEstimate.service.js";
 import { gigIdSchema, tourIdSchema } from "#lib/ids.js";
 import { getDb } from "#lib/server/context.js";
-import { message, notFound, routeId } from "#lib/server/forms.js";
+import { invalid, message, notFound, routeId, signedInUser } from "#lib/server/forms.js";
 
+import { settleInputSchema } from "../finance.schema";
 import { entryActions } from "./entryActions";
+import { reopen, settle } from "./settle.service";
+import type { ReopenOutcome, SettleOutcome, SettleScope } from "./settle.service";
 
 type IdEvent = RequestEvent<{ id: string }>;
 
+type Owner = { subject: "gig" | "tour"; scopeOf: (event: IdEvent) => SettleScope };
+
+const section = "settlement";
+
+const done = { section, success: true as const };
+
 const gigOf = (event: IdEvent) => routeId(gigIdSchema, event.params.id, "gig");
+
+const onGig: Owner = { subject: "gig", scopeOf: (event) => ({ gigId: gigOf(event) }) };
+
+const onTour: Owner = {
+  subject: "tour",
+  scopeOf: (event) => ({ tourId: routeId(tourIdSchema, event.params.id, "tour") }),
+};
 
 async function refreshEstimateAction(event: IdEvent) {
   const outcome = await refreshEstimate(getDb(), gigOf(event));
   if (outcome === "notFound") {
     notFound("gig");
   }
-  const section = "settlement";
-  return outcome === "refreshed"
-    ? { section, success: true as const }
-    : fail(400, failure(message("invalidRequest"), section));
+  return outcome === "refreshed" ? done : fail(400, failure(message("invalidRequest"), section));
+}
+
+function answer(outcome: SettleOutcome | ReopenOutcome, subject: Owner["subject"]) {
+  if (outcome === "notFound") {
+    notFound(subject);
+  }
+  if (outcome === "settled" || outcome === "reopened") {
+    return done;
+  }
+  return fail(400, failure(message(outcome === "invalid" ? "invalidRequest" : outcome), section));
+}
+
+function settleActions({ subject, scopeOf }: Owner) {
+  return {
+    settle: async (event: IdEvent) => {
+      const result = parseForm(settleInputSchema, await event.request.formData());
+      if (!result.success) {
+        return fail(400, invalid(result, section));
+      }
+      const by = signedInUser(event.locals).id;
+      const outcome = await settle(getDb(), scopeOf(event), { by, played: result.data.played });
+      return answer(outcome, subject);
+    },
+    reopenSettlement: async (event: IdEvent) =>
+      answer(await reopen(getDb(), scopeOf(event)), subject),
+  };
 }
 
 export const settlementActions = {
   ...entryActions((event: IdEvent) => ({ gigId: gigOf(event) })),
+  ...settleActions(onGig),
   refreshEstimate: refreshEstimateAction,
 };
 
-export const tourEntryActions = entryActions((event: IdEvent) => ({
-  tourId: routeId(tourIdSchema, event.params.id, "tour"),
-}));
+export const tourEntryActions = {
+  ...entryActions((event: IdEvent) => ({
+    tourId: routeId(tourIdSchema, event.params.id, "tour"),
+  })),
+  ...settleActions(onTour),
+};
 
 export const postedEntryActions = entryActions<RequestEvent>();

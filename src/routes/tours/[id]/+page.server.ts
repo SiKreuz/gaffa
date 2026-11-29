@@ -12,7 +12,7 @@ import { getTour, updateTour, updateTourTravel } from "#lib/tour/server/tour.ser
 import { deleteTour } from "#lib/tour/server/tourDelete.service.js";
 import { tourInputSchema, tourTravelInputSchema } from "#lib/tour/tour.schema.js";
 import { listCars } from "#lib/travel/server/car.service.js";
-import { listPeople } from "#lib/user/server/user.service.js";
+import { listMembers, listPeople } from "#lib/user/server/user.service.js";
 
 import type { Actions, PageServerLoad } from "./$types";
 
@@ -25,13 +25,14 @@ export const load: PageServerLoad = async ({ params }) => {
   if (tour === undefined) {
     notFound("tour");
   }
-  const [cars, settings, books, people] = await Promise.all([
+  const [cars, settings, books, people, members] = await Promise.all([
     listCars(db),
     getSettings(db),
     getTourBooks(db, id),
     listPeople(db),
+    listMembers(db),
   ]);
-  return { tour, cars, settings, books, people };
+  return { tour, cars, settings, books, people, members };
 };
 
 export const actions: Actions = {

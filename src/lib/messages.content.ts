@@ -176,13 +176,16 @@ export default {
       invalidAnswer: t({ de: "Ungültige Antwort", en: "Invalid answer" }),
       invalidChange: t({ de: "Ungültige Änderung", en: "Invalid change" }),
       gigHasEntries: t({
-        de: "Dieser Gig hat Buchungen in der Abrechnung und kann nicht gelöscht werden.",
-        en: "This gig has entries in its settlement and can't be deleted.",
+        de: "Dieser Gig hat Buchungen oder ist abgerechnet und kann nicht gelöscht werden.",
+        en: "This gig has entries or has been settled and can't be deleted.",
       }),
       tourHasEntries: t({
-        de: "Diese Tour hat eigene Buchungen in der Abrechnung und kann nicht gelöscht werden.",
-        en: "This tour has entries of its own in its settlement and can't be deleted.",
+        de: "Diese Tour hat eigene Buchungen oder ist abgerechnet und kann nicht gelöscht werden.",
+        en: "This tour has entries of its own or has been settled and can't be deleted.",
       }),
+      booksLocked: t({ de: "Abgerechnet, erst wieder öffnen", en: "Settled, reopen it first" }),
+      settledWithTour: t({ de: "Wird mit der Tour abgerechnet", en: "Settled with its tour" }),
+      sharePaid: t({ de: "Ein Anteil ist schon ausgezahlt", en: "A share is already paid" }),
       entryNotYours: t({
         de: "Du kannst nur eigene Ausgaben eintragen und ändern.",
         en: "You can only enter and change your own expenses.",

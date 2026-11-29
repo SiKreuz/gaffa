@@ -1,4 +1,5 @@
 import { hasLedgerEntries } from "#lib/finance/server/ledger.service.js";
+import { isSettled } from "#lib/finance/server/settle.service.js";
 import { gigIdSchema } from "#lib/ids.js";
 import type { TourId } from "#lib/ids.js";
 import { transaction } from "#lib/server/db.js";
@@ -9,7 +10,7 @@ import { readTourTravel } from "./tour.service";
 
 export function deleteTour(db: Db, id: TourId): Promise<"deleted" | "hasEntries"> {
   return transaction(db, async (tx) => {
-    if (await hasLedgerEntries(tx, { tourId: id })) {
+    if ((await hasLedgerEntries(tx, { tourId: id })) || (await isSettled(tx, { tourId: id }))) {
       return "hasEntries";
     }
     const travel = await readTourTravel(tx, id);

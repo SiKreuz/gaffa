@@ -165,7 +165,7 @@ describe("changing a gig's tour", () => {
     );
     const gig = await getGig(db, id);
 
-    expect(saved).toBe(true);
+    expect(saved).toBe("saved");
     expect(gig?.basics.tourId).toBeNull();
   });
 });
