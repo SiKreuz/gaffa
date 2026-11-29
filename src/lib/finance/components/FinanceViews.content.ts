@@ -9,6 +9,7 @@ export default {
     views: t({ de: "Ansicht", en: "View" }),
     mine: financeContent.content.myEntries,
     everyone: financeContent.content.allEntries,
+    year: t({ de: "Jahresübersicht", en: "Year overview" }),
     payouts: financeContent.content.payouts,
   },
 } satisfies Dictionary;

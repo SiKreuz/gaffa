@@ -245,6 +245,19 @@
 />
 
 <Story
+  name="YearView"
+  args={{ view: "year" }}
+  play={async ({ canvas }) => {
+    const views = canvas.getByRole("navigation", { name: deViews.views });
+    await expect(within(views).getByRole("link", { name: deViews.year })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expect(canvas.queryByRole("heading", { name: de.mine })).toBeNull();
+  }}
+/>
+
+<Story
   name="English"
   globals={{ locale: "en" }}
   play={async ({ canvas }) => {

@@ -195,3 +195,20 @@ export async function listTourGigs(db: Reader, tourId: TourId): Promise<GigDetai
     .all();
   return rows.map((row) => toGigDetail(row));
 }
+
+export async function listGigsBetween(db: Reader, from: string, to: string): Promise<GigDetail[]> {
+  const rows = await withDetail(db)
+    .where((gig) => gig.date.gte(from))
+    .where((gig) => gig.date.lte(to))
+    .orderBy((gig) => gig.date.asc())
+    .orderBy((gig) => gig.id.asc())
+    .all();
+  return rows.map((row) => toGigDetail(row));
+}
+
+export async function listGigDates(
+  db: Reader,
+): Promise<{ id: GigId; date: string; status: GigDetail["basics"]["status"] }[]> {
+  const rows = await db.orm.Gig.select("id", "date", "status").all();
+  return rows.map(({ id, date, status }) => ({ id: gigIdSchema.parse(id), date, status }));
+}

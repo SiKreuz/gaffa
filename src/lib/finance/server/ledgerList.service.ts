@@ -11,7 +11,7 @@ import type { LedgerEntry, ScopedEntry } from "../finance.types";
 import { scopeOf, toLedgerEntry, toScopedEntry } from "./ledger.mapper";
 import type { EntryRow, Scopes } from "./ledger.mapper";
 
-function namesOf(db: Reader, rows: readonly EntryRow[]): Promise<Map<UserId, string>> {
+export function namesOf(db: Reader, rows: readonly EntryRow[]): Promise<Map<UserId, string>> {
   const ids = rows.flatMap((row) => (row.heldById === null ? [] : [row.heldById]));
   return userNames(
     db,

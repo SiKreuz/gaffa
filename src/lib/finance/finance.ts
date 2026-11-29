@@ -35,7 +35,7 @@ export type EntryDraft = Pick<LedgerEntry, "direction" | "category" | "date" | "
 export type OpenEntry = EntryDraft &
   Pick<LedgerEntry, "heldBy" | "receipt"> & { id: LedgerEntryId | null };
 
-export const financeViews = ["mine", "all"] as const;
+export const financeViews = ["mine", "all", "year"] as const;
 
 export type FinanceView = (typeof financeViews)[number];
 

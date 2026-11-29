@@ -22,6 +22,13 @@
   >
     {$content.everyone}
   </SegmentedItem>
+  <SegmentedItem
+    href="{resolve('/finances')}?view=year"
+    active={view === "year"}
+    data-sveltekit-noscroll
+  >
+    {$content.year}
+  </SegmentedItem>
   <SegmentedItem href={resolve("/finances/payouts")} active={view === "payouts"}>
     {$content.payouts}
   </SegmentedItem>

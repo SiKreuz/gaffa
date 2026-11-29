@@ -51,6 +51,21 @@
 />
 
 <Story
+  name="Year"
+  args={{ view: "year" }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("link", { name: de.year })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expect(canvas.getByRole("link", { name: de.year })).toHaveAttribute(
+      "href",
+      "/finances?view=year",
+    );
+  }}
+/>
+
+<Story
   name="English"
   globals={{ locale: "en" }}
   play={async ({ canvas }) => {

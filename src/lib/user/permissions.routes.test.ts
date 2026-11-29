@@ -209,6 +209,7 @@ describe("route permissions", () => {
       "/finances": "signedIn",
       "/finances/payouts": "band",
       "/finances/receipts/[id]": "signedIn",
+      "/finances/[year].csv": "band",
       "/favicon.svg": "anyone",
       "/apple-touch-icon.png": "anyone",
       "/gigs/[id]": "signedIn",
@@ -262,6 +263,7 @@ describe("route permissions", () => {
       "/settings/band-documents/[id]": ["GET"],
       "/avatars/[id]": ["GET"],
       "/finances/receipts/[id]": ["GET"],
+      "/finances/[year].csv": ["GET"],
     });
   });
 });

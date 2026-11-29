@@ -88,7 +88,7 @@
   }
 </script>
 
-<div class="mx-auto flex max-w-2xl flex-col gap-6">
+<div class="mx-auto flex w-full max-w-2xl flex-col gap-6">
   <div class="flex flex-wrap items-center justify-between gap-3">
     <PageTitle>{$content.title}</PageTitle>
     <Button variant="primary" onclick={startNew}>
@@ -106,7 +106,7 @@
 
   {#if view === "all" && everyone !== null}
     <AllEntries entries={everyone} {access} {userId} onedit={startEdit} />
-  {:else}
+  {:else if view !== "year"}
     <section aria-labelledby="mine" class="flex flex-col gap-2">
       <h2 id="mine" class="text-xs font-semibold tracking-wider text-muted uppercase">
         {$content.mine}

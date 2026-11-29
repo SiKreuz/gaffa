@@ -100,6 +100,7 @@ describe("requiredAction", () => {
     ["GET", "/finances/receipts/123", null],
     ["GET", "/finances/receipts/123/x", "band"],
     ["GET", "/finances/other", "band"],
+    ["GET", "/finances/2026.csv", "band"],
     ["GET", "/rehearsals", "band"],
     ["GET", "/songs", "band"],
     ["GET", "/tours/123", "band"],
