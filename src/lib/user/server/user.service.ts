@@ -120,6 +120,11 @@ export async function listCrew(db: Reader): Promise<Member[]> {
   return users.map((user) => toMember(user)).toSorted(byName);
 }
 
+export async function listPeople(db: Reader): Promise<Member[]> {
+  const [members, crew] = await Promise.all([listMembers(db), listCrew(db)]);
+  return [...members, ...crew].toSorted(byName);
+}
+
 export async function isCrew(tx: Tx, id: UserId): Promise<boolean> {
   return (await tx.orm.User.where({ id, role: "crew" }).select("id").first()) !== null;
 }

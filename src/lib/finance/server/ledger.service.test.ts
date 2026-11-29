@@ -7,7 +7,7 @@ import { fakeId } from "#lib/testing/ids.js";
 import { deleteUser } from "#lib/user/server/user.service.js";
 
 import type { LedgerEntry } from "../finance.types";
-import { addGigEntry, deleteGigEntry, hasLedgerEntries, updateGigEntry } from "./ledger.service";
+import { addEntry, deleteEntry, hasLedgerEntries, updateEntry } from "./ledger.service";
 import { listGigEntries } from "./ledgerList.service";
 
 const booked = ({
@@ -33,7 +33,7 @@ describe("ledger service", () => {
     const { id: userId } = await insertUser();
     const input = buildLedgerEntryInput({ amount: 96.4 });
 
-    const added = await addGigEntry(db, root, { gigId, actor: actor(userId) }, input);
+    const added = await addEntry(db, root, { gigId, actor: actor(userId) }, input);
     const [entry] = await listGigEntries(db, gigId);
 
     expect(added).toBe("saved");
@@ -55,7 +55,7 @@ describe("ledger service", () => {
     const { id: gigId } = await insertGig();
     const [admin, paid] = [await insertUser(), await insertUser()];
     const input = buildLedgerEntryInput({ heldById: paid.id });
-    await addGigEntry(db, root, { gigId, actor: actor(admin.id) }, input);
+    await addEntry(db, root, { gigId, actor: actor(admin.id) }, input);
     await deleteUser(db, admin.id, paid.id);
 
     const [entry] = await listGigEntries(db, gigId);
@@ -72,8 +72,8 @@ describe("ledger service", () => {
     const { id: gigId } = await insertGig();
     const { id: userId } = await insertUser();
     const by = { gigId, actor: actor(userId) };
-    await addGigEntry(db, root, by, buildLedgerEntryInput({ date: "2026-11-16" }));
-    await addGigEntry(db, root, by, buildLedgerEntryInput({ date: "2026-11-14" }));
+    await addEntry(db, root, by, buildLedgerEntryInput({ date: "2026-11-16" }));
+    await addEntry(db, root, by, buildLedgerEntryInput({ date: "2026-11-14" }));
 
     const entries = await listGigEntries(db, gigId);
 
@@ -84,7 +84,7 @@ describe("ledger service", () => {
     const { id: gigId } = await insertGig();
     const { id: otherId } = await insertGig();
     const { id: userId } = await insertUser();
-    await addGigEntry(db, root, { gigId: otherId, actor: actor(userId) }, buildLedgerEntryInput());
+    await addEntry(db, root, { gigId: otherId, actor: actor(userId) }, buildLedgerEntryInput());
 
     const entries = await listGigEntries(db, gigId);
 
@@ -94,7 +94,7 @@ describe("ledger service", () => {
   test("refuses an entry on an unknown gig", async ({ db, root, insertUser }) => {
     const { id: userId } = await insertUser();
 
-    const added = await addGigEntry(
+    const added = await addEntry(
       db,
       root,
       { gigId: fakeId("gig"), actor: actor(userId) },
@@ -107,12 +107,12 @@ describe("ledger service", () => {
   test("updates an entry and keeps its id", async ({ db, root, insertGig, insertUser }) => {
     const { id: gigId } = await insertGig();
     const { id: userId } = await insertUser();
-    await addGigEntry(db, root, { gigId, actor: actor(userId) }, buildLedgerEntryInput());
+    await addEntry(db, root, { gigId, actor: actor(userId) }, buildLedgerEntryInput());
     const [entry] = await listGigEntries(db, gigId);
     assert(entry);
     const changed = buildLedgerEntryInput({ amount: 12.34 });
 
-    const updated = await updateGigEntry(
+    const updated = await updateEntry(
       db,
       root,
       { gigId, id: entry.id, actor: actor(userId) },
@@ -130,11 +130,11 @@ describe("ledger service", () => {
     const { id: gigId } = await insertGig();
     const { id: otherId } = await insertGig();
     const { id: userId } = await insertUser();
-    await addGigEntry(db, root, { gigId: otherId, actor: actor(userId) }, buildLedgerEntryInput());
+    await addEntry(db, root, { gigId: otherId, actor: actor(userId) }, buildLedgerEntryInput());
     const [entry] = await listGigEntries(db, otherId);
     assert(entry);
 
-    const updated = await updateGigEntry(
+    const updated = await updateEntry(
       db,
       root,
       { gigId, id: entry.id, actor: actor(userId) },
@@ -153,15 +153,12 @@ describe("ledger service", () => {
   }) => {
     const { id: gigId } = await insertGig();
     const { id: userId } = await insertUser();
-    await addGigEntry(db, root, { gigId, actor: actor(userId) }, buildLedgerEntryInput());
+    await addEntry(db, root, { gigId, actor: actor(userId) }, buildLedgerEntryInput());
     const [entry] = await listGigEntries(db, gigId);
     assert(entry);
     const target = { gigId, id: entry.id, actor: actor(userId) };
 
-    const outcomes = [
-      await deleteGigEntry(db, root, target),
-      await deleteGigEntry(db, root, target),
-    ];
+    const outcomes = [await deleteEntry(db, root, target), await deleteEntry(db, root, target)];
 
     expect(outcomes).toStrictEqual(["deleted", "deleted"]);
     expect(await listGigEntries(db, gigId)).toStrictEqual([]);
@@ -171,11 +168,11 @@ describe("ledger service", () => {
     const { id: gigId } = await insertGig();
     const { id: otherId } = await insertGig();
     const { id: userId } = await insertUser();
-    await addGigEntry(db, root, { gigId: otherId, actor: actor(userId) }, buildLedgerEntryInput());
+    await addEntry(db, root, { gigId: otherId, actor: actor(userId) }, buildLedgerEntryInput());
     const [entry] = await listGigEntries(db, otherId);
     assert(entry);
 
-    await deleteGigEntry(db, root, { gigId, id: entry.id, actor: actor(userId) });
+    await deleteEntry(db, root, { gigId, id: entry.id, actor: actor(userId) });
 
     expect(await listGigEntries(db, otherId)).toHaveLength(1);
   });
@@ -183,10 +180,10 @@ describe("ledger service", () => {
   test("tells whether a gig has entries", async ({ db, root, insertGig, insertUser }) => {
     const { id: gigId } = await insertGig();
     const { id: userId } = await insertUser();
-    const before = await hasLedgerEntries(db, gigId);
-    await addGigEntry(db, root, { gigId, actor: actor(userId) }, buildLedgerEntryInput());
+    const before = await hasLedgerEntries(db, { gigId });
+    await addEntry(db, root, { gigId, actor: actor(userId) }, buildLedgerEntryInput());
 
-    const after = await hasLedgerEntries(db, gigId);
+    const after = await hasLedgerEntries(db, { gigId });
 
     expect([before, after]).toStrictEqual([false, true]);
   });

@@ -1,4 +1,4 @@
-import type { GigId, UserId } from "#lib/ids.js";
+import type { GigId, TourId, UserId } from "#lib/ids.js";
 import { comingIds } from "#lib/rsvp/roster.js";
 import type { Reader } from "#lib/server/db.js";
 
@@ -14,6 +14,14 @@ export async function isSoundEngineerOf(
   userId: UserId,
 ): Promise<boolean> {
   const gig = await db.orm.Gig.where({ id: gigId, soundEngineerId: userId })
+    .where((row) => row.status.neq("requested"))
+    .select("id")
+    .first();
+  return gig !== null;
+}
+
+export async function mixesOnTour(db: Reader, tourId: TourId, userId: UserId): Promise<boolean> {
+  const gig = await db.orm.Gig.where({ tourId, soundEngineerId: userId })
     .where((row) => row.status.neq("requested"))
     .select("id")
     .first();

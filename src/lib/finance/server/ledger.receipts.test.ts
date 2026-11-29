@@ -4,7 +4,7 @@ import { actor, buildExpenseInput, receiptFile } from "#lib/server/financeTestin
 import { test } from "#lib/server/testing.js";
 import { fakeId } from "#lib/testing/ids.js";
 
-import { addGigEntry, deleteGigEntry, updateGigEntry } from "./ledger.service";
+import { addEntry, deleteEntry, updateEntry } from "./ledger.service";
 import { listGigEntries } from "./ledgerList.service";
 import { openReceipt } from "./receipt.service";
 
@@ -22,7 +22,7 @@ describe("receipts", () => {
     const { id: gigId } = await insertGig();
     const { id: me } = await insertUser();
     const receipt = receiptFile("Tankbeleg.HEIC");
-    await addGigEntry(db, root, { gigId, actor: actor(me) }, buildExpenseInput({ receipt }));
+    await addEntry(db, root, { gigId, actor: actor(me) }, buildExpenseInput({ receipt }));
     const [entry] = await listGigEntries(db, gigId);
     assert(entry);
 
@@ -47,8 +47,8 @@ describe("receipts", () => {
     const refused = buildExpenseInput({ heldById: other.id, receipt: receiptFile() });
     const lost = buildExpenseInput({ receipt: receiptFile() });
 
-    await addGigEntry(db, root, { gigId, actor: actor(me.id, "own") }, refused);
-    await addGigEntry(db, root, { gigId: fakeId("gig"), actor: actor(me.id) }, lost);
+    await addEntry(db, root, { gigId, actor: actor(me.id, "own") }, refused);
+    await addEntry(db, root, { gigId: fakeId("gig"), actor: actor(me.id) }, lost);
 
     expect(await stored(root)).toStrictEqual([]);
   });
@@ -58,7 +58,7 @@ describe("receipts", () => {
     const withFile = buildExpenseInput({ receipt: receiptFile() });
 
     await expect(
-      addGigEntry(db, root, { gigId, actor: actor(fakeId("user")) }, withFile),
+      addEntry(db, root, { gigId, actor: actor(fakeId("user")) }, withFile),
     ).rejects.toThrow(/FOREIGN KEY/u);
     expect(await stored(root)).toStrictEqual([]);
   });
@@ -71,7 +71,7 @@ describe("receipts", () => {
   }) => {
     const { id: gigId } = await insertGig();
     const { id: me } = await insertUser();
-    await addGigEntry(
+    await addEntry(
       db,
       root,
       { gigId, actor: actor(me) },
@@ -81,7 +81,7 @@ describe("receipts", () => {
     assert(entry);
     const receipt = receiptFile("Quittung.pdf");
 
-    await updateGigEntry(
+    await updateEntry(
       db,
       root,
       { gigId, id: entry.id, actor: actor(me) },
@@ -101,7 +101,7 @@ describe("receipts", () => {
   }) => {
     const { id: gigId } = await insertGig();
     const { id: me } = await insertUser();
-    await addGigEntry(
+    await addEntry(
       db,
       root,
       { gigId, actor: actor(me) },
@@ -111,9 +111,9 @@ describe("receipts", () => {
     assert(entry);
     const target = { gigId, id: entry.id, actor: actor(me) };
 
-    await updateGigEntry(db, root, target, buildExpenseInput());
+    await updateEntry(db, root, target, buildExpenseInput());
     const [kept] = await listGigEntries(db, gigId);
-    await updateGigEntry(db, root, target, buildExpenseInput({ removeReceipt: true }));
+    await updateEntry(db, root, target, buildExpenseInput({ removeReceipt: true }));
     const [dropped] = await listGigEntries(db, gigId);
 
     expect(kept?.receipt).toStrictEqual(entry.receipt);
@@ -129,7 +129,7 @@ describe("receipts", () => {
   }) => {
     const { id: gigId } = await insertGig();
     const [editor, member] = [await insertUser(), await insertUser()];
-    await addGigEntry(
+    await addEntry(
       db,
       root,
       { gigId, actor: actor(editor.id) },
@@ -138,7 +138,7 @@ describe("receipts", () => {
     const [entry] = await listGigEntries(db, gigId);
     assert(entry);
 
-    const outcome = await updateGigEntry(
+    const outcome = await updateEntry(
       db,
       root,
       { gigId, id: entry.id, actor: actor(member.id, "own") },
@@ -152,7 +152,7 @@ describe("receipts", () => {
   test("removes the receipt with its entry", async ({ db, root, insertGig, insertUser }) => {
     const { id: gigId } = await insertGig();
     const { id: me } = await insertUser();
-    await addGigEntry(
+    await addEntry(
       db,
       root,
       { gigId, actor: actor(me) },
@@ -161,7 +161,7 @@ describe("receipts", () => {
     const [entry] = await listGigEntries(db, gigId);
     assert(entry);
 
-    await deleteGigEntry(db, root, { gigId, id: entry.id, actor: actor(me) });
+    await deleteEntry(db, root, { gigId, id: entry.id, actor: actor(me) });
 
     expect(await stored(root)).toStrictEqual([]);
   });
@@ -176,13 +176,8 @@ describe("receipts", () => {
     const { id: gigId } = await insertGig();
     const [editor, viewer, crew] = [await insertUser(), await insertUser(), await insertCrew()];
     const by = { gigId, actor: actor(editor.id) };
-    await addGigEntry(
-      db,
-      root,
-      by,
-      buildExpenseInput({ heldById: crew.id, receipt: receiptFile() }),
-    );
-    await addGigEntry(
+    await addEntry(db, root, by, buildExpenseInput({ heldById: crew.id, receipt: receiptFile() }));
+    await addEntry(
       db,
       root,
       by,
@@ -211,7 +206,7 @@ describe("receipts", () => {
   }) => {
     const { id: gigId } = await insertGig();
     const { id: me } = await insertUser();
-    await addGigEntry(db, root, { gigId, actor: actor(me) }, buildExpenseInput());
+    await addEntry(db, root, { gigId, actor: actor(me) }, buildExpenseInput());
     const [entry] = await listGigEntries(db, gigId);
     assert(entry);
 

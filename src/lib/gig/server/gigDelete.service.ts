@@ -13,7 +13,7 @@ export async function deleteGig(
   id: GigId,
 ): Promise<"deleted" | "hasEntries"> {
   const outcome = await transaction(db, async (tx) => {
-    if (await hasLedgerEntries(tx, id)) {
+    if (await hasLedgerEntries(tx, { gigId: id })) {
       return "hasEntries" as const;
     }
     const gig = await tx.orm.Gig.where({ id }).select("tourId").first();

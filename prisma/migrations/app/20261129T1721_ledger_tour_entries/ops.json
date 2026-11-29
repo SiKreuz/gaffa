@@ -1,0 +1,141 @@
+[
+  {
+    "id": "recreateTable.ledger_entries",
+    "label": "Recreate table ledger_entries",
+    "summary": "Recreates table ledger_entries to apply schema changes: database/ledger_entries/foreign-key:tour_id->.tours(id); database/ledger_entries/column:tour_id",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "ledger_entries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ledger_entries\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "ledger_entries"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ledger_entries\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_ledger_entries\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_ledger_entries"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_ledger_entries\""
+        }
+      },
+      {
+        "description": "ensure table \"ledger_entries\" has exactly the columns the rebuild copies or leaves out (amount, category, created_at, created_by_id, date, direction, file_id, file_name, gig_id, held_by_id, id, mime_type, note, settled_at, settled_by_id, size)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('ledger_entries')) = 16 AND (SELECT COUNT(*) FROM pragma_table_info('ledger_entries') WHERE name IN ('amount', 'category', 'created_at', 'created_by_id', 'date', 'direction', 'file_id', 'file_name', 'gig_id', 'held_by_id', 'id', 'mime_type', 'note', 'settled_at', 'settled_by_id', 'size')) = 16"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_ledger_entries\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_ledger_entries\" (\n  \"amount\" REAL NOT NULL,\n  \"category\" TEXT NOT NULL,\n  \"created_at\" TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL,\n  \"created_by_id\" TEXT,\n  \"date\" TEXT NOT NULL,\n  \"direction\" TEXT NOT NULL,\n  \"file_id\" TEXT,\n  \"file_name\" TEXT,\n  \"gig_id\" TEXT,\n  \"held_by_id\" TEXT,\n  \"id\" TEXT NOT NULL,\n  \"mime_type\" TEXT,\n  \"note\" TEXT DEFAULT '' NOT NULL,\n  \"settled_at\" TEXT,\n  \"settled_by_id\" TEXT,\n  \"size\" INTEGER,\n  \"tour_id\" TEXT,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"gig_id\") REFERENCES \"gigs\" (\"id\") ON DELETE RESTRICT,\n  FOREIGN KEY (\"tour_id\") REFERENCES \"tours\" (\"id\") ON DELETE RESTRICT,\n  FOREIGN KEY (\"held_by_id\") REFERENCES \"users\" (\"id\") ON DELETE RESTRICT,\n  FOREIGN KEY (\"settled_by_id\") REFERENCES \"users\" (\"id\") ON DELETE SET NULL,\n  FOREIGN KEY (\"created_by_id\") REFERENCES \"users\" (\"id\") ON DELETE SET NULL\n)"
+      },
+      {
+        "description": "copy data from \"ledger_entries\" to \"_prisma_new_ledger_entries\"",
+        "sql": "INSERT INTO \"_prisma_new_ledger_entries\" (\"amount\", \"category\", \"created_at\", \"created_by_id\", \"date\", \"direction\", \"file_id\", \"file_name\", \"gig_id\", \"held_by_id\", \"id\", \"mime_type\", \"note\", \"settled_at\", \"settled_by_id\", \"size\") SELECT \"amount\", \"category\", \"created_at\", \"created_by_id\", \"date\", \"direction\", \"file_id\", \"file_name\", \"gig_id\", \"held_by_id\", \"id\", \"mime_type\", \"note\", \"settled_at\", \"settled_by_id\", \"size\" FROM \"ledger_entries\""
+      },
+      {
+        "description": "drop old table \"ledger_entries\"",
+        "sql": "DROP TABLE \"ledger_entries\""
+      },
+      {
+        "description": "rename \"_prisma_new_ledger_entries\" to \"ledger_entries\"",
+        "sql": "ALTER TABLE \"_prisma_new_ledger_entries\" RENAME TO \"ledger_entries\""
+      },
+      {
+        "description": "recreate index \"ledger_entries_created_by_id_idx_2b1d9a03\" on \"ledger_entries\"",
+        "sql": "CREATE INDEX \"ledger_entries_created_by_id_idx_2b1d9a03\" ON \"ledger_entries\" (\"created_by_id\")"
+      },
+      {
+        "description": "recreate index \"ledger_entries_gig_id_idx_f99649af\" on \"ledger_entries\"",
+        "sql": "CREATE INDEX \"ledger_entries_gig_id_idx_f99649af\" ON \"ledger_entries\" (\"gig_id\")"
+      },
+      {
+        "description": "recreate index \"ledger_entries_held_by_id_idx_2887eec0\" on \"ledger_entries\"",
+        "sql": "CREATE INDEX \"ledger_entries_held_by_id_idx_2887eec0\" ON \"ledger_entries\" (\"held_by_id\")"
+      },
+      {
+        "description": "recreate index \"ledger_entries_settled_by_id_idx_eeae7e93\" on \"ledger_entries\"",
+        "sql": "CREATE INDEX \"ledger_entries_settled_by_id_idx_eeae7e93\" ON \"ledger_entries\" (\"settled_by_id\")"
+      },
+      {
+        "description": "recreate index \"ledger_entries_tour_id_idx_be575d54\" on \"ledger_entries\"",
+        "sql": "CREATE INDEX \"ledger_entries_tour_id_idx_be575d54\" ON \"ledger_entries\" (\"tour_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ledger_entries\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "ledger_entries"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ledger_entries\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_ledger_entries\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_ledger_entries"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_ledger_entries\""
+        }
+      },
+      {
+        "description": "verify \"ledger_entries\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'ledger_entries') = 'CREATE TABLE \"ledger_entries\" (\n  \"amount\" REAL NOT NULL,\n  \"category\" TEXT NOT NULL,\n  \"created_at\" TEXT DEFAULT (strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')) NOT NULL,\n  \"created_by_id\" TEXT,\n  \"date\" TEXT NOT NULL,\n  \"direction\" TEXT NOT NULL,\n  \"file_id\" TEXT,\n  \"file_name\" TEXT,\n  \"gig_id\" TEXT,\n  \"held_by_id\" TEXT,\n  \"id\" TEXT NOT NULL,\n  \"mime_type\" TEXT,\n  \"note\" TEXT DEFAULT '''' NOT NULL,\n  \"settled_at\" TEXT,\n  \"settled_by_id\" TEXT,\n  \"size\" INTEGER,\n  \"tour_id\" TEXT,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"gig_id\") REFERENCES \"gigs\" (\"id\") ON DELETE RESTRICT,\n  FOREIGN KEY (\"tour_id\") REFERENCES \"tours\" (\"id\") ON DELETE RESTRICT,\n  FOREIGN KEY (\"held_by_id\") REFERENCES \"users\" (\"id\") ON DELETE RESTRICT,\n  FOREIGN KEY (\"settled_by_id\") REFERENCES \"users\" (\"id\") ON DELETE SET NULL,\n  FOREIGN KEY (\"created_by_id\") REFERENCES \"users\" (\"id\") ON DELETE SET NULL\n)'"
+      },
+      {
+        "description": "verify \"tour_id\" nullability on \"ledger_entries\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('ledger_entries') WHERE name = 'tour_id' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify foreign key (gig_id) → gigs(id) on \"ledger_entries\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_foreign_key_list('ledger_entries') f WHERE f.\"table\" = 'gigs' AND f.on_delete = 'RESTRICT' AND f.on_update = 'NO ACTION' GROUP BY f.id HAVING COUNT(*) = 1 AND SUM(CASE WHEN (f.\"from\", f.\"to\") IN (('gig_id', 'id')) THEN 1 ELSE 0 END) = 1)"
+      },
+      {
+        "description": "verify foreign key (tour_id) → tours(id) on \"ledger_entries\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_foreign_key_list('ledger_entries') f WHERE f.\"table\" = 'tours' AND f.on_delete = 'RESTRICT' AND f.on_update = 'NO ACTION' GROUP BY f.id HAVING COUNT(*) = 1 AND SUM(CASE WHEN (f.\"from\", f.\"to\") IN (('tour_id', 'id')) THEN 1 ELSE 0 END) = 1)"
+      },
+      {
+        "description": "verify foreign key (held_by_id) → users(id) on \"ledger_entries\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_foreign_key_list('ledger_entries') f WHERE f.\"table\" = 'users' AND f.on_delete = 'RESTRICT' AND f.on_update = 'NO ACTION' GROUP BY f.id HAVING COUNT(*) = 1 AND SUM(CASE WHEN (f.\"from\", f.\"to\") IN (('held_by_id', 'id')) THEN 1 ELSE 0 END) = 1)"
+      },
+      {
+        "description": "verify foreign key (settled_by_id) → users(id) on \"ledger_entries\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_foreign_key_list('ledger_entries') f WHERE f.\"table\" = 'users' AND f.on_delete = 'SET NULL' AND f.on_update = 'NO ACTION' GROUP BY f.id HAVING COUNT(*) = 1 AND SUM(CASE WHEN (f.\"from\", f.\"to\") IN (('settled_by_id', 'id')) THEN 1 ELSE 0 END) = 1)"
+      },
+      {
+        "description": "verify foreign key (created_by_id) → users(id) on \"ledger_entries\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_foreign_key_list('ledger_entries') f WHERE f.\"table\" = 'users' AND f.on_delete = 'SET NULL' AND f.on_update = 'NO ACTION' GROUP BY f.id HAVING COUNT(*) = 1 AND SUM(CASE WHEN (f.\"from\", f.\"to\") IN (('created_by_id', 'id')) THEN 1 ELSE 0 END) = 1)"
+      },
+      {
+        "description": "verify \"ledger_entries\" has exactly 5 foreign keys",
+        "sql": "SELECT (SELECT COUNT(DISTINCT id) FROM pragma_foreign_key_list('ledger_entries')) = 5"
+      }
+    ]
+  }
+]

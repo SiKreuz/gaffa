@@ -16,7 +16,7 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'4ef40d8f0fe860bdd379243c7476135efa1b360b1c6c5d60d733cbf25c5bc3dc'>;
+  StorageHashBase<'cc1bb547b5deaf8614665a98f931ca778ae1b47ce5c3267f74251e6a8e2c8022'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -915,11 +915,13 @@ export namespace Models {
     settledAt: FieldOutputTypes['__unbound__']['LedgerEntry']['settledAt'];
     settledById: FieldOutputTypes['__unbound__']['LedgerEntry']['settledById'];
     size: FieldOutputTypes['__unbound__']['LedgerEntry']['size'];
+    tourId: FieldOutputTypes['__unbound__']['LedgerEntry']['tourId'];
     createdBy: User | null;
     gig: Gig | null;
     heldBy: User | null;
     settledBy: User | null;
-    readonly [RelationKeys]?: 'createdBy' | 'gig' | 'heldBy' | 'settledBy';
+    tour: Tour | null;
+    readonly [RelationKeys]?: 'createdBy' | 'gig' | 'heldBy' | 'settledBy' | 'tour';
   };
   export type Lodging = {
     address: FieldOutputTypes['__unbound__']['Lodging']['address'];
@@ -1090,7 +1092,8 @@ export namespace Models {
     petrolPrice: FieldOutputTypes['__unbound__']['Tour']['petrolPrice'];
     cars: TourCar[];
     gigs: Gig[];
-    readonly [RelationKeys]?: 'cars' | 'gigs';
+    ledgerEntries: LedgerEntry[];
+    readonly [RelationKeys]?: 'cars' | 'gigs' | 'ledgerEntries';
   };
   export type TourCar = {
     carId: FieldOutputTypes['__unbound__']['TourCar']['carId'];
@@ -3022,6 +3025,12 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly tour_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
@@ -3050,6 +3059,12 @@ type ContractBase = Omit<
                   readonly columns: readonly ['settled_by_id'];
                   readonly unique: false;
                 },
+                {
+                  readonly name: 'ledger_entries_tour_id_idx_be575d54';
+                  readonly prefix: 'ledger_entries_tour_id_idx';
+                  readonly columns: readonly ['tour_id'];
+                  readonly unique: false;
+                },
               ];
               foreignKeys: readonly [
                 {
@@ -3061,6 +3076,18 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'gigs';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'ledger_entries';
+                    readonly columns: readonly ['tour_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'tours';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -6535,6 +6562,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
               };
+              readonly tourId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
             };
             readonly relations: {
               readonly createdBy: {
@@ -6585,6 +6616,18 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly tour: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'Tour';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['tourId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'ledger_entries';
@@ -6606,6 +6649,7 @@ type ContractBase = Omit<
                 readonly settledAt: { readonly column: 'settled_at' };
                 readonly settledById: { readonly column: 'settled_by_id' };
                 readonly size: { readonly column: 'size' };
+                readonly tourId: { readonly column: 'tour_id' };
               };
             };
           };
@@ -7550,6 +7594,17 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: '__unbound__' & NamespaceId;
                   readonly model: 'Gig';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['tourId'];
+                };
+              };
+              readonly ledgerEntries: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'LedgerEntry';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {

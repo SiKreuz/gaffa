@@ -1,13 +1,14 @@
 import { and, or } from "@prisma/orm-sqlite/orm-client";
 
 import { gigChoices } from "#lib/gig/server/gigChoice.service.js";
-import { gigIdSchema, userIdSchema } from "#lib/ids.js";
-import type { GigId, UserId } from "#lib/ids.js";
+import { gigIdSchema, tourIdSchema, userIdSchema } from "#lib/ids.js";
+import type { GigId, TourId, UserId } from "#lib/ids.js";
 import type { Reader } from "#lib/server/db.js";
+import { tourChoices } from "#lib/tour/server/tour.service.js";
 import { userNames } from "#lib/user/server/user.service.js";
 
-import type { LedgerEntry, OwnEntry } from "../finance.types";
-import { toLedgerEntry, toOwnEntry } from "./ledger.mapper";
+import type { LedgerEntry, ScopedEntry } from "../finance.types";
+import { scopeOf, toLedgerEntry, toScopedEntry } from "./ledger.mapper";
 import type { EntryRow } from "./ledger.mapper";
 
 function namesOf(db: Reader, rows: readonly EntryRow[]): Promise<Map<UserId, string>> {
@@ -18,8 +19,8 @@ function namesOf(db: Reader, rows: readonly EntryRow[]): Promise<Map<UserId, str
   );
 }
 
-export async function listGigEntries(db: Reader, gigId: GigId): Promise<LedgerEntry[]> {
-  const rows = await db.orm.LedgerEntry.where({ gigId })
+async function listByDate(db: Reader, owner: { gigId: GigId } | { tourId: TourId }) {
+  const rows = await db.orm.LedgerEntry.where(owner)
     .orderBy((entry) => entry.date.asc())
     .orderBy((entry) => entry.id.asc())
     .all();
@@ -27,27 +28,51 @@ export async function listGigEntries(db: Reader, gigId: GigId): Promise<LedgerEn
   return rows.map((row) => toLedgerEntry(row, names));
 }
 
-function ownEntryRows(db: Reader, userId: UserId) {
-  return db.orm.LedgerEntry.where((entry) =>
-    or(entry.heldById.eq(userId), and(entry.heldById.isNull(), entry.createdById.eq(userId))),
-  )
-    .where((entry) => entry.gigId.isNotNull())
-    .orderBy((entry) => entry.date.desc())
-    .orderBy((entry) => entry.id.desc());
+export function listGigEntries(db: Reader, gigId: GigId): Promise<LedgerEntry[]> {
+  return listByDate(db, { gigId });
+}
+
+export function listTourEntries(db: Reader, tourId: TourId): Promise<LedgerEntry[]> {
+  return listByDate(db, { tourId });
+}
+
+async function withScopes(db: Reader, rows: readonly EntryRow[]): Promise<ScopedEntry[]> {
+  const gigIds = rows.flatMap((row) => (row.gigId === null ? [] : [gigIdSchema.parse(row.gigId)]));
+  const tourIds = rows.flatMap((row) =>
+    row.tourId === null ? [] : [tourIdSchema.parse(row.tourId)],
+  );
+  const [names, gigs, tours] = await Promise.all([
+    namesOf(db, rows),
+    gigChoices(db, gigIds),
+    tourChoices(db, tourIds),
+  ]);
+  const scopes = {
+    gigs: new Map(gigs.map((gig) => [gig.id, gig])),
+    tours: new Map(tours.map((tour) => [tour.id, tour])),
+  };
+  return rows.flatMap((row) => {
+    const scope = scopeOf(row, scopes);
+    return scope ? [toScopedEntry(row, names, scope)] : [];
+  });
+}
+
+function newestFirst(db: Reader) {
+  return db.orm.LedgerEntry.orderBy((entry) => entry.date.desc()).orderBy((entry) =>
+    entry.id.desc(),
+  );
 }
 
 export async function listOwnEntries(
   db: Reader,
   userId: UserId,
   gigId?: GigId,
-): Promise<OwnEntry[]> {
-  const query = ownEntryRows(db, userId);
-  const rows = await (gigId === undefined ? query : query.where({ gigId })).all();
-  const gigIds = rows.flatMap((row) => (row.gigId === null ? [] : [gigIdSchema.parse(row.gigId)]));
-  const [names, gigs] = await Promise.all([namesOf(db, rows), gigChoices(db, gigIds)]);
-  const gigById = new Map(gigs.map((gig) => [gig.id, gig]));
-  return rows.flatMap((row) => {
-    const gig = row.gigId === null ? undefined : gigById.get(gigIdSchema.parse(row.gigId));
-    return gig ? [toOwnEntry(row, names, gig)] : [];
-  });
+): Promise<ScopedEntry[]> {
+  const query = newestFirst(db).where((entry) =>
+    or(entry.heldById.eq(userId), and(entry.heldById.isNull(), entry.createdById.eq(userId))),
+  );
+  return withScopes(db, await (gigId === undefined ? query : query.where({ gigId })).all());
+}
+
+export async function listAllEntries(db: Reader): Promise<ScopedEntry[]> {
+  return withScopes(db, await newestFirst(db).all());
 }

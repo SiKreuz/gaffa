@@ -1,34 +1,66 @@
-import { isSoundEngineerOf } from "#lib/gig/server/crewGig.service.js";
+import { isSoundEngineerOf, mixesOnTour } from "#lib/gig/server/crewGig.service.js";
 import { hasGig } from "#lib/gig/server/gig.service.js";
-import { gigIdSchema, ledgerEntryIdSchema } from "#lib/ids.js";
-import type { GigId, LedgerEntryId } from "#lib/ids.js";
+import { gigIdSchema, ledgerEntryIdSchema, tourIdSchema } from "#lib/ids.js";
+import type { GigId, LedgerEntryId, TourId } from "#lib/ids.js";
 import { newId, transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
+import { hasTour } from "#lib/tour/server/tour.service.js";
 
 import { mayChange } from "../entryAccess";
+import type { ScopeIds } from "../entryScope";
 import type { LedgerEntryInput } from "../finance.schema";
 import { noReceipt, ownershipOf, toEntryColumns } from "./ledger.mapper";
 import type { EntryRow } from "./ledger.mapper";
 import { inputRefusal, removeReceipt, withReceipt } from "./receipt.service";
 import type { Actor, EntryOutcome, Written } from "./receipt.service";
 
-type GigEntry = { gigId: GigId; id: LedgerEntryId; actor: Actor };
+type Target = ScopeIds & { actor: Actor };
+
+type Entry = Target & { id: LedgerEntryId };
 
 const outcome = (result: EntryOutcome): Written => ({ outcome: result, previous: null });
 
-export async function hasLedgerEntries(db: Reader, gigId: GigId): Promise<boolean> {
-  return (await db.orm.LedgerEntry.where({ gigId }).select("id").first()) !== null;
+function scopeOfRow(row: EntryRow): ScopeIds {
+  if (row.gigId !== null) {
+    return { gigId: gigIdSchema.parse(row.gigId) };
+  }
+  return row.tourId === null ? {} : { tourId: tourIdSchema.parse(row.tourId) };
 }
 
-function mayBookOn(tx: Tx, gigId: GigId, actor: Actor): Promise<boolean> {
-  return actor.access === "paidByMe" ? isSoundEngineerOf(tx, gigId, actor.id) : hasGig(tx, gigId);
+const columnsOf = ({ gigId, tourId }: ScopeIds) => ({
+  gigId: gigId ?? null,
+  tourId: tourId ?? null,
+});
+
+export async function hasLedgerEntries(
+  db: Reader,
+  owner: { gigId: GigId } | { tourId: TourId },
+): Promise<boolean> {
+  return (await db.orm.LedgerEntry.where(owner).select("id").first()) !== null;
+}
+
+async function scopeRefusal(tx: Tx, scope: ScopeIds, actor: Actor): Promise<EntryOutcome | null> {
+  const crew = actor.access === "paidByMe";
+  if (scope.gigId !== undefined) {
+    const found = crew
+      ? await isSoundEngineerOf(tx, scope.gigId, actor.id)
+      : await hasGig(tx, scope.gigId);
+    return found ? null : "notFound";
+  }
+  if (scope.tourId !== undefined) {
+    const found = crew
+      ? await mixesOnTour(tx, scope.tourId, actor.id)
+      : await hasTour(tx, scope.tourId);
+    return found ? null : "notFound";
+  }
+  return crew ? "refused" : null;
 }
 
 async function stillMixes(tx: Tx, actor: Actor, row: EntryRow): Promise<boolean> {
   if (actor.access !== "paidByMe") {
     return true;
   }
-  return row.gigId !== null && (await mayBookOn(tx, gigIdSchema.parse(row.gigId), actor));
+  return (await scopeRefusal(tx, scopeOfRow(row), actor)) === null;
 }
 
 async function refusalOf(
@@ -45,24 +77,22 @@ async function refusalOf(
   return null;
 }
 
-export function addGigEntry(
+export function addEntry(
   db: Db,
   dataDir: string,
-  { gigId, actor }: { gigId: GigId; actor: Actor },
+  { actor, ...scope }: Target,
   input: LedgerEntryInput,
 ): Promise<EntryOutcome> {
   return withReceipt(dataDir, input.receipt, (receipt) =>
     transaction(db, async (tx) => {
-      if (!(await mayBookOn(tx, gigId, actor))) {
-        return outcome("notFound");
-      }
-      const refusal = await inputRefusal(tx, actor, input);
+      const refusal =
+        (await scopeRefusal(tx, scope, actor)) ?? (await inputRefusal(tx, actor, input));
       if (refusal !== null) {
         return outcome(refusal);
       }
       await tx.orm.LedgerEntry.create({
         id: newId(ledgerEntryIdSchema),
-        gigId,
+        ...columnsOf(scope),
         createdById: actor.id,
         ...toEntryColumns(input),
         ...receipt,
@@ -72,15 +102,15 @@ export function addGigEntry(
   );
 }
 
-export function updateGigEntry(
+export function updateEntry(
   db: Db,
   dataDir: string,
-  { gigId, id, actor }: GigEntry,
+  { id, actor, ...scope }: Entry,
   input: LedgerEntryInput,
 ): Promise<EntryOutcome> {
   return withReceipt(dataDir, input.receipt, (receipt) =>
     transaction(db, async (tx) => {
-      const row = await tx.orm.LedgerEntry.where({ id, gigId }).first();
+      const row = await tx.orm.LedgerEntry.where({ id, ...columnsOf(scope) }).first();
       if (row === null) {
         return outcome("notFound");
       }
@@ -97,13 +127,13 @@ export function updateGigEntry(
   );
 }
 
-export async function deleteGigEntry(
+export async function deleteEntry(
   db: Db,
   dataDir: string,
-  { gigId, id, actor }: GigEntry,
+  { id, actor, ...scope }: Entry,
 ): Promise<"deleted" | "refused" | "settled"> {
   const result = await transaction(db, async (tx) => {
-    const row = await tx.orm.LedgerEntry.where({ id, gigId }).first();
+    const row = await tx.orm.LedgerEntry.where({ id, ...columnsOf(scope) }).first();
     if (row === null) {
       return { outcome: "deleted" as const, fileId: null };
     }

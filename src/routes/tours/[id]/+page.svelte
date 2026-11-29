@@ -5,12 +5,15 @@
   import Field from "@gaffa/ui/Field.svelte";
   import Input from "@gaffa/ui/Input.svelte";
   import Link from "@gaffa/ui/Link.svelte";
+  import Message from "@gaffa/ui/Message.svelte";
   import PageTitle from "@gaffa/ui/PageTitle.svelte";
   import { ArrowLeft, Pencil } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import ConfirmButton from "#lib/components/ConfirmButton.svelte";
   import SectionForm from "#lib/components/SectionForm.svelte";
+  import TourSettlementSection from "#lib/finance/components/TourSettlementSection.svelte";
+  import { todayIso } from "#lib/format.js";
   import { sectionErrors } from "#lib/forms.js";
   import { useFormat } from "#lib/i18n/context.js";
   import TourStopList from "#lib/tour/components/TourStopList.svelte";
@@ -22,6 +25,7 @@
 
   let editing = $state(false);
   let editingTravel = $state(false);
+  let editingSettlement = $state(false);
 
   const content = useIntlayer("TourPage");
   const format = useFormat();
@@ -29,8 +33,10 @@
   const tour = $derived(data.tour);
   const legs = $derived(tourLegs(tour.stops, data.settings));
   const totals = $derived(tourTotals(legs));
-  const nameError = $derived(sectionErrors(form, "update").name);
+  const updateErrors = $derived(sectionErrors(form, "update"));
   const travelErrors = $derived(sectionErrors(form, "travel"));
+  const settlementErrors = $derived(sectionErrors(form, "settlement"));
+  const entryDate = $derived(data.books.gigs[0]?.date ?? todayIso());
 </script>
 
 <svelte:head>
@@ -53,7 +59,10 @@
           onsaved={() => (editing = false)}
           oncancel={() => (editing = false)}
         >
-          <Field label={$content.tourName} error={nameError}>
+          {#if updateErrors._}
+            <Message tone="danger">{updateErrors._}</Message>
+          {/if}
+          <Field label={$content.tourName} error={updateErrors.name}>
             <Input name="name" value={tour.name} required />
           </Field>
           {#snippet extra()}
@@ -106,4 +115,13 @@
       {$content.noGigs}
     </p>
   {/if}
+
+  <TourSettlementSection
+    books={data.books}
+    date={entryDate}
+    people={data.people}
+    userId={data.user?.id}
+    errors={settlementErrors}
+    bind:editing={editingSettlement}
+  />
 </div>

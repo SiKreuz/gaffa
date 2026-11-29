@@ -13,14 +13,8 @@ import { fakeId } from "#lib/testing/ids.js";
 import { createCar } from "#lib/travel/server/car.service.js";
 import { updateTravel } from "#lib/travel/server/travel.service.js";
 
-import {
-  createTour,
-  deleteTour,
-  getTour,
-  listTours,
-  updateTour,
-  updateTourTravel,
-} from "./tour.service";
+import { createTour, getTour, listTours, updateTour, updateTourTravel } from "./tour.service";
+import { deleteTour } from "./tourDelete.service";
 
 const noTravel = { petrolPrice: null, dieselPrice: null, cars: [] };
 

@@ -38,6 +38,7 @@ export default {
       contactRequired: t({ de: "Bitte einen Kontakt wählen", en: "Please choose a contact" }),
       venueRequired: t({ de: "Bitte eine Venue wählen", en: "Please choose a venue" }),
       gigRequired: t({ de: "Bitte einen Gig wählen", en: "Please choose a gig" }),
+      tourRequired: t({ de: "Bitte eine Tour wählen", en: "Please choose a tour" }),
       actRequired: t({ de: "Bitte eine Band wählen", en: "Please choose a band" }),
       ownerRequired: t({
         de: "Bitte eine Venue oder Band wählen",
@@ -177,6 +178,10 @@ export default {
       gigHasEntries: t({
         de: "Dieser Gig hat Buchungen in der Abrechnung und kann nicht gelöscht werden.",
         en: "This gig has entries in its settlement and can't be deleted.",
+      }),
+      tourHasEntries: t({
+        de: "Diese Tour hat eigene Buchungen in der Abrechnung und kann nicht gelöscht werden.",
+        en: "This tour has entries of its own in its settlement and can't be deleted.",
       }),
       entryNotYours: t({
         de: "Du kannst nur eigene Ausgaben eintragen und ändern.",

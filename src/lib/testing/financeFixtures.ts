@@ -1,10 +1,21 @@
 import { faker } from "@faker-js/faker";
 
-import { ownEntrySchema, ledgerEntrySchema } from "#lib/finance/finance.types.js";
-import type { LedgerEntry, OwnEntry } from "#lib/finance/finance.types.js";
+import {
+  ledgerEntrySchema,
+  scopedEntrySchema,
+  tourGigBooksSchema,
+} from "#lib/finance/finance.types.js";
+import type {
+  EntryScope,
+  LedgerEntry,
+  ScopedEntry,
+  TourGigBooks,
+} from "#lib/finance/finance.types.js";
 import { gigChoiceSchema } from "#lib/gig/gig.types.js";
 import type { GigChoice } from "#lib/gig/gig.types.js";
 import { userIdSchema } from "#lib/ids.js";
+import { tourSchema } from "#lib/tour/tour.types.js";
+import type { Tour } from "#lib/tour/tour.types.js";
 
 export const buildLedgerEntry = (overrides: Partial<LedgerEntry> = {}): LedgerEntry =>
   ledgerEntrySchema.parse({
@@ -44,5 +55,27 @@ export const buildGigChoice = (overrides: Partial<GigChoice> = {}): GigChoice =>
     ...overrides,
   });
 
-export const buildOwnEntry = (overrides: Partial<OwnEntry> = {}): OwnEntry =>
-  ownEntrySchema.parse({ ...buildLedgerEntry(), gig: buildGigChoice(), ...overrides });
+export const buildTour = (overrides: Partial<Tour> = {}): Tour =>
+  tourSchema.parse({
+    id: faker.string.uuid(),
+    name: `${faker.word.adjective()} ${faker.date.future().getFullYear()}`,
+    ...overrides,
+  });
+
+export const onGig = (gig: GigChoice = buildGigChoice()): EntryScope => ({ kind: "gig", gig });
+
+export const onTour = (tour: Tour = buildTour()): EntryScope => ({ kind: "tour", tour });
+
+export const onBand: EntryScope = { kind: "band" };
+
+export const buildScopedEntry = (overrides: Partial<ScopedEntry> = {}): ScopedEntry =>
+  scopedEntrySchema.parse({ ...buildLedgerEntry(), scope: onGig(), ...overrides });
+
+export const buildTourGigBooks = (overrides: Partial<TourGigBooks> = {}): TourGigBooks =>
+  tourGigBooksSchema.parse({
+    confirmed: true,
+    ...buildGigChoice(),
+    expected: { income: null, travel: null },
+    booked: [],
+    ...overrides,
+  });

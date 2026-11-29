@@ -3,10 +3,13 @@ import type { Dictionary } from "intlayer";
 
 import enumsContent from "#lib/enums.content.js";
 
+import financeContent from "../finance.content";
+
 export default {
-  key: "OwnEntryList",
+  key: "EntryList",
   content: {
     categories: enumsContent.content.ledgerCategory,
+    band: financeContent.content.scopes.band,
     editEntry: insert(
       t({ de: "{{category}} vom {{date}} bearbeiten", en: "Edit {{category}} from {{date}}" }),
     ),

@@ -12,4 +12,13 @@
   <title>{$content.title} · Gaffa</title>
 </svelte:head>
 
-<MyFinances entries={data.entries} gigs={data.gigs} userId={data.user?.id} {form} />
+<MyFinances
+  entries={data.entries}
+  everyone={data.everyone}
+  view={data.view}
+  gigs={data.gigs}
+  tours={data.tours}
+  people={data.people}
+  userId={data.user?.id}
+  {form}
+/>

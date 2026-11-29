@@ -10,16 +10,14 @@ export default {
   key: "MyFinances",
   content: {
     title: navigationContent.content.finances,
-    mine: t({ de: "Meine Buchungen", en: "My entries" }),
+    mine: financeContent.content.myEntries,
     noEntries: t({
       de: "Noch nichts eingereicht. Hast du etwas für die Band bezahlt? Reich den Beleg ein.",
       en: "Nothing submitted yet. Paid for something for the band? Submit the receipt.",
     }),
     submitReceipt: financeContent.content.submitReceipt,
+    addEntry: financeContent.content.addEntry,
+    editEntry: t({ de: "Buchung bearbeiten", en: "Edit entry" }),
     close: commonContent.content.close,
-    gig: t({ de: "Gig", en: "Gig" }),
-    pickGig: t({ de: "Gig wählen", en: "Choose a gig" }),
-    searchGig: t({ de: "Gig suchen", en: "Search gigs" }),
-    noGig: t({ de: "Kein Gig gefunden", en: "No gig found" }),
   },
 } satisfies Dictionary;

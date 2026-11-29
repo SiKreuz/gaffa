@@ -5,7 +5,7 @@ import { buildTechInput, test } from "#lib/server/testing.js";
 import { updateTech } from "#lib/tech/server/tech.service.js";
 import { fakeId } from "#lib/testing/ids.js";
 
-import { addGigEntry, deleteGigEntry, updateGigEntry } from "./ledger.service";
+import { addEntry, deleteEntry, updateEntry } from "./ledger.service";
 import { listGigEntries, listOwnEntries } from "./ledgerList.service";
 
 describe("ledger access", () => {
@@ -20,8 +20,8 @@ describe("ledger access", () => {
     const by = { gigId, actor: actor(me, "own") };
 
     const outcomes = [
-      await addGigEntry(db, root, by, buildExpenseInput({ heldById: me })),
-      await addGigEntry(db, root, by, buildExpenseInput({ heldById: null })),
+      await addEntry(db, root, by, buildExpenseInput({ heldById: me })),
+      await addEntry(db, root, by, buildExpenseInput({ heldById: null })),
     ];
 
     expect(outcomes).toStrictEqual(["saved", "saved"]);
@@ -38,8 +38,8 @@ describe("ledger access", () => {
     const by = { gigId, actor: actor(me.id, "own") };
 
     const outcomes = [
-      await addGigEntry(db, root, by, buildExpenseInput({ direction: "income", heldById: me.id })),
-      await addGigEntry(db, root, by, buildExpenseInput({ heldById: other.id })),
+      await addEntry(db, root, by, buildExpenseInput({ direction: "income", heldById: me.id })),
+      await addEntry(db, root, by, buildExpenseInput({ heldById: other.id })),
     ];
 
     expect(outcomes).toStrictEqual(["refused", "refused"]);
@@ -54,13 +54,13 @@ describe("ledger access", () => {
   }) => {
     const { id: gigId } = await insertGig();
     const [me, other] = [await insertUser(), await insertUser()];
-    await addGigEntry(
+    await addEntry(
       db,
       root,
       { gigId, actor: actor(me.id) },
       buildExpenseInput({ heldById: me.id }),
     );
-    await addGigEntry(
+    await addEntry(
       db,
       root,
       { gigId, actor: actor(other.id) },
@@ -73,19 +73,19 @@ describe("ledger access", () => {
     const as = actor(me.id, "own");
 
     const outcomes = [
-      await updateGigEntry(
+      await updateEntry(
         db,
         root,
         { gigId, id: mine.id, actor: as },
         buildExpenseInput({ heldById: me.id }),
       ),
-      await updateGigEntry(
+      await updateEntry(
         db,
         root,
         { gigId, id: theirs.id, actor: as },
         buildExpenseInput({ heldById: me.id }),
       ),
-      await deleteGigEntry(db, root, { gigId, id: theirs.id, actor: as }),
+      await deleteEntry(db, root, { gigId, id: theirs.id, actor: as }),
     ];
 
     expect(outcomes).toStrictEqual(["saved", "refused", "refused"]);
@@ -98,7 +98,7 @@ describe("ledger access", () => {
       const { id: gigId } = await insertGig();
       const { id: me } = await insertUser();
 
-      const outcome = await addGigEntry(
+      const outcome = await addEntry(
         db,
         root,
         { gigId, actor: actor(me, "own") },
@@ -118,14 +118,14 @@ describe("ledger access", () => {
     const { id: gigId } = await insertGig();
     const [editor, me] = [await insertUser(), await insertUser()];
     const booked = buildExpenseInput({ category: "fee", heldById: me.id });
-    await addGigEntry(db, root, { gigId, actor: actor(editor.id) }, booked);
+    await addEntry(db, root, { gigId, actor: actor(editor.id) }, booked);
     const [entry] = await listGigEntries(db, gigId);
     assert(entry);
     const target = { gigId, id: entry.id, actor: actor(me.id, "own") };
 
     const outcomes = [
-      await updateGigEntry(db, root, target, { ...booked, category: "merch" }),
-      await updateGigEntry(db, root, target, booked),
+      await updateEntry(db, root, target, { ...booked, category: "merch" }),
+      await updateEntry(db, root, target, booked),
     ];
 
     expect(outcomes).toStrictEqual(["refused", "saved"]);
@@ -140,14 +140,14 @@ describe("ledger access", () => {
     const { id: gigId } = await insertGig();
     const editor = await insertUser();
     const by = { gigId, actor: actor(editor.id) };
-    await addGigEntry(db, root, by, buildExpenseInput());
+    await addEntry(db, root, by, buildExpenseInput());
     const [entry] = await listGigEntries(db, gigId);
     assert(entry);
     const nobody = buildExpenseInput({ heldById: fakeId("user") });
 
     const outcomes = [
-      await addGigEntry(db, root, by, nobody),
-      await updateGigEntry(db, root, { ...by, id: entry.id }, nobody),
+      await addEntry(db, root, by, nobody),
+      await updateEntry(db, root, { ...by, id: entry.id }, nobody),
     ];
 
     expect(outcomes).toStrictEqual(["unknownPerson", "unknownPerson"]);
@@ -163,11 +163,11 @@ describe("ledger access", () => {
     const { id: gigId } = await insertGig();
     const [me, other] = [await insertUser(), await insertUser()];
     const as = actor(me.id, "own");
-    await addGigEntry(db, root, { gigId, actor: as }, buildExpenseInput({ heldById: me.id }));
+    await addEntry(db, root, { gigId, actor: as }, buildExpenseInput({ heldById: me.id }));
     const [entry] = await listGigEntries(db, gigId);
     assert(entry);
 
-    const outcome = await updateGigEntry(
+    const outcome = await updateEntry(
       db,
       root,
       { gigId, id: entry.id, actor: as },
@@ -181,15 +181,15 @@ describe("ledger access", () => {
     const { id: gigId } = await insertGig();
     const [editor, member] = [await insertUser(), await insertUser()];
     const by = { gigId, actor: actor(editor.id) };
-    await addGigEntry(db, root, by, buildExpenseInput({ heldById: member.id }));
+    await addEntry(db, root, by, buildExpenseInput({ heldById: member.id }));
     const [entry] = await listGigEntries(db, gigId);
     assert(entry);
     await settleEntry(db, entry.id, editor.id);
     const target = { gigId, id: entry.id, actor: actor(editor.id) };
 
     const outcomes = [
-      await updateGigEntry(db, root, target, buildExpenseInput()),
-      await deleteGigEntry(db, root, target),
+      await updateEntry(db, root, target, buildExpenseInput()),
+      await deleteEntry(db, root, target),
     ];
 
     expect(outcomes).toStrictEqual(["settled", "settled"]);
@@ -208,19 +208,19 @@ describe("ledger access", () => {
     const as = actor(crew.id, "paidByMe");
 
     const outcomes = [
-      await addGigEntry(
+      await addEntry(
         db,
         root,
         { gigId: mixed.id, actor: as },
         buildExpenseInput({ heldById: crew.id }),
       ),
-      await addGigEntry(
+      await addEntry(
         db,
         root,
         { gigId: mixed.id, actor: as },
         buildExpenseInput({ heldById: null }),
       ),
-      await addGigEntry(
+      await addEntry(
         db,
         root,
         { gigId: other.id, actor: as },
@@ -241,15 +241,15 @@ describe("ledger access", () => {
     const crew = await insertCrew();
     await updateTech(db, gigId, buildTechInput({ soundEngineer: crew.id }));
     const as = actor(crew.id, "paidByMe");
-    await addGigEntry(db, root, { gigId, actor: as }, buildExpenseInput({ heldById: crew.id }));
+    await addEntry(db, root, { gigId, actor: as }, buildExpenseInput({ heldById: crew.id }));
     const [entry] = await listOwnEntries(db, crew.id);
     assert(entry);
     await updateTech(db, gigId, buildTechInput({ soundEngineer: "" }));
     const target = { gigId, id: entry.id, actor: as };
 
     const outcomes = [
-      await updateGigEntry(db, root, target, buildExpenseInput({ heldById: crew.id })),
-      await deleteGigEntry(db, root, target),
+      await updateEntry(db, root, target, buildExpenseInput({ heldById: crew.id })),
+      await deleteEntry(db, root, target),
     ];
 
     expect(outcomes).toStrictEqual(["refused", "refused"]);
@@ -265,14 +265,17 @@ describe("ledger access", () => {
     const gig = await insertGig();
     const [me, other] = [await insertUser(), await insertUser()];
     const by = { gigId: gig.id, actor: actor(me.id) };
-    await addGigEntry(db, root, by, buildExpenseInput({ heldById: me.id, date: "2026-11-14" }));
-    await addGigEntry(db, root, by, buildExpenseInput({ heldById: null, date: "2026-11-16" }));
-    await addGigEntry(db, root, by, buildExpenseInput({ heldById: other.id }));
-    await addGigEntry(db, root, { gigId: gig.id, actor: actor(other.id) }, buildExpenseInput());
+    await addEntry(db, root, by, buildExpenseInput({ heldById: me.id, date: "2026-11-14" }));
+    await addEntry(db, root, by, buildExpenseInput({ heldById: null, date: "2026-11-16" }));
+    await addEntry(db, root, by, buildExpenseInput({ heldById: other.id }));
+    await addEntry(db, root, { gigId: gig.id, actor: actor(other.id) }, buildExpenseInput());
 
     const entries = await listOwnEntries(db, me.id);
 
     expect(entries.map((entry) => entry.date)).toStrictEqual(["2026-11-16", "2026-11-14"]);
-    expect(entries[0]?.gig).toMatchObject({ id: gig.id, title: gig.title, date: gig.date });
+    expect(entries[0]?.scope).toMatchObject({
+      kind: "gig",
+      gig: { id: gig.id, title: gig.title, date: gig.date },
+    });
   });
 });

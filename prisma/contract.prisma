@@ -258,6 +258,7 @@ model Tour {
   createdAt   DateTime  @default(now()) @map("created_at")
   gigs        Gig[]
   cars        TourCar[]
+  ledgerEntries LedgerEntry[]
 
   @@map("tours")
 }
@@ -783,6 +784,8 @@ model LedgerEntry {
   id          String          @id
   gigId       String?         @map("gig_id")
   gig         Gig?            @relation(fields: [gigId], references: [id], onDelete: Restrict)
+  tourId      String?         @map("tour_id")
+  tour        Tour?           @relation(fields: [tourId], references: [id], onDelete: Restrict)
   direction   LedgerDirection
   category    LedgerCategory
   amount      Float
@@ -802,6 +805,7 @@ model LedgerEntry {
   createdAt   DateTime        @default(now()) @map("created_at")
 
   @@index([gigId])
+  @@index([tourId])
   @@index([heldById])
   @@index([settledById])
   @@index([createdById])

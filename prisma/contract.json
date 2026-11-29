@@ -3315,6 +3315,13 @@
                   "codecId": "sqlite/integer@1",
                   "kind": "scalar"
                 }
+              },
+              "tourId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
@@ -3381,6 +3388,22 @@
                   "model": "User",
                   "namespace": "__unbound__"
                 }
+              },
+              "tour": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "tourId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Tour",
+                  "namespace": "__unbound__"
+                }
               }
             },
             "storage": {
@@ -3432,6 +3455,9 @@
                 },
                 "size": {
                   "column": "size"
+                },
+                "tourId": {
+                  "column": "tour_id"
                 }
               },
               "namespaceId": "__unbound__",
@@ -5024,6 +5050,21 @@
                 },
                 "to": {
                   "model": "Gig",
+                  "namespace": "__unbound__"
+                }
+              },
+              "ledgerEntries": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "tourId"
+                  ]
+                },
+                "to": {
+                  "model": "LedgerEntry",
                   "namespace": "__unbound__"
                 }
               }
@@ -7933,6 +7974,11 @@
                   "codecId": "sqlite/integer@1",
                   "dataType": "sqlite/integer",
                   "nullable": true
+                },
+                "tour_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
                 }
               },
               "foreignKeys": [
@@ -7954,6 +8000,26 @@
                     ],
                     "namespaceId": "__unbound__",
                     "tableName": "gigs"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ledger_entries_tour_id_idx_be575d54"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "tour_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "ledger_entries"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "tours"
                   }
                 },
                 {
@@ -8048,6 +8114,14 @@
                   ],
                   "name": "ledger_entries_settled_by_id_idx_eeae7e93",
                   "prefix": "ledger_entries_settled_by_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "tour_id"
+                  ],
+                  "name": "ledger_entries_tour_id_idx_be575d54",
+                  "prefix": "ledger_entries_tour_id_idx",
                   "unique": false
                 }
               ],
@@ -10032,7 +10106,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "4ef40d8f0fe860bdd379243c7476135efa1b360b1c6c5d60d733cbf25c5bc3dc"
+    "storageHash": "cc1bb547b5deaf8614665a98f931ca778ae1b47ce5c3267f74251e6a8e2c8022"
   },
   "capabilities": {
     "sql": {

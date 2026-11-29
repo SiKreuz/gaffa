@@ -6,10 +6,12 @@ import { carSchema } from "#lib/travel/car.types.js";
 import { travelDefaultsSchema } from "#lib/travel/travel.types.js";
 import { venueSummarySchema } from "#lib/venue/venue.types.js";
 
-const tourSchema = z.object({
+export const tourSchema = z.object({
   id: tourIdSchema,
   name: z.string(),
 });
+
+export type Tour = z.output<typeof tourSchema>;
 
 export const tourSummarySchema = tourSchema.extend({
   gigCount: z.number(),

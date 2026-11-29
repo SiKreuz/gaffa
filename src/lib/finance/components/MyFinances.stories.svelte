@@ -5,9 +5,13 @@
 
   import {
     buildGigChoice,
-    buildOwnEntry,
     buildPerson,
     buildReceipt,
+    buildScopedEntry,
+    buildTour,
+    onBand,
+    onGig,
+    onTour,
   } from "#lib/testing/financeFixtures.js";
   import { atPath } from "#lib/testing/roles.js";
 
@@ -18,13 +22,20 @@
   const { validation } = getIntlayer("messages", "de");
   const deForm = getIntlayer("EntryForm", "de");
   const deMeta = getIntlayer("EntryMeta", "de");
+  const deAll = getIntlayer("AllEntries", "de");
+  const dePicker = getIntlayer("EntryScopePicker", "de");
+  const deViews = getIntlayer("FinanceViews", "de");
+  const deList = getIntlayer("EntryList", "de");
 
   const me = buildPerson();
+  const mara = buildPerson({ name: "Mara" });
   const kabelsalat = buildGigChoice({ venue: { name: "Club Kabelsalat", city: "Leipzig" } });
   const gigs = [kabelsalat, buildGigChoice(), buildGigChoice()];
+  const herbst = buildTour({ name: "Herbsttour 2026" });
+  const tours = [herbst, buildTour()];
 
   const entries = [
-    buildOwnEntry({
+    buildScopedEntry({
       direction: "expense",
       category: "travel",
       amount: 96.4,
@@ -32,25 +43,60 @@
       heldBy: me,
       createdById: me.id,
       receipt: buildReceipt(),
-      gig: kabelsalat,
+      scope: onGig(kabelsalat),
     }),
-    buildOwnEntry({
+    buildScopedEntry({
       direction: "expense",
       category: "travel",
-      amount: 12,
-      note: "Maut und Parken",
+      amount: 270,
+      note: "Mietbus",
       heldBy: me,
       createdById: me.id,
-      gig: kabelsalat,
+      scope: onTour(herbst),
+    }),
+    buildScopedEntry({
+      direction: "expense",
+      category: "gear",
+      amount: 64.9,
+      date: "2026-09-20",
+      note: "Saiten und Felle",
+      heldBy: me,
+      createdById: me.id,
+      scope: onBand,
     }),
   ];
+  const rent = buildScopedEntry({
+    direction: "expense",
+    category: "other",
+    amount: 600,
+    date: "2026-01-05",
+    note: "Proberaum Jahresmiete",
+    scope: onBand,
+  });
+  const everyone = [
+    ...entries,
+    rent,
+    buildScopedEntry({ heldBy: mara, createdById: mara.id, scope: onBand }),
+  ];
+
+  const sheetOf = (canvas: HTMLElement, name: string) =>
+    within(within(canvas).getByRole("dialog", { name }));
 
   const { Story } = defineMeta({
     title: "Finance/MyFinances",
     component: MyFinances,
     parameters: atPath("/finances", "viewer"),
     globals: { viewport: { value: "mobile2" } },
-    args: { entries, gigs, userId: me.id, form: null },
+    args: {
+      entries,
+      everyone: null,
+      view: "mine",
+      gigs,
+      tours,
+      people: [me, mara],
+      userId: me.id,
+      form: null,
+    },
   });
 </script>
 
@@ -59,11 +105,17 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: de.title, level: 1 })).toBeVisible();
     const list = canvas.getByRole("list", { name: de.mine });
-    await expect(within(list).getAllByRole("listitem")).toHaveLength(2);
-    await expect(within(list).getAllByText(deMeta.states.open)).toHaveLength(2);
+    await expect(within(list).getAllByRole("listitem")).toHaveLength(3);
+    await expect(within(list).getAllByText(deMeta.states.open)).toHaveLength(3);
     await expect(
-      within(list).getAllByRole("link", { name: "Club Kabelsalat, Leipzig" })[0],
+      within(list).getByRole("link", { name: "Club Kabelsalat, Leipzig" }),
     ).toBeVisible();
+    await expect(within(list).getByRole("link", { name: "Herbsttour 2026" })).toBeVisible();
+    const views = canvas.getByRole("navigation", { name: deViews.views });
+    await expect(within(views).getByRole("link", { name: de.mine })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
     await expect(canvas.getByRole("button", { name: de.submitReceipt })).toBeVisible();
   }}
 />
@@ -78,18 +130,48 @@
 />
 
 <Story
-  name="SubmitsAReceipt"
-  play={async ({ canvas, userEvent }) => {
+  name="SubmitsAReceiptOnAGig"
+  play={async ({ canvasElement, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: de.submitReceipt }));
-    const sheet = within(canvas.getByRole("dialog", { name: de.submitReceipt }));
+    const sheet = sheetOf(canvasElement, de.submitReceipt);
     const form = sheet.getByRole("button", { name: deForm.submit }).closest("form");
-    await expect(form).toHaveAttribute("action", "?/submit");
+    await expect(form).toHaveAttribute("action", "?/addEntry");
     await expect(form).toHaveAttribute("enctype", "multipart/form-data");
-    await userEvent.click(sheet.getByRole("button", { name: de.gig }));
+    await expect(sheet.getByRole("button", { name: dePicker.scopes.gig })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await userEvent.click(sheet.getByRole("button", { name: dePicker.gig }));
     await userEvent.click(canvas.getByRole("option", { name: /Club Kabelsalat/u }));
-    await expect(form).toHaveFormValues({ gigId: kabelsalat.id, heldById: me.id });
+    await expect(form).toHaveFormValues({ scope: "gig", gigId: kabelsalat.id, heldById: me.id });
     await expect(sheet.getByRole("radio", { name: deForm.paidMyself })).toBeChecked();
-    await expect(sheet.getByLabelText(deForm.receipt)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="SubmitsAReceiptOnATour"
+  play={async ({ canvasElement, canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: de.submitReceipt }));
+    const sheet = sheetOf(canvasElement, de.submitReceipt);
+    await userEvent.click(sheet.getByRole("button", { name: dePicker.scopes.tour }));
+    await expect(sheet.queryByRole("button", { name: dePicker.gig })).toBeNull();
+    await userEvent.click(sheet.getByRole("button", { name: dePicker.tour }));
+    await userEvent.click(canvas.getByRole("option", { name: "Herbsttour 2026" }));
+    const form = sheet.getByRole("button", { name: deForm.submit }).closest("form");
+    await expect(form).toHaveFormValues({ scope: "tour", tourId: herbst.id });
+  }}
+/>
+
+<Story
+  name="SubmitsAReceiptForTheBand"
+  play={async ({ canvasElement, canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: de.submitReceipt }));
+    const sheet = sheetOf(canvasElement, de.submitReceipt);
+    await userEvent.click(sheet.getByRole("button", { name: dePicker.scopes.band }));
+    await expect(sheet.queryByRole("button", { name: dePicker.gig })).toBeNull();
+    await expect(sheet.queryByRole("button", { name: dePicker.tour })).toBeNull();
+    const form = sheet.getByRole("button", { name: deForm.submit }).closest("form");
+    await expect(form).toHaveFormValues({ scope: "band" });
   }}
 />
 
@@ -107,12 +189,58 @@
 <Story
   name="SoundEngineer"
   parameters={atPath("/finances", "crew")}
-  play={async ({ canvas, userEvent }) => {
+  play={async ({ canvasElement, canvas, userEvent }) => {
+    await expect(canvas.queryByRole("navigation", { name: deViews.views })).toBeNull();
     await userEvent.click(canvas.getByRole("button", { name: de.submitReceipt }));
-    const sheet = within(canvas.getByRole("dialog", { name: de.submitReceipt }));
+    const sheet = sheetOf(canvasElement, de.submitReceipt);
     await expect(sheet.queryByRole("group", { name: deForm.whoPaid })).toBeNull();
+    await expect(sheet.getByRole("button", { name: dePicker.scopes.tour })).toBeVisible();
+    await expect(sheet.queryByRole("button", { name: dePicker.scopes.band })).toBeNull();
     const form = sheet.getByRole("button", { name: deForm.submit }).closest("form");
     await expect(form).toHaveFormValues({ heldById: me.id, direction: "expense" });
+  }}
+/>
+
+<Story
+  name="EditorAddsAnEntry"
+  parameters={atPath("/finances", "editor")}
+  play={async ({ canvasElement, canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: de.addEntry }));
+    const sheet = sheetOf(canvasElement, de.addEntry);
+    await expect(sheet.getByRole("heading", { name: deForm.newTitle })).toBeVisible();
+    await expect(sheet.getByRole("combobox", { name: deForm.whoPaid })).toHaveValue("");
+  }}
+/>
+
+<Story
+  name="EverybodysEntries"
+  args={{ view: "all", everyone }}
+  play={async ({ canvas }) => {
+    const views = canvas.getByRole("navigation", { name: deViews.views });
+    await expect(within(views).getByRole("link", { name: deViews.everyone })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    const list = canvas.getByRole("list", { name: deAll.title });
+    await expect(within(list).getAllByRole("listitem")).toHaveLength(5);
+    await expect(canvas.queryByRole("list", { name: de.mine })).toBeNull();
+  }}
+/>
+
+<Story
+  name="EditsABandEntry"
+  args={{ view: "all", everyone }}
+  parameters={atPath("/finances", "editor")}
+  play={async ({ canvasElement, canvas, userEvent }) => {
+    const rentName = String(
+      deList.editEntry({ category: deList.categories.other, date: "05.01." }),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: rentName }));
+    const sheet = sheetOf(canvasElement, de.editEntry);
+    const form = sheet.getByRole("heading", { name: deForm.editTitle }).closest("form");
+    await expect(form).toHaveAttribute("action", "?/updateEntry");
+    await expect(form).toHaveFormValues({ id: rent.id, scope: "band", amount: "600" });
+    await expect(sheet.getByRole("button", { name: deForm.delete })).toBeVisible();
   }}
 />
 

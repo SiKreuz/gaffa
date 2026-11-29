@@ -1,14 +1,14 @@
 import { carIdSchema, gigIdSchema, tourIdSchema } from "#lib/ids.js";
-import type { TourId } from "#lib/ids.js";
+import type { TourId, UserId } from "#lib/ids.js";
 import { newId, transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
-import { compareText } from "#lib/sort.js";
-import { setGigTravel } from "#lib/travel/server/travel.service.js";
+import { byName, compareText } from "#lib/sort.js";
 import type { TravelValues } from "#lib/travel/travel.js";
 
 import { orderStops } from "../tour";
 import type { TourInput, TourTravelInput } from "../tour.schema";
-import type { TourDetail, TourSummary } from "../tour.types";
+import { tourSchema } from "../tour.types";
+import type { Tour, TourDetail, TourSummary } from "../tour.types";
 import { toTourDetail, toTourSummary } from "./tour.mapper";
 
 export function createTour(db: Db, input: TourInput): Promise<TourId> {
@@ -56,17 +56,30 @@ export function updateTourTravel(db: Db, tourId: TourId, input: TourTravelInput)
   return transaction(db, (tx) => setTourTravel(tx, tourId, input));
 }
 
-export async function deleteTour(db: Db, id: TourId): Promise<void> {
-  await transaction(db, async (tx) => {
-    const travel = await readTourTravel(tx, id);
-    if (travel) {
-      const stops = await tx.orm.Gig.where({ tourId: id, ownTravel: false }).select("id").all();
-      await Promise.all(
-        stops.map((stop) => setGigTravel(tx, gigIdSchema.parse(stop.id), travel, false)),
-      );
-    }
-    await tx.orm.Tour.where({ id }).delete();
-  });
+export async function tourChoices(db: Reader, ids: readonly TourId[]): Promise<Tour[]> {
+  if (ids.length === 0) {
+    return [];
+  }
+  const rows = await db.orm.Tour.select("id", "name")
+    .where((tour) => tour.id.in([...new Set(ids)]))
+    .all();
+  return rows.map((row) => tourSchema.parse(row)).toSorted(byName);
+}
+
+async function mixedTourIds(db: Reader, soundEngineerId: UserId): Promise<TourId[]> {
+  const gigs = await db.orm.Gig.where({ soundEngineerId })
+    .where((gig) => gig.status.neq("requested"))
+    .select("tourId")
+    .all();
+  return gigs.flatMap((gig) => (gig.tourId === null ? [] : [tourIdSchema.parse(gig.tourId)]));
+}
+
+export async function listTourChoices(db: Reader, soundEngineerId?: UserId): Promise<Tour[]> {
+  if (soundEngineerId !== undefined) {
+    return tourChoices(db, await mixedTourIds(db, soundEngineerId));
+  }
+  const rows = await db.orm.Tour.select("id", "name").all();
+  return rows.map((row) => tourSchema.parse(row)).toSorted(byName);
 }
 
 function byStart(a: TourSummary, b: TourSummary): number {

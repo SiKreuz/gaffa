@@ -1,13 +1,14 @@
 import { mimeTypeOf } from "#lib/attachment/attachment.js";
 import type { GigChoice } from "#lib/gig/gig.types.js";
-import { userIdSchema } from "#lib/ids.js";
-import type { FileId, UserId } from "#lib/ids.js";
+import { gigIdSchema, tourIdSchema, userIdSchema } from "#lib/ids.js";
+import type { FileId, GigId, TourId, UserId } from "#lib/ids.js";
 import type { Models, Scalars } from "#lib/server/db.js";
+import type { Tour } from "#lib/tour/tour.types.js";
 
 import type { Ownership } from "../entryAccess";
 import type { LedgerEntryInput } from "../finance.schema";
-import { ledgerEntrySchema, ownEntrySchema } from "../finance.types";
-import type { LedgerEntry, OwnEntry } from "../finance.types";
+import { ledgerEntrySchema, scopedEntrySchema } from "../finance.types";
+import type { EntryScope, LedgerEntry, ScopedEntry } from "../finance.types";
 
 export type EntryRow = Scalars<Models.LedgerEntry>;
 
@@ -33,12 +34,29 @@ export function toLedgerEntry(row: EntryRow, names: ReadonlyMap<UserId, string>)
   });
 }
 
-export function toOwnEntry(
+export type Scopes = {
+  gigs: ReadonlyMap<GigId, GigChoice>;
+  tours: ReadonlyMap<TourId, Tour>;
+};
+
+export function scopeOf(row: EntryRow, { gigs, tours }: Scopes): EntryScope | undefined {
+  if (row.gigId !== null) {
+    const gig = gigs.get(gigIdSchema.parse(row.gigId));
+    return gig && { kind: "gig", gig };
+  }
+  if (row.tourId !== null) {
+    const tour = tours.get(tourIdSchema.parse(row.tourId));
+    return tour && { kind: "tour", tour };
+  }
+  return { kind: "band" };
+}
+
+export function toScopedEntry(
   row: EntryRow,
   names: ReadonlyMap<UserId, string>,
-  gig: GigChoice,
-): OwnEntry {
-  return ownEntrySchema.parse({ ...toLedgerEntry(row, names), gig });
+  scope: EntryScope,
+): ScopedEntry {
+  return scopedEntrySchema.parse({ ...toLedgerEntry(row, names), scope });
 }
 
 export function ownershipOf(row: EntryRow): Ownership {

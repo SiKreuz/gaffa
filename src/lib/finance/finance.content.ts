@@ -15,5 +15,13 @@ export default {
     },
     openReceipt: insert(t({ de: "Beleg {{name}} öffnen", en: "Open receipt {{name}}" })),
     submitReceipt: t({ de: "Beleg einreichen", en: "Submit a receipt" }),
+    addEntry: t({ de: "Buchung hinzufügen", en: "Add entry" }),
+    allEntries: t({ de: "Alle Buchungen", en: "All entries" }),
+    myEntries: t({ de: "Meine Buchungen", en: "My entries" }),
+    scopes: {
+      gig: t({ de: "Gig", en: "Gig" }),
+      tour: t({ de: "Tour", en: "Tour" }),
+      band: t({ de: "Band (kein Gig)", en: "Band (no gig)" }),
+    },
   },
 } satisfies Dictionary;

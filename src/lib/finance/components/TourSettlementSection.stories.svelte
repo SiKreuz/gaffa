@@ -1,0 +1,187 @@
+<script module lang="ts">
+  import { faker } from "@faker-js/faker";
+  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { getIntlayer } from "intlayer";
+  import { expect, within } from "storybook/test";
+
+  import {
+    buildGigChoice,
+    buildLedgerEntry,
+    buildPerson,
+    buildTourGigBooks,
+  } from "#lib/testing/financeFixtures.js";
+  import { atPath } from "#lib/testing/roles.js";
+
+  import TourSettlementSection from "./TourSettlementSection.svelte";
+
+  const de = getIntlayer("TourSettlementSection", "de");
+  const en = getIntlayer("TourSettlementSection", "en");
+  const deForm = getIntlayer("EntryForm", "de");
+  const deMeta = getIntlayer("EntryMeta", "de");
+
+  const simon = buildPerson({ name: "Simon" });
+  const me = buildPerson();
+  const tourPage = `/tours/${faker.string.uuid()}`;
+
+  const fee = (amount: number) => ({
+    direction: "income" as const,
+    category: "fee" as const,
+    amount,
+  });
+  const cost = (amount: number) => ({
+    direction: "expense" as const,
+    category: "travel" as const,
+    amount,
+  });
+  const gig = (city: string, date: string) =>
+    buildGigChoice({ title: city, date, venue: { name: city, city: "" } });
+
+  const dresden = buildTourGigBooks({
+    ...gig("Dresden", "2026-10-02"),
+    expected: { income: 600, travel: 100 },
+    booked: [fee(780), cost(160)],
+  });
+  const erfurt = buildTourGigBooks({
+    ...gig("Erfurt", "2026-10-03"),
+    expected: { income: 300, travel: 100 },
+    booked: [fee(150), cost(210)],
+  });
+  const jena = buildTourGigBooks({
+    ...gig("Jena", "2026-10-04"),
+    expected: { income: 520, travel: 70 },
+    booked: [fee(890), cost(180)],
+  });
+  const bus = buildLedgerEntry({
+    direction: "expense",
+    category: "travel",
+    amount: 270,
+    date: "2026-10-01",
+    note: "Mietbus",
+    heldBy: simon,
+    createdById: simon.id,
+  });
+  const herbsttour = { gigs: [dresden, erfurt, jena], entries: [bus] };
+  const anyEntry = new RegExp(String(de.editEntry({ category: ".+", date: ".+" })), "u");
+
+  const cells = (canvas: HTMLElement, name: string) =>
+    [
+      ...within(within(canvas).getByRole("table"))
+        .getByRole("row", { name: new RegExp(`^${name}`, "u") })
+        .querySelectorAll("th, td"),
+    ].map((cell) => cell.textContent.trim().replaceAll(" ", " "));
+
+  const { Story } = defineMeta({
+    title: "Finance/TourSettlementSection",
+    component: TourSettlementSection,
+    args: {
+      books: herbsttour,
+      date: "2026-10-02",
+      people: [simon, me],
+      userId: me.id,
+      errors: {},
+    },
+  });
+</script>
+
+<Story
+  name="Herbsttour"
+  play={async ({ canvas, canvasElement }) => {
+    const figures = canvas.getByRole("group", { name: de.figures });
+    await expect(within(figures).getByText(/^1\.150,00\s€$/u)).toBeVisible();
+    await expect(within(figures).getByText(/^1\.000,00\s€$/u)).toBeVisible();
+    await expect(within(figures).getByText(/^-150,00\s€$/u)).toBeVisible();
+    await expect(cells(canvasElement, "Erfurt")).toStrictEqual([
+      "Erfurt Sa 3. Okt",
+      "150,00 €",
+      "210,00 €",
+      "-60,00 €",
+    ]);
+    await expect(cells(canvasElement, de.total)).toStrictEqual([
+      de.total,
+      "1.820,00 €",
+      "820,00 €",
+      "+1.000,00 €",
+    ]);
+    await expect(canvas.queryByText(de.estimated)).toBeNull();
+  }}
+/>
+
+<Story
+  name="TourEntries"
+  play={async ({ canvas, canvasElement }) => {
+    const label = String(de.tourCosts({ what: "Mietbus" }));
+    await expect(cells(canvasElement, label).slice(1)).toStrictEqual([
+      "–",
+      "270,00 €",
+      "-270,00 €",
+    ]);
+    await expect(canvas.getByText(String(deMeta.paidBy({ name: "Simon" })))).toBeVisible();
+    await expect(canvas.getByRole("rowheader", { name: label })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="GigWithoutEntries"
+  args={{ books: { gigs: [dresden, erfurt, { ...jena, booked: [] }], entries: [bus] } }}
+  play={async ({ canvas, canvasElement }) => {
+    await expect(cells(canvasElement, "Jena")[0]).toContain(de.estimated);
+    await expect(cells(canvasElement, "Jena").slice(1)).toStrictEqual([
+      "520,00 €",
+      "70,00 €",
+      "+450,00 €",
+    ]);
+    await expect(
+      canvas.getByText(String(de.unbooked({ count: 1, total: 3, names: "Jena" }))),
+    ).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Empty"
+  args={{ books: { gigs: [], entries: [] } }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.noGigs)).toBeVisible();
+    await expect(canvas.queryByRole("table")).toBeNull();
+  }}
+/>
+
+<Story
+  name="EditorAddsATourEntry"
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: de.add }));
+    const form = canvas.getByRole("heading", { name: deForm.newTitle }).closest("form");
+    await expect(form).toHaveAttribute("action", "?/addEntry");
+    await expect(canvas.getByRole("combobox", { name: deForm.whoPaid })).toHaveValue("");
+  }}
+/>
+
+<Story
+  name="EditorEditsATourEntry"
+  play={async ({ canvas, userEvent }) => {
+    const label = String(de.editEntry({ category: de.categories.travel, date: "01.10." }));
+    await userEvent.click(canvas.getByRole("button", { name: label }));
+    await expect(canvas.getByRole("heading", { name: deForm.editTitle })).toBeVisible();
+    await expect(canvas.getByRole("textbox", { name: deForm.amount })).toHaveValue("270");
+  }}
+/>
+
+<Story
+  name="Viewer"
+  parameters={atPath(tourPage, "viewer")}
+  play={async ({ canvas, userEvent }) => {
+    await expect(canvas.queryByRole("button", { name: de.add })).toBeNull();
+    await expect(canvas.queryByRole("button", { name: anyEntry })).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: de.submitReceipt }));
+    await expect(canvas.getByRole("heading", { name: deForm.submitTitle })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="English"
+  globals={{ locale: "en" }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { name: en.title })).toBeVisible();
+    await expect(canvas.getByRole("columnheader", { name: en.income })).toBeVisible();
+    await expect(canvas.getByRole("rowheader", { name: en.total })).toBeVisible();
+  }}
+/>

@@ -6,22 +6,29 @@
 
   import {
     buildGigChoice,
-    buildOwnEntry,
     buildPerson,
     buildReceipt,
+    buildScopedEntry,
+    buildTour,
+    onBand,
+    onGig,
+    onTour,
   } from "#lib/testing/financeFixtures.js";
+  import { asRole } from "#lib/testing/roles.js";
 
-  import OwnEntryList from "./OwnEntryList.svelte";
+  import EntryList from "./EntryList.svelte";
 
-  const de = getIntlayer("OwnEntryList", "de");
-  const en = getIntlayer("OwnEntryList", "en");
+  const de = getIntlayer("EntryList", "de");
+  const en = getIntlayer("EntryList", "en");
   const deMeta = getIntlayer("EntryMeta", "de");
 
   const me = buildPerson();
+  const mara = buildPerson({ name: "Mara" });
   const kabelsalat = buildGigChoice({ venue: { name: "Club Kabelsalat", city: "Leipzig" } });
+  const herbst = buildTour({ name: "Herbsttour 2026" });
   const label = faker.lorem.words(2);
 
-  const diesel = buildOwnEntry({
+  const diesel = buildScopedEntry({
     direction: "expense",
     category: "travel",
     amount: 96.4,
@@ -30,9 +37,9 @@
     heldBy: me,
     createdById: me.id,
     receipt: buildReceipt(),
-    gig: kabelsalat,
+    scope: onGig(kabelsalat),
   });
-  const repaid = buildOwnEntry({
+  const repaid = buildScopedEntry({
     direction: "expense",
     category: "catering",
     amount: 12,
@@ -41,22 +48,42 @@
     heldBy: me,
     createdById: me.id,
     settledAt: new Date("2026-11-20T10:00:00Z"),
-    gig: kabelsalat,
+    scope: onGig(kabelsalat),
+  });
+  const bus = buildScopedEntry({
+    direction: "expense",
+    category: "travel",
+    amount: 270,
+    date: "2026-10-01",
+    note: "Mietbus",
+    heldBy: me,
+    createdById: me.id,
+    scope: onTour(herbst),
+  });
+  const strings = buildScopedEntry({
+    direction: "expense",
+    category: "gear",
+    amount: 64.9,
+    date: "2026-09-20",
+    note: "Saiten und Felle",
+    heldBy: mara,
+    createdById: mara.id,
+    scope: onBand,
   });
 
   const { Story } = defineMeta({
-    title: "Finance/OwnEntryList",
-    component: OwnEntryList,
+    title: "Finance/EntryList",
+    component: EntryList,
     args: { entries: [diesel, repaid], label, access: "own", userId: me.id },
   });
 </script>
 
 <Story
-  name="WithGig"
-  args={{ withGig: true }}
+  name="WithScope"
+  args={{ entries: [diesel, repaid, bus, strings], withScope: true }}
   play={async ({ canvas }) => {
     const list = canvas.getByRole("list", { name: label });
-    const [first, second] = within(list).getAllByRole("listitem");
+    const [first, second, third, fourth] = within(list).getAllByRole("listitem");
     await expect(first).toHaveTextContent("Diesel Bus");
     await expect(within(first ?? list).getByText(deMeta.states.open)).toBeVisible();
     await expect(
@@ -64,7 +91,30 @@
     ).toHaveAttribute("href", `/gigs/${kabelsalat.id}#settlement`);
     await expect(second).toHaveTextContent(de.categories.catering);
     await expect(within(second ?? list).getByText(deMeta.states.paidBack)).toBeVisible();
+    await expect(
+      within(third ?? list).getByRole("link", { name: "Herbsttour 2026" }),
+    ).toHaveAttribute("href", `/tours/${herbst.id}#settlement`);
+    await expect(fourth).toHaveTextContent(de.band);
     await expect(canvas.queryByRole("button")).toBeNull();
+  }}
+/>
+
+<Story
+  name="TourForCrew"
+  parameters={asRole("crew")}
+  args={{ entries: [bus], withScope: true, access: "paidByMe" }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText("Herbsttour 2026")).toBeVisible();
+    await expect(canvas.queryByRole("link", { name: "Herbsttour 2026" })).toBeNull();
+  }}
+/>
+
+<Story
+  name="Everyone"
+  args={{ entries: [bus, strings], withScope: true, mine: false }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(String(deMeta.paidBy({ name: "Mara" })))).toBeVisible();
+    await expect(canvas.getByText(/^-64,90\s€$/u)).toBeVisible();
   }}
 />
 
@@ -72,7 +122,8 @@
   name="Editable"
   args={{ onedit: fn() }}
   play={async ({ canvas, userEvent, args }) => {
-    const edit = canvas.getAllByRole("button", { name: /bearbeiten$/u });
+    const anyEntry = new RegExp(String(de.editEntry({ category: ".+", date: ".+" })), "u");
+    const edit = canvas.getAllByRole("button", { name: anyEntry });
     await expect(edit).toHaveLength(1);
     await userEvent.click(edit[0] ?? canvas.getByRole("list"));
     await expect(args.onedit).toHaveBeenCalledOnce();

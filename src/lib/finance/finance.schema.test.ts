@@ -5,7 +5,11 @@ import { parseForm } from "#lib/forms.js";
 import { formData } from "#lib/testing/formData.js";
 import { fakeId } from "#lib/testing/ids.js";
 
-import { ledgerEntryInputSchema, submittedEntryInputSchema } from "./finance.schema";
+import {
+  entryScopeInputSchema,
+  ledgerEntryInputSchema,
+  submittedEntryInputSchema,
+} from "./finance.schema";
 
 const posted = (overrides: Record<string, string>) =>
   formData({
@@ -123,14 +127,53 @@ describe("submittedEntryInputSchema", () => {
   test("reads the gig", () => {
     const gigId = fakeId("gig");
 
-    const result = parseForm(submittedEntryInputSchema, posted({ gigId }));
+    const result = parseForm(submittedEntryInputSchema, posted({ scope: "gig", gigId }));
 
-    expect(result).toMatchObject({ success: true, data: { gigId } });
+    expect(result).toMatchObject({ success: true, data: { scope: "gig", gigId } });
   });
 
-  test("asks for a gig", () => {
-    const result = parseForm(submittedEntryInputSchema, posted({ gigId: "" }));
+  test("reads the tour and leaves out a gig posted with it", () => {
+    const tourId = fakeId("tour");
+    const data = posted({ scope: "tour", tourId, gigId: fakeId("gig") });
 
-    expect(result).toMatchObject({ success: false, errors: { gigId: "gigRequired" } });
+    const result = parseForm(submittedEntryInputSchema, data);
+
+    expect(result).toMatchObject({ success: true, data: { scope: "tour", tourId } });
+    expect(result).not.toHaveProperty("data.gigId");
+  });
+
+  test("books on the band without gig or tour", () => {
+    const data = posted({ scope: "band", gigId: fakeId("gig"), tourId: fakeId("tour") });
+
+    const result = parseForm(submittedEntryInputSchema, data);
+
+    expect(result).toMatchObject({ success: true, data: { scope: "band" } });
+    expect(result).not.toHaveProperty("data.gigId");
+    expect(result).not.toHaveProperty("data.tourId");
+  });
+
+  test.for([
+    ["gig", "gigId", "gigRequired"],
+    ["tour", "tourId", "tourRequired"],
+  ] as const)("asks for the %s", ([scope, field, message]) => {
+    const result = parseForm(submittedEntryInputSchema, posted({ scope, [field]: "" }));
+
+    expect(result).toMatchObject({ success: false, errors: { [field]: message } });
+  });
+
+  test("refuses an entry without a scope", () => {
+    const result = parseForm(submittedEntryInputSchema, posted({ gigId: fakeId("gig") }));
+
+    expect(result).toHaveProperty("errors.scope");
+  });
+});
+
+describe("entryScopeInputSchema", () => {
+  test("reads only the scope of a deleted entry", () => {
+    const tourId = fakeId("tour");
+
+    const result = parseForm(entryScopeInputSchema, formData({ scope: "tour", tourId }));
+
+    expect(result).toStrictEqual({ success: true, data: { scope: "tour", tourId } });
   });
 });

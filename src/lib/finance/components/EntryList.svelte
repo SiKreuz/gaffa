@@ -7,11 +7,13 @@
 
   import { useFormat } from "#lib/i18n/context.js";
   import type { UserId } from "#lib/ids.js";
+  import { allowed } from "#lib/user/access.svelte.js";
 
   import { mayChange } from "../entryAccess";
   import type { EntryAccess } from "../entryAccess";
-  import { gigPlace } from "../finance";
-  import type { OwnEntry } from "../finance.types";
+  import { bookedAmount, gigPlace } from "../finance";
+  import type { ScopedEntry } from "../finance.types";
+  import { amountTone } from "../tone";
   import EntryMeta from "./EntryMeta.svelte";
 
   let {
@@ -19,53 +21,74 @@
     label,
     access,
     userId,
-    withGig = false,
+    withScope = false,
+    mine = true,
     onedit,
   }: {
-    entries: OwnEntry[];
+    entries: ScopedEntry[];
     label: string;
     access: EntryAccess;
     userId: UserId | undefined;
-    withGig?: boolean;
-    onedit?: (entry: OwnEntry) => void;
+    withScope?: boolean;
+    mine?: boolean;
+    onedit?: (entry: ScopedEntry) => void;
   } = $props();
 
-  const content = useIntlayer("OwnEntryList");
+  const content = useIntlayer("EntryList");
   const format = useFormat();
-
-  const day = (isoDate: string) => format.dayMonth(new Date(`${isoDate}T12:00:00Z`));
 </script>
+
+{#snippet scopeOf(entry: ScopedEntry)}
+  {#if entry.scope.kind === "gig"}
+    <Link
+      variant="quiet"
+      muted
+      href={`${resolve("/gigs/[id]", { id: entry.scope.gig.id })}#settlement`}
+    >
+      {gigPlace(entry.scope.gig)}
+    </Link>
+  {:else if entry.scope.kind === "tour" && allowed("band")}
+    <Link
+      variant="quiet"
+      muted
+      href={`${resolve("/tours/[id]", { id: entry.scope.tour.id })}#settlement`}
+    >
+      {entry.scope.tour.name}
+    </Link>
+  {:else if entry.scope.kind === "tour"}
+    <span>{entry.scope.tour.name}</span>
+  {:else}
+    <span>{$content.band}</span>
+  {/if}
+{/snippet}
 
 <ul aria-label={label} class="flex flex-col divide-y divide-border">
   {#each entries as entry (entry.id)}
+    {@const amount = bookedAmount(entry)}
     <li class="flex items-center gap-3 py-2.5 text-sm">
       <span class="flex min-w-0 flex-1 flex-col gap-1">
         <span class="truncate font-medium">{entry.note || $content.categories[entry.category]}</span
         >
         <span class="flex flex-wrap items-center gap-x-1 text-xs text-muted">
-          {#if withGig}
-            <Link
-              variant="quiet"
-              muted
-              href={`${resolve("/gigs/[id]", { id: entry.gig.id })}#settlement`}
-            >
-              {gigPlace(entry.gig)}
-            </Link>
+          {#if withScope}
+            {@render scopeOf(entry)}
             <span aria-hidden="true">·</span>
           {:else if entry.note}
             <span>{$content.categories[entry.category]}</span>
             <span aria-hidden="true">·</span>
           {/if}
-          <span class="tabular-nums">{day(entry.date)}</span>
+          <span class="tabular-nums">{format.dayMonthOf(entry.date)}</span>
         </span>
-        <EntryMeta {entry} mine />
+        <EntryMeta {entry} {mine} />
       </span>
-      <span class="tabular-nums">{format.amount(entry.amount)}</span>
+      <span class={["tabular-nums", !mine && amountTone(amount)]}>
+        {mine ? format.amount(entry.amount) : format.signedAmount(amount)}
+      </span>
       {#if onedit && userId !== undefined && mayChange(access, userId, entry)}
         <IconButton
           label={$content.editEntry({
             category: $content.categories[entry.category].value,
-            date: day(entry.date),
+            date: format.dayMonthOf(entry.date),
           })}
           onclick={() => onedit(entry)}
         >

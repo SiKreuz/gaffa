@@ -1,6 +1,6 @@
 import { copyChecklistTemplate } from "#lib/checklist/server/checklist.service.js";
 import { gigIdSchema, timetableEntryIdSchema } from "#lib/ids.js";
-import type { ActId, FestivalId, GigId, UserId } from "#lib/ids.js";
+import type { ActId, FestivalId, GigId, TourId, UserId } from "#lib/ids.js";
 import { newId, positioned, transaction } from "#lib/server/db.js";
 import type { Db, Models, Reader, Scalars, Tx } from "#lib/server/db.js";
 import { addDefaultBackline } from "#lib/tech/server/tech.service.js";
@@ -171,4 +171,13 @@ export async function getGig(db: Reader, id: GigId): Promise<GigDetail | undefin
     return;
   }
   return toGigDetail(gig);
+}
+
+export async function listTourGigs(db: Reader, tourId: TourId): Promise<GigDetail[]> {
+  const rows = await withDetail(db)
+    .where({ tourId })
+    .orderBy((gig) => gig.date.asc())
+    .orderBy((gig) => gig.id.asc())
+    .all();
+  return rows.map((row) => toGigDetail(row));
 }

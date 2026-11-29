@@ -47,17 +47,19 @@ const memberRehearsalActions = new Set(["?/rsvp", "?/rsvpAll", "?/autoYes"]);
 
 const memberGigActions = new Set(["rsvp", "accommodation"]);
 
+const entryActions = new Set(["addEntry", "updateEntry", "deleteEntry"]);
+
 const everyoneGigActions = new Set([
   "sleepHere",
   "leaveLodging",
   "takeSeat",
   "leaveCar",
-  "addEntry",
-  "updateEntry",
-  "deleteEntry",
+  ...entryActions,
 ]);
 
 const isGigPage = (path: string) => /^\/gigs\/[^/]+$/u.test(path) && path !== "/gigs/new";
+
+const isTourPage = (path: string) => /^\/tours\/[^/]+$/u.test(path);
 
 function gigSegment(path: string): string | undefined {
   const segment = /^\/gigs\/(?<id>[^/]+)(?:\/|$)/u.exec(path)?.groups?.id;
@@ -86,8 +88,11 @@ function postAction(path: string, search: string): Action | null {
   if (isGigPage(path) && name === "memberRsvp") {
     return "answerForOthers";
   }
-  if (path === "/finances" && name === "submit") {
+  if (path === "/finances" && entryActions.has(name)) {
     return null;
+  }
+  if (isTourPage(path) && entryActions.has(name)) {
+    return "band";
   }
   if (path === "/rehearsals" && memberRehearsalActions.has(search)) {
     return "band";

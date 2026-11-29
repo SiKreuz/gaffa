@@ -10,9 +10,9 @@
   import { entryAccess } from "../entryAccess";
   import { receiptDraft } from "../finance";
   import type { OpenEntry } from "../finance";
-  import type { OwnEntry } from "../finance.types";
+  import type { ScopedEntry } from "../finance.types";
   import EntryForm from "./EntryForm.svelte";
-  import OwnEntryList from "./OwnEntryList.svelte";
+  import EntryList from "./EntryList.svelte";
 
   let {
     entries,
@@ -21,7 +21,7 @@
     errors,
     editing = $bindable(false),
   }: {
-    entries: OwnEntry[];
+    entries: ScopedEntry[];
     date: string;
     userId: UserId | undefined;
     errors: Record<string, string>;
@@ -54,7 +54,7 @@
       {#if entries.length === 0}
         <p class="text-sm text-muted">{$content.noEntries}</p>
       {:else}
-        <OwnEntryList {entries} label={$content.title.value} {access} {userId} onedit={start} />
+        <EntryList {entries} label={$content.title.value} {access} {userId} onedit={start} />
       {/if}
       <div>
         <Button size="sm" onclick={() => start(ownReceipt())}>

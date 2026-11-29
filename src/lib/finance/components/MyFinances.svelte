@@ -1,104 +1,158 @@
 <script lang="ts">
   import Button from "@gaffa/ui/Button.svelte";
-  import Combobox from "@gaffa/ui/Combobox.svelte";
-  import Field from "@gaffa/ui/Field.svelte";
   import PageTitle from "@gaffa/ui/PageTitle.svelte";
   import Sheet from "@gaffa/ui/Sheet.svelte";
-  import { Receipt } from "@lucide/svelte";
+  import { Plus, Receipt } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import { todayIso } from "#lib/format.js";
   import { sectionErrors } from "#lib/forms.js";
   import type { FormFailure } from "#lib/forms.js";
   import type { GigChoice } from "#lib/gig/gig.types.js";
-  import { useFormat } from "#lib/i18n/context.js";
-  import type { GigId, UserId } from "#lib/ids.js";
-  import { currentRole } from "#lib/user/access.svelte.js";
+  import type { UserId } from "#lib/ids.js";
+  import type { Tour } from "#lib/tour/tour.types.js";
+  import { allowed, currentRole } from "#lib/user/access.svelte.js";
+  import type { Member } from "#lib/user/user.types.js";
 
   import { entryAccess } from "../entryAccess";
-  import { gigPlace, receiptDraft } from "../finance";
-  import type { OwnEntry } from "../finance.types";
+  import { entryScopeKinds, scopeFields } from "../entryScope";
+  import { receiptDraft } from "../finance";
+  import type { FinanceView, OpenEntry } from "../finance";
+  import type { ScopedEntry } from "../finance.types";
+  import AllEntries from "./AllEntries.svelte";
   import EntryForm from "./EntryForm.svelte";
-  import OwnEntryList from "./OwnEntryList.svelte";
+  import EntryList from "./EntryList.svelte";
+  import EntryScopePicker from "./EntryScopePicker.svelte";
+  import FinanceViews from "./FinanceViews.svelte";
 
   let {
     entries,
+    everyone,
+    view,
     gigs,
+    tours,
+    people,
     userId,
     form = null,
   }: {
-    entries: OwnEntry[];
+    entries: ScopedEntry[];
+    everyone: ScopedEntry[] | null;
+    view: FinanceView;
     gigs: GigChoice[];
+    tours: Tour[];
+    people: Pick<Member, "id" | "name">[];
     userId: UserId | undefined;
     form?: Partial<FormFailure> | null;
   } = $props();
 
   const content = useIntlayer("MyFinances");
-  const format = useFormat();
 
   const access = $derived(entryAccess(currentRole()));
+  const keepsBooks = $derived(access === "all");
   const errors = $derived(sectionErrors(form, "settlement"));
-  const gigOptions = $derived(
-    gigs.map((gig) => ({
-      value: gig.id,
-      label: gigPlace(gig),
-      detail: format.date(gig.date),
-    })),
+  const scopes = $derived(
+    access === "paidByMe" ? entryScopeKinds.filter((kind) => kind !== "band") : entryScopeKinds,
   );
 
-  let submitting = $state(false);
-  let gigId = $state<GigId | null>(null);
-  const draft = $derived(
-    receiptDraft(todayIso(), userId === undefined ? null : { id: userId, name: "" }),
-  );
+  let open = $state<OpenEntry | null>(null);
+  let editing = $state<ScopedEntry | null>(null);
+
+  const sheetTitle = $derived.by(() => {
+    if (editing !== null) {
+      return $content.editEntry;
+    }
+    return keepsBooks ? $content.addEntry : $content.submitReceipt;
+  });
+
+  function startNew() {
+    editing = null;
+    open = keepsBooks
+      ? { ...receiptDraft(todayIso(), null), category: "other" }
+      : receiptDraft(todayIso(), userId === undefined ? null : { id: userId, name: "" });
+  }
+
+  function startEdit(entry: ScopedEntry) {
+    editing = entry;
+    open = entry;
+  }
+
+  function close() {
+    open = null;
+    editing = null;
+  }
+
+  function keepOpen(shown: boolean) {
+    if (!shown) {
+      close();
+    }
+  }
 </script>
 
 <div class="mx-auto flex max-w-2xl flex-col gap-6">
   <div class="flex flex-wrap items-center justify-between gap-3">
     <PageTitle>{$content.title}</PageTitle>
-    <Button variant="primary" onclick={() => (submitting = true)}>
-      <Receipt />{$content.submitReceipt}
+    <Button variant="primary" onclick={startNew}>
+      {#if keepsBooks}
+        <Plus />{$content.addEntry}
+      {:else}
+        <Receipt />{$content.submitReceipt}
+      {/if}
     </Button>
   </div>
 
-  <section aria-labelledby="mine" class="flex flex-col gap-2">
-    <h2 id="mine" class="text-xs font-semibold tracking-wider text-muted uppercase">
-      {$content.mine}
-    </h2>
-    {#if entries.length === 0}
-      <p class="text-sm text-muted">{$content.noEntries}</p>
-    {:else}
-      <OwnEntryList {entries} label={$content.mine.value} {access} {userId} withGig />
-    {/if}
-  </section>
+  {#if allowed("band")}
+    <FinanceViews {view} />
+  {/if}
+
+  {#if view === "all" && everyone !== null}
+    <AllEntries entries={everyone} {access} {userId} onedit={startEdit} />
+  {:else}
+    <section aria-labelledby="mine" class="flex flex-col gap-2">
+      <h2 id="mine" class="text-xs font-semibold tracking-wider text-muted uppercase">
+        {$content.mine}
+      </h2>
+      {#if entries.length === 0}
+        <p class="text-sm text-muted">{$content.noEntries}</p>
+      {:else}
+        <EntryList
+          {entries}
+          label={$content.mine.value}
+          {access}
+          {userId}
+          withScope
+          onedit={startEdit}
+        />
+      {/if}
+    </section>
+  {/if}
 </div>
 
-{#snippet gigPicker()}
-  <Field label={$content.gig} error={errors.gigId}>
-    <Combobox
-      options={gigOptions}
-      bind:value={gigId}
-      name="gigId"
-      placeholder={$content.pickGig.value}
-      searchLabel={$content.searchGig.value}
-      emptyText={$content.noGig.value}
-      title={$content.pickGig.value}
-      closeLabel={$content.close.value}
-    />
-  </Field>
+{#snippet scopePicker()}
+  <EntryScopePicker {scopes} {gigs} {tours} {errors} />
 {/snippet}
 
-<Sheet bind:open={submitting} title={$content.submitReceipt} closeLabel={$content.close}>
-  {#if submitting}
-    <EntryForm
-      {draft}
-      {access}
-      {userId}
-      {errors}
-      action="?/submit"
-      lead={gigPicker}
-      onsaved={() => (submitting = false)}
-      oncancel={() => (submitting = false)}
-    />
+{#snippet fixedScope()}
+  {#if editing}
+    {@const fields = scopeFields(editing.scope)}
+    <input type="hidden" name="scope" value={fields.scope} />
+    <input type="hidden" name="gigId" value={fields.gigId} />
+    <input type="hidden" name="tourId" value={fields.tourId} />
+  {/if}
+{/snippet}
+
+<Sheet bind:open={() => open !== null, keepOpen} title={sheetTitle} closeLabel={$content.close}>
+  {#if open}
+    {#key open}
+      <EntryForm
+        draft={open}
+        {access}
+        {userId}
+        {people}
+        {errors}
+        lead={editing === null ? scopePicker : fixedScope}
+        onsaved={close}
+        oncancel={close}
+      />
+    {/key}
   {/if}
 </Sheet>

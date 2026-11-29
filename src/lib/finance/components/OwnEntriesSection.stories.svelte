@@ -4,7 +4,7 @@
   import { getIntlayer } from "intlayer";
   import { expect, within } from "storybook/test";
 
-  import { buildOwnEntry, buildPerson, buildReceipt } from "#lib/testing/financeFixtures.js";
+  import { buildScopedEntry, buildPerson, buildReceipt } from "#lib/testing/financeFixtures.js";
   import { atPath } from "#lib/testing/roles.js";
 
   import OwnEntriesSection from "./OwnEntriesSection.svelte";
@@ -13,11 +13,12 @@
   const en = getIntlayer("OwnEntriesSection", "en");
   const deForm = getIntlayer("EntryForm", "de");
   const deMeta = getIntlayer("EntryMeta", "de");
+  const deList = getIntlayer("EntryList", "de");
 
   const engineer = buildPerson();
   const crewPage = atPath(`/gigs/${faker.string.uuid()}`, "crew");
 
-  const cables = buildOwnEntry({
+  const cables = buildScopedEntry({
     direction: "expense",
     category: "gear",
     amount: 24.9,
@@ -26,7 +27,7 @@
     createdById: engineer.id,
     receipt: buildReceipt(),
   });
-  const parking = buildOwnEntry({
+  const parking = buildScopedEntry({
     direction: "expense",
     category: "travel",
     amount: 8,
@@ -70,7 +71,8 @@
   name="EditsAnOpenOne"
   args={{ entries: [cables, parking] }}
   play={async ({ canvas, userEvent }) => {
-    const edit = canvas.getAllByRole("button", { name: /bearbeiten$/u });
+    const anyEntry = new RegExp(String(deList.editEntry({ category: ".+", date: ".+" })), "u");
+    const edit = canvas.getAllByRole("button", { name: anyEntry });
     await expect(edit).toHaveLength(1);
     await userEvent.click(edit[0] ?? canvas.getByRole("list"));
     await expect(canvas.getByRole("heading", { name: deForm.editTitle })).toBeVisible();

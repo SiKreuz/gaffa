@@ -3,10 +3,13 @@ import { faker } from "@faker-js/faker";
 import { ledgerCategories, ledgerDirections } from "#lib/enums.js";
 import type { EntryAccess } from "#lib/finance/entryAccess.js";
 import type { LedgerEntryInput } from "#lib/finance/finance.schema.js";
-import type { LedgerEntryId, UserId } from "#lib/ids.js";
+import { updateBasics } from "#lib/gig/server/gig.service.js";
+import type { GigId, LedgerEntryId, TourId, UserId } from "#lib/ids.js";
+import { createTour } from "#lib/tour/server/tour.service.js";
 
 import { transaction } from "./db";
 import type { Db } from "./db";
+import { buildGigBasicsInput, buildTourInput } from "./testing";
 
 export const buildLedgerEntryInput = (
   overrides: Partial<LedgerEntryInput> = {},
@@ -28,6 +31,19 @@ export const actor = (id: UserId, access: EntryAccess = "all") => ({ id, access 
 
 export function receiptFile(name = `${faker.system.fileName({ extensionCount: 0 })}.jpg`): File {
   return new File([faker.lorem.paragraphs()], name, { type: "image/jpeg" });
+}
+
+export async function putOnTour(
+  db: Db,
+  gigs: readonly { id: GigId; title: string; date: string }[],
+): Promise<TourId> {
+  const tourId = await createTour(db, buildTourInput());
+  await Promise.all(
+    gigs.map(({ id, title, date }) =>
+      updateBasics(db, id, buildGigBasicsInput({ title, date, tourId })),
+    ),
+  );
+  return tourId;
 }
 
 export async function settleEntry(db: Db, id: LedgerEntryId, settledById: UserId): Promise<void> {
