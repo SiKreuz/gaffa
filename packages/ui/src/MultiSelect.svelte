@@ -21,6 +21,7 @@
       value?: K[];
       placeholder?: string;
       onchange?: (value: K[]) => void;
+      onclose?: () => void;
       class?: string;
     };
 
@@ -31,6 +32,7 @@
     value = $bindable([]),
     placeholder = "",
     onchange,
+    onclose,
     tone,
     size,
     class: className,
@@ -75,6 +77,13 @@
     onchange?.(value);
   }
 
+  function toggle(event: ToggleEvent) {
+    open = event.newState === "open";
+    if (!open) {
+      onclose?.();
+    }
+  }
+
   function closeWhenFocusLeaves(event: FocusEvent) {
     const next = event.relatedTarget;
     if (open && next instanceof Node && next !== trigger && !popover.contains(next)) {
@@ -110,7 +119,7 @@
   aria-labelledby={nameSource ?? field?.id}
   class={styles.popover()}
   style:position-anchor={anchor}
-  ontoggle={(event) => (open = event.newState === "open")}
+  ontoggle={toggle}
   onfocusout={closeWhenFocusLeaves}
 >
   {#each options as option (option.value)}

@@ -1,34 +1,68 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
-  import Checkbox from "@gaffa/ui/Checkbox.svelte";
+  import type { SubmitFunction } from "$app/forms";
+  import MultiSelect from "@gaffa/ui/MultiSelect.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import { bandRoles } from "#lib/enums.js";
+  import { pickedRoles } from "#lib/user/roles.js";
+  import type { PickableRole } from "#lib/user/roles.js";
 
   import type { User } from "../user.types";
 
   let { user }: { user: User } = $props();
 
   const content = useIntlayer("RolePicker");
-  const crew = $derived(user.roles.includes("crew"));
+  const pickable = [...bandRoles, "crew"] as const;
+  const options = $derived(
+    pickable.map((role) => ({ value: role, label: $content.role[role].value })),
+  );
+  const saved = $derived(pickable.filter((role) => user.roles.includes(role)));
+  let draft = $state<PickableRole[]>();
+  let sent = $state<string>();
+  const roles = $derived(draft ?? saved);
+  let form: HTMLFormElement;
 
-  const submit = (event: Event & { currentTarget: HTMLInputElement }) =>
-    event.currentTarget.form?.requestSubmit();
+  function pick(ticked: PickableRole[]) {
+    draft = pickedRoles(roles, ticked);
+  }
+
+  function forgetDraft() {
+    draft = undefined;
+    sent = undefined;
+  }
+
+  const submit: SubmitFunction =
+    () =>
+    async ({ result, update }) => {
+      if (result.type !== "success") {
+        forgetDraft();
+      }
+      await update({ reset: false });
+      if (draft?.join(",") === saved.join(",")) {
+        forgetDraft();
+      }
+    };
+
+  function save() {
+    const chosen = roles.join(",");
+    if (chosen !== (sent ?? saved.join(","))) {
+      sent = chosen;
+      form.requestSubmit();
+    }
+  }
 </script>
 
-<form method="POST" action="?/change" use:enhance>
+<form bind:this={form} method="POST" action="?/change" use:enhance={submit}>
   <input type="hidden" name="id" value={user.id} />
-  <fieldset class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-    <legend class="sr-only">{$content.roles({ name: user.name || user.email })}</legend>
-    {#each bandRoles as role (role)}
-      <Checkbox
-        name={role}
-        label={$content.role[role].value}
-        checked={user.roles.includes(role)}
-        disabled={crew}
-        onchange={submit}
-      />
-    {/each}
-    <Checkbox name="crew" label={$content.role.crew.value} checked={crew} onchange={submit} />
-  </fieldset>
+  {#each roles as role (role)}<input type="hidden" name={role} value="on" />{/each}
+  <MultiSelect
+    {options}
+    bind:value={() => roles, pick}
+    placeholder={$content.role.viewer}
+    label={$content.roles({ name: user.name || user.email })}
+    onclose={save}
+    size="sm"
+    class="w-44"
+  />
 </form>

@@ -25,3 +25,18 @@ export function shownRoles(roles: readonly Role[]): Role[] {
   const special = roles.filter((role) => role !== "viewer");
   return special.length > 0 ? special : ["viewer"];
 }
+
+export type PickableRole = BandRole | "crew";
+
+export function pickedRoles(
+  before: readonly PickableRole[],
+  ticked: readonly PickableRole[],
+): PickableRole[] {
+  if (!ticked.includes("crew")) {
+    return [...ticked];
+  }
+  if (!before.includes("crew")) {
+    return ["crew"];
+  }
+  return ticked.length > 1 ? ticked.filter((role) => role !== "crew") : ["crew"];
+}

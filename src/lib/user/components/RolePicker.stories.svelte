@@ -3,6 +3,7 @@
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
+  import { setActionResult } from "#lib/testing/forms.js";
   import { buildUser } from "#lib/testing/userFixtures.js";
 
   import RolePicker from "./RolePicker.svelte";
@@ -10,6 +11,8 @@
   const de = getIntlayer("RolePicker", "de");
   const member = buildUser({ roles: ["viewer", "booking"] });
   const engineer = buildUser({ roles: ["crew"] });
+  const viewer = buildUser({ roles: ["viewer"] });
+  const memberName = new RegExp(`^${de.roles({ name: member.name })}`, "u");
 
   function submittedRoles(root: HTMLElement): FormData[] {
     const posted: FormData[] = [];
@@ -29,28 +32,75 @@
 </script>
 
 <Story
-  name="Adds a role to a member"
-  play={async ({ canvas, canvasElement, userEvent }) => {
-    const posted = submittedRoles(canvasElement);
-    await expect(canvas.getByRole("checkbox", { name: de.role.booking })).toBeChecked();
-    await expect(canvas.getByRole("checkbox", { name: de.role.finance })).not.toBeChecked();
-
-    await userEvent.click(canvas.getByRole("checkbox", { name: de.role.finance }));
-
-    await expect(posted).toHaveLength(1);
-    await expect(posted[0]?.get("id")).toBe(member.id);
-    await expect(posted[0]?.get("booking")).toBe("on");
-    await expect(posted[0]?.get("finance")).toBe("on");
+  name="Shows the roles"
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: memberName })).toHaveTextContent(
+      de.role.booking,
+    );
   }}
 />
 
 <Story
-  name="Crew has no band roles"
-  args={{ user: engineer }}
+  name="Shows a viewer as member"
+  args={{ user: viewer }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("checkbox", { name: de.role.crew })).toBeChecked();
-    await expect(canvas.getByRole("checkbox", { name: de.role.booking })).toBeDisabled();
-    await expect(canvas.getByRole("checkbox", { name: de.role.admin })).toBeDisabled();
+    await expect(canvas.getByRole("button")).toHaveTextContent(de.role.viewer);
+  }}
+/>
+
+<Story
+  name="Saves the roles when it closes"
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    const posted = submittedRoles(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: memberName }));
+    await userEvent.click(canvas.getByRole("checkbox", { name: de.role.finance }));
+    await userEvent.click(canvas.getByRole("checkbox", { name: de.role.admin }));
+    await userEvent.click(canvas.getByRole("checkbox", { name: de.role.booking }));
+
+    await expect(canvas.getByRole("checkbox", { name: de.role.finance })).toBeChecked();
+    await expect(canvas.getByRole("checkbox", { name: de.role.admin })).toBeChecked();
+    await expect(canvas.getByRole("checkbox", { name: de.role.booking })).not.toBeChecked();
+    await expect(posted).toHaveLength(0);
+
+    await userEvent.click(canvas.getByRole("button", { expanded: true }));
+
+    await expect(posted).toHaveLength(1);
+    await expect(posted[0]?.get("id")).toBe(member.id);
+    await expect(posted[0]?.get("booking")).toBeNull();
+    await expect(posted[0]?.get("finance")).toBe("on");
+    await expect(posted[0]?.get("admin")).toBe("on");
+  }}
+/>
+
+<Story
+  name="Saves a quick second change"
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    const posted = submittedRoles(canvasElement);
+    const trigger = canvas.getByRole("button", { name: memberName });
+    await userEvent.click(trigger);
+    await userEvent.click(canvas.getByRole("checkbox", { name: de.role.finance }));
+    await userEvent.click(trigger);
+    await userEvent.click(trigger);
+    await userEvent.click(canvas.getByRole("checkbox", { name: de.role.finance }));
+    await userEvent.click(trigger);
+
+    await expect(posted).toHaveLength(2);
+    await expect(posted[0]?.get("finance")).toBe("on");
+    await expect(posted[1]?.get("finance")).toBeNull();
+    await expect(trigger).toHaveTextContent(new RegExp(`^${de.role.booking}$`, "u"));
+  }}
+/>
+
+<Story
+  name="Saves nothing when unchanged"
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    const posted = submittedRoles(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: memberName }));
+    await userEvent.click(canvas.getByRole("checkbox", { name: de.role.finance }));
+    await userEvent.click(canvas.getByRole("checkbox", { name: de.role.finance }));
+    await userEvent.click(canvas.getByRole("button", { expanded: true }));
+
+    await expect(posted).toHaveLength(0);
   }}
 />
 
@@ -58,10 +108,14 @@
   name="Makes a member crew"
   play={async ({ canvas, canvasElement, userEvent }) => {
     const posted = submittedRoles(canvasElement);
-
+    await userEvent.click(canvas.getByRole("button", { name: memberName }));
     await userEvent.click(canvas.getByRole("checkbox", { name: de.role.crew }));
 
+    await expect(canvas.getByRole("checkbox", { name: de.role.booking })).not.toBeChecked();
+    await userEvent.click(canvas.getByRole("button", { expanded: true }));
+
     await expect(posted[0]?.get("crew")).toBe("on");
+    await expect(posted[0]?.get("booking")).toBeNull();
   }}
 />
 
@@ -70,13 +124,31 @@
   args={{ user: engineer }}
   play={async ({ canvas, canvasElement, userEvent }) => {
     const posted = submittedRoles(canvasElement);
+    await userEvent.click(canvas.getByRole("button"));
+    await userEvent.click(canvas.getByRole("checkbox", { name: de.role.booking }));
 
-    await userEvent.click(canvas.getByRole("checkbox", { name: de.role.crew }));
+    await expect(canvas.getByRole("checkbox", { name: de.role.crew })).not.toBeChecked();
+    await userEvent.click(canvas.getByRole("button", { expanded: true }));
 
     await expect(posted).toHaveLength(1);
     await expect(posted[0]?.get("id")).toBe(engineer.id);
     await expect(posted[0]?.get("crew")).toBeNull();
-    await expect(posted[0]?.get("booking")).toBeNull();
+    await expect(posted[0]?.get("booking")).toBe("on");
+  }}
+/>
+
+<Story
+  name="Shows the saved roles again when refused"
+  beforeEach={() => {
+    setActionResult({ type: "failure", status: 400 });
+  }}
+  play={async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole("button", { name: memberName });
+    await userEvent.click(trigger);
+    await userEvent.click(canvas.getByRole("checkbox", { name: de.role.finance }));
+    await userEvent.click(canvas.getByRole("button", { expanded: true }));
+
+    await expect(trigger).toHaveTextContent(new RegExp(`^${de.role.booking}$`, "u"));
   }}
 />
 
@@ -86,7 +158,7 @@
   play={async ({ canvas }) => {
     const en = getIntlayer("RolePicker", "en");
     await expect(
-      canvas.getByRole("group", { name: en.roles({ name: member.name }) }),
+      canvas.getByRole("button", { name: new RegExp(`^${en.roles({ name: member.name })}`, "u") }),
     ).toBeVisible();
   }}
 />

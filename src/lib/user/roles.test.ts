@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { ZodError } from "zod";
 
-import { effectiveRoles, shownRoles, storedRoles } from "./roles";
+import { effectiveRoles, pickedRoles, shownRoles, storedRoles } from "./roles";
 
 describe("effectiveRoles", () => {
   test.for([
@@ -38,5 +38,19 @@ describe("shownRoles", () => {
     [["crew"], ["crew"]],
   ] as const)("shows %o as %o", ([roles, expected]) => {
     expect(shownRoles(roles)).toStrictEqual(expected);
+  });
+});
+
+describe("pickedRoles", () => {
+  test.for([
+    [[], ["finance"], ["finance"]],
+    [["booking"], ["booking", "admin"], ["booking", "admin"]],
+    [["booking", "admin"], ["admin"], ["admin"]],
+    [["booking", "admin"], ["booking", "admin", "crew"], ["crew"]],
+    [["crew"], ["booking", "crew"], ["booking"]],
+    [["crew"], [], []],
+    [["crew"], ["crew"], ["crew"]],
+  ] as const)("turns %o into %o as %o", ([before, ticked, expected]) => {
+    expect(pickedRoles(before, ticked)).toStrictEqual(expected);
   });
 });

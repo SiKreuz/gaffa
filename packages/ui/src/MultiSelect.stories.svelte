@@ -95,6 +95,19 @@
 />
 
 <Story
+  name="Tells when it closes"
+  args={{ onclose: fn() }}
+  play={async ({ args, canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: named }));
+    await expect(args.onclose).not.toHaveBeenCalled();
+
+    await realUserEvent.keyboard("{Escape}");
+
+    await expect(args.onclose).toHaveBeenCalledOnce();
+  }}
+/>
+
+<Story
   name="Names the options"
   play={async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: named }));
