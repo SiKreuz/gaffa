@@ -12,6 +12,7 @@
   const initials = faker.string.alpha({ length: 2, casing: "upper" });
   const picture =
     "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
+  const brokenPicture = "data:image/png;base64,AAAA";
 </script>
 
 <Story
@@ -42,11 +43,11 @@
   name="Missing picture"
   asChild
   play={async ({ canvas, canvasElement }) => {
-    await expect(await canvas.findByText(initials, {}, { timeout: 5000 })).toBeVisible();
+    await expect(await canvas.findByText(initials)).toBeVisible();
     await expect(canvasElement.querySelector("img")).toBeNull();
   }}
 >
-  <Avatar src="/avatars/missing" {initials} />
+  <Avatar src={brokenPicture} {initials} />
 </Story>
 
 <Story

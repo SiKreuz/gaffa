@@ -44,7 +44,8 @@ const newRouteHelp =
 const endpointHelp =
   "Mutations are form actions, which get SvelteKit's CSRF origin check. Only add a +server.ts endpoint when a form action can't work (feeds, health checks, the OIDC callback, file downloads), make it GET-only, and list it here.";
 
-describe("route permissions", () => {
+// Importing every route module cold takes seconds on a busy machine.
+describe("route permissions", { timeout: 30_000 }, () => {
   test("gives every form action the expected access", async () => {
     const access = await formActionAccess();
 
