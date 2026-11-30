@@ -397,6 +397,10 @@
                 "value": "support"
               },
               {
+                "name": "rent",
+                "value": "rent"
+              },
+              {
                 "name": "lodging",
                 "value": "lodging"
               },
@@ -11337,6 +11341,7 @@
                 "buyout",
                 "travel",
                 "support",
+                "rent",
                 "lodging",
                 "catering",
                 "crew",
@@ -11435,7 +11440,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "77cb03dad0135cc36da335bf81ce51e3281cee27b93a9b00abc615435407def7"
+    "storageHash": "13dc6e4ee25d690e7b4327c1988703af6c72f3c1c051579b03e27960b4e6aeae"
   },
   "capabilities": {
     "sql": {

@@ -88,6 +88,7 @@ export const ledgerCategories = [
   "buyout",
   "travel",
   "support",
+  "rent",
   "lodging",
   "catering",
   "crew",

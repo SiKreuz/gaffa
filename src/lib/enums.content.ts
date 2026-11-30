@@ -138,6 +138,7 @@ export default {
       buyout: t({ de: "Buyout", en: "Buyout" }),
       travel: t({ de: "Reise", en: "Travel" }),
       support: t({ de: "Support-Gage", en: "Support fee" }),
+      rent: t({ de: "Miete", en: "Rent" }),
       lodging: t({ de: "Übernachtung", en: "Lodging" }),
       catering: t({ de: "Verpflegung", en: "Catering" }),
       crew: t({ de: "Crew", en: "Crew" }),

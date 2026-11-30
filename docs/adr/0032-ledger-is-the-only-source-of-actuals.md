@@ -28,7 +28,7 @@ Every money figure used to be derived live from a gig's deal and travel fields, 
 
 We keep a ledger (`LedgerEntry`, `src/lib/finance/`). The deal and travel fields are the plan; entries are reality; nothing but entries feeds "actual". A "take over from estimate" button copies a planned value into a new entry form and never links the two.
 
-- An entry has a direction (`income`, `expense`), a category (`fee`, `merch`, `buyout`, `travel`, `support`, `lodging`, `catering`, `crew`, `gear`, `other`), a positive amount in euros with at most two decimals and at most 1,000,000, a date and a note. The sign comes from the direction. Sums are taken in integer cents.
+- An entry has a direction (`income`, `expense`), a category (`fee`, `merch`, `buyout`, `travel`, `support`, `rent`, `lodging`, `catering`, `crew`, `gear`, `other`), a positive amount in euros with at most two decimals and at most 1,000,000, a date and a note. The sign comes from the direction. Sums are taken in integer cents.
 - An entry belongs to a gig (`gigId`), to a tour (`tourId`) or to neither, which makes it a band-level cost such as the rehearsal room. At most one of the two is set; SQLite can't check that in the contract, so the input schema and the service guarantee it. A tour is compared as a whole: its planned result is the sum of its confirmed gigs' estimates, its actual result the entries of its gigs plus its own.
 - An entry counts toward the result as soon as it exists.
 - Entries are single rows with their own ids, added, edited and deleted one at a time (not a list replaced wholesale), because receipts and reimbursement attach to single entries. They are deleted for real: the ledger is no journal, so no tombstone (ADR-0009 is for rows that must keep their identity).

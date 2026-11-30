@@ -22,6 +22,7 @@ enum LedgerCategory {
   buyout   = "buyout"
   travel   = "travel"
   support  = "support"
+  rent     = "rent"
   lodging  = "lodging"
   catering = "catering"
   crew     = "crew"

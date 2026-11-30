@@ -44,6 +44,7 @@ const lineOrder: readonly ComparisonKey[] = [
   "merch",
   "travel",
   "support",
+  "rent",
   "lodging",
   "catering",
   "crew",

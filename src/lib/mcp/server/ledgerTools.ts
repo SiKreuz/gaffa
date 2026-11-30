@@ -17,7 +17,7 @@ const entryFields = {
   category: z
     .enum(ledgerCategories)
     .describe(
-      "fee: our gig fee; merch; buyout: catering money instead of food; travel; support: fee paid to a support act; lodging; catering; crew; gear; other",
+      "fee: our gig fee; merch; buyout: catering money instead of food; travel; support: fee paid to a support act; rent: venue hire or the rehearsal room; lodging; catering; crew; gear; other",
     ),
   amount: z.number().positive().max(1_000_000).describe("Euros, at most two decimals"),
   date: z.iso.date(),

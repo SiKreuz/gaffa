@@ -16,7 +16,7 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'77cb03dad0135cc36da335bf81ce51e3281cee27b93a9b00abc615435407def7'>;
+  StorageHashBase<'13dc6e4ee25d690e7b4327c1988703af6c72f3c1c051579b03e27960b4e6aeae'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -316,6 +316,7 @@ type FieldTypeOverrides = {
             | 'buyout'
             | 'travel'
             | 'support'
+            | 'rent'
             | 'lodging'
             | 'catering'
             | 'crew'
@@ -327,6 +328,7 @@ type FieldTypeOverrides = {
             | 'buyout'
             | 'travel'
             | 'support'
+            | 'rent'
             | 'lodging'
             | 'catering'
             | 'crew'
@@ -540,6 +542,7 @@ type ColumnTypeOverrides = {
           | 'buyout'
           | 'travel'
           | 'support'
+          | 'rent'
           | 'lodging'
           | 'catering'
           | 'crew'
@@ -551,6 +554,7 @@ type ColumnTypeOverrides = {
           | 'buyout'
           | 'travel'
           | 'support'
+          | 'rent'
           | 'lodging'
           | 'catering'
           | 'crew'
@@ -5329,6 +5333,7 @@ type ContractBase = Omit<
                 'buyout',
                 'travel',
                 'support',
+                'rent',
                 'lodging',
                 'catering',
                 'crew',
@@ -9261,6 +9266,7 @@ type ContractBase = Omit<
               { readonly name: 'buyout'; readonly value: 'buyout' },
               { readonly name: 'travel'; readonly value: 'travel' },
               { readonly name: 'support'; readonly value: 'support' },
+              { readonly name: 'rent'; readonly value: 'rent' },
               { readonly name: 'lodging'; readonly value: 'lodging' },
               { readonly name: 'catering'; readonly value: 'catering' },
               { readonly name: 'crew'; readonly value: 'crew' },
@@ -9423,6 +9429,7 @@ type ContractBase = Omit<
             { readonly name: 'buyout'; readonly value: 'buyout' },
             { readonly name: 'travel'; readonly value: 'travel' },
             { readonly name: 'support'; readonly value: 'support' },
+            { readonly name: 'rent'; readonly value: 'rent' },
             { readonly name: 'lodging'; readonly value: 'lodging' },
             { readonly name: 'catering'; readonly value: 'catering' },
             { readonly name: 'crew'; readonly value: 'crew' },

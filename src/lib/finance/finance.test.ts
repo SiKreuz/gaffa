@@ -216,6 +216,7 @@ describe("defaultDirection", () => {
     ["buyout", "income"],
     ["travel", "expense"],
     ["support", "expense"],
+    ["rent", "expense"],
     ["catering", "expense"],
     ["other", "expense"],
   ] as const)("books %s as %s", ([category, direction]) => {
@@ -274,6 +275,7 @@ describe("receiptCategories", () => {
   test("lists the costs a member pays, without the support fee editors book", () => {
     expect(receiptCategories).toStrictEqual([
       "travel",
+      "rent",
       "lodging",
       "catering",
       "crew",
