@@ -132,6 +132,7 @@ function toPlanned(row: GigRow) {
     income: row.plannedIncome,
     travel: row.plannedTravel,
     support: row.plannedSupport,
+    rent: row.plannedRent,
     people: row.plannedPeople ?? 0,
     at: row.plannedAt,
   };

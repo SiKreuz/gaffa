@@ -2,7 +2,7 @@ import type { GigStatus } from "#lib/enums.js";
 import type { GigId } from "#lib/ids.js";
 import type { Tour } from "#lib/tour/tour.types.js";
 
-import { plannedResultCents } from "./finance";
+import { plannedFeeCents, plannedResultCents } from "./finance";
 import type { LedgerEntry } from "./finance.types";
 import type { TourEntry, YearBooks, YearGig } from "./year.types";
 
@@ -54,10 +54,11 @@ function gigPart({ entries, expected }: YearGig): Part {
   if (plannedResultCents(expected) === null) {
     return { income: 0, costs: 0, estimated: true, planned: false };
   }
-  const fee = toCents(expected.income ?? 0);
+  const fee = plannedFeeCents(expected) ?? 0;
+  const costs = [expected.travel, expected.support, expected.rent];
   return {
     income: Math.max(fee, 0),
-    costs: Math.max(-fee, 0) + toCents(expected.travel ?? 0) + toCents(expected.support ?? 0),
+    costs: costs.reduce((sum: number, cost) => sum + toCents(cost ?? 0), Math.max(-fee, 0)),
     estimated: true,
     planned: true,
   };

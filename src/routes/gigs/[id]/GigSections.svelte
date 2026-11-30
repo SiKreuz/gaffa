@@ -39,7 +39,7 @@
   }: {
     data: Extract<PageData, { view: "band" }>;
     figures: GigFigures;
-    expected: Pick<PlannedFigures, "income" | "travel" | "support">;
+    expected: Omit<PlannedFigures, "people">;
     counts: SectionCounts;
     errorsFor: (section: string) => Record<string, string>;
     editing: Record<GigSectionId, boolean>;

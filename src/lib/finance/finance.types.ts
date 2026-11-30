@@ -97,6 +97,7 @@ export const tourGigBooksSchema = gigChoiceSchema.extend({
     income: z.number().nullable(),
     travel: z.number().nullable(),
     support: z.number().nullable(),
+    rent: z.number().nullable(),
   }),
   booked: z.array(bookedSchema),
   engineerId: userIdSchema.nullable(),

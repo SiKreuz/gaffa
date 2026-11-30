@@ -11,11 +11,12 @@ import { withDetail } from "./gig.service";
 import { toGigDetail } from "./gigDetail.mapper";
 
 function plannedColumns(gig: GigDetail, settings: TravelSettings, at: Date) {
-  const { income, travel, support, people } = plannedFigures(gig, settings);
+  const { income, travel, support, rent, people } = plannedFigures(gig, settings);
   return {
     plannedIncome: income,
     plannedTravel: travel,
     plannedSupport: support,
+    plannedRent: rent,
     plannedPeople: people,
     plannedAt: at,
   };

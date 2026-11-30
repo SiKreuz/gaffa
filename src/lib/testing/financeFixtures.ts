@@ -85,7 +85,7 @@ export const buildTourGigBooks = (overrides: Partial<TourGigBooks> = {}): TourGi
   tourGigBooksSchema.parse({
     confirmed: true,
     ...buildGigChoice(),
-    expected: { income: null, travel: null, support: null },
+    expected: { income: null, travel: null, support: null, rent: null },
     booked: [],
     engineerId: null,
     played: [],

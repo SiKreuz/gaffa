@@ -1,0 +1,75 @@
+[
+  {
+    "id": "column.gigs.planned_rent",
+    "label": "Add column planned_rent on gigs",
+    "summary": "Adds column planned_rent on gigs",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "planned_rent",
+        "table": "gigs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"planned_rent\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "planned_rent"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"planned_rent\" on \"gigs\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"planned_rent\"",
+        "sql": "ALTER TABLE \"gigs\" ADD COLUMN \"planned_rent\" REAL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"planned_rent\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "planned_rent"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"planned_rent\" on \"gigs\""
+        }
+      },
+      {
+        "description": "verify column \"planned_rent\" on \"gigs\" has type REAL and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('gigs') WHERE name = 'planned_rent' AND LOWER(type) = 'real' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "planned-rent-of-frozen-rentals",
+    "label": "Freeze the rent of rented venues already frozen",
+    "summary": "A frozen gig with a venue rental deal takes its current rent as the planned rent",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "gigs"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "A frozen gig with a venue rental deal takes its current rent as the planned rent",
+        "sql": "UPDATE \"gigs\" SET \"planned_rent\" = \"rent\"\n          WHERE \"planned_at\" IS NOT NULL AND \"deal_type\" = 'venueRental'"
+      }
+    ],
+    "postcheck": []
+  }
+]

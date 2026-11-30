@@ -24,7 +24,7 @@ describe("yearLines", () => {
     });
     const planned = buildYearGig({
       date: "2026-04-01",
-      expected: { income: 500, travel: 88, support: null },
+      expected: { income: 500, travel: 88, support: null, rent: null },
     });
     const books = buildYearBooks({
       gigs: [booked, planned],
@@ -45,7 +45,7 @@ describe("yearLines", () => {
   });
 
   test("books the estimate as income, travel and support lines", () => {
-    const gig = buildYearGig({ expected: { income: 500, travel: 88, support: 50 } });
+    const gig = buildYearGig({ expected: { income: 500, travel: 88, support: 50, rent: null } });
 
     const lines = yearLines(buildYearBooks({ gigs: [gig] }));
 
@@ -57,7 +57,9 @@ describe("yearLines", () => {
   });
 
   test("books a planned loss as a fee expense", () => {
-    const gig = buildYearGig({ expected: { income: -120.5, travel: 88, support: null } });
+    const gig = buildYearGig({
+      expected: { income: -120.5, travel: 88, support: null, rent: null },
+    });
 
     const lines = yearLines(buildYearBooks({ gigs: [gig] }));
 
@@ -67,13 +69,25 @@ describe("yearLines", () => {
     ]);
   });
 
+  test("books a rented venue's door take as fee and its rent as rent", () => {
+    const gig = buildYearGig({ expected: { income: 650, travel: 88, support: null, rent: 300 } });
+
+    const lines = yearLines(buildYearBooks({ gigs: [gig] }));
+
+    expect(lines.map((line) => [line.direction, line.category, line.amount])).toStrictEqual([
+      ["income", "fee", 950],
+      ["expense", "travel", 88],
+      ["expense", "rent", 300],
+    ]);
+  });
+
   test("adds up to the year overview's totals", () => {
     const books = buildYearBooks({
       gigs: [
         buildYearGig({ entries: [buildLedgerEntry({ direction: "income", amount: 300.1 })] }),
-        buildYearGig({ expected: { income: 500, travel: 88.2, support: 40 } }),
-        buildYearGig({ expected: { income: -120.5, travel: 30, support: null } }),
-        buildYearGig({ expected: { income: null, travel: 12, support: null } }),
+        buildYearGig({ expected: { income: 500, travel: 88.2, support: 40, rent: null } }),
+        buildYearGig({ expected: { income: -120.5, travel: 30, support: null, rent: null } }),
+        buildYearGig({ expected: { income: null, travel: 12, support: null, rent: null } }),
       ],
       tourEntries: [buildTourEntry({ direction: "expense", amount: 64.3 })],
       bandEntries: [buildLedgerEntry({ direction: "expense", amount: 250 })],
@@ -89,7 +103,7 @@ describe("yearLines", () => {
   });
 
   test("leaves out a gig whose estimate has no planned income", () => {
-    const gig = buildYearGig({ expected: { income: null, travel: 88, support: null } });
+    const gig = buildYearGig({ expected: { income: null, travel: 88, support: null, rent: null } });
 
     const lines = yearLines(buildYearBooks({ gigs: [gig] }));
 
@@ -151,7 +165,7 @@ describe("yearCsv", () => {
     const gig = buildYearGig({
       date: "2026-12-12",
       venue: { name: "Jugendhaus Funke", city: "Kassel" },
-      expected: { income: 500, travel: null, support: null },
+      expected: { income: 500, travel: null, support: null, rent: null },
     });
 
     const [header, line] = rowsOf(yearCsv(yearLines(buildYearBooks({ gigs: [gig] })), "en"));

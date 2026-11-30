@@ -70,6 +70,16 @@ describe("tour books", () => {
     expect(books.gigs[0]?.expected.support).toBe(120);
   });
 
+  test("plans the rent of a rented venue", async ({ db, insertGig }) => {
+    const gig = await insertGig({ status: "confirmed" });
+    const tourId = await putOnTour(db, [gig]);
+    await updateDeal(db, gig.id, buildDealInput({ dealType: "venueRental", rent: 249.5 }));
+
+    const books = await getTourBooks(db, tourId);
+
+    expect(books.gigs[0]?.expected.rent).toBe(249.5);
+  });
+
   test("leaves out a cancelled gig unless it has entries", async ({
     db,
     root,

@@ -72,6 +72,7 @@
     income: 800,
     travel: 142,
     support: null,
+    rent: null,
     people: 4,
     at: new Date("2026-11-15T03:00:00Z"),
   };
@@ -88,7 +89,7 @@
     component: SettlementSection,
     args: {
       entries: [],
-      expected: { income: 800, travel: 142, support: null },
+      expected: { income: 800, travel: 142, support: null, rent: null },
       lineup: [],
       planned: null,
       date: "2026-11-14",
@@ -211,7 +212,7 @@
       ...kabelsalat,
       buildLedgerEntry({ direction: "expense", category: "support", amount: 150 }),
     ],
-    expected: { income: 800, travel: 142, support: 200 },
+    expected: { income: 800, travel: 142, support: 200, rent: null },
   }}
   play={async ({ canvasElement }) => {
     await expect(cells(canvasElement, de.categories.support)).toStrictEqual([
@@ -230,9 +231,47 @@
 />
 
 <Story
+  name="RentedVenue"
+  args={{
+    entries: [
+      buildLedgerEntry({ direction: "income", category: "fee", amount: 980 }),
+      buildLedgerEntry({ direction: "expense", category: "rent", amount: 300 }),
+    ],
+    expected: { income: 650, travel: null, support: null, rent: 300 },
+  }}
+  play={async ({ canvasElement }) => {
+    await expect(cells(canvasElement, de.categories.fee)).toStrictEqual([
+      de.categories.fee,
+      "950,00 €",
+      "980,00 €",
+      "+30,00 €",
+    ]);
+    await expect(cells(canvasElement, de.categories.rent)).toStrictEqual([
+      de.categories.rent,
+      "-300,00 €",
+      "-300,00 €",
+      "0,00 €",
+    ]);
+  }}
+/>
+
+<Story
+  name="TakeOverRent"
+  args={{ expected: { income: 650, travel: null, support: null, rent: 300 } }}
+  play={async ({ canvas, userEvent }) => {
+    const takeOver = canvas.getByRole("group", { name: de.takeOver });
+    await userEvent.click(
+      within(takeOver).getByRole("button", { name: new RegExp(de.categories.rent, "u") }),
+    );
+    await expect(canvas.getByRole("combobox", { name: deForm.category })).toHaveValue("rent");
+    await expect(canvas.getByRole("textbox", { name: deForm.amount })).toHaveValue("300");
+  }}
+/>
+
+<Story
   name="TakeOverSupportFees"
   args={{
-    expected: { income: 800, travel: 142, support: 230.5 },
+    expected: { income: 800, travel: 142, support: 230.5, rent: null },
     lineup: [
       { name: "Glasgarten", fee: 150 },
       { name: "Mondfabrik", fee: 80.5 },

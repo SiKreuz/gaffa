@@ -43,17 +43,17 @@
 
   const dresden = buildTourGigBooks({
     ...gig("Dresden", "2026-10-02"),
-    expected: { income: 600, travel: 100, support: null },
+    expected: { income: 600, travel: 100, support: null, rent: null },
     booked: [fee(780), cost(160)],
   });
   const erfurt = buildTourGigBooks({
     ...gig("Erfurt", "2026-10-03"),
-    expected: { income: 300, travel: 100, support: null },
+    expected: { income: 300, travel: 100, support: null, rent: null },
     booked: [fee(150), cost(210)],
   });
   const jena = buildTourGigBooks({
     ...gig("Jena", "2026-10-04"),
-    expected: { income: 520, travel: 70, support: null },
+    expected: { income: 520, travel: 70, support: null, rent: null },
     booked: [fee(890), cost(180)],
   });
   const bus = buildLedgerEntry({

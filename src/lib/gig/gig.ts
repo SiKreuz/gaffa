@@ -142,6 +142,7 @@ export type PlannedFigures = {
   income: number | null;
   travel: number | null;
   support: number | null;
+  rent: number | null;
   people: number;
 };
 
@@ -153,6 +154,7 @@ export function plannedFigures(gig: PlannedGig, settings: TravelSettings): Plann
     income: income === null ? null : (cents(income) + cents(buyout)) / 100,
     travel: cost,
     support,
+    rent: gig.deal.dealType === "venueRental" ? gig.deal.rent : null,
     people,
   };
 }

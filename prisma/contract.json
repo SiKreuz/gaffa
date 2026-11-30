@@ -2262,6 +2262,13 @@
                   "kind": "scalar"
                 }
               },
+              "plannedRent": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/real@1",
+                  "kind": "scalar"
+                }
+              },
               "plannedSupport": {
                 "nullable": true,
                 "type": {
@@ -2937,6 +2944,9 @@
                 },
                 "plannedPeople": {
                   "column": "planned_people"
+                },
+                "plannedRent": {
+                  "column": "planned_rent"
                 },
                 "plannedSupport": {
                   "column": "planned_support"
@@ -8285,6 +8295,11 @@
                   "dataType": "sqlite/integer",
                   "nullable": true
                 },
+                "planned_rent": {
+                  "codecId": "sqlite/real@1",
+                  "dataType": "sqlite/real",
+                  "nullable": true
+                },
                 "planned_support": {
                   "codecId": "sqlite/real@1",
                   "dataType": "sqlite/real",
@@ -11440,7 +11455,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "13dc6e4ee25d690e7b4327c1988703af6c72f3c1c051579b03e27960b4e6aeae"
+    "storageHash": "3b3ef182080a83d27502312b475b97e00dbc8e2263c4a27b7fab30cf44bf0964"
   },
   "capabilities": {
     "sql": {

@@ -1,4 +1,4 @@
-import { entryTotals, plannedResultCents } from "./finance";
+import { entryTotals, plannedFeeCents, plannedResultCents } from "./finance";
 import type { TourBooks, TourGigBooks } from "./finance.types";
 
 type TourRow = {
@@ -21,10 +21,9 @@ const toCents = (euros: number) => Math.round(euros * 100);
 
 const expectedCents = ({ expected }: TourGigBooks) => plannedResultCents(expected);
 
-function plannedCosts({ travel, support }: TourGigBooks["expected"]): number | null {
-  return travel === null && support === null
-    ? null
-    : (toCents(travel ?? 0) + toCents(support ?? 0)) / 100;
+function plannedCosts({ travel, support, rent }: TourGigBooks["expected"]): number | null {
+  const costs = [travel, support, rent].filter((cost) => cost !== null);
+  return costs.length === 0 ? null : costs.reduce((sum, cost) => sum + toCents(cost), 0) / 100;
 }
 
 function rowOf(gig: TourGigBooks): TourRow {
@@ -32,9 +31,10 @@ function rowOf(gig: TourGigBooks): TourRow {
     return { gig, ...entryTotals(gig.booked), estimated: false };
   }
   const result = expectedCents(gig);
+  const fee = plannedFeeCents(gig.expected);
   return {
     gig,
-    income: gig.expected.income,
+    income: fee === null ? null : fee / 100,
     costs: plannedCosts(gig.expected),
     result: result === null ? null : result / 100,
     estimated: true,

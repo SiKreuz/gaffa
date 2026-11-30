@@ -15,11 +15,12 @@ const expense = (amount: number) => ({
   amount,
 });
 
-const plan = (planned: number | null, travel: number | null, support: number | null = null) => ({
-  income: planned,
-  travel,
-  support,
-});
+const plan = (
+  planned: number | null,
+  travel: number | null,
+  support: number | null = null,
+  rent: number | null = null,
+) => ({ income: planned, travel, support, rent });
 
 const dresden = buildTourGigBooks({
   expected: plan(600, 100),
@@ -109,6 +110,14 @@ describe("tourComparison", () => {
 
     expect(comparison.rows[1]).toMatchObject({ income: 520, costs: 220.05, result: 299.95 });
     expect(comparison.expected).toBe(799.95);
+  });
+
+  test("plans a rented venue's rent as costs and its door take as income", () => {
+    const rented = buildTourGigBooks({ expected: plan(650, 70, null, 300), booked: [] });
+
+    const comparison = tourComparison({ gigs: [rented], entries: [] });
+
+    expect(comparison.rows[0]).toMatchObject({ income: 950, costs: 370, result: 580 });
   });
 
   test("costs a gig with support fees but no route by its fees alone", () => {

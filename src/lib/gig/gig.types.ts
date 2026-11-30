@@ -161,6 +161,7 @@ const frozenEstimateSchema = z.object({
   income: z.number().nullable(),
   travel: z.number().nullable(),
   support: z.number().nullable(),
+  rent: z.number().nullable(),
   people: z.number(),
   at: z.date(),
 });

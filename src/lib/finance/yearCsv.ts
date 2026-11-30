@@ -6,7 +6,7 @@ import type { Locale } from "#lib/i18n/locale.js";
 import { entryState } from "./entryAccess";
 import type { EntryState } from "./entryAccess";
 import type { EntryScopeKind } from "./entryScope";
-import { gigPlace, plannedResultCents } from "./finance";
+import { gigPlace, plannedFeeCents, plannedResultCents } from "./finance";
 import type { LedgerEntry } from "./finance.types";
 import type { YearBooks, YearGig } from "./year.types";
 
@@ -64,15 +64,16 @@ function entryLine(entry: LedgerEntry, scope: EntryScopeKind, name: string): Csv
 }
 
 function estimateLines(gig: YearGig): CsvLine[] {
-  const { income, travel, support } = gig.expected;
+  const { travel, support, rent } = gig.expected;
   if (plannedResultCents(gig.expected) === null) {
     return [];
   }
-  const fee = income ?? 0;
+  const fee = (plannedFeeCents(gig.expected) ?? 0) / 100;
   const planned: Pick<CsvLine, "direction" | "category" | "amount">[] = [
     { direction: fee < 0 ? "expense" : "income", category: "fee", amount: Math.abs(fee) },
     { direction: "expense", category: "travel", amount: travel ?? 0 },
     { direction: "expense", category: "support", amount: support ?? 0 },
+    { direction: "expense", category: "rent", amount: rent ?? 0 },
   ];
   return planned
     .filter(({ amount }) => amount > 0)

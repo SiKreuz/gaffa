@@ -45,7 +45,7 @@ describe("yearOverview", () => {
         buildYearGig({
           tour,
           date: "2026-03-02",
-          expected: { income: 200, travel: 50, support: 20 },
+          expected: { income: 200, travel: 50, support: 20, rent: null },
         }),
       ],
     });
@@ -72,7 +72,9 @@ describe("yearOverview", () => {
   });
 
   test("counts nothing for a gig whose estimate has no planned income", () => {
-    const gig = buildYearGig({ expected: { income: null, travel: 120, support: null } });
+    const gig = buildYearGig({
+      expected: { income: null, travel: 120, support: null, rent: null },
+    });
 
     const overview = yearOverview(buildYearBooks({ gigs: [gig] }));
 
@@ -83,11 +85,23 @@ describe("yearOverview", () => {
   });
 
   test("counts a planned loss as costs", () => {
-    const gig = buildYearGig({ expected: { income: -120.5, travel: 30, support: null } });
+    const gig = buildYearGig({
+      expected: { income: -120.5, travel: 30, support: null, rent: null },
+    });
 
     const overview = yearOverview(buildYearBooks({ gigs: [gig] }));
 
     expect(overview.totals).toStrictEqual({ income: 0, costs: 150.5, result: -150.5 });
+  });
+
+  test("counts a rented venue's door take as income and its rent as costs", () => {
+    const gig = buildYearGig({
+      expected: { income: -120.5, travel: 30, support: null, rent: 300 },
+    });
+
+    const overview = yearOverview(buildYearBooks({ gigs: [gig] }));
+
+    expect(overview.totals).toStrictEqual({ income: 179.5, costs: 330, result: -150.5 });
   });
 
   test("sums odd cents without float drift", () => {

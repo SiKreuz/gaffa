@@ -442,6 +442,7 @@ model Gig {
   plannedIncome      Float?            @map("planned_income")
   plannedTravel      Float?            @map("planned_travel")
   plannedSupport     Float?            @map("planned_support")
+  plannedRent        Float?            @map("planned_rent")
   plannedPeople      Int?              @map("planned_people")
   plannedAt          DateTime?         @map("planned_at")
   settledAt          DateTime?         @map("settled_at")

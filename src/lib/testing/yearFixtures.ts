@@ -9,7 +9,7 @@ export const buildYearGig = (overrides: Partial<YearGig> = {}): YearGig =>
   yearGigSchema.parse({
     ...buildGigChoice(),
     tour: null,
-    expected: { income: null, travel: null, support: null },
+    expected: { income: null, travel: null, support: null, rent: null },
     entries: [],
     ...overrides,
   });
@@ -41,7 +41,12 @@ const expense = (amount: number, date: string, note?: string) =>
 export function exampleYear(): YearBooks {
   const tour = buildTour({ name: "Herbsttour 2026" });
   const onTour = (date: string, entries: YearGig["entries"]) =>
-    buildYearGig({ date, tour, entries, expected: { income: 500, travel: 90, support: null } });
+    buildYearGig({
+      date,
+      tour,
+      entries,
+      expected: { income: 500, travel: 90, support: null, rent: null },
+    });
   return buildYearBooks({
     year: 2026,
     gigs: [
@@ -62,7 +67,7 @@ export function exampleYear(): YearBooks {
         title: "Jugendhaus Funke",
         date: "2026-12-12",
         venue: { name: "Jugendhaus Funke", city: "Kassel" },
-        expected: { income: 500, travel: 88, support: null },
+        expected: { income: 500, travel: 88, support: null, rent: null },
       }),
     ],
     tourEntries: [buildTourEntry({ ...expense(270, "2026-09-28"), tour })],

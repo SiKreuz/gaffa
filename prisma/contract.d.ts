@@ -16,7 +16,7 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'13dc6e4ee25d690e7b4327c1988703af6c72f3c1c051579b03e27960b4e6aeae'>;
+  StorageHashBase<'3b3ef182080a83d27502312b475b97e00dbc8e2263c4a27b7fab30cf44bf0964'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -812,6 +812,7 @@ export namespace Models {
     plannedAt: FieldOutputTypes['__unbound__']['Gig']['plannedAt'];
     plannedIncome: FieldOutputTypes['__unbound__']['Gig']['plannedIncome'];
     plannedPeople: FieldOutputTypes['__unbound__']['Gig']['plannedPeople'];
+    plannedRent: FieldOutputTypes['__unbound__']['Gig']['plannedRent'];
     plannedSupport: FieldOutputTypes['__unbound__']['Gig']['plannedSupport'];
     plannedTravel: FieldOutputTypes['__unbound__']['Gig']['plannedTravel'];
     rent: FieldOutputTypes['__unbound__']['Gig']['rent'];
@@ -2730,6 +2731,12 @@ type ContractBase = Omit<
                 readonly planned_people: {
                   readonly dataType: 'sqlite/integer';
                   readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly planned_rent: {
+                  readonly dataType: 'sqlite/real';
+                  readonly codecId: 'sqlite/real@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -6526,6 +6533,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
               };
+              readonly plannedRent: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
+              };
               readonly plannedSupport: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
@@ -6929,6 +6940,7 @@ type ContractBase = Omit<
                 readonly plannedAt: { readonly column: 'planned_at' };
                 readonly plannedIncome: { readonly column: 'planned_income' };
                 readonly plannedPeople: { readonly column: 'planned_people' };
+                readonly plannedRent: { readonly column: 'planned_rent' };
                 readonly plannedSupport: { readonly column: 'planned_support' };
                 readonly plannedTravel: { readonly column: 'planned_travel' };
                 readonly rent: { readonly column: 'rent' };

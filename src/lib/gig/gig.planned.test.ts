@@ -36,7 +36,35 @@ describe("plannedFigures", () => {
   test("adds the buyout to the deal's income and counts a round trip from home", () => {
     const planned = plannedFigures(gig, settings);
 
-    expect(planned).toStrictEqual({ income: 530, travel: 45, support: null, people: 3 });
+    expect(planned).toStrictEqual({
+      income: 530,
+      travel: 45,
+      support: null,
+      rent: null,
+      people: 3,
+    });
+  });
+
+  test("plans the rent of a rented venue apart from the income it already took off", () => {
+    const deal = buildGigDeal({
+      dealType: "venueRental",
+      rent: 300,
+      costs: 50,
+      ticketDoor: 10,
+      expectedAttendance: 100,
+    });
+
+    const planned = plannedFigures({ ...gig, deal }, settings);
+
+    expect(planned).toMatchObject({ income: 680, rent: 300 });
+  });
+
+  test("plans no rent for any other deal", () => {
+    const deal = buildGigDeal({ dealType: "fixedFee", fee: 500, rent: 300 });
+
+    const planned = plannedFigures({ ...gig, deal }, settings);
+
+    expect(planned.rent).toBeNull();
   });
 
   test("plans the support fees as their sum in cents", () => {
@@ -100,7 +128,13 @@ describe("plannedFigures", () => {
 
     const planned = plannedFigures(empty, settings);
 
-    expect(planned).toStrictEqual({ income: null, travel: null, support: null, people: 3 });
+    expect(planned).toStrictEqual({
+      income: null,
+      travel: null,
+      support: null,
+      rent: null,
+      people: 3,
+    });
   });
 
   test.for([

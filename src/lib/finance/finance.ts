@@ -10,7 +10,7 @@ import type { LedgerEntry } from "./finance.types";
 
 type Booked = Pick<LedgerEntry, "direction" | "category" | "amount">;
 
-export type Expected = Pick<PlannedFigures, "income" | "travel" | "support">;
+export type Expected = Pick<PlannedFigures, "income" | "travel" | "support" | "rent">;
 
 type PaidAct = Pick<SupportAct, "name" | "fee">;
 
@@ -124,16 +124,25 @@ function actualCents(entries: readonly Booked[]): Map<ComparisonKey, number> {
   return actual;
 }
 
-function plannedCents({ income, travel, support }: Expected): Map<ComparisonKey, number> {
+export function plannedFeeCents({ income, rent }: Pick<Expected, "income" | "rent">) {
+  return income === null ? null : toCents(income) + toCents(rent ?? 0);
+}
+
+function plannedCents(expected: Expected): Map<ComparisonKey, number> {
+  const { travel, support, rent } = expected;
+  const fee = plannedFeeCents(expected);
   const planned = new Map<ComparisonKey, number>();
-  if (income !== null) {
-    planned.set("fee", toCents(income));
+  if (fee !== null) {
+    planned.set("fee", fee);
   }
   if (travel !== null) {
     planned.set("travel", 0 - toCents(travel));
   }
   if (support !== null) {
     planned.set("support", 0 - toCents(support));
+  }
+  if (rent !== null && rent > 0) {
+    planned.set("rent", 0 - toCents(rent));
   }
   return planned;
 }
@@ -170,8 +179,8 @@ export function settlementComparison(expected: Expected, entries: readonly Booke
 }
 
 export function expectedFor(gig: GigDetail, settings: TravelSettings): Expected {
-  const { income, travel, support } = gig.planned ?? plannedFigures(gig, settings);
-  return { income, travel, support };
+  const { income, travel, support, rent } = gig.planned ?? plannedFigures(gig, settings);
+  return { income, travel, support, rent };
 }
 
 function supportDrafts(support: number | null, lineup: readonly PaidAct[], date: string) {
@@ -188,20 +197,30 @@ function supportDrafts(support: number | null, lineup: readonly PaidAct[], date:
   }));
 }
 
+function feeDrafts(expected: Expected, date: string): EntryDraft[] {
+  const fee = plannedFeeCents(expected);
+  if (fee === null || fee === 0) {
+    return [];
+  }
+  const direction = fee > 0 ? "income" : "expense";
+  return [{ direction, category: "fee", amount: toEuros(Math.abs(fee)), date, note: "" }];
+}
+
+function costDraft(category: LedgerCategory, amount: number | null, date: string): EntryDraft[] {
+  return amount !== null && amount > 0
+    ? [{ direction: "expense", category, amount, date, note: "" }]
+    : [];
+}
+
 export function estimateDrafts(
-  { income, travel, support }: Expected,
+  expected: Expected,
   date: string,
   lineup: readonly PaidAct[],
 ): EntryDraft[] {
-  const drafts: EntryDraft[] = [];
-  if (income !== null && income > 0) {
-    drafts.push({ direction: "income", category: "fee", amount: income, date, note: "" });
-  }
-  if (income !== null && income < 0) {
-    drafts.push({ direction: "expense", category: "fee", amount: -income, date, note: "" });
-  }
-  if (travel !== null && travel > 0) {
-    drafts.push({ direction: "expense", category: "travel", amount: travel, date, note: "" });
-  }
-  return [...drafts, ...supportDrafts(support, lineup, date)];
+  return [
+    ...feeDrafts(expected, date),
+    ...costDraft("travel", expected.travel, date),
+    ...supportDrafts(expected.support, lineup, date),
+    ...costDraft("rent", expected.rent, date),
+  ];
 }
