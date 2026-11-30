@@ -1,5 +1,4 @@
 import type { ReminderTiming } from "#lib/discord/reminder.js";
-import type { Locale } from "#lib/i18n/locale.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Models, Scalars, Tx } from "#lib/server/db.js";
 import { forgetHomeRoutes } from "#lib/venue/server/venue.service.js";
@@ -132,11 +131,6 @@ export async function setHomeLocation(db: Db, homeLat: number, homeLon: number) 
 
 export async function hasHomeAt(tx: Tx, homeLat: number, homeLon: number): Promise<boolean> {
   return (await tx.orm.Settings.where({ id, homeLat, homeLon }).select("id").first()) !== null;
-}
-
-export async function setDiscordLocale(db: Db, discordLocale: Locale) {
-  await settingsRow(db);
-  await transaction(db, (tx) => tx.orm.Settings.where({ id }).update({ discordLocale }));
 }
 
 export async function getDiscordWebhookUrl(db: Db): Promise<string> {

@@ -102,8 +102,19 @@
 <Story
   name="NoHomeAddress"
   args={{ settings: { ...settings, homeAddress: "" } }}
+  parameters={asRole("admin")}
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("link", { name: de.enterInSettings })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="NoHomeAddressWithoutAdmin"
+  args={{ settings: { ...settings, homeAddress: "" } }}
+  parameters={asRole("logistics")}
+  play={async ({ canvas }) => {
+    await expect(canvas.queryByRole("link", { name: de.enterInSettings })).toBeNull();
+    await expect(canvas.getByText(de.askAdmin, { exact: false })).toBeVisible();
   }}
 />
 

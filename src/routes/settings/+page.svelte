@@ -90,7 +90,7 @@
     configured={data.discordReminder !== null}
     settings={data.settings}
     webhookUrl={data.discordWebhookUrl}
-    errors={{ ...errorsFor("discord"), ...errorsFor("discordWebhook") }}
+    errors={errorsFor("discordWebhook")}
     testError={errorsFor("discordTest")._}
   />
 

@@ -5,7 +5,7 @@
   import { expect } from "storybook/test";
 
   import { buildSettings } from "#lib/testing/fixtures.js";
-  import { asRole } from "#lib/testing/roles.js";
+  import { asRole, atPath } from "#lib/testing/roles.js";
 
   import RequestsCard from "./RequestsCard.svelte";
 
@@ -29,10 +29,11 @@
 </script>
 
 <Story
-  name="Editor"
+  name="Without admin"
+  parameters={atPath("/settings", "logistics", "booking", "finance")}
   play={async ({ canvas, canvasElement }) => {
     await expect(canvas.getByRole("heading", { name: de.title })).toBeVisible();
-    await expect(canvas.getByLabelText(de.answerDays)).toBeEnabled();
+    await expect(canvas.getByLabelText(de.answerDays)).toBeDisabled();
     await expect(canvas.getByLabelText(de.answerDays)).toHaveValue("14");
     await expect(canvas.getByRole("checkbox", { name: de.requestPingLabel })).toBeChecked();
     await expect(canvas.getByRole("checkbox", { name: de.requestPingLabel })).toBeDisabled();
@@ -42,7 +43,7 @@
 />
 
 <Story
-  name="Editor, not connected"
+  name="Without admin, not connected"
   args={{ connected: false }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText(de.askAdmin)).toBeVisible();

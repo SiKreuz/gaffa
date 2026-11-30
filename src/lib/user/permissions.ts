@@ -7,7 +7,7 @@ export type Action = "edit" | "logistics" | "finance" | "manageUsers" | "answerF
 const allowed: Record<Role, Action[]> = {
   viewer: ["band"],
   logistics: ["logistics", "band"],
-  booking: ["edit", "logistics", "band"],
+  booking: ["edit", "logistics", "answerForOthers", "band"],
   finance: ["finance", "band"],
   admin: ["edit", "logistics", "finance", "manageUsers", "answerForOthers", "band"],
   crew: [],
@@ -35,15 +35,20 @@ function actionName(search: string): string | undefined {
   return key?.slice(1);
 }
 
-const adminSettings = new Set([
-  "discordWebhook",
-  "requestsDiscord",
-  "branding",
-  "logo",
-  "removeLogo",
-  "icon",
-  "removeIcon",
+const bandDocumentActions = new Set([
+  "addBandDocument",
+  "replaceBandDocument",
+  "toggleBandDocument",
+  "deleteBandDocument",
 ]);
+
+function settingsAction(search: string): Action {
+  const name = actionName(search) ?? "";
+  if (name === "fuel") {
+    return "logistics";
+  }
+  return bandDocumentActions.has(name) ? "edit" : "manageUsers";
+}
 
 const memberRehearsalActions = new Set(["?/rsvp", "?/rsvpAll", "?/autoYes"]);
 
@@ -107,7 +112,6 @@ function postAction(path: string, search: string): Action | null {
   if (
     (isGigPage(path) && logisticsGigActions.has(name)) ||
     (isTourPage(path) && name === "travel") ||
-    (path === "/settings" && name === "fuel") ||
     isCarPath(path)
   ) {
     return "logistics";
@@ -134,9 +138,7 @@ export function requiredAction(method: string, path: string, search: string): Ac
   if (path === "/users" || path.startsWith("/users/")) {
     return "manageUsers";
   }
-  if (path === "/settings" && adminSettings.has(actionName(search) ?? "")) {
-    return "manageUsers";
-  }
+
   if (path === "/gigs/new" || path === "/settings/checklist") {
     return "edit";
   }
@@ -145,6 +147,9 @@ export function requiredAction(method: string, path: string, search: string): Ac
   }
   if (path === "/login" || path === "/calendar" || path === "/locale") {
     return null;
+  }
+  if (path === "/settings") {
+    return settingsAction(search);
   }
   return postAction(path, search);
 }

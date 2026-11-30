@@ -17,7 +17,6 @@
   import SectionForm from "#lib/components/SectionForm.svelte";
   import { localeNames } from "#lib/i18n/locale.js";
   import type { Settings } from "#lib/settings/settings.types.js";
-  import { allowed } from "#lib/user/access.svelte.js";
 
   import { enabledNotices } from "../notices";
   import WebhookFact from "./WebhookFact.svelte";
@@ -67,78 +66,74 @@
 
 {#snippet settingsForm()}
   <SectionForm
-    action={admin ? "?/discordWebhook" : "?/discord"}
+    action="?/discordWebhook"
     onsaved={configured ? () => (editing = false) : undefined}
     oncancel={configured ? () => (editing = false) : undefined}
   >
-    {#if admin}
-      <Field
-        label={$content.webhookLabel}
-        hint={$content.webhookHint}
-        error={errors.discordWebhookUrl}
-      >
-        <Input
-          name="discordWebhookUrl"
-          type="url"
-          autocomplete="off"
-          spellcheck="false"
-          value={webhookUrl}
-          placeholder={$content.webhookPlaceholder}
-        />
-      </Field>
-    {/if}
+    <Field
+      label={$content.webhookLabel}
+      hint={$content.webhookHint}
+      error={errors.discordWebhookUrl}
+    >
+      <Input
+        name="discordWebhookUrl"
+        type="url"
+        autocomplete="off"
+        spellcheck="false"
+        value={webhookUrl}
+        placeholder={$content.webhookPlaceholder}
+      />
+    </Field>
     <div class="grid gap-4 sm:grid-cols-2">
       <Field label={$content.localeLabel} hint={$content.localeHint} error={errors.discordLocale}>
         <Select name="discordLocale" options={localeNames} value={settings.discordLocale} />
       </Field>
     </div>
-    {#if admin}
-      <fieldset class="flex flex-col gap-4 border-t pt-5">
-        <Label as="legend" class="float-left w-full">{$content.gigReminderGroup}</Label>
-        <div class="grid gap-4 sm:grid-cols-2">
-          <Field
-            label={$content.reminderDaysLabel}
-            hint={$content.reminderDaysHint}
-            error={errors.discordReminderDays}
-          >
-            <Input
-              name="discordReminderDays"
-              inputmode="numeric"
-              value={String(settings.discordReminderDays)}
-              class="max-w-24"
-              required
-            />
-          </Field>
-          <Field
-            label={$content.postTimeLabel}
-            hint={$content.postTimeHint}
-            error={errors.discordPostTime}
-          >
-            <Input
-              name="discordPostTime"
-              type="time"
-              value={settings.discordPostTime}
-              class="max-w-32"
-              required
-            />
-          </Field>
+    <fieldset class="flex flex-col gap-4 border-t pt-5">
+      <Label as="legend" class="float-left w-full">{$content.gigReminderGroup}</Label>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <Field
+          label={$content.reminderDaysLabel}
+          hint={$content.reminderDaysHint}
+          error={errors.discordReminderDays}
+        >
+          <Input
+            name="discordReminderDays"
+            inputmode="numeric"
+            value={String(settings.discordReminderDays)}
+            class="max-w-24"
+            required
+          />
+        </Field>
+        <Field
+          label={$content.postTimeLabel}
+          hint={$content.postTimeHint}
+          error={errors.discordPostTime}
+        >
+          <Input
+            name="discordPostTime"
+            type="time"
+            value={settings.discordPostTime}
+            class="max-w-32"
+            required
+          />
+        </Field>
+      </div>
+    </fieldset>
+    <fieldset class="flex flex-col gap-4 border-t pt-5">
+      <Label as="legend" class="float-left w-full">{$content.noticesGroup}</Label>
+      {#each noticeSwitches as notice (notice.name)}
+        <div class="flex flex-col gap-1.5">
+          <Checkbox
+            name={notice.name}
+            label={notice.label}
+            checked={settings[notice.name]}
+            aria-describedby="{hintId}-{notice.name}"
+          />
+          <p id="{hintId}-{notice.name}" class="pl-6.5 text-sm text-muted">{notice.hint}</p>
         </div>
-      </fieldset>
-      <fieldset class="flex flex-col gap-4 border-t pt-5">
-        <Label as="legend" class="float-left w-full">{$content.noticesGroup}</Label>
-        {#each noticeSwitches as notice (notice.name)}
-          <div class="flex flex-col gap-1.5">
-            <Checkbox
-              name={notice.name}
-              label={notice.label}
-              checked={settings[notice.name]}
-              aria-describedby="{hintId}-{notice.name}"
-            />
-            <p id="{hintId}-{notice.name}" class="pl-6.5 text-sm text-muted">{notice.hint}</p>
-          </div>
-        {/each}
-      </fieldset>
-    {/if}
+      {/each}
+    </fieldset>
   </SectionForm>
 {/snippet}
 
@@ -188,7 +183,7 @@
           <WebhookFact url={webhookUrl} />
         {/if}
       </FactList>
-      {#if allowed("edit")}
+      {#if admin}
         <form
           method="POST"
           action="?/discordTest"

@@ -47,23 +47,8 @@
         [de.gigStatus.confirmed, de.gigStatus.declined, de.gigStatus.cancelled].join(", "),
       ),
     ).toBeVisible();
-    await expect(canvas.getByRole("button", { name: de.edit })).toBeVisible();
-    await expect(canvas.getByRole("button", { name: de.sendTest })).toBeVisible();
-  }}
-/>
-
-<Story
-  name="Editing"
-  play={async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: de.edit }));
-
-    const select = canvas.getByLabelText(de.localeLabel);
-    await expect(select).toHaveValue("de");
-    await expect(canvas.getByText(de.localeHint)).toBeVisible();
-    await userEvent.selectOptions(select, "en");
-    await userEvent.click(canvas.getByRole("button", { name: form.save }));
-
-    await expect(await canvas.findByRole("button", { name: de.edit })).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: de.edit })).toBeNull();
+    await expect(canvas.queryByRole("button", { name: de.sendTest })).toBeNull();
   }}
 />
 
@@ -119,6 +104,8 @@
 
 <Story
   name="Test sent"
+  args={{ webhookUrl }}
+  parameters={asRole("admin")}
   play={async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: de.sendTest }));
 
@@ -128,7 +115,8 @@
 
 <Story
   name="Test failed"
-  args={{ testError: failed }}
+  args={{ testError: failed, webhookUrl }}
+  parameters={asRole("admin")}
   beforeEach={() => {
     setActionResult({ type: "failure", status: 400 });
   }}

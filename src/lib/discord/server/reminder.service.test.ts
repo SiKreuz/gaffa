@@ -5,11 +5,7 @@ import { z } from "zod";
 import { getGig, updateBasics } from "#lib/gig/server/gig.service.js";
 import type { Db } from "#lib/server/db.js";
 import { buildBrandingInput, buildGigBasicsInput, test } from "#lib/server/testing.js";
-import {
-  setDiscordLocale,
-  setDiscordWebhookUrl,
-  updateBranding,
-} from "#lib/settings/server/settings.service.js";
+import { setDiscordWebhookUrl, updateBranding } from "#lib/settings/server/settings.service.js";
 import { fakeId } from "#lib/testing/ids.js";
 
 import { saveDiscordSettings } from "./fakeDiscord";
@@ -155,8 +151,10 @@ describe("sendReminders", () => {
 
   test("writes in the Discord language from the settings", async ({ db, insertGig }) => {
     const gig = await insertGig({ status: "confirmed", date: inDays(7) });
-    await setDiscordLocale(db, "en");
-    const { context, posted } = await fakeDiscord(db);
+    const { context, posted } = await discordWith(db, {
+      discordLocale: "en",
+      discordReminderDays: 7,
+    });
 
     await sendReminders(db, context);
 

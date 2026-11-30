@@ -1,8 +1,8 @@
 ---
-status: accepted
+status: superseded
 date: 2026-11-04
 supersedes: ADR-0003
-superseded-by:
+superseded-by: ADR-0033
 paths: ["src/hooks.server.ts", "src/lib/user/**", "src/routes/users/**", "src/routes/auth/**"]
 ---
 

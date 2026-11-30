@@ -29,6 +29,7 @@ export default {
       en: "The route needs a start address –",
     }),
     enterInSettings: t({ de: "in den Einstellungen eintragen", en: "enter it in the settings" }),
+    askAdmin: t({ de: "ein Admin trägt sie ein", en: "an admin enters it" }),
     inheritedBefore: t({
       de: "Autos und Spritpreis: Von Tour",
       en: "Cars and fuel price: taken from tour",

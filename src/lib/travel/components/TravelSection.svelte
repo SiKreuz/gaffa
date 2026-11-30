@@ -13,6 +13,7 @@
   import { useFormat } from "#lib/i18n/context.js";
   import type { Settings } from "#lib/settings/settings.types.js";
   import type { TourLeg } from "#lib/tour/tour.types.js";
+  import { allowed } from "#lib/user/access.svelte.js";
   import type { Venue } from "#lib/venue/venue.types.js";
 
   import { routeDestination } from "../travel";
@@ -109,7 +110,11 @@
       {#if !settings.homeAddress}
         <p class="text-xs text-muted">
           {$content.noHomeAddress}
-          <Link href={resolve("/settings")}>{$content.enterInSettings}</Link>.
+          {#if allowed("manageUsers")}
+            <Link href={resolve("/settings")}>{$content.enterInSettings}</Link>.
+          {:else}
+            {$content.askAdmin}.
+          {/if}
         </p>
       {/if}
       {#if leg && inherited}

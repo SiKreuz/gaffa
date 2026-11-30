@@ -53,13 +53,18 @@ A login lasts 30 days and is not extended. Someone who is disabled or deleted in
 
 ## Roles
 
-| Role      | May                                |
-| --------- | ---------------------------------- |
-| Admin     | everything, plus manage users      |
-| Editor    | edit gigs, tours, venues, contacts |
-| Read only | see everything, change nothing     |
+Every member is a **member** (viewer) and may hold any combination of the roles below on top.
 
-New members start as "Read only" after their first login. The Pocket ID user from `ADMIN_SUBJECT` becomes admin on login; the email address plays no part in that. Under "Users", admins change roles and remove members. Removing a member ends their running sessions immediately, hides them from the gigs and locks them out, even if they log in again through Pocket ID. Removed members stay in the list and can be restored there. Invitations still happen in Pocket ID.
+| Role      | May                                                                                                                                                             |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Member    | see everything; answer for themselves, pick a seat and sleeping spot, submit own receipts                                                                       |
+| Logistics | cars, a gig's or tour's travel, place anyone in a car or sleeping spot, fuel prices                                                                             |
+| Booking   | everything about gigs, requests, tours, venues, bands, festivals, contacts and rehearsals; answer for other members on gigs; band documents; includes logistics |
+| Finance   | enter and change anyone's entries, settle gigs and tours, pay out                                                                                               |
+| Admin     | everything, plus users and all other settings                                                                                                                   |
+| Crew      | the sound engineer: only the gigs they mix, no money except their own receipts (not combined with the others)                                                   |
+
+New members start as plain members after their first login. The Pocket ID user from `ADMIN_SUBJECT` gets admin added on login; the email address plays no part in that. Under "Users", admins tick roles and remove members. Removing a member ends their running sessions immediately, hides them from the gigs and locks them out, even if they log in again through Pocket ID. Removed members stay in the list and can be restored there. Invitations still happen in Pocket ID.
 
 ## Environment variables
 

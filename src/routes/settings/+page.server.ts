@@ -11,7 +11,6 @@ import { brandingActions } from "#lib/settings/server/brandingActions.js";
 import {
   getDiscordWebhookUrl,
   getSettings,
-  setDiscordLocale,
   updateDiscordSettings,
   updateFinanceSettings,
   updateRequestSettings,
@@ -19,7 +18,6 @@ import {
   updateHome,
 } from "#lib/settings/server/settings.service.js";
 import {
-  discordInputSchema,
   discordWebhookInputSchema,
   financeSettingsInputSchema,
   fuelPricesInputSchema,
@@ -86,14 +84,6 @@ export const actions: Actions = {
     }
     await updateRequestSettings(getDb(), result.data);
     return { section: "requests", success: true as const };
-  },
-  discord: async ({ request }) => {
-    const result = parseForm(discordInputSchema, await request.formData());
-    if (!result.success) {
-      return fail(400, invalid(result, "discord"));
-    }
-    await setDiscordLocale(getDb(), result.data.discordLocale);
-    return { section: "discord", success: true as const };
   },
   discordWebhook: async ({ request }) => {
     const result = parseForm(discordWebhookInputSchema, await request.formData());

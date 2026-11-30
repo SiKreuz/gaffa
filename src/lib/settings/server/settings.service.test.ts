@@ -15,7 +15,6 @@ import {
   getDiscordReminder,
   getDiscordWebhookUrl,
   getSettings,
-  setDiscordLocale,
   setDiscordWebhookUrl,
   updateDiscordSettings,
   updateFinanceSettings,
@@ -100,13 +99,6 @@ describe("settings", () => {
     const settings = await getSettings(db);
 
     expect(settings).toMatchObject(input);
-  });
-
-  test("stores the Discord language", async ({ db }) => {
-    await setDiscordLocale(db, "en");
-    const settings = await getSettings(db);
-
-    expect(settings.discordLocale).toBe("en");
   });
 
   test("stores every Discord setting at once", async ({ db }) => {

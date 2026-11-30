@@ -28,7 +28,6 @@
   const hintId = $props.id();
 
   const withDiscord = $derived(admin && connected);
-  const locked = $derived(!admin);
 </script>
 
 <SectionCard
@@ -52,7 +51,6 @@
           name="discordRequestPing"
           label={$content.requestPingLabel}
           checked={settings.discordRequestPing}
-          disabled={locked}
           aria-describedby="{hintId}-request"
         />
         <p id="{hintId}-request" class="pl-6.5 text-sm text-muted">{$content.requestPingHint}</p>
@@ -62,7 +60,6 @@
           name="discordAnswerReminder"
           label={$content.answerReminderLabel}
           checked={settings.discordAnswerReminder}
-          disabled={locked}
           aria-describedby="{hintId}-answer"
         />
         <p id="{hintId}-answer" class="pl-6.5 text-sm text-muted">{$content.answerReminderHint}</p>
@@ -77,7 +74,6 @@
           name="discordAnswerReminderDays"
           inputmode="numeric"
           value={String(settings.discordAnswerReminderDays)}
-          disabled={locked}
           class="max-w-24"
         />
       </Field>

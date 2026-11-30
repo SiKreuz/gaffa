@@ -11,7 +11,7 @@ Each file here records one significant decision: its context, the options consid
 | [0005](0005-oxlint-only.md)                          | Lint with Oxlint only, no ESLint                                  | accepted           |
 | [0006](0006-stories-instead-of-e2e.md)               | Component tests as Storybook stories, no E2E tests                | accepted           |
 | [0007](0007-ui-primitives-package.md)                | UI primitives in a workspace package                              | accepted           |
-| [0008](0008-admin-pinned-by-subject.md)              | Roles live in the app; the first admin is pinned by OIDC subject  | accepted           |
+| [0008](0008-admin-pinned-by-subject.md)              | Roles live in the app; the first admin is pinned by OIDC subject  | superseded by 0033 |
 | [0009](0009-soft-delete-middleware.md)               | Soft delete through a Prisma middleware                           | accepted           |
 | [0010](0010-storybook-mcp-review.md)                 | Review UI changes through Storybook's MCP review page             | accepted           |
 | [0011](0011-rehearsal-series-rolling-rows.md)        | Rehearsal series: stored rule with rolling rows                   | accepted           |
@@ -36,3 +36,4 @@ Each file here records one significant decision: its context, the options consid
 | [0030](0030-addresses-are-picked-from-photon.md)     | Addresses are picked from Photon suggestions, never typed         | accepted           |
 | [0031](0031-branded-ids.md)                          | Every id is a branded type                                        | accepted           |
 | [0032](0032-ledger-is-the-only-source-of-actuals.md) | The ledger is the only source of actuals                          | accepted           |
+| [0033](0033-combinable-band-roles.md)                | Band roles combine; crew stays apart                              | accepted           |

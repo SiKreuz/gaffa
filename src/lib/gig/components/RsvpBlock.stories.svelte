@@ -21,6 +21,8 @@
   ];
   const admin = asRole("admin");
   const adminName = admin.sveltekit_experimental.state.page.data.user.name;
+  const booking = asRole("booking");
+  const bookingName = booking.sveltekit_experimental.state.page.data.user.name;
 
   const de = getIntlayer("RsvpBlock", "de");
   const en = getIntlayer("RsvpBlock", "en");
@@ -152,15 +154,16 @@
 />
 
 <Story
-  name="Editor"
+  name="Without booking"
+  parameters={asRole("logistics", "finance")}
   play={async ({ canvas }) => {
     await expect(canvas.queryByRole("button", { name: de.editAnswers })).toBeNull();
   }}
 />
 
 <Story
-  name="Admin answers for a member"
-  parameters={admin}
+  name="Booking answers for a member"
+  parameters={booking}
   play={async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: de.editAnswers }));
     const row = within(canvas.getByRole("group", { name: open.name }));
@@ -171,7 +174,7 @@
       "aria-pressed",
       "true",
     );
-    await expect(canvas.getByText(de.answeredBy({ name: adminName }))).toBeVisible();
+    await expect(canvas.getByText(de.answeredBy({ name: bookingName }))).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: de.done }));
     await expect(canvas.getByRole("button", answersButton(2))).toBeVisible();
   }}
