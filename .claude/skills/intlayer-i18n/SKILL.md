@@ -9,7 +9,7 @@ paths:
 
 # Intlayer i18n
 
-The UI speaks German (default) and English. Every visible string lives in a `*.content.ts` dictionary with both `de` and `en`; nothing user-facing is hard-coded in a `.svelte` or `.ts` file. Stack: `intlayer` + `svelte-intlayer` + `vite-intlayer` 9.7, configured in `intlayer.config.ts` (`strictMode: "strict"`, so a missing locale fails the type check).
+The UI speaks German (default) and English. Every visible string lives in a `*.content.ts` dictionary with both `de` and `en`; nothing user-facing is hard-coded in a `.svelte` or `.ts` file. Stack: `intlayer` + `svelte-intlayer` + `vite-intlayer` (v9), configured in `intlayer.config.ts` (`strictMode: "strict"`, so a missing locale fails the type check).
 
 ## How the locale flows
 
