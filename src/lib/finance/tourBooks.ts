@@ -1,4 +1,4 @@
-import { entryTotals, plannedFeeCents, plannedResultCents } from "./finance";
+import { confirmedPlanCents, entryTotals, plannedFeeCents, plannedResultCents } from "./finance";
 import type { TourBooks, TourGigBooks } from "./finance.types";
 
 type TourRow = {
@@ -41,20 +41,12 @@ function rowOf(gig: TourGigBooks): TourRow {
   };
 }
 
-function expectedOf(gigs: readonly TourGigBooks[]): number | null {
-  const known = gigs.flatMap((gig) => {
-    const cents = expectedCents(gig);
-    return cents === null || !gig.confirmed ? [] : [cents];
-  });
-  return known.length === 0 ? null : known.reduce((sum, cents) => sum + cents, 0);
-}
-
 export function tourComparison({
   gigs,
   entries,
 }: Pick<TourBooks, "gigs" | "entries">): TourComparison {
   const totals = entryTotals([...gigs.flatMap((gig) => gig.booked), ...entries]);
-  const expected = expectedOf(gigs);
+  const expected = confirmedPlanCents(gigs);
   return {
     rows: gigs.map((gig) => rowOf(gig)),
     totals,

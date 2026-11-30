@@ -151,6 +151,16 @@ export function plannedResultCents({ income, travel, support }: Expected): numbe
   return income === null ? null : toCents(income) - toCents(travel ?? 0) - toCents(support ?? 0);
 }
 
+export function confirmedPlanCents(
+  gigs: readonly { confirmed: boolean; expected: Expected }[],
+): number | null {
+  const known = gigs.flatMap(({ confirmed, expected }) => {
+    const cents = plannedResultCents(expected);
+    return cents === null || !confirmed ? [] : [cents];
+  });
+  return known.length === 0 ? null : known.reduce((sum, cents) => sum + cents, 0);
+}
+
 export function settlementComparison(expected: Expected, entries: readonly Booked[]): Comparison {
   const actual = actualCents(entries);
   const planned = plannedCents(expected);

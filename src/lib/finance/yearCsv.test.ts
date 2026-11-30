@@ -1,7 +1,12 @@
 import { describe, expect, test } from "vitest";
 
-import { buildLedgerEntry, buildPerson, buildTour } from "#lib/testing/financeFixtures.js";
-import { buildTourEntry, buildYearBooks, buildYearGig } from "#lib/testing/yearFixtures.js";
+import { buildLedgerEntry, buildPerson } from "#lib/testing/financeFixtures.js";
+import {
+  buildTourEntry,
+  buildYearBooks,
+  buildYearGig,
+  buildYearTour,
+} from "#lib/testing/yearFixtures.js";
 
 import { yearOverview } from "./year";
 import { csvCell, yearCsv, yearLines } from "./yearCsv";
@@ -17,7 +22,7 @@ const sum = (lines: CsvLine[], direction: CsvLine["direction"]) =>
 
 describe("yearLines", () => {
   test("lists every entry and the estimate of a gig without entries, by date", () => {
-    const tour = buildTour();
+    const tour = buildYearTour();
     const booked = buildYearGig({
       date: "2026-05-02",
       entries: [buildLedgerEntry({ date: "2026-05-03", direction: "income", amount: 300 })],

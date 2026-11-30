@@ -1,8 +1,13 @@
 import { describe, expect, test } from "vitest";
 
-import { buildLedgerEntry, buildTour } from "#lib/testing/financeFixtures.js";
+import { buildLedgerEntry } from "#lib/testing/financeFixtures.js";
 import { fakeId } from "#lib/testing/ids.js";
-import { buildYearBooks, buildYearGig, exampleYear } from "#lib/testing/yearFixtures.js";
+import {
+  buildYearBooks,
+  buildYearTour,
+  buildYearGig,
+  exampleYear,
+} from "#lib/testing/yearFixtures.js";
 
 import { countsInYear, financeYears, yearOverview, yearSteps } from "./year";
 
@@ -38,7 +43,7 @@ describe("yearOverview", () => {
   });
 
   test("marks a tour with booked and unbooked gigs as partly estimated", () => {
-    const tour = buildTour();
+    const tour = buildYearTour();
     const books = buildYearBooks({
       gigs: [
         buildYearGig({ tour, date: "2026-03-01", entries: [income(300)] }),
@@ -59,7 +64,7 @@ describe("yearOverview", () => {
   });
 
   test("shows a tour that only has tour entries in the year as its own row", () => {
-    const tour = buildTour();
+    const tour = buildYearTour();
     const books = buildYearBooks({
       tourEntries: [{ ...expense(99.99), tour, date: "2026-12-30" }],
     });

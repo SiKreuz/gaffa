@@ -1,21 +1,41 @@
 import { faker } from "@faker-js/faker";
 
-import { tourEntrySchema, yearBooksSchema, yearGigSchema } from "#lib/finance/year.types.js";
-import type { TourEntry, YearBooks, YearGig } from "#lib/finance/year.types.js";
+import {
+  tourEntrySchema,
+  yearBooksSchema,
+  yearGigSchema,
+  yearTourSchema,
+} from "#lib/finance/year.types.js";
+import type { TourEntry, YearBooks, YearGig, YearTour } from "#lib/finance/year.types.js";
 
 import { buildGigChoice, buildLedgerEntry, buildPerson, buildTour } from "./financeFixtures";
 
-export const buildYearGig = (overrides: Partial<YearGig> = {}): YearGig =>
-  yearGigSchema.parse({
-    ...buildGigChoice(),
+export const buildYearTour = (overrides: Partial<YearTour> = {}): YearTour =>
+  yearTourSchema.parse({
+    ...buildTour(),
+    settled: false,
+    payout: { paid: 0, total: 0 },
+    lastDay: null,
+    ...overrides,
+  });
+
+export function buildYearGig(overrides: Partial<YearGig> = {}): YearGig {
+  const choice = buildGigChoice();
+  return yearGigSchema.parse({
+    ...choice,
+    status: "confirmed",
+    lastDay: overrides.date ?? choice.date,
+    settled: false,
+    payout: { paid: 0, total: 0 },
     tour: null,
     expected: { income: null, travel: null, support: null, rent: null },
     entries: [],
     ...overrides,
   });
+}
 
 export const buildTourEntry = (overrides: Partial<TourEntry> = {}): TourEntry =>
-  tourEntrySchema.parse({ ...buildLedgerEntry(), tour: buildTour(), ...overrides });
+  tourEntrySchema.parse({ ...buildLedgerEntry(), tour: buildYearTour(), ...overrides });
 
 export const buildYearBooks = (overrides: Partial<YearBooks> = {}): YearBooks =>
   yearBooksSchema.parse({
@@ -39,7 +59,7 @@ const expense = (amount: number, date: string, note?: string) =>
   });
 
 export function exampleYear(): YearBooks {
-  const tour = buildTour({ name: "Herbsttour 2026" });
+  const tour = buildYearTour({ name: "Herbsttour 2026" });
   const onTour = (date: string, entries: YearGig["entries"]) =>
     buildYearGig({
       date,
