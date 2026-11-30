@@ -3,7 +3,7 @@ import { describe, expect, test } from "vitest";
 
 import { buildEntryItem, buildPerson, buildShareItem } from "#lib/testing/financeFixtures.js";
 
-import { balances, itemAmount, paidSince, payoutTotals } from "./payouts";
+import { balances, itemAmount, openPayouts, paidSince, payoutTotals } from "./payouts";
 
 const simon = buildPerson({ name: "Simon" });
 const lena = buildPerson({ name: "Lena" });
@@ -100,6 +100,18 @@ describe("payoutTotals", () => {
 
   test("is zero without open items", () => {
     expect(payoutTotals([])).toStrictEqual({ toPay: 0, toCollect: 0 });
+  });
+});
+
+describe("openPayouts", () => {
+  test("sums what the band still owes and counts the people it owes", () => {
+    const open = openPayouts(balances(kabelsalat));
+
+    expect(open).toStrictEqual({ amount: 762.32, people: 4 });
+  });
+
+  test("is empty without open items", () => {
+    expect(openPayouts([])).toStrictEqual({ amount: 0, people: 0 });
   });
 });
 

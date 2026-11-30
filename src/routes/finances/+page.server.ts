@@ -2,7 +2,9 @@ import { z } from "zod";
 
 import { financeViews } from "#lib/finance/finance.js";
 import type { FinanceView } from "#lib/finance/finance.js";
+import { balances, openPayouts, paidSince } from "#lib/finance/payouts.js";
 import { listAllEntries, listOwnEntries } from "#lib/finance/server/ledgerList.service.js";
+import { listPayouts } from "#lib/finance/server/payout.service.js";
 import { postedEntryActions } from "#lib/finance/server/settlementActions.js";
 import { getYearView } from "#lib/finance/server/yearBooks.service.js";
 import { yearOf } from "#lib/finance/year.js";
@@ -22,10 +24,7 @@ function viewOf(url: URL, band: boolean): FinanceView {
   if (!band) {
     return "mine";
   }
-  if (parsed.success) {
-    return parsed.data;
-  }
-  return url.searchParams.has("year") ? "year" : "mine";
+  return parsed.success ? parsed.data : "settlements";
 }
 
 function shownYear(url: URL, today: string): number {
@@ -40,15 +39,18 @@ export const load: PageServerLoad = async ({ locals, url }) => {
   const view = viewOf(url, band);
   const mixedBy = band ? undefined : user.id;
   const today = todayIso();
-  const [entries, everyone, year, gigs, tours, people] = await Promise.all([
+  const settlements = view === "settlements";
+  const [entries, everyone, year, payouts, gigs, tours, people] = await Promise.all([
     listOwnEntries(db, user.id),
     view === "all" ? listAllEntries(db) : null,
-    view === "year" ? getYearView(db, shownYear(url, today), today) : null,
+    settlements ? getYearView(db, shownYear(url, today), today) : null,
+    settlements ? listPayouts(db, paidSince(new Date())) : null,
     listGigChoices(db, mixedBy),
     listTourChoices(db, mixedBy),
     can(user.roles, "finance") ? listPeople(db) : [],
   ]);
-  return { view, entries, everyone, year, gigs, tours, people };
+  const open = payouts === null ? null : openPayouts(balances(payouts.open));
+  return { view, today, entries, everyone, year, openPayouts: open, gigs, tours, people };
 };
 
 export const actions: Actions = postedEntryActions;

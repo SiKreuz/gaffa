@@ -54,3 +54,10 @@ export function payoutTotals(people: readonly Balance[]): { toPay: number; toCol
   }
   return { toPay: toEuros(toPay), toCollect: toEuros(toCollect) };
 }
+
+export function openPayouts(people: readonly Balance[]): { amount: number; people: number } {
+  return {
+    amount: payoutTotals(people).toPay,
+    people: people.filter(({ net }) => net > 0).length,
+  };
+}

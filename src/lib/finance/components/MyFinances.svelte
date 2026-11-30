@@ -106,7 +106,7 @@
 
   {#if view === "all" && everyone !== null}
     <AllEntries entries={everyone} {access} {userId} onedit={startEdit} />
-  {:else if view !== "year"}
+  {:else if view === "mine"}
     <section aria-labelledby="mine" class="flex flex-col gap-2">
       <h2 id="mine" class="text-xs font-semibold tracking-wider text-muted uppercase">
         {$content.mine}

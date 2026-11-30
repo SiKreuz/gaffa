@@ -22,6 +22,10 @@
       "aria-current",
       "page",
     );
+    await expect(canvas.getByRole("link", { name: de.mine })).toHaveAttribute(
+      "href",
+      "/finances?view=mine",
+    );
     await expect(canvas.getByRole("link", { name: de.everyone })).toHaveAttribute(
       "href",
       "/finances?view=all",
@@ -51,17 +55,12 @@
 />
 
 <Story
-  name="Year"
-  args={{ view: "year" }}
+  name="Settlements"
+  args={{ view: "settlements" }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("link", { name: de.year })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    await expect(canvas.getByRole("link", { name: de.year })).toHaveAttribute(
-      "href",
-      "/finances?view=year",
-    );
+    const settlements = canvas.getByRole("link", { name: de.settlements });
+    await expect(settlements).toHaveAttribute("aria-current", "page");
+    await expect(settlements).toHaveAttribute("href", "/finances");
   }}
 />
 

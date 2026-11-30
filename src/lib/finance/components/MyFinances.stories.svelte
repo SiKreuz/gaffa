@@ -245,11 +245,11 @@
 />
 
 <Story
-  name="YearView"
-  args={{ view: "year" }}
+  name="SettlementsView"
+  args={{ view: "settlements" }}
   play={async ({ canvas }) => {
     const views = canvas.getByRole("navigation", { name: deViews.views });
-    await expect(within(views).getByRole("link", { name: deViews.year })).toHaveAttribute(
+    await expect(within(views).getByRole("link", { name: deViews.settlements })).toHaveAttribute(
       "aria-current",
       "page",
     );

@@ -98,3 +98,59 @@ export function exampleYear(): YearBooks {
     ],
   });
 }
+
+const fee = (amount: number, heldBy: YearGig["entries"][number]["heldBy"] = null) =>
+  buildLedgerEntry({ direction: "income", category: "fee", amount, heldBy });
+
+const cost = (amount: number) => buildLedgerEntry({ direction: "expense", amount });
+
+const planOf = (planned: number, travel: number | null = null) => ({
+  income: planned,
+  travel,
+  support: null,
+  rent: null,
+});
+
+const settledGig = (date: string, title: string) =>
+  buildYearGig({
+    date,
+    title,
+    settled: true,
+    payout: { paid: 5, total: 5 },
+    expected: planOf(700, 100),
+    entries: [fee(710), cost(55)],
+  });
+
+export function exampleSettlements(): YearBooks {
+  const tour = buildYearTour({ name: "Frühjahrstour 2026" });
+  const onTour = (date: string, title: string, planned: number) =>
+    buildYearGig({ date, title, tour, expected: planOf(planned), entries: [fee(planned - 20)] });
+  return buildYearBooks({
+    year: 2026,
+    gigs: [
+      onTour("2026-11-14", "Naumanns", 520),
+      onTour("2026-11-15", "Beatpol", 610),
+      buildYearGig({
+        date: "2026-11-22",
+        title: "Backstage Club",
+        venue: { name: "Backstage Club", city: "München" },
+        expected: { income: 1080, travel: 310, support: 150, rent: null },
+        entries: [fee(1080), cost(362), cost(150), fee(96, buildPerson()), cost(124)],
+      }),
+      buildYearGig({ date: "2026-11-28", title: "Posthalle", expected: planOf(180) }),
+      buildYearGig({ date: "2026-12-12", title: "Hirsch", expected: planOf(450) }),
+      buildYearGig({
+        date: "2026-12-20",
+        title: "Alte Mälzerei",
+        status: "pending",
+        entries: [cost(50)],
+      }),
+      settledGig("2026-10-18", "Spectrum"),
+      settledGig("2026-09-05", "Sommerdeck"),
+      settledGig("2026-07-11", "Feierwerk"),
+      settledGig("2026-05-02", "Kulturladen"),
+    ],
+    tourEntries: [buildTourEntry({ ...cost(180), tour, date: "2026-11-16" })],
+    bandEntries: [cost(600), cost(64.9)],
+  });
+}

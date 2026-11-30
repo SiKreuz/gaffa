@@ -2,7 +2,7 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import MyFinances from "#lib/finance/components/MyFinances.svelte";
-  import YearOverview from "#lib/finance/components/YearOverview.svelte";
+  import SettlementOverview from "#lib/finance/components/SettlementOverview.svelte";
 
   let { data, form } = $props();
 
@@ -24,9 +24,15 @@
     userId={data.user?.id}
     {form}
   />
-  {#if data.year}
+  {#if data.year && data.openPayouts}
     <div class="mx-auto w-full max-w-2xl">
-      <YearOverview books={data.year.books} previous={data.year.previous} next={data.year.next} />
+      <SettlementOverview
+        books={data.year.books}
+        previous={data.year.previous}
+        next={data.year.next}
+        today={data.today}
+        openPayouts={data.openPayouts}
+      />
     </div>
   {/if}
 </div>

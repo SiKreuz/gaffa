@@ -10,9 +10,9 @@ type Figures = { planned: number | null; actual: number | null; difference: numb
 
 type Counts = { entryCount: number; openCount: number };
 
-type SettlementLine = Figures & { gig: YearGig };
+export type SettlementLine = Figures & { gig: YearGig };
 
-type SettlementRow = (
+export type SettlementRow = (
   | { kind: "gig"; gig: YearGig }
   | {
       kind: "tour";
