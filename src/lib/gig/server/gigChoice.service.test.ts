@@ -1,9 +1,11 @@
 import { describe, expect } from "vitest";
 
+import { transaction } from "#lib/server/db.js";
+import { putOnTour } from "#lib/server/financeTesting.js";
 import { buildTechInput, test } from "#lib/server/testing.js";
 import { updateTech } from "#lib/tech/server/tech.service.js";
 
-import { gigChoices, listGigChoices } from "./gigChoice.service";
+import { gigChoices, latestOpenGig, listGigChoices } from "./gigChoice.service";
 
 describe("gig choices", () => {
   test("lists every gig, newest first", async ({ db, insertGig }) => {
@@ -34,5 +36,47 @@ describe("gig choices", () => {
     const choices = await gigChoices(db, [wanted.id]);
 
     expect(choices.map((choice) => choice.id)).toStrictEqual([wanted.id]);
+  });
+
+  test("picks the latest confirmed gig up to today", async ({ db, insertGig }) => {
+    await insertGig({ date: "2026-11-14", status: "confirmed" });
+    const latest = await insertGig({ date: "2026-11-22", status: "confirmed" });
+    await insertGig({ date: "2026-11-28", status: "cancelled" });
+    await insertGig({ date: "2026-12-12", status: "confirmed" });
+
+    const picked = await latestOpenGig(db, "2026-11-30");
+
+    expect(picked).toBe(latest.id);
+  });
+
+  test("skips a settled gig and a gig on a settled tour", async ({ db, insertGig }) => {
+    const open = await insertGig({ date: "2026-11-01", status: "confirmed" });
+    const settled = await insertGig({ date: "2026-11-10", status: "confirmed" });
+    const onTour = await insertGig({ date: "2026-11-20", status: "confirmed" });
+    const tourId = await putOnTour(db, [onTour]);
+    await transaction(db, async (tx) => {
+      const at = new Date();
+      await tx.orm.Gig.where({ id: settled.id }).update({ settledAt: at });
+      await tx.orm.Tour.where({ id: tourId }).update({ settledAt: at });
+    });
+
+    const picked = await latestOpenGig(db, "2026-11-30");
+
+    expect(picked).toBe(open.id);
+  });
+
+  test("picks only a gig the sound engineer mixes", async ({ db, insertGig, insertCrew }) => {
+    const mixed = await insertGig({ date: "2026-11-01", status: "confirmed" });
+    await insertGig({ date: "2026-11-20", status: "confirmed" });
+    const crew = await insertCrew();
+    await updateTech(db, mixed.id, buildTechInput({ soundEngineer: crew.id }));
+
+    const picked = await latestOpenGig(db, "2026-11-30", crew.id);
+
+    expect(picked).toBe(mixed.id);
+  });
+
+  test("picks nothing without a played gig", async ({ db }) => {
+    expect(await latestOpenGig(db, "2026-11-30")).toBeNull();
   });
 });

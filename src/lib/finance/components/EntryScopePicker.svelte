@@ -18,11 +18,13 @@
     gigs,
     tours,
     errors,
+    latestGig = null,
   }: {
     scopes: readonly EntryScopeKind[];
     gigs: GigChoice[];
     tours: Tour[];
     errors: Record<string, string>;
+    latestGig?: GigId | null;
   } = $props();
 
   const content = useIntlayer("EntryScopePicker");
@@ -34,7 +36,7 @@
   const tourOptions = $derived(tours.map((tour) => ({ value: tour.id, label: tour.name })));
 
   let scope = $state<EntryScopeKind>("gig");
-  let gigId = $state<GigId | null>(null);
+  let gigId = $derived<GigId | null>(latestGig);
   let tourId = $state<TourId | null>(null);
 </script>
 

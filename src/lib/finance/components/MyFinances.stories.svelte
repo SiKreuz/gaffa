@@ -3,6 +3,7 @@
   import { getIntlayer } from "intlayer";
   import { expect, within } from "storybook/test";
 
+  import { todayIso } from "#lib/format.js";
   import {
     buildGigChoice,
     buildPerson,
@@ -15,6 +16,7 @@
   } from "#lib/testing/financeFixtures.js";
   import { atPath } from "#lib/testing/roles.js";
 
+  import { gigPlace } from "../finance";
   import MyFinances from "./MyFinances.svelte";
 
   const de = getIntlayer("MyFinances", "de");
@@ -29,8 +31,12 @@
 
   const me = buildPerson();
   const mara = buildPerson({ name: "Mara" });
-  const kabelsalat = buildGigChoice({ venue: { name: "Club Kabelsalat", city: "Leipzig" } });
-  const gigs = [kabelsalat, buildGigChoice(), buildGigChoice()];
+  const kabelsalat = buildGigChoice({
+    date: todayIso(),
+    venue: { name: "Club Kabelsalat", city: "Leipzig" },
+  });
+  const earlier = buildGigChoice({ date: "2020-05-01" });
+  const gigs = [buildGigChoice({ date: "2099-05-01" }), kabelsalat, earlier];
   const herbst = buildTour({ name: "Herbsttour 2026" });
   const tours = [herbst, buildTour()];
 
@@ -92,6 +98,7 @@
       everyone: null,
       view: "mine",
       gigs,
+      latestGig: kabelsalat.id,
       tours,
       people: [me, mara],
       userId: me.id,
@@ -116,7 +123,7 @@
       "aria-current",
       "page",
     );
-    await expect(canvas.getByRole("button", { name: de.submitReceipt })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: de.addExpense })).toBeVisible();
   }}
 />
 
@@ -130,10 +137,10 @@
 />
 
 <Story
-  name="SubmitsAReceiptOnAGig"
+  name="AddsAnExpenseToTheLatestGig"
   play={async ({ canvasElement, canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: de.submitReceipt }));
-    const sheet = sheetOf(canvasElement, de.submitReceipt);
+    await userEvent.click(canvas.getByRole("button", { name: de.addExpense }));
+    const sheet = sheetOf(canvasElement, de.addExpense);
     const form = sheet.getByRole("button", { name: deForm.submit }).closest("form");
     await expect(form).toHaveAttribute("action", "?/addEntry");
     await expect(form).toHaveAttribute("enctype", "multipart/form-data");
@@ -141,9 +148,12 @@
       "aria-pressed",
       "true",
     );
-    await userEvent.click(sheet.getByRole("button", { name: dePicker.gig }));
-    await userEvent.click(canvas.getByRole("option", { name: /Club Kabelsalat/u }));
     await expect(form).toHaveFormValues({ scope: "gig", gigId: kabelsalat.id, heldById: me.id });
+    await userEvent.click(sheet.getByRole("button", { name: dePicker.gig }));
+    await userEvent.click(
+      canvas.getByRole("option", { name: (name) => name.startsWith(gigPlace(earlier)) }),
+    );
+    await expect(form).toHaveFormValues({ gigId: earlier.id });
     await expect(sheet.getByRole("radio", { name: deForm.paidMyself })).toBeChecked();
   }}
 />
@@ -151,8 +161,8 @@
 <Story
   name="SubmitsAReceiptOnATour"
   play={async ({ canvasElement, canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: de.submitReceipt }));
-    const sheet = sheetOf(canvasElement, de.submitReceipt);
+    await userEvent.click(canvas.getByRole("button", { name: de.addExpense }));
+    const sheet = sheetOf(canvasElement, de.addExpense);
     await userEvent.click(sheet.getByRole("button", { name: dePicker.scopes.tour }));
     await expect(sheet.queryByRole("button", { name: dePicker.gig })).toBeNull();
     await userEvent.click(sheet.getByRole("button", { name: dePicker.tour }));
@@ -165,8 +175,8 @@
 <Story
   name="SubmitsAReceiptForTheBand"
   play={async ({ canvasElement, canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: de.submitReceipt }));
-    const sheet = sheetOf(canvasElement, de.submitReceipt);
+    await userEvent.click(canvas.getByRole("button", { name: de.addExpense }));
+    const sheet = sheetOf(canvasElement, de.addExpense);
     await userEvent.click(sheet.getByRole("button", { name: dePicker.scopes.band }));
     await expect(sheet.queryByRole("button", { name: dePicker.gig })).toBeNull();
     await expect(sheet.queryByRole("button", { name: dePicker.tour })).toBeNull();
@@ -181,7 +191,7 @@
     form: { section: "settlement", errors: { gigId: validation.gigRequired }, values: {} },
   }}
   play={async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: de.submitReceipt }));
+    await userEvent.click(canvas.getByRole("button", { name: de.addExpense }));
     await expect(canvas.getByText(validation.gigRequired)).toBeVisible();
   }}
 />
@@ -191,8 +201,8 @@
   parameters={atPath("/finances", "crew")}
   play={async ({ canvasElement, canvas, userEvent }) => {
     await expect(canvas.queryByRole("navigation", { name: deViews.views })).toBeNull();
-    await userEvent.click(canvas.getByRole("button", { name: de.submitReceipt }));
-    const sheet = sheetOf(canvasElement, de.submitReceipt);
+    await userEvent.click(canvas.getByRole("button", { name: de.addExpense }));
+    const sheet = sheetOf(canvasElement, de.addExpense);
     await expect(sheet.queryByRole("group", { name: deForm.whoPaid })).toBeNull();
     await expect(sheet.getByRole("button", { name: dePicker.scopes.tour })).toBeVisible();
     await expect(sheet.queryByRole("button", { name: dePicker.scopes.band })).toBeNull();
@@ -262,6 +272,6 @@
   globals={{ locale: "en" }}
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: en.title, level: 1 })).toBeVisible();
-    await expect(canvas.getByRole("button", { name: en.submitReceipt })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: en.addExpense })).toBeVisible();
   }}
 />

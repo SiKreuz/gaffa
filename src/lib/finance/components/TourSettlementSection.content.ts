@@ -39,7 +39,7 @@ export default {
       en: "No gigs and no entries on this tour yet.",
     }),
     add: financeContent.content.addEntry,
-    submitReceipt: financeContent.content.submitReceipt,
+    addExpense: financeContent.content.addExpense,
     editEntry: insert(
       t({ de: "{{category}} vom {{date}} bearbeiten", en: "Edit {{category}} from {{date}}" }),
     ),

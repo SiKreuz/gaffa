@@ -214,7 +214,7 @@
             <Button size="sm" onclick={() => start(blank())}><Plus />{$content.add}</Button>
           {/if}
           <Button size="sm" onclick={() => start(ownReceipt())}>
-            <Receipt />{$content.submitReceipt}
+            <Receipt />{$content.addExpense}
           </Button>
         </div>
       {/if}

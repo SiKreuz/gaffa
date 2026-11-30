@@ -50,7 +50,7 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: de.title })).toBeVisible();
     await expect(canvas.getByText(de.noEntries)).toBeVisible();
-    await expect(canvas.getByRole("button", { name: de.submitReceipt })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: de.addExpense })).toBeVisible();
   }}
 />
 
@@ -84,7 +84,7 @@
   name="SubmitsAReceipt"
   globals={{ viewport: { value: "mobile2" } }}
   play={async ({ canvas, canvasElement, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: de.submitReceipt }));
+    await userEvent.click(canvas.getByRole("button", { name: de.addExpense }));
     await expect(canvas.getByRole("heading", { name: deForm.submitTitle })).toBeVisible();
     await expect(canvas.queryByRole("group", { name: deForm.whoPaid })).toBeNull();
     await expect(canvasElement.querySelector("form")).toHaveFormValues({
@@ -101,6 +101,6 @@
   args={{ entries: [cables] }}
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: en.title })).toBeVisible();
-    await expect(canvas.getByRole("button", { name: en.submitReceipt })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: en.addExpense })).toBeVisible();
   }}
 />

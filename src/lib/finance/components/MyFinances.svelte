@@ -9,7 +9,7 @@
   import { sectionErrors } from "#lib/forms.js";
   import type { FormFailure } from "#lib/forms.js";
   import type { GigChoice } from "#lib/gig/gig.types.js";
-  import type { UserId } from "#lib/ids.js";
+  import type { GigId, UserId } from "#lib/ids.js";
   import type { Tour } from "#lib/tour/tour.types.js";
   import { allowed, currentRoles } from "#lib/user/access.svelte.js";
   import type { Member } from "#lib/user/user.types.js";
@@ -30,6 +30,7 @@
     everyone,
     view,
     gigs,
+    latestGig = null,
     tours,
     people,
     userId,
@@ -39,6 +40,7 @@
     everyone: ScopedEntry[] | null;
     view: FinanceView;
     gigs: GigChoice[];
+    latestGig?: GigId | null;
     tours: Tour[];
     people: Pick<Member, "id" | "name">[];
     userId: UserId | undefined;
@@ -61,7 +63,7 @@
     if (editing !== null) {
       return $content.editEntry;
     }
-    return keepsBooks ? $content.addEntry : $content.submitReceipt;
+    return keepsBooks ? $content.addEntry : $content.addExpense;
   });
 
   function startNew() {
@@ -91,11 +93,11 @@
 <div class="mx-auto flex w-full max-w-2xl flex-col gap-6">
   <div class="flex flex-wrap items-center justify-between gap-3">
     <PageTitle>{$content.title}</PageTitle>
-    <Button variant="primary" onclick={startNew}>
+    <Button variant="primary" size="xl" class="w-full sm:w-auto" onclick={startNew}>
       {#if keepsBooks}
         <Plus />{$content.addEntry}
       {:else}
-        <Receipt />{$content.submitReceipt}
+        <Receipt />{$content.addExpense}
       {/if}
     </Button>
   </div>
@@ -128,7 +130,7 @@
 </div>
 
 {#snippet scopePicker()}
-  <EntryScopePicker {scopes} {gigs} {tours} {errors} />
+  <EntryScopePicker {scopes} {gigs} {tours} {errors} {latestGig} />
 {/snippet}
 
 {#snippet fixedScope()}

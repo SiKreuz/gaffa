@@ -98,7 +98,7 @@
         <Button size="sm" onclick={() => start(blank())}><Plus />{$content.add}</Button>
       {/if}
       <Button size="sm" onclick={() => start(ownReceipt())}>
-        <Receipt />{$content.submitReceipt}
+        <Receipt />{$content.addExpense}
       </Button>
       {#if books && drafts.length > 0}
         <div role="group" aria-label={$content.takeOver} class="flex flex-wrap items-center gap-2">

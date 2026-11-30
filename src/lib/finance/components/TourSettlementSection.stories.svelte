@@ -200,7 +200,7 @@
   play={async ({ canvas, userEvent }) => {
     await expect(canvas.queryByRole("button", { name: de.add })).toBeNull();
     await expect(canvas.queryByRole("button", { name: anyEntry })).toBeNull();
-    await userEvent.click(canvas.getByRole("button", { name: de.submitReceipt }));
+    await userEvent.click(canvas.getByRole("button", { name: de.addExpense }));
     await expect(canvas.getByRole("heading", { name: deForm.submitTitle })).toBeVisible();
   }}
 />
@@ -251,7 +251,7 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByText(deSettled.settled)).toBeVisible();
     await expect(canvas.queryByRole("button", { name: de.add })).toBeNull();
-    await expect(canvas.queryByRole("button", { name: de.submitReceipt })).toBeNull();
+    await expect(canvas.queryByRole("button", { name: de.addExpense })).toBeNull();
     await expect(canvas.queryByRole("button", { name: anyEntry })).toBeNull();
   }}
 />

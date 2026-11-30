@@ -12,10 +12,10 @@ export default {
     title: navigationContent.content.finances,
     mine: financeContent.content.myEntries,
     noEntries: t({
-      de: "Noch nichts eingereicht. Hast du etwas für die Band bezahlt? Reich den Beleg ein.",
-      en: "Nothing submitted yet. Paid for something for the band? Submit the receipt.",
+      de: "Noch nichts eingetragen. Hast du etwas für die Band bezahlt? Trag die Ausgabe ein.",
+      en: "Nothing added yet. Paid for something for the band? Add the expense.",
     }),
-    submitReceipt: financeContent.content.submitReceipt,
+    addExpense: financeContent.content.addExpense,
     addEntry: financeContent.content.addEntry,
     editEntry: t({ de: "Buchung bearbeiten", en: "Edit entry" }),
     close: commonContent.content.close,

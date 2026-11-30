@@ -14,7 +14,7 @@ export default {
       handedIn: t({ de: "Abgegeben", en: "Handed in" }),
     },
     openReceipt: insert(t({ de: "Beleg {{name}} öffnen", en: "Open receipt {{name}}" })),
-    submitReceipt: t({ de: "Beleg einreichen", en: "Submit a receipt" }),
+    addExpense: t({ de: "Ausgabe eintragen", en: "Add an expense" }),
     addEntry: t({ de: "Buchung hinzufügen", en: "Add entry" }),
     allEntries: t({ de: "Alle Buchungen", en: "All entries" }),
     myEntries: t({ de: "Meine Buchungen", en: "My entries" }),

@@ -11,9 +11,9 @@ export default {
   key: "EntryForm",
   content: {
     newTitle: t({ de: "Neue Buchung", en: "New entry" }),
-    submitTitle: financeContent.content.submitReceipt,
+    submitTitle: financeContent.content.addExpense,
     editTitle: t({ de: "Buchung bearbeiten", en: "Edit entry" }),
-    submit: t({ de: "Einreichen", en: "Submit" }),
+    submit: t({ de: "Eintragen", en: "Add" }),
     direction: t({ de: "Richtung", en: "Direction" }),
     directions: enumsContent.content.ledgerDirection,
     category: t({ de: "Kategorie", en: "Category" }),

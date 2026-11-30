@@ -12,18 +12,7 @@
 </script>
 
 <SegmentedControl as="nav" label={$content.views} size="md" class="self-start">
-  <SegmentedItem
-    href={resolve("/finances")}
-    active={view === "settlements"}
-    data-sveltekit-noscroll
-  >
-    {$content.settlements}
-  </SegmentedItem>
-  <SegmentedItem
-    href="{resolve('/finances')}?view=mine"
-    active={view === "mine"}
-    data-sveltekit-noscroll
-  >
+  <SegmentedItem href={resolve("/finances")} active={view === "mine"} data-sveltekit-noscroll>
     {$content.mine}
   </SegmentedItem>
   <SegmentedItem
@@ -32,6 +21,13 @@
     data-sveltekit-noscroll
   >
     {$content.everyone}
+  </SegmentedItem>
+  <SegmentedItem
+    href="{resolve('/finances')}?view=settlements"
+    active={view === "settlements"}
+    data-sveltekit-noscroll
+  >
+    {$content.settlements}
   </SegmentedItem>
   <SegmentedItem href={resolve("/finances/payouts")} active={view === "payouts"}>
     {$content.payouts}

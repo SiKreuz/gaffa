@@ -10,7 +10,7 @@ import { getYearView } from "#lib/finance/server/yearBooks.service.js";
 import { yearOf } from "#lib/finance/year.js";
 import { yearParamSchema } from "#lib/finance/year.schema.js";
 import { todayIso } from "#lib/format.js";
-import { listGigChoices } from "#lib/gig/server/gigChoice.service.js";
+import { latestOpenGig, listGigChoices } from "#lib/gig/server/gigChoice.service.js";
 import { getDb } from "#lib/server/context.js";
 import { signedInUser } from "#lib/server/forms.js";
 import { listTourChoices } from "#lib/tour/server/tour.service.js";
@@ -24,7 +24,7 @@ function viewOf(url: URL, band: boolean): FinanceView {
   if (!band) {
     return "mine";
   }
-  return parsed.success ? parsed.data : "settlements";
+  return parsed.success ? parsed.data : "mine";
 }
 
 function shownYear(url: URL, today: string): number {
@@ -40,17 +40,29 @@ export const load: PageServerLoad = async ({ locals, url }) => {
   const mixedBy = band ? undefined : user.id;
   const today = todayIso();
   const settlements = view === "settlements";
-  const [entries, everyone, year, payouts, gigs, tours, people] = await Promise.all([
+  const [entries, everyone, year, payouts, gigs, latestGig, tours, people] = await Promise.all([
     listOwnEntries(db, user.id),
     view === "all" ? listAllEntries(db) : null,
     settlements ? getYearView(db, shownYear(url, today), today) : null,
     settlements ? listPayouts(db, paidSince(new Date())) : null,
     listGigChoices(db, mixedBy),
+    latestOpenGig(db, today, mixedBy),
     listTourChoices(db, mixedBy),
     can(user.roles, "finance") ? listPeople(db) : [],
   ]);
   const open = payouts === null ? null : openPayouts(balances(payouts.open));
-  return { view, today, entries, everyone, year, openPayouts: open, gigs, tours, people };
+  return {
+    view,
+    today,
+    entries,
+    everyone,
+    year,
+    openPayouts: open,
+    gigs,
+    latestGig,
+    tours,
+    people,
+  };
 };
 
 export const actions: Actions = postedEntryActions;

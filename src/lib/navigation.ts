@@ -80,7 +80,7 @@ export function navFooter(roles: readonly Role[] | undefined): NavKey[] {
 
 export function tabs(roles: readonly Role[] | undefined): TabKey[] {
   if (can(roles, "edit")) {
-    return ["gigs", "rehearsals", "tasks", "booking"];
+    return ["gigs", "tasks", "booking", "finances"];
   }
   if (can(roles, "finance")) {
     return ["gigs", "rehearsals", "tasks", "finances"];

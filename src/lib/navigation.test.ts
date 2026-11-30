@@ -56,10 +56,10 @@ describe("navigation", () => {
   test.for([
     { roles: ["crew"], keys: ["gigs", "calendar", "finances"] },
     { roles: ["viewer"], keys: ["gigs", "rehearsals", "calendar", "finances"] },
-    { roles: ["viewer", "booking"], keys: ["gigs", "rehearsals", "tasks", "booking"] },
+    { roles: ["viewer", "booking"], keys: ["gigs", "tasks", "booking", "finances"] },
     { roles: ["viewer", "finance"], keys: ["gigs", "rehearsals", "tasks", "finances"] },
     { roles: ["viewer", "logistics"], keys: ["gigs", "rehearsals", "calendar", "finances"] },
-    { roles: ["viewer", "admin"], keys: ["gigs", "rehearsals", "tasks", "booking"] },
+    { roles: ["viewer", "admin"], keys: ["gigs", "tasks", "booking", "finances"] },
   ] as const)("gives $roles the tabs $keys", ({ roles, keys }) => {
     const result = tabs(roles);
 
@@ -71,7 +71,7 @@ describe("navigation", () => {
     { roles: ["viewer"], groups: [library] },
     {
       roles: ["viewer", "booking"],
-      groups: [{ heading: null, items: ["calendar", "finances"] }, library],
+      groups: [{ heading: null, items: ["rehearsals", "calendar"] }, library],
     },
   ] as const)("lists what has no tab on the more page for $roles", ({ roles, groups }) => {
     const result = moreGroups(roles);
@@ -98,8 +98,8 @@ describe("navigation", () => {
     {
       roles: ["viewer", "admin"],
       paths: [
+        "/rehearsals",
         "/calendar",
-        "/finances",
         "/tours",
         "/cars",
         "/songs",

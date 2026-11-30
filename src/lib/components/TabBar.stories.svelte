@@ -20,7 +20,7 @@
   play={async ({ canvas }) => {
     const names = canvas.getAllByRole("link").map((link) => link.textContent.trim());
     await expect(names).toStrictEqual(
-      [de.gigs, de.rehearsals, de.tasks, de.booking, de.more].map(String),
+      [de.gigs, de.tasks, de.booking, de.finances, de.more].map(String),
     );
     await expect(canvas.getByRole("link", { name: de.gigs })).toHaveAttribute(
       "aria-current",
@@ -165,10 +165,10 @@
 <Story
   name="English"
   globals={{ locale: "en" }}
-  parameters={atPath("/rehearsals", "booking")}
+  parameters={atPath("/finances", "booking")}
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("navigation", { name: en.mainNavigation })).toBeVisible();
-    await expect(canvas.getByRole("link", { name: en.rehearsals })).toHaveAttribute(
+    await expect(canvas.getByRole("link", { name: en.finances })).toHaveAttribute(
       "aria-current",
       "page",
     );

@@ -177,7 +177,7 @@
 <Story
   name="EditorSubmitsAReceipt"
   play={async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: de.submitReceipt }));
+    await userEvent.click(canvas.getByRole("button", { name: de.addExpense }));
     await expect(canvas.getByRole("heading", { name: deForm.newTitle })).toBeVisible();
     await expect(canvas.getByRole("combobox", { name: deForm.whoPaid })).toHaveValue(me.id);
   }}
@@ -343,7 +343,7 @@
     await expect(
       canvas.queryByRole("button", { name: String(deSection.editTitle({ title: de.title })) }),
     ).toBeNull();
-    await expect(canvas.getByRole("button", { name: de.submitReceipt })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: de.addExpense })).toBeVisible();
   }}
 />
 
@@ -357,7 +357,7 @@
       canvas.queryByRole("button", { name: String(deSection.editTitle({ title: de.title })) }),
     ).toBeNull();
     await expect(canvas.queryByRole("button", { name: deSplit.settle })).toBeNull();
-    await expect(canvas.getByRole("button", { name: de.submitReceipt })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: de.addExpense })).toBeVisible();
   }}
 />
 
@@ -377,7 +377,7 @@
   name="ViewerSubmitsAReceipt"
   parameters={atPath(gigPage, "viewer")}
   play={async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: de.submitReceipt }));
+    await userEvent.click(canvas.getByRole("button", { name: de.addExpense }));
     await expect(canvas.getByRole("heading", { name: deForm.submitTitle })).toBeVisible();
     await expect(canvas.getByRole("radio", { name: deForm.paidMyself })).toBeChecked();
     await expect(canvas.getByRole("button", { name: deForm.submit })).toBeEnabled();
@@ -434,7 +434,7 @@
     await expect(canvas.getByText(deSettled.settled)).toBeVisible();
     await expect(canvas.queryByRole("heading", { name: deSplit.title })).toBeNull();
     await expect(canvas.queryByRole("button", { name: de.add })).toBeNull();
-    await expect(canvas.queryByRole("button", { name: de.submitReceipt })).toBeNull();
+    await expect(canvas.queryByRole("button", { name: de.addExpense })).toBeNull();
     await expect(
       canvas.queryByRole("button", { name: String(deSection.editTitle({ title: de.title })) }),
     ).toBeNull();

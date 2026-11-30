@@ -58,7 +58,7 @@
       {/if}
       <div>
         <Button size="sm" onclick={() => start(ownReceipt())}>
-          <Receipt />{$content.submitReceipt}
+          <Receipt />{$content.addExpense}
         </Button>
       </div>
     </div>
