@@ -1,3 +1,5 @@
+import { isUploadPath } from "#lib/user/permissions.js";
+
 const mutatingMethods = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 const preflightFreeTypes = new Set([
@@ -22,6 +24,7 @@ export function isCrossSiteForm(request: Request, path: string, selfOrigin: stri
     mutatingMethods.has(request.method) &&
     skipsPreflight(request.headers.get("content-type")) &&
     request.headers.get("origin") !== selfOrigin &&
-    !tokenEndpoints.has(path)
+    !tokenEndpoints.has(path) &&
+    !isUploadPath(path)
   );
 }

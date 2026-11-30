@@ -14,6 +14,7 @@ export const POST: RequestHandler = ({ request, locals, fetch }) => {
     db: getDb(),
     user: signedInUser(locals),
     dataDir: config.dataDir,
+    origin: config.origin,
     addressSearch: { addressSearchUrl: config.addressSearchUrl, fetch },
   };
   const handler = createMcpHandler(() => createGaffaServer(context), {

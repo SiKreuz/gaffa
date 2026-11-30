@@ -13,6 +13,7 @@ export type ToolContext = {
   db: Db;
   user: AuthUser;
   dataDir: string;
+  origin: string;
   addressSearch: AddressSearchConfig;
 };
 

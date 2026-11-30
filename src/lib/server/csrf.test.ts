@@ -68,6 +68,14 @@ const cases: Case[] = [
   },
   { name: "a revoke request", method: "POST", path: "/oauth/revoke", refused: false },
   {
+    name: "an upload without type",
+    method: "PUT",
+    path: "/mcp/uploads/abc",
+    type: "",
+    refused: false,
+  },
+  { name: "a PUT elsewhere", method: "PUT", path: "/mcp/other", type: "", refused: true },
+  {
     name: "a foreign consent post",
     method: "POST",
     path: "/oauth/authorize",

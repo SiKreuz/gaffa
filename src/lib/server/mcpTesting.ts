@@ -41,6 +41,7 @@ export function toolContext(
     db,
     user,
     dataDir: "",
+    origin: "https://gaffa.example",
     addressSearch: { addressSearchUrl: "https://photon.example", fetch },
   };
 }
@@ -49,6 +50,14 @@ const createdSchema = z.object({ id: z.string() });
 
 export function createdId<S extends z.ZodType>(schema: S, data: unknown): z.output<S> {
   return schema.parse(createdSchema.parse(data).id);
+}
+
+const uploadLinkSchema = z.object({ uploadUrl: z.url() });
+
+export function uploadTokenOf(data: unknown): string {
+  const token = uploadLinkSchema.parse(data).uploadUrl.split("/").at(-1);
+  assert(token !== undefined);
+  return token;
 }
 
 export async function callAs(db: Db, roles: BandRole[], name: string, args: object) {

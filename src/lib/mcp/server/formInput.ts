@@ -23,7 +23,7 @@ function posted(value: unknown): string | undefined {
 export function toFormData(values: Values): FormData {
   const form = new FormData();
   for (const [key, value] of Object.entries(values)) {
-    const field = posted(value);
+    const field = value instanceof File ? value : posted(value);
     if (field !== undefined) {
       form.set(key, field);
     }

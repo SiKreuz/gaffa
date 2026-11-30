@@ -6,6 +6,7 @@ import { gigTools } from "./gigTools";
 import { ledgerTools } from "./ledgerTools";
 import { rsvpTools } from "./rsvpTools";
 import type { Tool } from "./tool";
+import { uploadTools } from "./uploadTools";
 
 export const tools: readonly Tool[] = [
   ...catalogTools,
@@ -15,4 +16,5 @@ export const tools: readonly Tool[] = [
   ...ledgerTools,
   ...catalogDeletions,
   ...gigDeletions,
+  ...uploadTools,
 ];

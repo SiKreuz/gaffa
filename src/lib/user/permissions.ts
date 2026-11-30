@@ -36,8 +36,12 @@ const publicPaths = new Set([
   ...oauthEndpoints,
 ]);
 
+export function isUploadPath(path: string): boolean {
+  return /^\/mcp\/uploads\/[^/]+$/u.test(path);
+}
+
 export function isPublicPath(path: string): boolean {
-  return publicPaths.has(path) || /^\/calendar\/[^/]+$/u.test(path);
+  return publicPaths.has(path) || /^\/calendar\/[^/]+$/u.test(path) || isUploadPath(path);
 }
 
 function actionName(search: string): string | undefined {
@@ -158,7 +162,7 @@ export function requiredAction(method: string, path: string, search: string): Ac
   if (method === "GET" || method === "HEAD") {
     return crewMayRead(path) ? null : "band";
   }
-  if (openPosts.has(path)) {
+  if (openPosts.has(path) || isUploadPath(path)) {
     return null;
   }
   if (path === "/settings") {

@@ -32,5 +32,6 @@ Create what gigs point to first, then the gigs, then what hangs off them.
 - Never create a duplicate to get past a refusal. Read the error: it says what to fix ("use find_acts", "pick it again with search_address").
 - `update_*` tools change only the fields you pass; use them to fix mistakes.
 - `delete_*` tools (venue, act, contact, festival, tour, gig, ledger entry) are permanent. Use them only for what the user asked to remove, such as a duplicate you created: name the record with its date or amount and wait for a yes, one at a time. A gig or tour with ledger entries is refused; ask before deleting its entries.
-- Settling ("Abrechnen"), status changes such as cancelled, receipts, timetable, tech, travel and accommodation happen in the Gaffa app; tell the user which ones are left for them.
+- Files: `upload_receipt` (on a ledger entry), `upload_gig_file` (contract, rider, …) and `upload_band_document` each return an `uploadUrl`. Send the file there once within 15 minutes with `curl -sS --fail-with-body -T <file> <uploadUrl>`; the answer says what was saved. Without a shell that reaches Gaffa, leave the file to the user.
+- Settling ("Abrechnen"), status changes such as cancelled, timetable, tech, travel and accommodation happen in the Gaffa app; tell the user which ones are left for them.
 - Dates are `YYYY-MM-DD`, times `HH:MM`, money in euros as numbers with at most two decimals.
