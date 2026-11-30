@@ -54,7 +54,7 @@ async function accommodationAction(event: GigEvent) {
   if (!result.success) {
     return fail(400, invalid(result, section));
   }
-  const onlyGuest = can(user.roles, "edit") ? undefined : user.id;
+  const onlyGuest = can(user.roles, "logistics") ? undefined : user.id;
   const outcome = await updateAccommodation(getDb(), gigOf(event), result.data, onlyGuest);
   if (outcome === "notFound") {
     notFound("gig");

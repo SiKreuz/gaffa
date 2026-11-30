@@ -6,7 +6,7 @@ import {
   buildRequestSettingsInput,
   saveDiscordSettings,
 } from "#lib/discord/server/fakeDiscord.js";
-import { buildBrandingInput, buildSettingsInput, test } from "#lib/server/testing.js";
+import { buildBrandingInput, buildHomeInput, test } from "#lib/server/testing.js";
 
 import {
   getBranding,
@@ -14,16 +14,14 @@ import {
   getDiscordConfig,
   getDiscordReminder,
   getDiscordWebhookUrl,
-  getHome,
   getSettings,
   setDiscordLocale,
   setDiscordWebhookUrl,
-  setHomeLocation,
   updateDiscordSettings,
   updateFinanceSettings,
   updateRequestSettings,
   updateBranding,
-  updateSettings,
+  updateHome,
 } from "./settings.service";
 
 const storedDefaults = {
@@ -68,12 +66,18 @@ describe("settings", () => {
   });
 
   test("returns the saved settings as a DTO", async ({ db }) => {
-    const input = buildSettingsInput();
+    const input = buildHomeInput();
 
-    await updateSettings(db, input);
+    await updateHome(db, input);
     const settings = await getSettings(db);
 
-    expect(settings).toStrictEqual({ ...input, ...storedDefaults, answerDays: null });
+    expect(settings).toStrictEqual({
+      ...input,
+      petrolPrice: 1.8,
+      dieselPrice: 1.7,
+      ...storedDefaults,
+      answerDays: null,
+    });
   });
 
   test("stores the answer window alone and keeps the Discord request options", async ({ db }) => {
@@ -195,62 +199,6 @@ describe("settings", () => {
 
     expect(await getDiscordWebhookUrl(db)).toBe(url);
     expect(await getSettings(db)).not.toHaveProperty("discordWebhookUrl");
-  });
-
-  test("keeps the home location while the address stays", async ({ db }) => {
-    const input = buildSettingsInput();
-    const lat = faker.location.latitude();
-    const lon = faker.location.longitude();
-    await updateSettings(db, input);
-    await setHomeLocation(db, lat, lon);
-
-    const result = await updateSettings(db, { ...input, petrolPrice: input.petrolPrice + 0.1 });
-    const home = await getHome(db);
-
-    expect(home).toStrictEqual({ homeAddress: input.homeAddress, homeLat: lat, homeLon: lon });
-    expect(result).toBe("saved");
-  });
-
-  test("stores the picked home location when the address changes", async ({ db }) => {
-    await updateSettings(db, buildSettingsInput());
-    const input = buildSettingsInput({
-      homeLat: faker.location.latitude(),
-      homeLon: faker.location.longitude(),
-    });
-
-    await updateSettings(db, input);
-    const home = await getHome(db);
-
-    expect(home).toStrictEqual({
-      homeAddress: input.homeAddress,
-      homeLat: input.homeLat,
-      homeLon: input.homeLon,
-    });
-  });
-
-  test("stores coordinates picked for an unchanged home that had none", async ({ db }) => {
-    const input = buildSettingsInput();
-    await updateSettings(db, input);
-    const homeLat = faker.location.latitude();
-    const homeLon = faker.location.longitude();
-
-    await updateSettings(db, { ...input, homeLat, homeLon });
-    const home = await getHome(db);
-
-    expect(home).toMatchObject({ homeLat, homeLon });
-  });
-
-  test("forgets the home location when the address changes", async ({ db }) => {
-    const input = buildSettingsInput();
-    const moved = buildSettingsInput();
-    await updateSettings(db, input);
-    await setHomeLocation(db, faker.location.latitude(), faker.location.longitude());
-
-    const result = await updateSettings(db, { ...input, homeAddress: moved.homeAddress });
-    const home = await getHome(db);
-
-    expect(home).toStrictEqual({ homeAddress: moved.homeAddress, homeLat: null, homeLon: null });
-    expect(result).toBe("moved");
   });
 });
 

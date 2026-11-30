@@ -15,15 +15,17 @@ import {
   updateDiscordSettings,
   updateFinanceSettings,
   updateRequestSettings,
-  updateSettings,
+  updateFuelPrices,
+  updateHome,
 } from "#lib/settings/server/settings.service.js";
 import {
   discordInputSchema,
   discordWebhookInputSchema,
   financeSettingsInputSchema,
+  fuelPricesInputSchema,
+  homeInputSchema,
   requestSettingsInputSchema,
   requestWindowInputSchema,
-  settingsInputSchema,
 } from "#lib/settings/settings.schema.js";
 import { rerouteAround } from "#lib/travel/server/autoRoute.js";
 import { can } from "#lib/user/permissions.js";
@@ -43,15 +45,23 @@ export const load: PageServerLoad = async ({ locals }) => {
 export const actions: Actions = {
   ...bandDocumentActions,
   ...brandingActions,
-  settings: async ({ request }) => {
-    const result = parseForm(settingsInputSchema, await request.formData());
+  home: async ({ request }) => {
+    const result = parseForm(homeInputSchema, await request.formData());
     if (!result.success) {
-      return fail(400, invalid(result, "settings"));
+      return fail(400, invalid(result, "home"));
     }
-    if ((await updateSettings(getDb(), result.data)) === "moved") {
+    if ((await updateHome(getDb(), result.data)) === "moved") {
       await rerouteAround(null);
     }
-    return { section: "settings", success: true as const };
+    return { section: "home", success: true as const };
+  },
+  fuel: async ({ request }) => {
+    const result = parseForm(fuelPricesInputSchema, await request.formData());
+    if (!result.success) {
+      return fail(400, invalid(result, "fuel"));
+    }
+    await updateFuelPrices(getDb(), result.data);
+    return { section: "fuel", success: true as const };
   },
   finance: async ({ request }) => {
     const result = parseForm(financeSettingsInputSchema, await request.formData());

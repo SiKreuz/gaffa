@@ -101,7 +101,7 @@
                         choice={sleepChoice(accommodation, spot, userId)}
                       />
                     {/if}
-                    {#if allowed("edit")}
+                    {#if allowed("logistics")}
                       <GuestAssign
                         lodgingId={spot.id}
                         spot={label(spot, position)}
@@ -133,7 +133,7 @@
       {accommodation}
       {coming}
       {members}
-      onlyGuest={allowed("edit") ? undefined : userId}
+      onlyGuest={allowed("logistics") ? undefined : userId}
       {errors}
     />
   {/snippet}

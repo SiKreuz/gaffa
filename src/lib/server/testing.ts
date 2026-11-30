@@ -23,7 +23,7 @@ import type {
 import type { VenueId } from "#lib/ids.js";
 import type { RehearsalInput } from "#lib/rehearsal/rehearsal.schema.js";
 import { createRehearsal } from "#lib/rehearsal/server/rehearsal.service.js";
-import type { BrandingInput, SettingsInput } from "#lib/settings/settings.schema.js";
+import type { BrandingInput, HomeInput } from "#lib/settings/settings.schema.js";
 import type { SongInput } from "#lib/song/song.schema.js";
 import type { BacklineItemInput, TechInput } from "#lib/tech/tech.schema.js";
 import { buildDealAmounts } from "#lib/testing/dealInputs.js";
@@ -127,10 +127,8 @@ export const buildCarInput = (overrides: Partial<CarInput> = {}): CarInput => ({
   ...overrides,
 });
 
-export const buildSettingsInput = (overrides: Partial<SettingsInput> = {}): SettingsInput => ({
+export const buildHomeInput = (overrides: Partial<HomeInput> = {}): HomeInput => ({
   homeAddress: `${faker.location.streetAddress()}, ${faker.location.city()}`,
-  petrolPrice: faker.number.float({ min: 1.5, max: 2.1, fractionDigits: 2 }),
-  dieselPrice: faker.number.float({ min: 1.4, max: 2, fractionDigits: 2 }),
   homeLat: null,
   homeLon: null,
   ...overrides,

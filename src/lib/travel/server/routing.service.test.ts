@@ -2,27 +2,22 @@ import { describe, expect, vi } from "vitest";
 
 import { getGig, updateBasics } from "#lib/gig/server/gig.service.js";
 import { fakeServices } from "#lib/server/routingTesting.js";
-import {
-  buildGigBasicsInput,
-  buildSettingsInput,
-  buildTourInput,
-  test,
-} from "#lib/server/testing.js";
-import { getHome, updateSettings } from "#lib/settings/server/settings.service.js";
+import { buildGigBasicsInput, buildHomeInput, buildTourInput, test } from "#lib/server/testing.js";
+import { getHome, updateHome } from "#lib/settings/server/settings.service.js";
 import { createTour } from "#lib/tour/server/tour.service.js";
 import { getVenueLocation } from "#lib/venue/server/venue.service.js";
 import { locationQuery } from "#lib/venue/venue.js";
 
 import { routeToGig } from "./routing.service";
 
-const settings = buildSettingsInput();
+const settings = buildHomeInput();
 describe("routeToGig", () => {
   test("geocodes both ends, caches the coordinates and stores the route", async ({
     db,
     insertGig,
     insertVenue,
   }) => {
-    await updateSettings(db, settings);
+    await updateHome(db, settings);
     const venue = await insertVenue();
     const { id } = await insertGig({ venueId: venue.id });
     const { config, calls } = fakeServices({
@@ -56,7 +51,7 @@ describe("routeToGig", () => {
   });
 
   test("reports unknown addresses", async ({ db, insertGig, insertVenue }) => {
-    await updateSettings(db, settings);
+    await updateHome(db, settings);
     const venue = await insertVenue();
     const { id } = await insertGig({ venueId: venue.id });
     const { config } = fakeServices({ [settings.homeAddress]: [48.1, 11.5] });
@@ -81,7 +76,7 @@ describe("routeToGig", () => {
     "reports the route service as unavailable when $service answers $failure",
     async ({ service, answer }, { db, insertGig, insertVenue }) => {
       vi.spyOn(console, "warn").mockReturnValue();
-      await updateSettings(db, settings);
+      await updateHome(db, settings);
       const venue = await insertVenue();
       const { id } = await insertGig({ venueId: venue.id });
       const { config } = fakeServices(
@@ -100,7 +95,7 @@ describe("routeToGig", () => {
     insertGig,
     insertVenue,
   }) => {
-    await updateSettings(db, settings);
+    await updateHome(db, settings);
     const venue = await insertVenue();
     const { id } = await insertGig({ venueId: venue.id });
     const noRoute = Response.json({ code: "NoRoute" }, { status: 400 });
@@ -119,7 +114,7 @@ describe("routeToGig", () => {
     insertGig,
     insertVenue,
   }) => {
-    await updateSettings(db, settings);
+    await updateHome(db, settings);
     const venue = await insertVenue();
     const { id } = await insertGig({ venueId: venue.id });
     const { config, fetch } = fakeServices({});
@@ -130,7 +125,7 @@ describe("routeToGig", () => {
   });
 
   test("needs a venue at the previous tour stop", async ({ db, insertGig, insertVenue }) => {
-    await updateSettings(db, settings);
+    await updateHome(db, settings);
     const tour = await createTour(db, buildTourInput());
     const venue = await insertVenue();
     const first = await insertGig({ date: "2026-11-01" });

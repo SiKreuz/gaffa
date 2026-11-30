@@ -4,14 +4,14 @@ import { describe, expect } from "vitest";
 import type { VenueId } from "#lib/ids.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db } from "#lib/server/db.js";
-import { buildSettingsInput, test } from "#lib/server/testing.js";
+import { buildHomeInput, test } from "#lib/server/testing.js";
 import {
   getVenueLocation,
   setVenueHomeRoutes,
   setVenueLocation,
 } from "#lib/venue/server/venue.service.js";
 
-import { updateSettings } from "./settings.service";
+import { updateHome } from "./settings.service";
 
 async function venueWithDrives(db: Db, id: VenueId) {
   const lat = faker.location.latitude();
@@ -31,12 +31,12 @@ describe("venue drives and the home address", () => {
     db,
     insertVenue,
   }) => {
-    const input = buildSettingsInput();
-    await updateSettings(db, input);
+    const input = buildHomeInput();
+    await updateHome(db, input);
     const { id } = await insertVenue();
     await venueWithDrives(db, id);
 
-    await updateSettings(db, { ...input, homeAddress: buildSettingsInput().homeAddress });
+    await updateHome(db, { ...input, homeAddress: buildHomeInput().homeAddress });
     const location = await getVenueLocation(db, id);
 
     expect(location).toMatchObject({
@@ -48,12 +48,12 @@ describe("venue drives and the home address", () => {
   });
 
   test("keeps every venue's drives while the home address stays", async ({ db, insertVenue }) => {
-    const input = buildSettingsInput();
-    await updateSettings(db, input);
+    const input = buildHomeInput();
+    await updateHome(db, input);
     const { id } = await insertVenue();
     await venueWithDrives(db, id);
 
-    await updateSettings(db, { ...input, petrolPrice: input.petrolPrice + 0.1 });
+    await updateHome(db, { ...input });
     const location = await getVenueLocation(db, id);
 
     expect(location).toMatchObject({ fromHomeKm: 12.3, toHomeKm: 12.8 });

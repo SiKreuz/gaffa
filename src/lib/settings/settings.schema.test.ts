@@ -8,22 +8,31 @@ import {
   discordWebhookInputSchema,
   requestSettingsInputSchema,
   requestWindowInputSchema,
-  settingsInputSchema,
+  fuelPricesInputSchema,
+  homeInputSchema,
 } from "./settings.schema";
 
-describe("settingsInputSchema", () => {
-  test("falls back to defaults for empty settings", () => {
-    const result = parseForm(settingsInputSchema, formData({}));
+describe("homeInputSchema", () => {
+  test("takes an empty home", () => {
+    const result = parseForm(homeInputSchema, formData({}));
 
     expect(result).toStrictEqual({
       success: true,
-      data: { homeAddress: "", petrolPrice: 1.8, dieselPrice: 1.7, homeLat: null, homeLon: null },
+      data: { homeAddress: "", homeLat: null, homeLon: null },
     });
+  });
+});
+
+describe("fuelPricesInputSchema", () => {
+  test("falls back to defaults for empty prices", () => {
+    const result = parseForm(fuelPricesInputSchema, formData({}));
+
+    expect(result).toStrictEqual({ success: true, data: { petrolPrice: 1.8, dieselPrice: 1.7 } });
   });
 
   test("parses prices with a decimal comma", () => {
     const result = parseForm(
-      settingsInputSchema,
+      fuelPricesInputSchema,
       formData({ petrolPrice: "1,89", dieselPrice: "1,69" }),
     );
 

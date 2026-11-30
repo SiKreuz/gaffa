@@ -60,6 +60,22 @@
 />
 
 <Story
+  name="LogisticsAssigns"
+  parameters={asRole("logistics")}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: de.assign({ car: "Bandbus" }) })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="FinanceOnly"
+  parameters={asRole("finance")}
+  play={async ({ canvas }) => {
+    await expect(canvas.queryByRole("button", { name: de.assign({ car: "Bandbus" }) })).toBeNull();
+  }}
+/>
+
+<Story
   name="Viewer"
   parameters={asRole("viewer")}
   play={async ({ canvas }) => {

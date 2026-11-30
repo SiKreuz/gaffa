@@ -2,14 +2,14 @@ import type { Role } from "#lib/enums.js";
 import { gigIdSchema } from "#lib/ids.js";
 import type { GigId } from "#lib/ids.js";
 
-export type Action = "edit" | "manageUsers" | "answerForOthers" | "band";
+export type Action = "edit" | "logistics" | "manageUsers" | "answerForOthers" | "band";
 
 const allowed: Record<Role, Action[]> = {
   viewer: ["band"],
-  logistics: ["band"],
-  booking: ["edit", "band"],
+  logistics: ["logistics", "band"],
+  booking: ["edit", "logistics", "band"],
   finance: ["band"],
-  admin: ["edit", "manageUsers", "answerForOthers", "band"],
+  admin: ["edit", "logistics", "manageUsers", "answerForOthers", "band"],
   crew: [],
 };
 
@@ -59,6 +59,10 @@ const everyoneGigActions = new Set([
   ...entryActions,
 ]);
 
+const logisticsGigActions = new Set(["placeGuest", "placePassenger", "travel"]);
+
+const isCarPath = (path: string) => path === "/cars" || /^\/cars\/[^/]+$/u.test(path);
+
 const isGigPage = (path: string) => /^\/gigs\/[^/]+$/u.test(path) && path !== "/gigs/new";
 
 const isTourPage = (path: string) => /^\/tours\/[^/]+$/u.test(path);
@@ -89,6 +93,14 @@ function postAction(path: string, search: string): Action | null {
   const name = actionName(search) ?? "";
   if (isGigPage(path) && name === "memberRsvp") {
     return "answerForOthers";
+  }
+  if (
+    (isGigPage(path) && logisticsGigActions.has(name)) ||
+    (isTourPage(path) && name === "travel") ||
+    (path === "/settings" && name === "fuel") ||
+    isCarPath(path)
+  ) {
+    return "logistics";
   }
   if (path === "/finances" && entryActions.has(name)) {
     return null;

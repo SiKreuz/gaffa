@@ -26,7 +26,7 @@
 <div class="flex flex-col gap-6">
   <div class="flex items-center justify-between gap-4">
     <PageTitle>{$content.cars}</PageTitle>
-    {#if !creating && !form && allowed("edit")}
+    {#if !creating && !form && allowed("logistics")}
       <Button variant="primary" onclick={() => (creating = true)}><Plus /> {$content.newCar}</Button
       >
     {/if}

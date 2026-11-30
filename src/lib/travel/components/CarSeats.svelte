@@ -118,7 +118,7 @@
                 choice={seatChoice(passengers, car, userId)}
               />
             {/if}
-            {#if allowed("edit")}
+            {#if allowed("logistics")}
               {@render assign(car, inCar)}
             {/if}
           </div>

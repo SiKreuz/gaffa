@@ -7,18 +7,18 @@ import type { Db } from "#lib/server/db.js";
 import { fakeServices } from "#lib/server/routingTesting.js";
 import {
   buildGigBasicsInput,
-  buildSettingsInput,
+  buildHomeInput,
   buildTourInput,
   buildVenueInput,
   test,
 } from "#lib/server/testing.js";
-import { updateSettings } from "#lib/settings/server/settings.service.js";
+import { updateHome } from "#lib/settings/server/settings.service.js";
 import { createTour } from "#lib/tour/server/tour.service.js";
 import { locationQuery } from "#lib/venue/venue.js";
 
 import { refreshRoutes } from "./routeRefresh.service";
 
-const settings = buildSettingsInput();
+const settings = buildHomeInput();
 const today = "2026-10-01";
 
 async function tourOfTwo(
@@ -52,7 +52,7 @@ describe("refreshRoutes", () => {
     db,
     insertVenue,
   }) => {
-    await updateSettings(db, settings);
+    await updateHome(db, settings);
     const { augsburg, ulm, stops } = await tourOfTwo(db, insertVenue);
     const { config, calls } = fakeServices({
       [settings.homeAddress]: [48.1, 11.5],
@@ -73,7 +73,7 @@ describe("refreshRoutes", () => {
   });
 
   test("leaves current routes alone", async ({ db, insertGig, insertVenue }) => {
-    await updateSettings(db, settings);
+    await updateHome(db, settings);
     const venue = await insertVenue();
     await insertGig({ date: "2026-11-01", venueId: venue.id });
     const { config, calls } = fakeServices({
@@ -93,7 +93,7 @@ describe("refreshRoutes", () => {
     insertGig,
     insertVenue,
   }) => {
-    await updateSettings(db, settings);
+    await updateHome(db, settings);
     const venue = await insertVenue();
     const past = await insertGig({ date: "2026-09-01", venueId: venue.id });
     const named = await insertGig({ date: "2026-09-02", venueId: venue.id });
@@ -120,7 +120,7 @@ describe("refreshRoutes", () => {
     insertGig,
     insertVenue,
   }) => {
-    await updateSettings(db, settings);
+    await updateHome(db, settings);
     const unknown = await insertVenue();
     const known = await insertVenue();
     const lost = await insertGig({ date: "2026-11-01", venueId: unknown.id });
@@ -147,7 +147,7 @@ describe("refreshRoutes", () => {
     insertGig,
     insertVenue,
   }) => {
-    await updateSettings(db, settings);
+    await updateHome(db, settings);
     const venue = await insertVenue();
     const gigs = [
       await insertGig({ date: "2026-11-01", venueId: venue.id }),
@@ -180,7 +180,7 @@ describe("refreshRoutes", () => {
     await refreshRoutes(db, fakeServices(places).config, { today });
     const failed = await travelOf(db, id);
     assert(failed?.routeError === "noHome");
-    await updateSettings(db, settings);
+    await updateHome(db, settings);
     await clearRoutesAround(db, null, today);
 
     await refreshRoutes(db, fakeServices(places).config, { today });

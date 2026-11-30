@@ -112,6 +112,26 @@
 />
 
 <Story
+  name="LogisticsAssigns"
+  parameters={atPath(gigPath, "logistics")}
+  play={async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("button", { name: String(assign.assign({ spot: friends.name })) }),
+    ).toBeVisible();
+  }}
+/>
+
+<Story
+  name="FinanceOnly"
+  parameters={atPath(gigPath, "finance")}
+  play={async ({ canvas }) => {
+    await expect(
+      canvas.queryByRole("button", { name: String(assign.assign({ spot: friends.name })) }),
+    ).toBeNull();
+  }}
+/>
+
+<Story
   name="EveryonePlaced"
   args={{
     accommodation: buildGigAccommodation({

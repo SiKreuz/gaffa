@@ -4,7 +4,7 @@
   import Field from "@gaffa/ui/Field.svelte";
   import Input from "@gaffa/ui/Input.svelte";
   import PageTitle from "@gaffa/ui/PageTitle.svelte";
-  import { ChevronRight, ListChecks, Settings } from "@lucide/svelte";
+  import { ChevronRight, Fuel, ListChecks, Settings } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import BandDocumentsCard from "#lib/attachment/components/BandDocumentsCard.svelte";
@@ -40,17 +40,22 @@
     icon={Settings}
     description={$content.bandDescription}
   >
-    <SectionForm action="?/settings">
-      <HomeAddressField home={data.settings} error={errorsFor("settings").homeAddress} />
+    <SectionForm action="?/home">
+      <HomeAddressField home={data.settings} error={errorsFor("home").homeAddress} />
+    </SectionForm>
+  </SectionCard>
+
+  <SectionCard id="fuel" title={$content.fuel} icon={Fuel} description={$content.fuelDescription}>
+    <SectionForm action="?/fuel">
       <div class="grid gap-4 sm:grid-cols-2">
-        <Field label={$content.dieselPrice} error={errorsFor("settings").dieselPrice}>
+        <Field label={$content.dieselPrice} error={errorsFor("fuel").dieselPrice}>
           <Input
             name="dieselPrice"
             inputmode="decimal"
             value={format.number(data.settings.dieselPrice)}
           />
         </Field>
-        <Field label={$content.petrolPrice} error={errorsFor("settings").petrolPrice}>
+        <Field label={$content.petrolPrice} error={errorsFor("fuel").petrolPrice}>
           <Input
             name="petrolPrice"
             inputmode="decimal"

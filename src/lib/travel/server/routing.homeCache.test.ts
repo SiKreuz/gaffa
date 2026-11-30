@@ -2,13 +2,8 @@ import { describe, expect, vi } from "vitest";
 
 import { getGig, updateBasics } from "#lib/gig/server/gig.service.js";
 import { fakeServices } from "#lib/server/routingTesting.js";
-import {
-  buildGigBasicsInput,
-  buildSettingsInput,
-  buildTourInput,
-  test,
-} from "#lib/server/testing.js";
-import { updateSettings } from "#lib/settings/server/settings.service.js";
+import { buildGigBasicsInput, buildHomeInput, buildTourInput, test } from "#lib/server/testing.js";
+import { updateHome } from "#lib/settings/server/settings.service.js";
 import { createTour } from "#lib/tour/server/tour.service.js";
 import { getVenueLocation } from "#lib/venue/server/venue.service.js";
 import { locationQuery } from "#lib/venue/venue.js";
@@ -16,7 +11,7 @@ import { locationQuery } from "#lib/venue/venue.js";
 import { prepareVenue, routeToGig } from "./routing.service";
 import type { RoutingConfig } from "./routing.service";
 
-const settings = buildSettingsInput();
+const settings = buildHomeInput();
 
 function drivingFromLongitude(config: RoutingConfig, beforeRoute?: () => Promise<void>) {
   const geocode = config.fetch;
@@ -37,7 +32,7 @@ function routeCalls(calls: string[]): string[] {
 
 describe("drives between home and a venue", () => {
   test("reuses the drive from home stored on the venue", async ({ db, insertGig, insertVenue }) => {
-    await updateSettings(db, settings);
+    await updateHome(db, settings);
     const venue = await insertVenue();
     const first = await insertGig({ venueId: venue.id });
     const second = await insertGig({ venueId: venue.id });
@@ -63,7 +58,7 @@ describe("drives between home and a venue", () => {
     insertGig,
     insertVenue,
   }) => {
-    await updateSettings(db, settings);
+    await updateHome(db, settings);
     const tour = await createTour(db, buildTourInput());
     const previous = await insertVenue();
     const last = await insertVenue();
@@ -95,7 +90,7 @@ describe("drives between home and a venue", () => {
   });
 
   test("prepares a venue with its location and both drives", async ({ db, insertVenue }) => {
-    await updateSettings(db, settings);
+    await updateHome(db, settings);
     const venue = await insertVenue();
     const { config, calls } = fakeServices({
       [settings.homeAddress]: [48.1, 11.5],
@@ -127,7 +122,7 @@ describe("drives between home and a venue", () => {
   });
 
   test("stores each direction's own drive", async ({ db, insertVenue }) => {
-    await updateSettings(db, settings);
+    await updateHome(db, settings);
     const venue = await insertVenue();
     const { config } = fakeServices({
       [settings.homeAddress]: [48.1, 11.5],
@@ -141,15 +136,15 @@ describe("drives between home and a venue", () => {
   });
 
   test("drops a drive whose home moved while it was calculated", async ({ db, insertVenue }) => {
-    await updateSettings(db, settings);
+    await updateHome(db, settings);
     const venue = await insertVenue();
-    const moved = buildSettingsInput().homeAddress;
+    const moved = buildHomeInput().homeAddress;
     const { config } = fakeServices({
       [settings.homeAddress]: [48.1, 11.5],
       [locationQuery(venue)]: [48.3, 10.9],
     });
     const homeMoves = async () => {
-      await updateSettings(db, { ...settings, homeAddress: moved });
+      await updateHome(db, { ...settings, homeAddress: moved });
     };
 
     await prepareVenue(db, drivingFromLongitude(config, homeMoves), venue.id);

@@ -24,21 +24,25 @@ import type { BrandImage } from "./logo";
 
 const answerDaysOutOfRange = validationMessage("answerDaysRange");
 
-export const settingsInputSchema = z
+export const homeInputSchema = z
   .object({
     homeAddress: text(500),
-    petrolPrice: requiredNumber(1.8),
-    dieselPrice: requiredNumber(1.7),
     homeLat: latitude,
     homeLon: longitude,
   })
-  .refine(
-    (settings) =>
-      picked({ line: settings.homeAddress, lat: settings.homeLat, lon: settings.homeLon }),
-    { ...pickedIssue, path: ["homeAddress"] },
-  );
+  .refine((home) => picked({ line: home.homeAddress, lat: home.homeLat, lon: home.homeLon }), {
+    ...pickedIssue,
+    path: ["homeAddress"],
+  });
 
-export type SettingsInput = z.output<typeof settingsInputSchema>;
+export type HomeInput = z.output<typeof homeInputSchema>;
+
+export const fuelPricesInputSchema = z.object({
+  petrolPrice: requiredNumber(1.8),
+  dieselPrice: requiredNumber(1.7),
+});
+
+export type FuelPricesInput = z.output<typeof fuelPricesInputSchema>;
 
 export const brandingInputSchema = z.object({
   bandName: required("nameRequired", 60),

@@ -4,7 +4,7 @@ import { describe, expect, test } from "vitest";
 import { parseForm } from "#lib/forms.js";
 import { formData } from "#lib/testing/formData.js";
 
-import { settingsInputSchema } from "./settings.schema";
+import { homeInputSchema } from "./settings.schema";
 
 describe("home address", () => {
   test("takes a picked home address with its coordinates", () => {
@@ -13,7 +13,7 @@ describe("home address", () => {
     const homeLon = faker.location.longitude();
 
     const result = parseForm(
-      settingsInputSchema,
+      homeInputSchema,
       formData({ homeAddress, homeLat: String(homeLat), homeLon: String(homeLon) }),
     );
 
@@ -22,7 +22,7 @@ describe("home address", () => {
 
   test("refuses a home address that was typed instead of picked", () => {
     const result = parseForm(
-      settingsInputSchema,
+      homeInputSchema,
       formData({ homeAddress: faker.location.streetAddress() }),
     );
 

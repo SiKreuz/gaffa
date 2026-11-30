@@ -10,9 +10,10 @@ import type {
   BrandingInput,
   DiscordWebhookInput,
   FinanceSettingsInput,
+  FuelPricesInput,
+  HomeInput,
   RequestSettingsInput,
   RequestWindowInput,
-  SettingsInput,
 } from "../settings.schema";
 import type { Branding, Settings } from "../settings.types";
 import type { DiscordConfig } from "./discordConfig";
@@ -106,7 +107,12 @@ export async function getHome(db: Db): Promise<Home> {
   return { homeAddress, homeLat, homeLon };
 }
 
-export async function updateSettings(db: Db, input: SettingsInput): Promise<"saved" | "moved"> {
+export async function updateFuelPrices(db: Db, input: FuelPricesInput) {
+  await settingsRow(db);
+  await transaction(db, (tx) => tx.orm.Settings.where({ id }).update(input));
+}
+
+export async function updateHome(db: Db, input: HomeInput): Promise<"saved" | "moved"> {
   const current = await settingsRow(db);
   const moved = current.homeAddress !== input.homeAddress;
   const located = current.homeLat !== null && current.homeLon !== null;
