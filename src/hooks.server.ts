@@ -5,6 +5,8 @@ import type { Handle, HandleServerError, ServerInit } from "@sveltejs/kit/hooks"
 
 import { isSoundEngineerOf } from "#lib/gig/server/crewGig.service.js";
 import { localeCookie, resolveLocale, toLocale } from "#lib/i18n/locale.js";
+import { authenticateMcp } from "#lib/mcp/server/auth.js";
+import { mcpCallAllowed, tooManyCalls } from "#lib/mcp/server/limits.js";
 import { deleteSessionCookie, getSessionToken } from "#lib/server/authCookies.js";
 import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
@@ -57,10 +59,26 @@ function crossSiteRefusal(): Response {
   return refusal;
 }
 
-export const handle: Handle = async ({ event, resolve }) => {
-  if (isCrossSiteForm(event.request, event.url.pathname, event.url.origin)) {
-    return crossSiteRefusal();
+function secured(response: Response): Response {
+  applySecurityHeaders(response.headers, config);
+  return response;
+}
+
+const serveMcp: Handle = async ({ event, resolve }) => {
+  const caller = await authenticateMcp(getDb(), event.request, config.origin);
+  if (caller instanceof Response) {
+    return secured(caller);
   }
+  if (!mcpCallAllowed(caller.grantId)) {
+    return secured(tooManyCalls());
+  }
+  event.locals.user = caller.user;
+  event.locals.session = null;
+  event.locals.locale = toLocale(caller.user.locale);
+  return secured(await resolve(event));
+};
+
+const serveApp: Handle = async ({ event, resolve }) => {
   const auth = await authenticate(event.cookies);
   event.locals.user = auth?.user ?? null;
   event.locals.session = auth?.session ?? null;
@@ -88,6 +106,14 @@ export const handle: Handle = async ({ event, resolve }) => {
   });
   applySecurityHeaders(response.headers, config);
   return response;
+};
+
+export const handle: Handle = (input) => {
+  const { request, url, route } = input.event;
+  if (isCrossSiteForm(request, url.pathname, url.origin)) {
+    return crossSiteRefusal();
+  }
+  return route.id === "/mcp" ? serveMcp(input) : serveApp(input);
 };
 
 export const handleError: HandleServerError = (caught) => {

@@ -19,7 +19,7 @@ export function can(roles: readonly Role[] | undefined, action: Action): boolean
 
 const oauthEndpoints = ["/oauth/register", "/oauth/token", "/oauth/revoke"];
 
-const memberPosts = new Set(["/oauth/authorize", "/connections"]);
+const memberPosts = new Set(["/oauth/authorize", "/connections", "/mcp"]);
 
 const openPosts = new Set(["/login", "/calendar", "/locale", ...oauthEndpoints]);
 

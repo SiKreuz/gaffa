@@ -139,6 +139,8 @@ describe("requiredAction", () => {
     ["POST", "/oauth/authorize", "band"],
     ["GET", "/connections", "band"],
     ["POST", "/connections", "band"],
+    ["POST", "/mcp", "band"],
+    ["GET", "/mcp", "band"],
   ] as const)("%s %s needs %s", ([method, path, expected]) => {
     expect(requiredAction(method, path, "")).toBe(expected);
   });

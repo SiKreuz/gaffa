@@ -1,3 +1,7 @@
+export function protectedResourceUrl(origin: string): string {
+  return `${origin}/.well-known/oauth-protected-resource`;
+}
+
 export function mcpResource(origin: string): string {
   return `${origin}/mcp`;
 }
