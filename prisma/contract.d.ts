@@ -16,7 +16,7 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'146dda3472a328eca7b797edb5230a2ef8d54bb80529e6ea7402e3ecdb341833'>;
+  StorageHashBase<'77cb03dad0135cc36da335bf81ce51e3281cee27b93a9b00abc615435407def7'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -359,6 +359,7 @@ type FieldTypeOverrides = {
       readonly TimetableEntry: {
         readonly kind: {
           readonly output:
+            | 'loadin'
             | 'departure'
             | 'getin'
             | 'setup'
@@ -371,6 +372,7 @@ type FieldTypeOverrides = {
             | 'teardown'
             | 'other';
           readonly input:
+            | 'loadin'
             | 'departure'
             | 'getin'
             | 'setup'
@@ -581,6 +583,7 @@ type ColumnTypeOverrides = {
     readonly timetable_entries: {
       readonly kind: {
         readonly output:
+          | 'loadin'
           | 'departure'
           | 'getin'
           | 'setup'
@@ -593,6 +596,7 @@ type ColumnTypeOverrides = {
           | 'teardown'
           | 'other';
         readonly input:
+          | 'loadin'
           | 'departure'
           | 'getin'
           | 'setup'
@@ -5367,6 +5371,7 @@ type ContractBase = Omit<
             readonly TimetableKind: {
               readonly kind: 'valueSet';
               readonly values: readonly [
+                'loadin',
                 'departure',
                 'getin',
                 'setup',
@@ -9326,6 +9331,7 @@ type ContractBase = Omit<
           readonly TimetableKind: {
             readonly codecId: 'sqlite/text@1';
             readonly members: readonly [
+              { readonly name: 'loadin'; readonly value: 'loadin' },
               { readonly name: 'departure'; readonly value: 'departure' },
               { readonly name: 'getin'; readonly value: 'getin' },
               { readonly name: 'setup'; readonly value: 'setup' },
@@ -9460,6 +9466,7 @@ type ContractBase = Omit<
             { readonly name: 'no'; readonly value: 'no' },
           ];
           readonly TimetableKind: readonly [
+            { readonly name: 'loadin'; readonly value: 'loadin' },
             { readonly name: 'departure'; readonly value: 'departure' },
             { readonly name: 'getin'; readonly value: 'getin' },
             { readonly name: 'setup'; readonly value: 'setup' },

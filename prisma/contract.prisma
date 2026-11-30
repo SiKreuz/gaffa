@@ -79,17 +79,18 @@ enum LodgingType {
 
 enum TimetableKind {
   @@type("sqlite/text@1")
-  departure  = "departure"
-  getin      = "getin"
-  setup      = "setup"
-  soundcheck = "soundcheck"
-  doors      = "doors"
-  support    = "support"
-  show       = "show"
-  changeover = "changeover"
-  curfew     = "curfew"
-  teardown   = "teardown"
-  other      = "other"
+  loadin          = "loadin"
+  departure       = "departure"
+  getin           = "getin"
+  setup           = "setup"
+  soundcheck      = "soundcheck"
+  doors           = "doors"
+  support         = "support"
+  show            = "show"
+  changeover      = "changeover"
+  curfew          = "curfew"
+  teardown        = "teardown"
+  other           = "other"
 }
 
 enum BacklineProvider {

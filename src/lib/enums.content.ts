@@ -58,6 +58,7 @@ export default {
       promoter: t({ de: "Veranstalter stellt", en: "Provided by the promoter" }),
     } satisfies Record<LodgingType, unknown>,
     timetableKind: {
+      loadin: t({ de: "Load-in", en: "Load-in" }),
       departure: t({ de: "Abfahrt", en: "Departure" }),
       getin: t({ de: "Get-in", en: "Get-in" }),
       setup: t({ de: "Aufbau", en: "Setup" }),

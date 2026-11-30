@@ -22,6 +22,7 @@ export const dealTypes = [
 export const invoiceStatuses = ["open", "invoiced", "paid"] as const;
 export const lodgingTypes = ["hotel", "guesthouse", "private", "promoter"] as const;
 export const timetableKinds = [
+  "loadin",
   "departure",
   "getin",
   "setup",

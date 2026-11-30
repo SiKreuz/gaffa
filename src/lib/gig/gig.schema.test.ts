@@ -143,6 +143,14 @@ describe("timetableInputSchema", () => {
     expect(result).toStrictEqual({ success: true, data: { entries } });
   });
 
+  test("parses a load-in", () => {
+    const entries = [{ kind: "loadin", start: "13:00", end: "", label: "", fixed: false }];
+
+    const result = parseForm(timetableInputSchema, formData({ entries: JSON.stringify(entries) }));
+
+    expect(result).toStrictEqual({ success: true, data: { entries } });
+  });
+
   test.for([
     ["a 0/1 flag", { kind: "show", start: "", end: "", label: "", fixed: 1 }],
     ["an invalid time", { kind: "show", start: "25:00", end: "", label: "", fixed: false }],

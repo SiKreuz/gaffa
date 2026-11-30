@@ -545,6 +545,10 @@
             "codecId": "sqlite/text@1",
             "members": [
               {
+                "name": "loadin",
+                "value": "loadin"
+              },
+              {
                 "name": "departure",
                 "value": "departure"
               },
@@ -11400,6 +11404,7 @@
             "TimetableKind": {
               "kind": "valueSet",
               "values": [
+                "loadin",
                 "departure",
                 "getin",
                 "setup",
@@ -11430,7 +11435,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "146dda3472a328eca7b797edb5230a2ef8d54bb80529e6ea7402e3ecdb341833"
+    "storageHash": "77cb03dad0135cc36da335bf81ce51e3281cee27b93a9b00abc615435407def7"
   },
   "capabilities": {
     "sql": {
