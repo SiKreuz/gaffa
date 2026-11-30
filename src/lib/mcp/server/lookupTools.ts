@@ -3,7 +3,7 @@ import { z } from "zod";
 import { searchAddresses } from "#lib/address/server/addressSearch.service.js";
 import { toLocale } from "#lib/i18n/locale.js";
 import { getHome } from "#lib/settings/server/settings.service.js";
-import { listMembers } from "#lib/user/server/user.service.js";
+import { listCrew, listMembers } from "#lib/user/server/user.service.js";
 
 import { done, refused, tool } from "./tool";
 
@@ -17,14 +17,20 @@ const whoami = tool({
     Promise.resolve(done({ id: user.id, name: user.name, roles: user.roles })),
 });
 
-const listBandMembers = tool({
+const listPeople = tool({
   name: "list_members",
   description:
-    "Lists the band members with their ids. Use the ids for answers (who played a gig) and for who paid or holds money in ledger entries.",
+    "Lists the band members and the crew (sound engineers, also those without a Gaffa account) with their ids; crew: true marks crew. Use member ids for answers (who played a gig), and any id for who paid or holds money in ledger entries.",
   action: "band",
   readOnly: true,
   input: z.object({}),
-  run: async (_input, { db }) => done(await listMembers(db)),
+  run: async (_input, { db }) => {
+    const [members, crew] = await Promise.all([listMembers(db), listCrew(db)]);
+    return done([
+      ...members.map((member) => ({ ...member, crew: false })),
+      ...crew.map((person) => ({ ...person, crew: true })),
+    ]);
+  },
 });
 
 const searchAddress = tool({
@@ -48,4 +54,4 @@ const searchAddress = tool({
   },
 });
 
-export const lookupTools = [whoami, listBandMembers, searchAddress];
+export const lookupTools = [whoami, listPeople, searchAddress];

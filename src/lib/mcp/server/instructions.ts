@@ -4,6 +4,7 @@ export const instructions = `Gaffa is the band's gig planner. You act as the per
 - Addresses are picked, never typed: call search_address and pass street, postalCode, city, lat and lon of one result unchanged.
 - Entities are linked by id, never by name. Create missing ones on purpose first, then use the returned id.
 - Order for a past gig: venue, band or festival, then create_gig (confirmed, with deal and line-up), then set_answer yes for each member who played (ids from list_members), then add_ledger_entry for money that actually flowed.
+- list_members also lists the crew (crew: true), sound engineers without an account included: they never answer gigs, but an expense they paid takes their id as heldById.
 - The deal is the plan; only ledger entries count as actual income and expenses.
 - Dates are YYYY-MM-DD, times HH:MM, money in euros as numbers.
 - Changing a record changes only the fields you pass. Deleting, settling, status changes and receipts happen in the Gaffa app.

@@ -5,6 +5,7 @@ import { z } from "zod";
 import { getGig } from "#lib/gig/server/gig.service.js";
 import { insertMember, toolContext } from "#lib/server/mcpTesting.js";
 import { test } from "#lib/server/testing.js";
+import { createCrewWithoutAccount } from "#lib/server/userTesting.js";
 
 import { tools } from "./tools";
 
@@ -15,6 +16,30 @@ const named = (name: string) => {
 };
 
 const listedEntries = z.array(z.object({ id: z.string(), amount: z.number(), note: z.string() }));
+
+const listedPeople = z.array(z.object({ id: z.string(), name: z.string(), crew: z.boolean() }));
+
+describe("people", () => {
+  test("lists the crew, also an engineer without an account, next to the members", async ({
+    db,
+    insertCrew,
+  }) => {
+    const member = await insertMember(db);
+    const crew = await insertCrew();
+    const withoutAccount = await createCrewWithoutAccount(db);
+
+    const listed = await named("list_members").call({}, toolContext(db, member));
+
+    assert(listed.ok);
+    expect(listedPeople.parse(listed.data)).toStrictEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: member.id, crew: false }),
+        expect.objectContaining({ id: crew.id, crew: true }),
+        expect.objectContaining({ id: withoutAccount, crew: true }),
+      ]),
+    );
+  });
+});
 
 describe("answers", () => {
   test("lets a member answer for themselves", async ({ db, insertGig }) => {
@@ -90,5 +115,32 @@ describe("ledger entries", () => {
     );
 
     expect(saved.ok).toBe(false);
+  });
+
+  test("lets finance book an expense the engineer without an account paid", async ({
+    db,
+    insertGig,
+  }) => {
+    const { id: gigId } = await insertGig({ status: "confirmed" });
+    const engineer = await createCrewWithoutAccount(db);
+    const finance = await insertMember(db, ["finance"]);
+    const context = toolContext(db, finance);
+
+    const saved = await named("add_ledger_entry").call(
+      {
+        target: { scope: "gig", gigId },
+        direction: "expense",
+        category: "travel",
+        amount: 40,
+        date: "2018-05-12",
+        heldById: engineer,
+      },
+      context,
+    );
+
+    assert(saved.ok);
+    const listed = await named("list_ledger_entries").call({ gigId }, context);
+    assert(listed.ok);
+    expect(listed.data).toMatchObject([{ heldById: engineer, amount: 40 }]);
   });
 });

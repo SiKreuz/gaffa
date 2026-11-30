@@ -9,7 +9,7 @@ Gaffa is the band's gig planner. Its MCP server (`gaffa`) acts as the person who
 
 ## Before you start
 
-1. Call `whoami` and `list_members`. Keep the member ids at hand.
+1. Call `whoami` and `list_members`. Keep the ids at hand: it lists the band members and the crew (`crew: true`, sound engineers without a Gaffa account included).
 2. Read the whole source (spreadsheet, notes, calendar export) and sketch what it holds: how many gigs, which years, which venues, bands, festivals and tours, whether fees or costs are in it.
 3. Tell the user the plan in a few lines and ask about anything ambiguous before writing: unclear dates, a venue name that could be two places, whether a row is a gig or a rehearsal.
 
@@ -22,8 +22,8 @@ Create what gigs point to first, then the gigs, then what hangs off them.
 3. **Festivals**: one entry per festival and year (`find_festivals`, else `create_festival` with first and last day; its site is a venue).
 4. **Tours**: `find_tours`, else `create_tour`.
 5. **Gigs**: check `find_gigs` for the date first (it lists at most 50, newest first; narrow the dates when `truncated` is true). Then `create_gig` with `date`, `venueId` (or a `title`), `type`, and `tourId`, `headlinerId` (type `support`) or `festivalId` (type `festival`). Past gigs that happened are `confirmed`. Without a venue or title, a support gig is named after its headliner and a festival gig after the festival. Unknown ids are refused, never dropped. Add `deal` (the agreed plan: fee, door deal, ticket prices) and `lineup` in the same call when known.
-6. **Who played**: `set_answer` with `answer: "yes"` for every member who played, `"no"` for those who didn't. This decides shares when the gig is settled in Gaffa.
-7. **Money that actually flowed**: `add_ledger_entry` per income or expense (`target`: `{scope: "gig", gigId}`, `{scope: "tour", tourId}` or `{scope: "band"}`). `heldById` empty means the band account; a member on an expense means they paid it themselves, on an income that they hold the cash. The deal is the plan; only ledger entries count as actuals.
+6. **Who played**: `set_answer` with `answer: "yes"` for every member who played, `"no"` for those who didn't. Crew never answer. This decides shares when the gig is settled in Gaffa.
+7. **Money that actually flowed**: `add_ledger_entry` per income or expense (`target`: `{scope: "gig", gigId}`, `{scope: "tour", tourId}` or `{scope: "band"}`). `heldById` empty means the band account; a member or crew person on an expense means they paid it themselves (an engineer's receipts are booked this way), on an income that they hold the cash. The deal is the plan; only ledger entries count as actuals.
 8. **Contacts**: `find_contacts`, else `create_contact` with its `owner` (venue, band or festival) and `roles` (booker, onSite, tech); `assign_contact` adds another owner.
 
 ## Rules of thumb

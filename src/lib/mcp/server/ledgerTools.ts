@@ -25,7 +25,7 @@ const entryFields = {
   heldById: userIdSchema
     .nullable()
     .describe(
-      "Empty: band account. A member: on an expense they paid it themselves, on an income they hold the cash",
+      "Empty: band account. A member or crew (ids from list_members): on an expense they paid it themselves, on an income they hold the cash",
     ),
 };
 
