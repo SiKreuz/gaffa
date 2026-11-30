@@ -1,0 +1,9 @@
+{
+  "name": "gaffa",
+  "version": "1.0.0",
+  "description": "Connects Claude to your Gaffa instance (set GAFFA_URL) and teaches it to enter past gigs, venues, bands, contacts and money in bulk.",
+  "license": "AGPL-3.0-or-later",
+  "author": {
+    "name": "Gaffa"
+  }
+}

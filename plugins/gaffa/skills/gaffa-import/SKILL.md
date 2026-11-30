@@ -1,0 +1,34 @@
+---
+name: gaffa-import
+description: Enter many past or planned gigs, venues, bands, festivals, tours, contacts, who played and money into Gaffa through its MCP tools, from notes, spreadsheets, calendars or emails. Use when the user wants to import, back-fill or bulk-enter band data into Gaffa.
+---
+
+# Entering data into Gaffa
+
+Gaffa is the band's gig planner. Its MCP server (`gaffa`) acts as the person who connected it, with their roles. It reads, creates and changes; it never deletes. If a tool is missing, the person lacks the role for it (booking for gigs, venues and bands; finance for others' money).
+
+## Before you start
+
+1. Call `whoami` and `list_members`. Keep the member ids at hand.
+2. Read the whole source (spreadsheet, notes, calendar export) and sketch what it holds: how many gigs, which years, which venues, bands, festivals and tours, whether fees or costs are in it.
+3. Tell the user the plan in a few lines and ask about anything ambiguous before writing: unclear dates, a venue name that could be two places, whether a row is a gig or a rehearsal.
+
+## Order of work
+
+Create what gigs point to first, then the gigs, then what hangs off them.
+
+1. **Venues.** `find_venues` by name. If nothing fits, `search_address` with name and city ("Roxy Ulm") and create the venue from one result: pass its street as `address` and `postalCode`, `city`, `lat`, `lon` unchanged. Never type an address yourself. If the search finds nothing, create the venue with name and city only.
+2. **Bands** we supported or that supported us: `find_acts`, else `create_act`. Names are unique.
+3. **Festivals**: one entry per festival and year (`find_festivals`, else `create_festival` with first and last day; its site is a venue).
+4. **Tours**: `find_tours`, else `create_tour`.
+5. **Gigs**: check `find_gigs` for the date first (it lists at most 50, newest first; narrow the dates when `truncated` is true). Then `create_gig` with `date`, `venueId` (or a `title`), `type`, and `tourId`, `headlinerId` (type `support`) or `festivalId` (type `festival`). Past gigs that happened are `confirmed`. Without a venue or title, a support gig is named after its headliner and a festival gig after the festival. Unknown ids are refused, never dropped. Add `deal` (the agreed plan: fee, door deal, ticket prices) and `lineup` in the same call when known.
+6. **Who played**: `set_answer` with `answer: "yes"` for every member who played, `"no"` for those who didn't. This decides shares when the gig is settled in Gaffa.
+7. **Money that actually flowed**: `add_ledger_entry` per income or expense (`target`: `{scope: "gig", gigId}`, `{scope: "tour", tourId}` or `{scope: "band"}`). `heldById` empty means the band account; a member on an expense means they paid it themselves, on an income that they hold the cash. The deal is the plan; only ledger entries count as actuals.
+8. **Contacts**: `find_contacts`, else `create_contact` with its `owner` (venue, band or festival) and `roles` (booker, onSite, tech); `assign_contact` adds another owner.
+
+## Rules of thumb
+
+- Work in batches of about ten gigs. After each batch, list what you created with ids and what you skipped and why.
+- Never create a duplicate to get past a refusal. Read the error: it says what to fix ("use find_acts", "pick it again with search_address").
+- `update_*` tools change only the fields you pass; use them to fix mistakes. Deleting, settling ("Abrechnen"), status changes such as cancelled, receipts, timetable, tech, travel and accommodation happen in the Gaffa app; tell the user which ones are left for them.
+- Dates are `YYYY-MM-DD`, times `HH:MM`, money in euros as numbers with at most two decimals.

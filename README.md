@@ -66,6 +66,25 @@ Every member is a **member** (viewer) and may hold any combination of the roles 
 
 New members start as plain members after their first login. The Pocket ID user from `ADMIN_SUBJECT` gets admin added on login; the email address plays no part in that. Under "Users", admins tick roles and remove members. Removing a member ends their running sessions immediately, hides them from the gigs and locks them out, even if they log in again through Pocket ID. Removed members stay in the list and can be restored there. Invitations still happen in Pocket ID.
 
+## Use Gaffa in Claude
+
+Gaffa has an MCP server at `<ORIGIN>/mcp`, so Claude can read and enter data for you, for example years of past gigs from an old spreadsheet. Claude acts as you, with your roles: it reads, creates and changes, and never deletes. Crew can't connect. Each person sees and disconnects their connected apps under "Mehr" → "Claude & verbundene Apps" (`/connections`).
+
+Connecting runs through OAuth: add the server address in Claude, sign in to Gaffa when asked and click "Erlauben".
+
+- **claude.ai, Claude Desktop and mobile**: in the connector settings choose "Add custom connector" and paste `<ORIGIN>/mcp`. For the import guidance, zip the folder `plugins/gaffa/skills/gaffa-import` (the folder itself, not just its contents) and upload it in the skill settings. Claude reaches the connector from Anthropic's servers (`160.79.104.0/21`), so the instance must be reachable over HTTPS; you may restrict `/mcp` and `/oauth/*` to that range in your reverse proxy.
+- **Claude Code**: install the plugin, which brings the connection and the `gaffa-import` skill, and set `GAFFA_URL` to your `ORIGIN`:
+
+  ```sh
+  export GAFFA_URL=https://gigs.example.org
+  claude plugin marketplace add SiKreuz/gaffa
+  claude plugin install gaffa@gaffa
+  ```
+
+  Then sign in from `/mcp` in Claude Code. Inside a clone of this repo the marketplace is already registered (`.claude/settings.json`), so Claude Code offers the plugin after you trust the folder. Without the plugin: `claude mcp add --transport http gaffa https://gigs.example.org/mcp`.
+
+The tools cover venues, bands, contacts, festivals, tours, gigs (basics, deal, line-up), who played and ledger entries. Settling, deleting, status changes, receipts and the other gig sections stay in the app. Each connection may make 120 calls a minute. Registering apps and fetching tokens are limited per client address; behind a reverse proxy set `ADDRESS_HEADER=X-Forwarded-For` (and `XFF_DEPTH` to the number of proxies) so the limit counts each client, not the proxy.
+
 ## Environment variables
 
 | Variable             | Default                               | Purpose                                               |

@@ -1,0 +1,16 @@
+{
+  "name": "gaffa",
+  "owner": {
+    "name": "Gaffa"
+  },
+  "metadata": {
+    "description": "Claude plugins for Gaffa, the self-hosted gig planner"
+  },
+  "plugins": [
+    {
+      "name": "gaffa",
+      "source": "./plugins/gaffa",
+      "description": "Connects Claude to your Gaffa instance and teaches it to enter past gigs, venues, bands, contacts and money in bulk."
+    }
+  ]
+}

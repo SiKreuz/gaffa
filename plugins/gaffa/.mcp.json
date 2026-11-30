@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "gaffa": {
+      "type": "http",
+      "url": "${GAFFA_URL}/mcp"
+    }
+  }
+}

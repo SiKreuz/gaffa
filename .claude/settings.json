@@ -5,6 +5,12 @@
         "source": "github",
         "repo": "sveltejs/ai-tools"
       }
+    },
+    "gaffa": {
+      "source": {
+        "source": "github",
+        "repo": "SiKreuz/gaffa"
+      }
     }
   },
   "enabledPlugins": {
