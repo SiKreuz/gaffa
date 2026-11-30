@@ -1,0 +1,39 @@
+import { faker } from "@faker-js/faker";
+import { describe, expect, test } from "vitest";
+
+import { rateLimiter } from "./rateLimit";
+
+const minute = 60 * 1000;
+
+describe("rateLimiter", () => {
+  test("allows calls up to the limit within a window", () => {
+    const allow = rateLimiter({ limit: 3, windowMs: minute });
+    const key = faker.string.alphanumeric(8);
+    const now = Date.now();
+
+    const results = [1, 2, 3, 4].map(() => allow(key, now));
+
+    expect(results).toStrictEqual([true, true, true, false]);
+  });
+
+  test("starts over in the next window", () => {
+    const allow = rateLimiter({ limit: 1, windowMs: minute });
+    const key = faker.string.alphanumeric(8);
+    const now = Date.now();
+    allow(key, now);
+
+    const later = allow(key, now + minute);
+
+    expect(later).toBe(true);
+  });
+
+  test("counts each key on its own", () => {
+    const allow = rateLimiter({ limit: 1, windowMs: minute });
+    const now = Date.now();
+    allow("first", now);
+
+    const other = allow("second", now);
+
+    expect(other).toBe(true);
+  });
+});

@@ -3,6 +3,7 @@ import { runDiscordJobs } from "#lib/discord/server/jobs.js";
 import { reminderContext } from "#lib/discord/server/reminderContext.js";
 import { todayIso } from "#lib/format.js";
 import { freezeEstimates } from "#lib/gig/server/frozenEstimate.service.js";
+import { pruneOAuth } from "#lib/oauth/server/connection.service.js";
 import { topUpSeries } from "#lib/rehearsal/server/rehearsalSeries.service.js";
 import { getDb } from "#lib/server/context.js";
 import { getDiscordConfig } from "#lib/settings/server/settings.service.js";
@@ -22,6 +23,7 @@ async function logged(failure: string, job: () => Promise<unknown>): Promise<voi
 async function housekeeping(today: string): Promise<void> {
   await logged("Rehearsal series top-up failed", () => topUpSeries(getDb(), today));
   await logged("Freezing gig estimates failed", () => freezeEstimates(getDb(), today));
+  await logged("Pruning OAuth clients failed", () => pruneOAuth(getDb()));
 }
 
 function discordSchedule() {

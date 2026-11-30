@@ -3,6 +3,7 @@ import { or } from "@prisma/orm-sqlite/orm-client";
 import type { Locale } from "#lib/i18n/locale.js";
 import { userIdSchema } from "#lib/ids.js";
 import type { UserId } from "#lib/ids.js";
+import { endConnectionsOf } from "#lib/oauth/server/connection.service.js";
 import { newId, newToken, transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
 import type { ErrorMessage } from "#lib/server/forms.js";
@@ -10,8 +11,8 @@ import { byName } from "#lib/sort.js";
 
 import { effectiveRoles, storedRoles } from "../roles";
 import type { CrewInput, UserChangeInput } from "../user.schema";
-import type { Member, User } from "../user.types";
-import { toMember, toUser } from "./user.mapper";
+import type { AuthUser, Member, User } from "../user.types";
+import { toAuthUser, toMember, toUser } from "./user.mapper";
 
 export type UserClaims = { sub: string; email: string; name: string };
 
@@ -88,6 +89,13 @@ export async function getUser(db: Reader, id: UserId): Promise<User | undefined>
     .select(...fields)
     .first();
   return user ? toUser(user) : undefined;
+}
+
+export async function getAuthUser(db: Reader, id: UserId): Promise<AuthUser | undefined> {
+  const user = await db.orm.User.where({ id })
+    .select("id", "email", "name", "crew", "roles", "locale", "avatarUpdatedAt")
+    .first();
+  return user ? toAuthUser(user) : undefined;
 }
 
 export async function userNames(db: Reader, ids: readonly UserId[]): Promise<Map<UserId, string>> {
@@ -215,6 +223,7 @@ export function deleteUser(db: Db, actorId: UserId, id: UserId): Promise<void> {
     }
     await tx.orm.User.where({ id }).delete();
     await tx.orm.Session.where({ userId: id }).deleteAll();
+    await endConnectionsOf(tx, id);
   });
 }
 

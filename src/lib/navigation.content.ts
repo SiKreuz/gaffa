@@ -20,6 +20,7 @@ export default {
     contacts: t({ de: "Kontakte", en: "Contacts" }),
     organisation: t({ de: "Organisation", en: "Organization" }),
     library: t({ de: "Sammlung", en: "Library" }),
+    connections: t({ de: "Claude & Apps", en: "Claude & apps" }),
     settings: t({ de: "Einstellungen", en: "Settings" }),
     users: t({ de: "Benutzer", en: "Users" }),
     more: t({ de: "Mehr", en: "More" }),

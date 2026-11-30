@@ -1,0 +1,366 @@
+[
+  {
+    "id": "table.oauth_clients",
+    "label": "Create table oauth_clients",
+    "summary": "Creates table oauth_clients with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "oauth_clients"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"oauth_clients\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "oauth_clients"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"oauth_clients\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"oauth_clients\"",
+        "sql": "CREATE TABLE \"oauth_clients\" (\n  \"created_at\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"id\" TEXT NOT NULL,\n  \"last_used_at\" TEXT,\n  \"name\" TEXT NOT NULL,\n  \"redirect_uris\" TEXT NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"oauth_clients\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "oauth_clients"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"oauth_clients\""
+        }
+      },
+      {
+        "description": "verify table \"oauth_clients\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('oauth_clients')) = 5 AND (SELECT COUNT(*) FROM pragma_table_info('oauth_clients') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('created_at', 'text', 1, 0), ('id', 'text', 1, 1), ('last_used_at', 'text', 0, 0), ('name', 'text', 1, 0), ('redirect_uris', 'text', 1, 0))) = 5"
+      }
+    ]
+  },
+  {
+    "id": "table.oauth_codes",
+    "label": "Create table oauth_codes",
+    "summary": "Creates table oauth_codes with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "oauth_codes"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"oauth_codes\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "oauth_codes"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"oauth_codes\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"oauth_codes\"",
+        "sql": "CREATE TABLE \"oauth_codes\" (\n  \"client_id\" TEXT NOT NULL,\n  \"code_challenge\" TEXT NOT NULL,\n  \"expires_at\" TEXT NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"redirect_uri\" TEXT NOT NULL,\n  \"user_id\" TEXT NOT NULL,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"client_id\") REFERENCES \"oauth_clients\" (\"id\") ON DELETE CASCADE,\n  FOREIGN KEY (\"user_id\") REFERENCES \"users\" (\"id\") ON DELETE CASCADE\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"oauth_codes\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "oauth_codes"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"oauth_codes\""
+        }
+      },
+      {
+        "description": "verify table \"oauth_codes\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('oauth_codes')) = 6 AND (SELECT COUNT(*) FROM pragma_table_info('oauth_codes') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('client_id', 'text', 1, 0), ('code_challenge', 'text', 1, 0), ('expires_at', 'text', 1, 0), ('id', 'text', 1, 1), ('redirect_uri', 'text', 1, 0), ('user_id', 'text', 1, 0))) = 6"
+      }
+    ]
+  },
+  {
+    "id": "table.oauth_grants",
+    "label": "Create table oauth_grants",
+    "summary": "Creates table oauth_grants with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "oauth_grants"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"oauth_grants\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "oauth_grants"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"oauth_grants\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"oauth_grants\"",
+        "sql": "CREATE TABLE \"oauth_grants\" (\n  \"access_expires_at\" TEXT NOT NULL,\n  \"access_hash\" TEXT NOT NULL,\n  \"client_id\" TEXT NOT NULL,\n  \"created_at\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"id\" TEXT NOT NULL,\n  \"last_used_at\" TEXT,\n  \"refresh_expires_at\" TEXT NOT NULL,\n  \"refresh_hash\" TEXT NOT NULL,\n  \"refreshed_at\" TEXT,\n  \"spent_refresh_hash\" TEXT,\n  \"user_id\" TEXT NOT NULL,\n  PRIMARY KEY (\"id\"),\n  UNIQUE (\"access_hash\"),\n  UNIQUE (\"refresh_hash\"),\n  UNIQUE (\"spent_refresh_hash\"),\n  FOREIGN KEY (\"client_id\") REFERENCES \"oauth_clients\" (\"id\") ON DELETE CASCADE,\n  FOREIGN KEY (\"user_id\") REFERENCES \"users\" (\"id\") ON DELETE CASCADE\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"oauth_grants\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "oauth_grants"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"oauth_grants\""
+        }
+      },
+      {
+        "description": "verify table \"oauth_grants\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('oauth_grants')) = 11 AND (SELECT COUNT(*) FROM pragma_table_info('oauth_grants') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('access_expires_at', 'text', 1, 0), ('access_hash', 'text', 1, 0), ('client_id', 'text', 1, 0), ('created_at', 'text', 1, 0), ('id', 'text', 1, 1), ('last_used_at', 'text', 0, 0), ('refresh_expires_at', 'text', 1, 0), ('refresh_hash', 'text', 1, 0), ('refreshed_at', 'text', 0, 0), ('spent_refresh_hash', 'text', 0, 0), ('user_id', 'text', 1, 0))) = 11"
+      }
+    ]
+  },
+  {
+    "id": "index.oauth_codes.oauth_codes_client_id_idx_1bb5a570",
+    "label": "Create index oauth_codes_client_id_idx_1bb5a570 on oauth_codes",
+    "summary": "Creates index oauth_codes_client_id_idx_1bb5a570 on oauth_codes",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "oauth_codes_client_id_idx_1bb5a570",
+        "table": "oauth_codes"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"oauth_codes_client_id_idx_1bb5a570\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "oauth_codes_client_id_idx_1bb5a570"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"oauth_codes_client_id_idx_1bb5a570\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"oauth_codes_client_id_idx_1bb5a570\"",
+        "sql": "CREATE INDEX \"oauth_codes_client_id_idx_1bb5a570\" ON \"oauth_codes\" (\"client_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"oauth_codes_client_id_idx_1bb5a570\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "oauth_codes_client_id_idx_1bb5a570"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"oauth_codes_client_id_idx_1bb5a570\""
+        }
+      },
+      {
+        "description": "verify index \"oauth_codes_client_id_idx_1bb5a570\" on \"oauth_codes\" covers (client_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('oauth_codes') WHERE name = 'oauth_codes_client_id_idx_1bb5a570' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('oauth_codes_client_id_idx_1bb5a570')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('oauth_codes_client_id_idx_1bb5a570') WHERE (seqno, name) IN (VALUES (0, 'client_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.oauth_codes.oauth_codes_user_id_idx_6c952402",
+    "label": "Create index oauth_codes_user_id_idx_6c952402 on oauth_codes",
+    "summary": "Creates index oauth_codes_user_id_idx_6c952402 on oauth_codes",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "oauth_codes_user_id_idx_6c952402",
+        "table": "oauth_codes"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"oauth_codes_user_id_idx_6c952402\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "oauth_codes_user_id_idx_6c952402"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"oauth_codes_user_id_idx_6c952402\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"oauth_codes_user_id_idx_6c952402\"",
+        "sql": "CREATE INDEX \"oauth_codes_user_id_idx_6c952402\" ON \"oauth_codes\" (\"user_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"oauth_codes_user_id_idx_6c952402\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "oauth_codes_user_id_idx_6c952402"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"oauth_codes_user_id_idx_6c952402\""
+        }
+      },
+      {
+        "description": "verify index \"oauth_codes_user_id_idx_6c952402\" on \"oauth_codes\" covers (user_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('oauth_codes') WHERE name = 'oauth_codes_user_id_idx_6c952402' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('oauth_codes_user_id_idx_6c952402')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('oauth_codes_user_id_idx_6c952402') WHERE (seqno, name) IN (VALUES (0, 'user_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.oauth_grants.oauth_grants_client_id_idx_1bb5a570",
+    "label": "Create index oauth_grants_client_id_idx_1bb5a570 on oauth_grants",
+    "summary": "Creates index oauth_grants_client_id_idx_1bb5a570 on oauth_grants",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "oauth_grants_client_id_idx_1bb5a570",
+        "table": "oauth_grants"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"oauth_grants_client_id_idx_1bb5a570\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "oauth_grants_client_id_idx_1bb5a570"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"oauth_grants_client_id_idx_1bb5a570\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"oauth_grants_client_id_idx_1bb5a570\"",
+        "sql": "CREATE INDEX \"oauth_grants_client_id_idx_1bb5a570\" ON \"oauth_grants\" (\"client_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"oauth_grants_client_id_idx_1bb5a570\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "oauth_grants_client_id_idx_1bb5a570"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"oauth_grants_client_id_idx_1bb5a570\""
+        }
+      },
+      {
+        "description": "verify index \"oauth_grants_client_id_idx_1bb5a570\" on \"oauth_grants\" covers (client_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('oauth_grants') WHERE name = 'oauth_grants_client_id_idx_1bb5a570' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('oauth_grants_client_id_idx_1bb5a570')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('oauth_grants_client_id_idx_1bb5a570') WHERE (seqno, name) IN (VALUES (0, 'client_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.oauth_grants.oauth_grants_user_id_idx_6c952402",
+    "label": "Create index oauth_grants_user_id_idx_6c952402 on oauth_grants",
+    "summary": "Creates index oauth_grants_user_id_idx_6c952402 on oauth_grants",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "oauth_grants_user_id_idx_6c952402",
+        "table": "oauth_grants"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"oauth_grants_user_id_idx_6c952402\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "oauth_grants_user_id_idx_6c952402"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"oauth_grants_user_id_idx_6c952402\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"oauth_grants_user_id_idx_6c952402\"",
+        "sql": "CREATE INDEX \"oauth_grants_user_id_idx_6c952402\" ON \"oauth_grants\" (\"user_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"oauth_grants_user_id_idx_6c952402\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "oauth_grants_user_id_idx_6c952402"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"oauth_grants_user_id_idx_6c952402\""
+        }
+      },
+      {
+        "description": "verify index \"oauth_grants_user_id_idx_6c952402\" on \"oauth_grants\" covers (user_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('oauth_grants') WHERE name = 'oauth_grants_user_id_idx_6c952402' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('oauth_grants_user_id_idx_6c952402')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('oauth_grants_user_id_idx_6c952402') WHERE (seqno, name) IN (VALUES (0, 'user_id'))) = 1"
+      }
+    ]
+  }
+]

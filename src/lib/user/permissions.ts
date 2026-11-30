@@ -17,6 +17,12 @@ export function can(roles: readonly Role[] | undefined, action: Action): boolean
   return roles?.some((role) => allowed[role].includes(action)) ?? false;
 }
 
+const oauthEndpoints = ["/oauth/register", "/oauth/token", "/oauth/revoke"];
+
+const memberPosts = new Set(["/oauth/authorize", "/connections"]);
+
+const openPosts = new Set(["/login", "/calendar", "/locale", ...oauthEndpoints]);
+
 const publicPaths = new Set([
   "/login",
   "/auth/callback",
@@ -24,6 +30,10 @@ const publicPaths = new Set([
   "/locale",
   "/favicon.svg",
   "/apple-touch-icon.png",
+  "/.well-known/oauth-protected-resource",
+  "/.well-known/oauth-protected-resource/mcp",
+  "/.well-known/oauth-authorization-server",
+  ...oauthEndpoints,
 ]);
 
 export function isPublicPath(path: string): boolean {
@@ -125,6 +135,9 @@ function postAction(path: string, search: string): Action | null {
   if (isTourPage(path) && entryActions.has(name)) {
     return "band";
   }
+  if (memberPosts.has(path)) {
+    return "band";
+  }
   if (path === "/rehearsals" && memberRehearsalActions.has(search)) {
     return "band";
   }
@@ -145,7 +158,7 @@ export function requiredAction(method: string, path: string, search: string): Ac
   if (method === "GET" || method === "HEAD") {
     return crewMayRead(path) ? null : "band";
   }
-  if (path === "/login" || path === "/calendar" || path === "/locale") {
+  if (openPosts.has(path)) {
     return null;
   }
   if (path === "/settings") {

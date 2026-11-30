@@ -8,6 +8,7 @@ import { localeCookie, resolveLocale, toLocale } from "#lib/i18n/locale.js";
 import { deleteSessionCookie, getSessionToken } from "#lib/server/authCookies.js";
 import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
+import { isCrossSiteForm } from "#lib/server/csrf.js";
 import { errorBody } from "#lib/server/errors.js";
 import { message, notFound } from "#lib/server/forms.js";
 import { startDailySchedule } from "#lib/server/schedule.js";
@@ -50,7 +51,16 @@ async function currentBrandStyle(): Promise<string> {
   return brandStyle((await getBranding(getDb())).brandColor);
 }
 
+function crossSiteRefusal(): Response {
+  const refusal = new Response("Cross-site form submissions are forbidden", { status: 403 });
+  applySecurityHeaders(refusal.headers, config);
+  return refusal;
+}
+
 export const handle: Handle = async ({ event, resolve }) => {
+  if (isCrossSiteForm(event.request, event.url.pathname, event.url.origin)) {
+    return crossSiteRefusal();
+  }
   const auth = await authenticate(event.cookies);
   event.locals.user = auth?.user ?? null;
   event.locals.session = auth?.session ?? null;

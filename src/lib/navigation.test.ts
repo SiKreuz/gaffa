@@ -44,9 +44,9 @@ describe("navigation", () => {
 
   test.for([
     { roles: ["crew"], footer: [] },
-    { roles: ["viewer"], footer: ["settings"] },
-    { roles: ["viewer", "booking"], footer: ["settings"] },
-    { roles: ["viewer", "admin"], footer: ["settings", "users"] },
+    { roles: ["viewer"], footer: ["connections", "settings"] },
+    { roles: ["viewer", "booking"], footer: ["connections", "settings"] },
+    { roles: ["viewer", "admin"], footer: ["connections", "settings", "users"] },
   ] as const)("puts $footer in the footer for $roles", ({ roles, footer }) => {
     const result = navFooter(roles);
 
@@ -91,6 +91,7 @@ describe("navigation", () => {
         "/acts",
         "/festivals",
         "/contacts",
+        "/connections",
         "/settings",
       ],
     },
@@ -106,6 +107,7 @@ describe("navigation", () => {
         "/acts",
         "/festivals",
         "/contacts",
+        "/connections",
         "/settings",
         "/users",
       ],

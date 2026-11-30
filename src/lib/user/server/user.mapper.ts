@@ -1,8 +1,8 @@
 import type { Models, Scalars } from "#lib/server/db.js";
 
 import { effectiveRoles } from "../roles";
-import { authSchema, memberSchema, userSchema } from "../user.types";
-import type { Auth, Member, User } from "../user.types";
+import { authSchema, authUserSchema, memberSchema, userSchema } from "../user.types";
+import type { Auth, AuthUser, Member, User } from "../user.types";
 
 type UserRow = Pick<
   Scalars<Models.User>,
@@ -45,16 +45,20 @@ export function toMember(row: Pick<UserRow, "id" | "name" | "email" | "avatarUpd
   });
 }
 
+export function toAuthUser(user: AuthUserRow): AuthUser {
+  return authUserSchema.parse({
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    roles: effectiveRoles(user),
+    locale: user.locale,
+    avatarVersion: user.avatarUpdatedAt?.getTime() ?? null,
+  });
+}
+
 export function toAuth(user: AuthUserRow, session: SessionRow): Auth {
   return authSchema.parse({
-    user: {
-      id: user.id,
-      email: user.email,
-      name: user.name,
-      roles: effectiveRoles(user),
-      locale: user.locale,
-      avatarVersion: user.avatarUpdatedAt?.getTime() ?? null,
-    },
+    user: toAuthUser(user),
     session: { id: session.id, expiresAt: session.expiresAt },
   });
 }

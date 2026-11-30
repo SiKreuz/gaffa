@@ -30,6 +30,8 @@ export default defineConfig({
     tailwindcss(),
     sveltekit({
       adapter: adapter({ serverOptions: { maxRequestBodySize: 26 * 1024 * 1024 } }),
+      // The origin check runs in hooks.server.ts, which exempts the OAuth token endpoints.
+      csrf: { trustedOrigins: ["*"] },
       csp: {
         mode: "auto",
         directives: {

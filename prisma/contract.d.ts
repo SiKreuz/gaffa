@@ -16,7 +16,7 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'cc1390ed421823884603c1dce32695aaee7122a39029fa008715d689c726a447'>;
+  StorageHashBase<'146dda3472a328eca7b797edb5230a2ef8d54bb80529e6ea7402e3ecdb341833'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -956,6 +956,43 @@ export namespace Models {
     user: User;
     readonly [RelationKeys]?: 'lodging' | 'user';
   };
+  export type OAuthClient = {
+    createdAt: FieldOutputTypes['__unbound__']['OAuthClient']['createdAt'];
+    id: FieldOutputTypes['__unbound__']['OAuthClient']['id'];
+    lastUsedAt: FieldOutputTypes['__unbound__']['OAuthClient']['lastUsedAt'];
+    name: FieldOutputTypes['__unbound__']['OAuthClient']['name'];
+    redirectUris: FieldOutputTypes['__unbound__']['OAuthClient']['redirectUris'];
+    codes: OAuthCode[];
+    grants: OAuthGrant[];
+    readonly [RelationKeys]?: 'codes' | 'grants';
+  };
+  export type OAuthCode = {
+    clientId: FieldOutputTypes['__unbound__']['OAuthCode']['clientId'];
+    codeChallenge: FieldOutputTypes['__unbound__']['OAuthCode']['codeChallenge'];
+    expiresAt: FieldOutputTypes['__unbound__']['OAuthCode']['expiresAt'];
+    id: FieldOutputTypes['__unbound__']['OAuthCode']['id'];
+    redirectUri: FieldOutputTypes['__unbound__']['OAuthCode']['redirectUri'];
+    userId: FieldOutputTypes['__unbound__']['OAuthCode']['userId'];
+    client: OAuthClient;
+    user: User;
+    readonly [RelationKeys]?: 'client' | 'user';
+  };
+  export type OAuthGrant = {
+    accessExpiresAt: FieldOutputTypes['__unbound__']['OAuthGrant']['accessExpiresAt'];
+    accessHash: FieldOutputTypes['__unbound__']['OAuthGrant']['accessHash'];
+    clientId: FieldOutputTypes['__unbound__']['OAuthGrant']['clientId'];
+    createdAt: FieldOutputTypes['__unbound__']['OAuthGrant']['createdAt'];
+    id: FieldOutputTypes['__unbound__']['OAuthGrant']['id'];
+    lastUsedAt: FieldOutputTypes['__unbound__']['OAuthGrant']['lastUsedAt'];
+    refreshExpiresAt: FieldOutputTypes['__unbound__']['OAuthGrant']['refreshExpiresAt'];
+    refreshHash: FieldOutputTypes['__unbound__']['OAuthGrant']['refreshHash'];
+    refreshedAt: FieldOutputTypes['__unbound__']['OAuthGrant']['refreshedAt'];
+    spentRefreshHash: FieldOutputTypes['__unbound__']['OAuthGrant']['spentRefreshHash'];
+    userId: FieldOutputTypes['__unbound__']['OAuthGrant']['userId'];
+    client: OAuthClient;
+    user: User;
+    readonly [RelationKeys]?: 'client' | 'user';
+  };
   export type PresaleLink = {
     gigId: FieldOutputTypes['__unbound__']['PresaleLink']['gigId'];
     id: FieldOutputTypes['__unbound__']['PresaleLink']['id'];
@@ -1151,6 +1188,8 @@ export namespace Models {
     heldLedgerEntries: LedgerEntry[];
     ledgerEntries: LedgerEntry[];
     lodgings: LodgingGuest[];
+    oauthCodes: OAuthCode[];
+    oauthGrants: OAuthGrant[];
     paidShares: Share[];
     rehearsalRsvps: RehearsalRsvp[];
     rehearsalSeriesAutoYes: RehearsalSeriesAutoYes[];
@@ -1172,6 +1211,8 @@ export namespace Models {
       | 'heldLedgerEntries'
       | 'ledgerEntries'
       | 'lodgings'
+      | 'oauthCodes'
+      | 'oauthGrants'
       | 'paidShares'
       | 'rehearsalRsvps'
       | 'rehearsalSeriesAutoYes'
@@ -1238,6 +1279,9 @@ export declare const models: {
   LedgerEntry: Models.LedgerEntry;
   Lodging: Models.Lodging;
   LodgingGuest: Models.LodgingGuest;
+  OAuthClient: Models.OAuthClient;
+  OAuthCode: Models.OAuthCode;
+  OAuthGrant: Models.OAuthGrant;
   PresaleLink: Models.PresaleLink;
   Rehearsal: Models.Rehearsal;
   RehearsalRsvp: Models.RehearsalRsvp;
@@ -3428,6 +3472,244 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly oauth_clients: {
+              columns: {
+                readonly created_at: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly last_used_at: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly redirect_uris: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
+            readonly oauth_codes: {
+              columns: {
+                readonly client_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly code_challenge: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly expires_at: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly redirect_uri: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly user_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'oauth_codes_client_id_idx_1bb5a570';
+                  readonly prefix: 'oauth_codes_client_id_idx';
+                  readonly columns: readonly ['client_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'oauth_codes_user_id_idx_6c952402';
+                  readonly prefix: 'oauth_codes_user_id_idx';
+                  readonly columns: readonly ['user_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'oauth_codes';
+                    readonly columns: readonly ['client_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'oauth_clients';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'oauth_codes';
+                    readonly columns: readonly ['user_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly oauth_grants: {
+              columns: {
+                readonly access_expires_at: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly access_hash: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly client_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly created_at: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly last_used_at: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly refresh_expires_at: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly refresh_hash: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly refreshed_at: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly spent_refresh_hash: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly user_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                { readonly columns: readonly ['access_hash'] },
+                { readonly columns: readonly ['refresh_hash'] },
+                { readonly columns: readonly ['spent_refresh_hash'] },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'oauth_grants_client_id_idx_1bb5a570';
+                  readonly prefix: 'oauth_grants_client_id_idx';
+                  readonly columns: readonly ['client_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'oauth_grants_user_id_idx_6c952402';
+                  readonly prefix: 'oauth_grants_user_id_idx';
+                  readonly columns: readonly ['user_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'oauth_grants';
+                    readonly columns: readonly ['client_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'oauth_clients';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'oauth_grants';
+                    readonly columns: readonly ['user_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly presale_links: {
               columns: {
                 readonly gig_id: {
@@ -5179,6 +5461,18 @@ type ContractBase = Omit<
     readonly lodgings: {
       readonly namespace: '__unbound__' & NamespaceId;
       readonly model: 'Lodging';
+    };
+    readonly oauth_clients: {
+      readonly namespace: '__unbound__' & NamespaceId;
+      readonly model: 'OAuthClient';
+    };
+    readonly oauth_codes: {
+      readonly namespace: '__unbound__' & NamespaceId;
+      readonly model: 'OAuthCode';
+    };
+    readonly oauth_grants: {
+      readonly namespace: '__unbound__' & NamespaceId;
+      readonly model: 'OAuthGrant';
     };
     readonly presale_links: {
       readonly namespace: '__unbound__' & NamespaceId;
@@ -7143,6 +7437,222 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly OAuthClient: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly lastUsedAt: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly redirectUris: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly codes: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'OAuthCode';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['clientId'];
+                };
+              };
+              readonly grants: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'OAuthGrant';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['clientId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'oauth_clients';
+              readonly namespaceId: '__unbound__';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly id: { readonly column: 'id' };
+                readonly lastUsedAt: { readonly column: 'last_used_at' };
+                readonly name: { readonly column: 'name' };
+                readonly redirectUris: { readonly column: 'redirect_uris' };
+              };
+            };
+          };
+          readonly OAuthCode: {
+            readonly fields: {
+              readonly clientId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly codeChallenge: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly expiresAt: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly redirectUri: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly client: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'OAuthClient';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['clientId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'User';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'oauth_codes';
+              readonly namespaceId: '__unbound__';
+              readonly fields: {
+                readonly clientId: { readonly column: 'client_id' };
+                readonly codeChallenge: { readonly column: 'code_challenge' };
+                readonly expiresAt: { readonly column: 'expires_at' };
+                readonly id: { readonly column: 'id' };
+                readonly redirectUri: { readonly column: 'redirect_uri' };
+                readonly userId: { readonly column: 'user_id' };
+              };
+            };
+          };
+          readonly OAuthGrant: {
+            readonly fields: {
+              readonly accessExpiresAt: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
+              readonly accessHash: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly clientId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly lastUsedAt: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
+              readonly refreshExpiresAt: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
+              readonly refreshHash: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly refreshedAt: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
+              readonly spentRefreshHash: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly client: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'OAuthClient';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['clientId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'User';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'oauth_grants';
+              readonly namespaceId: '__unbound__';
+              readonly fields: {
+                readonly accessExpiresAt: { readonly column: 'access_expires_at' };
+                readonly accessHash: { readonly column: 'access_hash' };
+                readonly clientId: { readonly column: 'client_id' };
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly id: { readonly column: 'id' };
+                readonly lastUsedAt: { readonly column: 'last_used_at' };
+                readonly refreshExpiresAt: { readonly column: 'refresh_expires_at' };
+                readonly refreshHash: { readonly column: 'refresh_hash' };
+                readonly refreshedAt: { readonly column: 'refreshed_at' };
+                readonly spentRefreshHash: { readonly column: 'spent_refresh_hash' };
+                readonly userId: { readonly column: 'user_id' };
+              };
+            };
+          };
           readonly PresaleLink: {
             readonly fields: {
               readonly gigId: {
@@ -8285,6 +8795,28 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: '__unbound__' & NamespaceId;
                   readonly model: 'LodgingGuest';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
+              readonly oauthCodes: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'OAuthCode';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
+              readonly oauthGrants: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'OAuthGrant';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {

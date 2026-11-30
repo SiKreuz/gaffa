@@ -1,5 +1,7 @@
 import { describe, expect } from "vitest";
 
+import { listConnections } from "#lib/oauth/server/connection.service.js";
+import { connectedClient } from "#lib/server/oauthTesting.js";
 import { test } from "#lib/server/testing.js";
 import { fakeId } from "#lib/testing/ids.js";
 
@@ -7,6 +9,7 @@ import { createSession, validateSession } from "./session.service";
 import {
   changeUser,
   deleteUser,
+  getAuthUser,
   getUser,
   listMembers,
   listUsers,
@@ -30,6 +33,27 @@ describe("deleting and restoring users", () => {
     expect(user).toMatchObject({ deleted: true });
     expect(users).toHaveLength(2);
     expect(members.map(({ id }) => id)).toStrictEqual([admin.id]);
+  });
+
+  test("finds no signed-in user for a deleted account", async ({ db, insertUser }) => {
+    const admin = await insertUser();
+    const other = await insertUser();
+
+    await deleteUser(db, admin.id, other.id);
+    const found = await getAuthUser(db, other.id);
+
+    expect(found).toBeUndefined();
+  });
+
+  test("deleting a user ends their Claude connections", async ({ db, insertUser }) => {
+    const admin = await insertUser();
+    const other = await insertUser();
+    await connectedClient(db, other.id);
+
+    await deleteUser(db, admin.id, other.id);
+    const connections = await listConnections(db, other.id);
+
+    expect(connections).toStrictEqual([]);
   });
 
   test("deleting a user ends their sessions", async ({ db, insertUser }) => {

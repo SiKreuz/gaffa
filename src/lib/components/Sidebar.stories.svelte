@@ -85,6 +85,10 @@
     await expect(canvas.getByRole("link", { name: de.tasks })).toHaveAttribute("href", "/tasks");
     await expect(canvas.getByRole("link", { name: de.acts })).toHaveAttribute("href", "/acts");
     await expect(canvas.getByRole("link", { name: de.settings })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: de.connections })).toHaveAttribute(
+      "href",
+      "/connections",
+    );
     await expect(canvas.queryByRole("link", { name: de.users })).toBeNull();
     await expect(canvas.getByText(user.name)).toBeVisible();
     await expect(canvas.getByText(`${de.role.logistics}, ${de.role.booking}`)).toBeVisible();
@@ -187,6 +191,7 @@
       de.festivals,
       de.contacts,
       de.settings,
+      de.connections,
       de.tasks,
     ]) {
       await expect(canvas.queryByRole("link", { name })).toBeNull();

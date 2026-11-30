@@ -11,6 +11,14 @@ describe("isPublicPath", () => {
     ["/favicon.svg", true],
     ["/apple-touch-icon.png", true],
     ["/calendar/abc.ics", true],
+    ["/.well-known/oauth-protected-resource", true],
+    ["/.well-known/oauth-protected-resource/mcp", true],
+    ["/.well-known/oauth-authorization-server", true],
+    ["/oauth/register", true],
+    ["/oauth/token", true],
+    ["/oauth/revoke", true],
+    ["/oauth/authorize", false],
+    ["/connections", false],
     ["/calendar", false],
     ["/calendar/", false],
     ["/", false],
@@ -124,6 +132,13 @@ describe("requiredAction", () => {
     ["GET", "/venues", "band"],
     ["GET", "/settings", "band"],
     ["HEAD", "/venues", "band"],
+    ["POST", "/oauth/register", null],
+    ["POST", "/oauth/token", null],
+    ["POST", "/oauth/revoke", null],
+    ["GET", "/oauth/authorize", "band"],
+    ["POST", "/oauth/authorize", "band"],
+    ["GET", "/connections", "band"],
+    ["POST", "/connections", "band"],
   ] as const)("%s %s needs %s", ([method, path, expected]) => {
     expect(requiredAction(method, path, "")).toBe(expected);
   });

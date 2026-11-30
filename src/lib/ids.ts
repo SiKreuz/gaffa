@@ -41,6 +41,12 @@ export type LedgerEntryId = z.output<typeof ledgerEntryIdSchema>;
 export const lodgingIdSchema = z.uuid().brand<"LodgingId">();
 export type LodgingId = z.output<typeof lodgingIdSchema>;
 
+export const oauthClientIdSchema = z.uuid().brand<"OAuthClientId">();
+export type OAuthClientId = z.output<typeof oauthClientIdSchema>;
+
+export const oauthGrantIdSchema = z.uuid().brand<"OAuthGrantId">();
+export type OAuthGrantId = z.output<typeof oauthGrantIdSchema>;
+
 export const presaleLinkIdSchema = z.uuid().brand<"PresaleLinkId">();
 
 export const rehearsalIdSchema = z.uuid().brand<"RehearsalId">();

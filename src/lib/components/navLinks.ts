@@ -8,6 +8,7 @@ import {
   Handshake,
   ListChecks,
   MicVocal,
+  PlugZap,
   EighthNotes,
   Guitar,
   Route,
@@ -36,6 +37,7 @@ export function navLinks(): Record<NavKey, NavLink> {
     acts: { href: resolve("/acts"), icon: Guitar },
     festivals: { href: resolve("/festivals"), icon: Tent },
     contacts: { href: resolve("/contacts"), icon: BookUser },
+    connections: { href: resolve("/connections"), icon: PlugZap },
     settings: { href: resolve("/settings"), icon: SlidersHorizontal },
     users: { href: resolve("/users"), icon: UserCog },
   };

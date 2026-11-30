@@ -9,8 +9,14 @@ type Access = Action | "anyone" | "signedIn";
 const pageServers = import.meta.glob<{ actions?: Record<string, unknown> }>(
   "/src/routes/**/+page.server.ts",
 );
-const endpoints = import.meta.glob<Record<string, unknown>>("/src/routes/**/+server.ts");
-const routeFiles = import.meta.glob("/src/routes/**/+{page.svelte,page.server.ts,server.ts}");
+const endpoints = import.meta.glob<Record<string, unknown>>([
+  "/src/routes/**/+server.ts",
+  "/src/routes/.well-known/**/+server.ts",
+]);
+const routeFiles = import.meta.glob([
+  "/src/routes/**/+{page.svelte,page.server.ts,server.ts}",
+  "/src/routes/.well-known/**/+server.ts",
+]);
 
 function routeOf(file: string): string {
   return file.slice("/src/routes".length).replace(/\/\+[^/]+$/u, "") || "/";
@@ -42,7 +48,7 @@ const newRouteHelp =
   "A route was added, renamed or changed its access. Decide who may open it. Every path under /calendar/ is public by pattern, so keep non-feed pages elsewhere. If requiredAction() or isPublicPath() in permissions.ts gives the wrong access, fix it there with a case in permissions.test.ts. Then list the route in this table.";
 
 const endpointHelp =
-  "Mutations are form actions, which get SvelteKit's CSRF origin check. Only add a +server.ts endpoint when a form action can't work (feeds, health checks, the OIDC callback, file downloads), make it GET-only, and list it here.";
+  "Mutations are form actions, which get the origin check in hooks.server.ts. Only add a +server.ts endpoint when a form action can't work (feeds, health checks, the OIDC callback, file downloads), make it GET-only, and list it here. The OAuth and MCP endpoints take POST by design (ADR-0034).";
 
 // Importing every route module cold takes seconds on a busy machine.
 describe("route permissions", { timeout: 30_000 }, () => {
@@ -56,6 +62,9 @@ describe("route permissions", { timeout: 30_000 }, () => {
       "/booking?/venueTold": "edit",
       "/booking?/venueYes": "edit",
       "/calendar?/token": "signedIn",
+      "/connections?/disconnect": "band",
+      "/oauth/authorize?/allow": "band",
+      "/oauth/authorize?/deny": "band",
       "/gigs/[id]?/basics": "edit",
       "/gigs/[id]?/answerBy": "edit",
       "/gigs/[id]?/timetable": "edit",
@@ -203,6 +212,14 @@ describe("route permissions", { timeout: 30_000 }, () => {
       "/branding/logo": "signedIn",
       "/calendar": "signedIn",
       "/calendar/[token].ics": "anyone",
+      "/connections": "band",
+      "/oauth/authorize": "band",
+      "/oauth/register": "anyone",
+      "/oauth/revoke": "anyone",
+      "/oauth/token": "anyone",
+      "/.well-known/oauth-authorization-server": "anyone",
+      "/.well-known/oauth-protected-resource": "anyone",
+      "/.well-known/oauth-protected-resource/mcp": "anyone",
       "/contacts": "band",
       "/contacts/[id]": "band",
       "/festivals": "band",
@@ -265,6 +282,12 @@ describe("route permissions", { timeout: 30_000 }, () => {
       "/avatars/[id]": ["GET"],
       "/finances/receipts/[id]": ["GET"],
       "/finances/[year].csv": ["GET"],
+      "/.well-known/oauth-authorization-server": ["GET"],
+      "/.well-known/oauth-protected-resource": ["GET"],
+      "/.well-known/oauth-protected-resource/mcp": ["GET"],
+      "/oauth/register": ["POST"],
+      "/oauth/token": ["POST"],
+      "/oauth/revoke": ["POST"],
     });
   });
 });

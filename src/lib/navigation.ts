@@ -15,6 +15,7 @@ export type NavKey =
   | "acts"
   | "festivals"
   | "contacts"
+  | "connections"
   | "settings"
   | "users";
 
@@ -36,6 +37,7 @@ export const navMatch: Record<NavKey, readonly string[]> = {
   acts: ["/acts"],
   festivals: ["/festivals"],
   contacts: ["/contacts"],
+  connections: ["/connections"],
   settings: ["/settings"],
   users: ["/users"],
 };
@@ -72,7 +74,7 @@ export function navGroups(roles: readonly Role[] | undefined): NavGroup[] {
 }
 
 export function navFooter(roles: readonly Role[] | undefined): NavKey[] {
-  const settings: NavKey[] = can(roles, "band") ? ["settings"] : [];
+  const settings: NavKey[] = can(roles, "band") ? ["connections", "settings"] : [];
   return can(roles, "manageUsers") ? [...settings, "users"] : settings;
 }
 
