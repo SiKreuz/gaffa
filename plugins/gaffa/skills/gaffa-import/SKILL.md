@@ -5,7 +5,7 @@ description: Enter many past or planned gigs, venues, bands, festivals, tours, c
 
 # Entering data into Gaffa
 
-Gaffa is the band's gig planner. Its MCP server (`gaffa`) acts as the person who connected it, with their roles. It reads, creates and changes; it never deletes. If a tool is missing, the person lacks the role for it (booking for gigs, venues and bands; finance for others' money).
+Gaffa is the band's gig planner. Its MCP server (`gaffa`) acts as the person who connected it, with their roles. It reads, creates, changes and deletes. If a tool is missing, the person lacks the role for it (booking for gigs, venues and bands; finance for others' money).
 
 ## Before you start
 
@@ -30,5 +30,7 @@ Create what gigs point to first, then the gigs, then what hangs off them.
 
 - Work in batches of about ten gigs. After each batch, list what you created with ids and what you skipped and why.
 - Never create a duplicate to get past a refusal. Read the error: it says what to fix ("use find_acts", "pick it again with search_address").
-- `update_*` tools change only the fields you pass; use them to fix mistakes. Deleting, settling ("Abrechnen"), status changes such as cancelled, receipts, timetable, tech, travel and accommodation happen in the Gaffa app; tell the user which ones are left for them.
+- `update_*` tools change only the fields you pass; use them to fix mistakes.
+- `delete_*` tools (venue, act, contact, festival, tour, gig, ledger entry) are permanent. Use them only for what the user asked to remove, such as a duplicate you created: name the record with its date or amount and wait for a yes, one at a time. A gig or tour with ledger entries is refused; ask before deleting its entries.
+- Settling ("Abrechnen"), status changes such as cancelled, receipts, timetable, tech, travel and accommodation happen in the Gaffa app; tell the user which ones are left for them.
 - Dates are `YYYY-MM-DD`, times `HH:MM`, money in euros as numbers with at most two decimals.

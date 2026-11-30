@@ -68,7 +68,7 @@ New members start as plain members after their first login. The Pocket ID user f
 
 ## Use Gaffa in Claude
 
-Gaffa has an MCP server at `<ORIGIN>/mcp`, so Claude can read and enter data for you, for example years of past gigs from an old spreadsheet. Claude acts as you, with your roles: it reads, creates and changes, and never deletes. Crew can't connect. Each person sees and disconnects their connected apps under "Mehr" → "Claude & verbundene Apps" (`/connections`).
+Gaffa has an MCP server at `<ORIGIN>/mcp`, so Claude can read and enter data for you, for example years of past gigs from an old spreadsheet. Claude acts as you, with your roles: it reads, creates, changes and deletes, and asks you before each delete. Crew can't connect. Each person sees and disconnects their connected apps under "Mehr" → "Claude & verbundene Apps" (`/connections`).
 
 Connecting runs through OAuth: add the server address in Claude, sign in to Gaffa when asked and click "Erlauben".
 

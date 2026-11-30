@@ -3,10 +3,11 @@ import { z } from "zod";
 import { ledgerCategories, ledgerDirections } from "#lib/enums.js";
 import { entryAccess } from "#lib/finance/entryAccess.js";
 import { ledgerEntryInputSchema } from "#lib/finance/finance.schema.js";
-import { addEntry, updateEntry } from "#lib/finance/server/ledger.service.js";
+import { addEntry, deleteEntry, updateEntry } from "#lib/finance/server/ledger.service.js";
 import { listAllEntries } from "#lib/finance/server/ledgerList.service.js";
 import { gigIdSchema, ledgerEntryIdSchema, tourIdSchema, userIdSchema } from "#lib/ids.js";
 
+import { forGood } from "./deletion";
 import { formInput, merged } from "./formInput";
 import { answered, entryRow, storedScopeIds, targetIds, targetSchema } from "./ledgerEntries";
 import { done, refused, tool } from "./tool";
@@ -97,4 +98,21 @@ const updateLedgerEntry = tool({
   },
 });
 
-export const ledgerTools = [listEntries, addLedgerEntry, updateLedgerEntry];
+const deleteLedgerEntry = tool({
+  name: "delete_ledger_entry",
+  description: `Deletes a ledger entry and its receipt. Finance deletes any open entry, others only their own open expenses; settled entries and books refuse. ${forGood}`,
+  action: "band",
+  destructive: true,
+  input: z.object({ id: ledgerEntryIdSchema }),
+  run: async ({ id }, context) => {
+    const entry = (await listAllEntries(context.db)).find((candidate) => candidate.id === id);
+    if (!entry) {
+      return done({ alreadyGone: id });
+    }
+    const where = { id, actor: actorOf(context), ...storedScopeIds(entry) };
+    const outcome = await deleteEntry(context.db, context.dataDir, where);
+    return outcome === "deleted" ? done({ deleted: entryRow(entry) }) : answered(outcome, {});
+  },
+});
+
+export const ledgerTools = [listEntries, addLedgerEntry, updateLedgerEntry, deleteLedgerEntry];

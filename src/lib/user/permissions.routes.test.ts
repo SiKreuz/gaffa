@@ -48,7 +48,7 @@ const newRouteHelp =
   "A route was added, renamed or changed its access. Decide who may open it. Every path under /calendar/ is public by pattern, so keep non-feed pages elsewhere. If requiredAction() or isPublicPath() in permissions.ts gives the wrong access, fix it there with a case in permissions.test.ts. Then list the route in this table.";
 
 const endpointHelp =
-  "Mutations are form actions, which get the origin check in hooks.server.ts. Only add a +server.ts endpoint when a form action can't work (feeds, health checks, the OIDC callback, file downloads), make it GET-only, and list it here. The OAuth and MCP endpoints take POST by design (ADR-0034).";
+  "Mutations are form actions, which get the origin check in hooks.server.ts. Only add a +server.ts endpoint when a form action can't work (feeds, health checks, the OIDC callback, file downloads), make it GET-only, and list it here. The OAuth and MCP endpoints take POST by design (ADR-0035).";
 
 // Importing every route module cold takes seconds on a busy machine.
 describe("route permissions", { timeout: 30_000 }, () => {

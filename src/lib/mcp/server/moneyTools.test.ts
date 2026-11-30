@@ -2,8 +2,11 @@ import { faker } from "@faker-js/faker";
 import { assert, describe, expect } from "vitest";
 import { z } from "zod";
 
+import { addEntry } from "#lib/finance/server/ledger.service.js";
+import { listAllEntries } from "#lib/finance/server/ledgerList.service.js";
 import { getGig } from "#lib/gig/server/gig.service.js";
-import { insertMember, toolContext } from "#lib/server/mcpTesting.js";
+import { actor, buildExpenseInput, settleEntry } from "#lib/server/financeTesting.js";
+import { callAs, insertMember, toolContext } from "#lib/server/mcpTesting.js";
 import { test } from "#lib/server/testing.js";
 import { createCrewWithoutAccount } from "#lib/server/userTesting.js";
 
@@ -142,5 +145,67 @@ describe("ledger entries", () => {
     const listed = await named("list_ledger_entries").call({ gigId }, context);
     assert(listed.ok);
     expect(listed.data).toMatchObject([{ heldById: engineer, amount: 40 }]);
+  });
+});
+
+describe("deleting ledger entries", () => {
+  test("lets a member delete their own open expense", async ({ db, insertGig }) => {
+    const { id: gigId } = await insertGig({ status: "confirmed" });
+    const viewer = await insertMember(db);
+    const input = buildExpenseInput({ heldById: viewer.id });
+    await addEntry(db, "", { actor: actor(viewer.id, "own"), gigId }, input);
+    const [entry] = await listAllEntries(db);
+    assert(entry);
+
+    const deleted = await named("delete_ledger_entry").call(
+      { id: entry.id },
+      toolContext(db, viewer),
+    );
+
+    assert(deleted.ok);
+    expect(deleted.data).toMatchObject({ deleted: { id: entry.id, amount: input.amount } });
+    expect(await listAllEntries(db)).toStrictEqual([]);
+  });
+
+  test("refuses a viewer deleting someone else's entry", async ({ db, insertGig }) => {
+    const { id: gigId } = await insertGig({ status: "confirmed" });
+    const finance = await insertMember(db, ["finance"]);
+    await addEntry(db, "", { actor: actor(finance.id), gigId }, buildExpenseInput());
+    const [entry] = await listAllEntries(db);
+    assert(entry);
+
+    const deleted = await callAs(db, [], "delete_ledger_entry", { id: entry.id });
+
+    expect(deleted.ok).toBe(false);
+    expect(await listAllEntries(db)).toHaveLength(1);
+  });
+
+  test("lets finance delete someone else's open entry", async ({ db, insertGig }) => {
+    const { id: gigId } = await insertGig({ status: "confirmed" });
+    const viewer = await insertMember(db);
+    const expense = buildExpenseInput({ heldById: viewer.id });
+    await addEntry(db, "", { actor: actor(viewer.id, "own"), gigId }, expense);
+    const [entry] = await listAllEntries(db);
+    assert(entry);
+
+    const deleted = await callAs(db, ["finance"], "delete_ledger_entry", { id: entry.id });
+
+    expect(deleted.ok).toBe(true);
+    expect(await listAllEntries(db)).toStrictEqual([]);
+  });
+
+  test("refuses deleting a settled entry", async ({ db, insertGig }) => {
+    const { id: gigId } = await insertGig({ status: "confirmed" });
+    const finance = await insertMember(db, ["finance"]);
+    const expense = buildExpenseInput({ heldById: finance.id });
+    await addEntry(db, "", { actor: actor(finance.id), gigId }, expense);
+    const [entry] = await listAllEntries(db);
+    assert(entry);
+    await settleEntry(db, entry.id, finance.id);
+
+    const deleted = await callAs(db, ["finance"], "delete_ledger_entry", { id: entry.id });
+
+    expect(deleted.ok).toBe(false);
+    expect(await listAllEntries(db)).toHaveLength(1);
   });
 });

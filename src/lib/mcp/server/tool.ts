@@ -21,6 +21,7 @@ type Definition<S extends z.ZodObject> = {
   description: string;
   action: Action;
   readOnly?: boolean;
+  destructive?: boolean;
   input: S;
   run: (input: z.output<S>, context: ToolContext) => Promise<Outcome<unknown>>;
 };
@@ -47,7 +48,15 @@ function logRefusal(name: string, context: ToolContext, error: string) {
 }
 
 export function tool<S extends z.ZodObject>(definition: Definition<S>): Tool {
-  const { name, description, action, readOnly = false, input, run } = definition;
+  const {
+    name,
+    description,
+    action,
+    readOnly = false,
+    destructive = false,
+    input,
+    run,
+  } = definition;
   async function call(args: unknown, context: ToolContext): Promise<Outcome<unknown>> {
     if (!can(context.user.roles, action)) {
       return refused("You are not allowed to do this.");
@@ -72,7 +81,11 @@ export function tool<S extends z.ZodObject>(definition: Definition<S>): Tool {
         {
           description,
           inputSchema,
-          annotations: { readOnlyHint: readOnly, destructiveHint: false, idempotentHint: readOnly },
+          annotations: {
+            readOnlyHint: readOnly,
+            destructiveHint: destructive,
+            idempotentHint: readOnly || destructive,
+          },
         },
         async (args: unknown) => answer(await call(args, context)),
       );

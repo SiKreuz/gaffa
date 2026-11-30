@@ -1,8 +1,8 @@
 ---
-status: accepted
+status: superseded
 date: 2026-11-30
 supersedes:
-superseded-by:
+superseded-by: ADR-0035
 paths:
   [
     "src/lib/oauth/**",

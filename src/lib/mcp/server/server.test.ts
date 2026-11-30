@@ -12,6 +12,8 @@ import { tools } from "./tools";
 
 const named = z.object({ name: z.string() });
 const listed = z.object({ result: z.object({ tools: z.array(named) }) });
+const hinted = named.extend({ annotations: z.object({ destructiveHint: z.boolean() }) });
+const annotated = z.object({ result: z.object({ tools: z.array(hinted) }) });
 const text = z.object({ text: z.string() });
 const called = z.object({ result: z.object({ content: z.array(text) }) });
 
@@ -55,6 +57,18 @@ describe("the MCP server", () => {
     const names = listed.parse(body).result.tools.map(({ name }) => name);
 
     expect(names).toContain("create_venue");
+  });
+
+  test("marks the delete tools as destructive and nothing else", async ({ db }) => {
+    const { body } = await rpc(db, ["admin"], "tools/list");
+
+    const destructive = annotated
+      .parse(body)
+      .result.tools.filter(({ annotations }) => annotations.destructiveHint)
+      .map(({ name }) => name);
+
+    expect(destructive).toHaveLength(7);
+    expect(destructive.every((name) => name.startsWith("delete_"))).toBe(true);
   });
 
   test("answers a tool call", async ({ db }) => {

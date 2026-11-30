@@ -37,4 +37,5 @@ Each file here records one significant decision: its context, the options consid
 | [0031](0031-branded-ids.md)                          | Every id is a branded type                                        | accepted           |
 | [0032](0032-ledger-is-the-only-source-of-actuals.md) | The ledger is the only source of actuals                          | accepted           |
 | [0033](0033-combinable-band-roles.md)                | Band roles combine; crew stays apart                              | accepted           |
-| [0034](0034-claude-access-through-mcp-with-oauth.md) | Claude reaches Gaffa through MCP secured by Gaffa's own OAuth     | accepted           |
+| [0034](0034-claude-access-through-mcp-with-oauth.md) | Claude reaches Gaffa through MCP secured by Gaffa's own OAuth     | superseded by 0035 |
+| [0035](0035-claude-may-delete-and-upload.md)         | Claude reaches Gaffa through MCP and may delete and upload files  | accepted           |
