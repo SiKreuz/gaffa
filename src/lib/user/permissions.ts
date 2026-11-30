@@ -2,14 +2,14 @@ import type { Role } from "#lib/enums.js";
 import { gigIdSchema } from "#lib/ids.js";
 import type { GigId } from "#lib/ids.js";
 
-export type Action = "edit" | "logistics" | "manageUsers" | "answerForOthers" | "band";
+export type Action = "edit" | "logistics" | "finance" | "manageUsers" | "answerForOthers" | "band";
 
 const allowed: Record<Role, Action[]> = {
   viewer: ["band"],
   logistics: ["logistics", "band"],
   booking: ["edit", "logistics", "band"],
-  finance: ["band"],
-  admin: ["edit", "logistics", "manageUsers", "answerForOthers", "band"],
+  finance: ["finance", "band"],
+  admin: ["edit", "logistics", "finance", "manageUsers", "answerForOthers", "band"],
   crew: [],
 };
 
@@ -61,6 +61,16 @@ const everyoneGigActions = new Set([
 
 const logisticsGigActions = new Set(["placeGuest", "placePassenger", "travel"]);
 
+const settlementActions = new Set(["settle", "reopenSettlement"]);
+
+function isFinanceAction(path: string, name: string): boolean {
+  return (
+    ((isGigPage(path) || isTourPage(path)) && settlementActions.has(name)) ||
+    (isGigPage(path) && name === "refreshEstimate") ||
+    (path === "/finances/payouts" && (name === "markPaid" || name === "markUnpaid"))
+  );
+}
+
 const isCarPath = (path: string) => path === "/cars" || /^\/cars\/[^/]+$/u.test(path);
 
 const isGigPage = (path: string) => /^\/gigs\/[^/]+$/u.test(path) && path !== "/gigs/new";
@@ -102,6 +112,9 @@ function postAction(path: string, search: string): Action | null {
   ) {
     return "logistics";
   }
+  if (isFinanceAction(path, name)) {
+    return "finance";
+  }
   if (path === "/finances" && entryActions.has(name)) {
     return null;
   }
@@ -124,7 +137,7 @@ export function requiredAction(method: string, path: string, search: string): Ac
   if (path === "/settings" && adminSettings.has(actionName(search) ?? "")) {
     return "manageUsers";
   }
-  if (path === "/gigs/new" || path === "/settings/checklist" || path === "/tasks") {
+  if (path === "/gigs/new" || path === "/settings/checklist") {
     return "edit";
   }
   if (method === "GET" || method === "HEAD") {

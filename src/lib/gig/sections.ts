@@ -128,3 +128,7 @@ export function activeSection(
   const passed = atBottom ? tops : tops.filter((entry) => entry.top <= line);
   return passed.at(-1)?.id ?? null;
 }
+
+export function editAction(section: GigSectionId): string {
+  return section === "settlement" ? "?/settle" : `?/${section}`;
+}

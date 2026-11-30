@@ -30,7 +30,7 @@
 
   const people = $derived(balances(payouts.open));
   const totals = $derived(payoutTotals(people));
-  const keepsBooks = $derived(allowed("edit"));
+  const keepsBooks = $derived(allowed("finance"));
 
   function labelOf(item: PayoutItem): string {
     if (item.kind === "share") {

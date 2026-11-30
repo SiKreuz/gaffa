@@ -19,7 +19,7 @@ export type Payer =
   | { kind: "cashWith"; name: string };
 
 export function entryAccess(roles: readonly Role[] | undefined): EntryAccess {
-  if (can(roles, "edit")) {
+  if (can(roles, "finance")) {
     return "all";
   }
   return can(roles, "band") ? "own" : "paidByMe";

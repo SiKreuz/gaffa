@@ -309,6 +309,32 @@
 />
 
 <Story
+  name="BookingOnly"
+  args={{ entries: kabelsalat, planned: frozen }}
+  parameters={atPath(gigPage, "booking")}
+  play={async ({ canvas }) => {
+    await expect(canvas.queryByRole("button", { name: de.add })).toBeNull();
+    await expect(
+      canvas.queryByRole("button", { name: String(deSection.editTitle({ title: de.title })) }),
+    ).toBeNull();
+    await expect(canvas.queryByRole("button", { name: deSplit.settle })).toBeNull();
+    await expect(canvas.getByRole("button", { name: de.submitReceipt })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="FinanceOnly"
+  args={{ entries: kabelsalat, planned: frozen }}
+  parameters={atPath(gigPage, "finance")}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: de.add })).toBeVisible();
+    await expect(
+      canvas.getByRole("button", { name: String(deSection.editTitle({ title: de.title })) }),
+    ).toBeVisible();
+  }}
+/>
+
+<Story
   name="ViewerSubmitsAReceipt"
   parameters={atPath(gigPage, "viewer")}
   play={async ({ canvas, userEvent }) => {

@@ -30,6 +30,11 @@ describe("navigation", () => {
     { roles: ["crew"], groups: [{ heading: null, items: ["gigs", "calendar", "finances"] }] },
     { roles: ["viewer"], groups: [upcoming, library] },
     { roles: ["viewer", "booking"], groups: [upcoming, organisation, library] },
+    {
+      roles: ["viewer", "finance"],
+      groups: [upcoming, { heading: "organisation", items: ["tasks"] }, library],
+    },
+    { roles: ["viewer", "logistics"], groups: [upcoming, library] },
     { roles: ["viewer", "admin"], groups: [upcoming, organisation, library] },
   ] as const)("groups the sidebar for $roles", ({ roles, groups }) => {
     const result = navGroups(roles);
@@ -52,6 +57,8 @@ describe("navigation", () => {
     { roles: ["crew"], keys: ["gigs", "calendar", "finances"] },
     { roles: ["viewer"], keys: ["gigs", "rehearsals", "calendar", "finances"] },
     { roles: ["viewer", "booking"], keys: ["gigs", "rehearsals", "tasks", "booking"] },
+    { roles: ["viewer", "finance"], keys: ["gigs", "rehearsals", "tasks", "finances"] },
+    { roles: ["viewer", "logistics"], keys: ["gigs", "rehearsals", "calendar", "finances"] },
     { roles: ["viewer", "admin"], keys: ["gigs", "rehearsals", "tasks", "booking"] },
   ] as const)("gives $roles the tabs $keys", ({ roles, keys }) => {
     const result = tabs(roles);

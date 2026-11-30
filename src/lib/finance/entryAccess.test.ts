@@ -14,7 +14,8 @@ const settledAt = new Date("2026-11-20T10:00:00Z");
 describe("entryAccess", () => {
   test.for([
     [["viewer", "admin"], "all"],
-    [["viewer", "booking"], "all"],
+    [["viewer", "finance"], "all"],
+    [["viewer", "booking"], "own"],
     [["viewer"], "own"],
     [["crew"], "paidByMe"],
   ] as const)("gives %o access to %s entries", ([roles, access]) => {

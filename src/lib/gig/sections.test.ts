@@ -21,6 +21,7 @@ import type { GigDetail } from "./gig.types";
 import {
   activeSection,
   crewGroups,
+  editAction,
   emptySections,
   filledSections,
   gigSectionGroups,
@@ -217,5 +218,15 @@ describe("crewGroups", () => {
     const groups = crewGroups(["contacts"]);
 
     expect(groups.map((group) => group.id)).toStrictEqual(["flow", "supplies", "trip"]);
+  });
+});
+
+describe("editAction", () => {
+  test.for([
+    ["deal", "?/deal"],
+    ["travel", "?/travel"],
+    ["settlement", "?/settle"],
+  ] as const)("edits %s through %s", ([section, action]) => {
+    expect(editAction(section)).toBe(action);
   });
 });

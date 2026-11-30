@@ -46,6 +46,13 @@ export function isActive(pathname: string, match: readonly string[]): boolean {
   );
 }
 
+function organisation(roles: readonly Role[] | undefined): NavKey[] {
+  if (can(roles, "edit")) {
+    return ["tasks", "booking"];
+  }
+  return can(roles, "finance") ? ["tasks"] : [];
+}
+
 export function navGroups(roles: readonly Role[] | undefined): NavGroup[] {
   const band = can(roles, "band");
   const groups: NavGroup[] = [
@@ -55,7 +62,7 @@ export function navGroups(roles: readonly Role[] | undefined): NavGroup[] {
         ? ["gigs", "rehearsals", "calendar", "finances"]
         : ["gigs", "calendar", "finances"],
     },
-    { heading: "organisation", items: can(roles, "edit") ? ["tasks", "booking"] : [] },
+    { heading: "organisation", items: organisation(roles) },
     {
       heading: "library",
       items: band ? ["tours", "cars", "songs", "venues", "acts", "festivals", "contacts"] : [],
@@ -72,6 +79,9 @@ export function navFooter(roles: readonly Role[] | undefined): NavKey[] {
 export function tabs(roles: readonly Role[] | undefined): TabKey[] {
   if (can(roles, "edit")) {
     return ["gigs", "rehearsals", "tasks", "booking"];
+  }
+  if (can(roles, "finance")) {
+    return ["gigs", "rehearsals", "tasks", "finances"];
   }
   return can(roles, "band")
     ? ["gigs", "rehearsals", "calendar", "finances"]

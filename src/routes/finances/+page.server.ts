@@ -46,7 +46,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
     view === "year" ? getYearView(db, shownYear(url, today), today) : null,
     listGigChoices(db, mixedBy),
     listTourChoices(db, mixedBy),
-    can(user.roles, "edit") ? listPeople(db) : [],
+    can(user.roles, "finance") ? listPeople(db) : [],
   ]);
   return { view, entries, everyone, year, gigs, tours, people };
 };

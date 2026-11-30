@@ -161,7 +161,7 @@
   id="settlement"
   title={$content.title}
   icon={Scale}
-  editable={!locked && allowed("edit")}
+  editable={!locked && allowed("finance")}
   bind:editing
 >
   {#snippet summary()}

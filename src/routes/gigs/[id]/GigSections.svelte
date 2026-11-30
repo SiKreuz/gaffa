@@ -12,7 +12,12 @@
   import VenueContactsSection from "#lib/gig/components/VenueContactsSection.svelte";
   import { showStart } from "#lib/gig/daysheet.js";
   import type { GigFigures, PlannedFigures } from "#lib/gig/gig.js";
-  import { emptySections, gigSectionGroups, showsPlaceholder } from "#lib/gig/sections.js";
+  import {
+    editAction,
+    emptySections,
+    gigSectionGroups,
+    showsPlaceholder,
+  } from "#lib/gig/sections.js";
   import type { GigSectionId, SectionCounts } from "#lib/gig/sections.js";
   import AccommodationSection from "#lib/hospitality/components/AccommodationSection.svelte";
   import HospitalitySection from "#lib/hospitality/components/HospitalitySection.svelte";
@@ -53,7 +58,7 @@
     <EmptySection
       {id}
       title={$content.sections[id].value}
-      editable={mayPost(`?/${id}`)}
+      editable={mayPost(editAction(id))}
       onadd={() => (editing[id] = true)}
     />
   {:else if id === "timetable"}

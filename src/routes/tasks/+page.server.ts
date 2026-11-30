@@ -11,20 +11,23 @@ import { todayIso } from "#lib/format.js";
 import { listOpenTasks } from "#lib/gig/server/gigOverview.service.js";
 import { getDb } from "#lib/server/context.js";
 import { getSettings } from "#lib/settings/server/settings.service.js";
+import { can } from "#lib/user/permissions.js";
 
 import type { Actions, PageServerLoad } from "./$types";
 
-export const load: PageServerLoad = async ({ url }) => {
+export const load: PageServerLoad = async ({ url, locals }) => {
   const db = getDb();
   const today = todayIso();
+  const roles = locals.user?.roles;
+  const booking = can(roles, "edit");
   const [tasks, settings, financeTasks] = await Promise.all([
-    listOpenTasks(db, today),
+    booking ? listOpenTasks(db, today) : [],
     getSettings(db),
-    listFinanceTasks(db, today),
+    can(roles, "finance") ? listFinanceTasks(db, today) : [],
   ]);
   return {
     tasks,
-    bookingTasks: await listBookingTasks(db, settings, today),
+    bookingTasks: booking ? await listBookingTasks(db, settings, today) : [],
     financeTasks,
     grouping: taskGrouping(url.searchParams.get("group")),
   };

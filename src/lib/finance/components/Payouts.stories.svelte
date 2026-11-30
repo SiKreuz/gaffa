@@ -184,6 +184,14 @@
 />
 
 <Story
+  name="BookingOnly"
+  parameters={asRole("booking")}
+  play={async ({ canvas }) => {
+    await expect(canvas.queryAllByRole("button")).toStrictEqual([]);
+  }}
+/>
+
+<Story
   name="Viewer"
   parameters={asRole("viewer")}
   play={async ({ canvas, canvasElement }) => {
