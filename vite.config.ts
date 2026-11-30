@@ -243,7 +243,11 @@ export default defineConfig({
     projects: [
       {
         extends: true,
-        test: { name: "unit", include: ["src/**/*.test.ts", "packages/*/src/**/*.test.ts"] },
+        test: {
+          name: "unit",
+          include: ["src/**/*.test.ts", "packages/*/src/**/*.test.ts"],
+          globalSetup: ["src/lib/server/testDatabase.setup.ts"],
+        },
       },
       {
         plugins: [storybookTest({ configDir: join(import.meta.dirname, ".storybook") })],

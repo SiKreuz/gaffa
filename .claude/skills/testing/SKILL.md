@@ -26,7 +26,7 @@ Write the test first and watch it fail. No E2E tests.
 
 ## The DB fixture
 
-`src/lib/server/testing.ts` exports `test`, a Vitest `test.extend` chain. It creates a temp dir, migrates a fresh SQLite file per test, and provides `db` plus inserters (`insertVenue`, `insertContact`, `insertGig`, `insertUser`) that go through the real services. Import `test` from there, and `describe`/`expect` from `vitest`.
+`src/lib/server/testing.ts` exports `test`, a Vitest `test.extend` chain. It creates a temp dir, copies in a SQLite file that `testDatabase.setup.ts` (the unit project's `globalSetup`) migrated once per run, and provides `db` plus inserters (`insertVenue`, `insertContact`, `insertGig`, `insertUser`) that go through the real services. Import `test` from there, and `describe`/`expect` from `vitest`.
 
 ```ts
 import { faker } from "@faker-js/faker";

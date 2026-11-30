@@ -1,10 +1,9 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { copyFile, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { faker } from "@faker-js/faker";
-import { createSqliteControlClient } from "@prisma/orm-sqlite/control";
-import { test as base } from "vitest";
+import { test as base, inject } from "vitest";
 
 import type { ContactInput } from "#lib/contact/contact.schema.js";
 import { createAssignedContact } from "#lib/contact/server/contact.service.js";
@@ -36,7 +35,6 @@ import type { UserClaims } from "#lib/user/server/user.service.js";
 import { createVenue } from "#lib/venue/server/venue.service.js";
 import type { VenueInput } from "#lib/venue/venue.schema.js";
 
-import contractJson from "../../../prisma/contract.json" with { type: "json" };
 import { createDb, transaction } from "./db";
 
 type GigRequest = Required<Pick<NewGig, "requestedAt" | "followUpOn" | "requestedById">>;
@@ -46,25 +44,6 @@ function buildGigRequest(status: GigStatus, overrides: Partial<GigRequest>): Gig
   const { requestedAt = status === "requested" ? recent : null } = overrides;
   const { followUpOn = requestedAt === null ? null : addDays(requestedAt, 14) } = overrides;
   return { requestedAt, followUpOn, requestedById: overrides.requestedById ?? null };
-}
-
-const migrationsDir = join(process.cwd(), "prisma/migrations");
-
-async function migrate(path: string) {
-  const client = createSqliteControlClient({ connection: path });
-  try {
-    const result = await client.migrate({
-      contract: contractJson,
-      migrationsDir,
-      connection: path,
-      invocation: { cwd: process.cwd(), configPath: undefined, dbGiven: false },
-    });
-    if (!result.ok) {
-      throw result.failure;
-    }
-  } finally {
-    await client.close();
-  }
 }
 
 export const buildVenueInput = (overrides: Partial<VenueInput> = {}): VenueInput => ({
@@ -243,7 +222,7 @@ export const test = base
   })
   .extend("db", async ({ root }, { onCleanup }) => {
     const path = join(root, "test.db");
-    await migrate(path);
+    await copyFile(inject("migratedDb"), path);
     const db = createDb(path);
     onCleanup(() => db.close());
     return db;
