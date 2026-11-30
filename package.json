@@ -16,7 +16,7 @@
     "@resvg/resvg-js": "2.6.2",
     "intlayer": "9.9.1",
     "openid-client": "6.9.1",
-    "prisma": "8.0.0-rc.35",
+    "prisma": "8.0.0-rc.36",
     "svelte-intlayer": "9.9.1",
     "zod": "4.6.7"
   },
