@@ -7,10 +7,21 @@ import { fakeId } from "#lib/testing/ids.js";
 import { userChangeInputSchema } from "./user.schema";
 
 describe("userChangeInputSchema", () => {
-  test.for([
-    [{ role: "editor" }, { role: "editor" }],
-    [{ role: "admin" }, { role: "admin" }],
-  ] as const)("parses %o", ([fields, data]) => {
+  test.for<[Record<string, string>, { crew: boolean; roles: string[] }]>([
+    [{}, { crew: false, roles: [] }],
+    [
+      { booking: "on", finance: "on" },
+      { crew: false, roles: ["booking", "finance"] },
+    ],
+    [
+      { admin: "on", logistics: "on" },
+      { crew: false, roles: ["logistics", "admin"] },
+    ],
+    [
+      { crew: "on", booking: "on" },
+      { crew: true, roles: [] },
+    ],
+  ])("parses %o", ([fields, data]) => {
     const id = fakeId("user");
 
     const result = parseForm(userChangeInputSchema, formData({ id, ...fields }));
@@ -18,14 +29,8 @@ describe("userChangeInputSchema", () => {
     expect(result).toStrictEqual({ success: true, data: { id, ...data } });
   });
 
-  test.for<Record<string, string>>([{ role: "chef" }, {}])("rejects %o", (fields) => {
-    const result = parseForm(userChangeInputSchema, formData({ id: fakeId("user"), ...fields }));
-
-    expect(result.success).toBe(false);
-  });
-
   test("rejects a blank id", () => {
-    const result = parseForm(userChangeInputSchema, formData({ id: " ", role: "editor" }));
+    const result = parseForm(userChangeInputSchema, formData({ id: " " }));
 
     expect(result.success).toBe(false);
   });

@@ -71,11 +71,11 @@ describe("deleting and restoring users", () => {
     const other = await insertUser();
     await deleteUser(db, admin.id, other.id);
 
-    const found = await changeUser(db, admin.id, { id: other.id, role: "editor" });
+    const found = await changeUser(db, admin.id, { id: other.id, crew: false, roles: ["booking"] });
     const user = await getUser(db, other.id);
 
     expect(found).toBe(false);
-    expect(user).toMatchObject({ role: "viewer" });
+    expect(user).toMatchObject({ roles: ["viewer"] });
   });
 
   test("restores a deleted user", async ({ db, insertUser }) => {

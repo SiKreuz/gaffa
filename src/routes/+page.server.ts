@@ -25,10 +25,10 @@ export const load: PageServerLoad = async ({ url, locals }) => {
     error(401, message("notSignedIn"));
   }
   const query = parseGigListQuery(url.searchParams);
-  if (!can(locals.user.role, "band")) {
+  if (!can(locals.user.roles, "band")) {
     return { gigs: [], due: null, query, crewGigs: await listCrewGigs(db, locals.user.id) };
   }
-  if (!can(locals.user.role, "edit")) {
+  if (!can(locals.user.roles, "edit")) {
     const gigs = await listGigs(db, settings, locals.user.id);
     return { gigs, due: null, query, crewGigs: null };
   }

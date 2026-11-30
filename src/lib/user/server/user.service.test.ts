@@ -105,7 +105,7 @@ describe("users", () => {
       id,
       email,
       name,
-      role: "viewer",
+      roles: ["viewer"],
       locale: null,
       avatarVersion: null,
       deleted: false,
@@ -127,7 +127,7 @@ describe("users", () => {
     const { id } = await upsertUserFromClaims(db, claims, claims.sub);
     const user = await getUser(db, id);
 
-    expect(user).toMatchObject({ role: "admin" });
+    expect(user).toMatchObject({ roles: ["viewer", "admin"] });
   });
 
   test("does not promote a user whose email matches but whose subject does not", async ({ db }) => {
@@ -137,14 +137,14 @@ describe("users", () => {
     const { id } = await upsertUserFromClaims(db, intruder, admin.sub);
     const user = await getUser(db, id);
 
-    expect(user).toMatchObject({ role: "viewer" });
+    expect(user).toMatchObject({ roles: ["viewer"] });
   });
 
   test("promotes nobody when no admin subject is configured", async ({ db }) => {
     const { id } = await upsertUserFromClaims(db, userClaims(), "");
     const user = await getUser(db, id);
 
-    expect(user).toMatchObject({ role: "viewer" });
+    expect(user).toMatchObject({ roles: ["viewer"] });
   });
 
   test("promotes an existing user to admin once the subject is configured", async ({ db }) => {
@@ -154,7 +154,7 @@ describe("users", () => {
     await upsertUserFromClaims(db, claims, claims.sub);
     const user = await getUser(db, id);
 
-    expect(user).toMatchObject({ role: "admin" });
+    expect(user).toMatchObject({ roles: ["viewer", "admin"] });
   });
 
   test("does not demote an admin who is no longer the configured subject", async ({ db }) => {
@@ -164,7 +164,7 @@ describe("users", () => {
     await upsertUserFromClaims(db, claims, faker.string.uuid());
     const user = await getUser(db, id);
 
-    expect(user).toMatchObject({ role: "admin" });
+    expect(user).toMatchObject({ roles: ["viewer", "admin"] });
   });
 
   test("lists users by name as DTOs", async ({ db, insertUser }) => {
@@ -178,7 +178,7 @@ describe("users", () => {
         id: anna.id,
         email: anna.email,
         name: "anna",
-        role: "viewer",
+        roles: ["viewer"],
         locale: null,
         avatarVersion: null,
         deleted: false,
@@ -189,7 +189,7 @@ describe("users", () => {
         id: zoe.id,
         email: zoe.email,
         name: "Zoe",
-        role: "viewer",
+        roles: ["viewer"],
         locale: null,
         avatarVersion: null,
         deleted: false,
@@ -199,22 +199,44 @@ describe("users", () => {
     ]);
   });
 
-  test("changes another user's role", async ({ db, insertUser }) => {
+  test("gives another user several roles", async ({ db, insertUser }) => {
     const admin = await insertUser();
     const other = await insertUser();
 
-    await changeUser(db, admin.id, { id: other.id, role: "editor" });
+    await changeUser(db, admin.id, { id: other.id, crew: false, roles: ["finance", "booking"] });
     const user = await getUser(db, other.id);
 
-    expect(user).toMatchObject({ role: "editor", deleted: false });
+    expect(user).toMatchObject({ roles: ["viewer", "booking", "finance"], deleted: false });
+  });
+
+  test("makes a user crew without band roles", async ({ db, insertUser }) => {
+    const admin = await insertUser();
+    const other = await insertUser();
+
+    await changeUser(db, admin.id, { id: other.id, crew: true, roles: ["booking"] });
+    const user = await getUser(db, other.id);
+
+    expect(user).toMatchObject({ roles: ["crew"] });
+  });
+
+  test("keeps the other roles when the admin subject logs in", async ({ db, insertUser }) => {
+    const claims = userClaims();
+    const admin = await insertUser();
+    const { id } = await upsertUserFromClaims(db, claims);
+    await changeUser(db, admin.id, { id, crew: false, roles: ["finance"] });
+
+    await upsertUserFromClaims(db, claims, claims.sub);
+    const user = await getUser(db, id);
+
+    expect(user).toMatchObject({ roles: ["viewer", "finance", "admin"] });
   });
 
   test("refuses changes to oneself", async ({ db, insertUser }) => {
     const admin = await insertUser();
 
-    await expect(changeUser(db, admin.id, { id: admin.id, role: "viewer" })).rejects.toThrow(
-      UserChangeRefusedError,
-    );
+    await expect(
+      changeUser(db, admin.id, { id: admin.id, crew: false, roles: [] }),
+    ).rejects.toThrow(UserChangeRefusedError);
     await expect(deleteUser(db, admin.id, admin.id)).rejects.toThrow(UserChangeRefusedError);
   });
 });
@@ -226,8 +248,8 @@ describe("users with unknown ids", () => {
     const unknown = fakeId("user");
 
     const found = [
-      await changeUser(db, admin.id, { id: other.id, role: "editor" }),
-      await changeUser(db, admin.id, { id: unknown, role: "editor" }),
+      await changeUser(db, admin.id, { id: other.id, crew: false, roles: ["booking"] }),
+      await changeUser(db, admin.id, { id: unknown, crew: false, roles: ["booking"] }),
     ];
 
     expect(found).toStrictEqual([true, false]);

@@ -12,10 +12,10 @@ import type { LayoutServerLoad } from "./$types";
 export const load: LayoutServerLoad = async ({ locals }) => ({
   user: locals.user,
   locale: locals.locale,
-  overdueTasks: can(locals.user?.role, "edit")
+  overdueTasks: can(locals.user?.roles, "edit")
     ? await countOverdueGigTasks(getDb(), todayIso())
     : 0,
-  dueFollowUps: can(locals.user?.role, "band") ? await countDueFollowUps(getDb(), todayIso()) : 0,
+  dueFollowUps: can(locals.user?.roles, "band") ? await countDueFollowUps(getDb(), todayIso()) : 0,
   discordReminder: locals.user ? await getDiscordReminder(getDb()) : null,
   branding: await getBranding(getDb()),
   accountUrl: locals.user ? accountUrl(config.oidcIssuer) : null,

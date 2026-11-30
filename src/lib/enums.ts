@@ -44,7 +44,8 @@ export const routeProblems = [
   "noRoute",
   "routeServiceUnavailable",
 ] as const;
-export const roles = ["admin", "editor", "viewer", "crew"] as const;
+export const bandRoles = ["logistics", "booking", "finance", "admin"] as const;
+export const roles = ["viewer", ...bandRoles, "crew"] as const;
 export const contactRoles = ["booker", "onSite", "tech"] as const;
 export const rsvpAnswers = ["yes", "no"] as const;
 export const weekdays = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
@@ -106,6 +107,7 @@ export type TimetableKind = (typeof timetableKinds)[number];
 export type FuelType = (typeof fuelTypes)[number];
 export type RouteProblem = (typeof routeProblems)[number];
 export type Role = (typeof roles)[number];
+export type BandRole = (typeof bandRoles)[number];
 export type ContactRole = (typeof contactRoles)[number];
 export type RsvpAnswer = (typeof rsvpAnswers)[number];
 export type Weekday = (typeof weekdays)[number];

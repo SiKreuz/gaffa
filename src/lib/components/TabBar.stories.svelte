@@ -16,7 +16,7 @@
 
 <Story
   name="Editor"
-  parameters={atPath("/", "editor")}
+  parameters={atPath("/", "booking")}
   play={async ({ canvas }) => {
     const names = canvas.getAllByRole("link").map((link) => link.textContent.trim());
     await expect(names).toStrictEqual(
@@ -108,7 +108,7 @@
 
 <Story
   name="CalendarUnderMore"
-  parameters={atPath("/calendar", "editor")}
+  parameters={atPath("/calendar", "booking")}
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("link", { name: de.more })).toHaveAttribute(
       "aria-current",
@@ -130,7 +130,7 @@
 
 <Story
   name="TourUnderMore"
-  parameters={atPath("/tours/1", "editor")}
+  parameters={atPath("/tours/1", "booking")}
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("link", { name: de.more })).toHaveAttribute(
       "aria-current",
@@ -153,7 +153,7 @@
 
 <Story
   name="Settings"
-  parameters={atPath("/settings", "editor")}
+  parameters={atPath("/settings", "booking")}
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("link", { name: de.more })).toHaveAttribute(
       "aria-current",
@@ -165,7 +165,7 @@
 <Story
   name="English"
   globals={{ locale: "en" }}
-  parameters={atPath("/rehearsals", "editor")}
+  parameters={atPath("/rehearsals", "booking")}
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("navigation", { name: en.mainNavigation })).toBeVisible();
     await expect(canvas.getByRole("link", { name: en.rehearsals })).toHaveAttribute(
@@ -178,7 +178,7 @@
 <Story
   name="WithOverdueTasks"
   args={{ overdue: 3 }}
-  parameters={atPath("/tasks", "editor")}
+  parameters={atPath("/tasks", "booking")}
   play={async ({ canvas }) => {
     await expect(
       canvas.getByRole("link", { name: new RegExp(`^${de.tasks}\\s*, 3 ${de.overdue}$`, "u") }),
@@ -189,7 +189,7 @@
 <Story
   name="WithDueFollowUps"
   args={{ dueFollowUps: 2 }}
-  parameters={atPath("/booking", "editor")}
+  parameters={atPath("/booking", "booking")}
   play={async ({ canvas }) => {
     await expect(
       canvas.getByRole("link", { name: new RegExp(`^${de.booking}\\s*, 2 ${de.due}$`, "u") }),

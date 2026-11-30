@@ -14,6 +14,7 @@
   import type { NavKey } from "#lib/navigation.js";
   import { refreshPictureSearch } from "#lib/user/account.js";
   import MemberAvatar from "#lib/user/components/MemberAvatar.svelte";
+  import { shownRoles } from "#lib/user/roles.js";
   import type { AuthUser } from "#lib/user/user.types.js";
 
   import { navLinks } from "./navLinks";
@@ -36,8 +37,8 @@
   } = $props();
 
   const navLink = navLinks();
-  const groups = $derived(navGroups(page.data.user?.role));
-  const footer = $derived(navFooter(page.data.user?.role));
+  const groups = $derived(navGroups(page.data.user?.roles));
+  const footer = $derived(navFooter(page.data.user?.roles));
 
   const content = useIntlayer("Sidebar");
   const headings = $derived({ organisation: $content.organisation, library: $content.library });
@@ -140,7 +141,11 @@
           <MemberAvatar member={user} tone="side" />
           <span class="flex min-w-0 flex-1 flex-col">
             <span class="truncate text-sm font-semibold">{user.name || user.email}</span>
-            <span class="text-xs text-side-muted">{$content.role[user.role]}</span>
+            <span class="text-xs text-side-muted"
+              >{shownRoles(user.roles)
+                .map((role) => $content.role[role])
+                .join(", ")}</span
+            >
           </span>
           <ChevronUp class="size-4 text-side-muted" aria-hidden="true" />
         </button>

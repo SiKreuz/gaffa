@@ -18,8 +18,8 @@
   const content = useIntlayer("MorePage");
 
   const pages = navLinks();
-  const groups = $derived(moreGroups(data.user?.role));
-  const footer = $derived(navFooter(data.user?.role));
+  const groups = $derived(moreGroups(data.user?.roles));
+  const footer = $derived(navFooter(data.user?.roles));
   const headings = $derived({ organisation: $content.organisation, library: $content.library });
 </script>
 

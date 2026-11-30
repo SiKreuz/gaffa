@@ -108,9 +108,11 @@ export default {
       }),
     } satisfies Record<RouteProblem, unknown>,
     role: {
+      viewer: t({ de: "Mitglied", en: "Member" }),
+      logistics: t({ de: "Logistik", en: "Logistics" }),
+      booking: t({ de: "Booking", en: "Booking" }),
+      finance: t({ de: "Finanzen", en: "Finance" }),
       admin: t({ de: "Admin", en: "Admin" }),
-      editor: t({ de: "Bearbeiten", en: "Editor" }),
-      viewer: t({ de: "Nur lesen", en: "Read only" }),
       crew: t({ de: "Crew", en: "Crew" }),
     } satisfies Record<Role, unknown>,
     contactRole: {

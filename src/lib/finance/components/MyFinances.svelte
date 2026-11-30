@@ -11,7 +11,7 @@
   import type { GigChoice } from "#lib/gig/gig.types.js";
   import type { UserId } from "#lib/ids.js";
   import type { Tour } from "#lib/tour/tour.types.js";
-  import { allowed, currentRole } from "#lib/user/access.svelte.js";
+  import { allowed, currentRoles } from "#lib/user/access.svelte.js";
   import type { Member } from "#lib/user/user.types.js";
 
   import { entryAccess } from "../entryAccess";
@@ -47,7 +47,7 @@
 
   const content = useIntlayer("MyFinances");
 
-  const access = $derived(entryAccess(currentRole()));
+  const access = $derived(entryAccess(currentRoles()));
   const keepsBooks = $derived(access === "all");
   const errors = $derived(sectionErrors(form, "settlement"));
   const scopes = $derived(

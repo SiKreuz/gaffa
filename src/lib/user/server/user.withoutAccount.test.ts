@@ -42,7 +42,7 @@ describe("crew without an account", () => {
     const admin = await insertUser();
     const id = await createCrewWithoutAccount(db, faker.person.fullName());
 
-    const change = changeUser(db, admin.id, { id, role: "viewer" });
+    const change = changeUser(db, admin.id, { id, crew: false, roles: [] });
 
     await expect(change).rejects.toThrow(UserChangeRefusedError);
   });

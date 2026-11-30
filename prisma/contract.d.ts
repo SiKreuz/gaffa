@@ -16,7 +16,7 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'0b01fa22ec4dfcd7a00aa22fe61af256ab015db6cbe82f2a660fe0681234767f'>;
+  StorageHashBase<'cc1390ed421823884603c1dce32695aaee7122a39029fa008715d689c726a447'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -386,10 +386,6 @@ type FieldTypeOverrides = {
       };
       readonly User: {
         readonly locale: { readonly output: 'de' | 'en'; readonly input: 'de' | 'en' };
-        readonly role: {
-          readonly output: 'admin' | 'editor' | 'viewer' | 'crew';
-          readonly input: 'admin' | 'editor' | 'viewer' | 'crew';
-        };
       };
     };
   };
@@ -612,10 +608,6 @@ type ColumnTypeOverrides = {
     };
     readonly users: {
       readonly locale: { readonly output: 'de' | 'en'; readonly input: 'de' | 'en' };
-      readonly role: {
-        readonly output: 'admin' | 'editor' | 'viewer' | 'crew';
-        readonly input: 'admin' | 'editor' | 'viewer' | 'crew';
-      };
     };
   };
 };
@@ -1142,13 +1134,14 @@ export namespace Models {
     avatarUpdatedAt: FieldOutputTypes['__unbound__']['User']['avatarUpdatedAt'];
     calendarToken: FieldOutputTypes['__unbound__']['User']['calendarToken'];
     createdAt: FieldOutputTypes['__unbound__']['User']['createdAt'];
+    crew: FieldOutputTypes['__unbound__']['User']['crew'];
     deletedAt: FieldOutputTypes['__unbound__']['User']['deletedAt'];
     email: FieldOutputTypes['__unbound__']['User']['email'];
     id: FieldOutputTypes['__unbound__']['User']['id'];
     lastLoginAt: FieldOutputTypes['__unbound__']['User']['lastLoginAt'];
     locale: FieldOutputTypes['__unbound__']['User']['locale'];
     name: FieldOutputTypes['__unbound__']['User']['name'];
-    role: FieldOutputTypes['__unbound__']['User']['role'];
+    roles: FieldOutputTypes['__unbound__']['User']['roles'];
     subject: FieldOutputTypes['__unbound__']['User']['subject'];
     attachments: Attachment[];
     bandDocuments: BandDocument[];
@@ -4706,6 +4699,16 @@ type ContractBase = Omit<
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
                 };
+                readonly crew: {
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', false>;
+                  };
+                  readonly many: false;
+                };
                 readonly deleted_at: {
                   readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
@@ -4751,13 +4754,13 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
-                readonly role: {
+                readonly roles: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'viewer'>;
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', '[]'>;
                   };
                   readonly many: false;
                 };
@@ -5063,10 +5066,6 @@ type ContractBase = Omit<
             readonly RequestTarget: {
               readonly kind: 'valueSet';
               readonly values: readonly ['venue', 'act', 'festival'];
-            };
-            readonly Role: {
-              readonly kind: 'valueSet';
-              readonly values: readonly ['admin', 'editor', 'viewer', 'crew'];
             };
             readonly RouteProblem: {
               readonly kind: 'valueSet';
@@ -8167,6 +8166,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
               };
+              readonly crew: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
+              };
               readonly deletedAt: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
@@ -8191,7 +8194,7 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
-              readonly role: {
+              readonly roles: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
@@ -8430,13 +8433,14 @@ type ContractBase = Omit<
                 readonly avatarUpdatedAt: { readonly column: 'avatar_updated_at' };
                 readonly calendarToken: { readonly column: 'calendar_token' };
                 readonly createdAt: { readonly column: 'created_at' };
+                readonly crew: { readonly column: 'crew' };
                 readonly deletedAt: { readonly column: 'deleted_at' };
                 readonly email: { readonly column: 'email' };
                 readonly id: { readonly column: 'id' };
                 readonly lastLoginAt: { readonly column: 'last_login_at' };
                 readonly locale: { readonly column: 'locale' };
                 readonly name: { readonly column: 'name' };
-                readonly role: { readonly column: 'role' };
+                readonly roles: { readonly column: 'roles' };
                 readonly subject: { readonly column: 'subject' };
               };
             };
@@ -8766,15 +8770,6 @@ type ContractBase = Omit<
               { readonly name: 'festival'; readonly value: 'festival' },
             ];
           };
-          readonly Role: {
-            readonly codecId: 'sqlite/text@1';
-            readonly members: readonly [
-              { readonly name: 'admin'; readonly value: 'admin' },
-              { readonly name: 'editor'; readonly value: 'editor' },
-              { readonly name: 'viewer'; readonly value: 'viewer' },
-              { readonly name: 'crew'; readonly value: 'crew' },
-            ];
-          };
           readonly RouteProblem: {
             readonly codecId: 'sqlite/text@1';
             readonly members: readonly [
@@ -8919,12 +8914,6 @@ type ContractBase = Omit<
             { readonly name: 'venue'; readonly value: 'venue' },
             { readonly name: 'act'; readonly value: 'act' },
             { readonly name: 'festival'; readonly value: 'festival' },
-          ];
-          readonly Role: readonly [
-            { readonly name: 'admin'; readonly value: 'admin' },
-            { readonly name: 'editor'; readonly value: 'editor' },
-            { readonly name: 'viewer'; readonly value: 'viewer' },
-            { readonly name: 'crew'; readonly value: 'crew' },
           ];
           readonly RouteProblem: readonly [
             { readonly name: 'noHome'; readonly value: 'noHome' },

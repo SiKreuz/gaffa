@@ -20,15 +20,15 @@
 
   const links = navLinks();
   const visible = $derived.by((): Tab[] => {
-    const role = page.data.user?.role;
+    const roles = page.data.user?.roles;
     const more: Tab = {
       href: resolve("/more"),
       label: "more",
       icon: Menu,
-      match: ["/more", ...underMore(role)],
+      match: ["/more", ...underMore(roles)],
     };
     return [
-      ...tabs(role).map((key) => ({ ...links[key], label: key, match: navMatch[key] })),
+      ...tabs(roles).map((key) => ({ ...links[key], label: key, match: navMatch[key] })),
       more,
     ];
   });

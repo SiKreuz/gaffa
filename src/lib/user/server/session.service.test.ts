@@ -18,7 +18,7 @@ describe("sessions", () => {
         id: user.id,
         email: user.email,
         name: user.name,
-        role: "viewer",
+        roles: ["viewer"],
         locale: null,
         avatarVersion: null,
       },

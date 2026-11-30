@@ -8,7 +8,7 @@ export const authUserSchema = z.object({
   id: userIdSchema,
   email: z.string(),
   name: z.string(),
-  role: z.enum(roles),
+  roles: z.array(z.enum(roles)).min(1),
   locale: localeSchema.nullable(),
   avatarVersion: z.number().nullable(),
 });

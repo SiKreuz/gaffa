@@ -8,7 +8,7 @@
 
   import ProfileCard from "./ProfileCard.svelte";
 
-  const user = buildAuthUser("editor");
+  const user = buildAuthUser("booking");
   const accountUrl = `${faker.internet.url({ appendSlash: false })}/settings/account`;
   const de = getIntlayer("ProfileCard", "de");
   const en = getIntlayer("ProfileCard", "en");
@@ -18,7 +18,7 @@
     title: "User/ProfileCard",
     component: ProfileCard,
     args: { user, accountUrl },
-    parameters: atPath("/more", "editor"),
+    parameters: atPath("/more", "booking"),
   });
 </script>
 

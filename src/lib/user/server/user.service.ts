@@ -1,6 +1,5 @@
 import { or } from "@prisma/orm-sqlite/orm-client";
 
-import { roles } from "#lib/enums.js";
 import type { Locale } from "#lib/i18n/locale.js";
 import { userIdSchema } from "#lib/ids.js";
 import type { UserId } from "#lib/ids.js";
@@ -9,6 +8,7 @@ import type { Db, Reader, Tx } from "#lib/server/db.js";
 import type { ErrorMessage } from "#lib/server/forms.js";
 import { byName } from "#lib/sort.js";
 
+import { effectiveRoles, storedRoles } from "../roles";
 import type { CrewInput, UserChangeInput } from "../user.schema";
 import type { Member, User } from "../user.types";
 import { toMember, toUser } from "./user.mapper";
@@ -32,12 +32,17 @@ function withDeleted(db: Reader) {
 const isAdminSubject = (sub: string, adminSubject: string) =>
   adminSubject !== "" && sub === adminSubject;
 
+function withAdmin(current: { crew: boolean; roles: string }) {
+  const kept = effectiveRoles(current).filter((role) => role !== "crew" && role !== "viewer");
+  return { crew: false, roles: storedRoles([...kept, "admin"]) };
+}
+
 export function upsertUserFromClaims(db: Db, { sub, email, name }: UserClaims, adminSubject = "") {
   return transaction(db, async (tx) => {
-    const promote = isAdminSubject(sub, adminSubject) ? { role: "admin" as const } : {};
+    const isAdmin = isAdminSubject(sub, adminSubject);
     const existing = await withDeleted(tx)
       .where({ subject: sub })
-      .select("id", "deletedAt")
+      .select("id", "deletedAt", "crew", "roles")
       .first();
     if (existing?.deletedAt) {
       return { id: userIdSchema.parse(existing.id), deleted: true };
@@ -47,11 +52,12 @@ export function upsertUserFromClaims(db: Db, { sub, email, name }: UserClaims, a
         email,
         name,
         lastLoginAt: new Date(),
-        ...promote,
+        ...(isAdmin ? withAdmin(existing) : {}),
       });
       return { id: userIdSchema.parse(existing.id), deleted: false };
     }
     const id = newId(userIdSchema);
+    const promote = isAdmin ? withAdmin({ crew: false, roles: "[]" }) : {};
     await tx.orm.User.create({ id, subject: sub, email, name, ...promote });
     return { id, deleted: false };
   });
@@ -59,7 +65,7 @@ export function upsertUserFromClaims(db: Db, { sub, email, name }: UserClaims, a
 
 export async function insertCrewWithoutAccount(tx: Tx, { name }: CrewInput): Promise<UserId> {
   const id = newId(userIdSchema);
-  await tx.orm.User.create({ id, subject: null, name, role: "crew" });
+  await tx.orm.User.create({ id, subject: null, name, crew: true });
   return id;
 }
 
@@ -68,7 +74,8 @@ const fields = [
   "subject",
   "email",
   "name",
-  "role",
+  "crew",
+  "roles",
   "locale",
   "deletedAt",
   "lastLoginAt",
@@ -102,10 +109,8 @@ export async function listUsers(db: Reader): Promise<User[]> {
   return users.map((user) => toUser(user)).toSorted(byName);
 }
 
-const bandRoles = roles.filter((role) => role !== "crew");
-
 function bandMembers(db: Reader) {
-  return db.orm.User.where((user) => user.role.in(bandRoles));
+  return db.orm.User.where({ crew: false });
 }
 
 export async function listMembers(db: Reader): Promise<Member[]> {
@@ -114,7 +119,7 @@ export async function listMembers(db: Reader): Promise<Member[]> {
 }
 
 export async function listCrew(db: Reader): Promise<Member[]> {
-  const users = await db.orm.User.where({ role: "crew" })
+  const users = await db.orm.User.where({ crew: true })
     .select("id", "name", "email", "avatarUpdatedAt")
     .all();
   return users.map((user) => toMember(user)).toSorted(byName);
@@ -126,7 +131,7 @@ export async function listPeople(db: Reader): Promise<Member[]> {
 }
 
 export async function isCrew(tx: Tx, id: UserId): Promise<boolean> {
-  return (await tx.orm.User.where({ id, role: "crew" }).select("id").first()) !== null;
+  return (await tx.orm.User.where({ id, crew: true }).select("id").first()) !== null;
 }
 
 export async function memberIds(tx: Tx, ids: readonly UserId[]): Promise<Set<UserId>> {
@@ -144,7 +149,7 @@ export async function removedMemberNames(
   const users = await withDeleted(db)
     .where((user) => user.id.in([...new Set(ids)]))
     .where((user) => user.deletedAt.isNotNull())
-    .where((user) => user.role.in(bandRoles))
+    .where({ crew: false })
     .select("id", "name")
     .all();
   return new Map(users.map((user) => [userIdSchema.parse(user.id), user.name]));
@@ -190,14 +195,15 @@ async function hasNoAccount(tx: Tx, id: UserId): Promise<boolean> {
 export function changeUser(
   db: Db,
   actorId: UserId,
-  { id, role }: UserChangeInput,
+  { id, crew, roles }: UserChangeInput,
 ): Promise<boolean> {
   return transaction(db, async (tx) => {
     refuseSelf(actorId, id);
-    if (role !== "crew" && (await hasNoAccount(tx, id))) {
+    if (!crew && (await hasNoAccount(tx, id))) {
       throw new UserChangeRefusedError("withoutAccount");
     }
-    return (await tx.orm.User.where({ id }).update({ role })) !== null;
+    const changed = { crew, roles: storedRoles(crew ? [] : roles) };
+    return (await tx.orm.User.where({ id }).update(changed)) !== null;
   });
 }
 

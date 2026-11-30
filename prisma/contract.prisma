@@ -164,14 +164,6 @@ enum AttachmentKind {
   other     = "other"
 }
 
-enum Role {
-  @@type("sqlite/text@1")
-  admin  = "admin"
-  editor = "editor"
-  viewer = "viewer"
-  crew   = "crew"
-}
-
 model Settings {
   id          String @id
   homeAddress String @default("") @map("home_address")
@@ -616,7 +608,8 @@ model User {
   subject     String?   @unique
   email       String    @default("")
   name        String    @default("")
-  role        Role      @default(viewer)
+  crew        Boolean   @default(false)
+  roles       String    @default("[]")
   createdAt   DateTime  @default(now()) @map("created_at")
   lastLoginAt DateTime  @default(now()) @map("last_login_at")
   deletedAt   DateTime? @map("deleted_at")

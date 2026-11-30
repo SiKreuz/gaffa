@@ -8,7 +8,7 @@
 
   import Sidebar from "./Sidebar.svelte";
 
-  const user = buildAuthUser("editor");
+  const user = buildAuthUser("logistics", "booking");
   const bandName = "The Supercalifragilisticexpialidociousorchestra Collective";
   const de = getIntlayer("Sidebar", "de");
   const en = getIntlayer("Sidebar", "en");
@@ -33,7 +33,7 @@
 <Story
   name="Long band name"
   args={{ bandName }}
-  parameters={atPath("/", "editor")}
+  parameters={atPath("/", "booking")}
   play={async ({ canvas }) => {
     const home = canvas.getByRole("link", { name: bandName });
     await expect(home.querySelector("[data-slot=mark]")).not.toBeNull();
@@ -53,7 +53,7 @@
 <Story
   name="With logo"
   args={{ bandName, logoVersion: 3 }}
-  parameters={atPath("/", "editor")}
+  parameters={atPath("/", "booking")}
   play={async ({ canvas, canvasElement }) => {
     const logo = canvas.getByRole("img", { name: bandName });
     await expect(canvasElement.querySelector("[data-slot=mark]")).toBeNull();
@@ -65,7 +65,7 @@
 
 <Story
   name="Editor"
-  parameters={atPath("/venues/3", "editor")}
+  parameters={atPath("/venues/3", "booking")}
   play={async ({ canvas }) => {
     const [upcoming] = canvas.getAllByRole("list");
     await expect(linksIn(upcoming)).toStrictEqual(
@@ -87,7 +87,7 @@
     await expect(canvas.getByRole("link", { name: de.settings })).toBeVisible();
     await expect(canvas.queryByRole("link", { name: de.users })).toBeNull();
     await expect(canvas.getByText(user.name)).toBeVisible();
-    await expect(canvas.getByText(de.role.editor)).toBeVisible();
+    await expect(canvas.getByText(`${de.role.logistics}, ${de.role.booking}`)).toBeVisible();
     await expect(canvas.queryByRole("button", { name: de.signOut })).toBeNull();
     await expect(canvas.getByRole("group", { name: theme.label })).toBeVisible();
   }}
@@ -142,7 +142,7 @@
 <Story
   name="WithOverdueTasks"
   args={{ overdue: 3 }}
-  parameters={atPath("/tasks", "editor")}
+  parameters={atPath("/tasks", "booking")}
   play={async ({ canvas }) => {
     const tasks = canvas.getByRole("link", {
       name: new RegExp(`^${de.tasks}\\s*, 3 ${de.overdue}$`, "u"),
@@ -155,7 +155,7 @@
 <Story
   name="WithDueFollowUps"
   args={{ dueFollowUps: 2 }}
-  parameters={atPath("/booking", "editor")}
+  parameters={atPath("/booking", "booking")}
   play={async ({ canvas }) => {
     const booking = canvas.getByRole("link", {
       name: new RegExp(`^${de.booking}\\s*, 2 ${de.due}$`, "u"),
@@ -198,13 +198,13 @@
 <Story
   name="English"
   globals={{ locale: "en" }}
-  parameters={atPath("/venues/3", "editor")}
+  parameters={atPath("/venues/3", "booking")}
   play={async ({ canvas, userEvent }) => {
     await expect(canvas.getByRole("navigation", { name: en.mainNavigation })).toBeVisible();
     await expect(canvas.getByRole("link", { name: en.settings })).toBeVisible();
     await expect(canvas.getByRole("list", { name: en.organisation })).toBeVisible();
     await expect(canvas.getByRole("list", { name: en.library })).toBeVisible();
-    await expect(canvas.getByText(en.role.editor)).toBeVisible();
+    await expect(canvas.getByText(`${en.role.logistics}, ${en.role.booking}`)).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: startsWith(user.name) }));
     const menu = await canvas.findByRole("group", { name: en.profileMenu });
     await expect(within(menu).getByRole("button", { name: en.signOut })).toBeVisible();
@@ -216,7 +216,7 @@
 
 <Story
   name="Profile menu"
-  parameters={atPath("/gigs/1", "editor")}
+  parameters={atPath("/gigs/1", "booking")}
   play={async ({ canvas, userEvent }) => {
     const trigger = canvas.getByRole("button", { name: startsWith(user.name) });
     await expect(trigger).toHaveAttribute("aria-expanded", "false");

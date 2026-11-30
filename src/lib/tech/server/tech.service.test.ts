@@ -74,7 +74,7 @@ describe("tech service", () => {
     const { id } = await insertGig();
     const crew = await insertCrew();
     await updateTech(db, id, buildTechInput({ soundEngineer: crew.id }));
-    await transaction(db, (tx) => tx.orm.User.where({ id: crew.id }).update({ role: "viewer" }));
+    await transaction(db, (tx) => tx.orm.User.where({ id: crew.id }).update({ crew: false }));
 
     const saved = await updateTech(db, id, buildTechInput({ soundEngineer: crew.id }));
     const gig = await getGig(db, id);

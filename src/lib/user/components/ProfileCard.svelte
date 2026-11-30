@@ -7,6 +7,7 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import { refreshPictureSearch } from "../account";
+  import { shownRoles } from "../roles";
   import type { AuthUser } from "../user.types";
   import MemberAvatar from "./MemberAvatar.svelte";
 
@@ -41,7 +42,11 @@
     {/if}
     <span class="flex min-w-0 flex-col">
       <span class="truncate font-semibold">{user.name || user.email}</span>
-      <span class="truncate text-sm text-muted">{$content.role[user.role]} · {user.email}</span>
+      <span class="truncate text-sm text-muted"
+        >{shownRoles(user.roles)
+          .map((role) => $content.role[role])
+          .join(", ")} · {user.email}</span
+      >
     </span>
   </div>
   {#if accountUrl}

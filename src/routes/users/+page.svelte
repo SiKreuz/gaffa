@@ -5,17 +5,17 @@
   import Card from "@gaffa/ui/Card.svelte";
   import Message from "@gaffa/ui/Message.svelte";
   import PageTitle from "@gaffa/ui/PageTitle.svelte";
-  import Select from "@gaffa/ui/Select.svelte";
   import { ExternalLink, Trash2, Undo2 } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import ConfirmButton from "#lib/components/ConfirmButton.svelte";
-  import { roles } from "#lib/enums.js";
   import { useLocale } from "#lib/i18n/context.js";
   import { intlLocale } from "#lib/i18n/locale.js";
   import MemberAvatar from "#lib/user/components/MemberAvatar.svelte";
   import MergeIntoAccount from "#lib/user/components/MergeIntoAccount.svelte";
+  import RolePicker from "#lib/user/components/RolePicker.svelte";
   import { mergeTargets } from "#lib/user/merge.js";
+  import { shownRoles } from "#lib/user/roles.js";
   import type { User } from "#lib/user/user.types.js";
 
   let { data, form } = $props();
@@ -84,7 +84,7 @@
           </div>
         </div>
         {#if self}
-          <Badge>{$content.role[user.role]}</Badge>
+          {#each shownRoles(user.roles) as role (role)}<Badge>{$content.role[role]}</Badge>{/each}
         {:else if user.deleted}
           <Badge>{$content.removed}</Badge>
           <form method="POST" action="?/restore" use:enhance>
@@ -96,22 +96,7 @@
           <MergeIntoAccount engineer={user} {accounts} />
           {@render remove(user)}
         {:else}
-          <form method="POST" action="?/change" use:enhance class="flex items-center gap-2">
-            <input type="hidden" name="id" value={user.id} />
-            <Select
-              name="role"
-              size="sm"
-              class="w-36"
-              aria-label={$content.roleLabel}
-              value={user.role}
-              onchange={(event: Event & { currentTarget: HTMLSelectElement }) =>
-                event.currentTarget.form?.requestSubmit()}
-            >
-              {#each roles as role (role)}
-                <option value={role}>{$content.role[role]}</option>
-              {/each}
-            </Select>
-          </form>
+          <RolePicker {user} />
           {@render remove(user)}
         {/if}
       </div>

@@ -46,8 +46,8 @@ export function isActive(pathname: string, match: readonly string[]): boolean {
   );
 }
 
-export function navGroups(role: Role | undefined): NavGroup[] {
-  const band = can(role, "band");
+export function navGroups(roles: readonly Role[] | undefined): NavGroup[] {
+  const band = can(roles, "band");
   const groups: NavGroup[] = [
     {
       heading: null,
@@ -55,7 +55,7 @@ export function navGroups(role: Role | undefined): NavGroup[] {
         ? ["gigs", "rehearsals", "calendar", "finances"]
         : ["gigs", "calendar", "finances"],
     },
-    { heading: "organisation", items: can(role, "edit") ? ["tasks", "booking"] : [] },
+    { heading: "organisation", items: can(roles, "edit") ? ["tasks", "booking"] : [] },
     {
       heading: "library",
       items: band ? ["tours", "cars", "songs", "venues", "acts", "festivals", "contacts"] : [],
@@ -64,28 +64,28 @@ export function navGroups(role: Role | undefined): NavGroup[] {
   return groups.filter((group) => group.items.length > 0);
 }
 
-export function navFooter(role: Role | undefined): NavKey[] {
-  const settings: NavKey[] = can(role, "band") ? ["settings"] : [];
-  return can(role, "manageUsers") ? [...settings, "users"] : settings;
+export function navFooter(roles: readonly Role[] | undefined): NavKey[] {
+  const settings: NavKey[] = can(roles, "band") ? ["settings"] : [];
+  return can(roles, "manageUsers") ? [...settings, "users"] : settings;
 }
 
-export function tabs(role: Role | undefined): TabKey[] {
-  if (can(role, "edit")) {
+export function tabs(roles: readonly Role[] | undefined): TabKey[] {
+  if (can(roles, "edit")) {
     return ["gigs", "rehearsals", "tasks", "booking"];
   }
-  return can(role, "band")
+  return can(roles, "band")
     ? ["gigs", "rehearsals", "calendar", "finances"]
     : ["gigs", "calendar", "finances"];
 }
 
-export function moreGroups(role: Role | undefined): NavGroup[] {
-  const tabbed = new Set<NavKey>(tabs(role));
-  return navGroups(role)
+export function moreGroups(roles: readonly Role[] | undefined): NavGroup[] {
+  const tabbed = new Set<NavKey>(tabs(roles));
+  return navGroups(roles)
     .map((group) => ({ ...group, items: group.items.filter((key) => !tabbed.has(key)) }))
     .filter((group) => group.items.length > 0);
 }
 
-export function underMore(role: Role | undefined): string[] {
-  const keys = [...moreGroups(role).flatMap((group) => group.items), ...navFooter(role)];
+export function underMore(roles: readonly Role[] | undefined): string[] {
+  const keys = [...moreGroups(roles).flatMap((group) => group.items), ...navFooter(roles)];
   return keys.flatMap((key) => navMatch[key]);
 }

@@ -34,7 +34,7 @@ type ScopeSource<Event extends RequestEvent> = (event: Event) => ScopeIds;
 
 function actorOf(event: RequestEvent): Actor {
   const user = signedInUser(event.locals);
-  return { id: user.id, access: entryAccess(user.role) };
+  return { id: user.id, access: entryAccess(user.roles) };
 }
 
 function subjectOf(scope: ScopeIds) {

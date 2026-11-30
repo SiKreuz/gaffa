@@ -10,9 +10,9 @@
 
   const de = getIntlayer("MergeIntoAccount", "de");
   const en = getIntlayer("MergeIntoAccount", "en");
-  const engineer = buildUser({ role: "crew", hasAccount: false });
-  const account = buildUser({ role: "viewer" });
-  const editor = buildUser({ role: "editor" });
+  const engineer = buildUser({ roles: ["crew"], hasAccount: false });
+  const account = buildUser({ roles: ["viewer"] });
+  const editor = buildUser({ roles: ["viewer", "booking"] });
 
   const { Story } = defineMeta({
     title: "User/MergeIntoAccount",

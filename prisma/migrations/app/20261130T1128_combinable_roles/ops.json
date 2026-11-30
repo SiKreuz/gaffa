@@ -1,0 +1,175 @@
+[
+  {
+    "id": "column.users.crew",
+    "label": "Add column crew on users",
+    "summary": "Adds column crew on users",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "crew",
+        "table": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"crew\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "users",
+          "crew"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"crew\" on \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"crew\"",
+        "sql": "ALTER TABLE \"users\" ADD COLUMN \"crew\" INTEGER DEFAULT 0 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"crew\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "users",
+          "crew"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"crew\" on \"users\""
+        }
+      },
+      {
+        "description": "verify column \"crew\" on \"users\" has type INTEGER and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('users') WHERE name = 'crew' AND LOWER(type) = 'integer' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.users.roles",
+    "label": "Add column roles on users",
+    "summary": "Adds column roles on users",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "roles",
+        "table": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"roles\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "users",
+          "roles"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"roles\" on \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"roles\"",
+        "sql": "ALTER TABLE \"users\" ADD COLUMN \"roles\" TEXT DEFAULT '[]' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"roles\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "users",
+          "roles"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"roles\" on \"users\""
+        }
+      },
+      {
+        "description": "verify column \"roles\" on \"users\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('users') WHERE name = 'roles' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "roles-from-single-role",
+    "label": "Carry each single role over to the combinable roles",
+    "summary": "Crew becomes the crew flag, an editor gets logistics, booking and finance, an admin stays admin",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "users"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Crew becomes the crew flag, an editor gets logistics, booking and finance, an admin stays admin",
+        "sql": "UPDATE \"users\" SET\n          \"crew\" = CASE WHEN \"role\" = 'crew' THEN 1 ELSE 0 END,\n          \"roles\" = CASE \"role\"\n            WHEN 'editor' THEN '[\"logistics\",\"booking\",\"finance\"]'\n            WHEN 'admin' THEN '[\"admin\"]'\n            ELSE '[]'\n          END"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "dropColumn.users.role",
+    "label": "Drop column \"role\" from \"users\"",
+    "summary": "Drops column role on users which is not in the contract",
+    "operationClass": "destructive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "role",
+        "table": "users"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"role\" exists on \"users\"",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "users",
+          "role"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"role\" on \"users\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"role\" from \"users\"",
+        "sql": "ALTER TABLE \"users\" DROP COLUMN \"role\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"role\" is gone from \"users\"",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "users",
+          "role"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"role\" on \"users\""
+        }
+      }
+    ]
+  }
+]

@@ -37,7 +37,7 @@ async function authenticate(cookies: Cookies) {
 }
 
 async function guardCrewGig(user: AuthUser | undefined, path: string) {
-  if (user === undefined || !isGigPath(path) || can(user.role, "band")) {
+  if (user === undefined || !isGigPath(path) || can(user.roles, "band")) {
     return;
   }
   const gigId = gigIdOf(path);
@@ -67,7 +67,7 @@ export const handle: Handle = async ({ event, resolve }) => {
     redirect(303, `${resolveRoute("/login")}?redirectTo=${encodeURIComponent(target)}`);
   }
   const action = requiredAction(event.request.method, event.url.pathname, event.url.search);
-  if (action && !can(auth?.user.role, action)) {
+  if (action && !can(auth?.user.roles, action)) {
     const forbidden = new Response(message("forbidden", locale), { status: 403 });
     applySecurityHeaders(forbidden.headers, config);
     return forbidden;

@@ -295,6 +295,6 @@ export const test = base
   })
   .extend("insertCrew", ({ db, insertUser }) => async (overrides: Partial<UserClaims> = {}) => {
     const user = await insertUser(overrides);
-    await transaction(db, (tx) => tx.orm.User.where({ id: user.id }).update({ role: "crew" }));
-    return { ...user, role: "crew" as const };
+    await transaction(db, (tx) => tx.orm.User.where({ id: user.id }).update({ crew: true }));
+    return user;
   });

@@ -12,7 +12,7 @@ export const GET: RequestHandler = async ({ params, url, locals }) => {
   const user = signedInUser(locals);
   const found = await openReceipt(getDb(), config.dataDir, {
     id: routeId(ledgerEntryIdSchema, params.id, "receipt"),
-    actor: { id: user.id, access: entryAccess(user.role) },
+    actor: { id: user.id, access: entryAccess(user.roles) },
   });
   if (!found) {
     notFound("receipt");

@@ -487,27 +487,6 @@
               }
             ]
           },
-          "Role": {
-            "codecId": "sqlite/text@1",
-            "members": [
-              {
-                "name": "admin",
-                "value": "admin"
-              },
-              {
-                "name": "editor",
-                "value": "editor"
-              },
-              {
-                "name": "viewer",
-                "value": "viewer"
-              },
-              {
-                "name": "crew",
-                "value": "crew"
-              }
-            ]
-          },
           "RouteProblem": {
             "codecId": "sqlite/text@1",
             "members": [
@@ -5511,6 +5490,13 @@
                   "kind": "scalar"
                 }
               },
+              "crew": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/boolean@1",
+                  "kind": "scalar"
+                }
+              },
               "deletedAt": {
                 "nullable": true,
                 "type": {
@@ -5559,17 +5545,11 @@
                   "kind": "scalar"
                 }
               },
-              "role": {
+              "roles": {
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/text@1",
                   "kind": "scalar"
-                },
-                "valueSet": {
-                  "entityKind": "enum",
-                  "entityName": "Role",
-                  "namespaceId": "__unbound__",
-                  "plane": "domain"
                 }
               },
               "subject": {
@@ -5896,6 +5876,9 @@
                 "createdAt": {
                   "column": "created_at"
                 },
+                "crew": {
+                  "column": "crew"
+                },
                 "deletedAt": {
                   "column": "deleted_at"
                 },
@@ -5914,8 +5897,8 @@
                 "name": {
                   "column": "name"
                 },
-                "role": {
-                  "column": "role"
+                "roles": {
+                  "column": "roles"
                 },
                 "subject": {
                   "column": "subject"
@@ -10278,6 +10261,15 @@
                   },
                   "nullable": false
                 },
+                "crew": {
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
                 "deleted_at": {
                   "codecId": "sqlite/datetime@1",
                   "dataType": "sqlite/datetime",
@@ -10326,20 +10318,14 @@
                   },
                   "nullable": false
                 },
-                "role": {
+                "roles": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "default": {
                     "kind": "literal",
-                    "value": "viewer"
+                    "value": "[]"
                   },
-                  "nullable": false,
-                  "valueSet": {
-                    "entityKind": "valueSet",
-                    "entityName": "Role",
-                    "namespaceId": "__unbound__",
-                    "plane": "storage"
-                  }
+                  "nullable": false
                 },
                 "subject": {
                   "codecId": "sqlite/text@1",
@@ -10715,15 +10701,6 @@
                 "festival"
               ]
             },
-            "Role": {
-              "kind": "valueSet",
-              "values": [
-                "admin",
-                "editor",
-                "viewer",
-                "crew"
-              ]
-            },
             "RouteProblem": {
               "kind": "valueSet",
               "values": [
@@ -10775,7 +10752,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "0b01fa22ec4dfcd7a00aa22fe61af256ab015db6cbe82f2a660fe0681234767f"
+    "storageHash": "cc1390ed421823884603c1dce32695aaee7122a39029fa008715d689c726a447"
   },
   "capabilities": {
     "sql": {

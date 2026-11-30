@@ -5,14 +5,16 @@ import type { GigId } from "#lib/ids.js";
 export type Action = "edit" | "manageUsers" | "answerForOthers" | "band";
 
 const allowed: Record<Role, Action[]> = {
-  admin: ["edit", "manageUsers", "answerForOthers", "band"],
-  editor: ["edit", "band"],
   viewer: ["band"],
+  logistics: ["band"],
+  booking: ["edit", "band"],
+  finance: ["band"],
+  admin: ["edit", "manageUsers", "answerForOthers", "band"],
   crew: [],
 };
 
-export function can(role: Role | undefined, action: Action): boolean {
-  return role !== undefined && allowed[role].includes(action);
+export function can(roles: readonly Role[] | undefined, action: Action): boolean {
+  return roles?.some((role) => allowed[role].includes(action)) ?? false;
 }
 
 const publicPaths = new Set([

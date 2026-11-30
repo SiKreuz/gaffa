@@ -14,7 +14,7 @@ export const GET: RequestHandler = async ({ params, url, locals }) => {
     owner: { gigId: routeId(gigIdSchema, params.id, "gig") },
     id: routeId(attachmentIdSchema, params.fileId, "file"),
   });
-  if (!found || !(can(locals.user?.role, "band") || crewMaySee(found.attachment))) {
+  if (!found || !(can(locals.user?.roles, "band") || crewMaySee(found.attachment))) {
     notFound("file");
   }
   return fileResponse(found.file, found.attachment, url.searchParams.has("download"));

@@ -27,52 +27,55 @@ describe("navigation", () => {
   });
 
   test.for([
-    { role: "crew", groups: [{ heading: null, items: ["gigs", "calendar", "finances"] }] },
-    { role: "viewer", groups: [upcoming, library] },
-    { role: "editor", groups: [upcoming, organisation, library] },
-    { role: "admin", groups: [upcoming, organisation, library] },
-  ] as const)("groups the sidebar for $role", ({ role, groups }) => {
-    const result = navGroups(role);
+    { roles: ["crew"], groups: [{ heading: null, items: ["gigs", "calendar", "finances"] }] },
+    { roles: ["viewer"], groups: [upcoming, library] },
+    { roles: ["viewer", "booking"], groups: [upcoming, organisation, library] },
+    { roles: ["viewer", "admin"], groups: [upcoming, organisation, library] },
+  ] as const)("groups the sidebar for $roles", ({ roles, groups }) => {
+    const result = navGroups(roles);
 
     expect(result).toStrictEqual(groups);
   });
 
   test.for([
-    { role: "crew", footer: [] },
-    { role: "viewer", footer: ["settings"] },
-    { role: "editor", footer: ["settings"] },
-    { role: "admin", footer: ["settings", "users"] },
-  ] as const)("puts $footer in the footer for $role", ({ role, footer }) => {
-    const result = navFooter(role);
+    { roles: ["crew"], footer: [] },
+    { roles: ["viewer"], footer: ["settings"] },
+    { roles: ["viewer", "booking"], footer: ["settings"] },
+    { roles: ["viewer", "admin"], footer: ["settings", "users"] },
+  ] as const)("puts $footer in the footer for $roles", ({ roles, footer }) => {
+    const result = navFooter(roles);
 
     expect(result).toStrictEqual(footer);
   });
 
   test.for([
-    { role: "crew", keys: ["gigs", "calendar", "finances"] },
-    { role: "viewer", keys: ["gigs", "rehearsals", "calendar", "finances"] },
-    { role: "editor", keys: ["gigs", "rehearsals", "tasks", "booking"] },
-    { role: "admin", keys: ["gigs", "rehearsals", "tasks", "booking"] },
-  ] as const)("gives $role the tabs $keys", ({ role, keys }) => {
-    const result = tabs(role);
+    { roles: ["crew"], keys: ["gigs", "calendar", "finances"] },
+    { roles: ["viewer"], keys: ["gigs", "rehearsals", "calendar", "finances"] },
+    { roles: ["viewer", "booking"], keys: ["gigs", "rehearsals", "tasks", "booking"] },
+    { roles: ["viewer", "admin"], keys: ["gigs", "rehearsals", "tasks", "booking"] },
+  ] as const)("gives $roles the tabs $keys", ({ roles, keys }) => {
+    const result = tabs(roles);
 
     expect(result).toStrictEqual(keys);
   });
 
   test.for([
-    { role: "crew", groups: [] },
-    { role: "viewer", groups: [library] },
-    { role: "editor", groups: [{ heading: null, items: ["calendar", "finances"] }, library] },
-  ] as const)("lists what has no tab on the more page for $role", ({ role, groups }) => {
-    const result = moreGroups(role);
+    { roles: ["crew"], groups: [] },
+    { roles: ["viewer"], groups: [library] },
+    {
+      roles: ["viewer", "booking"],
+      groups: [{ heading: null, items: ["calendar", "finances"] }, library],
+    },
+  ] as const)("lists what has no tab on the more page for $roles", ({ roles, groups }) => {
+    const result = moreGroups(roles);
 
     expect(result).toStrictEqual(groups);
   });
 
   test.for([
-    { role: "crew", paths: [] },
+    { roles: ["crew"], paths: [] },
     {
-      role: "viewer",
+      roles: ["viewer"],
       paths: [
         "/tours",
         "/cars",
@@ -85,7 +88,7 @@ describe("navigation", () => {
       ],
     },
     {
-      role: "admin",
+      roles: ["viewer", "admin"],
       paths: [
         "/calendar",
         "/finances",
@@ -100,8 +103,8 @@ describe("navigation", () => {
         "/users",
       ],
     },
-  ] as const)("marks the more tab active for $role under $paths", ({ role, paths }) => {
-    const result = underMore(role);
+  ] as const)("marks the more tab active for $roles under $paths", ({ roles, paths }) => {
+    const result = underMore(roles);
 
     expect(result).toStrictEqual(paths);
   });

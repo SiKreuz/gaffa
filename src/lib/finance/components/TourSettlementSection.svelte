@@ -10,7 +10,7 @@
   import { useFormat } from "#lib/i18n/context.js";
   import type { UserId } from "#lib/ids.js";
   import type { Settings } from "#lib/settings/settings.types.js";
-  import { currentRole } from "#lib/user/access.svelte.js";
+  import { currentRoles } from "#lib/user/access.svelte.js";
   import type { Member } from "#lib/user/user.types.js";
 
   import { entryAccess, mayChange } from "../entryAccess";
@@ -45,7 +45,7 @@
 
   const content = useIntlayer("TourSettlementSection");
   const format = useFormat();
-  const access = $derived(entryAccess(currentRole()));
+  const access = $derived(entryAccess(currentRoles()));
   const keepsBooks = $derived(access === "all");
   const comparison = $derived(tourComparison(books));
   const me = $derived(people.find((person) => person.id === userId) ?? null);

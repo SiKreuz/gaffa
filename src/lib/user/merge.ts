@@ -5,5 +5,5 @@ export function mergeTargets(users: readonly User[]): User[] {
 }
 
 export function becomesCrew(account: User): boolean {
-  return account.role === "viewer";
+  return account.roles.length === 1 && account.roles[0] === "viewer";
 }

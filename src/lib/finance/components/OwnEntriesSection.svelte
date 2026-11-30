@@ -5,7 +5,7 @@
 
   import Section from "#lib/components/Section.svelte";
   import type { UserId } from "#lib/ids.js";
-  import { currentRole } from "#lib/user/access.svelte.js";
+  import { currentRoles } from "#lib/user/access.svelte.js";
 
   import { entryAccess } from "../entryAccess";
   import { receiptDraft } from "../finance";
@@ -30,7 +30,7 @@
 
   const content = useIntlayer("OwnEntriesSection");
 
-  const access = $derived(entryAccess(currentRole()));
+  const access = $derived(entryAccess(currentRoles()));
 
   let open = $state<OpenEntry | null>(null);
 

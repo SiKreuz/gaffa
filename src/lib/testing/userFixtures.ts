@@ -8,7 +8,7 @@ export const buildUser = (overrides: Partial<User> = {}): User =>
     id: faker.string.uuid(),
     email: faker.internet.email(),
     name: faker.person.fullName(),
-    role: "viewer",
+    roles: ["viewer"],
     locale: null,
     avatarVersion: null,
     deleted: false,

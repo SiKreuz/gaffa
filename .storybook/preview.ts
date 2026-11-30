@@ -39,7 +39,7 @@ const preview: Preview = {
   beforeEach: () => {
     setActionResult();
   },
-  parameters: { a11y: { test: "error" }, ...asRole("editor") },
+  parameters: { a11y: { test: "error" }, ...asRole("logistics", "booking", "finance") },
 };
 
 export default preview;

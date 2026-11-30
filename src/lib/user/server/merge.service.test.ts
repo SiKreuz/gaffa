@@ -20,17 +20,17 @@ describe("merging a crew member without an account", () => {
     const users = await listUsers(db);
 
     expect(users.map((user) => user.id)).toStrictEqual([account.id]);
-    expect((await getUser(db, account.id))?.role).toBe("crew");
+    expect((await getUser(db, account.id))?.roles).toStrictEqual(["crew"]);
   });
 
-  test("leaves an editor's role as it is", async ({ db, insertUser }) => {
+  test("leaves a member with band roles a member", async ({ db, insertUser }) => {
     const engineerId = await createCrewWithoutAccount(db, faker.person.fullName());
     const editor = await insertUser();
-    await changeUser(db, fakeId("user"), { id: editor.id, role: "editor" });
+    await changeUser(db, fakeId("user"), { id: editor.id, crew: false, roles: ["booking"] });
 
     await mergeIntoAccount(db, { engineerId, accountId: editor.id });
 
-    expect((await getUser(db, editor.id))?.role).toBe("editor");
+    expect((await getUser(db, editor.id))?.roles).toStrictEqual(["viewer", "booking"]);
   });
 
   test("refuses to merge a user who has a login", async ({ db, insertUser }) => {

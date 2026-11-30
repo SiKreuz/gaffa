@@ -13,12 +13,12 @@ const settledAt = new Date("2026-11-20T10:00:00Z");
 
 describe("entryAccess", () => {
   test.for([
-    ["admin", "all"],
-    ["editor", "all"],
-    ["viewer", "own"],
-    ["crew", "paidByMe"],
-  ] as const)("gives %s access to %s entries", ([role, access]) => {
-    expect(entryAccess(role)).toBe(access);
+    [["viewer", "admin"], "all"],
+    [["viewer", "booking"], "all"],
+    [["viewer"], "own"],
+    [["crew"], "paidByMe"],
+  ] as const)("gives %o access to %s entries", ([roles, access]) => {
+    expect(entryAccess(roles)).toBe(access);
   });
 });
 

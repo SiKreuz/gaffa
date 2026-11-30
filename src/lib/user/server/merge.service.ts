@@ -26,7 +26,7 @@ export function mergeIntoAccount(db: Db, { engineerId, accountId }: MergeInput):
     }
     await handOver(tx, engineerId, accountId);
     await handOverBooks(tx, engineerId, accountId);
-    await tx.orm.User.where({ id: accountId, role: "viewer" }).update({ role: "crew" });
+    await tx.orm.User.where({ id: accountId, crew: false, roles: "[]" }).update({ crew: true });
     await tx.orm.User.where({ id: engineerId }).delete();
     return true;
   });

@@ -18,11 +18,11 @@ export type Payer =
   | { kind: "paidBy"; name: string }
   | { kind: "cashWith"; name: string };
 
-export function entryAccess(role: Role | undefined): EntryAccess {
-  if (can(role, "edit")) {
+export function entryAccess(roles: readonly Role[] | undefined): EntryAccess {
+  if (can(roles, "edit")) {
     return "all";
   }
-  return can(role, "band") ? "own" : "paidByMe";
+  return can(roles, "band") ? "own" : "paidByMe";
 }
 
 type Entered = { direction: LedgerDirection; heldById: UserId | null; category: LedgerCategory };

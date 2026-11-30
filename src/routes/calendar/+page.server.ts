@@ -21,7 +21,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
   }
   const db = getDb();
   const today = todayIso();
-  const band = can(locals.user.role, "band");
+  const band = can(locals.user.roles, "band");
   const gigs = band
     ? calendarGigs(await listGigs(db, await getSettings(db), locals.user.id))
     : await listCrewGigs(db, locals.user.id);

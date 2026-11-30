@@ -55,12 +55,12 @@ describe("soft delete", () => {
     await deleteRow(db, user.id);
 
     const updated = await transaction(db, (tx) =>
-      tx.orm.User.where({ id: user.id }).update({ role: "admin" }),
+      tx.orm.User.where({ id: user.id }).update({ crew: true }),
     );
     const removed = await findRemoved(db, user.id);
 
     expect(updated).toBeNull();
-    expect(removed?.role).toBe("viewer");
+    expect(removed?.crew).toBe(false);
   });
 
   test("resolves a relation to a deleted row as null", async ({ db, insertUser }) => {

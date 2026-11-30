@@ -9,7 +9,7 @@ describe("mergeTargets", () => {
     const account = buildUser();
     const users = [
       account,
-      buildUser({ hasAccount: false, role: "crew" }),
+      buildUser({ hasAccount: false, roles: ["crew"] }),
       buildUser({ deleted: true }),
     ];
 
@@ -21,11 +21,11 @@ describe("mergeTargets", () => {
 
 describe("becomesCrew", () => {
   test.for([
-    ["viewer", true],
-    ["crew", false],
-    ["editor", false],
-    ["admin", false],
-  ] as const)("%s → %s", ([role, expected]) => {
-    expect(becomesCrew(buildUser({ role }))).toBe(expected);
+    [["viewer"], true],
+    [["crew"], false],
+    [["viewer", "booking"], false],
+    [["viewer", "admin"], false],
+  ] as const)("%o → %s", ([roles, expected]) => {
+    expect(becomesCrew(buildUser({ roles: [...roles] }))).toBe(expected);
   });
 });

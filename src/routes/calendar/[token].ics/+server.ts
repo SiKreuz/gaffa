@@ -16,7 +16,7 @@ export const GET: RequestHandler = async ({ params, url }) => {
   const here = new URL(url.pathname, config.origin);
   const feed = await feedFor(
     db,
-    { id: user.id, role: user.role, locale: toLocale(user.locale) },
+    { id: user.id, roles: user.roles, locale: toLocale(user.locale) },
     here,
   );
   return new Response(feed, {

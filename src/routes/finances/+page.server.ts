@@ -36,7 +36,7 @@ function shownYear(url: URL, today: string): number {
 export const load: PageServerLoad = async ({ locals, url }) => {
   const user = signedInUser(locals);
   const db = getDb();
-  const band = can(user.role, "band");
+  const band = can(user.roles, "band");
   const view = viewOf(url, band);
   const mixedBy = band ? undefined : user.id;
   const today = todayIso();
@@ -46,7 +46,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
     view === "year" ? getYearView(db, shownYear(url, today), today) : null,
     listGigChoices(db, mixedBy),
     listTourChoices(db, mixedBy),
-    can(user.role, "edit") ? listPeople(db) : [],
+    can(user.roles, "edit") ? listPeople(db) : [],
   ]);
   return { view, entries, everyone, year, gigs, tours, people };
 };

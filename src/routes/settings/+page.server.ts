@@ -36,7 +36,7 @@ export const load: PageServerLoad = async ({ locals }) => {
   return {
     settings: await getSettings(db),
     bandDocuments: await listBandDocuments(db),
-    discordWebhookUrl: can(locals.user?.role, "manageUsers") ? webhookUrl : null,
+    discordWebhookUrl: can(locals.user?.roles, "manageUsers") ? webhookUrl : null,
   };
 };
 

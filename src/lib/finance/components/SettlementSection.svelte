@@ -11,7 +11,7 @@
   import type { UserId } from "#lib/ids.js";
   import type { Settings } from "#lib/settings/settings.types.js";
   import type { Tour } from "#lib/tour/tour.types.js";
-  import { allowed, currentRole } from "#lib/user/access.svelte.js";
+  import { allowed, currentRoles } from "#lib/user/access.svelte.js";
   import type { Member } from "#lib/user/user.types.js";
 
   import { entryAccess, mayChange } from "../entryAccess";
@@ -62,7 +62,7 @@
   const format = useFormat();
   const listId = $props.id();
 
-  const access = $derived(entryAccess(currentRole()));
+  const access = $derived(entryAccess(currentRoles()));
   const books = $derived(access === "all");
   const comparison = $derived(settlementComparison(expected, entries));
   const drafts = $derived(estimateDrafts(expected, date, lineup));

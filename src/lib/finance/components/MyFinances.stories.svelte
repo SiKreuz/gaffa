@@ -203,7 +203,7 @@
 
 <Story
   name="EditorAddsAnEntry"
-  parameters={atPath("/finances", "editor")}
+  parameters={atPath("/finances", "booking")}
   play={async ({ canvasElement, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: de.addEntry }));
     const sheet = sheetOf(canvasElement, de.addEntry);
@@ -230,7 +230,7 @@
 <Story
   name="EditsABandEntry"
   args={{ view: "all", everyone }}
-  parameters={atPath("/finances", "editor")}
+  parameters={atPath("/finances", "booking")}
   play={async ({ canvasElement, canvas, userEvent }) => {
     const rentName = String(
       deList.editEntry({ category: deList.categories.other, date: "05.01." }),

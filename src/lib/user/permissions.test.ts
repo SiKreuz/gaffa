@@ -50,25 +50,28 @@ describe("gigIdOf", () => {
 
 describe("can", () => {
   test.for([
-    ["admin", "edit", true],
-    ["admin", "manageUsers", true],
-    ["admin", "answerForOthers", true],
-    ["editor", "answerForOthers", false],
-    ["viewer", "answerForOthers", false],
-    ["editor", "edit", true],
-    ["editor", "manageUsers", false],
-    ["viewer", "edit", false],
-    ["viewer", "manageUsers", false],
-    ["crew", "edit", false],
-    ["crew", "manageUsers", false],
-    ["crew", "answerForOthers", false],
-    ["crew", "band", false],
-    ["viewer", "band", true],
-    ["editor", "band", true],
-    ["admin", "band", true],
+    [["viewer", "admin"], "edit", true],
+    [["viewer", "admin"], "manageUsers", true],
+    [["viewer", "admin"], "answerForOthers", true],
+    [["viewer", "admin"], "band", true],
+    [["viewer", "booking"], "edit", true],
+    [["viewer", "booking"], "manageUsers", false],
+    [["viewer", "booking"], "answerForOthers", false],
+    [["viewer", "logistics"], "edit", false],
+    [["viewer", "finance"], "edit", false],
+    [["viewer", "logistics", "booking"], "edit", true],
+    [["viewer"], "edit", false],
+    [["viewer"], "manageUsers", false],
+    [["viewer"], "answerForOthers", false],
+    [["viewer"], "band", true],
+    [["crew"], "edit", false],
+    [["crew"], "manageUsers", false],
+    [["crew"], "answerForOthers", false],
+    [["crew"], "band", false],
+    [[], "band", false],
     [undefined, "edit", false],
-  ] as const)("%s may %s: %s", ([role, action, expected]) => {
-    expect(can(role, action)).toBe(expected);
+  ] as const)("%o may %s: %s", ([roles, action, expected]) => {
+    expect(can(roles, action)).toBe(expected);
   });
 });
 

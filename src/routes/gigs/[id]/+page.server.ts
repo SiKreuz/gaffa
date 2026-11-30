@@ -25,9 +25,9 @@ import { sectionActions } from "./sections.server";
 async function editorData(
   db: ReturnType<typeof getDb>,
   gigId: GigId,
-  role: Parameters<typeof can>[0],
+  roles: Parameters<typeof can>[0],
 ) {
-  const edit = can(role, "edit");
+  const edit = can(roles, "edit");
   const [setlistSources, checklist, crew] = await Promise.all([
     edit ? listSetlistSources(db, gigId) : [],
     edit ? getChecklist(db, gigId) : null,
@@ -39,7 +39,7 @@ async function editorData(
 async function bandData(
   db: ReturnType<typeof getDb>,
   gigId: GigId,
-  role: Parameters<typeof can>[0],
+  roles: Parameters<typeof can>[0],
 ) {
   const gig = await getGig(db, gigId);
   if (gig === undefined) {
@@ -82,7 +82,7 @@ async function bandData(
     payers: withSoundEngineer(members, gig.tech.soundEngineer),
     played: playedGig(gig, members, true, related.formerPlayers),
     ...related,
-    ...(await editorData(db, gig.id, role)),
+    ...(await editorData(db, gig.id, roles)),
     answerReminder: answerReminderFor(gig, members, new Date(), discordAnswerReminder),
   };
 }
@@ -91,7 +91,7 @@ export const load: PageServerLoad = ({ params, locals }) => {
   const db = getDb();
   const user = signedInUser(locals);
   const gigId = routeId(gigIdSchema, params.id, "gig");
-  return can(user.role, "band") ? bandData(db, gigId, user.role) : crewData(db, gigId, user.id);
+  return can(user.roles, "band") ? bandData(db, gigId, user.roles) : crewData(db, gigId, user.id);
 };
 
 export const actions: Actions = {

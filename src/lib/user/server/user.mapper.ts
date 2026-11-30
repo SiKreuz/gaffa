@@ -1,5 +1,6 @@
 import type { Models, Scalars } from "#lib/server/db.js";
 
+import { effectiveRoles } from "../roles";
 import { authSchema, memberSchema, userSchema } from "../user.types";
 import type { Auth, Member, User } from "../user.types";
 
@@ -9,13 +10,17 @@ type UserRow = Pick<
   | "subject"
   | "email"
   | "name"
-  | "role"
+  | "crew"
+  | "roles"
   | "locale"
   | "deletedAt"
   | "lastLoginAt"
   | "avatarUpdatedAt"
 >;
-type AuthUserRow = Pick<UserRow, "id" | "email" | "name" | "role" | "locale" | "avatarUpdatedAt">;
+type AuthUserRow = Pick<
+  UserRow,
+  "id" | "email" | "name" | "crew" | "roles" | "locale" | "avatarUpdatedAt"
+>;
 type SessionRow = Pick<Scalars<Models.Session>, "id" | "expiresAt">;
 
 export function toUser(row: UserRow): User {
@@ -23,7 +28,7 @@ export function toUser(row: UserRow): User {
     id: row.id,
     email: row.email,
     name: row.name,
-    role: row.role,
+    roles: effectiveRoles(row),
     locale: row.locale,
     avatarVersion: row.deletedAt === null ? (row.avatarUpdatedAt?.getTime() ?? null) : null,
     deleted: row.deletedAt !== null,
@@ -46,7 +51,7 @@ export function toAuth(user: AuthUserRow, session: SessionRow): Auth {
       id: user.id,
       email: user.email,
       name: user.name,
-      role: user.role,
+      roles: effectiveRoles(user),
       locale: user.locale,
       avatarVersion: user.avatarUpdatedAt?.getTime() ?? null,
     },

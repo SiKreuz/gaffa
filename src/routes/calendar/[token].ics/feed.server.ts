@@ -13,10 +13,10 @@ import { getBranding } from "#lib/settings/server/settings.service.js";
 import { can } from "#lib/user/permissions.js";
 import { listMembers } from "#lib/user/server/user.service.js";
 
-type FeedUser = { id: UserId; role: Role; locale: Locale };
+type FeedUser = { id: UserId; roles: readonly Role[]; locale: Locale };
 
 export async function feedFor(db: Db, user: FeedUser, here: URL): Promise<string> {
-  const band = can(user.role, "band");
+  const band = can(user.roles, "band");
   const [gigs, rehearsals, members, { bandName }] = await Promise.all([
     band ? listCalendarGigs(db, user.id) : listCrewCalendarGigs(db, user.id),
     band ? listCalendarRehearsals(db, user.id) : [],

@@ -30,7 +30,7 @@ export async function validateSession(
   const id = hashToken(token);
   const found = await db.orm.Session.where({ id })
     .include("user", (user) =>
-      user.select("id", "email", "name", "role", "locale", "avatarUpdatedAt"),
+      user.select("id", "email", "name", "crew", "roles", "locale", "avatarUpdatedAt"),
     )
     .first();
   if (!found) {
