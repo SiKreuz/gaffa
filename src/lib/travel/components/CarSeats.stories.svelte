@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { overflowing } from "@gaffa/ui/overflow.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
@@ -19,6 +20,10 @@
   ];
   const van = buildCar({ name: "Bandbus", seats: 6 });
   const golf = buildCar({ name: "Golf", seats: 1 });
+  const longVan = buildCar({
+    name: "Bandbus (VW T6 Multivan, langer Radstand, mit Anhängerkupplung)",
+    seats: 9,
+  });
   const passengers = [
     { carId: van.id, userId: max.id },
     { carId: golf.id, userId: lena.id },
@@ -96,5 +101,20 @@
   globals={{ locale: "en" }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText(en.places({ taken: 1, seats: 6 }))).toBeVisible();
+  }}
+/>
+
+<Story
+  name="LongCarNameOnAPhone"
+  args={{ cars: [longVan, golf], passengers: [{ carId: longVan.id, userId: max.id }] }}
+  parameters={asRole("logistics")}
+  globals={{ viewport: { value: "mobile1" } }}
+  play={async ({ canvas, canvasElement }) => {
+    const name = canvas.getAllByText(longVan.name)[0]?.getBoundingClientRect() ?? new DOMRect();
+    const count = canvas
+      .getByText(String(de.places({ taken: 1, seats: 9 })))
+      .getBoundingClientRect();
+    await expect(count.top).toBeLessThan(name.bottom);
+    await expect(overflowing(canvasElement)).toEqual([]);
   }}
 />

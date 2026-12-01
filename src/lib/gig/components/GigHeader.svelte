@@ -54,6 +54,7 @@
     answerByError,
     tasks,
     pager,
+    withDecision = true,
   }: {
     id: GigId;
     basics: GigBasics;
@@ -84,6 +85,7 @@
     answerByError?: string;
     tasks?: Snippet;
     pager?: Snippet;
+    withDecision?: boolean;
   } = $props();
 
   const reminder = $derived(
@@ -96,14 +98,15 @@
 </script>
 
 <div class="flex flex-col gap-4">
-  <div class="flex items-center justify-between gap-4">
+  <div class="flex min-w-0 items-center gap-2 sm:gap-4">
     <Breadcrumbs
       label={$content.breadcrumbs}
       items={[{ label: $content.gigs, href: resolve("/") }]}
       current={basics.title}
-      class="hidden min-w-0 sm:block"
+      class="hidden min-w-0 flex-1 sm:block"
     />
     {@render pager?.()}
+    <GigActions {id} {basics} {today} {editing} {onedit} />
   </div>
   <div class="flex flex-wrap items-start gap-4">
     <GigDateTile date={basics.date} />
@@ -111,7 +114,7 @@
       <GigMetaLine {basics} {settled} {today} />
       <PageTitle>{basics.title}</PageTitle>
       <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-muted">
-        {#if headliner}
+        {#if headliner && !basics.title.includes(headliner.name)}
           <span>
             {$content.supportFor}
             <Link href={resolve("/acts/[id]", { id: headliner.id })}>{headliner.name}</Link>
@@ -150,25 +153,28 @@
         error={requestError}
       />
     </div>
-    <GigActions {id} {basics} {today} {editing} {onedit} />
   </div>
   {#if statusError}
     <Message tone="danger">{statusError}</Message>
   {/if}
-  <GigDecision
-    status={basics.status}
-    {closure}
-    {outcome}
-    {asked}
-    {otherOptions}
-    {members}
-    {rsvps}
-    {userId}
-    date={basics.date}
-    {today}
-    {rsvpError}
-    {answerByError}
-    answerBy={basics.answerBy}
-    {answerReminder}
-  />
+  {#if withDecision}
+    <div>
+      <GigDecision
+        status={basics.status}
+        {closure}
+        {outcome}
+        {asked}
+        {otherOptions}
+        {members}
+        {rsvps}
+        {userId}
+        date={basics.date}
+        {today}
+        {rsvpError}
+        {answerByError}
+        answerBy={basics.answerBy}
+        {answerReminder}
+      />
+    </div>
+  {/if}
 </div>

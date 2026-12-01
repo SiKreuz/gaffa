@@ -1,5 +1,6 @@
 <script module lang="ts">
   import { faker } from "@faker-js/faker";
+  import { overflowing } from "@gaffa/ui/overflow.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
@@ -14,6 +15,12 @@
   const filled = [
     buildTimetableEntry({ kind: "getin", start: "16:00", fixed: true }),
     buildTimetableEntry({ kind: "show", start: "21:00", end: "22:15", label: mainSet }),
+  ];
+
+  const longNote = faker.lorem.words(14);
+  const withLongNote = [
+    buildTimetableEntry({ kind: "loadin", start: "15:00", end: "15:45", fixed: true }),
+    buildTimetableEntry({ kind: "soundcheck", start: "16:00", end: "17:30", label: longNote }),
   ];
 
   const de = getIntlayer("TimetableSection", "de");
@@ -100,5 +107,19 @@
     await expect(canvas.getAllByRole("combobox", { name: en.kind })).toHaveLength(2);
     await expect(canvas.getByRole("button", { name: en.addRow })).toBeVisible();
     await expect(canvas.getAllByRole("option", { name: en.timetableKind.doors })).toHaveLength(2);
+  }}
+/>
+
+<Story
+  name="NoteUnderTheKindOnAPhone"
+  args={{ timetable: withLongNote }}
+  globals={{ viewport: { value: "mobile2" } }}
+  play={async ({ canvas, canvasElement }) => {
+    const kind = canvas.getByText(de.timetableKind.soundcheck).getBoundingClientRect();
+    const note = canvas.getByText(longNote).getBoundingClientRect();
+    await expect(note.top).toBeGreaterThanOrEqual(kind.bottom - 1);
+    await expect(Math.round(note.left)).toBe(Math.round(kind.left));
+    await expect(note.width).toBeGreaterThan(230);
+    await expect(overflowing(canvasElement)).toEqual([]);
   }}
 />

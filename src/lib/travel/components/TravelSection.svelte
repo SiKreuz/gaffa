@@ -103,19 +103,19 @@
           </IconButton>
         {/if}
       </div>
-      {#if travel.routeError}
+      {#if travel.routeError && !(travel.routeError === "noHome" && !settings.homeAddress)}
         <Message tone="warning">{$content.routeProblem[travel.routeError]}</Message>
       {/if}
       {#if errors._}<Message tone="danger">{errors._}</Message>{/if}
       {#if !settings.homeAddress}
-        <p class="text-xs text-muted">
+        <Message tone="warning">
           {$content.noHomeAddress}
           {#if allowed("manageUsers")}
             <Link href={resolve("/settings")}>{$content.enterInSettings}</Link>.
           {:else}
             {$content.askAdmin}.
           {/if}
-        </p>
+        </Message>
       {/if}
       {#if leg && inherited}
         <p class="text-xs text-muted">
@@ -124,7 +124,7 @@
           {$content.inheritedAfter}
         </p>
       {/if}
-      <FactList columns={4}>
+      <FactList columns={4} class="grid-cols-2">
         <TravelDefaultsFacts cars={travel.cars} {people} {prices} {customPrice} muted={inherited} />
         <Fact label={$content.travelCost}>
           <span class="font-semibold">{format.money(cost)}</span>

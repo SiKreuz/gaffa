@@ -24,7 +24,7 @@
   const content = useIntlayer("GigActions");
 </script>
 
-<div class="order-first flex w-full items-center justify-end gap-2 sm:order-none sm:w-auto">
+<div class="ml-auto flex shrink-0 items-center justify-end gap-2">
   {#if !allowed("edit")}
     <Badge tone="neutral"><Eye /> {$content.readOnly}</Badge>
   {/if}

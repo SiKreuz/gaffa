@@ -260,3 +260,18 @@
     await expect(canvas.getByText(/^€27\.27$/)).toBeVisible();
   }}
 />
+
+<Story
+  name="MissingHomeShownOnce"
+  args={{
+    ...filledArgs,
+    travel: buildGigTravel({ routeError: "noHome" }),
+    settings: { ...settings, homeAddress: "" },
+  }}
+  parameters={asRole("admin")}
+  play={async ({ canvas }) => {
+    await expect(canvas.queryByText(de.routeProblem.noHome)).toBeNull();
+    await expect(canvas.getByText(de.noHomeAddress, { exact: false })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: de.enterInSettings })).toBeVisible();
+  }}
+/>

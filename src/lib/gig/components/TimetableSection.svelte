@@ -34,22 +34,29 @@
 <Section id="timetable" title={$content.title.value} icon={Clock} action="?/timetable" bind:editing>
   {#snippet summary()}
     {#if filled.length > 0}
-      <ol class="flex flex-col gap-1.5">
+      <ol class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 text-sm">
         {#each filled as entry (entry.id)}
-          <li
-            class={[
-              "flex items-baseline gap-3 text-sm",
-              entry.fixed && "font-semibold text-accent",
-            ]}
-          >
-            <span class="w-24 shrink-0 tabular-nums">
+          <li class="col-span-2 grid grid-cols-subgrid">
+            <span class={["py-1 tabular-nums", entry.fixed && "font-semibold text-accent"]}>
               {entry.start}{entry.end ? `–${entry.end}` : ""}
             </span>
-            <span class="flex items-center gap-1.5">
-              {$content.timetableKind[entry.kind]}
-              {#if entry.fixed}<Lock class="size-3" />{/if}
+            <span
+              class={[
+                "flex min-w-0 flex-col border-l-2 py-1 pl-3",
+                entry.fixed ? "border-accent" : "border-border",
+              ]}
+            >
+              <span
+                class={[
+                  "flex items-center gap-1.5",
+                  entry.fixed ? "font-semibold text-accent" : "font-medium",
+                ]}
+              >
+                {$content.timetableKind[entry.kind]}
+                {#if entry.fixed}<Lock class="size-3" />{/if}
+              </span>
+              {#if entry.label}<span class="text-muted">{entry.label}</span>{/if}
             </span>
-            {#if entry.label}<span class="min-w-0 font-normal text-muted">{entry.label}</span>{/if}
           </li>
         {/each}
       </ol>

@@ -8,8 +8,8 @@
   import { timeNow, todayIso } from "#lib/format.js";
   import BasicsForm from "#lib/gig/components/BasicsForm.svelte";
   import GigHeader from "#lib/gig/components/GigHeader.svelte";
+  import GigOverview from "#lib/gig/components/GigOverview.svelte";
   import GigPager from "#lib/gig/components/GigPager.svelte";
-  import GigSectionNav from "#lib/gig/components/GigSectionNav.svelte";
   import GigSummaryBar from "#lib/gig/components/GigSummaryBar.svelte";
   import NextUpCard from "#lib/gig/components/NextUpCard.svelte";
   import { nextUp } from "#lib/gig/daysheet.js";
@@ -77,110 +77,140 @@
 </script>
 
 {#key gig.id}
-  <div class="flex flex-col gap-5">
-    <GigHeader
-      id={gig.id}
-      basics={gig.basics}
-      settled={gig.settled}
-      closure={gig.closure}
-      outcome={gig.request?.outcome ?? null}
-      otherOptions={data.sameDateOptions}
-      venue={gig.venue}
-      headliner={gig.headliner}
-      festival={gig.festival && { id: gig.festival.id, name: festivalLabel(gig.festival) }}
-      asked={asked.kind}
-      tourLeg={gig.tourLeg}
-      {today}
-      members={data.members}
-      rsvps={gig.rsvps}
-      userId={data.user?.id}
-      editing={editingBasics}
-      onedit={() => (editingBasics = true)}
-      announcedAt={gig.announcedAt}
-      discordReminder={data.discordReminder}
-      answerReminder={data.answerReminder}
-      discordError={errorsFor("announce")._}
-      requestAnnouncedAt={gig.requestAnnouncedAt}
-      discordRequestPing={data.settings.discordRequestPing}
-      requestError={errorsFor("announceRequest")._}
-      statusError={errorsFor("status")._}
-      rsvpError={errorsFor("rsvp")._}
-      answerByError={errorsFor("answerBy").answerBy}
-    >
-      {#snippet pager()}
-        <GigPager previous={data.neighbours.previous} next={data.neighbours.next} />
-      {/snippet}
-      {#snippet tasks()}
-        {#if data.checklist}
-          <ChecklistSheet
-            items={data.checklist}
-            {gig}
-            songCount={songs}
-            {today}
-            errors={errorsFor("checklist")}
-            bind:editing={editingChecklist}
-            onsection={openSection}
+  <div
+    class="flex flex-col gap-5 xl:grid xl:grid-cols-[minmax(0,1fr)_17.5rem] xl:items-start xl:gap-x-8"
+  >
+    <div class="contents xl:col-start-1 xl:row-start-1 xl:flex xl:min-w-0 xl:flex-col xl:gap-5">
+      <div class="max-xl:order-1">
+        <GigHeader
+          withDecision={false}
+          id={gig.id}
+          basics={gig.basics}
+          settled={gig.settled}
+          closure={gig.closure}
+          outcome={gig.request?.outcome ?? null}
+          otherOptions={data.sameDateOptions}
+          venue={gig.venue}
+          headliner={gig.headliner}
+          festival={gig.festival && { id: gig.festival.id, name: festivalLabel(gig.festival) }}
+          asked={asked.kind}
+          tourLeg={gig.tourLeg}
+          {today}
+          members={data.members}
+          rsvps={gig.rsvps}
+          userId={data.user?.id}
+          editing={editingBasics}
+          onedit={() => (editingBasics = true)}
+          announcedAt={gig.announcedAt}
+          discordReminder={data.discordReminder}
+          answerReminder={data.answerReminder}
+          discordError={errorsFor("announce")._}
+          requestAnnouncedAt={gig.requestAnnouncedAt}
+          discordRequestPing={data.settings.discordRequestPing}
+          requestError={errorsFor("announceRequest")._}
+          statusError={errorsFor("status")._}
+          rsvpError={errorsFor("rsvp")._}
+          answerByError={errorsFor("answerBy").answerBy}
+        >
+          {#snippet pager()}
+            <GigPager previous={data.neighbours.previous} next={data.neighbours.next} />
+          {/snippet}
+          {#snippet tasks()}
+            {#if data.checklist}
+              <ChecklistSheet
+                items={data.checklist}
+                {gig}
+                songCount={songs}
+                {today}
+                errors={errorsFor("checklist")}
+                bind:editing={editingChecklist}
+                onsection={openSection}
+              />
+            {/if}
+          {/snippet}
+        </GigHeader>
+      </div>
+      <div class="contents *:max-xl:order-3">
+        {#if upNext}
+          <div class="sm:hidden">
+            <NextUpCard
+              entry={upNext.entry}
+              minutes={upNext.minutes}
+              {navigationUrl}
+              contact={callable}
+            />
+          </div>
+        {/if}
+        <div class="xl:hidden">
+          <GigSummaryBar
+            timetable={gig.timetable}
+            tripKm={figures.tripKm}
+            net={figures.net}
+            perPerson={figures.perPerson}
+            roundTrip={gig.tourLeg === null}
+          />
+        </div>
+        {#if editingBasics}
+          <BasicsForm
+            basics={gig.basics}
+            venues={data.venues}
+            acts={data.acts}
+            festivals={data.festivals}
+            tours={data.tours}
+            errors={errorsFor("basics")}
+            onclose={() => (editingBasics = false)}
+            answerReminderDays={data.discordAnswerReminder?.days ?? null}
           />
         {/if}
-      {/snippet}
-    </GigHeader>
 
-    {#if upNext}
-      <div class="sm:hidden">
-        <NextUpCard
-          entry={upNext.entry}
-          minutes={upNext.minutes}
-          {navigationUrl}
-          contact={callable}
-        />
+        {#if gig.request && showsRequest({ status: gig.basics.status, request: gig.request })}
+          <RequestBlock
+            request={gig.request}
+            status={gig.basics.status}
+            date={gig.basics.date}
+            openUntil={gig.basics.openUntil}
+            contacts={gig.contacts}
+            {today}
+            errors={errorsFor("request")}
+            place={{ ...asked, city: gig.venue?.city ?? "" }}
+            availability={availabilityOf(data.members, gig.rsvps)}
+            options={data.sameDateOptions}
+          />
+        {/if}
+
+        {#if data.sameDateOptions.length > 0}
+          <SameDateOptions date={gig.basics.date} options={data.sameDateOptions} />
+        {/if}
       </div>
-    {/if}
-
-    <GigSummaryBar
-      timetable={gig.timetable}
-      tripKm={figures.tripKm}
-      net={figures.net}
-      perPerson={figures.perPerson}
-      roundTrip={gig.tourLeg === null}
-    />
-
-    {#if editingBasics}
-      <BasicsForm
-        basics={gig.basics}
-        venues={data.venues}
-        acts={data.acts}
-        festivals={data.festivals}
-        tours={data.tours}
-        errors={errorsFor("basics")}
-        onclose={() => (editingBasics = false)}
-        answerReminderDays={data.discordAnswerReminder?.days ?? null}
-      />
-    {/if}
-
-    {#if gig.request && showsRequest({ status: gig.basics.status, request: gig.request })}
-      <RequestBlock
-        request={gig.request}
-        status={gig.basics.status}
-        date={gig.basics.date}
-        openUntil={gig.basics.openUntil}
-        contacts={gig.contacts}
-        {today}
-        errors={errorsFor("request")}
-        place={{ ...asked, city: gig.venue?.city ?? "" }}
-        availability={availabilityOf(data.members, gig.rsvps)}
-        options={data.sameDateOptions}
-      />
-    {/if}
-
-    {#if data.sameDateOptions.length > 0}
-      <SameDateOptions date={gig.basics.date} options={data.sameDateOptions} />
-    {/if}
-
-    <div class="flex flex-col gap-5 xl:grid xl:grid-cols-[minmax(0,1fr)_12rem] xl:gap-8">
-      <div class="contents xl:order-2 xl:block">
-        <GigSectionNav {filled} />
+      <div class="max-xl:order-5">
+        <GigSections {data} {figures} {expected} {counts} {errorsFor} bind:editing />
       </div>
-      <GigSections {data} {figures} {expected} {counts} {errorsFor} bind:editing />
     </div>
+    <GigOverview
+      {filled}
+      decision={{
+        status: gig.basics.status,
+        closure: gig.closure,
+        outcome: gig.request?.outcome ?? null,
+        asked: asked.kind,
+        otherOptions: data.sameDateOptions,
+        members: data.members,
+        rsvps: gig.rsvps,
+        userId: data.user?.id,
+        date: gig.basics.date,
+        today,
+        rsvpError: errorsFor("rsvp")._,
+        answerByError: errorsFor("answerBy").answerBy,
+        answerBy: gig.basics.answerBy,
+        answerReminder: data.answerReminder,
+      }}
+      summary={{
+        timetable: gig.timetable,
+        tripKm: figures.tripKm,
+        net: figures.net,
+        perPerson: figures.perPerson,
+        roundTrip: gig.tourLeg === null,
+      }}
+    />
   </div>
 {/key}

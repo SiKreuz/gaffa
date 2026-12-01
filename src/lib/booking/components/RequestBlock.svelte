@@ -114,7 +114,7 @@
       <Message tone="danger">{errors._}</Message>
     {/if}
     {#if open && allowed("edit")}
-      <div class="flex flex-wrap gap-2">
+      <div class="grid gap-2 sm:flex sm:flex-wrap *:[form]:grid">
         {#if venueMaySayYes({ status, date, openUntil }, today)}
           <Button variant="primary" size="md" onclick={() => (accepting = true)}>
             {$content.venueYes[place.kind]}

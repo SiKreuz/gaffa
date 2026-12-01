@@ -92,9 +92,16 @@
       {#each cars as car (car.id)}
         {@const inCar = passengerIds(passengers, car.id)}
         {@const riders = membersWithIds(members, inCar)}
-        <li class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2.5">
-          <span class="text-sm font-semibold">{car.name}</span>
-          <div class="flex flex-wrap items-center justify-end gap-2">
+        <li class="flex flex-col gap-2 py-3">
+          <div class="flex items-baseline justify-between gap-3">
+            <span class="min-w-0 text-sm font-semibold">{car.name}</span>
+            <span class="shrink-0 text-xs text-muted tabular-nums">
+              {car.seats === null
+                ? $content.people({ count: inCar.length })
+                : $content.places({ taken: inCar.length, seats: car.seats })}
+            </span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
             {#if riders.length > 0}
               <AvatarStack>
                 {#each riders as rider (rider.id)}
@@ -105,21 +112,18 @@
                 {$content.ridesHere({ names: riders.map((rider) => rider.name).join(", ") })}
               </span>
             {/if}
-            <span class="text-xs text-muted tabular-nums">
-              {car.seats === null
-                ? $content.people({ count: inCar.length })
-                : $content.places({ taken: inCar.length, seats: car.seats })}
+            <span class="ml-auto flex flex-wrap items-center justify-end gap-2">
+              {#if userId !== undefined}
+                <TakeSeat
+                  carId={car.id}
+                  car={car.name}
+                  choice={seatChoice(passengers, car, userId)}
+                />
+              {/if}
+              {#if allowed("logistics")}
+                {@render assign(car, inCar)}
+              {/if}
             </span>
-            {#if userId !== undefined}
-              <TakeSeat
-                carId={car.id}
-                car={car.name}
-                choice={seatChoice(passengers, car, userId)}
-              />
-            {/if}
-            {#if allowed("logistics")}
-              {@render assign(car, inCar)}
-            {/if}
           </div>
         </li>
       {/each}

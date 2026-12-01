@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { overflowing } from "@gaffa/ui/overflow.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
@@ -40,8 +41,8 @@
 <Story
   name="Empty"
   args={{ timetable: [], tripKm: null, net: null, perPerson: null, roundTrip: false }}
-  play={async ({ canvas }) => {
-    await expect(canvas.getAllByText("–")).toHaveLength(5);
+  play={async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector("dl")).toBeNull();
   }}
 />
 
@@ -57,3 +58,35 @@
     await expect(canvas.getByText("€310 per person")).toBeInTheDocument();
   }}
 />
+
+<Story
+  name="OneCardOnAPhone"
+  globals={{ viewport: { value: "mobile1" } }}
+  play={async ({ canvas, canvasElement }) => {
+    const times = ["13:00", "16:00", "21:00"].map((time) =>
+      canvas.getByText(time).getBoundingClientRect(),
+    );
+    await expect(new Set(times.map((box) => Math.round(box.top))).size).toBe(1);
+    const km = canvas.getByText("459 km").getBoundingClientRect();
+    await expect(km.top).toBeGreaterThan(times[0]?.bottom ?? 0);
+    await expect(canvasElement.querySelectorAll("dl > div")).toHaveLength(5);
+    await expect(overflowing(canvasElement)).toEqual([]);
+  }}
+/>
+
+<Story
+  name="TwoColumnsInTheRail"
+  args={{ rail: true }}
+  globals={{ viewport: { value: "laptop" } }}
+  play={async ({ canvas }) => {
+    const departure = canvas.getByText("13:00").getBoundingClientRect();
+    const getIn = canvas.getByText("16:00").getBoundingClientRect();
+    const show = canvas.getByText("21:00").getBoundingClientRect();
+    await expect(Math.round(getIn.top)).toBe(Math.round(departure.top));
+    await expect(show.top).toBeGreaterThan(departure.bottom);
+  }}
+>
+  {#snippet template(args)}
+    <div class="w-70"><GigSummaryBar {...args} /></div>
+  {/snippet}
+</Story>
