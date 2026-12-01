@@ -6,12 +6,14 @@
 
   import { badgeTones } from "./badge.js";
   import Badge from "./Badge.svelte";
+  import { overflowing } from "./overflow.js";
 
   const { Story } = defineMeta({ title: "UI/Badge" });
 
   const iconLabel = faker.lorem.words(1);
   const removable = faker.lorem.words(2);
   const removeLabel = faker.lorem.words(3);
+  const longName = faker.lorem.words(14);
 </script>
 
 <Story
@@ -63,4 +65,16 @@
     <Badge variant="solid" tone="danger">3</Badge>
     <Badge variant="solid" tone="danger" size="sm">12</Badge>
   </div>
+</Story>
+
+<Story
+  name="LongTextOnAPhone"
+  asChild
+  globals={{ viewport: { value: "mobile2" } }}
+  play={async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByText(longName)).toBeVisible();
+    await expect(overflowing(canvasElement)).toEqual([]);
+  }}
+>
+  <Badge tone="neutral">{longName}</Badge>
 </Story>

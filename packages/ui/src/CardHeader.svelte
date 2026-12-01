@@ -27,7 +27,7 @@
   data-slot="card-header"
   data-divider={divider ? undefined : "false"}
   class={[
-    "flex items-center gap-3 px-5 py-4 sm:px-6",
+    "flex flex-wrap items-center gap-3 px-5 py-4 sm:px-6",
     divider && "border-b border-border",
     className,
   ]}
@@ -35,7 +35,7 @@
   {#if Icon}
     <IconTile><Icon /></IconTile>
   {/if}
-  <div class="flex-1">
+  <div class="min-w-[min(100%,10rem)] flex-1">
     <svelte:element this={`h${level}`} class="font-semibold tracking-tight">{title}</svelte:element>
     {#if description}
       <p class="text-xs text-muted">{description}</p>

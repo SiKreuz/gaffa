@@ -8,6 +8,7 @@
   import Card from "./Card.svelte";
   import CardBody from "./CardBody.svelte";
   import CardHeader from "./CardHeader.svelte";
+  import { overflowing } from "./overflow.js";
 
   const { Story } = defineMeta({ title: "UI/CardHeader" });
 
@@ -17,6 +18,7 @@
   const body = faker.lorem.sentence();
   const longTitle = faker.lorem.word({ length: { min: 12, max: 14 } });
   const longActions = faker.lorem.sentence(8);
+  const unbrokenTitle = faker.string.alpha(70);
 </script>
 
 <Story
@@ -64,6 +66,24 @@
     <CardHeader title={longTitle} icon={Settings}>
       {#snippet actions()}
         <span class="text-sm">{longActions}</span>
+      {/snippet}
+    </CardHeader>
+  </Card>
+</Story>
+
+<Story
+  name="UnbrokenTitleOnAPhone"
+  asChild
+  globals={{ viewport: { value: "mobile2" } }}
+  play={async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByRole("heading", { name: unbrokenTitle })).toBeVisible();
+    await expect(overflowing(canvasElement)).toEqual([]);
+  }}
+>
+  <Card as="section">
+    <CardHeader title={unbrokenTitle} icon={Settings}>
+      {#snippet actions()}
+        <Button size="sm">{action}</Button>
       {/snippet}
     </CardHeader>
   </Card>

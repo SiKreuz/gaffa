@@ -4,6 +4,7 @@
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, fn } from "storybook/test";
 
+  import { overflowing } from "./overflow.js";
   import SegmentedControl from "./SegmentedControl.svelte";
   import SegmentedItem from "./SegmentedItem.svelte";
 
@@ -16,6 +17,7 @@
   const current = faker.lorem.words(5);
   const other = faker.lorem.words(6);
   const side = faker.lorem.words(7);
+  const longItems = Array.from({ length: 4 }, () => faker.string.alpha(13));
 </script>
 
 <Story
@@ -73,4 +75,22 @@
       <SegmentedItem active={false}>EN</SegmentedItem>
     </SegmentedControl>
   </div>
+</Story>
+
+<Story
+  name="LongLabelsOnASmallPhone"
+  asChild
+  globals={{ viewport: { value: "mobile1" } }}
+  play={async ({ canvas, canvasElement }) => {
+    for (const item of longItems) {
+      await expect(canvas.getByRole("button", { name: item })).toBeVisible();
+    }
+    await expect(overflowing(canvasElement)).toEqual([]);
+  }}
+>
+  <SegmentedControl label={group}>
+    {#each longItems as item, index (item)}
+      <SegmentedItem active={index === 0}>{item}</SegmentedItem>
+    {/each}
+  </SegmentedControl>
 </Story>

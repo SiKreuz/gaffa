@@ -92,3 +92,15 @@
     <Input aria-label={neutral} tone="neutral" value={neutral} />
   </div>
 </Story>
+
+<Story
+  name="OnAPhone"
+  asChild
+  globals={{ viewport: { value: "mobile2" } }}
+  play={async ({ canvas }) => {
+    const input = canvas.getByRole("textbox");
+    await expect(getComputedStyle(input).fontSize).toBe("16px");
+  }}
+>
+  <Input aria-label={cityLabel} />
+</Story>

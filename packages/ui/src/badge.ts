@@ -4,7 +4,7 @@ import type { VariantProps } from "tailwind-variants";
 export const badgeTones = ["neutral", "accent", "success", "warning", "danger"] as const;
 
 export const badge = tv({
-  base: "inline-flex items-center gap-1 rounded-full font-medium whitespace-nowrap [&_svg]:size-3.5",
+  base: "inline-flex max-w-full items-center gap-1 rounded-full font-medium [&_svg]:size-3.5",
   variants: {
     tone: {
       neutral: "",
@@ -15,10 +15,10 @@ export const badge = tv({
     },
     variant: {
       soft: "",
-      solid: "justify-center font-semibold tabular-nums",
+      solid: "justify-center font-semibold whitespace-nowrap tabular-nums",
     },
     size: {
-      sm: "min-w-4.5 px-1 text-[0.65rem] leading-4.5",
+      sm: "min-w-4.5 px-1 text-[0.65rem] leading-4.5 whitespace-nowrap",
       md: "px-2.5 py-0.5 text-xs",
     },
   },
