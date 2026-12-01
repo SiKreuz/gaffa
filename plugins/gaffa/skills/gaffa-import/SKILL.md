@@ -26,14 +26,15 @@ Create what gigs point to first, then the gigs, then what hangs off them.
 7. **Money that actually flowed**: `add_ledger_entry` per income or expense (`target`: `{scope: "gig", gigId}`, `{scope: "tour", tourId}` or `{scope: "band"}`). `heldById` empty means the band account; a member or crew person on an expense means they paid it themselves (an engineer's receipts are booked this way), on an income that they hold the cash. The deal is the plan; only ledger entries count as actuals.
 8. **Contacts**: `find_contacts`, else `create_contact` with its `owner` (venue, band or festival) and `roles` (booker, onSite, tech); `assign_contact` adds another owner.
 9. **Songs and setlists**: `find_songs`, else `create_song` with `title` and `duration` as `m:ss`. `set_setlist` replaces a gig's whole setlist: items in playing order, each `{songId}` or `{transition: "…"}` for a note between songs (talk, tuning). Read it back with `get_setlist`; change one song with `update_song`.
-10. **Check each gig**: `get_gig` shows every section and, for booking, the checklist with what is still open.
+10. **Tech and GEMA**: `set_gig_tech` with `soundEngineerId` (a crew id from `list_members`, or `"house"` when the venue's engineer mixed), and `riderSent`, `techNotes` or the `backline` when known. `set_gema_reported` once the setlist went to GEMA.
+11. **Check each gig**: `get_gig` shows every section and, for booking, the checklist with what is still open. `toggle_checklist_item` ticks manual items and the linked ones (invoice, paid, rentPaid, gema); a derived item (deal, times, tech, setlist, travel, accommodation, house contact) is done by filling its `section`. `delete_checklist_item` removes a task that doesn't apply to this gig; ask first.
 
 ## Rules of thumb
 
 - Work in batches of about ten gigs. After each batch, list what you created with ids and what you skipped and why.
 - Never create a duplicate to get past a refusal. Read the error: it says what to fix ("use find_acts", "pick it again with search_address").
 - `update_*` tools change only the fields you pass; use them to fix mistakes.
-- `delete_*` tools (venue, act, contact, festival, tour, gig, ledger entry, song) are permanent. Use them only for what the user asked to remove, such as a duplicate you created: name the record with its date, amount or title and wait for a yes, one at a time. A gig or tour with ledger entries is refused; ask before deleting its entries. Deleting a song also takes it off every setlist.
+- `delete_*` tools (venue, act, contact, festival, tour, gig, ledger entry, song, checklist item) are permanent. Use them only for what the user asked to remove, such as a duplicate you created: name the record with its date, amount or title and wait for a yes, one at a time. A gig or tour with ledger entries is refused; ask before deleting its entries. Deleting a song also takes it off every setlist.
 - Files: `upload_receipt` (on a ledger entry), `upload_gig_file` (contract, rider, …) and `upload_band_document` each return an `uploadUrl`. Send the file there once within 15 minutes with `curl -sS --fail-with-body -T <file> <uploadUrl>`; the answer says what was saved. Without a shell that reaches Gaffa, leave the file to the user.
-- Settling ("Abrechnen"), status changes such as cancelled, timetable, tech, travel and accommodation happen in the Gaffa app; tell the user which ones are left for them.
+- Settling ("Abrechnen"), status changes such as cancelled, timetable, travel and accommodation happen in the Gaffa app; tell the user which ones are left for them.
 - Dates are `YYYY-MM-DD`, times `HH:MM`, money in euros as numbers with at most two decimals.

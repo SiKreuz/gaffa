@@ -2,6 +2,7 @@ import { catalogTools } from "./catalog";
 import { catalogDeletions } from "./catalogDeletions";
 import { gigDeletions } from "./gigDeletions";
 import { gigLookupTools } from "./gigLookupTools";
+import { gigSectionTools } from "./gigSections";
 import { gigTools } from "./gigTools";
 import { ledgerTools } from "./ledgerTools";
 import { rsvpTools } from "./rsvpTools";
@@ -13,6 +14,7 @@ export const tools: readonly Tool[] = [
   ...catalogTools,
   ...gigLookupTools,
   ...gigTools,
+  ...gigSectionTools,
   ...rsvpTools,
   ...songTools,
   ...ledgerTools,

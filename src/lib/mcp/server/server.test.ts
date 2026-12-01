@@ -67,7 +67,7 @@ describe("the MCP server", () => {
       .result.tools.filter(({ annotations }) => annotations.destructiveHint)
       .map(({ name }) => name);
 
-    expect(destructive).toHaveLength(8);
+    expect(destructive).toHaveLength(9);
     expect(destructive.every((name) => name.startsWith("delete_"))).toBe(true);
   });
 

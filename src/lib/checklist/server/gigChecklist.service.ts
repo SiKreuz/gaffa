@@ -68,6 +68,26 @@ export function updateChecklist(db: Db, gigId: GigId, input: ChecklistInput): Pr
   });
 }
 
+export type RemoveResult = "removed" | "gone" | "linked";
+
+export function removeChecklistItem(
+  db: Db,
+  gigId: GigId,
+  id: ChecklistItemId,
+): Promise<RemoveResult> {
+  return transaction(db, async (tx) => {
+    const item = await tx.orm.ChecklistItem.where({ id, gigId }).select("check").first();
+    if (item === null) {
+      return "gone";
+    }
+    if (!removable(item.check)) {
+      return "linked";
+    }
+    await tx.orm.ChecklistItem.where({ id }).delete();
+    return "removed";
+  });
+}
+
 export function applyChecklistTemplate(db: Db, gigId: GigId): Promise<boolean> {
   return transaction(db, async (tx) => {
     if (!(await hasGig(tx, gigId))) {
