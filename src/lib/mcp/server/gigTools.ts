@@ -44,6 +44,9 @@ const createGig = tool({
     if (created === "unknownVenue") {
       return refused("Venue not found; use find_venues.");
     }
+    if (created === "pastDate") {
+      return refused("A request can't be for a past date.");
+    }
     const { id } = created;
     const steps = [
       await saveBasics(db, id, { ...basics, title }),

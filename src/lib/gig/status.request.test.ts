@@ -1,6 +1,28 @@
 import { describe, expect, test } from "vitest";
 
-import { canCloseRequest, followUpState } from "./status";
+import { canCloseRequest, followUpState, keptFollowUp } from "./status";
+
+describe("keptFollowUp", () => {
+  const requestedAt = "2027-02-01";
+
+  test.for([
+    { followUpOn: "2027-02-15", until: "2027-05-01", kept: "2027-02-15" },
+    { followUpOn: "2027-02-15", until: "2027-02-12", kept: "2027-02-12" },
+    { followUpOn: "2026-06-11", until: "2027-06-11", kept: requestedAt },
+    { followUpOn: null, until: "2027-05-01", kept: null },
+  ])(
+    "keeps a follow-up on $followUpOn for a gig until $until at $kept",
+    ({ followUpOn, until, kept }) => {
+      expect(keptFollowUp(followUpOn, { requestedAt, until })).toBe(kept);
+    },
+  );
+
+  test("caps a follow-up of a gig without a request at its last day", () => {
+    const kept = keptFollowUp("2027-02-15", { requestedAt: null, until: "2027-02-12" });
+
+    expect(kept).toBe("2027-02-12");
+  });
+});
 
 describe("canCloseRequest", () => {
   test.for([

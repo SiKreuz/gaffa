@@ -1,7 +1,7 @@
 import { closureOf } from "#lib/gig/server/gigStatus.service.js";
 import type { StatusChangeResult } from "#lib/gig/server/gigStatus.service.js";
 import { keepingRoutesCurrent } from "#lib/gig/server/gigTour.service.js";
-import { canCloseRequest, lastDay, nextFollowUp } from "#lib/gig/status.js";
+import { canCloseRequest, keptFollowUp, lastDay, nextFollowUp } from "#lib/gig/status.js";
 import { tourIdSchema } from "#lib/ids.js";
 import type { FestivalId, GigId, UserId } from "#lib/ids.js";
 import { transaction } from "#lib/server/db.js";
@@ -67,12 +67,17 @@ export function markVenueTold(db: Db, id: GigId): Promise<boolean> {
 type FestivalDays = { id: FestivalId; startDate: string; endDate: string };
 
 export async function moveOpenRequests(tx: Tx, festival: FestivalDays): Promise<void> {
-  const open = await tx.orm.Gig.where({ festivalId: festival.id }).select("id", "openUntil").all();
-  const ids = open.filter((gig) => gig.openUntil !== null).map((gig) => gig.id);
-  if (ids.length > 0) {
-    await tx.orm.Gig.where((gig) => gig.id.in(ids)).updateAll({
+  const gigs = await tx.orm.Gig.where({ festivalId: festival.id })
+    .select("id", "openUntil", "requestedAt", "followUpOn")
+    .all();
+  const bounds = { until: festival.endDate };
+  for (const gig of gigs.filter(({ openUntil }) => openUntil !== null)) {
+    const followUpOn = keptFollowUp(gig.followUpOn, { ...bounds, requestedAt: gig.requestedAt });
+    // oxlint-disable-next-line no-await-in-loop -- writes on one transaction connection run in order
+    await tx.orm.Gig.where({ id: gig.id }).update({
       date: festival.startDate,
       openUntil: festival.endDate,
+      followUpOn,
     });
   }
 }

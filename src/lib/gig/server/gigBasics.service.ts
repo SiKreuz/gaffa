@@ -8,7 +8,7 @@ import { hasTour } from "#lib/tour/server/tour.service.js";
 import { hasVenue } from "#lib/venue/server/venue.service.js";
 
 import type { GigBasicsInput } from "../gig.schema";
-import { lastDay } from "../status";
+import { keptFollowUp, lastDay } from "../status";
 import { actOwner, festivalOwner, relinkContacts, venueOwner } from "./gigContact.service";
 import { changeTour, keepingRoutesCurrent } from "./gigTour.service";
 
@@ -47,6 +47,8 @@ type StoredRow = Pick<
   | "openUntil"
   | "date"
   | "answerBy"
+  | "requestedAt"
+  | "followUpOn"
 >;
 
 type StoredBasics = Omit<StoredRow, "tourId" | "venueId" | "headlinerId" | "festivalId"> & {
@@ -78,6 +80,10 @@ async function writeBasics(tx: Tx, id: GigId, before: StoredBasics, input: Basic
     ...answerBy,
     ...remindersToReset(before, { ...input, ...answerBy }),
     ...thawedEstimate(input),
+    followUpOn: keptFollowUp(before.followUpOn, {
+      requestedAt: before.requestedAt,
+      until: lastDay(input),
+    }),
   });
   if (before.venueId !== input.venueId) {
     await relinkContacts(tx, id, {

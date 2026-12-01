@@ -37,7 +37,7 @@ export const actions: Actions = {
     if (!result.success) {
       return fail(400, invalid(result));
     }
-    const { title, date, status, answerBy } = result.data;
+    const { title, date, status, answerBy, venueId } = result.data;
     const db = getDb();
     const user = signedInUser(locals);
     const asked =
@@ -51,6 +51,10 @@ export const actions: Actions = {
     if (created === "unknownVenue") {
       const values = { title, date, status, answerBy: answerBy ?? "", venueId: "" };
       return fail(400, invalid({ errors: { venueId: "venueGone" }, values }));
+    }
+    if (created === "pastDate") {
+      const values = { title, date, status, answerBy: answerBy ?? "", venueId: venueId ?? "" };
+      return fail(400, invalid({ errors: { date: "pastDate" }, values }));
     }
     const { id } = created;
     await updateRoutes([id]);

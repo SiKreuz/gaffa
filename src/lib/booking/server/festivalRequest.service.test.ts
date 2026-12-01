@@ -156,6 +156,23 @@ describe("an open-date request when its festival moves", () => {
     expect(gig?.basics).toMatchObject({ date: "2027-06-18", openUntil: "2027-06-20" });
   });
 
+  test("keeps the follow-up within the festival's new days", async ({ db, insertUser }) => {
+    const festival = await insertFestival(db, { startDate: "2027-06-11", endDate: "2027-06-13" });
+    const user = await insertUser();
+    const request = festivalRequest(festival.id, { followUpWeeks: 4 });
+    const id = onlyId(await createFestivalRequest(db, request, { userId: user.id, today }));
+    const { id: _id, ...input } = festival;
+
+    await updateFestival(db, festival.id, {
+      ...input,
+      startDate: "2027-02-20",
+      endDate: "2027-02-22",
+    });
+    const gig = await getGig(db, id);
+
+    expect(gig?.request?.followUpOn).toBe("2027-02-22");
+  });
+
   test("fixes the day when an editor sets the date", async ({ db, insertUser }) => {
     const festival = await insertFestival(db, { startDate: "2027-06-11", endDate: "2027-06-13" });
     const user = await insertUser();

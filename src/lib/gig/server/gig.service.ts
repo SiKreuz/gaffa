@@ -83,6 +83,8 @@ export function updateBasics(db: Db, id: GigId, input: GigBasicsInput): Promise<
         "openUntil",
         "date",
         "answerBy",
+        "requestedAt",
+        "followUpOn",
       )
       .first();
     if (!before) {

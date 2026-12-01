@@ -24,7 +24,7 @@ describe("new gig service", () => {
     const venue = await insertVenue();
 
     const created = await createNewGig(db, buildNewGigInput({ venueId: venue.id }), {});
-    assert(created !== "unknownVenue");
+    assert(typeof created === "object");
     const gig = await getGig(db, created.id);
 
     expect(gig?.basics).toMatchObject({ title: venue.name, venueId: venue.id });
@@ -35,7 +35,7 @@ describe("new gig service", () => {
     const title = faker.music.songName();
 
     const created = await createNewGig(db, buildNewGigInput({ title, venueId: venue.id }), {});
-    assert(created !== "unknownVenue");
+    assert(typeof created === "object");
     const gig = await getGig(db, created.id);
 
     expect(gig?.basics.title).toBe(title);
@@ -45,10 +45,32 @@ describe("new gig service", () => {
     const title = faker.music.songName();
 
     const created = await createNewGig(db, buildNewGigInput({ title }), {});
-    assert(created !== "unknownVenue");
+    assert(typeof created === "object");
     const gig = await getGig(db, created.id);
 
     expect(gig?.basics).toMatchObject({ title, venueId: null });
+  });
+
+  test("refuses a request for a date before the day it is asked", async ({ db, insertUser }) => {
+    const user = await insertUser();
+    const input = buildNewGigInput({ title: faker.music.songName(), date: "2027-02-09" });
+    const asked = { requestedAt: "2027-02-10", requestedById: user.id, followUpOn: null };
+
+    const created = await createNewGig(db, { ...input, status: "requested" }, asked);
+    const gigs = await db.orm.Gig.select("id").all();
+
+    expect(created).toBe("pastDate");
+    expect(gigs).toStrictEqual([]);
+  });
+
+  test("creates a gig that was not asked for on a past date", async ({ db }) => {
+    const input = buildNewGigInput({ title: faker.music.songName(), date: "2020-02-09" });
+
+    const created = await createNewGig(db, { ...input, status: "confirmed" }, {});
+    assert(typeof created === "object");
+    const gig = await getGig(db, created.id);
+
+    expect(gig?.basics.date).toBe("2020-02-09");
   });
 
   test("refuses an unknown venue and creates nothing", async ({ db }) => {

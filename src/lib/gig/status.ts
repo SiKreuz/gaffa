@@ -99,6 +99,19 @@ export function shiftAnswerBy({ current, today, gigDate }: AnswerByShift, days: 
   return gigDate !== "" && moved > gigDate ? gigDate : moved;
 }
 
+type FollowUpBounds = { requestedAt: string | null; until: string };
+
+export function keptFollowUp(
+  followUpOn: string | null,
+  { requestedAt, until }: FollowUpBounds,
+): string | null {
+  if (followUpOn === null) {
+    return null;
+  }
+  const capped = followUpOn > until ? until : followUpOn;
+  return requestedAt !== null && capped < requestedAt ? requestedAt : capped;
+}
+
 const followUpDays = 7;
 
 export function nextFollowUp(shift: AnswerByShift): string | null {
