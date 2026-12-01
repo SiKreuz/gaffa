@@ -14,7 +14,7 @@
   <span
     data-slot="meta-line"
     data-truncate
-    class={["group/meta block truncate -indent-4", className]}
+    class={["group/meta block truncate", className]}
     {@attach titleWhenTruncated}
   >
     {@render children()}

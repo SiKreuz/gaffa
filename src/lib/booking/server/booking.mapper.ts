@@ -31,6 +31,7 @@ export function toBookingOption(
     note: gig.closure === null || gig.closure.reason === "" ? null : gig.closure.reason,
     venueTold: (gig.request?.venueToldAt ?? null) !== null,
     availability: availabilityOf(members, gig.rsvps),
+    rsvps: gig.rsvps,
     dealType: gig.deal.dealType,
     fee: gig.deal.fee,
     net,

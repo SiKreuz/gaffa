@@ -24,6 +24,7 @@ export const buildBookingOption = (overrides: Partial<BookingOption> = {}): Book
     note: null,
     venueTold: false,
     availability: { yes: 0, answered: 0, total: 4, open: [], out: [] },
+    rsvps: [],
     dealType: "fixedFee",
     fee: null,
     net: null,

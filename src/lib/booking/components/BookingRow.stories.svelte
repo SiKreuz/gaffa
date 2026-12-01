@@ -4,12 +4,22 @@
   import { expect } from "storybook/test";
 
   import { buildBookingOption } from "#lib/testing/bookingFixtures.js";
+  import { buildMember } from "#lib/testing/fixtures.js";
   import { fakeId } from "#lib/testing/ids.js";
   import { asRole } from "#lib/testing/roles.js";
 
   import BookingRow from "./BookingRow.svelte";
 
   const today = "2027-02-10";
+  const members = Array.from({ length: 5 }, () => buildMember());
+  const allYes = members.map((member) => ({
+    userId: member.id,
+    answer: "yes" as const,
+    answeredBy: null,
+  }));
+  const rsvp = getIntlayer("RsvpAvatars", "de");
+  const answers = (yes: number, total: number) =>
+    String(rsvp.showAnswers({ count: String(rsvp.inCount({ yes, total })) }));
   const requested = buildBookingOption({
     date: "2027-03-14",
     requestedAt: "2027-02-01",
@@ -17,6 +27,7 @@
     venue: { name: "Club Kantine", city: "Augsburg" },
     contact: "Tom Hirsch",
     availability: { yes: 5, answered: 5, total: 5, open: [], out: [] },
+    rsvps: allYes,
     net: 800,
     tripKm: 78,
   });
@@ -62,7 +73,7 @@
   const { Story } = defineMeta({
     title: "Booking/BookingRow",
     component: BookingRow,
-    args: { option: requested, today },
+    args: { option: requested, today, members },
   });
 </script>
 
@@ -82,7 +93,7 @@
     await expect(canvas.getByRole("link", { name: "Club Kantine · Augsburg" })).toBeVisible();
     await expect(canvas.getByText("Tom Hirsch · angefragt 01.02.")).toBeVisible();
     await expect(canvas.getByText("Nachfassen am 20.02.")).toBeVisible();
-    await expect(canvas.getByText("Alle 5 können")).toBeVisible();
+    await expect(canvas.getByRole("button", { name: answers(5, 5) })).toBeVisible();
     await expect(canvas.getByText(/^≈ 800\s€$/u)).toBeVisible();
     await expect(canvas.getByText("78 km")).toBeVisible();
     await expect(canvas.getByText(de.distance)).toBeInTheDocument();
@@ -120,7 +131,7 @@
   args={{ option: offer }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText(de.status.pending)).toBeVisible();
-    await expect(canvas.getByText("Band entscheidet · 3 von 5 Antworten")).toBeVisible();
+    await expect(canvas.getByRole("button", { name: answers(0, 5) })).toBeVisible();
     await expect(canvas.getByText("Antwort bis 24.02.")).toBeVisible();
     await expect(canvas.getByText(/^1\.400\s€ fix$/u)).toBeVisible();
   }}
@@ -175,7 +186,11 @@
     },
   }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByText("3 können · Max offen · ohne Kai")).toBeVisible();
+    await expect(
+      canvas.getByRole("button", {
+        name: new RegExp(String(rsvp.showAnswers({ count: ".+" })), "u"),
+      }),
+    ).toBeVisible();
     await expect(canvas.getByText(/^Tür ≈ 640\s€$/u)).toBeVisible();
   }}
 />
@@ -193,7 +208,9 @@
   args={{ option: { ...requested, status: "declined", outcome: "withdrawn" } }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText(de.outcome.venue.withdrawn)).toBeVisible();
-    await expect(canvas.queryByRole("button")).toBeNull();
+    await expect(
+      canvas.queryAllByRole("button").filter((button) => !button.getAttribute("aria-haspopup")),
+    ).toEqual([]);
     await expect(canvas.queryByRole("link", { name: de.open })).toBeNull();
   }}
 />
@@ -206,7 +223,7 @@
     await expect(canvas.queryByRole("button", { name: de.followedUp })).toBeNull();
     await expect(canvas.queryByRole("button", { name: de.venueYes.venue })).toBeNull();
     await userEvent.click(canvas.getByRole("button", { name: de.closePassed }));
-    const opened = canvas.getByRole("dialog", { name: dialog.title });
+    const opened = await canvas.findByRole("dialog", { name: dialog.title });
     await expect(canvas.getByRole("radio", { name: dialog.outcome.venue.noAnswer })).toBeChecked();
     await expect(opened.querySelector('input[name="id"]')).toHaveValue(due.id);
   }}
@@ -217,7 +234,9 @@
   args={{ option: { ...due, date: "2027-02-09" } }}
   parameters={asRole("viewer")}
   play={async ({ canvas }) => {
-    await expect(canvas.queryByRole("button")).toBeNull();
+    await expect(
+      canvas.queryAllByRole("button").filter((button) => !button.getAttribute("aria-haspopup")),
+    ).toEqual([]);
   }}
 />
 
@@ -243,7 +262,9 @@
   parameters={asRole("viewer")}
   play={async ({ canvas }) => {
     await expect(canvas.getByText("Nachfassen seit 4 Tagen fällig")).toBeVisible();
-    await expect(canvas.queryByRole("button")).toBeNull();
+    await expect(
+      canvas.queryAllByRole("button").filter((button) => !button.getAttribute("aria-haspopup")),
+    ).toEqual([]);
     await expect(canvas.queryByRole("link", { name: de.open })).toBeNull();
   }}
 />

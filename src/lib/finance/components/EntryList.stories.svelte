@@ -1,5 +1,6 @@
 <script module lang="ts">
   import { faker } from "@faker-js/faker";
+  import { overflowing } from "@gaffa/ui/overflow.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect, fn, within } from "storybook/test";
@@ -71,6 +72,25 @@
     scope: onBand,
   });
 
+  const longGig = buildGigChoice({
+    venue: { name: faker.lorem.words(9), city: faker.location.city() },
+  });
+  const longEntry = buildScopedEntry({
+    direction: "income",
+    category: "merch",
+    amount: 999_999.99,
+    date: "2026-11-14",
+    note: faker.lorem.words(14),
+    heldBy: mara,
+    scope: onGig(longGig),
+  });
+
+  function rightEdges(canvasElement: HTMLElement) {
+    return [...canvasElement.querySelectorAll("li")].map((row) =>
+      Math.round(row.lastElementChild?.getBoundingClientRect().right ?? 0),
+    );
+  }
+
   const { Story } = defineMeta({
     title: "Finance/EntryList",
     component: EntryList,
@@ -137,5 +157,37 @@
   play={async ({ canvas }) => {
     const name = String(en.editEntry({ category: en.categories.travel, date: "11/14" }));
     await expect(canvas.getByRole("button", { name })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="ColumnsOnADesktop"
+  args={{
+    entries: [diesel, repaid, longEntry],
+    withScope: true,
+    mine: false,
+    access: "all",
+    onedit: fn(),
+  }}
+  parameters={asRole("finance")}
+  globals={{ viewport: { value: "laptop" } }}
+  play={async ({ canvasElement }) => {
+    const rows = [...canvasElement.querySelectorAll("li")];
+    await expect(new Set(rightEdges(canvasElement)).size).toBe(1);
+    for (const row of rows) {
+      await expect(row.lastElementChild?.textContent).toMatch(/€/u);
+      await expect(row.getBoundingClientRect().height).toBeLessThan(60);
+    }
+    await expect(overflowing(canvasElement)).toEqual([]);
+  }}
+/>
+
+<Story
+  name="LongEntryOnAPhone"
+  args={{ entries: [longEntry, diesel], withScope: true, mine: false, access: "all", onedit: fn() }}
+  parameters={asRole("finance")}
+  globals={{ viewport: { value: "mobile1" } }}
+  play={async ({ canvasElement }) => {
+    await expect(overflowing(canvasElement)).toEqual([]);
   }}
 />

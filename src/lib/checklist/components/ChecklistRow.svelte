@@ -1,7 +1,9 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
+  import ColumnListRow from "@gaffa/ui/ColumnListRow.svelte";
   import Link from "@gaffa/ui/Link.svelte";
   import { ArrowRight, Check } from "@lucide/svelte";
+  import type { Snippet } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import { useLocale } from "#lib/i18n/context.js";
@@ -19,6 +21,7 @@
     linkBase = "",
     ontoggle,
     onlink,
+    meta,
   }: {
     item: ResolvedChecklistItem;
     dueDate: string | null;
@@ -28,6 +31,7 @@
     linkBase?: string;
     ontoggle?: (done: boolean) => void;
     onlink?: (section: CheckSection) => void;
+    meta?: Snippet;
   } = $props();
 
   const content = useIntlayer("ChecklistRow");
@@ -39,7 +43,7 @@
   );
 </script>
 
-<div class="flex items-start gap-3 py-1.5">
+<ColumnListRow class="flex flex-wrap items-start gap-x-3 gap-y-1 py-1.5">
   {#if item.kind === "derived"}
     <span
       class={[
@@ -83,7 +87,7 @@
       </button>
     </form>
   {/if}
-  <span class="flex min-w-0 flex-1 flex-col">
+  <span class="flex min-w-0 flex-1 flex-col lg:flex-row lg:flex-wrap lg:items-baseline lg:gap-x-2">
     <span class={["text-sm", item.done && "text-muted line-through"]}>{item.label}</span>
     {#if details.doneBy}
       <span class="text-xs text-muted">{$content.doneBy({ name: details.doneBy })}</span>
@@ -104,6 +108,11 @@
       </Link>
     {/if}
   </span>
+  {#if meta}
+    <span class="order-last min-w-0 basis-full pl-8 lg:order-none lg:basis-auto lg:pl-0">
+      {@render meta()}
+    </span>
+  {/if}
   {#if due}
     <span
       class={[
@@ -115,5 +124,7 @@
     >
       {due}
     </span>
+  {:else if meta}
+    <span></span>
   {/if}
-</div>
+</ColumnListRow>

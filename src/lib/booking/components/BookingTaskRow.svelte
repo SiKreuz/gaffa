@@ -1,7 +1,9 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
+  import ColumnListRow from "@gaffa/ui/ColumnListRow.svelte";
   import Link from "@gaffa/ui/Link.svelte";
+  import type { Snippet } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import { dueLabel, urgency } from "#lib/checklist/checklist.js";
@@ -14,7 +16,8 @@
     task,
     today,
     grouped = false,
-  }: { task: BookingTask; today: string; grouped?: boolean } = $props();
+    meta,
+  }: { task: BookingTask; today: string; grouped?: boolean; meta?: Snippet } = $props();
 
   const content = useIntlayer("BookingTaskRow");
   const locale = useLocale();
@@ -33,7 +36,7 @@
   let pending = $state(false);
 </script>
 
-<div class="flex items-start gap-3 py-1.5">
+<ColumnListRow class="flex flex-wrap items-start gap-x-3 gap-y-1 py-1.5">
   {#if allowed("edit")}
     <form
       method="POST"
@@ -55,10 +58,17 @@
         class="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md border-2 border-border transition-colors hover:border-accent"
       ></button>
     </form>
+  {:else if meta}
+    <span></span>
   {/if}
   <span class="min-w-0 flex-1 text-sm">
     <Link href="{resolve('/gigs/[id]', { id: task.gig.id })}#request" variant="quiet">{label}</Link>
   </span>
+  {#if meta}
+    <span class="order-last min-w-0 basis-full pl-8 lg:order-none lg:basis-auto lg:pl-0">
+      {@render meta()}
+    </span>
+  {/if}
   {#if due}
     <span
       class={[
@@ -70,5 +80,7 @@
     >
       {due}
     </span>
+  {:else if meta}
+    <span></span>
   {/if}
-</div>
+</ColumnListRow>

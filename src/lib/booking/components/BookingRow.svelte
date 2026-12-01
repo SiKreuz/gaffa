@@ -3,6 +3,7 @@
   import { resolve } from "$app/paths";
   import Badge from "@gaffa/ui/Badge.svelte";
   import Button from "@gaffa/ui/Button.svelte";
+  import ColumnListRow from "@gaffa/ui/ColumnListRow.svelte";
   import IconButton from "@gaffa/ui/IconButton.svelte";
   import { ThumbsUp } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
@@ -11,7 +12,9 @@
   import StatusDot from "#lib/components/StatusDot.svelte";
   import { followUpState } from "#lib/gig/status.js";
   import { useFormat } from "#lib/i18n/context.js";
+  import RsvpAvatars from "#lib/rsvp/components/RsvpAvatars.svelte";
   import { allowed } from "#lib/user/access.svelte.js";
+  import type { Member } from "#lib/user/user.types.js";
 
   import { counterpart, venueMaySayYes } from "../booking";
   import type { BookingOption } from "../booking.types";
@@ -24,7 +27,13 @@
     option,
     today,
     others = [],
-  }: { option: BookingOption; today: string; others?: BookingOption[] } = $props();
+    members = [],
+  }: {
+    option: BookingOption;
+    today: string;
+    others?: BookingOption[];
+    members?: Member[];
+  } = $props();
 
   const content = useIntlayer("BookingRow");
   const format = useFormat();
@@ -62,15 +71,10 @@
 </script>
 
 {#snippet availability()}
-  {@const { yes, total, open: waiting, out } = option.availability}
-  {#if yes === total && total > 0}
-    {$content.allIn({ count: total })}
-  {:else}
-    {[
-      $content.yesCount({ count: yes }).value,
-      ...(waiting.length > 0 ? [$content.openNames({ names: format.list(waiting) }).value] : []),
-      ...(out.length > 0 ? [$content.outNames({ names: format.list(out) }).value] : []),
-    ].join(" · ")}
+  {#if members.length > 0}
+    <span class="relative z-10 inline-flex">
+      <RsvpAvatars {members} rsvps={option.rsvps} title={place} />
+    </span>
   {/if}
 {/snippet}
 
@@ -80,8 +84,8 @@
   {/if}
 {/snippet}
 
-<div
-  class="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 transition-colors hover:bg-surface-2 lg:grid-cols-[6.5rem_minmax(0,1fr)_minmax(0,15rem)_7rem_9.5rem] lg:px-3"
+<ColumnListRow
+  class="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 transition-colors hover:bg-surface-2 lg:px-3"
 >
   <span class="hidden lg:block"><StatusChip status={option.status} /></span>
 
@@ -122,12 +126,7 @@
       </span>
       <span class="hidden text-muted lg:block">{@render availability()}</span>
     {:else if option.status === "pending"}
-      <span class="hidden lg:block">
-        {$content.bandDecides({
-          answered: option.availability.answered,
-          total: option.availability.total,
-        })}
-      </span>
+      <span class="hidden lg:block">{@render availability()}</span>
       <span class="text-muted lg:hidden">
         {$content.status.pending} · {$content.bandDecidesShort({
           answered: option.availability.answered,
@@ -212,4 +211,4 @@
       />
     {/if}
   </div>
-</div>
+</ColumnListRow>

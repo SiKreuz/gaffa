@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { taskLevels } from "#lib/checklist/checklist.types.js";
 import { dealTypes, gigStatuses, requestOutcomes, requestTargets } from "#lib/enums.js";
+import { gigRsvpSchema } from "#lib/gig/gig.types.js";
 import { actIdSchema, festivalIdSchema, gigIdSchema } from "#lib/ids.js";
 
 const availabilitySchema = z.object({
@@ -35,6 +36,7 @@ export const bookingOptionSchema = z.object({
   note: z.string().nullable(),
   venueTold: z.boolean(),
   availability: availabilitySchema,
+  rsvps: z.array(gigRsvpSchema),
   dealType: z.enum(dealTypes),
   fee: z.number().nullable(),
   net: z.number().nullable(),

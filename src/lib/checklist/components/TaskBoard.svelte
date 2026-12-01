@@ -2,9 +2,12 @@
   import { resolve } from "$app/paths";
   import Badge from "@gaffa/ui/Badge.svelte";
   import Card from "@gaffa/ui/Card.svelte";
+  import ColumnList from "@gaffa/ui/ColumnList.svelte";
+  import ColumnListRow from "@gaffa/ui/ColumnListRow.svelte";
   import Link from "@gaffa/ui/Link.svelte";
   import SegmentedControl from "@gaffa/ui/SegmentedControl.svelte";
   import SegmentedItem from "@gaffa/ui/SegmentedItem.svelte";
+  import type { Snippet } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import type { BookingTask } from "#lib/booking/booking.types.js";
@@ -26,6 +29,7 @@
   } from "../overview";
   import type { Task } from "../overview";
   import ChecklistRow from "./ChecklistRow.svelte";
+  import TaskGig from "./TaskGig.svelte";
 
   let {
     tasks,
@@ -65,8 +69,9 @@
   {[gig.title, gig.city, format.date(gig.date)].filter(Boolean).join(" · ")}
 {/snippet}
 
-{#snippet checklistRow(task: OpenTask)}
+{#snippet checklistRow(task: OpenTask, meta?: Snippet)}
   <ChecklistRow
+    {meta}
     item={task}
     dueDate={task.dueDate}
     {today}
@@ -78,26 +83,23 @@
 {/snippet}
 
 {#snippet row(task: Task, showGig: boolean)}
-  <li class="flex flex-col gap-x-4 px-4 sm:flex-row sm:items-start">
-    <div class="min-w-0 flex-1">
-      {#if isBookingTask(task)}
-        <BookingTaskRow {task} {today} grouped={grouping === "gig"} />
-      {:else if isFinanceTask(task)}
-        <FinanceTaskRow {task} />
-      {:else}
-        {@render checklistRow(task)}
-      {/if}
-    </div>
-    {#if showGig && task.gig !== null}
-      <Link
-        href={gigHref(task.gig)}
-        variant="quiet"
-        class="mb-1.5 ml-8 truncate text-xs sm:mt-2 sm:mb-0 sm:ml-0 sm:w-48"
-      >
-        {@render gigLabel(task.gig)}
-      </Link>
+  {#snippet gigMeta()}
+    {#if task.gig}<TaskGig gig={task.gig} href={gigHref(task.gig)} />{/if}
+  {/snippet}
+  <ColumnListRow as="li" class="border-t border-border px-4 first:border-t-0">
+    {#if isBookingTask(task)}
+      <BookingTaskRow
+        {task}
+        {today}
+        grouped={grouping === "gig"}
+        meta={showGig && task.gig ? gigMeta : undefined}
+      />
+    {:else if isFinanceTask(task)}
+      <FinanceTaskRow {task} meta={showGig && task.gig ? gigMeta : undefined} />
+    {:else}
+      {@render checklistRow(task, showGig ? gigMeta : undefined)}
     {/if}
-  </li>
+  </ColumnListRow>
 {/snippet}
 
 <div class="flex flex-col gap-5">
@@ -144,15 +146,16 @@
               />
             {/if}
           </div>
-          <ul
-            id="tasks-{level}-list"
-            class="flex flex-col divide-y divide-border"
-            hidden={level === "later" && laterCollapsed}
-          >
-            {#each items as task (task.id)}
-              {@render row(task, true)}
-            {/each}
-          </ul>
+          <div id="tasks-{level}-list" hidden={level === "later" && laterCollapsed}>
+            <ColumnList
+              columns={["fit", "fill", { fit: "22rem" }, "fit"]}
+              label={$content[level].value}
+            >
+              {#each items as task (task.id)}
+                {@render row(task, true)}
+              {/each}
+            </ColumnList>
+          </div>
         </Card>
       {/if}
     {/each}
@@ -164,21 +167,21 @@
             {@render gigLabel(group.gig)}
           </Link>
         </h2>
-        <ul class="flex flex-col divide-y divide-border">
+        <ColumnList columns={["fit", "fill", "fit"]}>
           {#each group.tasks as task (task.id)}
             {@render row(task, false)}
           {/each}
-        </ul>
+        </ColumnList>
       </Card>
     {/each}
     {#if withoutGig.length > 0}
       <Card as="section" aria-labelledby="tasks-finances" class="flex flex-col py-1">
         <h2 id="tasks-finances" class="px-4 py-2 text-sm font-semibold">{$content.finances}</h2>
-        <ul class="flex flex-col divide-y divide-border">
+        <ColumnList columns={["fit", "fill", "fit"]} label={$content.finances.value}>
           {#each withoutGig as task (task.id)}
             {@render row(task, false)}
           {/each}
-        </ul>
+        </ColumnList>
       </Card>
     {/if}
   {/if}

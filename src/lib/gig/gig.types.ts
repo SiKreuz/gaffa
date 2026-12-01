@@ -100,7 +100,7 @@ export const timetableEntrySchema = z.object({
 
 export type TimetableEntry = z.output<typeof timetableEntrySchema>;
 
-const gigRsvpSchema = z.object({
+export const gigRsvpSchema = z.object({
   userId: userIdSchema,
   answer: z.enum(rsvpAnswers),
   answeredBy: z.string().nullable(),

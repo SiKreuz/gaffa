@@ -1,9 +1,11 @@
 <script module lang="ts">
+  import { overflowing } from "@gaffa/ui/overflow.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
   import { buildBookingOption } from "#lib/testing/bookingFixtures.js";
+  import { buildMember } from "#lib/testing/fixtures.js";
   import { fakeId } from "#lib/testing/ids.js";
 
   import type { BookingGroup } from "../options";
@@ -59,6 +61,34 @@
     },
   ];
 
+  const [ana, ben, cem] = [buildMember(), buildMember(), buildMember()];
+  const members = [ana, ben, cem];
+  const answered = buildBookingOption({
+    date: "2027-05-08",
+    status: "pending",
+    venue: {
+      name: "Kulturzentrum Alte Feuerwache am Hauptbahnhof – Großer Saal",
+      city: "Freiburg",
+    },
+    rsvps: [
+      { userId: ana.id, answer: "yes", answeredBy: null },
+      { userId: ben.id, answer: "no", answeredBy: null },
+    ],
+  });
+  const wideGroups: BookingGroup[] = [
+    ...byDate,
+    {
+      key: answered.date,
+      title: answered.date,
+      date: answered.date,
+      until: null,
+      venue: null,
+      options: [answered],
+      confirmed: null,
+    },
+  ];
+  const rsvp = getIntlayer("RsvpAvatars", "de");
+
   const de = getIntlayer("BookingList", "de");
   const en = getIntlayer("BookingList", "en");
   const row = getIntlayer("BookingRow", "de");
@@ -66,7 +96,7 @@
   const { Story } = defineMeta({
     title: "Booking/BookingList",
     component: BookingList,
-    args: { groups: byDate, passed: [], options: [halle, kantine, zollhaus], today },
+    args: { groups: byDate, passed: [], options: [halle, kantine, zollhaus], members, today },
   });
 </script>
 
@@ -113,7 +143,7 @@
   play={async ({ canvas }) => {
     const heading = canvas.getByRole("heading", { name: de.passed });
     await expect(heading).toBeVisible();
-    const section = heading.closest("section");
+    const section = heading.closest("li");
     await expect(section).toHaveTextContent("Posthalle · Würzburg");
     await expect(section).not.toHaveTextContent("Halle 7");
   }}
@@ -153,5 +183,20 @@
     await expect(canvas.getByText("2 options · in 16 weeks")).toBeVisible();
     await expect(canvas.getByText(en.confirmed)).toBeVisible();
     await expect(canvas.getByRole("heading", { name: en.passed })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="ColumnsAcrossCardsOnADesktop"
+  args={{ groups: wideGroups, options: [halle, kantine, zollhaus, answered] }}
+  globals={{ viewport: { value: "laptop" } }}
+  play={async ({ canvas, canvasElement }) => {
+    const answers = canvas.getAllByRole("button", {
+      name: new RegExp(String(rsvp.showAnswers({ count: ".+" })), "u"),
+    });
+    await expect(answers.length).toBe(4);
+    const lefts = answers.map((button) => Math.round(button.getBoundingClientRect().left));
+    await expect(new Set(lefts).size).toBe(1);
+    await expect(overflowing(canvasElement)).toEqual([]);
   }}
 />

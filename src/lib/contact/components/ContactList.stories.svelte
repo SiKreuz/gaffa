@@ -1,4 +1,6 @@
 <script module lang="ts">
+  import { faker } from "@faker-js/faker";
+  import { overflowing } from "@gaffa/ui/overflow.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
@@ -24,6 +26,15 @@
     assignments: [venue, act],
   });
   const paula = buildContactListItem({ name: "Paula Witt", roles: [], assignments: [] });
+
+  const longMail = `${faker.string.alpha(40).toLowerCase()}@${faker.string.alpha(30).toLowerCase()}.de`;
+  const phone = faker.phone.number();
+  const both = buildContactListItem({
+    name: faker.lorem.words(6),
+    email: longMail,
+    phone,
+    assignments: [venue],
+  });
 
   const { Story } = defineMeta({
     title: "Contact/ContactList",
@@ -101,5 +112,28 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("button", { name: en.filter.all })).toBeVisible();
     await expect(canvas.getByText(en.unassigned)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="PhoneAndMailInFullOnADesktop"
+  args={{ contacts: [jana, both, paula] }}
+  globals={{ viewport: { value: "laptop" } }}
+  play={async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByRole("link", { name: longMail })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: phone })).toBeVisible();
+    const mail = canvas.getByRole("link", { name: longMail });
+    await expect(mail.scrollWidth).toBeLessThanOrEqual(mail.clientWidth + 1);
+    await expect(overflowing(canvasElement.querySelector("[data-slot=column-list]")!)).toEqual([]);
+  }}
+/>
+
+<Story
+  name="LongMailOnAPhone"
+  args={{ contacts: [both] }}
+  globals={{ viewport: { value: "mobile1" } }}
+  play={async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByRole("link", { name: longMail })).toBeVisible();
+    await expect(overflowing(canvasElement.querySelector("[data-slot=column-list]")!)).toEqual([]);
   }}
 />

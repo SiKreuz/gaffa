@@ -1,9 +1,10 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
+  import type { ColumnSize } from "@gaffa/ui/columnList.js";
+  import ColumnList from "@gaffa/ui/ColumnList.svelte";
+  import ColumnListRow from "@gaffa/ui/ColumnListRow.svelte";
   import IconButton from "@gaffa/ui/IconButton.svelte";
   import Link from "@gaffa/ui/Link.svelte";
-  import MetaItem from "@gaffa/ui/MetaItem.svelte";
-  import MetaLine from "@gaffa/ui/MetaLine.svelte";
   import { Pencil } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -38,6 +39,8 @@
 
   const content = useIntlayer("EntryList");
   const format = useFormat();
+
+  const columns: ColumnSize[] = ["fit", "fill", { fit: "18.75rem" }, { fit: "17.5rem" }, "fit"];
 </script>
 
 {#snippet scopeOf(entry: ScopedEntry)}
@@ -64,37 +67,54 @@
   {/if}
 {/snippet}
 
-<ul aria-label={label} class="flex flex-col divide-y divide-border">
+<ColumnList {columns} {label}>
   {#each entries as entry (entry.id)}
     {@const amount = bookedAmount(entry)}
-    <li class="flex items-center gap-3 py-2.5 text-sm">
-      <span class="flex min-w-0 flex-1 flex-col gap-1">
-        <span class="truncate font-medium">{entry.note || $content.categories[entry.category]}</span
+    <ColumnListRow
+      as="li"
+      class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 border-t border-border py-2.5 text-sm first:border-t-0"
+    >
+      <span
+        class="col-start-2 row-start-2 text-right text-xs text-muted tabular-nums lg:col-auto lg:row-auto lg:text-left lg:text-sm"
+      >
+        {format.dayMonthOf(entry.date)}
+      </span>
+      <span class="col-start-1 row-start-1 flex min-w-0 items-center gap-1 lg:col-auto lg:row-auto">
+        <span class="truncate font-medium" title={entry.note || undefined}
+          >{entry.note || $content.categories[entry.category]}</span
         >
-        <MetaLine class="text-xs text-muted">
-          {#if withScope}
-            <MetaItem>{@render scopeOf(entry)}</MetaItem>
-          {:else if entry.note}
-            <MetaItem>{$content.categories[entry.category]}</MetaItem>
-          {/if}
-          <MetaItem class="tabular-nums">{format.dayMonthOf(entry.date)}</MetaItem>
-        </MetaLine>
+        {#if onedit && userId !== undefined && mayChange(access, userId, entry)}
+          <IconButton
+            label={$content.editEntry({
+              category: $content.categories[entry.category].value,
+              date: format.dayMonthOf(entry.date),
+            })}
+            onclick={() => onedit(entry)}
+          >
+            <Pencil />
+          </IconButton>
+        {/if}
+      </span>
+      <span
+        class="col-start-1 row-start-2 min-w-0 truncate text-xs text-muted lg:col-auto lg:row-auto lg:text-sm"
+      >
+        {#if withScope}
+          {@render scopeOf(entry)}
+        {:else if entry.note}
+          {$content.categories[entry.category]}
+        {/if}
+      </span>
+      <span class="col-span-2 row-start-3 min-w-0 lg:col-auto lg:row-auto">
         <EntryMeta {entry} {mine} />
       </span>
-      <span class={["tabular-nums", !mine && amountTone(amount)]}>
+      <span
+        class={[
+          "col-start-2 row-start-1 text-right tabular-nums lg:col-auto lg:row-auto",
+          !mine && amountTone(amount),
+        ]}
+      >
         {mine ? format.amount(entry.amount) : format.signedAmount(amount)}
       </span>
-      {#if onedit && userId !== undefined && mayChange(access, userId, entry)}
-        <IconButton
-          label={$content.editEntry({
-            category: $content.categories[entry.category].value,
-            date: format.dayMonthOf(entry.date),
-          })}
-          onclick={() => onedit(entry)}
-        >
-          <Pencil />
-        </IconButton>
-      {/if}
-    </li>
+    </ColumnListRow>
   {/each}
-</ul>
+</ColumnList>

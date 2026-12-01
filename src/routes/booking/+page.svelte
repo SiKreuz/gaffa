@@ -75,7 +75,7 @@
     <Message tone="danger">{form.errors._}</Message>
   {/if}
 
-  <BookingList {groups} {passed} options={data.options} today={data.today} />
+  <BookingList {groups} {passed} options={data.options} members={data.members} today={data.today} />
 
   {#if closed.options.length > 0}
     {#if data.query.closed}

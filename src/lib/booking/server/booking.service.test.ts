@@ -58,6 +58,7 @@ describe("booking service", () => {
       note: null,
       venueTold: false,
       availability: { yes: 1, answered: 1, total: 2, open: [open.name], out: [] },
+      rsvps: [{ userId: yes.id, answer: "yes", answeredBy: null }],
       dealType: "fixedFee",
       fee: 600,
       net: 590,

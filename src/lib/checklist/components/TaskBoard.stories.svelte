@@ -1,5 +1,6 @@
 <script module lang="ts">
   import { faker } from "@faker-js/faker";
+  import { overflowing } from "@gaffa/ui/overflow.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
@@ -62,6 +63,28 @@
 
   let remaining = $state([posters]);
 
+  const longGig = {
+    id: fakeId("gig"),
+    title: faker.lorem.words(12),
+    date: "2026-11-14",
+    city: faker.location.city(),
+  };
+  const longTask = buildOpenTask({
+    gig: longGig,
+    dueDate: "2026-10-20",
+    level: "overdue",
+    label: faker.lorem.words(14),
+  });
+  const wide = [posters, hotel, longTask];
+
+  function cellsOf(canvasElement: HTMLElement, gigTitle: string) {
+    return [...canvasElement.querySelectorAll("[data-slot=meta-line]")].filter((line) =>
+      [club.title, longGig.title, halle.title, gigTitle].some((title) =>
+        line.textContent.includes(title),
+      ),
+    );
+  }
+
   const { Story } = defineMeta({
     title: "Checklist/TaskBoard",
     component: TaskBoard,
@@ -83,7 +106,7 @@
       canvas.getAllByRole("link", { name: new RegExp(club.title, "u") })[0],
     ).toHaveAttribute("href", `/gigs/${club.id}`);
     await expect(
-      canvas.getAllByRole("link", { name: new RegExp(`${club.title} · ${club.city}`, "u") })[0],
+      canvas.getAllByRole("link", { name: new RegExp(club.title, "u") })[0],
     ).toBeVisible();
   }}
 />
@@ -234,5 +257,37 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: new RegExp(en.overdue, "u") })).toBeVisible();
     await expect(canvas.getByRole("link", { name: en.byGig })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="ColumnsOnADesktop"
+  args={{ tasks: wide, bookingTasks: [followUp] }}
+  globals={{ viewport: { value: "laptop" } }}
+  play={async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByText(longTask.label)).toBeVisible();
+    const overdueCard = canvas
+      .getByRole("heading", { name: new RegExp(de.overdue, "u") })
+      .closest("section");
+    const gigCells = cellsOf(canvasElement, halle.title).filter((cell) =>
+      overdueCard?.contains(cell),
+    );
+    await expect(gigCells.length).toBeGreaterThan(2);
+    const lefts = gigCells.map((cell) => Math.round(cell.getBoundingClientRect().left));
+    await expect(new Set(lefts).size).toBe(1);
+    for (const cell of gigCells) {
+      await expect(cell.getBoundingClientRect().height).toBeLessThan(30);
+    }
+    await expect(overflowing(canvasElement)).toEqual([]);
+  }}
+/>
+
+<Story
+  name="OnAPhone"
+  args={{ tasks: wide, bookingTasks: [followUp] }}
+  globals={{ viewport: { value: "mobile1" } }}
+  play={async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByText(longTask.label)).toBeVisible();
+    await expect(overflowing(canvasElement)).toEqual([]);
   }}
 />
