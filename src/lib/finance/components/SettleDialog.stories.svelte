@@ -61,6 +61,33 @@
 />
 
 <Story
+  name="Keeping it in the band"
+  args={{ summary: { cut: 83.65, amounts: [150.53] } }}
+  play={async ({ canvas, userEvent }) => {
+    const dialog = within(canvas.getByRole("dialog", { name: de.titleGig }));
+    const keep = dialog.getByRole("switch", { name: de.keep });
+    await expect(keep).not.toBeChecked();
+    await expect(keep).toHaveAccessibleDescription(de.keepHint);
+
+    await userEvent.click(dialog.getByText(de.keep));
+
+    await expect(keep).toBeChecked();
+    await expect(dialog.getByText(/^Tontechnik 150,53\s€ · Bandkonto 83,65\s€$/u)).toBeVisible();
+    const form = keep.closest("form");
+    await expect(form && new FormData(form).get("keep")).toBe("on");
+  }}
+/>
+
+<Story
+  name="Keeping all of it"
+  args={{ keep: true, summary: { cut: 512.34, amounts: [] } }}
+  play={async ({ canvas }) => {
+    const dialog = within(canvas.getByRole("dialog", { name: de.titleGig }));
+    await expect(dialog.getByText(/^Alles bleibt im Bandkonto: 512,34\s€$/u)).toBeVisible();
+  }}
+/>
+
+<Story
   name="Tour"
   args={{
     scope: "tour",

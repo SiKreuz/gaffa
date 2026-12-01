@@ -45,9 +45,11 @@
         <li class="flex items-center gap-3 py-2 text-sm">
           <Avatar src={null} initials={initials(share.person.name)} size="sm" />
           <span class="min-w-0 flex-1 font-medium">{share.person.name}</span>
-          <Badge size="sm" tone={share.paidAt === null ? "warning" : "success"}>
-            {share.paidAt === null ? $content.open : $content.paid}
-          </Badge>
+          {#if share.amount !== 0}
+            <Badge size="sm" tone={share.paidAt === null ? "warning" : "success"}>
+              {share.paidAt === null ? $content.open : $content.paid}
+            </Badge>
+          {/if}
           <span class="font-medium tabular-nums">{format.amount(share.amount)}</span>
         </li>
       {/each}

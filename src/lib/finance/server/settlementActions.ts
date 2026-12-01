@@ -55,7 +55,7 @@ function settleActions({ subject, scopeOf }: Owner) {
         return fail(400, invalid(result, section));
       }
       const by = signedInUser(event.locals).id;
-      const outcome = await settle(getDb(), scopeOf(event), { by, played: result.data.played });
+      const outcome = await settle(getDb(), scopeOf(event), { by, ...result.data });
       return answer(outcome, subject);
     },
     reopenSettlement: async (event: IdEvent) =>

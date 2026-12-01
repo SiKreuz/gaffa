@@ -40,9 +40,11 @@
 
   let draft = $state<LabelledGig[]>([]);
   let open = $state(false);
+  let keep = $state(false);
 
   const preview = $derived(splitPreview(profit, gigs, rule));
-  const draftPreview = $derived(splitPreview(profit, draft, rule));
+  const draftPreview = $derived(splitPreview(profit, draft, rule, keep));
+  const paidLines = $derived(draftPreview.lines.filter((line) => !keep || line.mixed > 0));
   const settles = $derived(mayPost("?/settle"));
   const named = $derived(namedPeople(people, gigs));
   const nameOf = (id: UserId) => named.find((person) => person.id === id)?.name ?? "";
@@ -109,6 +111,7 @@
       class="self-end"
       onclick={() => {
         draft = gigs;
+        keep = false;
         open = true;
       }}
     >
@@ -116,13 +119,14 @@
     </Button>
     <SettleDialog
       bind:open
+      bind:keep
       {scope}
       gigs={draft}
       {members}
       {people}
       summary={{
         cut: draftPreview.cut,
-        amounts: draftPreview.lines.map((line) => line.amount),
+        amounts: paidLines.map((line) => line.amount),
       }}
       onchange={(next) => (draft = next)}
     />

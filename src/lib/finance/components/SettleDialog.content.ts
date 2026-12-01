@@ -32,6 +32,26 @@ export default {
         other: "{{count}} shares · band cut {{cut}}",
       }),
     }),
+    keep: t({
+      de: "Anteile der Mitglieder im Bandkonto lassen",
+      en: "Keep the members' shares in the band account",
+    }),
+    kept: insert(
+      t({
+        de: "Tontechnik {{engineer}} · Bandkonto {{cut}}",
+        en: "Sound engineer {{engineer}} · band account {{cut}}",
+      }),
+    ),
+    keptAll: insert(
+      t({
+        de: "Alles bleibt im Bandkonto: {{cut}}",
+        en: "All of it stays in the band account: {{cut}}",
+      }),
+    ),
+    keepHint: t({
+      de: "Die Mitglieder bekommen nichts ausgezahlt, die Tontechnik ihren Anteil wie sonst.",
+      en: "Members get no payout; the sound engineer gets their usual share.",
+    }),
     lockHint: t({
       de: "Danach sind keine neuen Buchungen möglich, bis die Abrechnung wieder geöffnet wird.",
       en: "After this, no entries can be added or changed until the settlement is reopened.",

@@ -126,7 +126,7 @@ async function stamp(tx: Tx, scope: SettleScope, columns: Stamp) {
     : tx.orm.Gig.where({ id: scope.gigId }).update(columns));
 }
 
-type Settling = { by: UserId; played: SettleInput["played"] };
+type Settling = { by: UserId; played: SettleInput["played"]; keep?: boolean };
 
 async function writeSplit(
   tx: Tx,
@@ -134,7 +134,7 @@ async function writeSplit(
   profit: number,
   people: Settling & { gigs: PlayedGig[]; rule: SplitRule },
 ) {
-  const result = split(profit, shareUnits(people.gigs), people.rule);
+  const result = split(profit, shareUnits(people.gigs), people.rule, people.keep);
   await tx.orm.Share.createAndCount(
     result.shares.map((share) => ({
       id: newId(shareIdSchema),

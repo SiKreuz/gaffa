@@ -5,6 +5,7 @@
   import Dialog from "@gaffa/ui/Dialog.svelte";
   import Label from "@gaffa/ui/Label.svelte";
   import Message from "@gaffa/ui/Message.svelte";
+  import Switch from "@gaffa/ui/Switch.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import { failureMessage } from "#lib/forms.js";
@@ -21,6 +22,7 @@
 
   let {
     open = $bindable(false),
+    keep = $bindable(false),
     scope,
     gigs,
     members,
@@ -29,6 +31,7 @@
     onchange,
   }: {
     open?: boolean;
+    keep?: boolean;
     scope: "gig" | "tour";
     gigs: LabelledGig[];
     members: Person[];
@@ -39,6 +42,7 @@
 
   const content = useIntlayer("SettleDialog");
   const format = useFormat();
+  const keepHintId = $props.id();
 
   let pending = $state(false);
   let error = $state<string | null>(null);
@@ -52,6 +56,15 @@
   const each = $derived(equalShare(summary.amounts));
   const count = $derived(summary.amounts.length);
   const cut = $derived(format.amount(summary.cut));
+  const engineer = $derived(format.amount(summary.amounts.reduce((sum, a) => sum + a, 0)));
+  const summaryLine = $derived.by(() => {
+    if (keep) {
+      return count === 0 ? $content.keptAll({ cut }) : $content.kept({ engineer, cut });
+    }
+    return each === null
+      ? $content.shares({ count, cut })
+      : $content.equalShares({ count, amount: format.amount(each), cut });
+  });
 </script>
 
 <Dialog
@@ -103,11 +116,16 @@
         {/each}
       </fieldset>
     {/each}
-    <p class="text-sm tabular-nums">
-      {each === null
-        ? $content.shares({ count, cut })
-        : $content.equalShares({ count, amount: format.amount(each), cut })}
-    </p>
+    <div class="flex flex-col gap-1">
+      <Switch
+        name="keep"
+        label={$content.keep.value}
+        bind:checked={keep}
+        aria-describedby={keepHintId}
+      />
+      <p id={keepHintId} class="text-xs text-muted">{$content.keepHint}</p>
+    </div>
+    <p class="text-sm tabular-nums">{summaryLine}</p>
     <p class="text-sm text-muted">{$content.lockHint}</p>
     <div class="flex justify-end gap-2">
       <Button onclick={() => (open = false)}>{$content.cancel}</Button>

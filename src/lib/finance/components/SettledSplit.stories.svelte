@@ -47,6 +47,18 @@
 />
 
 <Story
+  name="Kept in the band"
+  args={{
+    settlement: buildSettlement({ ...settlement, shares: [{ ...first, amount: 0 }] }),
+  }}
+  play={async ({ canvas }) => {
+    const list = within(canvas.getByRole("list", { name: de.shares }));
+    await expect(list.getByText(first.person.name)).toBeVisible();
+    await expect(list.queryByText(de.open)).toBeNull();
+  }}
+/>
+
+<Story
   name="Reopen"
   play={async ({ canvas, canvasElement, userEvent }) => {
     const actions = submittedActions(canvasElement);

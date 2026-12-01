@@ -73,6 +73,22 @@
 />
 
 <Story
+  name="Kept in the band"
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: de.settle }));
+    const settle = within(canvas.getByRole("dialog"));
+    await userEvent.click(settle.getByText(dialog.keep));
+
+    await expect(settle.getByText(/^Tontechnik 150,53\s€ · Bandkonto 685,77\s€$/u)).toBeVisible();
+    await userEvent.click(settle.getByRole("button", { name: dialog.cancel }));
+    await userEvent.click(canvas.getByRole("button", { name: de.settle }));
+    await expect(
+      within(canvas.getByRole("dialog")).getByRole("switch", { name: dialog.keep }),
+    ).not.toBeChecked();
+  }}
+/>
+
+<Story
   name="Cancelled"
   play={async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: de.settle }));

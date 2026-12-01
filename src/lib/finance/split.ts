@@ -64,7 +64,32 @@ function atMinimum(pool: number, people: readonly SplitPerson[], minimum: number
   return fixed;
 }
 
-export function split(profit: number, people: readonly SplitPerson[], rule: SplitRule): Split {
+function keptInBand(result: Split, people: readonly SplitPerson[]): Split {
+  const engineers = new Set(people.filter((person) => person.mixed > 0).map((person) => person.id));
+  const kept = result.shares
+    .filter((share) => !engineers.has(share.id))
+    .reduce((sum, share) => sum + toCents(share.amount), 0);
+  return {
+    ...result,
+    cut: toEuros(toCents(result.cut) + kept),
+    pool: toEuros(toCents(result.pool) - kept),
+    shares: result.shares.map((share) =>
+      engineers.has(share.id) ? share : { ...share, amount: 0, atMinimum: false },
+    ),
+  };
+}
+
+export function split(
+  profit: number,
+  people: readonly SplitPerson[],
+  rule: SplitRule,
+  keep = false,
+): Split {
+  const result = shared(profit, people, rule);
+  return keep ? keptInBand(result, people) : result;
+}
+
+function shared(profit: number, people: readonly SplitPerson[], rule: SplitRule): Split {
   const profitCents = toCents(profit);
   const minimum = toCents(rule.minimum);
   const cut = Math.round((Math.max(profitCents, 0) * rule.cutPercent) / 100);
@@ -180,9 +205,10 @@ export function splitPreview(
   profit: number,
   gigs: readonly PlayedGig[],
   rule: SplitRule,
+  keep = false,
 ): Split & { lines: PreviewLine[] } {
   const units = shareUnits(gigs);
-  const result = split(profit, units, rule);
+  const result = split(profit, units, rule, keep);
   const amounts = new Map(result.shares.map((share) => [share.id, share]));
   return {
     ...result,
