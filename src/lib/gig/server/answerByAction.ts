@@ -22,7 +22,7 @@ export async function answerByAction({ params, request }: RequestEvent<{ id: str
   }
   if (outcome === "afterGig") {
     const values = { answerBy: result.data.answerBy ?? "" };
-    return fail(400, invalid({ errors: { answerBy: "answerByAfterGig" }, values }, "answerBy"));
+    return fail(400, invalid({ errors: { answerBy: "afterGig" }, values }, "answerBy"));
   }
   return { section: "answerBy", success: true as const };
 }

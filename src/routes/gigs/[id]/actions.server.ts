@@ -2,6 +2,7 @@ import { fileActions } from "#lib/attachment/server/fileActions.js";
 import {
   closeRequestAction,
   followedUpAction,
+  followUpOnAction,
   onGigPage,
   venueToldAction,
 } from "#lib/booking/server/requestActions.js";
@@ -52,6 +53,7 @@ export const gigActions = {
     withRoutes(withStatusNotice("confirmed", withRequestPing(reopenAction))),
   ),
   followedUp: onGigPage(followedUpAction),
+  followUpOn: onGigPage(followUpOnAction),
   closeRequest: onGigPage(withRoutes(closeRequestAction)),
   venueTold: onGigPage(venueToldAction),
   venueYes: onGigPage(withRoutes(venueYesAction)),

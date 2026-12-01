@@ -14,6 +14,9 @@ export default {
     with: t({ de: "Bei", en: "With" }),
     infoAddress: t({ de: "Info-Adresse", en: "General address" }),
     followUpOn: t({ de: "Nachfassen am", en: "Follow up on" }),
+    change: t({ de: "Ändern", en: "Change" }),
+    changeFollowUp: t({ de: "Nachfassdatum ändern", en: "Change follow-up date" }),
+    setFollowUp: t({ de: "Nachfassdatum setzen", en: "Set follow-up date" }),
     dueToday: t({ de: "Nachfassen heute fällig", en: "Follow-up due today" }),
     dueSince: t({
       de: plural({

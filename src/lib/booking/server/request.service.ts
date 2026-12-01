@@ -28,6 +28,31 @@ export function followedUp(db: Db, id: GigId, today: string): Promise<StatusChan
   });
 }
 
+type FollowUpChange = { id: GigId; followUpOn: string; today: string };
+
+export function setFollowUp(
+  db: Db,
+  { id, followUpOn, today }: FollowUpChange,
+): Promise<StatusChangeResult | "pastDate" | "afterGig"> {
+  return transaction(db, async (tx) => {
+    const gig = await tx.orm.Gig.where({ id }).select("status", "date", "openUntil").first();
+    if (gig === null) {
+      return "notFound";
+    }
+    if (!canFollowUp(gig, today)) {
+      return "notAllowed";
+    }
+    if (followUpOn < today) {
+      return "pastDate";
+    }
+    if (followUpOn > lastDay(gig)) {
+      return "afterGig";
+    }
+    await tx.orm.Gig.where({ id }).update({ followUpOn });
+    return "changed";
+  });
+}
+
 type RequestClosure = CloseRequestInput & { id: GigId; userId: UserId };
 
 export function closeRequest(db: Db, closure: RequestClosure): Promise<StatusChangeResult> {

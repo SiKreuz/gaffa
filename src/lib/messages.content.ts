@@ -145,10 +145,7 @@ export default {
         de: "Zwischen 1 und 60 Tagen angeben",
         en: "Enter between 1 and 60 days",
       }),
-      answerByAfterGig: t({
-        de: "Die Antwort muss spätestens am Gig-Tag kommen",
-        en: "The answer is due on the gig day at the latest",
-      }),
+      afterGig: t({ de: "Höchstens bis zum Gig-Tag", en: "No later than the gig day" }),
       durationFormat: t({ de: "Dauer als m:ss angeben", en: "Enter the duration as m:ss" }),
       fileRequired: t({ de: "Bitte eine Datei wählen", en: "Please choose a file" }),
       fileTooLarge: t({ de: "Größer als 25 MB", en: "Larger than 25 MB" }),

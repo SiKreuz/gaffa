@@ -79,10 +79,10 @@
 
 <Story
   name="InvalidAnswerBy"
-  args={{ basics: pending, errors: { answerBy: validation.answerByAfterGig } }}
+  args={{ basics: pending, errors: { answerBy: validation.afterGig } }}
   play={async ({ canvas }) => {
     await expect(canvas.getByLabelText(de.answerBy)).toHaveAccessibleDescription(
-      validation.answerByAfterGig,
+      validation.afterGig,
     );
   }}
 />

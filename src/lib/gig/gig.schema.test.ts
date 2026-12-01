@@ -81,7 +81,7 @@ describe("gigBasicsInputSchema", () => {
       formData({ ...basics, date: "2027-06-12", answerBy: "2027-06-13" }),
     );
 
-    expect(result).toMatchObject({ success: false, errors: { answerBy: "answerByAfterGig" } });
+    expect(result).toMatchObject({ success: false, errors: { answerBy: "afterGig" } });
   });
 
   test("rejects an answer-by date that is no date", () => {

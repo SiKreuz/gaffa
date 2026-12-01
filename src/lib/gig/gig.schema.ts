@@ -33,7 +33,7 @@ const answerBy = answerByDate.optional();
 export const answerByInputSchema = z.object({ answerBy: answerByDate });
 
 const answerByAfterGig = {
-  message: validationMessage("answerByAfterGig"),
+  message: validationMessage("afterGig"),
   path: ["answerBy"],
   when: ({ issues }: { issues: readonly unknown[] }) => issues.length === 0,
 };

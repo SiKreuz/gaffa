@@ -82,13 +82,16 @@ export function counterpart({ to, act, venue, festival = null, title }: Asked): 
 export const followUpWeeks = [1, 2, 4] as const;
 export const defaultFollowUpWeeks = 2;
 
+type FollowUpIn = { today: string; until: string; weeks: number };
+
+export function followUpInWeeks({ today, until, weeks }: FollowUpIn): string {
+  return shiftAnswerBy({ current: today, today, gigDate: until }, weeks * 7);
+}
+
 type RequestStartOf = { today: string; date: string; weeks: number };
 
 export function requestStart({ today, date, weeks }: RequestStartOf) {
-  return {
-    requestedAt: today,
-    followUpOn: shiftAnswerBy({ current: today, today, gigDate: date }, weeks * 7),
-  };
+  return { requestedAt: today, followUpOn: followUpInWeeks({ today, until: date, weeks }) };
 }
 
 export function newDateRow(): RequestDate {

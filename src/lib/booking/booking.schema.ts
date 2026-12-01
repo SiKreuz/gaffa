@@ -30,6 +30,8 @@ export const closeRequestInputSchema = z.object({
 
 export type CloseRequestInput = z.output<typeof closeRequestInputSchema>;
 
+export const followUpInputSchema = z.object({ followUpOn: isoDate });
+
 const requestDate = z.object({ date: isoDate, venueId: venueIdSchema.nullable().default(null) });
 
 export type RequestDate = z.output<typeof requestDate>;

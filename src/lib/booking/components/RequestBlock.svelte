@@ -8,12 +8,12 @@
   import Fact from "@gaffa/ui/Fact.svelte";
   import FactList from "@gaffa/ui/FactList.svelte";
   import Message from "@gaffa/ui/Message.svelte";
-  import { Send } from "@lucide/svelte";
+  import { Pencil, Send } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import type { GigContact } from "#lib/contact/contact.types.js";
   import type { GigRequest } from "#lib/gig/gig.types.js";
-  import { followUpState } from "#lib/gig/status.js";
+  import { followUpState, lastDay } from "#lib/gig/status.js";
   import { useFormat } from "#lib/i18n/context.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
@@ -21,6 +21,7 @@
   import type { Counterpart } from "../booking";
   import type { Availability, BookingOption } from "../booking.types";
   import CloseRequestDialog from "./CloseRequestDialog.svelte";
+  import FollowUpForm from "./FollowUpForm.svelte";
   import VenueYesDialog from "./VenueYesDialog.svelte";
 
   let {
@@ -54,6 +55,22 @@
   const contact = $derived(requestContact(contacts));
   const open = $derived(status === "requested");
   const followable = $derived(canFollowUp({ status, date, openUntil }, today));
+
+  const changeable = $derived(followable && allowed("edit"));
+  let editingFollowUp = $state(false);
+  let returnFocusToChange = false;
+
+  function closeFollowUp() {
+    returnFocusToChange = true;
+    editingFollowUp = false;
+  }
+
+  function focusChangeOnReturn(button: HTMLElement) {
+    if (returnFocusToChange) {
+      returnFocusToChange = false;
+      button.focus();
+    }
+  }
 
   let closing = $state(false);
   let accepting = $state(false);
@@ -106,10 +123,36 @@
           {$content.dateOpen} · {format.dayRange(date, openUntil)}
         </Fact>
       {/if}
-      {#if open && request.followUpOn !== null}
-        <Fact label={$content.followUpOn.value}>{format.date(request.followUpOn)}</Fact>
+      {#if open && (request.followUpOn !== null || changeable)}
+        <Fact label={$content.followUpOn.value}>
+          {#if request.followUpOn !== null}
+            {format.date(request.followUpOn)}
+          {/if}
+          {#if changeable && !editingFollowUp}
+            <Button
+              {@attach focusChangeOnReturn}
+              variant="subtle"
+              size="xs"
+              class={request.followUpOn === null ? undefined : "ml-1"}
+              aria-label={request.followUpOn === null ? undefined : $content.changeFollowUp}
+              onclick={() => (editingFollowUp = true)}
+            >
+              <Pencil />
+              {request.followUpOn === null ? $content.setFollowUp : $content.change}
+            </Button>
+          {/if}
+        </Fact>
       {/if}
     </FactList>
+    {#if changeable && editingFollowUp}
+      <FollowUpForm
+        followUpOn={request.followUpOn}
+        lastDay={lastDay({ date, openUntil })}
+        {today}
+        error={errors.followUpOn}
+        onclose={closeFollowUp}
+      />
+    {/if}
     {#if errors._}
       <Message tone="danger">{errors._}</Message>
     {/if}

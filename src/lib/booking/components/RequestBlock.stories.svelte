@@ -21,6 +21,7 @@
   const en = getIntlayer("RequestBlock", "en");
   const dialog = getIntlayer("CloseRequestDialog", "de");
   const venueYes = getIntlayer("VenueYesDialog", "de");
+  const followUpForm = getIntlayer("FollowUpForm", "de");
   const failed = "Diese Anfrage ist nicht mehr offen.";
   const band = { kind: "act", name: "Mondfabrik", city: "" } as const;
 
@@ -73,8 +74,8 @@
 <Story
   name="VenueYes"
   play={async ({ canvas, userEvent }) => {
-    const buttons = canvas.getAllByRole("button");
-    await expect(buttons[0]).toHaveAccessibleName(de.venueYes.venue);
+    const yes = canvas.getByRole("button", { name: de.venueYes.venue });
+    await expect(yes.parentElement?.firstElementChild).toBe(yes);
     await userEvent.click(canvas.getByRole("button", { name: de.venueYes.venue }));
     await expect(canvas.getByRole("dialog", { name: "Halle 7 sagt zu" })).toBeVisible();
     await expect(
@@ -181,10 +182,65 @@
 />
 
 <Story
+  name="ChangeFollowUp"
+  args={{ openUntil: "2027-03-16" }}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: de.changeFollowUp }));
+    const input = canvas.getByLabelText(followUpForm.label);
+    await expect(input).toHaveValue("2026-11-26");
+    await expect(input).toHaveAttribute("min", today);
+    await expect(input).toHaveAttribute("max", "2027-03-16");
+    await expect(canvas.queryByRole("button", { name: de.changeFollowUp })).toBeNull();
+
+    await userEvent.click(canvas.getByRole("button", { name: followUpForm.cancel }));
+    await expect(canvas.queryByLabelText(followUpForm.label)).toBeNull();
+    await expect(canvas.getByRole("button", { name: de.changeFollowUp })).toHaveFocus();
+  }}
+/>
+
+<Story
+  name="SetFollowUp"
+  args={{ request: { ...request, followUpOn: null } }}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: de.setFollowUp }));
+    await expect(canvas.getByLabelText(followUpForm.label)).toHaveValue("");
+  }}
+/>
+
+<Story
+  name="SaveFollowUpReturnsFocus"
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: de.changeFollowUp }));
+    await userEvent.click(canvas.getByRole("button", { name: followUpForm.save }));
+    await expect(canvas.queryByLabelText(followUpForm.label)).toBeNull();
+    await expect(canvas.getByRole("button", { name: de.changeFollowUp })).toHaveFocus();
+  }}
+/>
+
+<Story
+  name="FollowUpInvalid"
+  args={{ errors: { followUpOn: failed } }}
+  beforeEach={() => {
+    setActionResult({ type: "failure", status: 400 });
+  }}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: de.changeFollowUp }));
+    await userEvent.click(canvas.getByRole("button", { name: followUpForm.inWeeks({ count: 1 }) }));
+    await userEvent.click(canvas.getByRole("button", { name: followUpForm.save }));
+    await expect(canvas.getByLabelText(followUpForm.label)).toHaveValue("2026-11-27");
+    await expect(canvas.getByLabelText(followUpForm.label)).toHaveAccessibleDescription(
+      new RegExp(failed, "u"),
+    );
+  }}
+/>
+
+<Story
   name="Viewer"
   parameters={asRole("viewer")}
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: de.title })).toBeVisible();
+    await expect(canvas.getByText(format.date("2026-11-26"))).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: de.changeFollowUp })).toBeNull();
     await expect(canvas.queryByRole("button", { name: de.followedUp })).toBeNull();
     await expect(canvas.queryByRole("button", { name: de.close })).toBeNull();
     await expect(canvas.queryByRole("button", { name: de.venueYes.venue })).toBeNull();

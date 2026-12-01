@@ -10,8 +10,8 @@ import type { GigId } from "#lib/ids.js";
 import { getDb } from "#lib/server/context.js";
 import { invalid, message, notFound, postedId, routeId, signedInUser } from "#lib/server/forms.js";
 
-import { closeRequestInputSchema } from "../booking.schema";
-import { closeRequest, followedUp, markVenueTold } from "./request.service";
+import { closeRequestInputSchema, followUpInputSchema } from "../booking.schema";
+import { closeRequest, followedUp, markVenueTold, setFollowUp } from "./request.service";
 
 export type RequestCall = {
   params: { id: GigId };
@@ -51,6 +51,20 @@ export function requestOutcome(result: StatusChangeResult) {
 
 export async function followedUpAction({ params }: RequestCall) {
   return requestOutcome(await followedUp(getDb(), params.id, todayIso()));
+}
+
+export async function followUpOnAction({ params, formData }: RequestCall) {
+  const result = parseForm(followUpInputSchema, formData);
+  if (!result.success) {
+    return fail(400, invalid(result, "request"));
+  }
+  const { followUpOn } = result.data;
+  const outcome = await setFollowUp(getDb(), { id: params.id, followUpOn, today: todayIso() });
+  if (outcome === "pastDate" || outcome === "afterGig") {
+    const errors = { followUpOn: outcome };
+    return fail(400, invalid({ errors, values: { followUpOn } }, "request"));
+  }
+  return requestOutcome(outcome);
 }
 
 async function closeRequestCall({ params, locals, formData }: RequestCall) {

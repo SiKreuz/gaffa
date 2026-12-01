@@ -108,6 +108,7 @@ describe("route permissions", { timeout: 30_000 }, () => {
       "/gigs/[id]?/cancel": "edit",
       "/gigs/[id]?/reopen": "edit",
       "/gigs/[id]?/followedUp": "edit",
+      "/gigs/[id]?/followUpOn": "edit",
       "/gigs/[id]?/closeRequest": "edit",
       "/gigs/[id]?/venueTold": "edit",
       "/gigs/[id]?/venueYes": "edit",

@@ -79,7 +79,7 @@ describe("newGigInputSchema", () => {
       formData({ ...gig, status: "pending", answerBy: "2027-06-13" }),
     );
 
-    expect(result).toMatchObject({ success: false, errors: { answerBy: "answerByAfterGig" } });
+    expect(result).toMatchObject({ success: false, errors: { answerBy: "afterGig" } });
   });
 
   test("drops the answer-by date of a confirmed gig", () => {
