@@ -55,6 +55,8 @@
     const line = canvasElement.querySelector<HTMLElement>("[data-slot=meta-line]");
     await expect(line?.clientHeight).toBeLessThan(30);
     await expect(line).toHaveAttribute("title", `${title} · ${venue}`);
+    const dot = line?.querySelector("[data-slot=meta-item]:last-child");
+    await expect(getComputedStyle(dot!, "::before").textIndent).toBe("0px");
   }}
 >
   <div class="w-56">

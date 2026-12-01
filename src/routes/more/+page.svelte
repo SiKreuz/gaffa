@@ -2,6 +2,7 @@
   import { resolve } from "$app/paths";
   import Button from "@gaffa/ui/Button.svelte";
   import Card from "@gaffa/ui/Card.svelte";
+  import Page from "@gaffa/ui/Page.svelte";
   import PageTitle from "@gaffa/ui/PageTitle.svelte";
   import { ChevronRight, LogOut } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
@@ -42,7 +43,7 @@
   <title>{$content.title} · Gaffa</title>
 </svelte:head>
 
-<div class="mx-auto flex max-w-lg flex-col gap-6">
+<Page width="reading">
   <PageTitle>{$content.title}</PageTitle>
 
   {#if data.user}
@@ -87,4 +88,4 @@
       {$content.signOut}
     </Button>
   </form>
-</div>
+</Page>

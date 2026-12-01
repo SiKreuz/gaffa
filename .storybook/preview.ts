@@ -2,6 +2,7 @@ import "../src/app.css";
 import { faker } from "@faker-js/faker";
 import { withThemeByDataAttribute } from "@storybook/addon-themes";
 import type { Preview, SvelteRenderer } from "@storybook/sveltekit";
+import { MINIMAL_VIEWPORTS } from "storybook/viewport";
 
 import LocaleProvider from "../src/lib/i18n/components/LocaleProvider.svelte";
 import { toLocale } from "../src/lib/i18n/locale";
@@ -39,7 +40,16 @@ const preview: Preview = {
   beforeEach: () => {
     setActionResult();
   },
-  parameters: { a11y: { test: "error" }, ...asRole("logistics", "booking", "finance") },
+  parameters: {
+    a11y: { test: "error" },
+    viewport: {
+      options: {
+        ...MINIMAL_VIEWPORTS,
+        laptop: { name: "Laptop", styles: { width: "1280px", height: "800px" }, type: "desktop" },
+      },
+    },
+    ...asRole("logistics", "booking", "finance"),
+  },
 };
 
 export default preview;

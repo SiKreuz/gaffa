@@ -90,7 +90,7 @@
   }
 </script>
 
-<div class="mx-auto flex w-full max-w-2xl flex-col gap-6">
+<div class="flex flex-col gap-6">
   <div class="flex flex-wrap items-center justify-between gap-3">
     <PageTitle>{$content.title}</PageTitle>
     <Button variant="primary" size="xl" class="w-full sm:w-auto" onclick={startNew}>

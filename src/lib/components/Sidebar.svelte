@@ -60,7 +60,7 @@
           href={item.href}
           aria-current={active ? "page" : undefined}
           class={[
-            "flex h-10 items-center gap-3 rounded-lg px-3 text-sm transition-colors",
+            "flex h-10 items-center gap-3 rounded-lg px-3 text-sm transition-colors short:h-8",
             active
               ? "bg-side-active font-semibold text-side-text"
               : "font-medium text-side-muted hover:bg-side-active/50 hover:text-side-text",
@@ -84,7 +84,7 @@
   </ul>
 {/snippet}
 
-<aside class="flex h-dvh flex-col gap-6 bg-side px-3 py-5 text-side-text">
+<aside class="flex h-dvh flex-col gap-6 bg-side px-3 py-5 text-side-text short:gap-3 short:py-3">
   <a
     href={resolve("/")}
     class="flex min-w-0 items-start gap-2.5 px-3 text-base leading-snug font-bold tracking-tight"
@@ -103,11 +103,11 @@
 
   <nav
     aria-label={$content.mainNavigation}
-    class="-mx-3 -my-1 flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-3 py-1"
+    class="-mx-3 -my-1 flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-3 py-1 short:gap-3"
   >
     {#each groups as group (group.heading)}
       {#if group.heading}
-        <div class="flex flex-col gap-1.5">
+        <div class="flex flex-col gap-1.5 short:gap-1">
           <p
             id="nav-{group.heading}"
             class="px-3 text-xs font-semibold tracking-wider text-side-muted uppercase"
@@ -127,7 +127,7 @@
     {/if}
   </nav>
 
-  <div class="flex flex-col gap-3 border-t border-side-line pt-3">
+  <div class="flex flex-col gap-3 border-t border-side-line pt-3 short:gap-2 short:pt-2">
     <div class="grid grid-cols-[1fr_auto] gap-2">
       <ThemeToggle compact tone="side" />
       <LanguageToggle compact tone="side" />

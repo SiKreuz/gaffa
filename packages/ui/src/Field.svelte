@@ -42,6 +42,6 @@
   {#if error}
     <span id={messageId} class="text-sm text-danger">{error}</span>
   {:else if hint}
-    <span id={messageId} class="text-xs text-muted">{hint}</span>
+    <span id={messageId} class="max-w-prose text-xs text-muted">{hint}</span>
   {/if}
 </div>

@@ -153,7 +153,7 @@
   {#if !configured}
     {#if admin}
       <div class="flex flex-col gap-5">
-        <p class="text-sm text-muted">{$content.setupHint}</p>
+        <p class="max-w-prose text-sm text-muted">{$content.setupHint}</p>
         {@render settingsForm()}
       </div>
     {:else}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Page from "@gaffa/ui/Page.svelte";
   import PageTitle from "@gaffa/ui/PageTitle.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -13,7 +14,7 @@
   <title>{$content.songs} · Gaffa</title>
 </svelte:head>
 
-<div class="mx-auto flex max-w-3xl flex-col gap-6">
+<Page width="reading">
   <PageTitle>{$content.songs}</PageTitle>
   <SongTable songs={data.songs} {form} />
-</div>
+</Page>

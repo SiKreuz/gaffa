@@ -8,6 +8,7 @@
   import Message from "@gaffa/ui/Message.svelte";
   import MetaItem from "@gaffa/ui/MetaItem.svelte";
   import MetaLine from "@gaffa/ui/MetaLine.svelte";
+  import Page from "@gaffa/ui/Page.svelte";
   import PageTitle from "@gaffa/ui/PageTitle.svelte";
   import { Check, Undo2 } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
@@ -103,7 +104,7 @@
   </form>
 {/snippet}
 
-<div class="mx-auto flex max-w-2xl flex-col gap-6">
+<Page>
   <PageTitle>{$content.title}</PageTitle>
   <FinanceViews view="payouts" />
   {#if errors._}
@@ -210,4 +211,4 @@
   {/if}
 
   <p class="text-xs text-muted">{$content.bankHint}</p>
-</div>
+</Page>

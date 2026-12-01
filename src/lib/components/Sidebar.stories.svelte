@@ -253,3 +253,21 @@
     await expect(within(menu).getByRole("button", { name: de.signOut })).toBeVisible();
   }}
 />
+
+<Story
+  name="Fits a laptop 800 px tall"
+  args={{ user: buildAuthUser("admin"), bandName: "myband" }}
+  parameters={atPath("/", "admin")}
+  globals={{ viewport: { value: "laptop" } }}
+  play={async ({ canvas }) => {
+    const nav = canvas.getByRole("navigation", { name: de.mainNavigation });
+    await expect(nav.scrollHeight).toBeLessThanOrEqual(nav.clientHeight);
+    await expect(canvas.getByRole("link", { name: startsWith(de.users) })).toBeVisible();
+  }}
+>
+  {#snippet template(args)}
+    <div class="w-60">
+      <Sidebar {...args} />
+    </div>
+  {/snippet}
+</Story>

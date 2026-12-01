@@ -26,14 +26,12 @@
     {form}
   />
   {#if data.year && data.openPayouts}
-    <div class="mx-auto w-full max-w-2xl">
-      <SettlementOverview
-        books={data.year.books}
-        previous={data.year.previous}
-        next={data.year.next}
-        today={data.today}
-        openPayouts={data.openPayouts}
-      />
-    </div>
+    <SettlementOverview
+      books={data.year.books}
+      previous={data.year.previous}
+      next={data.year.next}
+      today={data.today}
+      openPayouts={data.openPayouts}
+    />
   {/if}
 </div>

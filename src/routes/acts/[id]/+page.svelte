@@ -2,6 +2,7 @@
   import { resolve } from "$app/paths";
   import Card from "@gaffa/ui/Card.svelte";
   import Link from "@gaffa/ui/Link.svelte";
+  import Page from "@gaffa/ui/Page.svelte";
   import PageTitle from "@gaffa/ui/PageTitle.svelte";
   import { ArrowLeft } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
@@ -54,7 +55,7 @@
   {/if}
 {/snippet}
 
-<div class="mx-auto flex max-w-3xl flex-col gap-6">
+<Page width="reading">
   <div>
     <Link
       href={resolve("/acts")}
@@ -97,4 +98,4 @@
     $content.supported({ count: data.act.supported.length }).value,
     data.act.supported,
   )}
-</div>
+</Page>

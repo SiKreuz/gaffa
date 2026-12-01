@@ -3,6 +3,7 @@
   import Button from "@gaffa/ui/Button.svelte";
   import Field from "@gaffa/ui/Field.svelte";
   import Input from "@gaffa/ui/Input.svelte";
+  import Page from "@gaffa/ui/Page.svelte";
   import PageTitle from "@gaffa/ui/PageTitle.svelte";
   import { ChevronRight, Fuel, ListChecks, Settings } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
@@ -31,7 +32,7 @@
   <title>{$content.pageTitle}</title>
 </svelte:head>
 
-<div class="mx-auto flex max-w-3xl flex-col gap-6">
+<Page width="reading">
   <PageTitle>{$content.title}</PageTitle>
 
   <SectionCard
@@ -107,4 +108,4 @@
       </Button>
     </SectionCard>
   {/if}
-</div>
+</Page>

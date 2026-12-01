@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Page from "@gaffa/ui/Page.svelte";
   import PageTitle from "@gaffa/ui/PageTitle.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -13,7 +14,7 @@
   <title>{$content.title} · Gaffa</title>
 </svelte:head>
 
-<div class="mx-auto flex max-w-lg flex-col gap-6">
+<Page width="reading">
   <PageTitle>{$content.title}</PageTitle>
   <Connections connections={data.connections} mcpUrl={data.mcpUrl} />
-</div>
+</Page>

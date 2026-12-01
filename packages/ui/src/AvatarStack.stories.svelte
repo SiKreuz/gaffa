@@ -8,8 +8,9 @@
 
   const { Story } = defineMeta({ title: "UI/AvatarStack" });
 
-  const initials = Array.from({ length: 4 }, () =>
-    faker.string.alpha({ length: 2, casing: "upper" }),
+  const initials = faker.helpers.uniqueArray(
+    () => faker.string.alpha({ length: 2, casing: "upper" }),
+    4,
   );
 </script>
 

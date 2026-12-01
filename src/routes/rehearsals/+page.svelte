@@ -2,6 +2,7 @@
   import { page } from "$app/state";
   import Button from "@gaffa/ui/Button.svelte";
   import Card from "@gaffa/ui/Card.svelte";
+  import Page from "@gaffa/ui/Page.svelte";
   import PageTitle from "@gaffa/ui/PageTitle.svelte";
   import { Plus } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
@@ -59,7 +60,7 @@
   </Card>
 {/snippet}
 
-<div class="mx-auto flex max-w-3xl flex-col gap-6">
+<Page width="reading">
   <div class="flex flex-wrap items-center gap-3">
     <PageTitle>{$content.title}</PageTitle>
     {#if allowed("edit") && !adding}
@@ -121,4 +122,4 @@
       </div>
     </section>
   {/if}
-</div>
+</Page>

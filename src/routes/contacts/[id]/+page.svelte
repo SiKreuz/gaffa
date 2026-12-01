@@ -1,6 +1,7 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import Card from "@gaffa/ui/Card.svelte";
+  import Page from "@gaffa/ui/Page.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import StatusChip from "#lib/components/StatusChip.svelte";
@@ -21,7 +22,7 @@
   <title>{data.contact.name} · Gaffa</title>
 </svelte:head>
 
-<div class="mx-auto flex max-w-3xl flex-col gap-6">
+<Page width="reading">
   <ContactEdit
     contact={data.contact}
     back={{ href: resolve("/contacts"), label: $content.back.value }}
@@ -51,4 +52,4 @@
       </Card>
     </section>
   {/if}
-</div>
+</Page>

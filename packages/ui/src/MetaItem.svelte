@@ -7,7 +7,7 @@
 <span
   data-slot="meta-item"
   class={[
-    "flex min-w-0 group-data-truncate/meta:inline before:inline-block before:w-4 before:shrink-0 before:text-center before:content-['·']",
+    "flex min-w-0 group-data-truncate/meta:inline before:inline-block before:w-4 before:shrink-0 before:text-center before:indent-0 before:content-['·']",
     className,
   ]}
 >

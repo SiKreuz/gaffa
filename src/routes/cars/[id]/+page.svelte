@@ -2,6 +2,7 @@
   import { resolve } from "$app/paths";
   import Card from "@gaffa/ui/Card.svelte";
   import Link from "@gaffa/ui/Link.svelte";
+  import Page from "@gaffa/ui/Page.svelte";
   import PageTitle from "@gaffa/ui/PageTitle.svelte";
   import { ArrowLeft, ChevronRight } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
@@ -25,7 +26,7 @@
   <title>{data.car.name} · Gaffa</title>
 </svelte:head>
 
-<div class="mx-auto flex max-w-3xl flex-col gap-6">
+<Page width="reading">
   <div>
     <Link
       href={resolve("/cars")}
@@ -105,4 +106,4 @@
       <p class="px-1 text-sm text-muted">{$content.noGigs}</p>
     {/if}
   </section>
-</div>
+</Page>

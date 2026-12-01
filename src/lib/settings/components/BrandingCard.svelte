@@ -94,7 +94,7 @@
         <Badge tone="accent">{$content.previewBadge}</Badge>
         <span class={link({ variant: "accent" })}>{$content.previewLink}</span>
       </div>
-      <p id="{colorId}-hint" class="text-sm text-muted">{$content.colorHint}</p>
+      <p id="{colorId}-hint" class="max-w-prose text-sm text-muted">{$content.colorHint}</p>
     </fieldset>
   </SectionForm>
   <hr class="my-5 border-border" />

@@ -61,7 +61,7 @@
       >
     {/if}
   </div>
-  <p class="text-sm text-muted">
+  <p class="max-w-prose text-sm text-muted">
     {$content.intro}
   </p>
   {#if form?.errors?._}<Message tone="danger">{form.errors._}</Message>{/if}

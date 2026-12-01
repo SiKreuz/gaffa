@@ -1,5 +1,6 @@
 <script lang="ts">
   import Card from "@gaffa/ui/Card.svelte";
+  import Page from "@gaffa/ui/Page.svelte";
   import PageTitle from "@gaffa/ui/PageTitle.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -14,9 +15,9 @@
   <title>{$content.title}</title>
 </svelte:head>
 
-<div class="mx-auto max-w-lg">
+<Page width="reading">
   <PageTitle class="mb-6">{$content.heading}</PageTitle>
   <Card padding="lg">
     <NewGigForm venues={data.venues} answerDays={data.answerDays} request={data.request} {form} />
   </Card>
-</div>
+</Page>

@@ -112,7 +112,7 @@
         {/if}
       </div>
     </div>
-    <p id="{id}-hint" class="text-sm text-muted">{text.hint}</p>
+    <p id="{id}-hint" class="max-w-prose text-sm text-muted">{text.hint}</p>
     {#if message}
       <Message id="{id}-error" tone="danger">{message}</Message>
     {/if}
