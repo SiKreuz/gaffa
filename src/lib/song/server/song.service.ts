@@ -26,6 +26,11 @@ export async function deleteSong(db: Db, id: SongId): Promise<void> {
   await transaction(db, (tx) => tx.orm.Song.where({ id }).delete());
 }
 
+export async function getSong(db: Reader, id: SongId): Promise<Song | undefined> {
+  const row = await db.orm.Song.where({ id }).first();
+  return row === null ? undefined : toSong(row);
+}
+
 export async function listSongs(db: Reader): Promise<Song[]> {
   const rows = await db.orm.Song.all();
   return rows.map((row) => toSong(row)).toSorted((a, b) => compareText(a.title, b.title));

@@ -10,7 +10,7 @@
     {
       "name": "gaffa",
       "source": "./plugins/gaffa",
-      "description": "Connects Claude to your Gaffa instance and teaches it to enter past gigs, venues, bands, contacts and money in bulk."
+      "description": "Connects Claude to your Gaffa instance and teaches it to enter past gigs, venues, bands, contacts, money and setlists in bulk."
     }
   ]
 }

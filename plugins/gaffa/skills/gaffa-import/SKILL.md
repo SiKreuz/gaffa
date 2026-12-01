@@ -1,6 +1,6 @@
 ---
 name: gaffa-import
-description: Enter many past or planned gigs, venues, bands, festivals, tours, contacts, who played and money into Gaffa through its MCP tools, from notes, spreadsheets, calendars or emails. Use when the user wants to import, back-fill or bulk-enter band data into Gaffa.
+description: Enter many past or planned gigs, venues, bands, festivals, tours, contacts, who played, money, songs and setlists into Gaffa through its MCP tools, from notes, spreadsheets, calendars or emails. Use when the user wants to import, back-fill or bulk-enter band data into Gaffa.
 ---
 
 # Entering data into Gaffa
@@ -25,13 +25,14 @@ Create what gigs point to first, then the gigs, then what hangs off them.
 6. **Who played**: `set_answer` with `answer: "yes"` for every member who played, `"no"` for those who didn't. Crew never answer. This decides shares when the gig is settled in Gaffa.
 7. **Money that actually flowed**: `add_ledger_entry` per income or expense (`target`: `{scope: "gig", gigId}`, `{scope: "tour", tourId}` or `{scope: "band"}`). `heldById` empty means the band account; a member or crew person on an expense means they paid it themselves (an engineer's receipts are booked this way), on an income that they hold the cash. The deal is the plan; only ledger entries count as actuals.
 8. **Contacts**: `find_contacts`, else `create_contact` with its `owner` (venue, band or festival) and `roles` (booker, onSite, tech); `assign_contact` adds another owner.
+9. **Songs and setlists**: `find_songs`, else `create_song` with `title` and `duration` as `m:ss`. `set_setlist` replaces a gig's whole setlist: items in playing order, each `{songId}` or `{transition: "…"}` for a note between songs (talk, tuning). Read it back with `get_setlist`; change one song with `update_song`.
 
 ## Rules of thumb
 
 - Work in batches of about ten gigs. After each batch, list what you created with ids and what you skipped and why.
 - Never create a duplicate to get past a refusal. Read the error: it says what to fix ("use find_acts", "pick it again with search_address").
 - `update_*` tools change only the fields you pass; use them to fix mistakes.
-- `delete_*` tools (venue, act, contact, festival, tour, gig, ledger entry) are permanent. Use them only for what the user asked to remove, such as a duplicate you created: name the record with its date or amount and wait for a yes, one at a time. A gig or tour with ledger entries is refused; ask before deleting its entries.
+- `delete_*` tools (venue, act, contact, festival, tour, gig, ledger entry, song) are permanent. Use them only for what the user asked to remove, such as a duplicate you created: name the record with its date, amount or title and wait for a yes, one at a time. A gig or tour with ledger entries is refused; ask before deleting its entries. Deleting a song also takes it off every setlist.
 - Files: `upload_receipt` (on a ledger entry), `upload_gig_file` (contract, rider, …) and `upload_band_document` each return an `uploadUrl`. Send the file there once within 15 minutes with `curl -sS --fail-with-body -T <file> <uploadUrl>`; the answer says what was saved. Without a shell that reaches Gaffa, leave the file to the user.
 - Settling ("Abrechnen"), status changes such as cancelled, timetable, tech, travel and accommodation happen in the Gaffa app; tell the user which ones are left for them.
 - Dates are `YYYY-MM-DD`, times `HH:MM`, money in euros as numbers with at most two decimals.

@@ -9,6 +9,7 @@ import {
   createSong,
   deleteSong,
   getSetlist,
+  getSong,
   listSetlistSources,
   listSongs,
   updateSetlist,
@@ -113,6 +114,15 @@ describe("songs", () => {
 });
 
 describe("songs with unknown ids", () => {
+  test("finds a song by id and undefined for an unknown one", async ({ db }) => {
+    const hit = buildSongInput();
+    const id = await createSong(db, hit);
+
+    const found = [await getSong(db, id), await getSong(db, fakeId("song"))];
+
+    expect(found).toStrictEqual([{ id, ...hit }, undefined]);
+  });
+
   test("reports whether the song exists", async ({ db }) => {
     const id = await createSong(db, buildSongInput());
     const unknown = fakeId("song");
