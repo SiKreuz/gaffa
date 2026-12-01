@@ -54,11 +54,9 @@
       <Message tone="danger">{errors._}</Message>
     {/if}
     <div class="grid gap-4 sm:grid-cols-2">
-      <div class="sm:col-span-2">
-        <Field label={$content.title} error={errors.title}>
-          <Input name="title" value={basics.title} required />
-        </Field>
-      </div>
+      <Field class="sm:col-span-2" label={$content.title} error={errors.title}>
+        <Input name="title" value={basics.title} required />
+      </Field>
       <Field label={$content.date} error={errors.date}>
         <Input name="date" type="date" value={basics.date} required />
       </Field>
@@ -93,11 +91,9 @@
       <Field label={$content.tour} hint={$content.tourHint}>
         <TourPicker {tours} name="tourId" value={basics.tourId} />
       </Field>
-      <div class="sm:col-span-2">
-        <Field label={$content.notes}>
-          <Textarea name="notes" rows={3} value={basics.notes} />
-        </Field>
-      </div>
+      <Field class="sm:col-span-2" label={$content.notes}>
+        <Textarea name="notes" rows={3} value={basics.notes} />
+      </Field>
     </div>
     {#snippet extra()}
       <div class="mr-auto">

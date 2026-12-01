@@ -20,7 +20,7 @@
     <span class="font-semibold">{$content.openCount({ count: open })}</span>
     <span class="text-muted">{$content.keepsAnswers}</span>
   </p>
-  <div class="flex flex-1 gap-2 sm:flex-none">
+  <div class="flex flex-1 flex-wrap gap-2 sm:flex-none">
     <Button type="submit" name="answer" value="yes" size="md" class="flex-1">
       <Check />
       {$content.yesToAll}

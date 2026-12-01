@@ -132,11 +132,9 @@
     <Field label={$content.date} hint={$content.dateHint} error={errors.date}>
       <Input type="date" name="date" value={draft.date} />
     </Field>
-    <div class="sm:col-span-2">
-      <Field label={$content.note} error={errors.note}>
-        <Input name="note" value={draft.note} placeholder={$content.notePlaceholder} />
-      </Field>
-    </div>
+    <Field class="sm:col-span-2" label={$content.note} error={errors.note}>
+      <Input name="note" value={draft.note} placeholder={$content.notePlaceholder} />
+    </Field>
     {#if books}
       <Field
         label={direction === "income" ? $content.whereIsCash : $content.whoPaid}

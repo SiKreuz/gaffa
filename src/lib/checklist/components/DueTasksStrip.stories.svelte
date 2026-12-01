@@ -1,5 +1,6 @@
 <script module lang="ts">
   import { faker } from "@faker-js/faker";
+  import { overflowing } from "@gaffa/ui/overflow.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
@@ -10,6 +11,11 @@
   const next = {
     label: faker.lorem.words(3),
     gigTitle: faker.company.name(),
+    dueDate: "2026-10-26",
+  };
+  const longNext = {
+    label: faker.lorem.words(6),
+    gigTitle: faker.lorem.words(8),
     dueDate: "2026-10-26",
   };
 
@@ -60,5 +66,23 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByText(en.overdue({ count: 3 }))).toBeVisible();
     await expect(canvas.getByRole("link", { name: en.all })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="LongNextTaskOnAPhoneInEnglish"
+  args={{ due: { overdue: 24, soon: 6, next: longNext } }}
+  globals={{ locale: "en", viewport: { value: "mobile2" } }}
+  play={async ({ canvas, canvasElement }) => {
+    const label = canvas.getByText(longNext.label);
+    await expect(label).toBeVisible();
+    await expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
+    await expect(canvas.getByText(longNext.gigTitle)).toBeVisible();
+    await expect(overflowing(canvasElement)).toEqual([]);
+    const link = canvas.getByRole("link", { name: en.all }).getBoundingClientRect();
+    const text = label.getBoundingClientRect();
+    await expect(
+      link.bottom <= text.top || link.top >= text.bottom || link.right <= text.left,
+    ).toBe(true);
   }}
 />

@@ -42,13 +42,11 @@
   <Field label={$content.email}>
     <Input name="email" type="email" value={value("email")} maxlength={maxLength(fields.email)} />
   </Field>
-  <div class="flex flex-col gap-1.5 sm:col-span-2">
+  <div class="flex min-w-0 flex-col gap-1.5 sm:col-span-2">
     <Label id="roles-label">{$content.roles}</Label>
     <RolesInput {roles} labelledBy="roles-label" />
   </div>
-  <div class="sm:col-span-2">
-    <Field label={$content.notes}>
-      <Textarea name="notes" value={value("notes")} maxlength={maxLength(fields.notes)} />
-    </Field>
-  </div>
+  <Field class="sm:col-span-2" label={$content.notes}>
+    <Textarea name="notes" value={value("notes")} maxlength={maxLength(fields.notes)} />
+  </Field>
 </div>

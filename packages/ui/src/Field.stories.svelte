@@ -5,6 +5,8 @@
 
   import Field from "./Field.svelte";
   import Input from "./Input.svelte";
+  import MultiSelect from "./MultiSelect.svelte";
+  import { overflowing } from "./overflow.js";
 
   const { Story } = defineMeta({ title: "UI/Field", component: Field });
 
@@ -12,6 +14,7 @@
   const otherLabel = faker.lorem.words(2);
   const hint = faker.lorem.sentence(5);
   const error = faker.lorem.sentence(6);
+  const longChoice = faker.lorem.words(14);
 </script>
 
 {#snippet template(args: { label: string; hint?: string; error?: string })}
@@ -50,4 +53,20 @@
   }}
 >
   <Field label={otherLabel}><Input name="notes" /></Field>
+</Story>
+
+<Story
+  name="LongSelectionInAGridOnAPhone"
+  asChild
+  globals={{ viewport: { value: "mobile1" } }}
+  play={async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByText(label)).toBeVisible();
+    await expect(overflowing(canvasElement)).toEqual([]);
+  }}
+>
+  <div class="grid gap-3">
+    <Field {label}>
+      <MultiSelect options={[{ value: "long", label: longChoice }]} value={["long"]} />
+    </Field>
+  </div>
 </Story>

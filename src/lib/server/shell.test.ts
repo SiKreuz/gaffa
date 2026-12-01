@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 
-import { fillShell } from "./shell";
+import { fillShell, refusalPage } from "./shell";
 
 const head = '<html lang="%lang%" style="%brand%"><head>';
 const style = "--brand-hue: 262; --brand-chroma-scale: 1";
@@ -26,5 +26,18 @@ describe("fillShell", () => {
     const html = await fillShell('<html lang="%lang%">', "de", () => Promise.resolve(style));
 
     expect(html).toBe('<html lang="de">');
+  });
+});
+
+describe("refusalPage", () => {
+  test("is an html page that fits a phone screen", async () => {
+    const response = refusalPage("Keine Berechtigung", "de", 403);
+    const html = await response.text();
+
+    expect(response.status).toBe(403);
+    expect(response.headers.get("content-type")).toBe("text/html; charset=utf-8");
+    expect(html).toContain('<html lang="de">');
+    expect(html).toContain('<meta name="viewport" content="width=device-width, initial-scale=1">');
+    expect(html).toContain("<p>Keine Berechtigung</p>");
   });
 });

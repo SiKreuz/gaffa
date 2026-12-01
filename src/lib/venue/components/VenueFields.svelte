@@ -39,16 +39,12 @@
 </script>
 
 <div class="grid gap-4 sm:grid-cols-2">
-  <div class="sm:col-span-2">
-    <Field label={$content.name} error={errors.name}>
-      <Input name="name" value={value("name")} required />
-    </Field>
-  </div>
-  <div class="sm:col-span-2">
-    <Field label={$content.address} error={errors.address}>
-      <AddressPicker value={address} names={addressNames} {search} />
-    </Field>
-  </div>
+  <Field class="sm:col-span-2" label={$content.name} error={errors.name}>
+    <Input name="name" value={value("name")} required />
+  </Field>
+  <Field class="sm:col-span-2" label={$content.address} error={errors.address}>
+    <AddressPicker value={address} names={addressNames} {search} />
+  </Field>
   <Field label={$content.capacity} error={errors.capacity}>
     <Input name="capacity" inputmode="numeric" value={value("capacity")} />
   </Field>
@@ -60,19 +56,13 @@
       maxlength={maxLength(fields.stage)}
     />
   </Field>
-  <div class="sm:col-span-2">
-    <Field label={$content.website} error={errors.website}>
-      <Input name="website" value={value("website")} />
-    </Field>
-  </div>
-  <div class="sm:col-span-2">
-    <Field label={$content.loadIn}>
-      <Textarea name="loadIn" value={value("loadIn")} maxlength={maxLength(fields.loadIn)} />
-    </Field>
-  </div>
-  <div class="sm:col-span-2">
-    <Field label={$content.notes}>
-      <Textarea name="notes" value={value("notes")} maxlength={maxLength(fields.notes)} />
-    </Field>
-  </div>
+  <Field class="sm:col-span-2" label={$content.website} error={errors.website}>
+    <Input name="website" value={value("website")} />
+  </Field>
+  <Field class="sm:col-span-2" label={$content.loadIn}>
+    <Textarea name="loadIn" value={value("loadIn")} maxlength={maxLength(fields.loadIn)} />
+  </Field>
+  <Field class="sm:col-span-2" label={$content.notes}>
+    <Textarea name="notes" value={value("notes")} maxlength={maxLength(fields.notes)} />
+  </Field>
 </div>

@@ -104,21 +104,28 @@
   </header>
 
   {#if times.length > 0 || hasContacts(gig)}
-    <div class="grid gap-6 sm:grid-cols-2 print:grid-cols-2 print:gap-8">
+    <div class="grid grid-cols-[minmax(0,1fr)] gap-6 sm:grid-cols-2 print:grid-cols-2 print:gap-8">
       {#if times.length > 0}
         <section class="break-inside-avoid">
           {@render heading($content.timetable)}
           <ol class="flex flex-col gap-1">
             {#each times as entry (entry.id)}
-              <li class={["flex items-baseline gap-3 text-sm", entry.fixed && "font-semibold"]}>
-                <span class="w-24 shrink-0 tabular-nums">
+              <li
+                class={[
+                  "grid grid-cols-[6rem_minmax(0,1fr)] gap-x-3 text-sm sm:flex sm:items-baseline",
+                  entry.fixed && "font-semibold",
+                ]}
+              >
+                <span class="tabular-nums sm:w-24 sm:shrink-0">
                   {entry.start}{entry.end ? `–${entry.end}` : ""}
                 </span>
                 <span class="flex items-center gap-1.5">
                   {$content.timetableKind[entry.kind]}
                   {#if entry.fixed}<Lock class="size-3" />{/if}
                 </span>
-                {#if entry.label}<span class="font-normal text-muted">{entry.label}</span>{/if}
+                {#if entry.label}<span class="col-start-2 min-w-0 font-normal text-muted"
+                    >{entry.label}</span
+                  >{/if}
               </li>
             {/each}
           </ol>
@@ -170,8 +177,10 @@
                     <Link
                       href="mailto:{link.contact.email}"
                       variant="quiet"
-                      class="flex items-center gap-1"
-                      ><Mail class="size-3.5" />{link.contact.email}</Link
+                      class="flex min-w-0 items-center gap-1"
+                      ><Mail class="size-3.5 shrink-0" /><span class="min-w-0 wrap-anywhere"
+                        >{link.contact.email}</span
+                      ></Link
                     >
                   {/if}
                 </div>
@@ -184,7 +193,7 @@
   {/if}
 
   {#if hasHospitality(hospitality) || hasAccommodation(accommodation)}
-    <div class="grid gap-6 sm:grid-cols-2 print:grid-cols-2 print:gap-8">
+    <div class="grid grid-cols-[minmax(0,1fr)] gap-6 sm:grid-cols-2 print:grid-cols-2 print:gap-8">
       {#if hasHospitality(hospitality)}
         <section class="break-inside-avoid">
           {@render heading($content.hospitality)}

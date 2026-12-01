@@ -36,7 +36,7 @@
   });
 </script>
 
-<div data-slot="field" class={["flex flex-col gap-1.5", className]}>
+<div data-slot="field" class={["flex min-w-0 flex-col gap-1.5", className]}>
   <label for={id} class="text-sm font-medium">{label}</label>
   {@render children()}
   {#if error}

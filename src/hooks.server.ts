@@ -15,7 +15,7 @@ import { errorBody } from "#lib/server/errors.js";
 import { message, notFound } from "#lib/server/forms.js";
 import { startDailySchedule } from "#lib/server/schedule.js";
 import { applySecurityHeaders } from "#lib/server/securityHeaders.js";
-import { fillShell } from "#lib/server/shell.js";
+import { fillShell, refusalPage } from "#lib/server/shell.js";
 import { brandStyle } from "#lib/settings/brandColor.js";
 import { getBranding } from "#lib/settings/server/settings.service.js";
 import { can, gigIdOf, isGigPath, isPublicPath, requiredAction } from "#lib/user/permissions.js";
@@ -96,7 +96,7 @@ const serveApp: Handle = async ({ event, resolve }) => {
   }
   const action = requiredAction(event.request.method, event.url.pathname, event.url.search);
   if (action && !can(auth?.user.roles, action)) {
-    const forbidden = new Response(message("forbidden", locale), { status: 403 });
+    const forbidden = refusalPage(message("forbidden", locale), locale, 403);
     applySecurityHeaders(forbidden.headers, config);
     return forbidden;
   }

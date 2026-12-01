@@ -137,15 +137,13 @@
             <Field label={$content.checkIn}>
               <Input bind:value={item.checkIn} type="time" />
             </Field>
-            <div class="sm:col-span-2">
-              <Field label={$content.notes}>
-                <Textarea
-                  bind:value={item.notes}
-                  placeholder={$content.notesPlaceholder}
-                  maxlength={maxLength(fields.notes)}
-                />
-              </Field>
-            </div>
+            <Field class="sm:col-span-2" label={$content.notes}>
+              <Textarea
+                bind:value={item.notes}
+                placeholder={$content.notesPlaceholder}
+                maxlength={maxLength(fields.notes)}
+              />
+            </Field>
           </div>
           <details class="flex flex-col gap-3 text-sm" open={Boolean(errors.spots)}>
             <summary class="cursor-pointer text-muted">{$content.more}</summary>

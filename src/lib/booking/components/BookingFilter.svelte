@@ -39,7 +39,7 @@
   </a>
 {/snippet}
 
-<nav aria-label={$content.label}>
+<nav aria-label={$content.label} class="min-w-0">
   <ScrollRow wrap="sm" trackClass="-mx-4 px-4 sm:mx-0 sm:px-0">
     {@render chip("all")}
     {@render chip("requested")}

@@ -101,17 +101,23 @@
         <Receipt />{$content.addExpense}
       </Button>
       {#if books && drafts.length > 0}
-        <div role="group" aria-label={$content.takeOver} class="flex flex-wrap items-center gap-2">
+        <div
+          role="group"
+          aria-label={$content.takeOver}
+          class="flex min-w-0 flex-wrap items-center gap-2"
+        >
           <span class="text-xs text-muted" aria-hidden="true">{$content.takeOver}</span>
           {#each drafts as draft, index (index)}
             <Button
               size="sm"
               variant="subtle"
+              class="max-w-full"
               onclick={() => start({ id: null, heldBy: null, receipt: null, ...draft })}
             >
-              {$content.categories[draft.category]}{draft.note ? ` ${draft.note}` : ""} · {format.amount(
-                draft.amount,
-              )}
+              {@const label = `${$content.categories[draft.category]}${draft.note ? ` ${draft.note}` : ""}`}
+              <span class="min-w-0 truncate" title={label}>{label}</span><span class="tabular-nums"
+                >{format.amount(draft.amount)}</span
+              >
             </Button>
           {/each}
         </div>

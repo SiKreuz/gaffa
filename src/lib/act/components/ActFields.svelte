@@ -29,14 +29,10 @@
   <Field label={$content.city}>
     <Input name="city" value={value("city")} maxlength={maxLength(fields.city)} />
   </Field>
-  <div class="sm:col-span-2">
-    <Field label={$content.link} error={errors.link}>
-      <Input name="link" value={value("link")} placeholder={$content.linkPlaceholder} />
-    </Field>
-  </div>
-  <div class="sm:col-span-2">
-    <Field label={$content.notes}>
-      <Textarea name="notes" value={value("notes")} maxlength={maxLength(fields.notes)} />
-    </Field>
-  </div>
+  <Field class="sm:col-span-2" label={$content.link} error={errors.link}>
+    <Input name="link" value={value("link")} placeholder={$content.linkPlaceholder} />
+  </Field>
+  <Field class="sm:col-span-2" label={$content.notes}>
+    <Textarea name="notes" value={value("notes")} maxlength={maxLength(fields.notes)} />
+  </Field>
 </div>

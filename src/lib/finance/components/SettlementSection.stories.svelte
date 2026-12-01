@@ -1,5 +1,6 @@
 <script module lang="ts">
   import { faker } from "@faker-js/faker";
+  import { overflowing } from "@gaffa/ui/overflow.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect, within } from "storybook/test";
@@ -29,6 +30,7 @@
   const [lena, jonas, me] = [buildPerson(), buildPerson(), buildPerson()];
   const gigPage = `/gigs/${faker.string.uuid()}`;
   const receipt = buildReceipt();
+  const longAct = faker.lorem.words(10);
 
   const kabelsalat = [
     buildLedgerEntry({ direction: "income", category: "fee", amount: 800, date: "2026-11-16" }),
@@ -447,5 +449,21 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("link", { name: "Herbsttour 2026" })).toBeVisible();
     await expect(canvas.queryByRole("heading", { name: deSplit.title })).toBeNull();
+  }}
+/>
+
+<Story
+  name="LongSupportActOnAPhone"
+  args={{
+    expected: { income: 800, travel: 142, support: 150, rent: null },
+    lineup: [{ name: longAct, fee: 150 }],
+  }}
+  globals={{ viewport: { value: "mobile1" } }}
+  play={async ({ canvas, canvasElement }) => {
+    const takeOver = canvas.getByRole("group", { name: de.takeOver });
+    await expect(
+      within(takeOver).getByRole("button", { name: new RegExp(longAct, "u") }),
+    ).toBeVisible();
+    await expect(overflowing(canvasElement)).toEqual([]);
   }}
 />

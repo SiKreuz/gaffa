@@ -41,30 +41,22 @@
 </script>
 
 <div class="grid gap-4 sm:grid-cols-2">
-  <div class="sm:col-span-2">
-    <Field label={$content.name} error={errors.name}>
-      <Input name="name" value={value("name")} required />
-    </Field>
-  </div>
+  <Field class="sm:col-span-2" label={$content.name} error={errors.name}>
+    <Input name="name" value={value("name")} required />
+  </Field>
   <Field label={$content.startDate} error={errors.startDate}>
     <Input name="startDate" type="date" value={value("startDate")} required />
   </Field>
   <Field label={$content.endDate} error={errors.endDate}>
     <Input name="endDate" type="date" value={value("endDate")} required />
   </Field>
-  <div class="sm:col-span-2">
-    <Field label={$content.venue} hint={$content.venueHint}>
-      <VenuePicker {venues} name="venueId" bind:value={venueId} clearable />
-    </Field>
-  </div>
-  <div class="sm:col-span-2">
-    <Field label={$content.link} error={errors.link}>
-      <Input name="link" value={value("link")} placeholder="https://" />
-    </Field>
-  </div>
-  <div class="sm:col-span-2">
-    <Field label={$content.notes}>
-      <Textarea name="notes" value={value("notes")} maxlength={maxLength(fields.notes)} />
-    </Field>
-  </div>
+  <Field class="sm:col-span-2" label={$content.venue} hint={$content.venueHint}>
+    <VenuePicker {venues} name="venueId" bind:value={venueId} clearable />
+  </Field>
+  <Field class="sm:col-span-2" label={$content.link} error={errors.link}>
+    <Input name="link" value={value("link")} placeholder="https://" />
+  </Field>
+  <Field class="sm:col-span-2" label={$content.notes}>
+    <Textarea name="notes" value={value("notes")} maxlength={maxLength(fields.notes)} />
+  </Field>
 </div>

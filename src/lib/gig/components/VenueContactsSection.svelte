@@ -78,8 +78,13 @@
         >
       {/if}
       {#if link.contact.email}
-        <Link href="mailto:{link.contact.email}" variant="quiet" class="flex items-center gap-1"
-          ><Mail class="size-3.5" />{link.contact.email}</Link
+        <Link
+          href="mailto:{link.contact.email}"
+          variant="quiet"
+          class="flex min-w-0 items-center gap-1"
+          ><Mail class="size-3.5 shrink-0" /><span class="min-w-0 wrap-anywhere"
+            >{link.contact.email}</span
+          ></Link
         >
       {/if}
     </div>

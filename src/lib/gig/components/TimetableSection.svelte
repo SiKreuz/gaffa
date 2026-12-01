@@ -49,7 +49,7 @@
               {$content.timetableKind[entry.kind]}
               {#if entry.fixed}<Lock class="size-3" />{/if}
             </span>
-            {#if entry.label}<span class="font-normal text-muted">{entry.label}</span>{/if}
+            {#if entry.label}<span class="min-w-0 font-normal text-muted">{entry.label}</span>{/if}
           </li>
         {/each}
       </ol>
