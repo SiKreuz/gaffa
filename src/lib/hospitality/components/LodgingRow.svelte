@@ -1,5 +1,6 @@
 <script lang="ts">
   import Avatar from "@gaffa/ui/Avatar.svelte";
+  import AvatarStack from "@gaffa/ui/AvatarStack.svelte";
   import { headingLevel } from "@gaffa/ui/headingLevel.js";
   import Link from "@gaffa/ui/Link.svelte";
   import { ExternalLink, MapPin, User } from "@lucide/svelte";
@@ -81,18 +82,14 @@
       {#if guests.length > 0 || spot.beds !== null}
         <div class="flex items-center gap-2 pt-1">
           {#if guests.length > 0 || free > 0}
-            <div class="flex">
-              {#each guests as guest, index (guest.id)}
-                <span class={["flex", index > 0 && "-ml-1"]}>
-                  <MemberAvatar member={guest} ringed />
-                </span>
+            <AvatarStack>
+              {#each guests as guest (guest.id)}
+                <MemberAvatar member={guest} ringed />
               {/each}
               {#each { length: free }, index (index)}
-                <span class={["flex", (guests.length > 0 || index > 0) && "-ml-1"]}>
-                  <Avatar src={null} initials="" tone="open" ringed />
-                </span>
+                <Avatar src={null} initials="" tone="open" ringed />
               {/each}
-            </div>
+            </AvatarStack>
           {/if}
           {#if guests.length > 0}
             <span class="sr-only">

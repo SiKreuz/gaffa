@@ -3,6 +3,8 @@
   import Badge from "@gaffa/ui/Badge.svelte";
   import IconButton from "@gaffa/ui/IconButton.svelte";
   import Link from "@gaffa/ui/Link.svelte";
+  import MetaItem from "@gaffa/ui/MetaItem.svelte";
+  import MetaLine from "@gaffa/ui/MetaLine.svelte";
   import { Download, Trash2 } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -42,10 +44,11 @@
     </Link>
     <span class="flex flex-wrap items-center gap-2 text-xs text-muted">
       <Badge tone={kindTone(file.kind)}>{$content.kind[file.kind]}</Badge>
-      {#each meta as part, index (index)}
-        {#if index > 0}<span aria-hidden="true">·</span>{/if}
-        <span class="tabular-nums">{part}</span>
-      {/each}
+      <MetaLine>
+        {#each meta as part, index (index)}
+          <MetaItem class="tabular-nums">{part}</MetaItem>
+        {/each}
+      </MetaLine>
       {#if source}
         <Link href={source.href} variant="accent" class="font-medium">{source.label}</Link>
       {/if}

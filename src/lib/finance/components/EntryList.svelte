@@ -2,6 +2,8 @@
   import { resolve } from "$app/paths";
   import IconButton from "@gaffa/ui/IconButton.svelte";
   import Link from "@gaffa/ui/Link.svelte";
+  import MetaItem from "@gaffa/ui/MetaItem.svelte";
+  import MetaLine from "@gaffa/ui/MetaLine.svelte";
   import { Pencil } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -69,16 +71,14 @@
       <span class="flex min-w-0 flex-1 flex-col gap-1">
         <span class="truncate font-medium">{entry.note || $content.categories[entry.category]}</span
         >
-        <span class="flex flex-wrap items-center gap-x-1 text-xs text-muted">
+        <MetaLine class="text-xs text-muted">
           {#if withScope}
-            {@render scopeOf(entry)}
-            <span aria-hidden="true">·</span>
+            <MetaItem>{@render scopeOf(entry)}</MetaItem>
           {:else if entry.note}
-            <span>{$content.categories[entry.category]}</span>
-            <span aria-hidden="true">·</span>
+            <MetaItem>{$content.categories[entry.category]}</MetaItem>
           {/if}
-          <span class="tabular-nums">{format.dayMonthOf(entry.date)}</span>
-        </span>
+          <MetaItem class="tabular-nums">{format.dayMonthOf(entry.date)}</MetaItem>
+        </MetaLine>
         <EntryMeta {entry} {mine} />
       </span>
       <span class={["tabular-nums", !mine && amountTone(amount)]}>

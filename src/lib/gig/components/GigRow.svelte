@@ -1,5 +1,7 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
+  import MetaItem from "@gaffa/ui/MetaItem.svelte";
+  import MetaLine from "@gaffa/ui/MetaLine.svelte";
   import { Check, ChevronRight, X } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -82,31 +84,30 @@
     >
       <span class="truncate font-semibold">{@render struck(place || gig.title)}</span>
       {#if place}
-        <span class="truncate text-sm text-muted">
-          {@render struck(gig.title)}{#if venueName}<span class="hidden sm:inline">
-              · {venueName}</span
-            >{/if}
-        </span>
+        <MetaLine truncate class="text-sm text-muted">
+          <MetaItem>{@render struck(gig.title)}</MetaItem>
+          {#if venueName}
+            <MetaItem>{venueName}</MetaItem>
+          {/if}
+        </MetaLine>
       {:else if venueName}
         <span class="hidden truncate text-sm text-muted sm:block">{venueName}</span>
       {/if}
     </a>
-    <span class="flex flex-wrap items-center gap-1 text-sm text-muted sm:hidden">
-      <StatusChip {status} />
+    <MetaLine class="text-sm text-muted sm:hidden">
+      <MetaItem><StatusChip {status} /></MetaItem>
       {#if request}
-        <span aria-hidden="true">·</span>
         <RequestDue {request} compact />
       {/if}
       {#if gig.status === "pending"}
-        <span aria-hidden="true">·</span>
-        {@render answerCount()}
+        <MetaItem>{@render answerCount()}</MetaItem>
       {/if}
       {#if gig.getIn}
-        <span>· {$content.timetableKind.getin} {gig.getIn}</span>
+        <MetaItem>{$content.timetableKind.getin} {gig.getIn}</MetaItem>
       {:else if gig.tripKm !== null}
-        <span>· {km}</span>
+        <MetaItem>{km}</MetaItem>
       {/if}
-    </span>
+    </MetaLine>
   </div>
 
   <ChevronRight class="size-4 text-muted sm:hidden" aria-hidden="true" />
@@ -117,9 +118,9 @@
       {@render answerCount()}
     {/if}
     {#if request}
-      <span class="flex flex-wrap gap-x-1 text-xs text-muted">
+      <MetaLine class="text-xs text-muted">
         <RequestDue {request} compact />
-      </span>
+      </MetaLine>
     {/if}
   </div>
   <div class="hidden text-sm tabular-nums sm:block">

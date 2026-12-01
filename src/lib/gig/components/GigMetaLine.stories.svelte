@@ -43,8 +43,9 @@
   name="Upcoming"
   play={async ({ canvas }) => {
     await expect(canvas.getByText(de.status.confirmed)).toBeVisible();
-    await expect(canvas.getByText("· Headliner")).toBeVisible();
-    await expect(canvas.getByText(/Samstag, 21\. November 2026 · in 24 Tagen/u)).toBeVisible();
+    await expect(canvas.getByText("Headliner")).toBeVisible();
+    await expect(canvas.getByText("Samstag, 21. November 2026")).toBeVisible();
+    await expect(canvas.getByText("in 24 Tagen")).toBeVisible();
   }}
 />
 
@@ -53,8 +54,9 @@
   globals={{ locale: "en" }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText(en.status.confirmed)).toBeVisible();
-    await expect(canvas.getByText("· Headliner")).toBeVisible();
-    await expect(canvas.getByText(/Saturday, November 21, 2026 · in 24 days/u)).toBeVisible();
+    await expect(canvas.getByText("Headliner")).toBeVisible();
+    await expect(canvas.getByText("Saturday, November 21, 2026")).toBeVisible();
+    await expect(canvas.getByText("in 24 days")).toBeVisible();
   }}
 />
 

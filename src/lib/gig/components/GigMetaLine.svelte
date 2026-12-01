@@ -1,4 +1,6 @@
 <script lang="ts">
+  import MetaItem from "@gaffa/ui/MetaItem.svelte";
+  import MetaLine from "@gaffa/ui/MetaLine.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import StatusChip from "#lib/components/StatusChip.svelte";
@@ -26,16 +28,14 @@
   const format = useFormat();
 </script>
 
-<div
-  id={statusLineId}
-  tabindex="-1"
-  class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted outline-none"
->
-  <StatusChip {status} />
-  {#if request}
-    <span aria-hidden="true">·</span>
-    <RequestDue {request} />
-  {/if}
-  <span>· {$content.gigType[basics.type]}</span>
-  <span>· {format.longDate(basics.date)} · {format.relativeDay(basics.date, today)}</span>
+<div id={statusLineId} tabindex="-1" class="text-sm text-muted outline-none">
+  <MetaLine>
+    <MetaItem><StatusChip {status} /></MetaItem>
+    {#if request}
+      <RequestDue {request} />
+    {/if}
+    <MetaItem>{$content.gigType[basics.type]}</MetaItem>
+    <MetaItem>{format.longDate(basics.date)}</MetaItem>
+    <MetaItem>{format.relativeDay(basics.date, today)}</MetaItem>
+  </MetaLine>
 </div>

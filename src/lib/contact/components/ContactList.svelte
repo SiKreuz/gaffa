@@ -4,6 +4,7 @@
   import Card from "@gaffa/ui/Card.svelte";
   import Input from "@gaffa/ui/Input.svelte";
   import Link from "@gaffa/ui/Link.svelte";
+  import ScrollRow from "@gaffa/ui/ScrollRow.svelte";
   import SegmentedControl from "@gaffa/ui/SegmentedControl.svelte";
   import SegmentedItem from "@gaffa/ui/SegmentedItem.svelte";
   import { useIntlayer } from "svelte-intlayer";
@@ -33,7 +34,7 @@
         placeholder={$content.searchPlaceholder}
         class="sm:flex-1"
       />
-      <div class="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+      <ScrollRow trackClass="-mx-4 px-4 sm:mx-0 sm:px-0">
         <SegmentedControl label={$content.filterLabel} size="sm" class="w-max">
           {#each contactFilters as key (key)}
             <SegmentedItem active={filter === key} onclick={() => (filter = key)}
@@ -41,7 +42,7 @@
             >
           {/each}
         </SegmentedControl>
-      </div>
+      </ScrollRow>
     </div>
 
     {#if shown.length > 0}

@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { overflowing } from "@gaffa/ui/overflow.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
@@ -66,5 +67,15 @@
   globals={{ locale: "en" }}
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("navigation", { name: en.views })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="PayoutsOnASmallPhone"
+  args={{ view: "payouts" }}
+  globals={{ viewport: { value: "mobile1" } }}
+  play={async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByRole("link", { name: de.payouts })).toBeVisible();
+    await expect(overflowing(canvasElement)).toEqual([]);
   }}
 />

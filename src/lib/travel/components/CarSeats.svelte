@@ -1,5 +1,6 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
+  import AvatarStack from "@gaffa/ui/AvatarStack.svelte";
   import Checkbox from "@gaffa/ui/Checkbox.svelte";
   import IconButton from "@gaffa/ui/IconButton.svelte";
   import type { PopoverTrigger } from "@gaffa/ui/popover.js";
@@ -95,13 +96,11 @@
           <span class="text-sm font-semibold">{car.name}</span>
           <div class="flex flex-wrap items-center justify-end gap-2">
             {#if riders.length > 0}
-              <div class="flex">
-                {#each riders as rider, index (rider.id)}
-                  <span class={["flex", index > 0 && "-ml-1"]}>
-                    <MemberAvatar member={rider} ringed />
-                  </span>
+              <AvatarStack>
+                {#each riders as rider (rider.id)}
+                  <MemberAvatar member={rider} ringed />
                 {/each}
-              </div>
+              </AvatarStack>
               <span class="sr-only">
                 {$content.ridesHere({ names: riders.map((rider) => rider.name).join(", ") })}
               </span>

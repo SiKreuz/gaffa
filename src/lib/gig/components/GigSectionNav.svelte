@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ScrollRow from "@gaffa/ui/ScrollRow.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import { activeSection, gigSectionGroups, groupOf, sectionOrder } from "../sections";
@@ -51,8 +52,8 @@
   {@attach spy}
   class="sticky top-0 z-10 -mx-4 bg-bg/90 px-4 py-2 backdrop-blur-md sm:-mx-6 sm:px-6 xl:top-10 xl:mx-0 xl:bg-transparent xl:p-0 xl:backdrop-blur-none print:hidden"
 >
-  <nav aria-label={$content.groupsLabel} class="[scrollbar-width:none] overflow-x-auto xl:hidden">
-    <ul class="flex gap-2">
+  <nav aria-label={$content.groupsLabel} class="xl:hidden">
+    <ScrollRow as="ul">
       {#each gigSectionGroups as group (group.id)}
         <li>
           <a
@@ -70,7 +71,7 @@
           </a>
         </li>
       {/each}
-    </ul>
+    </ScrollRow>
   </nav>
 
   <nav aria-label={$content.onThisPage} class="hidden flex-col gap-3 xl:flex">

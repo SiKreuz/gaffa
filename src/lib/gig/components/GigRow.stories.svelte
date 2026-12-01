@@ -68,9 +68,9 @@
       `/gigs/${gig.id}`,
     );
     await expect(canvas.getAllByText(status[gig.status])).not.toHaveLength(0);
-    await expect(canvas.getByText("· Get-in 16:00")).toBeInTheDocument();
+    await expect(canvas.getByText("Get-in 16:00")).toBeInTheDocument();
     await expect(canvas.getByText(gig.venue?.city ?? "")).toBeVisible();
-    await expect(canvas.getByText(`· ${gig.venue?.name}`)).toBeInTheDocument();
+    await expect(canvas.getByText(gig.venue?.name ?? "")).toBeInTheDocument();
     await expect(canvas.getByText(/^1\.240\s€$/)).toBeInTheDocument();
   }}
 />

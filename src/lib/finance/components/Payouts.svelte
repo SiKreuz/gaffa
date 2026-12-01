@@ -6,6 +6,8 @@
   import Card from "@gaffa/ui/Card.svelte";
   import Link from "@gaffa/ui/Link.svelte";
   import Message from "@gaffa/ui/Message.svelte";
+  import MetaItem from "@gaffa/ui/MetaItem.svelte";
+  import MetaLine from "@gaffa/ui/MetaLine.svelte";
   import PageTitle from "@gaffa/ui/PageTitle.svelte";
   import { Check, Undo2 } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
@@ -77,13 +79,12 @@
 {#snippet itemText(item: PayoutItem)}
   <span class="flex min-w-0 flex-1 flex-col gap-0.5">
     <span class="truncate font-medium">{labelOf(item)}</span>
-    <span class="flex flex-wrap items-center gap-x-1 text-xs text-muted">
-      {@render scope(item)}
+    <MetaLine class="text-xs text-muted">
+      <MetaItem>{@render scope(item)}</MetaItem>
       {#if item.kind === "entry"}
-        <span aria-hidden="true">·</span>
-        <span>{item.direction === "income" ? $content.cashHeld : $content.paidByThem}</span>
+        <MetaItem>{item.direction === "income" ? $content.cashHeld : $content.paidByThem}</MetaItem>
       {/if}
-    </span>
+    </MetaLine>
   </span>
 {/snippet}
 

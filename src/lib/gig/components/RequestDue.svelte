@@ -1,4 +1,5 @@
 <script lang="ts">
+  import MetaItem from "@gaffa/ui/MetaItem.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import { useFormat } from "#lib/i18n/context.js";
@@ -12,19 +13,17 @@
 </script>
 
 {#if request.kind === "open"}
-  <span>{$content.until({ date: format.date(request.answerBy) })}</span>
+  <MetaItem>{$content.until({ date: format.date(request.answerBy) })}</MetaItem>
   {#if !compact}
-    <span aria-hidden="true">·</span>
-    <span>
+    <MetaItem>
       {request.daysLeft === 0 ? $content.dueToday : $content.daysLeft({ count: request.daysLeft })}
-    </span>
+    </MetaItem>
   {/if}
 {:else if request.kind === "overdue"}
-  <span class="font-medium text-warning">{$content.overdue}</span>
+  <MetaItem class="font-medium text-warning">{$content.overdue}</MetaItem>
   {#if compact}
-    <span aria-hidden="true">·</span>
-    <span>{$content.since({ date: format.date(request.answerBy) })}</span>
+    <MetaItem>{$content.since({ date: format.date(request.answerBy) })}</MetaItem>
   {/if}
 {:else if request.kind === "undecided"}
-  <span class="font-medium">{$content.undecided}</span>
+  <MetaItem class="font-medium">{$content.undecided}</MetaItem>
 {/if}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import AvatarStack from "@gaffa/ui/AvatarStack.svelte";
   import Button from "@gaffa/ui/Button.svelte";
   import Dialog from "@gaffa/ui/Dialog.svelte";
   import { useIntlayer } from "svelte-intlayer";
@@ -32,11 +33,11 @@
   onclick={() => (open = true)}
 >
   <span class="sr-only">{$content.showAnswers({ count })}</span>
-  {#each roster as member, index (member.id)}
-    <span class={["flex", index > 0 && "-ml-1"]}>
+  <AvatarStack>
+    {#each roster as member (member.id)}
       <RsvpAvatar {member} ringed />
-    </span>
-  {/each}
+    {/each}
+  </AvatarStack>
 </button>
 
 <Dialog bind:open {title}>

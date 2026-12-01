@@ -1,5 +1,6 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
+  import ScrollRow from "@gaffa/ui/ScrollRow.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import StatusDot from "#lib/components/StatusDot.svelte";
@@ -38,12 +39,11 @@
   </a>
 {/snippet}
 
-<nav
-  aria-label={$content.label}
-  class="-mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0"
->
-  {@render chip("all")}
-  {@render chip("requested")}
-  {@render chip("pending")}
-  {@render chip("due")}
+<nav aria-label={$content.label}>
+  <ScrollRow wrap="sm" trackClass="-mx-4 px-4 sm:mx-0 sm:px-0">
+    {@render chip("all")}
+    {@render chip("requested")}
+    {@render chip("pending")}
+    {@render chip("due")}
+  </ScrollRow>
 </nav>

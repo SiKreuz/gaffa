@@ -1,6 +1,8 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import Button from "@gaffa/ui/Button.svelte";
+  import MetaItem from "@gaffa/ui/MetaItem.svelte";
+  import MetaLine from "@gaffa/ui/MetaLine.svelte";
   import { RotateCcw } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -45,14 +47,13 @@
   ]}
 >
   <div class="flex flex-col gap-0.5 text-sm">
-    <p>
-      <strong class="font-semibold">{$content.status[status]}</strong>
+    <MetaLine>
+      <MetaItem class="font-semibold">{$content.status[status]}</MetaItem>
       {#if outcome}
-        <span aria-hidden="true">·</span>
-        <span>{$content.outcome[asked][outcome]}</span>
+        <MetaItem>{$content.outcome[asked][outcome]}</MetaItem>
       {/if}
-      {closedOn}
-    </p>
+      <MetaItem>{closedOn}</MetaItem>
+    </MetaLine>
     {#if closure && closure.reason !== ""}
       <p class="text-muted">{$content.reason({ reason: closure.reason })}</p>
     {/if}
