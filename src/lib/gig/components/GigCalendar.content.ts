@@ -1,4 +1,4 @@
-import { plural, t } from "intlayer";
+import { insert, plural, t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
 import enumsContent from "../../enums.content";
@@ -23,6 +23,8 @@ export default {
       de: "Keine Gigs oder Proben an diesem Tag.",
       en: "No gigs or rehearsals on this day.",
     }),
+    more: insert(t({ de: "+{{count}} weitere", en: "+{{count}} more" })),
+    less: t({ de: "Weniger", en: "Less" }),
     timetableKind: enumsContent.content.timetableKind,
   },
 } satisfies Dictionary;

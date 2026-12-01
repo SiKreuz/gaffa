@@ -61,21 +61,24 @@
       >
     {/if}
   </div>
-  <p class="max-w-prose text-sm text-muted">
-    {$content.intro}
-  </p>
+  <details class="max-w-prose text-sm text-muted">
+    <summary class="cursor-pointer py-2 font-medium text-text">{$content.howRoles}</summary>
+    <p>{$content.intro}</p>
+  </details>
   {#if form?.errors?._}<Message tone="danger">{form.errors._}</Message>{/if}
 
   <Card divided>
     {#each data.users as user (user.id)}
       {@const self = user.id === data.user?.id}
-      <div class="flex flex-wrap items-center gap-4 px-5 py-3.5">
+      <div
+        class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 px-5 py-3.5 sm:flex sm:flex-wrap"
+      >
         <MemberAvatar member={user} class={user.deleted ? "opacity-50" : undefined} />
         <div class="min-w-0 flex-1">
-          <div class={["truncate font-medium", user.deleted && "text-muted line-through"]}>
+          <div class={["font-medium", user.deleted && "text-muted line-through"]}>
             {user.name || user.email}{#if self}{" "}{$content.you}{/if}
           </div>
-          <div class="truncate text-xs text-muted">
+          <div class="text-xs wrap-anywhere text-muted">
             {#if user.hasAccount}
               {user.email} · {$content.lastLogin({ date: lastLogin(user.lastLoginAt) })}
             {:else}
@@ -83,22 +86,24 @@
             {/if}
           </div>
         </div>
-        {#if self}
-          {#each shownRoles(user.roles) as role (role)}<Badge>{$content.role[role]}</Badge>{/each}
-        {:else if user.deleted}
-          <Badge>{$content.removed}</Badge>
-          <form method="POST" action="?/restore" use:enhance>
-            <input type="hidden" name="id" value={user.id} />
-            <Button type="submit" size="md"><Undo2 />{$content.restore}</Button>
-          </form>
-        {:else if !user.hasAccount}
-          <Badge>{$content.noAccount}</Badge>
-          <MergeIntoAccount engineer={user} {accounts} />
-          {@render remove(user)}
-        {:else}
-          <RolePicker {user} />
-          {@render remove(user)}
-        {/if}
+        <div class="col-start-2 flex flex-wrap items-center gap-2 sm:gap-4">
+          {#if self}
+            {#each shownRoles(user.roles) as role (role)}<Badge>{$content.role[role]}</Badge>{/each}
+          {:else if user.deleted}
+            <Badge>{$content.removed}</Badge>
+            <form method="POST" action="?/restore" use:enhance>
+              <input type="hidden" name="id" value={user.id} />
+              <Button type="submit" size="md"><Undo2 />{$content.restore}</Button>
+            </form>
+          {:else if !user.hasAccount}
+            <Badge>{$content.noAccount}</Badge>
+            <MergeIntoAccount engineer={user} {accounts} />
+            {@render remove(user)}
+          {:else}
+            <RolePicker {user} />
+            {@render remove(user)}
+          {/if}
+        </div>
       </div>
     {/each}
   </Card>

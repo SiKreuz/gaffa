@@ -1,9 +1,9 @@
 <script module lang="ts">
   import { faker } from "@faker-js/faker";
+  import { overflowing } from "@gaffa/ui/overflow.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect, within } from "storybook/test";
-  import { page } from "vitest/browser";
 
   import { buildGigSummary } from "#lib/testing/fixtures.js";
   import { fakeId } from "#lib/testing/ids.js";
@@ -48,6 +48,17 @@
     place: "",
   });
 
+  const longTitle = buildGigSummary({
+    title: faker.lorem.words(12),
+    date: "2026-11-11",
+    showTime: "20:00",
+    venue: { name: faker.lorem.words(6), city: faker.lorem.words(5) },
+  });
+  const crowded = Array.from({ length: 5 }, () =>
+    buildGigSummary({ date: "2026-11-12", status: "confirmed" }),
+  );
+  const crowdedRehearsal = buildRehearsal({ date: "2026-11-12", start: "10:00" });
+
   const de = getIntlayer("GigCalendar", "de");
   const en = getIntlayer("GigCalendar", "en");
 
@@ -65,8 +76,8 @@
 
 <Story
   name="Filled"
+  globals={{ viewport: { value: "laptop" } }}
   play={async ({ canvas }) => {
-    await page.viewport(1280, 900);
     await expect(canvas.getByRole("heading", { name: "November 2026" })).toBeVisible();
     const stop = canvas.getByRole("link", { name: (name) => name.includes(tourStop.title) });
     await expect(stop).toHaveAttribute("href", `/gigs/${tourStop.id}`);
@@ -80,9 +91,9 @@
 
 <Story
   name="Request"
+  globals={{ viewport: { value: "laptop" } }}
   args={{ gigs: [request] }}
   play={async ({ canvas }) => {
-    await page.viewport(1280, 900);
     await expect(
       canvas.getByRole("link", { name: `${request.title} (${de.requested})` }),
     ).toHaveAttribute("href", `/gigs/${request.id}`);
@@ -91,9 +102,9 @@
 
 <Story
   name="WithRehearsals"
+  globals={{ viewport: { value: "laptop" } }}
   args={{ rehearsals }}
   play={async ({ canvas }) => {
-    await page.viewport(1280, 900);
     const link = canvas.getByRole("link", { name: `19:00 ${de.rehearsal}` });
     await expect(link).toHaveAttribute("href", `/rehearsals#rehearsal-${rehearsal.id}`);
     const struck = canvas.getAllByRole("deletion").map((element) => element.textContent);
@@ -107,8 +118,8 @@
 <Story
   name="MultiDayRehearsal"
   args={{ gigs: [], rehearsals: [weekend] }}
-  play={async ({ canvas, userEvent }) => {
-    await page.viewport(1280, 900);
+  globals={{ viewport: { value: "laptop" } }}
+  play={async ({ canvas }) => {
     const links = canvas
       .getAllByRole("link")
       .filter((link) => link.getAttribute("href") === `/rehearsals#rehearsal-${weekend.id}`);
@@ -117,7 +128,14 @@
       String(de.rehearsal),
       String(de.rehearsal),
     ]);
-    await page.viewport(390, 844);
+  }}
+/>
+
+<Story
+  name="MultiDayRehearsalOnAPhone"
+  args={{ gigs: [], rehearsals: [weekend] }}
+  globals={{ viewport: { value: "mobile2" } }}
+  play={async ({ canvas, userEvent }) => {
     await userEvent.click(
       canvas.getByRole("button", {
         name: `Samstag, 21. November 2026, ${de.rehearsalCount({ count: 1 })}`,
@@ -125,26 +143,24 @@
     );
     const list = canvas.getByRole("region", { name: "Samstag, 21. November 2026" });
     await expect(within(list).getByText("Fr 20. Nov 18:00 – So 22. Nov 16:00")).toBeVisible();
-    await page.viewport(1280, 900);
   }}
 />
 
 <Story
   name="OnlyRehearsals"
+  globals={{ viewport: { value: "mobile2" } }}
   args={{ gigs: [], rehearsals }}
   play={async ({ canvas }) => {
-    await page.viewport(390, 844);
     const list = canvas.getByRole("region", { name: "Dienstag, 17. November 2026" });
     await expect(within(list).getByRole("link", { name: /Probe/u })).toBeVisible();
-    await page.viewport(1280, 900);
   }}
 />
 
 <Story
   name="MobileRehearsal"
+  globals={{ viewport: { value: "mobile2" } }}
   args={{ rehearsals }}
   play={async ({ canvas, userEvent }) => {
-    await page.viewport(390, 844);
     const day = canvas.getByRole("button", {
       name: `Dienstag, 17. November 2026, ${de.rehearsalCount({ count: 1 })}`,
     });
@@ -154,14 +170,13 @@
       "href",
       `/rehearsals#rehearsal-${rehearsal.id}`,
     );
-    await page.viewport(1280, 900);
   }}
 />
 
 <Story
   name="Month navigation"
+  globals={{ viewport: { value: "laptop" } }}
   play={async ({ canvas }) => {
-    await page.viewport(1280, 900);
     await expect(canvas.getByRole("link", { name: de.previousMonth })).toHaveAttribute(
       "href",
       "/calendar?month=2026-10",
@@ -181,9 +196,9 @@
 
 <Story
   name="Empty"
+  globals={{ viewport: { value: "laptop" } }}
   args={{ gigs: [], rehearsals: [], month: "2026-10" }}
   play={async ({ canvas }) => {
-    await page.viewport(1280, 900);
     await expect(canvas.getByRole("heading", { name: "Oktober 2026" })).toBeVisible();
     await expect(canvas.getAllByRole("columnheader")).toHaveLength(7);
     await expect(canvas.getAllByRole("link")).toHaveLength(3);
@@ -193,8 +208,8 @@
 
 <Story
   name="Mobile"
+  globals={{ viewport: { value: "mobile2" } }}
   play={async ({ canvas, userEvent }) => {
-    await page.viewport(390, 844);
     const day = canvas.getByRole("button", { name: /^Samstag, 14\. November 2026, 1 Gig$/ });
     await userEvent.click(day);
     await expect(day).toHaveAttribute("aria-pressed", "true");
@@ -203,15 +218,13 @@
       within(list).getByRole("link", { name: (name) => name.includes(tourStop.title) }),
     ).toBeVisible();
     await expect(within(list).getByText(/Abfahrt 12:30/)).toBeVisible();
-    await page.viewport(1280, 900);
   }}
 />
 
 <Story
   name="English"
-  globals={{ locale: "en" }}
+  globals={{ locale: "en", viewport: { value: "mobile2" } }}
   play={async ({ canvas, userEvent }) => {
-    await page.viewport(390, 844);
     await expect(canvas.getByRole("heading", { name: "November 2026" })).toBeVisible();
     const day = canvas.getByRole("button", { name: "Saturday, November 21, 2026, 2 gigs" });
     await userEvent.click(canvas.getByRole("button", { name: /^Saturday, November 14, 2026/ }));
@@ -220,7 +233,58 @@
     await userEvent.click(canvas.getByRole("button", { name: "Sunday, November 1, 2026" }));
     await expect(canvas.getByText(en.noGigs)).toBeVisible();
     await expect(day).toBeVisible();
-    await page.viewport(1280, 900);
+  }}
+/>
+
+<Story
+  name="EnglishOnALaptop"
+  args={{ gigs: crowded }}
+  globals={{ locale: "en", viewport: { value: "laptop" } }}
+  play={async ({ canvas }) => {
     await expect(canvas.getByRole("columnheader", { name: "Mon" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: en.more({ count: 3 }) })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="CityUnderTheTitle"
+  args={{ gigs: [longTitle] }}
+  globals={{ viewport: { value: "laptop" } }}
+  play={async ({ canvas, canvasElement }) => {
+    const link = canvas.getByRole("link", { name: (name) => name.includes(longTitle.title) });
+    const city = within(link).getByText(longTitle.venue?.city ?? "");
+    const title = within(link).getByText(longTitle.title, { exact: false });
+    await expect(city).toBeVisible();
+    await expect(city.getBoundingClientRect().top).toBeGreaterThan(
+      title.getBoundingClientRect().top,
+    );
+    await expect(link.getBoundingClientRect().height).toBeLessThan(44);
+    await expect(overflowing(canvasElement)).toEqual([]);
+  }}
+/>
+
+<Story
+  name="FullDay"
+  args={{ gigs: crowded, rehearsals: [crowdedRehearsal] }}
+  globals={{ viewport: { value: "laptop" } }}
+  play={async ({ canvas, userEvent }) => {
+    const inDay = () =>
+      canvas
+        .getAllByRole("link")
+        .filter(
+          (link) =>
+            crowded.some((gig) => link.getAttribute("href") === `/gigs/${gig.id}`) ||
+            link.getAttribute("href") === `/rehearsals#rehearsal-${crowdedRehearsal.id}`,
+        );
+    await expect(inDay()).toHaveLength(2);
+    const more = canvas.getByRole("button", { name: de.more({ count: 4 }) });
+    await expect(more).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(more);
+    await expect(inDay()).toHaveLength(6);
+    const less = canvas.getByRole("button", { name: de.less });
+    await expect(less).toHaveAttribute("aria-expanded", "true");
+    await expect(less).toHaveFocus();
+    await userEvent.click(less);
+    await expect(inDay()).toHaveLength(2);
   }}
 />

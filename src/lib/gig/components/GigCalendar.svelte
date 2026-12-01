@@ -5,6 +5,7 @@
   import IconButton from "@gaffa/ui/IconButton.svelte";
   import { ChevronLeft, ChevronRight, Drum } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
+  import { SvelteSet } from "svelte/reactivity";
 
   import StatusDot from "#lib/components/StatusDot.svelte";
   import { weekdays } from "#lib/enums.js";
@@ -64,6 +65,17 @@
   }
 
   const rehearsalHref = (id: RehearsalId) => `${resolve("/rehearsals")}#rehearsal-${id}`;
+
+  const fitsInADay = 3;
+  const expanded = new SvelteSet<string>();
+
+  function toggle(date: string) {
+    if (expanded.has(date)) {
+      expanded.delete(date);
+    } else {
+      expanded.add(date);
+    }
+  }
 </script>
 
 {#snippet gigName(gig: CalendarGig)}
@@ -130,6 +142,11 @@
       {#each weeks as week (week[0]?.date)}
         <tr>
           {#each week as day (day.date)}
+            {@const dayGigs = byDate.get(day.date) ?? []}
+            {@const dayRehearsals = rehearsalsByDate.get(day.date) ?? []}
+            {@const total = dayGigs.length + dayRehearsals.length}
+            {@const open = expanded.has(day.date)}
+            {@const shown = open || total <= fitsInADay ? total : fitsInADay - 1}
             <td
               aria-current={day.date === today ? "date" : undefined}
               class={[
@@ -148,27 +165,43 @@
                         : "text-muted",
                   ]}>{Number(day.date.slice(8, 10))}</span
                 >
-                {#each byDate.get(day.date) ?? [] as gig (gig.id)}
+                {#each dayGigs.slice(0, shown) as gig (gig.id)}
                   {@const time = dayTime(gig)}
                   <a
                     href={resolve("/gigs/[id]", { id: gig.id })}
-                    title={gigLabel(gig)}
+                    title={[gigLabel(gig), gig.venue?.city].filter(Boolean).join(" · ")}
                     class={[
-                      "flex min-w-0 items-center gap-1.5 rounded px-1.5 py-1 text-xs hover:bg-surface-2",
+                      "flex min-w-0 flex-col rounded px-1.5 py-1 text-xs hover:bg-surface-2",
                       gig.tour && "bg-accent-soft",
                       (gig.status === "cancelled" || gig.status === "requested") && "text-muted",
                     ]}
                   >
-                    <StatusDot status={displayStatus(gig, today)} />
-                    {#if time}<span class="shrink-0 text-muted tabular-nums">{time.time}</span>{/if}
-                    <span class="truncate font-medium">
-                      {@render gigName(gig)}
+                    <span class="flex min-w-0 items-center gap-1.5">
+                      <StatusDot status={displayStatus(gig, today)} />
+                      {#if time}<span class="shrink-0 text-muted tabular-nums">{time.time}</span
+                        >{/if}
+                      <span class="truncate font-medium">
+                        {@render gigName(gig)}
+                      </span>
                     </span>
+                    {#if gig.venue?.city}
+                      <span class="truncate pl-3.5 text-muted">{gig.venue.city}</span>
+                    {/if}
                   </a>
                 {/each}
-                {#each rehearsalsByDate.get(day.date) ?? [] as rehearsal (rehearsal.id)}
+                {#each dayRehearsals.slice(0, Math.max(0, shown - dayGigs.length)) as rehearsal (rehearsal.id)}
                   {@render rehearsalChip(rehearsal, day.date)}
                 {/each}
+                {#if total > fitsInADay}
+                  <button
+                    type="button"
+                    aria-expanded={open}
+                    onclick={() => toggle(day.date)}
+                    class="rounded px-1.5 py-0.5 text-left text-xs font-medium text-muted hover:bg-surface-2 hover:text-text"
+                  >
+                    {open ? $content.less : $content.more({ count: total - shown })}
+                  </button>
+                {/if}
               </div>
             </td>
           {/each}

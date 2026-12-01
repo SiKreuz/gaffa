@@ -52,6 +52,7 @@
   const editor = getIntlayer("SetlistEditor", "de");
   const editorEn = getIntlayer("SetlistEditor", "en");
   const sectionForm = getIntlayer("SectionForm", "de");
+  const guard = getIntlayer("UnsavedChangesGuard", "de");
   const section = getIntlayer("Section", "de");
 
   const { Story } = defineMeta({
@@ -215,6 +216,7 @@
       within(canvas.getByRole("dialog")).getByRole("button", { name: de.replace }),
     );
     await userEvent.click(canvas.getByRole("button", { name: sectionForm.cancel }));
+    await userEvent.click(await canvas.findByRole("button", { name: guard.discard }));
     await userEvent.click(canvas.getByRole("button", { name: /bearbeiten$/ }));
     await expect(posted(canvasElement, "entries")).toEqual(original);
   }}

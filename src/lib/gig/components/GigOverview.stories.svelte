@@ -8,6 +8,7 @@
   import GigOverview from "./GigOverview.svelte";
 
   const nav = getIntlayer("GigSectionNav", "de");
+  const page = getIntlayer("OnThisPage", "de");
   const summary = getIntlayer("GigSummaryBar", "de");
   const me = buildMember();
 
@@ -41,7 +42,7 @@
   globals={{ viewport: { value: "laptop" } }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText(summary.timetableKind.getin)).toBeVisible();
-    await expect(canvas.getByRole("navigation", { name: nav.onThisPage })).toBeVisible();
+    await expect(canvas.getByRole("navigation", { name: page.onThisPage })).toBeVisible();
   }}
 >
   {#snippet template(args)}

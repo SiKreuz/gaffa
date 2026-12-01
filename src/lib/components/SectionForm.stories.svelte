@@ -17,6 +17,8 @@
   const { Story } = defineMeta({ title: "Components/SectionForm" });
 
   const de = getIntlayer("SectionForm", "de");
+  const guard = getIntlayer("UnsavedChangesGuard", "de");
+  const guardEn = getIntlayer("UnsavedChangesGuard", "en");
   const fieldLabel = faker.lorem.word();
   const otherAction = faker.lorem.words(2);
   const deleteLabel = faker.lorem.words(3);
@@ -109,5 +111,100 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("textbox", { name: fieldLabel })).toBeDisabled();
     await expect(canvas.queryByRole("button", { name: de.save })).toBeNull();
+  }}
+/>
+
+<Story
+  name="CancelWithChangesAsks"
+  args={{ oncancel: fn() }}
+  {template}
+  play={async ({ args, canvas, userEvent }) => {
+    await userEvent.type(canvas.getByRole("textbox", { name: fieldLabel }), faker.lorem.word());
+    await userEvent.click(canvas.getByRole("button", { name: de.cancel }));
+    const dialog = await canvas.findByRole("dialog", { name: guard.title });
+    const keep = canvas.getByRole("button", { name: guard.keepEditing });
+    await expect(keep).toHaveFocus();
+    await userEvent.click(keep);
+    await expect(dialog).not.toBeVisible();
+    await expect(args.oncancel).not.toHaveBeenCalled();
+    await userEvent.click(canvas.getByRole("button", { name: de.cancel }));
+    await userEvent.click(await canvas.findByRole("button", { name: guard.discard }));
+    await expect(args.oncancel).toHaveBeenCalledOnce();
+  }}
+/>
+
+<Story
+  name="UndoneChangeLeavesAtOnce"
+  args={{ oncancel: fn() }}
+  {template}
+  play={async ({ args, canvas, userEvent }) => {
+    const field = canvas.getByRole("textbox", { name: fieldLabel });
+    await userEvent.type(field, "x");
+    await userEvent.clear(field);
+    await userEvent.click(canvas.getByRole("button", { name: de.cancel }));
+    await expect(args.oncancel).toHaveBeenCalledOnce();
+  }}
+/>
+
+<Story
+  name="EscapeCancels"
+  args={{ oncancel: fn() }}
+  {template}
+  play={async ({ args, canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("textbox", { name: fieldLabel }));
+    await userEvent.keyboard("{Escape}");
+    await expect(args.oncancel).toHaveBeenCalledOnce();
+  }}
+/>
+
+<Story
+  name="EscapeWithChangesAsks"
+  args={{ oncancel: fn() }}
+  {template}
+  play={async ({ args, canvas, userEvent }) => {
+    await userEvent.type(canvas.getByRole("textbox", { name: fieldLabel }), faker.lorem.word());
+    await userEvent.keyboard("{Escape}");
+    await expect(await canvas.findByRole("dialog", { name: guard.title })).toBeVisible();
+    await expect(args.oncancel).not.toHaveBeenCalled();
+  }}
+/>
+
+<Story
+  name="ModifierEnterSaves"
+  {template}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.type(canvas.getByRole("textbox", { name: fieldLabel }), faker.lorem.word());
+    await userEvent.keyboard("{Control>}{Enter}{/Control}");
+    await expect(await canvas.findByText(de.saved)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="ShortcutsOnALaptop"
+  args={{ oncancel: fn() }}
+  {template}
+  globals={{ viewport: { value: "laptop" } }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: de.save })).toHaveAttribute(
+      "aria-keyshortcuts",
+      expect.stringMatching(/^(Control|Meta)\+Enter$/u),
+    );
+    await expect(canvas.getByRole("button", { name: de.cancel })).toHaveAttribute(
+      "aria-keyshortcuts",
+      "Escape",
+    );
+  }}
+/>
+
+<Story
+  name="English"
+  args={{ oncancel: fn() }}
+  {template}
+  globals={{ locale: "en" }}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.type(canvas.getByRole("textbox", { name: fieldLabel }), faker.lorem.word());
+    await userEvent.keyboard("{Escape}");
+    await expect(await canvas.findByRole("dialog", { name: guardEn.title })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: guardEn.discard })).toBeVisible();
   }}
 />

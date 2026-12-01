@@ -1,11 +1,16 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import Button from "@gaffa/ui/Button.svelte";
+  import Kbd from "@gaffa/ui/Kbd.svelte";
   import Message from "@gaffa/ui/Message.svelte";
+  import { tick } from "svelte";
   import type { Snippet } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import { formSnapshot } from "#lib/dirty.js";
   import { mayPost } from "#lib/user/access.svelte.js";
+
+  import UnsavedChangesGuard from "./UnsavedChangesGuard.svelte";
 
   let {
     action,
@@ -27,10 +32,61 @@
     upload?: boolean;
   } = $props();
 
-  let state = $state<"idle" | "saving" | "saved" | "error">("idle");
+  let status = $state<"idle" | "saving" | "saved" | "error">("idle");
   let timer: ReturnType<typeof setTimeout> | undefined;
 
   const content = useIntlayer("SectionForm");
+
+  let guard: UnsavedChangesGuard;
+  let initial = "";
+  let changed = $state(false);
+  let mac = $state(false);
+
+  function track(form: HTMLFormElement) {
+    mac = /Mac|iPhone|iPad/u.test(navigator.userAgent);
+    const snapshot = () => formSnapshot(new FormData(form));
+    initial = snapshot();
+    async function compare() {
+      await tick();
+      changed = snapshot() !== initial;
+    }
+    form.addEventListener("input", compare);
+    form.addEventListener("change", compare);
+    form.addEventListener("click", compare);
+    form.addEventListener("keydown", onkeydown);
+    return () => {
+      form.removeEventListener("keydown", onkeydown);
+      form.removeEventListener("input", compare);
+      form.removeEventListener("change", compare);
+      form.removeEventListener("click", compare);
+    };
+  }
+
+  function cancel() {
+    if (oncancel) {
+      guard.ask(oncancel);
+    }
+  }
+
+  function onkeydown(event: KeyboardEvent) {
+    const { target } = event;
+    if (
+      !editable ||
+      event.defaultPrevented ||
+      !(target instanceof Element) ||
+      target.closest("dialog") ||
+      target.getAttribute("aria-expanded") === "true"
+    ) {
+      return;
+    }
+    if (event.key === "Escape" && oncancel) {
+      event.preventDefault();
+      cancel();
+    } else if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      target.closest("form")?.requestSubmit();
+    }
+  }
 </script>
 
 <form
@@ -38,14 +94,19 @@
   {action}
   enctype={upload ? "multipart/form-data" : undefined}
   class="flex flex-col gap-5"
-  use:enhance={() => {
-    state = "saving";
+  {@attach track}
+  use:enhance={({ formElement }) => {
+    status = "saving";
     clearTimeout(timer);
     return async ({ result, update }) => {
       await update({ reset: false });
-      state = result.type === "success" ? "saved" : "error";
-      if (result.type === "success") onsaved?.();
-      timer = setTimeout(() => (state = "idle"), 2500);
+      status = result.type === "success" ? "saved" : "error";
+      if (result.type === "success") {
+        initial = formSnapshot(new FormData(formElement));
+        changed = false;
+        onsaved?.();
+      }
+      timer = setTimeout(() => (status = "idle"), 2500);
     };
   }}
 >
@@ -58,21 +119,31 @@
   <fieldset disabled={!editable} class="contents">
     {@render children()}
   </fieldset>
+  <UnsavedChangesGuard bind:this={guard} dirty={changed && status !== "saving"} />
   {#if editable}
     <div class="flex flex-wrap items-center justify-end gap-3 border-t border-border pt-4">
-      {#if state === "saved" && !onsaved}
+      {#if status === "saved" && !onsaved}
         <Message tone="success">{$content.saved}</Message>
-      {:else if state === "error"}
+      {:else if status === "error"}
         <Message tone="danger">{$content.checkInput}</Message>
       {/if}
       {#if extra}
         {@render extra()}
       {/if}
       {#if oncancel}
-        <Button onclick={oncancel}>{$content.cancel}</Button>
+        <Button onclick={cancel} aria-keyshortcuts="Escape">
+          {$content.cancel}<Kbd>{$content.escapeKey}</Kbd>
+        </Button>
       {/if}
-      <Button type="submit" variant="primary" loading={state === "saving"}>
-        {label ?? $content.save}
+      <Button
+        type="submit"
+        variant="primary"
+        loading={status === "saving"}
+        aria-keyshortcuts={mac ? "Meta+Enter" : "Control+Enter"}
+      >
+        {label ?? $content.save}<Kbd class="border-transparent bg-black/15 text-current"
+          >{mac ? $content.saveKeyMac : $content.saveKey}</Kbd
+        >
       </Button>
     </div>
   {/if}

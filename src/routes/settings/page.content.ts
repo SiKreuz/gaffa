@@ -1,8 +1,13 @@
 import { t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
+import BandDocumentsCardContent from "#lib/attachment/components/BandDocumentsCard.content.js";
 import commonContent from "#lib/common.content.js";
+import DiscordCardContent from "#lib/discord/components/DiscordCard.content.js";
 import navigationContent from "#lib/navigation.content.js";
+import BrandingCardContent from "#lib/settings/components/BrandingCard.content.js";
+import FinanceSettingsCardContent from "#lib/settings/components/FinanceSettingsCard.content.js";
+import RequestsCardContent from "#lib/settings/components/RequestsCard.content.js";
 
 export default {
   key: "SettingsPage",
@@ -15,6 +20,11 @@ export default {
       en: "Every trip starts here.",
     }),
     fuel: t({ de: "Spritpreise", en: "Fuel prices" }),
+    branding: BrandingCardContent.content.title,
+    bandDocuments: BandDocumentsCardContent.content.title,
+    finance: FinanceSettingsCardContent.content.title,
+    requests: RequestsCardContent.content.title,
+    discord: DiscordCardContent.content.title,
     fuelDescription: t({
       de: "Für die Fahrtkosten, wenn ein Gig keine eigenen Preise hat.",
       en: "For the travel cost when a gig has no prices of its own.",

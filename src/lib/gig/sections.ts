@@ -41,7 +41,7 @@ type SectionGig = Pick<
 
 export type SectionCounts = { songs: number; files: number; entries: number };
 
-export const sectionOrder: GigSectionId[] = gigSectionGroups.flatMap((group) => group.sections);
+const sectionOrder: GigSectionId[] = gigSectionGroups.flatMap((group) => group.sections);
 
 const afterVenueYes: ReadonlySet<GigSectionId> = new Set<GigSectionId>([
   "timetable",
@@ -118,15 +118,6 @@ export function showsPlaceholder(
 
 export function groupOf(section: GigSectionId | null): GigSectionGroupId | undefined {
   return gigSectionGroups.find((group) => group.sections.some((other) => other === section))?.id;
-}
-
-export function activeSection(
-  tops: readonly { id: GigSectionId; top: number }[],
-  line: number,
-  atBottom: boolean,
-): GigSectionId | null {
-  const passed = atBottom ? tops : tops.filter((entry) => entry.top <= line);
-  return passed.at(-1)?.id ?? null;
 }
 
 export function editAction(section: GigSectionId): string {

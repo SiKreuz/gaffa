@@ -21,8 +21,14 @@
   } = $props();
 </script>
 
-<Card as="section" {id}>
-  <CardHeader {title} icon={Icon} {description} {actions} />
+<Card as="section" {id} class="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+  <CardHeader
+    {title}
+    icon={Icon}
+    {description}
+    {actions}
+    class="lg:flex-col lg:content-start lg:items-start lg:border-r lg:border-b-0"
+  />
   <CardBody>
     {@render children()}
   </CardBody>
