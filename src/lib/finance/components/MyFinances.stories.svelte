@@ -98,7 +98,7 @@
       everyone: null,
       view: "mine",
       gigs,
-      latestGig: kabelsalat.id,
+      suggested: { kind: "gig", gigId: kabelsalat.id },
       tours,
       people: [me, mara],
       userId: me.id,
@@ -137,7 +137,7 @@
 />
 
 <Story
-  name="AddsAnExpenseToTheLatestGig"
+  name="AddsAnExpenseToTheSuggestedGig"
   play={async ({ canvasElement, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: de.addExpense }));
     const sheet = sheetOf(canvasElement, de.addExpense);

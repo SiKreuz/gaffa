@@ -10,7 +10,7 @@ import { getYearView } from "#lib/finance/server/yearBooks.service.js";
 import { yearOf } from "#lib/finance/year.js";
 import { yearParamSchema } from "#lib/finance/year.schema.js";
 import { todayIso } from "#lib/format.js";
-import { latestOpenGig, listGigChoices } from "#lib/gig/server/gigChoice.service.js";
+import { listGigChoices, suggestedEntryScope } from "#lib/gig/server/gigChoice.service.js";
 import { getDb } from "#lib/server/context.js";
 import { signedInUser } from "#lib/server/forms.js";
 import { listTourChoices } from "#lib/tour/server/tour.service.js";
@@ -40,13 +40,13 @@ export const load: PageServerLoad = async ({ locals, url }) => {
   const mixedBy = band ? undefined : user.id;
   const today = todayIso();
   const settlements = view === "settlements";
-  const [entries, everyone, year, payouts, gigs, latestGig, tours, people] = await Promise.all([
+  const [entries, everyone, year, payouts, gigs, suggested, tours, people] = await Promise.all([
     listOwnEntries(db, user.id),
     view === "all" ? listAllEntries(db) : null,
     settlements ? getYearView(db, shownYear(url, today), today) : null,
     settlements ? listPayouts(db, paidSince(new Date())) : null,
     listGigChoices(db, mixedBy),
-    latestOpenGig(db, today, mixedBy),
+    suggestedEntryScope(db, today, mixedBy),
     listTourChoices(db, mixedBy),
     can(user.roles, "finance") ? listPeople(db) : [],
   ]);
@@ -59,7 +59,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
     year,
     openPayouts: open,
     gigs,
-    latestGig,
+    suggested,
     tours,
     people,
   };

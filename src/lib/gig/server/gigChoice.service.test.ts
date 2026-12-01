@@ -5,7 +5,7 @@ import { putOnTour } from "#lib/server/financeTesting.js";
 import { buildTechInput, test } from "#lib/server/testing.js";
 import { updateTech } from "#lib/tech/server/tech.service.js";
 
-import { gigChoices, latestOpenGig, listGigChoices } from "./gigChoice.service";
+import { gigChoices, listGigChoices, suggestedEntryScope } from "./gigChoice.service";
 
 describe("gig choices", () => {
   test("lists every gig, newest first", async ({ db, insertGig }) => {
@@ -38,21 +38,38 @@ describe("gig choices", () => {
     expect(choices.map((choice) => choice.id)).toStrictEqual([wanted.id]);
   });
 
-  test("picks the latest confirmed gig up to today", async ({ db, insertGig }) => {
-    await insertGig({ date: "2026-11-14", status: "confirmed" });
-    const latest = await insertGig({ date: "2026-11-22", status: "confirmed" });
+  test("suggests the latest confirmed gig of the last 7 days", async ({ db, insertGig }) => {
+    await insertGig({ date: "2026-11-24", status: "confirmed" });
+    const latest = await insertGig({ date: "2026-11-26", status: "confirmed" });
     await insertGig({ date: "2026-11-28", status: "cancelled" });
     await insertGig({ date: "2026-12-12", status: "confirmed" });
 
-    const picked = await latestOpenGig(db, "2026-11-30");
+    const suggested = await suggestedEntryScope(db, "2026-11-30");
 
-    expect(picked).toBe(latest.id);
+    expect(suggested).toStrictEqual({ kind: "gig", gigId: latest.id });
   });
 
-  test("skips a settled gig and a gig on a settled tour", async ({ db, insertGig }) => {
-    const open = await insertGig({ date: "2026-11-01", status: "confirmed" });
-    const settled = await insertGig({ date: "2026-11-10", status: "confirmed" });
-    const onTour = await insertGig({ date: "2026-11-20", status: "confirmed" });
+  test("suggests the tour of a played gig", async ({ db, insertGig }) => {
+    const played = await insertGig({ date: "2026-11-28", status: "confirmed" });
+    const tourId = await putOnTour(db, [played]);
+
+    const suggested = await suggestedEntryScope(db, "2026-11-30");
+
+    expect(suggested).toStrictEqual({ kind: "tour", tourId });
+  });
+
+  test("leaves a cancelled gig out of a tour's days", async ({ db, insertGig }) => {
+    const played = await insertGig({ date: "2026-11-10", status: "confirmed" });
+    const cancelled = await insertGig({ date: "2026-12-05", status: "cancelled" });
+    await putOnTour(db, [played, cancelled]);
+
+    expect(await suggestedEntryScope(db, "2026-11-30")).toBeNull();
+  });
+
+  test("skips a settled gig and a settled tour", async ({ db, insertGig }) => {
+    const open = await insertGig({ date: "2026-11-25", status: "confirmed" });
+    const settled = await insertGig({ date: "2026-11-27", status: "confirmed" });
+    const onTour = await insertGig({ date: "2026-11-29", status: "confirmed" });
     const tourId = await putOnTour(db, [onTour]);
     await transaction(db, async (tx) => {
       const at = new Date();
@@ -60,23 +77,25 @@ describe("gig choices", () => {
       await tx.orm.Tour.where({ id: tourId }).update({ settledAt: at });
     });
 
-    const picked = await latestOpenGig(db, "2026-11-30");
+    const suggested = await suggestedEntryScope(db, "2026-11-30");
 
-    expect(picked).toBe(open.id);
+    expect(suggested).toStrictEqual({ kind: "gig", gigId: open.id });
   });
 
-  test("picks only a gig the sound engineer mixes", async ({ db, insertGig, insertCrew }) => {
-    const mixed = await insertGig({ date: "2026-11-01", status: "confirmed" });
-    await insertGig({ date: "2026-11-20", status: "confirmed" });
+  test("suggests only a gig the sound engineer mixes", async ({ db, insertGig, insertCrew }) => {
+    const mixed = await insertGig({ date: "2026-11-25", status: "confirmed" });
+    await insertGig({ date: "2026-11-29", status: "confirmed" });
     const crew = await insertCrew();
     await updateTech(db, mixed.id, buildTechInput({ soundEngineer: crew.id }));
 
-    const picked = await latestOpenGig(db, "2026-11-30", crew.id);
+    const suggested = await suggestedEntryScope(db, "2026-11-30", crew.id);
 
-    expect(picked).toBe(mixed.id);
+    expect(suggested).toStrictEqual({ kind: "gig", gigId: mixed.id });
   });
 
-  test("picks nothing without a played gig", async ({ db }) => {
-    expect(await latestOpenGig(db, "2026-11-30")).toBeNull();
+  test("suggests nothing without a gig in the last 7 days", async ({ db, insertGig }) => {
+    await insertGig({ date: "2026-11-20", status: "confirmed" });
+
+    expect(await suggestedEntryScope(db, "2026-11-30")).toBeNull();
   });
 });

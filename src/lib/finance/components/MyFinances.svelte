@@ -9,7 +9,7 @@
   import { sectionErrors } from "#lib/forms.js";
   import type { FormFailure } from "#lib/forms.js";
   import type { GigChoice } from "#lib/gig/gig.types.js";
-  import type { GigId, UserId } from "#lib/ids.js";
+  import type { UserId } from "#lib/ids.js";
   import type { Tour } from "#lib/tour/tour.types.js";
   import { allowed, currentRoles } from "#lib/user/access.svelte.js";
   import type { Member } from "#lib/user/user.types.js";
@@ -18,7 +18,7 @@
   import { entryScopeKinds, scopeFields } from "../entryScope";
   import { receiptDraft } from "../finance";
   import type { FinanceView, OpenEntry } from "../finance";
-  import type { ScopedEntry } from "../finance.types";
+  import type { ScopedEntry, SuggestedScope } from "../finance.types";
   import AllEntries from "./AllEntries.svelte";
   import EntryForm from "./EntryForm.svelte";
   import EntryList from "./EntryList.svelte";
@@ -30,7 +30,7 @@
     everyone,
     view,
     gigs,
-    latestGig = null,
+    suggested = null,
     tours,
     people,
     userId,
@@ -40,7 +40,7 @@
     everyone: ScopedEntry[] | null;
     view: FinanceView;
     gigs: GigChoice[];
-    latestGig?: GigId | null;
+    suggested?: SuggestedScope | null;
     tours: Tour[];
     people: Pick<Member, "id" | "name">[];
     userId: UserId | undefined;
@@ -130,7 +130,7 @@
 </div>
 
 {#snippet scopePicker()}
-  <EntryScopePicker {scopes} {gigs} {tours} {errors} {latestGig} />
+  <EntryScopePicker {scopes} {gigs} {tours} {errors} {suggested} />
 {/snippet}
 
 {#snippet fixedScope()}

@@ -1,4 +1,7 @@
-import { gigIdSchema } from "#lib/ids.js";
+import { suggestedScopeSchema } from "#lib/finance/finance.types.js";
+import type { SuggestedScope } from "#lib/finance/finance.types.js";
+import { suggestedScope } from "#lib/finance/suggestedScope.js";
+import { gigIdSchema, tourIdSchema } from "#lib/ids.js";
 import type { GigId, UserId } from "#lib/ids.js";
 import type { Reader } from "#lib/server/db.js";
 
@@ -30,20 +33,23 @@ export async function gigChoices(db: Reader, ids: readonly GigId[]): Promise<Gig
   return rows.map((row) => toGigChoice(row));
 }
 
-export async function latestOpenGig(
+export async function suggestedEntryScope(
   db: Reader,
   today: string,
   soundEngineerId?: UserId,
-): Promise<GigId | null> {
-  const query = db.orm.Gig.where({ status: "confirmed" })
-    .where((gig) => gig.date.lte(today))
+): Promise<SuggestedScope | null> {
+  const rows = await db.orm.Gig.where({ status: "confirmed" })
     .where((gig) => gig.settledAt.isNull())
-    .select("id")
+    .select("id", "date", "tourId", "soundEngineerId")
     .include("tour", (tour) => tour.select("settledAt"))
-    .orderBy((gig) => gig.date.desc());
-  const rows = await (
-    soundEngineerId === undefined ? query : query.where({ soundEngineerId })
-  ).all();
-  const open = rows.find((row) => (row.tour?.settledAt ?? null) === null);
-  return open === undefined ? null : gigIdSchema.parse(open.id);
+    .all();
+  const open = rows
+    .filter((row) => (row.tour?.settledAt ?? null) === null)
+    .map((row) => ({
+      id: gigIdSchema.parse(row.id),
+      date: row.date,
+      tourId: row.tourId === null ? null : tourIdSchema.parse(row.tourId),
+      mine: soundEngineerId === undefined || row.soundEngineerId === soundEngineerId,
+    }));
+  return suggestedScopeSchema.nullable().parse(suggestedScope(open, today));
 }

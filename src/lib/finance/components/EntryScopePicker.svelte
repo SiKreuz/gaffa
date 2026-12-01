@@ -12,19 +12,20 @@
 
   import type { EntryScopeKind } from "../entryScope";
   import { gigPlace } from "../finance";
+  import type { SuggestedScope } from "../finance.types";
 
   let {
     scopes,
     gigs,
     tours,
     errors,
-    latestGig = null,
+    suggested = null,
   }: {
     scopes: readonly EntryScopeKind[];
     gigs: GigChoice[];
     tours: Tour[];
     errors: Record<string, string>;
-    latestGig?: GigId | null;
+    suggested?: SuggestedScope | null;
   } = $props();
 
   const content = useIntlayer("EntryScopePicker");
@@ -35,9 +36,13 @@
   );
   const tourOptions = $derived(tours.map((tour) => ({ value: tour.id, label: tour.name })));
 
-  let scope = $state<EntryScopeKind>("gig");
-  let gigId = $derived<GigId | null>(latestGig);
-  let tourId = $state<TourId | null>(null);
+  const suggestedKind = $derived<EntryScopeKind>(suggested?.kind ?? "gig");
+  const suggestedGig = $derived(suggested?.kind === "gig" ? suggested.gigId : null);
+  const suggestedTour = $derived(suggested?.kind === "tour" ? suggested.tourId : null);
+
+  let scope = $derived(suggestedKind);
+  let gigId = $derived<GigId | null>(suggestedGig);
+  let tourId = $derived<TourId | null>(suggestedTour);
 </script>
 
 <div class="flex flex-col gap-3">

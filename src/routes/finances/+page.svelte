@@ -19,7 +19,7 @@
     everyone={data.everyone}
     view={data.view}
     gigs={data.gigs}
-    latestGig={data.latestGig}
+    suggested={data.suggested}
     tours={data.tours}
     people={data.people}
     userId={data.user?.id}

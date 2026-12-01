@@ -3,7 +3,13 @@ import { z } from "zod";
 import { taskLevels } from "#lib/checklist/checklist.types.js";
 import { ledgerCategories, ledgerDirections } from "#lib/enums.js";
 import { gigChoiceSchema } from "#lib/gig/gig.types.js";
-import { gigIdSchema, ledgerEntryIdSchema, shareIdSchema, userIdSchema } from "#lib/ids.js";
+import {
+  gigIdSchema,
+  ledgerEntryIdSchema,
+  shareIdSchema,
+  tourIdSchema,
+  userIdSchema,
+} from "#lib/ids.js";
 import { tourSchema } from "#lib/tour/tour.types.js";
 
 export const ledgerEntrySchema = z.object({
@@ -133,3 +139,9 @@ export const financeTaskSchema = z.discriminatedUnion("kind", [
 ]);
 
 export type FinanceTask = z.output<typeof financeTaskSchema>;
+
+export const suggestedScopeSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("gig"), gigId: gigIdSchema }),
+  z.object({ kind: z.literal("tour"), tourId: tourIdSchema }),
+]);
+export type SuggestedScope = z.output<typeof suggestedScopeSchema>;
