@@ -26,6 +26,8 @@
   const deSection = getIntlayer("Section", "de");
   const deSplit = getIntlayer("SplitBlock", "de");
   const deSettled = getIntlayer("SettledSplit", "de");
+  const deEngineerShare = getIntlayer("EngineerShareForm", "de");
+  const deAdjust = getIntlayer("SettlementAdjustments", "de");
 
   const [lena, jonas, me] = [buildPerson(), buildPerson(), buildPerson()];
   const gigPage = `/gigs/${faker.string.uuid()}`;
@@ -332,9 +334,9 @@
   args={{ entries: kabelsalat, planned: frozen, editing: true }}
   play={async ({ canvas, canvasElement }) => {
     await expect(
-      canvas.getByText(new RegExp(String(de.frozenAt({ date: "15.11.2026" })), "u")),
+      canvas.getByText(new RegExp(String(deAdjust.frozenAt({ date: "15.11.2026" })), "u")),
     ).toBeVisible();
-    const refresh = canvas.getByRole("button", { name: de.refresh });
+    const refresh = canvas.getByRole("button", { name: deAdjust.refresh });
     await expect(refresh.closest("form")).toHaveAttribute("action", "?/refreshEstimate");
     await expect(canvasElement.querySelectorAll("form")).toHaveLength(1);
   }}
@@ -344,7 +346,54 @@
   name="NoRefreshBeforeThePlanIsKept"
   args={{ entries: kabelsalat, editing: true }}
   play={async ({ canvas }) => {
-    await expect(canvas.queryByRole("button", { name: de.refresh })).toBeNull();
+    await expect(canvas.queryByRole("button", { name: deAdjust.refresh })).toBeNull();
+  }}
+/>
+
+<Story
+  name="FixingTheEngineerShare"
+  args={{
+    entries: kabelsalat,
+    editing: true,
+    errors: { engineerShare: validation.atMostCents },
+    played: {
+      id: fakeId("gig"),
+      engineerId: jonas.id,
+      engineerShare: 120,
+      played: [lena.id, jonas.id],
+    },
+  }}
+  play={async ({ canvas }) => {
+    const field = canvas.getByRole("textbox", {
+      name: String(deEngineerShare.label({ name: jonas.name })),
+    });
+    await expect(field).toHaveValue("120");
+    await expect(field.closest("form")).toHaveAttribute("action", "?/engineerShare");
+    await expect(field).toHaveAccessibleDescription(validation.atMostCents);
+  }}
+/>
+
+<Story
+  name="SavingTheEngineerShareCloses"
+  args={{
+    entries: kabelsalat,
+    editing: true,
+    played: { id: fakeId("gig"), engineerId: jonas.id, played: [lena.id, jonas.id] },
+  }}
+  play={async ({ canvas, userEvent }) => {
+    const label = String(deEngineerShare.label({ name: jonas.name }));
+    await userEvent.type(canvas.getByRole("textbox", { name: label }), "80");
+    await userEvent.click(canvas.getByRole("button", { name: deEngineerShare.save }));
+
+    await expect(canvas.queryByRole("textbox", { name: label })).toBeNull();
+  }}
+/>
+
+<Story
+  name="NoEngineerShareWithoutAnEngineer"
+  args={{ entries: kabelsalat, editing: true }}
+  play={async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector("form[action='?/engineerShare']")).toBeNull();
   }}
 />
 
@@ -411,7 +460,7 @@
     await userEvent.click(canvas.getByRole("button", { name: own }));
     await expect(canvas.getByRole("heading", { name: deForm.editTitle })).toBeVisible();
     await expect(canvas.getByRole("textbox", { name: deForm.amount })).toHaveValue("51,8");
-    await expect(canvas.queryByRole("button", { name: de.refresh })).toBeNull();
+    await expect(canvas.queryByRole("button", { name: deAdjust.refresh })).toBeNull();
   }}
 />
 

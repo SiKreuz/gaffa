@@ -92,6 +92,7 @@ describe("gig service", () => {
       closure: null,
       request: null,
       planned: null,
+      engineerShare: null,
       settled: false,
     });
   });

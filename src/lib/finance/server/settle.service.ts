@@ -20,15 +20,26 @@ export type SettleOutcome = "settled" | "notFound" | "settledWithTour" | "booksL
 
 export type ReopenOutcome = "reopened" | "notFound" | "sharePaid";
 
-type Stop = { id: GigId; engineerId: UserId | null; played: boolean };
+type Stop = {
+  id: GigId;
+  engineerId: UserId | null;
+  engineerShare: number | null;
+  played: boolean;
+};
 
 type Books = { settledAt: Date | null; onTour: boolean; stops: Stop[] };
 
-type StopRow = { id: string; soundEngineerId: string | null; houseEngineer: boolean };
+type StopRow = {
+  id: string;
+  soundEngineerId: string | null;
+  houseEngineer: boolean;
+  engineerShare: number | null;
+};
 
 const stopOf = (row: StopRow, played = true): Stop => ({
   id: gigIdSchema.parse(row.id),
   engineerId: row.houseEngineer ? null : userIdSchema.nullable().parse(row.soundEngineerId),
+  engineerShare: row.houseEngineer ? null : row.engineerShare,
   played,
 });
 
@@ -38,7 +49,7 @@ const ownerOf = (scope: SettleScope) =>
 async function booksOf(tx: Tx, scope: SettleScope): Promise<Books | undefined> {
   if (scope.gigId !== undefined) {
     const gig = await tx.orm.Gig.where({ id: scope.gigId })
-      .select("id", "tourId", "settledAt", "soundEngineerId", "houseEngineer")
+      .select("id", "tourId", "settledAt", "soundEngineerId", "houseEngineer", "engineerShare")
       .first();
     return gig === null
       ? undefined
@@ -49,7 +60,7 @@ async function booksOf(tx: Tx, scope: SettleScope): Promise<Books | undefined> {
     return undefined;
   }
   const gigs = await tx.orm.Gig.where({ tourId: scope.tourId })
-    .select("id", "soundEngineerId", "houseEngineer", "status")
+    .select("id", "soundEngineerId", "houseEngineer", "engineerShare", "status")
     .all();
   return {
     settledAt: tour.settledAt,
@@ -106,6 +117,7 @@ async function playedGigs(
     ? played.map(({ gigId, userIds }) => ({
         id: gigId,
         engineerId: byId.get(gigId)?.engineerId ?? null,
+        engineerShare: byId.get(gigId)?.engineerShare ?? null,
         played: userIds,
       }))
     : undefined;

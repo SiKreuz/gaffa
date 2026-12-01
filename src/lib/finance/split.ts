@@ -1,7 +1,7 @@
 import type { RsvpAnswer } from "#lib/enums.js";
 import type { GigId, UserId } from "#lib/ids.js";
 
-export type SplitPerson = { id: UserId; units: number; mixed: number };
+export type SplitPerson = { id: UserId; units: number; mixed: number; fixed: number };
 
 export type SplitRule = { cutPercent: number; minimum: number };
 
@@ -24,6 +24,7 @@ type FormerMember = { id: UserId; name: string };
 export type PlayedGig = {
   id: GigId;
   engineerId: UserId | null;
+  engineerShare?: number | null;
   played: readonly UserId[];
   former?: readonly FormerMember[];
 };
@@ -64,8 +65,14 @@ function atMinimum(pool: number, people: readonly SplitPerson[], minimum: number
   return fixed;
 }
 
+export function mixedHere(person: SplitPerson): boolean {
+  return person.mixed > 0 || person.fixed > 0;
+}
+
 function keptInBand(result: Split, people: readonly SplitPerson[]): Split {
-  const engineers = new Set(people.filter((person) => person.mixed > 0).map((person) => person.id));
+  const engineers = new Set(
+    people.filter((person) => mixedHere(person)).map((person) => person.id),
+  );
   const kept = result.shares
     .filter((share) => !engineers.has(share.id))
     .reduce((sum, share) => sum + toCents(share.amount), 0);
@@ -94,17 +101,20 @@ function shared(profit: number, people: readonly SplitPerson[], rule: SplitRule)
   const minimum = toCents(rule.minimum);
   const cut = Math.round((Math.max(profitCents, 0) * rule.cutPercent) / 100);
   const pool = profitCents - cut;
-  const fixed = atMinimum(pool, people, minimum);
-  const free = people.filter((person) => !fixed.has(person.id));
+  const agreed = people.reduce((sum, person) => sum + toCents(person.fixed), 0);
+  const atMin = atMinimum(pool - agreed, people, minimum);
+  const free = people.filter((person) => !atMin.has(person.id));
   const reserved = people
-    .filter((person) => fixed.has(person.id))
+    .filter((person) => atMin.has(person.id))
     .reduce((sum, person) => sum + minimumOf(person, minimum), 0);
-  const rest = pool - reserved;
+  const rest = pool - agreed - reserved;
   const proportions = proportional(rest, free);
   const shares = people.map((person) => ({
     id: person.id,
-    amount: fixed.has(person.id) ? minimumOf(person, minimum) : (proportions.get(person.id) ?? 0),
-    atMinimum: fixed.has(person.id),
+    amount:
+      toCents(person.fixed) +
+      (atMin.has(person.id) ? minimumOf(person, minimum) : (proportions.get(person.id) ?? 0)),
+    atMinimum: atMin.has(person.id),
   }));
   const paid = shares.reduce((sum, share) => sum + share.amount, 0);
   const leftover = Math.max(rest, 0) - [...proportions.values()].reduce((sum, a) => sum + a, 0);
@@ -121,17 +131,19 @@ type PlayingGig = {
   id: GigId;
   rsvps: readonly { userId: UserId; answer: RsvpAnswer }[];
   tech: { soundEngineer: { id: UserId } | null; houseEngineer: boolean };
+  engineerShare: number | null;
 };
 
 export function playedGig(
-  { id, rsvps, tech }: PlayingGig,
+  { id, rsvps, tech, engineerShare: agreed }: PlayingGig,
   members: readonly { id: UserId }[],
   confirmed = true,
   former: readonly FormerMember[] = [],
 ): PlayedGig {
   const engineerId = tech.houseEngineer ? null : (tech.soundEngineer?.id ?? null);
+  const engineerShare = engineerId === null ? null : agreed;
   if (!confirmed) {
-    return { id, engineerId, played: [], former: [...former] };
+    return { id, engineerId, engineerShare, played: [], former: [...former] };
   }
   const yes = rsvps
     .filter((rsvp) => rsvp.answer === "yes" && members.some((member) => member.id === rsvp.userId))
@@ -140,6 +152,7 @@ export function playedGig(
   return {
     id,
     engineerId,
+    engineerShare,
     played: engineerId === null ? band : [...band, engineerId],
     former: [...former],
   };
@@ -149,11 +162,14 @@ export function shareUnits(gigs: readonly PlayedGig[]): SplitPerson[] {
   const people = new Map<UserId, SplitPerson>();
   for (const gig of gigs) {
     for (const id of new Set(gig.played)) {
-      const person = people.get(id) ?? { id, units: 0, mixed: 0 };
+      const person = people.get(id) ?? { id, units: 0, mixed: 0, fixed: 0 };
+      const mixes = gig.engineerId === id;
+      const agreed = mixes ? (gig.engineerShare ?? null) : null;
       people.set(id, {
         id,
-        units: person.units + 1,
-        mixed: person.mixed + (gig.engineerId === id ? 1 : 0),
+        units: person.units + (agreed === null ? 1 : 0),
+        mixed: person.mixed + (mixes && agreed === null ? 1 : 0),
+        fixed: person.fixed + (agreed ?? 0),
       });
     }
   }

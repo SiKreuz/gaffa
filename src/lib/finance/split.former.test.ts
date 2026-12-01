@@ -18,7 +18,7 @@ describe("a removed member who said yes", () => {
     ];
 
     const played = playedGig(
-      { id, rsvps, tech: { soundEngineer: null, houseEngineer: false } },
+      { id, rsvps, tech: { soundEngineer: null, houseEngineer: false }, engineerShare: null },
       [{ id: simon }, { id: lena }],
       true,
       [removed],
@@ -27,6 +27,7 @@ describe("a removed member who said yes", () => {
     expect(played).toStrictEqual({
       id,
       engineerId: null,
+      engineerShare: null,
       played: [simon, removed.id],
       former: [removed],
     });

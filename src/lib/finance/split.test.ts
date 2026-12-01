@@ -6,7 +6,6 @@ import {
   candidates,
   equalShare,
   settledShortfall,
-  playedGig,
   shareUnits,
   split,
   splitPreview,
@@ -20,8 +19,8 @@ const mara = fakeId("user");
 const tobi = fakeId("user");
 const kai = fakeId("user");
 
-const member = (id: typeof simon, units = 1) => ({ id, units, mixed: 0 });
-const engineer = (id: typeof simon, mixed = 1) => ({ id, units: mixed, mixed });
+const member = (id: typeof simon, units = 1) => ({ id, units, mixed: 0, fixed: 0 });
+const engineer = (id: typeof simon, mixed = 1) => ({ id, units: mixed, mixed, fixed: 0 });
 
 const band = [member(simon), member(lena), member(jonas), member(mara)];
 const rule = { cutPercent: 10, minimum: 150 };
@@ -156,50 +155,6 @@ describe("split of a tour", () => {
   });
 });
 
-describe("playedGig", () => {
-  const id = fakeId("gig");
-  const rsvps = [
-    { userId: simon, answer: "yes" as const },
-    { userId: lena, answer: "no" as const },
-    { userId: jonas, answer: "yes" as const },
-    { userId: kai, answer: "yes" as const },
-  ];
-  const members = [simon, lena, jonas, mara].map((userId) => ({ id: userId }));
-
-  test("counts the members who said yes and the sound engineer", () => {
-    const played = playedGig(
-      { id, rsvps, tech: { soundEngineer: { id: tobi }, houseEngineer: false } },
-      members,
-    );
-
-    expect(played).toStrictEqual({
-      id,
-      engineerId: tobi,
-      played: [simon, jonas, tobi],
-      former: [],
-    });
-  });
-
-  test("names nobody for a gig that isn't confirmed", () => {
-    const played = playedGig(
-      { id, rsvps, tech: { soundEngineer: { id: tobi }, houseEngineer: false } },
-      members,
-      false,
-    );
-
-    expect(played).toStrictEqual({ id, engineerId: tobi, played: [], former: [] });
-  });
-
-  test("leaves out a house engineer", () => {
-    const played = playedGig(
-      { id, rsvps, tech: { soundEngineer: null, houseEngineer: true } },
-      members,
-    );
-
-    expect(played).toStrictEqual({ id, engineerId: null, played: [simon, jonas], former: [] });
-  });
-});
-
 describe("shareUnits", () => {
   const dresden = fakeId("gig");
   const erfurt = fakeId("gig");
@@ -211,9 +166,9 @@ describe("shareUnits", () => {
     ]);
 
     expect(units).toStrictEqual([
-      { id: simon, units: 2, mixed: 0 },
-      { id: mara, units: 1, mixed: 0 },
-      { id: tobi, units: 2, mixed: 2 },
+      { id: simon, units: 2, mixed: 0, fixed: 0 },
+      { id: mara, units: 1, mixed: 0, fixed: 0 },
+      { id: tobi, units: 2, mixed: 2, fixed: 0 },
     ]);
   });
 
@@ -224,8 +179,8 @@ describe("shareUnits", () => {
     ]);
 
     expect(units).toStrictEqual([
-      { id: tobi, units: 2, mixed: 1 },
-      { id: kai, units: 1, mixed: 1 },
+      { id: tobi, units: 2, mixed: 1, fixed: 0 },
+      { id: kai, units: 1, mixed: 1, fixed: 0 },
     ]);
   });
 });
@@ -266,8 +221,8 @@ describe("splitPreview", () => {
     );
 
     expect(preview.lines).toStrictEqual([
-      { id: simon, units: 1, mixed: 0, amount: 30, atMinimum: false },
-      { id: tobi, units: 1, mixed: 1, amount: 150, atMinimum: true },
+      { id: simon, units: 1, mixed: 0, fixed: 0, amount: 30, atMinimum: false },
+      { id: tobi, units: 1, mixed: 1, fixed: 0, amount: 150, atMinimum: true },
     ]);
   });
 });

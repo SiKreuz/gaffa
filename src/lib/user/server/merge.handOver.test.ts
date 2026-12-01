@@ -1,5 +1,6 @@
 import { describe, expect } from "vitest";
 
+import { setEngineerShare } from "#lib/finance/server/engineerShare.service.js";
 import { getGig } from "#lib/gig/server/gig.service.js";
 import { updateAccommodation } from "#lib/hospitality/server/hospitality.service.js";
 import {
@@ -127,5 +128,33 @@ describe("merging hands everything over", () => {
     expect(gig?.tech.soundEngineer).toBeNull();
     expect(gig?.travel.passengers).toStrictEqual([]);
     expect(gig?.accommodation.spots[0]?.guestIds).toStrictEqual([]);
+  });
+
+  test("clears the engineer's fixed share when the entry is removed", async ({ db, insertGig }) => {
+    const { id } = await insertGig();
+    const engineerId = await createCrewWithoutAccount(db, userClaims().name);
+    await updateTech(db, id, buildTechInput({ soundEngineer: engineerId }));
+    await setEngineerShare(db, id, 200);
+
+    await removeCrewWithoutAccount(db, engineerId);
+    const gig = await getGig(db, id);
+
+    expect(gig?.engineerShare).toBeNull();
+  });
+
+  test("keeps the engineer's fixed share when merged into their account", async ({
+    db,
+    insertGig,
+    insertUser,
+  }) => {
+    const { id } = await insertGig();
+    const engineerId = await createCrewWithoutAccount(db, userClaims().name);
+    await updateTech(db, id, buildTechInput({ soundEngineer: engineerId }));
+    await setEngineerShare(db, id, 200);
+
+    await mergeIntoAccount(db, { engineerId, accountId: (await insertUser()).id });
+    const gig = await getGig(db, id);
+
+    expect(gig?.engineerShare).toBe(200);
   });
 });

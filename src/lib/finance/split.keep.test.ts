@@ -7,8 +7,8 @@ import { split, splitPreview } from "./split";
 const simon = fakeId("user");
 const tobi = fakeId("user");
 
-const member = (id: typeof simon) => ({ id, units: 1, mixed: 0 });
-const engineer = (id: typeof simon) => ({ id, units: 1, mixed: 1 });
+const member = (id: typeof simon) => ({ id, units: 1, mixed: 0, fixed: 0 });
+const engineer = (id: typeof simon) => ({ id, units: 1, mixed: 1, fixed: 0 });
 
 const band = [
   member(simon),

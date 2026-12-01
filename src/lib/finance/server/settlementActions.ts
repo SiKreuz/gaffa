@@ -7,7 +7,8 @@ import { gigIdSchema, tourIdSchema } from "#lib/ids.js";
 import { getDb } from "#lib/server/context.js";
 import { invalid, message, notFound, routeId, signedInUser } from "#lib/server/forms.js";
 
-import { settleInputSchema } from "../finance.schema";
+import { engineerShareInputSchema, settleInputSchema } from "../finance.schema";
+import { setEngineerShare } from "./engineerShare.service";
 import { entryActions } from "./entryActions";
 import { reopen, settle } from "./settle.service";
 import type { ReopenOutcome, SettleOutcome, SettleScope } from "./settle.service";
@@ -28,6 +29,21 @@ const onTour: Owner = {
   subject: "tour",
   scopeOf: (event) => ({ tourId: routeId(tourIdSchema, event.params.id, "tour") }),
 };
+
+async function engineerShareAction(event: IdEvent) {
+  const result = parseForm(engineerShareInputSchema, await event.request.formData());
+  if (!result.success) {
+    return fail(400, invalid(result, section));
+  }
+  const outcome = await setEngineerShare(getDb(), gigOf(event), result.data.engineerShare);
+  if (outcome === "notFound") {
+    notFound("gig");
+  }
+  if (outcome === "saved") {
+    return done;
+  }
+  return fail(400, failure(message(outcome === "invalid" ? "invalidRequest" : outcome), section));
+}
 
 async function refreshEstimateAction(event: IdEvent) {
   const outcome = await refreshEstimate(getDb(), gigOf(event));
@@ -67,6 +83,7 @@ export const settlementActions = {
   ...entryActions((event: IdEvent) => ({ gigId: gigOf(event) })),
   ...settleActions(onGig),
   refreshEstimate: refreshEstimateAction,
+  engineerShare: engineerShareAction,
 };
 
 export const tourEntryActions = {

@@ -73,6 +73,16 @@ export const settleInputSchema = z.object({
 
 export type SettleInput = z.output<typeof settleInputSchema>;
 
+export const engineerShareInputSchema = z.object({
+  engineerShare: number.pipe(
+    z
+      .number()
+      .max(maxAmount, validationMessage("amountTooLarge"))
+      .refine(hasAtMostCents, validationMessage("atMostCents"))
+      .nullable(),
+  ),
+});
+
 const payoutRefSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("entry"), id: ledgerEntryIdSchema }),
   z.object({ kind: z.literal("share"), id: shareIdSchema }),

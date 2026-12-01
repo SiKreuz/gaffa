@@ -39,3 +39,4 @@ Each file here records one significant decision: its context, the options consid
 | [0033](0033-combinable-band-roles.md)                | Band roles combine; crew stays apart                              | accepted           |
 | [0034](0034-claude-access-through-mcp-with-oauth.md) | Claude reaches Gaffa through MCP secured by Gaffa's own OAuth     | superseded by 0035 |
 | [0035](0035-claude-may-delete-and-upload.md)         | Claude reaches Gaffa through MCP and may delete and upload files  | accepted           |
+| [0036](0036-fixed-engineer-share-per-gig.md)         | Finance may fix the sound engineer's share of a gig               | accepted           |

@@ -259,6 +259,7 @@ export const buildGigDetail = (overrides: Partial<GigDetail> = {}): GigDetail =>
     closure: null,
     request: null,
     planned: null,
+    engineerShare: null,
     settled: false,
     ...overrides,
   });

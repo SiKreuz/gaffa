@@ -89,6 +89,18 @@
 />
 
 <Story
+  name="Kept in the band with a fixed engineer share"
+  args={{ gigs: [{ ...kabelsalat, engineerShare: 120 }] }}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: de.settle }));
+    const settle = within(canvas.getByRole("dialog"));
+    await userEvent.click(settle.getByText(dialog.keep));
+
+    await expect(settle.getByText(/^Tontechnik 120,00\s€ · Bandkonto 716,30\s€$/u)).toBeVisible();
+  }}
+/>
+
+<Story
   name="Cancelled"
   play={async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: de.settle }));
@@ -134,6 +146,33 @@
         name: mara.name,
       }),
     ).not.toBeChecked();
+  }}
+/>
+
+<Story
+  name="FixedEngineerShare"
+  args={{ gigs: [{ ...kabelsalat, engineerShare: 120 }] }}
+  play={async ({ canvas }) => {
+    const shares = within(canvas.getByRole("list", { name: de.shares }));
+    await expect(shares.getByText(/^Tontechnik · festgelegt 120,00\s€$/u)).toBeVisible();
+    await expect(shares.getByText(/^120,00\s€$/u)).toBeVisible();
+    await expect(shares.getAllByText(/^158,16\s€$/u)).toHaveLength(4);
+  }}
+/>
+
+<Story
+  name="TourWithAFixedGig"
+  args={{
+    profit: 1000,
+    gigs: tour.map((gig, index) => (index === 0 ? { ...gig, engineerShare: 120 } : gig)),
+    scope: "tour",
+  }}
+  play={async ({ canvas }) => {
+    const shares = within(canvas.getByRole("list", { name: de.shares }));
+    await expect(
+      shares.getByText(/^Tontechnik · Mindestgage 2 × 150,00\s€ · festgelegt 120,00\s€$/u),
+    ).toBeVisible();
+    await expect(shares.getByText(/^420,00\s€$/u)).toBeVisible();
   }}
 />
 

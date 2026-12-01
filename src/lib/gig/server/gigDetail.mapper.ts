@@ -170,6 +170,7 @@ export function toGigDetail(row: GigRow): GigDetail {
     closure: toClosure(row),
     request: toRequest(row),
     planned: toPlanned(row),
+    engineerShare: row.engineerShare,
     settled: row.settledAt !== null || (row.tour?.settledAt ?? null) !== null,
   });
 }

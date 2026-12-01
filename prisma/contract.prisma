@@ -449,6 +449,7 @@ model Gig {
   settledById        String?           @map("settled_by_id")
   settledBy          User?             @relation("GigSettledBy", fields: [settledById], references: [id], onDelete: SetNull)
   bandCut            Float?            @map("band_cut")
+  engineerShare      Float?            @map("engineer_share")
   createdAt         DateTime          @default(now()) @map("created_at")
   contacts           GigContact[]
   cars               GigCar[]

@@ -2137,6 +2137,13 @@
                   "kind": "scalar"
                 }
               },
+              "engineerShare": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/real@1",
+                  "kind": "scalar"
+                }
+              },
               "expectedAttendance": {
                 "nullable": true,
                 "type": {
@@ -2893,6 +2900,9 @@
                 },
                 "durationMin": {
                   "column": "duration_min"
+                },
+                "engineerShare": {
+                  "column": "engineer_share"
                 },
                 "expectedAttendance": {
                   "column": "expected_attendance"
@@ -8180,6 +8190,11 @@
                   "dataType": "sqlite/integer",
                   "nullable": true
                 },
+                "engineer_share": {
+                  "codecId": "sqlite/real@1",
+                  "dataType": "sqlite/real",
+                  "nullable": true
+                },
                 "expected_attendance": {
                   "codecId": "sqlite/integer@1",
                   "dataType": "sqlite/integer",
@@ -11455,7 +11470,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "3b3ef182080a83d27502312b475b97e00dbc8e2263c4a27b7fab30cf44bf0964"
+    "storageHash": "cf38a558b74a68762cbdf296ea07be7e3e784cb05e3060d7fb85b0c10cbe2a0a"
   },
   "capabilities": {
     "sql": {

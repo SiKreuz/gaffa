@@ -14,6 +14,7 @@ import { updateFinanceSettings } from "#lib/settings/server/settings.service.js"
 import { updateTech } from "#lib/tech/server/tech.service.js";
 import { fakeId } from "#lib/testing/ids.js";
 
+import { setEngineerShare } from "./engineerShare.service";
 import { addEntry } from "./ledger.service";
 import { getSettlement, reopen, settle } from "./settle.service";
 
@@ -86,6 +87,36 @@ describe("settling a gig", () => {
       new Map([
         [member.id, 0],
         [engineer.id, 150],
+      ]),
+    );
+  });
+
+  test("pays the engineer the share fixed for the gig", async ({
+    db,
+    root,
+    insertGig,
+    insertUser,
+    insertCrew,
+  }) => {
+    const gig = await insertGig();
+    const member = await insertUser();
+    const engineer = await insertCrew();
+    await mixes(db, gig.id, engineer.id);
+    await updateFinanceSettings(db, { bandCutPercent: 0, engineerMinimum: 150 });
+    await addEntry(db, root, { gigId: gig.id, actor: actor(member.id) }, buildIncomeInput(500));
+    await setEngineerShare(db, gig.id, 80);
+
+    await settle(
+      db,
+      { gigId: gig.id },
+      { by: member.id, played: [{ gigId: gig.id, userIds: [member.id, engineer.id] }] },
+    );
+    const settlement = await getSettlement(db, { gigId: gig.id });
+
+    expect(amounts(settlement?.shares ?? [])).toStrictEqual(
+      new Map([
+        [member.id, 420],
+        [engineer.id, 80],
       ]),
     );
   });

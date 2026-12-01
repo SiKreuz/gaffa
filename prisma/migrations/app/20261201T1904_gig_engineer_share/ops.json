@@ -1,0 +1,54 @@
+[
+  {
+    "id": "column.gigs.engineer_share",
+    "label": "Add column engineer_share on gigs",
+    "summary": "Adds column engineer_share on gigs",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "engineer_share",
+        "table": "gigs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"engineer_share\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "engineer_share"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"engineer_share\" on \"gigs\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"engineer_share\"",
+        "sql": "ALTER TABLE \"gigs\" ADD COLUMN \"engineer_share\" REAL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"engineer_share\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "gigs",
+          "engineer_share"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"engineer_share\" on \"gigs\""
+        }
+      },
+      {
+        "description": "verify column \"engineer_share\" on \"gigs\" has type REAL and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('gigs') WHERE name = 'engineer_share' AND LOWER(type) = 'real' AND \"notnull\" = 0"
+      }
+    ]
+  }
+]

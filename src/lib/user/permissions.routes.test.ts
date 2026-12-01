@@ -84,6 +84,7 @@ describe("route permissions", { timeout: 30_000 }, () => {
       "/finances/payouts?/markPaid": "finance",
       "/finances/payouts?/markUnpaid": "finance",
       "/gigs/[id]?/refreshEstimate": "finance",
+      "/gigs/[id]?/engineerShare": "finance",
       "/gigs/[id]?/settle": "finance",
       "/gigs/[id]?/reopenSettlement": "finance",
       "/gigs/[id]?/accommodation": "band",

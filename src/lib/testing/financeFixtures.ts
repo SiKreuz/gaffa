@@ -88,6 +88,7 @@ export const buildTourGigBooks = (overrides: Partial<TourGigBooks> = {}): TourGi
     expected: { income: null, travel: null, support: null, rent: null },
     booked: [],
     engineerId: null,
+    engineerShare: null,
     played: [],
     former: [],
     ...overrides,

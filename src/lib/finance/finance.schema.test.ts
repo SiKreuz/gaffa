@@ -6,6 +6,7 @@ import { formData } from "#lib/testing/formData.js";
 import { fakeId } from "#lib/testing/ids.js";
 
 import {
+  engineerShareInputSchema,
   entryScopeInputSchema,
   ledgerEntryInputSchema,
   payoutInputSchema,
@@ -176,6 +177,24 @@ describe("entryScopeInputSchema", () => {
     const result = parseForm(entryScopeInputSchema, formData({ scope: "tour", tourId }));
 
     expect(result).toStrictEqual({ success: true, data: { scope: "tour", tourId } });
+  });
+});
+
+describe("engineerShareInputSchema", () => {
+  test.for([
+    { posted: "150,50", amount: 150.5 },
+    { posted: "0", amount: 0 },
+    { posted: "", amount: null },
+  ])("reads $posted as $amount", ({ posted: value, amount }) => {
+    const result = parseForm(engineerShareInputSchema, formData({ engineerShare: value }));
+
+    expect(result).toStrictEqual({ success: true, data: { engineerShare: amount } });
+  });
+
+  test.for(["-5", "1000000,01", "12,345", "abc"])("refuses %s", (value) => {
+    const result = parseForm(engineerShareInputSchema, formData({ engineerShare: value }));
+
+    expect(result.success).toBe(false);
   });
 });
 

@@ -1,8 +1,7 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import Button from "@gaffa/ui/Button.svelte";
   import IconButton from "@gaffa/ui/IconButton.svelte";
-  import { Pencil, Plus, Receipt, RefreshCw, Scale } from "@lucide/svelte";
+  import { Pencil, Plus, Receipt, Scale } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import Section from "#lib/components/Section.svelte";
@@ -22,6 +21,7 @@
   import { amountTone } from "../tone";
   import EntryForm from "./EntryForm.svelte";
   import EntryMeta from "./EntryMeta.svelte";
+  import SettlementAdjustments from "./SettlementAdjustments.svelte";
   import SplitPanel from "./SplitPanel.svelte";
 
   let {
@@ -68,6 +68,7 @@
   const drafts = $derived(estimateDrafts(expected, date, lineup));
   const result = $derived(comparison.result);
   const me = $derived(people.find((person) => person.id === userId) ?? null);
+  const engineer = $derived(people.find((person) => person.id === played.engineerId) ?? null);
 
   let open = $state<OpenEntry | null>(null);
 
@@ -291,18 +292,14 @@
       {:else}
         {@render addActions()}
       {/if}
-      {#if planned && books}
-        <form
-          method="POST"
-          action="?/refreshEstimate"
-          use:enhance
-          class="flex flex-wrap items-center gap-3 border-t border-border pt-4 text-sm"
-        >
-          <span class="flex-1 text-muted">
-            {$content.frozenAt({ date: format.dayMonthYear(planned.at) })} · {$content.refreshHint}
-          </span>
-          <Button type="submit" size="sm"><RefreshCw />{$content.refresh}</Button>
-        </form>
+      {#if books}
+        <SettlementAdjustments
+          {planned}
+          engineer={engineer?.name ?? null}
+          share={played.engineerShare ?? null}
+          errors={{ engineerShare: errors.engineerShare, _: open ? undefined : errors._ }}
+          onsaved={() => (editing = false)}
+        />
       {/if}
     </div>
   {/snippet}

@@ -192,6 +192,7 @@ export const gigDetailSchema = z.object({
   closure: gigClosureSchema.nullable(),
   request: gigRequestSchema.nullable(),
   planned: frozenEstimateSchema.nullable(),
+  engineerShare: z.number().nullable(),
   settled: z.boolean(),
 });
 

@@ -10,7 +10,7 @@
   import { initials } from "#lib/user/initials.js";
   import type { Member } from "#lib/user/user.types.js";
 
-  import { namedPeople, splitPreview } from "../split";
+  import { mixedHere, namedPeople, splitPreview } from "../split";
   import type { PlayedGig, PreviewLine, SplitRule } from "../split";
   import SettleDialog from "./SettleDialog.svelte";
 
@@ -44,12 +44,21 @@
 
   const preview = $derived(splitPreview(profit, gigs, rule));
   const draftPreview = $derived(splitPreview(profit, draft, rule, keep));
-  const paidLines = $derived(draftPreview.lines.filter((line) => !keep || line.mixed > 0));
+  const paidLines = $derived(draftPreview.lines.filter((line) => !keep || mixedHere(line)));
   const settles = $derived(mayPost("?/settle"));
   const named = $derived(namedPeople(people, gigs));
   const nameOf = (id: UserId) => named.find((person) => person.id === id)?.name ?? "";
 
   function role(line: PreviewLine): string {
+    if (line.units > 0 && line.fixed === 0) {
+      return automaticRole(line);
+    }
+    const fixed = $content.fixed({ amount: format.amount(line.fixed) }).value;
+    const base = line.units === 0 ? $content.engineer.value : automaticRole(line);
+    return `${base} · ${fixed}`;
+  }
+
+  function automaticRole(line: PreviewLine): string {
     if (line.mixed === 0) {
       return scope === "tour"
         ? $content.gigsPlayed({ count: line.units, total: gigs.length }).value

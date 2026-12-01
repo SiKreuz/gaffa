@@ -33,7 +33,9 @@ function knownEngineer(
 }
 
 export async function handOverEngineer(tx: Tx, fromId: UserId, toId: UserId | null): Promise<void> {
-  await tx.orm.Gig.where({ soundEngineerId: fromId }).updateAll({ soundEngineerId: toId });
+  const handedOver =
+    toId === null ? { soundEngineerId: null, engineerShare: null } : { soundEngineerId: toId };
+  await tx.orm.Gig.where({ soundEngineerId: fromId }).updateAll(handedOver);
 }
 
 export async function addDefaultBackline(tx: Tx, gigId: GigId) {
@@ -53,6 +55,9 @@ export function updateTech(
     const gig = await tx.orm.Gig.where({ id: gigId }).update(toTechRow(tech));
     if (gig === null) {
       return false;
+    }
+    if (former !== gig.soundEngineerId) {
+      await tx.orm.Gig.where({ id: gigId }).update({ engineerShare: null });
     }
     if (former !== null && former !== gig.soundEngineerId) {
       await releaseGuest(tx, gigId, former);

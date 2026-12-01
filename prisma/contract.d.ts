@@ -16,7 +16,7 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'3b3ef182080a83d27502312b475b97e00dbc8e2263c4a27b7fab30cf44bf0964'>;
+  StorageHashBase<'cf38a558b74a68762cbdf296ea07be7e3e784cb05e3060d7fb85b0c10cbe2a0a'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -795,6 +795,7 @@ export namespace Models {
     doorPercent: FieldOutputTypes['__unbound__']['Gig']['doorPercent'];
     drinks: FieldOutputTypes['__unbound__']['Gig']['drinks'];
     durationMin: FieldOutputTypes['__unbound__']['Gig']['durationMin'];
+    engineerShare: FieldOutputTypes['__unbound__']['Gig']['engineerShare'];
     expectedAttendance: FieldOutputTypes['__unbound__']['Gig']['expectedAttendance'];
     fee: FieldOutputTypes['__unbound__']['Gig']['fee'];
     festivalId: FieldOutputTypes['__unbound__']['Gig']['festivalId'];
@@ -2605,6 +2606,12 @@ type ContractBase = Omit<
                 readonly duration_min: {
                   readonly dataType: 'sqlite/integer';
                   readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly engineer_share: {
+                  readonly dataType: 'sqlite/real';
+                  readonly codecId: 'sqlite/real@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -6465,6 +6472,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
               };
+              readonly engineerShare: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
+              };
               readonly expectedAttendance: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
@@ -6923,6 +6934,7 @@ type ContractBase = Omit<
                 readonly doorPercent: { readonly column: 'door_percent' };
                 readonly drinks: { readonly column: 'drinks' };
                 readonly durationMin: { readonly column: 'duration_min' };
+                readonly engineerShare: { readonly column: 'engineer_share' };
                 readonly expectedAttendance: { readonly column: 'expected_attendance' };
                 readonly fee: { readonly column: 'fee' };
                 readonly festivalId: { readonly column: 'festival_id' };

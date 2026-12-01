@@ -14,6 +14,7 @@ export default {
     member: t({ de: "Mitglied", en: "Member" }),
     engineer: t({ de: "Tontechnik", en: "Sound engineer" }),
     minimum: insert(t({ de: "Mindestgage {{amount}}", en: "Minimum {{amount}}" })),
+    fixed: insert(t({ de: "festgelegt {{amount}}", en: "fixed {{amount}}" })),
     gigsPlayed: insert(
       t({ de: "{{count}} von {{total}} Gigs", en: "{{count}} of {{total}} gigs" }),
     ),
