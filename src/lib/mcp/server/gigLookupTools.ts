@@ -2,8 +2,10 @@ import { z } from "zod";
 
 import { getGig, listGigsBetween } from "#lib/gig/server/gig.service.js";
 import { gigIdSchema } from "#lib/ids.js";
+import { listCars } from "#lib/travel/server/car.service.js";
+import { can } from "#lib/user/permissions.js";
 
-import { gigRow, gigView } from "./gigView";
+import { gigChecklist, gigRow, gigView } from "./gigView";
 import { matching } from "./search";
 import { done, refused, tool } from "./tool";
 
@@ -31,14 +33,28 @@ const findGigs = tool({
 
 const getGigTool = tool({
   name: "get_gig",
-  description: "Shows one gig: basics, line-up, deal and who answered yes or no.",
+  description:
+    "Shows one gig with every section: basics, line-up, deal (incl. gemaReported), timetable, tech, travel (cars and who sits in them), hospitality, accommodation and who answered yes or no. For booking also the checklist; a derived item is done once its `section` is filled.",
   action: "band",
   readOnly: true,
   input: z.object({ id: gigIdSchema }),
-  run: async ({ id }, { db }) => {
+  run: async ({ id }, { db, user }) => {
     const gig = await getGig(db, id);
-    return gig ? done(gigView(gig)) : refused("Gig not found.");
+    if (!gig) {
+      return refused("Gig not found.");
+    }
+    const checklist = can(user.roles, "edit") ? { checklist: await gigChecklist(db, gig) } : {};
+    return done({ ...gigView(gig), ...checklist });
   },
 });
 
-export const gigLookupTools = [findGigs, getGigTool];
+const listCarsTool = tool({
+  name: "list_cars",
+  description: "Lists the band's cars with their ids, for set_gig_travel.",
+  action: "band",
+  readOnly: true,
+  input: z.object({}),
+  run: async (_input, { db }) => done(await listCars(db)),
+});
+
+export const gigLookupTools = [findGigs, getGigTool, listCarsTool];
