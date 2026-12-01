@@ -87,10 +87,10 @@
     receiptDraft(date, userId === undefined ? null : { id: userId, name: me?.name ?? "" });
 </script>
 
-{#snippet figure(label: string, amount: number | null, signed = false)}
+{#snippet figure(label: string, amount: number | null, toned = false, signed = false)}
   <div class="flex items-baseline justify-between gap-3 sm:block">
     <dt class="text-xs text-muted">{label}</dt>
-    <dd class={["text-xl font-semibold tabular-nums", signed && amountTone(amount)]}>
+    <dd class={["text-xl font-semibold tabular-nums", toned && amountTone(amount)]}>
       {signed ? format.signedAmount(amount) : format.amount(amount)}
     </dd>
   </div>
@@ -105,8 +105,8 @@
         <div role="group" aria-label={$content.figures}>
           <dl class="grid gap-2 sm:grid-cols-3 sm:gap-4">
             {@render figure($content.expected.value, comparison.expected)}
-            {@render figure($content.actual.value, comparison.totals.result)}
-            {@render figure($content.difference.value, comparison.difference, true)}
+            {@render figure($content.actual.value, comparison.totals.result, true)}
+            {@render figure($content.difference.value, comparison.difference, true, true)}
           </dl>
         </div>
         <table class="w-full text-sm tabular-nums">

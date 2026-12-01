@@ -82,10 +82,15 @@
   }
 </script>
 
-{#snippet amounts(figures: Pick<SettlementLine, "planned" | "actual" | "difference">)}
+{#snippet amounts(
+  figures: Pick<SettlementLine, "planned" | "actual" | "difference">,
+  toned = false,
+)}
   <td class="py-2 pl-2 text-right sm:pl-3">{format.signedAmount(figures.planned)}</td>
-  <td class="py-2 pl-2 text-right sm:pl-3">{format.signedAmount(figures.actual)}</td>
-  <td class={["hidden py-2 pl-3 text-right sm:table-cell", amountTone(figures.difference)]}>
+  <td class={["py-2 pl-2 text-right sm:pl-3", toned && amountTone(figures.actual)]}>
+    {format.signedAmount(figures.actual)}
+  </td>
+  <td class="hidden py-2 pl-3 text-right text-muted sm:table-cell">
     {format.signedAmount(figures.difference)}
   </td>
 {/snippet}
@@ -117,7 +122,7 @@
         </span>
       </span>
     </th>
-    {@render amounts(item)}
+    {@render amounts(item, true)}
   </tr>
   {#if item.kind === "tour"}
     {#each item.gigs as line (line.gig.id)}

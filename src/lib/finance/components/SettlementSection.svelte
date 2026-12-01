@@ -183,12 +183,12 @@
         <div class="flex flex-wrap items-end justify-between gap-2">
           <div>
             <div class="text-xs text-muted">{$content.result}</div>
-            <div class={["text-xl font-semibold tabular-nums", result.actual < 0 && "text-danger"]}>
+            <div class={["text-xl font-semibold tabular-nums", amountTone(result.actual)]}>
               {format.amount(result.actual)}
             </div>
           </div>
           {#if result.difference !== null}
-            <div class="text-sm text-muted tabular-nums">
+            <div class={["text-sm tabular-nums", amountTone(result.difference) || "text-muted"]}>
               {$content.versusPlan({ difference: format.signedAmount(result.difference) })}
             </div>
           {/if}
@@ -221,10 +221,7 @@
                   >{format.amount(line.actual)}</td
                 >
                 <td
-                  class={[
-                    "py-1.5 pl-3 text-right max-sm:col-start-2 max-sm:row-start-2 max-sm:p-0 max-sm:text-xs",
-                    amountTone(line.difference),
-                  ]}
+                  class="py-1.5 pl-3 text-right text-muted max-sm:col-start-2 max-sm:row-start-2 max-sm:p-0 max-sm:text-xs"
                 >
                   {format.signedAmount(line.difference)}
                 </td>
@@ -242,8 +239,11 @@
               >
                 {format.amount(result.expected)}
               </td>
-              <td class="py-1.5 pl-3 text-right max-sm:col-start-2 max-sm:row-start-1 max-sm:p-0"
-                >{format.amount(result.actual)}</td
+              <td
+                class={[
+                  "py-1.5 pl-3 text-right max-sm:col-start-2 max-sm:row-start-1 max-sm:p-0",
+                  amountTone(result.actual),
+                ]}>{format.amount(result.actual)}</td
               >
               <td
                 class={[
