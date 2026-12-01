@@ -15,6 +15,7 @@
   import { festivalLabel } from "#lib/festival/festival.js";
   import { todayIso } from "#lib/format.js";
   import { sectionErrors } from "#lib/forms.js";
+  import EntityGigList from "#lib/gig/components/EntityGigList.svelte";
   import { displayStatus } from "#lib/gig/status.js";
   import { useFormat } from "#lib/i18n/context.js";
 
@@ -70,21 +71,5 @@
     choices={data.contactChoices}
     errors={sectionErrors(form, "contacts")}
   />
-  {#if data.festival.gigs.length > 0}
-    <section>
-      <h2 class="mb-2 px-1 text-sm font-semibold text-muted">{$content.gigs}</h2>
-      <Card divided>
-        {#each data.festival.gigs as gig (gig.id)}
-          <a
-            href={resolve("/gigs/[id]", { id: gig.id })}
-            class="flex items-center gap-3 px-5 py-3 hover:bg-surface-2"
-          >
-            <span class="w-28 text-sm text-muted tabular-nums">{format.date(gig.date)}</span>
-            <span class="flex-1 font-medium">{gig.title}</span>
-            <StatusChip status={displayStatus(gig, todayIso())} />
-          </a>
-        {/each}
-      </Card>
-    </section>
-  {/if}
+  <EntityGigList title={$content.gigs} gigs={data.festival.gigs} />
 </Page>

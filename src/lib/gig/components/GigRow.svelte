@@ -1,5 +1,6 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
+  import ColumnListRow from "@gaffa/ui/ColumnListRow.svelte";
   import MetaItem from "@gaffa/ui/MetaItem.svelte";
   import MetaLine from "@gaffa/ui/MetaLine.svelte";
   import { Check, ChevronRight, X } from "@lucide/svelte";
@@ -50,16 +51,13 @@
   </span>
 {/snippet}
 
-<div
+<ColumnListRow
   class={[
-    "group relative grid grid-cols-[3rem_1.25rem_minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-3.5 transition-colors hover:bg-surface-2 sm:px-3",
-    allowed("edit")
-      ? "sm:grid-cols-[4.5rem_1.25rem_minmax(0,1fr)_8rem_5rem_6rem_6rem_6rem]"
-      : "sm:grid-cols-[4.5rem_1.25rem_minmax(0,1fr)_8rem_5rem_6rem_6rem]",
+    "group relative grid grid-cols-[3rem_1.25rem_minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-3.5 transition-colors hover:bg-surface-2 lg:px-3",
     muted && "text-muted",
   ]}
 >
-  <div class="flex flex-col items-center sm:flex-row sm:items-baseline sm:gap-2">
+  <div class="flex flex-col items-center lg:flex-row lg:items-baseline lg:gap-2">
     <span class="text-xl font-bold tabular-nums">{gig.date.slice(8, 10)}</span>
     <span class="text-xs text-muted">{weekday.replace(".", "")}</span>
   </div>
@@ -91,10 +89,10 @@
           {/if}
         </MetaLine>
       {:else if venueName}
-        <span class="hidden truncate text-sm text-muted sm:block">{venueName}</span>
+        <span class="hidden truncate text-sm text-muted lg:block">{venueName}</span>
       {/if}
     </a>
-    <MetaLine class="text-sm text-muted sm:hidden">
+    <MetaLine class="text-sm text-muted lg:hidden">
       <MetaItem><StatusChip {status} /></MetaItem>
       {#if request}
         <RequestDue {request} compact />
@@ -110,9 +108,9 @@
     </MetaLine>
   </div>
 
-  <ChevronRight class="size-4 text-muted sm:hidden" aria-hidden="true" />
+  <ChevronRight class="size-4 text-muted lg:hidden" aria-hidden="true" />
 
-  <div class="hidden flex-col gap-0.5 sm:flex">
+  <div class="hidden flex-col gap-0.5 lg:flex">
     <StatusChip {status} />
     {#if gig.status === "pending"}
       {@render answerCount()}
@@ -123,19 +121,19 @@
       </MetaLine>
     {/if}
   </div>
-  <div class="hidden text-sm tabular-nums sm:block">
+  <div class="hidden text-sm tabular-nums lg:block">
     <span class="sr-only">{$content.timetableKind.getin}</span>{gig.getIn || "–"}
   </div>
-  <div class="hidden text-right text-sm text-muted tabular-nums sm:block">
+  <div class="hidden text-right text-sm text-muted tabular-nums lg:block">
     <span class="sr-only">{$content.distance}</span>{km}
   </div>
-  <div class="hidden text-right text-sm font-semibold tabular-nums sm:block">
+  <div class="hidden text-right text-sm font-semibold tabular-nums lg:block">
     <span class="sr-only">{$content.net}</span><span>{format.money(gig.net)}</span>
   </div>
   {#if allowed("edit")}
     <div
       class={[
-        "hidden text-right text-sm tabular-nums sm:block",
+        "hidden text-right text-sm tabular-nums lg:block",
         gig.tasks?.level === "overdue" && "font-semibold text-danger",
         gig.tasks?.level === "soon" && "font-semibold text-warning",
         (gig.tasks === null || gig.tasks.level === null) && "text-muted",
@@ -149,4 +147,4 @@
       {/if}
     </div>
   {/if}
-</div>
+</ColumnListRow>

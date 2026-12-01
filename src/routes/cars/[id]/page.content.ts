@@ -1,8 +1,6 @@
 import { insert, t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
-import gigContent from "#lib/gig/gig.content.js";
-
 export default {
   key: "CarPage",
   content: {
@@ -19,6 +17,5 @@ export default {
       de: "Bei keinem einzelnen Gig dabei. Gigs auf einer Tour fahren mit den Autos der Tour.",
       en: "Not on any single gig. Gigs on a tour drive with the tour's cars.",
     }),
-    venueOpen: gigContent.content.venueOpen,
   },
 } satisfies Dictionary;

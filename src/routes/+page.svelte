@@ -4,32 +4,23 @@
   import Card from "@gaffa/ui/Card.svelte";
   import Link from "@gaffa/ui/Link.svelte";
   import PageTitle from "@gaffa/ui/PageTitle.svelte";
-  import { Plus, Route } from "@lucide/svelte";
+  import { Plus } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import DueTasksStrip from "#lib/checklist/components/DueTasksStrip.svelte";
   import EmptyState from "#lib/components/EmptyState.svelte";
   import { todayIso } from "#lib/format.js";
   import CrewGigList from "#lib/gig/components/CrewGigList.svelte";
-  import GigRow from "#lib/gig/components/GigRow.svelte";
+  import GigList from "#lib/gig/components/GigList.svelte";
   import NextGigCard from "#lib/gig/components/NextGigCard.svelte";
   import StatusFilter from "#lib/gig/components/StatusFilter.svelte";
-  import {
-    gigOverview,
-    monthGroups,
-    playedCount,
-    statusCounts,
-    upcomingCount,
-  } from "#lib/gig/gig.js";
-  import type { GigSummary } from "#lib/gig/gig.types.js";
+  import { gigOverview, playedCount, statusCounts, upcomingCount } from "#lib/gig/gig.js";
   import { gigListSearch } from "#lib/gig/listQuery.js";
-  import { useFormat } from "#lib/i18n/context.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
   let { data } = $props();
 
   const content = useIntlayer("GigsPage");
-  const format = useFormat();
 
   const today = todayIso();
   const filter = $derived(data.query.status);
@@ -42,37 +33,6 @@
 <svelte:head>
   <title>{$content.title}</title>
 </svelte:head>
-
-{#snippet months(gigs: GigSummary[])}
-  {#each monthGroups(gigs) as { month, runs } (month)}
-    <section aria-label={format.month(`${month}-01`)} class="flex flex-col">
-      <h3 class="px-3 pt-5 pb-2 text-xs font-semibold tracking-wider text-muted uppercase">
-        {format.month(`${month}-01`)}
-      </h3>
-      {#each runs as run (run.key)}
-        {#if run.tour}
-          <a
-            href={resolve("/tours/[id]", { id: run.tour.id })}
-            class="flex items-center gap-2 rounded-lg bg-surface-2 px-3 py-2 text-sm"
-          >
-            <Route class="size-4 text-muted" aria-hidden="true" />
-            <span class="font-semibold">{run.tour.name}</span>
-            <span class="text-muted">
-              · {$content.stops({ count: run.gigs.length })}{run.km === null
-                ? ""
-                : ` · ${$content.totalKm({ km: format.number(Math.round(run.km)) })}`}
-            </span>
-          </a>
-        {/if}
-        <ul class={["divide-y divide-border", run.tour && "border-l-2 border-border"]}>
-          {#each run.gigs as gig (gig.id)}
-            <li><GigRow {gig} /></li>
-          {/each}
-        </ul>
-      {/each}
-    </section>
-  {/each}
-{/snippet}
 
 {#if data.crewGigs}
   <CrewGigList gigs={data.crewGigs} {today} />
@@ -114,29 +74,12 @@
     {:else}
       <section aria-labelledby="upcoming" class="flex flex-col">
         <h2 id="upcoming" class="sr-only">{$content.upcoming}</h2>
-        <div
-          class={[
-            "hidden gap-x-4 border-b border-border px-3 pb-2 text-xs font-semibold tracking-wider text-muted uppercase sm:grid",
-            allowed("edit")
-              ? "grid-cols-[4.5rem_1.25rem_minmax(0,1fr)_8rem_5rem_6rem_6rem_6rem]"
-              : "grid-cols-[4.5rem_1.25rem_minmax(0,1fr)_8rem_5rem_6rem_6rem]",
-          ]}
-          aria-hidden="true"
-        >
-          <span>{$content.date}</span><span></span><span>{$content.gig}</span><span
-            >{$content.status}</span
-          ><span>{$content.timetableKind.getin}</span>
-          <span class="text-right">{$content.distance}</span><span class="text-right"
-            >{$content.net}</span
-          >
-          {#if allowed("edit")}<span class="text-right">{$content.tasks}</span>{/if}
-        </div>
         {#if upcoming.length === 0}
           <p class="px-3 pt-5 text-sm text-muted">
             {filter ? $content.noUpcomingWithStatus : $content.noUpcoming}
           </p>
         {/if}
-        {@render months(upcoming)}
+        <GigList gigs={upcoming} label={$content.upcoming} />
       </section>
 
       {#if past.length > 0}
@@ -148,7 +91,7 @@
             >
               {$content.past}
             </h2>
-            {@render months(past)}
+            <GigList gigs={past} label={$content.past} />
           {:else}
             <h2 id="past" class="sr-only">{$content.past}</h2>
             <Button

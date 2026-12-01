@@ -12,6 +12,7 @@
   import StatusChip from "#lib/components/StatusChip.svelte";
   import { todayIso } from "#lib/format.js";
   import { sectionErrors } from "#lib/forms.js";
+  import EntityGigList from "#lib/gig/components/EntityGigList.svelte";
   import { displayStatus } from "#lib/gig/status.js";
   import { useFormat } from "#lib/i18n/context.js";
   import CarFields from "#lib/travel/components/CarFields.svelte";
@@ -78,32 +79,9 @@
     {/if}
   </section>
 
-  <section>
-    <h2 class="mb-2 px-1 text-sm font-semibold text-muted">
-      {$content.gigs({ count: data.car.gigs.length })}
-    </h2>
-    {#if data.car.gigs.length > 0}
-      <Card divided>
-        {#each data.car.gigs as gig (gig.id)}
-          <a
-            href={resolve("/gigs/[id]", { id: gig.id })}
-            class="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3 hover:bg-surface-2"
-          >
-            <span class="w-28 text-sm text-muted tabular-nums">{format.date(gig.date)}</span>
-            <span class="min-w-0 flex-1">
-              <span class="font-medium">{gig.title}</span>
-              <span class="text-sm text-muted">
-                · {gig.venue
-                  ? [gig.venue.name, gig.venue.city].filter(Boolean).join(", ")
-                  : $content.venueOpen}
-              </span>
-            </span>
-            <StatusChip status={displayStatus(gig, todayIso())} />
-          </a>
-        {/each}
-      </Card>
-    {:else}
-      <p class="px-1 text-sm text-muted">{$content.noGigs}</p>
-    {/if}
-  </section>
+  <EntityGigList
+    title={$content.gigs({ count: data.car.gigs.length }).value}
+    gigs={data.car.gigs}
+    empty={$content.noGigs.value}
+  />
 </Page>

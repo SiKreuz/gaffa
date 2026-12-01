@@ -1,11 +1,7 @@
 import { insert, plural, t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
-import commonContent from "#lib/common.content.js";
 import navigationContent from "#lib/navigation.content.js";
-
-import enumsContent from "../lib/enums.content";
-import gigContent from "../lib/gig/gig.content";
 
 export default {
   key: "GigsPage",
@@ -18,24 +14,12 @@ export default {
     }),
     playedCount: insert(t({ de: "{{count}} gespielt", en: "{{count}} played" })),
     newGig: t({ de: "Neuer Gig", en: "New gig" }),
-    stops: t({
-      de: plural({ one: "{{count}} Stop", other: "{{count}} Stops" }),
-      en: plural({ one: "{{count}} stop", other: "{{count}} stops" }),
-    }),
-    totalKm: insert(t({ de: "{{km}} km gesamt", en: "{{km}} km total" })),
     emptyTitle: t({ de: "Noch keine Gigs", en: "No gigs yet" }),
     emptyList: t({
       de: "Leg den ersten Gig an – Venue, Zeiten und Deal kannst du danach ergänzen.",
       en: "Create the first gig – you can add the venue, times and deal afterwards.",
     }),
     upcoming: t({ de: "Kommende Gigs", en: "Upcoming gigs" }),
-    date: t({ de: "Datum", en: "Date" }),
-    gig: t({ de: "Gig", en: "Gig" }),
-    status: commonContent.content.status,
-    timetableKind: enumsContent.content.timetableKind,
-    distance: gigContent.content.distance,
-    net: gigContent.content.net,
-    tasks: gigContent.content.tasks,
     noUpcoming: t({ de: "Keine kommenden Gigs.", en: "No upcoming gigs." }),
     noUpcomingWithStatus: t({
       de: "Keine kommenden Gigs mit diesem Status.",

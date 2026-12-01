@@ -15,6 +15,7 @@
   import ContactsCard from "#lib/contact/components/ContactsCard.svelte";
   import { todayIso } from "#lib/format.js";
   import { sectionErrors } from "#lib/forms.js";
+  import EntityGigList from "#lib/gig/components/EntityGigList.svelte";
   import { displayStatus } from "#lib/gig/status.js";
   import { useFormat } from "#lib/i18n/context.js";
 
@@ -27,33 +28,6 @@
 <svelte:head>
   <title>{data.act.name} · Gaffa</title>
 </svelte:head>
-
-{#snippet gigList(title: string, gigs: ActGig[])}
-  {#if gigs.length > 0}
-    <section>
-      <h2 class="mb-2 px-1 text-sm font-semibold text-muted">{title}</h2>
-      <Card divided>
-        {#each gigs as gig (gig.id)}
-          <a
-            href={resolve("/gigs/[id]", { id: gig.id })}
-            class="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 py-3 hover:bg-surface-2"
-          >
-            <span class="w-28 text-sm text-muted tabular-nums">{format.date(gig.date)}</span>
-            <span class="min-w-0 flex-1">
-              <span class="font-medium">{gig.title}</span>
-              <span class="text-sm text-muted">
-                · {gig.venue
-                  ? [gig.venue.name, gig.venue.city].filter(Boolean).join(", ")
-                  : $content.venueOpen}
-              </span>
-            </span>
-            <StatusChip status={displayStatus(gig, todayIso())} />
-          </a>
-        {/each}
-      </Card>
-    </section>
-  {/if}
-{/snippet}
 
 <Page width="reading">
   <div>
@@ -90,12 +64,12 @@
     choices={data.contactChoices}
     errors={sectionErrors(form, "contacts")}
   />
-  {@render gigList(
-    $content.headlined({ count: data.act.headlined.length }).value,
-    data.act.headlined,
-  )}
-  {@render gigList(
-    $content.supported({ count: data.act.supported.length }).value,
-    data.act.supported,
-  )}
+  <EntityGigList
+    title={$content.headlined({ count: data.act.headlined.length }).value}
+    gigs={data.act.headlined}
+  />
+  <EntityGigList
+    title={$content.supported({ count: data.act.supported.length }).value}
+    gigs={data.act.supported}
+  />
 </Page>

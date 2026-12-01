@@ -1,8 +1,6 @@
 import { insert, t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
-import gigContent from "#lib/gig/gig.content.js";
-
 export default {
   key: "ActPage",
   content: {
@@ -18,6 +16,5 @@ export default {
     supported: insert(
       t({ de: "Bei uns als Support · {{count}}", en: "They supported us · {{count}}" }),
     ),
-    venueOpen: gigContent.content.venueOpen,
   },
 } satisfies Dictionary;
