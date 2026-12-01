@@ -103,6 +103,7 @@ export const buildCarInput = (overrides: Partial<CarInput> = {}): CarInput => ({
   fuel: faker.helpers.arrayElement(fuelTypes),
   seats: faker.number.int({ min: 2, max: 9 }),
   ratePerKm: faker.number.float({ min: 0.2, max: 0.5, fractionDigits: 2 }),
+  electricityPrice: null,
   ...overrides,
 });
 

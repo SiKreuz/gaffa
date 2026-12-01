@@ -60,6 +60,32 @@
 />
 
 <Story
+  name="Electric"
+  args={{ car: buildCar({ fuel: "electric", consumption: 18, electricityPrice: 0.39 }) }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("combobox", { name: de.fuel })).toHaveValue("electric");
+    await expect(canvas.getByRole("textbox", { name: de.electricConsumption })).toHaveValue("18");
+    await expect(canvas.getByRole("textbox", { name: de.electricityPrice })).toHaveValue("0,39");
+    await expect(
+      canvas.getByRole("textbox", { name: de.electricityPrice }),
+    ).toHaveAccessibleDescription(de.electricityPriceHint);
+  }}
+/>
+
+<Story
+  name="Switching to electric"
+  args={{ car: undefined }}
+  play={async ({ canvas, userEvent }) => {
+    await expect(canvas.queryByRole("textbox", { name: de.electricityPrice })).toBeNull();
+
+    await userEvent.selectOptions(canvas.getByRole("combobox", { name: de.fuel }), "electric");
+
+    await expect(canvas.getByRole("textbox", { name: de.electricityPrice })).toHaveValue("");
+    await expect(canvas.getByRole("textbox", { name: de.electricConsumption })).toBeVisible();
+  }}
+/>
+
+<Story
   name="English"
   globals={{ locale: "en" }}
   play={async ({ canvas }) => {

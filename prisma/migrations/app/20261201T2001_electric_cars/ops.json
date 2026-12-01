@@ -1,0 +1,54 @@
+[
+  {
+    "id": "column.cars.electricity_price",
+    "label": "Add column electricity_price on cars",
+    "summary": "Adds column electricity_price on cars",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "electricity_price",
+        "table": "cars"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"electricity_price\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "cars",
+          "electricity_price"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"electricity_price\" on \"cars\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"electricity_price\"",
+        "sql": "ALTER TABLE \"cars\" ADD COLUMN \"electricity_price\" REAL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"electricity_price\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "cars",
+          "electricity_price"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"electricity_price\" on \"cars\""
+        }
+      },
+      {
+        "description": "verify column \"electricity_price\" on \"cars\" has type REAL and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('cars') WHERE name = 'electricity_price' AND LOWER(type) = 'real' AND \"notnull\" = 0"
+      }
+    ]
+  }
+]

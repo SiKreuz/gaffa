@@ -18,12 +18,15 @@
   const content = useIntlayer("CarFields");
   const format = useFormat();
 
-  const value = (key: "consumption" | "ratePerKm" | "seats") =>
+  const value = (key: "consumption" | "ratePerKm" | "seats" | "electricityPrice") =>
     values?.[key] ?? format.number(car?.[key] ?? null);
 
   const fuelOptions = $derived(
     Object.fromEntries(fuelTypes.map((key) => [key, $content.fuelType[key]])),
   );
+
+  let fuel = $derived<unknown>(values?.fuel ?? car?.fuel ?? "diesel");
+  const electric = $derived(fuel === "electric");
 </script>
 
 <div class="grid gap-3 sm:grid-cols-4">
@@ -36,11 +39,23 @@
     />
   </Field>
   <Field label={$content.fuel}>
-    <Select name="fuel" options={fuelOptions} value={values?.fuel ?? car?.fuel ?? "diesel"} />
+    <Select name="fuel" options={fuelOptions} bind:value={fuel} />
   </Field>
-  <Field label={$content.consumption} error={errors.consumption}>
+  <Field
+    label={electric ? $content.electricConsumption : $content.consumption}
+    error={errors.consumption}
+  >
     <Input name="consumption" inputmode="decimal" value={value("consumption")} required />
   </Field>
+  {#if electric}
+    <Field
+      label={$content.electricityPrice}
+      error={errors.electricityPrice}
+      hint={$content.electricityPriceHint}
+    >
+      <Input name="electricityPrice" inputmode="decimal" value={value("electricityPrice")} />
+    </Field>
+  {/if}
   <Field label={$content.ratePerKm} error={errors.ratePerKm}>
     <Input name="ratePerKm" inputmode="decimal" value={value("ratePerKm")} />
   </Field>

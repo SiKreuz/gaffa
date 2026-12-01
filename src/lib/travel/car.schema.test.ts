@@ -17,7 +17,14 @@ describe("carInputSchema", () => {
 
     expect(result).toStrictEqual({
       success: true,
-      data: { name, consumption: 9.5, fuel: "petrol", seats: null, ratePerKm: null },
+      data: {
+        name,
+        consumption: 9.5,
+        fuel: "petrol",
+        seats: null,
+        ratePerKm: null,
+        electricityPrice: null,
+      },
     });
   });
 
@@ -59,6 +66,58 @@ describe("carInputSchema", () => {
     expect(result).toMatchObject({
       success: false,
       errors: { consumption: "consumptionRequired" },
+    });
+  });
+
+  test("parses an electric car's electricity price with a decimal comma", () => {
+    const result = parseForm(
+      carInputSchema,
+      formData({
+        name: faker.vehicle.model(),
+        consumption: "18",
+        fuel: "electric",
+        electricityPrice: "0,39",
+      }),
+    );
+
+    expect(result).toMatchObject({
+      success: true,
+      data: { fuel: "electric", electricityPrice: 0.39 },
+    });
+  });
+
+  test("leaves an electric car's electricity price empty", () => {
+    const result = parseForm(
+      carInputSchema,
+      formData({ name: faker.vehicle.model(), consumption: "18", fuel: "electric" }),
+    );
+
+    expect(result).toMatchObject({ success: true, data: { electricityPrice: null } });
+  });
+
+  test.for(["diesel", "petrol"])("drops the electricity price of a %s car", (fuel) => {
+    const result = parseForm(
+      carInputSchema,
+      formData({ name: faker.vehicle.model(), consumption: "8", fuel, electricityPrice: "0,4" }),
+    );
+
+    expect(result).toMatchObject({ success: true, data: { electricityPrice: null } });
+  });
+
+  test("refuses an unrealistic electricity price", () => {
+    const result = parseForm(
+      carInputSchema,
+      formData({
+        name: faker.vehicle.model(),
+        consumption: "18",
+        fuel: "electric",
+        electricityPrice: "40",
+      }),
+    );
+
+    expect(result).toMatchObject({
+      success: false,
+      errors: { electricityPrice: "unrealisticElectricityPrice" },
     });
   });
 });

@@ -16,7 +16,7 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'cf38a558b74a68762cbdf296ea07be7e3e784cb05e3060d7fb85b0c10cbe2a0a'>;
+  StorageHashBase<'ee11a49819a96b8cbb2becc451830df229178665da2271a1526e49fb4edf4de2'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -201,8 +201,8 @@ type FieldTypeOverrides = {
       };
       readonly Car: {
         readonly fuel: {
-          readonly output: 'petrol' | 'diesel';
-          readonly input: 'petrol' | 'diesel';
+          readonly output: 'petrol' | 'diesel' | 'electric';
+          readonly input: 'petrol' | 'diesel' | 'electric';
         };
       };
       readonly ChecklistItem: {
@@ -431,7 +431,10 @@ type ColumnTypeOverrides = {
       };
     };
     readonly cars: {
-      readonly fuel: { readonly output: 'petrol' | 'diesel'; readonly input: 'petrol' | 'diesel' };
+      readonly fuel: {
+        readonly output: 'petrol' | 'diesel' | 'electric';
+        readonly input: 'petrol' | 'diesel' | 'electric';
+      };
     };
     readonly checklist_items: {
       readonly check_kind: {
@@ -698,6 +701,7 @@ export namespace Models {
   export type Car = {
     consumption: FieldOutputTypes['__unbound__']['Car']['consumption'];
     createdAt: FieldOutputTypes['__unbound__']['Car']['createdAt'];
+    electricityPrice: FieldOutputTypes['__unbound__']['Car']['electricityPrice'];
     fuel: FieldOutputTypes['__unbound__']['Car']['fuel'];
     id: FieldOutputTypes['__unbound__']['Car']['id'];
     name: FieldOutputTypes['__unbound__']['Car']['name'];
@@ -1839,6 +1843,12 @@ type ContractBase = Omit<
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly electricity_price: {
+                  readonly dataType: 'sqlite/real';
+                  readonly codecId: 'sqlite/real@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly fuel: {
@@ -5319,7 +5329,7 @@ type ContractBase = Omit<
             };
             readonly FuelType: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['petrol', 'diesel'];
+              readonly values: readonly ['petrol', 'diesel', 'electric'];
             };
             readonly GigStatus: {
               readonly kind: 'valueSet';
@@ -5918,6 +5928,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
               };
+              readonly electricityPrice: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
+              };
               readonly fuel: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -5980,6 +5994,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly consumption: { readonly column: 'consumption' };
                 readonly createdAt: { readonly column: 'created_at' };
+                readonly electricityPrice: { readonly column: 'electricity_price' };
                 readonly fuel: { readonly column: 'fuel' };
                 readonly id: { readonly column: 'id' };
                 readonly name: { readonly column: 'name' };
@@ -9252,6 +9267,7 @@ type ContractBase = Omit<
             readonly members: readonly [
               { readonly name: 'petrol'; readonly value: 'petrol' },
               { readonly name: 'diesel'; readonly value: 'diesel' },
+              { readonly name: 'electric'; readonly value: 'electric' },
             ];
           };
           readonly GigStatus: {
@@ -9427,6 +9443,7 @@ type ContractBase = Omit<
           readonly FuelType: readonly [
             { readonly name: 'petrol'; readonly value: 'petrol' },
             { readonly name: 'diesel'; readonly value: 'diesel' },
+            { readonly name: 'electric'; readonly value: 'electric' },
           ];
           readonly GigStatus: readonly [
             { readonly name: 'requested'; readonly value: 'requested' },

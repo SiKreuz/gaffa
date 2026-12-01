@@ -17,6 +17,7 @@ export function toCar(row: Scalars<Models.Car>): Car {
     fuel: row.fuel,
     seats: row.seats,
     ratePerKm: row.ratePerKm,
+    electricityPrice: row.electricityPrice,
   });
 }
 

@@ -32,6 +32,15 @@ describe("cars", () => {
     expect(updated).toStrictEqual([{ id, ...changed }]);
     expect(remaining).toStrictEqual([]);
   });
+
+  test("keeps an electric car's electricity price", async ({ db }) => {
+    const car = buildCarInput({ fuel: "electric", electricityPrice: 0.39 });
+    const id = await createCar(db, car);
+
+    const cars = await listCars(db);
+
+    expect(cars).toStrictEqual([{ id, ...car }]);
+  });
 });
 
 describe("cars with unknown ids", () => {

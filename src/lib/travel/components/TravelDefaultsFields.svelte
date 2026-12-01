@@ -15,6 +15,7 @@
   import { scarceSeats, travelDefaultsDraft } from "../travel";
   import type { TravelDefaultsDraft, TravelSettings } from "../travel";
   import type { TravelDefaults } from "../travel.types";
+  import CarSummary from "./CarSummary.svelte";
 
   const content = useIntlayer("TravelDefaultsFields");
   const format = useFormat();
@@ -74,12 +75,7 @@
           <span>
             <span class="font-medium">{car.name}</span>
             <span class="block text-xs text-muted">
-              {$content.fuelType[car.fuel]} · {format.number(car.consumption)} l/100 km{car.ratePerKm ===
-              null
-                ? ""
-                : ` · ${$content.ratePerKm({ value: format.money(car.ratePerKm) })}`}{car.seats
-                ? ` · ${$content.seats({ seats: car.seats })}`
-                : ""}
+              <CarSummary {car} />
             </span>
           </span>
         </button>

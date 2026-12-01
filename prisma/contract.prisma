@@ -117,6 +117,7 @@ enum FuelType {
   @@type("sqlite/text@1")
   petrol = "petrol"
   diesel = "diesel"
+  electric = "electric"
 }
 
 enum ChecklistCheck {
@@ -203,6 +204,7 @@ model Car {
   fuel        FuelType     @default(diesel)
   seats       Int?
   ratePerKm   Float?       @map("rate_per_km")
+  electricityPrice Float?  @map("electricity_price")
   createdAt   DateTime     @default(now()) @map("created_at")
   gigs        GigCar[]
   tours       TourCar[]

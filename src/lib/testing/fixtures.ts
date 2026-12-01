@@ -121,6 +121,7 @@ export const buildCar = (overrides: Partial<Car> = {}): Car =>
     fuel: "diesel",
     seats: 5,
     ratePerKm: null,
+    electricityPrice: null,
     ...overrides,
   });
 

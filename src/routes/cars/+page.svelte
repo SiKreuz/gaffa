@@ -8,15 +8,14 @@
   import { Car as CarIcon, ChevronRight, Plus } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
-  import { useFormat } from "#lib/i18n/context.js";
   import CarFields from "#lib/travel/components/CarFields.svelte";
+  import CarSummary from "#lib/travel/components/CarSummary.svelte";
   import { allowed } from "#lib/user/access.svelte.js";
 
   let { data, form } = $props();
   let creating = $state(false);
 
   const content = useIntlayer("CarsPage");
-  const format = useFormat();
 </script>
 
 <svelte:head>
@@ -56,18 +55,7 @@
           <IconTile size="md"><CarIcon /></IconTile>
           <div class="min-w-0 flex-1">
             <div class="font-medium">{car.name}</div>
-            <div class="text-sm text-muted">
-              {[
-                $content.fuelType[car.fuel].value,
-                $content.consumption({ value: format.number(car.consumption) }).value,
-                car.ratePerKm === null
-                  ? null
-                  : $content.ratePerKm({ value: format.money(car.ratePerKm) }).value,
-                car.seats === null ? null : $content.seats(car.seats).value,
-              ]
-                .filter((part) => part !== null)
-                .join(" · ")}
-            </div>
+            <div class="text-sm text-muted"><CarSummary {car} /></div>
           </div>
           <ChevronRight class="size-4 text-muted" />
         </a>

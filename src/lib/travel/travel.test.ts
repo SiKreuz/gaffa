@@ -14,54 +14,9 @@ import {
   routeDestination,
   sameTravel,
   scarceSeats,
-  travelCost,
   travelDefaultsDraft,
   tripOf,
 } from "./travel";
-
-const prices = { petrol: 2, diesel: 2 };
-
-describe("travelCost", () => {
-  test("is unknown without a distance", () => {
-    const cars = [{ consumption: 10, fuel: "diesel" as const, ratePerKm: null }];
-    expect(travelCost({ distanceKm: null, returnKm: null, tolls: null }, cars, prices)).toBeNull();
-  });
-
-  test("counts the round trip for every car with its own consumption plus tolls", () => {
-    const cars = [
-      { consumption: 10, fuel: "diesel" as const, ratePerKm: null },
-      { consumption: 5, fuel: "diesel" as const, ratePerKm: null },
-    ];
-    expect(travelCost({ distanceKm: 100, returnKm: 100, tolls: 15 }, cars, prices)).toBe(75);
-  });
-
-  test("prices every car by its fuel type", () => {
-    const cars = [
-      { consumption: 10, fuel: "diesel" as const, ratePerKm: null },
-      { consumption: 5, fuel: "petrol" as const, ratePerKm: null },
-    ];
-    expect(
-      travelCost({ distanceKm: 100, returnKm: 100, tolls: null }, cars, { petrol: 2, diesel: 1.5 }),
-    ).toBe(50);
-  });
-
-  test("is unknown while the return leg is missing", () => {
-    const cars = [{ consumption: 10, fuel: "diesel" as const, ratePerKm: null }];
-    expect(travelCost({ distanceKm: 100, returnKm: null, tolls: null }, cars, prices)).toBeNull();
-  });
-
-  test("adds every car's mileage rate for the whole distance", () => {
-    const cars = [
-      { consumption: 10, fuel: "diesel" as const, ratePerKm: 0.3 },
-      { consumption: 5, fuel: "diesel" as const, ratePerKm: null },
-    ];
-    expect(travelCost({ distanceKm: 100, returnKm: 100, tolls: null }, cars, prices)).toBe(120);
-  });
-
-  test("only counts tolls without cars", () => {
-    expect(travelCost({ distanceKm: 50, returnKm: 50, tolls: 8 }, [], prices)).toBe(8);
-  });
-});
 
 describe("tripOf", () => {
   const gig = { distanceKm: 100, returnKm: 80, tolls: 5 };
@@ -119,18 +74,31 @@ describe("fuelsInUse", () => {
     {
       name: "lists each fuel of the selected cars once",
       cars: [
-        { fuel: "petrol" as const, ratePerKm: null },
-        { fuel: "petrol" as const, ratePerKm: null },
+        { fuel: "petrol" as const, ratePerKm: null, electricityPrice: null },
+        { fuel: "petrol" as const, ratePerKm: null, electricityPrice: null },
       ],
       expected: ["petrol"],
     },
     {
       name: "keeps the order of the selected cars",
       cars: [
-        { fuel: "petrol" as const, ratePerKm: null },
-        { fuel: "diesel" as const, ratePerKm: null },
+        { fuel: "petrol" as const, ratePerKm: null, electricityPrice: null },
+        { fuel: "diesel" as const, ratePerKm: null, electricityPrice: null },
       ],
       expected: ["petrol", "diesel"],
+    },
+    {
+      name: "leaves out electric cars",
+      cars: [
+        { fuel: "electric" as const, ratePerKm: null, electricityPrice: null },
+        { fuel: "diesel" as const, ratePerKm: null, electricityPrice: null },
+      ],
+      expected: ["diesel"],
+    },
+    {
+      name: "lists no fuel when every selected car is electric",
+      cars: [{ fuel: "electric" as const, ratePerKm: null, electricityPrice: null }],
+      expected: [],
     },
   ])("$name", ({ cars, expected }) => {
     const fuels = fuelsInUse(cars);

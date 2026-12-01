@@ -8,13 +8,24 @@ import { postalAddress } from "#lib/venue/venue.js";
 import type { GigTravel, TravelDefaults } from "./travel.types";
 
 type Trip = { distanceKm: number | null; returnKm: number | null; tolls: number | null };
-export type FuelPrices = Record<FuelType, number>;
+type CombustionFuel = Exclude<FuelType, "electric">;
+export type FuelPrices = Record<CombustionFuel, number>;
+type TravelCar = {
+  consumption: number;
+  fuel: FuelType;
+  ratePerKm: number | null;
+  electricityPrice: number | null;
+};
+
+export function burnsFuel(fuel: FuelType): fuel is CombustionFuel {
+  return fuel !== "electric";
+}
 
 export const routedStatuses = ["requested", "pending", "confirmed"] as const satisfies GigStatus[];
 
 export function travelCost(
   trip: Trip,
-  cars: { consumption: number; fuel: FuelType; ratePerKm: number | null }[],
+  cars: readonly TravelCar[],
   prices: FuelPrices,
 ): number | null {
   const { distanceKm, returnKm } = trip;
@@ -24,10 +35,14 @@ export function travelCost(
   const km = distanceKm + returnKm;
   const carCost = cars.reduce(
     (sum, car) =>
-      sum + ((km * car.consumption) / 100) * prices[car.fuel] + km * (car.ratePerKm ?? 0),
+      sum + ((km * car.consumption) / 100) * energyPrice(car, prices) + km * (car.ratePerKm ?? 0),
     0,
   );
   return Math.round((carCost + (trip.tolls ?? 0)) * 100) / 100;
+}
+
+function energyPrice(car: TravelCar, prices: FuelPrices): number {
+  return burnsFuel(car.fuel) ? prices[car.fuel] : (car.electricityPrice ?? 0);
 }
 
 export function tripOf(gig: Trip, leg: { returnsHome: boolean } | null): Trip {
@@ -59,11 +74,11 @@ export function fuelPrices(travel: PriceOverrides, settings: TravelSettings): Fu
   };
 }
 
-export function fuelsInUse(cars: readonly { fuel: FuelType }[]): FuelType[] {
+export function fuelsInUse(cars: readonly { fuel: FuelType }[]): CombustionFuel[] {
   if (cars.length === 0) {
-    return [...fuelTypes];
+    return fuelTypes.filter((fuel) => burnsFuel(fuel));
   }
-  return [...new Set(cars.map((car) => car.fuel))];
+  return [...new Set(cars.map((car) => car.fuel).filter((fuel) => burnsFuel(fuel)))];
 }
 
 export function scarceSeats(

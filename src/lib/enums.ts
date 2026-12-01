@@ -36,7 +36,7 @@ export const timetableKinds = [
   "other",
 ] as const;
 export const backlineProviders = ["unclear", "venue", "band", "support", "headliner"] as const;
-export const fuelTypes = ["diesel", "petrol"] as const;
+export const fuelTypes = ["diesel", "petrol", "electric"] as const;
 export const routeProblems = [
   "noHome",
   "homeNotFound",

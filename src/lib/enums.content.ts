@@ -81,6 +81,7 @@ export default {
     fuelType: {
       diesel: t({ de: "Diesel", en: "Diesel" }),
       petrol: t({ de: "Benzin", en: "Petrol" }),
+      electric: t({ de: "Elektro", en: "Electric" }),
     } satisfies Record<FuelType, unknown>,
     routeProblem: {
       noHome: t({

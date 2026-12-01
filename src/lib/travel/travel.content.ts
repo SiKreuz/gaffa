@@ -9,6 +9,8 @@ export default {
     fuelType: enumsContent.content.fuelType,
     cars: t({ de: "Autos", en: "Cars" }),
     consumption: insert(t({ de: "{{value}} l/100 km", en: "{{value}} l/100 km" })),
+    electricConsumption: insert(t({ de: "{{value}} kWh/100 km", en: "{{value}} kWh/100 km" })),
+    electricityPrice: insert(t({ de: "{{value}}/kWh", en: "{{value}}/kWh" })),
     ratePerKm: insert(t({ de: "{{value}}/km", en: "{{value}}/km" })),
     seatCount: plural({
       one: t({ de: "{{count}} Platz", en: "{{count}} seat" }),

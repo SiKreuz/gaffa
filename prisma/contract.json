@@ -303,6 +303,10 @@
               {
                 "name": "diesel",
                 "value": "diesel"
+              },
+              {
+                "name": "electric",
+                "value": "electric"
               }
             ]
           },
@@ -1234,6 +1238,13 @@
                   "kind": "scalar"
                 }
               },
+              "electricityPrice": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/real@1",
+                  "kind": "scalar"
+                }
+              },
               "fuel": {
                 "nullable": false,
                 "type": {
@@ -1330,6 +1341,9 @@
                 },
                 "createdAt": {
                   "column": "created_at"
+                },
+                "electricityPrice": {
+                  "column": "electricity_price"
                 },
                 "fuel": {
                   "column": "fuel"
@@ -7279,6 +7293,11 @@
                   },
                   "nullable": false
                 },
+                "electricity_price": {
+                  "codecId": "sqlite/real@1",
+                  "dataType": "sqlite/real",
+                  "nullable": true
+                },
                 "fuel": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -11332,7 +11351,8 @@
               "kind": "valueSet",
               "values": [
                 "petrol",
-                "diesel"
+                "diesel",
+                "electric"
               ]
             },
             "GigStatus": {
@@ -11470,7 +11490,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "cf38a558b74a68762cbdf296ea07be7e3e784cb05e3060d7fb85b0c10cbe2a0a"
+    "storageHash": "ee11a49819a96b8cbb2becc451830df229178665da2271a1526e49fb4edf4de2"
   },
   "capabilities": {
     "sql": {

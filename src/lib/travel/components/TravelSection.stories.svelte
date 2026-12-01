@@ -76,6 +76,21 @@
 />
 
 <Story
+  name="ElectricOnly"
+  args={{
+    ...filledArgs,
+    travel: buildGigTravel({
+      distanceKm: 100,
+      cars: [buildCar({ fuel: "electric", electricityPrice: null })],
+    }),
+  }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(deFacts.cars)).toBeVisible();
+    await expect(canvas.queryByText(deFacts.fuelPrice)).toBeNull();
+  }}
+/>
+
+<Story
   name="DecimalComma"
   args={{ ...filledArgs, editing: true }}
   play={async ({ canvas, canvasElement, userEvent }) => {

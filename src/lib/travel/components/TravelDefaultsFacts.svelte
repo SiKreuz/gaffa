@@ -38,8 +38,10 @@
     <span class="block text-xs text-warning">{$content.onlySeats({ seats })}</span>
   {/if}
 </Fact>
-<Fact label={$content.fuelPrice} {muted}>
-  {fuels.map((fuel) => `${$content.fuelType[fuel]} ${format.number(prices[fuel])}`).join(" · ")} €/l{customPrice
-    ? ` ${$content.customPrice}`
-    : ""}
-</Fact>
+{#if fuels.length > 0}
+  <Fact label={$content.fuelPrice} {muted}>
+    {fuels.map((fuel) => `${$content.fuelType[fuel]} ${format.number(prices[fuel])}`).join(" · ")} €/l{customPrice
+      ? ` ${$content.customPrice}`
+      : ""}
+  </Fact>
+{/if}
