@@ -31,6 +31,20 @@
   const gigPage = `/gigs/${faker.string.uuid()}`;
   const receipt = buildReceipt();
   const longAct = faker.lorem.words(10);
+  const huge = [
+    buildLedgerEntry({
+      direction: "income",
+      category: "fee",
+      amount: 999_999.99,
+      date: "2026-11-16",
+    }),
+    buildLedgerEntry({
+      direction: "expense",
+      category: "travel",
+      amount: 187.4,
+      date: "2026-11-15",
+    }),
+  ];
 
   const kabelsalat = [
     buildLedgerEntry({ direction: "income", category: "fee", amount: 800, date: "2026-11-16" }),
@@ -464,6 +478,22 @@
     await expect(
       within(takeOver).getByRole("button", { name: new RegExp(longAct, "u") }),
     ).toBeVisible();
+    await expect(overflowing(canvasElement)).toEqual([]);
+  }}
+/>
+
+<Story
+  name="HugeAmountsStackOnAPhone"
+  args={{ entries: huge, planned: frozen }}
+  globals={{ viewport: { value: "mobile1" } }}
+  play={async ({ canvas, canvasElement }) => {
+    const table = canvasElement.querySelector("table");
+    const card = canvasElement.querySelector("section");
+    const right = card?.getBoundingClientRect().right ?? 0;
+    for (const cell of table?.querySelectorAll("td") ?? []) {
+      await expect(cell.getBoundingClientRect().right).toBeLessThanOrEqual(right + 1);
+    }
+    await expect(canvas.getAllByText(/^999\.999,99\s€$/u)[0]).toBeVisible();
     await expect(overflowing(canvasElement)).toEqual([]);
   }}
 />

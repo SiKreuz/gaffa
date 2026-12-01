@@ -46,13 +46,21 @@
 
 <Page width="reading">
   <div>
-    <Link
-      href={resolve("/tours")}
-      variant="quiet"
-      muted
-      class="mb-3 inline-flex items-center gap-1 text-sm"
-      ><ArrowLeft class="size-4" /> {$content.allTours}</Link
-    >
+    <div class="mb-3 flex items-center justify-between gap-3">
+      <Link
+        href={resolve("/tours")}
+        variant="quiet"
+        muted
+        class="inline-flex items-center gap-1 text-sm"
+        ><ArrowLeft class="size-4" /> {$content.allTours}</Link
+      >
+      {#if !editing && allowed("edit")}
+        <Button size="md" onclick={() => (editing = true)}>
+          <Pencil />
+          {$content.edit}
+        </Button>
+      {/if}
+    </div>
     {#if editing}
       <Card padding="lg">
         <SectionForm
@@ -78,15 +86,7 @@
         </SectionForm>
       </Card>
     {:else}
-      <div class="flex flex-wrap items-center gap-3">
-        <PageTitle class="flex-1">{tour.name}</PageTitle>
-        {#if allowed("edit")}
-          <Button size="md" onclick={() => (editing = true)}>
-            <Pencil />
-            {$content.edit}
-          </Button>
-        {/if}
-      </div>
+      <PageTitle>{tour.name}</PageTitle>
     {/if}
   </div>
 

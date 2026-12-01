@@ -88,7 +88,9 @@
                 >
                   {number}
                 </span>
-                <span class="truncate font-extrabold tracking-tight uppercase">{song.title}</span>
+                <span class="line-clamp-2 min-w-0 font-extrabold tracking-tight uppercase"
+                  >{song.title}</span
+                >
               </div>
               {#if withTransitions}{@render gap(after)}{/if}
             </li>

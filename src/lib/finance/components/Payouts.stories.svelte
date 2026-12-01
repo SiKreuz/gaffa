@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { overflowing } from "@gaffa/ui/overflow.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect, within } from "storybook/test";
@@ -56,6 +57,17 @@
     buildEntryItem({ person: jonas, note: "Diesel Bus", amount: 96.4, scope: leipzig }),
     buildEntryItem({ person: jonas, note: "Maut und Parken", amount: 12, scope: leipzig }),
     share(tobi),
+  ];
+
+  const longPerson = buildPerson({ name: "Maximilian Alexander von Hohenzollern-Sigmaringen" });
+  const longOpen = [
+    share(longPerson),
+    buildEntryItem({
+      person: longPerson,
+      note: "Anzahlung Hotel für die gesamte Herbsttour inklusive Frühstück",
+      amount: 642,
+      scope: leipzig,
+    }),
   ];
 
   const { Story } = defineMeta({
@@ -214,5 +226,18 @@
   globals={{ locale: "en" }}
   play={async ({ canvasElement }) => {
     await expect(card(canvasElement, "Lena").getByText(en.owesBand)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="LongNameOnASmallPhone"
+  args={{ payouts: { open: longOpen, paid: [] } }}
+  parameters={asRole("finance")}
+  globals={{ viewport: { value: "mobile1" } }}
+  play={async ({ canvasElement }) => {
+    for (const heading of canvasElement.querySelectorAll("h2")) {
+      await expect(heading.scrollWidth).toBeLessThanOrEqual(heading.clientWidth);
+    }
+    await expect(overflowing(canvasElement)).toEqual([]);
   }}
 />

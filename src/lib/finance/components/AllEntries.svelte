@@ -51,7 +51,7 @@
   {#if entries.length === 0}
     <p class="text-sm text-muted">{$content.noEntries}</p>
   {:else}
-    <div role="group" aria-label={$content.filters} class="grid gap-3 sm:grid-cols-3">
+    <div role="group" aria-label={$content.filters} class="grid grid-cols-3 gap-2 sm:gap-3">
       <Field label={$content.scope}>
         <Select size="sm" options={scopeOptions} bind:value={filter.scope} />
       </Field>

@@ -79,7 +79,7 @@
 
 {#snippet itemText(item: PayoutItem)}
   <span class="flex min-w-0 flex-1 flex-col gap-0.5">
-    <span class="truncate font-medium">{labelOf(item)}</span>
+    <span class="font-medium">{labelOf(item)}</span>
     <MetaLine class="text-xs text-muted">
       <MetaItem>{@render scope(item)}</MetaItem>
       {#if item.kind === "entry"}
@@ -118,22 +118,22 @@
     {#each people as balance (balance.person.id)}
       {@const headingId = `payout-${balance.person.id}`}
       <Card as="section" padding="md" aria-labelledby={headingId} class="flex flex-col gap-2">
-        <div class="flex items-center gap-3">
+        <div class="flex items-start gap-3">
           <Avatar src={null} initials={initials(balance.person.name)} />
-          <h2 id={headingId} class="min-w-0 flex-1 truncate font-semibold">
-            {balance.person.name}
-          </h2>
-          <div class={["flex flex-col items-end", balance.net < 0 && "text-danger"]}>
-            <span class="text-xl font-semibold tabular-nums">{format.amount(balance.net)}</span>
-            <span class={["text-xs", balance.net >= 0 && "text-muted"]}>
-              {#if balance.net > 0}
-                {$content.toPay}
-              {:else if balance.net < 0}
-                {$content.owesBand}
-              {:else}
-                {$content.even}
-              {/if}
-            </span>
+          <div class="flex min-w-0 flex-1 flex-col">
+            <h2 id={headingId} class="font-semibold">{balance.person.name}</h2>
+            <p class={["flex flex-wrap items-baseline gap-x-2", balance.net < 0 && "text-danger"]}>
+              <span class="text-xl font-semibold tabular-nums">{format.amount(balance.net)}</span>
+              <span class={["text-sm", balance.net >= 0 && "text-muted"]}>
+                {#if balance.net > 0}
+                  {$content.toPay}
+                {:else if balance.net < 0}
+                  {$content.owesBand}
+                {:else}
+                  {$content.even}
+                {/if}
+              </span>
+            </p>
           </div>
         </div>
         <ul
@@ -142,7 +142,7 @@
         >
           {#each balance.items as item (item.id)}
             {@const amount = itemAmount(item)}
-            <li class="flex items-center gap-3 py-2 text-sm">
+            <li class="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm">
               {@render itemText(item)}
               <span class={["tabular-nums", amount < 0 && "text-danger"]}>
                 {format.amount(amount)}

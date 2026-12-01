@@ -1,5 +1,6 @@
 <script module lang="ts">
   import { faker } from "@faker-js/faker";
+  import { overflowing } from "@gaffa/ui/overflow.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect, within } from "storybook/test";
@@ -253,5 +254,23 @@
     await expect(canvas.queryByRole("button", { name: de.add })).toBeNull();
     await expect(canvas.queryByRole("button", { name: de.addExpense })).toBeNull();
     await expect(canvas.queryByRole("button", { name: anyEntry })).toBeNull();
+  }}
+/>
+
+<Story
+  name="SumsDontCollideOnASmallPhone"
+  globals={{ viewport: { value: "mobile1" } }}
+  play={async ({ canvasElement }) => {
+    const card = canvasElement.querySelector("section")?.getBoundingClientRect();
+    for (const cell of canvasElement.querySelectorAll("td, dd")) {
+      await expect(cell.getBoundingClientRect().right).toBeLessThanOrEqual((card?.right ?? 0) + 1);
+    }
+    const figures = [...(canvasElement.querySelector("dl")?.children ?? [])].map((figure) =>
+      figure.getBoundingClientRect(),
+    );
+    for (const [index, figure] of figures.slice(1).entries()) {
+      await expect(figure.top).toBeGreaterThanOrEqual(figures[index]?.bottom ?? 0);
+    }
+    await expect(overflowing(canvasElement)).toEqual([]);
   }}
 />

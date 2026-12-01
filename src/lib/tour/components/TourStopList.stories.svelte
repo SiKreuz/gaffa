@@ -1,4 +1,6 @@
 <script module lang="ts">
+  import { faker } from "@faker-js/faker";
+  import { overflowing } from "@gaffa/ui/overflow.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
@@ -13,6 +15,8 @@
     { stop: first, from: null, returnsHome: false, cost: 42 },
     { stop: last, from: first, returnsHome: true, cost: null },
   ];
+
+  const longStop = buildTourStop({ title: faker.lorem.words(10), distanceKm: 412.6 });
 
   const de = getIntlayer("TourStopList", "de");
   const en = getIntlayer("TourStopList", "en");
@@ -57,5 +61,16 @@
   }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText(de.routeProblem.venueAddressNotFound)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="LongTitleOnAPhone"
+  args={{ legs: [{ stop: longStop, from: null, returnsHome: false, cost: 288.06 }] }}
+  globals={{ viewport: { value: "mobile1" } }}
+  play={async ({ canvas, canvasElement }) => {
+    const title = canvas.getByRole("link", { name: longStop.title });
+    await expect(title.scrollWidth).toBeLessThanOrEqual(title.clientWidth);
+    await expect(overflowing(canvasElement)).toEqual([]);
   }}
 />

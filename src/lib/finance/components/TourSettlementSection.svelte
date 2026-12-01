@@ -88,7 +88,7 @@
 </script>
 
 {#snippet figure(label: string, amount: number | null, signed = false)}
-  <div>
+  <div class="flex items-baseline justify-between gap-3 sm:block">
     <dt class="text-xs text-muted">{label}</dt>
     <dd class={["text-xl font-semibold tabular-nums", signed && amountTone(amount)]}>
       {signed ? format.signedAmount(amount) : format.amount(amount)}
@@ -103,91 +103,142 @@
         <p class="text-sm text-muted">{$content.noGigs}</p>
       {:else}
         <div role="group" aria-label={$content.figures}>
-          <dl class="grid grid-cols-3 gap-4">
+          <dl class="grid gap-2 sm:grid-cols-3 sm:gap-4">
             {@render figure($content.expected.value, comparison.expected)}
             {@render figure($content.actual.value, comparison.totals.result)}
             {@render figure($content.difference.value, comparison.difference, true)}
           </dl>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm tabular-nums">
-            <caption class="sr-only">{$content.caption}</caption>
-            <thead class="text-xs text-muted">
-              <tr>
-                <th scope="col" class="py-1.5 pr-3 text-left font-medium">{$content.gig}</th>
-                <th scope="col" class="py-1.5 pl-3 text-right font-medium">{$content.income}</th>
-                <th scope="col" class="py-1.5 pl-3 text-right font-medium">{$content.costs}</th>
-                <th scope="col" class="py-1.5 pl-3 text-right font-medium">{$content.result}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {#each comparison.rows as row (row.gig.id)}
-                <tr class={["border-t border-border", row.estimated && "text-muted"]}>
-                  <th scope="row" class="py-1.5 pr-3 text-left font-normal">
-                    <span class="flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <span>{gigPlace(row.gig)}</span>
-                      <span class="text-muted">{format.shortDay(row.gig.date)}</span>
-                      {#if row.estimated}<Badge size="sm">{$content.estimated}</Badge>{/if}
-                    </span>
-                  </th>
-                  <td class="py-1.5 pl-3 text-right">{format.amount(row.income)}</td>
-                  <td class="py-1.5 pl-3 text-right">{format.amount(row.costs)}</td>
-                  <td class={["py-1.5 pl-3 text-right", !row.estimated && amountTone(row.result)]}>
-                    {format.signedAmount(row.result)}
-                  </td>
-                </tr>
-              {/each}
-              {#each books.entries as entry (entry.id)}
-                {@const amount = bookedAmount(entry)}
-                {@const what = entry.note || $content.categories[entry.category].value}
-                <tr class="border-t border-border">
-                  <th scope="row" class="pt-1.5 pr-3 text-left font-normal">
-                    {entry.direction === "income"
-                      ? $content.tourIncome({ what })
-                      : $content.tourCosts({ what })}
-                  </th>
-                  <td class="pt-1.5 pl-3 text-right">
-                    {format.amount(entry.direction === "income" ? entry.amount : null)}
-                  </td>
-                  <td class="pt-1.5 pl-3 text-right">
-                    {format.amount(entry.direction === "expense" ? entry.amount : null)}
-                  </td>
-                  <td class={["pt-1.5 pl-3 text-right", amountTone(amount)]}>
-                    {format.signedAmount(amount)}
-                  </td>
-                </tr>
-                <tr>
-                  <td colspan="4" class="pb-1.5">
-                    <span class="flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <EntryMeta {entry} />
-                      {#if !locked && userId !== undefined && mayChange(access, userId, entry)}
-                        <IconButton
-                          label={$content.editEntry({
-                            category: $content.categories[entry.category].value,
-                            date: format.dayMonthOf(entry.date),
-                          })}
-                          onclick={() => start(entry)}
-                        >
-                          <Pencil />
-                        </IconButton>
-                      {/if}
-                    </span>
-                  </td>
-                </tr>
-              {/each}
-            </tbody>
-            <tfoot>
-              <tr class="border-t-2 border-border font-semibold">
-                <th scope="row" class="py-1.5 pr-3 text-left">{$content.total}</th>
-                <td class="py-1.5 pl-3 text-right">{format.amount(comparison.totals.income)}</td>
-                <td class="py-1.5 pl-3 text-right">{format.amount(comparison.totals.costs)}</td>
-                <td class={["py-1.5 pl-3 text-right", amountTone(comparison.totals.result)]}>
-                  {format.signedAmount(comparison.totals.result)}
+        <table class="w-full text-sm tabular-nums">
+          <caption class="sr-only">{$content.caption}</caption>
+          <thead class="text-xs text-muted max-sm:hidden">
+            <tr>
+              <th scope="col" class="py-1.5 pr-3 text-left font-medium">{$content.gig}</th>
+              <th scope="col" class="py-1.5 pl-3 text-right font-medium">{$content.income}</th>
+              <th scope="col" class="py-1.5 pl-3 text-right font-medium">{$content.costs}</th>
+              <th scope="col" class="py-1.5 pl-3 text-right font-medium">{$content.result}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {#each comparison.rows as row (row.gig.id)}
+              <tr
+                class={[
+                  "border-t border-border max-sm:grid max-sm:grid-cols-3 max-sm:gap-x-3 max-sm:py-1.5",
+                  row.estimated && "text-muted",
+                ]}
+              >
+                <th
+                  scope="row"
+                  class="py-1.5 pr-3 text-left font-normal max-sm:col-span-3 max-sm:p-0"
+                >
+                  <span class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span>{gigPlace(row.gig)}</span>
+                    <span class="text-muted">{format.shortDay(row.gig.date)}</span>
+                    {#if row.estimated}<Badge size="sm">{$content.estimated}</Badge>{/if}
+                  </span>
+                </th>
+                <td
+                  class="py-1.5 pl-3 text-right max-sm:row-start-2 max-sm:p-0 max-sm:text-left max-sm:before:block max-sm:before:text-xs max-sm:before:font-normal max-sm:before:text-muted max-sm:before:content-[attr(data-label)]"
+                  data-label={$content.income.value}>{format.amount(row.income)}</td
+                >
+                <td
+                  class="py-1.5 pl-3 text-right max-sm:row-start-2 max-sm:p-0 max-sm:text-left max-sm:before:block max-sm:before:text-xs max-sm:before:font-normal max-sm:before:text-muted max-sm:before:content-[attr(data-label)]"
+                  data-label={$content.costs.value}>{format.amount(row.costs)}</td
+                >
+                <td
+                  class={[
+                    "py-1.5 pl-3 text-right max-sm:row-start-2 max-sm:p-0 max-sm:text-left max-sm:before:block max-sm:before:text-xs max-sm:before:font-normal max-sm:before:text-muted max-sm:before:content-[attr(data-label)]",
+                    !row.estimated && amountTone(row.result),
+                  ]}
+                  data-label={$content.result.value}
+                >
+                  {format.signedAmount(row.result)}
                 </td>
               </tr>
-            </tfoot>
-          </table>
-        </div>
+            {/each}
+            {#each books.entries as entry (entry.id)}
+              {@const amount = bookedAmount(entry)}
+              {@const what = entry.note || $content.categories[entry.category].value}
+              <tr
+                class="border-t border-border max-sm:grid max-sm:grid-cols-3 max-sm:gap-x-3 max-sm:py-1.5"
+              >
+                <th
+                  scope="row"
+                  class="pt-1.5 pr-3 text-left font-normal max-sm:col-span-3 max-sm:p-0"
+                >
+                  {entry.direction === "income"
+                    ? $content.tourIncome({ what })
+                    : $content.tourCosts({ what })}
+                </th>
+                <td
+                  class="pt-1.5 pl-3 text-right max-sm:row-start-2 max-sm:p-0 max-sm:text-left max-sm:before:block max-sm:before:text-xs max-sm:before:font-normal max-sm:before:text-muted max-sm:before:content-[attr(data-label)]"
+                  data-label={$content.income.value}
+                >
+                  {format.amount(entry.direction === "income" ? entry.amount : null)}
+                </td>
+                <td
+                  class="pt-1.5 pl-3 text-right max-sm:row-start-2 max-sm:p-0 max-sm:text-left max-sm:before:block max-sm:before:text-xs max-sm:before:font-normal max-sm:before:text-muted max-sm:before:content-[attr(data-label)]"
+                  data-label={$content.costs.value}
+                >
+                  {format.amount(entry.direction === "expense" ? entry.amount : null)}
+                </td>
+                <td
+                  class={[
+                    "pt-1.5 pl-3 text-right max-sm:row-start-2 max-sm:p-0 max-sm:text-left max-sm:before:block max-sm:before:text-xs max-sm:before:font-normal max-sm:before:text-muted max-sm:before:content-[attr(data-label)]",
+                    amountTone(amount),
+                  ]}
+                  data-label={$content.result.value}
+                >
+                  {format.signedAmount(amount)}
+                </td>
+              </tr>
+              <tr>
+                <td colspan="4" class="pb-1.5">
+                  <span class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <EntryMeta {entry} />
+                    {#if !locked && userId !== undefined && mayChange(access, userId, entry)}
+                      <IconButton
+                        label={$content.editEntry({
+                          category: $content.categories[entry.category].value,
+                          date: format.dayMonthOf(entry.date),
+                        })}
+                        onclick={() => start(entry)}
+                      >
+                        <Pencil />
+                      </IconButton>
+                    {/if}
+                  </span>
+                </td>
+              </tr>
+            {/each}
+          </tbody>
+          <tfoot>
+            <tr
+              class="border-t-2 border-border font-semibold max-sm:grid max-sm:grid-cols-3 max-sm:gap-x-3 max-sm:py-1.5"
+            >
+              <th scope="row" class="py-1.5 pr-3 text-left max-sm:col-span-3 max-sm:p-0"
+                >{$content.total}</th
+              >
+              <td
+                class="py-1.5 pl-3 text-right max-sm:row-start-2 max-sm:p-0 max-sm:text-left max-sm:before:block max-sm:before:text-xs max-sm:before:font-normal max-sm:before:text-muted max-sm:before:content-[attr(data-label)]"
+                data-label={$content.income.value}>{format.amount(comparison.totals.income)}</td
+              >
+              <td
+                class="py-1.5 pl-3 text-right max-sm:row-start-2 max-sm:p-0 max-sm:text-left max-sm:before:block max-sm:before:text-xs max-sm:before:font-normal max-sm:before:text-muted max-sm:before:content-[attr(data-label)]"
+                data-label={$content.costs.value}>{format.amount(comparison.totals.costs)}</td
+              >
+              <td
+                class={[
+                  "py-1.5 pl-3 text-right max-sm:row-start-2 max-sm:p-0 max-sm:text-left max-sm:before:block max-sm:before:text-xs max-sm:before:font-normal max-sm:before:text-muted max-sm:before:content-[attr(data-label)]",
+                  amountTone(comparison.totals.result),
+                ]}
+                data-label={$content.result.value}
+              >
+                {format.signedAmount(comparison.totals.result)}
+              </td>
+            </tr>
+          </tfoot>
+        </table>
         {#if comparison.unbooked.length > 0}
           <Message tone="warning" live={false}>
             {$content.unbooked({

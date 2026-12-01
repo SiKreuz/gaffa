@@ -26,19 +26,19 @@
 <Card as="ol" divided>
   {#each legs as leg (leg.stop.id)}
     <li class="flex flex-col gap-1 px-5 py-3.5">
-      <div class="flex flex-wrap items-center gap-3">
-        <span class="w-24 text-sm text-muted tabular-nums">{format.date(leg.stop.date)}</span>
-        <Link
-          href={resolve("/gigs/[id]", { id: leg.stop.id })}
-          variant="quiet"
-          class="min-w-0 flex-1 truncate font-medium">{leg.stop.title}</Link
-        >
-        {#if leg.stop.ownTravel}
-          <Badge tone="neutral">{$content.ownTravel}</Badge>
-        {/if}
-        <StatusChip status={displayStatus(leg.stop, todayIso())} />
+      <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <span class="text-sm text-muted tabular-nums">{format.date(leg.stop.date)}</span>
+        <span class="flex flex-wrap items-center gap-2">
+          {#if leg.stop.ownTravel}
+            <Badge tone="neutral">{$content.ownTravel}</Badge>
+          {/if}
+          <StatusChip status={displayStatus(leg.stop, todayIso())} />
+        </span>
       </div>
-      <div class="flex flex-wrap gap-x-4 text-sm text-muted sm:pl-27">
+      <Link href={resolve("/gigs/[id]", { id: leg.stop.id })} variant="quiet" class="font-medium"
+        >{leg.stop.title}</Link
+      >
+      <div class="flex flex-wrap gap-x-4 text-sm text-muted">
         <span>
           {$content.from({ origin: originName(leg.from) })}{leg.stop.distanceKm === null
             ? ` · ${$content.distanceMissing.value}`
@@ -55,7 +55,7 @@
         <span class="ml-auto font-medium text-text">{format.money(leg.cost)}</span>
       </div>
       {#if leg.stop.routeError}
-        <p class="text-sm text-warning sm:pl-27">{$content.routeProblem[leg.stop.routeError]}</p>
+        <p class="text-sm text-warning">{$content.routeProblem[leg.stop.routeError]}</p>
       {/if}
     </li>
   {/each}

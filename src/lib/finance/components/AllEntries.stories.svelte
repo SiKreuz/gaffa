@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { overflowing } from "@gaffa/ui/overflow.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect, fn, within } from "storybook/test";
@@ -129,5 +130,17 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("combobox", { name: en.scope })).toBeVisible();
     await expect(canvas.getByRole("list", { name: en.title })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="FiltersInOneRowOnASmallPhone"
+  globals={{ viewport: { value: "mobile1" } }}
+  play={async ({ canvas, canvasElement }) => {
+    const filters = canvas
+      .getAllByRole("combobox")
+      .map((select) => Math.round(select.getBoundingClientRect().top));
+    await expect(new Set(filters).size).toBe(1);
+    await expect(overflowing(canvasElement)).toEqual([]);
   }}
 />
