@@ -13,7 +13,7 @@ export function buildFestivalInput(overrides: Partial<FestivalInput> = {}): Fest
     .slice(0, 10);
   const endDate = addDays(startDate, faker.number.int({ min: 0, max: 3 }));
   return {
-    name: `${faker.word.adjective()} ${faker.music.genre()}`,
+    name: `${faker.word.adjective()} ${faker.music.genre()} ${faker.string.alphanumeric(6)}`,
     startDate,
     endDate,
     venueId: null,

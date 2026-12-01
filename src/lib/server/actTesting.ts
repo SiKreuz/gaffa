@@ -12,7 +12,7 @@ import type { Db } from "./db";
 import { buildContactInput } from "./testing";
 
 export const buildActInput = (overrides: Partial<ActInput> = {}): ActInput => ({
-  name: faker.music.artist(),
+  name: `${faker.music.artist()} ${faker.string.alphanumeric(6)}`,
   city: faker.location.city(),
   link: faker.internet.url(),
   notes: faker.lorem.sentence(),
