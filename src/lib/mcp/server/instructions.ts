@@ -5,6 +5,7 @@ export const instructions = `Gaffa is the band's gig planner. You act as the per
 - Entities are linked by id, never by name. Create missing ones on purpose first, then use the returned id.
 - Order for a past gig: venue, band or festival, then create_gig (confirmed, with deal and line-up), then set_answer yes for each member who played (ids from list_members), then add_ledger_entry for money that actually flowed.
 - get_gig shows every section of a gig and, for booking, its checklist; check it after entering a gig. set_gig_tech names who mixed (a crew id or "house"), set_gema_reported records the GEMA report, toggle_checklist_item ticks manual and linked items, a derived item is done by filling its section, and delete_checklist_item removes a task that doesn't apply.
+- set_timetable replaces a gig's timetable; set_gig_travel picks cars (list_cars), fuel prices and tolls, and seats people (whoever drove sits in that car; distances are routed automatically); set_accommodation sets notNeeded or replaces the sleeping spots.
 - list_members also lists the crew (crew: true), sound engineers without an account included: they never answer gigs, but an expense they paid takes their id as heldById.
 - The deal is the plan; only ledger entries count as actual income and expenses.
 - Setlists: find_songs (or create_song) for the ids, then set_setlist replaces a gig's whole setlist with songs and transitions in order; get_setlist shows it. Song lengths are m:ss.

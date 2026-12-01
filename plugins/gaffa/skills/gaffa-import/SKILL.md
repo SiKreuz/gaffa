@@ -1,6 +1,6 @@
 ---
 name: gaffa-import
-description: Enter many past or planned gigs, venues, bands, festivals, tours, contacts, who played, money, songs and setlists into Gaffa through its MCP tools, from notes, spreadsheets, calendars or emails. Use when the user wants to import, back-fill or bulk-enter band data into Gaffa.
+description: Enter many past or planned gigs, venues, bands, festivals, tours, contacts, who played, money, songs, setlists, timetables, tech, travel and accommodation into Gaffa through its MCP tools, from notes, spreadsheets, calendars or emails. Use when the user wants to import, back-fill or bulk-enter band data into Gaffa.
 ---
 
 # Entering data into Gaffa
@@ -27,7 +27,8 @@ Create what gigs point to first, then the gigs, then what hangs off them.
 8. **Contacts**: `find_contacts`, else `create_contact` with its `owner` (venue, band or festival) and `roles` (booker, onSite, tech); `assign_contact` adds another owner.
 9. **Songs and setlists**: `find_songs`, else `create_song` with `title` and `duration` as `m:ss`. `set_setlist` replaces a gig's whole setlist: items in playing order, each `{songId}` or `{transition: "…"}` for a note between songs (talk, tuning). Read it back with `get_setlist`; change one song with `update_song`.
 10. **Tech and GEMA**: `set_gig_tech` with `soundEngineerId` (a crew id from `list_members`, or `"house"` when the venue's engineer mixed), and `riderSent`, `techNotes` or the `backline` when known. `set_gema_reported` once the setlist went to GEMA.
-11. **Check each gig**: `get_gig` shows every section and, for booking, the checklist with what is still open. `toggle_checklist_item` ticks manual items and the linked ones (invoice, paid, rentPaid, gema); a derived item (deal, times, tech, setlist, travel, accommodation, house contact) is done by filling its `section`. `delete_checklist_item` removes a task that doesn't apply to this gig; ask first.
+11. **Timetable, travel and accommodation**, only from data the user gives you: `set_timetable` replaces the timetable (`kind`, `start`, optional `end`, `label`, `fixed`). `set_gig_travel` picks the cars (`carIds` from `list_cars`), fuel prices and tolls; distances are routed by Gaffa. A tour gig uses the tour's cars unless you pass `ownTravel: true`. Its `seats` place people in cars; Gaffa has no driver field, so a fuel receipt like "Sprit Auto Hecke" means seating the person who drove in that car. `set_accommodation` sets `notNeeded` (a home-town gig) or replaces the sleeping `spots`, with addresses from `search_address` and `guestIds` from `list_members`.
+12. **Check each gig**: `get_gig` shows every section and, for booking, the checklist with what is still open. `toggle_checklist_item` ticks manual items and the linked ones (invoice, paid, rentPaid, gema); a derived item (deal, times, tech, setlist, travel, accommodation, house contact) is done by filling its `section`. `delete_checklist_item` removes a task that doesn't apply to this gig; ask first.
 
 ## Rules of thumb
 
@@ -36,5 +37,5 @@ Create what gigs point to first, then the gigs, then what hangs off them.
 - `update_*` tools change only the fields you pass; use them to fix mistakes.
 - `delete_*` tools (venue, act, contact, festival, tour, gig, ledger entry, song, checklist item) are permanent. Use them only for what the user asked to remove, such as a duplicate you created: name the record with its date, amount or title and wait for a yes, one at a time. A gig or tour with ledger entries is refused; ask before deleting its entries. Deleting a song also takes it off every setlist.
 - Files: `upload_receipt` (on a ledger entry), `upload_gig_file` (contract, rider, …) and `upload_band_document` each return an `uploadUrl`. Send the file there once within 15 minutes with `curl -sS --fail-with-body -T <file> <uploadUrl>`; the answer says what was saved. Without a shell that reaches Gaffa, leave the file to the user.
-- Settling ("Abrechnen"), status changes such as cancelled, timetable, travel and accommodation happen in the Gaffa app; tell the user which ones are left for them.
+- Settling ("Abrechnen"), status changes such as cancelled happen in the Gaffa app; tell the user which ones are left for them.
 - Dates are `YYYY-MM-DD`, times `HH:MM`, money in euros as numbers with at most two decimals.
