@@ -41,7 +41,7 @@ export const combobox = tv({
     clear:
       "absolute inset-y-0 right-8 my-auto inline-flex size-6 cursor-pointer items-center justify-center rounded-md text-muted hover:bg-surface-2 hover:text-text focus-visible:outline-2 focus-visible:outline-accent [&_svg]:size-4",
     panel:
-      "inset-auto m-0 mt-1 flex-col rounded-lg border border-border bg-surface text-sm text-text shadow-lg open:flex [min-width:anchor-size(width)] [position-area:bottom_span-right] [position-try-fallbacks:flip-block] max-sm:fixed max-sm:inset-0 max-sm:mt-0 max-sm:h-dvh max-sm:max-h-none max-sm:w-full max-sm:max-w-none max-sm:rounded-none max-sm:border-0 max-sm:[position-area:none]",
+      "inset-auto m-0 mt-1 flex-col rounded-lg border p-0 border-border bg-surface text-sm text-text shadow-lg open:flex [min-width:anchor-size(width)] [position-area:bottom_span-right] [position-try-fallbacks:flip-block] max-sm:fixed max-sm:inset-0 max-sm:mt-0 max-sm:h-dvh max-sm:max-h-none max-sm:w-full max-sm:max-w-none max-sm:rounded-none max-sm:border-0 max-sm:[position-area:none] sm:unanchored:inset-x-0 sm:unanchored:top-[15vh] sm:unanchored:mx-auto sm:unanchored:mt-0 sm:unanchored:h-fit sm:unanchored:w-[min(28rem,calc(100vw-2rem))]",
     header: "flex items-center gap-1 border-b border-border px-2 py-1.5 sm:hidden",
     title: "text-base font-semibold",
     close:

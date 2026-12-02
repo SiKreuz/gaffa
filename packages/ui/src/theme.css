@@ -9,6 +9,17 @@
   }
 }
 
+@custom-variant open {
+  &:is([open], :popover-open, :open) {
+    @slot;
+  }
+  &.\:popover-open {
+    @slot;
+  }
+}
+
+@custom-variant unanchored (@supports not (position-area: bottom));
+
 :root {
   color-scheme: light dark;
 }

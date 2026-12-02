@@ -32,6 +32,7 @@ This file holds what applies everywhere. Area rules live in `.claude/rules/` (in
 - `@gaffa/ui` (`packages/ui`, a Bun workspace consumed as source) holds the UI primitives and design tokens, with variants from `tailwind-variants`. The app builds every button, control, card and badge from it (ADR-0007).
 - Storybook 10 (`@storybook/sveltekit`, Svelte CSF via `@storybook/addon-svelte-csf`). `@storybook/addon-vitest` runs every story as a test in Chromium (Playwright), with an axe check. Config lives in `.storybook/`.
 - All dependencies are pinned to exact versions (`bunfig.toml` sets `exact = true`).
+- Browsers from Safari/iOS 16.4, Chrome 111 and Firefox 128 (Tailwind v4's floor). Newer JS APIs used on the client are polyfilled on demand: add the core-js module to `src/lib/jsApis.polyfill.ts` and its check to `src/lib/polyfills.ts` (ADR-0038).
 
 ## Commands
 

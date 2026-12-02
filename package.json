@@ -13,8 +13,10 @@
     "@fontsource-variable/inter": "5.3.0",
     "@lucide/svelte": "1.82.0",
     "@modelcontextprotocol/server": "2.4.0",
+    "@oddbird/popover-polyfill": "0.7.3",
     "@prisma/orm-sqlite": "8.0.0-rc.25",
     "@resvg/resvg-js": "2.6.2",
+    "core-js": "3.51.0",
     "intlayer": "9.9.1",
     "openid-client": "6.9.1",
     "prisma": "8.0.0-rc.36",
@@ -49,6 +51,7 @@
     "vite-plus": "1.8.0"
   },
   "overrides": {
+    "tar": "8.0.2",
     "valibot": "1.5.0",
     "vitest": "5.1.2"
   },

@@ -41,3 +41,4 @@ Each file here records one significant decision: its context, the options consid
 | [0035](0035-claude-may-delete-and-upload.md)         | Claude reaches Gaffa through MCP and may delete and upload files  | accepted           |
 | [0036](0036-fixed-engineer-share-per-gig.md)         | Finance may fix the sound engineer's share of a gig               | accepted           |
 | [0037](0037-engineer-before-or-after-band-cut.md)    | The sound engineer is paid before or after the band cut           | accepted           |
+| [0038](0038-browser-floor-and-polyfills.md)          | Safari 16.4 is the floor; core-js fills missing JS APIs           | accepted           |

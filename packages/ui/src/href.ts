@@ -1,8 +1,14 @@
 const safeProtocols = new Set(["http:", "https:", "mailto:", "tel:"]);
 
-export function isSafeHref(href: string): boolean {
-  if (!URL.canParse(href)) {
-    return true;
+function protocolOf(href: string): string | undefined {
+  try {
+    return new URL(href).protocol;
+  } catch {
+    return undefined;
   }
-  return safeProtocols.has(new URL(href).protocol);
+}
+
+export function isSafeHref(href: string): boolean {
+  const protocol = protocolOf(href);
+  return protocol === undefined || safeProtocols.has(protocol);
 }

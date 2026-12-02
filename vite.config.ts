@@ -105,7 +105,7 @@ export default defineConfig({
       "typescript/prefer-readonly-parameter-types": "off",
       "typescript/consistent-return": "off",
       "oxc/no-map-spread": "off",
-      "import/no-unassigned-import": ["error", { allow: ["**/*.css"] }],
+      "import/no-unassigned-import": ["error", { allow: ["**/*.css", "core-js/**"] }],
       "eslint/one-var": ["error", "never"],
       "eslint/no-duplicate-imports": ["error", { allowSeparateTypeImports: true }],
       "eslint/curly": ["error", "all"],
