@@ -22,6 +22,7 @@ export const settingsSchema = z.object({
   discordNoticeCancelled: z.boolean(),
   bandCutPercent: z.number(),
   engineerMinimum: z.number(),
+  engineerBeforeCut: z.boolean(),
 });
 
 export type Settings = z.output<typeof settingsSchema>;

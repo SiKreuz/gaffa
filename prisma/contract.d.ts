@@ -16,7 +16,7 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'ee11a49819a96b8cbb2becc451830df229178665da2271a1526e49fb4edf4de2'>;
+  StorageHashBase<'bbb2b597f9c1aa0b934d04c228b71c89325766810454a7f56ebda88c7c856daf'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -1098,6 +1098,7 @@ export namespace Models {
     discordReminderDays: FieldOutputTypes['__unbound__']['Settings']['discordReminderDays'];
     discordRequestPing: FieldOutputTypes['__unbound__']['Settings']['discordRequestPing'];
     discordWebhookUrl: FieldOutputTypes['__unbound__']['Settings']['discordWebhookUrl'];
+    engineerBeforeCut: FieldOutputTypes['__unbound__']['Settings']['engineerBeforeCut'];
     engineerMinimum: FieldOutputTypes['__unbound__']['Settings']['engineerMinimum'];
     homeAddress: FieldOutputTypes['__unbound__']['Settings']['homeAddress'];
     homeLat: FieldOutputTypes['__unbound__']['Settings']['homeLat'];
@@ -4407,6 +4408,16 @@ type ContractBase = Omit<
                   readonly default: {
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'sqlite/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
+                readonly engineer_before_cut: {
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', false>;
                   };
                   readonly many: false;
                 };
@@ -8199,6 +8210,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly engineerBeforeCut: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
+              };
               readonly engineerMinimum: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
@@ -8262,6 +8277,7 @@ type ContractBase = Omit<
                 readonly discordReminderDays: { readonly column: 'discord_reminder_days' };
                 readonly discordRequestPing: { readonly column: 'discord_request_ping' };
                 readonly discordWebhookUrl: { readonly column: 'discord_webhook_url' };
+                readonly engineerBeforeCut: { readonly column: 'engineer_before_cut' };
                 readonly engineerMinimum: { readonly column: 'engineer_minimum' };
                 readonly homeAddress: { readonly column: 'home_address' };
                 readonly homeLat: { readonly column: 'home_lat' };

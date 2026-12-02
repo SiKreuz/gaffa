@@ -79,6 +79,41 @@
 />
 
 <Story
+  name="Engineer before the cut"
+  args={{ engineerFirst: true }}
+  play={async ({ canvas, userEvent }) => {
+    const dialog = within(canvas.getByRole("dialog", { name: de.titleGig }));
+    const order = dialog.getByRole("switch", { name: de.engineerFirst });
+    await expect(order).toBeChecked();
+    await expect(order).toHaveAccessibleDescription(de.engineerFirstHint);
+    const form = order.closest("form");
+    await expect(form && new FormData(form).get("engineerFirst")).toBe("on");
+
+    await userEvent.click(dialog.getByText(de.engineerFirst));
+
+    await expect(order).not.toBeChecked();
+  }}
+/>
+
+<Story
+  name="No engineer"
+  args={{ gigs: [{ ...gig, engineerId: null, played: [lena.id] }] }}
+  play={async ({ canvas }) => {
+    const dialog = within(canvas.getByRole("dialog", { name: de.titleGig }));
+    await expect(dialog.queryByRole("switch", { name: de.engineerFirst })).toBeNull();
+  }}
+/>
+
+<Story
+  name="Engineer not ticked"
+  args={{ gigs: [{ ...gig, played: [lena.id] }] }}
+  play={async ({ canvas }) => {
+    const dialog = within(canvas.getByRole("dialog", { name: de.titleGig }));
+    await expect(dialog.queryByRole("switch", { name: de.engineerFirst })).toBeNull();
+  }}
+/>
+
+<Story
   name="Keeping all of it"
   args={{ keep: true, summary: { cut: 512.34, amounts: [] } }}
   play={async ({ canvas }) => {
@@ -135,5 +170,6 @@
   globals={{ locale: "en" }}
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("dialog", { name: en.titleGig })).toBeVisible();
+    await expect(canvas.getByRole("switch", { name: en.engineerFirst })).not.toBeChecked();
   }}
 />

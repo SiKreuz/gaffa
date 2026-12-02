@@ -193,6 +193,7 @@ model Settings {
   iconVersion Int @default(0) @map("icon_version")
   bandCutPercent Float @default(0) @map("band_cut_percent")
   engineerMinimum Float @default(0) @map("engineer_minimum")
+  engineerBeforeCut Boolean @default(false) @map("engineer_before_cut")
 
   @@map("settings")
 }

@@ -10,7 +10,7 @@
   import { initials } from "#lib/user/initials.js";
   import type { Member } from "#lib/user/user.types.js";
 
-  import { mixedHere, namedPeople, splitPreview } from "../split";
+  import { engineerPlayed, mixedHere, namedPeople, splitPreview } from "../split";
   import type { PlayedGig, PreviewLine, SplitRule } from "../split";
   import SettleDialog from "./SettleDialog.svelte";
 
@@ -41,11 +41,18 @@
   let draft = $state<LabelledGig[]>([]);
   let open = $state(false);
   let keep = $state(false);
+  let engineerFirst = $state(false);
 
   const preview = $derived(splitPreview(profit, gigs, rule));
-  const draftPreview = $derived(splitPreview(profit, draft, rule, keep));
+  const draftPreview = $derived(splitPreview(profit, draft, { ...rule, engineerFirst }, keep));
   const paidLines = $derived(draftPreview.lines.filter((line) => !keep || mixedHere(line)));
   const settles = $derived(mayPost("?/settle"));
+  const cutLabel = $derived.by(() => {
+    const percent = format.number(rule.cutPercent);
+    return rule.engineerFirst === true && engineerPlayed(gigs)
+      ? $content.bandCutAfterEngineer({ percent }).value
+      : $content.bandCut({ percent }).value;
+  });
   const named = $derived(namedPeople(people, gigs));
   const nameOf = (id: UserId) => named.find((person) => person.id === id)?.name ?? "";
 
@@ -86,10 +93,7 @@
   </h3>
   <dl class="flex flex-wrap gap-x-6 gap-y-2 text-sm">
     {@render figure($content.profit.value, preview.profit)}
-    {@render figure(
-      $content.bandCut({ percent: format.number(rule.cutPercent) }).value,
-      preview.cut,
-    )}
+    {@render figure(cutLabel, preview.cut)}
     {@render figure($content.pool.value, preview.pool)}
   </dl>
   {#if preview.lines.length === 0}
@@ -121,6 +125,7 @@
       onclick={() => {
         draft = gigs;
         keep = false;
+        engineerFirst = rule.engineerFirst ?? false;
         open = true;
       }}
     >
@@ -129,6 +134,7 @@
     <SettleDialog
       bind:open
       bind:keep
+      bind:engineerFirst
       {scope}
       gigs={draft}
       {members}

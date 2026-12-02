@@ -39,7 +39,7 @@
     userId: UserId | undefined;
     errors: Record<string, string>;
     members: Pick<Member, "id" | "name">[];
-    settings: Pick<Settings, "bandCutPercent" | "engineerMinimum">;
+    settings: Pick<Settings, "bandCutPercent" | "engineerMinimum" | "engineerBeforeCut">;
     editing?: boolean;
   } = $props();
 

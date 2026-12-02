@@ -69,6 +69,7 @@ export const submittedEntryInputSchema = z.discriminatedUnion("scope", [
 export const settleInputSchema = z.object({
   played: jsonList(z.object({ gigId: gigIdSchema, userIds: z.array(userIdSchema) })),
   keep: checkbox,
+  engineerFirst: checkbox,
 });
 
 export type SettleInput = z.output<typeof settleInputSchema>;

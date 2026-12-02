@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { faker } from "@faker-js/faker";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect, within } from "storybook/test";
@@ -8,9 +9,13 @@
 
   import SongTable from "./SongTable.svelte";
 
-  const opener = buildSong({ durationSec: 225, notes: "Opener, Klick an" });
-  const encore = buildSong({ durationSec: 189, notes: "Zugabe" });
-  const plain = buildSong({ durationSec: 235, notes: "" });
+  const [openerTitle, encoreTitle, plainTitle] = faker.helpers.uniqueArray(
+    () => faker.music.songName(),
+    3,
+  );
+  const opener = buildSong({ title: openerTitle, durationSec: 225, notes: "Opener, Klick an" });
+  const encore = buildSong({ title: encoreTitle, durationSec: 189, notes: "Zugabe" });
+  const plain = buildSong({ title: plainTitle, durationSec: 235, notes: "" });
   const songs = [encore, opener, plain];
 
   const de = getIntlayer("SongTable", "de");

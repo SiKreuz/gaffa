@@ -30,6 +30,20 @@
 />
 
 <Story
+  name="Engineer before the cut"
+  args={{ settings: buildSettings({ engineerBeforeCut: true }) }}
+  play={async ({ canvas, userEvent }) => {
+    const order = canvas.getByRole("switch", { name: de.engineerBeforeCut });
+    await expect(order).toBeChecked();
+    await expect(order).toHaveAccessibleDescription(de.engineerBeforeCutHint);
+
+    await userEvent.click(canvas.getByText(de.engineerBeforeCut));
+
+    await expect(order).not.toBeChecked();
+  }}
+/>
+
+<Story
   name="Invalid"
   args={{ errors: { bandCutPercent: "Höchstens 100 %" } }}
   play={async ({ canvas }) => {
@@ -52,5 +66,6 @@
   globals={{ locale: "en" }}
   play={async ({ canvas }) => {
     await expect(canvas.getByLabelText(en.engineerMinimum)).toHaveValue("150");
+    await expect(canvas.getByRole("switch", { name: en.engineerBeforeCut })).not.toBeChecked();
   }}
 />

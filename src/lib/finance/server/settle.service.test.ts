@@ -37,7 +37,11 @@ describe("settling a gig", () => {
     const members = [lena, await insertUser(), await insertUser(), await insertUser()];
     const engineer = await insertCrew();
     await mixes(db, gig.id, engineer.id);
-    await updateFinanceSettings(db, { bandCutPercent: 10, engineerMinimum: 150 });
+    await updateFinanceSettings(db, {
+      bandCutPercent: 10,
+      engineerMinimum: 150,
+      engineerBeforeCut: false,
+    });
     const editor = actor(lena.id);
     await addEntry(db, root, { gigId: gig.id, actor: editor }, buildIncomeInput(836.3));
     const played = [...members.map((member) => member.id), engineer.id];
@@ -68,7 +72,11 @@ describe("settling a gig", () => {
     const member = await insertUser();
     const engineer = await insertCrew();
     await mixes(db, gig.id, engineer.id);
-    await updateFinanceSettings(db, { bandCutPercent: 0, engineerMinimum: 150 });
+    await updateFinanceSettings(db, {
+      bandCutPercent: 0,
+      engineerMinimum: 150,
+      engineerBeforeCut: false,
+    });
     await addEntry(
       db,
       root,
@@ -102,7 +110,11 @@ describe("settling a gig", () => {
     const member = await insertUser();
     const engineer = await insertCrew();
     await mixes(db, gig.id, engineer.id);
-    await updateFinanceSettings(db, { bandCutPercent: 0, engineerMinimum: 150 });
+    await updateFinanceSettings(db, {
+      bandCutPercent: 0,
+      engineerMinimum: 150,
+      engineerBeforeCut: false,
+    });
     await addEntry(db, root, { gigId: gig.id, actor: actor(member.id) }, buildIncomeInput(500));
     await setEngineerShare(db, gig.id, 80);
 
@@ -232,7 +244,11 @@ describe("settling a tour", () => {
     ];
     const tobi = await insertCrew();
     await Promise.all(stops.map((stop) => mixes(db, stop.id, tobi.id)));
-    await updateFinanceSettings(db, { bandCutPercent: 10, engineerMinimum: 150 });
+    await updateFinanceSettings(db, {
+      bandCutPercent: 10,
+      engineerMinimum: 150,
+      engineerBeforeCut: false,
+    });
     const editor = actor(simon.id);
     await addEntry(db, root, { gigId: dresden.id, actor: editor }, buildIncomeInput(1270));
     await addEntry(db, root, { tourId, actor: editor }, buildExpenseInput({ amount: 270 }));

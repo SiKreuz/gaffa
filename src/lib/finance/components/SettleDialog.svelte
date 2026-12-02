@@ -13,7 +13,7 @@
   import type { UserId } from "#lib/ids.js";
   import type { Member } from "#lib/user/user.types.js";
 
-  import { candidates, equalShare, namedPeople, togglePlayer } from "../split";
+  import { candidates, engineerPlayed, equalShare, namedPeople, togglePlayer } from "../split";
   import type { PlayedGig } from "../split";
 
   type Person = Pick<Member, "id" | "name">;
@@ -23,6 +23,7 @@
   let {
     open = $bindable(false),
     keep = $bindable(false),
+    engineerFirst = $bindable(false),
     scope,
     gigs,
     members,
@@ -32,6 +33,7 @@
   }: {
     open?: boolean;
     keep?: boolean;
+    engineerFirst?: boolean;
     scope: "gig" | "tour";
     gigs: LabelledGig[];
     members: Person[];
@@ -42,7 +44,10 @@
 
   const content = useIntlayer("SettleDialog");
   const format = useFormat();
-  const keepHintId = $props.id();
+  const uid = $props.id();
+  const keepHintId = `${uid}-keep`;
+  const orderHintId = `${uid}-order`;
+  const withEngineer = $derived(engineerPlayed(gigs));
 
   let pending = $state(false);
   let error = $state<string | null>(null);
@@ -125,6 +130,17 @@
       />
       <p id={keepHintId} class="text-xs text-muted">{$content.keepHint}</p>
     </div>
+    {#if withEngineer}
+      <div class="flex flex-col gap-1">
+        <Switch
+          name="engineerFirst"
+          label={$content.engineerFirst.value}
+          bind:checked={engineerFirst}
+          aria-describedby={orderHintId}
+        />
+        <p id={orderHintId} class="text-xs text-muted">{$content.engineerFirstHint}</p>
+      </div>
+    {/if}
     <p class="text-sm tabular-nums">{summaryLine}</p>
     <p class="text-sm text-muted">{$content.lockHint}</p>
     <div class="flex justify-end gap-2">

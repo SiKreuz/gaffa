@@ -19,5 +19,13 @@ export default {
       de: "Pro gemischtem Gig. Was der Gewinn nicht deckt, zahlt das Bandkonto.",
       en: "Per gig mixed. What the profit does not cover comes from the band account.",
     }),
+    engineerBeforeCut: t({
+      de: "Tontechnik vor dem Bandanteil auszahlen",
+      en: "Pay the sound engineer before the band cut",
+    }),
+    engineerBeforeCutHint: t({
+      de: "Die Tontechnik bekommt ihren Anteil vom ganzen Gewinn, der Bandanteil wird erst danach abgezogen. Beim Abrechnen änderbar.",
+      en: "The sound engineer gets their share of the whole profit, the band cut comes off afterwards. Can be changed when settling.",
+    }),
   },
 } satisfies Dictionary;

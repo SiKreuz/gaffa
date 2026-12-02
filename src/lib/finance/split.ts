@@ -3,10 +3,20 @@ import type { GigId, UserId } from "#lib/ids.js";
 
 export type SplitPerson = { id: UserId; units: number; mixed: number; fixed: number };
 
-export type SplitRule = { cutPercent: number; minimum: number };
+export type SplitRule = { cutPercent: number; minimum: number; engineerFirst?: boolean };
 
-export function ruleOf(settings: { bandCutPercent: number; engineerMinimum: number }): SplitRule {
-  return { cutPercent: settings.bandCutPercent, minimum: settings.engineerMinimum };
+type SplitSettings = {
+  bandCutPercent: number;
+  engineerMinimum: number;
+  engineerBeforeCut: boolean;
+};
+
+export function ruleOf(settings: SplitSettings): SplitRule {
+  return {
+    cutPercent: settings.bandCutPercent,
+    minimum: settings.engineerMinimum,
+    engineerFirst: settings.engineerBeforeCut,
+  };
 }
 
 type SplitShare = { id: UserId; amount: number; atMinimum: boolean };
@@ -92,8 +102,37 @@ export function split(
   rule: SplitRule,
   keep = false,
 ): Split {
-  const result = shared(profit, people, rule);
+  const result =
+    rule.engineerFirst === true
+      ? engineerFirst(profit, people, rule)
+      : shared(profit, people, rule);
   return keep ? keptInBand(result, people) : result;
+}
+
+function engineerFirst(profit: number, people: readonly SplitPerson[], rule: SplitRule): Split {
+  const engineers = new Set(
+    people.filter((person) => mixedHere(person)).map((person) => person.id),
+  );
+  const offTop = shared(profit, people, { ...rule, cutPercent: 0 }).shares.filter((share) =>
+    engineers.has(share.id),
+  );
+  const paidFirst = offTop.reduce((sum, share) => sum + toCents(share.amount), 0);
+  const rest = shared(
+    toEuros(toCents(profit) - paidFirst),
+    people.filter((person) => !engineers.has(person.id)),
+    rule,
+  );
+  const byId = new Map([...offTop, ...rest.shares].map((share) => [share.id, share]));
+  const shares = people.flatMap((person) => byId.get(person.id) ?? []);
+  const pool = toCents(profit) - toCents(rest.cut);
+  const paid = shares.reduce((sum, share) => sum + toCents(share.amount), 0);
+  return {
+    profit: toEuros(toCents(profit)),
+    cut: rest.cut,
+    pool: toEuros(pool),
+    shortfall: toEuros(Math.max(0, paid - pool)),
+    shares,
+  };
 }
 
 function shared(profit: number, people: readonly SplitPerson[], rule: SplitRule): Split {
@@ -174,6 +213,10 @@ export function shareUnits(gigs: readonly PlayedGig[]): SplitPerson[] {
     }
   }
   return [...people.values()];
+}
+
+export function engineerPlayed(gigs: readonly PlayedGig[]): boolean {
+  return gigs.some((gig) => gig.engineerId !== null && gig.played.includes(gig.engineerId));
 }
 
 export function candidates(gig: PlayedGig, members: readonly UserId[]): UserId[] {

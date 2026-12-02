@@ -52,6 +52,14 @@ export default {
       de: "Die Mitglieder bekommen nichts ausgezahlt, die Tontechnik ihren Anteil wie sonst.",
       en: "Members get no payout; the sound engineer gets their usual share.",
     }),
+    engineerFirst: t({
+      de: "Tontechnik vor dem Bandanteil auszahlen",
+      en: "Pay the sound engineer before the band cut",
+    }),
+    engineerFirstHint: t({
+      de: "Die Tontechnik bekommt ihren Anteil vom ganzen Gewinn, der Bandanteil wird erst danach abgezogen.",
+      en: "The sound engineer gets their share of the whole profit, the band cut comes off afterwards.",
+    }),
     lockHint: t({
       de: "Danach sind keine neuen Buchungen möglich, bis die Abrechnung wieder geöffnet wird.",
       en: "After this, no entries can be added or changed until the settlement is reopened.",

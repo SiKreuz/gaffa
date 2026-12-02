@@ -32,6 +32,7 @@ export function toSettings(row: SettingsRow): Settings {
     discordNoticeCancelled: row.discordNoticeCancelled,
     bandCutPercent: row.bandCutPercent,
     engineerMinimum: row.engineerMinimum,
+    engineerBeforeCut: row.engineerBeforeCut,
   });
 }
 

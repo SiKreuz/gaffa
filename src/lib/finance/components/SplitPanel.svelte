@@ -28,7 +28,7 @@
   }: {
     settlement: Settlement | null;
     profit: number;
-    settings: Pick<Settings, "bandCutPercent" | "engineerMinimum">;
+    settings: Pick<Settings, "bandCutPercent" | "engineerMinimum" | "engineerBeforeCut">;
     gigs: (PlayedGig & { label: string })[];
     members: Person[];
     people: Person[];

@@ -1,6 +1,7 @@
 <script lang="ts">
   import Field from "@gaffa/ui/Field.svelte";
   import Input from "@gaffa/ui/Input.svelte";
+  import Switch from "@gaffa/ui/Switch.svelte";
   import { Wallet } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -14,12 +15,13 @@
     settings,
     errors,
   }: {
-    settings: Pick<Settings, "bandCutPercent" | "engineerMinimum">;
+    settings: Pick<Settings, "bandCutPercent" | "engineerMinimum" | "engineerBeforeCut">;
     errors: Record<string, string>;
   } = $props();
 
   const content = useIntlayer("FinanceSettingsCard");
   const format = useFormat();
+  const orderHintId = $props.id();
 </script>
 
 <SectionCard
@@ -54,6 +56,15 @@
           class="max-w-32"
         />
       </Field>
+    </div>
+    <div class="flex flex-col gap-1">
+      <Switch
+        name="engineerBeforeCut"
+        label={$content.engineerBeforeCut.value}
+        checked={settings.engineerBeforeCut}
+        aria-describedby={orderHintId}
+      />
+      <p id={orderHintId} class="text-xs text-muted">{$content.engineerBeforeCutHint}</p>
     </div>
   </SectionForm>
 </SectionCard>

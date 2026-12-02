@@ -35,13 +35,15 @@ const storedDefaults = {
   discordNoticeCancelled: true,
   bandCutPercent: 0,
   engineerMinimum: 0,
+  engineerBeforeCut: false,
 } as const;
 
 describe("settings", () => {
-  test("stores the band cut and the engineer minimum", async ({ db }) => {
+  test("stores the band cut, the engineer minimum and the engineer's order", async ({ db }) => {
     const input = {
       bandCutPercent: faker.number.float({ min: 0, max: 100, fractionDigits: 1 }),
       engineerMinimum: faker.number.float({ min: 0, max: 500, fractionDigits: 2 }),
+      engineerBeforeCut: true,
     };
 
     await updateFinanceSettings(db, input);

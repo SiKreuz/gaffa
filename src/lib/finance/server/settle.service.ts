@@ -138,7 +138,12 @@ async function stamp(tx: Tx, scope: SettleScope, columns: Stamp) {
     : tx.orm.Gig.where({ id: scope.gigId }).update(columns));
 }
 
-type Settling = { by: UserId; played: SettleInput["played"]; keep?: boolean };
+type Settling = {
+  by: UserId;
+  played: SettleInput["played"];
+  keep?: boolean;
+  engineerFirst?: boolean;
+};
 
 async function writeSplit(
   tx: Tx,
@@ -163,8 +168,12 @@ export async function settle(
   scope: SettleScope,
   settling: Settling,
 ): Promise<SettleOutcome> {
-  const { bandCutPercent, engineerMinimum } = await getSettings(db);
-  const rule = { cutPercent: bandCutPercent, minimum: engineerMinimum };
+  const { bandCutPercent, engineerMinimum, engineerBeforeCut } = await getSettings(db);
+  const rule = {
+    cutPercent: bandCutPercent,
+    minimum: engineerMinimum,
+    engineerFirst: settling.engineerFirst ?? engineerBeforeCut,
+  };
   return transaction(db, async (tx) => {
     const books = await booksOf(tx, scope);
     if (books === undefined) {

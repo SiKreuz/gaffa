@@ -13,6 +13,7 @@
   const de = getIntlayer("SplitBlock", "de");
   const en = getIntlayer("SplitBlock", "en");
   const dialog = getIntlayer("SettleDialog", "de");
+  const dialogEn = getIntlayer("SettleDialog", "en");
 
   const simon = buildPerson();
   const mara = buildPerson();
@@ -69,6 +70,28 @@
       { gigId: kabelsalat.id, userIds: everyone.filter((id) => id !== mara.id) },
     ]);
     await expect(settle.getByRole("button", { name: dialog.settle })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Engineer before the cut"
+  args={{ profit: 1000, rule: { ...rule, engineerFirst: true } }}
+  play={async ({ canvas, userEvent }) => {
+    await expect(canvas.getByText(/^80,00\s€$/u)).toBeVisible();
+    await expect(canvas.getByText("Bandanteil 10 % nach Tontechnik")).toBeVisible();
+    const shares = within(canvas.getByRole("list", { name: de.shares }));
+    await expect(shares.getAllByText(/^180,00\s€$/u)).toHaveLength(4);
+    await expect(shares.getByText(/^200,00\s€$/u)).toBeVisible();
+
+    await userEvent.click(canvas.getByRole("button", { name: de.settle }));
+    const settle = within(canvas.getByRole("dialog"));
+    const order = settle.getByRole("switch", { name: dialog.engineerFirst });
+    await expect(order).toBeChecked();
+    await userEvent.click(settle.getByText(dialog.engineerFirst));
+
+    await expect(
+      settle.getByText(/^5 Anteile zu je 180,00\s€ · Bandanteil 100,00\s€$/u),
+    ).toBeVisible();
   }}
 />
 
@@ -191,5 +214,18 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: en.title })).toBeVisible();
     await expect(canvas.getByText(/^€836\.30$/u)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="English, engineer before the cut"
+  globals={{ locale: "en" }}
+  args={{ rule: { ...rule, engineerFirst: true } }}
+  play={async ({ canvas, userEvent }) => {
+    await expect(canvas.getByText("Band cut 10 % after sound engineer")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: en.settle }));
+    await expect(
+      within(canvas.getByRole("dialog")).getByRole("switch", { name: dialogEn.engineerFirst }),
+    ).toBeChecked();
   }}
 />

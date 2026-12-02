@@ -6,13 +6,19 @@ import { formData } from "#lib/testing/formData.js";
 import { financeSettingsInputSchema } from "./settings.schema";
 
 describe("financeSettingsInputSchema", () => {
-  test("falls back to no band cut and no minimum", () => {
+  test("falls back to no band cut, no minimum and the engineer after the cut", () => {
     const result = parseForm(financeSettingsInputSchema, formData({}));
 
     expect(result).toStrictEqual({
       success: true,
-      data: { bandCutPercent: 0, engineerMinimum: 0 },
+      data: { bandCutPercent: 0, engineerMinimum: 0, engineerBeforeCut: false },
     });
+  });
+
+  test("reads the engineer paid before the cut", () => {
+    const result = parseForm(financeSettingsInputSchema, formData({ engineerBeforeCut: "on" }));
+
+    expect(result).toMatchObject({ success: true, data: { engineerBeforeCut: true } });
   });
 
   test("parses a percentage and a minimum with a decimal comma", () => {

@@ -284,6 +284,7 @@ export const buildSettings = (overrides: Partial<Settings> = {}): Settings =>
     discordNoticeCancelled: true,
     bandCutPercent: 0,
     engineerMinimum: 0,
+    engineerBeforeCut: false,
     ...overrides,
   });
 

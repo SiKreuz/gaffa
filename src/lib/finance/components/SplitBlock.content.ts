@@ -9,6 +9,12 @@ export default {
     title: t({ de: "Aufteilung (Vorschau)", en: "Split (preview)" }),
     profit: t({ de: "Gewinn", en: "Profit" }),
     bandCut: insert(t({ de: "Bandanteil {{percent}} %", en: "Band cut {{percent}} %" })),
+    bandCutAfterEngineer: insert(
+      t({
+        de: "Bandanteil {{percent}} % nach Tontechnik",
+        en: "Band cut {{percent}} % after sound engineer",
+      }),
+    ),
     pool: t({ de: "zu verteilen", en: "to share" }),
     shares: t({ de: "Anteile", en: "Shares" }),
     member: t({ de: "Mitglied", en: "Member" }),

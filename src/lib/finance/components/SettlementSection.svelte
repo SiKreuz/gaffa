@@ -51,7 +51,7 @@
     errors: Record<string, string>;
     members: Pick<Member, "id" | "name">[];
     played: PlayedGig;
-    settings: Pick<Settings, "bandCutPercent" | "engineerMinimum">;
+    settings: Pick<Settings, "bandCutPercent" | "engineerMinimum" | "engineerBeforeCut">;
     settlement: Settlement | null;
     tour: Tour | null;
     locked: boolean;

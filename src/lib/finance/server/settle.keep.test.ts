@@ -20,7 +20,11 @@ describe("keeping the money in the band", () => {
     const member = await insertUser();
     const engineer = await insertCrew();
     await updateTech(db, gig.id, buildTechInput({ soundEngineer: engineer.id }));
-    await updateFinanceSettings(db, { bandCutPercent: 10, engineerMinimum: 150 });
+    await updateFinanceSettings(db, {
+      bandCutPercent: 10,
+      engineerMinimum: 150,
+      engineerBeforeCut: false,
+    });
     await addEntry(db, root, { gigId: gig.id, actor: actor(member.id) }, buildIncomeInput(400));
 
     const outcome = await settle(
@@ -56,7 +60,11 @@ describe("keeping the money in the band", () => {
     const stops = [await insertGig(confirmed), await insertGig(confirmed)];
     const member = await insertUser();
     const tourId = await putOnTour(db, stops);
-    await updateFinanceSettings(db, { bandCutPercent: 10, engineerMinimum: 150 });
+    await updateFinanceSettings(db, {
+      bandCutPercent: 10,
+      engineerMinimum: 150,
+      engineerBeforeCut: false,
+    });
     await addEntry(db, root, { tourId, actor: actor(member.id) }, buildIncomeInput(512.34));
     const played = stops.map((stop) => ({ gigId: stop.id, userIds: [member.id] }));
 

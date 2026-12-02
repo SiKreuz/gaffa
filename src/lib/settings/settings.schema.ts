@@ -127,6 +127,7 @@ export const financeSettingsInputSchema = z.object({
     .pipe(z.number().max(100, validationMessage("atMostHundredPercent")).nullable())
     .transform((value) => value ?? 0),
   engineerMinimum: money.transform((value) => value ?? 0),
+  engineerBeforeCut: checkbox,
 });
 
 export type FinanceSettingsInput = z.output<typeof financeSettingsInputSchema>;

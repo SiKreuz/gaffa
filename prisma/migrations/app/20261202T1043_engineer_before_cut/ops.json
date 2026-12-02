@@ -1,0 +1,54 @@
+[
+  {
+    "id": "column.settings.engineer_before_cut",
+    "label": "Add column engineer_before_cut on settings",
+    "summary": "Adds column engineer_before_cut on settings",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "engineer_before_cut",
+        "table": "settings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"engineer_before_cut\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "settings",
+          "engineer_before_cut"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"engineer_before_cut\" on \"settings\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"engineer_before_cut\"",
+        "sql": "ALTER TABLE \"settings\" ADD COLUMN \"engineer_before_cut\" INTEGER DEFAULT 0 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"engineer_before_cut\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "settings",
+          "engineer_before_cut"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"engineer_before_cut\" on \"settings\""
+        }
+      },
+      {
+        "description": "verify column \"engineer_before_cut\" on \"settings\" has type INTEGER and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('settings') WHERE name = 'engineer_before_cut' AND LOWER(type) = 'integer' AND \"notnull\" = 1"
+      }
+    ]
+  }
+]
