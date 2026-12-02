@@ -26,14 +26,16 @@
   play={async ({ canvas }) => {
     await expect(canvas.queryByRole("link", { name: de.allGigs })).toBeNull();
     await expect(canvas.getByRole("navigation", { name: de.label })).toBeVisible();
-    await expect(canvas.getByRole("link", { name: `${de.previous} Sa 14. Nov` })).toHaveAttribute(
-      "href",
-      `/gigs/${previous.id}`,
-    );
-    await expect(canvas.getByRole("link", { name: `${de.next} Sa 5. Dez` })).toHaveAttribute(
-      "href",
-      `/gigs/${next.id}`,
-    );
+    const previousLink = canvas.getByRole("link", { name: `${de.previous} Sa 14. Nov` });
+    const nextLink = canvas.getByRole("link", { name: `${de.next} Sa 5. Dez` });
+    await expect(previousLink).toHaveAttribute("href", `/gigs/${previous.id}`);
+    await expect(nextLink).toHaveAttribute("href", `/gigs/${next.id}`);
+    await expect(previousLink).toHaveAttribute("title", de.previous);
+    await expect(nextLink).toHaveAttribute("title", de.next);
+    const previousBox = previousLink.getBoundingClientRect();
+    const nextBox = nextLink.getBoundingClientRect();
+    await expect(nextBox.top).toBeCloseTo(previousBox.top, 1);
+    await expect(nextBox.left).toBeCloseTo(previousBox.right - 1, 1);
   }}
 />
 

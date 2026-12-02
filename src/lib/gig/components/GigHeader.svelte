@@ -103,7 +103,7 @@
       label={$content.breadcrumbs}
       items={[{ label: $content.gigs, href: resolve("/") }]}
       current={basics.title}
-      class="hidden min-w-0 flex-1 sm:block"
+      class="hidden min-w-0 flex-1 md:block"
     />
     {@render pager?.()}
     <GigActions {id} {basics} {today} {editing} {onedit} />

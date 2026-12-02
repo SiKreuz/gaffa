@@ -14,24 +14,25 @@
   const format = useFormat();
 
   const neighbourLink =
-    "flex min-h-11 min-w-0 items-center gap-1 rounded-lg text-sm text-text hover:bg-surface-2 sm:min-h-9 sm:gap-2 sm:border sm:border-border sm:px-2";
+    "relative flex min-h-11 min-w-0 items-center gap-1 rounded-lg focus-visible:z-10 text-sm text-text hover:bg-surface-2 sm:min-h-9 sm:border sm:border-border sm:px-2";
 </script>
 
 <nav
   aria-label={$content.label}
   class={[
-    "grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:flex sm:w-auto",
+    "grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:flex sm:w-auto sm:shrink-0 sm:gap-0",
     previous === null && next === null && "sm:hidden",
   ]}
 >
   {#if previous}
     <a
       href={resolve("/gigs/[id]", { id: previous.id })}
-      class={[neighbourLink, "justify-self-start sm:pr-3"]}
+      title={$content.previous}
+      class={[neighbourLink, "justify-self-start sm:pr-3", next && "sm:rounded-r-none"]}
     >
       <ChevronLeft class="size-4.5 shrink-0" />
-      <span class="flex min-w-0 flex-col leading-tight sm:flex-row sm:gap-2">
-        <span class="text-xs text-muted sm:text-sm">{$content.previous}</span>
+      <span class="flex min-w-0 flex-col leading-tight">
+        <span class="text-xs text-muted sm:sr-only">{$content.previous}</span>
         <span class="font-medium whitespace-nowrap">{format.shortDay(previous.date)}</span>
       </span>
     </a>
@@ -44,10 +45,15 @@
   {#if next}
     <a
       href={resolve("/gigs/[id]", { id: next.id })}
-      class={[neighbourLink, "justify-self-end text-right sm:pl-3 sm:text-left"]}
+      title={$content.next}
+      class={[
+        neighbourLink,
+        "justify-self-end text-right sm:pl-3 sm:text-left",
+        previous && "sm:-ml-px sm:rounded-l-none",
+      ]}
     >
-      <span class="flex min-w-0 flex-col leading-tight sm:flex-row sm:gap-2">
-        <span class="text-xs text-muted sm:text-sm">{$content.next}</span>
+      <span class="flex min-w-0 flex-col leading-tight">
+        <span class="text-xs text-muted sm:sr-only">{$content.next}</span>
         <span class="font-medium whitespace-nowrap">{format.shortDay(next.date)}</span>
       </span>
       <ChevronRight class="size-4.5 shrink-0" />
