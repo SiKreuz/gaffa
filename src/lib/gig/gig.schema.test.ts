@@ -57,6 +57,22 @@ describe("gigBasicsInputSchema", () => {
     });
   });
 
+  test.for([
+    ["on", true],
+    ["", false],
+  ] as const)("reads a posted open day %o as %s", ([dayOpen, expected]) => {
+    const result = parseForm(gigBasicsInputSchema, formData({ ...basics, dayOpen }));
+
+    expect(result).toMatchObject({ success: true, data: { dayOpen: expected } });
+  });
+
+  test("leaves the open day out when the form doesn't post it", () => {
+    const result = parseForm(gigBasicsInputSchema, formData(basics));
+
+    expect(result).toMatchObject({ success: true });
+    expect(result).not.toHaveProperty("data.dayOpen");
+  });
+
   test("maps an empty answer-by date to null", () => {
     const result = parseForm(gigBasicsInputSchema, formData({ ...basics, answerBy: "" }));
 

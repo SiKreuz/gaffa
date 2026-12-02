@@ -64,9 +64,20 @@ const createGig = tool({
 const updateGig = tool({
   name: "update_gig",
   description:
-    "Changes the given basics of a gig (title, date, type, venue, tour, headliner, festival, notes); fields left out stay. Status changes happen in Gaffa.",
+    "Changes the given basics of a gig (title, date, type, venue, tour, headliner, festival, notes, open day); fields left out stay. Status changes happen in Gaffa.",
   action: "edit",
-  input: z.object(basicsFields).partial().extend({ id: gigIdSchema }),
+  input: z
+    .object(basicsFields)
+    .partial()
+    .extend({
+      id: gigIdSchema,
+      dayOpen: z
+        .boolean()
+        .optional()
+        .describe(
+          "Only for a festival request still requested that names its festival. true: the day is open, the request spans every festival day (date and openUntil become its first and last day). false: fixes it to one day, the given date or else the current one. Left out: a changed date or festival fixes the day.",
+        ),
+    }),
   run: async ({ id, ...changes }, { db }) => {
     const saved = await saveBasics(db, id, changes);
     await updateRoutes([id]);

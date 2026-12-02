@@ -1,6 +1,14 @@
 import { describe, expect, test } from "vitest";
 
-import { canCloseRequest, followUpState, keptFollowUp } from "./status";
+import { fakeId } from "#lib/testing/ids.js";
+
+import {
+  canCloseRequest,
+  canLeaveDayOpen,
+  followUpState,
+  keptFollowUp,
+  requestDays,
+} from "./status";
 
 describe("keptFollowUp", () => {
   const requestedAt = "2027-02-01";
@@ -122,5 +130,85 @@ describe("followUpState", () => {
     const state = followUpState(gig, today);
 
     expect(state?.kind).toBe("due");
+  });
+});
+
+describe("canLeaveDayOpen", () => {
+  const festivalId = fakeId("festival");
+
+  test.for([
+    { status: "requested", type: "festival", festivalId, picked: true, open: true },
+    { status: "requested", type: "festival", festivalId: null, picked: false, open: false },
+    { status: "pending", type: "festival", festivalId, picked: true, open: false },
+    { status: "confirmed", type: "festival", festivalId, picked: true, open: false },
+    { status: "requested", type: "club", festivalId, picked: true, open: false },
+  ] as const)(
+    "lets a $type gig in $status with a festival picked ($picked) leave its day open: $open",
+    ({ open, picked: _picked, ...gig }) => {
+      expect(canLeaveDayOpen(gig)).toBe(open);
+    },
+  );
+});
+
+describe("requestDays", () => {
+  const festival = { id: fakeId("festival"), startDate: "2027-06-11", endDate: "2027-06-13" };
+  const openRequest = {
+    status: "requested",
+    festivalId: festival.id,
+    date: "2027-06-11",
+    openUntil: "2027-06-13",
+  } as const;
+  const fixedRequest = { ...openRequest, date: "2027-06-12", openUntil: null };
+
+  test.for([
+    {
+      name: "keeps an open day it isn't told about",
+      before: openRequest,
+      date: "2027-06-11",
+      dayOpen: undefined,
+      days: { date: "2027-06-11", openUntil: "2027-06-13" },
+    },
+    {
+      name: "fixes the day on a new date it isn't told about",
+      before: openRequest,
+      date: "2027-06-12",
+      dayOpen: undefined,
+      days: { date: "2027-06-12", openUntil: null },
+    },
+    {
+      name: "opens a fixed day across the festival",
+      before: fixedRequest,
+      date: "2027-06-12",
+      dayOpen: true,
+      days: { date: "2027-06-11", openUntil: "2027-06-13" },
+    },
+    {
+      name: "fixes the first day when the day is closed",
+      before: openRequest,
+      date: "2027-06-11",
+      dayOpen: false,
+      days: { date: "2027-06-11", openUntil: null },
+    },
+    {
+      name: "keeps a gig that is no request to one day",
+      before: { ...fixedRequest, status: "confirmed" },
+      date: "2027-06-12",
+      dayOpen: true,
+      days: { date: "2027-06-12", openUntil: null },
+    },
+  ] as const)("$name", ({ before, date, dayOpen, days }) => {
+    const result = requestDays(before, { date, type: "festival", dayOpen }, festival);
+
+    expect(result).toStrictEqual(days);
+  });
+
+  test("keeps the day fixed without a festival", () => {
+    const result = requestDays(
+      fixedRequest,
+      { date: "2027-06-12", type: "festival", dayOpen: true },
+      null,
+    );
+
+    expect(result).toStrictEqual({ date: "2027-06-12", openUntil: null });
   });
 });

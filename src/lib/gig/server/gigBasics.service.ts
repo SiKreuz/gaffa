@@ -8,7 +8,7 @@ import { hasTour } from "#lib/tour/server/tour.service.js";
 import { hasVenue } from "#lib/venue/server/venue.service.js";
 
 import type { GigBasicsInput } from "../gig.schema";
-import { keptFollowUp, lastDay } from "../status";
+import { canLeaveDayOpen, keptFollowUp, lastDay, requestDays } from "../status";
 import { actOwner, festivalOwner, relinkContacts, venueOwner } from "./gigContact.service";
 import { changeTour, keepingRoutesCurrent } from "./gigTour.service";
 
@@ -49,6 +49,7 @@ type StoredRow = Pick<
   | "answerBy"
   | "requestedAt"
   | "followUpOn"
+  | "status"
 >;
 
 type StoredBasics = Omit<StoredRow, "tourId" | "venueId" | "headlinerId" | "festivalId"> & {
@@ -68,7 +69,7 @@ function storedBasics(row: StoredRow): StoredBasics {
   };
 }
 
-type Basics = GigBasicsInput & Pick<StoredBasics, "openUntil">;
+type Basics = Omit<GigBasicsInput, "dayOpen"> & Pick<StoredBasics, "openUntil">;
 
 async function writeBasics(tx: Tx, id: GigId, before: StoredBasics, input: Basics) {
   if (before.tourId !== input.tourId) {
@@ -118,14 +119,6 @@ async function existingFestival(tx: Tx, { type, festivalId }: GigBasicsInput) {
   return (await festivalSpan(tx, festivalId)) ?? null;
 }
 
-function keptOpenDay(
-  before: Pick<StoredBasics, "openUntil" | "date" | "festivalId">,
-  after: { date: string; festivalId: FestivalId | null },
-): string | null {
-  const unchanged = before.date === after.date && before.festivalId === after.festivalId;
-  return unchanged ? before.openUntil : null;
-}
-
 type VenueChoice = {
   before: Pick<StoredBasics, "venueId" | "festivalId">;
   input: GigBasicsInput;
@@ -157,17 +150,26 @@ export async function saveBasics(
   id: GigId,
   row: StoredRow,
   input: GigBasicsInput,
-): Promise<void> {
+): Promise<"saved" | "dayNotOpenable"> {
   const before = storedBasics(row);
+  const { dayOpen, ...fields } = input;
   const festival = await existingFestival(tx, input);
+  const festivalId = festival?.id ?? null;
+  if (
+    dayOpen === true &&
+    !canLeaveDayOpen({ status: before.status, type: input.type, festivalId })
+  ) {
+    return "dayNotOpenable";
+  }
   const basics = {
-    ...input,
+    ...fields,
+    ...requestDays(before, { ...fields, dayOpen }, festival),
     venueId: await festivalVenue(tx, { before, input, festival }),
     headlinerId: await existingHeadliner(tx, input),
-    festivalId: festival?.id ?? null,
-    openUntil: keptOpenDay(before, { date: input.date, festivalId: festival?.id ?? null }),
+    festivalId,
     tourId: await existingTour(tx, input.tourId),
   };
   const tourIds = [before.tourId, basics.tourId];
   await keepingRoutesCurrent(tx, { id, tourIds }, () => writeBasics(tx, id, before, basics));
+  return "saved";
 }

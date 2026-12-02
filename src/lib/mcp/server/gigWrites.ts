@@ -2,6 +2,7 @@ import { dealInputSchema } from "#lib/deal/deal.schema.js";
 import { updateDeal } from "#lib/deal/server/deal.service.js";
 import { gigBasicsInputSchema, lineupInputSchema } from "#lib/gig/gig.schema.js";
 import { getGig, updateBasics } from "#lib/gig/server/gig.service.js";
+import type { BasicsOutcome } from "#lib/gig/server/gig.service.js";
 import { updateLineup } from "#lib/gig/server/lineup.service.js";
 import type { GigId } from "#lib/ids.js";
 import type { Db } from "#lib/server/db.js";
@@ -18,12 +19,19 @@ const gigNotFound = "Gig not found.";
 const booksLocked =
   "The gig or its tour is settled; its books are locked. Reopen the settlement in Gaffa first.";
 
+const basicsRefusals: Partial<Record<BasicsOutcome, string>> = {
+  notFound: gigNotFound,
+  booksLocked,
+  dayNotOpenable:
+    "Only a festival request that is still requested and names its festival can leave its day open.",
+};
+
 type Values = Record<string, unknown>;
 
 export async function saveBasics(
   db: Db,
   id: GigId,
-  changes: Values & References,
+  { dayOpen, ...changes }: Values & References & { dayOpen?: boolean },
 ): Promise<Outcome<unknown>> {
   const gig = await getGig(db, id);
   if (!gig) {
@@ -40,11 +48,10 @@ export async function saveBasics(
   if (!parsed.ok) {
     return parsed;
   }
-  const saved = await updateBasics(db, id, parsed.data);
-  if (saved === "notFound") {
-    return refused(gigNotFound);
-  }
-  return saved === "booksLocked" ? refused(booksLocked) : done({ id });
+  const posted = dayOpen === undefined ? parsed.data : { ...parsed.data, dayOpen };
+  const saved = await updateBasics(db, id, posted);
+  const refusal = basicsRefusals[saved];
+  return refusal === undefined ? done({ id }) : refused(refusal);
 }
 
 export async function saveDeal(db: Db, id: GigId, changes: Values): Promise<Outcome<unknown>> {

@@ -9,6 +9,7 @@ export const instructions = `Gaffa is the band's gig planner. You act as the per
 - list_members also lists the crew (crew: true), sound engineers without an account included: they never answer gigs, but an expense they paid takes their id as heldById.
 - The deal is the plan; only ledger entries count as actual income and expenses.
 - Setlists: find_songs (or create_song) for the ids, then set_setlist replaces a gig's whole setlist with songs and transitions in order; get_setlist shows it. Song lengths are m:ss.
+- Booking requests are made in the app. A festival request in status requested may leave its day open (openUntil is the festival's last day): update_gig with dayOpen true opens it across the festival again, dayOpen false or a new date fixes it to one day.
 - Dates are YYYY-MM-DD, times HH:MM, money in euros as numbers.
 - Changing a record changes only the fields you pass. Settling and status changes happen in the Gaffa app.
 - Files (receipts, gig files, band documents): upload_receipt, upload_gig_file or upload_band_document return a link; PUT the file there once within 15 minutes, e.g. curl -sS --fail-with-body -T <file> <uploadUrl>. This needs a shell that reaches Gaffa (Claude Code); without one, tell the user to upload the file in the app.

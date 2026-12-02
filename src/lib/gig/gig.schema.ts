@@ -30,6 +30,11 @@ const answerByDate = z
 
 const answerBy = answerByDate.optional();
 
+const dayOpen = z
+  .enum(["", "on"])
+  .transform((value) => value === "on")
+  .optional();
+
 export const answerByInputSchema = z.object({ answerBy: answerByDate });
 
 const answerByAfterGig = {
@@ -70,6 +75,7 @@ export const gigBasicsInputSchema = z
     tourId: optionalId(tourIdSchema),
     headlinerId: optionalId(actIdSchema),
     festivalId: optionalId(festivalIdSchema),
+    dayOpen,
     notes: text(5000),
     answerBy,
   })

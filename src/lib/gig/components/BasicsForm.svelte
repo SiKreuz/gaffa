@@ -1,5 +1,6 @@
 <script lang="ts">
   import Card from "@gaffa/ui/Card.svelte";
+  import Checkbox from "@gaffa/ui/Checkbox.svelte";
   import Field from "@gaffa/ui/Field.svelte";
   import Input from "@gaffa/ui/Input.svelte";
   import Message from "@gaffa/ui/Message.svelte";
@@ -13,11 +14,13 @@
   import SectionForm from "#lib/components/SectionForm.svelte";
   import FestivalPicker from "#lib/festival/components/FestivalPicker.svelte";
   import type { FestivalSummary } from "#lib/festival/festival.types.js";
+  import { useFormat } from "#lib/i18n/context.js";
   import type { TourId, VenueId } from "#lib/ids.js";
   import TourPicker from "#lib/tour/components/TourPicker.svelte";
   import VenuePicker from "#lib/venue/components/VenuePicker.svelte";
 
   import type { GigBasics } from "../gig.types";
+  import { canLeaveDayOpen } from "../status";
 
   let {
     basics,
@@ -40,7 +43,12 @@
   } = $props();
 
   const content = useIntlayer("BasicsForm");
+  const format = useFormat();
   let type = $derived(basics.type);
+  let festivalId = $derived(basics.festivalId);
+  let dayOpen = $derived(basics.openUntil !== null);
+  const openable = $derived(canLeaveDayOpen({ status: basics.status, type, festivalId }));
+  const pickedFestival = $derived(festivals.find(({ id }) => id === festivalId));
   const answerByHint = $derived(
     answerReminderDays === null
       ? $content.answerByHint.value
@@ -57,9 +65,28 @@
       <Field class="sm:col-span-2" label={$content.title} error={errors.title}>
         <Input name="title" value={basics.title} required />
       </Field>
-      <Field label={$content.date} error={errors.date}>
-        <Input name="date" type="date" value={basics.date} required />
-      </Field>
+      {#if openable}
+        <div class="flex flex-col gap-2">
+          {#if dayOpen}
+            <input type="hidden" name="date" value={basics.date} />
+            {#if pickedFestival}
+              <p class="text-sm text-muted">
+                {format.dayRange(pickedFestival.startDate, pickedFestival.endDate)}
+              </p>
+            {/if}
+          {:else}
+            <Field label={$content.date} error={errors.date}>
+              <Input name="date" type="date" value={basics.date} required />
+            </Field>
+          {/if}
+          <Checkbox label={$content.dayOpen} bind:checked={dayOpen} />
+          <input type="hidden" name="dayOpen" value={dayOpen ? "on" : ""} />
+        </div>
+      {:else}
+        <Field label={$content.date} error={errors.date}>
+          <Input name="date" type="date" value={basics.date} required />
+        </Field>
+      {/if}
       {#if basics.status === "pending"}
         <Field label={$content.answerBy} hint={answerByHint} error={errors.answerBy}>
           <Input name="answerBy" type="date" value={basics.answerBy ?? ""} />
@@ -85,7 +112,7 @@
       {/if}
       {#if type === "festival"}
         <Field label={$content.festival} hint={$content.festivalHint}>
-          <FestivalPicker {festivals} name="festivalId" value={basics.festivalId} clearable />
+          <FestivalPicker {festivals} name="festivalId" bind:value={festivalId} clearable />
         </Field>
       {/if}
       <Field label={$content.tour} hint={$content.tourHint}>

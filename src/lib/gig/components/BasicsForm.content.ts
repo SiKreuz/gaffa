@@ -11,6 +11,7 @@ export default {
   content: {
     title: t({ de: "Name / Event", en: "Name / event" }),
     date: t({ de: "Datum", en: "Date" }),
+    dayOpen: t({ de: "Tag offen", en: "Day open" }),
     answerBy: t({ de: "Band antwortet bis", en: "Band answers by" }),
     answerByHint: t({
       de: "Bis dann sollte jede:r im „Dabei?“-Block geantwortet haben.",

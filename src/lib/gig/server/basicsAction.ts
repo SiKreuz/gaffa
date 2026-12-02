@@ -19,8 +19,8 @@ export async function basicsAction({ params, request }: BasicsRequest) {
   if (outcome === "notFound") {
     notFound("gig");
   }
-  if (outcome === "booksLocked") {
-    return fail(400, failure(message("booksLocked"), "basics"));
+  if (outcome === "booksLocked" || outcome === "dayNotOpenable") {
+    return fail(400, failure(message(outcome), "basics"));
   }
   return { section: "basics", success: true as const };
 }

@@ -20,7 +20,19 @@
   const act = buildAct();
   const support = buildGigBasics({ type: "support", headlinerId: act.id });
   const festival = buildFestivalSummary({ name: "Waldrock", startDate: "2027-06-11" });
-  const atFestival = buildGigBasics({ type: "festival", festivalId: festival.id });
+  const atFestival = buildGigBasics({
+    type: "festival",
+    festivalId: festival.id,
+    status: "confirmed",
+  });
+  const openRequest = buildGigBasics({
+    type: "festival",
+    festivalId: festival.id,
+    status: "requested",
+    date: "2027-06-11",
+    openUntil: "2027-06-13",
+  });
+  const fixedRequest = { ...openRequest, date: "2027-06-12", openUntil: null };
   const tour = { id: fakeId("tour"), name: faker.music.songName() };
   const onTour = buildGigBasics({ tourId: tour.id });
   const picker = getIntlayer("EntityPicker", "de");
@@ -151,6 +163,67 @@
     await expect(picked).toHaveTextContent("Waldrock 2027");
     await expect(hiddenValue(canvasElement, "festivalId")).toBe(festival.id);
     await expect(picked).toHaveAccessibleDescription(new RegExp(de.festivalHint, "u"));
+  }}
+/>
+
+<Story
+  name="Festival request with the day open"
+  args={{ basics: openRequest, festivals: [festival] }}
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    const dayOpen = canvas.getByRole("checkbox", { name: de.dayOpen });
+    await expect(dayOpen).toBeChecked();
+    await expect(canvas.queryByLabelText(de.date)).toBeNull();
+    await expect(canvas.getByText("11.–13.06.")).toBeVisible();
+    await expect(hiddenValue(canvasElement, "dayOpen")).toBe("on");
+    await userEvent.click(dayOpen);
+    await expect(canvas.getByLabelText(de.date)).toHaveValue(openRequest.date);
+    await expect(hiddenValue(canvasElement, "dayOpen")).toBe("");
+  }}
+/>
+
+<Story
+  name="Festival request opens its fixed day"
+  args={{ basics: fixedRequest, festivals: [festival] }}
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    const dayOpen = canvas.getByRole("checkbox", { name: de.dayOpen });
+    await expect(dayOpen).not.toBeChecked();
+    await expect(canvas.getByLabelText(de.date)).toHaveValue(fixedRequest.date);
+    await userEvent.click(dayOpen);
+    await expect(canvas.queryByLabelText(de.date)).toBeNull();
+    await expect(hiddenValue(canvasElement, "dayOpen")).toBe("on");
+  }}
+/>
+
+<Story
+  name="Festival request in English"
+  args={{ basics: openRequest, festivals: [festival] }}
+  globals={{ locale: "en" }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("checkbox", { name: en.dayOpen })).toBeChecked();
+  }}
+/>
+
+<Story
+  name="Open day needs a festival"
+  args={{ basics: fixedRequest, festivals: [festival] }}
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    const festivalField = canvas
+      .getByLabelText(de.festival)
+      .closest<HTMLElement>("[data-slot=field]");
+    assert(festivalField);
+    await userEvent.click(within(festivalField).getByRole("button", { name: picker.clear }));
+    await expect(canvas.queryByRole("checkbox", { name: de.dayOpen })).toBeNull();
+    await expect(canvas.getByLabelText(de.date)).toHaveValue(fixedRequest.date);
+    await expect(canvasElement.querySelector("input[name=dayOpen]")).toBeNull();
+  }}
+/>
+
+<Story
+  name="Open day only for festival requests"
+  args={{ basics: atFestival, festivals: [festival] }}
+  play={async ({ canvas, canvasElement }) => {
+    await expect(canvas.queryByRole("checkbox", { name: de.dayOpen })).toBeNull();
+    await expect(canvasElement.querySelector("input[name=dayOpen]")).toBeNull();
   }}
 />
 

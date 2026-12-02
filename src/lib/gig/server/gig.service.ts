@@ -69,7 +69,7 @@ async function tourChangeLocked(tx: Tx, id: GigId, before: string | null, after:
   return locked || (after !== null && (await isSettled(tx, { tourId: after })));
 }
 
-export type BasicsOutcome = "saved" | "notFound" | "booksLocked";
+export type BasicsOutcome = "saved" | "notFound" | "booksLocked" | "dayNotOpenable";
 
 export function updateBasics(db: Db, id: GigId, input: GigBasicsInput): Promise<BasicsOutcome> {
   return transaction(db, async (tx) => {
@@ -85,6 +85,7 @@ export function updateBasics(db: Db, id: GigId, input: GigBasicsInput): Promise<
         "answerBy",
         "requestedAt",
         "followUpOn",
+        "status",
       )
       .first();
     if (!before) {
@@ -93,8 +94,7 @@ export function updateBasics(db: Db, id: GigId, input: GigBasicsInput): Promise<
     if (await tourChangeLocked(tx, id, before.tourId, input.tourId)) {
       return "booksLocked";
     }
-    await saveBasics(tx, id, before, input);
-    return "saved";
+    return saveBasics(tx, id, before, input);
   });
 }
 

@@ -183,6 +183,7 @@ export default {
         en: "This tour has entries of its own or has been settled and can't be deleted.",
       }),
       booksLocked: t({ de: "Abgerechnet, erst wieder öffnen", en: "Settled, reopen it first" }),
+      dayNotOpenable: t({ de: "Nur für Festival-Anfragen", en: "Festival requests only" }),
       settledWithTour: t({ de: "Wird mit der Tour abgerechnet", en: "Settled with its tour" }),
       sharePaid: t({ de: "Ein Anteil ist schon ausgezahlt", en: "A share is already paid" }),
       entryNotYours: t({

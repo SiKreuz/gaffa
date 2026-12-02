@@ -1,5 +1,7 @@
-import type { DisplayStatus, GigStatus } from "#lib/enums.js";
+import type { DisplayStatus, GigStatus, GigType } from "#lib/enums.js";
+import type { FestivalSummary } from "#lib/festival/festival.types.js";
 import { addDays, daysUntil } from "#lib/format.js";
+import type { FestivalId } from "#lib/ids.js";
 import { rsvpRoster } from "#lib/rsvp/roster.js";
 import type { MemberRsvp } from "#lib/rsvp/roster.js";
 import type { Member } from "#lib/user/user.types.js";
@@ -140,6 +142,37 @@ export function reopenedStatus({
 
 export function canCloseRequest({ status, requestedAt }: RequestOfStatus): boolean {
   return requestedAt !== null && (status === "requested" || status === "pending");
+}
+
+type OpenableGig = { status: GigStatus; type: GigType; festivalId: FestivalId | null };
+
+export function canLeaveDayOpen({ status, type, festivalId }: OpenableGig): boolean {
+  return status === "requested" && type === "festival" && festivalId !== null;
+}
+
+type FestivalDays = Pick<FestivalSummary, "id" | "startDate" | "endDate">;
+type Days = { date: string; openUntil: string | null };
+type StoredDays = Days & Pick<OpenableGig, "status" | "festivalId">;
+type PostedDays = Pick<OpenableGig, "type"> & { date: string; dayOpen?: boolean };
+
+export function requestDays(
+  before: StoredDays,
+  { date, type, dayOpen }: PostedDays,
+  festival: FestivalDays | null,
+): Days {
+  const festivalId = festival?.id ?? null;
+  if (dayOpen === undefined) {
+    const unchanged = before.date === date && before.festivalId === festivalId;
+    return { date, openUntil: unchanged ? before.openUntil : null };
+  }
+  if (
+    dayOpen &&
+    festival !== null &&
+    canLeaveDayOpen({ status: before.status, type, festivalId })
+  ) {
+    return { date: festival.startDate, openUntil: festival.endDate };
+  }
+  return { date, openUntil: null };
 }
 
 export function isClosed(status: GigStatus): boolean {

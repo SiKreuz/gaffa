@@ -187,4 +187,21 @@ describe("an open-date request when its festival moves", () => {
 
     expect(fixed?.basics).toMatchObject({ date: "2027-06-12", openUntil: null });
   });
+
+  test("opens a fixed day again across the festival", async ({ db, insertUser }) => {
+    const festival = await insertFestival(db, { startDate: "2027-06-11", endDate: "2027-06-13" });
+    const user = await insertUser();
+    const id = onlyId(
+      await createFestivalRequest(db, festivalRequest(festival.id), { userId: user.id, today }),
+    );
+    const gig = await getGig(db, id);
+    assert(gig);
+    const basics = { ...gig.basics, answerBy: undefined };
+    await updateBasics(db, id, { ...basics, date: "2027-06-12" });
+
+    await updateBasics(db, id, { ...basics, date: "2027-06-12", dayOpen: true });
+    const opened = await getGig(db, id);
+
+    expect(opened?.basics).toMatchObject({ date: "2027-06-11", openUntil: "2027-06-13" });
+  });
 });
