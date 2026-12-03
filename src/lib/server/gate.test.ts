@@ -93,6 +93,38 @@ describe("admission", () => {
     expect(mixes).toHaveBeenCalledWith(gigId, crew.id);
   });
 
+  test.for([
+    ["viewer", "/gigs/", ""],
+    ["viewer", "/%67igs/", "/"],
+    ["viewer", "/%67igs/", "/files"],
+    ["booking", "/gigs/", ""],
+    ["booking", "/%67igs/", "/"],
+    ["booking", "/%67igs/", "/files"],
+  ] as const)(
+    "lets a %s open %s<id>%s without asking who mixes it",
+    async ([role, prefix, suffix]) => {
+      const mixes = vi.fn<Parameters<typeof admission>[2]>(mixesNothing);
+
+      const verdict = await admission(
+        facts("GET", `${prefix}${fakeId("gig")}${suffix}`),
+        buildAuthUser(role),
+        mixes,
+      );
+
+      expect(verdict).toBe("pass");
+      expect(mixes).not.toHaveBeenCalled();
+    },
+  );
+
+  test("sends a stranger on a gig path to the login without asking who mixes it", async () => {
+    const mixes = vi.fn<Parameters<typeof admission>[2]>(mixesNothing);
+
+    const verdict = await admission(facts("GET", `/%67igs/${fakeId("gig")}`), undefined, mixes);
+
+    expect(verdict).toBe("login");
+    expect(mixes).not.toHaveBeenCalled();
+  });
+
   test("lets the crew user open a gig they mix", async () => {
     const gigId = fakeId("gig");
 
