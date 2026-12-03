@@ -1,5 +1,6 @@
 <script lang="ts">
   import Button from "@gaffa/ui/Button.svelte";
+  import Message from "@gaffa/ui/Message.svelte";
   import PageTitle from "@gaffa/ui/PageTitle.svelte";
   import Sheet from "@gaffa/ui/Sheet.svelte";
   import { Plus, Receipt } from "@lucide/svelte";
@@ -12,7 +13,6 @@
   import type { UserId } from "#lib/ids.js";
   import type { Tour } from "#lib/tour/tour.types.js";
   import { allowed, currentRoles } from "#lib/user/access.svelte.js";
-  import type { Member } from "#lib/user/user.types.js";
 
   import { entryAccess } from "../entryAccess";
   import { entryScopeKinds, scopeFields } from "../entryScope";
@@ -28,6 +28,7 @@
   let {
     entries,
     everyone,
+    todoOpen = null,
     view,
     gigs,
     suggested = null,
@@ -38,13 +39,14 @@
   }: {
     entries: ScopedEntry[];
     everyone: ScopedEntry[] | null;
+    todoOpen?: number | null;
     view: FinanceView;
     gigs: GigChoice[];
     suggested?: SuggestedScope | null;
     tours: Tour[];
-    people: Pick<Member, "id" | "name">[];
+    people: NonNullable<ScopedEntry["heldBy"]>[];
     userId: UserId | undefined;
-    form?: Partial<FormFailure> | null;
+    form?: (Partial<FormFailure> & { bookedCleared?: boolean }) | null;
   } = $props();
 
   const content = useIntlayer("MyFinances");
@@ -103,7 +105,11 @@
   </div>
 
   {#if allowed("band")}
-    <FinanceViews {view} />
+    <FinanceViews {view} {todoOpen} />
+  {/if}
+
+  {#if form?.bookedCleared}
+    <Message tone="warning">{$content.bookedCleared}</Message>
   {/if}
 
   {#if view === "all" && everyone !== null}

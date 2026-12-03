@@ -21,6 +21,8 @@ import type {
   ShareItem,
   TourGigBooks,
 } from "#lib/finance/finance.types.js";
+import { todoEntrySchema } from "#lib/finance/todo.types.js";
+import type { TodoEntry, TodoTour } from "#lib/finance/todo.types.js";
 import { gigChoiceSchema } from "#lib/gig/gig.types.js";
 import type { GigChoice } from "#lib/gig/gig.types.js";
 import { userIdSchema } from "#lib/ids.js";
@@ -38,6 +40,8 @@ export const buildLedgerEntry = (overrides: Partial<LedgerEntry> = {}): LedgerEn
     heldBy: null,
     createdById: null,
     settledAt: null,
+    filedAt: null,
+    bookedAt: null,
     receipt: null,
     ...overrides,
   });
@@ -80,6 +84,14 @@ export const onBand: EntryScope = { kind: "band" };
 
 export const buildScopedEntry = (overrides: Partial<ScopedEntry> = {}): ScopedEntry =>
   scopedEntrySchema.parse({ ...buildLedgerEntry(), scope: onGig(), ...overrides });
+
+export const buildTodoTour = (overrides: Partial<TodoTour> = {}): TodoTour => {
+  const start = faker.date.recent().toISOString().slice(0, 10);
+  return { ...buildTour(), start, end: start, ...overrides };
+};
+
+export const buildTodoEntry = (overrides: Partial<TodoEntry> = {}): TodoEntry =>
+  todoEntrySchema.parse({ ...buildScopedEntry(), tour: null, ...overrides });
 
 export const buildTourGigBooks = (overrides: Partial<TourGigBooks> = {}): TourGigBooks =>
   tourGigBooksSchema.parse({

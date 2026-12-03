@@ -42,6 +42,8 @@ describe("ledger service", () => {
       heldBy: null,
       createdById: userId,
       settledAt: null,
+      filedAt: null,
+      bookedAt: null,
       receipt: null,
     });
   });

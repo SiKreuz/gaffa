@@ -5,6 +5,7 @@ import type { FileId, GigId, TourId, UserId } from "#lib/ids.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 import type { Tour } from "#lib/tour/tour.types.js";
 
+import { changesBooking } from "../checks";
 import type { Ownership } from "../entryAccess";
 import type { LedgerEntryInput } from "../finance.schema";
 import { ledgerEntrySchema, scopedEntrySchema } from "../finance.types";
@@ -30,6 +31,8 @@ export function toLedgerEntry(row: EntryRow, names: ReadonlyMap<UserId, string>)
     heldBy: heldById === null ? null : { id: heldById, name: names.get(heldById) ?? "" },
     createdById: row.createdById,
     settledAt: row.settledAt,
+    filedAt: row.filedAt,
+    bookedAt: row.bookedAt,
     receipt: receiptOf(row),
   });
 }
@@ -69,6 +72,8 @@ export function ownershipOf(row: EntryRow): Ownership {
     heldBy: heldById === null ? null : { id: heldById },
     createdById: userOf(row.createdById),
     settledAt: row.settledAt,
+    filedAt: row.filedAt,
+    bookedAt: row.bookedAt,
   };
 }
 
@@ -81,6 +86,10 @@ export function toEntryColumns({
   heldById,
 }: LedgerEntryInput) {
   return { direction, category, amount, date, note, heldById };
+}
+
+export function clearsBooking(row: EntryRow, input: LedgerEntryInput): boolean {
+  return row.bookedAt !== null && changesBooking(row, input);
 }
 
 export function toReceiptColumns(fileId: FileId, file: File) {

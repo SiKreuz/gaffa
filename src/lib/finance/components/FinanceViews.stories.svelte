@@ -4,6 +4,8 @@
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
+  import { asRole } from "#lib/testing/roles.js";
+
   import FinanceViews from "./FinanceViews.svelte";
 
   const de = getIntlayer("FinanceViews", "de");
@@ -23,11 +25,48 @@
       "aria-current",
       "page",
     );
-    await expect(canvas.getByRole("link", { name: de.mine })).toHaveAttribute("href", "/finances");
+    await expect(canvas.getByRole("link", { name: de.mine })).toHaveAttribute(
+      "href",
+      "/finances?view=mine",
+    );
     await expect(canvas.getByRole("link", { name: de.everyone })).toHaveAttribute(
       "href",
       "/finances?view=all",
     );
+  }}
+/>
+
+<Story
+  name="Todo"
+  args={{ view: "todo", todoOpen: 7 }}
+  parameters={asRole("finance")}
+  play={async ({ canvas }) => {
+    const todo = canvas.getByRole("link", { name: `${de.todo} 7` });
+    await expect(todo).toHaveAttribute("aria-current", "page");
+    await expect(todo).toHaveAttribute("href", "/finances?view=todo");
+  }}
+/>
+
+<Story
+  name="TodoWithNothingOpen"
+  args={{ view: "todo", todoOpen: 0 }}
+  parameters={asRole("finance")}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("link", { name: de.todo })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expect(canvas.queryByText("0")).toBeNull();
+  }}
+/>
+
+<Story
+  name="NoTodoForMembers"
+  args={{ todoOpen: null }}
+  parameters={asRole("viewer")}
+  play={async ({ canvas }) => {
+    await expect(canvas.queryByRole("link", { name: new RegExp(de.todo, "u") })).toBeNull();
+    await expect(canvas.getByRole("link", { name: de.mine })).toBeVisible();
   }}
 />
 

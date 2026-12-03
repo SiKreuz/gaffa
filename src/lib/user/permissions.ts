@@ -101,7 +101,8 @@ function isFinanceAction(path: string, name: string): boolean {
   return (
     ((isGigPage(path) || isTourPage(path)) && settlementActions.has(name)) ||
     (isGigPage(path) && (name === "refreshEstimate" || name === "engineerShare")) ||
-    (path === "/finances/payouts" && (name === "markPaid" || name === "markUnpaid"))
+    (path === "/finances/payouts" && (name === "markPaid" || name === "markUnpaid")) ||
+    (path === "/finances" && name === "setCheck")
   );
 }
 

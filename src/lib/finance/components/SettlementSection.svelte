@@ -1,6 +1,7 @@
 <script lang="ts">
   import Button from "@gaffa/ui/Button.svelte";
   import IconButton from "@gaffa/ui/IconButton.svelte";
+  import Message from "@gaffa/ui/Message.svelte";
   import { Pencil, Plus, Receipt, Scale } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -11,9 +12,8 @@
   import type { Settings } from "#lib/settings/settings.types.js";
   import type { Tour } from "#lib/tour/tour.types.js";
   import { allowed, currentRoles } from "#lib/user/access.svelte.js";
-  import type { Member } from "#lib/user/user.types.js";
 
-  import { entryAccess, mayChange } from "../entryAccess";
+  import { entryAccess, lockedByChecks, mayChange } from "../entryAccess";
   import { bookedAmount, estimateDrafts, receiptDraft, settlementComparison } from "../finance";
   import type { Expected, OpenEntry } from "../finance";
   import type { LedgerEntry, Settlement } from "../finance.types";
@@ -23,6 +23,8 @@
   import EntryMeta from "./EntryMeta.svelte";
   import SettlementAdjustments from "./SettlementAdjustments.svelte";
   import SplitPanel from "./SplitPanel.svelte";
+
+  type Person = NonNullable<LedgerEntry["heldBy"]>;
 
   let {
     entries,
@@ -39,6 +41,7 @@
     settlement,
     tour,
     locked,
+    bookedCleared = false,
     editing = $bindable(false),
   }: {
     entries: LedgerEntry[];
@@ -46,15 +49,16 @@
     lineup: Pick<SupportAct, "name" | "fee">[];
     planned: FrozenEstimate | null;
     date: string;
-    people: Pick<Member, "id" | "name">[];
+    people: Person[];
     userId: UserId | undefined;
     errors: Record<string, string>;
-    members: Pick<Member, "id" | "name">[];
+    members: Person[];
     played: PlayedGig;
     settings: Pick<Settings, "bandCutPercent" | "engineerMinimum" | "engineerBeforeCut">;
     settlement: Settlement | null;
     tour: Tour | null;
     locked: boolean;
+    bookedCleared?: boolean;
     editing?: boolean;
   } = $props();
 
@@ -144,7 +148,10 @@
               <span class="font-medium">{$content.categories[entry.category]}</span>
               {#if entry.note}<span class="truncate text-muted">{entry.note}</span>{/if}
             </span>
-            <EntryMeta {entry} />
+            <EntryMeta
+              {entry}
+              locked={userId !== undefined && lockedByChecks(access, userId, entry)}
+            />
           </span>
           <span class={["tabular-nums", amountTone(amount)]}>{format.signedAmount(amount)}</span>
           {#if editable && !locked && userId !== undefined && mayChange(access, userId, entry)}
@@ -164,6 +171,12 @@
   </div>
 {/snippet}
 
+{#snippet bookedClearedNotice()}
+  {#if bookedCleared}
+    <Message tone="warning">{$content.bookedCleared}</Message>
+  {/if}
+{/snippet}
+
 <Section
   id="settlement"
   title={$content.title}
@@ -173,6 +186,7 @@
 >
   {#snippet summary()}
     <div class="flex flex-col gap-5">
+      {@render bookedClearedNotice()}
       {#if entries.length === 0}
         <p class="flex flex-wrap gap-x-3 text-sm text-muted">
           <span>{$content.noEntries}</span>
@@ -274,6 +288,7 @@
   {/snippet}
   {#snippet form()}
     <div class="flex flex-col gap-5">
+      {@render bookedClearedNotice()}
       {#if entries.length > 0}
         {@render entryList(true)}
       {/if}

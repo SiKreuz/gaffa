@@ -191,8 +191,8 @@ export default {
         en: "You can only enter and change your own expenses.",
       }),
       entrySettled: t({
-        de: "Diese Buchung ist schon ausgeglichen und kann nicht mehr geändert werden.",
-        en: "This entry has been settled and can no longer be changed.",
+        de: "Diese Buchung ist schon abgehakt und kann nicht mehr geändert werden.",
+        en: "This entry has been checked off and can no longer be changed.",
       }),
       personUnknown: t({ de: "Diese Person gibt es nicht.", en: "This person doesn't exist." }),
       logoUnreadable: t({

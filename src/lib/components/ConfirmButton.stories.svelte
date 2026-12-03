@@ -116,3 +116,18 @@
     await expect(args.onsubmit).toHaveBeenCalledWith("?/merge");
   }}
 />
+
+{#snippet small()}
+  <form>
+    <ConfirmButton {message} {label} size="xs" />
+  </form>
+{/snippet}
+
+<Story
+  name="Small"
+  template={small}
+  play={async ({ canvas }) => {
+    const trigger = canvas.getByRole("button", { name: label });
+    await expect(trigger.getBoundingClientRect().height).toBeLessThan(32);
+  }}
+/>

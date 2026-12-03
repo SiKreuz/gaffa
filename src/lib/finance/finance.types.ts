@@ -22,6 +22,8 @@ export const ledgerEntrySchema = z.object({
   heldBy: z.object({ id: userIdSchema, name: z.string() }).nullable(),
   createdById: userIdSchema.nullable(),
   settledAt: z.date().nullable(),
+  filedAt: z.date().nullable(),
+  bookedAt: z.date().nullable(),
   receipt: z.object({ name: z.string(), mimeType: z.string(), size: z.number() }).nullable(),
 });
 

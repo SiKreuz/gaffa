@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { ButtonVariants } from "@gaffa/ui/button.js";
   import Button from "@gaffa/ui/Button.svelte";
   import Dialog from "@gaffa/ui/Dialog.svelte";
   import type { Snippet } from "svelte";
@@ -9,12 +10,14 @@
     label,
     formaction,
     destructive = true,
+    size = "md",
     children,
   }: {
     message: string;
     label: string;
     formaction?: string;
     destructive?: boolean;
+    size?: ButtonVariants["size"];
     children?: Snippet;
   } = $props();
 
@@ -25,7 +28,7 @@
 
 <Button
   variant={destructive ? "danger" : "secondary"}
-  size="md"
+  {size}
   onclick={() => (open = true)}
   aria-label={label}
 >

@@ -2,18 +2,22 @@
   import { resolve } from "$app/paths";
   import Badge from "@gaffa/ui/Badge.svelte";
   import IconButton from "@gaffa/ui/IconButton.svelte";
-  import { Paperclip } from "@lucide/svelte";
+  import { Lock, Paperclip } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
-  import { entryState, payerOf } from "../entryAccess";
+  import { payerOf, shownState } from "../entryAccess";
   import type { LedgerEntry } from "../finance.types";
 
-  let { entry, mine = false }: { entry: LedgerEntry; mine?: boolean } = $props();
+  let {
+    entry,
+    mine = false,
+    locked = false,
+  }: { entry: LedgerEntry; mine?: boolean; locked?: boolean } = $props();
 
   const content = useIntlayer("EntryMeta");
 
   const payer = $derived(payerOf(entry));
-  const state = $derived(entryState(entry));
+  const state = $derived(shownState(entry));
 </script>
 
 <span class="flex flex-wrap items-center gap-2">
@@ -31,6 +35,9 @@
   {#if state}
     <Badge size="sm" tone={state === "open" ? "warning" : "success"}>{$content.states[state]}</Badge
     >
+  {/if}
+  {#if locked}
+    <Badge size="sm" tone="neutral"><Lock />{$content.locked}</Badge>
   {/if}
   {#if entry.receipt}
     <IconButton

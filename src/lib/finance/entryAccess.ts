@@ -2,12 +2,16 @@ import type { LedgerCategory, LedgerDirection, Role } from "#lib/enums.js";
 import type { UserId } from "#lib/ids.js";
 import { can } from "#lib/user/permissions.js";
 
+import { anyChecked } from "./checks";
 import { receiptCategories } from "./finance";
 import type { LedgerEntry } from "./finance.types";
 
 export type EntryAccess = "all" | "own" | "paidByMe";
 
-export type Ownership = Pick<LedgerEntry, "direction" | "createdById" | "settledAt"> & {
+export type Ownership = Pick<
+  LedgerEntry,
+  "direction" | "createdById" | "settledAt" | "filedAt" | "bookedAt"
+> & {
   heldBy: { id: UserId } | null;
 };
 
@@ -50,10 +54,7 @@ export function isOwnEntry(
   return heldBy === null ? createdById === userId : heldBy.id === userId;
 }
 
-export function mayChange(access: EntryAccess, userId: UserId, entry: Ownership): boolean {
-  if (entry.settledAt !== null) {
-    return false;
-  }
+function mayChangeUnchecked(access: EntryAccess, userId: UserId, entry: Ownership): boolean {
   if (access === "all") {
     return true;
   }
@@ -61,6 +62,15 @@ export function mayChange(access: EntryAccess, userId: UserId, entry: Ownership)
     return false;
   }
   return access === "paidByMe" ? entry.heldBy?.id === userId : isOwnEntry(entry, userId);
+}
+
+export function mayChange(access: EntryAccess, userId: UserId, entry: Ownership): boolean {
+  const locked = access === "all" ? entry.settledAt !== null : anyChecked(entry);
+  return !locked && mayChangeUnchecked(access, userId, entry);
+}
+
+export function lockedByChecks(access: EntryAccess, userId: UserId, entry: Ownership): boolean {
+  return access !== "all" && anyChecked(entry) && mayChangeUnchecked(access, userId, entry);
 }
 
 export function entryState({ direction, heldBy, settledAt }: Ownership): EntryState | null {
@@ -71,6 +81,12 @@ export function entryState({ direction, heldBy, settledAt }: Ownership): EntrySt
     return "open";
   }
   return direction === "income" ? "handedIn" : "paidBack";
+}
+
+export function shownState(entry: Ownership): EntryState | "received" | null {
+  const received =
+    entry.heldBy === null && entry.direction === "income" && entry.settledAt !== null;
+  return received ? "received" : entryState(entry);
 }
 
 export function payerOf({ direction, heldBy }: Pick<LedgerEntry, "direction" | "heldBy">): Payer {

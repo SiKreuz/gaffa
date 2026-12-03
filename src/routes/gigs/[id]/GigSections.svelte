@@ -35,6 +35,7 @@
     expected,
     counts,
     errorsFor,
+    bookedCleared,
     editing = $bindable(),
   }: {
     data: Extract<PageData, { view: "band" }>;
@@ -42,6 +43,7 @@
     expected: Omit<PlannedFigures, "people">;
     counts: SectionCounts;
     errorsFor: (section: string) => Record<string, string>;
+    bookedCleared: boolean;
     editing: Record<GigSectionId, boolean>;
   } = $props();
 
@@ -151,6 +153,7 @@
       settlement={data.settlement}
       tour={gig.tourLeg?.tour ?? null}
       locked={gig.settled}
+      {bookedCleared}
       bind:editing={editing.settlement}
     />
   {:else}

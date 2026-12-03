@@ -1,0 +1,62 @@
+import { and, or } from "@prisma/orm-sqlite/orm-client";
+
+import { toursOfGigs } from "#lib/gig/server/gigChoice.service.js";
+import type { Reader } from "#lib/server/db.js";
+import { listTours } from "#lib/tour/server/tour.service.js";
+
+import type { EntryScope } from "../finance.types";
+import { todoEntrySchema } from "../todo.types";
+import type { TodoEntry, TodoTour } from "../todo.types";
+import { scopeOf, toScopedEntry } from "./ledger.mapper";
+import { namesOf, scopesFor } from "./ledgerList.service";
+
+type TodoQuery = { done: boolean; year: number };
+
+function todoRows(db: Reader, { done, year }: TodoQuery) {
+  const [start, end] = [new Date(Date.UTC(year, 0, 1)), new Date(Date.UTC(year + 1, 0, 1))];
+  return db.orm.LedgerEntry.where((entry) => {
+    const open = or(
+      entry.filedAt.isNull(),
+      entry.bookedAt.isNull(),
+      and(entry.settledAt.isNull(), or(entry.heldById.isNotNull(), entry.direction.eq("income"))),
+    );
+    const ofYear = or(
+      and(entry.date.gte(`${year}-01-01`), entry.date.lte(`${year}-12-31`)),
+      and(entry.filedAt.gte(start), entry.filedAt.lt(end)),
+      and(entry.bookedAt.gte(start), entry.bookedAt.lt(end)),
+      and(entry.settledAt.gte(start), entry.settledAt.lt(end)),
+    );
+    return done ? or(open, ofYear) : open;
+  }).all();
+}
+
+async function toursOf(db: Reader, scopes: readonly EntryScope[]) {
+  const gigIds = scopes.flatMap((scope) => (scope.kind === "gig" ? [scope.gig.id] : []));
+  const [gigTours, tours] = await Promise.all([toursOfGigs(db, gigIds), listTours(db)]);
+  const byId = new Map(tours.map(({ gigCount: _gigCount, ...tour }) => [tour.id, tour]));
+  return (scope: EntryScope): TodoTour | null => {
+    if (scope.kind === "tour") {
+      return byId.get(scope.tour.id) ?? null;
+    }
+    const tourId = scope.kind === "gig" ? gigTours.get(scope.gig.id) : undefined;
+    return tourId === undefined ? null : (byId.get(tourId) ?? null);
+  };
+}
+
+export async function listTodo(db: Reader, query: TodoQuery): Promise<TodoEntry[]> {
+  const rows = await todoRows(db, query);
+  const [names, scopes] = await Promise.all([namesOf(db, rows), scopesFor(db, rows)]);
+  const scoped = new Map(
+    rows.flatMap((row) => {
+      const scope = scopeOf(row, scopes);
+      return scope ? [[row.id, scope]] : [];
+    }),
+  );
+  const tourOf = await toursOf(db, [...scoped.values()]);
+  return rows.flatMap((row) => {
+    const scope = scoped.get(row.id);
+    return scope
+      ? [todoEntrySchema.parse({ ...toScopedEntry(row, names, scope), tour: tourOf(scope) })]
+      : [];
+  });
+}

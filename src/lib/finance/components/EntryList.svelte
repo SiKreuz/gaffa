@@ -12,7 +12,7 @@
   import type { UserId } from "#lib/ids.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
-  import { mayChange } from "../entryAccess";
+  import { lockedByChecks, mayChange } from "../entryAccess";
   import type { EntryAccess } from "../entryAccess";
   import { bookedAmount, gigPlace } from "../finance";
   import type { ScopedEntry } from "../finance.types";
@@ -105,7 +105,11 @@
         {/if}
       </span>
       <span class="col-span-2 row-start-3 min-w-0 lg:col-auto lg:row-auto">
-        <EntryMeta {entry} {mine} />
+        <EntryMeta
+          {entry}
+          {mine}
+          locked={userId !== undefined && lockedByChecks(access, userId, entry)}
+        />
       </span>
       <span
         class={[

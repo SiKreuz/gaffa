@@ -22,6 +22,8 @@ import {
   userIdSchema,
 } from "#lib/ids.js";
 
+import { checkKinds } from "./checks";
+
 const maxAmount = 1_000_000;
 
 const amount = number.pipe(
@@ -92,3 +94,15 @@ const payoutRefSchema = z.discriminatedUnion("kind", [
 export const payoutInputSchema = z.object({ items: jsonList(payoutRefSchema) });
 
 export type PayoutInput = z.output<typeof payoutInputSchema>;
+
+const checkRefSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("entry"), id: ledgerEntryIdSchema }),
+]);
+
+export const checkInputSchema = z.object({
+  items: jsonList(checkRefSchema),
+  check: oneOf(checkKinds),
+  on: checkbox,
+});
+
+export type CheckInput = z.output<typeof checkInputSchema>;

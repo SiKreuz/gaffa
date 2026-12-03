@@ -1,0 +1,43 @@
+---
+status: proposed
+date: 2026-12-02
+supersedes:
+superseded-by:
+paths:
+  [
+    "prisma/contract.prisma",
+    "src/lib/finance/checks.ts",
+    "src/lib/finance/todo.ts",
+    "src/lib/finance/server/check.service.ts",
+    "src/lib/finance/server/todo.service.ts",
+    "src/routes/finances/**",
+  ]
+---
+
+# Treasurer checks, member invoices and receipt ZIP
+
+## Context
+
+ADR-0032 keeps one stamp per entry, `settledAt` ("paid back" or "handed in"), ticked on a payouts page that nets expenses against shares. The treasurer has no record of whether a receipt was filed or entered in the EÜR, and no single list of what is still to do. Shares are paid out by bank transfer, which the tax advisor wants backed by an invoice from the member. The advisor also asks for the receipts of a gig or tour in one go.
+
+## Options
+
+- **Three manual checks on each ledger entry, one to-do list**: Abgelegt, In EÜR, Ausgeglichen; the list shows what is not done.
+- **A status column per entry** (open, filed, booked, done): forces an order the treasurer doesn't work in.
+- **Derive "done" from the gig being settled**: says nothing about filing or the EÜR.
+- **Gaffa generates the members' invoices**: makes Gaffa issue tax documents on the members' behalf.
+
+## Decision
+
+We choose three checks on `LedgerEntry`: `filedAt/filedById`, `bookedAt/bookedById` and the existing `settledAt/settledById` as Ausgeglichen. Ausgeglichen applies to an entry a person holds and to band-account income (received), never to a band-account expense. An entry is done when every check that applies is set; "open" is derived, not stored. Existing entries with `settledAt` get all three checks in the same migration. The to-do list "Offene Belege" on `/finances?view=todo` is for `finance` only, grouped per tour, gig and month. A member can't change an entry once any check is set; finance stays locked only by `settledAt`, and changing amount, date, category or direction of an entry in the EÜR clears In EÜR with a notice.
+
+Members write their invoices themselves and upload them to `DATA_DIR/invoices/`, assigning settled shares; Gaffa never generates one. An invoice carries the same three checks, and ticking it Ausgeglichen pays its shares. This replaces the payouts page and the "Alle Buchungen" view.
+
+Finance downloads a group's receipts as a ZIP built in memory by a GET endpoint, with an overview CSV; downloading ticks nothing. It uses `fflate` (pinned, store-only).
+
+## Consequences
+
+- Good: one list says what the treasurer still has to do, and the checks follow how the books are really kept.
+- Good: invoices give the advisor a document for every payout, without Gaffa writing tax documents.
+- Bad: three stamps instead of one, and a new dependency (`fflate`) and upload folder that backups must include.
+- Bad: a member can no longer fix a typo once the treasurer has filed the entry.

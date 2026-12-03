@@ -31,3 +31,13 @@
     await expect(canvas.getByRole("checkbox", { name: label })).toBeChecked();
   }}
 />
+
+<Story
+  name="HiddenLabel"
+  args={{ hideLabel: true }}
+  play={async ({ canvas }) => {
+    const box = canvas.getByRole("checkbox", { name: label });
+    await expect(box).toBeVisible();
+    await expect(canvas.getByText(label).getBoundingClientRect().width).toBeLessThanOrEqual(1);
+  }}
+/>

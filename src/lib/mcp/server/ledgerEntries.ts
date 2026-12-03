@@ -22,12 +22,16 @@ const refusals = {
   refused: "entryNotYours",
   unknownPerson: "personUnknown",
   settled: "entrySettled",
+  checked: "entrySettled",
   booksLocked: "booksLocked",
 } as const;
 
 export function answered(outcome: EntryOutcome, saved: object) {
   if (outcome === "saved") {
     return done(saved);
+  }
+  if (outcome === "unbooked") {
+    return done({ ...saved, bookedCleared: true });
   }
   return refused(
     outcome === "notFound" ? "Gig, tour or entry not found." : message(refusals[outcome], "en"),

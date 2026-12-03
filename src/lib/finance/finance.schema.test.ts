@@ -6,6 +6,7 @@ import { formData } from "#lib/testing/formData.js";
 import { fakeId } from "#lib/testing/ids.js";
 
 import {
+  checkInputSchema,
   engineerShareInputSchema,
   entryScopeInputSchema,
   ledgerEntryInputSchema,
@@ -214,6 +215,30 @@ describe("payoutInputSchema", () => {
     const items = [{ kind: "gig", id: fakeId("gig") }];
 
     const result = parseForm(payoutInputSchema, formData({ items: JSON.stringify(items) }));
+
+    expect(result.success).toBe(false);
+  });
+});
+
+describe("checkInputSchema", () => {
+  const items = [{ kind: "entry", id: fakeId("ledgerEntry") }];
+
+  test("reads the entries, the check and that it is set", () => {
+    const ticked = formData({ items: JSON.stringify(items), check: "booked", on: "on" });
+
+    const result = parseForm(checkInputSchema, ticked);
+
+    expect(result).toStrictEqual({ success: true, data: { items, check: "booked", on: true } });
+  });
+
+  test("reads a missing flag as clearing the check", () => {
+    const result = parseForm(checkInputSchema, formData({ items: "[]", check: "filed" }));
+
+    expect(result).toStrictEqual({ success: true, data: { items: [], check: "filed", on: false } });
+  });
+
+  test.for(["paid", ""])("refuses the check %o", (check) => {
+    const result = parseForm(checkInputSchema, formData({ items: JSON.stringify(items), check }));
 
     expect(result.success).toBe(false);
   });

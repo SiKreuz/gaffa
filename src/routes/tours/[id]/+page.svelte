@@ -125,6 +125,7 @@
     errors={settlementErrors}
     members={data.members}
     settings={data.settings}
+    bookedCleared={form !== null && "bookedCleared" in form}
     bind:editing={editingSettlement}
   />
 </Page>

@@ -19,5 +19,6 @@ export default {
     addEntry: financeContent.content.addEntry,
     editEntry: t({ de: "Buchung bearbeiten", en: "Edit entry" }),
     close: commonContent.content.close,
+    bookedCleared: financeContent.content.bookedCleared,
   },
 } satisfies Dictionary;

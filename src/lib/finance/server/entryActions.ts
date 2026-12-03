@@ -27,6 +27,7 @@ const refusals = {
   refused: "entryNotYours",
   unknownPerson: "personUnknown",
   settled: "entrySettled",
+  checked: "entrySettled",
   booksLocked: "booksLocked",
 } as const;
 
@@ -47,6 +48,9 @@ function subjectOf(scope: ScopeIds) {
 function outcomeOf(result: EntryOutcome, subject: "gig" | "tour" | "ledgerEntry") {
   if (result === "notFound") {
     notFound(subject);
+  }
+  if (result === "unbooked") {
+    return { ...saved, bookedCleared: true as const };
   }
   return result === "saved" ? saved : fail(400, failure(message(refusals[result]), section));
 }

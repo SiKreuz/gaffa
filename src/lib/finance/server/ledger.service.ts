@@ -6,10 +6,10 @@ import { newId, transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
 import { hasTour } from "#lib/tour/server/tour.service.js";
 
-import { mayChange } from "../entryAccess";
+import { lockedByChecks, mayChange } from "../entryAccess";
 import type { ScopeIds } from "../entryScope";
 import type { LedgerEntryInput } from "../finance.schema";
-import { noReceipt, ownershipOf, toEntryColumns } from "./ledger.mapper";
+import { clearsBooking, noReceipt, ownershipOf, toEntryColumns } from "./ledger.mapper";
 import type { EntryRow } from "./ledger.mapper";
 import { inputRefusal, removeReceipt, withReceipt } from "./receipt.service";
 import type { Actor, EntryOutcome, Written } from "./receipt.service";
@@ -65,7 +65,7 @@ async function accessRefusal(tx: Tx, scope: ScopeIds, actor: Actor): Promise<Ent
   return crew ? "refused" : null;
 }
 
-type Refusal = "settled" | "refused" | "booksLocked";
+type Refusal = "settled" | "checked" | "refused" | "booksLocked";
 
 async function stillMixes(tx: Tx, actor: Actor, row: EntryRow): Promise<boolean> {
   if (actor.access !== "paidByMe") {
@@ -77,6 +77,9 @@ async function stillMixes(tx: Tx, actor: Actor, row: EntryRow): Promise<boolean>
 async function refusalOf(tx: Tx, actor: Actor, row: EntryRow): Promise<Refusal | null> {
   if (row.settledAt !== null) {
     return "settled";
+  }
+  if (lockedByChecks(actor.access, actor.id, ownershipOf(row))) {
+    return "checked";
   }
   if (!mayChange(actor.access, actor.id, ownershipOf(row)) || !(await stillMixes(tx, actor, row))) {
     return "refused";
@@ -128,8 +131,14 @@ export function updateEntry(
       }
       const replaced = receipt !== undefined || input.removeReceipt;
       const file = receipt ?? (input.removeReceipt ? noReceipt : {});
-      await tx.orm.LedgerEntry.where({ id }).update({ ...toEntryColumns(input), ...file });
-      return { outcome: "saved", previous: replaced ? row.fileId : null };
+      const unbooked = clearsBooking(row, input);
+      const unbook = unbooked ? { bookedAt: null, bookedById: null } : {};
+      await tx.orm.LedgerEntry.where({ id }).update({
+        ...toEntryColumns(input),
+        ...file,
+        ...unbook,
+      });
+      return { outcome: unbooked ? "unbooked" : "saved", previous: replaced ? row.fileId : null };
     }),
   );
 }

@@ -1,3 +1,4 @@
+import { t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
 import financeContent from "../finance.content";
@@ -6,5 +7,13 @@ const { bandAccount, paidBy, paidByMe, cashWith, states, openReceipt } = finance
 
 export default {
   key: "EntryMeta",
-  content: { bandAccount, paidBy, paidByMe, cashWith, states, openReceipt },
+  content: {
+    bandAccount,
+    paidBy,
+    paidByMe,
+    cashWith,
+    states: { ...states, received: t({ de: "Eingegangen", en: "Received" }) },
+    openReceipt,
+    locked: t({ de: "Von Finanzen abgehakt", en: "Checked off by finance" }),
+  },
 } satisfies Dictionary;

@@ -40,6 +40,7 @@ export default {
     }),
     add: financeContent.content.addEntry,
     addExpense: financeContent.content.addExpense,
+    bookedCleared: financeContent.content.bookedCleared,
     editEntry: insert(
       t({ de: "{{category}} vom {{date}} bearbeiten", en: "Edit {{category}} from {{date}}" }),
     ),

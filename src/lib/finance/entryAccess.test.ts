@@ -4,7 +4,16 @@ import { describe, expect, test } from "vitest";
 import { buildLedgerEntry } from "#lib/testing/financeFixtures.js";
 import { fakeId } from "#lib/testing/ids.js";
 
-import { entryAccess, entryState, isOwnEntry, mayChange, mayEnter, payerOf } from "./entryAccess";
+import {
+  entryAccess,
+  entryState,
+  isOwnEntry,
+  lockedByChecks,
+  mayChange,
+  mayEnter,
+  payerOf,
+  shownState,
+} from "./entryAccess";
 
 const me = fakeId("user");
 const other = fakeId("user");
@@ -91,10 +100,31 @@ describe("mayChange", () => {
     ["paidByMe", { heldBy: null, createdById: me }, false],
     ["paidByMe", { heldBy: person(), createdById: me, settledAt }, false],
     ["paidByMe", { heldBy: person(), createdById: other, direction: "income" }, false],
+    ["all", { heldBy: null, createdById: other, filedAt: settledAt }, true],
+    ["all", { heldBy: null, createdById: other, bookedAt: settledAt }, true],
+    ["own", { heldBy: person(), createdById: me, filedAt: settledAt }, false],
+    ["own", { heldBy: null, createdById: me, bookedAt: settledAt }, false],
+    ["paidByMe", { heldBy: person(), createdById: me, filedAt: settledAt }, false],
   ] as const)("lets %s change %o: %s", ([access, overrides, allowed]) => {
     const entry = buildLedgerEntry({ direction: "expense", settledAt: null, ...overrides });
 
     expect(mayChange(access, me, entry)).toBe(allowed);
+  });
+});
+
+describe("lockedByChecks", () => {
+  test.for([
+    ["own", { heldBy: person(), createdById: me, filedAt: settledAt }, true],
+    ["own", { heldBy: person(), createdById: me, bookedAt: settledAt }, true],
+    ["own", { heldBy: person(), createdById: me, settledAt }, true],
+    ["paidByMe", { heldBy: person(), createdById: me, filedAt: settledAt }, true],
+    ["own", { heldBy: person(), createdById: me }, false],
+    ["own", { heldBy: person(other), createdById: other, filedAt: settledAt }, false],
+    ["all", { heldBy: person(), createdById: me, filedAt: settledAt }, false],
+  ] as const)("tells %s that %o is locked by a check: %s", ([access, overrides, locked]) => {
+    const entry = buildLedgerEntry({ direction: "expense", ...overrides });
+
+    expect(lockedByChecks(access, me, entry)).toBe(locked);
   });
 });
 
@@ -110,6 +140,17 @@ describe("entryState", () => {
     ],
   ] as const)("is %s", ([, overrides, state]) => {
     expect(entryState(buildLedgerEntry(overrides))).toBe(state);
+  });
+});
+
+describe("shownState", () => {
+  test.for([
+    ["received once band-account income is settled", "income", null, settledAt, "received"],
+    ["nothing while band-account income is open", "income", null, null, null],
+    ["nothing for a band-account expense", "expense", null, settledAt, null],
+    ["paid back for money a person laid out", "expense", person(), settledAt, "paidBack"],
+  ] as const)("is %s", ([, direction, heldBy, settled, state]) => {
+    expect(shownState(buildLedgerEntry({ direction, heldBy, settledAt: settled }))).toBe(state);
   });
 });
 

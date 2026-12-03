@@ -51,10 +51,54 @@
 />
 
 <Story
+  name="LockedByACheck"
+  args={{ locked: true }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.locked)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="NotLocked"
+  play={async ({ canvas }) => {
+    await expect(canvas.queryByText(de.locked)).toBeNull();
+  }}
+/>
+
+<Story
   name="PaidBack"
   args={{ entry: { ...paidByJonas, settledAt: new Date("2026-11-20T10:00:00Z") } }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText(de.states.paidBack)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="ReceivedOnTheBandAccount"
+  args={{
+    entry: buildLedgerEntry({
+      direction: "income",
+      heldBy: null,
+      settledAt: new Date("2026-11-20T10:00:00Z"),
+    }),
+  }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.states.received)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="ReceivedInEnglish"
+  globals={{ locale: "en" }}
+  args={{
+    entry: buildLedgerEntry({
+      direction: "income",
+      heldBy: null,
+      settledAt: new Date("2026-11-20T10:00:00Z"),
+    }),
+  }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(en.states.received)).toBeVisible();
   }}
 />
 

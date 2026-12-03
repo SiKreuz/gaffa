@@ -5,11 +5,18 @@
 
   type Props = Omit<HTMLInputAttributes, "type" | "class" | "checked"> & {
     label: string;
+    hideLabel?: boolean;
     checked?: boolean;
     class?: string;
   };
 
-  let { label, checked = $bindable(false), class: className, ...attributes }: Props = $props();
+  let {
+    label,
+    hideLabel = false,
+    checked = $bindable(false),
+    class: className,
+    ...attributes
+  }: Props = $props();
 
   const rest = $derived(textAttributes(attributes));
 </script>
@@ -19,5 +26,9 @@
   class={["flex cursor-pointer items-center gap-2.5 text-sm select-none", className]}
 >
   <input {...rest} type="checkbox" bind:checked class="size-4 rounded accent-(--accent)" />
-  {label}
+  {#if hideLabel}
+    <span class="sr-only">{label}</span>
+  {:else}
+    {label}
+  {/if}
 </label>

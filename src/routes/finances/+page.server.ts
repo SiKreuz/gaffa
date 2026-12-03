@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import type { Role } from "#lib/enums.js";
 import { financeViews } from "#lib/finance/finance.js";
 import type { FinanceView } from "#lib/finance/finance.js";
 import { balances, openPayouts, paidSince } from "#lib/finance/payouts.js";
@@ -18,13 +19,18 @@ import { can } from "#lib/user/permissions.js";
 import { listPeople } from "#lib/user/server/user.service.js";
 
 import type { Actions, PageServerLoad } from "./$types";
+import { loadTodo, setCheck } from "./todo.server";
 
-function viewOf(url: URL, band: boolean): FinanceView {
+function viewOf(url: URL, roles: readonly Role[]): FinanceView {
   const parsed = z.enum(financeViews).safeParse(url.searchParams.get("view"));
-  if (!band) {
+  const finance = can(roles, "finance");
+  if (!can(roles, "band")) {
     return "mine";
   }
-  return parsed.success ? parsed.data : "mine";
+  if (!parsed.success || (parsed.data === "todo" && !finance)) {
+    return finance ? "todo" : "mine";
+  }
+  return parsed.data;
 }
 
 function shownYear(url: URL, today: string): number {
@@ -36,20 +42,23 @@ export const load: PageServerLoad = async ({ locals, url }) => {
   const user = signedInUser(locals);
   const db = getDb();
   const band = can(user.roles, "band");
-  const view = viewOf(url, band);
+  const finance = can(user.roles, "finance");
+  const view = viewOf(url, user.roles);
   const mixedBy = band ? undefined : user.id;
   const today = todayIso();
   const settlements = view === "settlements";
-  const [entries, everyone, year, payouts, gigs, suggested, tours, people] = await Promise.all([
-    listOwnEntries(db, user.id),
-    view === "all" ? listAllEntries(db) : null,
-    settlements ? getYearView(db, shownYear(url, today), today) : null,
-    settlements ? listPayouts(db, paidSince(new Date())) : null,
-    listGigChoices(db, mixedBy),
-    suggestedEntryScope(db, today, mixedBy),
-    listTourChoices(db, mixedBy),
-    can(user.roles, "finance") ? listPeople(db) : [],
-  ]);
+  const [entries, everyone, year, payouts, todo, gigs, suggested, tours, people] =
+    await Promise.all([
+      listOwnEntries(db, user.id),
+      view === "all" ? listAllEntries(db) : null,
+      settlements ? getYearView(db, shownYear(url, today), today) : null,
+      settlements ? listPayouts(db, paidSince(new Date())) : null,
+      finance ? loadTodo(db, url, view, today) : null,
+      listGigChoices(db, mixedBy),
+      suggestedEntryScope(db, today, mixedBy),
+      listTourChoices(db, mixedBy),
+      finance ? listPeople(db) : [],
+    ]);
   const open = payouts === null ? null : openPayouts(balances(payouts.open));
   return {
     view,
@@ -58,6 +67,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
     everyone,
     year,
     openPayouts: open,
+    todo,
     gigs,
     suggested,
     tours,
@@ -65,4 +75,4 @@ export const load: PageServerLoad = async ({ locals, url }) => {
   };
 };
 
-export const actions: Actions = postedEntryActions;
+export const actions: Actions = { ...postedEntryActions, setCheck };

@@ -23,11 +23,15 @@ export type Actor = { id: UserId; access: EntryAccess };
 
 export type EntryOutcome =
   | "saved"
+  | "unbooked"
   | "notFound"
   | "refused"
   | "unknownPerson"
   | "settled"
+  | "checked"
   | "booksLocked";
+
+const isSaved = (outcome: EntryOutcome) => outcome === "saved" || outcome === "unbooked";
 
 export type Written = { outcome: EntryOutcome; previous: string | null };
 
@@ -51,7 +55,7 @@ export async function withReceipt(
     }
     throw error;
   }
-  const obsolete = written.outcome === "saved" ? written.previous : (fileId ?? null);
+  const obsolete = isSaved(written.outcome) ? written.previous : (fileId ?? null);
   if (obsolete !== null) {
     await removeFile(dataDir, folder, obsolete);
   }

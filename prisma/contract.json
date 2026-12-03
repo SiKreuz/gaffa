@@ -3321,6 +3321,20 @@
                   "kind": "scalar"
                 }
               },
+              "bookedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "bookedById": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "category": {
                 "nullable": false,
                 "type": {
@@ -3376,6 +3390,20 @@
                 }
               },
               "fileName": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "filedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "filedById": {
                 "nullable": true,
                 "type": {
                   "codecId": "sqlite/text@1",
@@ -3447,12 +3475,44 @@
               }
             },
             "relations": {
+              "bookedBy": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "bookedById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "__unbound__"
+                }
+              },
               "createdBy": {
                 "cardinality": "N:1",
                 "nullable": true,
                 "on": {
                   "localFields": [
                     "createdById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "__unbound__"
+                }
+              },
+              "filedBy": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "filedById"
                   ],
                   "targetFields": [
                     "id"
@@ -3533,6 +3593,12 @@
                 "amount": {
                   "column": "amount"
                 },
+                "bookedAt": {
+                  "column": "booked_at"
+                },
+                "bookedById": {
+                  "column": "booked_by_id"
+                },
                 "category": {
                   "column": "category"
                 },
@@ -3553,6 +3619,12 @@
                 },
                 "fileName": {
                   "column": "file_name"
+                },
+                "filedAt": {
+                  "column": "filed_at"
+                },
+                "filedById": {
+                  "column": "filed_by_id"
                 },
                 "gigId": {
                   "column": "gig_id"
@@ -6005,6 +6077,21 @@
                   "namespace": "__unbound__"
                 }
               },
+              "bookedLedgerEntries": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "bookedById"
+                  ]
+                },
+                "to": {
+                  "model": "LedgerEntry",
+                  "namespace": "__unbound__"
+                }
+              },
               "carSeats": {
                 "cardinality": "1:N",
                 "on": {
@@ -6047,6 +6134,21 @@
                 },
                 "to": {
                   "model": "Gig",
+                  "namespace": "__unbound__"
+                }
+              },
+              "filedLedgerEntries": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "filedById"
+                  ]
+                },
+                "to": {
+                  "model": "LedgerEntry",
                   "namespace": "__unbound__"
                 }
               },
@@ -8761,6 +8863,16 @@
                   "dataType": "sqlite/real",
                   "nullable": false
                 },
+                "booked_at": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "booked_by_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
                 "category": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -8808,6 +8920,16 @@
                   "nullable": true
                 },
                 "file_name": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "filed_at": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "filed_by_id": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": true
@@ -8945,6 +9067,46 @@
                 },
                 {
                   "index": {
+                    "name": "ledger_entries_filed_by_id_idx_c5f818d5"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "filed_by_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "ledger_entries"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "users"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ledger_entries_booked_by_id_idx_33f79f0a"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "booked_by_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "ledger_entries"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "users"
+                  }
+                },
+                {
+                  "index": {
                     "name": "ledger_entries_created_by_id_idx_2b1d9a03"
                   },
                   "onDelete": "setNull",
@@ -8967,10 +9129,26 @@
               "indexes": [
                 {
                   "columns": [
+                    "booked_by_id"
+                  ],
+                  "name": "ledger_entries_booked_by_id_idx_33f79f0a",
+                  "prefix": "ledger_entries_booked_by_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
                     "created_by_id"
                   ],
                   "name": "ledger_entries_created_by_id_idx_2b1d9a03",
                   "prefix": "ledger_entries_created_by_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "filed_by_id"
+                  ],
+                  "name": "ledger_entries_filed_by_id_idx_c5f818d5",
+                  "prefix": "ledger_entries_filed_by_id_idx",
                   "unique": false
                 },
                 {
@@ -11509,7 +11687,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "bbb2b597f9c1aa0b934d04c228b71c89325766810454a7f56ebda88c7c856daf"
+    "storageHash": "26e7f385d114fc096a080ca8edf261c1036072bd902ca509e2d790aa9cbe5d66"
   },
   "capabilities": {
     "sql": {

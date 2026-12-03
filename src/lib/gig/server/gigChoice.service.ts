@@ -2,7 +2,7 @@ import { suggestedScopeSchema } from "#lib/finance/finance.types.js";
 import type { SuggestedScope } from "#lib/finance/finance.types.js";
 import { suggestedScope } from "#lib/finance/suggestedScope.js";
 import { gigIdSchema, tourIdSchema } from "#lib/ids.js";
-import type { GigId, UserId } from "#lib/ids.js";
+import type { GigId, TourId, UserId } from "#lib/ids.js";
 import type { Reader } from "#lib/server/db.js";
 
 import type { GigChoice } from "../gig.types";
@@ -31,6 +31,17 @@ export async function gigChoices(db: Reader, ids: readonly GigId[]): Promise<Gig
     .where((gig) => gig.id.in([...new Set(ids)]))
     .all();
   return rows.map((row) => toGigChoice(row));
+}
+
+export async function toursOfGigs(db: Reader, ids: readonly GigId[]): Promise<Map<GigId, TourId>> {
+  const rows = await db.orm.Gig.select("id", "tourId")
+    .where((gig) => gig.id.in([...new Set(ids)]))
+    .all();
+  return new Map(
+    rows.flatMap((row) =>
+      row.tourId === null ? [] : [[gigIdSchema.parse(row.id), tourIdSchema.parse(row.tourId)]],
+    ),
+  );
 }
 
 export async function suggestedEntryScope(

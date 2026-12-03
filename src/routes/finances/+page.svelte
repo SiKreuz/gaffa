@@ -3,6 +3,7 @@
 
   import MyFinances from "#lib/finance/components/MyFinances.svelte";
   import SettlementOverview from "#lib/finance/components/SettlementOverview.svelte";
+  import TodoList from "#lib/finance/components/TodoList.svelte";
 
   let { data, form } = $props();
 
@@ -17,6 +18,7 @@
   <MyFinances
     entries={data.entries}
     everyone={data.everyone}
+    todoOpen={data.todo?.open ?? null}
     view={data.view}
     gigs={data.gigs}
     suggested={data.suggested}
@@ -25,6 +27,9 @@
     userId={data.user?.id}
     {form}
   />
+  {#if data.view === "todo" && data.todo}
+    <TodoList entries={data.todo.entries} filter={data.todo.filter} {form} />
+  {/if}
   {#if data.year && data.openPayouts}
     <SettlementOverview
       books={data.year.books}

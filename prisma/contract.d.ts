@@ -16,7 +16,7 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'bbb2b597f9c1aa0b934d04c228b71c89325766810454a7f56ebda88c7c856daf'>;
+  StorageHashBase<'26e7f385d114fc096a080ca8edf261c1036072bd902ca509e2d790aa9cbe5d66'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -919,6 +919,8 @@ export namespace Models {
   };
   export type LedgerEntry = {
     amount: FieldOutputTypes['__unbound__']['LedgerEntry']['amount'];
+    bookedAt: FieldOutputTypes['__unbound__']['LedgerEntry']['bookedAt'];
+    bookedById: FieldOutputTypes['__unbound__']['LedgerEntry']['bookedById'];
     category: FieldOutputTypes['__unbound__']['LedgerEntry']['category'];
     createdAt: FieldOutputTypes['__unbound__']['LedgerEntry']['createdAt'];
     createdById: FieldOutputTypes['__unbound__']['LedgerEntry']['createdById'];
@@ -926,6 +928,8 @@ export namespace Models {
     direction: FieldOutputTypes['__unbound__']['LedgerEntry']['direction'];
     fileId: FieldOutputTypes['__unbound__']['LedgerEntry']['fileId'];
     fileName: FieldOutputTypes['__unbound__']['LedgerEntry']['fileName'];
+    filedAt: FieldOutputTypes['__unbound__']['LedgerEntry']['filedAt'];
+    filedById: FieldOutputTypes['__unbound__']['LedgerEntry']['filedById'];
     gigId: FieldOutputTypes['__unbound__']['LedgerEntry']['gigId'];
     heldById: FieldOutputTypes['__unbound__']['LedgerEntry']['heldById'];
     id: FieldOutputTypes['__unbound__']['LedgerEntry']['id'];
@@ -935,12 +939,15 @@ export namespace Models {
     settledById: FieldOutputTypes['__unbound__']['LedgerEntry']['settledById'];
     size: FieldOutputTypes['__unbound__']['LedgerEntry']['size'];
     tourId: FieldOutputTypes['__unbound__']['LedgerEntry']['tourId'];
+    bookedBy: User | null;
     createdBy: User | null;
+    filedBy: User | null;
     gig: Gig | null;
     heldBy: User | null;
     settledBy: User | null;
     tour: Tour | null;
-    readonly [RelationKeys]?: 'createdBy' | 'gig' | 'heldBy' | 'settledBy' | 'tour';
+    readonly [RelationKeys]?:
+      'bookedBy' | 'createdBy' | 'filedBy' | 'gig' | 'heldBy' | 'settledBy' | 'tour';
   };
   export type Lodging = {
     address: FieldOutputTypes['__unbound__']['Lodging']['address'];
@@ -1197,9 +1204,11 @@ export namespace Models {
     subject: FieldOutputTypes['__unbound__']['User']['subject'];
     attachments: Attachment[];
     bandDocuments: BandDocument[];
+    bookedLedgerEntries: LedgerEntry[];
     carSeats: CarPassenger[];
     checklistItemsDone: ChecklistItem[];
     closedGigs: Gig[];
+    filedLedgerEntries: LedgerEntry[];
     heldLedgerEntries: LedgerEntry[];
     ledgerEntries: LedgerEntry[];
     lodgings: LodgingGuest[];
@@ -1220,9 +1229,11 @@ export namespace Models {
     readonly [RelationKeys]?:
       | 'attachments'
       | 'bandDocuments'
+      | 'bookedLedgerEntries'
       | 'carSeats'
       | 'checklistItemsDone'
       | 'closedGigs'
+      | 'filedLedgerEntries'
       | 'heldLedgerEntries'
       | 'ledgerEntries'
       | 'lodgings'
@@ -3092,6 +3103,18 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly booked_at: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly booked_by_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly category: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -3130,6 +3153,18 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly file_name: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly filed_at: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly filed_by_id: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
                   readonly nullable: true;
@@ -3198,9 +3233,21 @@ type ContractBase = Omit<
               uniques: readonly [];
               indexes: readonly [
                 {
+                  readonly name: 'ledger_entries_booked_by_id_idx_33f79f0a';
+                  readonly prefix: 'ledger_entries_booked_by_id_idx';
+                  readonly columns: readonly ['booked_by_id'];
+                  readonly unique: false;
+                },
+                {
                   readonly name: 'ledger_entries_created_by_id_idx_2b1d9a03';
                   readonly prefix: 'ledger_entries_created_by_id_idx';
                   readonly columns: readonly ['created_by_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ledger_entries_filed_by_id_idx_c5f818d5';
+                  readonly prefix: 'ledger_entries_filed_by_id_idx';
+                  readonly columns: readonly ['filed_by_id'];
                   readonly unique: false;
                 },
                 {
@@ -3270,6 +3317,30 @@ type ContractBase = Omit<
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'ledger_entries';
                     readonly columns: readonly ['settled_by_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'ledger_entries';
+                    readonly columns: readonly ['filed_by_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'ledger_entries';
+                    readonly columns: readonly ['booked_by_id'];
                   };
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
@@ -7185,6 +7256,14 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
               };
+              readonly bookedAt: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
+              readonly bookedById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly category: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -7210,6 +7289,14 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
               readonly fileName: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly filedAt: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
+              readonly filedById: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
@@ -7251,6 +7338,18 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly bookedBy: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'User';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['bookedById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly createdBy: {
                 readonly to: {
                   readonly namespace: '__unbound__' & NamespaceId;
@@ -7260,6 +7359,18 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly on: {
                   readonly localFields: readonly ['createdById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly filedBy: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'User';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['filedById'];
                   readonly targetFields: readonly ['id'];
                 };
               };
@@ -7317,6 +7428,8 @@ type ContractBase = Omit<
               readonly namespaceId: '__unbound__';
               readonly fields: {
                 readonly amount: { readonly column: 'amount' };
+                readonly bookedAt: { readonly column: 'booked_at' };
+                readonly bookedById: { readonly column: 'booked_by_id' };
                 readonly category: { readonly column: 'category' };
                 readonly createdAt: { readonly column: 'created_at' };
                 readonly createdById: { readonly column: 'created_by_id' };
@@ -7324,6 +7437,8 @@ type ContractBase = Omit<
                 readonly direction: { readonly column: 'direction' };
                 readonly fileId: { readonly column: 'file_id' };
                 readonly fileName: { readonly column: 'file_name' };
+                readonly filedAt: { readonly column: 'filed_at' };
+                readonly filedById: { readonly column: 'filed_by_id' };
                 readonly gigId: { readonly column: 'gig_id' };
                 readonly heldById: { readonly column: 'held_by_id' };
                 readonly id: { readonly column: 'id' };
@@ -8801,6 +8916,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['updatedById'];
                 };
               };
+              readonly bookedLedgerEntries: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'LedgerEntry';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['bookedById'];
+                };
+              };
               readonly carSeats: {
                 readonly to: {
                   readonly namespace: '__unbound__' & NamespaceId;
@@ -8832,6 +8958,17 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['closedById'];
+                };
+              };
+              readonly filedLedgerEntries: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'LedgerEntry';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['filedById'];
                 };
               };
               readonly heldLedgerEntries: {

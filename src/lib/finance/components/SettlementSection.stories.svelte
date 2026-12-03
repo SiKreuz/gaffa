@@ -125,6 +125,14 @@
 </script>
 
 <Story
+  name="InTheBooksUnticked"
+  args={{ entries: kabelsalat, bookedCleared: true }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("status")).toHaveTextContent(de.bookedCleared);
+  }}
+/>
+
+<Story
   name="Empty"
   play={async ({ canvas }) => {
     await expect(canvas.getByText(de.noEntries)).toBeVisible();

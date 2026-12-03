@@ -1,0 +1,76 @@
+import type { LedgerEntryId, UserId } from "#lib/ids.js";
+
+import type { LedgerEntry } from "./finance.types";
+
+export const checkKinds = ["filed", "booked", "settled"] as const;
+
+export type CheckKind = (typeof checkKinds)[number];
+
+export type SettledLabel = "refund" | "payin" | "received";
+
+type Held = Pick<LedgerEntry, "direction"> & { heldBy: { id: UserId } | null };
+
+type Checked = Held & Pick<LedgerEntry, "filedAt" | "bookedAt" | "settledAt">;
+
+export function settledLabel({ direction, heldBy }: Held): SettledLabel | null {
+  if (heldBy === null) {
+    return direction === "income" ? "received" : null;
+  }
+  return direction === "income" ? "payin" : "refund";
+}
+
+export function applies(entry: Held, check: CheckKind): boolean {
+  return check !== "settled" || settledLabel(entry) !== null;
+}
+
+export function stampOf(entry: Checked, check: CheckKind): Date | null {
+  if (check === "filed") {
+    return entry.filedAt;
+  }
+  return check === "booked" ? entry.bookedAt : entry.settledAt;
+}
+
+export function anyChecked(entry: Pick<Checked, "filedAt" | "bookedAt" | "settledAt">): boolean {
+  return entry.filedAt !== null || entry.bookedAt !== null || entry.settledAt !== null;
+}
+
+export function isDone(entry: Checked): boolean {
+  return checkKinds.every((check) => !applies(entry, check) || stampOf(entry, check) !== null);
+}
+
+export function doneOnceTicked(entry: Checked, check: CheckKind): boolean {
+  if (!applies(entry, check) || stampOf(entry, check) !== null) {
+    return false;
+  }
+  return checkKinds.every(
+    (other) => other === check || !applies(entry, other) || stampOf(entry, other) !== null,
+  );
+}
+
+export function stepsOf(entries: readonly Checked[]): { done: number; total: number } {
+  const steps = entries.flatMap((entry) =>
+    checkKinds.filter((check) => applies(entry, check)).map((check) => stampOf(entry, check)),
+  );
+  return { done: steps.filter((stamp) => stamp !== null).length, total: steps.length };
+}
+
+type Booking = Pick<LedgerEntry, "amount" | "date" | "category" | "direction">;
+
+export function changesBooking(before: Booking, after: Booking): boolean {
+  return (
+    before.amount !== after.amount ||
+    before.date !== after.date ||
+    before.category !== after.category ||
+    before.direction !== after.direction
+  );
+}
+
+export function bulkChange(
+  entries: readonly (Checked & Pick<LedgerEntry, "id">)[],
+  check: CheckKind,
+): { on: boolean; ids: LedgerEntryId[] } {
+  const applicable = entries.filter((entry) => applies(entry, check));
+  const open = applicable.filter((entry) => stampOf(entry, check) === null);
+  const on = open.length > 0 || applicable.length === 0;
+  return { on, ids: (on ? open : applicable).map((entry) => entry.id) };
+}

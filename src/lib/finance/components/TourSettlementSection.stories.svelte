@@ -92,6 +92,14 @@
 </script>
 
 <Story
+  name="InTheBooksUnticked"
+  args={{ bookedCleared: true }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("status")).toHaveTextContent(de.bookedCleared);
+  }}
+/>
+
+<Story
   name="Herbsttour"
   play={async ({ canvas, canvasElement }) => {
     const figures = canvas.getByRole("group", { name: de.figures });

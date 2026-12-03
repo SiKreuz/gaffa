@@ -183,7 +183,15 @@
         {/if}
       </div>
       <div class="max-xl:order-5">
-        <GigSections {data} {figures} {expected} {counts} {errorsFor} bind:editing />
+        <GigSections
+          {data}
+          {figures}
+          {expected}
+          {counts}
+          {errorsFor}
+          bookedCleared={form !== null && "bookedCleared" in form}
+          bind:editing
+        />
       </div>
     </div>
     <GigOverview

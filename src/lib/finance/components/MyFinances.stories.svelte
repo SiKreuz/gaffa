@@ -268,6 +268,29 @@
 />
 
 <Story
+  name="TodoView"
+  args={{ view: "todo", todoOpen: 1 }}
+  parameters={atPath("/finances", "finance")}
+  play={async ({ canvas }) => {
+    const views = canvas.getByRole("navigation", { name: deViews.views });
+    await expect(within(views).getByRole("link", { name: `${deViews.todo} 1` })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expect(canvas.queryByRole("list", { name: de.mine })).toBeNull();
+  }}
+/>
+
+<Story
+  name="TellsFinanceInTheBooksWasUnticked"
+  args={{ form: { bookedCleared: true } }}
+  parameters={atPath("/finances", "finance")}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("status")).toHaveTextContent(de.bookedCleared);
+  }}
+/>
+
+<Story
   name="English"
   globals={{ locale: "en" }}
   play={async ({ canvas }) => {

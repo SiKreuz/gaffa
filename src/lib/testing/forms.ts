@@ -1,13 +1,20 @@
 import type { ActionResult, SubmitFunction } from "$app/forms";
 import { fn } from "storybook/test";
+import { flushSync } from "svelte";
 
 type ResultWithoutLocation<R = ActionResult> = R extends unknown ? Omit<R, "location"> : never;
 
 const success: ResultWithoutLocation = { type: "success", status: 200 };
 let next: ResultWithoutLocation = success;
+let reload: (() => void) | null = null;
 
 export function setActionResult(result: ResultWithoutLocation = success) {
   next = result;
+  reload = null;
+}
+
+export function onUpdate(reloaded: () => void) {
+  reload = reloaded;
 }
 
 export const applyAction = fn();
@@ -34,7 +41,14 @@ export function enhance(form: HTMLFormElement, submit: SubmitFunction = fn()) {
       return;
     }
     const result: ActionResult = { ...next, location: action.pathname };
-    await after?.({ action, formData, formElement: form, result, update: fn() });
+    const reloaded = reload;
+    const update = fn(() => {
+      if (reloaded !== null) {
+        flushSync(reloaded);
+      }
+      return Promise.resolve();
+    });
+    await after?.({ action, formData, formElement: form, result, update });
   }
   const onsubmit = (event: SubmitEvent) => void send(event);
   form.addEventListener("submit", onsubmit);

@@ -81,6 +81,7 @@ describe("route permissions", { timeout: 30_000 }, () => {
       "/finances?/addEntry": "signedIn",
       "/finances?/updateEntry": "signedIn",
       "/finances?/deleteEntry": "signedIn",
+      "/finances?/setCheck": "finance",
       "/finances/payouts?/markPaid": "finance",
       "/finances/payouts?/markUnpaid": "finance",
       "/gigs/[id]?/refreshEstimate": "finance",

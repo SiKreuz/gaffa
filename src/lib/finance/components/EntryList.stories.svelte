@@ -151,6 +151,29 @@
 />
 
 <Story
+  name="LockedOnceFinanceTicksIt"
+  args={{ entries: [{ ...diesel, filedAt: new Date("2026-11-20T10:00:00Z") }], onedit: fn() }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(deMeta.locked)).toBeVisible();
+    await expect(canvas.queryByRole("button")).toBeNull();
+  }}
+/>
+
+<Story
+  name="FinanceStillEditsAFiledEntry"
+  args={{
+    entries: [{ ...diesel, filedAt: new Date("2026-11-20T10:00:00Z") }],
+    access: "all",
+    onedit: fn(),
+  }}
+  parameters={asRole("finance")}
+  play={async ({ canvas }) => {
+    await expect(canvas.queryByText(deMeta.locked)).toBeNull();
+    await expect(canvas.getByRole("button")).toBeVisible();
+  }}
+/>
+
+<Story
   name="English"
   globals={{ locale: "en" }}
   args={{ onedit: fn() }}

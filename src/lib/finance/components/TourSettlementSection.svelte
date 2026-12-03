@@ -13,7 +13,7 @@
   import { currentRoles } from "#lib/user/access.svelte.js";
   import type { Member } from "#lib/user/user.types.js";
 
-  import { entryAccess, mayChange } from "../entryAccess";
+  import { entryAccess, lockedByChecks, mayChange } from "../entryAccess";
   import { bookedAmount, gigPlace, receiptDraft } from "../finance";
   import type { OpenEntry } from "../finance";
   import type { TourBooks } from "../finance.types";
@@ -31,6 +31,7 @@
     errors,
     members,
     settings,
+    bookedCleared = false,
     editing = $bindable(false),
   }: {
     books: TourBooks;
@@ -40,6 +41,7 @@
     errors: Record<string, string>;
     members: Pick<Member, "id" | "name">[];
     settings: Pick<Settings, "bandCutPercent" | "engineerMinimum" | "engineerBeforeCut">;
+    bookedCleared?: boolean;
     editing?: boolean;
   } = $props();
 
@@ -99,6 +101,9 @@
 <Section id="settlement" title={$content.title} icon={Scale} editable={false} bind:editing>
   {#snippet summary()}
     <div class="flex flex-col gap-5">
+      {#if bookedCleared}
+        <Message tone="warning">{$content.bookedCleared}</Message>
+      {/if}
       {#if empty}
         <p class="text-sm text-muted">{$content.noGigs}</p>
       {:else}
@@ -195,7 +200,10 @@
               <tr>
                 <td colspan="4" class="pb-1.5">
                   <span class="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <EntryMeta {entry} />
+                    <EntryMeta
+                      {entry}
+                      locked={userId !== undefined && lockedByChecks(access, userId, entry)}
+                    />
                     {#if !locked && userId !== undefined && mayChange(access, userId, entry)}
                       <IconButton
                         label={$content.editEntry({
