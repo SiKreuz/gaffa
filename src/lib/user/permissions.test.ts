@@ -220,7 +220,7 @@ describe("requiredAction", () => {
     ["/gigs/123", "?/addEntry", null],
     ["/gigs/123", "?/updateEntry", null],
     ["/gigs/123", "?/deleteEntry", null],
-    ["/gigs/123", "?/refreshEstimate", "finance"],
+    ["/gigs/123", "?/engineerShare", "finance"],
     ["/gigs/123", "?/settle", "finance"],
     ["/gigs/123", "?/reopenSettlement", "finance"],
     ["/gigs/123", "?/takeBackPayout", "finance"],

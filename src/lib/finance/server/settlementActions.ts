@@ -2,7 +2,6 @@ import { fail } from "@sveltejs/kit";
 import type { RequestEvent } from "@sveltejs/kit";
 
 import { failure, parseForm } from "#lib/forms.js";
-import { refreshEstimate } from "#lib/gig/server/frozenEstimate.service.js";
 import { gigIdSchema, shareIdSchema, tourIdSchema } from "#lib/ids.js";
 import { getDb } from "#lib/server/context.js";
 import { invalid, message, notFound, postedId, routeId, signedInUser } from "#lib/server/forms.js";
@@ -46,14 +45,6 @@ async function engineerShareAction(event: IdEvent) {
   return fail(400, failure(message(outcome === "invalid" ? "invalidRequest" : outcome), section));
 }
 
-async function refreshEstimateAction(event: IdEvent) {
-  const outcome = await refreshEstimate(getDb(), gigOf(event));
-  if (outcome === "notFound") {
-    notFound("gig");
-  }
-  return outcome === "refreshed" ? done : fail(400, failure(message("invalidRequest"), section));
-}
-
 function answer(outcome: SettleOutcome | ReopenOutcome, subject: Owner["subject"]) {
   if (outcome === "notFound") {
     notFound(subject);
@@ -91,7 +82,6 @@ function settleActions({ subject, scopeOf }: Owner) {
 export const settlementActions = {
   ...entryActions((event: IdEvent) => ({ gigId: gigOf(event) })),
   ...settleActions(onGig),
-  refreshEstimate: refreshEstimateAction,
   engineerShare: engineerShareAction,
 };
 

@@ -1,8 +1,5 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
-  import Button from "@gaffa/ui/Button.svelte";
   import Message from "@gaffa/ui/Message.svelte";
-  import { RefreshCw } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import type { FrozenEstimate } from "#lib/gig/gig.types.js";
@@ -35,15 +32,7 @@
   <EngineerShareForm name={engineer} {share} error={errors.engineerShare} {onsaved} />
 {/if}
 {#if planned}
-  <form
-    method="POST"
-    action="?/refreshEstimate"
-    use:enhance
-    class="flex flex-wrap items-center gap-3 border-t border-border pt-4 text-sm"
-  >
-    <span class="flex-1 text-muted">
-      {$content.frozenAt({ date: format.dayMonthYear(planned.at) })} · {$content.refreshHint}
-    </span>
-    <Button type="submit" size="sm"><RefreshCw />{$content.refresh}</Button>
-  </form>
+  <p class="border-t border-border pt-4 text-sm text-muted">
+    {$content.frozenAt({ date: format.dayMonthYear(planned.at) })} · {$content.followsGig}
+  </p>
 {/if}

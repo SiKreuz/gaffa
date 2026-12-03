@@ -43,3 +43,4 @@ Each file here records one significant decision: its context, the options consid
 | [0037](0037-engineer-before-or-after-band-cut.md)            | The sound engineer is paid before or after the band cut           | accepted           |
 | [0038](0038-browser-floor-and-polyfills.md)                  | Safari 16.4 is the floor; core-js fills missing JS APIs           | accepted           |
 | [0039](0039-treasurer-checks-member-invoices-receipt-zip.md) | Treasurer checks, member invoices and receipt ZIP                 | accepted           |
+| [0040](0040-frozen-estimate-follows-its-gig.md)              | A frozen estimate follows edits to its own gig                    | accepted           |

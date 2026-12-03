@@ -11,10 +11,9 @@ import {
   buildTravelInput,
   test,
 } from "#lib/server/testing.js";
-import { fakeId } from "#lib/testing/ids.js";
 import { updateTravel } from "#lib/travel/server/travel.service.js";
 
-import { freezeEstimates, refreshEstimate } from "./frozenEstimate.service";
+import { freezeEstimates } from "./frozenEstimate.service";
 import { answerGig } from "./rsvp.service";
 
 const today = "2026-11-29";
@@ -90,36 +89,5 @@ describe("freezeEstimates", () => {
     const second = await plannedOf(db, id);
 
     expect(second).toStrictEqual(first);
-  });
-});
-
-describe("refreshEstimate", () => {
-  test("stamps a gig again with today's figures", async ({ db, insertGig }) => {
-    const { id } = await insertGig({ status: "confirmed", date: yesterday });
-    await setFee(db, id, 400);
-    await freezeEstimates(db, today);
-    await setFee(db, id, 900);
-
-    const outcome = await refreshEstimate(db, id);
-    const planned = await plannedOf(db, id);
-
-    expect(outcome).toBe("refreshed");
-    expect(planned?.plannedIncome).toBe(900);
-  });
-
-  test("refuses a gig whose estimate isn't frozen yet", async ({ db, insertGig }) => {
-    const { id } = await insertGig({ status: "confirmed", date: "2026-12-02" });
-
-    const outcome = await refreshEstimate(db, id);
-    const planned = await plannedOf(db, id);
-
-    expect(outcome).toBe("notFrozen");
-    expect(planned?.plannedAt).toBeNull();
-  });
-
-  test("reports an unknown gig", async ({ db }) => {
-    const outcome = await refreshEstimate(db, fakeId("gig"));
-
-    expect(outcome).toBe("notFound");
   });
 });

@@ -17,6 +17,7 @@ const setAnswer = tool({
     userId: userIdSchema,
     answer: z.enum(rsvpAnswers),
   }),
+  plannedGig: ({ gigId }) => gigId,
   run: async ({ gigId, userId, answer }, { db, user }) => {
     const forOther = userId !== user.id;
     if (forOther && !can(user.roles, "answerForOthers")) {

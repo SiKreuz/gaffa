@@ -5,6 +5,7 @@ import { updateDeal } from "#lib/deal/server/deal.service.js";
 import { settlementActions } from "#lib/finance/server/settlementActions.js";
 import { timetableInputSchema } from "#lib/gig/gig.schema.js";
 import { basicsAction } from "#lib/gig/server/basicsAction.js";
+import { withCurrentEstimate } from "#lib/gig/server/estimateAction.js";
 import { updateTimetable } from "#lib/gig/server/gig.service.js";
 import { lineupAction } from "#lib/gig/server/lineupAction.js";
 import { hospitalityActions } from "#lib/hospitality/server/hospitalityActions.js";
@@ -20,25 +21,32 @@ import { updateTravel } from "#lib/travel/server/travel.service.js";
 import { travelInputSchema } from "#lib/travel/travel.schema.js";
 
 export const sectionActions = {
-  basics: withRoutes(basicsAction),
+  basics: withCurrentEstimate(withRoutes(basicsAction)),
   timetable: section("timetable", timetableInputSchema, (id, data) =>
     updateTimetable(getDb(), id, data.entries),
   ),
   setlist: section("setlist", setlistInputSchema, (id, data) => updateSetlist(getDb(), id, data)),
-  lineup: lineupAction,
-  tech: section(
-    "tech",
-    techInputSchema,
-    (id, data) => updateTech(getDb(), id, data),
-    "gigOrSoundEngineer",
+  lineup: withCurrentEstimate(lineupAction),
+  tech: withCurrentEstimate(
+    section(
+      "tech",
+      techInputSchema,
+      (id, data) => updateTech(getDb(), id, data),
+      "gigOrSoundEngineer",
+    ),
   ),
-  deal: section("deal", dealInputSchema, (id, data) => updateDeal(getDb(), id, data)),
-  travel: withRoutes(
-    section("travel", travelInputSchema, (id, data) => updateTravel(getDb(), id, data)),
+  deal: withCurrentEstimate(
+    section("deal", dealInputSchema, (id, data) => updateDeal(getDb(), id, data)),
+  ),
+  travel: withCurrentEstimate(
+    withRoutes(section("travel", travelInputSchema, (id, data) => updateTravel(getDb(), id, data))),
   ),
   ...hospitalityActions,
+  hospitality: withCurrentEstimate(hospitalityActions.hospitality),
   ...settlementActions,
-  ...seatActions,
+  takeSeat: withCurrentEstimate(seatActions.takeSeat),
+  leaveCar: withCurrentEstimate(seatActions.leaveCar),
+  placePassenger: withCurrentEstimate(seatActions.placePassenger),
   checklist: section(
     "checklist",
     checklistInputSchema,

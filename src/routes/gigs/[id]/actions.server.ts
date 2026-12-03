@@ -18,6 +18,7 @@ import {
 } from "#lib/discord/server/requestActions.js";
 import { answerByAction } from "#lib/gig/server/answerByAction.js";
 import { deleteGigAction } from "#lib/gig/server/deleteAction.js";
+import { withCurrentEstimate } from "#lib/gig/server/estimateAction.js";
 import { linkContactAction, unlinkContactAction } from "#lib/gig/server/gigContactActions.js";
 import { memberRsvpAction, rsvpAction } from "#lib/gig/server/rsvpAction.js";
 import { reopenAction, statusAction } from "#lib/gig/server/statusActions.js";
@@ -30,8 +31,8 @@ import { withRoutes } from "#lib/travel/server/autoRoute.js";
 import type { Actions } from "./$types";
 
 export const gigActions = {
-  rsvp: withRequestRefresh(rsvpAction),
-  memberRsvp: withRequestRefresh(memberRsvpAction),
+  rsvp: withRequestRefresh(withCurrentEstimate(rsvpAction)),
+  memberRsvp: withRequestRefresh(withCurrentEstimate(memberRsvpAction)),
   answerBy: withRequestRefresh(answerByAction),
   toggleChecklistItem: toggleChecklistItemAction,
   applyChecklistTemplate: async ({ params }) => {

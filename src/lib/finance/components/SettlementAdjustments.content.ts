@@ -7,10 +7,9 @@ export default {
     frozenAt: insert(
       t({ de: "Planung festgehalten am {{date}}", en: "Estimate kept on {{date}}" }),
     ),
-    refresh: t({ de: "Planung neu berechnen", en: "Recalculate the estimate" }),
-    refreshHint: t({
-      de: "Nimmt Deal und Fahrt, wie sie jetzt eingetragen sind.",
-      en: "Takes the deal and travel as they are now.",
+    followsGig: t({
+      de: "Änderungen am Gig selbst rechnet sie automatisch nach",
+      en: "Changes to the gig itself update it automatically",
     }),
   },
 } satisfies Dictionary;

@@ -78,6 +78,7 @@ const updateGig = tool({
           "Only for a festival request still requested that names its festival. true: the day is open, the request spans every festival day (date and openUntil become its first and last day). false: fixes it to one day, the given date or else the current one. Left out: a changed date or festival fixes the day.",
         ),
     }),
+  plannedGig: ({ id }) => id,
   run: async ({ id, ...changes }, { db }) => {
     const saved = await saveBasics(db, id, changes);
     await updateRoutes([id]);
@@ -91,6 +92,7 @@ const setGigDeal = tool({
     "Changes the given deal fields of a gig (the plan, not what was paid); fields left out stay.",
   action: "edit",
   input: z.object(dealFields).partial().extend({ gigId: gigIdSchema }),
+  plannedGig: ({ gigId }) => gigId,
   run: ({ gigId, ...changes }, { db }) => saveDeal(db, gigId, changes),
 });
 
@@ -99,6 +101,7 @@ const setGigLineup = tool({
   description: "Replaces the whole line-up of other bands on a gig (empty list clears it).",
   action: "edit",
   input: z.object({ gigId: gigIdSchema, acts: z.array(lineupAct).max(20) }),
+  plannedGig: ({ gigId }) => gigId,
   run: ({ gigId, acts }, { db }) => saveLineup(db, gigId, acts),
 });
 

@@ -338,23 +338,21 @@
 />
 
 <Story
-  name="RefreshEstimate"
+  name="KeptEstimate"
   args={{ entries: kabelsalat, planned: frozen, editing: true }}
-  play={async ({ canvas, canvasElement }) => {
+  play={async ({ canvas }) => {
     await expect(
       canvas.getByText(new RegExp(String(deAdjust.frozenAt({ date: "15.11.2026" })), "u")),
     ).toBeVisible();
-    const refresh = canvas.getByRole("button", { name: deAdjust.refresh });
-    await expect(refresh.closest("form")).toHaveAttribute("action", "?/refreshEstimate");
-    await expect(canvasElement.querySelectorAll("form")).toHaveLength(1);
+    await expect(canvas.getByText(new RegExp(String(deAdjust.followsGig), "u"))).toBeVisible();
   }}
 />
 
 <Story
-  name="NoRefreshBeforeThePlanIsKept"
+  name="NoKeptDateBeforeThePlanIsKept"
   args={{ entries: kabelsalat, editing: true }}
   play={async ({ canvas }) => {
-    await expect(canvas.queryByRole("button", { name: deAdjust.refresh })).toBeNull();
+    await expect(canvas.queryByText(new RegExp(String(deAdjust.followsGig), "u"))).toBeNull();
   }}
 />
 
@@ -468,7 +466,6 @@
     await userEvent.click(canvas.getByRole("button", { name: own }));
     await expect(canvas.getByRole("heading", { name: deForm.editTitle })).toBeVisible();
     await expect(canvas.getByRole("textbox", { name: deForm.amount })).toHaveValue("51,8");
-    await expect(canvas.queryByRole("button", { name: deAdjust.refresh })).toBeNull();
   }}
 />
 

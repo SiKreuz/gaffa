@@ -2,6 +2,8 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import type { z } from "zod";
 
 import type { AddressSearchConfig } from "#lib/address/server/addressSearch.service.js";
+import { keepingEstimateCurrent } from "#lib/gig/server/frozenEstimate.service.js";
+import type { GigId } from "#lib/ids.js";
 import type { Db } from "#lib/server/db.js";
 import type { Action } from "#lib/user/permissions.js";
 import { can } from "#lib/user/permissions.js";
@@ -24,6 +26,7 @@ type Definition<S extends z.ZodObject> = {
   readOnly?: boolean;
   destructive?: boolean;
   input: S;
+  plannedGig?: (input: z.output<S>) => GigId;
   run: (input: z.output<S>, context: ToolContext) => Promise<Outcome<unknown>>;
 };
 
@@ -48,23 +51,25 @@ function logRefusal(name: string, context: ToolContext, error: string) {
   console.warn("MCP tool call refused", { tool: name, user: context.user.id, error });
 }
 
+function keepingPlanCurrent<S extends z.ZodObject>(
+  { plannedGig, run }: Definition<S>,
+  input: z.output<S>,
+  context: ToolContext,
+): Promise<Outcome<unknown>> {
+  return plannedGig === undefined
+    ? run(input, context)
+    : keepingEstimateCurrent(context.db, plannedGig(input), () => run(input, context));
+}
+
 export function tool<S extends z.ZodObject>(definition: Definition<S>): Tool {
-  const {
-    name,
-    description,
-    action,
-    readOnly = false,
-    destructive = false,
-    input,
-    run,
-  } = definition;
+  const { name, description, action, readOnly = false, destructive = false, input } = definition;
   async function call(args: unknown, context: ToolContext): Promise<Outcome<unknown>> {
     if (!can(context.user.roles, action)) {
       return refused("You are not allowed to do this.");
     }
     const parsed = input.safeParse(args);
     const outcome = parsed.success
-      ? await run(parsed.data, context)
+      ? await keepingPlanCurrent(definition, parsed.data, context)
       : refused(`Invalid arguments: ${parsed.error.message}`);
     if (!outcome.ok) {
       logRefusal(name, context, outcome.error);

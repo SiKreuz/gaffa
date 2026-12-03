@@ -109,6 +109,7 @@ const setGigTravel = tool({
     ownTravel: z.boolean().optional(),
     seats: z.array(seat).max(30).optional(),
   }),
+  plannedGig: ({ gigId }) => gigId,
   run: async ({ gigId, seats, ...changes }, { db }) => {
     const gig = await getGig(db, gigId);
     if (!gig) {

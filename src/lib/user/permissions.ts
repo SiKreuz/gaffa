@@ -102,7 +102,7 @@ const settlementActions = new Set(["settle", "reopenSettlement", "takeBackPayout
 function isFinanceAction(path: string, name: string): boolean {
   return (
     ((isGigPage(path) || isTourPage(path)) && settlementActions.has(name)) ||
-    (isGigPage(path) && (name === "refreshEstimate" || name === "engineerShare")) ||
+    (isGigPage(path) && name === "engineerShare") ||
     (path === "/finances" && name === "setCheck")
   );
 }

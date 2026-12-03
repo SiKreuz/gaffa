@@ -57,6 +57,7 @@ const setGigTech = tool({
     techNotes: z.string().optional(),
     backline: z.array(backlineItem).max(50).optional(),
   }),
+  plannedGig: ({ gigId }) => gigId,
   run: async ({ gigId, soundEngineerId, backline, ...changes }, { db }) => {
     const gig = await getGig(db, gigId);
     if (!gig) {

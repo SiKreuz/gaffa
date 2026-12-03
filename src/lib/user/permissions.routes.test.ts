@@ -75,7 +75,6 @@ describe("route permissions", { timeout: 30_000 }, () => {
       "/finances?/setCheck": "finance",
       "/finances?/uploadInvoice": "signedIn",
       "/finances?/withdrawInvoice": "signedIn",
-      "/gigs/[id]?/refreshEstimate": "finance",
       "/gigs/[id]?/engineerShare": "finance",
       "/gigs/[id]?/settle": "finance",
       "/gigs/[id]?/reopenSettlement": "finance",

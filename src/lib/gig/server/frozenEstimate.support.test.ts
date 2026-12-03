@@ -3,7 +3,7 @@ import { describe, expect } from "vitest";
 import { buildSupportActInput, insertAct } from "#lib/server/actTesting.js";
 import { test } from "#lib/server/testing.js";
 
-import { freezeEstimates, refreshEstimate } from "./frozenEstimate.service";
+import { freezeEstimates, keepingEstimateCurrent } from "./frozenEstimate.service";
 import { getGig } from "./gig.service";
 import { updateLineup } from "./lineup.service";
 
@@ -37,13 +37,14 @@ describe("freezing the support fees", () => {
     expect(gig?.planned).toMatchObject({ support: null });
   });
 
-  test("stamps the support fees again on a refresh", async ({ db, insertGig }) => {
+  test("stamps the support fees again when the line-up changes", async ({ db, insertGig }) => {
     const { id } = await insertGig({ status: "confirmed", date: yesterday });
     await freezeEstimates(db, today);
     const act = await insertAct(db);
-    await updateLineup(db, id, [buildSupportActInput({ actId: act.id, fee: 75 })]);
 
-    await refreshEstimate(db, id);
+    await keepingEstimateCurrent(db, id, () =>
+      updateLineup(db, id, [buildSupportActInput({ actId: act.id, fee: 75 })]),
+    );
     const gig = await getGig(db, id);
 
     expect(gig?.planned?.support).toBe(75);

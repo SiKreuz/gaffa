@@ -1,25 +1,30 @@
-import type { GigId } from "#lib/ids.js";
+import { booksLocked } from "#lib/finance/server/settle.service.js";
+import { gigIdSchema } from "#lib/ids.js";
+import type { GigId, TourId } from "#lib/ids.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db } from "#lib/server/db.js";
 import { getSettings } from "#lib/settings/server/settings.service.js";
 import type { TravelSettings } from "#lib/travel/travel.js";
 
 import { plannedFigures } from "../gig";
+import type { PlannedFigures } from "../gig";
 import type { GigDetail } from "../gig.types";
 import { lastDay } from "../status";
 import { withDetail } from "./gig.service";
 import { toGigDetail } from "./gigDetail.mapper";
 
-function plannedColumns(gig: GigDetail, settings: TravelSettings, at: Date) {
-  const { income, travel, support, rent, people } = plannedFigures(gig, settings);
+function plannedFieldsOf({ income, travel, support, rent, people }: PlannedFigures) {
   return {
     plannedIncome: income,
     plannedTravel: travel,
     plannedSupport: support,
     plannedRent: rent,
     plannedPeople: people,
-    plannedAt: at,
   };
+}
+
+function plannedColumns(gig: GigDetail, settings: TravelSettings, at: Date) {
+  return { ...plannedFieldsOf(plannedFigures(gig, settings)), plannedAt: at };
 }
 
 export async function freezeEstimates(db: Db, today: string): Promise<void> {
@@ -43,22 +48,78 @@ export async function freezeEstimates(db: Db, today: string): Promise<void> {
   );
 }
 
-export async function refreshEstimate(
+async function plansOf(db: Db, ids: readonly GigId[], settings: TravelSettings) {
+  const rows = await withDetail(db)
+    .where((gig) => gig.id.in([...ids]))
+    .all();
+  return new Map(rows.map((row) => [row.id, plannedFigures(toGigDetail(row), settings)]));
+}
+
+function movedFields(before: PlannedFigures, after: PlannedFigures) {
+  const was = plannedFieldsOf(before);
+  const now = plannedFieldsOf(after);
+  const travelMoved = now.plannedTravel !== null && now.plannedTravel !== was.plannedTravel;
+  return {
+    ...(now.plannedIncome === was.plannedIncome ? {} : { plannedIncome: now.plannedIncome }),
+    ...(travelMoved ? { plannedTravel: now.plannedTravel } : {}),
+    ...(now.plannedSupport === was.plannedSupport ? {} : { plannedSupport: now.plannedSupport }),
+    ...(now.plannedRent === was.plannedRent ? {} : { plannedRent: now.plannedRent }),
+    ...(now.plannedPeople === was.plannedPeople ? {} : { plannedPeople: now.plannedPeople }),
+  };
+}
+
+async function stampMoved(
   db: Db,
-  id: GigId,
-): Promise<"refreshed" | "notFound" | "notFrozen"> {
-  const row = await withDetail(db).where({ id }).first();
-  if (!row) {
-    return "notFound";
+  befores: Map<string, PlannedFigures>,
+  afters: Map<string, PlannedFigures>,
+) {
+  const stamps = [...afters].flatMap(([id, after]) => {
+    const before = befores.get(id);
+    const moved = before === undefined ? {} : movedFields(before, after);
+    return Object.keys(moved).length === 0 ? [] : [{ id: gigIdSchema.parse(id), moved }];
+  });
+  if (stamps.length === 0) {
+    return;
   }
-  if (row.plannedAt === null) {
-    return "notFrozen";
-  }
-  const columns = plannedColumns(toGigDetail(row), await getSettings(db), new Date());
-  const updated = await transaction(db, (tx) =>
-    tx.orm.Gig.where({ id })
-      .where((gig) => gig.plannedAt.isNotNull())
-      .update(columns),
+  const plannedAt = new Date();
+  await transaction(db, (tx) =>
+    Promise.all(
+      stamps.map(async ({ id, moved }) => {
+        if (!(await booksLocked(tx, { gigId: id }))) {
+          await tx.orm.Gig.where({ id })
+            .where((gig) => gig.plannedAt.isNotNull())
+            .update({ ...moved, plannedAt });
+        }
+      }),
+    ),
   );
-  return updated === null ? "notFrozen" : "refreshed";
+}
+
+async function keepingEstimatesCurrent<T>(
+  db: Db,
+  ids: readonly GigId[],
+  change: () => Promise<T>,
+): Promise<T> {
+  const settings = await getSettings(db);
+  const befores = await plansOf(db, ids, settings);
+  const result = await change();
+  await stampMoved(db, befores, await plansOf(db, ids, settings));
+  return result;
+}
+
+export function keepingEstimateCurrent<T>(db: Db, id: GigId, change: () => Promise<T>): Promise<T> {
+  return keepingEstimatesCurrent(db, [id], change);
+}
+
+export async function keepingTourEstimatesCurrent<T>(
+  db: Db,
+  tourId: TourId,
+  change: () => Promise<T>,
+): Promise<T> {
+  const gigs = await db.orm.Gig.where({ tourId }).select("id").all();
+  return keepingEstimatesCurrent(
+    db,
+    gigs.map((gig) => gigIdSchema.parse(gig.id)),
+    change,
+  );
 }

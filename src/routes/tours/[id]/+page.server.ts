@@ -4,6 +4,7 @@ import { fail, redirect } from "@sveltejs/kit";
 import { tourEntryActions } from "#lib/finance/server/settlementActions.js";
 import { getTourBooks } from "#lib/finance/server/tourBooks.service.js";
 import { failure, parseForm } from "#lib/forms.js";
+import { keepingTourEstimatesCurrent } from "#lib/gig/server/frozenEstimate.service.js";
 import { tourIdSchema } from "#lib/ids.js";
 import { getDb } from "#lib/server/context.js";
 import { invalid, message, notFound, routeId } from "#lib/server/forms.js";
@@ -51,7 +52,12 @@ export const actions: Actions = {
     if (!result.success) {
       return fail(400, invalid(result, "travel"));
     }
-    if (!(await updateTourTravel(getDb(), tourOf(params), result.data))) {
+    const db = getDb();
+    const id = tourOf(params);
+    const saved = await keepingTourEstimatesCurrent(db, id, () =>
+      updateTourTravel(db, id, result.data),
+    );
+    if (!saved) {
       notFound("tour");
     }
     return { section: "travel", success: true as const };

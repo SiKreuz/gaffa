@@ -54,7 +54,7 @@
     await expect(
       canvas.getByText(new RegExp(String(de.frozenAt({ date: "15.11.2026" })), "u")),
     ).toBeVisible();
-    await expect(canvas.getByRole("button", { name: de.refresh })).toBeVisible();
+    await expect(canvas.getByText(new RegExp(String(de.followsGig), "u"))).toBeVisible();
   }}
 />
 
@@ -63,7 +63,7 @@
   args={{ planned, engineer }}
   globals={{ locale: "en" }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("button", { name: en.refresh })).toBeVisible();
+    await expect(canvas.getByText(new RegExp(String(en.followsGig), "u"))).toBeVisible();
     await expect(
       canvas.getByRole("textbox", { name: String(enShare.label({ name: engineer })) }),
     ).toHaveValue("");
