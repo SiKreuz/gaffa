@@ -103,10 +103,10 @@
       "page",
     );
     await expect(
-      canvas.getAllByRole("link", { name: new RegExp(club.title, "u") })[0],
+      canvas.getAllByRole("link", { name: new RegExp(RegExp.escape(club.title), "u") })[0],
     ).toHaveAttribute("href", `/gigs/${club.id}`);
     await expect(
-      canvas.getAllByRole("link", { name: new RegExp(club.title, "u") })[0],
+      canvas.getAllByRole("link", { name: new RegExp(RegExp.escape(club.title), "u") })[0],
     ).toBeVisible();
   }}
 />
@@ -174,9 +174,13 @@
   args={{ grouping: "gig" }}
   play={async ({ canvas }) => {
     await expect(
-      canvas.getByRole("heading", { name: new RegExp(`${club.title} · ${club.city}`, "u") }),
+      canvas.getByRole("heading", {
+        name: new RegExp(RegExp.escape(`${club.title} · ${club.city}`), "u"),
+      }),
     ).toBeVisible();
-    await expect(canvas.getByRole("heading", { name: new RegExp(fest.title, "u") })).toBeVisible();
+    await expect(
+      canvas.getByRole("heading", { name: new RegExp(RegExp.escape(fest.title), "u") }),
+    ).toBeVisible();
     await expect(canvas.getByText(invoice.label)).toBeVisible();
     await expect(canvas.getByRole("link", { name: de.byGig })).toHaveAttribute(
       "aria-current",

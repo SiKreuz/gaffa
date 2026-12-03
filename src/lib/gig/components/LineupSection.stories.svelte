@@ -170,7 +170,9 @@
     await expect(canvas.getByText(en.sharesBackline)).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: `Edit ${en.title}` }));
     await expect(
-      canvas.getByRole("button", { name: new RegExp(`^${en.band} ${act.name}`, "u") }),
+      canvas.getByRole("button", {
+        name: new RegExp(`^${en.band} ${RegExp.escape(act.name)}`, "u"),
+      }),
     ).toBeVisible();
     await expect(canvas.getByRole("checkbox", { name: en.sharesBacklineWithUs })).toBeChecked();
     await expect(canvas.getByRole("textbox", { name: en.fee })).toHaveValue("");

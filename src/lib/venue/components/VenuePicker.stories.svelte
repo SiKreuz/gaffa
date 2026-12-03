@@ -53,7 +53,7 @@
 
     for (const venue of venues) {
       await expect(
-        canvas.getByRole("option", { name: new RegExp(venue.name, "u") }),
+        canvas.getByRole("option", { name: new RegExp(RegExp.escape(venue.name), "u") }),
       ).toHaveTextContent(venue.city);
     }
   }}
@@ -70,7 +70,7 @@
     await userEvent.click(canvas.getByRole("button", { name: de.address }));
     await userEvent.type(canvas.getByRole("combobox", { name: addressSearch.search }), city);
     await userEvent.click(
-      await canvas.findByRole("option", { name: new RegExp(found.street, "u") }),
+      await canvas.findByRole("option", { name: new RegExp(RegExp.escape(found.street), "u") }),
     );
     await userEvent.click(canvas.getByRole("button", { name: form.create }));
 

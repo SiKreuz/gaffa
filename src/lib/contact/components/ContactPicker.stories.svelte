@@ -48,7 +48,7 @@
     await userEvent.click(canvas.getByRole("button", { name: label }));
 
     await expect(
-      canvas.getByRole("option", { name: new RegExp(booker.name, "u") }),
+      canvas.getByRole("option", { name: new RegExp(RegExp.escape(booker.name), "u") }),
     ).toHaveTextContent(enums.contactRole.booker);
   }}
 />

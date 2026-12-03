@@ -110,7 +110,9 @@
   play={async ({ canvas, canvasElement, userEvent }) => {
     await expect(canvas.getByText(de.venueColumn)).toBeVisible();
     await userEvent.click(canvas.getByLabelText(de.venueLabel({ number: 2 })));
-    await userEvent.click(canvas.getByRole("option", { name: new RegExp(hall.name, "u") }));
+    await userEvent.click(
+      canvas.getByRole("option", { name: new RegExp(RegExp.escape(hall.name), "u") }),
+    );
     await expect(posted(canvasElement, "dates")).toStrictEqual([
       on(busy),
       on(free, hall.id),

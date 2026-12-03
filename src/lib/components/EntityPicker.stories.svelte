@@ -62,7 +62,9 @@
     const second = entities[1];
     assert(second);
     await userEvent.click(canvas.getByRole("button", { name: label }));
-    await userEvent.click(canvas.getByRole("option", { name: new RegExp(second.name, "u") }));
+    await userEvent.click(
+      canvas.getByRole("option", { name: new RegExp(RegExp.escape(second.name), "u") }),
+    );
 
     await expect(canvas.getByRole("button", { name: label })).toHaveTextContent(second.name);
     await expect(hiddenValue(canvasElement, "entityId")).toBe(second.id);

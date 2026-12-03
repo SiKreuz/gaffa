@@ -2,6 +2,8 @@
   import { faker } from "@faker-js/faker";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, within } from "storybook/test";
+  import { flushSync } from "svelte";
+  import { assert } from "vitest";
   import { userEvent as browserUserEvent } from "vitest/browser";
 
   import Button from "./Button.svelte";
@@ -9,11 +11,13 @@
   import Dialog from "./Dialog.svelte";
 
   let open = $state(false);
+  let mounted = $state(true);
 
   const { Story } = defineMeta({
     title: "UI/Dialog",
     beforeEach: () => {
       open = false;
+      mounted = true;
     },
   });
 
@@ -21,9 +25,16 @@
   const cancel = faker.lorem.words(2);
   const title = faker.lorem.sentence(3);
   const body = faker.lorem.sentence(6);
+  const fileLabel = faker.lorem.words(2);
 
   function widthOf(element: HTMLElement) {
     return element.getBoundingClientRect().width;
+  }
+
+  function closeEventOf(dialog: HTMLElement) {
+    const { promise, resolve } = Promise.withResolvers<Event>();
+    dialog.addEventListener("close", resolve, { once: true });
+    return promise;
   }
 </script>
 
@@ -34,6 +45,21 @@
     {#snippet actions()}
       <Button onclick={() => (open = false)}>{cancel}</Button>
     {/snippet}
+  </Dialog>
+{/snippet}
+
+{#snippet remounted()}
+  {#if mounted}
+    <Dialog bind:open {title}>
+      <p class="text-sm text-muted">{body}</p>
+    </Dialog>
+  {/if}
+{/snippet}
+
+{#snippet withFileInput()}
+  <Dialog bind:open {title}>
+    <p class="text-sm text-muted">{body}</p>
+    <label class="text-sm">{fileLabel} <input type="file" /></label>
   </Dialog>
 {/snippet}
 
@@ -71,6 +97,78 @@
     await expect(dialog).not.toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: trigger }));
     await expect(dialog).toBeVisible();
+  }}
+/>
+
+<Story
+  name="ReopenedBeforeTheCloseEvent"
+  {template}
+  play={async ({ canvas, userEvent }) => {
+    const triggerButton = canvas.getByRole("button", { name: trigger });
+    await userEvent.click(triggerButton);
+    const dialog = canvas.getByRole("dialog");
+    const closed = closeEventOf(dialog);
+    within(dialog).getByRole("button", { name: cancel }).click();
+    flushSync();
+    triggerButton.click();
+    flushSync();
+    await closed;
+    flushSync();
+    await expect(dialog).toBeVisible();
+  }}
+/>
+
+<Story
+  name="ReopenedBeforeTheCloseEventOfACloseRequest"
+  {template}
+  play={async ({ canvas, userEvent }) => {
+    const triggerButton = canvas.getByRole("button", { name: trigger });
+    await userEvent.click(triggerButton);
+    const dialog = canvas.getByRole("dialog");
+    assert(dialog instanceof HTMLDialogElement);
+    const closed = closeEventOf(dialog);
+    dialog.requestClose();
+    flushSync();
+    triggerButton.click();
+    flushSync();
+    await closed;
+    flushSync();
+    await expect(dialog).toBeVisible();
+  }}
+/>
+
+<Story
+  name="FilePickerDismissed"
+  template={withFileInput}
+  play={async ({ canvas }) => {
+    open = true;
+    flushSync();
+    const dialog = canvas.getByRole("dialog");
+    canvas.getByLabelText(fileLabel).dispatchEvent(new Event("cancel", { bubbles: true }));
+    flushSync();
+    await expect(dialog).toBeVisible();
+    await expect(within(dialog).getByText(body)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="RemountedBeforeTheCloseEvent"
+  template={remounted}
+  play={async ({ canvas }) => {
+    open = true;
+    flushSync();
+    const removed = canvas.getByRole("dialog");
+    assert(removed instanceof HTMLDialogElement);
+    const closed = closeEventOf(removed);
+    removed.requestClose();
+    mounted = false;
+    flushSync();
+    open = true;
+    mounted = true;
+    flushSync();
+    await closed;
+    flushSync();
+    await expect(canvas.getByRole("dialog")).toBeVisible();
   }}
 />
 

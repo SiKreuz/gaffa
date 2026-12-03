@@ -24,7 +24,8 @@
   const deForm = getIntlayer("SectionForm", "de");
   const sleep = getIntlayer("SleepHere", "de");
   const assign = getIntlayer("GuestAssign", "de");
-  const forSpot = (text: string, spot: string) => new RegExp(`^${text}\\W*${spot}$`, "u");
+  const forSpot = (text: string, spot: string) =>
+    new RegExp(`^${text}\\W*${RegExp.escape(spot)}$`, "u");
   const gigPath = `/gigs/${faker.string.uuid()}`;
   const failure = faker.lorem.sentence();
 
@@ -185,10 +186,12 @@
     await expect(canvas.getByRole("button", { name: form.addSpot })).toBeEnabled();
     await expect(canvas.getByRole("button", { name: deForm.save })).toBeEnabled();
     await expect(canvas.getByRole("button", { name: deForm.cancel })).toBeEnabled();
-    await expect(canvas.getAllByRole("button", { name: new RegExp(max.name, "u") })).toHaveLength(
-      2,
-    );
-    await expect(canvas.queryByRole("button", { name: new RegExp(lena.name, "u") })).toBeNull();
+    await expect(
+      canvas.getAllByRole("button", { name: new RegExp(RegExp.escape(max.name), "u") }),
+    ).toHaveLength(2);
+    await expect(
+      canvas.queryByRole("button", { name: new RegExp(RegExp.escape(lena.name), "u") }),
+    ).toBeNull();
   }}
 />
 

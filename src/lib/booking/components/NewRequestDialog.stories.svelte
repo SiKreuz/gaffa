@@ -76,7 +76,9 @@
 
   async function pick(canvas: Canvas, userEvent: User, label: string, option: string) {
     await userEvent.click(canvas.getByLabelText(label));
-    await userEvent.click(canvas.getByRole("option", { name: new RegExp(option, "u") }));
+    await userEvent.click(
+      canvas.getByRole("option", { name: new RegExp(RegExp.escape(option), "u") }),
+    );
   }
 
   async function contactChoices(canvas: Canvas, userEvent: User): Promise<string[]> {

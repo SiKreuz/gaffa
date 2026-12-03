@@ -44,7 +44,7 @@
     await userEvent.click(canvas.getByRole("button", { name: de.homeAddress }));
     await userEvent.type(canvas.getByRole("combobox", { name: picker.search }), found.city);
     await userEvent.click(
-      await canvas.findByRole("option", { name: new RegExp(found.street, "u") }),
+      await canvas.findByRole("option", { name: new RegExp(RegExp.escape(found.street), "u") }),
     );
 
     await expect(posted(canvasElement, "homeAddress")).toBe(addressLine(found));

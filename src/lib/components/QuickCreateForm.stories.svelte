@@ -72,7 +72,7 @@
     await userEvent.click(canvas.getByRole("button", { name: addressLabel }));
     await userEvent.type(canvas.getByRole("combobox", { name: addressSearch.search }), "Ulm");
     await userEvent.click(
-      await canvas.findByRole("option", { name: new RegExp(found.street, "u") }),
+      await canvas.findByRole("option", { name: new RegExp(RegExp.escape(found.street), "u") }),
     );
     await userEvent.click(canvas.getByRole("button", { name: de.create }));
 

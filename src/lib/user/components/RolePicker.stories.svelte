@@ -12,7 +12,7 @@
   const member = buildUser({ roles: ["viewer", "booking"] });
   const engineer = buildUser({ roles: ["crew"] });
   const viewer = buildUser({ roles: ["viewer"] });
-  const memberName = new RegExp(`^${de.roles({ name: member.name })}`, "u");
+  const memberName = new RegExp(`^${RegExp.escape(String(de.roles({ name: member.name })))}`, "u");
 
   function submittedRoles(root: HTMLElement): FormData[] {
     const posted: FormData[] = [];
@@ -158,7 +158,9 @@
   play={async ({ canvas }) => {
     const en = getIntlayer("RolePicker", "en");
     await expect(
-      canvas.getByRole("button", { name: new RegExp(`^${en.roles({ name: member.name })}`, "u") }),
+      canvas.getByRole("button", {
+        name: new RegExp(`^${RegExp.escape(String(en.roles({ name: member.name })))}`, "u"),
+      }),
     ).toBeVisible();
   }}
 />

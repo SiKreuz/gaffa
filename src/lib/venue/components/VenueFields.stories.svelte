@@ -52,7 +52,9 @@
   play={async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: de.address }));
     await userEvent.keyboard(venue.name);
-    await userEvent.click(await canvas.findByRole("option", { name: new RegExp(venue.name, "u") }));
+    await userEvent.click(
+      await canvas.findByRole("option", { name: new RegExp(RegExp.escape(venue.name), "u") }),
+    );
 
     await expect(posted(canvasElement, "address")).toBe(found.street);
     await expect(posted(canvasElement, "postalCode")).toBe(found.postalCode);

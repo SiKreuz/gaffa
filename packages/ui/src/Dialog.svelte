@@ -31,9 +31,17 @@
     }
   });
 
-  function closeOnBackdrop(event: MouseEvent) {
+  function closeOnOwnEvent(event: Event) {
     if (event.target === dialog) {
       open = false;
+    }
+  }
+
+  // The close event is queued, so it may arrive after the dialog was reopened or removed.
+  function syncClosed({ currentTarget }: Event & { currentTarget: HTMLDialogElement }) {
+    const { isConnected, open: isOpen } = currentTarget;
+    if (isConnected) {
+      open = isOpen;
     }
   }
 </script>
@@ -43,8 +51,9 @@
   aria-labelledby={titleId}
   data-slot="dialog"
   class={dialogClasses({ size, class: className })}
-  onclick={closeOnBackdrop}
-  onclose={() => (open = false)}
+  onclick={closeOnOwnEvent}
+  oncancel={closeOnOwnEvent}
+  onclose={syncClosed}
 >
   <div class="flex flex-col gap-5 p-5">
     <p id={titleId} class="text-base font-medium">{title}</p>

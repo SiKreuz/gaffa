@@ -64,7 +64,9 @@
   name="Assigns a contact"
   play={async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: de.pick }));
-    await userEvent.click(canvas.getByRole("option", { name: new RegExp(other.name, "u") }));
+    await userEvent.click(
+      canvas.getByRole("option", { name: new RegExp(RegExp.escape(other.name), "u") }),
+    );
 
     const submit = canvas.getByRole("button", { name: de.assign });
     await expect(submit.closest("form")).toHaveAttribute("action", "?/assignContact");
@@ -77,7 +79,9 @@
   play={async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: de.pick }));
 
-    await expect(canvas.queryByRole("option", { name: new RegExp(booker.name, "u") })).toBeNull();
+    await expect(
+      canvas.queryByRole("option", { name: new RegExp(RegExp.escape(booker.name), "u") }),
+    ).toBeNull();
   }}
 />
 

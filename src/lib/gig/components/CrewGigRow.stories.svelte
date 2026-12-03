@@ -31,7 +31,9 @@
       "href",
       `/gigs/${placed.id}`,
     );
-    await expect(canvas.getByText(new RegExp(placed.venue?.name ?? ""))).toBeVisible();
+    await expect(
+      canvas.getByText(new RegExp(RegExp.escape(placed.venue?.name ?? ""), "u")),
+    ).toBeVisible();
     await expect(canvas.getByText("16:00")).toBeVisible();
     await expect(canvas.getByText("Hotel am Ring")).toBeVisible();
     await expect(canvas.getByText("Bandbus")).toBeVisible();

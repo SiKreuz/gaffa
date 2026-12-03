@@ -30,9 +30,17 @@
     }
   });
 
-  function closeOnBackdrop(event: MouseEvent) {
+  function closeOnOwnEvent(event: Event) {
     if (event.target === dialog) {
       open = false;
+    }
+  }
+
+  // The close event is queued, so it may arrive after the sheet was reopened or removed.
+  function syncClosed({ currentTarget }: Event & { currentTarget: HTMLDialogElement }) {
+    const { isConnected, open: isOpen } = currentTarget;
+    if (isConnected) {
+      open = isOpen;
     }
   }
 </script>
@@ -45,8 +53,9 @@
     "my-0 mr-0 ml-auto h-dvh max-h-dvh w-full max-w-md border-l border-border bg-surface text-text backdrop:bg-overlay sm:rounded-l-xl",
     className,
   ]}
-  onclick={closeOnBackdrop}
-  onclose={() => (open = false)}
+  onclick={closeOnOwnEvent}
+  oncancel={closeOnOwnEvent}
+  onclose={syncClosed}
 >
   <div class="flex h-full flex-col">
     <div class="flex items-center gap-3 border-b border-border px-5 py-4">

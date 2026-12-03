@@ -47,10 +47,10 @@
     const [, second] = groups;
     assert(second);
     await userEvent.click(
-      within(second).getByRole("button", { name: new RegExp(`^${kim.name}`, "u") }),
+      within(second).getByRole("button", { name: new RegExp(`^${RegExp.escape(kim.name)}`, "u") }),
     );
     await userEvent.click(
-      within(second).getByRole("button", { name: new RegExp(`^${max.name}`, "u") }),
+      within(second).getByRole("button", { name: new RegExp(`^${RegExp.escape(max.name)}`, "u") }),
     );
     await expect(posted(canvasElement, "spots")).toMatchObject([
       { guestIds: [] },

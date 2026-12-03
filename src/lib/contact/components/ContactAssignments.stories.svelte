@@ -48,7 +48,9 @@
   play={async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: de.kind.act }));
     await userEvent.click(canvas.getByRole("button", { name: de.pickAct }));
-    await userEvent.click(canvas.getByRole("option", { name: new RegExp(act.name, "u") }));
+    await userEvent.click(
+      canvas.getByRole("option", { name: new RegExp(RegExp.escape(act.name), "u") }),
+    );
 
     const submit = canvas.getByRole("button", { name: de.assign });
     const form = submit.closest("form");

@@ -36,7 +36,7 @@
     await expect(canvas.getByText(de.overdue({ count: 3 }))).toBeVisible();
     await expect(canvas.getByText(de.soon({ count: 5 }))).toBeVisible();
     await expect(canvas.getByText(next.label)).toBeVisible();
-    await expect(canvas.getByText(new RegExp(next.gigTitle, "u"))).toBeVisible();
+    await expect(canvas.getByText(new RegExp(RegExp.escape(next.gigTitle), "u"))).toBeVisible();
     await expect(canvas.getByText(new RegExp(due.daysAgo({ days: 2 }), "u"))).toBeVisible();
     await expect(canvas.getByRole("link", { name: de.all })).toHaveAttribute("href", "/tasks");
   }}
