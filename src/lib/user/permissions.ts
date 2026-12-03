@@ -36,6 +36,18 @@ const publicPaths = new Set([
   ...oauthEndpoints,
 ]);
 
+export function routedPath(pathname: string): string | undefined {
+  try {
+    // Matches decode_pathname() in @sveltejs/kit, so access is decided on the path the router matches.
+    return pathname
+      .split("%25")
+      .map((part) => decodeURI(part))
+      .join("%25");
+  } catch {
+    return undefined;
+  }
+}
+
 export function isUploadPath(path: string): boolean {
   return /^\/mcp\/uploads\/[^/]+$/u.test(path);
 }

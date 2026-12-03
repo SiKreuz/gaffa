@@ -1,6 +1,50 @@
-import { describe, expect, test } from "vitest";
+import { assert, describe, expect, test } from "vitest";
 
-import { can, gigIdOf, isGigPath, isPublicPath, requiredAction } from "./permissions";
+import { can, gigIdOf, isGigPath, isPublicPath, requiredAction, routedPath } from "./permissions";
+
+describe("routedPath", () => {
+  test.for([
+    ["/users", "/users"],
+    ["/%75sers", "/users"],
+    ["/%55sers", "/Users"],
+    ["/finances/%70ayouts", "/finances/payouts"],
+    ["/%67igs/%34%61", "/gigs/4a"],
+    ["/%67IGS", "/gIGS"],
+    ["/gigs/%2e%2E", "/gigs/.."],
+    ["/users%2Fx", "/users%2Fx"],
+    ["/users%2fx", "/users%2fx"],
+    ["/%2575sers", "/%2575sers"],
+    ["/%25%75sers", "/%25users"],
+    ["/users;x", "/users;x"],
+    ["//users", "//users"],
+    ["/%C3%BC", "/ü"],
+  ] as const)("decodes %s to %s", ([pathname, expected]) => {
+    const path = routedPath(pathname);
+
+    expect(path).toBe(expected);
+  });
+
+  test.for(["/%E0%A4%A", "/%C3", "/%ZZ"])("refuses the malformed %s", (pathname) => {
+    const path = routedPath(pathname);
+
+    expect(path).toBeUndefined();
+  });
+
+  test.for([
+    ["GET", "/%75sers", "", "manageUsers"],
+    ["POST", "/%75sers", "?/change", "manageUsers"],
+    ["POST", "/%73ettings", "?/finance", "manageUsers"],
+    ["POST", "/finances/%70ayouts", "?/markPaid", "finance"],
+    ["POST", "/%67igs/123", "?/settle", "finance"],
+  ] as const)("lets %s %s%s need %s", ([method, pathname, search, expected]) => {
+    const path = routedPath(pathname);
+    assert(path !== undefined);
+
+    const action = requiredAction(method, path, search);
+
+    expect(action).toBe(expected);
+  });
+});
 
 describe("isPublicPath", () => {
   test.for([

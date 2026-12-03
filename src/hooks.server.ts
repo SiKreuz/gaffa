@@ -18,7 +18,14 @@ import { applySecurityHeaders } from "#lib/server/securityHeaders.js";
 import { fillShell, refusalPage } from "#lib/server/shell.js";
 import { brandStyle } from "#lib/settings/brandColor.js";
 import { getBranding } from "#lib/settings/server/settings.service.js";
-import { can, gigIdOf, isGigPath, isPublicPath, requiredAction } from "#lib/user/permissions.js";
+import {
+  can,
+  gigIdOf,
+  isGigPath,
+  isPublicPath,
+  requiredAction,
+  routedPath,
+} from "#lib/user/permissions.js";
 import { validateSession } from "#lib/user/server/session.service.js";
 import type { AuthUser } from "#lib/user/user.types.js";
 
@@ -78,7 +85,7 @@ const serveMcp: Handle = async ({ event, resolve }) => {
   return secured(await resolve(event));
 };
 
-const serveApp: Handle = async ({ event, resolve }) => {
+async function serveApp({ event, resolve }: Parameters<Handle>[0], path: string) {
   const auth = await authenticate(event.cookies);
   event.locals.user = auth?.user ?? null;
   event.locals.session = auth?.session ?? null;
@@ -89,31 +96,35 @@ const serveApp: Handle = async ({ event, resolve }) => {
   });
   event.locals.locale = locale;
 
-  if (!auth && !isPublicPath(event.url.pathname)) {
+  if (!auth && !isPublicPath(path)) {
     const target =
       event.request.method === "GET" ? event.url.pathname + event.url.search : event.url.pathname;
     redirect(303, `${resolveRoute("/login")}?redirectTo=${encodeURIComponent(target)}`);
   }
-  const action = requiredAction(event.request.method, event.url.pathname, event.url.search);
+  const action = requiredAction(event.request.method, path, event.url.search);
   if (action && !can(auth?.user.roles, action)) {
     const forbidden = refusalPage(message("forbidden", locale), locale, 403);
     applySecurityHeaders(forbidden.headers, config);
     return forbidden;
   }
-  await guardCrewGig(auth?.user, event.url.pathname);
+  await guardCrewGig(auth?.user, path);
   const response = await resolve(event, {
     transformPageChunk: ({ html }) => fillShell(html, locale, currentBrandStyle),
   });
   applySecurityHeaders(response.headers, config);
   return response;
-};
+}
 
 export const handle: Handle = (input) => {
   const { request, url, route } = input.event;
-  if (isCrossSiteForm(request, url.pathname, url.origin)) {
+  const path = routedPath(url.pathname);
+  if (path === undefined) {
+    return secured(new Response("Bad Request", { status: 400 }));
+  }
+  if (isCrossSiteForm(request, path, url.origin)) {
     return crossSiteRefusal();
   }
-  return route.id === "/mcp" ? serveMcp(input) : serveApp(input);
+  return route.id === "/mcp" ? serveMcp(input) : serveApp(input, path);
 };
 
 export const handleError: HandleServerError = (caught) => {
