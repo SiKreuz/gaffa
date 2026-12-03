@@ -51,6 +51,9 @@ describe("routedPath", () => {
     ["GET", "//", "", "band"],
     ["POST", "/%66inances", "?/setCheck", "finance"],
     ["POST", "/finances/", "?/setCheck", "finance"],
+    ["GET", "/finances/receipts%2Ezip", "", "finance"],
+    ["GET", "/%66inances/%72eceipts.zip", "", "finance"],
+    ["GET", "/finances/receipts.zip/", "", "finance"],
   ] as const)("lets %s %s%s need %s", ([method, pathname, search, expected]) => {
     const path = routedPath(pathname);
     assert(path !== undefined);
@@ -160,6 +163,8 @@ describe("requiredAction", () => {
     ["GET", "/finances/receipts/123/x", "band"],
     ["GET", "/finances/other", "band"],
     ["GET", "/finances/2026.csv", "band"],
+    ["GET", "/finances/receipts.zip", "finance"],
+    ["HEAD", "/finances/receipts.zip", "finance"],
     ["GET", "/rehearsals", "band"],
     ["GET", "/songs", "band"],
     ["GET", "/tours/123", "band"],

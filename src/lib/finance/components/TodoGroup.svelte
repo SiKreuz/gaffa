@@ -9,7 +9,7 @@
   import IconButton from "@gaffa/ui/IconButton.svelte";
   import Link from "@gaffa/ui/Link.svelte";
   import Truncate from "@gaffa/ui/Truncate.svelte";
-  import { Paperclip } from "@lucide/svelte";
+  import { Download, Paperclip } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import ConfirmButton from "#lib/components/ConfirmButton.svelte";
@@ -19,6 +19,7 @@
   import { bulkChange, checkKinds, doneOnceTicked, settledLabel, stampOf } from "../checks";
   import type { CheckKind } from "../checks";
   import { bookedAmount, gigPlace } from "../finance";
+  import { zipSearch } from "../receiptZip";
   import type { TodoGroup, TodoSection } from "../todo";
   import type { TodoEntry } from "../todo.types";
   import { amountTone } from "../tone";
@@ -219,9 +220,21 @@
         <span class="text-sm text-muted">{dates}</span>
       {/if}
     </div>
-    <span class="text-sm text-muted tabular-nums">
-      {$content.steps({ done: String(group.steps.done), total: String(group.steps.total) })}
-    </span>
+    <div class="flex items-center gap-3">
+      <span class="text-sm text-muted tabular-nums">
+        {$content.steps({ done: String(group.steps.done), total: String(group.steps.total) })}
+      </span>
+      <Button
+        size="xs"
+        variant="subtle"
+        href={`${resolve("/finances/receipts.zip")}?${zipSearch(group)}`}
+        download
+        aria-label={$content.zipOf({ group: name })}
+      >
+        <Download />
+        {$content.zip}
+      </Button>
+    </div>
   </header>
   <div class="relative overflow-x-auto border-t border-border">
     <table

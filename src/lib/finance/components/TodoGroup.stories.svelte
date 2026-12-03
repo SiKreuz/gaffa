@@ -185,6 +185,16 @@
 />
 
 <Story
+  name="ZipLink"
+  play={async ({ canvas }) => {
+    const name = String(de.zipOf({ group: "Club Kabelsalat, Leipzig" }));
+    const link = canvas.getByRole("link", { name });
+    await expect(link).toHaveTextContent(de.zip);
+    await expect(link).toHaveAttribute("href", `/finances/receipts.zip?gigId=${kabelsalat.id}`);
+  }}
+/>
+
+<Story
   name="TicksOneEntry"
   args={{ onresult: fn() }}
   play={async ({ args, canvas, canvasElement, userEvent }) => {
@@ -306,6 +316,10 @@
   play={async ({ canvas }) => {
     const group = String(de.band({ month: "November 2026" }));
     await expect(canvas.getByRole("heading", { level: 2, name: group })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: String(de.zipOf({ group })) })).toHaveAttribute(
+      "href",
+      "/finances/receipts.zip?month=2026-11",
+    );
     await expect(
       canvas.queryByRole("button", {
         name: String(de.tickAll({ check: de.checks.settled, group })),
@@ -329,6 +343,9 @@
     );
     await expect(positions.every((position) => position >= 0)).toBe(true);
     await expect(positions.toSorted((a, b) => a - b)).toStrictEqual(positions);
+    await expect(
+      canvas.getByRole("link", { name: String(de.zipOf({ group: "Herbsttour" })) }),
+    ).toHaveAttribute("href", `/finances/receipts.zip?tourId=${herbst.id}`);
   }}
 />
 
@@ -339,6 +356,9 @@
     await expect(canvas.getByRole("columnheader", { name: en.columns.who })).toBeVisible();
     await expect(canvas.getByText(String(en.steps({ done: "1", total: "8" })))).toBeVisible();
     await expect(canvas.getByText(en.settledLabels.refund)).toBeVisible();
+    await expect(
+      canvas.getByRole("link", { name: String(en.zipOf({ group: "Club Kabelsalat, Leipzig" })) }),
+    ).toHaveAttribute("href", `/finances/receipts.zip?gigId=${kabelsalat.id}`);
   }}
 />
 
@@ -358,8 +378,14 @@
   name="LongEntryOnAPhone"
   args={{ group: groupOf(longEntry, fuel) }}
   globals={{ viewport: { value: "mobile1" } }}
-  play={async ({ canvasElement }) => {
+  play={async ({ canvas, canvasElement }) => {
     const page = canvasElement.ownerDocument.documentElement;
+    const zip = canvas.getByRole("link", { name: new RegExp(`^${de.zip}: `, "u") });
+    await expect(zip).toBeVisible();
+    await expect(zip).toHaveAttribute(
+      "href",
+      expect.stringMatching(/^\/finances\/receipts\.zip\?gigId=/u),
+    );
     await expect(overflowing(canvasElement)).toEqual([]);
     await expect(page.scrollWidth).toBeLessThanOrEqual(page.clientWidth);
   }}

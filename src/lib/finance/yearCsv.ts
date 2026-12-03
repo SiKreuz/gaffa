@@ -109,9 +109,9 @@ export function csvCell(value: string): string {
   return /[;"\r\n]/u.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
 }
 
-const germanDate = (isoDate: string) => isoDate.split("-").toReversed().join(".");
+export const germanDate = (isoDate: string) => isoDate.split("-").toReversed().join(".");
 
-const germanAmount = (euros: number) =>
+export const germanAmount = (euros: number) =>
   (Math.round(euros * 100) / 100).toFixed(2).replace(".", ",");
 
 function payerCell(line: CsvLine, labels: CsvLabels): string {
@@ -139,12 +139,15 @@ function lineCells(line: CsvLine, labels: CsvLabels): string[] {
 
 const byteOrderMark = String.fromCodePoint(65_279);
 
-export function yearCsv(lines: readonly CsvLine[], locale: Locale): string {
-  const labels: CsvLabels = getIntlayer("yearCsv", locale);
-  const rows = [
-    columns.map((column) => labels.columns[column]),
-    ...lines.map((line) => lineCells(line, labels)),
-  ];
+export function csvDocument(rows: readonly (readonly string[])[]): string {
   const text = rows.map((cells) => cells.map((cell) => csvCell(cell)).join(";")).join("\r\n");
   return `${byteOrderMark}${text}\r\n`;
+}
+
+export function yearCsv(lines: readonly CsvLine[], locale: Locale): string {
+  const labels: CsvLabels = getIntlayer("yearCsv", locale);
+  return csvDocument([
+    columns.map((column) => labels.columns[column]),
+    ...lines.map((line) => lineCells(line, labels)),
+  ]);
 }

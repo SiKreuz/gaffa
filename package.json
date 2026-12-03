@@ -17,6 +17,7 @@
     "@prisma/orm-sqlite": "8.0.0-rc.25",
     "@resvg/resvg-js": "2.6.2",
     "core-js": "3.51.0",
+    "fflate": "0.8.3",
     "intlayer": "9.9.1",
     "openid-client": "6.9.1",
     "prisma": "8.0.0-rc.36",

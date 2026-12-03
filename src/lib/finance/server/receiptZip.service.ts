@@ -1,0 +1,64 @@
+import { strToU8, zipSync } from "fflate";
+import type { Zippable } from "fflate";
+
+import { filePath, receiptFolder } from "#lib/attachment/server/attachmentStore.js";
+import type { Locale } from "#lib/i18n/locale.js";
+import type { Reader } from "#lib/server/db.js";
+
+import { findGroup, overviewCsv, receiptPlan } from "../receiptZip";
+import type { PlannedReceipt } from "../receiptZip";
+import type { ZipGroup } from "../receiptZip.schema";
+import { todoGroups } from "../todo";
+import { todoEntries } from "./todo.service";
+
+export type ReceiptZip = { name: string; bytes: Uint8Array<ArrayBuffer> };
+
+function ownBuffer(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
+  const { buffer, byteOffset, byteLength } = bytes;
+  return buffer instanceof ArrayBuffer
+    ? new Uint8Array(buffer, byteOffset, byteLength)
+    : Uint8Array.from(bytes);
+}
+
+function noonOf(isoDate: string): Date {
+  const year = Math.min(Math.max(Number(isoDate.slice(0, 4)) || 1980, 1980), 2099);
+  return new Date(`${year}${isoDate.slice(4)}T12:00:00`);
+}
+
+async function readReceipt(dataDir: string, fileId: string | null): Promise<Uint8Array | null> {
+  if (fileId === null) {
+    return null;
+  }
+  try {
+    return await Bun.file(filePath(dataDir, receiptFolder, fileId)).bytes();
+  } catch {
+    return null;
+  }
+}
+
+export async function receiptZip(
+  db: Reader,
+  dataDir: string,
+  wanted: ZipGroup,
+  locale: Locale,
+): Promise<ReceiptZip | undefined> {
+  const rows = await db.orm.LedgerEntry.all();
+  const group = findGroup(todoGroups(await todoEntries(db, rows)), wanted);
+  if (group === undefined) {
+    return undefined;
+  }
+  const fileIds = new Map(rows.map((row) => [row.id, row.fileId]));
+  const plan = receiptPlan(group, locale);
+  const zippable: Zippable = {};
+  const items: PlannedReceipt[] = [];
+  for (const { entry, path } of plan.items) {
+    // oxlint-disable-next-line no-await-in-loop -- reads one receipt at a time instead of opening all at once
+    const bytes = path === null ? null : await readReceipt(dataDir, fileIds.get(entry.id) ?? null);
+    if (path !== null && bytes !== null) {
+      zippable[path] = [bytes, { mtime: noonOf(entry.date) }];
+    }
+    items.push({ entry, path: bytes === null ? null : path });
+  }
+  zippable[plan.overview] = [strToU8(overviewCsv(items, locale)), { mtime: noonOf(group.date) }];
+  return { name: plan.name, bytes: ownBuffer(zipSync(zippable, { level: 0 })) };
+}

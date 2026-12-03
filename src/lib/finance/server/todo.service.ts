@@ -8,6 +8,7 @@ import type { EntryScope } from "../finance.types";
 import { todoEntrySchema } from "../todo.types";
 import type { TodoEntry, TodoTour } from "../todo.types";
 import { scopeOf, toScopedEntry } from "./ledger.mapper";
+import type { EntryRow } from "./ledger.mapper";
 import { namesOf, scopesFor } from "./ledgerList.service";
 
 type TodoQuery = { done: boolean; year: number };
@@ -43,8 +44,7 @@ async function toursOf(db: Reader, scopes: readonly EntryScope[]) {
   };
 }
 
-export async function listTodo(db: Reader, query: TodoQuery): Promise<TodoEntry[]> {
-  const rows = await todoRows(db, query);
+export async function todoEntries(db: Reader, rows: readonly EntryRow[]): Promise<TodoEntry[]> {
   const [names, scopes] = await Promise.all([namesOf(db, rows), scopesFor(db, rows)]);
   const scoped = new Map(
     rows.flatMap((row) => {
@@ -59,4 +59,8 @@ export async function listTodo(db: Reader, query: TodoQuery): Promise<TodoEntry[
       ? [todoEntrySchema.parse({ ...toScopedEntry(row, names, scope), tour: tourOf(scope) })]
       : [];
   });
+}
+
+export async function listTodo(db: Reader, query: TodoQuery): Promise<TodoEntry[]> {
+  return todoEntries(db, await todoRows(db, query));
 }

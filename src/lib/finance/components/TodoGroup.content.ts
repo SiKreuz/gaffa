@@ -76,5 +76,7 @@ export default {
     tourGeneral: t({ de: "Tour allgemein", en: "Tour in general" }),
     band: insert(t({ de: "Band · {{month}}", en: "Band · {{month}}" })),
     entries: insert(t({ de: "Buchungen {{group}}", en: "Entries {{group}}" })),
+    zip: t({ de: "ZIP laden", en: "Download ZIP" }),
+    zipOf: insert(t({ de: "ZIP laden: {{group}}", en: "Download ZIP: {{group}}" })),
   },
 } satisfies Dictionary;

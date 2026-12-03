@@ -43,10 +43,8 @@ async function formActionAccess(): Promise<Record<string, Access>> {
 
 const newActionHelp =
   "A form action was added, renamed or changed its access. Decide who may call it. If requiredAction() or isPublicPath() in permissions.ts gives the wrong access, fix it there with a case in permissions.test.ts. Then list the action in this table.";
-
 const newRouteHelp =
   "A route was added, renamed or changed its access. Decide who may open it. Every path under /calendar/ is public by pattern, so keep non-feed pages elsewhere. If requiredAction() or isPublicPath() in permissions.ts gives the wrong access, fix it there with a case in permissions.test.ts. Then list the route in this table.";
-
 const endpointHelp =
   "Mutations are form actions, which get the origin check in hooks.server.ts. Only add a +server.ts endpoint when a form action can't work (feeds, health checks, the OIDC callback, file downloads), make it GET-only, and list it here. The OAuth and MCP endpoints take POST, the MCP upload links PUT, by design (ADR-0035).";
 
@@ -233,6 +231,7 @@ describe("route permissions", { timeout: 30_000 }, () => {
       "/finances/payouts": "band",
       "/finances/receipts/[id]": "signedIn",
       "/finances/[year].csv": "band",
+      "/finances/receipts.zip": "finance",
       "/favicon.svg": "anyone",
       "/apple-touch-icon.png": "anyone",
       "/gigs/[id]": "signedIn",
@@ -287,6 +286,7 @@ describe("route permissions", { timeout: 30_000 }, () => {
       "/avatars/[id]": ["GET"],
       "/finances/receipts/[id]": ["GET"],
       "/finances/[year].csv": ["GET"],
+      "/finances/receipts.zip": ["GET"],
       "/.well-known/oauth-authorization-server": ["GET"],
       "/.well-known/oauth-protected-resource": ["GET"],
       "/.well-known/oauth-protected-resource/mcp": ["GET"],

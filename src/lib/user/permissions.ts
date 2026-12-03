@@ -175,6 +175,9 @@ export function requiredAction(method: string, path: string, search: string): Ac
   if (path === "/gigs/new" || path === "/settings/checklist") {
     return "edit";
   }
+  if (path === "/finances/receipts.zip") {
+    return "finance";
+  }
   if (method === "GET" || method === "HEAD") {
     return crewMayRead(path) ? null : "band";
   }
