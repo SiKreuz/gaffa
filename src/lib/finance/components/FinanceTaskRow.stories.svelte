@@ -4,7 +4,7 @@
   import { expect } from "storybook/test";
 
   import {
-    buildPayoutsTask,
+    buildTodoTask,
     buildSettleGigTask,
     buildSettleTourTask,
     buildTour,
@@ -47,21 +47,22 @@
 />
 
 <Story
-  name="Payouts"
-  args={{ task: buildPayoutsTask(3) }}
+  name="Todo"
+  args={{ task: buildTodoTask(3) }}
   play={async ({ canvas }) => {
-    await expect(
-      canvas.getByRole("link", { name: String(de.payouts({ count: 3 })) }),
-    ).toHaveAttribute("href", "/finances/payouts");
+    await expect(canvas.getByRole("link", { name: String(de.todo({ count: 3 })) })).toHaveAttribute(
+      "href",
+      "/finances?view=todo",
+    );
   }}
 />
 
 <Story
   name="English"
   globals={{ locale: "en" }}
-  args={{ task: buildPayoutsTask(1) }}
+  args={{ task: buildTodoTask(1) }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("link", { name: "Open payouts for 1 person" })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "Open receipts: 1 item to do" })).toBeVisible();
     await expect(canvas.queryByText(en.settleGig)).toBeNull();
   }}
 />

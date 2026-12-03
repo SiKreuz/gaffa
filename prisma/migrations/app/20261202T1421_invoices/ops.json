@@ -1,0 +1,453 @@
+[
+  {
+    "id": "table.invoices",
+    "label": "Create table invoices",
+    "summary": "Creates table invoices with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "invoices"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"invoices\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "invoices"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"invoices\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"invoices\"",
+        "sql": "CREATE TABLE \"invoices\" (\n  \"booked_at\" TEXT,\n  \"booked_by_id\" TEXT,\n  \"created_at\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"created_by_id\" TEXT,\n  \"file_id\" TEXT NOT NULL,\n  \"file_name\" TEXT NOT NULL,\n  \"filed_at\" TEXT,\n  \"filed_by_id\" TEXT,\n  \"id\" TEXT NOT NULL,\n  \"mime_type\" TEXT NOT NULL,\n  \"settled_at\" TEXT,\n  \"settled_by_id\" TEXT,\n  \"size\" INTEGER NOT NULL,\n  \"user_id\" TEXT NOT NULL,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"user_id\") REFERENCES \"users\" (\"id\") ON DELETE RESTRICT,\n  FOREIGN KEY (\"created_by_id\") REFERENCES \"users\" (\"id\") ON DELETE SET NULL,\n  FOREIGN KEY (\"filed_by_id\") REFERENCES \"users\" (\"id\") ON DELETE SET NULL,\n  FOREIGN KEY (\"booked_by_id\") REFERENCES \"users\" (\"id\") ON DELETE SET NULL,\n  FOREIGN KEY (\"settled_by_id\") REFERENCES \"users\" (\"id\") ON DELETE SET NULL\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"invoices\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "invoices"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"invoices\""
+        }
+      },
+      {
+        "description": "verify table \"invoices\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('invoices')) = 14 AND (SELECT COUNT(*) FROM pragma_table_info('invoices') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('booked_at', 'text', 0, 0), ('booked_by_id', 'text', 0, 0), ('created_at', 'text', 1, 0), ('created_by_id', 'text', 0, 0), ('file_id', 'text', 1, 0), ('file_name', 'text', 1, 0), ('filed_at', 'text', 0, 0), ('filed_by_id', 'text', 0, 0), ('id', 'text', 1, 1), ('mime_type', 'text', 1, 0), ('settled_at', 'text', 0, 0), ('settled_by_id', 'text', 0, 0), ('size', 'integer', 1, 0), ('user_id', 'text', 1, 0))) = 14"
+      }
+    ]
+  },
+  {
+    "id": "index.invoices.invoices_booked_by_id_idx_33f79f0a",
+    "label": "Create index invoices_booked_by_id_idx_33f79f0a on invoices",
+    "summary": "Creates index invoices_booked_by_id_idx_33f79f0a on invoices",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "invoices_booked_by_id_idx_33f79f0a",
+        "table": "invoices"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"invoices_booked_by_id_idx_33f79f0a\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "invoices_booked_by_id_idx_33f79f0a"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"invoices_booked_by_id_idx_33f79f0a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"invoices_booked_by_id_idx_33f79f0a\"",
+        "sql": "CREATE INDEX \"invoices_booked_by_id_idx_33f79f0a\" ON \"invoices\" (\"booked_by_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"invoices_booked_by_id_idx_33f79f0a\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "invoices_booked_by_id_idx_33f79f0a"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"invoices_booked_by_id_idx_33f79f0a\""
+        }
+      },
+      {
+        "description": "verify index \"invoices_booked_by_id_idx_33f79f0a\" on \"invoices\" covers (booked_by_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('invoices') WHERE name = 'invoices_booked_by_id_idx_33f79f0a' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('invoices_booked_by_id_idx_33f79f0a')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('invoices_booked_by_id_idx_33f79f0a') WHERE (seqno, name) IN (VALUES (0, 'booked_by_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.invoices.invoices_created_by_id_idx_2b1d9a03",
+    "label": "Create index invoices_created_by_id_idx_2b1d9a03 on invoices",
+    "summary": "Creates index invoices_created_by_id_idx_2b1d9a03 on invoices",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "invoices_created_by_id_idx_2b1d9a03",
+        "table": "invoices"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"invoices_created_by_id_idx_2b1d9a03\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "invoices_created_by_id_idx_2b1d9a03"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"invoices_created_by_id_idx_2b1d9a03\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"invoices_created_by_id_idx_2b1d9a03\"",
+        "sql": "CREATE INDEX \"invoices_created_by_id_idx_2b1d9a03\" ON \"invoices\" (\"created_by_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"invoices_created_by_id_idx_2b1d9a03\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "invoices_created_by_id_idx_2b1d9a03"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"invoices_created_by_id_idx_2b1d9a03\""
+        }
+      },
+      {
+        "description": "verify index \"invoices_created_by_id_idx_2b1d9a03\" on \"invoices\" covers (created_by_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('invoices') WHERE name = 'invoices_created_by_id_idx_2b1d9a03' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('invoices_created_by_id_idx_2b1d9a03')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('invoices_created_by_id_idx_2b1d9a03') WHERE (seqno, name) IN (VALUES (0, 'created_by_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.invoices.invoices_filed_by_id_idx_c5f818d5",
+    "label": "Create index invoices_filed_by_id_idx_c5f818d5 on invoices",
+    "summary": "Creates index invoices_filed_by_id_idx_c5f818d5 on invoices",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "invoices_filed_by_id_idx_c5f818d5",
+        "table": "invoices"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"invoices_filed_by_id_idx_c5f818d5\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "invoices_filed_by_id_idx_c5f818d5"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"invoices_filed_by_id_idx_c5f818d5\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"invoices_filed_by_id_idx_c5f818d5\"",
+        "sql": "CREATE INDEX \"invoices_filed_by_id_idx_c5f818d5\" ON \"invoices\" (\"filed_by_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"invoices_filed_by_id_idx_c5f818d5\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "invoices_filed_by_id_idx_c5f818d5"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"invoices_filed_by_id_idx_c5f818d5\""
+        }
+      },
+      {
+        "description": "verify index \"invoices_filed_by_id_idx_c5f818d5\" on \"invoices\" covers (filed_by_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('invoices') WHERE name = 'invoices_filed_by_id_idx_c5f818d5' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('invoices_filed_by_id_idx_c5f818d5')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('invoices_filed_by_id_idx_c5f818d5') WHERE (seqno, name) IN (VALUES (0, 'filed_by_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.invoices.invoices_settled_by_id_idx_eeae7e93",
+    "label": "Create index invoices_settled_by_id_idx_eeae7e93 on invoices",
+    "summary": "Creates index invoices_settled_by_id_idx_eeae7e93 on invoices",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "invoices_settled_by_id_idx_eeae7e93",
+        "table": "invoices"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"invoices_settled_by_id_idx_eeae7e93\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "invoices_settled_by_id_idx_eeae7e93"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"invoices_settled_by_id_idx_eeae7e93\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"invoices_settled_by_id_idx_eeae7e93\"",
+        "sql": "CREATE INDEX \"invoices_settled_by_id_idx_eeae7e93\" ON \"invoices\" (\"settled_by_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"invoices_settled_by_id_idx_eeae7e93\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "invoices_settled_by_id_idx_eeae7e93"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"invoices_settled_by_id_idx_eeae7e93\""
+        }
+      },
+      {
+        "description": "verify index \"invoices_settled_by_id_idx_eeae7e93\" on \"invoices\" covers (settled_by_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('invoices') WHERE name = 'invoices_settled_by_id_idx_eeae7e93' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('invoices_settled_by_id_idx_eeae7e93')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('invoices_settled_by_id_idx_eeae7e93') WHERE (seqno, name) IN (VALUES (0, 'settled_by_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.invoices.invoices_user_id_idx_6c952402",
+    "label": "Create index invoices_user_id_idx_6c952402 on invoices",
+    "summary": "Creates index invoices_user_id_idx_6c952402 on invoices",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "invoices_user_id_idx_6c952402",
+        "table": "invoices"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"invoices_user_id_idx_6c952402\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "invoices_user_id_idx_6c952402"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"invoices_user_id_idx_6c952402\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"invoices_user_id_idx_6c952402\"",
+        "sql": "CREATE INDEX \"invoices_user_id_idx_6c952402\" ON \"invoices\" (\"user_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"invoices_user_id_idx_6c952402\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "invoices_user_id_idx_6c952402"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"invoices_user_id_idx_6c952402\""
+        }
+      },
+      {
+        "description": "verify index \"invoices_user_id_idx_6c952402\" on \"invoices\" covers (user_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('invoices') WHERE name = 'invoices_user_id_idx_6c952402' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('invoices_user_id_idx_6c952402')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('invoices_user_id_idx_6c952402') WHERE (seqno, name) IN (VALUES (0, 'user_id'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "recreateTable.shares",
+    "label": "Recreate table shares",
+    "summary": "Recreates table shares to apply schema changes: database/shares/foreign-key:invoice_id->.invoices(id); database/shares/column:invoice_id",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "shares"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"shares\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "shares"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"shares\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_shares\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_shares"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_shares\""
+        }
+      },
+      {
+        "description": "ensure table \"shares\" has exactly the columns the rebuild copies or leaves out (amount, gig_id, id, paid_at, paid_by_id, tour_id, user_id)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('shares')) = 7 AND (SELECT COUNT(*) FROM pragma_table_info('shares') WHERE name IN ('amount', 'gig_id', 'id', 'paid_at', 'paid_by_id', 'tour_id', 'user_id')) = 7"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_shares\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_shares\" (\n  \"amount\" REAL NOT NULL,\n  \"gig_id\" TEXT,\n  \"id\" TEXT NOT NULL,\n  \"invoice_id\" TEXT,\n  \"paid_at\" TEXT,\n  \"paid_by_id\" TEXT,\n  \"tour_id\" TEXT,\n  \"user_id\" TEXT NOT NULL,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"gig_id\") REFERENCES \"gigs\" (\"id\") ON DELETE RESTRICT,\n  FOREIGN KEY (\"tour_id\") REFERENCES \"tours\" (\"id\") ON DELETE RESTRICT,\n  FOREIGN KEY (\"user_id\") REFERENCES \"users\" (\"id\") ON DELETE RESTRICT,\n  FOREIGN KEY (\"paid_by_id\") REFERENCES \"users\" (\"id\") ON DELETE SET NULL,\n  FOREIGN KEY (\"invoice_id\") REFERENCES \"invoices\" (\"id\") ON DELETE RESTRICT\n)"
+      },
+      {
+        "description": "copy data from \"shares\" to \"_prisma_new_shares\"",
+        "sql": "INSERT INTO \"_prisma_new_shares\" (\"amount\", \"gig_id\", \"id\", \"paid_at\", \"paid_by_id\", \"tour_id\", \"user_id\") SELECT \"amount\", \"gig_id\", \"id\", \"paid_at\", \"paid_by_id\", \"tour_id\", \"user_id\" FROM \"shares\""
+      },
+      {
+        "description": "drop old table \"shares\"",
+        "sql": "DROP TABLE \"shares\""
+      },
+      {
+        "description": "rename \"_prisma_new_shares\" to \"shares\"",
+        "sql": "ALTER TABLE \"_prisma_new_shares\" RENAME TO \"shares\""
+      },
+      {
+        "description": "recreate index \"shares_gig_id_idx_f99649af\" on \"shares\"",
+        "sql": "CREATE INDEX \"shares_gig_id_idx_f99649af\" ON \"shares\" (\"gig_id\")"
+      },
+      {
+        "description": "recreate index \"shares_invoice_id_idx_a3b7555d\" on \"shares\"",
+        "sql": "CREATE INDEX \"shares_invoice_id_idx_a3b7555d\" ON \"shares\" (\"invoice_id\")"
+      },
+      {
+        "description": "recreate index \"shares_paid_by_id_idx_dc90a31b\" on \"shares\"",
+        "sql": "CREATE INDEX \"shares_paid_by_id_idx_dc90a31b\" ON \"shares\" (\"paid_by_id\")"
+      },
+      {
+        "description": "recreate index \"shares_tour_id_idx_be575d54\" on \"shares\"",
+        "sql": "CREATE INDEX \"shares_tour_id_idx_be575d54\" ON \"shares\" (\"tour_id\")"
+      },
+      {
+        "description": "recreate index \"shares_user_id_idx_6c952402\" on \"shares\"",
+        "sql": "CREATE INDEX \"shares_user_id_idx_6c952402\" ON \"shares\" (\"user_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"shares\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "shares"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"shares\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_shares\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_shares"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_shares\""
+        }
+      },
+      {
+        "description": "verify \"shares\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'shares') = 'CREATE TABLE \"shares\" (\n  \"amount\" REAL NOT NULL,\n  \"gig_id\" TEXT,\n  \"id\" TEXT NOT NULL,\n  \"invoice_id\" TEXT,\n  \"paid_at\" TEXT,\n  \"paid_by_id\" TEXT,\n  \"tour_id\" TEXT,\n  \"user_id\" TEXT NOT NULL,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"gig_id\") REFERENCES \"gigs\" (\"id\") ON DELETE RESTRICT,\n  FOREIGN KEY (\"tour_id\") REFERENCES \"tours\" (\"id\") ON DELETE RESTRICT,\n  FOREIGN KEY (\"user_id\") REFERENCES \"users\" (\"id\") ON DELETE RESTRICT,\n  FOREIGN KEY (\"paid_by_id\") REFERENCES \"users\" (\"id\") ON DELETE SET NULL,\n  FOREIGN KEY (\"invoice_id\") REFERENCES \"invoices\" (\"id\") ON DELETE RESTRICT\n)'"
+      },
+      {
+        "description": "verify \"invoice_id\" nullability on \"shares\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('shares') WHERE name = 'invoice_id' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify foreign key (gig_id) → gigs(id) on \"shares\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_foreign_key_list('shares') f WHERE f.\"table\" = 'gigs' AND f.on_delete = 'RESTRICT' AND f.on_update = 'NO ACTION' GROUP BY f.id HAVING COUNT(*) = 1 AND SUM(CASE WHEN (f.\"from\", f.\"to\") IN (('gig_id', 'id')) THEN 1 ELSE 0 END) = 1)"
+      },
+      {
+        "description": "verify foreign key (tour_id) → tours(id) on \"shares\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_foreign_key_list('shares') f WHERE f.\"table\" = 'tours' AND f.on_delete = 'RESTRICT' AND f.on_update = 'NO ACTION' GROUP BY f.id HAVING COUNT(*) = 1 AND SUM(CASE WHEN (f.\"from\", f.\"to\") IN (('tour_id', 'id')) THEN 1 ELSE 0 END) = 1)"
+      },
+      {
+        "description": "verify foreign key (user_id) → users(id) on \"shares\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_foreign_key_list('shares') f WHERE f.\"table\" = 'users' AND f.on_delete = 'RESTRICT' AND f.on_update = 'NO ACTION' GROUP BY f.id HAVING COUNT(*) = 1 AND SUM(CASE WHEN (f.\"from\", f.\"to\") IN (('user_id', 'id')) THEN 1 ELSE 0 END) = 1)"
+      },
+      {
+        "description": "verify foreign key (paid_by_id) → users(id) on \"shares\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_foreign_key_list('shares') f WHERE f.\"table\" = 'users' AND f.on_delete = 'SET NULL' AND f.on_update = 'NO ACTION' GROUP BY f.id HAVING COUNT(*) = 1 AND SUM(CASE WHEN (f.\"from\", f.\"to\") IN (('paid_by_id', 'id')) THEN 1 ELSE 0 END) = 1)"
+      },
+      {
+        "description": "verify foreign key (invoice_id) → invoices(id) on \"shares\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_foreign_key_list('shares') f WHERE f.\"table\" = 'invoices' AND f.on_delete = 'RESTRICT' AND f.on_update = 'NO ACTION' GROUP BY f.id HAVING COUNT(*) = 1 AND SUM(CASE WHEN (f.\"from\", f.\"to\") IN (('invoice_id', 'id')) THEN 1 ELSE 0 END) = 1)"
+      },
+      {
+        "description": "verify \"shares\" has exactly 5 foreign keys",
+        "sql": "SELECT (SELECT COUNT(DISTINCT id) FROM pragma_foreign_key_list('shares')) = 5"
+      }
+    ]
+  }
+]

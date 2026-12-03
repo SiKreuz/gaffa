@@ -24,7 +24,6 @@
   const { validation } = getIntlayer("messages", "de");
   const deForm = getIntlayer("EntryForm", "de");
   const deMeta = getIntlayer("EntryMeta", "de");
-  const deAll = getIntlayer("AllEntries", "de");
   const dePicker = getIntlayer("EntryScopePicker", "de");
   const deViews = getIntlayer("FinanceViews", "de");
   const deList = getIntlayer("EntryList", "de");
@@ -71,19 +70,6 @@
       scope: onBand,
     }),
   ];
-  const rent = buildScopedEntry({
-    direction: "expense",
-    category: "other",
-    amount: 600,
-    date: "2026-01-05",
-    note: "Proberaum Jahresmiete",
-    scope: onBand,
-  });
-  const everyone = [
-    ...entries,
-    rent,
-    buildScopedEntry({ heldBy: mara, createdById: mara.id, scope: onBand }),
-  ];
 
   const sheetOf = (canvas: HTMLElement, name: string) =>
     within(within(canvas).getByRole("dialog", { name }));
@@ -95,7 +81,6 @@
     globals: { viewport: { value: "mobile2" } },
     args: {
       entries,
-      everyone: null,
       view: "mine",
       gigs,
       suggested: { kind: "gig", gigId: kabelsalat.id },
@@ -119,7 +104,7 @@
     ).toBeVisible();
     await expect(within(list).getByRole("link", { name: "Herbsttour 2026" })).toBeVisible();
     const views = canvas.getByRole("navigation", { name: deViews.views });
-    await expect(within(views).getByRole("link", { name: de.mine })).toHaveAttribute(
+    await expect(within(views).getByRole("link", { name: deViews.mineShort })).toHaveAttribute(
       "aria-current",
       "page",
     );
@@ -138,11 +123,12 @@
 
 <Story
   name="AddsAnExpenseToTheSuggestedGig"
+  parameters={atPath("/finances?view=mine", "viewer")}
   play={async ({ canvasElement, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: de.addExpense }));
     const sheet = sheetOf(canvasElement, de.addExpense);
     const form = sheet.getByRole("button", { name: deForm.submit }).closest("form");
-    await expect(form).toHaveAttribute("action", "?/addEntry");
+    await expect(form).toHaveAttribute("action", "?view=mine&/addEntry");
     await expect(form).toHaveAttribute("enctype", "multipart/form-data");
     await expect(sheet.getByRole("button", { name: dePicker.scopes.gig })).toHaveAttribute(
       "aria-pressed",
@@ -200,7 +186,8 @@
   name="SoundEngineer"
   parameters={atPath("/finances", "crew")}
   play={async ({ canvasElement, canvas, userEvent }) => {
-    await expect(canvas.queryByRole("navigation", { name: deViews.views })).toBeNull();
+    const views = canvas.getByRole("navigation", { name: deViews.views });
+    await expect(within(views).getAllByRole("link")).toHaveLength(2);
     await userEvent.click(canvas.getByRole("button", { name: de.addExpense }));
     const sheet = sheetOf(canvasElement, de.addExpense);
     await expect(sheet.queryByRole("group", { name: deForm.whoPaid })).toBeNull();
@@ -223,33 +210,34 @@
 />
 
 <Story
-  name="EverybodysEntries"
-  args={{ view: "all", everyone }}
-  play={async ({ canvas }) => {
-    const views = canvas.getByRole("navigation", { name: deViews.views });
-    await expect(within(views).getByRole("link", { name: deViews.everyone })).toHaveAttribute(
-      "aria-current",
-      "page",
+  name="FinanceKeepsTheFiltersWhenAdding"
+  args={{ view: "todo" }}
+  parameters={atPath(`/finances?view=todo&person=${mara.id}&kind=entries&done=1`, "finance")}
+  play={async ({ canvasElement, canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: de.addEntry }));
+    const sheet = sheetOf(canvasElement, de.addEntry);
+    const form = sheet.getByRole("heading", { name: deForm.newTitle }).closest("form");
+    await expect(form).toHaveAttribute(
+      "action",
+      `?view=todo&person=${mara.id}&kind=entries&done=1&/addEntry`,
     );
-    const list = canvas.getByRole("list", { name: deAll.title });
-    await expect(within(list).getAllByRole("listitem")).toHaveLength(5);
-    await expect(canvas.queryByRole("list", { name: de.mine })).toBeNull();
   }}
 />
 
 <Story
-  name="EditsABandEntry"
-  args={{ view: "all", everyone }}
-  parameters={atPath("/finances", "finance")}
+  name="FinanceStaysOnTheViewAfterEditing"
+  parameters={atPath("/finances?view=mine", "finance")}
   play={async ({ canvasElement, canvas, userEvent }) => {
-    const rentName = String(
-      deList.editEntry({ category: deList.categories.other, date: "05.01." }),
-    );
-    await userEvent.click(canvas.getByRole("button", { name: rentName }));
+    const [edit] = canvas.getAllByRole("button", {
+      name: new RegExp(`^${deList.categories.travel} `, "u"),
+    });
+    if (!edit) {
+      throw new Error("no entry to edit");
+    }
+    await userEvent.click(edit);
     const sheet = sheetOf(canvasElement, de.editEntry);
     const form = sheet.getByRole("heading", { name: deForm.editTitle }).closest("form");
-    await expect(form).toHaveAttribute("action", "?/updateEntry");
-    await expect(form).toHaveFormValues({ id: rent.id, scope: "band", amount: "600" });
+    await expect(form).toHaveAttribute("action", "?view=mine&/updateEntry");
     await expect(sheet.getByRole("button", { name: deForm.delete })).toBeVisible();
   }}
 />

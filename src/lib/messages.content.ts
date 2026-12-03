@@ -1,6 +1,8 @@
 import { t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
+import { settlementErrors } from "./messages.settlement";
+
 export default {
   key: "messages",
   content: {
@@ -56,6 +58,7 @@ export default {
         en: "This festival no longer exists. Please choose another.",
       }),
       festivalRequired: t({ de: "Bitte ein Festival wählen", en: "Please choose a festival" }),
+      sharesRequired: t({ de: "Bitte mindestens einen Anteil wählen", en: "Please pick a share" }),
       festivalOver: t({
         de: "Das Festival ist schon vorbei.",
         en: "The festival is already over.",
@@ -121,10 +124,7 @@ export default {
         en: "At most 14 days after the first day",
       }),
       invalidLink: t({ de: "Ungültiger Link", en: "Invalid link" }),
-      tooManySpots: t({
-        de: "Höchstens 20 Schlafplätze",
-        en: "At most 20 sleeping spots",
-      }),
+      tooManySpots: t({ de: "Höchstens 20 Schlafplätze", en: "At most 20 sleeping spots" }),
       guestTwice: t({
         de: "Jede Person schläft nur an einem Ort",
         en: "Each person sleeps in one place only",
@@ -182,18 +182,8 @@ export default {
         de: "Diese Tour hat eigene Buchungen oder ist abgerechnet und kann nicht gelöscht werden.",
         en: "This tour has entries of its own or has been settled and can't be deleted.",
       }),
-      booksLocked: t({ de: "Abgerechnet, erst wieder öffnen", en: "Settled, reopen it first" }),
       dayNotOpenable: t({ de: "Nur für Festival-Anfragen", en: "Festival requests only" }),
-      settledWithTour: t({ de: "Wird mit der Tour abgerechnet", en: "Settled with its tour" }),
-      sharePaid: t({ de: "Ein Anteil ist schon ausgezahlt", en: "A share is already paid" }),
-      entryNotYours: t({
-        de: "Du kannst nur eigene Ausgaben eintragen und ändern.",
-        en: "You can only enter and change your own expenses.",
-      }),
-      entrySettled: t({
-        de: "Diese Buchung ist schon abgehakt und kann nicht mehr geändert werden.",
-        en: "This entry has been checked off and can no longer be changed.",
-      }),
+      ...settlementErrors,
       personUnknown: t({ de: "Diese Person gibt es nicht.", en: "This person doesn't exist." }),
       logoUnreadable: t({
         de: "Die Datei ist kein lesbares SVG oder PNG.",
@@ -203,10 +193,7 @@ export default {
         de: "Die Datei ist kein lesbares PNG.",
         en: "The file is not a readable PNG.",
       }),
-      iconNotSquare: t({
-        de: "Das Symbol muss quadratisch sein.",
-        en: "The icon must be square.",
-      }),
+      iconNotSquare: t({ de: "Das Symbol muss quadratisch sein.", en: "The icon must be square." }),
       iconTooSmall: t({
         de: "Das Symbol muss mindestens 180 × 180 Pixel groß sein.",
         en: "The icon must be at least 180 × 180 pixels.",
@@ -215,10 +202,7 @@ export default {
         de: "Dieser Schlafplatz ist schon voll.",
         en: "This place is already full.",
       }),
-      carFull: t({
-        de: "In diesem Auto ist kein Platz mehr.",
-        en: "This car has no seat left.",
-      }),
+      carFull: t({ de: "In diesem Auto ist kein Platz mehr.", en: "This car has no seat left." }),
       othersMoved: t({
         de: "Andere Leute einteilen dürfen nur Editoren.",
         en: "Only editors may place other people.",
@@ -293,6 +277,8 @@ export default {
       file: t({ de: "Datei nicht gefunden", en: "File not found" }),
       bandDocument: t({ de: "Band-Dokument nicht gefunden", en: "Band document not found" }),
       receipt: t({ de: "Beleg nicht gefunden", en: "Receipt not found" }),
+      invoice: t({ de: "Rechnung nicht gefunden", en: "Invoice not found" }),
+      share: t({ de: "Anteil nicht gefunden", en: "Share not found" }),
       logo: t({ de: "Kein Logo hinterlegt", en: "No logo set" }),
     },
   },

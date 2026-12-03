@@ -10,6 +10,7 @@ export default {
   content: {
     categories: enumsContent.content.ledgerCategory,
     band: financeContent.content.scopes.band,
+    missingReceipt: t({ de: "Beleg fehlt", en: "Receipt missing" }),
     editEntry: insert(
       t({ de: "{{category}} vom {{date}} bearbeiten", en: "Edit {{category}} from {{date}}" }),
     ),

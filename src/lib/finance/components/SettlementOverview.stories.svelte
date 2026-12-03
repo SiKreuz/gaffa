@@ -3,6 +3,7 @@
   import { getIntlayer } from "intlayer";
   import { expect, within } from "storybook/test";
 
+  import { asRole } from "#lib/testing/roles.js";
   import { buildYearBooks, exampleSettlements } from "#lib/testing/yearFixtures.js";
 
   import { gigPlace } from "../finance";
@@ -108,9 +109,19 @@
     const figures = within(within(canvasElement).getByRole("group", { name: de.figures }));
     await expect(figures.getByText(de.toSettleCount).nextElementSibling).toHaveTextContent("3");
     const payouts = figures.getByRole("link", { name: new RegExp(de.openPayouts, "u") });
-    await expect(payouts).toHaveAttribute("href", "/finances/payouts");
+    await expect(payouts).toHaveAttribute("href", "/finances?view=todo&kind=invoices");
     await expect(nbsp(payouts.textContent)).toContain("1.284,00 €");
     await expect(nbsp(payouts.textContent)).toContain(String(de.toPeople({ count: 4 })));
+  }}
+/>
+
+<Story
+  name="OpenPayoutsWithoutLinkForMembers"
+  parameters={asRole("viewer")}
+  play={async ({ canvasElement }) => {
+    const figures = within(within(canvasElement).getByRole("group", { name: de.figures }));
+    await expect(figures.queryByRole("link", { name: new RegExp(de.openPayouts, "u") })).toBeNull();
+    await expect(figures.getByText(de.openPayouts)).toBeVisible();
   }}
 />
 

@@ -17,5 +17,15 @@ export default {
     bandCut: financeContent.content.bandCut,
     shortfall: financeContent.content.shortfall,
     reopen: t({ de: "Wieder öffnen", en: "Reopen" }),
+    takeBack: t({ de: "Auszahlung zurücknehmen", en: "Take payout back" }),
+    takeBackOf: insert(
+      t({ de: "Auszahlung zurücknehmen: {{name}}", en: "Take payout back: {{name}}" }),
+    ),
+    takeBackQuestion: insert(
+      t({
+        de: "Auszahlung an {{name}} zurücknehmen? Der Anteil ist dann wieder offen.",
+        en: "Take back the payout to {{name}}? The share is open again.",
+      }),
+    ),
   },
 } satisfies Dictionary;

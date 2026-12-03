@@ -99,6 +99,19 @@
 </script>
 
 <Story
+  name="FlagsMyMissingReceipt"
+  args={{ entries: [diesel, bus, strings] }}
+  play={async ({ canvas }) => {
+    const [withReceipt, without, someoneElses] = canvas.getAllByRole("listitem");
+    await expect(
+      within(without ?? canvas.getByRole("list")).getByText(de.missingReceipt),
+    ).toBeVisible();
+    await expect(withReceipt).not.toHaveTextContent(de.missingReceipt);
+    await expect(someoneElses).not.toHaveTextContent(de.missingReceipt);
+  }}
+/>
+
+<Story
   name="WithScope"
   args={{ entries: [diesel, repaid, bus, strings], withScope: true }}
   play={async ({ canvas }) => {

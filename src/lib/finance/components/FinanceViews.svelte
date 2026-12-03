@@ -9,11 +9,14 @@
 
   import type { FinanceView } from "../finance";
 
-  let { view, todoOpen = null }: { view: FinanceView | "payouts"; todoOpen?: number | null } =
-    $props();
+  let { view, todoOpen = null }: { view: FinanceView; todoOpen?: number | null } = $props();
 
   const content = useIntlayer("FinanceViews");
 </script>
+
+{#snippet label(long: string, short: string)}
+  <span class="sm:hidden">{short}</span><span class="hidden sm:inline">{long}</span>
+{/snippet}
 
 <NavTabs label={$content.views}>
   {#if allowed("finance")}
@@ -29,19 +32,22 @@
     </NavTab>
   {/if}
   <NavTab href="{resolve('/finances')}?view=mine" active={view === "mine"} data-sveltekit-noscroll>
-    {$content.mine}
-  </NavTab>
-  <NavTab href="{resolve('/finances')}?view=all" active={view === "all"} data-sveltekit-noscroll>
-    {$content.everyone}
+    {@render label($content.mine.value, $content.mineShort.value)}
   </NavTab>
   <NavTab
-    href="{resolve('/finances')}?view=settlements"
-    active={view === "settlements"}
+    href="{resolve('/finances')}?view=shares"
+    active={view === "shares"}
     data-sveltekit-noscroll
   >
-    {$content.settlements}
+    {@render label($content.shares.value, $content.sharesShort.value)}
   </NavTab>
-  <NavTab href={resolve("/finances/payouts")} active={view === "payouts"}>
-    {$content.payouts}
-  </NavTab>
+  {#if allowed("band")}
+    <NavTab
+      href="{resolve('/finances')}?view=settlements"
+      active={view === "settlements"}
+      data-sveltekit-noscroll
+    >
+      {$content.settlements}
+    </NavTab>
+  {/if}
 </NavTabs>

@@ -50,24 +50,24 @@ function tourTasks(gigs: readonly OnTour[], due: (lastDay: string) => boolean): 
     );
 }
 
-function payoutsTask(people: number): FinanceTask[] {
-  if (people === 0) {
+function todoTask(open: number): FinanceTask[] {
+  if (open === 0) {
     return [];
   }
   return [
     financeTaskSchema.parse({
-      id: "payouts",
-      kind: "payouts",
+      id: "todo",
+      kind: "todo",
       dueDate: null,
       level: "soon",
       gig: null,
-      people,
+      open,
     }),
   ];
 }
 
 export function financeTasks(
-  { gigs, openPayouts }: { gigs: readonly PlayedGig[]; openPayouts: number },
+  { gigs, openTodo }: { gigs: readonly PlayedGig[]; openTodo: number },
   today: string,
 ): FinanceTask[] {
   const since = addDays(today, 0 - remindDays);
@@ -79,6 +79,6 @@ export function financeTasks(
       gigs.filter((gig) => isOnTour(gig)),
       due,
     ),
-    ...payoutsTask(openPayouts),
+    ...todoTask(openTodo),
   ];
 }

@@ -6,14 +6,14 @@ export default {
   content: {
     settleGig: t({ de: "Gig abrechnen", en: "Settle the gig" }),
     settleTour: insert(t({ de: "Tour {{name}} abrechnen", en: "Settle the tour {{name}}" })),
-    payouts: t({
+    todo: t({
       de: plural({
-        one: "Offene Auszahlungen für {{count}} Person",
-        other: "Offene Auszahlungen für {{count}} Personen",
+        one: "Offene Belege: {{count}} Eintrag zu erledigen",
+        other: "Offene Belege: {{count}} Einträge zu erledigen",
       }),
       en: plural({
-        one: "Open payouts for {{count}} person",
-        other: "Open payouts for {{count}} people",
+        one: "Open receipts: {{count}} item to do",
+        other: "Open receipts: {{count}} items to do",
       }),
     }),
   },

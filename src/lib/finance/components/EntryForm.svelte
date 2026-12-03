@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { page } from "$app/state";
   import Checkbox from "@gaffa/ui/Checkbox.svelte";
   import Field from "@gaffa/ui/Field.svelte";
   import Input from "@gaffa/ui/Input.svelte";
@@ -20,7 +21,7 @@
   import type { Member } from "#lib/user/user.types.js";
 
   import type { EntryAccess } from "../entryAccess";
-  import { defaultDirection, payerChoices, receiptCategories } from "../finance";
+  import { defaultDirection, payerChoices, queryAction, receiptCategories } from "../finance";
   import type { OpenEntry } from "../finance";
 
   let {
@@ -29,7 +30,6 @@
     userId,
     people = [],
     errors,
-    action,
     lead,
     onsaved,
     oncancel,
@@ -39,7 +39,6 @@
     userId: UserId | undefined;
     people?: Pick<Member, "id" | "name">[];
     errors: Record<string, string>;
-    action?: string;
     lead?: Snippet;
     onsaved: () => void;
     oncancel: () => void;
@@ -92,7 +91,7 @@
 </script>
 
 <SectionForm
-  action={action ?? (isNew ? "?/addEntry" : "?/updateEntry")}
+  action={queryAction(isNew ? "addEntry" : "updateEntry", page.url.search)}
   label={isNew && !books ? $content.submit.value : undefined}
   upload
   {onsaved}
@@ -186,7 +185,7 @@
         <ConfirmButton
           message={$content.deleteQuestion}
           label={$content.delete}
-          formaction="?/deleteEntry"
+          formaction={queryAction("deleteEntry", page.url.search)}
         />
       </div>
     {/if}

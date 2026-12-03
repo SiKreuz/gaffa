@@ -85,6 +85,8 @@ const memberGigActions = new Set(["rsvp", "accommodation"]);
 
 const entryActions = new Set(["addEntry", "updateEntry", "deleteEntry"]);
 
+const invoiceActions = new Set(["uploadInvoice", "withdrawInvoice"]);
+
 const everyoneGigActions = new Set([
   "sleepHere",
   "leaveLodging",
@@ -95,13 +97,12 @@ const everyoneGigActions = new Set([
 
 const logisticsGigActions = new Set(["placeGuest", "placePassenger", "travel"]);
 
-const settlementActions = new Set(["settle", "reopenSettlement"]);
+const settlementActions = new Set(["settle", "reopenSettlement", "takeBackPayout"]);
 
 function isFinanceAction(path: string, name: string): boolean {
   return (
     ((isGigPage(path) || isTourPage(path)) && settlementActions.has(name)) ||
     (isGigPage(path) && (name === "refreshEstimate" || name === "engineerShare")) ||
-    (path === "/finances/payouts" && (name === "markPaid" || name === "markUnpaid")) ||
     (path === "/finances" && name === "setCheck")
   );
 }
@@ -128,7 +129,7 @@ export function gigIdOf(path: string): GigId | undefined {
 
 const crewPages = new Set(["/", "/calendar", "/more", "/finances", "/branding/logo"]);
 
-const crewFiles = /^\/(?:avatars|finances\/receipts)\/[^/]+$/u;
+const crewFiles = /^\/(?:avatars|finances\/receipts|finances\/invoices)\/[^/]+$/u;
 
 function crewMayRead(path: string): boolean {
   return crewPages.has(path) || isPublicPath(path) || isGigPath(path) || crewFiles.test(path);
@@ -149,7 +150,7 @@ function postAction(path: string, search: string): Action | null {
   if (isFinanceAction(path, name)) {
     return "finance";
   }
-  if (path === "/finances" && entryActions.has(name)) {
+  if (path === "/finances" && (entryActions.has(name) || invoiceActions.has(name))) {
     return null;
   }
   if (isTourPage(path) && entryActions.has(name)) {

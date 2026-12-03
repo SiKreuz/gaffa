@@ -12,22 +12,21 @@
   import type { GigChoice } from "#lib/gig/gig.types.js";
   import type { UserId } from "#lib/ids.js";
   import type { Tour } from "#lib/tour/tour.types.js";
-  import { allowed, currentRoles } from "#lib/user/access.svelte.js";
+  import { currentRoles } from "#lib/user/access.svelte.js";
 
   import { entryAccess } from "../entryAccess";
   import { entryScopeKinds, scopeFields } from "../entryScope";
   import { receiptDraft } from "../finance";
   import type { FinanceView, OpenEntry } from "../finance";
   import type { ScopedEntry, SuggestedScope } from "../finance.types";
-  import AllEntries from "./AllEntries.svelte";
   import EntryForm from "./EntryForm.svelte";
   import EntryList from "./EntryList.svelte";
   import EntryScopePicker from "./EntryScopePicker.svelte";
   import FinanceViews from "./FinanceViews.svelte";
+  import MyExpensesSummary from "./MyExpensesSummary.svelte";
 
   let {
     entries,
-    everyone,
     todoOpen = null,
     view,
     gigs,
@@ -38,7 +37,6 @@
     form = null,
   }: {
     entries: ScopedEntry[];
-    everyone: ScopedEntry[] | null;
     todoOpen?: number | null;
     view: FinanceView;
     gigs: GigChoice[];
@@ -104,17 +102,16 @@
     </Button>
   </div>
 
-  {#if allowed("band")}
-    <FinanceViews {view} {todoOpen} />
-  {/if}
+  <FinanceViews {view} {todoOpen} />
 
   {#if form?.bookedCleared}
     <Message tone="warning">{$content.bookedCleared}</Message>
   {/if}
 
-  {#if view === "all" && everyone !== null}
-    <AllEntries entries={everyone} {access} {userId} onedit={startEdit} />
-  {:else if view === "mine"}
+  {#if view === "mine"}
+    {#if userId}
+      <MyExpensesSummary {entries} {userId} />
+    {/if}
     <section aria-labelledby="mine" class="flex flex-col gap-2">
       <h2 id="mine" class="text-xs font-semibold tracking-wider text-muted uppercase">
         {$content.mine}

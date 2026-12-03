@@ -8,9 +8,10 @@ export default {
   content: {
     views: t({ de: "Ansicht", en: "View" }),
     todo: financeContent.content.todo,
-    mine: financeContent.content.myEntries,
-    everyone: financeContent.content.allEntries,
-    settlements: t({ de: "Abrechnungen", en: "Settlements" }),
-    payouts: financeContent.content.payouts,
+    mine: financeContent.content.myExpenses,
+    mineShort: t({ de: "Ausgaben", en: "Expenses" }),
+    shares: t({ de: "Meine Anteile", en: "My shares" }),
+    sharesShort: t({ de: "Anteile", en: "Shares" }),
+    settlements: t({ de: "Jahr", en: "Year" }),
   },
 } satisfies Dictionary;

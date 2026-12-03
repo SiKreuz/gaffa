@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-02
 supersedes:
 superseded-by:
@@ -31,7 +31,7 @@ ADR-0032 keeps one stamp per entry, `settledAt` ("paid back" or "handed in"), ti
 
 We choose three checks on `LedgerEntry`: `filedAt/filedById`, `bookedAt/bookedById` and the existing `settledAt/settledById` as Ausgeglichen. Ausgeglichen applies to an entry a person holds and to band-account income (received), never to a band-account expense. An entry is done when every check that applies is set; "open" is derived, not stored. Existing entries with `settledAt` get all three checks in the same migration. The to-do list "Offene Belege" on `/finances?view=todo` is for `finance` only, grouped per tour, gig and month. A member can't change an entry once any check is set; finance stays locked only by `settledAt`, and changing amount, date, category or direction of an entry in the EÜR clears In EÜR with a notice.
 
-Members write their invoices themselves and upload them to `DATA_DIR/invoices/`, assigning settled shares; Gaffa never generates one. An invoice carries the same three checks, and ticking it Ausgeglichen pays its shares. This replaces the payouts page and the "Alle Buchungen" view.
+Members write their invoices themselves and upload them to `DATA_DIR/invoices/`, assigning settled shares; Gaffa never generates one. An invoice carries the same three checks, and ticking it Ausgeglichen pays its shares. This replaces the payouts page and the "Alle Buchungen" view; a share paid there sits on no invoice, and finance can take its payout back on the gig's or tour's Abrechnung so the settlement can be reopened. Crew see and invoice their own shares the same way (widening ADR-0020); they still see no split and no one else's shares.
 
 Finance downloads a group's receipts as a ZIP built in memory by a GET endpoint, with an overview CSV; downloading ticks nothing. It uses `fflate` (pinned, store-only).
 

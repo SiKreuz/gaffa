@@ -16,8 +16,7 @@ export default {
     openReceipt: insert(t({ de: "Beleg {{name}} öffnen", en: "Open receipt {{name}}" })),
     addExpense: t({ de: "Ausgabe eintragen", en: "Add an expense" }),
     addEntry: t({ de: "Buchung hinzufügen", en: "Add entry" }),
-    allEntries: t({ de: "Alle Buchungen", en: "All entries" }),
-    myEntries: t({ de: "Meine Buchungen", en: "My entries" }),
+    myExpenses: t({ de: "Meine Ausgaben", en: "My expenses" }),
     todo: t({ de: "Offene Belege", en: "Open receipts" }),
     checks: {
       filed: t({ de: "Abgelegt", en: "Filed" }),
@@ -33,7 +32,6 @@ export default {
       de: "Gespeichert. Betrag, Datum, Kategorie oder Richtung haben sich geändert, darum ist der Haken „In EÜR“ entfernt.",
       en: "Saved. The amount, date, category or direction changed, so the “In the books” check was removed.",
     }),
-    payouts: t({ de: "Auszahlungen", en: "Payouts" }),
     settle: t({ de: "Abrechnen", en: "Settle" }),
     bandCut: t({ de: "Bandanteil", en: "Band cut" }),
     shortfall: insert(

@@ -1,0 +1,34 @@
+import type { UserId } from "#lib/ids.js";
+
+import { anyChecked } from "./checks";
+import type { LedgerEntry } from "./finance.types";
+import { sumOf } from "./invoice";
+
+type Mine = Pick<
+  LedgerEntry,
+  "direction" | "heldBy" | "settledAt" | "filedAt" | "bookedAt" | "amount" | "receipt"
+>;
+
+const heldByMe = (entry: Mine, userId: UserId) => entry.heldBy?.id === userId;
+
+const openOfMine = (entries: readonly Mine[], userId: UserId, direction: Mine["direction"]) =>
+  entries.filter(
+    (entry) => entry.direction === direction && heldByMe(entry, userId) && entry.settledAt === null,
+  );
+
+export function lacksReceipt(entry: Mine, userId: UserId): boolean {
+  return (
+    entry.direction === "expense" &&
+    heldByMe(entry, userId) &&
+    entry.receipt === null &&
+    !anyChecked(entry)
+  );
+}
+
+export function myExpenseSummary(entries: readonly Mine[], userId: UserId) {
+  return {
+    owedBack: sumOf(openOfMine(entries, userId, "expense")),
+    handIn: sumOf(openOfMine(entries, userId, "income")),
+    missingReceipts: entries.filter((entry) => lacksReceipt(entry, userId)).length,
+  };
+}

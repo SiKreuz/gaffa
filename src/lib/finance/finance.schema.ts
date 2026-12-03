@@ -16,8 +16,8 @@ import {
 import type { ValidationMessage } from "#lib/forms.js";
 import {
   gigIdSchema,
+  invoiceIdSchema,
   ledgerEntryIdSchema,
-  shareIdSchema,
   tourIdSchema,
   userIdSchema,
 } from "#lib/ids.js";
@@ -86,17 +86,9 @@ export const engineerShareInputSchema = z.object({
   ),
 });
 
-const payoutRefSchema = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("entry"), id: ledgerEntryIdSchema }),
-  z.object({ kind: z.literal("share"), id: shareIdSchema }),
-]);
-
-export const payoutInputSchema = z.object({ items: jsonList(payoutRefSchema) });
-
-export type PayoutInput = z.output<typeof payoutInputSchema>;
-
 const checkRefSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("entry"), id: ledgerEntryIdSchema }),
+  z.object({ kind: z.literal("invoice"), id: invoiceIdSchema }),
 ]);
 
 export const checkInputSchema = z.object({
@@ -106,3 +98,5 @@ export const checkInputSchema = z.object({
 });
 
 export type CheckInput = z.output<typeof checkInputSchema>;
+
+export type CheckRef = CheckInput["items"][number];

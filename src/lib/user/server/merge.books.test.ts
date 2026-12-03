@@ -1,8 +1,9 @@
 import { describe, expect } from "vitest";
 
+import { setChecks } from "#lib/finance/server/check.service.js";
+import { listMyShares } from "#lib/finance/server/invoiceList.service.js";
 import { addEntry } from "#lib/finance/server/ledger.service.js";
 import { listOwnEntries } from "#lib/finance/server/ledgerList.service.js";
-import { listPayouts, markPaid } from "#lib/finance/server/payout.service.js";
 import { getSettlement, settle } from "#lib/finance/server/settle.service.js";
 import { actor, buildExpenseInput, buildIncomeInput } from "#lib/server/financeTesting.js";
 import { buildTechInput, test } from "#lib/server/testing.js";
@@ -10,8 +11,6 @@ import { createCrewWithoutAccount } from "#lib/server/userTesting.js";
 import { updateTech } from "#lib/tech/server/tech.service.js";
 
 import { mergeIntoAccount } from "./merge.service";
-
-const longAgo = new Date("2000-01-01T00:00:00Z");
 
 describe("merging hands the books over", () => {
   test("moves the engineer's share and receipts to the account", async ({
@@ -32,12 +31,11 @@ describe("merging hands the books over", () => {
     const account = await insertUser();
 
     await mergeIntoAccount(db, { engineerId, accountId: account.id });
-    const { open } = await listPayouts(db, longAgo);
+    const shares = await listMyShares(db, account.id);
+    const own = await listOwnEntries(db, account.id);
 
-    expect(open.map((item) => [item.kind, item.person.id])).toStrictEqual([
-      ["share", account.id],
-      ["entry", account.id],
-    ]);
+    expect(shares.map((share) => share.person.id)).toStrictEqual([account.id]);
+    expect(own.map((entry) => entry.heldBy?.id)).toStrictEqual([account.id]);
   });
 
   test("keeps both shares when engineer and account each have one", async ({
@@ -74,18 +72,23 @@ describe("merging hands the books over", () => {
     const target = { gigId: gig.id, actor: actor(engineerId) };
     await addEntry(db, root, target, buildExpenseInput({ amount: 20, heldById: null }));
     await addEntry(db, root, target, buildExpenseInput({ amount: 30, heldById: engineerId }));
-    const { open } = await listPayouts(db, longAgo);
-    await markPaid(db, open, engineerId);
+    const items = (await listOwnEntries(db, engineerId)).map(({ id }) => ({
+      kind: "entry" as const,
+      id,
+    }));
+    await setChecks(db, { items, check: "settled", on: true }, engineerId);
     await settle(db, { gigId: gig.id }, { by: engineerId, played: [] });
     const account = await insertUser();
 
     await mergeIntoAccount(db, { engineerId, accountId: account.id });
     const own = await listOwnEntries(db, account.id);
-    const { paid } = await listPayouts(db, longAgo);
+    const settledBy = await db.orm.LedgerEntry.where((entry) => entry.settledById.isNotNull())
+      .select("settledById")
+      .all();
     const settlement = await getSettlement(db, { gigId: gig.id });
 
     expect(own.map((entry) => entry.amount).toSorted((a, b) => a - b)).toStrictEqual([20, 30]);
-    expect(paid.map((item) => item.paidBy)).toStrictEqual([account.name]);
+    expect(settledBy.map((row) => row.settledById)).toStrictEqual([account.id]);
     expect(settlement?.by).toBe(account.name);
   });
 });

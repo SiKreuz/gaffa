@@ -3,7 +3,7 @@
   import { overflowing } from "@gaffa/ui/overflow.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
-  import { expect, waitFor } from "storybook/test";
+  import { expect, waitFor, within } from "storybook/test";
   import { assert } from "vitest";
 
   import {
@@ -14,7 +14,9 @@
     onGig,
   } from "#lib/testing/financeFixtures.js";
   import { onUpdate } from "#lib/testing/forms.js";
+  import { buildInvoice, buildShareLine } from "#lib/testing/invoiceFixtures.js";
 
+  import type { Invoice } from "../invoice.types";
   import type { TodoEntry } from "../todo.types";
   import TodoList from "./TodoList.svelte";
 
@@ -65,6 +67,21 @@
   let listed = $state<TodoEntry[]>([]);
   const booking = (note: string) =>
     new RegExp(`^${group.checks.booked}: ${note}, ${group.bandAccount}`, "u");
+
+  const invoice = buildInvoice({
+    person: lena,
+    createdAt: new Date("2026-10-01T10:00:00Z"),
+    shares: [buildShareLine({ person: lena, amount: 400 })],
+  });
+  const invoiceTodo = getIntlayer("InvoiceTodo", "de");
+  const lenasInvoice = String(invoiceTodo.title({ name: "Lena" }));
+  const lenasFuel = buildTodoEntry({
+    scope: onGig(kabelsalat),
+    direction: "expense",
+    note: "Sprit",
+    heldBy: lena,
+  });
+  let listedInvoices = $state<Invoice[]>([]);
 
   const factOf = (canvasElement: HTMLElement, label: string) =>
     [...canvasElement.querySelectorAll("dt")].find((term) => term.textContent === label)
@@ -212,6 +229,75 @@
 </Story>
 
 <Story
+  name="FocusMovesOnOnceAnInvoiceIsPaid"
+  asChild
+  beforeEach={() => {
+    listedInvoices = [{ ...invoice, filedAt: at, bookedAt: at }];
+    onUpdate(() => {
+      listedInvoices = [];
+    });
+  }}
+  play={async ({ canvas, userEvent }) => {
+    const settled = `${group.checks.settled}, `;
+    canvas
+      .getByRole("checkbox", {
+        name: String(
+          invoiceTodo.tickSettled({
+            check: invoiceTodo.checks.settled,
+            label: invoiceTodo.paidOut,
+            invoice: lenasInvoice,
+          }),
+        ),
+      })
+      .focus();
+
+    await userEvent.keyboard(" ");
+
+    await waitFor(() =>
+      expect(document.activeElement).toBe(
+        canvas.getByRole("checkbox", { name: new RegExp(`^${settled}.*: Sprit`, "u") }),
+      ),
+    );
+  }}
+>
+  <TodoList
+    entries={[lenasFuel]}
+    invoices={listedInvoices}
+    filter={{ done: false, person: null }}
+  />
+</Story>
+
+<Story
+  name="FocusMovesOnOnceAnInvoiceIsWithdrawn"
+  asChild
+  beforeEach={() => {
+    listedInvoices = [invoice];
+    onUpdate(() => {
+      listedInvoices = [];
+    });
+  }}
+  play={async ({ canvas, userEvent }) => {
+    const name = String(invoiceTodo.withdrawOf({ invoice: lenasInvoice }));
+    await userEvent.click(canvas.getByRole("button", { name }));
+    const dialog = within(canvas.getByRole("dialog"));
+
+    await userEvent.click(dialog.getByRole("button", { name }));
+
+    await waitFor(() =>
+      expect(document.activeElement).toBe(
+        canvas.getByRole("checkbox", { name: new RegExp(`^${group.checks.filed}: Sprit`, "u") }),
+      ),
+    );
+  }}
+>
+  <TodoList
+    entries={[lenasFuel]}
+    invoices={listedInvoices}
+    filter={{ done: false, person: null }}
+  />
+</Story>
+
+<Story
   name="CheckFailed"
   args={{ form: { section: "todo", errors: { _: messages.invalidRequest }, values: {} } }}
   play={async ({ canvas }) => {
@@ -242,5 +328,51 @@
   globals={{ viewport: { value: "mobile1" } }}
   play={async ({ canvasElement }) => {
     await expect(overflowing(canvasElement)).toEqual([]);
+  }}
+/>
+
+<Story
+  name="WithInvoices"
+  args={{ invoices: [invoice], uninvoiced: [{ person: mara, amount: 250 }] }}
+  play={async ({ canvas, canvasElement }) => {
+    const headings = canvas.getAllByRole("heading", { level: 2 });
+    await expect(headings[1]).toHaveTextContent(lenasInvoice);
+    await expect(canvas.getByText(getIntlayer("UninvoicedShares", "de").title)).toBeVisible();
+    const unsettled = factOf(canvasElement, de.unsettled) ?? "";
+    await expect(unsettled).toMatch(/100,00\s€ zurückzuzahlen/u);
+    await expect(unsettled).toMatch(/400,00\s€ Anteile auszuzahlen/u);
+  }}
+/>
+
+<Story
+  name="OnlyInvoices"
+  args={{ invoices: [invoice], filter: { done: false, person: null, kind: "invoices" } }}
+  play={async ({ canvas, canvasElement }) => {
+    const headings = canvas.getAllByRole("heading", { level: 2 });
+    await expect(headings).toHaveLength(1);
+    await expect(canvas.getByRole("combobox", { name: de.kind })).toHaveValue("invoices");
+    await expect(factOf(canvasElement, de.unfiled)).toBe("1");
+  }}
+/>
+
+<Story
+  name="OnlyEntries"
+  args={{
+    invoices: [invoice],
+    uninvoiced: [{ person: mara, amount: 250 }],
+    filter: { done: false, person: null, kind: "entries" },
+  }}
+  play={async ({ canvas }) => {
+    await expect(canvas.queryByRole("heading", { level: 2, name: lenasInvoice })).toBeNull();
+    await expect(canvas.queryByText(getIntlayer("UninvoicedShares", "de").title)).toBeNull();
+  }}
+/>
+
+<Story
+  name="NothingOfThatKind"
+  args={{ filter: { done: false, person: null, kind: "invoices" } }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.noMatch)).toBeVisible();
+    await expect(canvas.queryByText(de.allDone)).toBeNull();
   }}
 />

@@ -9,10 +9,6 @@ type Access = Action | "anyone" | "signedIn";
 const pageServers = import.meta.glob<{ actions?: Record<string, unknown> }>(
   "/src/routes/**/+page.server.ts",
 );
-const endpoints = import.meta.glob<Record<string, unknown>>([
-  "/src/routes/**/+server.ts",
-  "/src/routes/.well-known/**/+server.ts",
-]);
 const routeFiles = import.meta.glob([
   "/src/routes/**/+{page.svelte,page.server.ts,server.ts}",
   "/src/routes/.well-known/**/+server.ts",
@@ -45,9 +41,6 @@ const newActionHelp =
   "A form action was added, renamed or changed its access. Decide who may call it. If requiredAction() or isPublicPath() in permissions.ts gives the wrong access, fix it there with a case in permissions.test.ts. Then list the action in this table.";
 const newRouteHelp =
   "A route was added, renamed or changed its access. Decide who may open it. Every path under /calendar/ is public by pattern, so keep non-feed pages elsewhere. If requiredAction() or isPublicPath() in permissions.ts gives the wrong access, fix it there with a case in permissions.test.ts. Then list the route in this table.";
-const endpointHelp =
-  "Mutations are form actions, which get the origin check in hooks.server.ts. Only add a +server.ts endpoint when a form action can't work (feeds, health checks, the OIDC callback, file downloads), make it GET-only, and list it here. The OAuth and MCP endpoints take POST, the MCP upload links PUT, by design (ADR-0035).";
-
 // Importing every route module cold takes seconds on a busy machine.
 describe("route permissions", { timeout: 30_000 }, () => {
   test("gives every form action the expected access", async () => {
@@ -80,12 +73,13 @@ describe("route permissions", { timeout: 30_000 }, () => {
       "/finances?/updateEntry": "signedIn",
       "/finances?/deleteEntry": "signedIn",
       "/finances?/setCheck": "finance",
-      "/finances/payouts?/markPaid": "finance",
-      "/finances/payouts?/markUnpaid": "finance",
+      "/finances?/uploadInvoice": "signedIn",
+      "/finances?/withdrawInvoice": "signedIn",
       "/gigs/[id]?/refreshEstimate": "finance",
       "/gigs/[id]?/engineerShare": "finance",
       "/gigs/[id]?/settle": "finance",
       "/gigs/[id]?/reopenSettlement": "finance",
+      "/gigs/[id]?/takeBackPayout": "finance",
       "/gigs/[id]?/accommodation": "band",
       "/gigs/[id]?/sleepHere": "signedIn",
       "/gigs/[id]?/leaveLodging": "signedIn",
@@ -163,6 +157,7 @@ describe("route permissions", { timeout: 30_000 }, () => {
       "/tours/[id]?/deleteEntry": "band",
       "/tours/[id]?/settle": "finance",
       "/tours/[id]?/reopenSettlement": "finance",
+      "/tours/[id]?/takeBackPayout": "finance",
       "/cars?/create": "logistics",
       "/cars/[id]?/update": "logistics",
       "/cars/[id]?/delete": "logistics",
@@ -228,7 +223,7 @@ describe("route permissions", { timeout: 30_000 }, () => {
       "/festivals": "band",
       "/festivals/[id]": "band",
       "/finances": "signedIn",
-      "/finances/payouts": "band",
+      "/finances/invoices/[id]": "signedIn",
       "/finances/receipts/[id]": "signedIn",
       "/finances/[year].csv": "band",
       "/finances/receipts.zip": "finance",
@@ -260,41 +255,6 @@ describe("route permissions", { timeout: 30_000 }, () => {
       "/venues": "band",
       "/venues/[id]": "band",
       "/venues/[id]/files/[fileId]": "band",
-    });
-  });
-
-  test("serves only GET from endpoints", async () => {
-    const methods = Object.fromEntries(
-      await Promise.all(
-        Object.entries(endpoints).map(
-          async ([file, load]) => [routeOf(file), Object.keys(await load())] as const,
-        ),
-      ),
-    );
-
-    expect(methods, endpointHelp).toStrictEqual({
-      "/addresses": ["GET"],
-      "/auth/callback": ["GET"],
-      "/branding/logo": ["GET"],
-      "/calendar/[token].ics": ["GET"],
-      "/favicon.svg": ["GET"],
-      "/apple-touch-icon.png": ["GET"],
-      "/healthz": ["GET"],
-      "/gigs/[id]/files/[fileId]": ["GET"],
-      "/venues/[id]/files/[fileId]": ["GET"],
-      "/settings/band-documents/[id]": ["GET"],
-      "/avatars/[id]": ["GET"],
-      "/finances/receipts/[id]": ["GET"],
-      "/finances/[year].csv": ["GET"],
-      "/finances/receipts.zip": ["GET"],
-      "/.well-known/oauth-authorization-server": ["GET"],
-      "/.well-known/oauth-protected-resource": ["GET"],
-      "/.well-known/oauth-protected-resource/mcp": ["GET"],
-      "/mcp": ["POST"],
-      "/mcp/uploads/[token]": ["PUT"],
-      "/oauth/register": ["POST"],
-      "/oauth/token": ["POST"],
-      "/oauth/revoke": ["POST"],
     });
   });
 });

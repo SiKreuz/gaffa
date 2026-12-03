@@ -21,14 +21,14 @@ const played = (overrides: Partial<PlayedGig> = {}): PlayedGig => ({
 
 const tour = (settled = false) => ({ id: fakeId("tour"), name: faker.word.noun(), settled });
 
-const kinds = (gigs: PlayedGig[], openPayouts = 0) =>
-  financeTasks({ gigs, openPayouts }, today).map((task) => task.kind);
+const kinds = (gigs: PlayedGig[], openTodo = 0) =>
+  financeTasks({ gigs, openTodo }, today).map((task) => task.kind);
 
 describe("financeTasks", () => {
   test("asks to settle a gig whose last day has passed", () => {
     const gig = played();
 
-    const [task] = financeTasks({ gigs: [gig], openPayouts: 0 }, today);
+    const [task] = financeTasks({ gigs: [gig], openTodo: 0 }, today);
 
     expect(task).toMatchObject({
       kind: "settleGig",
@@ -53,7 +53,7 @@ describe("financeTasks", () => {
       played({ tour: onTour, date: "2026-11-22", lastDay: "2026-11-22" }),
     ];
 
-    const tasks = financeTasks({ gigs, openPayouts: 0 }, today);
+    const tasks = financeTasks({ gigs, openTodo: 0 }, today);
 
     expect(tasks).toMatchObject([
       { kind: "settleTour", tour: { id: onTour.id, name: onTour.name }, gig: null },
@@ -73,13 +73,13 @@ describe("financeTasks", () => {
     expect(kinds(gigs)).toStrictEqual([]);
   });
 
-  test("names how many people have payouts open", () => {
-    const tasks = financeTasks({ gigs: [], openPayouts: 3 }, today);
+  test("names how many to-do items are open", () => {
+    const tasks = financeTasks({ gigs: [], openTodo: 3 }, today);
 
-    expect(tasks).toMatchObject([{ kind: "payouts", people: 3, gig: null }]);
+    expect(tasks).toMatchObject([{ kind: "todo", open: 3, gig: null }]);
   });
 
-  test("asks nothing without open payouts", () => {
+  test("asks nothing without open to-do items", () => {
     expect(kinds([], 0)).toStrictEqual([]);
   });
 });

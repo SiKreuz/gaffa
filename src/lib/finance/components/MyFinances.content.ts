@@ -10,7 +10,7 @@ export default {
   key: "MyFinances",
   content: {
     title: navigationContent.content.finances,
-    mine: financeContent.content.myEntries,
+    mine: financeContent.content.myExpenses,
     noEntries: t({
       de: "Noch nichts eingetragen. Hast du etwas für die Band bezahlt? Trag die Ausgabe ein.",
       en: "Nothing added yet. Paid for something for the band? Add the expense.",

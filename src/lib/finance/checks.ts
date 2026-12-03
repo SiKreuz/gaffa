@@ -10,7 +10,9 @@ export type SettledLabel = "refund" | "payin" | "received";
 
 type Held = Pick<LedgerEntry, "direction"> & { heldBy: { id: UserId } | null };
 
-type Checked = Held & Pick<LedgerEntry, "filedAt" | "bookedAt" | "settledAt">;
+export type Stamps = Pick<LedgerEntry, "filedAt" | "bookedAt" | "settledAt">;
+
+type Checked = Held & Stamps;
 
 export function settledLabel({ direction, heldBy }: Held): SettledLabel | null {
   if (heldBy === null) {
@@ -23,14 +25,14 @@ export function applies(entry: Held, check: CheckKind): boolean {
   return check !== "settled" || settledLabel(entry) !== null;
 }
 
-export function stampOf(entry: Checked, check: CheckKind): Date | null {
+export function stampOf(entry: Stamps, check: CheckKind): Date | null {
   if (check === "filed") {
     return entry.filedAt;
   }
   return check === "booked" ? entry.bookedAt : entry.settledAt;
 }
 
-export function anyChecked(entry: Pick<Checked, "filedAt" | "bookedAt" | "settledAt">): boolean {
+export function anyChecked(entry: Stamps): boolean {
   return entry.filedAt !== null || entry.bookedAt !== null || entry.settledAt !== null;
 }
 
@@ -38,13 +40,19 @@ export function isDone(entry: Checked): boolean {
   return checkKinds.every((check) => !applies(entry, check) || stampOf(entry, check) !== null);
 }
 
-export function doneOnceTicked(entry: Checked, check: CheckKind): boolean {
-  if (!applies(entry, check) || stampOf(entry, check) !== null) {
+export function checksFor(entry: Held): CheckKind[] {
+  return checkKinds.filter((check) => applies(entry, check));
+}
+
+export function doneOnceTicked(
+  item: Stamps,
+  check: CheckKind,
+  applying: readonly CheckKind[],
+): boolean {
+  if (!applying.includes(check) || stampOf(item, check) !== null) {
     return false;
   }
-  return checkKinds.every(
-    (other) => other === check || !applies(entry, other) || stampOf(entry, other) !== null,
-  );
+  return applying.every((other) => other === check || stampOf(item, other) !== null);
 }
 
 export function stepsOf(entries: readonly Checked[]): { done: number; total: number } {

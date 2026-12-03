@@ -9,6 +9,7 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import { useFormat } from "#lib/i18n/context.js";
+  import { allowed } from "#lib/user/access.svelte.js";
 
   import { gigPlace } from "../finance";
   import { settlementGroups, settlementOverview } from "../settlements";
@@ -188,14 +189,25 @@
         </p>
       {/if}
     </Card>
+    {#snippet payoutFigures()}
+      <span class="text-xs text-muted">{$content.openPayouts}</span>
+      <span class="text-xl font-semibold tabular-nums">{format.amount(openPayouts.amount)}</span>
+      {#if openPayouts.people > 0}
+        <span class="text-xs">{$content.toPeople({ count: openPayouts.people })}</span>
+      {/if}
+    {/snippet}
     <Card padding="md">
-      <Link variant="quiet" href={resolve("/finances/payouts")} class="flex flex-col gap-1">
-        <span class="text-xs text-muted">{$content.openPayouts}</span>
-        <span class="text-xl font-semibold tabular-nums">{format.amount(openPayouts.amount)}</span>
-        {#if openPayouts.people > 0}
-          <span class="text-xs">{$content.toPeople({ count: openPayouts.people })}</span>
-        {/if}
-      </Link>
+      {#if allowed("finance")}
+        <Link
+          variant="quiet"
+          href="{resolve('/finances')}?view=todo&kind=invoices"
+          class="flex flex-col gap-1"
+        >
+          {@render payoutFigures()}
+        </Link>
+      {:else}
+        <p class="flex flex-col gap-1">{@render payoutFigures()}</p>
+      {/if}
     </Card>
   </div>
 

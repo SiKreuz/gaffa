@@ -48,6 +48,7 @@ export const shareSchema = z.object({
   person: z.object({ id: userIdSchema, name: z.string() }),
   amount: z.number(),
   paidAt: z.date().nullable(),
+  invoiced: z.boolean(),
 });
 
 export type Share = z.output<typeof shareSchema>;
@@ -60,44 +61,6 @@ export const settlementSchema = z.object({
 });
 
 export type Settlement = z.output<typeof settlementSchema>;
-
-const payoutBase = {
-  person: z.object({ id: userIdSchema, name: z.string() }),
-  amount: z.number(),
-  scope: entryScopeSchema,
-  paidAt: z.date().nullable(),
-  paidBy: z.string().nullable(),
-};
-
-export const shareItemSchema = z.object({
-  kind: z.literal("share"),
-  id: shareIdSchema,
-  ...payoutBase,
-});
-
-export type ShareItem = z.output<typeof shareItemSchema>;
-
-export const entryItemSchema = z.object({
-  kind: z.literal("entry"),
-  id: ledgerEntryIdSchema,
-  direction: z.enum(ledgerDirections),
-  category: z.enum(ledgerCategories),
-  note: z.string(),
-  ...payoutBase,
-});
-
-export type EntryItem = z.output<typeof entryItemSchema>;
-
-const payoutItemSchema = z.discriminatedUnion("kind", [shareItemSchema, entryItemSchema]);
-
-export type PayoutItem = z.output<typeof payoutItemSchema>;
-
-export const payoutsSchema = z.object({
-  open: z.array(payoutItemSchema),
-  paid: z.array(payoutItemSchema),
-});
-
-export type Payouts = z.output<typeof payoutsSchema>;
 
 export const tourGigBooksSchema = gigChoiceSchema.extend({
   confirmed: z.boolean(),
@@ -138,7 +101,7 @@ export const financeTaskSchema = z.discriminatedUnion("kind", [
     }),
   }),
   z.object({ ...taskBase, kind: z.literal("settleTour"), gig: z.null(), tour: tourSchema }),
-  z.object({ ...taskBase, kind: z.literal("payouts"), gig: z.null(), people: z.number().int() }),
+  z.object({ ...taskBase, kind: z.literal("todo"), gig: z.null(), open: z.number().int() }),
 ]);
 
 export type FinanceTask = z.output<typeof financeTaskSchema>;

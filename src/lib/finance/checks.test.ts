@@ -2,11 +2,14 @@ import { faker } from "@faker-js/faker";
 import { describe, expect, test } from "vitest";
 
 import { buildLedgerEntry, buildPerson } from "#lib/testing/financeFixtures.js";
+import { buildInvoice } from "#lib/testing/invoiceFixtures.js";
 
 import {
   applies,
   bulkChange,
   changesBooking,
+  checkKinds,
+  checksFor,
   doneOnceTicked,
   isDone,
   settledLabel,
@@ -73,8 +76,24 @@ describe("doneOnceTicked", () => {
     ["one of two missing checks", "expense", lena, { filedAt: at }, "booked", false],
     ["a check that is already set", "income", null, { filedAt: at, bookedAt: at }, "filed", false],
   ] as const)("is done after ticking %s: %s", ([, direction, heldBy, stamps, check, done]) => {
-    expect(doneOnceTicked(buildLedgerEntry({ direction, heldBy, ...stamps }), check)).toBe(done);
+    const entry = buildLedgerEntry({ direction, heldBy, ...stamps });
+
+    expect(doneOnceTicked(entry, check, checksFor(entry))).toBe(done);
   });
+
+  test.for([
+    ["the last open check", "settled", at, at, null, true],
+    ["a check while another is open", "filed", null, null, null, false],
+    ["the first of three", "booked", null, null, null, false],
+    ["a check that is already set", "settled", at, at, at, false],
+  ] as const)(
+    "is done for an invoice after ticking %s: %s",
+    ([, check, filedAt, bookedAt, settledAt, done]) => {
+      const invoice = buildInvoice({ filedAt, bookedAt, settledAt });
+
+      expect(doneOnceTicked(invoice, check, checkKinds)).toBe(done);
+    },
+  );
 });
 
 describe("stepsOf", () => {

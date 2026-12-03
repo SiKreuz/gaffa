@@ -25,14 +25,12 @@ export function hiddenValue(root: HTMLElement, name: string): string {
   return input.value;
 }
 
-export function submittedJson(root: HTMLElement, name: string): unknown[] {
-  const values: unknown[] = [];
-  root.addEventListener("submit", (event) => {
-    const value =
-      event.target instanceof HTMLFormElement
-        ? new FormData(event.target, event.submitter).get(name)
-        : null;
-    values.push(typeof value === "string" ? JSON.parse(value) : null);
-  });
-  return values;
+export function attach(input: HTMLElement, file: File): void {
+  if (!(input instanceof HTMLInputElement)) {
+    throw new TypeError("Not an input");
+  }
+  const transfer = new DataTransfer();
+  transfer.items.add(file);
+  input.files = transfer.files;
+  input.dispatchEvent(new Event("change", { bubbles: true }));
 }

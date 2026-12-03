@@ -35,6 +35,9 @@ export type FileId = z.output<typeof fileIdSchema>;
 export const gigIdSchema = z.uuid().brand<"GigId">();
 export type GigId = z.output<typeof gigIdSchema>;
 
+export const invoiceIdSchema = z.uuid().brand<"InvoiceId">();
+export type InvoiceId = z.output<typeof invoiceIdSchema>;
+
 export const ledgerEntryIdSchema = z.uuid().brand<"LedgerEntryId">();
 export type LedgerEntryId = z.output<typeof ledgerEntryIdSchema>;
 
@@ -58,6 +61,7 @@ export type RehearsalSeriesId = z.output<typeof rehearsalSeriesIdSchema>;
 export const setlistEntryIdSchema = z.uuid().brand<"SetlistEntryId">();
 
 export const shareIdSchema = z.uuid().brand<"ShareId">();
+export type ShareId = z.output<typeof shareIdSchema>;
 
 export const songIdSchema = z.uuid().brand<"SongId">();
 export type SongId = z.output<typeof songIdSchema>;

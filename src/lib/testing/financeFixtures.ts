@@ -1,24 +1,20 @@
 import { faker } from "@faker-js/faker";
 
 import {
-  entryItemSchema,
   financeTaskSchema,
   ledgerEntrySchema,
   scopedEntrySchema,
   settlementSchema,
-  shareItemSchema,
   shareSchema,
   tourGigBooksSchema,
 } from "#lib/finance/finance.types.js";
 import type {
-  EntryItem,
   EntryScope,
   FinanceTask,
   LedgerEntry,
   ScopedEntry,
   Settlement,
   Share,
-  ShareItem,
   TourGigBooks,
 } from "#lib/finance/finance.types.js";
 import { todoEntrySchema } from "#lib/finance/todo.types.js";
@@ -112,33 +108,7 @@ export const buildShare = (overrides: Partial<Share> = {}): Share =>
     person: buildPerson(),
     amount: faker.number.float({ min: 0, max: 300, fractionDigits: 2 }),
     paidAt: null,
-    ...overrides,
-  });
-
-export const buildShareItem = (overrides: Partial<ShareItem> = {}): ShareItem =>
-  shareItemSchema.parse({
-    kind: "share",
-    id: faker.string.uuid(),
-    person: buildPerson(),
-    amount: faker.number.float({ min: 1, max: 300, fractionDigits: 2 }),
-    scope: onGig(),
-    paidAt: null,
-    paidBy: null,
-    ...overrides,
-  });
-
-export const buildEntryItem = (overrides: Partial<EntryItem> = {}): EntryItem =>
-  entryItemSchema.parse({
-    kind: "entry",
-    id: faker.string.uuid(),
-    direction: "expense",
-    category: "travel",
-    note: faker.lorem.words(2),
-    person: buildPerson(),
-    amount: faker.number.float({ min: 1, max: 300, fractionDigits: 2 }),
-    scope: onGig(),
-    paidAt: null,
-    paidBy: null,
+    invoiced: false,
     ...overrides,
   });
 
@@ -161,5 +131,4 @@ export const buildSettleGigTask = (
 export const buildSettleTourTask = (tour: Tour = buildTour()): FinanceTask =>
   taskOf({ id: `settleTour:${tour.id}`, kind: "settleTour", tour });
 
-export const buildPayoutsTask = (people = 2): FinanceTask =>
-  taskOf({ id: "payouts", kind: "payouts", people });
+export const buildTodoTask = (open = 2): FinanceTask => taskOf({ id: "todo", kind: "todo", open });

@@ -5,10 +5,9 @@ import { gigIdSchema, tourIdSchema } from "#lib/ids.js";
 import type { Reader } from "#lib/server/db.js";
 
 import type { FinanceTask } from "../finance.types";
-import { balances } from "../payouts";
 import { financeTasks } from "../tasks";
 import type { PlayedGig } from "../tasks";
-import { listPayouts } from "./payout.service";
+import { openTodoCount } from "./todoCount.service";
 
 const lookBackDays = 120;
 
@@ -56,6 +55,6 @@ async function playedGigs(db: Reader, today: string): Promise<PlayedGig[]> {
 }
 
 export async function listFinanceTasks(db: Reader, today: string): Promise<FinanceTask[]> {
-  const [gigs, payouts] = await Promise.all([playedGigs(db, today), listPayouts(db, new Date())]);
-  return financeTasks({ gigs, openPayouts: balances(payouts.open).length }, today);
+  const [gigs, openTodo] = await Promise.all([playedGigs(db, today), openTodoCount(db)]);
+  return financeTasks({ gigs, openTodo }, today);
 }

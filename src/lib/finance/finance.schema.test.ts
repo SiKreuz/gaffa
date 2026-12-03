@@ -10,7 +10,6 @@ import {
   engineerShareInputSchema,
   entryScopeInputSchema,
   ledgerEntryInputSchema,
-  payoutInputSchema,
   submittedEntryInputSchema,
 } from "./finance.schema";
 
@@ -194,27 +193,6 @@ describe("engineerShareInputSchema", () => {
 
   test.for(["-5", "1000000,01", "12,345", "abc"])("refuses %s", (value) => {
     const result = parseForm(engineerShareInputSchema, formData({ engineerShare: value }));
-
-    expect(result.success).toBe(false);
-  });
-});
-
-describe("payoutInputSchema", () => {
-  test("reads the ticked entries and shares", () => {
-    const items = [
-      { kind: "entry", id: fakeId("ledgerEntry") },
-      { kind: "share", id: fakeId("share") },
-    ];
-
-    const result = parseForm(payoutInputSchema, formData({ items: JSON.stringify(items) }));
-
-    expect(result).toStrictEqual({ success: true, data: { items } });
-  });
-
-  test("refuses an item of another kind", () => {
-    const items = [{ kind: "gig", id: fakeId("gig") }];
-
-    const result = parseForm(payoutInputSchema, formData({ items: JSON.stringify(items) }));
 
     expect(result.success).toBe(false);
   });

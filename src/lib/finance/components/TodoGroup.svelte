@@ -5,7 +5,6 @@
   import Badge from "@gaffa/ui/Badge.svelte";
   import Button from "@gaffa/ui/Button.svelte";
   import Card from "@gaffa/ui/Card.svelte";
-  import Checkbox from "@gaffa/ui/Checkbox.svelte";
   import IconButton from "@gaffa/ui/IconButton.svelte";
   import Link from "@gaffa/ui/Link.svelte";
   import Truncate from "@gaffa/ui/Truncate.svelte";
@@ -16,13 +15,21 @@
   import { useFormat } from "#lib/i18n/context.js";
   import type { LedgerEntryId } from "#lib/ids.js";
 
-  import { bulkChange, checkKinds, doneOnceTicked, settledLabel, stampOf } from "../checks";
-  import type { CheckKind } from "../checks";
+  import {
+    bulkChange,
+    checkKinds,
+    checksFor,
+    doneOnceTicked,
+    settledLabel,
+    stampOf,
+  } from "../checks";
+  import type { CheckKind, SettledLabel } from "../checks";
   import { bookedAmount, gigPlace } from "../finance";
   import { zipSearch } from "../receiptZip";
   import type { TodoGroup, TodoSection } from "../todo";
   import type { TodoEntry } from "../todo.types";
   import { amountTone } from "../tone";
+  import TodoCheck from "./TodoCheck.svelte";
   import { keepFocus } from "./todoFocus";
 
   let {
@@ -66,9 +73,16 @@
     JSON.stringify(ids.map((id) => ({ kind: "entry", id })));
   const checkName = (check: CheckKind) => $content.checks[check].value;
 
+  function labelOf(entry: TodoEntry, check: CheckKind, label: SettledLabel | null): string {
+    const names = { check: checkName(check), entry: described(entry) };
+    return label === null
+      ? $content.tick(names).value
+      : $content.tickSettled({ ...names, label: $content.settledLabels[label].value }).value;
+  }
+
   function announced(entry: TodoEntry, check: CheckKind, on: boolean): string {
     const what = described(entry);
-    if (on && doneOnceTicked(entry, check)) {
+    if (on && doneOnceTicked(entry, check, checksFor(entry))) {
       return (hidesDone ? $content.announce.doneAndGone : $content.announce.done)({ entry: what })
         .value;
     }
@@ -77,27 +91,6 @@
   }
 
   const stay = { reset: false, navigate: false };
-
-  function tickOne(id: TodoEntry["id"], check: CheckKind): SubmitFunction {
-    return ({ formData, formElement }) => {
-      const on = formData.has("on");
-      const entry = entries.find((candidate) => candidate.id === id);
-      const restoreFocus = keepFocus(formElement.closest("tr") ?? formElement, check);
-      return async ({ result, update }) => {
-        if (result.type === "success") {
-          onresult?.(entry ? announced(entry, check, on) : "");
-        } else {
-          onresult?.("");
-          const box = formElement.elements.namedItem("on");
-          if (box instanceof HTMLInputElement) {
-            box.checked = !on;
-          }
-        }
-        await update(stay);
-        restoreFocus();
-      };
-    };
-  }
 
   function tickAll(check: CheckKind): SubmitFunction {
     return ({ formData, formElement }) => {
@@ -111,10 +104,6 @@
         restoreFocus();
       };
     };
-  }
-
-  function submitNow(event: Event & { currentTarget: HTMLInputElement }) {
-    event.currentTarget.form?.requestSubmit();
   }
 </script>
 
@@ -153,33 +142,15 @@
       <span aria-hidden="true" class="text-muted">{$content.dash}</span>
       <span class="sr-only">{$content.notNeeded}</span>
     {:else}
-      <form method="POST" action="?/setCheck" use:enhance={tickOne(entry.id, check)}>
-        <input type="hidden" name="items" value={posted([entry.id])} />
-        <input type="hidden" name="check" value={check} />
-        {#if label === null}
-          <Checkbox
-            name="on"
-            value="1"
-            checked={stampOf(entry, check) !== null}
-            label={$content.tick({ check: checkName(check), entry: described(entry) }).value}
-            hideLabel
-            onchange={submitNow}
-          />
-        {:else}
-          <Checkbox
-            name="on"
-            value="1"
-            checked={stampOf(entry, check) !== null}
-            label={$content.settledLabels[label].value}
-            aria-label={$content.tickSettled({
-              check: checkName(check),
-              label: $content.settledLabels[label].value,
-              entry: described(entry),
-            }).value}
-            onchange={submitNow}
-          />
-        {/if}
-      </form>
+      <TodoCheck
+        item={{ kind: "entry", id: entry.id }}
+        {check}
+        checked={stampOf(entry, check) !== null}
+        caption={label === null ? null : $content.settledLabels[label].value}
+        label={labelOf(entry, check, label)}
+        announced={(on) => announced(entry, check, on)}
+        {onresult}
+      />
     {/if}
   </td>
 {/snippet}

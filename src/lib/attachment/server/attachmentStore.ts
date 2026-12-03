@@ -21,6 +21,8 @@ export const bandDocumentFolder: Folder = ["band-documents"];
 
 export const receiptFolder: Folder = ["receipts"];
 
+export const invoiceFolder: Folder = ["invoices"];
+
 export const brandingFolder: Folder = ["branding"];
 
 export const avatarFolder: Folder = ["avatars"];

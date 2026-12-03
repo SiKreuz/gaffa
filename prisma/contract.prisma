@@ -646,6 +646,11 @@ model User {
   settledTours Tour[] @relation("TourSettledBy")
   shares      Share[] @relation("ShareUser")
   paidShares  Share[] @relation("SharePaidBy")
+  invoices    Invoice[] @relation("InvoiceUser")
+  createdInvoices Invoice[] @relation("InvoiceCreatedBy")
+  filedInvoices Invoice[] @relation("InvoiceFiledBy")
+  bookedInvoices Invoice[] @relation("InvoiceBookedBy")
+  settledInvoices Invoice[] @relation("InvoiceSettledBy")
   oauthCodes  OAuthCode[]
   oauthGrants OAuthGrant[]
 
@@ -906,10 +911,43 @@ model Share {
   paidAt   DateTime? @map("paid_at")
   paidById String?   @map("paid_by_id")
   paidBy   User?     @relation("SharePaidBy", fields: [paidById], references: [id], onDelete: SetNull)
+  invoiceId String?  @map("invoice_id")
+  invoice  Invoice?  @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
 
   @@index([gigId])
   @@index([tourId])
   @@index([userId])
   @@index([paidById])
+  @@index([invoiceId])
   @@map("shares")
+}
+
+model Invoice {
+  id          String    @id
+  userId      String    @map("user_id")
+  user        User      @relation("InvoiceUser", fields: [userId], references: [id], onDelete: Restrict)
+  createdById String?   @map("created_by_id")
+  createdBy   User?     @relation("InvoiceCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime  @default(now()) @map("created_at")
+  fileId      String    @map("file_id")
+  fileName    String    @map("file_name")
+  mimeType    String    @map("mime_type")
+  size        Int
+  filedAt     DateTime? @map("filed_at")
+  filedById   String?   @map("filed_by_id")
+  filedBy     User?     @relation("InvoiceFiledBy", fields: [filedById], references: [id], onDelete: SetNull)
+  bookedAt    DateTime? @map("booked_at")
+  bookedById  String?   @map("booked_by_id")
+  bookedBy    User?     @relation("InvoiceBookedBy", fields: [bookedById], references: [id], onDelete: SetNull)
+  settledAt   DateTime? @map("settled_at")
+  settledById String?   @map("settled_by_id")
+  settledBy   User?     @relation("InvoiceSettledBy", fields: [settledById], references: [id], onDelete: SetNull)
+  shares      Share[]
+
+  @@index([userId])
+  @@index([createdById])
+  @@index([filedById])
+  @@index([bookedById])
+  @@index([settledById])
+  @@map("invoices")
 }

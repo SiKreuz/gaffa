@@ -13,6 +13,8 @@ const uploadedFile = (allowZip: boolean) =>
     }
   });
 
+export const requiredUpload = uploadedFile(false);
+
 const isEmptyField = (value: unknown) => value instanceof File && value.size === 0 && !value.name;
 
 export const optionalUpload = z.preprocess(

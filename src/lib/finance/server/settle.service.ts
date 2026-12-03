@@ -18,7 +18,7 @@ export type SettleScope = { gigId: GigId; tourId?: never } | { tourId: TourId; g
 
 export type SettleOutcome = "settled" | "notFound" | "settledWithTour" | "booksLocked" | "invalid";
 
-export type ReopenOutcome = "reopened" | "notFound" | "sharePaid";
+export type ReopenOutcome = "reopened" | "notFound" | "sharePaid" | "shareInvoiced";
 
 type Stop = {
   id: GigId;
@@ -198,11 +198,11 @@ export function reopen(db: Db, scope: SettleScope): Promise<ReopenOutcome> {
     if ((await booksOf(tx, scope)) === undefined) {
       return "notFound";
     }
-    const paid = await tx.orm.Share.where(ownerOf(scope))
-      .where((share) => share.paidAt.isNotNull())
-      .select("id")
-      .first();
-    if (paid !== null) {
+    const shares = await tx.orm.Share.where(ownerOf(scope)).select("paidAt", "invoiceId").all();
+    if (shares.some((share) => share.invoiceId !== null)) {
+      return "shareInvoiced";
+    }
+    if (shares.some((share) => share.paidAt !== null)) {
       return "sharePaid";
     }
     await tx.orm.Share.where(ownerOf(scope)).deleteAll();
@@ -228,7 +228,7 @@ export async function getSettlement(db: Reader, scope: SettleScope): Promise<Set
   }
   const shares = await db.orm.Share.where(ownerOf(scope))
     .orderBy((share) => share.id.asc())
-    .select("id", "userId", "amount", "paidAt")
+    .select("id", "userId", "amount", "paidAt", "invoiceId")
     .all();
   const ids = [...shares.map((share) => share.userId), row.settledById ?? []].flat();
   const names = await userNames(

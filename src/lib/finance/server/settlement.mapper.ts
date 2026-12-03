@@ -7,7 +7,7 @@ import type { Settlement } from "../finance.types";
 
 type Stamp = { settledAt: Date; settledById: string | null; bandCut: number | null };
 
-type ShareRow = Pick<Scalars<Models.Share>, "id" | "userId" | "amount" | "paidAt">;
+type ShareRow = Pick<Scalars<Models.Share>, "id" | "userId" | "amount" | "paidAt" | "invoiceId">;
 
 export function toSettlement(
   stamp: Stamp,
@@ -25,6 +25,7 @@ export function toSettlement(
       person: { id: share.userId, name: nameOf(share.userId) ?? "" },
       amount: share.amount,
       paidAt: share.paidAt,
+      invoiced: share.invoiceId !== null,
     })),
   });
 }

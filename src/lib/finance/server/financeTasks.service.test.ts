@@ -12,7 +12,7 @@ const today = todayIso();
 const yesterday = addDays(today, -1);
 
 describe("finance tasks", () => {
-  test("asks to settle played gigs and tours and to pay people out", async ({
+  test("asks to settle played gigs and tours and to work off the open receipts", async ({
     db,
     root,
     insertGig,
@@ -30,7 +30,7 @@ describe("finance tasks", () => {
     expect(tasks.map((task) => task.id)).toStrictEqual([
       `settleGig:${alone.id}`,
       `settleTour:${tourId}`,
-      "payouts",
+      "todo",
     ]);
   });
 

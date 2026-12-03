@@ -8,7 +8,7 @@
 
   import { buildBookingTask } from "#lib/testing/bookingFixtures.js";
   import { buildOpenTask } from "#lib/testing/checklistFixtures.js";
-  import { buildPayoutsTask, buildSettleGigTask } from "#lib/testing/financeFixtures.js";
+  import { buildTodoTask, buildSettleGigTask } from "#lib/testing/financeFixtures.js";
   import { fakeId } from "#lib/testing/ids.js";
 
   import TaskBoard from "./TaskBoard.svelte";
@@ -58,7 +58,7 @@
   const toggle = getIntlayer("CollapseToggle", "de");
 
   const settleClub = buildSettleGigTask(club);
-  const payouts = buildPayoutsTask(2);
+  const todo = buildTodoTask(2);
   const finance = getIntlayer("FinanceTaskRow", "de");
 
   let remaining = $state([posters]);
@@ -214,7 +214,7 @@
 
 <Story
   name="WithFinanceTasks"
-  args={{ financeTasks: [settleClub, payouts] }}
+  args={{ financeTasks: [settleClub, todo] }}
   play={async ({ canvas }) => {
     const soon = canvas.getByRole("heading", { name: new RegExp(de.soon, "u") });
     await expect(soon).toHaveTextContent("3");
@@ -223,17 +223,17 @@
       `/gigs/${club.id}#settlement`,
     );
     await expect(
-      canvas.getByRole("link", { name: String(finance.payouts({ count: 2 })) }),
+      canvas.getByRole("link", { name: String(finance.todo({ count: 2 })) }),
     ).toBeVisible();
   }}
 />
 
 <Story
   name="FinanceTasksByGig"
-  args={{ grouping: "gig", financeTasks: [settleClub, payouts] }}
+  args={{ grouping: "gig", financeTasks: [settleClub, todo] }}
   play={async ({ canvas }) => {
     const group = canvas.getByRole("region", { name: de.finances });
-    await expect(group).toHaveTextContent(String(finance.payouts({ count: 2 })));
+    await expect(group).toHaveTextContent(String(finance.todo({ count: 2 })));
     await expect(group).not.toHaveTextContent(finance.settleGig);
   }}
 />

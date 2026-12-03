@@ -1,5 +1,6 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
+  import Badge from "@gaffa/ui/Badge.svelte";
   import type { ColumnSize } from "@gaffa/ui/columnList.js";
   import ColumnList from "@gaffa/ui/ColumnList.svelte";
   import ColumnListRow from "@gaffa/ui/ColumnListRow.svelte";
@@ -16,6 +17,7 @@
   import type { EntryAccess } from "../entryAccess";
   import { bookedAmount, gigPlace } from "../finance";
   import type { ScopedEntry } from "../finance.types";
+  import { lacksReceipt } from "../myExpenses";
   import { amountTone } from "../tone";
   import EntryMeta from "./EntryMeta.svelte";
 
@@ -83,6 +85,9 @@
         <span class="truncate font-medium" title={entry.note || undefined}
           >{entry.note || $content.categories[entry.category]}</span
         >
+        {#if mine && userId !== undefined && lacksReceipt(entry, userId)}
+          <Badge size="sm" tone="warning" class="shrink-0">{$content.missingReceipt}</Badge>
+        {/if}
         {#if onedit && userId !== undefined && mayChange(access, userId, entry)}
           <IconButton
             label={$content.editEntry({

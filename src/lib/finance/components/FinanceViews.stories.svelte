@@ -21,17 +21,16 @@
 <Story
   name="Mine"
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("link", { name: de.mine })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    await expect(canvas.getByRole("link", { name: de.mine })).toHaveAttribute(
+    const mine = canvas.getByRole("link", { name: de.mine });
+    await expect(mine).toHaveAttribute("aria-current", "page");
+    await expect(mine).toHaveAttribute("href", "/finances?view=mine");
+    await expect(canvas.getByRole("link", { name: de.shares })).toHaveAttribute(
       "href",
-      "/finances?view=mine",
+      "/finances?view=shares",
     );
-    await expect(canvas.getByRole("link", { name: de.everyone })).toHaveAttribute(
+    await expect(canvas.getByRole("link", { name: de.settlements })).toHaveAttribute(
       "href",
-      "/finances?view=all",
+      "/finances?view=settlements",
     );
   }}
 />
@@ -61,43 +60,25 @@
 />
 
 <Story
-  name="NoTodoForMembers"
+  name="Member"
   args={{ todoOpen: null }}
   parameters={asRole("viewer")}
   play={async ({ canvas }) => {
     await expect(canvas.queryByRole("link", { name: new RegExp(de.todo, "u") })).toBeNull();
-    await expect(canvas.getByRole("link", { name: de.mine })).toBeVisible();
+    await expect(canvas.getAllByRole("link")).toHaveLength(3);
   }}
 />
 
 <Story
-  name="Everyone"
-  args={{ view: "all" }}
+  name="Crew"
+  args={{ view: "shares" }}
+  parameters={asRole("crew")}
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("link", { name: de.everyone })).toHaveAttribute(
+    await expect(canvas.getAllByRole("link")).toHaveLength(2);
+    await expect(canvas.getByRole("link", { name: de.shares })).toHaveAttribute(
       "aria-current",
       "page",
     );
-  }}
-/>
-
-<Story
-  name="Payouts"
-  args={{ view: "payouts" }}
-  play={async ({ canvas }) => {
-    const payouts = canvas.getByRole("link", { name: de.payouts });
-    await expect(payouts).toHaveAttribute("aria-current", "page");
-    await expect(payouts).toHaveAttribute("href", "/finances/payouts");
-  }}
-/>
-
-<Story
-  name="Settlements"
-  args={{ view: "settlements" }}
-  play={async ({ canvas }) => {
-    const settlements = canvas.getByRole("link", { name: de.settlements });
-    await expect(settlements).toHaveAttribute("aria-current", "page");
-    await expect(settlements).toHaveAttribute("href", "/finances?view=settlements");
   }}
 />
 
@@ -106,15 +87,18 @@
   globals={{ locale: "en" }}
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("navigation", { name: en.views })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: en.shares })).toBeVisible();
   }}
 />
 
 <Story
-  name="PayoutsOnASmallPhone"
-  args={{ view: "payouts" }}
+  name="ShortOnASmallPhone"
+  args={{ view: "shares" }}
+  parameters={asRole("viewer")}
   globals={{ viewport: { value: "mobile1" } }}
   play={async ({ canvas, canvasElement }) => {
-    await expect(canvas.getByRole("link", { name: de.payouts })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: de.sharesShort })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: de.mineShort })).toBeVisible();
     await expect(overflowing(canvasElement)).toEqual([]);
   }}
 />

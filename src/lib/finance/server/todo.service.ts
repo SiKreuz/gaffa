@@ -11,23 +11,27 @@ import { scopeOf, toScopedEntry } from "./ledger.mapper";
 import type { EntryRow } from "./ledger.mapper";
 import { namesOf, scopesFor } from "./ledgerList.service";
 
-type TodoQuery = { done: boolean; year: number };
+export type TodoQuery = { done: false } | { done: true; year: number };
 
-function todoRows(db: Reader, { done, year }: TodoQuery) {
-  const [start, end] = [new Date(Date.UTC(year, 0, 1)), new Date(Date.UTC(year + 1, 0, 1))];
+function todoRows(db: Reader, query: TodoQuery) {
   return db.orm.LedgerEntry.where((entry) => {
     const open = or(
       entry.filedAt.isNull(),
       entry.bookedAt.isNull(),
       and(entry.settledAt.isNull(), or(entry.heldById.isNotNull(), entry.direction.eq("income"))),
     );
+    if (!query.done) {
+      return open;
+    }
+    const { year } = query;
+    const [start, end] = [new Date(Date.UTC(year, 0, 1)), new Date(Date.UTC(year + 1, 0, 1))];
     const ofYear = or(
       and(entry.date.gte(`${year}-01-01`), entry.date.lte(`${year}-12-31`)),
       and(entry.filedAt.gte(start), entry.filedAt.lt(end)),
       and(entry.bookedAt.gte(start), entry.bookedAt.lt(end)),
       and(entry.settledAt.gte(start), entry.settledAt.lt(end)),
     );
-    return done ? or(open, ofYear) : open;
+    return or(open, ofYear);
   }).all();
 }
 

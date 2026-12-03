@@ -25,8 +25,8 @@
       };
     }
     return {
-      href: resolve("/finances/payouts"),
-      label: $content.payouts({ count: task.people }).value,
+      href: `${resolve("/finances")}?view=todo`,
+      label: $content.todo({ count: task.open }).value,
     };
   });
 </script>

@@ -52,7 +52,7 @@ describe("listTodo", () => {
       ]),
     );
 
-    const openOnly = await listTodo(db, { done: false, year: 2026 });
+    const openOnly = await listTodo(db, { done: false });
     const withDone = await listTodo(db, { done: true, year: 2026 });
 
     expect(openOnly.map((entry) => entry.date)).toStrictEqual([open.date]);
@@ -100,9 +100,9 @@ describe("listTodo", () => {
     await setChecks(db, { items, check: "filed", on: true }, treasurer);
     await setChecks(db, { items, check: "booked", on: true }, treasurer);
 
-    const before = await listTodo(db, { done: false, year: 2026 });
+    const before = await listTodo(db, { done: false });
     await setChecks(db, { items, check: "settled", on: true }, treasurer);
-    const after = await listTodo(db, { done: false, year: 2026 });
+    const after = await listTodo(db, { done: false });
 
     expect(before).toHaveLength(1);
     expect(after).toStrictEqual([]);
@@ -124,7 +124,7 @@ describe("listTodo", () => {
     await addEntry(db, root, { gigId: first.id, actor: by }, buildExpenseInput());
     await addEntry(db, root, { tourId, actor: by }, buildExpenseInput());
 
-    const entries = await listTodo(db, { done: false, year: 2026 });
+    const entries = await listTodo(db, { done: false });
 
     expect(entries.map((entry) => entry.tour)).toStrictEqual([
       expect.objectContaining({ id: tourId, start: "2026-10-01", end: "2026-10-04" }),
@@ -148,7 +148,7 @@ describe("listTodo", () => {
     const tourId = await putOnTour(db, gigs);
     await addEntry(db, root, { tourId, actor: actor(treasurer) }, buildExpenseInput());
 
-    const [entry] = await listTodo(db, { done: false, year: 2026 });
+    const [entry] = await listTodo(db, { done: false });
 
     expect(entry?.tour).toMatchObject({ start: "2026-10-01", end: "2026-10-04" });
   });
@@ -165,7 +165,7 @@ describe("listTodo", () => {
     await addEntry(db, root, { gigId: gig.id, actor: by }, buildExpenseInput());
     await addEntry(db, root, { actor: by }, buildExpenseInput());
 
-    const entries = await listTodo(db, { done: false, year: 2026 });
+    const entries = await listTodo(db, { done: false });
 
     expect(entries.map((entry) => entry.tour)).toStrictEqual([null, null]);
   });

@@ -3,15 +3,16 @@ import type { RequestEvent } from "@sveltejs/kit";
 
 import { failure, parseForm } from "#lib/forms.js";
 import { refreshEstimate } from "#lib/gig/server/frozenEstimate.service.js";
-import { gigIdSchema, tourIdSchema } from "#lib/ids.js";
+import { gigIdSchema, shareIdSchema, tourIdSchema } from "#lib/ids.js";
 import { getDb } from "#lib/server/context.js";
-import { invalid, message, notFound, routeId, signedInUser } from "#lib/server/forms.js";
+import { invalid, message, notFound, postedId, routeId, signedInUser } from "#lib/server/forms.js";
 
 import { engineerShareInputSchema, settleInputSchema } from "../finance.schema";
 import { setEngineerShare } from "./engineerShare.service";
 import { entryActions } from "./entryActions";
 import { reopen, settle } from "./settle.service";
 import type { ReopenOutcome, SettleOutcome, SettleScope } from "./settle.service";
+import { takeBackPayout } from "./sharePayout.service";
 
 type IdEvent = RequestEvent<{ id: string }>;
 
@@ -76,6 +77,14 @@ function settleActions({ subject, scopeOf }: Owner) {
     },
     reopenSettlement: async (event: IdEvent) =>
       answer(await reopen(getDb(), scopeOf(event)), subject),
+    takeBackPayout: async (event: IdEvent) => {
+      const shareId = postedId(shareIdSchema, await event.request.formData(), "shareId");
+      const outcome = await takeBackPayout(getDb(), scopeOf(event), shareId);
+      if (outcome === "notFound") {
+        notFound("share");
+      }
+      return outcome === "takenBack" ? done : fail(400, failure(message(outcome), section));
+    },
   };
 }
 

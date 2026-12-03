@@ -125,7 +125,7 @@ export function isBookingTask(task: Task): task is BookingTask {
 }
 
 export function isFinanceTask(task: Task): task is FinanceTask {
-  return task.kind === "settleGig" || task.kind === "settleTour" || task.kind === "payouts";
+  return task.kind === "settleGig" || task.kind === "settleTour" || task.kind === "todo";
 }
 
 export function mergedTasks(

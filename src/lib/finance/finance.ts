@@ -6,7 +6,7 @@ import type { GigChoice, GigDetail, SupportAct } from "#lib/gig/gig.types.js";
 import type { LedgerEntryId } from "#lib/ids.js";
 import type { TravelSettings } from "#lib/travel/travel.js";
 
-import type { LedgerEntry } from "./finance.types";
+import type { LedgerEntry, Share } from "./finance.types";
 
 type Booked = Pick<LedgerEntry, "direction" | "category" | "amount">;
 
@@ -35,9 +35,18 @@ export type EntryDraft = Pick<LedgerEntry, "direction" | "category" | "date" | "
 export type OpenEntry = EntryDraft &
   Pick<LedgerEntry, "heldBy" | "receipt"> & { id: LedgerEntryId | null };
 
-export const financeViews = ["todo", "mine", "all", "settlements"] as const;
+export const financeViews = ["todo", "mine", "shares", "settlements"] as const;
 
 export type FinanceView = (typeof financeViews)[number];
+
+export function queryAction(name: string, search: string): string {
+  const params = new URLSearchParams(search);
+  for (const key of [...params.keys()].filter((found) => found.startsWith("/"))) {
+    params.delete(key);
+  }
+  const kept = params.toString();
+  return kept === "" ? `?/${name}` : `?${kept}&/${name}`;
+}
 
 const lineOrder: readonly ComparisonKey[] = [
   "fee",
@@ -233,4 +242,8 @@ export function estimateDrafts(
     ...supportDrafts(expected.support, lineup, date),
     ...costDraft("rent", expected.rent, date),
   ];
+}
+
+export function payoutTakesBack(share: Pick<Share, "paidAt" | "invoiced">): boolean {
+  return share.paidAt !== null && !share.invoiced;
 }
