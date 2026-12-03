@@ -36,13 +36,16 @@ const publicPaths = new Set([
   ...oauthEndpoints,
 ]);
 
+const trailingSlash = /(?<=[^/])\/$/u;
+
 export function routedPath(pathname: string): string | undefined {
   try {
-    // Matches decode_pathname() in @sveltejs/kit, so access is decided on the path the router matches.
+    // Matches decode_pathname() and the optional trailing slash of every route pattern but `/` in @sveltejs/kit, so access is decided on the path the router matches.
     return pathname
       .split("%25")
       .map((part) => decodeURI(part))
-      .join("%25");
+      .join("%25")
+      .replace(trailingSlash, "");
   } catch {
     return undefined;
   }

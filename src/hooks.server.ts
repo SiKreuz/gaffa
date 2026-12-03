@@ -10,24 +10,15 @@ import { mcpCallAllowed, tooManyCalls } from "#lib/mcp/server/limits.js";
 import { deleteSessionCookie, getSessionToken } from "#lib/server/authCookies.js";
 import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
-import { isCrossSiteForm } from "#lib/server/csrf.js";
 import { errorBody } from "#lib/server/errors.js";
 import { message, notFound } from "#lib/server/forms.js";
+import { admission, entry } from "#lib/server/gate.js";
 import { startDailySchedule } from "#lib/server/schedule.js";
 import { applySecurityHeaders } from "#lib/server/securityHeaders.js";
 import { fillShell, refusalPage } from "#lib/server/shell.js";
 import { brandStyle } from "#lib/settings/brandColor.js";
 import { getBranding } from "#lib/settings/server/settings.service.js";
-import {
-  can,
-  gigIdOf,
-  isGigPath,
-  isPublicPath,
-  requiredAction,
-  routedPath,
-} from "#lib/user/permissions.js";
 import { validateSession } from "#lib/user/server/session.service.js";
-import type { AuthUser } from "#lib/user/user.types.js";
 
 export const init: ServerInit = () => {
   getDb();
@@ -46,24 +37,12 @@ async function authenticate(cookies: Cookies) {
   return auth;
 }
 
-async function guardCrewGig(user: AuthUser | undefined, path: string) {
-  if (user === undefined || !isGigPath(path) || can(user.roles, "band")) {
-    return;
-  }
-  const gigId = gigIdOf(path);
-  if (gigId === undefined || !(await isSoundEngineerOf(getDb(), gigId, user.id))) {
-    notFound("gig");
-  }
-}
-
 async function currentBrandStyle(): Promise<string> {
   return brandStyle((await getBranding(getDb())).brandColor);
 }
 
 function crossSiteRefusal(): Response {
-  const refusal = new Response("Cross-site form submissions are forbidden", { status: 403 });
-  applySecurityHeaders(refusal.headers, config);
-  return refusal;
+  return secured(new Response("Cross-site form submissions are forbidden", { status: 403 }));
 }
 
 function secured(response: Response): Response {
@@ -85,7 +64,16 @@ const serveMcp: Handle = async ({ event, resolve }) => {
   return secured(await resolve(event));
 };
 
-async function serveApp({ event, resolve }: Parameters<Handle>[0], path: string) {
+function badRequest(): Response {
+  return secured(new Response("Bad Request", { status: 400 }));
+}
+
+function toLogin({ request, url }: { request: Request; url: URL }): never {
+  const target = request.method === "GET" ? url.pathname + url.search : url.pathname;
+  redirect(303, `${resolveRoute("/login")}?redirectTo=${encodeURIComponent(target)}`);
+}
+
+async function serveApp({ event, resolve }: Parameters<Handle>[0]) {
   const auth = await authenticate(event.cookies);
   event.locals.user = auth?.user ?? null;
   event.locals.session = auth?.session ?? null;
@@ -96,35 +84,37 @@ async function serveApp({ event, resolve }: Parameters<Handle>[0], path: string)
   });
   event.locals.locale = locale;
 
-  if (!auth && !isPublicPath(path)) {
-    const target =
-      event.request.method === "GET" ? event.url.pathname + event.url.search : event.url.pathname;
-    redirect(303, `${resolveRoute("/login")}?redirectTo=${encodeURIComponent(target)}`);
+  const verdict = await admission(event, auth?.user, (gigId, userId) =>
+    isSoundEngineerOf(getDb(), gigId, userId),
+  );
+  if (verdict === "badRequest") {
+    return badRequest();
   }
-  const action = requiredAction(event.request.method, path, event.url.search);
-  if (action && !can(auth?.user.roles, action)) {
-    const forbidden = refusalPage(message("forbidden", locale), locale, 403);
-    applySecurityHeaders(forbidden.headers, config);
-    return forbidden;
+  if (verdict === "login") {
+    toLogin(event);
   }
-  await guardCrewGig(auth?.user, path);
-  const response = await resolve(event, {
-    transformPageChunk: ({ html }) => fillShell(html, locale, currentBrandStyle),
-  });
-  applySecurityHeaders(response.headers, config);
-  return response;
+  if (verdict === "forbidden") {
+    return secured(refusalPage(message("forbidden", locale), locale, 403));
+  }
+  if (verdict === "notFound") {
+    notFound("gig");
+  }
+  return secured(
+    await resolve(event, {
+      transformPageChunk: ({ html }) => fillShell(html, locale, currentBrandStyle),
+    }),
+  );
 }
 
 export const handle: Handle = (input) => {
-  const { request, url, route } = input.event;
-  const path = routedPath(url.pathname);
-  if (path === undefined) {
-    return secured(new Response("Bad Request", { status: 400 }));
+  const verdict = entry(input.event);
+  if (verdict === "badRequest") {
+    return badRequest();
   }
-  if (isCrossSiteForm(request, path, url.origin)) {
+  if (verdict === "crossSite") {
     return crossSiteRefusal();
   }
-  return route.id === "/mcp" ? serveMcp(input) : serveApp(input, path);
+  return input.event.route.id === "/mcp" ? serveMcp(input) : serveApp(input);
 };
 
 export const handleError: HandleServerError = (caught) => {

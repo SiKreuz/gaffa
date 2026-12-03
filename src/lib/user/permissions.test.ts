@@ -18,6 +18,13 @@ describe("routedPath", () => {
     ["/users;x", "/users;x"],
     ["//users", "//users"],
     ["/%C3%BC", "/ü"],
+    ["/", "/"],
+    ["//", "//"],
+    ["/gigs/new/", "/gigs/new"],
+    ["/%67igs/new/", "/gigs/new"],
+    ["/finances/", "/finances"],
+    ["/gigs//", "/gigs//"],
+    ["/users%2F", "/users%2F"],
   ] as const)("decodes %s to %s", ([pathname, expected]) => {
     const path = routedPath(pathname);
 
@@ -36,6 +43,12 @@ describe("routedPath", () => {
     ["POST", "/%73ettings", "?/finance", "manageUsers"],
     ["POST", "/finances/%70ayouts", "?/markPaid", "finance"],
     ["POST", "/%67igs/123", "?/settle", "finance"],
+    ["GET", "/gigs/new/", "", "edit"],
+    ["GET", "/settings/checklist/", "", "edit"],
+    ["GET", "/users/", "", "manageUsers"],
+    ["GET", "/finances/", "", null],
+    ["GET", "/", "", null],
+    ["GET", "//", "", "band"],
   ] as const)("lets %s %s%s need %s", ([method, pathname, search, expected]) => {
     const path = routedPath(pathname);
     assert(path !== undefined);
@@ -43,6 +56,18 @@ describe("routedPath", () => {
     const action = requiredAction(method, path, search);
 
     expect(action).toBe(expected);
+  });
+
+  test.for([
+    ["/login/", true],
+    ["/calendar/abc.ics/", true],
+    ["/calendar/", false],
+    ["//", false],
+  ] as const)("treats %s as public: %s", ([pathname, expected]) => {
+    const path = routedPath(pathname);
+    assert(path !== undefined);
+
+    expect(isPublicPath(path)).toBe(expected);
   });
 });
 
