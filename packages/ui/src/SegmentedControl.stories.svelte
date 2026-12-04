@@ -18,6 +18,14 @@
   const other = faker.lorem.words(6);
   const side = faker.lorem.words(7);
   const longItems = Array.from({ length: 4 }, () => faker.string.alpha(13));
+  const sizes = ["sm", "md"] as const;
+
+  const pixels = (value: string) => Number(value.replace(/px$/u, ""));
+
+  function lineHeightRatio(element: HTMLElement): number {
+    const style = getComputedStyle(element);
+    return pixels(style.lineHeight) / pixels(style.fontSize);
+  }
 </script>
 
 <Story
@@ -74,6 +82,25 @@
       <SegmentedItem active>DE</SegmentedItem>
       <SegmentedItem active={false}>EN</SegmentedItem>
     </SegmentedControl>
+  </div>
+</Story>
+
+<Story
+  name="TightLinesInEverySize"
+  asChild
+  play={async ({ canvas }) => {
+    for (const size of sizes) {
+      await expect(lineHeightRatio(canvas.getByRole("button", { name: size }))).toBeCloseTo(1.25);
+    }
+  }}
+>
+  <div class="flex flex-col gap-3">
+    {#each sizes as size (size)}
+      <SegmentedControl label={`${group} ${size}`} {size}>
+        <SegmentedItem active>{size}</SegmentedItem>
+        <SegmentedItem active={false}>{inactive}</SegmentedItem>
+      </SegmentedControl>
+    {/each}
   </div>
 </Story>
 
