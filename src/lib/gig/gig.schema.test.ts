@@ -159,6 +159,17 @@ describe("timetableInputSchema", () => {
     expect(result).toStrictEqual({ success: true, data: { entries } });
   });
 
+  test("sorts the entries by start time", () => {
+    const show = { kind: "show", start: "21:00", end: "", label: "", fixed: false };
+    const teardown = { kind: "teardown", start: "00:30", end: "", label: "", fixed: false };
+    const getin = { kind: "getin", start: "16:00", end: "", label: "", fixed: true };
+    const entries = JSON.stringify([teardown, show, getin]);
+
+    const result = parseForm(timetableInputSchema, formData({ entries }));
+
+    expect(result).toStrictEqual({ success: true, data: { entries: [getin, show, teardown] } });
+  });
+
   test("parses a load-in", () => {
     const entries = [{ kind: "loadin", start: "13:00", end: "", label: "", fixed: false }];
 

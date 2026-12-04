@@ -39,6 +39,26 @@ describe("set_timetable", () => {
     ]);
   });
 
+  test("stores the entries sorted by start time", async ({ db, insertGig }) => {
+    const { id } = await insertGig();
+
+    const saved = await call(db, {
+      gigId: id,
+      entries: [
+        { kind: "teardown", start: "00:30" },
+        { kind: "show", start: "21:00" },
+        { kind: "getin", start: "16:00" },
+      ],
+    });
+
+    assert(saved.ok);
+    expect((await getGig(db, id))?.timetable.map(({ kind }) => kind)).toStrictEqual([
+      "getin",
+      "show",
+      "teardown",
+    ]);
+  });
+
   test("refuses a time that doesn't exist", async ({ db, insertGig }) => {
     const { id } = await insertGig();
 

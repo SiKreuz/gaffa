@@ -250,6 +250,17 @@ describe("gig service", () => {
     expect(gig?.timetable).toStrictEqual(entries.map((row) => withId(row)));
   });
 
+  test("reads a timetable stored out of order sorted by start time", async ({ db, insertGig }) => {
+    const { id } = await insertGig();
+    const show = { kind: "show", start: "21:00", end: "", label: "", fixed: false } as const;
+    const getin = { kind: "getin", start: "16:00", end: "", label: "", fixed: true } as const;
+
+    await updateTimetable(db, id, [show, getin]);
+    const gig = await getGig(db, id);
+
+    expect(gig?.timetable).toStrictEqual([withId(getin), withId(show)]);
+  });
+
   test("clears the timetable", async ({ db, insertGig }) => {
     const { id } = await insertGig();
 

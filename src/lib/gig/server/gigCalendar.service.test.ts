@@ -9,7 +9,7 @@ import { deleteGig } from "./gigDelete.service";
 import { answerGig } from "./rsvp.service";
 
 describe("calendar gigs", () => {
-  test("lists a gig with its venue and timetable in order", async ({
+  test("lists a gig with its venue and timetable in time order", async ({
     db,
     insertGig,
     insertVenue,
@@ -20,8 +20,8 @@ describe("calendar gigs", () => {
     const gig = await insertGig({ venueId: venue.id, status: "pending" });
     await answerGig(db, { gigId: gig.id, userId: user.id, answer: "yes" });
     await updateTimetable(db, gig.id, [
-      { kind: "getin", start: "16:00", end: "", label: "", fixed: true },
       { kind: "show", start: "21:30", end: "23:00", label: "", fixed: false },
+      { kind: "getin", start: "16:00", end: "", label: "", fixed: true },
     ]);
 
     const [event] = await listCalendarGigs(db, user.id);

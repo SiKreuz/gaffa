@@ -22,6 +22,8 @@ import {
   venueIdSchema,
 } from "#lib/ids.js";
 
+import { inTimetableOrder } from "./daysheet";
+
 const answerByDate = z
   .string()
   .trim()
@@ -95,7 +97,9 @@ const timetableEntryInputSchema = z.object({
 
 export type TimetableEntryInput = z.output<typeof timetableEntryInputSchema>;
 
-export const timetableInputSchema = z.object({ entries: jsonList(timetableEntryInputSchema) });
+export const timetableInputSchema = z.object({
+  entries: jsonList(timetableEntryInputSchema).transform(inTimetableOrder),
+});
 
 const supportActInputSchema = z.object({
   actId: required("actRequired").pipe(actIdSchema),

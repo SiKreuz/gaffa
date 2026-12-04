@@ -26,6 +26,7 @@
   const de = getIntlayer("TimetableSection", "de");
   const en = getIntlayer("TimetableSection", "en");
   const deSection = getIntlayer("Section", "de");
+  const deListEditor = getIntlayer("ListEditor", "de");
   const { validation } = getIntlayer("messages", "de");
 
   const { Story } = defineMeta({
@@ -56,6 +57,7 @@
   name="Editing"
   args={{ timetable: filled, editing: true }}
   play={async ({ canvas, canvasElement, userEvent }) => {
+    await expect(canvas.queryByRole("button", { name: deListEditor.moveUp })).toBeNull();
     const [getIn] = canvas.getAllByRole("button", { name: de.fixed });
     await expect(getIn).toHaveAttribute("aria-pressed", "true");
     await userEvent.click(canvas.getByRole("button", { name: de.addRow }));

@@ -23,7 +23,7 @@ const timetableEntry = z.object({
 const setTimetable = tool({
   name: "set_timetable",
   description:
-    "Replaces a gig's whole timetable (get-in, soundcheck, doors, show, …) in order; an empty list clears it.",
+    "Replaces a gig's whole timetable (get-in, soundcheck, doors, show, …), stored sorted by start time (times before 06:00 count as after midnight); an empty list clears it.",
   action: "edit",
   input: z.object({ gigId: gigIdSchema, entries: z.array(timetableEntry).max(30) }),
   run: async ({ gigId, entries }, { db }) => {

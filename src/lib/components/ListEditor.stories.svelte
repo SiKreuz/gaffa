@@ -29,7 +29,7 @@
     .map((name) => ({ name }));
 </script>
 
-{#snippet template(args: { initial: Row[]; emptyText?: string })}
+{#snippet template(args: { initial: Row[]; emptyText?: string; reorderable?: boolean })}
   <ListEditor name="rows" blank={() => ({ name: "" })} {addLabel} {...args}>
     {#snippet row(item: Row)}
       <Input bind:value={item.name} aria-label={rowLabel} />
@@ -85,6 +85,17 @@
     const last = removes.at(-1);
     if (last) await userEvent.click(last);
     await expect(posted(canvasElement, "rows")).toEqual([second, first]);
+  }}
+/>
+
+<Story
+  name="NotReorderable"
+  args={{ initial: [first, second], reorderable: false }}
+  {template}
+  play={async ({ canvas }) => {
+    await expect(canvas.queryByRole("button", { name: de.moveUp })).toBeNull();
+    await expect(canvas.queryByRole("button", { name: de.moveDown })).toBeNull();
+    await expect(canvas.getAllByRole("button", { name: de.remove })).toHaveLength(2);
   }}
 />
 

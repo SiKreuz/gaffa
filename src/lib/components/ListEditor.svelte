@@ -15,6 +15,7 @@
     alsoAdd,
     emptyText,
     footer,
+    reorderable = true,
   }: {
     name: string;
     initial: T[];
@@ -24,6 +25,7 @@
     alsoAdd?: { label: string; blank: () => T };
     emptyText?: string;
     footer?: Snippet<[T[]]>;
+    reorderable?: boolean;
   } = $props();
 
   const rows = $state(untrack(() => initial.map((item) => ({ ...item }))));
@@ -57,16 +59,22 @@
     <div class="flex items-start gap-1 rounded-lg border border-border bg-bg p-2 sm:gap-2">
       <div class="min-w-0 flex-1">{@render row(item, index, rows)}</div>
       <div class="flex shrink-0 flex-col sm:flex-row">
-        <IconButton onclick={() => move(index, -1)} label={$content.moveUp} disabled={index === 0}>
-          <ArrowUp />
-        </IconButton>
-        <IconButton
-          onclick={() => move(index, 1)}
-          label={$content.moveDown}
-          disabled={index === rows.length - 1}
-        >
-          <ArrowDown />
-        </IconButton>
+        {#if reorderable}
+          <IconButton
+            onclick={() => move(index, -1)}
+            label={$content.moveUp}
+            disabled={index === 0}
+          >
+            <ArrowUp />
+          </IconButton>
+          <IconButton
+            onclick={() => move(index, 1)}
+            label={$content.moveDown}
+            disabled={index === rows.length - 1}
+          >
+            <ArrowDown />
+          </IconButton>
+        {/if}
         <IconButton tone="danger" onclick={() => rows.splice(index, 1)} label={$content.remove}>
           <Trash2 class="size-4" />
         </IconButton>

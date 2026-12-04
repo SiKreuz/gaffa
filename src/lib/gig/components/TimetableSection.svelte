@@ -68,7 +68,13 @@
     <p class="text-xs text-muted">
       {$content.fixedHint}
     </p>
-    <ListEditor name="entries" initial={timetable} {blank} addLabel={$content.addRow}>
+    <ListEditor
+      name="entries"
+      initial={timetable}
+      {blank}
+      addLabel={$content.addRow}
+      reorderable={false}
+    >
       {#snippet row(item: TimetableEntryInput)}
         <div class="grid grid-cols-2 gap-2 sm:grid-cols-[10rem_7rem_7rem_1fr_auto]">
           <Select

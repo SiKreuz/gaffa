@@ -55,6 +55,10 @@ export function inGigDayOrder<T extends { start: string }>(timetable: readonly T
   return timesOf(timetable).toSorted((a, b) => gigDayMinutes(a.start) - gigDayMinutes(b.start));
 }
 
+export function inTimetableOrder<T extends { start: string }>(timetable: readonly T[]): T[] {
+  return [...inGigDayOrder(timetable), ...timetable.filter((entry) => !entry.start)];
+}
+
 export function nextUp<T extends { start: string }>(
   timetable: T[],
   now: string,

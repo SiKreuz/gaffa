@@ -5,6 +5,7 @@ import { buildGigHospitality } from "#lib/testing/fixtures.js";
 import {
   hasContacts,
   hasHospitality,
+  inTimetableOrder,
   keyTimes,
   nextUp,
   playtime,
@@ -21,6 +22,45 @@ describe("timesOf", () => {
       { id: "b", start: "" },
     ];
     expect(timesOf(timetable).map((entry) => entry.id)).toStrictEqual(["a"]);
+  });
+});
+
+describe("inTimetableOrder", () => {
+  test("sorts by start time, counting early hours as after midnight", () => {
+    const timetable = [
+      { id: "show", start: "21:00" },
+      { id: "teardown", start: "00:30" },
+      { id: "getin", start: "16:00" },
+      { id: "breakfast", start: "06:00" },
+    ];
+
+    const sorted = inTimetableOrder(timetable).map((entry) => entry.id);
+
+    expect(sorted).toStrictEqual(["breakfast", "getin", "show", "teardown"]);
+  });
+
+  test("puts entries without a start last in their given order", () => {
+    const timetable = [
+      { id: "soundcheck", start: "" },
+      { id: "show", start: "21:00" },
+      { id: "doors", start: "" },
+      { id: "getin", start: "16:00" },
+    ];
+
+    const sorted = inTimetableOrder(timetable).map((entry) => entry.id);
+
+    expect(sorted).toStrictEqual(["getin", "show", "soundcheck", "doors"]);
+  });
+
+  test("keeps the given order for equal times", () => {
+    const timetable = [
+      { id: "support", start: "20:00" },
+      { id: "doors", start: "20:00" },
+    ];
+
+    const sorted = inTimetableOrder(timetable).map((entry) => entry.id);
+
+    expect(sorted).toStrictEqual(["support", "doors"]);
   });
 });
 

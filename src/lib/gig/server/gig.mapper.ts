@@ -3,8 +3,8 @@ import type { RsvpAnswer } from "#lib/enums.js";
 import type { UserId } from "#lib/ids.js";
 import { answerOf } from "#lib/rsvp/roster.js";
 import type { Models, Scalars } from "#lib/server/db.js";
-import { byPosition } from "#lib/sort.js";
 
+import { inGigDayOrder } from "../daysheet";
 import type { GigFigures } from "../gig";
 import type { SupportActInput } from "../gig.schema";
 import { gigChoiceSchema, gigSummarySchema } from "../gig.types";
@@ -32,8 +32,7 @@ type GigSummaryRow = Pick<
 };
 
 export const startOf = (row: Pick<GigSummaryRow, "timetable">, kind: string) =>
-  row.timetable.toSorted(byPosition).find((entry) => entry.kind === kind && entry.start !== "")
-    ?.start ?? "";
+  inGigDayOrder(row.timetable).find((entry) => entry.kind === kind)?.start ?? "";
 
 type SummaryAnswers = { myRsvp: RsvpAnswer | null; yes: number; members: number };
 

@@ -5,7 +5,6 @@ import {
   toGigAccommodation,
   toGigHospitality,
 } from "#lib/hospitality/server/hospitality.mapper.js";
-import { gigIdSchema } from "#lib/ids.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 import { byPosition, compareText } from "#lib/sort.js";
 import { toGigTech } from "#lib/tech/server/tech.mapper.js";
@@ -14,6 +13,7 @@ import { toGigTravel, toTravelDefaults } from "#lib/travel/server/travel.mapper.
 import type { TravelDefaultsRow } from "#lib/travel/server/travel.mapper.js";
 import { toVenue } from "#lib/venue/server/venue.mapper.js";
 
+import { inTimetableOrder } from "../daysheet";
 import { gigDetailSchema } from "../gig.types";
 import type { GigDetail } from "../gig.types";
 
@@ -70,7 +70,7 @@ function toBasics(row: GigRow) {
 }
 
 function toTimetable(row: GigRow) {
-  return row.timetable.toSorted(byPosition).map((entry) => ({
+  return inTimetableOrder(row.timetable.toSorted(byPosition)).map((entry) => ({
     id: entry.id,
     kind: entry.kind,
     start: entry.start,
@@ -139,7 +139,7 @@ function toPlanned(row: GigRow) {
 }
 
 export function toGigDetail(row: GigRow): GigDetail {
-  const id = gigIdSchema.parse(row.id);
+  const id = gigDetailSchema.shape.id.parse(row.id);
   const tourTravel = row.tour ? toTravelDefaults(row.tour) : null;
   return gigDetailSchema.parse({
     id,

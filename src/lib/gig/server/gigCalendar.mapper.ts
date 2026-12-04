@@ -3,6 +3,7 @@ import type { Models, Scalars } from "#lib/server/db.js";
 import { byPosition } from "#lib/sort.js";
 import { orderStops } from "#lib/tour/tour.js";
 
+import { inTimetableOrder } from "../daysheet";
 import { gigCalendarEventSchema } from "../gig.types";
 import type { GigCalendarEvent } from "../gig.types";
 
@@ -43,7 +44,7 @@ export function toGigCalendarEvent(row: CalendarGigRow): GigCalendarEvent {
       postalCode: row.venue.postalCode,
       city: row.venue.city,
     },
-    timetable: row.timetable.toSorted(byPosition).map((entry) => ({
+    timetable: inTimetableOrder(row.timetable.toSorted(byPosition)).map((entry) => ({
       kind: entry.kind,
       start: entry.start,
       end: entry.end,
