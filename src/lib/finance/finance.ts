@@ -171,6 +171,29 @@ export function confirmedPlanCents(
   return known.length === 0 ? null : known.reduce((sum, cents) => sum + cents, 0);
 }
 
+export function withoutTravel(expected: Expected): Expected {
+  return { ...expected, travel: null };
+}
+
+export function settlementPlan(expected: Expected, onTour: boolean): Expected {
+  return onTour ? withoutTravel(expected) : expected;
+}
+
+export function tourTravelCents(
+  gigs: readonly { confirmed: boolean; expected: Expected }[],
+): number | null {
+  const known = gigs.flatMap(({ confirmed, expected }) =>
+    confirmed && expected.travel !== null && plannedResultCents(expected) !== null
+      ? [toCents(expected.travel)]
+      : [],
+  );
+  return known.length === 0 ? null : known.reduce((sum, cents) => sum + cents, 0);
+}
+
+export function bookedTravel(entries: readonly Booked[]): boolean {
+  return entries.some((entry) => entry.category === "travel");
+}
+
 export function settlementComparison(expected: Expected, entries: readonly Booked[]): Comparison {
   const actual = actualCents(entries);
   const planned = plannedCents(expected);
@@ -243,6 +266,10 @@ export function estimateDrafts(
     ...supportDrafts(expected.support, lineup, date),
     ...costDraft("rent", expected.rent, date),
   ];
+}
+
+export function tourDrafts(travel: number | null, date: string): EntryDraft[] {
+  return costDraft("travel", travel, date);
 }
 
 export function payoutTakesBack(share: Pick<Share, "paidAt" | "invoiced">): boolean {

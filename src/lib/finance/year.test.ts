@@ -63,6 +63,71 @@ describe("yearOverview", () => {
     expect(overview.estimated).toBe(130);
   });
 
+  test("plans a tour's travel on the tour while none is booked", () => {
+    const tour = buildYearTour();
+    const books = buildYearBooks({
+      gigs: [
+        buildYearGig({
+          tour,
+          date: "2026-03-01",
+          expected: { income: 300, travel: 90, support: null, rent: null },
+          entries: [income(300)],
+        }),
+        buildYearGig({
+          tour,
+          date: "2026-03-02",
+          expected: { income: 500, travel: 60, support: null, rent: null },
+        }),
+      ],
+    });
+
+    const overview = yearOverview(books);
+
+    expect(overview.rows).toMatchObject([
+      { kind: "tour", income: 800, costs: 150, result: 650, estimate: "partly" },
+    ]);
+    expect(overview.estimated).toBe(350);
+    expect(overview.totals.result).toBe(650);
+  });
+
+  test("drops a tour's planned travel once travel is booked on it", () => {
+    const tour = buildYearTour({ travelBooked: true });
+    const fuel = buildLedgerEntry({ direction: "expense", category: "travel", amount: 100 });
+    const books = buildYearBooks({
+      gigs: [
+        buildYearGig({
+          tour,
+          date: "2026-03-02",
+          expected: { income: 500, travel: 60, support: null, rent: null },
+        }),
+      ],
+      tourEntries: [{ ...fuel, tour, date: "2026-03-02" }],
+    });
+
+    const overview = yearOverview(books);
+
+    expect(overview.rows).toMatchObject([{ kind: "tour", income: 500, costs: 100, result: 400 }]);
+    expect(overview.estimated).toBe(500);
+  });
+
+  test("drops a tour's planned travel booked in another year", () => {
+    const tour = buildYearTour({ travelBooked: true });
+    const books = buildYearBooks({
+      gigs: [
+        buildYearGig({
+          tour,
+          date: "2027-01-02",
+          expected: { income: 500, travel: 60, support: null, rent: null },
+        }),
+      ],
+    });
+
+    const overview = yearOverview(books);
+
+    expect(overview.rows).toMatchObject([{ kind: "tour", income: 500, costs: 0, result: 500 }]);
+    expect(overview.estimated).toBe(500);
+  });
+
   test("shows a tour that only has tour entries in the year as its own row", () => {
     const tour = buildYearTour();
     const books = buildYearBooks({

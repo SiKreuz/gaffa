@@ -6,9 +6,10 @@ import type { Locale } from "#lib/i18n/locale.js";
 import { entryState } from "./entryAccess";
 import type { EntryState } from "./entryAccess";
 import type { EntryScopeKind } from "./entryScope";
-import { gigPlace, plannedFeeCents, plannedResultCents } from "./finance";
+import { gigPlace, plannedFeeCents, plannedResultCents, withoutTravel } from "./finance";
 import type { LedgerEntry } from "./finance.types";
-import type { YearBooks, YearGig } from "./year.types";
+import { plannedTourTravelCents } from "./year";
+import type { YearBooks, YearGig, YearTour } from "./year.types";
 
 export type CsvLine = {
   date: string;
@@ -64,11 +65,12 @@ function entryLine(entry: LedgerEntry, scope: EntryScopeKind, name: string): Csv
 }
 
 function estimateLines(gig: YearGig): CsvLine[] {
-  const { travel, support, rent } = gig.expected;
-  if (plannedResultCents(gig.expected) === null) {
+  const expected = gig.tour === null ? gig.expected : withoutTravel(gig.expected);
+  const { travel, support, rent } = expected;
+  if (plannedResultCents(expected) === null) {
     return [];
   }
-  const fee = (plannedFeeCents(gig.expected) ?? 0) / 100;
+  const fee = (plannedFeeCents(expected) ?? 0) / 100;
   const planned: Pick<CsvLine, "direction" | "category" | "amount">[] = [
     { direction: fee < 0 ? "expense" : "income", category: "fee", amount: Math.abs(fee) },
     { direction: "expense", category: "travel", amount: travel ?? 0 },
@@ -91,6 +93,43 @@ function estimateLines(gig: YearGig): CsvLine[] {
     }));
 }
 
+function tourTravelLine(tour: YearTour, stops: readonly YearGig[]): CsvLine[] {
+  const travel = plannedTourTravelCents(tour, stops);
+  const [date] = stops.map((gig) => gig.date).toSorted();
+  if (travel === null || travel === 0 || date === undefined) {
+    return [];
+  }
+  return [
+    {
+      date,
+      scope: "tour",
+      name: tour.name,
+      direction: "expense",
+      category: "travel",
+      note: "",
+      amount: travel / 100,
+      heldBy: null,
+      state: null,
+      estimated: true,
+    },
+  ];
+}
+
+function tourTravelLines(gigs: readonly YearGig[]): CsvLine[] {
+  const tours = new Map<YearTour["id"], YearTour>();
+  for (const { tour } of gigs) {
+    if (tour) {
+      tours.set(tour.id, tour);
+    }
+  }
+  return [...tours.values()].flatMap((tour) =>
+    tourTravelLine(
+      tour,
+      gigs.filter((gig) => gig.tour?.id === tour.id),
+    ),
+  );
+}
+
 export function yearLines({ gigs, tourEntries, bandEntries }: YearBooks): CsvLine[] {
   const lines = [
     ...gigs.flatMap((gig) =>
@@ -98,6 +137,7 @@ export function yearLines({ gigs, tourEntries, bandEntries }: YearBooks): CsvLin
         ? estimateLines(gig)
         : gig.entries.map((entry) => entryLine(entry, "gig", gigPlace(gig))),
     ),
+    ...tourTravelLines(gigs),
     ...tourEntries.map((entry) => entryLine(entry, "tour", entry.tour.name)),
     ...bandEntries.map((entry) => entryLine(entry, "band", "")),
   ];

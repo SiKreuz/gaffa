@@ -22,6 +22,12 @@
   const books = exampleSettlements();
   const [first, , munich, posthalle] = books.gigs.map((gig) => defined(gig));
   const tour = defined(first?.tour);
+  const travelling = {
+    ...books,
+    gigs: books.gigs.map((gig) =>
+      gig.tour === null ? gig : { ...gig, expected: { ...gig.expected, travel: 75 } },
+    ),
+  };
 
   const nbsp = (text: string | null | undefined) => (text ?? "").replaceAll(" ", " ").trim();
 
@@ -91,6 +97,19 @@
     const toSettle = group(canvasElement, de.groups.toSettle);
     await expect(within(toSettle).getByText(gigPlace(defined(first)))).toBeVisible();
     await expect(within(toSettle).getByText(de.tourOwn)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Tour travel on its own line"
+  args={{ books: travelling }}
+  play={async ({ canvasElement }) => {
+    const toSettle = within(group(canvasElement, de.groups.toSettle));
+    const own = defined(toSettle.getByRole("rowheader", { name: de.tourOwn }).closest("tr"));
+    await expect(cells(own)).toStrictEqual(["-150,00 €", "-180,00 €", "-30,00 €"]);
+    const firstLine = defined(toSettle.getByText(gigPlace(defined(first))).closest("tr"));
+    await expect(cells(firstLine)[0]).toBe("+520,00 €");
+    await expect(cells(rowOf(canvasElement, tour.name))[0]).toBe("+980,00 €");
   }}
 />
 

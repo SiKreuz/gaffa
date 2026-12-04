@@ -17,6 +17,7 @@ export const yearTourSchema = tourSchema.extend({
   settled: z.boolean(),
   payout: payoutCountSchema,
   lastDay: z.string().nullable(),
+  travelBooked: z.boolean(),
 });
 
 export type YearTour = z.output<typeof yearTourSchema>;

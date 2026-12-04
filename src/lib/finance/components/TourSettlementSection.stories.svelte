@@ -18,6 +18,7 @@
   import TourSettlementSection from "./TourSettlementSection.svelte";
 
   const de = getIntlayer("TourSettlementSection", "de");
+  const deActions = getIntlayer("EntryActions", "de");
   const en = getIntlayer("TourSettlementSection", "en");
   const deForm = getIntlayer("EntryForm", "de");
   const deMeta = getIntlayer("EntryMeta", "de");
@@ -67,6 +68,21 @@
     createdById: simon.id,
   });
   const herbsttour = { gigs: [dresden, erfurt, jena], entries: [bus], settlement: null };
+  const parking = buildLedgerEntry({
+    direction: "expense",
+    category: "other",
+    amount: 13,
+    note: "Parken",
+  });
+  const unfuelled = {
+    gigs: [
+      { ...dresden, booked: [fee(780)] },
+      { ...erfurt, booked: [fee(150)] },
+      { ...jena, booked: [] },
+    ],
+    entries: [parking],
+    settlement: null,
+  };
   const anyEntry = new RegExp(String(de.editEntry({ category: ".+", date: ".+" })), "u");
 
   const cells = (canvas: HTMLElement, name: string) =>
@@ -145,12 +161,66 @@
     await expect(cells(canvasElement, "Jena")[0]).toContain(de.estimated);
     await expect(cells(canvasElement, "Jena").slice(1)).toStrictEqual([
       "520,00 €",
-      "70,00 €",
-      "+450,00 €",
+      "–",
+      "+520,00 €",
     ]);
     await expect(
       canvas.getByText(String(de.unbooked({ count: 1, total: 3, names: "Jena" }))),
     ).toBeVisible();
+  }}
+/>
+
+<Story
+  name="TravelPlannedOnTheTour"
+  args={{ books: unfuelled }}
+  play={async ({ canvas, canvasElement }) => {
+    await expect(cells(canvasElement, de.categories.travel)[0]).toContain(de.estimated);
+    await expect(cells(canvasElement, de.categories.travel).slice(1)).toStrictEqual([
+      "–",
+      "270,00 €",
+      "-270,00 €",
+    ]);
+    await expect(cells(canvasElement, "Dresden").slice(2)).toStrictEqual(["0,00 €", "+780,00 €"]);
+    await expect(cells(canvasElement, "Jena").slice(2)).toStrictEqual(["–", "+520,00 €"]);
+    const figures = canvas.getByRole("group", { name: de.figures });
+    await expect(within(figures).getByText(/^1\.150,00\s€$/u)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="TravelBookedReplacesTheEstimate"
+  play={async ({ canvas }) => {
+    await expect(
+      canvas.queryByRole("rowheader", { name: new RegExp(`^${de.categories.travel}`, "u") }),
+    ).toBeNull();
+    await expect(canvas.queryByRole("group", { name: deActions.takeOver })).toBeNull();
+  }}
+/>
+
+<Story
+  name="TakeOverTheTourTravel"
+  args={{ books: unfuelled }}
+  play={async ({ canvas, userEvent }) => {
+    const takeOver = canvas.getByRole("group", { name: deActions.takeOver });
+    await userEvent.click(
+      within(takeOver).getByRole("button", { name: new RegExp(de.categories.travel, "u") }),
+    );
+    const form = canvas.getByRole("heading", { name: deForm.newTitle }).closest("form");
+    await expect(form).toHaveAttribute("action", "?/addEntry");
+    await expect(canvas.getByRole("combobox", { name: deForm.category })).toHaveValue("travel");
+    await expect(canvas.getByRole("textbox", { name: deForm.amount })).toHaveValue("270");
+  }}
+/>
+
+<Story
+  name="ViewerTakesNothingOver"
+  args={{ books: unfuelled }}
+  parameters={atPath(tourPage, "viewer")}
+  play={async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("rowheader", { name: new RegExp(`^${de.categories.travel}`, "u") }),
+    ).toBeVisible();
+    await expect(canvas.queryByRole("group", { name: deActions.takeOver })).toBeNull();
   }}
 />
 
@@ -166,8 +236,8 @@
   play={async ({ canvas, canvasElement }) => {
     await expect(cells(canvasElement, "Jena").slice(1)).toStrictEqual([
       "520,00 €",
-      "190,00 €",
-      "+330,00 €",
+      "120,00 €",
+      "+400,00 €",
     ]);
     const figures = canvas.getByRole("group", { name: de.figures });
     await expect(within(figures).getByText(/^830,00\s€$/u)).toBeVisible();
@@ -186,7 +256,7 @@
 <Story
   name="EditorAddsATourEntry"
   play={async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: de.add }));
+    await userEvent.click(canvas.getByRole("button", { name: deActions.add }));
     const form = canvas.getByRole("heading", { name: deForm.newTitle }).closest("form");
     await expect(form).toHaveAttribute("action", "?/addEntry");
     await expect(canvas.getByRole("combobox", { name: deForm.whoPaid })).toHaveValue("");
@@ -207,17 +277,21 @@
   name="Viewer"
   parameters={atPath(tourPage, "viewer")}
   play={async ({ canvas, userEvent }) => {
-    await expect(canvas.queryByRole("button", { name: de.add })).toBeNull();
+    await expect(canvas.queryByRole("button", { name: deActions.add })).toBeNull();
     await expect(canvas.queryByRole("button", { name: anyEntry })).toBeNull();
-    await userEvent.click(canvas.getByRole("button", { name: de.addExpense }));
+    await userEvent.click(canvas.getByRole("button", { name: deActions.addExpense }));
     await expect(canvas.getByRole("heading", { name: deForm.submitTitle })).toBeVisible();
   }}
 />
 
 <Story
   name="English"
+  args={{ books: unfuelled }}
   globals={{ locale: "en" }}
   play={async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("rowheader", { name: new RegExp(`^${en.categories.travel}`, "u") }),
+    ).toBeVisible();
     await expect(canvas.getByRole("heading", { name: en.title })).toBeVisible();
     await expect(canvas.getByRole("columnheader", { name: en.income })).toBeVisible();
     await expect(canvas.getByRole("rowheader", { name: en.total })).toBeVisible();
@@ -259,8 +333,8 @@
   args={{ books: { ...herbsttour, settlement: buildSettlement() } }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText(deSettled.settled)).toBeVisible();
-    await expect(canvas.queryByRole("button", { name: de.add })).toBeNull();
-    await expect(canvas.queryByRole("button", { name: de.addExpense })).toBeNull();
+    await expect(canvas.queryByRole("button", { name: deActions.add })).toBeNull();
+    await expect(canvas.queryByRole("button", { name: deActions.addExpense })).toBeNull();
     await expect(canvas.queryByRole("button", { name: anyEntry })).toBeNull();
   }}
 />

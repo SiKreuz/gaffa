@@ -1,3 +1,5 @@
+import { or } from "@prisma/orm-sqlite/orm-client";
+
 import { listGigDates, listGigsBetween } from "#lib/gig/server/gig.service.js";
 import { lastDay } from "#lib/gig/status.js";
 import { gigIdSchema, tourIdSchema } from "#lib/ids.js";
@@ -97,6 +99,25 @@ async function lastDays(db: Reader, tourIds: readonly TourId[]): Promise<Map<str
   return days;
 }
 
+async function travelBookedOn(db: Reader, tourIds: readonly TourId[]): Promise<Set<string>> {
+  const stops = await db.orm.Gig.where((gig) => gig.tourId.in([...tourIds]))
+    .select("id", "tourId")
+    .all();
+  const tourOfGig = new Map(stops.map((stop) => [stop.id, stop.tourId]));
+  const rows = await db.orm.LedgerEntry.where({ category: "travel" })
+    .where((entry) =>
+      or(entry.tourId.in([...tourIds]), entry.gigId.in(stops.map((stop) => stop.id))),
+    )
+    .select("tourId", "gigId")
+    .all();
+  return new Set(
+    rows.flatMap((row) => {
+      const tourId = row.tourId ?? (row.gigId === null ? null : tourOfGig.get(row.gigId));
+      return tourId === null || tourId === undefined ? [] : [tourId];
+    }),
+  );
+}
+
 async function toursById(
   db: Reader,
   ids: readonly (TourId | null)[],
@@ -106,18 +127,21 @@ async function toursById(
   if (wanted.length === 0) {
     return new Map();
   }
-  const [rows, days] = await Promise.all([
+  const [rows, days, travelled] = await Promise.all([
     db.orm.Tour.where((tour) => tour.id.in(wanted))
       .select("id", "name", "settledAt")
       .all(),
     lastDays(db, wanted),
+    travelBookedOn(db, wanted),
   ]);
   return new Map(
     rows.map((row) => {
       const id = tourIdSchema.parse(row.id);
       const payout = byTour.get(row.id) ?? noPayout;
       const settled = row.settledAt !== null;
-      return [id, { id, name: row.name, settled, payout, lastDay: days.get(row.id) ?? null }];
+      const travelBooked = travelled.has(row.id);
+      const last = days.get(row.id) ?? null;
+      return [id, { id, name: row.name, settled, payout, lastDay: last, travelBooked }];
     }),
   );
 }

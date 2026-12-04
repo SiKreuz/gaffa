@@ -19,12 +19,14 @@
   import SettlementSection from "./SettlementSection.svelte";
 
   const de = getIntlayer("SettlementSection", "de");
+  const deActions = getIntlayer("EntryActions", "de");
   const en = getIntlayer("SettlementSection", "en");
   const { validation } = getIntlayer("messages", "de");
   const deForm = getIntlayer("EntryForm", "de");
   const deMeta = getIntlayer("EntryMeta", "de");
   const deSection = getIntlayer("Section", "de");
   const deSplit = getIntlayer("SplitBlock", "de");
+  const dePanel = getIntlayer("SplitPanel", "de");
   const deSettled = getIntlayer("SettledSplit", "de");
   const deEngineerShare = getIntlayer("EngineerShareForm", "de");
   const deAdjust = getIntlayer("SettlementAdjustments", "de");
@@ -138,7 +140,7 @@
     await expect(canvas.getByText(de.noEntries)).toBeVisible();
     await expect(canvas.getByText(String(de.planned({ amount: "658,00 €" })))).toBeVisible();
     await expect(canvas.queryByRole("table")).toBeNull();
-    await expect(canvas.getByRole("button", { name: de.add })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: deActions.add })).toBeVisible();
   }}
 />
 
@@ -203,7 +205,7 @@
 <Story
   name="EditorSubmitsAReceipt"
   play={async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: de.addExpense }));
+    await userEvent.click(canvas.getByRole("button", { name: deActions.addExpense }));
     await expect(canvas.getByRole("heading", { name: deForm.newTitle })).toBeVisible();
     await expect(canvas.getByRole("combobox", { name: deForm.whoPaid })).toHaveValue(me.id);
   }}
@@ -212,7 +214,7 @@
 <Story
   name="AddEntry"
   play={async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: de.add }));
+    await userEvent.click(canvas.getByRole("button", { name: deActions.add }));
     await expect(canvas.getByRole("heading", { name: deForm.newTitle })).toBeVisible();
     await expect(canvas.getByRole("textbox", { name: deForm.amount })).toHaveValue("");
   }}
@@ -221,7 +223,7 @@
 <Story
   name="TakeOverFromEstimate"
   play={async ({ canvas, userEvent }) => {
-    const takeOver = canvas.getByRole("group", { name: de.takeOver });
+    const takeOver = canvas.getByRole("group", { name: deActions.takeOver });
     await userEvent.click(
       within(takeOver).getByRole("button", { name: new RegExp(de.categories.travel, "u") }),
     );
@@ -285,7 +287,7 @@
   name="TakeOverRent"
   args={{ expected: { income: 650, travel: null, support: null, rent: 300 } }}
   play={async ({ canvas, userEvent }) => {
-    const takeOver = canvas.getByRole("group", { name: de.takeOver });
+    const takeOver = canvas.getByRole("group", { name: deActions.takeOver });
     await userEvent.click(
       within(takeOver).getByRole("button", { name: new RegExp(de.categories.rent, "u") }),
     );
@@ -304,7 +306,7 @@
     ],
   }}
   play={async ({ canvas, userEvent }) => {
-    const takeOver = canvas.getByRole("group", { name: de.takeOver });
+    const takeOver = canvas.getByRole("group", { name: deActions.takeOver });
     const support = within(takeOver).getAllByRole("button", {
       name: new RegExp(de.categories.support, "u"),
     });
@@ -332,7 +334,7 @@
   name="Invalid"
   args={{ errors: { amount: validation.amountRequired } }}
   play={async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: de.add }));
+    await userEvent.click(canvas.getByRole("button", { name: deActions.add }));
     await expect(canvas.getByText(validation.amountRequired)).toBeVisible();
   }}
 />
@@ -409,12 +411,12 @@
   parameters={atPath(gigPage, "viewer")}
   play={async ({ canvas }) => {
     await expect(canvas.getAllByText(/^836,30\s€$/u)[0]).toBeVisible();
-    await expect(canvas.queryByRole("button", { name: de.add })).toBeNull();
-    await expect(canvas.queryByRole("group", { name: de.takeOver })).toBeNull();
+    await expect(canvas.queryByRole("button", { name: deActions.add })).toBeNull();
+    await expect(canvas.queryByRole("group", { name: deActions.takeOver })).toBeNull();
     await expect(
       canvas.queryByRole("button", { name: String(deSection.editTitle({ title: de.title })) }),
     ).toBeNull();
-    await expect(canvas.getByRole("button", { name: de.addExpense })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: deActions.addExpense })).toBeVisible();
   }}
 />
 
@@ -423,12 +425,12 @@
   args={{ entries: kabelsalat, planned: frozen }}
   parameters={atPath(gigPage, "booking")}
   play={async ({ canvas }) => {
-    await expect(canvas.queryByRole("button", { name: de.add })).toBeNull();
+    await expect(canvas.queryByRole("button", { name: deActions.add })).toBeNull();
     await expect(
       canvas.queryByRole("button", { name: String(deSection.editTitle({ title: de.title })) }),
     ).toBeNull();
     await expect(canvas.queryByRole("button", { name: deSplit.settle })).toBeNull();
-    await expect(canvas.getByRole("button", { name: de.addExpense })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: deActions.addExpense })).toBeVisible();
   }}
 />
 
@@ -437,7 +439,7 @@
   args={{ entries: kabelsalat, planned: frozen }}
   parameters={atPath(gigPage, "finance")}
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("button", { name: de.add })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: deActions.add })).toBeVisible();
     await expect(
       canvas.getByRole("button", { name: String(deSection.editTitle({ title: de.title })) }),
     ).toBeVisible();
@@ -448,7 +450,7 @@
   name="ViewerSubmitsAReceipt"
   parameters={atPath(gigPage, "viewer")}
   play={async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: de.addExpense }));
+    await userEvent.click(canvas.getByRole("button", { name: deActions.addExpense }));
     await expect(canvas.getByRole("heading", { name: deForm.submitTitle })).toBeVisible();
     await expect(canvas.getByRole("radio", { name: deForm.paidMyself })).toBeChecked();
     await expect(canvas.getByRole("button", { name: deForm.submit })).toBeEnabled();
@@ -503,8 +505,8 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByText(deSettled.settled)).toBeVisible();
     await expect(canvas.queryByRole("heading", { name: deSplit.title })).toBeNull();
-    await expect(canvas.queryByRole("button", { name: de.add })).toBeNull();
-    await expect(canvas.queryByRole("button", { name: de.addExpense })).toBeNull();
+    await expect(canvas.queryByRole("button", { name: deActions.add })).toBeNull();
+    await expect(canvas.queryByRole("button", { name: deActions.addExpense })).toBeNull();
     await expect(
       canvas.queryByRole("button", { name: String(deSection.editTitle({ title: de.title })) }),
     ).toBeNull();
@@ -521,6 +523,36 @@
 />
 
 <Story
+  name="OnATourLeavesTravelToTheTour"
+  args={{ entries: kabelsalat, tour: buildTour() }}
+  play={async ({ canvas, canvasElement }) => {
+    await expect(cells(canvasElement, de.categories.travel)).toStrictEqual([
+      de.categories.travel,
+      "–",
+      "-160,20 €",
+      "-160,20 €",
+    ]);
+    await expect(cells(canvasElement, de.result).slice(0, 2)).toStrictEqual([
+      de.result,
+      "800,00 €",
+    ]);
+    await expect(canvas.getByText(dePanel.withTour, { exact: false })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="OnATourTakesNoTravelOver"
+  args={{ tour: buildTour() }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(String(de.planned({ amount: "800,00 €" })))).toBeVisible();
+    const takeOver = canvas.getByRole("group", { name: deActions.takeOver });
+    await expect(
+      within(takeOver).queryByRole("button", { name: new RegExp(de.categories.travel, "u") }),
+    ).toBeNull();
+  }}
+/>
+
+<Story
   name="LongSupportActOnAPhone"
   args={{
     expected: { income: 800, travel: 142, support: 150, rent: null },
@@ -528,7 +560,7 @@
   }}
   globals={{ viewport: { value: "mobile1" } }}
   play={async ({ canvas, canvasElement }) => {
-    const takeOver = canvas.getByRole("group", { name: de.takeOver });
+    const takeOver = canvas.getByRole("group", { name: deActions.takeOver });
     await expect(
       within(takeOver).getByRole("button", { name: new RegExp(longAct, "u") }),
     ).toBeVisible();

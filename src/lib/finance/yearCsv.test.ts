@@ -107,6 +107,64 @@ describe("yearLines", () => {
     });
   });
 
+  test("books a tour's planned travel as one estimated tour line", () => {
+    const tour = buildYearTour();
+    const onTour = (date: string, fee: number, travel: number) =>
+      buildYearGig({ tour, date, expected: { income: fee, travel, support: null, rent: null } });
+    const books = buildYearBooks({
+      gigs: [onTour("2026-03-01", 300, 90), onTour("2026-03-02", 500, 60.5)],
+    });
+
+    const lines = yearLines(books);
+
+    expect(lines.map((line) => [line.scope, line.category, line.amount])).toStrictEqual([
+      ["gig", "fee", 300],
+      ["tour", "travel", 150.5],
+      ["gig", "fee", 500],
+    ]);
+    expect(lines[1]).toMatchObject({
+      date: "2026-03-01",
+      name: tour.name,
+      direction: "expense",
+      estimated: true,
+    });
+  });
+
+  test("books no planned travel for a tour whose travel is booked", () => {
+    const tour = buildYearTour({ travelBooked: true });
+    const gig = buildYearGig({
+      tour,
+      expected: { income: 500, travel: 60, support: null, rent: null },
+    });
+
+    const lines = yearLines(buildYearBooks({ gigs: [gig] }));
+
+    expect(lines.map((line) => line.category)).toStrictEqual(["fee"]);
+  });
+
+  test("adds up to the year overview's totals with a tour", () => {
+    const tour = buildYearTour();
+    const books = buildYearBooks({
+      gigs: [
+        buildYearGig({
+          tour,
+          expected: { income: 300, travel: 90.1, support: 20, rent: null },
+          entries: [buildLedgerEntry({ direction: "income", amount: 280 })],
+        }),
+        buildYearGig({ tour, expected: { income: 500, travel: 60, support: null, rent: 100 } }),
+      ],
+      tourEntries: [buildTourEntry({ tour, direction: "expense", amount: 64.3 })],
+    });
+
+    const lines = yearLines(books);
+    const { totals } = yearOverview(books);
+
+    expect({ income: sum(lines, "income"), costs: sum(lines, "expense") }).toStrictEqual({
+      income: totals.income,
+      costs: totals.costs,
+    });
+  });
+
   test("leaves out a gig whose estimate has no planned income", () => {
     const gig = buildYearGig({ expected: { income: null, travel: 88, support: null, rent: null } });
 

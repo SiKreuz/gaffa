@@ -1,5 +1,5 @@
 import { applies } from "./checks";
-import { confirmedPlanCents } from "./finance";
+import { confirmedPlanCents, tourTravelCents, withoutTravel } from "./finance";
 import type { LedgerEntry } from "./finance.types";
 import type { PayoutCount, TourEntry, YearBooks, YearGig, YearTour } from "./year.types";
 
@@ -13,13 +13,15 @@ type Counts = { entryCount: number; openCount: number };
 
 export type SettlementLine = Figures & { gig: YearGig };
 
+type OwnLine = Figures & { entryCount: number };
+
 export type SettlementRow = (
   | { kind: "gig"; gig: YearGig }
   | {
       kind: "tour";
       tour: YearTour;
       gigs: SettlementLine[];
-      own: { actual: number; entryCount: number } | null;
+      own: OwnLine | null;
     }
 ) &
   Figures &
@@ -76,10 +78,22 @@ function gigRow(gig: YearGig): SettlementRow {
 
 function tourLine(gig: YearGig): SettlementLine {
   const { planned, actual, difference } = figures(
-    confirmedPlanCents([confirmed(gig)]),
+    confirmedPlanCents([{ ...confirmed(gig), expected: withoutTravel(gig.expected) }]),
     gig.entries,
   );
   return { gig, planned, actual, difference };
+}
+
+function ownLine(stops: readonly YearGig[], own: readonly TourEntry[]): OwnLine | null {
+  const travel = tourTravelCents(stops.map((gig) => confirmed(gig)));
+  if (own.length === 0 && travel === null) {
+    return null;
+  }
+  const { planned, actual, difference, entryCount } = figures(
+    travel === null ? null : 0 - travel,
+    own,
+  );
+  return { planned, actual, difference, entryCount };
 }
 
 const latest = (dates: readonly string[]) => dates.toSorted().at(-1) ?? "";
@@ -94,12 +108,11 @@ function tourRow(
   const stops = gigs.toSorted((a, b) => a.date.localeCompare(b.date));
   const ownDates = own.map((entry) => entry.date);
   const dates = stops.length > 0 ? stops.map((gig) => gig.date) : ownDates;
-  const ownCents = actualCents(own);
   return {
     kind: "tour",
     tour,
     gigs: stops.map((gig) => tourLine(gig)),
-    own: ownCents === null ? null : { actual: ownCents / 100, entryCount: own.length },
+    own: ownLine(stops, own),
     date: earliest(dates),
     lastDay: latest([
       ...(tour.lastDay === null ? [] : [tour.lastDay]),

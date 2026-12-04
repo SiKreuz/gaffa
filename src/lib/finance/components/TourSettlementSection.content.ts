@@ -38,8 +38,6 @@ export default {
       de: "Noch keine Gigs und keine Buchungen auf dieser Tour.",
       en: "No gigs and no entries on this tour yet.",
     }),
-    add: financeContent.content.addEntry,
-    addExpense: financeContent.content.addExpense,
     bookedCleared: financeContent.content.bookedCleared,
     editEntry: insert(
       t({ de: "{{category}} vom {{date}} bearbeiten", en: "Edit {{category}} from {{date}}" }),

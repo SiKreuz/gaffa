@@ -4,6 +4,9 @@ import type { Dictionary } from "intlayer";
 export default {
   key: "SplitPanel",
   content: {
-    withTour: t({ de: "Wird mit der Tour abgerechnet:", en: "Settled with the tour:" }),
+    withTour: t({
+      de: "Fahrtkosten und Aufteilung laufen über die Tour:",
+      en: "Travel costs and the split go through the tour:",
+    }),
   },
 } satisfies Dictionary;

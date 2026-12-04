@@ -1,9 +1,8 @@
 <script lang="ts">
   import Badge from "@gaffa/ui/Badge.svelte";
-  import Button from "@gaffa/ui/Button.svelte";
   import IconButton from "@gaffa/ui/IconButton.svelte";
   import Message from "@gaffa/ui/Message.svelte";
-  import { Pencil, Plus, Receipt, Scale } from "@lucide/svelte";
+  import { Pencil, Scale } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import Section from "#lib/components/Section.svelte";
@@ -14,11 +13,12 @@
   import type { Member } from "#lib/user/user.types.js";
 
   import { entryAccess, lockedByChecks, mayChange } from "../entryAccess";
-  import { bookedAmount, gigPlace, receiptDraft } from "../finance";
+  import { bookedAmount, gigPlace, receiptDraft, tourDrafts } from "../finance";
   import type { OpenEntry } from "../finance";
   import type { TourBooks } from "../finance.types";
   import { amountTone } from "../tone";
   import { tourComparison } from "../tourBooks";
+  import EntryActions from "./EntryActions.svelte";
   import EntryForm from "./EntryForm.svelte";
   import EntryMeta from "./EntryMeta.svelte";
   import SplitPanel from "./SplitPanel.svelte";
@@ -49,7 +49,10 @@
   const format = useFormat();
   const access = $derived(entryAccess(currentRoles()));
   const keepsBooks = $derived(access === "all");
+  const amountCell =
+    "max-sm:row-start-2 max-sm:p-0 max-sm:text-left max-sm:before:block max-sm:before:text-xs max-sm:before:font-normal max-sm:before:text-muted max-sm:before:content-[attr(data-label)]";
   const comparison = $derived(tourComparison(books));
+  const drafts = $derived(tourDrafts(comparison.travel?.costs ?? null, date));
   const me = $derived(people.find((person) => person.id === userId) ?? null);
   const empty = $derived(books.gigs.length === 0 && books.entries.length === 0);
   const locked = $derived(books.settlement !== null);
@@ -143,17 +146,16 @@
                     {#if row.estimated}<Badge size="sm">{$content.estimated}</Badge>{/if}
                   </span>
                 </th>
-                <td
-                  class="py-1.5 pl-3 text-right max-sm:row-start-2 max-sm:p-0 max-sm:text-left max-sm:before:block max-sm:before:text-xs max-sm:before:font-normal max-sm:before:text-muted max-sm:before:content-[attr(data-label)]"
-                  data-label={$content.income.value}>{format.amount(row.income)}</td
+                <td class="py-1.5 pl-3 text-right {amountCell}" data-label={$content.income.value}
+                  >{format.amount(row.income)}</td
                 >
-                <td
-                  class="py-1.5 pl-3 text-right max-sm:row-start-2 max-sm:p-0 max-sm:text-left max-sm:before:block max-sm:before:text-xs max-sm:before:font-normal max-sm:before:text-muted max-sm:before:content-[attr(data-label)]"
-                  data-label={$content.costs.value}>{format.amount(row.costs)}</td
+                <td class="py-1.5 pl-3 text-right {amountCell}" data-label={$content.costs.value}
+                  >{format.amount(row.costs)}</td
                 >
                 <td
                   class={[
-                    "py-1.5 pl-3 text-right max-sm:row-start-2 max-sm:p-0 max-sm:text-left max-sm:before:block max-sm:before:text-xs max-sm:before:font-normal max-sm:before:text-muted max-sm:before:content-[attr(data-label)]",
+                    "py-1.5 pl-3 text-right",
+                    amountCell,
                     !row.estimated && amountTone(row.result),
                   ]}
                   data-label={$content.result.value}
@@ -162,6 +164,30 @@
                 </td>
               </tr>
             {/each}
+            {#if comparison.travel}
+              <tr
+                class="border-t border-border text-muted max-sm:grid max-sm:grid-cols-3 max-sm:gap-x-3 max-sm:py-1.5"
+              >
+                <th
+                  scope="row"
+                  class="py-1.5 pr-3 text-left font-normal max-sm:col-span-3 max-sm:p-0"
+                >
+                  <span class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span>{$content.categories.travel}</span>
+                    <Badge size="sm">{$content.estimated}</Badge>
+                  </span>
+                </th>
+                <td class="py-1.5 pl-3 text-right {amountCell}" data-label={$content.income.value}
+                  >{format.amount(null)}</td
+                >
+                <td class="py-1.5 pl-3 text-right {amountCell}" data-label={$content.costs.value}
+                  >{format.amount(comparison.travel.costs)}</td
+                >
+                <td class="py-1.5 pl-3 text-right {amountCell}" data-label={$content.result.value}>
+                  {format.signedAmount(comparison.travel.result)}
+                </td>
+              </tr>
+            {/if}
             {#each books.entries as entry (entry.id)}
               {@const amount = bookedAmount(entry)}
               {@const what = entry.note || $content.categories[entry.category].value}
@@ -176,23 +202,14 @@
                     ? $content.tourIncome({ what })
                     : $content.tourCosts({ what })}
                 </th>
-                <td
-                  class="pt-1.5 pl-3 text-right max-sm:row-start-2 max-sm:p-0 max-sm:text-left max-sm:before:block max-sm:before:text-xs max-sm:before:font-normal max-sm:before:text-muted max-sm:before:content-[attr(data-label)]"
-                  data-label={$content.income.value}
-                >
+                <td class="pt-1.5 pl-3 text-right {amountCell}" data-label={$content.income.value}>
                   {format.amount(entry.direction === "income" ? entry.amount : null)}
                 </td>
-                <td
-                  class="pt-1.5 pl-3 text-right max-sm:row-start-2 max-sm:p-0 max-sm:text-left max-sm:before:block max-sm:before:text-xs max-sm:before:font-normal max-sm:before:text-muted max-sm:before:content-[attr(data-label)]"
-                  data-label={$content.costs.value}
-                >
+                <td class="pt-1.5 pl-3 text-right {amountCell}" data-label={$content.costs.value}>
                   {format.amount(entry.direction === "expense" ? entry.amount : null)}
                 </td>
                 <td
-                  class={[
-                    "pt-1.5 pl-3 text-right max-sm:row-start-2 max-sm:p-0 max-sm:text-left max-sm:before:block max-sm:before:text-xs max-sm:before:font-normal max-sm:before:text-muted max-sm:before:content-[attr(data-label)]",
-                    amountTone(amount),
-                  ]}
+                  class={["pt-1.5 pl-3 text-right", amountCell, amountTone(amount)]}
                   data-label={$content.result.value}
                 >
                   {format.signedAmount(amount)}
@@ -228,19 +245,14 @@
               <th scope="row" class="py-1.5 pr-3 text-left max-sm:col-span-3 max-sm:p-0"
                 >{$content.total}</th
               >
-              <td
-                class="py-1.5 pl-3 text-right max-sm:row-start-2 max-sm:p-0 max-sm:text-left max-sm:before:block max-sm:before:text-xs max-sm:before:font-normal max-sm:before:text-muted max-sm:before:content-[attr(data-label)]"
-                data-label={$content.income.value}>{format.amount(comparison.totals.income)}</td
+              <td class="py-1.5 pl-3 text-right {amountCell}" data-label={$content.income.value}
+                >{format.amount(comparison.totals.income)}</td
+              >
+              <td class="py-1.5 pl-3 text-right {amountCell}" data-label={$content.costs.value}
+                >{format.amount(comparison.totals.costs)}</td
               >
               <td
-                class="py-1.5 pl-3 text-right max-sm:row-start-2 max-sm:p-0 max-sm:text-left max-sm:before:block max-sm:before:text-xs max-sm:before:font-normal max-sm:before:text-muted max-sm:before:content-[attr(data-label)]"
-                data-label={$content.costs.value}>{format.amount(comparison.totals.costs)}</td
-              >
-              <td
-                class={[
-                  "py-1.5 pl-3 text-right max-sm:row-start-2 max-sm:p-0 max-sm:text-left max-sm:before:block max-sm:before:text-xs max-sm:before:font-normal max-sm:before:text-muted max-sm:before:content-[attr(data-label)]",
-                  amountTone(comparison.totals.result),
-                ]}
+                class={["py-1.5 pl-3 text-right", amountCell, amountTone(comparison.totals.result)]}
                 data-label={$content.result.value}
               >
                 {format.signedAmount(comparison.totals.result)}
@@ -269,14 +281,13 @@
         scope="tour"
       />
       {#if !locked}
-        <div class="flex flex-wrap items-center gap-2">
-          {#if keepsBooks}
-            <Button size="sm" onclick={() => start(blank())}><Plus />{$content.add}</Button>
-          {/if}
-          <Button size="sm" onclick={() => start(ownReceipt())}>
-            <Receipt />{$content.addExpense}
-          </Button>
-        </div>
+        <EntryActions
+          books={keepsBooks}
+          blank={blank()}
+          receipt={ownReceipt()}
+          {drafts}
+          onstart={start}
+        />
       {/if}
     </div>
   {/snippet}

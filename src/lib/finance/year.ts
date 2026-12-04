@@ -2,9 +2,9 @@ import type { GigStatus } from "#lib/enums.js";
 import type { GigId } from "#lib/ids.js";
 import type { Tour } from "#lib/tour/tour.types.js";
 
-import { plannedFeeCents, plannedResultCents } from "./finance";
+import { plannedFeeCents, plannedResultCents, tourTravelCents, withoutTravel } from "./finance";
 import type { LedgerEntry } from "./finance.types";
-import type { TourEntry, YearBooks, YearGig } from "./year.types";
+import type { TourEntry, YearBooks, YearGig, YearTour } from "./year.types";
 
 type Estimate = "none" | "partly" | "full";
 
@@ -23,6 +23,8 @@ export type YearOverview = {
 };
 
 type Part = { income: number; costs: number; estimated: boolean; planned: boolean };
+
+type TourGroup = { tour: YearTour; stops: YearGig[]; own: TourEntry[] };
 
 const toCents = (euros: number) => Math.round(euros * 100);
 
@@ -64,6 +66,24 @@ function gigPart({ entries, expected }: YearGig): Part {
   };
 }
 
+export function plannedTourTravelCents(tour: YearTour, stops: readonly YearGig[]): number | null {
+  if (tour.travelBooked) {
+    return null;
+  }
+  return tourTravelCents(
+    stops.map((gig) => ({ confirmed: gig.status === "confirmed", expected: gig.expected })),
+  );
+}
+
+function tourParts({ tour, stops, own }: TourGroup): Part[] {
+  const travel = plannedTourTravelCents(tour, stops);
+  return [
+    ...stops.map((gig) => gigPart({ ...gig, expected: withoutTravel(gig.expected) })),
+    ...(own.length > 0 ? [bookedPart(own)] : []),
+    ...(travel === null ? [] : [{ income: 0, costs: travel, estimated: true, planned: true }]),
+  ];
+}
+
 function estimateOf(parts: readonly Part[]): Estimate {
   const estimated = parts.filter((part) => part.estimated).length;
   if (estimated === 0) {
@@ -90,48 +110,51 @@ function figuresOf(parts: readonly Part[]): Figures & { estimate: Estimate } {
 const firstDate = (items: readonly { date: string }[]) =>
   items.map((item) => item.date).toSorted()[0] ?? "";
 
-function tourRows(gigs: readonly YearGig[], entries: readonly TourEntry[]): YearRow[] {
-  const tours = new Map<Tour["id"], Tour>();
+function tourGroups(gigs: readonly YearGig[], entries: readonly TourEntry[]): TourGroup[] {
+  const tours = new Map<Tour["id"], YearTour>();
   for (const tour of [...gigs.map((gig) => gig.tour), ...entries.map((entry) => entry.tour)]) {
     if (tour) {
       tours.set(tour.id, tour);
     }
   }
-  return [...tours.values()].map((tour) => {
-    const stops = gigs
+  return [...tours.values()].map((tour) => ({
+    tour,
+    stops: gigs
       .filter((gig) => gig.tour?.id === tour.id)
-      .toSorted((a, b) => a.date.localeCompare(b.date));
-    const own = entries.filter((entry) => entry.tour.id === tour.id);
-    const parts = [
-      ...stops.map((gig) => gigPart(gig)),
-      ...(own.length > 0 ? [bookedPart(own)] : []),
-    ];
-    return {
-      kind: "tour",
-      tour,
-      gigs: stops,
-      date: firstDate(stops.length > 0 ? stops : own),
-      ...figuresOf(parts),
-    };
-  });
+      .toSorted((a, b) => a.date.localeCompare(b.date)),
+    own: entries.filter((entry) => entry.tour.id === tour.id),
+  }));
 }
 
-function estimatedCents(gigs: readonly YearGig[]): number {
-  return gigs.reduce((sum, gig) => {
-    const part = gigPart(gig);
-    return part.estimated ? sum + part.income - part.costs : sum;
-  }, 0);
+function tourRow(group: TourGroup): YearRow {
+  const { tour, stops, own } = group;
+  return {
+    kind: "tour",
+    tour,
+    gigs: stops,
+    date: firstDate(stops.length > 0 ? stops : own),
+    ...figuresOf(tourParts(group)),
+  };
+}
+
+function estimatedCents(parts: readonly Part[]): number {
+  return parts.reduce((sum, part) => (part.estimated ? sum + part.income - part.costs : sum), 0);
 }
 
 export function yearOverview({ gigs, tourEntries, bandEntries }: YearBooks): YearOverview {
+  const tours = tourGroups(gigs, tourEntries);
   const single: YearRow[] = gigs
     .filter((gig) => gig.tour === null)
     .map((gig) => ({ kind: "gig", gig, date: gig.date, ...figuresOf([gigPart(gig)]) }));
-  const rows = [...tourRows(gigs, tourEntries), ...single].toSorted((a, b) =>
+  const rows = [...tours.map((group) => tourRow(group)), ...single].toSorted((a, b) =>
     a.date.localeCompare(b.date),
   );
   const band = bookedPart(bandEntries);
-  const all = [...gigs.map((gig) => gigPart(gig)), bookedPart(tourEntries), band];
+  const counted = [
+    ...gigs.filter((gig) => gig.tour === null).map((gig) => gigPart(gig)),
+    ...tours.flatMap((group) => tourParts(group)),
+  ];
+  const all = [...counted, band];
   const income = all.reduce((sum, part) => sum + part.income, 0);
   const costs = all.reduce((sum, part) => sum + part.costs, 0);
   return {
@@ -143,7 +166,7 @@ export function yearOverview({ gigs, tourEntries, bandEntries }: YearBooks): Yea
       result: toEuros(band.income - band.costs),
     },
     totals: { income: toEuros(income), costs: toEuros(costs), result: toEuros(income - costs) },
-    estimated: toEuros(estimatedCents(gigs)),
+    estimated: toEuros(estimatedCents(counted)),
   };
 }
 

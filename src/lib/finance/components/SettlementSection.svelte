@@ -1,8 +1,7 @@
 <script lang="ts">
-  import Button from "@gaffa/ui/Button.svelte";
   import IconButton from "@gaffa/ui/IconButton.svelte";
   import Message from "@gaffa/ui/Message.svelte";
-  import { Pencil, Plus, Receipt, Scale } from "@lucide/svelte";
+  import { Pencil, Scale } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import Section from "#lib/components/Section.svelte";
@@ -14,11 +13,18 @@
   import { allowed, currentRoles } from "#lib/user/access.svelte.js";
 
   import { entryAccess, lockedByChecks, mayChange } from "../entryAccess";
-  import { bookedAmount, estimateDrafts, receiptDraft, settlementComparison } from "../finance";
+  import {
+    bookedAmount,
+    estimateDrafts,
+    receiptDraft,
+    settlementComparison,
+    settlementPlan,
+  } from "../finance";
   import type { Expected, OpenEntry } from "../finance";
   import type { LedgerEntry, Settlement } from "../finance.types";
   import type { PlayedGig } from "../split";
   import { amountTone } from "../tone";
+  import EntryActions from "./EntryActions.svelte";
   import EntryForm from "./EntryForm.svelte";
   import EntryMeta from "./EntryMeta.svelte";
   import SettlementAdjustments from "./SettlementAdjustments.svelte";
@@ -68,8 +74,9 @@
 
   const access = $derived(entryAccess(currentRoles()));
   const books = $derived(access === "all");
-  const comparison = $derived(settlementComparison(expected, entries));
-  const drafts = $derived(estimateDrafts(expected, date, lineup));
+  const plan = $derived(settlementPlan(expected, tour !== null));
+  const comparison = $derived(settlementComparison(plan, entries));
+  const drafts = $derived(estimateDrafts(plan, date, lineup));
   const result = $derived(comparison.result);
   const me = $derived(people.find((person) => person.id === userId) ?? null);
   const engineer = $derived(people.find((person) => person.id === played.engineerId) ?? null);
@@ -99,37 +106,7 @@
 
 {#snippet addActions()}
   {#if !locked}
-    <div class="flex flex-wrap items-center gap-2">
-      {#if books}
-        <Button size="sm" onclick={() => start(blank())}><Plus />{$content.add}</Button>
-      {/if}
-      <Button size="sm" onclick={() => start(ownReceipt())}>
-        <Receipt />{$content.addExpense}
-      </Button>
-      {#if books && drafts.length > 0}
-        <div
-          role="group"
-          aria-label={$content.takeOver}
-          class="flex min-w-0 flex-wrap items-center gap-2"
-        >
-          <span class="text-xs text-muted" aria-hidden="true">{$content.takeOver}</span>
-          {#each drafts as draft, index (index)}
-            <Button
-              size="sm"
-              variant="subtle"
-              class="max-w-full"
-              onclick={() =>
-                start({ id: null, heldBy: null, payLater: false, receipt: null, ...draft })}
-            >
-              {@const label = `${$content.categories[draft.category]}${draft.note ? ` ${draft.note}` : ""}`}
-              <span class="min-w-0 truncate" title={label}>{label}</span><span class="tabular-nums"
-                >{format.amount(draft.amount)}</span
-              >
-            </Button>
-          {/each}
-        </div>
-      {/if}
-    </div>
+    <EntryActions {books} blank={blank()} receipt={ownReceipt()} {drafts} onstart={start} />
   {/if}
 {/snippet}
 

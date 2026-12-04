@@ -16,6 +16,7 @@ export const buildYearTour = (overrides: Partial<YearTour> = {}): YearTour =>
     settled: false,
     payout: { paid: 0, total: 0 },
     lastDay: null,
+    travelBooked: false,
     ...overrides,
   });
 
@@ -59,7 +60,7 @@ const expense = (amount: number, date: string, note?: string) =>
   });
 
 export function exampleYear(): YearBooks {
-  const tour = buildYearTour({ name: "Herbsttour 2026" });
+  const tour = buildYearTour({ name: "Herbsttour 2026", travelBooked: true });
   const onTour = (date: string, entries: YearGig["entries"]) =>
     buildYearGig({
       date,

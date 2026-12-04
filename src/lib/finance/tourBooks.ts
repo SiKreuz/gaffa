@@ -1,4 +1,12 @@
-import { confirmedPlanCents, entryTotals, plannedFeeCents, plannedResultCents } from "./finance";
+import {
+  bookedTravel,
+  confirmedPlanCents,
+  entryTotals,
+  plannedFeeCents,
+  plannedResultCents,
+  tourTravelCents,
+  withoutTravel,
+} from "./finance";
 import type { TourBooks, TourGigBooks } from "./finance.types";
 
 type TourRow = {
@@ -11,6 +19,7 @@ type TourRow = {
 
 export type TourComparison = {
   rows: TourRow[];
+  travel: { costs: number; result: number } | null;
   totals: { income: number; costs: number; result: number };
   expected: number | null;
   difference: number | null;
@@ -19,10 +28,8 @@ export type TourComparison = {
 
 const toCents = (euros: number) => Math.round(euros * 100);
 
-const expectedCents = ({ expected }: TourGigBooks) => plannedResultCents(expected);
-
-function plannedCosts({ travel, support, rent }: TourGigBooks["expected"]): number | null {
-  const costs = [travel, support, rent].filter((cost) => cost !== null);
+function plannedCosts({ support, rent }: TourGigBooks["expected"]): number | null {
+  const costs = [support, rent].filter((cost) => cost !== null);
   return costs.length === 0 ? null : costs.reduce((sum, cost) => sum + toCents(cost), 0) / 100;
 }
 
@@ -30,15 +37,27 @@ function rowOf(gig: TourGigBooks): TourRow {
   if (gig.booked.length > 0) {
     return { gig, ...entryTotals(gig.booked), estimated: false };
   }
-  const result = expectedCents(gig);
-  const fee = plannedFeeCents(gig.expected);
+  const expected = withoutTravel(gig.expected);
+  const result = plannedResultCents(expected);
+  const fee = plannedFeeCents(expected);
   return {
     gig,
     income: fee === null ? null : fee / 100,
-    costs: plannedCosts(gig.expected),
+    costs: plannedCosts(expected),
     result: result === null ? null : result / 100,
     estimated: true,
   };
+}
+
+function travelRow({
+  gigs,
+  entries,
+}: Pick<TourBooks, "gigs" | "entries">): TourComparison["travel"] {
+  if (bookedTravel([...gigs.flatMap((gig) => gig.booked), ...entries])) {
+    return null;
+  }
+  const cents = tourTravelCents(gigs);
+  return cents === null ? null : { costs: cents / 100, result: (0 - cents) / 100 };
 }
 
 export function tourComparison({
@@ -49,6 +68,7 @@ export function tourComparison({
   const expected = confirmedPlanCents(gigs);
   return {
     rows: gigs.map((gig) => rowOf(gig)),
+    travel: travelRow({ gigs, entries }),
     totals,
     expected: expected === null ? null : expected / 100,
     difference: expected === null ? null : (toCents(totals.result) - expected) / 100,

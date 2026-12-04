@@ -156,6 +156,45 @@ describe("settlementOverview", () => {
     ]);
   });
 
+  test("plans a tour's travel on its own line, not on its gigs", () => {
+    const tour = buildYearTour();
+    const travelling = (fee: number, travel: number) =>
+      buildYearGig({
+        tour,
+        date: "2026-11-14",
+        expected: { income: fee, travel, support: null, rent: null },
+      });
+    const books = buildYearBooks({ gigs: [travelling(300, 90), travelling(500, 60.5)] });
+
+    const [row] = settlementOverview(books, today).groups.toSettle;
+    assert(row?.kind === "tour");
+
+    expect(row.planned).toBe(649.5);
+    expect(row.gigs.map((line) => line.planned)).toStrictEqual([300, 500]);
+    expect(row.own).toStrictEqual({
+      planned: -150.5,
+      actual: null,
+      difference: null,
+      entryCount: 0,
+    });
+  });
+
+  test("compares a tour's own entries with its planned travel", () => {
+    const tour = buildYearTour();
+    const gig = buildYearGig({
+      tour,
+      date: "2026-11-14",
+      expected: { income: 300, travel: 90, support: null, rent: null },
+    });
+    const fuel = buildTourEntry({ ...expense(120), tour });
+
+    const [row] = settlementOverview(buildYearBooks({ gigs: [gig], tourEntries: [fuel] }), today)
+      .groups.toSettle;
+    assert(row?.kind === "tour");
+
+    expect(row.own).toStrictEqual({ planned: -90, actual: -120, difference: -30, entryCount: 1 });
+  });
+
   test("keeps a tour upcoming until its last gig is played", () => {
     const tour = buildYearTour();
     const gigs = [

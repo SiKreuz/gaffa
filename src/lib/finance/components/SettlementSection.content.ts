@@ -23,10 +23,7 @@ export default {
     entries: t({ de: "Buchungen", en: "Entries" }),
     noEntries: t({ de: "Noch keine Buchungen", en: "No entries yet" }),
     planned: insert(t({ de: "Geplant {{amount}}", en: "Planned {{amount}}" })),
-    add: t({ de: "Buchung hinzufügen", en: "Add entry" }),
-    addExpense: financeContent.content.addExpense,
     bookedCleared: financeContent.content.bookedCleared,
-    takeOver: t({ de: "Aus Planung übernehmen", en: "Take over from the estimate" }),
     editEntry: insert(
       t({ de: "{{category}} vom {{date}} bearbeiten", en: "Edit {{category}} from {{date}}" }),
     ),

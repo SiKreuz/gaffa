@@ -142,7 +142,7 @@
         <th scope="row" class="py-1 pr-3 pl-4 text-left font-normal wrap-anywhere"
           >{$content.tourOwn}</th
         >
-        {@render amounts({ planned: null, actual: item.own.actual, difference: null })}
+        {@render amounts(item.own)}
       </tr>
     {/if}
   {/if}

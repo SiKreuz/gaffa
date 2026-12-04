@@ -74,6 +74,49 @@ describe("year books", () => {
     expect(thisYear.bandEntries.map((entry) => entry.date)).toStrictEqual(["2026-01-05"]);
   });
 
+  test("marks a tour whose travel is booked in any year", async ({
+    db,
+    root,
+    insertGig,
+    insertUser,
+  }) => {
+    const newYearsEve = await insertGig({ date: "2025-12-31", status: "confirmed" });
+    const january = await insertGig({ date: "2026-01-02", status: "confirmed" });
+    await putOnTour(db, [newYearsEve, january]);
+    const later = await insertGig({ date: "2026-03-01", status: "confirmed" });
+    const spring = await insertGig({ date: "2026-03-02", status: "confirmed" });
+    const springTour = await putOnTour(db, [later, spring]);
+    const editor = actor((await insertUser()).id);
+    const fuel = buildExpenseInput({ date: "2025-12-31" });
+    await addEntry(db, root, { gigId: newYearsEve.id, actor: editor }, fuel);
+    const parking = buildExpenseInput({ category: "other", date: "2026-03-01" });
+    await addEntry(db, root, { tourId: springTour, actor: editor }, parking);
+
+    const books = await getYearBooks(db, 2026);
+
+    expect(books.gigs.map((gig) => [gig.id, gig.tour?.travelBooked])).toStrictEqual([
+      [january.id, true],
+      [later.id, false],
+      [spring.id, false],
+    ]);
+  });
+
+  test("marks a tour whose travel is booked on the tour itself", async ({
+    db,
+    root,
+    insertGig,
+    insertUser,
+  }) => {
+    const gig = await insertGig({ date: "2026-05-01", status: "confirmed" });
+    const tourId = await putOnTour(db, [gig]);
+    const editor = actor((await insertUser()).id);
+    await addEntry(db, root, { tourId, actor: editor }, buildExpenseInput({ date: "2026-04-30" }));
+
+    const books = await getYearBooks(db, 2026);
+
+    expect(books.gigs[0]?.tour?.travelBooked).toBe(true);
+  });
+
   test("returns an empty year without gigs or entries", async ({ db }) => {
     const books = await getYearBooks(db, 1999);
 
