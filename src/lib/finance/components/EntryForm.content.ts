@@ -38,6 +38,7 @@ export default {
       de: "Foto aufnehmen oder Datei wählen: Bild oder PDF, höchstens 25 MB",
       en: "Take a photo or choose a file: image or PDF, at most 25 MB",
     }),
+    fileInput: commonContent.content.fileInput,
     currentReceipt: insert(t({ de: "Angehängt: {{name}}", en: "Attached: {{name}}" })),
     removeReceipt: t({ de: "Beleg entfernen", en: "Remove the receipt" }),
     problems: messagesContent.content.validation,

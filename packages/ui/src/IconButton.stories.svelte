@@ -28,6 +28,20 @@
 </Story>
 
 <Story
+  name="Sizes"
+  asChild
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: edit })).toHaveProperty("offsetHeight", 32);
+    await expect(canvas.getByRole("button", { name: remove })).toHaveProperty("offsetHeight", 28);
+  }}
+>
+  <div class="flex items-center gap-2">
+    <IconButton label={edit} size="sm"><Pencil /></IconButton>
+    <IconButton label={remove} size="xs"><Trash2 /></IconButton>
+  </div>
+</Story>
+
+<Story
   name="DoesNotSubmit"
   args={{ onsubmit: fn() }}
   play={async ({ args, canvas, userEvent }) => {

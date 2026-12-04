@@ -17,6 +17,7 @@
   let {
     label,
     tone,
+    size,
     grab,
     class: className,
     href,
@@ -27,7 +28,7 @@
   }: Props = $props();
 
   const rest = $derived(textAttributes(attributes));
-  const classes = $derived(iconButton({ tone, grab, class: className }));
+  const classes = $derived(iconButton({ tone, size, grab, class: className }));
   const linkTarget = $derived(
     external ? { target: "_blank", rel: "external noopener noreferrer" } : {},
   );

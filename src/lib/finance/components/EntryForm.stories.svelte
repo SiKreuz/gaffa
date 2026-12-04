@@ -133,6 +133,7 @@
       new File([faker.lorem.paragraph()], "IMG_0042.HEIC", { type: "image/heic" }),
     );
     await expect(input).not.toHaveAttribute("aria-invalid", "true");
+    await expect(canvas.getByText("IMG_0042.HEIC")).toBeVisible();
   }}
 />
 
@@ -220,5 +221,7 @@
     await expect(canvas.getByRole("combobox", { name: en.category })).toHaveDisplayValue(
       en.categories.travel,
     );
+    await expect(canvas.getByText(en.fileInput.choose)).toBeVisible();
+    await expect(canvas.getByText(en.fileInput.none)).toBeVisible();
   }}
 />

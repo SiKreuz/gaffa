@@ -102,9 +102,10 @@
       await update({ reset: false });
       status = result.type === "success" ? "saved" : "error";
       if (result.type === "success") {
+        onsaved?.();
+        await tick();
         initial = formSnapshot(new FormData(formElement));
         changed = false;
-        onsaved?.();
       }
       timer = setTimeout(() => (status = "idle"), 2500);
     };

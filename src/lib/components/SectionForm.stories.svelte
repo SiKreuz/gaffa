@@ -22,7 +22,25 @@
   const fieldLabel = faker.lorem.word();
   const otherAction = faker.lorem.words(2);
   const deleteLabel = faker.lorem.words(3);
+
+  let notesInput: HTMLInputElement | undefined = $state();
+
+  function clearNotes() {
+    if (notesInput) {
+      notesInput.value = "";
+      notesInput.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  }
 </script>
+
+{#snippet clearedOnSave(args: { oncancel?: () => void })}
+  <SectionForm action="?/save" oncancel={args.oncancel} onsaved={clearNotes}>
+    <label class="flex flex-col gap-1.5 text-sm">
+      {fieldLabel}
+      <Input name="notes" bind:ref={notesInput} />
+    </label>
+  </SectionForm>
+{/snippet}
 
 {#snippet template(args: { oncancel?: () => void; upload?: boolean })}
   <SectionForm action="?/save" {...args}>
@@ -67,6 +85,21 @@
     await userEvent.type(canvas.getByRole("textbox", { name: fieldLabel }), faker.lorem.sentence());
     await userEvent.click(canvas.getByRole("button", { name: de.save }));
     await expect(await canvas.findByText(de.saved)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="ClearedAfterSavingStaysClean"
+  args={{ oncancel: fn() }}
+  template={clearedOnSave}
+  play={async ({ args, canvas, userEvent }) => {
+    const field = canvas.getByRole("textbox", { name: fieldLabel });
+    await userEvent.type(field, faker.lorem.word());
+    await userEvent.click(canvas.getByRole("button", { name: de.save }));
+    await expect(field).toHaveValue("");
+    await userEvent.click(canvas.getByRole("button", { name: de.cancel }));
+    await expect(args.oncancel).toHaveBeenCalledOnce();
+    await expect(canvas.queryByRole("dialog", { name: guard.title })).toBeNull();
   }}
 />
 

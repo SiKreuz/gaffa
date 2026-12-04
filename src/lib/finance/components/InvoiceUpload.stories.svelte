@@ -116,6 +116,7 @@
     await userEvent.click(canvas.getByRole("checkbox"));
     const file = canvas.getByLabelText(de.file);
     attach(file, pdf);
+    await expect(await canvas.findByText(pdf.name)).toBeVisible();
 
     await userEvent.click(canvas.getByRole("button", { name: de.submit }));
 
@@ -124,6 +125,8 @@
     await expect(hiddenValue(canvasElement, "userId")).toBe(lena.id);
     await expect(posted(canvasElement, "shares")).toStrictEqual([]);
     await expect(file).toHaveValue("");
+    await expect(canvas.queryByText(pdf.name)).toBeNull();
+    await expect(canvas.getByText(de.fileInput.none)).toBeVisible();
   }}
 />
 

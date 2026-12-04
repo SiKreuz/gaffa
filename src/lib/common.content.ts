@@ -26,6 +26,11 @@ export default {
     contacts: t({ de: "Kontakte", en: "Contacts" }),
     file: t({ de: "Datei", en: "File" }),
     files: t({ de: "Dateien", en: "Files" }),
+    fileInput: {
+      choose: t({ de: "Datei wählen", en: "Choose file" }),
+      none: t({ de: "Keine Datei gewählt", en: "No file chosen" }),
+      clear: t({ de: "Auswahl entfernen", en: "Clear the choice" }),
+    },
     travel: t({ de: "Fahrt", en: "Travel" }),
     tech: t({ de: "Technik & Backline", en: "Tech & backline" }),
     deal: t({ de: "Deal & Tickets", en: "Deal & tickets" }),

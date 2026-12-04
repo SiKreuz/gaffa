@@ -2,6 +2,7 @@
   import { enhance } from "$app/forms";
   import Button from "@gaffa/ui/Button.svelte";
   import Field from "@gaffa/ui/Field.svelte";
+  import FileInput from "@gaffa/ui/FileInput.svelte";
   import Input from "@gaffa/ui/Input.svelte";
   import Select from "@gaffa/ui/Select.svelte";
   import { FileStack, Plus } from "@lucide/svelte";
@@ -46,6 +47,7 @@
   function picked(event: Event & { currentTarget: HTMLInputElement }) {
     const file = event.currentTarget.files?.[0];
     if (!file) {
+      problem = undefined;
       return;
     }
     kind = guessAttachmentKind(file.name);
@@ -90,7 +92,13 @@
             label={$content.file.value}
             error={problem ? $content.problems[problem].value : addErrors.file}
           >
-            <Input type="file" name="file" onchange={picked} />
+            <FileInput
+              name="file"
+              buttonLabel={$content.fileInput.choose}
+              emptyText={$content.fileInput.none}
+              clearLabel={$content.fileInput.clear}
+              onchange={picked}
+            />
           </Field>
           <div class="grid gap-4 sm:grid-cols-[1fr_12rem]">
             <Field label={$content.documentTitle.value} error={addErrors.title}>

@@ -90,6 +90,23 @@
       de.suggestedTitle.stagePlot,
     );
     await expect(canvas.getByRole("combobox", { name: de.kind })).toHaveValue("stagePlot");
+    await expect(canvas.getByText(file.name)).toBeVisible();
+    await expect(canvas.getByRole("button", { name: de.save })).toBeEnabled();
+  }}
+/>
+
+<Story
+  name="Clear a refused file"
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: de.add }));
+    const tooLarge = new File([new Uint8Array(26 * 1024 * 1024)], "Rider.pdf");
+    await userEvent.upload(canvas.getByLabelText(de.file), tooLarge);
+    await expect(canvas.getByText(validation.fileTooLarge)).toBeVisible();
+
+    await userEvent.click(canvas.getByRole("button", { name: de.fileInput.clear }));
+
+    await expect(canvas.queryByText(validation.fileTooLarge)).toBeNull();
+    await expect(canvas.getByText(de.fileInput.none)).toBeVisible();
     await expect(canvas.getByRole("button", { name: de.save })).toBeEnabled();
   }}
 />

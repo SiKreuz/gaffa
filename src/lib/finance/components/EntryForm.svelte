@@ -2,6 +2,7 @@
   import { page } from "$app/state";
   import Checkbox from "@gaffa/ui/Checkbox.svelte";
   import Field from "@gaffa/ui/Field.svelte";
+  import FileInput from "@gaffa/ui/FileInput.svelte";
   import Input from "@gaffa/ui/Input.svelte";
   import Label from "@gaffa/ui/Label.svelte";
   import Message from "@gaffa/ui/Message.svelte";
@@ -166,10 +167,12 @@
         hint={$content.receiptHint}
         error={problem ? $content.problems[problem].value : errors.receipt}
       >
-        <Input
-          type="file"
+        <FileInput
           name="receipt"
           accept="image/*,.heic,application/pdf"
+          buttonLabel={$content.fileInput.choose}
+          emptyText={$content.fileInput.none}
+          clearLabel={$content.fileInput.clear}
           onchange={pickFile}
         />
       </Field>

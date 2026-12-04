@@ -20,6 +20,7 @@ export default {
     empty: t({ de: "Noch keine Band-Dokumente.", en: "No band documents yet." }),
     add: t({ de: "Dokument hinzufügen", en: "Add document" }),
     file: commonContent.content.file,
+    fileInput: commonContent.content.fileInput,
     documentTitle: t({ de: "Titel", en: "Title" }),
     kind: t({ de: "Art", en: "Kind" }),
     kinds: enumsContent.content.attachmentKind,

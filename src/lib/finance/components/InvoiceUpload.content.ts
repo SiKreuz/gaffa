@@ -1,6 +1,8 @@
 import { insert, t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
+import commonContent from "#lib/common.content.js";
+
 export default {
   key: "InvoiceUpload",
   content: {
@@ -12,6 +14,7 @@ export default {
       de: "Die Rechnung schreibst du selbst. PDF oder Foto.",
       en: "You write the invoice yourself. PDF or photo.",
     }),
+    fileInput: commonContent.content.fileInput,
     amount: t({
       de: "Betrag (Summe der gewählten Anteile)",
       en: "Amount (sum of the chosen shares)",

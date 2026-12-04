@@ -1,7 +1,7 @@
 <script lang="ts">
   import Checkbox from "@gaffa/ui/Checkbox.svelte";
   import Field from "@gaffa/ui/Field.svelte";
-  import Input from "@gaffa/ui/Input.svelte";
+  import FileInput from "@gaffa/ui/FileInput.svelte";
   import Label from "@gaffa/ui/Label.svelte";
   import Message from "@gaffa/ui/Message.svelte";
   import Select from "@gaffa/ui/Select.svelte";
@@ -43,7 +43,7 @@
     shares.filter((share) => share.person.id === person && invoiceable(share)),
   );
   let picked = $state<ShareId[]>([]);
-  let fileInput = $state<HTMLInputElement>();
+  let fileInput = $state<ReturnType<typeof FileInput>>();
   const chosen = $derived(candidates.filter((share) => picked.includes(share.id)));
 
   const labelOf = ({ scope }: ShareLine) =>
@@ -54,9 +54,7 @@
   function uploaded() {
     picked = [];
     chosenPerson = null;
-    if (fileInput) {
-      fileInput.value = "";
-    }
+    fileInput?.clear();
     onuploaded?.();
   }
 
@@ -118,12 +116,14 @@
       </fieldset>
       <input type="hidden" name="shares" value={JSON.stringify(chosen.map((share) => share.id))} />
       <Field label={$content.file} hint={$content.fileHint} error={errors.file}>
-        <Input
-          type="file"
+        <FileInput
           name="file"
           accept="image/*,.heic,application/pdf"
           required
-          bind:ref={fileInput}
+          buttonLabel={$content.fileInput.choose}
+          emptyText={$content.fileInput.none}
+          clearLabel={$content.fileInput.clear}
+          bind:this={fileInput}
         />
       </Field>
       <p class="flex items-baseline justify-between gap-3 text-sm">
