@@ -1,5 +1,7 @@
 <script lang="ts">
+  import { afterNavigate, beforeNavigate, goto } from "$app/navigation";
   import { resolve } from "$app/paths";
+  import { page } from "$app/state";
   import Button from "@gaffa/ui/Button.svelte";
   import Card from "@gaffa/ui/Card.svelte";
   import PageTitle from "@gaffa/ui/PageTitle.svelte";
@@ -8,14 +10,15 @@
 
   import DueTasksStrip from "#lib/checklist/components/DueTasksStrip.svelte";
   import EmptyState from "#lib/components/EmptyState.svelte";
-  import { gigStatuses } from "#lib/enums.js";
   import { todayIso } from "#lib/format.js";
   import CrewGigList from "#lib/gig/components/CrewGigList.svelte";
   import GigList from "#lib/gig/components/GigList.svelte";
   import GigListToolbar from "#lib/gig/components/GigListToolbar.svelte";
   import NextGigCard from "#lib/gig/components/NextGigCard.svelte";
-  import { gigOverview, playedCount, statusCounts, upcomingCount } from "#lib/gig/gig.js";
-  import { allStatuses } from "#lib/gig/listQuery.js";
+  import SearchHints from "#lib/gig/components/SearchHints.svelte";
+  import { playedCount, upcomingCount } from "#lib/gig/gig.js";
+  import { allStatuses, gigListSearch, scrollAfterSwitch } from "#lib/gig/listQuery.js";
+  import { gigListView } from "#lib/gig/listView.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
   let { data } = $props();
@@ -23,14 +26,40 @@
   const content = useIntlayer("GigsPage");
 
   const today = todayIso();
-  const { upcoming, past, next } = $derived(gigOverview(data.gigs, data.query.statuses, today));
-  const everyStatus = $derived(gigOverview(data.gigs, gigStatuses, today));
-  const counts = $derived(statusCounts(data.query.past ? everyStatus.past : everyStatus.upcoming));
-  const shown = $derived(data.query.past ? past : upcoming);
-  const years = $derived([...new Set(past.map((gig) => gig.date.slice(0, 4)))]);
+  let search = $derived(page.state.q ?? data.query.q);
+  const query = $derived({ ...data.query, q: search });
+  const view = $derived(gigListView(data.gigs, query, today));
+  const searching = $derived(search.trim() !== "");
   let toolbarHeight = $state(0);
   const listTop = $derived(`${toolbarHeight}px`);
   const upcomingTotal = $derived(upcomingCount(data.gigs, today));
+
+  let listSection: HTMLElement | undefined = $state();
+  let previousScroll = 0;
+
+  beforeNavigate(() => {
+    previousScroll = window.scrollY;
+  });
+
+  afterNavigate(({ type, from, to }) => {
+    if (type !== "link" || !from || from.url.pathname !== to?.url.pathname || !listSection) {
+      return;
+    }
+    const listStart = listSection.getBoundingClientRect().top + window.scrollY - toolbarHeight;
+    const tabChanged = from.url.searchParams.has("past") !== to.url.searchParams.has("past");
+    window.scrollTo({
+      top: scrollAfterSwitch({ previous: previousScroll, listStart, tabChanged }),
+    });
+  });
+
+  async function onsearch(value: string) {
+    search = value;
+    await goto(`${resolve("/")}${gigListSearch({ ...query, q: value })}`, {
+      shallow: true,
+      replace: true,
+      state: { q: value },
+    });
+  }
 </script>
 
 <svelte:head>
@@ -56,10 +85,11 @@
     </div>
 
     <GigListToolbar
-      query={data.query}
-      {counts}
-      tabs={{ upcoming: upcoming.length, past: past.length }}
-      {years}
+      {query}
+      counts={view.counts}
+      tabs={view.tabs}
+      years={view.years}
+      {onsearch}
       bind:height={toolbarHeight}
     />
 
@@ -67,8 +97,8 @@
       <DueTasksStrip due={data.due} {today} />
     {/if}
 
-    {#if next && !data.query.past}
-      <NextGigCard gig={next} {today} />
+    {#if view.next}
+      <NextGigCard gig={view.next} {today} />
     {/if}
 
     {#if data.gigs.length === 0}
@@ -81,27 +111,39 @@
         </EmptyState>
       </Card>
     {:else}
-      <section aria-labelledby="gig-list" class="flex flex-col">
+      <section bind:this={listSection} aria-labelledby="gig-list" class="flex flex-col">
         <h2 id="gig-list" class="sr-only">
           {data.query.past ? $content.past : $content.upcoming}
         </h2>
-        {#if shown.length === 0}
-          <p class="px-3 pt-5 text-sm text-muted">
-            {#if data.query.past}
-              {allStatuses(data.query.statuses) ? $content.noPast : $content.noPastWithStatus}
-            {:else}
-              {allStatuses(data.query.statuses)
-                ? $content.noUpcoming
-                : $content.noUpcomingWithStatus}
-            {/if}
-          </p>
-        {:else}
+        {#if view.shown.length > 0}
           <GigList
-            gigs={shown}
+            gigs={view.shown}
             label={data.query.past ? $content.past.value : $content.upcoming.value}
             byYear={data.query.past}
+            needle={search}
           />
         {/if}
+        <div role="status" class="flex flex-col gap-2 not-empty:pt-4">
+          {#if view.shown.length === 0}
+            <p class="px-3 pt-1 text-sm text-muted">
+              {#if searching}
+                {data.query.past ? $content.noPastMatches : $content.noUpcomingMatches}
+              {:else if data.query.past}
+                {allStatuses(data.query.statuses) ? $content.noPast : $content.noPastWithStatus}
+              {:else}
+                {allStatuses(data.query.statuses)
+                  ? $content.noUpcoming
+                  : $content.noUpcomingWithStatus}
+              {/if}
+            </p>
+          {/if}
+          <SearchHints
+            {query}
+            shown={view.shown.length}
+            tabs={view.tabs}
+            otherStatuses={view.otherStatuses}
+          />
+        </div>
       </section>
     {/if}
   </div>

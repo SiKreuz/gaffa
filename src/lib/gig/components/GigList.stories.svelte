@@ -113,3 +113,12 @@
     );
   }}
 />
+
+<Story
+  name="HighlightsTheTour"
+  args={{ needle: tour.name.split(" ")[0] }}
+  play={async ({ canvas }) => {
+    const tourLink = canvas.getByRole("link", { name: (name) => name.includes(tour.name) });
+    await expect(tourLink.querySelector("mark")?.textContent).toBe(tour.name.split(" ")[0]);
+  }}
+/>

@@ -25,8 +25,7 @@
 {#snippet chip(status: GigStatus | "all", label: string, count: number, selected: boolean)}
   <a
     href="{resolve('/')}{toggledQuery(status)}"
-    data-sveltekit-noscroll
-    data-sveltekit-keepfocus
+    data-sveltekit-reset="false"
     aria-current={selected ? "true" : undefined}
     class={[
       "inline-flex h-9 shrink-0 items-center gap-2 rounded-full border px-3.5 text-sm font-semibold transition-colors",

@@ -26,6 +26,8 @@ export default {
       en: "No upcoming gigs with this status.",
     }),
     past: t({ de: "Vergangene Gigs", en: "Past gigs" }),
+    noUpcomingMatches: t({ de: "Keine kommenden Treffer.", en: "No upcoming matches." }),
+    noPastMatches: t({ de: "Keine vergangenen Treffer.", en: "No past matches." }),
     noPast: t({ de: "Keine vergangenen Gigs.", en: "No past gigs." }),
     noPastWithStatus: t({
       de: "Keine vergangenen Gigs mit diesem Status.",

@@ -8,6 +8,9 @@ declare global {
       session: Auth["session"] | null;
       locale: Locale;
     }
+    interface PageState {
+      q?: string;
+    }
     interface PageData {
       user: Auth["user"] | null;
       locale: Locale;

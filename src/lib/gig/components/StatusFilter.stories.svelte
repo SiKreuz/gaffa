@@ -15,7 +15,7 @@
   const { Story } = defineMeta({
     title: "Gig/StatusFilter",
     component: StatusFilter,
-    args: { query: { statuses: ["confirmed"], past: false }, counts },
+    args: { query: { statuses: ["confirmed"], past: false, q: "" }, counts },
   });
 </script>
 
@@ -37,8 +37,7 @@
     await expect(order[1]).toMatch(/^Bestätigt/u);
     await expect(order.at(-1)).toMatch(/^Abgelehnt/u);
     for (const link of canvas.getAllByRole("link")) {
-      await expect(link).toHaveAttribute("data-sveltekit-noscroll");
-      await expect(link).toHaveAttribute("data-sveltekit-keepfocus");
+      await expect(link).toHaveAttribute("data-sveltekit-reset", "false");
     }
   }}
 />
@@ -57,7 +56,7 @@
 
 <Story
   name="AllSelected"
-  args={{ query: { statuses: [...gigStatuses], past: true } }}
+  args={{ query: { statuses: [...gigStatuses], past: true, q: "" } }}
   play={async ({ canvas }) => {
     const all = canvas.getByRole("link", { name: `${de.all} 18` });
     await expect(all).toHaveAttribute("aria-current", "true");
@@ -71,7 +70,7 @@
 
 <Story
   name="Several"
-  args={{ query: { statuses: ["pending", "confirmed"], past: false } }}
+  args={{ query: { statuses: ["pending", "confirmed"], past: false, q: "" } }}
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("link", { name: "Angebot 2" })).toHaveAttribute("href", "/");
     await expect(canvas.getByRole("link", { name: "Bestätigt 7" })).toHaveAttribute(
@@ -83,7 +82,7 @@
 
 <Story
   name="LastOneFallsBack"
-  args={{ query: { statuses: ["pending"], past: false } }}
+  args={{ query: { statuses: ["pending"], past: false, q: "" } }}
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("link", { name: "Angebot 2" })).toHaveAttribute("href", "/");
   }}

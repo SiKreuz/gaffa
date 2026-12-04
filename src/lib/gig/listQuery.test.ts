@@ -3,10 +3,10 @@ import { describe, expect, test } from "vitest";
 import { gigStatuses } from "#lib/enums.js";
 import type { GigStatus } from "#lib/enums.js";
 
-import { gigListSearch, parseGigListQuery, toggleStatus } from "./listQuery";
+import { gigListSearch, parseGigListQuery, scrollAfterSwitch, toggleStatus } from "./listQuery";
 import type { GigListQuery } from "./listQuery";
 
-const defaults: GigListQuery = { statuses: ["confirmed"], past: false };
+const defaults: GigListQuery = { statuses: ["confirmed"], past: false, q: "" };
 
 describe("parseGigListQuery", () => {
   test("falls back to the defaults for an empty query", () => {
@@ -16,9 +16,11 @@ describe("parseGigListQuery", () => {
   });
 
   test("reads every param", () => {
-    const query = parseGigListQuery(new URLSearchParams("status=pending,confirmed&past=1"));
+    const query = parseGigListQuery(
+      new URLSearchParams("status=pending,confirmed&past=1&q=Rakete"),
+    );
 
-    expect(query).toStrictEqual({ statuses: ["pending", "confirmed"], past: true });
+    expect(query).toStrictEqual({ statuses: ["pending", "confirmed"], past: true, q: "Rakete" });
   });
 
   test("reads a single status from an older link", () => {
@@ -51,6 +53,8 @@ describe("gigListSearch", () => {
     ],
     ["past gigs", { statuses: ["pending"], past: true }, "?status=pending&past=1"],
     ["only the tab for the default statuses", { past: true }, "?past=1"],
+    ["the search", { q: "Club Rakete" }, "?q=Club+Rakete"],
+    ["no blank search", { q: "  " }, ""],
   ])("writes %s", ([, patch, expected]) => {
     const search = gigListSearch({ ...defaults, ...patch });
 
@@ -77,5 +81,25 @@ describe("toggleStatus", () => {
     const next = toggleStatus(statuses, toggled);
 
     expect(next).toStrictEqual(expected);
+  });
+});
+
+describe("scrollAfterSwitch", () => {
+  test.for([
+    [
+      "keeps the position after a status change",
+      { previous: 900, listStart: 300, tabChanged: false },
+      900,
+    ],
+    ["starts the other tab at its list", { previous: 900, listStart: 300, tabChanged: true }, 300],
+    [
+      "stays above the list on a tab switch",
+      { previous: 120, listStart: 300, tabChanged: true },
+      120,
+    ],
+  ] as const)("%s", ([, position, expected]) => {
+    const top = scrollAfterSwitch(position);
+
+    expect(top).toBe(expected);
   });
 });

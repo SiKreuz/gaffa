@@ -14,12 +14,14 @@
   import type { MonthGroup } from "../gig";
   import type { GigSummary } from "../gig.types";
   import GigRow from "./GigRow.svelte";
+  import Highlighted from "./Highlighted.svelte";
 
   let {
     gigs,
     label,
     byYear = false,
-  }: { gigs: GigSummary[]; label: string; byYear?: boolean } = $props();
+    needle = "",
+  }: { gigs: GigSummary[]; label: string; byYear?: boolean; needle?: string } = $props();
 
   const content = useIntlayer("GigList");
   const format = useFormat();
@@ -43,7 +45,9 @@
             >
               <Route class="size-4 shrink-0 text-muted" aria-hidden="true" />
               <MetaLine class="min-w-0">
-                <MetaItem class="font-semibold">{run.tour.name}</MetaItem>
+                <MetaItem class="font-semibold">
+                  <Highlighted text={run.tour.name} {needle} />
+                </MetaItem>
                 <MetaItem class="text-muted">{$content.stops({ count: run.gigs.length })}</MetaItem>
                 {#if run.km !== null}
                   <MetaItem class="text-muted">
@@ -58,7 +62,7 @@
             class={["divide-y divide-border", run.tour && "border-l-2 border-border"]}
           >
             {#each run.gigs as gig (gig.id)}
-              <ColumnListRow as="li"><GigRow {gig} /></ColumnListRow>
+              <ColumnListRow as="li"><GigRow {gig} {needle} /></ColumnListRow>
             {/each}
           </ColumnListRow>
         </ColumnListRow>

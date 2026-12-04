@@ -245,3 +245,18 @@
   <GigRow gig={open} />
   <GigRow gig={cancelled} />
 </Story>
+
+<Story
+  name="HighlightsTheSearch"
+  args={{
+    gig: buildGigSummary({
+      title: "Winterwahnsinn",
+      venue: { name: "Club Rakete", city: "Leipzig" },
+    }),
+    needle: "ra",
+  }}
+  play={async ({ canvasElement }) => {
+    const marks = [...canvasElement.querySelectorAll("mark")].map((mark) => mark.textContent);
+    await expect(marks).toStrictEqual(["Ra"]);
+  }}
+/>

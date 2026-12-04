@@ -16,9 +16,10 @@
   import type { GigSummary } from "../gig.types";
   import { everyoneIn, rsvpMarker } from "../rsvp";
   import { displayStatus, requestState } from "../status";
+  import Highlighted from "./Highlighted.svelte";
   import RequestDue from "./RequestDue.svelte";
 
-  let { gig }: { gig: GigSummary } = $props();
+  let { gig, needle = "" }: { gig: GigSummary; needle?: string } = $props();
 
   const content = useIntlayer("GigRow");
   const format = useFormat();
@@ -42,8 +43,12 @@
   );
 </script>
 
+{#snippet found(text: string)}
+  <Highlighted {text} {needle} />
+{/snippet}
+
 {#snippet struck(text: string)}
-  {#if cancelled}<del>{text}</del>{:else}{text}{/if}
+  {#if cancelled}<del>{@render found(text)}</del>{:else}{@render found(text)}{/if}
 {/snippet}
 
 {#snippet answerCount()}
@@ -97,11 +102,11 @@
         <MetaLine truncate class="text-sm text-muted">
           <MetaItem>{@render struck(gig.title)}</MetaItem>
           {#if venueName}
-            <MetaItem>{venueName}</MetaItem>
+            <MetaItem>{@render found(venueName)}</MetaItem>
           {/if}
         </MetaLine>
       {:else if venueName}
-        <span class="hidden truncate text-sm text-muted lg:block">{venueName}</span>
+        <span class="hidden truncate text-sm text-muted lg:block">{@render found(venueName)}</span>
       {/if}
     </a>
     <MetaLine class="text-sm text-muted lg:hidden">

@@ -6,6 +6,7 @@ import { statusFilter } from "./gig.schema";
 export type GigListQuery = {
   statuses: GigStatus[];
   past: boolean;
+  q: string;
 };
 
 const defaultStatuses: GigStatus[] = ["confirmed"];
@@ -24,6 +25,7 @@ export function parseGigListQuery(params: URLSearchParams): GigListQuery {
   return {
     statuses: inOrder(named.filter((status) => status !== null)),
     past: params.has("past"),
+    q: params.get("q") ?? "",
   };
 }
 
@@ -35,6 +37,9 @@ export function gigListSearch(query: GigListQuery): string {
   }
   if (query.past) {
     params.set("past", "1");
+  }
+  if (query.q.trim() !== "") {
+    params.set("q", query.q);
   }
   return params.size > 0 ? `?${params}` : "";
 }
@@ -55,4 +60,16 @@ export function toggleStatus(
       ? statuses.filter((status) => status !== toggled)
       : [...statuses, toggled],
   );
+}
+
+export function scrollAfterSwitch({
+  previous,
+  listStart,
+  tabChanged,
+}: {
+  previous: number;
+  listStart: number;
+  tabChanged: boolean;
+}): number {
+  return tabChanged ? Math.min(previous, listStart) : previous;
 }
