@@ -20,6 +20,7 @@ export const buildLedgerEntryInput = (
   date: faker.date.recent().toISOString().slice(0, 10),
   note: faker.lorem.words(3),
   heldById: null,
+  payLater: false,
   removeReceipt: false,
   ...overrides,
 });

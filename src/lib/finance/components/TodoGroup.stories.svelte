@@ -116,6 +116,17 @@
   }
 
   const gigGroup = groupOf(fuel, strings, fee);
+  const supportInvoice = buildTodoEntry({
+    scope: onGig(kabelsalat),
+    direction: "expense",
+    category: "support",
+    date: "2026-11-14",
+    note: faker.lorem.words(2),
+    heldBy: null,
+    payLater: true,
+    filedAt: at,
+    bookedAt: at,
+  });
   const tick = (check: string, what: string) => new RegExp(`^${check}: ${what}`, "u");
   const tickSettled = (label: string, what: string) =>
     new RegExp(`^${de.checks.settled}, ${label}: ${what}`, "u");
@@ -410,5 +421,19 @@
     );
     await expect(overflowing(canvasElement)).toEqual([]);
     await expect(page.scrollWidth).toBeLessThanOrEqual(page.clientWidth);
+  }}
+/>
+
+<Story
+  name="BandAccountExpenseStillToPay"
+  args={{ group: groupOf(supportInvoice) }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.settledLabels.paid)).toBeVisible();
+    await expect(
+      canvas.getByRole("checkbox", {
+        name: tickSettled(de.settledLabels.paid, supportInvoice.note),
+      }),
+    ).not.toBeChecked();
+    await expect(canvas.queryByText(de.notNeeded)).toBeNull();
   }}
 />

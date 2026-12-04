@@ -108,6 +108,20 @@ describe("settlementOverview", () => {
     expect(row).toMatchObject({ entryCount: 3, openCount: 1, payout: { paid: 2, total: 5 } });
   });
 
+  test("counts a band-account expense still to pay as open until it is paid", () => {
+    const gig = buildYearGig({
+      date: "2026-11-01",
+      entries: [
+        { ...expense(150), payLater: true },
+        { ...expense(90), payLater: true, settledAt: new Date("2026-11-20") },
+      ],
+    });
+
+    const [row] = settlementOverview(buildYearBooks({ gigs: [gig] }), today).groups.toSettle;
+
+    expect(row).toMatchObject({ entryCount: 2, openCount: 1 });
+  });
+
   test("makes one row per tour with its gigs and its own entries as lines", () => {
     const tour = buildYearTour();
     const onTour = (date: string, fee: number, entries: LedgerEntry[]) =>

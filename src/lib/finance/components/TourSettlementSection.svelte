@@ -82,6 +82,7 @@
     date,
     note: "",
     heldBy: null,
+    payLater: false,
     receipt: null,
   });
 

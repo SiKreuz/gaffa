@@ -5,7 +5,7 @@ import type { FileId, GigId, TourId, UserId } from "#lib/ids.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 import type { Tour } from "#lib/tour/tour.types.js";
 
-import { changesBooking } from "../checks";
+import { changesBooking, storedPayLater } from "../checks";
 import type { Ownership } from "../entryAccess";
 import type { LedgerEntryInput } from "../finance.schema";
 import { ledgerEntrySchema, scopedEntrySchema } from "../finance.types";
@@ -29,6 +29,7 @@ export function toLedgerEntry(row: EntryRow, names: ReadonlyMap<UserId, string>)
     date: row.date,
     note: row.note,
     heldBy: heldById === null ? null : { id: heldById, name: names.get(heldById) ?? "" },
+    payLater: row.payLater,
     createdById: row.createdById,
     settledAt: row.settledAt,
     filedAt: row.filedAt,
@@ -70,6 +71,7 @@ export function ownershipOf(row: EntryRow): Ownership {
   return {
     direction: row.direction,
     heldBy: heldById === null ? null : { id: heldById },
+    payLater: row.payLater,
     createdById: userOf(row.createdById),
     settledAt: row.settledAt,
     filedAt: row.filedAt,
@@ -84,8 +86,10 @@ export function toEntryColumns({
   date,
   note,
   heldById,
+  payLater,
 }: LedgerEntryInput) {
-  return { direction, category, amount, date, note, heldById };
+  const stored = storedPayLater({ direction, heldById, payLater });
+  return { direction, category, amount, date, note, heldById, payLater: stored };
 }
 
 export function clearsBooking(row: EntryRow, input: LedgerEntryInput): boolean {

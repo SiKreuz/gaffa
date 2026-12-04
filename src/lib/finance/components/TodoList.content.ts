@@ -11,6 +11,7 @@ export default {
     unbooked: t({ de: "Nicht in EÜR", en: "Not in the books" }),
     unsettled: t({ de: "Nicht ausgeglichen", en: "Not settled" }),
     owed: insert(t({ de: "davon {{amount}} zurückzuzahlen", en: "{{amount}} of it to pay back" })),
+    toPay: insert(t({ de: "{{amount}} zu bezahlen", en: "{{amount}} to pay" })),
     payOut: insert(
       t({ de: "{{amount}} Anteile auszuzahlen", en: "{{amount}} in shares to pay out" }),
     ),

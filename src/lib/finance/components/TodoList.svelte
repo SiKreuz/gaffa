@@ -92,10 +92,13 @@
     </Fact>
     <Fact label={$content.unsettled}>
       <span class="text-lg font-semibold tabular-nums">{stats.unsettled}</span>
-      {#if stats.owed > 0 || stats.payOut > 0}
+      {#if stats.owed > 0 || stats.toPay > 0 || stats.payOut > 0}
         <MetaLine class="text-xs text-muted">
           {#if stats.owed > 0}
             <MetaItem>{$content.owed({ amount: format.amount(stats.owed) })}</MetaItem>
+          {/if}
+          {#if stats.toPay > 0}
+            <MetaItem>{$content.toPay({ amount: format.amount(stats.toPay) })}</MetaItem>
           {/if}
           {#if stats.payOut > 0}
             <MetaItem>{$content.payOut({ amount: format.amount(stats.payOut) })}</MetaItem>

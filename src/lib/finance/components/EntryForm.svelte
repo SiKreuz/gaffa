@@ -21,6 +21,7 @@
   import type { UserId } from "#lib/ids.js";
   import type { Member } from "#lib/user/user.types.js";
 
+  import { asksIfPaid } from "../entryAccess";
   import type { EntryAccess } from "../entryAccess";
   import { defaultDirection, payerChoices, queryAction, receiptCategories } from "../finance";
   import type { OpenEntry } from "../finance";
@@ -54,6 +55,7 @@
   let direction = $derived<LedgerDirection>(draft.direction);
   let category = $derived<LedgerCategory>(draft.category);
   let payer = $derived(draft.heldBy?.id ?? "");
+  let paid = $derived(!draft.payLater);
   let problem = $state<ValidationMessage>();
 
   const categories = $derived(
@@ -71,6 +73,7 @@
       payerChoices(people, draft.heldBy).map((person) => [person.id, person.name]),
     ),
   });
+  const asksPaid = $derived(asksIfPaid(access, direction, payer === ""));
   const title = $derived.by(() => {
     if (!isNew) {
       return $content.editTitle;
@@ -157,9 +160,17 @@
           value=""
           bind:group={payer}
           label={$content.paidByBand}
-          description={$content.paidByBandHint}
+          description={paid ? $content.paidByBandHint : undefined}
         />
       </fieldset>
+    {/if}
+    {#if asksPaid}
+      <div class="sm:col-span-2">
+        <Checkbox label={$content.alreadyPaid} bind:checked={paid} />
+        {#if !paid}
+          <input type="hidden" name="payLater" value="on" />
+        {/if}
+      </div>
     {/if}
     <div class="flex flex-col gap-2 sm:col-span-2">
       <Field

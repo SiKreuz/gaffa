@@ -27,6 +27,7 @@ export default {
       refund: t({ de: "erstattet", en: "paid back" }),
       payin: t({ de: "eingezahlt", en: "paid in" }),
       received: t({ de: "eingegangen", en: "received" }),
+      paid: t({ de: "bezahlt", en: "paid" }),
     },
     bookedCleared: t({
       de: "Gespeichert. Betrag, Datum, Kategorie oder Richtung haben sich geändert, darum ist der Haken „In EÜR“ entfernt.",

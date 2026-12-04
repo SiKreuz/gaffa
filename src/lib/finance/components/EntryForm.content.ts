@@ -33,6 +33,7 @@ export default {
     }),
     paidByBand: t({ de: "Vom Bandkonto bezahlt", en: "Paid from the band account" }),
     paidByBandHint: t({ de: "Nur zur Dokumentation", en: "Just for the record" }),
+    alreadyPaid: t({ de: "Schon bezahlt", en: "Already paid" }),
     receipt: t({ de: "Beleg", en: "Receipt" }),
     receiptHint: t({
       de: "Foto aufnehmen oder Datei wählen: Bild oder PDF, höchstens 25 MB",

@@ -33,7 +33,7 @@ export type EntryDraft = Pick<LedgerEntry, "direction" | "category" | "date" | "
 };
 
 export type OpenEntry = EntryDraft &
-  Pick<LedgerEntry, "heldBy" | "receipt"> & { id: LedgerEntryId | null };
+  Pick<LedgerEntry, "heldBy" | "payLater" | "receipt"> & { id: LedgerEntryId | null };
 
 export const financeViews = ["todo", "mine", "shares", "settlements"] as const;
 
@@ -107,6 +107,7 @@ export function receiptDraft(date: string, payer: LedgerEntry["heldBy"]): OpenEn
     date,
     note: "",
     heldBy: payer,
+    payLater: false,
     receipt: null,
   };
 }

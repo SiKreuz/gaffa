@@ -89,6 +89,7 @@
     date,
     note: "",
     heldBy: null,
+    payLater: false,
     receipt: null,
   });
 
@@ -117,7 +118,8 @@
               size="sm"
               variant="subtle"
               class="max-w-full"
-              onclick={() => start({ id: null, heldBy: null, receipt: null, ...draft })}
+              onclick={() =>
+                start({ id: null, heldBy: null, payLater: false, receipt: null, ...draft })}
             >
               {@const label = `${$content.categories[draft.category]}${draft.note ? ` ${draft.note}` : ""}`}
               <span class="min-w-0 truncate" title={label}>{label}</span><span class="tabular-nums"

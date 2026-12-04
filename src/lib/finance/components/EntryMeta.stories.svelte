@@ -42,6 +42,30 @@
 />
 
 <Story
+  name="BandAccountExpenseStillToPay"
+  args={{ entry: buildLedgerEntry({ direction: "expense", heldBy: null, payLater: true }) }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.bandAccount)).toBeVisible();
+    await expect(canvas.getByText(de.states.open)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="BandAccountExpensePaid"
+  args={{
+    entry: buildLedgerEntry({
+      direction: "expense",
+      heldBy: null,
+      payLater: true,
+      settledAt: new Date("2026-11-20T10:00:00Z"),
+    }),
+  }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.states.paid)).toBeVisible();
+  }}
+/>
+
+<Story
   name="CashHeld"
   args={{ entry: buildLedgerEntry({ direction: "income", category: "merch", heldBy: jonas }) }}
   play={async ({ canvas }) => {

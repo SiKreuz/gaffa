@@ -99,8 +99,16 @@ export function exampleYear(): YearBooks {
   });
 }
 
+const received = new Date("2026-11-20T12:00:00Z");
+
 const fee = (amount: number, heldBy: YearGig["entries"][number]["heldBy"] = null) =>
-  buildLedgerEntry({ direction: "income", category: "fee", amount, heldBy });
+  buildLedgerEntry({
+    direction: "income",
+    category: "fee",
+    amount,
+    heldBy,
+    settledAt: heldBy === null ? received : null,
+  });
 
 const cost = (amount: number) => buildLedgerEntry({ direction: "expense", amount });
 

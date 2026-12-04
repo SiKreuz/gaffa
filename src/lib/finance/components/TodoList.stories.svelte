@@ -345,6 +345,22 @@
 />
 
 <Story
+  name="BandAccountInvoiceStillToPay"
+  args={{
+    entries: [
+      ...entries,
+      buildTodoEntry({ scope: onGig(molotow), direction: "expense", amount: 150, payLater: true }),
+    ],
+  }}
+  play={async ({ canvasElement }) => {
+    const unsettled = factOf(canvasElement, de.unsettled) ?? "";
+    const amount = "150,00\u00A0€";
+    await expect(unsettled).toContain(String(de.toPay({ amount })));
+    await expect(unsettled).not.toContain(String(de.owed({ amount })));
+  }}
+/>
+
+<Story
   name="OnlyInvoices"
   args={{ invoices: [invoice], filter: { done: false, person: null, kind: "invoices" } }}
   play={async ({ canvas, canvasElement }) => {

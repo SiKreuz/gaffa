@@ -39,6 +39,7 @@
     date: "2026-11-14",
     note: "",
     heldBy: null,
+    payLater: false,
     receipt: null,
   };
 
@@ -171,6 +172,51 @@
 />
 
 <Story
+  name="BandAccountExpenseToPayLater"
+  args={{ draft: { ...blank, direction: "expense", category: "support" } }}
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    const paid = canvas.getByRole("checkbox", { name: de.alreadyPaid });
+    const form = canvasElement.querySelector("form");
+    await expect(paid).toBeChecked();
+    await expect(form).not.toHaveFormValues({ payLater: "on" });
+    await userEvent.click(paid);
+    await expect(form).toHaveFormValues({ payLater: "on" });
+    await userEvent.selectOptions(canvas.getByRole("combobox", { name: de.whoPaid }), lena.id);
+    await expect(canvas.queryByRole("checkbox", { name: de.alreadyPaid })).toBeNull();
+    await expect(form).not.toHaveFormValues({ payLater: "on" });
+  }}
+/>
+
+<Story
+  name="EditsAnUnpaidInvoice"
+  args={{ draft: buildLedgerEntry({ direction: "expense", heldBy: null, payLater: true }) }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("checkbox", { name: de.alreadyPaid })).not.toBeChecked();
+  }}
+/>
+
+<Story
+  name="NoPaidQuestionOnIncome"
+  play={async ({ canvas }) => {
+    await expect(canvas.queryByRole("checkbox", { name: de.alreadyPaid })).toBeNull();
+  }}
+/>
+
+<Story
+  name="MemberSubmitsAnUnpaidInvoice"
+  args={{ draft: receiptDraft("2026-11-14", null), access: "own" }}
+  parameters={atPath(gigPage, "viewer")}
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    const payer = canvas.getByRole("group", { name: de.whoPaid });
+    await expect(within(payer).getByRole("radio", { name: de.paidByBand })).toBeChecked();
+    await expect(canvas.getByText(de.paidByBandHint)).toBeVisible();
+    await userEvent.click(canvas.getByRole("checkbox", { name: de.alreadyPaid }));
+    await expect(canvas.queryByText(de.paidByBandHint)).toBeNull();
+    await expect(canvasElement.querySelector("form")).toHaveFormValues({ payLater: "on" });
+  }}
+/>
+
+<Story
   name="SoundEngineerSubmitsAReceipt"
   args={{ draft: receiptDraft("2026-11-14", me), access: "paidByMe" }}
   parameters={atPath(gigPage, "crew")}
@@ -178,6 +224,7 @@
     await expect(canvas.queryByRole("group", { name: de.whoPaid })).toBeNull();
     await expect(posted(canvasElement, "heldById")).toBe(me.id);
     await expect(posted(canvasElement, "direction")).toBe("expense");
+    await expect(canvas.queryByRole("checkbox", { name: de.alreadyPaid })).toBeNull();
     await expect(canvas.getByRole("button", { name: de.submit })).toBeEnabled();
   }}
 />

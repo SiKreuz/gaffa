@@ -16,7 +16,7 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'24e3de9f0d432b184cc632bd667acb1808ae05a5e26c210fc04be52947d6c788'>;
+  StorageHashBase<'7257c23aa958d04fdb0a4a381db99409844d42e2df88839078390a70194dbab2'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -959,6 +959,7 @@ export namespace Models {
     id: FieldOutputTypes['__unbound__']['LedgerEntry']['id'];
     mimeType: FieldOutputTypes['__unbound__']['LedgerEntry']['mimeType'];
     note: FieldOutputTypes['__unbound__']['LedgerEntry']['note'];
+    payLater: FieldOutputTypes['__unbound__']['LedgerEntry']['payLater'];
     settledAt: FieldOutputTypes['__unbound__']['LedgerEntry']['settledAt'];
     settledById: FieldOutputTypes['__unbound__']['LedgerEntry']['settledById'];
     size: FieldOutputTypes['__unbound__']['LedgerEntry']['size'];
@@ -3423,6 +3424,16 @@ type ContractBase = Omit<
                   readonly default: {
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'sqlite/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
+                readonly pay_later: {
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', false>;
                   };
                   readonly many: false;
                 };
@@ -7723,6 +7734,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly payLater: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
+              };
               readonly settledAt: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
@@ -7847,6 +7862,7 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly mimeType: { readonly column: 'mime_type' };
                 readonly note: { readonly column: 'note' };
+                readonly payLater: { readonly column: 'pay_later' };
                 readonly settledAt: { readonly column: 'settled_at' };
                 readonly settledById: { readonly column: 'settled_by_id' };
                 readonly size: { readonly column: 'size' };

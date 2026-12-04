@@ -5,6 +5,7 @@ import { buildLedgerEntry } from "#lib/testing/financeFixtures.js";
 import { fakeId } from "#lib/testing/ids.js";
 
 import {
+  asksIfPaid,
   entryAccess,
   entryState,
   isOwnEntry,
@@ -128,6 +129,18 @@ describe("lockedByChecks", () => {
   });
 });
 
+describe("asksIfPaid", () => {
+  test.for([
+    ["a band-account expense", "all", "expense", true, true],
+    ["a member's band-account expense", "own", "expense", true, true],
+    ["an expense a person paid", "all", "expense", false, false],
+    ["band-account income", "all", "income", true, false],
+    ["the sound engineer's receipt", "paidByMe", "expense", true, false],
+  ] as const)("asks for %s: %s", ([, access, direction, onBandAccount, asked]) => {
+    expect(asksIfPaid(access, direction, onBandAccount)).toBe(asked);
+  });
+});
+
 describe("entryState", () => {
   test.for([
     ["nothing on the band account", { heldBy: null }, null],
@@ -151,6 +164,15 @@ describe("shownState", () => {
     ["paid back for money a person laid out", "expense", person(), settledAt, "paidBack"],
   ] as const)("is %s", ([, direction, heldBy, settled, state]) => {
     expect(shownState(buildLedgerEntry({ direction, heldBy, settledAt: settled }))).toBe(state);
+  });
+
+  test.for([
+    ["open while a band-account expense is still to pay", null, "open"],
+    ["paid once it is settled", settledAt, "paid"],
+  ] as const)("is %s for an expense to pay later", ([, settled, state]) => {
+    const entry = buildLedgerEntry({ direction: "expense", payLater: true, settledAt: settled });
+
+    expect(shownState(entry)).toBe(state);
   });
 });
 

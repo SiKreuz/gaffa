@@ -3696,6 +3696,13 @@
                   "kind": "scalar"
                 }
               },
+              "payLater": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/boolean@1",
+                  "kind": "scalar"
+                }
+              },
               "settledAt": {
                 "nullable": true,
                 "type": {
@@ -3891,6 +3898,9 @@
                 },
                 "note": {
                   "column": "note"
+                },
+                "payLater": {
+                  "column": "pay_later"
                 },
                 "settledAt": {
                   "column": "settled_at"
@@ -9543,6 +9553,15 @@
                   },
                   "nullable": false
                 },
+                "pay_later": {
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
                 "settled_at": {
                   "codecId": "sqlite/datetime@1",
                   "dataType": "sqlite/datetime",
@@ -12300,7 +12319,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "24e3de9f0d432b184cc632bd667acb1808ae05a5e26c210fc04be52947d6c788"
+    "storageHash": "7257c23aa958d04fdb0a4a381db99409844d42e2df88839078390a70194dbab2"
   },
   "capabilities": {
     "sql": {

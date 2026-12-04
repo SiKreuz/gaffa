@@ -10,7 +10,7 @@ export type EntryAccess = "all" | "own" | "paidByMe";
 
 export type Ownership = Pick<
   LedgerEntry,
-  "direction" | "createdById" | "settledAt" | "filedAt" | "bookedAt"
+  "direction" | "payLater" | "createdById" | "settledAt" | "filedAt" | "bookedAt"
 > & {
   heldBy: { id: UserId } | null;
 };
@@ -21,6 +21,14 @@ export type Payer =
   | { kind: "band" }
   | { kind: "paidBy"; name: string }
   | { kind: "cashWith"; name: string };
+
+export function asksIfPaid(
+  access: EntryAccess,
+  direction: LedgerDirection,
+  onBandAccount: boolean,
+): boolean {
+  return access !== "paidByMe" && direction === "expense" && onBandAccount;
+}
 
 export function entryAccess(roles: readonly Role[] | undefined): EntryAccess {
   if (can(roles, "finance")) {
@@ -83,10 +91,18 @@ export function entryState({ direction, heldBy, settledAt }: Ownership): EntrySt
   return direction === "income" ? "handedIn" : "paidBack";
 }
 
-export function shownState(entry: Ownership): EntryState | "received" | null {
-  const received =
-    entry.heldBy === null && entry.direction === "income" && entry.settledAt !== null;
-  return received ? "received" : entryState(entry);
+function bandAccountState({ direction, payLater, settledAt }: Ownership) {
+  if (direction === "income") {
+    return settledAt === null ? null : "received";
+  }
+  if (!payLater) {
+    return null;
+  }
+  return settledAt === null ? "open" : "paid";
+}
+
+export function shownState(entry: Ownership): EntryState | "received" | "paid" | null {
+  return entry.heldBy === null ? bandAccountState(entry) : entryState(entry);
 }
 
 export function payerOf({ direction, heldBy }: Pick<LedgerEntry, "direction" | "heldBy">): Payer {

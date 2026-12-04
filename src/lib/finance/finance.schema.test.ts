@@ -38,9 +38,16 @@ describe("ledgerEntryInputSchema", () => {
         date: "2026-11-14",
         note,
         heldById: null,
+        payLater: false,
         removeReceipt: false,
       },
     });
+  });
+
+  test("reads an expense to pay later", () => {
+    const result = parseForm(ledgerEntryInputSchema, posted({ payLater: "on" }));
+
+    expect(result).toMatchObject({ success: true, data: { payLater: true } });
   });
 
   test("reads who paid", () => {

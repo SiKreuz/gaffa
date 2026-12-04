@@ -18,7 +18,10 @@ function todoRows(db: Reader, query: TodoQuery) {
     const open = or(
       entry.filedAt.isNull(),
       entry.bookedAt.isNull(),
-      and(entry.settledAt.isNull(), or(entry.heldById.isNotNull(), entry.direction.eq("income"))),
+      and(
+        entry.settledAt.isNull(),
+        or(entry.heldById.isNotNull(), entry.direction.eq("income"), entry.payLater.eq(true)),
+      ),
     );
     if (!query.done) {
       return open;

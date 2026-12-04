@@ -14,6 +14,7 @@ import {
   isDone,
   settledLabel,
   stepsOf,
+  storedPayLater,
 } from "./checks";
 
 const at = new Date("2026-11-20T10:00:00Z");
@@ -28,6 +29,21 @@ describe("settledLabel", () => {
     ["an expense from the band account", "expense", null, null],
   ] as const)("names the settled check of %s", ([, direction, heldBy, label]) => {
     expect(settledLabel(buildLedgerEntry({ direction, heldBy }))).toBe(label);
+  });
+
+  test("names the settled check of a band-account expense to pay later 'paid'", () => {
+    expect(settledLabel(buildLedgerEntry({ direction: "expense", payLater: true }))).toBe("paid");
+  });
+});
+
+describe("storedPayLater", () => {
+  test.for([
+    ["a band-account expense to pay later", "expense", null, true, true],
+    ["a band-account expense already paid", "expense", null, false, false],
+    ["band-account income", "income", null, true, false],
+    ["an expense a person paid", "expense", lena.id, true, false],
+  ] as const)("stores pay later for %s: %s", ([, direction, heldById, payLater, stored]) => {
+    expect(storedPayLater({ direction, heldById, payLater })).toBe(stored);
   });
 });
 
@@ -59,6 +75,15 @@ describe("isDone", () => {
     ["band-account income received", "income", null, allChecks, true],
   ] as const)("is done with %s: %s", ([, direction, heldBy, stamps, done]) => {
     expect(isDone(buildLedgerEntry({ direction, heldBy, ...stamps }))).toBe(done);
+  });
+
+  test.for([
+    ["filed and booked but not paid", { filedAt: at, bookedAt: at }, false],
+    ["paid", allChecks, true],
+  ] as const)("is done for a band-account expense to pay later %s: %s", ([, stamps, done]) => {
+    expect(isDone(buildLedgerEntry({ direction: "expense", payLater: true, ...stamps }))).toBe(
+      done,
+    );
   });
 });
 

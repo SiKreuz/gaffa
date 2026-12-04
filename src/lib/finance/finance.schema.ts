@@ -41,6 +41,7 @@ export const ledgerEntryInputSchema = z.object({
   date: isoDate,
   note: text(500),
   heldById: optionalId(userIdSchema),
+  payLater: checkbox,
   receipt: optionalUpload,
   removeReceipt: checkbox,
 });

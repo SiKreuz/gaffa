@@ -34,6 +34,7 @@ export const buildLedgerEntry = (overrides: Partial<LedgerEntry> = {}): LedgerEn
     date: faker.date.recent().toISOString().slice(0, 10),
     note: faker.lorem.words(3),
     heldBy: null,
+    payLater: false,
     createdById: null,
     settledAt: null,
     filedAt: null,

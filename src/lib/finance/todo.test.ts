@@ -90,16 +90,29 @@ describe("todoGroups", () => {
 });
 
 describe("todoStats", () => {
-  test("counts what is not filed, booked or settled and what is owed back", () => {
+  test("counts what is not filed, booked or settled, what is owed back and what is still to pay", () => {
     const lena = buildPerson();
     const entries = [
       buildTodoEntry({ direction: "expense", heldBy: lena, amount: 84.2, filedAt: at }),
       buildTodoEntry({ direction: "expense", heldBy: lena, amount: 15.8, bookedAt: at }),
       buildTodoEntry({ direction: "income", heldBy: lena, amount: 300 }),
       buildTodoEntry({ direction: "expense", heldBy: null, amount: 50, filedAt: at, bookedAt: at }),
+      buildTodoEntry({
+        direction: "expense",
+        payLater: true,
+        amount: 150,
+        ...done,
+        settledAt: null,
+      }),
     ];
 
-    expect(todoStats(entries)).toStrictEqual({ unfiled: 2, unbooked: 2, unsettled: 3, owed: 100 });
+    expect(todoStats(entries)).toStrictEqual({
+      unfiled: 2,
+      unbooked: 2,
+      unsettled: 4,
+      owed: 100,
+      toPay: 150,
+    });
   });
 });
 

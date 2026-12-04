@@ -20,6 +20,7 @@ export const ledgerEntrySchema = z.object({
   date: z.string(),
   note: z.string(),
   heldBy: z.object({ id: userIdSchema, name: z.string() }).nullable(),
+  payLater: z.boolean(),
   createdById: userIdSchema.nullable(),
   settledAt: z.date().nullable(),
   filedAt: z.date().nullable(),

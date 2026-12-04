@@ -28,6 +28,11 @@ const entryFields = {
     .describe(
       "Empty: band account. A member or crew (ids from list_members): on an expense they paid it themselves, on an income they hold the cash",
     ),
+  payLater: z
+    .boolean()
+    .describe(
+      "Only for a band-account expense: true when it is not paid yet (an invoice to transfer), so the treasurer ticks it paid later; false or left out when it was paid on the spot",
+    ),
 };
 
 const actorOf = ({ user }: ToolContext) => ({ id: user.id, access: entryAccess(user.roles) });

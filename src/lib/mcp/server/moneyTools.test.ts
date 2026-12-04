@@ -146,6 +146,25 @@ describe("ledger entries", () => {
     assert(listed.ok);
     expect(listed.data).toMatchObject([{ heldById: engineer, amount: 40 }]);
   });
+
+  test("books a band-account expense to pay later and keeps it on an update", async ({
+    db,
+    insertGig,
+  }) => {
+    const { id: gigId } = await insertGig({ status: "confirmed" });
+    const context = toolContext(db, await insertMember(db, ["finance"]));
+    const target = { scope: "gig", gigId } as const;
+    const expense = { direction: "expense", category: "support", amount: 150, date: "2018-05-12" };
+
+    await named("add_ledger_entry").call({ target, ...expense, payLater: true }, context);
+    const [entry] = await listAllEntries(db);
+    assert(entry);
+    await named("update_ledger_entry").call({ id: entry.id, note: "Rechnung" }, context);
+    const listed = await named("list_ledger_entries").call({ gigId }, context);
+
+    assert(listed.ok);
+    expect(listed.data).toMatchObject([{ payLater: true, note: "Rechnung" }]);
+  });
 });
 
 describe("deleting ledger entries", () => {

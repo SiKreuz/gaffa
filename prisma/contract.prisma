@@ -872,6 +872,7 @@ model LedgerEntry {
   note        String          @default("")
   heldById    String?         @map("held_by_id")
   heldBy      User?           @relation("LedgerEntryHeldBy", fields: [heldById], references: [id], onDelete: Restrict)
+  payLater    Boolean         @default(false) @map("pay_later")
   settledAt   DateTime?       @map("settled_at")
   settledById String?         @map("settled_by_id")
   settledBy   User?           @relation("LedgerEntrySettledBy", fields: [settledById], references: [id], onDelete: SetNull)

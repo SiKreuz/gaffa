@@ -6,17 +6,26 @@ export const checkKinds = ["filed", "booked", "settled"] as const;
 
 export type CheckKind = (typeof checkKinds)[number];
 
-export type SettledLabel = "refund" | "payin" | "received";
+export type SettledLabel = "refund" | "payin" | "received" | "paid";
 
-type Held = Pick<LedgerEntry, "direction"> & { heldBy: { id: UserId } | null };
+type Held = Pick<LedgerEntry, "direction" | "payLater"> & { heldBy: { id: UserId } | null };
 
 export type Stamps = Pick<LedgerEntry, "filedAt" | "bookedAt" | "settledAt">;
 
 type Checked = Held & Stamps;
 
-export function settledLabel({ direction, heldBy }: Held): SettledLabel | null {
+type Payment = Pick<LedgerEntry, "direction"> & { heldById: UserId | null; payLater: boolean };
+
+export function storedPayLater({ direction, heldById, payLater }: Payment): boolean {
+  return payLater && direction === "expense" && heldById === null;
+}
+
+export function settledLabel({ direction, heldBy, payLater }: Held): SettledLabel | null {
   if (heldBy === null) {
-    return direction === "income" ? "received" : null;
+    if (direction === "income") {
+      return "received";
+    }
+    return payLater ? "paid" : null;
   }
   return direction === "income" ? "payin" : "refund";
 }

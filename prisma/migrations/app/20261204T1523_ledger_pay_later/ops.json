@@ -1,0 +1,54 @@
+[
+  {
+    "id": "column.ledger_entries.pay_later",
+    "label": "Add column pay_later on ledger_entries",
+    "summary": "Adds column pay_later on ledger_entries",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "pay_later",
+        "table": "ledger_entries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"pay_later\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "ledger_entries",
+          "pay_later"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"pay_later\" on \"ledger_entries\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"pay_later\"",
+        "sql": "ALTER TABLE \"ledger_entries\" ADD COLUMN \"pay_later\" INTEGER DEFAULT 0 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"pay_later\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "ledger_entries",
+          "pay_later"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"pay_later\" on \"ledger_entries\""
+        }
+      },
+      {
+        "description": "verify column \"pay_later\" on \"ledger_entries\" has type INTEGER and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('ledger_entries') WHERE name = 'pay_later' AND LOWER(type) = 'integer' AND \"notnull\" = 1"
+      }
+    ]
+  }
+]

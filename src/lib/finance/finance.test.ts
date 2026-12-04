@@ -230,6 +230,7 @@ describe("receiptDraft", () => {
       date: "2026-11-14",
       note: "",
       heldBy: payer,
+      payLater: false,
       receipt: null,
     });
   });

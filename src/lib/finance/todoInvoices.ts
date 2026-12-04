@@ -64,7 +64,13 @@ export function openInvoiceCount(invoices: readonly Invoice[]): number {
   return invoices.filter((invoice) => !invoiceDone(invoice)).length;
 }
 
-type EntryStats = { unfiled: number; unbooked: number; unsettled: number; owed: number };
+type EntryStats = {
+  unfiled: number;
+  unbooked: number;
+  unsettled: number;
+  owed: number;
+  toPay: number;
+};
 
 export function withInvoiceStats(stats: EntryStats, invoices: readonly Invoice[]) {
   const more = invoiceStats(invoices);
@@ -73,6 +79,7 @@ export function withInvoiceStats(stats: EntryStats, invoices: readonly Invoice[]
     unbooked: stats.unbooked + more.unbooked,
     unsettled: stats.unsettled + more.unsettled,
     owed: stats.owed,
+    toPay: stats.toPay,
     payOut: more.payOut,
   };
 }

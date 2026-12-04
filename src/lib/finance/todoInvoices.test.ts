@@ -75,12 +75,19 @@ describe("invoice figures", () => {
 
 describe("withInvoiceStats", () => {
   test("adds the invoices to the counts and keeps shares apart from expenses", () => {
-    const stats = { unfiled: 2, unbooked: 1, unsettled: 1, owed: 10.1 };
+    const stats = { unfiled: 2, unbooked: 1, unsettled: 1, owed: 10.1, toPay: 150 };
 
     const sum = withInvoiceStats(stats, [
       buildInvoice({ shares: [buildShareLine({ amount: 0.2 })] }),
     ]);
 
-    expect(sum).toStrictEqual({ unfiled: 3, unbooked: 2, unsettled: 2, owed: 10.1, payOut: 0.2 });
+    expect(sum).toStrictEqual({
+      unfiled: 3,
+      unbooked: 2,
+      unsettled: 2,
+      owed: 10.1,
+      toPay: 150,
+      payOut: 0.2,
+    });
   });
 });

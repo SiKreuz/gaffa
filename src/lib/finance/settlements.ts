@@ -1,3 +1,4 @@
+import { applies } from "./checks";
 import { confirmedPlanCents } from "./finance";
 import type { LedgerEntry } from "./finance.types";
 import type { PayoutCount, TourEntry, YearBooks, YearGig, YearTour } from "./year.types";
@@ -29,7 +30,7 @@ export type SettlementOverview = {
   band: { entryCount: number; actual: number | null };
 };
 
-type Entry = Pick<LedgerEntry, "direction" | "amount" | "heldBy" | "settledAt">;
+type Entry = Pick<LedgerEntry, "direction" | "amount" | "heldBy" | "payLater" | "settledAt">;
 
 const toCents = (euros: number) => Math.round(euros * 100);
 
@@ -52,7 +53,8 @@ function figures(planned: number | null, entries: readonly Entry[]): Figures & C
     actual: toEuros(actual),
     difference: planned === null || actual === null ? null : toEuros(actual - planned),
     entryCount: entries.length,
-    openCount: entries.filter((entry) => entry.heldBy !== null && entry.settledAt === null).length,
+    openCount: entries.filter((entry) => applies(entry, "settled") && entry.settledAt === null)
+      .length,
   };
 }
 

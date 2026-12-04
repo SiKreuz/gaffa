@@ -95,18 +95,20 @@ export function todoGroups(entries: readonly TodoEntry[]): TodoGroup[] {
 
 const toCents = (euros: number) => Math.round(euros * 100);
 
+const sumOf = (list: readonly TodoEntry[]) =>
+  list.reduce((sum, entry) => sum + toCents(entry.amount), 0) / 100;
+
 export function todoStats(entries: readonly TodoEntry[]) {
   const unsettled = entries.filter(
     (entry) => applies(entry, "settled") && entry.settledAt === null,
   );
-  const owedCents = unsettled
-    .filter((entry) => entry.direction === "expense")
-    .reduce((sum, entry) => sum + toCents(entry.amount), 0);
+  const expenses = unsettled.filter((entry) => entry.direction === "expense");
   return {
     unfiled: entries.filter((entry) => entry.filedAt === null).length,
     unbooked: entries.filter((entry) => entry.bookedAt === null).length,
     unsettled: unsettled.length,
-    owed: owedCents / 100,
+    owed: sumOf(expenses.filter((entry) => entry.heldBy !== null)),
+    toPay: sumOf(expenses.filter((entry) => entry.payLater)),
   };
 }
 
