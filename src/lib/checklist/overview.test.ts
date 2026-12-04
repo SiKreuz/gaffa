@@ -15,7 +15,6 @@ import {
   overdueCount,
   taskBuckets,
   tasksByGig,
-  tasksLabel,
   withTicked,
 } from "./overview";
 
@@ -105,21 +104,6 @@ describe("gigTasks", () => {
     );
 
     expect(tasks).toBeNull();
-  });
-});
-
-describe("tasksLabel", () => {
-  test.for([
-    { tasks: null, de: "–", en: "–" },
-    { tasks: { open: 0, done: 4, total: 4, level: null, next: null }, de: "erledigt", en: "done" },
-    {
-      tasks: { open: 3, done: 1, total: 4, level: "overdue", next: null },
-      de: "3 offen",
-      en: "3 open",
-    },
-  ] as const)("labels the tasks as $de and $en", ({ tasks, de, en }) => {
-    expect(tasksLabel(tasks, "de")).toBe(de);
-    expect(tasksLabel(tasks, "en")).toBe(en);
   });
 });
 

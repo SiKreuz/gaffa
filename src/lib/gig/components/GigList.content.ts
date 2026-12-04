@@ -20,6 +20,5 @@ export default {
     getin: enumsContent.content.timetableKind.getin,
     distance: gigContent.content.distance,
     net: gigContent.content.net,
-    tasks: gigContent.content.tasks,
   },
 } satisfies Dictionary;

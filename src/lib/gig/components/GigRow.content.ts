@@ -1,7 +1,5 @@
-import { insert, t } from "intlayer";
+import { insert, plural, t } from "intlayer";
 import type { Dictionary } from "intlayer";
-
-import navigationContent from "#lib/navigation.content.js";
 
 import enumsContent from "../../enums.content";
 import gigContent from "../gig.content";
@@ -14,10 +12,14 @@ export default {
     allIn: t({ de: "alle dabei", en: "everyone in" }),
     distance: gigContent.content.distance,
     net: gigContent.content.net,
-    tasks: gigContent.content.tasks,
-    overdue: navigationContent.content.overdue,
-    dueSoon: t({ de: "bald fällig", en: "due soon" }),
-    rsvpAnswer: enumsContent.content.rsvpAnswer,
+    overdueTasks: t({
+      de: plural({ one: "{{count}} Aufgabe überfällig", other: "{{count}} Aufgaben überfällig" }),
+      en: plural({ one: "{{count}} task overdue", other: "{{count}} tasks overdue" }),
+    }),
+    dueSoonTasks: t({
+      de: plural({ one: "{{count}} Aufgabe bald fällig", other: "{{count}} Aufgaben bald fällig" }),
+      en: plural({ one: "{{count}} task due soon", other: "{{count}} tasks due soon" }),
+    }),
     timetableKind: enumsContent.content.timetableKind,
   },
 } satisfies Dictionary;

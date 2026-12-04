@@ -12,6 +12,7 @@
   import GigList from "./GigList.svelte";
 
   const de = getIntlayer("GigList", "de");
+  const { tasks } = getIntlayer("gig", "de");
   const tour = { id: fakeId("tour"), name: faker.lorem.words(8) };
   const longTitle = faker.lorem.words(14);
   const gigs = [
@@ -42,6 +43,7 @@
   play={async ({ canvas, canvasElement }) => {
     await expect(canvas.getByRole("list", { name: label })).toBeVisible();
     await expect(canvas.getByText(tour.name)).toBeVisible();
+    await expect(canvas.queryByText(tasks)).toBeNull();
     await expect(new Set(lefts(canvasElement, String(de.net))).size).toBe(1);
     await expect(new Set(lefts(canvasElement, String(de.distance))).size).toBe(1);
     await expect(overflowing(canvasElement)).toEqual([]);

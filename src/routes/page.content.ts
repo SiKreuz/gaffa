@@ -26,14 +26,6 @@ export default {
       en: "No upcoming gigs with this status.",
     }),
     past: t({ de: "Vergangen", en: "Past" }),
-    declinedHidden: t({
-      de: plural({
-        one: "{{count}} abgelehnter Gig ausgeblendet",
-        other: "{{count}} abgelehnte Gigs ausgeblendet",
-      }),
-      en: plural({ one: "{{count}} declined gig hidden", other: "{{count}} declined gigs hidden" }),
-    }),
-    showDeclined: t({ de: "Anzeigen", en: "Show" }),
     showPast: t({
       de: plural({
         one: "{{count}} vergangenen Gig anzeigen",

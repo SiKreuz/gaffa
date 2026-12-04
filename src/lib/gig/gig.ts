@@ -66,26 +66,27 @@ export function gigNeighbours(gigs: readonly NeighbourCandidate[], id: GigId): G
   return { previous: at(index - 1), next: at(index + 1) };
 }
 
-export function byStatus<T extends ListedGig>(gigs: readonly T[], status: GigStatus | null): T[] {
-  return gigs.filter((gig) =>
-    status === null ? gig.status !== "declined" : gig.status === status,
-  );
+export function byStatus<T extends ListedGig>(
+  gigs: readonly T[],
+  statuses: readonly GigStatus[],
+): T[] {
+  return gigs.filter((gig) => statuses.includes(gig.status));
 }
 
 export function gigOverview<T extends ListedGig>(
   gigs: readonly T[],
-  status: GigStatus | null,
+  statuses: readonly GigStatus[],
   today: string,
 ) {
-  const visible = byStatus(gigs, status);
+  const visible = byStatus(gigs, statuses);
   const upcoming = visible.filter((gig) => stillOn(gig, today));
-  const past = visible.filter(
-    (gig) => !stillOn(gig, today) && (status !== null || gig.status !== "requested"),
-  );
+  const past = visible.filter((gig) => !stillOn(gig, today));
   return {
     upcoming,
     past: past.toReversed(),
-    next: upcoming.find((gig) => gig.status === "pending" || gig.status === "confirmed"),
+    next: gigs.find(
+      (gig) => stillOn(gig, today) && (gig.status === "pending" || gig.status === "confirmed"),
+    ),
   };
 }
 
@@ -208,10 +209,6 @@ export function statusCounts(gigs: readonly { status: GigStatus }[]): Record<Gig
     declined: count("declined"),
     cancelled: count("cancelled"),
   };
-}
-
-export function listedCount(counts: Record<GigStatus, number>): number {
-  return counts.requested + counts.pending + counts.confirmed + counts.cancelled;
 }
 
 export function upcomingCount(gigs: readonly ListedGig[], today: string): number {

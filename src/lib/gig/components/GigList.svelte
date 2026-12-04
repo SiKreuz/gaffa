@@ -9,7 +9,6 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import { useFormat } from "#lib/i18n/context.js";
-  import { allowed } from "#lib/user/access.svelte.js";
 
   import { monthGroups } from "../gig";
   import type { GigSummary } from "../gig.types";
@@ -19,22 +18,15 @@
 
   const content = useIntlayer("GigList");
   const format = useFormat();
-
-  const columns = $derived(
-    allowed("edit")
-      ? (["fit", "fit", "fill", "fit", "fit", "fit", "fit", "fit"] as const)
-      : (["fit", "fit", "fill", "fit", "fit", "fit", "fit"] as const),
-  );
 </script>
 
-<ColumnList columns={[...columns]} {label}>
+<ColumnList columns={["fit", "fill", "fit", "fit", "fit", "fit"]} {label}>
   {#snippet header()}
     <ColumnListHeader class="px-3 py-2">
-      <span>{$content.date}</span><span></span><span>{$content.gig}</span>
+      <span>{$content.date}</span><span>{$content.gig}</span>
       <span>{$content.status}</span><span>{$content.getin}</span>
       <span class="text-right">{$content.distance}</span>
       <span class="text-right">{$content.net}</span>
-      {#if allowed("edit")}<span class="text-right">{$content.tasks}</span>{/if}
     </ColumnListHeader>
   {/snippet}
   {#each monthGroups(gigs) as { month, runs } (month)}

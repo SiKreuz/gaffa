@@ -1,12 +1,12 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
+  import Badge from "@gaffa/ui/Badge.svelte";
   import ColumnListRow from "@gaffa/ui/ColumnListRow.svelte";
   import MetaItem from "@gaffa/ui/MetaItem.svelte";
   import MetaLine from "@gaffa/ui/MetaLine.svelte";
-  import { Check, ChevronRight, X } from "@lucide/svelte";
+  import { ChevronRight, ClipboardCheck } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
-  import { tasksLabel } from "#lib/checklist/overview.js";
   import StatusChip from "#lib/components/StatusChip.svelte";
   import { todayIso } from "#lib/format.js";
   import { useFormat, useLocale } from "#lib/i18n/context.js";
@@ -26,7 +26,8 @@
 
   const cancelled = $derived(gig.status === "cancelled");
   const muted = $derived(cancelled || gig.status === "declined" || gig.status === "requested");
-  const marker = $derived(rsvpMarker(gig, todayIso()));
+  const awaitingAnswer = $derived(rsvpMarker(gig, todayIso()) === "open");
+  const taskLevel = $derived(allowed("edit") ? (gig.tasks?.level ?? null) : null);
   const status = $derived(displayStatus(gig, todayIso()));
   const request = $derived(requestState(gig, todayIso()));
   const allIn = $derived(everyoneIn(gig.answers));
@@ -51,9 +52,30 @@
   </span>
 {/snippet}
 
+{#snippet markers()}
+  {#if taskLevel && gig.tasks}
+    <Badge tone={taskLevel === "overdue" ? "danger" : "warning"} class="shrink-0">
+      <ClipboardCheck />
+      <span aria-hidden="true">{gig.tasks.open}</span>
+      <span class="sr-only">
+        {taskLevel === "overdue"
+          ? $content.overdueTasks({ count: gig.tasks.open })
+          : $content.dueSoonTasks({ count: gig.tasks.open })}
+      </span>
+    </Badge>
+  {/if}
+  {#if awaitingAnswer}
+    <span
+      role="img"
+      aria-label={$content.awaitingAnswer}
+      class="size-2.5 shrink-0 rounded-full border-2 border-warning"
+    ></span>
+  {/if}
+{/snippet}
+
 <ColumnListRow
   class={[
-    "group relative grid grid-cols-[3rem_1.25rem_minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-3.5 transition-colors hover:bg-surface-2 lg:px-3",
+    "group relative grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-x-4 px-4 py-3.5 transition-colors hover:bg-surface-2 lg:px-3",
     muted && "text-muted",
   ]}
 >
@@ -62,25 +84,15 @@
     <span class="text-xs text-muted">{weekday.replace(".", "")}</span>
   </div>
 
-  <span class="flex justify-center">
-    {#if marker === "yes"}
-      <Check class="size-4 text-success" role="img" aria-label={$content.rsvpAnswer.yes.value} />
-    {:else if marker === "no"}
-      <X class="size-4 text-danger" role="img" aria-label={$content.rsvpAnswer.no.value} />
-    {:else if marker === "open"}
-      <span
-        role="img"
-        aria-label={$content.awaitingAnswer}
-        class="size-2.5 rounded-full border-2 border-warning"
-      ></span>
-    {/if}
-  </span>
   <div class="flex min-w-0 flex-col gap-0.5">
     <a
       href={resolve("/gigs/[id]", { id: gig.id })}
       class="flex min-w-0 flex-col gap-0.5 after:absolute after:inset-0"
     >
-      <span class="truncate font-semibold">{@render struck(place || gig.title)}</span>
+      <span class="flex min-w-0 items-center gap-2">
+        <span class="truncate font-semibold">{@render struck(place || gig.title)}</span>
+        {@render markers()}
+      </span>
       {#if place}
         <MetaLine truncate class="text-sm text-muted">
           <MetaItem>{@render struck(gig.title)}</MetaItem>
@@ -130,21 +142,4 @@
   <div class="hidden text-right text-sm font-semibold tabular-nums lg:block">
     <span class="sr-only">{$content.net}</span><span>{format.money(gig.net)}</span>
   </div>
-  {#if allowed("edit")}
-    <div
-      class={[
-        "hidden text-right text-sm tabular-nums lg:block",
-        gig.tasks?.level === "overdue" && "font-semibold text-danger",
-        gig.tasks?.level === "soon" && "font-semibold text-warning",
-        (gig.tasks === null || gig.tasks.level === null) && "text-muted",
-      ]}
-    >
-      <span class="sr-only">{$content.tasks}</span>{tasksLabel(gig.tasks, locale.current)}
-      {#if gig.tasks?.level === "overdue"}
-        <span class="sr-only">{$content.overdue}</span>
-      {:else if gig.tasks?.level === "soon"}
-        <span class="sr-only">{$content.dueSoon}</span>
-      {/if}
-    </div>
-  {/if}
 </ColumnListRow>

@@ -20,9 +20,9 @@
   const cancelled = buildGigSummary({ status: "cancelled" });
   const withoutCity = buildGigSummary({ venue: { name: faker.company.name(), city: "" } });
   const overdue = buildGigSummary({ tasks: buildGigTasks({ open: 3, level: "overdue" }) });
+  const dueSoon = buildGigSummary({ tasks: buildGigTasks({ open: 1, level: "soon" }) });
   const open = buildGigSummary({ date: faker.date.future().toISOString().slice(0, 10) });
   const answered = buildGigSummary({ myRsvp: "yes" });
-  const declined = buildGigSummary({ myRsvp: "no" });
   const settled = buildGigSummary({ tasks: buildGigTasks({ open: 0, level: null }) });
   const lastYear = faker.date.past().toISOString().slice(0, 10);
   const played = buildGigSummary({ date: lastYear });
@@ -164,8 +164,16 @@
   name="WithOverdueTasks"
   args={{ gig: overdue }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByText("3 offen")).toBeInTheDocument();
-    await expect(canvas.getByText(de.overdue)).toBeInTheDocument();
+    await expect(canvas.getByText(de.overdueTasks({ count: 3 }))).toBeInTheDocument();
+    await expect(canvas.queryByText(de.dueSoonTasks({ count: 3 }))).toBeNull();
+  }}
+/>
+
+<Story
+  name="WithTasksDueSoon"
+  args={{ gig: dueSoon }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.dueSoonTasks({ count: 1 }))).toBeInTheDocument();
   }}
 />
 
@@ -173,7 +181,7 @@
   name="WithAllTasksDone"
   args={{ gig: settled }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByText("erledigt")).toBeInTheDocument();
+    await expect(canvas.queryByText(/Aufgabe/u)).toBeNull();
   }}
 />
 
@@ -182,7 +190,7 @@
   args={{ gig: overdue }}
   parameters={asRole("viewer")}
   play={async ({ canvas }) => {
-    await expect(canvas.queryByText("3 offen")).toBeNull();
+    await expect(canvas.queryByText(de.overdueTasks({ count: 3 }))).toBeNull();
   }}
 />
 
@@ -198,8 +206,7 @@
   name="Answered"
   args={{ gig: answered }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("img", { name: de.rsvpAnswer.yes })).toBeVisible();
-    await expect(canvas.queryByRole("img", { name: de.awaitingAnswer })).toBeNull();
+    await expect(canvas.queryByRole("img")).toBeNull();
   }}
 />
 
@@ -214,21 +221,12 @@
 />
 
 <Story
-  name="Declined"
-  args={{ gig: declined }}
-  play={async ({ canvas }) => {
-    await expect(canvas.getByRole("img", { name: de.rsvpAnswer.no })).toBeVisible();
-  }}
-/>
-
-<Story
   name="English"
   globals={{ locale: "en" }}
   args={{ gig: { ...gig, myRsvp: "yes" } }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText(formatter("en").dateTile(gig.date).weekday)).toBeInTheDocument();
     await expect(canvas.getAllByText(enStatus.confirmed)).not.toHaveLength(0);
-    await expect(canvas.getByRole("img", { name: en.rsvpAnswer.yes })).toBeVisible();
     await expect(canvas.getByText(en.distance)).toBeInTheDocument();
     await expect(canvas.getByText(/^€1,240$/)).toBeInTheDocument();
   }}
@@ -240,12 +238,7 @@
   play={async ({ canvas }) => {
     const left = (summary: GigSummary) =>
       canvas.getByRole("link", { name: linkTo(summary) }).getBoundingClientRect().left;
-    await expect(
-      canvas.queryByRole("img", {
-        name: (name) =>
-          [de.rsvpAnswer.yes, de.rsvpAnswer.no, de.awaitingAnswer].map(String).includes(name),
-      }),
-    ).not.toBeNull();
+    await expect(canvas.getByRole("img", { name: de.awaitingAnswer })).toBeVisible();
     await expect(left(cancelled)).toBe(left(open));
   }}
 >

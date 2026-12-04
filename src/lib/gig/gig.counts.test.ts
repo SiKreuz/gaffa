@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { listedCount, playedCount, statusCounts, upcomingCount } from "./gig";
+import { playedCount, statusCounts, upcomingCount } from "./gig";
 
 describe("gig counts", () => {
   test("statusCounts counts gigs per status", () => {
@@ -34,18 +34,6 @@ describe("gig counts", () => {
     const count = playedCount(gigs, "2026-11-01");
 
     expect(count).toBe(2);
-  });
-
-  test("listedCount counts every gig but the declined ones", () => {
-    const count = listedCount({
-      requested: 5,
-      pending: 2,
-      confirmed: 3,
-      declined: 4,
-      cancelled: 1,
-    });
-
-    expect(count).toBe(11);
   });
 
   test("upcomingCount counts gigs from today on, without requests and declined ones", () => {

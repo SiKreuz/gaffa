@@ -37,12 +37,15 @@ describe("byStatus", () => {
   const requested = { date: "2026-11-07", status: "requested" as const };
 
   test.for([
-    { status: null, expected: [pending, confirmed, requested] },
-    { status: "pending" as const, expected: [pending] },
-    { status: "declined" as const, expected: [declined] },
-    { status: "requested" as const, expected: [requested] },
-  ])("keeps the gigs with status $status", ({ status, expected }) => {
-    const visible = byStatus([pending, confirmed, declined, requested], status);
+    {
+      statuses: ["pending", "confirmed", "requested"] as const,
+      expected: [pending, confirmed, requested],
+    },
+    { statuses: ["pending"] as const, expected: [pending] },
+    { statuses: ["declined"] as const, expected: [declined] },
+    { statuses: ["confirmed", "declined"] as const, expected: [confirmed, declined] },
+  ])("keeps the gigs with the statuses $statuses", ({ statuses, expected }) => {
+    const visible = byStatus([pending, confirmed, declined, requested], statuses);
 
     expect(visible).toStrictEqual(expected);
   });
@@ -59,8 +62,8 @@ describe("gigOverview", () => {
 
   test.for([
     {
-      name: "splits at today, hides declined gigs and skips cancelled ones for the next one",
-      status: null,
+      name: "splits at today and skips cancelled ones for the next one",
+      statuses: ["requested", "pending", "confirmed", "cancelled"] as const,
       expected: {
         upcoming: [cancelled, pending, confirmed, requested],
         past: [played],
@@ -69,16 +72,16 @@ describe("gigOverview", () => {
     },
     {
       name: "shows only gigs with the filtered status, played ones included",
-      status: "confirmed" as const,
-      expected: { upcoming: [confirmed], past: [played], next: confirmed },
+      statuses: ["confirmed"] as const,
+      expected: { upcoming: [confirmed], past: [played], next: pending },
     },
     {
-      name: "has no next gig when every upcoming one is cancelled",
-      status: "cancelled" as const,
-      expected: { upcoming: [cancelled], past: [], next: undefined },
+      name: "picks the next gig whatever the chosen statuses",
+      statuses: ["cancelled"] as const,
+      expected: { upcoming: [cancelled], past: [], next: pending },
     },
-  ])("$name", ({ status, expected }) => {
-    const overview = gigOverview(gigs, status, today);
+  ])("$name", ({ statuses, expected }) => {
+    const overview = gigOverview(gigs, statuses, today);
 
     expect(overview).toStrictEqual(expected);
   });
@@ -86,31 +89,34 @@ describe("gigOverview", () => {
   test("lists past gigs newest first", () => {
     const older = { id: fakeId("gig"), date: "2026-09-01", status: "confirmed" as const };
 
-    const overview = gigOverview([older, played], null, today);
+    const overview = gigOverview([older, played], ["confirmed"], today);
 
     expect(overview.past).toStrictEqual([played, older]);
   });
 
-  test.for([null, "requested" as const])(
+  test.for([["confirmed", "requested"] as const, ["requested"] as const])(
     "skips a request for the next gig (filter %s)",
-    (status) => {
+    (statuses) => {
       const request = { id: fakeId("gig"), date: "2026-10-30", status: "requested" as const };
 
-      const overview = gigOverview([request], status, today);
+      const overview = gigOverview([request], statuses, today);
 
       expect(overview.next).toBeUndefined();
     },
   );
 
   test.for([
-    { status: null, expected: [] },
-    { status: "requested" as const, expected: [{ date: "2026-10-20", status: "requested" }] },
+    { statuses: ["pending", "confirmed"] as const, expected: [] },
+    {
+      statuses: ["confirmed", "requested"] as const,
+      expected: [{ date: "2026-10-20", status: "requested" }],
+    },
   ])(
-    "lists a passed request among past gigs only under its filter ($status)",
-    ({ status, expected }) => {
+    "lists a passed request among past gigs only when requests are shown ($statuses)",
+    ({ statuses, expected }) => {
       const request = { id: fakeId("gig"), date: "2026-10-20", status: "requested" as const };
 
-      const overview = gigOverview([request], status, today);
+      const overview = gigOverview([request], statuses, today);
 
       expect(overview.past).toMatchObject(expected);
     },

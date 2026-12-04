@@ -2,7 +2,6 @@
   import { resolve } from "$app/paths";
   import Button from "@gaffa/ui/Button.svelte";
   import Card from "@gaffa/ui/Card.svelte";
-  import Link from "@gaffa/ui/Link.svelte";
   import PageTitle from "@gaffa/ui/PageTitle.svelte";
   import { Plus } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
@@ -15,7 +14,7 @@
   import NextGigCard from "#lib/gig/components/NextGigCard.svelte";
   import StatusFilter from "#lib/gig/components/StatusFilter.svelte";
   import { gigOverview, playedCount, statusCounts, upcomingCount } from "#lib/gig/gig.js";
-  import { gigListSearch } from "#lib/gig/listQuery.js";
+  import { allStatuses, gigListSearch } from "#lib/gig/listQuery.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
   let { data } = $props();
@@ -23,9 +22,7 @@
   const content = useIntlayer("GigsPage");
 
   const today = todayIso();
-  const filter = $derived(data.query.status);
-
-  const { upcoming, past, next } = $derived(gigOverview(data.gigs, filter, today));
+  const { upcoming, past, next } = $derived(gigOverview(data.gigs, data.query.statuses, today));
   const counts = $derived(statusCounts(data.gigs));
   const upcomingTotal = $derived(upcomingCount(data.gigs, today));
 </script>
@@ -76,7 +73,7 @@
         <h2 id="upcoming" class="sr-only">{$content.upcoming}</h2>
         {#if upcoming.length === 0}
           <p class="px-3 pt-5 text-sm text-muted">
-            {filter ? $content.noUpcomingWithStatus : $content.noUpcoming}
+            {allStatuses(data.query.statuses) ? $content.noUpcoming : $content.noUpcomingWithStatus}
           </p>
         {/if}
         <GigList gigs={upcoming} label={$content.upcoming} />
@@ -104,16 +101,6 @@
           {/if}
         </section>
       {/if}
-    {/if}
-
-    {#if filter === null && counts.declined > 0}
-      <p class="px-3 text-sm text-muted">
-        {$content.declinedHidden({ count: counts.declined })} ·
-        <Link
-          href="{resolve('/')}{gigListSearch({ ...data.query, status: 'declined' })}"
-          data-sveltekit-noscroll>{$content.showDeclined}</Link
-        >
-      </p>
     {/if}
   </div>
 {/if}

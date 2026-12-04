@@ -1,9 +1,6 @@
-import { getIntlayer } from "intlayer";
-
 import type { BookingTask } from "#lib/booking/booking.types.js";
 import type { GigStatus } from "#lib/enums.js";
 import type { FinanceTask } from "#lib/finance/finance.types.js";
-import type { Locale } from "#lib/i18n/locale.js";
 import type { GigId } from "#lib/ids.js";
 
 import { dueDate, urgency } from "./checklist";
@@ -67,14 +64,6 @@ export function gigTasks(
     level: worstLevel(levels),
     next: next !== undefined && nextDue !== null ? { label: next.label, dueDate: nextDue } : null,
   };
-}
-
-export function tasksLabel(tasks: GigTasks | null, locale: Locale): string {
-  if (tasks === null) {
-    return "–";
-  }
-  const texts = getIntlayer("checklist", locale).tasks;
-  return tasks.open === 0 ? texts.done : texts.open({ count: tasks.open });
 }
 
 type TaskGig = OpenTask["gig"];
