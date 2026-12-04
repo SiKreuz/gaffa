@@ -1,4 +1,4 @@
-import { faker } from "@faker-js/faker";
+import { faker } from "@faker-js/faker/locale/en";
 
 import { gigNeighbourSchema, supportActSchema } from "#lib/gig/gig.types.js";
 import type { GigNeighbour, SupportAct } from "#lib/gig/gig.types.js";

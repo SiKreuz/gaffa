@@ -5,6 +5,7 @@ import type { AddressSearchConfig } from "#lib/address/server/addressSearch.serv
 import { keepingEstimateCurrent } from "#lib/gig/server/frozenEstimate.service.js";
 import type { GigId } from "#lib/ids.js";
 import type { Db } from "#lib/server/db.js";
+import type { AutoRoutes } from "#lib/travel/server/autoRoute.js";
 import type { Action } from "#lib/user/permissions.js";
 import { can } from "#lib/user/permissions.js";
 import type { AuthUser } from "#lib/user/user.types.js";
@@ -17,6 +18,7 @@ export type ToolContext = {
   dataDir: string;
   origin: string;
   addressSearch: AddressSearchConfig;
+  routes: AutoRoutes;
 };
 
 type Definition<S extends z.ZodObject> = {

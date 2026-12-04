@@ -4,6 +4,7 @@ import { createGaffaServer } from "#lib/mcp/server/server.js";
 import { addressSearchConfig, config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
 import { signedInUser } from "#lib/server/forms.js";
+import { autoRoutes } from "#lib/travel/server/autoRoute.js";
 
 import type { RequestHandler } from "./$types";
 
@@ -16,6 +17,7 @@ export const POST: RequestHandler = ({ request, locals, fetch }) => {
     dataDir: config.dataDir,
     origin: config.origin,
     addressSearch: addressSearchConfig(fetch),
+    routes: autoRoutes,
   };
   const handler = createMcpHandler(() => createGaffaServer(context), {
     responseMode: "json",

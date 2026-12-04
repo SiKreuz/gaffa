@@ -1,10 +1,10 @@
-import { faker } from "@faker-js/faker";
-import { assert } from "vitest";
+import { faker } from "@faker-js/faker/locale/en";
+import { assert, vi } from "vitest";
 import { z } from "zod";
 
 import type { BandRole } from "#lib/enums.js";
-import type { UserId } from "#lib/ids.js";
 import { tools } from "#lib/mcp/server/tools.js";
+import type { AutoRoutes } from "#lib/travel/server/autoRoute.js";
 import { storedRoles } from "#lib/user/roles.js";
 import { getAuthUser, upsertUserFromClaims } from "#lib/user/server/user.service.js";
 import type { AuthUser } from "#lib/user/user.types.js";
@@ -27,22 +27,27 @@ export async function insertMember(db: Db, roles: BandRole[] = []): Promise<Auth
   return member;
 }
 
-export async function accessTokenFor(db: Db, userId: UserId): Promise<string> {
+export async function accessTokenFor(db: Db, userId: AuthUser["id"]): Promise<string> {
   const { tokens } = await connectedClient(db, userId);
   return tokens.accessToken;
 }
 
-export function toolContext(
-  db: Db,
-  user: AuthUser,
-  fetch: typeof globalThis.fetch = globalThis.fetch,
-) {
+export function idleRoutes(): AutoRoutes {
+  return {
+    updateRoutes: vi.fn<AutoRoutes["updateRoutes"]>(() => Promise.resolve()),
+    prepareVenueInBackground: vi.fn<AutoRoutes["prepareVenueInBackground"]>(),
+    rerouteAround: vi.fn<AutoRoutes["rerouteAround"]>(() => Promise.resolve()),
+  };
+}
+
+export function toolContext(db: Db, user: AuthUser, routes: AutoRoutes = idleRoutes()) {
   return {
     db,
     user,
     dataDir: "",
     origin: "https://gaffa.example",
-    addressSearch: { apiKey: faker.string.alphanumeric(32), fetch },
+    addressSearch: { apiKey: faker.string.alphanumeric(32), fetch: globalThis.fetch },
+    routes,
   };
 }
 

@@ -1,4 +1,4 @@
-import { faker } from "@faker-js/faker";
+import { faker } from "@faker-js/faker/locale/en";
 
 import { attachmentSchema, bandDocumentSchema } from "#lib/attachment/attachment.types.js";
 import type { Attachment, BandDocument } from "#lib/attachment/attachment.types.js";

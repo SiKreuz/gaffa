@@ -1,4 +1,4 @@
-import { faker } from "@faker-js/faker";
+import { faker } from "@faker-js/faker/locale/en";
 
 import { bookingOptionSchema, bookingTaskSchema } from "#lib/booking/booking.types.js";
 import type { BookingOption, BookingTask } from "#lib/booking/booking.types.js";

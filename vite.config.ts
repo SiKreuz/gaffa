@@ -23,6 +23,11 @@ const generated = [
   "!.intlayer",
 ];
 
+const fakerRoot = {
+  name: "@faker-js/faker",
+  message: "Import @faker-js/faker/locale/en: the root entry loads all of faker's locales.",
+};
+
 export default defineConfig({
   defaultPackage: ".",
   plugins: [
@@ -137,6 +142,7 @@ export default defineConfig({
       "eslint/no-restricted-imports": [
         "error",
         {
+          paths: [fakerRoot],
           patterns: [
             {
               group: ["#lib/server/**", "**/server/**", "./server/**"],
@@ -212,7 +218,7 @@ export default defineConfig({
       },
       {
         files: ["src/**/server/**", "src/**/*.server.ts", "src/routes/**/+server.ts"],
-        rules: { "eslint/no-restricted-imports": "off" },
+        rules: { "eslint/no-restricted-imports": ["error", { paths: [fakerRoot] }] },
       },
       {
         files: ["src/lib/server/testing.ts", "src/lib/testing/fixtures.ts"],
@@ -247,6 +253,8 @@ export default defineConfig({
         test: {
           name: "unit",
           include: ["src/**/*.test.ts", "packages/*/src/**/*.test.ts"],
+          isolate: false,
+          restoreMocks: true,
           globalSetup: ["src/lib/server/testDatabase.setup.ts"],
         },
       },

@@ -1,4 +1,4 @@
-import { faker } from "@faker-js/faker";
+import { faker } from "@faker-js/faker/locale/en";
 import { assert, describe, expect } from "vitest";
 
 import { addChecklistItem, getChecklist } from "#lib/checklist/server/gigChecklist.service.js";

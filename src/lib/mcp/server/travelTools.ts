@@ -4,7 +4,6 @@ import type { GigDetail } from "#lib/gig/gig.types.js";
 import { getGig } from "#lib/gig/server/gig.service.js";
 import { carIdSchema, gigIdSchema, userIdSchema } from "#lib/ids.js";
 import type { CarId, GigId } from "#lib/ids.js";
-import { updateRoutes } from "#lib/travel/server/autoRoute.js";
 import { listCars } from "#lib/travel/server/car.service.js";
 import { removePassenger, takeSeat } from "#lib/travel/server/seat.service.js";
 import { updateTravel } from "#lib/travel/server/travel.service.js";
@@ -110,7 +109,7 @@ const setGigTravel = tool({
     seats: z.array(seat).max(30).optional(),
   }),
   plannedGig: ({ gigId }) => gigId,
-  run: async ({ gigId, seats, ...changes }, { db }) => {
+  run: async ({ gigId, seats, ...changes }, { db, routes }) => {
     const gig = await getGig(db, gigId);
     if (!gig) {
       return refused("Gig not found.");
@@ -131,7 +130,7 @@ const setGigTravel = tool({
       return parsed;
     }
     await updateTravel(db, gigId, parsed.data);
-    await updateRoutes([gigId]);
+    await routes.updateRoutes([gigId]);
     const problems = seats ? await seatEveryone(db, gigId, gig.travel.passengers, seats) : [];
     return problems.length === 0
       ? done({ gigId })

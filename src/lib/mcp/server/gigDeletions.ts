@@ -4,7 +4,6 @@ import { gigIdSchema, tourIdSchema } from "#lib/ids.js";
 import type { GigId, TourId } from "#lib/ids.js";
 import { getTour } from "#lib/tour/server/tour.service.js";
 import { deleteTour } from "#lib/tour/server/tourDelete.service.js";
-import { updateRoutes } from "#lib/travel/server/autoRoute.js";
 
 import { deletion, named } from "./deletion";
 
@@ -30,11 +29,11 @@ const deleteGigTool = deletion<GigId>({
     const gig = await getGig(db, id);
     return gig && { id: gig.id, title: gig.basics.title, date: gig.basics.date };
   },
-  remove: async ({ db, dataDir }, id) => {
+  remove: async ({ db, dataDir, routes }, id) => {
     if ((await deleteGig(db, dataDir, id)) === "hasEntries") {
       return hasEntries("gig");
     }
-    await updateRoutes();
+    await routes.updateRoutes();
     return null;
   },
 });

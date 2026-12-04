@@ -1,4 +1,4 @@
-import { faker } from "@faker-js/faker";
+import { faker } from "@faker-js/faker/locale/en";
 
 import { pickedAddressSchema } from "#lib/address/address.types.js";
 import type { PickedAddress } from "#lib/address/address.types.js";

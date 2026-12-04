@@ -1,4 +1,4 @@
-import { faker } from "@faker-js/faker";
+import { faker } from "@faker-js/faker/locale/en";
 
 import type { DealInput } from "#lib/deal/deal.schema.js";
 import type { DealType } from "#lib/enums.js";

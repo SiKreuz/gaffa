@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { faker } from "@faker-js/faker";
+  import { faker } from "@faker-js/faker/locale/en";
   import { overflowing } from "@gaffa/ui/overflow.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";

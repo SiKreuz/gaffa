@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { faker } from "@faker-js/faker";
+  import { faker } from "@faker-js/faker/locale/en";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, waitFor } from "storybook/test";
   import { userEvent as realUserEvent } from "vitest/browser";

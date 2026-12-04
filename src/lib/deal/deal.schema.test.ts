@@ -1,4 +1,4 @@
-import { faker } from "@faker-js/faker";
+import { faker } from "@faker-js/faker/locale/en";
 import { assert, describe, expect, test } from "vitest";
 
 import { parseForm } from "#lib/forms.js";

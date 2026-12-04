@@ -1,4 +1,4 @@
-import { faker } from "@faker-js/faker";
+import { faker } from "@faker-js/faker/locale/en";
 
 import { gigCalendarEventSchema } from "#lib/gig/gig.types.js";
 import type { GigCalendarEvent } from "#lib/gig/gig.types.js";

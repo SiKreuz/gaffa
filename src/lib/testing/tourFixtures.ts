@@ -1,4 +1,4 @@
-import { faker } from "@faker-js/faker";
+import { faker } from "@faker-js/faker/locale/en";
 
 import { tourLegSchema, tourStopSchema } from "#lib/tour/tour.types.js";
 import type { TourLeg, TourStop } from "#lib/tour/tour.types.js";

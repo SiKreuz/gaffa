@@ -1,4 +1,4 @@
-import { faker } from "@faker-js/faker";
+import { faker } from "@faker-js/faker/locale/en";
 
 import { lodgingTypes } from "#lib/enums.js";
 import { lodgingSchema } from "#lib/hospitality/hospitality.types.js";

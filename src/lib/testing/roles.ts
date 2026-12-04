@@ -1,4 +1,4 @@
-import { faker } from "@faker-js/faker";
+import { faker } from "@faker-js/faker/locale/en";
 
 import type { Role } from "#lib/enums.js";
 import { authUserSchema } from "#lib/user/user.types.js";

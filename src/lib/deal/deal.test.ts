@@ -1,4 +1,4 @@
-import { faker } from "@faker-js/faker";
+import { faker } from "@faker-js/faker/locale/en";
 import { describe, expect, test } from "vitest";
 
 import { buildDealTerms as terms } from "#lib/testing/inputs.js";

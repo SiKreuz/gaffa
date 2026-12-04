@@ -1,4 +1,4 @@
-import { faker } from "@faker-js/faker";
+import { faker } from "@faker-js/faker/locale/en";
 import { beforeAll, describe, expect, test } from "vitest";
 
 import { createOidc } from "#lib/server/oidc.js";

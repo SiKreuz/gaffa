@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { faker } from "@faker-js/faker";
+  import { faker } from "@faker-js/faker/locale/en";
   import Button from "@gaffa/ui/Button.svelte";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect } from "storybook/test";

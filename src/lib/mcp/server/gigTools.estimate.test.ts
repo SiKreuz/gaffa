@@ -1,5 +1,5 @@
-import { faker } from "@faker-js/faker";
-import { assert, describe, expect, vi } from "vitest";
+import { faker } from "@faker-js/faker/locale/en";
+import { assert, describe, expect } from "vitest";
 
 import { todayIso } from "#lib/format.js";
 import { freezeEstimates } from "#lib/gig/server/frozenEstimate.service.js";
@@ -7,10 +7,6 @@ import { getGig } from "#lib/gig/server/gig.service.js";
 import { insertAct } from "#lib/server/actTesting.js";
 import { callAs } from "#lib/server/mcpTesting.js";
 import { test } from "#lib/server/testing.js";
-
-vi.mock(import("#lib/travel/server/autoRoute.js"), () => ({
-  updateRoutes: vi.fn<() => Promise<undefined>>(),
-}));
 
 describe("gig tools on a played gig", () => {
   test("keep the frozen estimate current when the deal changes", async ({ db, insertGig }) => {

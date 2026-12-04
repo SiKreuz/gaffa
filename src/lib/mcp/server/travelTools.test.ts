@@ -1,4 +1,4 @@
-import { assert, describe, expect, vi } from "vitest";
+import { assert, describe, expect } from "vitest";
 
 import { getGig } from "#lib/gig/server/gig.service.js";
 import type { Db } from "#lib/server/db.js";
@@ -7,10 +7,6 @@ import { callAs } from "#lib/server/mcpTesting.js";
 import { buildCarInput, buildTravelInput, test } from "#lib/server/testing.js";
 import { createCar } from "#lib/travel/server/car.service.js";
 import { updateTravel } from "#lib/travel/server/travel.service.js";
-
-vi.mock(import("#lib/travel/server/autoRoute.js"), () => ({
-  updateRoutes: vi.fn<() => Promise<undefined>>(),
-}));
 
 const call = (db: Db, args: object) => callAs(db, ["logistics"], "set_gig_travel", args);
 

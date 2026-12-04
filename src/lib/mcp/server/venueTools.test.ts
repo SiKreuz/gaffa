@@ -1,20 +1,14 @@
-import { faker } from "@faker-js/faker";
-import { assert, beforeEach, describe, expect, vi } from "vitest";
+import { faker } from "@faker-js/faker/locale/en";
+import { assert, describe, expect } from "vitest";
 import { z } from "zod";
 
 import { venueIdSchema } from "#lib/ids.js";
-import { insertMember, toolContext } from "#lib/server/mcpTesting.js";
+import { idleRoutes, insertMember, toolContext } from "#lib/server/mcpTesting.js";
 import { buildVenueInput, test } from "#lib/server/testing.js";
 import { fakeId } from "#lib/testing/ids.js";
-import { prepareVenueInBackground, rerouteAround } from "#lib/travel/server/autoRoute.js";
 import { createVenue, getVenue } from "#lib/venue/server/venue.service.js";
 
 import { venueTools } from "./venueTools";
-
-vi.mock(import("#lib/travel/server/autoRoute.js"), () => ({
-  prepareVenueInBackground: vi.fn<() => undefined>(),
-  rerouteAround: vi.fn<() => Promise<undefined>>(),
-}));
 
 const byName = (name: string) => {
   const found = venueTools.find((candidate) => candidate.name === name);
@@ -25,11 +19,6 @@ const byName = (name: string) => {
 const created = z.object({ id: venueIdSchema });
 
 describe("venue tools", () => {
-  beforeEach(() => {
-    vi.mocked(prepareVenueInBackground).mockClear();
-    vi.mocked(rerouteAround).mockClear();
-  });
-
   test("finds venues by name or city", async ({ db }) => {
     const member = await insertMember(db);
     const venue = buildVenueInput();
@@ -50,16 +39,17 @@ describe("venue tools", () => {
     const name = faker.company.name();
     const lat = faker.location.latitude();
     const lon = faker.location.longitude();
+    const routes = idleRoutes();
 
     const outcome = await byName("create_venue").call(
       { name, address: faker.location.street(), city: faker.location.city(), lat, lon },
-      toolContext(db, booking),
+      toolContext(db, booking, routes),
     );
 
     assert(outcome.ok);
     const venue = await getVenue(db, created.parse(outcome.data).id);
     expect(venue).toMatchObject({ name, lat, lon });
-    expect(prepareVenueInBackground).toHaveBeenCalledWith(venue?.id);
+    expect(routes.prepareVenueInBackground).toHaveBeenCalledWith(venue?.id);
   });
 
   test("refuses an address that was not picked", async ({ db }) => {
@@ -93,8 +83,12 @@ describe("venue tools", () => {
     });
     const id = await createVenue(db, venue);
     const capacity = faker.number.int({ min: 50, max: 900 });
+    const routes = idleRoutes();
 
-    const outcome = await byName("update_venue").call({ id, capacity }, toolContext(db, booking));
+    const outcome = await byName("update_venue").call(
+      { id, capacity },
+      toolContext(db, booking, routes),
+    );
 
     assert(outcome.ok);
     expect(await getVenue(db, id)).toMatchObject({
@@ -102,7 +96,7 @@ describe("venue tools", () => {
       notes: venue.notes,
       capacity,
     });
-    expect(rerouteAround).not.toHaveBeenCalled();
+    expect(routes.rerouteAround).not.toHaveBeenCalled();
   });
 
   test("drops the old coordinates when the address changes without new ones", async ({ db }) => {

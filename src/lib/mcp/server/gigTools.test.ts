@@ -1,5 +1,5 @@
-import { faker } from "@faker-js/faker";
-import { assert, describe, expect, vi } from "vitest";
+import { faker } from "@faker-js/faker/locale/en";
+import { assert, describe, expect } from "vitest";
 
 import { getGig } from "#lib/gig/server/gig.service.js";
 import { gigIdSchema } from "#lib/ids.js";
@@ -9,10 +9,6 @@ import { callAs, createdId } from "#lib/server/mcpTesting.js";
 import { buildVenueInput, test } from "#lib/server/testing.js";
 import { fakeId } from "#lib/testing/ids.js";
 import { createVenue } from "#lib/venue/server/venue.service.js";
-
-vi.mock(import("#lib/travel/server/autoRoute.js"), () => ({
-  updateRoutes: vi.fn<() => Promise<undefined>>(),
-}));
 
 const call = (db: Db, name: string, args: object) => callAs(db, ["booking"], name, args);
 

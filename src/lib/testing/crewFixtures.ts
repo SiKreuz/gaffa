@@ -1,4 +1,4 @@
-import { faker } from "@faker-js/faker";
+import { faker } from "@faker-js/faker/locale/en";
 
 import { crewGigSummarySchema } from "#lib/gig/crewGig.types.js";
 import type { CrewGigSummary } from "#lib/gig/crewGig.types.js";

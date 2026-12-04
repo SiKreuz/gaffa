@@ -1,7 +1,6 @@
 import { z } from "zod";
 
 import { venueIdSchema } from "#lib/ids.js";
-import { prepareVenueInBackground, rerouteAround } from "#lib/travel/server/autoRoute.js";
 import { createVenue, getVenue, listVenues, updateVenue } from "#lib/venue/server/venue.service.js";
 import { venueInputSchema } from "#lib/venue/venue.schema.js";
 
@@ -63,13 +62,13 @@ const createVenueTool = tool({
   description: `Creates a venue. ${addressHint}`,
   action: "edit",
   input: venueInput,
-  run: async (input, { db }) => {
+  run: async (input, { db, routes }) => {
     const parsed = checked(input);
     if (!parsed.ok) {
       return parsed;
     }
     const id = await createVenue(db, parsed.data);
-    prepareVenueInBackground(id);
+    routes.prepareVenueInBackground(id);
     return done({ id });
   },
 });
@@ -79,7 +78,7 @@ const updateVenueTool = tool({
   description: `Changes the given fields of a venue; fields left out stay as they are, capacity null clears it. ${addressHint} A changed address needs new lat and lon from the same result.`,
   action: "edit",
   input: venueChange,
-  run: async ({ id, ...changes }, { db }) => {
+  run: async ({ id, ...changes }, { db, routes }) => {
     const current = await getVenue(db, id);
     if (!current) {
       return refused("Venue not found.");
@@ -93,8 +92,8 @@ const updateVenueTool = tool({
       return refused("Venue not found.");
     }
     if (saved.moved) {
-      prepareVenueInBackground(id);
-      await rerouteAround(id);
+      routes.prepareVenueInBackground(id);
+      await routes.rerouteAround(id);
     }
     return done({ id });
   },

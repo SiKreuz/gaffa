@@ -1,4 +1,4 @@
-import { faker } from "@faker-js/faker";
+import { faker } from "@faker-js/faker/locale/en";
 
 import { festivalDetailSchema, festivalSummarySchema } from "#lib/festival/festival.types.js";
 import type { FestivalDetail, FestivalSummary } from "#lib/festival/festival.types.js";

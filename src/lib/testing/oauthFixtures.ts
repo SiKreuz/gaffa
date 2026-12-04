@@ -1,4 +1,4 @@
-import { faker } from "@faker-js/faker";
+import { faker } from "@faker-js/faker/locale/en";
 
 import { connectionSchema, consentSchema } from "#lib/oauth/oauth.types.js";
 import type { Connection, Consent } from "#lib/oauth/oauth.types.js";

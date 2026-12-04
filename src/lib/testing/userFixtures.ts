@@ -1,4 +1,4 @@
-import { faker } from "@faker-js/faker";
+import { faker } from "@faker-js/faker/locale/en";
 
 import { userSchema } from "#lib/user/user.types.js";
 import type { User } from "#lib/user/user.types.js";

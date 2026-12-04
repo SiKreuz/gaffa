@@ -14,7 +14,11 @@ function touchIconSvg(hex: string, icon: AppIcon | undefined): string {
 }
 
 function touchIconPng(svg: string): Uint8Array<ArrayBuffer> {
-  return new Uint8Array(new Resvg(svg, { fitTo: { mode: "width", value: size } }).render().asPng());
+  const resvg = new Resvg(svg, {
+    fitTo: { mode: "width", value: size },
+    font: { loadSystemFonts: false },
+  });
+  return new Uint8Array(resvg.render().asPng());
 }
 
 export function touchIconResponse(

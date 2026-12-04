@@ -1,4 +1,4 @@
-import { faker } from "@faker-js/faker";
+import { faker } from "@faker-js/faker/locale/en";
 
 import { ledgerCategories, ledgerDirections } from "#lib/enums.js";
 import type { EntryAccess } from "#lib/finance/entryAccess.js";

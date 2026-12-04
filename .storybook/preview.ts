@@ -1,5 +1,5 @@
 import "../src/app.css";
-import { faker } from "@faker-js/faker";
+import { faker } from "@faker-js/faker/locale/en";
 import { withThemeByDataAttribute } from "@storybook/addon-themes";
 import type { Preview, SvelteRenderer } from "@storybook/sveltekit";
 import { MINIMAL_VIEWPORTS } from "storybook/viewport";

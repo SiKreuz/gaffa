@@ -1,4 +1,4 @@
-import { assert, describe, expect, vi } from "vitest";
+import { assert, describe, expect } from "vitest";
 
 import { getGig } from "#lib/gig/server/gig.service.js";
 import { createGigs } from "#lib/gig/server/gigCreation.service.js";
@@ -9,10 +9,6 @@ import { callAs } from "#lib/server/mcpTesting.js";
 import { buildNewGigInput } from "#lib/server/newGigTesting.js";
 import { test } from "#lib/server/testing.js";
 import type { User } from "#lib/user/user.types.js";
-
-vi.mock(import("#lib/travel/server/autoRoute.js"), () => ({
-  updateRoutes: vi.fn<() => Promise<undefined>>(),
-}));
 
 const call = (db: Db, name: string, args: object) => callAs(db, ["booking"], name, args);
 

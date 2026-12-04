@@ -1,4 +1,4 @@
-import { faker } from "@faker-js/faker";
+import { faker } from "@faker-js/faker/locale/en";
 
 import { contactListItemSchema } from "#lib/contact/contact.types.js";
 import type { ContactListItem } from "#lib/contact/contact.types.js";

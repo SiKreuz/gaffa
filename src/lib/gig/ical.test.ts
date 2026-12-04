@@ -1,4 +1,4 @@
-import { faker } from "@faker-js/faker";
+import { faker } from "@faker-js/faker/locale/en";
 import { getIntlayer } from "intlayer";
 import { describe, expect, test } from "vitest";
 

@@ -1,4 +1,4 @@
-import { faker } from "@faker-js/faker";
+import { faker } from "@faker-js/faker/locale/en";
 
 import type { RehearsalInput, RehearsalSeriesInput } from "#lib/rehearsal/rehearsal.schema.js";
 import { rehearsalSchema, rehearsalSeriesSummarySchema } from "#lib/rehearsal/rehearsal.types.js";

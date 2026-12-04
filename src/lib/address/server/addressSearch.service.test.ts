@@ -1,4 +1,4 @@
-import { faker } from "@faker-js/faker";
+import { faker } from "@faker-js/faker/locale/en";
 import { assert, describe, expect, test, vi } from "vitest";
 
 import type { AddressSearchConfig } from "./addressSearch.service";

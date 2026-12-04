@@ -1,4 +1,4 @@
-import { faker } from "@faker-js/faker";
+import { faker } from "@faker-js/faker/locale/en";
 import { describe, expect } from "vitest";
 
 import { actIdSchema } from "#lib/ids.js";

@@ -3,7 +3,6 @@ import { z } from "zod";
 import { importGigInputSchema } from "#lib/gig/gig.schema.js";
 import { createImportedGig } from "#lib/gig/server/importGig.service.js";
 import { gigIdSchema } from "#lib/ids.js";
-import { updateRoutes } from "#lib/travel/server/autoRoute.js";
 
 import { formInput } from "./formInput";
 import { basicsFields, dealFields, lineupAct } from "./gigFields";
@@ -30,7 +29,7 @@ const createGig = tool({
     "Creates a gig, for past gigs too. Give a venueId or a title. Deal and line-up are optional and saved right after. Answers (who played) go through set_answer, money through add_ledger_entry.",
   action: "edit",
   input: createGigInput,
-  run: async ({ status, deal, lineup, ...basics }, { db }) => {
+  run: async ({ status, deal, lineup, ...basics }, { db, routes }) => {
     const unknown = await unknownReference(db, basics);
     if (unknown !== undefined) {
       return refused(unknown);
@@ -50,7 +49,7 @@ const createGig = tool({
       ...(deal ? [await saveDeal(db, id, deal)] : []),
       ...(lineup ? [await saveLineup(db, id, lineup)] : []),
     ];
-    await updateRoutes([id]);
+    await routes.updateRoutes([id]);
     const problems = steps.flatMap((step) => (step.ok ? [] : [step.error]));
     return problems.length === 0
       ? done({ id })
@@ -76,9 +75,9 @@ const updateGig = tool({
         ),
     }),
   plannedGig: ({ id }) => id,
-  run: async ({ id, ...changes }, { db }) => {
+  run: async ({ id, ...changes }, { db, routes }) => {
     const saved = await saveBasics(db, id, changes);
-    await updateRoutes([id]);
+    await routes.updateRoutes([id]);
     return saved;
   },
 });

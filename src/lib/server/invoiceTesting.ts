@@ -1,4 +1,4 @@
-import { faker } from "@faker-js/faker";
+import { faker } from "@faker-js/faker/locale/en";
 
 import type { InvoiceInput } from "#lib/finance/invoice.schema.js";
 import type { ShareLine } from "#lib/finance/invoice.types.js";

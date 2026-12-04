@@ -1,4 +1,4 @@
-import { faker } from "@faker-js/faker";
+import { faker } from "@faker-js/faker/locale/en";
 import { describe, expect } from "vitest";
 
 import type { GigBasicsInput } from "#lib/gig/gig.schema.js";

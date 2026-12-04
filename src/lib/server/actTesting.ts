@@ -1,4 +1,4 @@
-import { faker } from "@faker-js/faker";
+import { faker } from "@faker-js/faker/locale/en";
 
 import type { ActInput } from "#lib/act/act.schema.js";
 import { createAct } from "#lib/act/server/act.service.js";

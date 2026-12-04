@@ -1,4 +1,4 @@
-import { faker } from "@faker-js/faker";
+import { faker } from "@faker-js/faker/locale/en";
 
 import { brandingSchema } from "#lib/settings/settings.types.js";
 import type { Branding } from "#lib/settings/settings.types.js";

@@ -65,3 +65,11 @@ export async function rerouteAround(place: VenueId | null): Promise<void> {
   await clearRoutesAround(getDb(), place, todayIso());
   await updateRoutes();
 }
+
+export type AutoRoutes = {
+  updateRoutes: typeof updateRoutes;
+  prepareVenueInBackground: typeof prepareVenueInBackground;
+  rerouteAround: typeof rerouteAround;
+};
+
+export const autoRoutes: AutoRoutes = { updateRoutes, prepareVenueInBackground, rerouteAround };

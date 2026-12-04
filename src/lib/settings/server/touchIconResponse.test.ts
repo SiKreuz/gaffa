@@ -3,10 +3,12 @@ import { describe, expect, test } from "vitest";
 
 import { touchIconResponse } from "./touchIconResponse";
 
+const withoutFonts = { font: { loadSystemFonts: false } };
+
 async function pixels(response: Response): Promise<Uint8Array> {
   const png = new Uint8Array(await response.arrayBuffer());
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="180" height="180"><image width="180" height="180" xlink:href="data:image/png;base64,${Buffer.from(png).toString("base64")}"/></svg>`;
-  return new Resvg(svg).render().pixels;
+  return new Resvg(svg, withoutFonts).render().pixels;
 }
 
 function pixelAt(image: Uint8Array, column: number, row: number): number[] {
@@ -53,7 +55,7 @@ describe("touchIconResponse", () => {
 
 function iconPng(body: string): Uint8Array {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200">${body}</svg>`;
-  return new Uint8Array(new Resvg(svg).render().asPng());
+  return new Uint8Array(new Resvg(svg, withoutFonts).render().asPng());
 }
 
 describe("touchIconResponse with an uploaded icon", () => {
