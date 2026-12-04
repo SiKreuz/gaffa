@@ -104,7 +104,7 @@ The public Nominatim and OSRM servers are meant for occasional, fair-use queries
 
 ## Backup
 
-The database is one file: `gaffa.db` in `DATA_DIR` (in WAL mode plus `-wal`/`-shm`). To back it up, stop the container or use `sqlite3 gaffa.db ".backup backup.db"`. Uploaded files live in `DATA_DIR/attachments/`, `DATA_DIR/band-documents/` and `DATA_DIR/receipts/` and need to be copied as well; a file without its row is harmless, a row without its file answers 404.
+The database is one file: `gaffa.db` in `DATA_DIR` (in WAL mode plus `-wal`/`-shm`). To back it up, stop the container or use `sqlite3 gaffa.db ".backup backup.db"`. Uploaded files live in `DATA_DIR/attachments/`, `DATA_DIR/band-documents/`, `DATA_DIR/receipts/`, `DATA_DIR/invoices/` and `DATA_DIR/branding/` (logo and app icon) and need to be copied as well; a file without its row is harmless, a row without its file answers 404.
 
 ## License
 
