@@ -58,6 +58,7 @@ export const combobox = tv({
     create:
       "sticky bottom-0 flex cursor-pointer items-center gap-2 border-t border-border bg-surface px-3.5 py-2 font-medium text-accent max-sm:min-h-13 max-sm:px-4 max-sm:text-base aria-selected:bg-surface-2 [&_svg]:size-4",
     step: "flex flex-col gap-3 p-3 max-sm:p-4",
+    footer: "border-t border-border px-3 py-1.5 text-xs text-muted max-sm:px-4 max-sm:py-3",
   },
   variants: {
     empty: { true: { label: "text-muted" } },

@@ -1,7 +1,7 @@
 import { createMcpHandler } from "@modelcontextprotocol/server";
 
 import { createGaffaServer } from "#lib/mcp/server/server.js";
-import { config } from "#lib/server/config.js";
+import { addressSearchConfig, config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
 import { signedInUser } from "#lib/server/forms.js";
 
@@ -15,7 +15,7 @@ export const POST: RequestHandler = ({ request, locals, fetch }) => {
     user: signedInUser(locals),
     dataDir: config.dataDir,
     origin: config.origin,
-    addressSearch: { addressSearchUrl: config.addressSearchUrl, fetch },
+    addressSearch: addressSearchConfig(fetch),
   };
   const handler = createMcpHandler(() => createGaffaServer(context), {
     responseMode: "json",

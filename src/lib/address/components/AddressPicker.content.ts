@@ -22,5 +22,8 @@ export default {
     }),
     close: commonContent.content.close,
     clear: t({ de: "Adresse entfernen", en: "Remove address" }),
+    poweredBy: t({ de: "Powered by", en: "Powered by" }),
+    geoapify: t({ de: "Geoapify", en: "Geoapify" }),
+    osm: t({ de: "© OpenStreetMap-Mitwirkende", en: "© OpenStreetMap contributors" }),
   },
 } satisfies Dictionary;

@@ -18,6 +18,7 @@
   const clearLabel = faker.lorem.words(2);
   const backLabel = faker.lorem.word();
   const createdName = faker.lorem.words(2);
+  const footerText = faker.lorem.sentence();
   const createLabel = (query: string) => `„${query}“ anlegen`;
   const submit = fn();
   const options = [
@@ -49,6 +50,10 @@
 
 {#snippet field(args: ComponentProps<typeof Combobox<string>>)}
   <Field {label}><Combobox {...args} /></Field>
+{/snippet}
+
+{#snippet note()}
+  {footerText}
 {/snippet}
 
 {#snippet urlStep()}
@@ -379,3 +384,17 @@
     await expect(canvas.getAllByRole("option")).toHaveLength(options.length);
   }}
 />
+
+<Story
+  name="Shows a footer under the options"
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: label }));
+
+    await expect(canvas.getByText(footerText)).toBeVisible();
+    await expect(canvas.getAllByRole("option")).toHaveLength(options.length);
+  }}
+>
+  {#snippet template(args)}
+    <Field {label}><Combobox {...args} footer={note} /></Field>
+  {/snippet}
+</Story>

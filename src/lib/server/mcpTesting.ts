@@ -42,7 +42,7 @@ export function toolContext(
     user,
     dataDir: "",
     origin: "https://gaffa.example",
-    addressSearch: { addressSearchUrl: "https://photon.example", fetch },
+    addressSearch: { apiKey: faker.string.alphanumeric(32), fetch },
   };
 }
 

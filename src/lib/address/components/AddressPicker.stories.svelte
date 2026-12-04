@@ -170,3 +170,37 @@
     await expect(await canvas.findByText(de.unavailable)).toBeVisible();
   }}
 />
+
+<Story
+  name="Credits Geoapify under its suggestions"
+  template={field}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: label }));
+    await expect(canvas.queryByRole("link", { name: de.geoapify })).toBeNull();
+    await userEvent.type(canvas.getByRole("combobox", { name: de.search }), typed);
+    await expect(await canvas.findAllByRole("option")).toHaveLength(2);
+
+    await expect(canvas.getByRole("link", { name: de.geoapify })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: de.osm })).toHaveAttribute(
+      "href",
+      "https://www.openstreetmap.org/copyright",
+    );
+    await expect(canvas.getByRole("link", { name: de.geoapify })).toHaveAttribute(
+      "target",
+      "_blank",
+    );
+  }}
+/>
+
+<Story
+  name="Credits no one when nothing is found"
+  args={{ search: fn(() => Promise.resolve([])) }}
+  template={field}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: label }));
+    await userEvent.type(canvas.getByRole("combobox", { name: de.search }), typed);
+    await expect(await canvas.findByText(de.empty)).toBeVisible();
+
+    await expect(canvas.queryByRole("link", { name: de.geoapify })).toBeNull();
+  }}
+/>

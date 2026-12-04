@@ -87,20 +87,20 @@ The tools cover venues, bands, contacts, festivals, tours, gigs (basics, deal, l
 
 ## Environment variables
 
-| Variable             | Default                               | Purpose                                               |
-| -------------------- | ------------------------------------- | ----------------------------------------------------- |
-| `DATA_DIR`           | `data`                                | Folder for the SQLite database and uploaded files     |
-| `PORT`               | `3000`                                | Server port                                           |
-| `ORIGIN`             | `http://localhost:5173`               | Public URL of the app (base of the OIDC callback URL) |
-| `OIDC_ISSUER`        | –                                     | URL of the Pocket ID                                  |
-| `OIDC_CLIENT_ID`     | –                                     | Client ID of the Gaffa client in Pocket ID            |
-| `OIDC_CLIENT_SECRET` | –                                     | Its client secret                                     |
-| `ADMIN_SUBJECT`      | –                                     | Pocket ID user ID that becomes admin on login         |
-| `GEOCODER_URL`       | `https://nominatim.openstreetmap.org` | Geocoding for route calculation                       |
-| `ROUTER_URL`         | `https://router.project-osrm.org`     | Routing (OSRM) for distance and driving time          |
-| `ADDRESS_SEARCH_URL` | `https://photon.komoot.io`            | Address suggestions (Photon) for every address field  |
+| Variable             | Default                               | Purpose                                                                            |
+| -------------------- | ------------------------------------- | ---------------------------------------------------------------------------------- |
+| `DATA_DIR`           | `data`                                | Folder for the SQLite database and uploaded files                                  |
+| `PORT`               | `3000`                                | Server port                                                                        |
+| `ORIGIN`             | `http://localhost:5173`               | Public URL of the app (base of the OIDC callback URL)                              |
+| `OIDC_ISSUER`        | –                                     | URL of the Pocket ID                                                               |
+| `OIDC_CLIENT_ID`     | –                                     | Client ID of the Gaffa client in Pocket ID                                         |
+| `OIDC_CLIENT_SECRET` | –                                     | Its client secret                                                                  |
+| `ADMIN_SUBJECT`      | –                                     | Pocket ID user ID that becomes admin on login                                      |
+| `GEOCODER_URL`       | `https://nominatim.openstreetmap.org` | Geocoding for route calculation                                                    |
+| `ROUTER_URL`         | `https://router.project-osrm.org`     | Routing (OSRM) for distance and driving time                                       |
+| `GEOAPIFY_API_KEY`   | –                                     | Geoapify API key for the address suggestions; without it no address can be entered |
 
-The public Nominatim, OSRM and Photon servers are meant for occasional, fair-use queries; point the variables at your own instances for heavier use. Addresses are picked from Photon suggestions, which come with coordinates, so venues, the home address and sleeping spots store them right away; Nominatim only geocodes older addresses saved without them.
+The public Nominatim and OSRM servers are meant for occasional, fair-use queries; point the variables at your own instances for heavier use. Address suggestions come from Geoapify: create a free account (3,000 lookups a day), restrict its API key to your server's IP in Geoapify's dashboard and set `GEOAPIFY_API_KEY`. The key stays on the server, and the suggestions credit Geoapify and OpenStreetMap. Addresses are picked from these suggestions, which come with coordinates, so venues, the home address and sleeping spots store them right away; Nominatim only geocodes older addresses saved without them.
 
 ## Backup
 

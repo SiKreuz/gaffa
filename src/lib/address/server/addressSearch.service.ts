@@ -7,68 +7,59 @@ import { pickedAddressSchema } from "../address.types";
 import type { PickedAddress } from "../address.types";
 
 type Fetch = (input: URL, init?: RequestInit) => Promise<Response>;
-export type AddressSearchConfig = { addressSearchUrl: string; fetch: Fetch };
+export type AddressSearchConfig = { apiKey: string; fetch: Fetch };
 export type AddressQuery = { query: string; lang: Locale; near?: { lat: number; lon: number } };
 
-const properties = z.object({
+const hitSchema = z.object({
   name: z.string().optional(),
   street: z.string().optional(),
   housenumber: z.string().optional(),
   postcode: z.string().optional(),
-  city: z.string().optional(),
-  locality: z.string().optional(),
+  suburb: z.string().optional(),
   district: z.string().optional(),
+  city: z.string().optional(),
   country: z.string().optional(),
-  type: z.string().optional(),
+  lat: z.number(),
+  lon: z.number(),
+  result_type: z.string().optional(),
 });
-type Properties = z.output<typeof properties>;
-const point = z.tuple([z.number(), z.number()]);
-const photonFeature = z.object({ geometry: z.object({ coordinates: point }), properties });
-const photonResponse = z.object({ features: z.array(photonFeature) });
+type Hit = z.output<typeof hitSchema>;
+const autocompleteResponse = z.object({ results: z.array(z.unknown()) });
 
+const autocompleteUrl = "https://api.geoapify.com/v1/geocode/autocomplete";
 const headers = { "User-Agent": "Gaffa/1.0 (self-hosted gig planner)" };
 const timeoutMs = 5000;
 const limit = "8";
+const namedPlaces = new Set(["amenity", "building", "suburb", "district", "unknown"]);
 
-const places = new Set(["city", "district", "locality", "other"]);
-
-function placeName({ name = "", type = "" }: Properties): string {
-  return type === "street" || places.has(type) ? "" : name;
+function streetLine({ street, housenumber, suburb, district }: Hit): string {
+  const streetName = street ?? (housenumber === undefined ? undefined : (suburb ?? district));
+  return [streetName, housenumber].filter(Boolean).join(" ");
 }
 
-function streetLine(hit: Properties): string {
-  const number = hit.housenumber?.split(" ")[0] ?? "";
-  const street = hit.street ?? (number === "" ? "" : (hit.locality ?? hit.district ?? ""));
-  const line = [street, number].filter(Boolean).join(" ");
-  return line === "" && hit.type === "street" ? (hit.name ?? "") : line;
-}
-
-function cityOf({ city, name = "", type = "" }: Properties): string {
-  return city ?? (places.has(type) ? name : "");
-}
-
-function toAddress([lon, lat]: [number, number], hit: Properties): PickedAddress | undefined {
+function toAddress(raw: unknown): PickedAddress | undefined {
+  const parsed = hitSchema.safeParse(raw);
+  if (!parsed.success) {
+    return undefined;
+  }
+  const hit = parsed.data;
   const address = pickedAddressSchema.safeParse({
-    name: placeName(hit),
+    name: namedPlaces.has(hit.result_type ?? "") ? (hit.name ?? "") : "",
     street: streetLine(hit),
     postalCode: hit.postcode ?? "",
-    city: cityOf(hit),
+    city: hit.city ?? (hit.result_type === "city" ? (hit.name ?? "") : ""),
     country: hit.country ?? "",
-    lat,
-    lon,
+    lat: hit.lat,
+    lon: hit.lon,
   });
   return address.success ? address.data : undefined;
 }
 
-function searchUrl(config: AddressSearchConfig, { query, lang, near }: AddressQuery): URL {
-  const base = config.addressSearchUrl.endsWith("/")
-    ? config.addressSearchUrl
-    : `${config.addressSearchUrl}/`;
-  const url = new URL("api", base);
-  url.search = new URLSearchParams({ q: query, lang, limit }).toString();
+function searchUrl(apiKey: string, { query, lang, near }: AddressQuery): URL {
+  const url = new URL(autocompleteUrl);
+  url.search = new URLSearchParams({ text: query, lang, limit, format: "json", apiKey }).toString();
   if (near) {
-    url.searchParams.set("lat", String(near.lat));
-    url.searchParams.set("lon", String(near.lon));
+    url.searchParams.set("bias", `proximity:${near.lon},${near.lat}`);
   }
   return url;
 }
@@ -76,29 +67,39 @@ function searchUrl(config: AddressSearchConfig, { query, lang, near }: AddressQu
 async function ask(config: AddressSearchConfig, url: URL): Promise<unknown> {
   try {
     const response = await config.fetch(url, { headers, signal: AbortSignal.timeout(timeoutMs) });
-    return response.ok ? await response.json() : undefined;
+    if (!response.ok) {
+      console.warn("Address search failed with status", response.status);
+      return undefined;
+    }
+    return await response.json();
   } catch (error: unknown) {
-    console.warn("Address search failed", error);
+    console.warn("Address search failed", error instanceof Error ? error.name : typeof error);
     return undefined;
   }
+}
+
+function distinctAddresses(found: PickedAddress[]): PickedAddress[] {
+  const seen = new Set<string>();
+  return found.filter((address) => {
+    const line = addressLine(address);
+    const key = `${address.name}|${line}`;
+    const fresh = line !== "" && !seen.has(key);
+    seen.add(key);
+    return fresh;
+  });
 }
 
 export async function searchAddresses(
   config: AddressSearchConfig,
   search: AddressQuery,
 ): Promise<PickedAddress[] | "unavailable"> {
-  const body = photonResponse.safeParse(await ask(config, searchUrl(config, search)));
+  if (config.apiKey === "") {
+    console.warn("Address search needs GEOAPIFY_API_KEY");
+    return "unavailable";
+  }
+  const body = autocompleteResponse.safeParse(await ask(config, searchUrl(config.apiKey, search)));
   if (!body.success) {
     return "unavailable";
   }
-  const seen = new Set<string>();
-  return body.data.features
-    .flatMap(({ geometry, properties: hit }) => toAddress(geometry.coordinates, hit) ?? [])
-    .filter((address) => {
-      const line = addressLine(address);
-      const key = `${address.name}|${line}`;
-      const fresh = line !== "" && !seen.has(key);
-      seen.add(key);
-      return fresh;
-    });
+  return distinctAddresses(body.data.results.flatMap((hit) => toAddress(hit) ?? []));
 }

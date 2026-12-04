@@ -1,6 +1,9 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import Combobox from "@gaffa/ui/Combobox.svelte";
+  import Link from "@gaffa/ui/Link.svelte";
+  import MetaItem from "@gaffa/ui/MetaItem.svelte";
+  import MetaLine from "@gaffa/ui/MetaLine.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import { addressKey, addressOption, postedAddress, searchable } from "../address";
@@ -51,6 +54,7 @@
     }[phase],
   );
   const statusText = $derived(String($content.found({ count: results.length })));
+  const credited = $derived(results.length > 0);
   const parts = $derived(postedAddress(value));
   const hidden = $derived(
     allParts.flatMap((part) => {
@@ -107,8 +111,20 @@
   closeLabel={$content.close}
   clearLabel={$content.clear}
   {onsearch}
+  footer={credited ? credit : undefined}
   class={className}
 />
+{#snippet credit()}
+  <MetaLine>
+    <MetaItem>
+      {$content.poweredBy}
+      <Link href="https://www.geoapify.com/" external muted>{$content.geoapify}</Link>
+    </MetaItem>
+    <MetaItem>
+      <Link href="https://www.openstreetmap.org/copyright" external muted>{$content.osm}</Link>
+    </MetaItem>
+  </MetaLine>
+{/snippet}
 {#each hidden as field (field.name)}
   <input type="hidden" name={field.name} value={field.value} />
 {/each}

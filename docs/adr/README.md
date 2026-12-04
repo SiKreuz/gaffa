@@ -33,7 +33,7 @@ Each file here records one significant decision: its context, the options consid
 | [0027](0027-crew-without-account.md)                         | Sound engineers without an account are crew users without a login       | accepted           |
 | [0028](0028-routes-are-calculated-on-save.md)                | Routes are calculated on save, without a button                         | accepted           |
 | [0029](0029-venues-keep-their-drive-home.md)                 | Venues keep their drive from and to home                                | accepted           |
-| [0030](0030-addresses-are-picked-from-photon.md)             | Addresses are picked from Photon suggestions, never typed               | accepted           |
+| [0030](0030-addresses-are-picked-from-photon.md)             | Addresses are picked from Photon suggestions, never typed               | superseded by 0043 |
 | [0031](0031-branded-ids.md)                                  | Every id is a branded type                                              | accepted           |
 | [0032](0032-ledger-is-the-only-source-of-actuals.md)         | The ledger is the only source of actuals                                | accepted           |
 | [0033](0033-combinable-band-roles.md)                        | Band roles combine; crew stays apart                                    | accepted           |
@@ -46,3 +46,4 @@ Each file here records one significant decision: its context, the options consid
 | [0040](0040-frozen-estimate-follows-its-gig.md)              | A frozen estimate follows edits to its own gig                          | accepted           |
 | [0041](0041-treasurer-checks-with-expenses-paid-later.md)    | Treasurer checks with expenses paid later, member invoices, receipt ZIP | accepted           |
 | [0042](0042-date-and-time-fields-follow-the-app-language.md) | Date and time fields follow the app language                            | accepted           |
+| [0043](0043-addresses-are-picked-from-geoapify.md)           | Addresses are picked from Geoapify suggestions                          | accepted           |

@@ -1,8 +1,8 @@
 ---
-status: accepted
+status: superseded
 date: 2026-11-28
 supersedes:
-superseded-by:
+superseded-by: ADR-0043
 paths:
   [
     "src/lib/address/**",

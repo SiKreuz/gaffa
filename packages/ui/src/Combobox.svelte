@@ -30,6 +30,7 @@
       clearLabel?: string;
       createLabel?: (query: string) => string;
       create?: Snippet<[ComboboxCreate<K>]>;
+      footer?: Snippet;
       oncreate?: (step: ComboboxCreate<K>) => void;
       onchange?: (value: K | null) => void;
       onsearch?: (query: string) => void;
@@ -51,6 +52,7 @@
     clearLabel,
     createLabel,
     create,
+    footer,
     oncreate,
     onchange,
     onsearch,
@@ -336,6 +338,7 @@
           {/if}
         </ul>
       {/if}
+      {#if footer !== undefined}<div class={styles.footer()}>{@render footer()}</div>{/if}
     {/if}
   </div>
 </div>
