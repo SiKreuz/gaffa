@@ -187,9 +187,11 @@
   play={async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: de.changeFollowUp }));
     const input = canvas.getByLabelText(followUpForm.label);
-    await expect(input).toHaveValue("2026-11-26");
-    await expect(input).toHaveAttribute("min", today);
-    await expect(input).toHaveAttribute("max", "2027-03-16");
+    await expect(input).toHaveValue("26.11.2026");
+    await userEvent.clear(input);
+    await userEvent.type(input, "17.03.2027");
+    await userEvent.tab();
+    await expect(input).toHaveAttribute("aria-invalid", "true");
     await expect(canvas.queryByRole("button", { name: de.changeFollowUp })).toBeNull();
 
     await userEvent.click(canvas.getByRole("button", { name: followUpForm.cancel }));
@@ -227,7 +229,7 @@
     await userEvent.click(canvas.getByRole("button", { name: de.changeFollowUp }));
     await userEvent.click(canvas.getByRole("button", { name: followUpForm.inWeeks({ count: 1 }) }));
     await userEvent.click(canvas.getByRole("button", { name: followUpForm.save }));
-    await expect(canvas.getByLabelText(followUpForm.label)).toHaveValue("2026-11-27");
+    await expect(canvas.getByLabelText(followUpForm.label)).toHaveValue("27.11.2026");
     await expect(canvas.getByLabelText(followUpForm.label)).toHaveAccessibleDescription(
       new RegExp(failed, "u"),
     );

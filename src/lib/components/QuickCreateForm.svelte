@@ -5,9 +5,8 @@
     key: string;
     label: string;
     inputmode?: "url";
-    type?: "date";
     placeholder?: string;
-    kind?: "address";
+    kind?: "address" | "date";
     search?: AddressSearch;
   };
 </script>
@@ -15,6 +14,7 @@
 <script lang="ts" generics="Id extends string">
   import Button from "@gaffa/ui/Button.svelte";
   import type { ComboboxCreate } from "@gaffa/ui/combobox.js";
+  import DateInput from "@gaffa/ui/DateInput.svelte";
   import Field from "@gaffa/ui/Field.svelte";
   import Input from "@gaffa/ui/Input.svelte";
   import Message from "@gaffa/ui/Message.svelte";
@@ -101,9 +101,10 @@
     <Field label={field.label} error={errors[field.key]}>
       {#if field.kind === "address"}
         <AddressPicker search={field.search} onchange={pickAddress} />
+      {:else if field.kind === "date"}
+        <DateInput bind:value={values[field.key]} onkeydown={submitOnEnter} />
       {:else}
         <Input
-          type={field.type}
           inputmode={field.inputmode}
           placeholder={field.placeholder}
           bind:value={values[field.key]}

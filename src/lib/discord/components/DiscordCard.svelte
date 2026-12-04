@@ -10,6 +10,7 @@
   import Label from "@gaffa/ui/Label.svelte";
   import Message from "@gaffa/ui/Message.svelte";
   import Select from "@gaffa/ui/Select.svelte";
+  import TimeInput from "@gaffa/ui/TimeInput.svelte";
   import { MessageCircle, Pencil, Send } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -110,9 +111,8 @@
           hint={$content.postTimeHint}
           error={errors.discordPostTime}
         >
-          <Input
+          <TimeInput
             name="discordPostTime"
-            type="time"
             value={settings.discordPostTime}
             class="max-w-32"
             required

@@ -5,6 +5,8 @@
 
   import type { Locale } from "#lib/i18n/locale.js";
 
+  import ControlLocaleProvider from "./ControlLocaleProvider.svelte";
+
   let { locale, children }: { locale: Locale; children: Snippet } = $props();
 
   const intlayer = setupIntlayer(untrack(() => locale));
@@ -15,4 +17,6 @@
   });
 </script>
 
-{@render children()}
+<ControlLocaleProvider {locale}>
+  {@render children()}
+</ControlLocaleProvider>

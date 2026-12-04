@@ -1,6 +1,7 @@
 <script lang="ts">
   import Card from "@gaffa/ui/Card.svelte";
   import Checkbox from "@gaffa/ui/Checkbox.svelte";
+  import DateInput from "@gaffa/ui/DateInput.svelte";
   import Field from "@gaffa/ui/Field.svelte";
   import Input from "@gaffa/ui/Input.svelte";
   import Message from "@gaffa/ui/Message.svelte";
@@ -76,7 +77,7 @@
             {/if}
           {:else}
             <Field label={$content.date} error={errors.date}>
-              <Input name="date" type="date" value={basics.date} required />
+              <DateInput name="date" value={basics.date} required />
             </Field>
           {/if}
           <Checkbox label={$content.dayOpen} bind:checked={dayOpen} />
@@ -84,12 +85,12 @@
         </div>
       {:else}
         <Field label={$content.date} error={errors.date}>
-          <Input name="date" type="date" value={basics.date} required />
+          <DateInput name="date" value={basics.date} required />
         </Field>
       {/if}
       {#if basics.status === "pending"}
         <Field label={$content.answerBy} hint={answerByHint} error={errors.answerBy}>
-          <Input name="answerBy" type="date" value={basics.answerBy ?? ""} />
+          <DateInput name="answerBy" value={basics.answerBy ?? ""} />
         </Field>
       {/if}
       <Field label={$content.venue}>

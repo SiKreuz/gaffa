@@ -89,7 +89,7 @@
   args={{ answerBy: "2027-05-01" }}
   play={async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: request.moveDate }));
-    await expect(canvas.getByLabelText(picker.label)).toHaveValue("2027-05-01");
+    await expect(canvas.getByLabelText(picker.label)).toHaveValue("01.05.2027");
   }}
 />
 

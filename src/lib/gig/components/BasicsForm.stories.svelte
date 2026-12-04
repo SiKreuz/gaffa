@@ -7,7 +7,7 @@
   import { userEvent as browserUserEvent } from "vitest/browser";
 
   import { buildAct } from "#lib/testing/actFixtures.js";
-  import { hiddenValue, submittedActions } from "#lib/testing/dom.js";
+  import { hiddenValue, shownDate, submittedActions } from "#lib/testing/dom.js";
   import { buildFestivalSummary } from "#lib/testing/festivalFixtures.js";
   import { buildGigBasics, buildVenue } from "#lib/testing/fixtures.js";
   import { fakeId } from "#lib/testing/ids.js";
@@ -66,7 +66,7 @@
   name="Pending"
   args={{ basics: pending }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByLabelText(de.answerBy)).toHaveValue(pending.answerBy);
+    await expect(canvas.getByLabelText(de.answerBy)).toHaveValue(shownDate(pending.answerBy));
     await expect(canvas.getByLabelText(de.answerBy)).toHaveAccessibleDescription(de.answerByHint);
   }}
 />
@@ -176,7 +176,7 @@
     await expect(canvas.getByText("11.–13.06.")).toBeVisible();
     await expect(hiddenValue(canvasElement, "dayOpen")).toBe("on");
     await userEvent.click(dayOpen);
-    await expect(canvas.getByLabelText(de.date)).toHaveValue(openRequest.date);
+    await expect(canvas.getByLabelText(de.date)).toHaveValue(shownDate(openRequest.date));
     await expect(hiddenValue(canvasElement, "dayOpen")).toBe("");
   }}
 />
@@ -187,7 +187,7 @@
   play={async ({ canvas, canvasElement, userEvent }) => {
     const dayOpen = canvas.getByRole("checkbox", { name: de.dayOpen });
     await expect(dayOpen).not.toBeChecked();
-    await expect(canvas.getByLabelText(de.date)).toHaveValue(fixedRequest.date);
+    await expect(canvas.getByLabelText(de.date)).toHaveValue(shownDate(fixedRequest.date));
     await userEvent.click(dayOpen);
     await expect(canvas.queryByLabelText(de.date)).toBeNull();
     await expect(hiddenValue(canvasElement, "dayOpen")).toBe("on");
@@ -213,7 +213,7 @@
     assert(festivalField);
     await userEvent.click(within(festivalField).getByRole("button", { name: picker.clear }));
     await expect(canvas.queryByRole("checkbox", { name: de.dayOpen })).toBeNull();
-    await expect(canvas.getByLabelText(de.date)).toHaveValue(fixedRequest.date);
+    await expect(canvas.getByLabelText(de.date)).toHaveValue(shownDate(fixedRequest.date));
     await expect(canvasElement.querySelector("input[name=dayOpen]")).toBeNull();
   }}
 />

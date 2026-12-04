@@ -3,6 +3,7 @@
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
+  import { hiddenValue } from "#lib/testing/dom.js";
   import { buildFestivalDetail } from "#lib/testing/festivalFixtures.js";
   import { buildVenue } from "#lib/testing/fixtures.js";
 
@@ -25,7 +26,7 @@
   name="Empty"
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("textbox", { name: de.name })).toHaveValue("");
-    await expect(canvas.getByLabelText(de.startDate)).toHaveAttribute("type", "date");
+    await expect(canvas.getByRole("textbox", { name: de.startDate })).toHaveValue("");
   }}
 />
 
@@ -34,8 +35,8 @@
   args={{ festival }}
   play={async ({ canvas, canvasElement }) => {
     await expect(canvas.getByRole("textbox", { name: de.name })).toHaveValue(festival.name);
-    await expect(canvas.getByLabelText(de.startDate)).toHaveValue(festival.startDate);
-    await expect(canvas.getByLabelText(de.endDate)).toHaveValue(festival.endDate);
+    await expect(hiddenValue(canvasElement, "startDate")).toBe(festival.startDate);
+    await expect(hiddenValue(canvasElement, "endDate")).toBe(festival.endDate);
     await expect(canvas.getAllByText(venue.name)[0]).toBeVisible();
     await expect(canvasElement.querySelector("[name=venueId]")).toHaveValue(venue.id);
   }}
@@ -49,7 +50,7 @@
   }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText("Der letzte Tag darf nicht vor dem ersten liegen")).toBeVisible();
-    await expect(canvas.getByLabelText(de.endDate)).toHaveValue("2027-06-10");
+    await expect(canvas.getByLabelText(de.endDate)).toHaveValue("10.06.2027");
   }}
 />
 

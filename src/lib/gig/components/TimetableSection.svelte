@@ -3,6 +3,7 @@
   import Input from "@gaffa/ui/Input.svelte";
   import Message from "@gaffa/ui/Message.svelte";
   import Select from "@gaffa/ui/Select.svelte";
+  import TimeInput from "@gaffa/ui/TimeInput.svelte";
   import { Clock, Lock, LockOpen } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -86,14 +87,13 @@
               <option value={key}>{text}</option>
             {/each}
           </Select>
-          <Input
-            type="time"
+          <TimeInput
             tone={item.fixed ? "accent" : "default"}
             class={item.fixed ? "font-semibold" : undefined}
             bind:value={item.start}
             aria-label={$content.start}
           />
-          <Input type="time" bind:value={item.end} aria-label={$content.end} />
+          <TimeInput bind:value={item.end} aria-label={$content.end} />
           <Input
             class="col-span-2 sm:col-span-1"
             bind:value={item.label}

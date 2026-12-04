@@ -1,3 +1,11 @@
+import { datePattern, formatDate } from "@gaffa/ui/dateInput.js";
+
+import { intlLocale } from "#lib/i18n/locale.js";
+
+export function shownDate(isoDate: string | null): string {
+  return formatDate(isoDate ?? "", datePattern(intlLocale("de")));
+}
+
 export function posted(root: HTMLElement, name: string): unknown {
   const input = root.querySelector<HTMLInputElement>(`input[type="hidden"][name="${name}"]`);
   if (!input) {

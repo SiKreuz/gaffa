@@ -66,7 +66,7 @@
   createTitle={$content.createTitle}
   createHint={$content.createHint}
   fields={[
-    { key: "startDate", label: $content.startDate.value, type: "date" },
-    { key: "endDate", label: $content.endDate.value, type: "date" },
+    { key: "startDate", label: $content.startDate.value, kind: "date" },
+    { key: "endDate", label: $content.endDate.value, kind: "date" },
   ]}
 />

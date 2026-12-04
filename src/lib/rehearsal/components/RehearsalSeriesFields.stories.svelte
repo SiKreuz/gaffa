@@ -22,7 +22,7 @@
 <Story
   name="Empty"
   play={async ({ canvas, canvasElement }) => {
-    await expect(canvas.getByLabelText(de.from)).toHaveValue("2026-11-14");
+    await expect(canvas.getByLabelText(de.from)).toHaveValue("14.11.2026");
     await expect(canvas.getByLabelText(de.until)).toHaveValue("");
     await expect(canvas.getByLabelText(de.until)).toHaveAccessibleDescription(de.untilHint);
     await expect(weekdayInput(canvasElement)).toHaveValue("");

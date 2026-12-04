@@ -5,6 +5,7 @@
   import Input from "@gaffa/ui/Input.svelte";
   import Link from "@gaffa/ui/Link.svelte";
   import Message from "@gaffa/ui/Message.svelte";
+  import TimeInput from "@gaffa/ui/TimeInput.svelte";
   import { ExternalLink, Mic } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -127,7 +128,7 @@
             }
             oncreated={(act: Created<ActId>) => created.push(act)}
           />
-          <Input type="time" bind:value={item.stageTime} aria-label={$content.stageTime} />
+          <TimeInput bind:value={item.stageTime} aria-label={$content.stageTime} />
           <Input
             inputmode="decimal"
             bind:value={item.fee}

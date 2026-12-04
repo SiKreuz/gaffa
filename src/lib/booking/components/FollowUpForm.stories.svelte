@@ -25,19 +25,26 @@
   play={async ({ canvas, userEvent }) => {
     const input = canvas.getByLabelText(de.label);
     await expect(input).toHaveFocus();
-    await expect(input).toHaveValue("2026-11-26");
-    await expect(input).toHaveAttribute("min", "2026-11-15");
-    await expect(input).toHaveAttribute("max", "2026-12-20");
+    await expect(input).toHaveValue("26.11.2026");
     await expect(
       canvas.getByText(de.hint({ date: formatter("de").date("2026-12-20") })),
     ).toBeVisible();
 
     await userEvent.click(canvas.getByRole("button", { name: de.inWeeks({ count: 1 }) }));
-    await expect(input).toHaveValue("2026-11-22");
+    await expect(input).toHaveValue("22.11.2026");
     await userEvent.click(canvas.getByRole("button", { name: de.inWeeks({ count: 2 }) }));
-    await expect(input).toHaveValue("2026-11-29");
+    await expect(input).toHaveValue("29.11.2026");
     await userEvent.click(canvas.getByRole("button", { name: de.inWeeks({ count: 4 }) }));
-    await expect(input).toHaveValue("2026-12-13");
+    await expect(input).toHaveValue("13.12.2026");
+
+    await userEvent.clear(input);
+    await userEvent.type(input, "21.12.2026");
+    await userEvent.tab();
+    await expect(input).toHaveAttribute("aria-invalid", "true");
+    await userEvent.clear(input);
+    await userEvent.type(input, "14.11.2026");
+    await userEvent.tab();
+    await expect(input).toHaveAttribute("aria-invalid", "true");
   }}
 />
 
@@ -46,7 +53,7 @@
   args={{ lastDay: "2026-11-25" }}
   play={async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: de.inWeeks({ count: 2 }) }));
-    await expect(canvas.getByLabelText(de.label)).toHaveValue("2026-11-25");
+    await expect(canvas.getByLabelText(de.label)).toHaveValue("25.11.2026");
   }}
 />
 

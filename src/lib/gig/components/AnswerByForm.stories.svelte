@@ -25,15 +25,15 @@
   play={async ({ canvas, userEvent }) => {
     const input = canvas.getByLabelText(de.label);
     await expect(input).toHaveFocus();
-    await expect(input).toHaveValue("2026-11-20");
+    await expect(input).toHaveValue("20.11.2026");
     await expect(
       canvas.getByText(de.hint({ date: formatter("de").date("2026-12-12") })),
     ).toBeVisible();
 
     await userEvent.click(canvas.getByRole("button", { name: de.plusThreeDays }));
-    await expect(input).toHaveValue("2026-11-23");
+    await expect(input).toHaveValue("23.11.2026");
     await userEvent.click(canvas.getByRole("button", { name: de.plusWeek }));
-    await expect(input).toHaveValue("2026-11-30");
+    await expect(input).toHaveValue("30.11.2026");
     await userEvent.click(canvas.getByRole("button", { name: de.noDate }));
     await expect(input).toHaveValue("");
   }}
@@ -44,7 +44,7 @@
   args={{ answerBy: "2026-11-01" }}
   play={async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: de.plusThreeDays }));
-    await expect(canvas.getByLabelText(de.label)).toHaveValue("2026-11-18");
+    await expect(canvas.getByLabelText(de.label)).toHaveValue("18.11.2026");
   }}
 />
 

@@ -7,6 +7,7 @@ import {
   integer,
   jsonList,
   link,
+  maxLength,
   number,
   oneOf,
   text,
@@ -28,7 +29,7 @@ export type HospitalityInput = z.output<typeof hospitalityInputSchema>;
 export const maxSpots = 20;
 const maxGuests = 50;
 
-export const lodgingInputSchema = z.object({
+const lodgingInputSchema = z.object({
   id: z.union([z.literal(""), lodgingIdSchema], validationMessage("invalid")).default(""),
   type: z
     .string()
@@ -48,6 +49,12 @@ export const lodgingInputSchema = z.object({
   lat: z.number().min(-90).max(90).nullable().default(null),
   lon: z.number().min(-180).max(180).nullable().default(null),
 });
+
+export const lodgingMaxLengths = {
+  name: maxLength(lodgingInputSchema.shape.name),
+  contact: maxLength(lodgingInputSchema.shape.contact),
+  notes: maxLength(lodgingInputSchema.shape.notes),
+};
 
 const pickedLodgingSchema = lodgingInputSchema.refine(
   (spot) => picked({ line: spot.address, lat: spot.lat, lon: spot.lon }),

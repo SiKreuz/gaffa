@@ -1,8 +1,8 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
   import Button from "@gaffa/ui/Button.svelte";
+  import DateInput from "@gaffa/ui/DateInput.svelte";
   import Field from "@gaffa/ui/Field.svelte";
-  import Input from "@gaffa/ui/Input.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import { useFormat } from "#lib/i18n/context.js";
@@ -60,7 +60,7 @@
     {error}
     class="max-w-xs"
   >
-    <Input name="answerBy" type="date" bind:value max={gigDate} />
+    <DateInput name="answerBy" bind:value max={gigDate} />
   </Field>
   <div class="flex flex-wrap gap-2">
     <Button size="sm" variant="subtle" onclick={() => shift(3)}>{$content.plusThreeDays}</Button>

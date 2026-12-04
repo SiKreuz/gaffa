@@ -1,7 +1,7 @@
 <script lang="ts">
   import Button from "@gaffa/ui/Button.svelte";
+  import DateInput from "@gaffa/ui/DateInput.svelte";
   import IconButton from "@gaffa/ui/IconButton.svelte";
-  import Input from "@gaffa/ui/Input.svelte";
   import Label from "@gaffa/ui/Label.svelte";
   import Message from "@gaffa/ui/Message.svelte";
   import { Plus, Trash2 } from "@lucide/svelte";
@@ -60,8 +60,7 @@
             ? "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:grid-cols-[10rem_minmax(0,1fr)_2.5rem]"
             : "flex items-center gap-2"}
         >
-          <Input
-            type="date"
+          <DateInput
             aria-label={$content.dateLabel({ number: index + 1 })}
             bind:value={row.date}
             class="flex-1"

@@ -5,6 +5,7 @@
   import { expect } from "storybook/test";
 
   import { localeNames } from "#lib/i18n/locale.js";
+  import { hiddenValue } from "#lib/testing/dom.js";
   import { buildSettings } from "#lib/testing/fixtures.js";
   import { setActionResult } from "#lib/testing/forms.js";
   import { asRole } from "#lib/testing/roles.js";
@@ -91,13 +92,12 @@
     settings: buildSettings({ discordReminderDays: 0, discordPostTime: "08:00" }),
   }}
   parameters={asRole("admin")}
-  play={async ({ canvas, userEvent }) => {
+  play={async ({ canvas, canvasElement, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: de.edit }));
 
     await expect(canvas.getByLabelText(de.reminderDaysLabel)).toHaveValue("0");
-    const time = canvas.getByLabelText(de.postTimeLabel);
-    await expect(time).toHaveValue("08:00");
-    await expect(time).toHaveAttribute("name", "discordPostTime");
+    await expect(canvas.getByLabelText(de.postTimeLabel)).toHaveValue("08:00");
+    await expect(hiddenValue(canvasElement, "discordPostTime")).toBe("08:00");
     await expect(canvas.getByText(de.postTimeHint)).toBeVisible();
   }}
 />

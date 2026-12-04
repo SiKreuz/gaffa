@@ -73,7 +73,7 @@
   args={{ answerBy: "2027-05-17", request }}
   play={async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: de.changeAnswerBy }));
-    await expect(canvas.getByLabelText(picker.label)).toHaveValue("2027-05-17");
+    await expect(canvas.getByLabelText(picker.label)).toHaveValue("17.05.2027");
     await userEvent.click(canvas.getByRole("button", { name: picker.cancel }));
     await expect(canvas.queryByLabelText(picker.label)).toBeNull();
     await expect(canvas.getByRole("button", { name: de.changeAnswerBy })).toHaveFocus();

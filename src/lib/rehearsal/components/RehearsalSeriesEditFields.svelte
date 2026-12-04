@@ -1,10 +1,12 @@
 <script lang="ts">
+  import DateInput from "@gaffa/ui/DateInput.svelte";
   import Field from "@gaffa/ui/Field.svelte";
   import Input from "@gaffa/ui/Input.svelte";
   import Label from "@gaffa/ui/Label.svelte";
   import Message from "@gaffa/ui/Message.svelte";
   import SegmentedControl from "@gaffa/ui/SegmentedControl.svelte";
   import SegmentedItem from "@gaffa/ui/SegmentedItem.svelte";
+  import TimeInput from "@gaffa/ui/TimeInput.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import { weekdays } from "#lib/enums.js";
@@ -44,13 +46,13 @@
 </div>
 <div class="grid gap-3 sm:grid-cols-3">
   <Field label={$content.start} error={errors.start}>
-    <Input name="start" type="time" value={rehearsal.start} required />
+    <TimeInput name="start" value={rehearsal.start} required />
   </Field>
   <Field label={$content.end} error={errors.end}>
-    <Input name="end" type="time" value={rehearsal.end} required />
+    <TimeInput name="end" value={rehearsal.end} required />
   </Field>
   <Field label={$content.until} hint={$content.untilHint} error={errors.until}>
-    <Input name="until" type="date" value={series.until ?? ""} />
+    <DateInput name="until" value={series.until ?? ""} />
   </Field>
 </div>
 <Field label={$content.place} error={errors.place}>

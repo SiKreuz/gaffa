@@ -3,7 +3,7 @@
   import Field from "@gaffa/ui/Field.svelte";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
-  import { expect, fireEvent, fn } from "storybook/test";
+  import { expect, fn } from "storybook/test";
   import type { ComponentProps } from "svelte";
 
   import { buildFestivalSummary } from "#lib/testing/festivalFixtures.js";
@@ -62,8 +62,8 @@
     await userEvent.type(canvas.getByRole("combobox"), typed);
     await userEvent.click(canvas.getByRole("option", { name: de.createLabel({ query: typed }) }));
     const start = await canvas.findByLabelText(de.startDate);
-    await fireEvent.input(start, { target: { value: "2027-07-23" } });
-    await fireEvent.input(canvas.getByLabelText(de.endDate), { target: { value: "2027-07-24" } });
+    await userEvent.type(start, "23.7.2027");
+    await userEvent.type(canvas.getByLabelText(de.endDate), "24.7.2027");
     await userEvent.click(canvas.getByRole("button", { name: form.create }));
 
     await expect(args.quickCreate).toHaveBeenCalledWith({

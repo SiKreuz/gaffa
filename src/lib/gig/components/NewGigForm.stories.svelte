@@ -5,7 +5,7 @@
   import { expect } from "storybook/test";
 
   import { addDays, todayIso } from "#lib/format.js";
-  import { hiddenValue } from "#lib/testing/dom.js";
+  import { hiddenValue, shownDate } from "#lib/testing/dom.js";
   import { buildVenue } from "#lib/testing/fixtures.js";
 
   import NewGigForm from "./NewGigForm.svelte";
@@ -30,7 +30,9 @@
   play={async ({ canvas, userEvent }) => {
     await expect(canvas.getByRole("radio", { name: de.request })).toBeChecked();
     await userEvent.type(canvas.getByLabelText(de.when), gigDate);
-    await expect(canvas.getByLabelText(de.answerBy)).toHaveValue(addDays(todayIso(), 14));
+    await expect(canvas.getByLabelText(de.answerBy)).toHaveValue(
+      shownDate(addDays(todayIso(), 14)),
+    );
     await expect(canvas.getByText(de.answerDaysHint({ count: 14 }))).toBeVisible();
     await expect(canvas.getByRole("button", { name: de.createRequest })).toBeVisible();
   }}
@@ -68,7 +70,7 @@
   play={async ({ canvas, userEvent }) => {
     const soon = addDays(todayIso(), 3);
     await userEvent.type(canvas.getByLabelText(de.when), soon);
-    await expect(canvas.getByLabelText(de.answerBy)).toHaveValue(soon);
+    await expect(canvas.getByLabelText(de.answerBy)).toHaveValue(shownDate(soon));
   }}
 />
 

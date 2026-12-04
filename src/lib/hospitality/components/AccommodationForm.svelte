@@ -8,12 +8,12 @@
   import SegmentedItem from "@gaffa/ui/SegmentedItem.svelte";
   import Select from "@gaffa/ui/Select.svelte";
   import Textarea from "@gaffa/ui/Textarea.svelte";
+  import TimeInput from "@gaffa/ui/TimeInput.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import AddressPicker from "#lib/address/components/AddressPicker.svelte";
   import ListEditor from "#lib/components/ListEditor.svelte";
   import { lodgingTypes } from "#lib/enums.js";
-  import { maxLength } from "#lib/forms.js";
   import { useFormat } from "#lib/i18n/context.js";
   import type { UserId } from "#lib/ids.js";
   import type { Member } from "#lib/user/user.types.js";
@@ -27,7 +27,7 @@
     spotAddress,
     spotLabel,
   } from "../accommodation";
-  import { lodgingInputSchema } from "../hospitality.schema";
+  import { lodgingMaxLengths } from "../hospitality.schema";
   import type { LodgingFormRow } from "../hospitality.schema";
   import type { GigAccommodation } from "../hospitality.types";
   import GuestPicker from "./GuestPicker.svelte";
@@ -48,7 +48,6 @@
 
   const content = useIntlayer("AccommodationForm");
   const format = useFormat();
-  const fields = lodgingInputSchema.shape;
 
   let notNeeded = $derived(accommodation.notNeeded);
 
@@ -120,7 +119,7 @@
               </Select>
             </Field>
             <Field label={$content.name}>
-              <Input bind:value={item.name} maxlength={maxLength(fields.name)} />
+              <Input bind:value={item.name} maxlength={lodgingMaxLengths.name} />
             </Field>
             <Field
               label={$content.address}
@@ -129,19 +128,19 @@
               <AddressPicker value={spotAddress(item)} onchange={placing(item)} />
             </Field>
             <Field label={$content.contact}>
-              <Input bind:value={item.contact} maxlength={maxLength(fields.contact)} />
+              <Input bind:value={item.contact} maxlength={lodgingMaxLengths.contact} />
             </Field>
             <Field label={$content.beds}>
               <Input bind:value={item.beds} inputmode="numeric" />
             </Field>
             <Field label={$content.checkIn}>
-              <Input bind:value={item.checkIn} type="time" />
+              <TimeInput bind:value={item.checkIn} />
             </Field>
             <Field class="sm:col-span-2" label={$content.notes}>
               <Textarea
                 bind:value={item.notes}
                 placeholder={$content.notesPlaceholder}
-                maxlength={maxLength(fields.notes)}
+                maxlength={lodgingMaxLengths.notes}
               />
             </Field>
           </div>

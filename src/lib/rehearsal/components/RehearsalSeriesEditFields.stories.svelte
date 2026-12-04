@@ -43,7 +43,7 @@
     await expect(posted(canvasElement, "weekday")).toBe("tue");
     await expect(posted(canvasElement, "from")).toBe("2026-11-24");
     await expect(canvas.getByLabelText(de.start)).toHaveValue("19:00");
-    await expect(canvas.getByLabelText(de.until)).toHaveValue("2027-06-29");
+    await expect(canvas.getByLabelText(de.until)).toHaveValue("29.06.2027");
     await expect(canvas.getByLabelText(de.place)).toHaveValue(rehearsal.place);
     await expect(canvas.getByLabelText(de.note)).toHaveValue("Neue Setlist");
     await expect(canvas.getByText(de.appliesFollowing)).toBeVisible();

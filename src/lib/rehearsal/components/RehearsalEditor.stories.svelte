@@ -54,7 +54,7 @@
       "aria-pressed",
       "true",
     );
-    await expect(canvas.getByLabelText(fields.date)).toHaveValue("2026-11-17");
+    await expect(canvas.getByLabelText(fields.date)).toHaveValue("17.11.2026");
     await expect(canvas.getByText(de.onlyThisNote)).toBeVisible();
     await expect(form(canvasElement)).toHaveAttribute("action", "?/update");
     await expect(canvas.getByRole("button", { name: sectionForm.save })).toBeVisible();

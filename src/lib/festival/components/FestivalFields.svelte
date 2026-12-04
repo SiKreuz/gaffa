@@ -1,4 +1,5 @@
 <script lang="ts">
+  import DateInput from "@gaffa/ui/DateInput.svelte";
   import Field from "@gaffa/ui/Field.svelte";
   import Input from "@gaffa/ui/Input.svelte";
   import Textarea from "@gaffa/ui/Textarea.svelte";
@@ -45,10 +46,10 @@
     <Input name="name" value={value("name")} required />
   </Field>
   <Field label={$content.startDate} error={errors.startDate}>
-    <Input name="startDate" type="date" value={value("startDate")} required />
+    <DateInput name="startDate" value={value("startDate")} required />
   </Field>
   <Field label={$content.endDate} error={errors.endDate}>
-    <Input name="endDate" type="date" value={value("endDate")} required />
+    <DateInput name="endDate" value={value("endDate")} required />
   </Field>
   <Field class="sm:col-span-2" label={$content.venue} hint={$content.venueHint}>
     <VenuePicker {venues} name="venueId" bind:value={venueId} clearable />

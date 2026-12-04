@@ -2,6 +2,7 @@
   import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
   import Button from "@gaffa/ui/Button.svelte";
+  import DateInput from "@gaffa/ui/DateInput.svelte";
   import Field from "@gaffa/ui/Field.svelte";
   import Input from "@gaffa/ui/Input.svelte";
   import Label from "@gaffa/ui/Label.svelte";
@@ -49,7 +50,7 @@
 
 <form method="POST" use:enhance class="flex flex-col gap-5">
   <Field label={$content.when} error={form?.errors?.date}>
-    <Input name="date" type="date" bind:value={date} required />
+    <DateInput name="date" bind:value={date} required />
   </Field>
   <Field label={$content.where} error={form?.errors?.venueId}>
     <VenuePicker {venues} name="venueId" clearable bind:value={venueId} />
@@ -91,7 +92,7 @@
         ? $content.optional
         : $content.answerDaysHint({ count: answerDays })}
     >
-      <Input name="answerBy" type="date" bind:value={answerBy} max={date || undefined} />
+      <DateInput name="answerBy" bind:value={answerBy} max={date || undefined} />
     </Field>
     {#if request}
       <p class="text-sm text-muted">

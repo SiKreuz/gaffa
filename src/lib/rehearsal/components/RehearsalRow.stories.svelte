@@ -99,7 +99,7 @@
         name: de.editRehearsal({ date: "Freitag, 13. November 2026" }),
       }),
     );
-    await expect(canvas.getByLabelText(fields.lastDay)).toHaveValue("2026-11-15");
+    await expect(canvas.getByLabelText(fields.lastDay)).toHaveValue("15.11.2026");
   }}
 />
 
@@ -214,7 +214,7 @@
   play={async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: editLabel }));
     await expect(canvas.getByLabelText(fields.date)).toHaveFocus();
-    await expect(canvas.getByLabelText(fields.date)).toHaveValue("2026-11-17");
+    await expect(canvas.getByLabelText(fields.date)).toHaveValue("17.11.2026");
     await expect(canvas.getByLabelText(fields.start)).toHaveValue("19:00");
     await expect(canvas.getByLabelText(fields.place)).toHaveValue(rehearsal.place);
     const cancelRehearsal = canvas.getByRole("button", { name: editor.cancelRehearsal });

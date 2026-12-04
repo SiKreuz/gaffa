@@ -3,6 +3,7 @@
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
+  import { shownDate } from "#lib/testing/dom.js";
   import { buildRehearsal } from "#lib/testing/rehearsalFixtures.js";
 
   import RehearsalFields from "./RehearsalFields.svelte";
@@ -38,7 +39,7 @@
   name="Filled"
   args={{ rehearsal }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByLabelText(de.date)).toHaveValue(rehearsal.date);
+    await expect(canvas.getByLabelText(de.date)).toHaveValue(shownDate(rehearsal.date));
     await expect(canvas.getByLabelText(de.end)).toHaveValue(rehearsal.end);
     await expect(canvas.getByLabelText(de.place)).toHaveValue(rehearsal.place);
   }}
@@ -58,8 +59,8 @@
   name="Multi-day filled"
   args={{ rehearsal: weekend }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByLabelText(de.firstDay)).toHaveValue(weekend.date);
-    await expect(canvas.getByLabelText(de.lastDay)).toHaveValue(weekend.endDate);
+    await expect(canvas.getByLabelText(de.firstDay)).toHaveValue(shownDate(weekend.date));
+    await expect(canvas.getByLabelText(de.lastDay)).toHaveValue(shownDate(weekend.endDate));
     await expect(canvas.getByLabelText(de.end)).toHaveValue(weekend.end);
   }}
 />

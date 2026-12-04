@@ -1,6 +1,7 @@
 <script lang="ts">
   import { page } from "$app/state";
   import Checkbox from "@gaffa/ui/Checkbox.svelte";
+  import DateInput from "@gaffa/ui/DateInput.svelte";
   import Field from "@gaffa/ui/Field.svelte";
   import FileInput from "@gaffa/ui/FileInput.svelte";
   import Input from "@gaffa/ui/Input.svelte";
@@ -18,7 +19,6 @@
   import type { LedgerCategory, LedgerDirection } from "#lib/enums.js";
   import type { ValidationMessage } from "#lib/forms.js";
   import { useFormat } from "#lib/i18n/context.js";
-  import type { UserId } from "#lib/ids.js";
   import type { Member } from "#lib/user/user.types.js";
 
   import { asksIfPaid } from "../entryAccess";
@@ -38,7 +38,7 @@
   }: {
     draft: OpenEntry;
     access: EntryAccess;
-    userId: UserId | undefined;
+    userId: Member["id"] | undefined;
     people?: Pick<Member, "id" | "name">[];
     errors: Record<string, string>;
     lead?: Snippet;
@@ -133,7 +133,7 @@
       <Input name="amount" inputmode="decimal" value={format.number(draft.amount)} />
     </Field>
     <Field label={$content.date} hint={$content.dateHint} error={errors.date}>
-      <Input type="date" name="date" value={draft.date} />
+      <DateInput name="date" value={draft.date} />
     </Field>
     <Field class="sm:col-span-2" label={$content.note} error={errors.note}>
       <Input name="note" value={draft.note} placeholder={$content.notePlaceholder} />

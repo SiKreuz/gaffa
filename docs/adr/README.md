@@ -45,3 +45,4 @@ Each file here records one significant decision: its context, the options consid
 | [0039](0039-treasurer-checks-member-invoices-receipt-zip.md) | Treasurer checks, member invoices and receipt ZIP                       | superseded by 0041 |
 | [0040](0040-frozen-estimate-follows-its-gig.md)              | A frozen estimate follows edits to its own gig                          | accepted           |
 | [0041](0041-treasurer-checks-with-expenses-paid-later.md)    | Treasurer checks with expenses paid later, member invoices, receipt ZIP | accepted           |
+| [0042](0042-date-and-time-fields-follow-the-app-language.md) | Date and time fields follow the app language                            | accepted           |
