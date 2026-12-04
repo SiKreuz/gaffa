@@ -168,7 +168,7 @@ type GroupedGig = {
   tripKm: number | null;
 };
 
-export type TourRun<T extends GroupedGig> = {
+type TourRun<T extends GroupedGig> = {
   key: GigId;
   tour: T["tour"];
   km: number | null;
@@ -193,10 +193,20 @@ function runsOf<T extends GroupedGig>(gigs: readonly T[]): TourRun<T>[] {
   });
 }
 
-export function monthGroups<T extends GroupedGig>(gigs: readonly T[]) {
+export type MonthGroup<T extends GroupedGig> = { month: string; runs: TourRun<T>[] };
+
+export function monthGroups<T extends GroupedGig>(gigs: readonly T[]): MonthGroup<T>[] {
   return [...Map.groupBy(gigs, (gig) => gig.date.slice(0, 7))].map(([month, inMonth]) => ({
     month,
     runs: runsOf(inMonth),
+  }));
+}
+
+export function yearGroups<T extends GroupedGig>(gigs: readonly T[]) {
+  return [...Map.groupBy(gigs, (gig) => gig.date.slice(0, 4))].map(([year, inYear]) => ({
+    year,
+    count: inYear.length,
+    months: monthGroups(inYear),
   }));
 }
 

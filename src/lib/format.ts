@@ -33,7 +33,6 @@ function dateFormats(tag: string) {
     month: "long",
     year: "numeric",
   });
-  const month = new Intl.DateTimeFormat(tag, { ...utc, month: "long", year: "numeric" });
   const tile = new Intl.DateTimeFormat(tag, {
     ...utc,
     weekday: "short",
@@ -41,7 +40,17 @@ function dateFormats(tag: string) {
     month: "short",
   });
   const dayRange = new Intl.DateTimeFormat(tag, { ...utc, day: "2-digit", month: "2-digit" });
-  return { shortDate, longDate, month, tile, dayRange };
+  return { shortDate, longDate, tile, dayRange };
+}
+
+function monthFormats(tag: string) {
+  const utc = { timeZone: "UTC" } as const;
+  const month = new Intl.DateTimeFormat(tag, { ...utc, month: "long", year: "numeric" });
+  const monthName = new Intl.DateTimeFormat(tag, { ...utc, month: "long" });
+  return {
+    month: (isoDate: string) => month.format(parse(isoDate)),
+    monthName: (isoDate: string) => monthName.format(parse(isoDate)),
+  };
 }
 
 function fileFormats(tag: string) {
@@ -78,7 +87,7 @@ function shortDayText({ weekday, day, month }: DateTile, locale: Locale): string
 
 function createFormatter(locale: Locale) {
   const tag = intlLocale(locale);
-  const { shortDate, longDate, month, tile, dayRange } = dateFormats(tag);
+  const { shortDate, longDate, tile, dayRange } = dateFormats(tag);
   const money = new Intl.NumberFormat(tag, {
     style: "currency",
     currency: "EUR",
@@ -110,12 +119,12 @@ function createFormatter(locale: Locale) {
     date: (isoDate: string) =>
       locale === "de" ? germanDate(isoDate) : shortDate.format(parse(isoDate)),
     longDate: (isoDate: string) => longDate.format(parse(isoDate)),
-    month: (isoDate: string) => month.format(parse(isoDate)),
     dayRange: (start: string, end: string) => dayRange.formatRange(parse(start), parse(end)),
     money: (value: number | null) => (value === null ? "–" : money.format(value)),
     number: (value: number | null) => (value === null ? "" : number.format(value)),
     duration: durationText,
     list: (items: readonly string[]) => names.format(items),
+    ...monthFormats(tag),
     ...fileFormats(tag),
     ...amountFormats(tag),
     relativeDay(isoDate: string, today: string) {

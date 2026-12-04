@@ -33,13 +33,15 @@ export const columnList = tv({
         root: "sm:grid sm:grid-cols-(--columns) sm:gap-x-4",
         list: "sm:col-span-full sm:grid sm:grid-cols-subgrid",
         row: "sm:col-span-full sm:grid sm:grid-cols-subgrid",
-        header: "sm:sticky sm:top-0 sm:z-10 sm:col-span-full sm:grid sm:grid-cols-subgrid",
+        header:
+          "sm:sticky sm:top-(--column-list-top,0px) sm:z-10 sm:col-span-full sm:grid sm:grid-cols-subgrid",
       },
       lg: {
         root: "lg:grid lg:grid-cols-(--columns) lg:gap-x-4",
         list: "lg:col-span-full lg:grid lg:grid-cols-subgrid",
         row: "lg:col-span-full lg:grid lg:grid-cols-subgrid",
-        header: "lg:sticky lg:top-0 lg:z-10 lg:col-span-full lg:grid lg:grid-cols-subgrid",
+        header:
+          "lg:sticky lg:top-(--column-list-top,0px) lg:z-10 lg:col-span-full lg:grid lg:grid-cols-subgrid",
       },
     },
   },

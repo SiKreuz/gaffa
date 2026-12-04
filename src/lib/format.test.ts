@@ -62,16 +62,17 @@ describe("formatter", () => {
   });
 
   test.for([
-    ["de", "Fr. 11.12.2026", "Freitag, 11. Dezember 2026", "Dezember 2026"],
-    ["en", "Fri, 12/11/2026", "Friday, December 11, 2026", "December 2026"],
-  ] as const)("writes dates in %s", ([locale, date, longDate, month]) => {
+    ["de", "Fr. 11.12.2026", "Freitag, 11. Dezember 2026", "Dezember 2026", "Dezember"],
+    ["en", "Fri, 12/11/2026", "Friday, December 11, 2026", "December 2026", "December"],
+  ] as const)("writes dates in %s", ([locale, date, longDate, month, monthName]) => {
     const format = formatter(locale);
 
     expect([
       format.date("2026-12-11"),
       format.longDate("2026-12-11"),
       format.month("2026-12-11"),
-    ]).toStrictEqual([date, longDate, month]);
+      format.monthName("2026-12-11"),
+    ]).toStrictEqual([date, longDate, month, monthName]);
   });
 
   test.for([

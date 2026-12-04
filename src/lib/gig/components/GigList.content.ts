@@ -13,6 +13,10 @@ export default {
       de: plural({ one: "{{count}} Stop", other: "{{count}} Stops" }),
       en: plural({ one: "{{count}} stop", other: "{{count}} stops" }),
     }),
+    gigCount: t({
+      de: plural({ one: "{{count}} Gig", other: "{{count}} Gigs" }),
+      en: plural({ one: "{{count}} gig", other: "{{count}} gigs" }),
+    }),
     totalKm: insert(t({ de: "{{km}} km gesamt", en: "{{km}} km total" })),
     date: t({ de: "Datum", en: "Date" }),
     gig: t({ de: "Gig", en: "Gig" }),

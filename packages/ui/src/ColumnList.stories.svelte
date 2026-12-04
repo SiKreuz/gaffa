@@ -74,3 +74,20 @@
 >
   {@render list()}
 </Story>
+
+<Story
+  name="HeaderSticksBelowAnOffset"
+  asChild
+  globals={{ viewport: { value: "laptop" } }}
+  play={async ({ canvasElement }) => {
+    const header = canvasElement.querySelector("[data-slot=column-list-header]");
+    await expect(header).not.toBeNull();
+    const style = getComputedStyle(header ?? canvasElement);
+    await expect(style.position).toBe("sticky");
+    await expect(style.top).toBe("48px");
+  }}
+>
+  <div style:--column-list-top="48px">
+    {@render list()}
+  </div>
+</Story>

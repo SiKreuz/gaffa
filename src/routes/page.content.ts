@@ -25,13 +25,11 @@ export default {
       de: "Keine kommenden Gigs mit diesem Status.",
       en: "No upcoming gigs with this status.",
     }),
-    past: t({ de: "Vergangen", en: "Past" }),
-    showPast: t({
-      de: plural({
-        one: "{{count}} vergangenen Gig anzeigen",
-        other: "{{count}} vergangene Gigs anzeigen",
-      }),
-      en: plural({ one: "Show {{count}} past gig", other: "Show {{count}} past gigs" }),
+    past: t({ de: "Vergangene Gigs", en: "Past gigs" }),
+    noPast: t({ de: "Keine vergangenen Gigs.", en: "No past gigs." }),
+    noPastWithStatus: t({
+      de: "Keine vergangenen Gigs mit diesem Status.",
+      en: "No past gigs with this status.",
     }),
   },
 } satisfies Dictionary;

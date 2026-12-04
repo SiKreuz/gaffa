@@ -12,7 +12,7 @@ import {
 } from "#lib/testing/fixtures.js";
 import { fakeId } from "#lib/testing/ids.js";
 
-import { byStatus, defaultAnswerBy, gigFigures, gigOverview, monthGroups } from "./gig";
+import { byStatus, defaultAnswerBy, gigFigures, gigOverview, monthGroups, yearGroups } from "./gig";
 
 const today = "2026-10-27";
 
@@ -183,6 +183,50 @@ describe("gigFigures", () => {
     const figures = gigFigures({ ...gig, travel: buildGigTravel({ distanceKm: null }) }, settings);
 
     expect(figures).toMatchObject({ tripKm: null, cost: null, net: 500 });
+  });
+});
+
+describe("yearGroups", () => {
+  const tour = { id: fakeId("tour"), name: faker.music.album() };
+  const listed = (date: string, onTour: typeof tour | null = null) => ({
+    id: fakeId("gig"),
+    date,
+    status: "confirmed" as const,
+    tour: onTour,
+    tripKm: null,
+  });
+
+  test("groups gigs newest first by year, then by month, keeping a tour together", () => {
+    const december = listed("2026-12-05");
+    const lastStop = listed("2026-09-13", tour);
+    const firstStop = listed("2026-09-11", tour);
+    const older = listed("2025-04-12");
+
+    const groups = yearGroups([december, lastStop, firstStop, older]);
+
+    expect(groups).toStrictEqual([
+      {
+        year: "2026",
+        count: 3,
+        months: [
+          {
+            month: "2026-12",
+            runs: [{ key: december.id, tour: null, km: null, gigs: [december] }],
+          },
+          {
+            month: "2026-09",
+            runs: [{ key: lastStop.id, tour, km: null, gigs: [lastStop, firstStop] }],
+          },
+        ],
+      },
+      {
+        year: "2025",
+        count: 1,
+        months: [
+          { month: "2025-04", runs: [{ key: older.id, tour: null, km: null, gigs: [older] }] },
+        ],
+      },
+    ]);
   });
 });
 
