@@ -8,9 +8,13 @@
 
   import { statusChange } from "./statusChange";
 
-  let { kind, emphasis = false }: { kind: "decline" | "cancel"; emphasis?: boolean } = $props();
+  let {
+    kind,
+    emphasis = false,
+    open = $bindable(false),
+    class: className,
+  }: { kind: "decline" | "cancel"; emphasis?: boolean; open?: boolean; class?: string } = $props();
 
-  let open = $state(false);
   let pending = $state(false);
 
   const content = useIntlayer("CloseGigButton");
@@ -18,7 +22,7 @@
   const variant = $derived(kind === "cancel" || emphasis ? "danger" : "subtle");
 </script>
 
-<Button {variant} size="md" onclick={() => (open = true)}>
+<Button {variant} size="md" class={className} onclick={() => (open = true)}>
   {emphasis ? texts.submit : texts.trigger}
 </Button>
 

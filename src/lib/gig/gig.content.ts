@@ -18,6 +18,7 @@ export default {
     net: t({ de: "Netto", en: "Net" }),
     tasks: t({ de: "Aufgaben", en: "Tasks" }),
     daysheet: t({ de: "Tagesplan", en: "Day sheet" }),
+    cancelGig: t({ de: "Absagen", en: "Cancel gig" }),
     upNext: t({ de: "Als Nächstes", en: "Up next" }),
     timetable,
     lineup,

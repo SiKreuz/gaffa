@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { overflowing } from "@gaffa/ui/overflow.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
@@ -24,7 +25,6 @@
   name="BothNeighbours"
   globals={{ viewport: { value: "tablet" } }}
   play={async ({ canvas }) => {
-    await expect(canvas.queryByRole("link", { name: de.allGigs })).toBeNull();
     await expect(canvas.getByRole("navigation", { name: de.label })).toBeVisible();
     const previousLink = canvas.getByRole("link", { name: `${de.previous} Sa 14. Nov` });
     const nextLink = canvas.getByRole("link", { name: `${de.next} Sa 5. Dez` });
@@ -68,10 +68,17 @@
 
 <Story
   name="Mobile"
-  globals={{ viewport: { value: "mobile2" } }}
-  play={async ({ canvas }) => {
-    await expect(canvas.getByRole("link", { name: de.allGigs })).toHaveAttribute("href", "/");
-    await expect(canvas.getByRole("link", { name: new RegExp(de.next) })).toBeVisible();
+  globals={{ viewport: { value: "mobile1" } }}
+  play={async ({ canvas, canvasElement }) => {
+    await expect(canvas.getAllByRole("link")).toHaveLength(2);
+    const previousLink = canvas.getByRole("link", { name: `${de.previous} Sa 14. Nov` });
+    const nextLink = canvas.getByRole("link", { name: `${de.next} Sa 5. Dez` });
+    const previousBox = previousLink.getBoundingClientRect();
+    const nextBox = nextLink.getBoundingClientRect();
+    await expect(previousBox.height).toBeLessThanOrEqual(44);
+    await expect(nextBox.top).toBeCloseTo(previousBox.top, 1);
+    await expect(nextBox.left).toBeCloseTo(previousBox.right - 1, 1);
+    await expect(overflowing(canvasElement)).toEqual([]);
   }}
 />
 

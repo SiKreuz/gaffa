@@ -1,5 +1,6 @@
 <script module lang="ts">
   import { faker } from "@faker-js/faker/locale/en";
+  import { overflowing } from "@gaffa/ui/overflow.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect, fn } from "storybook/test";
@@ -129,6 +130,28 @@
       "href",
       `/gigs/${next.id}`,
     );
+  }}
+/>
+
+<Story
+  name="WithPagerOnPhone"
+  template={withPager}
+  globals={{ viewport: { value: "mobile2" } }}
+  play={async ({ canvas, canvasElement }) => {
+    const nextLink = canvas.getByRole("link", { name: new RegExp(pager.next) });
+    const more = canvas.getByRole("button", { name: de.more }).getBoundingClientRect();
+    const link = nextLink.getBoundingClientRect();
+    await expect(more.top + more.height / 2).toBeCloseTo(link.top + link.height / 2, 0);
+    await expect(overflowing(canvasElement)).toEqual([]);
+  }}
+/>
+
+<Story
+  name="WithPagerOnSmallPhone"
+  template={withPager}
+  globals={{ viewport: { value: "mobile1" } }}
+  play={async ({ canvasElement }) => {
+    await expect(overflowing(canvasElement)).toEqual([]);
   }}
 />
 

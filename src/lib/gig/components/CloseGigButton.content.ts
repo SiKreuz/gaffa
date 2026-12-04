@@ -1,6 +1,8 @@
 import { t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
+import gigContent from "../gig.content";
+
 export default {
   key: "CloseGigButton",
   content: {
@@ -14,7 +16,7 @@ export default {
       submit: t({ de: "Gig ablehnen", en: "Decline gig" }),
     },
     cancel: {
-      trigger: t({ de: "Absagen", en: "Cancel gig" }),
+      trigger: gigContent.content.cancelGig,
       question: t({ de: "Gig absagen?", en: "Cancel this gig?" }),
       hint: t({
         de: "Der Termin bleibt in allen Kalendern, durchgestrichen als abgesagt. Die Antworten der Band werden geschlossen.",

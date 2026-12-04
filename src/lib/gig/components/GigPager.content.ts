@@ -7,6 +7,5 @@ export default {
     label: t({ de: "Andere Gigs", en: "Other gigs" }),
     previous: t({ de: "Vorheriger Gig", en: "Previous gig" }),
     next: t({ de: "Nächster Gig", en: "Next gig" }),
-    allGigs: t({ de: "Alle Gigs", en: "All gigs" }),
   },
 } satisfies Dictionary;

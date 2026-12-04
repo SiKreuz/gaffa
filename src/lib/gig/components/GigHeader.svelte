@@ -98,7 +98,7 @@
 </script>
 
 <div class="flex flex-col gap-4">
-  <div class="flex min-w-0 items-center gap-2 sm:gap-4">
+  <div class="flex min-w-0 flex-wrap items-center gap-2 sm:flex-nowrap sm:gap-4">
     <Breadcrumbs
       label={$content.breadcrumbs}
       items={[{ label: $content.gigs, href: resolve("/") }]}
