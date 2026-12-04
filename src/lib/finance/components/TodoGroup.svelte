@@ -13,7 +13,6 @@
 
   import ConfirmButton from "#lib/components/ConfirmButton.svelte";
   import { useFormat } from "#lib/i18n/context.js";
-  import type { LedgerEntryId } from "#lib/ids.js";
 
   import {
     bulkChange,
@@ -30,6 +29,7 @@
   import type { TodoEntry } from "../todo.types";
   import { amountTone } from "../tone";
   import TodoCheck from "./TodoCheck.svelte";
+  import TodoColumns from "./TodoColumns.svelte";
   import { keepFocus } from "./todoFocus";
 
   let {
@@ -69,7 +69,7 @@
   const whoOf = (entry: TodoEntry) => entry.heldBy?.name ?? $content.bandAccount.value;
   const described = (entry: TodoEntry) =>
     `${whatOf(entry)}, ${whoOf(entry)}, ${format.dayMonthOf(entry.date)}`;
-  const posted = (ids: readonly LedgerEntryId[]) =>
+  const posted = (ids: readonly TodoEntry["id"][]) =>
     JSON.stringify(ids.map((id) => ({ kind: "entry", id })));
   const checkName = (check: CheckKind) => $content.checks[check].value;
 
@@ -209,16 +209,21 @@
   </header>
   <div class="relative overflow-x-auto border-t border-border">
     <table
-      class="w-full min-w-[48rem] text-sm"
+      class="w-full min-w-[66rem] table-fixed text-sm"
       aria-label={$content.entries({ group: name }).value}
     >
+      <TodoColumns />
       <thead class="text-xs font-semibold tracking-wider text-muted uppercase">
         <tr>
-          <th scope="col" class="px-3 py-2 text-left">{$content.columns.date}</th>
-          <th scope="col" class="px-2 py-2 text-left">{$content.columns.who}</th>
-          <th scope="col" class="w-full px-2 py-2 text-left">{$content.columns.what}</th>
-          <th scope="col" class="px-2 py-2 text-right">{$content.columns.amount}</th>
-          <th scope="col" class="px-2 py-2 text-left">{$content.columns.receipt}</th>
+          <th scope="col" class="px-3 py-2 text-left whitespace-nowrap">{$content.columns.date}</th>
+          <th scope="col" class="px-2 py-2 text-left whitespace-nowrap">{$content.columns.who}</th>
+          <th scope="col" class="px-2 py-2 text-left whitespace-nowrap">{$content.columns.what}</th>
+          <th scope="col" class="px-2 py-2 text-right whitespace-nowrap"
+            >{$content.columns.amount}</th
+          >
+          <th scope="col" class="px-2 py-2 text-left whitespace-nowrap"
+            >{$content.columns.receipt}</th
+          >
           {#each checkKinds as check (check)}
             <th scope="col" class="px-2 py-2 text-left whitespace-nowrap">
               {$content.checks[check]}
@@ -245,8 +250,8 @@
               <td class="px-3 py-1.5 whitespace-nowrap text-muted tabular-nums">
                 {format.dayMonthOf(entry.date)}
               </td>
-              <td class="max-w-40 px-2 py-1.5"><Truncate>{whoOf(entry)}</Truncate></td>
-              <th scope="row" class="max-w-0 px-2 py-1.5 text-left font-normal">
+              <td class="px-2 py-1.5"><Truncate>{whoOf(entry)}</Truncate></td>
+              <th scope="row" class="px-2 py-1.5 text-left font-normal">
                 <Truncate>{whatOf(entry)}</Truncate>
               </th>
               <td

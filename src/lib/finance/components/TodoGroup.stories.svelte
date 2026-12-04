@@ -5,6 +5,7 @@
   import { getIntlayer } from "intlayer";
   import { expect, fn, waitFor, within } from "storybook/test";
 
+  import { spillingCells } from "#lib/testing/dom.js";
   import {
     buildGigChoice,
     buildPerson,
@@ -373,6 +374,27 @@
     await expect(overflowing(canvasElement)).toEqual([]);
   }}
 />
+
+<Story
+  name="ColumnsStayPut"
+  asChild
+  globals={{ viewport: { value: "laptop" } }}
+  play={async ({ canvasElement }) => {
+    const lefts = [...canvasElement.querySelectorAll("table")].map((table) =>
+      [...table.querySelectorAll("thead tr:first-child th")].map(
+        (cell) => cell.getBoundingClientRect().left,
+      ),
+    );
+    await expect(lefts).toHaveLength(2);
+    await expect(lefts[1]).toStrictEqual(lefts[0]);
+    await expect(spillingCells(canvasElement)).toEqual([]);
+  }}
+>
+  <div class="flex flex-col gap-4">
+    <TodoGroup group={groupOf(rent)} />
+    <TodoGroup group={groupOf(fuel, strings, fee, { ...longEntry, amount: 1_000_000 })} />
+  </div>
+</Story>
 
 <Story
   name="LongEntryOnAPhone"

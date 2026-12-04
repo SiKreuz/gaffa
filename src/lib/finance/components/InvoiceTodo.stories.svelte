@@ -5,6 +5,7 @@
   import { getIntlayer } from "intlayer";
   import { expect, fn, waitFor, within } from "storybook/test";
 
+  import { spillingCells } from "#lib/testing/dom.js";
   import { buildGigChoice, buildPerson, buildTour } from "#lib/testing/financeFixtures.js";
   import { setActionResult } from "#lib/testing/forms.js";
   import { buildInvoice, buildShareLine } from "#lib/testing/invoiceFixtures.js";
@@ -234,5 +235,6 @@
     const row = canvasElement.querySelector("tbody tr");
     await expect(row?.getBoundingClientRect().height).toBeLessThan(60);
     await expect(overflowing(canvasElement)).toEqual([]);
+    await expect(spillingCells(canvasElement)).toEqual([]);
   }}
 />

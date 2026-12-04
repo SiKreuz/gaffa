@@ -18,6 +18,7 @@
   import { invoiceAmount, mayWithdraw, scopeCounts, scopeName } from "../invoice";
   import type { Invoice } from "../invoice.types";
   import TodoCheck from "./TodoCheck.svelte";
+  import TodoColumns from "./TodoColumns.svelte";
   import { keepFocus } from "./todoFocus";
 
   let {
@@ -103,16 +104,19 @@
   </header>
   <div class="relative overflow-x-auto border-t border-border">
     <table
-      class="w-full min-w-[48rem] text-sm"
+      class="w-full min-w-[66rem] table-fixed text-sm"
       aria-label={$content.shares({ name: invoice.person.name }).value}
     >
+      <TodoColumns />
       <thead class="text-xs font-semibold tracking-wider text-muted uppercase">
         <tr>
-          <th scope="col" class="px-3 py-2 text-left">{$content.columns.date}</th>
-          <th scope="col" class="px-2 py-2 text-left">{$content.columns.who}</th>
-          <th scope="col" class="w-full px-2 py-2 text-left">{$content.columns.what}</th>
-          <th scope="col" class="px-2 py-2 text-right">{$content.columns.amount}</th>
-          <th scope="col" class="px-2 py-2 text-left">{$content.columns.file}</th>
+          <th scope="col" class="px-3 py-2 text-left whitespace-nowrap">{$content.columns.date}</th>
+          <th scope="col" class="px-2 py-2 text-left whitespace-nowrap">{$content.columns.who}</th>
+          <th scope="col" class="px-2 py-2 text-left whitespace-nowrap">{$content.columns.what}</th>
+          <th scope="col" class="px-2 py-2 text-right whitespace-nowrap"
+            >{$content.columns.amount}</th
+          >
+          <th scope="col" class="px-2 py-2 text-left whitespace-nowrap">{$content.columns.file}</th>
           {#each checkKinds as check (check)}
             <th scope="col" class="px-2 py-2 text-left whitespace-nowrap">
               {$content.checks[check]}
@@ -123,8 +127,8 @@
       <tbody>
         <tr class="border-t border-border">
           <td class="px-3 py-1.5 whitespace-nowrap text-muted tabular-nums">{uploaded}</td>
-          <td class="max-w-40 px-2 py-1.5"><Truncate>{invoice.person.name}</Truncate></td>
-          <th scope="row" class="max-w-0 px-2 py-1.5 text-left font-normal">
+          <td class="px-2 py-1.5"><Truncate>{invoice.person.name}</Truncate></td>
+          <th scope="row" class="px-2 py-1.5 text-left font-normal">
             <span class="flex items-baseline gap-2">
               <Truncate>{covered}</Truncate>
               <span class="whitespace-nowrap text-muted">
