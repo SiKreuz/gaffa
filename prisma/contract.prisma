@@ -1,5 +1,9 @@
 // use prisma-8
 
+types {
+  Instant = DateTime(as: temporal)
+}
+
 enum GigStatus {
   @@type("sqlite/text@1")
   requested = "requested"
@@ -206,7 +210,7 @@ model Car {
   seats       Int?
   ratePerKm   Float?       @map("rate_per_km")
   electricityPrice Float?  @map("electricity_price")
-  createdAt   DateTime     @default(now()) @map("created_at")
+  createdAt   Instant     @default(now()) @map("created_at")
   gigs        GigCar[]
   tours       TourCar[]
   passengers  CarPassenger[]
@@ -256,8 +260,8 @@ model Tour {
   name        String
   petrolPrice Float?    @map("petrol_price")
   dieselPrice Float?    @map("diesel_price")
-  createdAt   DateTime  @default(now()) @map("created_at")
-  settledAt   DateTime? @map("settled_at")
+  createdAt   Instant  @default(now()) @map("created_at")
+  settledAt   Instant? @map("settled_at")
   settledById String?   @map("settled_by_id")
   settledBy   User?     @relation("TourSettledBy", fields: [settledById], references: [id], onDelete: SetNull)
   bandCut     Float?    @map("band_cut")
@@ -288,7 +292,7 @@ model Venue {
   fromHomeMin Int?   @map("from_home_min")
   toHomeKm    Float? @map("to_home_km")
   toHomeMin   Int?   @map("to_home_min")
-  createdAt DateTime @default(now()) @map("created_at")
+  createdAt Instant @default(now()) @map("created_at")
   gigs      Gig[]
   contacts  VenueContact[]
   attachments Attachment[]
@@ -303,7 +307,7 @@ model Act {
   city      String   @default("")
   link      String   @default("")
   notes     String   @default("")
-  createdAt DateTime @default(now()) @map("created_at")
+  createdAt Instant @default(now()) @map("created_at")
   contacts  ActContact[]
   gigs      Gig[]
   supportActs SupportAct[]
@@ -318,7 +322,7 @@ model Contact {
   email     String       @default("")
   notes     String       @default("")
   roles     String       @default("[]")
-  createdAt DateTime     @default(now()) @map("created_at")
+  createdAt Instant     @default(now()) @map("created_at")
   gigs      GigContact[]
   venues    VenueContact[]
   acts      ActContact[]
@@ -347,7 +351,7 @@ model Festival {
   venue     Venue?            @relation(fields: [venueId], references: [id], onDelete: SetNull)
   link      String            @default("")
   notes     String            @default("")
-  createdAt DateTime          @default(now()) @map("created_at")
+  createdAt Instant          @default(now()) @map("created_at")
   gigs      Gig[]
   contacts  FestivalContact[]
 
@@ -426,11 +430,11 @@ model Gig {
   hospitalityNotes   String            @default("") @map("hospitality_notes")
   accommodationNotNeeded Boolean           @default(false) @map("accommodation_not_needed")
   answerBy           String?           @map("answer_by")
-  announcedAt        DateTime?         @map("announced_at")
-  requestAnnouncedAt DateTime?         @map("request_announced_at")
-  answerReminderSentAt DateTime?       @map("answer_reminder_sent_at")
+  announcedAt        Instant?         @map("announced_at")
+  requestAnnouncedAt Instant?         @map("request_announced_at")
+  answerReminderSentAt Instant?       @map("answer_reminder_sent_at")
   requestMessageId   String?           @map("request_message_id")
-  closedAt           DateTime?         @map("closed_at")
+  closedAt           Instant?         @map("closed_at")
   closedById         String?           @map("closed_by_id")
   closedBy           User?             @relation("GigClosedBy", fields: [closedById], references: [id], onDelete: SetNull)
   closeReason        String?           @map("close_reason")
@@ -440,20 +444,20 @@ model Gig {
   followUpOn         String?           @map("follow_up_on")
   requestOutcome     RequestOutcome?   @map("request_outcome")
   requestTo          RequestTarget?    @map("request_to")
-  venueToldAt        DateTime?         @map("venue_told_at")
-  venueAcceptedAt    DateTime?         @map("venue_accepted_at")
+  venueToldAt        Instant?         @map("venue_told_at")
+  venueAcceptedAt    Instant?         @map("venue_accepted_at")
   plannedIncome      Float?            @map("planned_income")
   plannedTravel      Float?            @map("planned_travel")
   plannedSupport     Float?            @map("planned_support")
   plannedRent        Float?            @map("planned_rent")
   plannedPeople      Int?              @map("planned_people")
-  plannedAt          DateTime?         @map("planned_at")
-  settledAt          DateTime?         @map("settled_at")
+  plannedAt          Instant?         @map("planned_at")
+  settledAt          Instant?         @map("settled_at")
   settledById        String?           @map("settled_by_id")
   settledBy          User?             @relation("GigSettledBy", fields: [settledById], references: [id], onDelete: SetNull)
   bandCut            Float?            @map("band_cut")
   engineerShare      Float?            @map("engineer_share")
-  createdAt         DateTime          @default(now()) @map("created_at")
+  createdAt         Instant          @default(now()) @map("created_at")
   contacts           GigContact[]
   cars               GigCar[]
   timetable          TimetableEntry[]
@@ -590,7 +594,7 @@ model Song {
   title          String
   durationSec    Int            @map("duration_sec")
   notes          String         @default("")
-  createdAt      DateTime       @default(now()) @map("created_at")
+  createdAt      Instant       @default(now()) @map("created_at")
   setlistEntries SetlistEntry[]
 
   @@map("songs")
@@ -617,13 +621,13 @@ model User {
   name        String    @default("")
   crew        Boolean   @default(false)
   roles       String    @default("[]")
-  createdAt   DateTime  @default(now()) @map("created_at")
-  lastLoginAt DateTime  @default(now()) @map("last_login_at")
-  deletedAt   DateTime? @map("deleted_at")
+  createdAt   Instant  @default(now()) @map("created_at")
+  lastLoginAt Instant  @default(now()) @map("last_login_at")
+  deletedAt   Instant? @map("deleted_at")
   calendarToken String? @unique @map("calendar_token")
   locale      Locale?
   avatarType  String?   @map("avatar_type")
-  avatarUpdatedAt DateTime? @map("avatar_updated_at")
+  avatarUpdatedAt Instant? @map("avatar_updated_at")
   sessions    Session[]
   checklistItemsDone ChecklistItem[]
   rsvps       GigRsvp[] @relation("RsvpUser")
@@ -661,7 +665,7 @@ model Session {
   id        String   @id
   userId    String   @map("user_id")
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  expiresAt DateTime @map("expires_at")
+  expiresAt Instant @map("expires_at")
 
   @@index([userId])
   @@map("sessions")
@@ -671,8 +675,8 @@ model OAuthClient {
   id           String       @id
   name         String
   redirectUris String       @map("redirect_uris")
-  createdAt    DateTime     @default(now()) @map("created_at")
-  lastUsedAt   DateTime?    @map("last_used_at")
+  createdAt    Instant     @default(now()) @map("created_at")
+  lastUsedAt   Instant?    @map("last_used_at")
   codes        OAuthCode[]
   grants       OAuthGrant[]
 
@@ -687,7 +691,7 @@ model OAuthCode {
   user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   redirectUri   String      @map("redirect_uri")
   codeChallenge String      @map("code_challenge")
-  expiresAt     DateTime    @map("expires_at")
+  expiresAt     Instant    @map("expires_at")
 
   @@index([clientId])
   @@index([userId])
@@ -700,14 +704,14 @@ model OAuthGrant {
   client              OAuthClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
   userId              String      @map("user_id")
   user                User        @relation(fields: [userId], references: [id], onDelete: Cascade)
-  createdAt           DateTime    @default(now()) @map("created_at")
-  lastUsedAt          DateTime?   @map("last_used_at")
+  createdAt           Instant    @default(now()) @map("created_at")
+  lastUsedAt          Instant?   @map("last_used_at")
   accessHash          String      @unique @map("access_hash")
-  accessExpiresAt     DateTime    @map("access_expires_at")
+  accessExpiresAt     Instant    @map("access_expires_at")
   refreshHash         String      @unique @map("refresh_hash")
-  refreshExpiresAt    DateTime    @map("refresh_expires_at")
+  refreshExpiresAt    Instant    @map("refresh_expires_at")
   spentRefreshHash    String?     @unique @map("spent_refresh_hash")
-  refreshedAt         DateTime?   @map("refreshed_at")
+  refreshedAt         Instant?   @map("refreshed_at")
 
   @@index([clientId])
   @@index([userId])
@@ -732,7 +736,7 @@ model ChecklistItem {
   label         String
   dueOffsetDays Int?            @map("due_offset_days")
   check         ChecklistCheck? @map("check_kind")
-  doneAt        DateTime?       @map("done_at")
+  doneAt        Instant?       @map("done_at")
   doneById      String?         @map("done_by_id")
   doneBy        User?           @relation(fields: [doneById], references: [id], onDelete: SetNull)
 
@@ -747,7 +751,7 @@ model GigRsvp {
   userId     String     @map("user_id")
   user       User       @relation("RsvpUser", fields: [userId], references: [id], onDelete: Cascade)
   answer     RsvpAnswer
-  answeredAt DateTime   @default(now()) @map("answered_at")
+  answeredAt Instant   @default(now()) @map("answered_at")
   answeredById String? @map("answered_by_id")
   answeredBy User?     @relation("RsvpAnsweredBy", fields: [answeredById], references: [id], onDelete: SetNull)
 
@@ -765,12 +769,12 @@ model Rehearsal {
   end         String
   place       String          @default("")
   notes       String          @default("")
-  cancelledAt DateTime?        @map("cancelled_at")
+  cancelledAt Instant?        @map("cancelled_at")
   seriesId    String?          @map("series_id")
   series      RehearsalSeries? @relation(fields: [seriesId], references: [id], onDelete: SetNull)
   detached    Boolean              @default(false)
-  deletedAt   DateTime?        @map("deleted_at")
-  createdAt   DateTime         @default(now()) @map("created_at")
+  deletedAt   Instant?        @map("deleted_at")
+  createdAt   Instant         @default(now()) @map("created_at")
   rsvps       RehearsalRsvp[]
 
   @@index([date])
@@ -787,8 +791,8 @@ model RehearsalSeries {
   notes      String      @default("")
   from       String
   until      String?
-  deletedAt  DateTime?   @map("deleted_at")
-  createdAt  DateTime    @default(now()) @map("created_at")
+  deletedAt  Instant?   @map("deleted_at")
+  createdAt  Instant    @default(now()) @map("created_at")
   rehearsals Rehearsal[]
   autoYes    RehearsalSeriesAutoYes[]
 
@@ -800,7 +804,7 @@ model RehearsalSeriesAutoYes {
   series    RehearsalSeries @relation(fields: [seriesId], references: [id], onDelete: Cascade)
   userId    String          @map("user_id")
   user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  createdAt DateTime        @default(now()) @map("created_at")
+  createdAt Instant        @default(now()) @map("created_at")
 
   @@id([seriesId, userId])
   @@index([userId])
@@ -813,7 +817,7 @@ model RehearsalRsvp {
   userId      String     @map("user_id")
   user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   answer      RsvpAnswer
-  answeredAt  DateTime   @default(now()) @map("answered_at")
+  answeredAt  Instant   @default(now()) @map("answered_at")
 
   @@id([rehearsalId, userId])
   @@index([userId])
@@ -832,7 +836,7 @@ model Attachment {
   size         Int
   uploadedById String?        @map("uploaded_by_id")
   uploadedBy   User?          @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
-  createdAt    DateTime       @default(now()) @map("created_at")
+  createdAt    Instant       @default(now()) @map("created_at")
 
   @@index([gigId])
   @@index([venueId])
@@ -853,7 +857,7 @@ model BandDocument {
   position    Int
   updatedById String?        @map("updated_by_id")
   updatedBy   User?          @relation(fields: [updatedById], references: [id], onDelete: SetNull)
-  updatedAt   DateTime       @default(now()) @map("updated_at")
+  updatedAt   Instant       @default(now()) @map("updated_at")
 
   @@index([updatedById])
   @@map("band_documents")
@@ -873,13 +877,13 @@ model LedgerEntry {
   heldById    String?         @map("held_by_id")
   heldBy      User?           @relation("LedgerEntryHeldBy", fields: [heldById], references: [id], onDelete: Restrict)
   payLater    Boolean         @default(false) @map("pay_later")
-  settledAt   DateTime?       @map("settled_at")
+  settledAt   Instant?       @map("settled_at")
   settledById String?         @map("settled_by_id")
   settledBy   User?           @relation("LedgerEntrySettledBy", fields: [settledById], references: [id], onDelete: SetNull)
-  filedAt     DateTime?       @map("filed_at")
+  filedAt     Instant?       @map("filed_at")
   filedById   String?         @map("filed_by_id")
   filedBy     User?           @relation("LedgerEntryFiledBy", fields: [filedById], references: [id], onDelete: SetNull)
-  bookedAt    DateTime?       @map("booked_at")
+  bookedAt    Instant?       @map("booked_at")
   bookedById  String?         @map("booked_by_id")
   bookedBy    User?           @relation("LedgerEntryBookedBy", fields: [bookedById], references: [id], onDelete: SetNull)
   fileId      String?         @map("file_id")
@@ -888,7 +892,7 @@ model LedgerEntry {
   size        Int?
   createdById String?         @map("created_by_id")
   createdBy   User?           @relation("LedgerEntryCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
-  createdAt   DateTime        @default(now()) @map("created_at")
+  createdAt   Instant        @default(now()) @map("created_at")
 
   @@index([gigId])
   @@index([tourId])
@@ -909,7 +913,7 @@ model Share {
   userId   String    @map("user_id")
   user     User      @relation("ShareUser", fields: [userId], references: [id], onDelete: Restrict)
   amount   Float
-  paidAt   DateTime? @map("paid_at")
+  paidAt   Instant? @map("paid_at")
   paidById String?   @map("paid_by_id")
   paidBy   User?     @relation("SharePaidBy", fields: [paidById], references: [id], onDelete: SetNull)
   invoiceId String?  @map("invoice_id")
@@ -929,18 +933,18 @@ model Invoice {
   user        User      @relation("InvoiceUser", fields: [userId], references: [id], onDelete: Restrict)
   createdById String?   @map("created_by_id")
   createdBy   User?     @relation("InvoiceCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
-  createdAt   DateTime  @default(now()) @map("created_at")
+  createdAt   Instant  @default(now()) @map("created_at")
   fileId      String    @map("file_id")
   fileName    String    @map("file_name")
   mimeType    String    @map("mime_type")
   size        Int
-  filedAt     DateTime? @map("filed_at")
+  filedAt     Instant? @map("filed_at")
   filedById   String?   @map("filed_by_id")
   filedBy     User?     @relation("InvoiceFiledBy", fields: [filedById], references: [id], onDelete: SetNull)
-  bookedAt    DateTime? @map("booked_at")
+  bookedAt    Instant? @map("booked_at")
   bookedById  String?   @map("booked_by_id")
   bookedBy    User?     @relation("InvoiceBookedBy", fields: [bookedById], references: [id], onDelete: SetNull)
-  settledAt   DateTime? @map("settled_at")
+  settledAt   Instant? @map("settled_at")
   settledById String?   @map("settled_by_id")
   settledBy   User?     @relation("InvoiceSettledBy", fields: [settledById], references: [id], onDelete: SetNull)
   shares      Share[]

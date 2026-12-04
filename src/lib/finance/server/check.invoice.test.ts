@@ -79,8 +79,8 @@ describe("checks on invoices", () => {
     const gig = await insertGig();
     await settleGig(db, root, gig.id, [lena.id]);
     const invoice = await invoiced(db, root, lena.id);
-    const lastYear = new Date("2025-12-20T10:00:00Z");
-    const ticked = new Date("2026-01-05T10:00:00Z");
+    const lastYear = Temporal.Instant.from("2025-12-20T10:00:00Z");
+    const ticked = Temporal.Instant.from("2026-01-05T10:00:00Z");
     await transaction(db, (tx) =>
       tx.orm.Invoice.where({ id: invoice.id }).update({
         createdAt: lastYear,

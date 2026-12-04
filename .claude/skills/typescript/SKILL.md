@@ -24,6 +24,20 @@ The must-follow rules are injected from `.claude/rules/typescript.md`; this skil
 - Enum keys are the English DB values (`confirmed`, `petrol`). Their display labels come from `src/lib/enums.content.ts`.
 - Money is `number` in euros, and so are distances (km) and durations (minutes). Name the unit in the field when it isn't obvious: `durationMin`, `returnKm`.
 
+## Dates and times
+
+Only server code (`server/`, `*.server.ts`, `+server.ts`) uses Temporal; the browser floor has none (ADR-0045).
+
+| Value                                          | Database row       | Server code        | DTO and client |
+| ---------------------------------------------- | ------------------ | ------------------ | -------------- |
+| A moment (`createdAt`, `settledAt`, an expiry) | `Temporal.Instant` | `Temporal.Instant` | `Date`         |
+
+- Read the clock through `#lib/server/clock.js`: `now()` is the current instant, cut to whole milliseconds because the columns hold milliseconds and Prisma refuses finer ones. Never read the time from `Temporal.Now` yourself.
+- A service whose answer depends on the time (an expiry check, what counts as today) takes it as a parameter with a default (`at = now()`), so tests pass a fixed one. Stamping a write with `now()` inline is fine.
+- Compare with `Temporal.Instant.compare(a, b)` or `a.equals(b)`; `<` and `===` don't work on Temporal objects. Shift with `at.add({ hours: 1 })`.
+- Convert at the edges: a mapper turns an instant into a `Date` with `toDate()` / `toNullableDate()`.
+- A shared rule (`src/lib/<domain>/*.ts`) runs in the browser too, so it keeps taking `Date`. A rule that only asks whether a stamp is set takes `object | null`, which fits both.
+
 ## Zod
 
 ```ts

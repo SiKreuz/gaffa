@@ -10,7 +10,7 @@ import { runDiscordJobs } from "./jobs";
 import type { ReminderContext } from "./reminder.service";
 import type { WebhookFetch } from "./webhook";
 
-const now = new Date("2026-11-07T09:30:00Z");
+const now = Temporal.Instant.from("2026-11-07T09:30:00Z");
 const today = "2026-11-07";
 
 function client(status: number) {

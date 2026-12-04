@@ -5,6 +5,7 @@ import { bandDocumentActions } from "#lib/attachment/server/bandDocumentActions.
 import { sendTestReminder } from "#lib/discord/server/reminder.service.js";
 import { reminderContext } from "#lib/discord/server/reminderContext.js";
 import { failure, parseForm } from "#lib/forms.js";
+import { now } from "#lib/server/clock.js";
 import { getDb } from "#lib/server/context.js";
 import { invalid, message } from "#lib/server/forms.js";
 import { brandingActions } from "#lib/settings/server/brandingActions.js";
@@ -94,7 +95,7 @@ export const actions: Actions = {
     return { section: "discordWebhook", success: true as const };
   },
   discordTest: async () => {
-    const result = await sendTestReminder(getDb(), reminderContext(new Date()));
+    const result = await sendTestReminder(getDb(), reminderContext(now()));
     if (!result.ok) {
       return fail(400, failure(message(result.message), "discordTest"));
     }

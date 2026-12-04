@@ -3,6 +3,7 @@ import { describe, expect, vi } from "vitest";
 import { z } from "zod";
 
 import { getGig, updateBasics } from "#lib/gig/server/gig.service.js";
+import { toDate } from "#lib/server/clock.js";
 import type { Db } from "#lib/server/db.js";
 import { buildGigBasicsInput, test } from "#lib/server/testing.js";
 
@@ -12,7 +13,7 @@ import type { DiscordSettings } from "./fakeDiscord";
 import type { ReminderContext } from "./reminder.service";
 import type { WebhookFetch } from "./webhook";
 
-const now = new Date("2026-11-07T09:30:00Z");
+const now = Temporal.Instant.from("2026-11-07T09:30:00Z");
 const today = "2026-11-07";
 
 function inDays(days: number): string {
@@ -64,7 +65,7 @@ describe("sendAnswerReminders", () => {
     expect(result).toStrictEqual({ sent: 1, failed: 0 });
     expect(posted[0]?.content).toBe(`**Noch offen bis Mo. 09.11.2026:** ${member.name}`);
     expect(posted[0]?.embeds[0]?.url).toBe(`https://gigs.example.org/gigs/${gig.id}#rsvp`);
-    expect((await getGig(db, gig.id))?.answerReminderSentAt).toStrictEqual(now);
+    expect((await getGig(db, gig.id))?.answerReminderSentAt).toStrictEqual(toDate(now));
   });
 
   test("sends nothing while no webhook is stored", async ({ db, insertGig, insertUser }) => {
@@ -153,6 +154,6 @@ describe("a changed answer-by date", () => {
 
     await updateBasics(db, gig.id, buildGigBasicsInput({ date: gig.date, answerBy }));
 
-    expect((await getGig(db, gig.id))?.answerReminderSentAt).toStrictEqual(now);
+    expect((await getGig(db, gig.id))?.answerReminderSentAt).toStrictEqual(toDate(now));
   });
 });

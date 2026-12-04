@@ -1,6 +1,7 @@
 import { gigIdSchema, userIdSchema } from "#lib/ids.js";
 import type { GigId, UserId } from "#lib/ids.js";
 import type { RsvpInput } from "#lib/rsvp/rsvp.schema.js";
+import { now } from "#lib/server/clock.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Reader } from "#lib/server/db.js";
 import { hasMember, removedMemberNames } from "#lib/user/server/user.service.js";
@@ -29,7 +30,7 @@ export function answerGig(
       gigId,
       userId,
       answer,
-      answeredAt: new Date(),
+      answeredAt: now(),
       answeredById: answeredById === userId ? null : (answeredById ?? null),
     });
     return "answered";

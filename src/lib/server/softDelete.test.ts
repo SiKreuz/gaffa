@@ -3,6 +3,7 @@ import { assert, describe, expect } from "vitest";
 import type { UserId } from "#lib/ids.js";
 import { createSession } from "#lib/user/server/session.service.js";
 
+import { now } from "./clock";
 import { transaction } from "./db";
 import type { Db } from "./db";
 import { test } from "./testing";
@@ -30,13 +31,15 @@ describe("soft delete", () => {
 
   test("keeps the row and stamps it as deleted", async ({ db, insertUser }) => {
     const user = await insertUser();
-    const before = new Date();
+    const before = now();
 
     await deleteRow(db, user.id);
     const removed = await findRemoved(db, user.id);
 
     assert(removed?.deletedAt);
-    expect(removed.deletedAt.getTime()).toBeGreaterThanOrEqual(before.getTime() - 1000);
+    expect(removed.deletedAt.epochMilliseconds).toBeGreaterThanOrEqual(
+      before.epochMilliseconds - 1000,
+    );
   });
 
   test("keeps the first stamp when a row is deleted again", async ({ db, insertUser }) => {

@@ -1,5 +1,6 @@
 import { describe, expect } from "vitest";
 
+import { now } from "#lib/server/clock.js";
 import { transaction } from "#lib/server/db.js";
 import { putOnTour } from "#lib/server/financeTesting.js";
 import { buildTechInput, test } from "#lib/server/testing.js";
@@ -72,7 +73,7 @@ describe("gig choices", () => {
     const onTour = await insertGig({ date: "2026-11-29", status: "confirmed" });
     const tourId = await putOnTour(db, [onTour]);
     await transaction(db, async (tx) => {
-      const at = new Date();
+      const at = now();
       await tx.orm.Gig.where({ id: settled.id }).update({ settledAt: at });
       await tx.orm.Tour.where({ id: tourId }).update({ settledAt: at });
     });

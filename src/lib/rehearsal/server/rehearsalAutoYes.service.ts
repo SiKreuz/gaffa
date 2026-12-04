@@ -2,6 +2,7 @@ import { or } from "@prisma/orm-sqlite/orm-client";
 
 import { weekdays } from "#lib/enums.js";
 import type { RehearsalId, RehearsalSeriesId, UserId } from "#lib/ids.js";
+import { now } from "#lib/server/clock.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
 import { hasMember } from "#lib/user/server/user.service.js";
@@ -20,7 +21,7 @@ export function setAutoYes(db: Db, { seriesId, userId, on, today }: AutoYes): Pr
     }
     await tx.orm.RehearsalSeriesAutoYes.where({ seriesId, userId }).deleteAll();
     if (on) {
-      await tx.orm.RehearsalSeriesAutoYes.create({ seriesId, userId, createdAt: new Date() });
+      await tx.orm.RehearsalSeriesAutoYes.create({ seriesId, userId, createdAt: now() });
       await answerOpen(tx, { userId, answer: "yes", today, seriesId });
     }
     return true;
@@ -38,7 +39,7 @@ export async function answerAutoYes(tx: Tx, rows: NewRow[]): Promise<void> {
     .include("user", (user) => user.select("id"))
     .all();
   const members = subscriptions.filter((subscription) => subscription.user !== null);
-  const answeredAt = new Date();
+  const answeredAt = now();
   const rsvps = rows.flatMap((row) =>
     members
       .filter((member) => member.seriesId === row.seriesId)
@@ -58,7 +59,7 @@ export async function copyAutoYes(
     .select("userId")
     .all();
   if (subscriptions.length > 0) {
-    const createdAt = new Date();
+    const createdAt = now();
     await tx.orm.RehearsalSeriesAutoYes.createAndCount(
       subscriptions.map(({ userId }) => ({ seriesId: toId, userId, createdAt })),
     );

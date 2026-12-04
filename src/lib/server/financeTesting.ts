@@ -5,6 +5,7 @@ import type { EntryAccess } from "#lib/finance/entryAccess.js";
 import type { LedgerEntryInput } from "#lib/finance/finance.schema.js";
 import { updateBasics } from "#lib/gig/server/gig.service.js";
 import type { GigId, LedgerEntryId, TourId, UserId } from "#lib/ids.js";
+import { now } from "#lib/server/clock.js";
 import { createTour } from "#lib/tour/server/tour.service.js";
 
 import { transaction } from "./db";
@@ -49,7 +50,7 @@ export async function putOnTour(
 
 export async function settleEntry(db: Db, id: LedgerEntryId, settledById: UserId): Promise<void> {
   await transaction(db, (tx) =>
-    tx.orm.LedgerEntry.where({ id }).update({ settledAt: new Date(), settledById }),
+    tx.orm.LedgerEntry.where({ id }).update({ settledAt: now(), settledById }),
   );
 }
 
@@ -58,6 +59,6 @@ export const buildIncomeInput = (amount: number) =>
 
 export async function payShare(db: Db, userId: UserId): Promise<void> {
   await transaction(db, async (tx) => {
-    await tx.orm.Share.where({ userId }).updateAll({ paidAt: new Date() });
+    await tx.orm.Share.where({ userId }).updateAll({ paidAt: now() });
   });
 }

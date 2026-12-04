@@ -1,6 +1,7 @@
 import { removedYesSayers } from "#lib/gig/server/rsvp.service.js";
 import { gigIdSchema, shareIdSchema, tourIdSchema, userIdSchema } from "#lib/ids.js";
 import type { GigId, TourId, UserId } from "#lib/ids.js";
+import { now } from "#lib/server/clock.js";
 import { newId, transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
 import { getSettings } from "#lib/settings/server/settings.service.js";
@@ -27,7 +28,7 @@ type Stop = {
   played: boolean;
 };
 
-type Books = { settledAt: Date | null; onTour: boolean; stops: Stop[] };
+type Books = { settledAt: Temporal.Instant | null; onTour: boolean; stops: Stop[] };
 
 type StopRow = {
   id: string;
@@ -130,7 +131,11 @@ function refusalOf(books: Books): SettleOutcome | null {
   return books.settledAt === null ? null : "booksLocked";
 }
 
-type Stamp = { settledAt: Date | null; settledById: UserId | null; bandCut: number | null };
+type Stamp = {
+  settledAt: Temporal.Instant | null;
+  settledById: UserId | null;
+  bandCut: number | null;
+};
 
 async function stamp(tx: Tx, scope: SettleScope, columns: Stamp) {
   await (scope.gigId === undefined
@@ -160,7 +165,7 @@ async function writeSplit(
       amount: share.amount,
     })),
   );
-  await stamp(tx, scope, { settledAt: new Date(), settledById: people.by, bandCut: result.cut });
+  await stamp(tx, scope, { settledAt: now(), settledById: people.by, bandCut: result.cut });
 }
 
 export async function settle(

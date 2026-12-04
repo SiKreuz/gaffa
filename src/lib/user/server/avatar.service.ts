@@ -8,6 +8,7 @@ import {
   saveFile,
 } from "#lib/attachment/server/attachmentStore.js";
 import type { UserId } from "#lib/ids.js";
+import { now } from "#lib/server/clock.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Reader } from "#lib/server/db.js";
 
@@ -90,7 +91,7 @@ export async function syncAvatar(
     await transaction(db, async (tx) => {
       await tx.orm.User.where({ id: userId }).update({
         avatarType: image.type,
-        avatarUpdatedAt: new Date(),
+        avatarUpdatedAt: now(),
       });
       await moveFile(source.dataDir, avatarFolder, staged, userId);
     });

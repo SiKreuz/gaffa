@@ -5,6 +5,7 @@ import { z } from "zod";
 import type { RouteProblem } from "#lib/enums.js";
 import { getGig } from "#lib/gig/server/gig.service.js";
 import type { GigId, VenueId } from "#lib/ids.js";
+import { now } from "#lib/server/clock.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db } from "#lib/server/db.js";
 import { getHome, hasHomeAt, setHomeLocation } from "#lib/settings/server/settings.service.js";
@@ -55,9 +56,9 @@ async function ask(config: RoutingConfig, url: URL): Promise<Answer | undefined>
 let geocoderFreeAt = 0;
 
 async function waitForGeocoder({ geocoderGapMs = 0 }: RoutingConfig): Promise<void> {
-  const now = Date.now();
-  const wait = geocoderFreeAt - now;
-  geocoderFreeAt = Math.max(now, geocoderFreeAt) + geocoderGapMs;
+  const at = now().epochMilliseconds;
+  const wait = geocoderFreeAt - at;
+  geocoderFreeAt = Math.max(at, geocoderFreeAt) + geocoderGapMs;
   if (wait > 0) {
     await sleep(wait);
   }

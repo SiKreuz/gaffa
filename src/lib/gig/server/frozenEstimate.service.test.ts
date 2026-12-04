@@ -53,7 +53,7 @@ describe("freezeEstimates", () => {
       plannedTravel: travel.tolls,
       plannedPeople: 1,
     });
-    expect(planned?.plannedAt).toBeInstanceOf(Date);
+    expect(planned?.plannedAt).toBeInstanceOf(Temporal.Instant);
   });
 
   test("leaves a gig of today or later open", async ({ db, insertGig }) => {

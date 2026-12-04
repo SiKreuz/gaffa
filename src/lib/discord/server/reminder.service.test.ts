@@ -3,6 +3,7 @@ import { assert, describe, expect, vi } from "vitest";
 import { z } from "zod";
 
 import { getGig, updateBasics } from "#lib/gig/server/gig.service.js";
+import { toDate } from "#lib/server/clock.js";
 import type { Db } from "#lib/server/db.js";
 import { buildBrandingInput, buildGigBasicsInput, test } from "#lib/server/testing.js";
 import { setDiscordWebhookUrl, updateBranding } from "#lib/settings/server/settings.service.js";
@@ -14,7 +15,7 @@ import { announceGig, listDueGigs, sendReminders, sendTestReminder } from "./rem
 import type { ReminderContext } from "./reminder.service";
 import type { WebhookFetch } from "./webhook";
 
-const now = new Date("2026-11-07T09:30:00Z");
+const now = Temporal.Instant.from("2026-11-07T09:30:00Z");
 const today = "2026-11-07";
 
 function inDays(days: number): string {
@@ -91,7 +92,7 @@ describe("sendReminders", () => {
     expect(result).toStrictEqual({ sent: 1, failed: 0 });
     expect(posted[0]?.content).toBe(`**In einer Woche:** ${gig.title}`);
     expect(posted[0]?.embeds[0]?.url).toBe(`https://gigs.example.org/gigs/${gig.id}`);
-    expect((await getGig(db, gig.id))?.announcedAt).toStrictEqual(now);
+    expect((await getGig(db, gig.id))?.announcedAt).toStrictEqual(toDate(now));
   });
 
   test("colours the reminder in the band's brand color", async ({ db, insertGig }) => {
@@ -192,7 +193,7 @@ describe("sendReminders", () => {
 
     await updateBasics(db, gig.id, buildGigBasicsInput({ date: gig.date }));
 
-    expect((await getGig(db, gig.id))?.announcedAt).toStrictEqual(now);
+    expect((await getGig(db, gig.id))?.announcedAt).toStrictEqual(toDate(now));
   });
 });
 
@@ -239,7 +240,7 @@ describe("announceGig", () => {
     const gig = await insertGig({ status: "confirmed", date: inDays(3) });
     await sendReminders(db, {
       ...(await fakeDiscord(db)).context,
-      now: new Date("2026-11-06T09:00:00Z"),
+      now: Temporal.Instant.from("2026-11-06T09:00:00Z"),
     });
     const { context, posted } = await fakeDiscord(db);
 
@@ -247,7 +248,7 @@ describe("announceGig", () => {
 
     expect(result).toStrictEqual({ ok: true });
     expect(posted[0]?.content).toBe(`**In 3 Tagen:** ${gig.title}`);
-    expect((await getGig(db, gig.id))?.announcedAt).toStrictEqual(now);
+    expect((await getGig(db, gig.id))?.announcedAt).toStrictEqual(toDate(now));
   });
 
   test("reports when Discord rejects the post", async ({ db, insertGig }) => {

@@ -5,6 +5,7 @@ import {
   toGigAccommodation,
   toGigHospitality,
 } from "#lib/hospitality/server/hospitality.mapper.js";
+import { toDate, toNullableDate } from "#lib/server/clock.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 import { byPosition, compareText } from "#lib/sort.js";
 import { toGigTech } from "#lib/tech/server/tech.mapper.js";
@@ -106,7 +107,11 @@ function toClosure(row: GigRow) {
   if (row.closedAt === null) {
     return null;
   }
-  return { at: row.closedAt, by: row.closedBy?.name ?? null, reason: row.closeReason ?? "" };
+  return {
+    at: toDate(row.closedAt),
+    by: row.closedBy?.name ?? null,
+    reason: row.closeReason ?? "",
+  };
 }
 
 function toRequest(row: GigRow) {
@@ -119,8 +124,8 @@ function toRequest(row: GigRow) {
     followUpOn: row.followUpOn,
     outcome: row.requestOutcome,
     to: row.requestTo,
-    venueToldAt: row.venueToldAt,
-    venueAcceptedAt: row.venueAcceptedAt,
+    venueToldAt: toNullableDate(row.venueToldAt),
+    venueAcceptedAt: toNullableDate(row.venueAcceptedAt),
   };
 }
 
@@ -134,7 +139,7 @@ function toPlanned(row: GigRow) {
     support: row.plannedSupport,
     rent: row.plannedRent,
     people: row.plannedPeople ?? 0,
-    at: row.plannedAt,
+    at: toDate(row.plannedAt),
   };
 }
 
@@ -164,9 +169,9 @@ export function toGigDetail(row: GigRow): GigDetail {
     hospitality: toGigHospitality(row),
     accommodation: toGigAccommodation(row),
     rsvps: toRsvps(row),
-    announcedAt: row.announcedAt,
-    requestAnnouncedAt: row.requestAnnouncedAt,
-    answerReminderSentAt: row.answerReminderSentAt,
+    announcedAt: toNullableDate(row.announcedAt),
+    requestAnnouncedAt: toNullableDate(row.requestAnnouncedAt),
+    answerReminderSentAt: toNullableDate(row.answerReminderSentAt),
     closure: toClosure(row),
     request: toRequest(row),
     planned: toPlanned(row),

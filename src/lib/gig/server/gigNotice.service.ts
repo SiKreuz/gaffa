@@ -7,7 +7,7 @@ import type { GigDetail } from "../gig.types";
 import { withDetail } from "./gig.service";
 import { toGigDetail } from "./gigDetail.mapper";
 
-export function claimRequestPost(db: Db, id: GigId, at: Date): Promise<boolean> {
+export function claimRequestPost(db: Db, id: GigId, at: Temporal.Instant): Promise<boolean> {
   return transaction(db, async (tx) => {
     const claimed = await tx.orm.Gig.where({ id, status: "pending" })
       .where((gig) => gig.requestAnnouncedAt.isNull())
@@ -34,7 +34,11 @@ export async function listPendingWithAnswerByBetween(
   return rows.map((row) => toGigDetail(row));
 }
 
-export async function markAnswerReminderSent(db: Db, id: GigId, at: Date): Promise<void> {
+export async function markAnswerReminderSent(
+  db: Db,
+  id: GigId,
+  at: Temporal.Instant,
+): Promise<void> {
   await transaction(db, (tx) => tx.orm.Gig.where({ id }).update({ answerReminderSentAt: at }));
 }
 

@@ -4,6 +4,7 @@ import {
   listPendingWithAnswerByBetween,
   markAnswerReminderSent,
 } from "#lib/gig/server/gigNotice.service.js";
+import { toDate } from "#lib/server/clock.js";
 import type { Db, Reader } from "#lib/server/db.js";
 import { getDiscordConfig } from "#lib/settings/server/settings.service.js";
 import { listMembers } from "#lib/user/server/user.service.js";
@@ -61,7 +62,7 @@ export async function sendAnswerReminders(
   const members = await listMembers(db);
   const gigs = await listAnswerReminderGigs(
     db,
-    todayIso(context.now),
+    todayIso(toDate(context.now)),
     config.answerReminderDays,
     members,
   );

@@ -1,5 +1,6 @@
 import { userIdSchema } from "#lib/ids.js";
 import type { UserId } from "#lib/ids.js";
+import { toDate, toNullableDate } from "#lib/server/clock.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 
 import { invoiceSchema, shareLineSchema } from "../invoice.types";
@@ -30,7 +31,7 @@ export function toShareLine(row: ShareRow, names: Names, scope: ShareScope): Sha
     amount: row.amount,
     scope,
     invoiceId: row.invoiceId,
-    paidAt: row.paidAt,
+    paidAt: toNullableDate(row.paidAt),
   });
 }
 
@@ -38,11 +39,11 @@ export function toInvoice(row: InvoiceRow, names: Names, shares: readonly ShareL
   return invoiceSchema.parse({
     id: row.id,
     person: personOf(names, row.userId),
-    createdAt: row.createdAt,
+    createdAt: toDate(row.createdAt),
     file: { name: row.fileName, mimeType: row.mimeType, size: row.size },
-    filedAt: row.filedAt,
-    bookedAt: row.bookedAt,
-    settledAt: row.settledAt,
+    filedAt: toNullableDate(row.filedAt),
+    bookedAt: toNullableDate(row.bookedAt),
+    settledAt: toNullableDate(row.settledAt),
     shares: shares.map(({ id, amount, scope }) => ({ id, amount, scope })),
   });
 }

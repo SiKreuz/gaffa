@@ -2,6 +2,7 @@ import { mimeTypeOf } from "#lib/attachment/attachment.js";
 import type { GigChoice } from "#lib/gig/gig.types.js";
 import { gigIdSchema, tourIdSchema, userIdSchema } from "#lib/ids.js";
 import type { FileId, GigId, TourId, UserId } from "#lib/ids.js";
+import { toNullableDate } from "#lib/server/clock.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 import type { Tour } from "#lib/tour/tour.types.js";
 
@@ -31,9 +32,9 @@ export function toLedgerEntry(row: EntryRow, names: ReadonlyMap<UserId, string>)
     heldBy: heldById === null ? null : { id: heldById, name: names.get(heldById) ?? "" },
     payLater: row.payLater,
     createdById: row.createdById,
-    settledAt: row.settledAt,
-    filedAt: row.filedAt,
-    bookedAt: row.bookedAt,
+    settledAt: toNullableDate(row.settledAt),
+    filedAt: toNullableDate(row.filedAt),
+    bookedAt: toNullableDate(row.bookedAt),
     receipt: receiptOf(row),
   });
 }
@@ -73,9 +74,9 @@ export function ownershipOf(row: EntryRow): Ownership {
     heldBy: heldById === null ? null : { id: heldById },
     payLater: row.payLater,
     createdById: userOf(row.createdById),
-    settledAt: row.settledAt,
-    filedAt: row.filedAt,
-    bookedAt: row.bookedAt,
+    settledAt: toNullableDate(row.settledAt),
+    filedAt: toNullableDate(row.filedAt),
+    bookedAt: toNullableDate(row.bookedAt),
   };
 }
 

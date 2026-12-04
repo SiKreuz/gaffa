@@ -1,6 +1,7 @@
 import { faker } from "@faker-js/faker/locale/en";
 import { beforeAll, describe, expect, test } from "vitest";
 
+import { now } from "#lib/server/clock.js";
 import { createOidc } from "#lib/server/oidc.js";
 
 const issuer = "https://id.example.com";
@@ -14,7 +15,7 @@ let jwk: JsonWebKey;
 const base64url = (value: string | Uint8Array) => Buffer.from(value).toString("base64url");
 
 async function idToken(nonce: string, profile: Record<string, string>) {
-  const now = Math.floor(Date.now() / 1000);
+  const issuedAt = Math.floor(now().epochMilliseconds / 1000);
   const header = base64url(JSON.stringify({ alg: "RS256", kid: "test", typ: "JWT" }));
   const payload = base64url(
     JSON.stringify({
@@ -24,8 +25,8 @@ async function idToken(nonce: string, profile: Record<string, string>) {
       email,
       ...profile,
       nonce,
-      iat: now,
-      exp: now + 300,
+      iat: issuedAt,
+      exp: issuedAt + 300,
     }),
   );
   const signature = await crypto.subtle.sign(

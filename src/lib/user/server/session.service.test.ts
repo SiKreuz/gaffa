@@ -1,5 +1,6 @@
 import { describe, expect } from "vitest";
 
+import { now, toDate } from "#lib/server/clock.js";
 import { test } from "#lib/server/testing.js";
 
 import { createSession, invalidateSession, validateSession } from "./session.service";
@@ -22,7 +23,7 @@ describe("sessions", () => {
         locale: null,
         avatarVersion: null,
       },
-      session: { id, expiresAt },
+      session: { id, expiresAt: toDate(expiresAt) },
     });
   });
 
@@ -41,7 +42,7 @@ describe("sessions", () => {
   test("rejects and removes expired sessions", async ({ db, insertUser }) => {
     const user = await insertUser();
     const { token } = await createSession(db, user.id);
-    const later = new Date(Date.now() + 31 * day);
+    const later = now().add({ milliseconds: 31 * day });
     expect(await validateSession(db, token, later)).toBeNull();
     expect(await db.orm.Session.where({ userId: user.id }).first()).toBeNull();
   });
@@ -51,13 +52,13 @@ describe("sessions", () => {
     insertUser,
   }) => {
     const user = await insertUser();
-    const login = new Date();
+    const login = now();
     const { token, expiresAt } = await createSession(db, user.id, login);
 
-    const used = await validateSession(db, token, new Date(login.getTime() + 20 * day));
-    const after = await validateSession(db, token, new Date(login.getTime() + 30 * day));
+    const used = await validateSession(db, token, login.add({ milliseconds: 20 * day }));
+    const after = await validateSession(db, token, login.add({ milliseconds: 30 * day }));
 
-    expect(used?.session.expiresAt).toStrictEqual(expiresAt);
+    expect(used?.session.expiresAt).toStrictEqual(toDate(expiresAt));
     expect(after).toBeNull();
   });
 

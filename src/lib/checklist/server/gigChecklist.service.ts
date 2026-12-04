@@ -3,6 +3,7 @@ import type { InvoiceStatus } from "#lib/enums.js";
 import { hasGig } from "#lib/gig/server/gig.service.js";
 import { checklistItemIdSchema, gigIdSchema } from "#lib/ids.js";
 import type { ChecklistItemId, GigId, UserId } from "#lib/ids.js";
+import { now } from "#lib/server/clock.js";
 import { newId, transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
 
@@ -136,7 +137,7 @@ export function toggleChecklistItem(db: Db, { id, done, userId }: Toggle): Promi
       return "toggled";
     }
     await tx.orm.ChecklistItem.where({ id }).update(
-      done ? { doneAt: new Date(), doneById: userId } : { doneAt: null, doneById: null },
+      done ? { doneAt: now(), doneById: userId } : { doneAt: null, doneById: null },
     );
     return "toggled";
   });

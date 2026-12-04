@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { toDate, toNullableDate } from "#lib/server/clock.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 
 import { connectionSchema, oauthClientSchema } from "../oauth.types";
@@ -23,7 +24,7 @@ export function toConnection(row: GrantRow, clientName: string): Connection {
   return connectionSchema.parse({
     id: row.id,
     clientName,
-    createdAt: row.createdAt,
-    lastUsedAt: row.lastUsedAt,
+    createdAt: toDate(row.createdAt),
+    lastUsedAt: toNullableDate(row.lastUsedAt),
   });
 }

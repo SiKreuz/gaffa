@@ -14,5 +14,6 @@ paths:
 - Inside a domain folder, import siblings relatively without extension (`../car.schema`). Everything else goes through `#lib/<path>.js` with an explicit extension. No barrel files.
 - Identifiers are English. Visible text lives only in `*.content.ts` dictionaries (German and English).
 - No comments, except one line for a non-obvious constraint. No TODOs.
+- Server code handles time with Temporal through `#lib/server/clock.js`, never `new Date()` or `Date.now()`. Client code and shared modules (`src/lib/<domain>/*.ts`) stay on `Date` and ISO strings; lint forbids `Temporal` there (ADR-0045).
 
 Detail: the `typescript` skill.

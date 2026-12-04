@@ -1,5 +1,6 @@
 import type { AttachmentKind } from "#lib/enums.js";
 import type { GigId, LedgerEntryId, UserId } from "#lib/ids.js";
+import { now } from "#lib/server/clock.js";
 import { hashToken, newToken } from "#lib/server/db.js";
 
 export type UploadTarget =
@@ -11,30 +12,34 @@ export type TargetOf<K extends UploadTarget["kind"]> = Extract<UploadTarget, { k
 
 export type Ticket = { userId: UserId; fileName: string; target: UploadTarget };
 
-export const uploadLifetimeMs = 15 * 60 * 1000;
+export const uploadLifetime = Temporal.Duration.from({ minutes: 15 });
 
-const tickets = new Map<string, Ticket & { expiresAt: number }>();
+const tickets = new Map<string, Ticket & { expiresAt: Temporal.Instant }>();
 
-function forgetExpired(now: number) {
+function isExpired(expiresAt: Temporal.Instant, at: Temporal.Instant): boolean {
+  return Temporal.Instant.compare(expiresAt, at) < 0;
+}
+
+function forgetExpired(at: Temporal.Instant) {
   for (const [hash, { expiresAt }] of tickets) {
-    if (expiresAt < now) {
+    if (isExpired(expiresAt, at)) {
       tickets.delete(hash);
     }
   }
 }
 
-export function issueTicket(ticket: Ticket, now = Date.now()): string {
-  forgetExpired(now);
+export function issueTicket(ticket: Ticket, at = now()): string {
+  forgetExpired(at);
   const token = newToken();
-  tickets.set(hashToken(token), { ...ticket, expiresAt: now + uploadLifetimeMs });
+  tickets.set(hashToken(token), { ...ticket, expiresAt: at.add(uploadLifetime) });
   return token;
 }
 
-export function redeemTicket(token: string, now = Date.now()): Ticket | undefined {
+export function redeemTicket(token: string, at = now()): Ticket | undefined {
   const hash = hashToken(token);
   const found = tickets.get(hash);
   tickets.delete(hash);
-  if (found === undefined || found.expiresAt < now) {
+  if (found === undefined || isExpired(found.expiresAt, at)) {
     return undefined;
   }
   const { expiresAt: _expiresAt, ...ticket } = found;

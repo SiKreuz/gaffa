@@ -1,5 +1,6 @@
 import { describe, expect } from "vitest";
 
+import { toDate } from "#lib/server/clock.js";
 import { test } from "#lib/server/testing.js";
 import { fakeId } from "#lib/testing/ids.js";
 
@@ -7,7 +8,7 @@ import { getGig, updateAnswerBy } from "./gig.service";
 import { markAnswerReminderSent } from "./gigNotice.service";
 
 const date = "2027-06-12";
-const sentAt = new Date("2027-05-10T08:00:00Z");
+const sentAt = Temporal.Instant.from("2027-05-10T08:00:00Z");
 
 describe("answer-by date", () => {
   test.for(["2027-05-24", "2027-06-12", null])(
@@ -56,6 +57,6 @@ describe("answer-by date", () => {
     await updateAnswerBy(db, id, "2027-05-17");
     const gig = await getGig(db, id);
 
-    expect(gig?.answerReminderSentAt).toStrictEqual(sentAt);
+    expect(gig?.answerReminderSentAt).toStrictEqual(toDate(sentAt));
   });
 });

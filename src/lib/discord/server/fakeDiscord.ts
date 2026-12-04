@@ -14,7 +14,7 @@ import type { DiscordWebhookInput, RequestSettingsInput } from "#lib/settings/se
 import type { ReminderContext } from "./reminder.service";
 import type { WebhookFetch } from "./webhook";
 
-export const now = new Date("2027-05-03T16:42:00Z");
+export const now = Temporal.Instant.from("2027-05-03T16:42:00Z");
 
 const fieldSchema = z.object({ name: z.string(), value: z.string() });
 

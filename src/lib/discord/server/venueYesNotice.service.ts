@@ -1,5 +1,6 @@
 import type { GigStatus } from "#lib/enums.js";
 import type { GigId } from "#lib/ids.js";
+import { now } from "#lib/server/clock.js";
 import { getDb } from "#lib/server/context.js";
 import type { Db } from "#lib/server/db.js";
 
@@ -46,7 +47,7 @@ export async function announceWithdrawals(
 }
 
 export async function noticeVenueYes(notices: readonly VenueYesNotice[], withdrawals: Withdrawals) {
-  const context = reminderContext(new Date());
+  const context = reminderContext(now());
   for (const notice of notices) {
     // oxlint-disable-next-line no-await-in-loop -- one post per day, in day order
     await announceVenueYes(getDb(), notice, context);
@@ -55,5 +56,5 @@ export async function noticeVenueYes(notices: readonly VenueYesNotice[], withdra
 }
 
 export async function noticeWithdrawals(withdrawals: Withdrawals) {
-  await announceWithdrawals(getDb(), withdrawals, reminderContext(new Date()));
+  await announceWithdrawals(getDb(), withdrawals, reminderContext(now()));
 }

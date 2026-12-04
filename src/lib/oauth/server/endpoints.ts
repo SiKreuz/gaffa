@@ -1,3 +1,4 @@
+import { now } from "#lib/server/clock.js";
 import type { Db } from "#lib/server/db.js";
 
 import { registrationInputSchema, revokeRequestSchema, tokenRequestSchema } from "../oauth.schema";
@@ -45,7 +46,7 @@ export async function register(db: Db, request: Request): Promise<Response> {
       client_id: client.id,
       client_name: client.name,
       redirect_uris: client.redirectUris,
-      client_id_issued_at: Math.floor(Date.now() / 1000),
+      client_id_issued_at: Math.floor(now().epochMilliseconds / 1000),
       token_endpoint_auth_method: "none",
       grant_types: ["authorization_code", "refresh_token"],
       response_types: ["code"],

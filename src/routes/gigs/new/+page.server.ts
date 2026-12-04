@@ -13,6 +13,7 @@ import { parseForm } from "#lib/forms.js";
 import { announcesGig, newGigErrors, newGigHome, newGigQuery } from "#lib/gig/newGig.js";
 import { newGigInputSchema } from "#lib/gig/newGig.schema.js";
 import { createGigs } from "#lib/gig/server/gigCreation.service.js";
+import { now } from "#lib/server/clock.js";
 import { getDb } from "#lib/server/context.js";
 import { invalid, signedInUser } from "#lib/server/forms.js";
 import { getDiscordConfig, getSettings } from "#lib/settings/server/settings.service.js";
@@ -65,11 +66,7 @@ export const actions: Actions = {
     const { stage: status } = result.data;
     for (const gigId of announcesGig(result.data, today) ? ids : []) {
       // oxlint-disable-next-line no-await-in-loop -- Discord posts go out one after another
-      await announceNewGig(
-        db,
-        { gigId, status, actorName: user.name },
-        reminderContext(new Date()),
-      );
+      await announceNewGig(db, { gigId, status, actorName: user.name }, reminderContext(now()));
     }
     const [first] = ids;
     if (ids.length === 1 && first !== undefined) {

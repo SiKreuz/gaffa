@@ -5,6 +5,7 @@ import { filePath, invoiceFolder } from "#lib/attachment/server/attachmentStore.
 import type { ServedFile } from "#lib/attachment/server/fileResponse.js";
 import { userIdSchema } from "#lib/ids.js";
 import type { InvoiceId, UserId } from "#lib/ids.js";
+import { yearStart } from "#lib/server/clock.js";
 import type { Reader } from "#lib/server/db.js";
 import { userNames } from "#lib/user/server/user.service.js";
 
@@ -62,7 +63,7 @@ function invoiceRows(db: Reader, query: InvoiceQuery) {
         return open;
       }
       const { year } = query;
-      const [start, end] = [new Date(Date.UTC(year, 0, 1)), new Date(Date.UTC(year + 1, 0, 1))];
+      const [start, end] = [yearStart(year), yearStart(year + 1)];
       const ofYear = or(
         and(invoice.createdAt.gte(start), invoice.createdAt.lt(end)),
         and(invoice.filedAt.gte(start), invoice.filedAt.lt(end)),

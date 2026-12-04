@@ -5,6 +5,7 @@ import type { StatusChangeResult } from "#lib/gig/server/gigStatus.service.js";
 import { keepingRoutesCurrent } from "#lib/gig/server/gigTour.service.js";
 import { festivalIdSchema, gigIdSchema, tourIdSchema } from "#lib/ids.js";
 import type { FestivalId, GigId, UserId } from "#lib/ids.js";
+import { now } from "#lib/server/clock.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Tx } from "#lib/server/db.js";
 import { getSettings } from "#lib/settings/server/settings.service.js";
@@ -87,11 +88,11 @@ export async function venueYes(db: Db, change: VenueYes): Promise<VenueYesResult
     }
     const accept = (date: string) =>
       next === "confirm"
-        ? { status: "confirmed" as const, venueAcceptedAt: new Date() }
+        ? { status: "confirmed" as const, venueAcceptedAt: now() }
         : {
             status: "pending" as const,
             answerBy: defaultAnswerBy(today, date, answerDays),
-            venueAcceptedAt: new Date(),
+            venueAcceptedAt: now(),
           };
     const accepted = await acceptDays(tx, {
       id,

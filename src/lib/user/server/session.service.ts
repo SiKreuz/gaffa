@@ -1,5 +1,6 @@
 import { sessionIdSchema } from "#lib/ids.js";
 import type { SessionId, UserId } from "#lib/ids.js";
+import { now } from "#lib/server/clock.js";
 import { hashToken, newToken, transaction } from "#lib/server/db.js";
 import type { Db } from "#lib/server/db.js";
 
@@ -12,9 +13,9 @@ function sessionIdOf(token: string): SessionId {
   return sessionIdSchema.parse(hashToken(token));
 }
 
-export function createSession(db: Db, userId: UserId, now = new Date()) {
+export function createSession(db: Db, userId: UserId, at = now()) {
   const token = newToken();
-  const expiresAt = new Date(now.getTime() + lifetime);
+  const expiresAt = at.add({ milliseconds: lifetime });
   const id = sessionIdOf(token);
   return transaction(db, async (tx) => {
     await tx.orm.Session.create({ id, userId, expiresAt });
@@ -22,11 +23,7 @@ export function createSession(db: Db, userId: UserId, now = new Date()) {
   });
 }
 
-export async function validateSession(
-  db: Db,
-  token: string,
-  now = new Date(),
-): Promise<Auth | null> {
+export async function validateSession(db: Db, token: string, at = now()): Promise<Auth | null> {
   const id = sessionIdOf(token);
   const found = await db.orm.Session.where({ id })
     .include("user", (user) =>
@@ -37,7 +34,7 @@ export async function validateSession(
     return null;
   }
   const { user, ...session } = found;
-  if (user === null || now >= session.expiresAt) {
+  if (user === null || Temporal.Instant.compare(at, session.expiresAt) >= 0) {
     await invalidateSession(db, id);
     return null;
   }

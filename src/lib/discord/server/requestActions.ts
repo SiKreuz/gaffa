@@ -4,6 +4,7 @@ import type { RequestEvent } from "@sveltejs/kit";
 import { failure } from "#lib/forms.js";
 import { gigStatusOf } from "#lib/gig/server/gigStatus.service.js";
 import { gigIdSchema } from "#lib/ids.js";
+import { now } from "#lib/server/clock.js";
 import { getDb } from "#lib/server/context.js";
 import { message, notFound, routeId, signedInUser } from "#lib/server/forms.js";
 
@@ -22,7 +23,7 @@ export function withRequestPing<Event extends ActionEvent, Result>(
 ) {
   return afterSuccess(
     action,
-    (gigId) => announceRequest(getDb(), gigId, reminderContext(new Date())),
+    (gigId) => announceRequest(getDb(), gigId, reminderContext(now())),
     "wait",
   );
 }
@@ -31,7 +32,7 @@ export function withRequestRefresh<Event extends ActionEvent, Result>(
   action: (event: Event) => Promise<Result>,
 ) {
   return afterSuccess(action, (gigId) =>
-    refreshRequestMessage(getDb(), gigId, reminderContext(new Date())),
+    refreshRequestMessage(getDb(), gigId, reminderContext(now())),
   );
 }
 
@@ -45,7 +46,7 @@ export function withStatusNotice<Event extends ActionEvent & Pick<GigEvent, "loc
       announceStatus(
         getDb(),
         { gigId, from: from ?? null, status, actorName: signedInUser(locals).name },
-        reminderContext(new Date()),
+        reminderContext(now()),
       ),
     );
     return announced(event);
@@ -54,7 +55,7 @@ export function withStatusNotice<Event extends ActionEvent & Pick<GigEvent, "loc
 
 export async function announceRequestAction({ params }: GigEvent) {
   const id = routeId(gigIdSchema, params.id, "gig");
-  const result = await sendRequestNow(getDb(), id, reminderContext(new Date()));
+  const result = await sendRequestNow(getDb(), id, reminderContext(now()));
   if (result === undefined) {
     notFound("gig");
   }

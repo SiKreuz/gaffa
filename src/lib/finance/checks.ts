@@ -10,7 +10,7 @@ export type SettledLabel = "refund" | "payin" | "received" | "paid";
 
 type Held = Pick<LedgerEntry, "direction" | "payLater"> & { heldBy: { id: UserId } | null };
 
-export type Stamps = Pick<LedgerEntry, "filedAt" | "bookedAt" | "settledAt">;
+export type Stamps = { filedAt: object | null; bookedAt: object | null; settledAt: object | null };
 
 type Checked = Held & Stamps;
 
@@ -34,7 +34,7 @@ export function applies(entry: Held, check: CheckKind): boolean {
   return check !== "settled" || settledLabel(entry) !== null;
 }
 
-export function stampOf(entry: Stamps, check: CheckKind): Date | null {
+export function stampOf(entry: Stamps, check: CheckKind): object | null {
   if (check === "filed") {
     return entry.filedAt;
   }

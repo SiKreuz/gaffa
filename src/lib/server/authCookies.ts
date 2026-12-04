@@ -1,6 +1,7 @@
 import type { Cookies } from "@sveltejs/kit";
 import { z } from "zod";
 
+import { toDate } from "./clock";
 import type { LoginChecks } from "./oidc";
 
 const sessionCookie = "session";
@@ -8,8 +9,13 @@ const loginCookie = "login";
 
 export const getSessionToken = (cookies: Cookies) => cookies.get(sessionCookie);
 
-export function setSessionCookie(cookies: Cookies, token: string, expires: Date) {
-  cookies.set(sessionCookie, token, { path: "/", httpOnly: true, sameSite: "lax", expires });
+export function setSessionCookie(cookies: Cookies, token: string, expires: Temporal.Instant) {
+  cookies.set(sessionCookie, token, {
+    path: "/",
+    httpOnly: true,
+    sameSite: "lax",
+    expires: toDate(expires),
+  });
 }
 
 export function deleteSessionCookie(cookies: Cookies) {

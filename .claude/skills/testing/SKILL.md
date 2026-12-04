@@ -64,6 +64,11 @@ The service under test comes from its own module; reads it needs for the asserti
 - No `vi.mock`. A mocked module can stay bound in modules the next file imports. Hand the dependency in instead, the way MCP tools get `ToolContext.routes` (`idleRoutes()` from `#lib/server/mcpTesting.js` gives fresh spies) and services get `fetch` in their config.
 - Code under test never reaches for `getDb()` or the routing queue in `autoRoute.ts`: they open the real `DATA_DIR` and call real services. Pass the `db` fixture and inject the rest.
 
+## Time
+
+- A service whose answer depends on the time takes it as a parameter (`now`, `at`), so a test passes a fixed `Temporal.Instant.from("2026-11-07T09:30:00Z")` instead of faking the clock: fake timers don't move `Temporal.Now`. A stamp written with `now()` is checked against a window (`toBeGreaterThanOrEqual(before.epochMilliseconds)`).
+- A DTO carries a `Date`, so compare a stamp read back through a service with `toDate(at)`; compare a raw row with the instant itself.
+
 ## Splitting a service test
 
 When a service test file grows too long, move one behaviour group into a second file next to it, named `<entity>.<topic>.test.ts` (for example `gig.notFound.test.ts` for the gig writes against unknown ids). Each file keeps one top-level `describe` named after its topic.

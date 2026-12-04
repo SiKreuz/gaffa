@@ -1,6 +1,7 @@
 import { describe, expect, vi } from "vitest";
 
 import { getGig } from "#lib/gig/server/gig.service.js";
+import { toDate } from "#lib/server/clock.js";
 import { buildBrandingInput, test } from "#lib/server/testing.js";
 import { updateBranding } from "#lib/settings/server/settings.service.js";
 import { fakeId } from "#lib/testing/ids.js";
@@ -19,7 +20,7 @@ describe("announceRequest", () => {
     expect(fetch).toHaveBeenCalledWith(`${url}?wait=true`, expect.anything());
     expect(posted[0]?.content).toContain(gig.title);
     expect(posted[0]?.embeds[0]?.url).toBe(`https://gigs.example.org/gigs/${gig.id}#rsvp`);
-    expect((await getGig(db, gig.id))?.requestAnnouncedAt).toStrictEqual(now);
+    expect((await getGig(db, gig.id))?.requestAnnouncedAt).toStrictEqual(toDate(now));
   });
 
   test("colours the request in the band's brand color", async ({ db, insertGig }) => {
@@ -116,7 +117,7 @@ describe("sendRequestNow", () => {
 
     expect(result).toStrictEqual({ ok: true });
     expect(fetch).toHaveBeenCalledWith(`${url}?wait=true`, expect.anything());
-    expect((await getGig(db, gig.id))?.requestAnnouncedAt).toStrictEqual(now);
+    expect((await getGig(db, gig.id))?.requestAnnouncedAt).toStrictEqual(toDate(now));
   });
 
   test("does not post an already posted request again", async ({ db, insertGig }) => {

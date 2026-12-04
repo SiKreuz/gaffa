@@ -24,7 +24,7 @@ src/lib/
     server/
       <domain>.service.ts  Prisma queries: takes Inputs, returns DTOs
       <domain>.mapper.ts   row → DTO, Input → row data; a mapper may move to its own
-                           <name>.mapper.ts when the import limit forces it
+                           <name>.mapper.ts when the file outgrows the line limit
                            (gig/server/gigDetail.mapper.ts)
   components/              domain-free, app-aware components built from @gaffa/ui
                            (Section, SectionForm, ListEditor, ConfirmButton …)
@@ -105,6 +105,7 @@ export function toCar(row: Scalars<Models.Car>): Car {
 
 - ❌ `return { ...row }`. A spread forwards every new column to the client.
 - ✅ Name each field the DTO has.
+- Rows carry Temporal values and DTOs never do: an instant goes out as `toDate(row.createdAt)` / `toNullableDate(row.paidAt)` from `#lib/server/clock.js` (ADR-0045).
 - A write mapper exists only when it converts or renames, e.g. `soundEngineer` → `soundEngineerId` + `houseEngineer`. Otherwise spread the Input into the ORM call.
 - Mappers get no separate spec: service tests cover them.
 

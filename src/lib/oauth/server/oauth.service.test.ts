@@ -2,6 +2,7 @@ import { faker } from "@faker-js/faker/locale/en";
 import { assert, describe, expect } from "vitest";
 
 import type { UserId } from "#lib/ids.js";
+import { now } from "#lib/server/clock.js";
 import type { Db } from "#lib/server/db.js";
 import { authorizedCode, claudeRedirect, connectedClient, pkce } from "#lib/server/oauthTesting.js";
 import { test } from "#lib/server/testing.js";
@@ -20,8 +21,8 @@ import {
 const { verifier } = pkce;
 const redirectUri = claudeRedirect;
 
-const authorized = (db: Db, userId: UserId, now = new Date()) =>
-  authorizedCode(db, userId, { redirectUri, now, name: "Claude" });
+const authorized = (db: Db, userId: UserId, at = now()) =>
+  authorizedCode(db, userId, { redirectUri, at, name: "Claude" });
 
 describe("client registration", () => {
   test("registers a client that can be found by its id", async ({ db }) => {
@@ -119,9 +120,9 @@ describe("code exchange", () => {
 
   test("refuses an expired code", async ({ db, insertUser }) => {
     const user = await insertUser();
-    const issuedAt = new Date();
+    const issuedAt = now();
     const { client, code } = await authorized(db, user.id, issuedAt);
-    const later = new Date(issuedAt.getTime() + codeLifetime + 1);
+    const later = issuedAt.add({ milliseconds: codeLifetime + 1 });
 
     const tokens = await exchangeCode(
       db,
@@ -133,19 +134,19 @@ describe("code exchange", () => {
   });
 });
 
-const connected = (db: Db, userId: UserId, now = new Date()) =>
-  connectedClient(db, userId, { redirectUri, now });
+const connected = (db: Db, userId: UserId, at = now()) =>
+  connectedClient(db, userId, { redirectUri, at });
 
 describe("access tokens", () => {
   test("refuses an expired access token", async ({ db, insertUser }) => {
     const user = await insertUser();
-    const now = new Date();
-    const { tokens } = await connected(db, user.id, now);
+    const at = now();
+    const { tokens } = await connected(db, user.id, at);
 
     const grant = await authenticateAccessToken(
       db,
       tokens.accessToken,
-      new Date(now.getTime() + accessLifetime + 1),
+      at.add({ milliseconds: accessLifetime + 1 }),
     );
 
     expect(grant).toBeUndefined();
@@ -176,16 +177,16 @@ describe("refresh", () => {
     insertUser,
   }) => {
     const user = await insertUser();
-    const now = new Date();
-    const { client, tokens } = await connected(db, user.id, now);
+    const at = now();
+    const { client, tokens } = await connected(db, user.id, at);
     const request = { clientId: client.id, refreshToken: tokens.refreshToken };
-    const next = await refreshGrant(db, request, now);
+    const next = await refreshGrant(db, request, at);
     assert(next !== "invalid_grant");
 
-    const retry = await refreshGrant(db, request, new Date(now.getTime() + 5000));
+    const retry = await refreshGrant(db, request, at.add({ milliseconds: 5000 }));
 
     expect(retry).toBe("invalid_grant");
-    expect(await authenticateAccessToken(db, next.accessToken, now)).toBeDefined();
+    expect(await authenticateAccessToken(db, next.accessToken, at)).toBeDefined();
   });
 
   test("rotates both tokens", async ({ db, insertUser }) => {
@@ -204,16 +205,16 @@ describe("refresh", () => {
     insertUser,
   }) => {
     const user = await insertUser();
-    const now = new Date();
-    const { client, tokens } = await connected(db, user.id, now);
+    const at = now();
+    const { client, tokens } = await connected(db, user.id, at);
     const request = { clientId: client.id, refreshToken: tokens.refreshToken };
-    const next = await refreshGrant(db, request, now);
+    const next = await refreshGrant(db, request, at);
     assert(next !== "invalid_grant");
 
-    const replay = await refreshGrant(db, request, new Date(now.getTime() + 60_000));
+    const replay = await refreshGrant(db, request, at.add({ milliseconds: 60_000 }));
 
     expect(replay).toBe("invalid_grant");
-    expect(await authenticateAccessToken(db, next.accessToken, now)).toBeUndefined();
+    expect(await authenticateAccessToken(db, next.accessToken, at)).toBeUndefined();
   });
 
   test("refuses a refresh token of another client", async ({ db, insertUser }) => {
@@ -228,13 +229,13 @@ describe("refresh", () => {
 
   test("refuses an expired refresh token", async ({ db, insertUser }) => {
     const user = await insertUser();
-    const now = new Date();
-    const { client, tokens } = await connected(db, user.id, now);
+    const at = now();
+    const { client, tokens } = await connected(db, user.id, at);
 
     const next = await refreshGrant(
       db,
       { clientId: client.id, refreshToken: tokens.refreshToken },
-      new Date(now.getTime() + refreshLifetime + 1),
+      at.add({ milliseconds: refreshLifetime + 1 }),
     );
 
     expect(next).toBe("invalid_grant");

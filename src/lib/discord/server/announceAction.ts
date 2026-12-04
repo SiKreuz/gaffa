@@ -3,6 +3,7 @@ import type { RequestEvent } from "@sveltejs/kit";
 
 import { failure } from "#lib/forms.js";
 import { gigIdSchema } from "#lib/ids.js";
+import { now } from "#lib/server/clock.js";
 import { getDb } from "#lib/server/context.js";
 import { message, notFound, routeId } from "#lib/server/forms.js";
 
@@ -11,7 +12,7 @@ import { reminderContext } from "./reminderContext";
 
 export async function announceAction({ params }: RequestEvent<{ id: string }>) {
   const id = routeId(gigIdSchema, params.id, "gig");
-  const result = await announceGig(getDb(), id, reminderContext(new Date()));
+  const result = await announceGig(getDb(), id, reminderContext(now()));
   if (result === undefined) {
     notFound("gig");
   }

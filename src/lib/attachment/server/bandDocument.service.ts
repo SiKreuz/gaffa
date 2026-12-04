@@ -2,6 +2,7 @@ import type { BunFile } from "bun";
 
 import { bandDocumentIdSchema, fileIdSchema } from "#lib/ids.js";
 import type { BandDocumentId, FileId, UserId } from "#lib/ids.js";
+import { now } from "#lib/server/clock.js";
 import { newId, transaction } from "#lib/server/db.js";
 import type { Db, Reader } from "#lib/server/db.js";
 
@@ -90,7 +91,7 @@ export async function replaceBandDocument(
         ...fileColumns(fileId, file),
         version: before.version + 1,
         updatedById,
-        updatedAt: new Date(),
+        updatedAt: now(),
       });
       return before.fileId;
     }),

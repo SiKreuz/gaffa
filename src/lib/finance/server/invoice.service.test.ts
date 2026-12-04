@@ -3,6 +3,7 @@ import { join } from "node:path";
 
 import { assert, describe, expect } from "vitest";
 
+import { now } from "#lib/server/clock.js";
 import { transaction } from "#lib/server/db.js";
 import { buildInvoiceInput, invoiceFile, settleGig } from "#lib/server/invoiceTesting.js";
 import { test } from "#lib/server/testing.js";
@@ -164,7 +165,7 @@ describe("invoice withdraw and download", () => {
       actor: { id: jonas.id, finance: false },
     });
     await transaction(db, (tx) =>
-      tx.orm.Invoice.where({ id: invoice.id }).update({ filedAt: new Date() }),
+      tx.orm.Invoice.where({ id: invoice.id }).update({ filedAt: now() }),
     );
     const checked = await withdrawInvoice(db, root, { id: invoice.id, actor: me });
 

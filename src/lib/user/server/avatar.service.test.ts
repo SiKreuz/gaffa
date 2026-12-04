@@ -3,6 +3,7 @@ import { assert, describe, expect } from "vitest";
 
 import { avatarFolder, filePath } from "#lib/attachment/server/attachmentStore.js";
 import type { UserId } from "#lib/ids.js";
+import { now } from "#lib/server/clock.js";
 import { test } from "#lib/server/testing.js";
 import { fakeId } from "#lib/testing/ids.js";
 
@@ -47,7 +48,7 @@ describe("avatars", () => {
 
   test("versions the picture by when it changed", async ({ db, root, insertUser }) => {
     const user = await insertUser();
-    const before = Date.now();
+    const before = now().epochMilliseconds;
 
     await syncAvatar(db, source(root, serving("png").fetch), user.id, picture);
     const found = await getUser(db, user.id);

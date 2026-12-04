@@ -1,5 +1,6 @@
 import { oauthClientIdSchema, oauthGrantIdSchema, userIdSchema } from "#lib/ids.js";
 import type { OAuthClientId, OAuthGrantId, UserId } from "#lib/ids.js";
+import { now } from "#lib/server/clock.js";
 import { hashToken, newId, newToken, transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
 
@@ -33,6 +34,10 @@ const lastUsedPrecision = 60 * 1000;
 
 const retryWindow = 30 * 1000;
 
+function millisecondsBetween(from: Temporal.Instant, to: Temporal.Instant): number {
+  return to.epochMilliseconds - from.epochMilliseconds;
+}
+
 export function registerClient(db: Db, input: RegistrationInput): Promise<OAuthClient> {
   const id = newId(oauthClientIdSchema);
   return transaction(db, async (tx) => {
@@ -50,28 +55,28 @@ export async function findClient(db: Reader, id: OAuthClientId): Promise<OAuthCl
   return row ? toOAuthClient(row) : undefined;
 }
 
-export function issueCode(db: Db, request: CodeRequest, now = new Date()): Promise<string> {
+export function issueCode(db: Db, request: CodeRequest, at = now()): Promise<string> {
   const code = newToken();
   return transaction(db, async (tx) => {
     await tx.orm.OAuthCode.create({
       id: hashToken(code),
       ...request,
-      expiresAt: new Date(now.getTime() + codeLifetime),
+      expiresAt: at.add({ milliseconds: codeLifetime }),
     });
     return code;
   });
 }
 
-function freshTokens(now: Date) {
+function freshTokens(at: Temporal.Instant) {
   const accessToken = `gaffa_at_${newToken()}`;
   const refreshToken = `gaffa_rt_${newToken()}`;
   return {
     tokens: { accessToken, refreshToken, expiresIn: accessLifetime / 1000 },
     stored: {
       accessHash: hashToken(accessToken),
-      accessExpiresAt: new Date(now.getTime() + accessLifetime),
+      accessExpiresAt: at.add({ milliseconds: accessLifetime }),
       refreshHash: hashToken(refreshToken),
-      refreshExpiresAt: new Date(now.getTime() + refreshLifetime),
+      refreshExpiresAt: at.add({ milliseconds: refreshLifetime }),
     },
   };
 }
@@ -85,24 +90,24 @@ async function takeCode(tx: Tx, code: string) {
   return row;
 }
 
-async function startGrant(tx: Tx, clientId: OAuthClientId, userId: UserId, now: Date) {
-  const { tokens, stored } = freshTokens(now);
+async function startGrant(tx: Tx, clientId: OAuthClientId, userId: UserId, at: Temporal.Instant) {
+  const { tokens, stored } = freshTokens(at);
   await tx.orm.OAuthGrant.create({
     id: newId(oauthGrantIdSchema),
     clientId,
     userId,
-    createdAt: now,
-    lastUsedAt: now,
+    createdAt: at,
+    lastUsedAt: at,
     ...stored,
   });
-  await tx.orm.OAuthClient.where({ id: clientId }).update({ lastUsedAt: now });
+  await tx.orm.OAuthClient.where({ id: clientId }).update({ lastUsedAt: at });
   return tokens;
 }
 
 export function exchangeCode(
   db: Db,
   request: ExchangeRequest,
-  now = new Date(),
+  at = now(),
 ): Promise<TokenSet | "invalid_grant"> {
   return transaction(db, async (tx) => {
     const code = await takeCode(tx, request.code);
@@ -110,19 +115,19 @@ export function exchangeCode(
       !code ||
       code.clientId !== request.clientId ||
       code.redirectUri !== request.redirectUri ||
-      now >= code.expiresAt ||
+      Temporal.Instant.compare(at, code.expiresAt) >= 0 ||
       !pkceMatches(request.codeVerifier, code.codeChallenge)
     ) {
       return "invalid_grant";
     }
-    return startGrant(tx, request.clientId, userIdSchema.parse(code.userId), now);
+    return startGrant(tx, request.clientId, userIdSchema.parse(code.userId), at);
   });
 }
 
-async function revokeReplayed(tx: Tx, presented: string, now: Date): Promise<void> {
+async function revokeReplayed(tx: Tx, presented: string, at: Temporal.Instant): Promise<void> {
   const spent = await tx.orm.OAuthGrant.where({ spentRefreshHash: presented }).first();
   const refreshedAt = spent?.refreshedAt ?? null;
-  const retried = refreshedAt !== null && now.getTime() - refreshedAt.getTime() < retryWindow;
+  const retried = refreshedAt !== null && millisecondsBetween(refreshedAt, at) < retryWindow;
   if (spent && !retried) {
     await tx.orm.OAuthGrant.where({ id: spent.id }).delete();
   }
@@ -131,24 +136,24 @@ async function revokeReplayed(tx: Tx, presented: string, now: Date): Promise<voi
 export function refreshGrant(
   db: Db,
   { clientId, refreshToken }: RefreshRequest,
-  now = new Date(),
+  at = now(),
 ): Promise<TokenSet | "invalid_grant"> {
   const presented = hashToken(refreshToken);
   return transaction(db, async (tx) => {
     const grant = await tx.orm.OAuthGrant.where({ refreshHash: presented }).first();
     if (!grant) {
-      await revokeReplayed(tx, presented, now);
+      await revokeReplayed(tx, presented, at);
       return "invalid_grant";
     }
-    if (grant.clientId !== clientId || now >= grant.refreshExpiresAt) {
+    if (grant.clientId !== clientId || Temporal.Instant.compare(at, grant.refreshExpiresAt) >= 0) {
       return "invalid_grant";
     }
-    const { tokens, stored } = freshTokens(now);
+    const { tokens, stored } = freshTokens(at);
     await tx.orm.OAuthGrant.where({ id: grant.id }).update({
       ...stored,
       spentRefreshHash: presented,
-      refreshedAt: now,
-      lastUsedAt: now,
+      refreshedAt: at,
+      lastUsedAt: at,
     });
     return tokens;
   });
@@ -165,15 +170,15 @@ export async function revokeToken(db: Db, token: string): Promise<void> {
 export async function authenticateAccessToken(
   db: Db,
   token: string,
-  now = new Date(),
+  at = now(),
 ): Promise<AuthenticatedGrant | undefined> {
   const grant = await db.orm.OAuthGrant.where({ accessHash: hashToken(token) }).first();
-  if (!grant || now >= grant.accessExpiresAt) {
+  if (!grant || Temporal.Instant.compare(at, grant.accessExpiresAt) >= 0) {
     return undefined;
   }
-  if (grant.lastUsedAt === null || now.getTime() - grant.lastUsedAt.getTime() > lastUsedPrecision) {
+  if (grant.lastUsedAt === null || millisecondsBetween(grant.lastUsedAt, at) > lastUsedPrecision) {
     await transaction(db, (tx) =>
-      tx.orm.OAuthGrant.where({ id: grant.id }).update({ lastUsedAt: now }),
+      tx.orm.OAuthGrant.where({ id: grant.id }).update({ lastUsedAt: at }),
     );
   }
   return {

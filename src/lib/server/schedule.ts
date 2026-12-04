@@ -5,11 +5,12 @@ import { todayIso } from "#lib/format.js";
 import { freezeEstimates } from "#lib/gig/server/frozenEstimate.service.js";
 import { pruneOAuth } from "#lib/oauth/server/connection.service.js";
 import { topUpSeries } from "#lib/rehearsal/server/rehearsalSeries.service.js";
+import { now, toDate } from "#lib/server/clock.js";
 import { getDb } from "#lib/server/context.js";
 import { getDiscordConfig } from "#lib/settings/server/settings.service.js";
 
 const checkEveryMs = 5 * 60 * 1000;
-const retryAfterMs = 60 * 60 * 1000;
+const retryAfter = Temporal.Duration.from({ hours: 1 });
 const timerKey = Symbol.for("gaffa.dailySchedule");
 
 async function logged(failure: string, job: () => Promise<unknown>): Promise<void> {
@@ -28,24 +29,24 @@ async function housekeeping(today: string): Promise<void> {
 
 function discordSchedule() {
   let lastRunDay: string | null = null;
-  let retryAt = 0;
-  return async (now: Date) => {
-    if (now.getTime() < retryAt) {
+  let retryAt: Temporal.Instant | null = null;
+  return async (at: Temporal.Instant) => {
+    if (retryAt !== null && Temporal.Instant.compare(at, retryAt) < 0) {
       return;
     }
     try {
       const { postTime } = await getDiscordConfig(getDb());
-      if (!isRunTime(now, lastRunDay, postTime)) {
+      if (!isRunTime(toDate(at), lastRunDay, postTime)) {
         return;
       }
-      if (await runDiscordJobs(getDb(), reminderContext(now))) {
-        lastRunDay = todayIso(now);
+      if (await runDiscordJobs(getDb(), reminderContext(at))) {
+        lastRunDay = todayIso(toDate(at));
       } else {
-        retryAt = now.getTime() + retryAfterMs;
+        retryAt = at.add(retryAfter);
       }
     } catch (error: unknown) {
       console.error("Discord reminder run failed", error);
-      retryAt = Date.now() + retryAfterMs;
+      retryAt = now().add(retryAfter);
     }
   };
 }
@@ -63,13 +64,13 @@ export function startDailySchedule(): void {
     }
     running = true;
     try {
-      const now = new Date();
-      const today = todayIso(now);
+      const at = now();
+      const today = todayIso(toDate(at));
       if (housekeptOn !== today) {
         housekeptOn = today;
         await housekeeping(today);
       }
-      await discordRun(now);
+      await discordRun(at);
     } finally {
       running = false;
     }

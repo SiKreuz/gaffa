@@ -23,7 +23,7 @@ async function backfillSql(): Promise<string[]> {
     .flatMap((op) => op.execute.map((step) => step.sql));
 }
 
-async function insertEntry(db: Db, settled: { at: Date; by: string } | null) {
+async function insertEntry(db: Db, settled: { at: Temporal.Instant; by: string } | null) {
   const id = newId(ledgerEntryIdSchema);
   const { direction, category, amount, date } = buildExpenseInput();
   await transaction(db, (tx) =>
@@ -47,7 +47,7 @@ describe("the ledger checks migration", () => {
     insertUser,
   }) => {
     const treasurer = await insertUser();
-    const at = new Date("2026-11-20T18:30:00.000Z");
+    const at = Temporal.Instant.from("2026-11-20T18:30:00.000Z");
     const settledId = await insertEntry(db, { at, by: treasurer.id });
     const openId = await insertEntry(db, null);
     const sqlite = new DatabaseSync(join(root, "test.db"));

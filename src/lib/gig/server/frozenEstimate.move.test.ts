@@ -42,6 +42,6 @@ describe("moving a frozen gig", () => {
     await updateBasics(db, id, buildGigBasicsInput({ date: addDays(now, -2) }));
     const planned = await plannedOf(db, id);
 
-    expect(planned?.plannedAt).toBeInstanceOf(Date);
+    expect(planned?.plannedAt).toBeInstanceOf(Temporal.Instant);
   });
 });

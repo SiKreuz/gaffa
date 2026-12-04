@@ -1,3 +1,4 @@
+import { toDate } from "#lib/server/clock.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 
 import { bandDocumentSchema } from "../attachment.types";
@@ -13,6 +14,6 @@ export function toBandDocument(row: Scalars<Models.BandDocument>): BandDocument 
     size: row.size,
     version: row.version,
     onEveryGig: row.onEveryGig,
-    updatedAt: row.updatedAt,
+    updatedAt: toDate(row.updatedAt),
   });
 }

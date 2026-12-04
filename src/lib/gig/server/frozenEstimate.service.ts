@@ -1,6 +1,7 @@
 import { booksLocked } from "#lib/finance/server/settle.service.js";
 import { gigIdSchema } from "#lib/ids.js";
 import type { GigId, TourId } from "#lib/ids.js";
+import { now } from "#lib/server/clock.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db } from "#lib/server/db.js";
 import { getSettings } from "#lib/settings/server/settings.service.js";
@@ -23,7 +24,7 @@ function plannedFieldsOf({ income, travel, support, rent, people }: PlannedFigur
   };
 }
 
-function plannedColumns(gig: GigDetail, settings: TravelSettings, at: Date) {
+function plannedColumns(gig: GigDetail, settings: TravelSettings, at: Temporal.Instant) {
   return { ...plannedFieldsOf(plannedFigures(gig, settings)), plannedAt: at };
 }
 
@@ -38,7 +39,7 @@ export async function freezeEstimates(db: Db, today: string): Promise<void> {
     return;
   }
   const settings = await getSettings(db);
-  const at = new Date();
+  const at = now();
   await transaction(db, (tx) =>
     Promise.all(
       played.map((gig) =>
@@ -57,14 +58,14 @@ async function plansOf(db: Db, ids: readonly GigId[], settings: TravelSettings) 
 
 function movedFields(before: PlannedFigures, after: PlannedFigures) {
   const was = plannedFieldsOf(before);
-  const now = plannedFieldsOf(after);
-  const travelMoved = now.plannedTravel !== null && now.plannedTravel !== was.plannedTravel;
+  const is = plannedFieldsOf(after);
+  const travelMoved = is.plannedTravel !== null && is.plannedTravel !== was.plannedTravel;
   return {
-    ...(now.plannedIncome === was.plannedIncome ? {} : { plannedIncome: now.plannedIncome }),
-    ...(travelMoved ? { plannedTravel: now.plannedTravel } : {}),
-    ...(now.plannedSupport === was.plannedSupport ? {} : { plannedSupport: now.plannedSupport }),
-    ...(now.plannedRent === was.plannedRent ? {} : { plannedRent: now.plannedRent }),
-    ...(now.plannedPeople === was.plannedPeople ? {} : { plannedPeople: now.plannedPeople }),
+    ...(is.plannedIncome === was.plannedIncome ? {} : { plannedIncome: is.plannedIncome }),
+    ...(travelMoved ? { plannedTravel: is.plannedTravel } : {}),
+    ...(is.plannedSupport === was.plannedSupport ? {} : { plannedSupport: is.plannedSupport }),
+    ...(is.plannedRent === was.plannedRent ? {} : { plannedRent: is.plannedRent }),
+    ...(is.plannedPeople === was.plannedPeople ? {} : { plannedPeople: is.plannedPeople }),
   };
 }
 
@@ -81,7 +82,7 @@ async function stampMoved(
   if (stamps.length === 0) {
     return;
   }
-  const plannedAt = new Date();
+  const plannedAt = now();
   await transaction(db, (tx) =>
     Promise.all(
       stamps.map(async ({ id, moved }) => {

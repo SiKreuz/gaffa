@@ -4,6 +4,7 @@ import { keepingRoutesCurrent } from "#lib/gig/server/gigTour.service.js";
 import { canCloseRequest, keptFollowUp, lastDay, nextFollowUp } from "#lib/gig/status.js";
 import { tourIdSchema } from "#lib/ids.js";
 import type { FestivalId, GigId, UserId } from "#lib/ids.js";
+import { now } from "#lib/server/clock.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Tx } from "#lib/server/db.js";
 
@@ -83,7 +84,7 @@ export function markVenueTold(db: Db, id: GigId): Promise<boolean> {
       return false;
     }
     if (gig.venueToldAt === null) {
-      await tx.orm.Gig.where({ id }).update({ venueToldAt: new Date() });
+      await tx.orm.Gig.where({ id }).update({ venueToldAt: now() });
     }
     return true;
   });

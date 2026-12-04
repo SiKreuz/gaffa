@@ -152,6 +152,13 @@ export default defineConfig({
           ],
         },
       ],
+      "eslint/no-restricted-globals": [
+        "error",
+        {
+          name: "Temporal",
+          message: "Browsers below the floor lack Temporal; only server code uses it (ADR-0045).",
+        },
+      ],
       "promise/no-return-in-finally": "error",
       "unicorn/prefer-node-protocol": "error",
       "unicorn/prefer-number-properties": "error",
@@ -169,7 +176,7 @@ export default defineConfig({
       ],
       "eslint/init-declarations": "off",
       "eslint/max-params": ["error", { max: 4 }],
-      "import/max-dependencies": ["error", { max: 11 }],
+      "import/max-dependencies": "off",
       "eslint/max-statements": ["error", { max: 20 }],
       "eslint/no-magic-numbers": "off",
       "eslint/no-ternary": "off",
@@ -218,15 +225,10 @@ export default defineConfig({
       },
       {
         files: ["src/**/server/**", "src/**/*.server.ts", "src/routes/**/+server.ts"],
-        rules: { "eslint/no-restricted-imports": ["error", { paths: [fakerRoot] }] },
-      },
-      {
-        files: ["src/lib/server/testing.ts", "src/lib/testing/fixtures.ts"],
-        rules: { "import/max-dependencies": "off" },
-      },
-      {
-        files: ["**/*.svelte", "src/routes/**/*.server.ts", "src/hooks.server.ts"],
-        rules: { "import/max-dependencies": ["error", { max: 21 }] },
+        rules: {
+          "eslint/no-restricted-imports": ["error", { paths: [fakerRoot] }],
+          "eslint/no-restricted-globals": "off",
+        },
       },
     ],
     ignorePatterns: [

@@ -2,6 +2,7 @@ import { faker } from "@faker-js/faker/locale/en";
 import { describe, expect } from "vitest";
 
 import { getGig } from "#lib/gig/server/gig.service.js";
+import { toDate } from "#lib/server/clock.js";
 import { test } from "#lib/server/testing.js";
 
 import { discordWith, now } from "./fakeDiscord";
@@ -24,7 +25,7 @@ describe("announceVenueYes", () => {
 
     expect(posted).toHaveLength(1);
     expect(posted[0]?.embeds[0]?.url).toBe(`https://gigs.example.org/gigs/${gig.id}#rsvp`);
-    expect((await getGig(db, gig.id))?.requestAnnouncedAt).toStrictEqual(now);
+    expect((await getGig(db, gig.id))?.requestAnnouncedAt).toStrictEqual(toDate(now));
   });
 
   test("posts the confirmed notice when the venue's yes confirms the gig", async ({

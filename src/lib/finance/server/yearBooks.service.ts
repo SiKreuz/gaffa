@@ -49,7 +49,9 @@ type Payouts = {
 
 const noPayout: PayoutCount = { paid: 0, total: 0 };
 
-function countPayouts(shares: readonly { owner: string | null; paidAt: Date | null }[]) {
+function countPayouts(
+  shares: readonly { owner: string | null; paidAt: Temporal.Instant | null }[],
+) {
   const counts = new Map<string, PayoutCount>();
   for (const { owner, paidAt } of shares) {
     if (owner !== null) {

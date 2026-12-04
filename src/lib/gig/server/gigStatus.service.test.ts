@@ -2,6 +2,7 @@ import { faker } from "@faker-js/faker/locale/en";
 import { describe, expect } from "vitest";
 
 import { closeRequest, markVenueTold } from "#lib/booking/server/request.service.js";
+import { now } from "#lib/server/clock.js";
 import { buildGigBasicsInput, test } from "#lib/server/testing.js";
 import { fakeId } from "#lib/testing/ids.js";
 
@@ -38,14 +39,14 @@ describe("gig status", () => {
     const { id } = await insertGig();
     const user = await insertUser();
     const reason = faker.lorem.sentence();
-    const before = new Date();
+    const before = now();
 
     await changeStatus(db, { id, to: "declined", userId: user.id, reason, today });
     const gig = await getGig(db, id);
 
     expect(gig?.basics.status).toBe("declined");
     expect(gig?.closure).toMatchObject({ by: user.name, reason });
-    expect(gig?.closure?.at.getTime()).toBeGreaterThanOrEqual(before.getTime());
+    expect(gig?.closure?.at.getTime()).toBeGreaterThanOrEqual(before.epochMilliseconds);
   });
 
   test("rejects a change the status does not allow", async ({ db, insertGig, insertUser }) => {
@@ -212,7 +213,7 @@ describe("gig status", () => {
     insertUser,
   }) => {
     const { id } = await insertGig({ status: "pending" });
-    await markAnswerReminderSent(db, id, new Date("2026-11-10T09:00:00Z"));
+    await markAnswerReminderSent(db, id, Temporal.Instant.from("2026-11-10T09:00:00Z"));
     const user = await insertUser();
     await changeStatus(db, { id, to: "declined", userId: user.id, reason: "", today });
 

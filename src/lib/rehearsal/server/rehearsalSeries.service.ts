@@ -2,6 +2,7 @@ import { or } from "@prisma/orm-sqlite/orm-client";
 
 import { rehearsalIdSchema, rehearsalSeriesIdSchema } from "#lib/ids.js";
 import type { RehearsalId, RehearsalSeriesId } from "#lib/ids.js";
+import { now } from "#lib/server/clock.js";
 import { newId, transaction } from "#lib/server/db.js";
 import type { Db, Models, Scalars, Tx } from "#lib/server/db.js";
 
@@ -111,7 +112,7 @@ async function removeAfter(
     await tx.orm.Rehearsal.where({ seriesId })
       .where((rehearsal) => rehearsal.date.gt(until))
       .where((rehearsal) => rehearsal.deletedAt.isNull())
-      .updateAndCount({ seriesId: null, deletedAt: new Date() });
+      .updateAndCount({ seriesId: null, deletedAt: now() });
   }
 }
 

@@ -8,7 +8,7 @@ import type { Member } from "#lib/user/user.types.js";
 
 export type StatusOfGig = { status: GigStatus; date: string; settled?: boolean };
 
-type Stamped = { settledAt: Date | null };
+type Stamped = { settledAt: object | null };
 
 export function isSettled(gig: Stamped, tour: Stamped | null): boolean {
   return gig.settledAt !== null || (tour !== null && tour.settledAt !== null);
@@ -127,7 +127,7 @@ export function canChange(from: GigStatus, to: GigStatus): boolean {
 
 type RequestOfStatus = { status: GigStatus; requestedAt: string | null };
 
-type ReopenOfGig = RequestOfStatus & { venueAcceptedAt: Date | null };
+type ReopenOfGig = RequestOfStatus & { venueAcceptedAt: object | null };
 
 export function reopenedStatus({
   status,

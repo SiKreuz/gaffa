@@ -1,5 +1,6 @@
 import type { RehearsalId, RehearsalSeriesId, UserId } from "#lib/ids.js";
 import type { RsvpInput } from "#lib/rsvp/rsvp.schema.js";
+import { now } from "#lib/server/clock.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Tx } from "#lib/server/db.js";
 import { hasMember } from "#lib/user/server/user.service.js";
@@ -19,7 +20,7 @@ export function answerRehearsal(
       return false;
     }
     await tx.orm.RehearsalRsvp.where({ rehearsalId, userId }).delete();
-    await tx.orm.RehearsalRsvp.create({ rehearsalId, userId, answer, answeredAt: new Date() });
+    await tx.orm.RehearsalRsvp.create({ rehearsalId, userId, answer, answeredAt: now() });
     return true;
   });
 }
@@ -46,7 +47,7 @@ export async function answerOpen(
       rehearsal.cancelledAt === null &&
       rehearsal.rsvps.length === 0,
   );
-  const answeredAt = new Date();
+  const answeredAt = now();
   await tx.orm.RehearsalRsvp.createAndCount(
     open.map((rehearsal) => ({ rehearsalId: rehearsal.id, userId, answer, answeredAt })),
   );

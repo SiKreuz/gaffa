@@ -17,7 +17,7 @@ async function finishOn(db: Db, by: UserId, finished: ReadonlyMap<string, string
     for (const entry of entries) {
       const on = finished.get(entry.date);
       if (on !== undefined) {
-        const at = new Date(`${on}T10:00:00Z`);
+        const at = Temporal.Instant.from(`${on}T10:00:00Z`);
         await tx.orm.LedgerEntry.where({ id: entry.id }).update({
           filedAt: at,
           filedById: by,

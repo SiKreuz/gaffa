@@ -4,6 +4,7 @@ import type { Locale } from "#lib/i18n/locale.js";
 import { userIdSchema } from "#lib/ids.js";
 import type { UserId } from "#lib/ids.js";
 import { endConnectionsOf } from "#lib/oauth/server/connection.service.js";
+import { now } from "#lib/server/clock.js";
 import { newId, newToken, transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
 import type { ErrorMessage } from "#lib/server/forms.js";
@@ -52,7 +53,7 @@ export function upsertUserFromClaims(db: Db, { sub, email, name }: UserClaims, a
       await tx.orm.User.where({ id: existing.id }).update({
         email,
         name,
-        lastLoginAt: new Date(),
+        lastLoginAt: now(),
         ...(isAdmin ? withAdmin(existing) : {}),
       });
       return { id: userIdSchema.parse(existing.id), deleted: false };

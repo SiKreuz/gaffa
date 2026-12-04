@@ -1,6 +1,7 @@
 import { and, or } from "@prisma/orm-sqlite/orm-client";
 
 import { toursOfGigs } from "#lib/gig/server/gigChoice.service.js";
+import { yearStart } from "#lib/server/clock.js";
 import type { Reader } from "#lib/server/db.js";
 import { listTours } from "#lib/tour/server/tour.service.js";
 
@@ -27,7 +28,7 @@ function todoRows(db: Reader, query: TodoQuery) {
       return open;
     }
     const { year } = query;
-    const [start, end] = [new Date(Date.UTC(year, 0, 1)), new Date(Date.UTC(year + 1, 0, 1))];
+    const [start, end] = [yearStart(year), yearStart(year + 1)];
     const ofYear = or(
       and(entry.date.gte(`${year}-01-01`), entry.date.lte(`${year}-12-31`)),
       and(entry.filedAt.gte(start), entry.filedAt.lt(end)),

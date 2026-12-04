@@ -1,3 +1,4 @@
+import { toDate } from "#lib/server/clock.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 
 import { effectiveRoles } from "../roles";
@@ -30,10 +31,10 @@ export function toUser(row: UserRow): User {
     name: row.name,
     roles: effectiveRoles(row),
     locale: row.locale,
-    avatarVersion: row.deletedAt === null ? (row.avatarUpdatedAt?.getTime() ?? null) : null,
+    avatarVersion: row.deletedAt === null ? (row.avatarUpdatedAt?.epochMilliseconds ?? null) : null,
     deleted: row.deletedAt !== null,
     hasAccount: row.subject !== null,
-    lastLoginAt: row.lastLoginAt,
+    lastLoginAt: toDate(row.lastLoginAt),
   });
 }
 
@@ -41,7 +42,7 @@ export function toMember(row: Pick<UserRow, "id" | "name" | "email" | "avatarUpd
   return memberSchema.parse({
     id: row.id,
     name: row.name || row.email,
-    avatarVersion: row.avatarUpdatedAt?.getTime() ?? null,
+    avatarVersion: row.avatarUpdatedAt?.epochMilliseconds ?? null,
   });
 }
 
@@ -52,13 +53,13 @@ export function toAuthUser(user: AuthUserRow): AuthUser {
     name: user.name,
     roles: effectiveRoles(user),
     locale: user.locale,
-    avatarVersion: user.avatarUpdatedAt?.getTime() ?? null,
+    avatarVersion: user.avatarUpdatedAt?.epochMilliseconds ?? null,
   });
 }
 
 export function toAuth(user: AuthUserRow, session: SessionRow): Auth {
   return authSchema.parse({
     user: toAuthUser(user),
-    session: { id: session.id, expiresAt: session.expiresAt },
+    session: { id: session.id, expiresAt: toDate(session.expiresAt) },
   });
 }

@@ -34,7 +34,10 @@ describe("setChecks", () => {
     await setChecks(db, { items: refs([first, second]), check: "filed", on: true }, treasurer);
     const rows = await db.orm.LedgerEntry.all();
 
-    expect(rows.map((row) => row.filedAt)).toStrictEqual([expect.any(Date), expect.any(Date)]);
+    expect(rows.map((row) => row.filedAt)).toStrictEqual([
+      expect.any(Temporal.Instant),
+      expect.any(Temporal.Instant),
+    ]);
     expect(rows.map((row) => row.filedById)).toStrictEqual([treasurer, treasurer]);
     expect(rows.map((row) => row.bookedAt)).toStrictEqual([null, null]);
   });

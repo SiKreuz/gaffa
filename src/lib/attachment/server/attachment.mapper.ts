@@ -1,3 +1,4 @@
+import { toDate } from "#lib/server/clock.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 
 import { attachmentSchema } from "../attachment.types";
@@ -17,6 +18,6 @@ export function toAttachment(row: AttachmentRow): Attachment {
     mimeType: row.mimeType,
     size: row.size,
     uploadedBy: row.uploadedBy ? firstName(row.uploadedBy.name) || null : null,
-    createdAt: row.createdAt,
+    createdAt: toDate(row.createdAt),
   });
 }

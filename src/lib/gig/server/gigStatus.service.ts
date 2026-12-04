@@ -1,6 +1,7 @@
 import type { GigStatus } from "#lib/enums.js";
 import { tourIdSchema } from "#lib/ids.js";
 import type { GigId, UserId } from "#lib/ids.js";
+import { now } from "#lib/server/clock.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
 
@@ -15,7 +16,7 @@ export function closureOf({ to, userId, reason }: Omit<StatusChange, "id" | "tod
   if (!isClosed(to)) {
     return { closedAt: null, closedById: null, closeReason: null };
   }
-  return { closedAt: new Date(), closedById: userId, closeReason: reason === "" ? null : reason };
+  return { closedAt: now(), closedById: userId, closeReason: reason === "" ? null : reason };
 }
 
 export async function gigStatusOf(db: Reader, id: GigId): Promise<GigStatus | undefined> {

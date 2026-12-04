@@ -1,4 +1,5 @@
 import type { OAuthGrantId, UserId } from "#lib/ids.js";
+import { now } from "#lib/server/clock.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
 
@@ -27,12 +28,12 @@ export async function endConnectionsOf(tx: Tx, userId: UserId): Promise<void> {
   await tx.orm.OAuthGrant.where({ userId }).deleteAll();
 }
 
-export async function pruneOAuth(db: Db, now = new Date()): Promise<void> {
-  const unusedSince = new Date(now.getTime() - unusedClientLifetime);
-  const longUnused = new Date(now.getTime() - refreshLifetime);
+export async function pruneOAuth(db: Db, at = now()): Promise<void> {
+  const unusedSince = at.subtract({ milliseconds: unusedClientLifetime });
+  const longUnused = at.subtract({ milliseconds: refreshLifetime });
   await transaction(db, async (tx) => {
-    await tx.orm.OAuthCode.where((code) => code.expiresAt.lte(now)).deleteAll();
-    await tx.orm.OAuthGrant.where((grant) => grant.refreshExpiresAt.lte(now)).deleteAll();
+    await tx.orm.OAuthCode.where((code) => code.expiresAt.lte(at)).deleteAll();
+    await tx.orm.OAuthGrant.where((grant) => grant.refreshExpiresAt.lte(at)).deleteAll();
     await tx.orm.OAuthClient.where({ lastUsedAt: null })
       .where((client) => client.createdAt.lte(unusedSince))
       .deleteAll();

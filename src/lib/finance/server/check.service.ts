@@ -1,4 +1,5 @@
 import type { InvoiceId, LedgerEntryId, UserId } from "#lib/ids.js";
+import { now } from "#lib/server/clock.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Tx } from "#lib/server/db.js";
 
@@ -7,14 +8,14 @@ import type { CheckKind } from "../checks";
 import type { CheckInput } from "../finance.schema";
 import { ownershipOf } from "./ledger.mapper";
 
-function stampColumns(check: CheckKind, at: Date | null, by: UserId | null) {
+function stampColumns(check: CheckKind, at: Temporal.Instant | null, by: UserId | null) {
   if (check === "filed") {
     return { filedAt: at, filedById: by };
   }
   return check === "booked" ? { bookedAt: at, bookedById: by } : { settledAt: at, settledById: by };
 }
 
-type Change = { check: CheckKind; on: boolean; at: Date; by: UserId };
+type Change = { check: CheckKind; on: boolean; at: Temporal.Instant; by: UserId };
 
 const entryIds = (items: CheckInput["items"]): LedgerEntryId[] =>
   items.flatMap((item) => (item.kind === "entry" ? [item.id] : []));
@@ -51,7 +52,7 @@ export async function setChecks(
   { items, check, on }: CheckInput,
   by: UserId,
 ): Promise<void> {
-  const change = { check, on, at: new Date(), by };
+  const change = { check, on, at: now(), by };
   await transaction(db, async (tx) => {
     await checkEntries(tx, entryIds(items), change);
     await checkInvoices(tx, invoiceIds(items), change);

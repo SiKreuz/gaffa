@@ -1,6 +1,7 @@
 import { rehearsalIdSchema } from "#lib/ids.js";
 import type { RehearsalId, UserId } from "#lib/ids.js";
 import { answerOf } from "#lib/rsvp/roster.js";
+import { now } from "#lib/server/clock.js";
 import { newId, transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
 
@@ -27,7 +28,7 @@ export function updateRehearsal(db: Db, id: RehearsalId, input: RehearsalInput):
     }
     if (row.seriesId !== null && row.date !== input.date) {
       await tx.orm.Rehearsal.createAndCount([
-        { id: newId(rehearsalIdSchema), ...row, deletedAt: new Date() },
+        { id: newId(rehearsalIdSchema), ...row, deletedAt: now() },
       ]);
     }
     const inSeries = row.seriesId !== null;
@@ -40,7 +41,11 @@ export function updateRehearsal(db: Db, id: RehearsalId, input: RehearsalInput):
   });
 }
 
-function setCancelled(db: Db, id: RehearsalId, cancelledAt: Date | null): Promise<boolean> {
+function setCancelled(
+  db: Db,
+  id: RehearsalId,
+  cancelledAt: Temporal.Instant | null,
+): Promise<boolean> {
   return transaction(
     db,
     async (tx) => (await tx.orm.Rehearsal.where({ id }).update({ cancelledAt })) !== null,
@@ -48,7 +53,7 @@ function setCancelled(db: Db, id: RehearsalId, cancelledAt: Date | null): Promis
 }
 
 export function cancelRehearsal(db: Db, id: RehearsalId): Promise<boolean> {
-  return setCancelled(db, id, new Date());
+  return setCancelled(db, id, now());
 }
 
 export function reinstateRehearsal(db: Db, id: RehearsalId): Promise<boolean> {
