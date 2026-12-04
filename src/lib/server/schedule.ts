@@ -78,6 +78,6 @@ export function startDailySchedule(): void {
     // oxlint-disable-next-line typescript/no-floating-promises -- run() catches and logs its own errors
     run();
   };
-  Reflect.set(globalThis, timerKey, setInterval(tick, checkEveryMs));
+  Reflect.set(globalThis, timerKey, setInterval(tick, checkEveryMs).unref());
   tick();
 }

@@ -2,6 +2,8 @@ import { join } from "node:path";
 
 import { defineMain } from "@storybook/sveltekit/node";
 
+const appMedia = /^\/(?:avatars|branding)\//u;
+
 export default defineMain({
   framework: "@storybook/sveltekit",
   stories: ["../src/**/*.stories.svelte", "../packages/*/src/**/*.stories.svelte"],
@@ -18,6 +20,20 @@ export default defineMain({
     ...config,
     plugins: [
       ...(config.plugins ?? []),
+      {
+        name: "gaffa:no-app-media",
+        configureServer(server) {
+          // SvelteKit would run hooks.server.ts for these: it opens DATA_DIR and starts the schedule.
+          server.middlewares.use((request, response, next) => {
+            if (!appMedia.test(request.url ?? "")) {
+              next();
+              return;
+            }
+            response.statusCode = 404;
+            response.end();
+          });
+        },
+      },
       {
         name: "gaffa:mock-app-forms",
         enforce: "post",
