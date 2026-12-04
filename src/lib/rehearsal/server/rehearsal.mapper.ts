@@ -1,4 +1,4 @@
-import { dayText } from "#lib/server/clock.js";
+import { dayText, timeText } from "#lib/server/clock.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 
 import { rehearsalSchema, rehearsalSeriesSummarySchema } from "../rehearsal.types";
@@ -16,8 +16,8 @@ export function toRehearsal(row: RehearsalRow): Rehearsal {
     id: row.id,
     date: dayText(row.date),
     endDate: dayText(row.endDate),
-    start: row.start,
-    end: row.end,
+    start: timeText(row.start),
+    end: timeText(row.end),
     place: row.place,
     notes: row.notes,
     cancelled: row.cancelledAt !== null,
@@ -41,8 +41,8 @@ export function toRehearsalSeriesSummary(row: SeriesSummaryRow): RehearsalSeries
   return rehearsalSeriesSummarySchema.parse({
     id: row.id,
     weekday: row.weekday,
-    start: row.start,
-    end: row.end,
+    start: timeText(row.start),
+    end: timeText(row.end),
     place: row.place,
     autoYes: row.autoYes.length > 0,
   });

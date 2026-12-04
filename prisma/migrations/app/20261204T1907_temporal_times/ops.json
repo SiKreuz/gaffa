@@ -1,0 +1,817 @@
+[
+  {
+    "id": "recreateTable.lodgings",
+    "label": "Recreate table lodgings",
+    "summary": "Recreates table lodgings to apply schema changes: database/lodgings/column:check_in; database/lodgings/column:check_in/default",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "lodgings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"lodgings\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "lodgings"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"lodgings\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_lodgings\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_lodgings"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_lodgings\""
+        }
+      },
+      {
+        "description": "ensure table \"lodgings\" has exactly the columns the rebuild copies or leaves out (address, beds, breakfast, check_in, contact, gig_id, id, lat, link, lon, name, notes, paid, position, type)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('lodgings')) = 15 AND (SELECT COUNT(*) FROM pragma_table_info('lodgings') WHERE name IN ('address', 'beds', 'breakfast', 'check_in', 'contact', 'gig_id', 'id', 'lat', 'link', 'lon', 'name', 'notes', 'paid', 'position', 'type')) = 15"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_lodgings\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_lodgings\" (\n  \"address\" TEXT DEFAULT '' NOT NULL,\n  \"beds\" INTEGER,\n  \"breakfast\" INTEGER DEFAULT 0 NOT NULL,\n  \"check_in\" TEXT,\n  \"contact\" TEXT DEFAULT '' NOT NULL,\n  \"gig_id\" TEXT NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"lat\" REAL,\n  \"link\" TEXT DEFAULT '' NOT NULL,\n  \"lon\" REAL,\n  \"name\" TEXT DEFAULT '' NOT NULL,\n  \"notes\" TEXT DEFAULT '' NOT NULL,\n  \"paid\" INTEGER DEFAULT 0 NOT NULL,\n  \"position\" INTEGER NOT NULL,\n  \"type\" TEXT,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"gig_id\") REFERENCES \"gigs\" (\"id\") ON DELETE CASCADE\n)"
+      },
+      {
+        "description": "copy data from \"lodgings\" to \"_prisma_new_lodgings\"",
+        "sql": "INSERT INTO \"_prisma_new_lodgings\" (\"address\", \"beds\", \"breakfast\", \"check_in\", \"contact\", \"gig_id\", \"id\", \"lat\", \"link\", \"lon\", \"name\", \"notes\", \"paid\", \"position\", \"type\") SELECT \"address\", \"beds\", \"breakfast\", \"check_in\", \"contact\", \"gig_id\", \"id\", \"lat\", \"link\", \"lon\", \"name\", \"notes\", \"paid\", \"position\", \"type\" FROM \"lodgings\""
+      },
+      {
+        "description": "drop old table \"lodgings\"",
+        "sql": "DROP TABLE \"lodgings\""
+      },
+      {
+        "description": "rename \"_prisma_new_lodgings\" to \"lodgings\"",
+        "sql": "ALTER TABLE \"_prisma_new_lodgings\" RENAME TO \"lodgings\""
+      },
+      {
+        "description": "recreate index \"lodgings_gig_id_idx_f99649af\" on \"lodgings\"",
+        "sql": "CREATE INDEX \"lodgings_gig_id_idx_f99649af\" ON \"lodgings\" (\"gig_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"lodgings\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "lodgings"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"lodgings\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_lodgings\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_lodgings"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_lodgings\""
+        }
+      },
+      {
+        "description": "verify \"lodgings\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'lodgings') = 'CREATE TABLE \"lodgings\" (\n  \"address\" TEXT DEFAULT '''' NOT NULL,\n  \"beds\" INTEGER,\n  \"breakfast\" INTEGER DEFAULT 0 NOT NULL,\n  \"check_in\" TEXT,\n  \"contact\" TEXT DEFAULT '''' NOT NULL,\n  \"gig_id\" TEXT NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"lat\" REAL,\n  \"link\" TEXT DEFAULT '''' NOT NULL,\n  \"lon\" REAL,\n  \"name\" TEXT DEFAULT '''' NOT NULL,\n  \"notes\" TEXT DEFAULT '''' NOT NULL,\n  \"paid\" INTEGER DEFAULT 0 NOT NULL,\n  \"position\" INTEGER NOT NULL,\n  \"type\" TEXT,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"gig_id\") REFERENCES \"gigs\" (\"id\") ON DELETE CASCADE\n)'"
+      },
+      {
+        "description": "verify \"check_in\" nullability on \"lodgings\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('lodgings') WHERE name = 'check_in' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify \"check_in\" has no default on \"lodgings\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('lodgings') WHERE name = 'check_in' AND dflt_value IS NULL"
+      }
+    ]
+  },
+  {
+    "id": "recreateTable.settings",
+    "label": "Recreate table settings",
+    "summary": "Recreates table settings to apply schema changes: database/settings/column:discord_post_time/default",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "settings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"settings\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "settings"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"settings\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_settings\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_settings"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_settings\""
+        }
+      },
+      {
+        "description": "ensure table \"settings\" has exactly the columns the rebuild copies or leaves out (answer_days, band_cut_percent, band_name, brand_color, diesel_price, discord_answer_reminder, discord_answer_reminder_days, discord_locale, discord_notice_cancelled, discord_notice_confirmed, discord_notice_declined, discord_post_time, discord_reminder_days, discord_request_ping, discord_webhook_url, engineer_before_cut, engineer_minimum, home_address, home_lat, home_lon, icon_file, icon_version, id, logo_file, logo_version, petrol_price)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('settings')) = 26 AND (SELECT COUNT(*) FROM pragma_table_info('settings') WHERE name IN ('answer_days', 'band_cut_percent', 'band_name', 'brand_color', 'diesel_price', 'discord_answer_reminder', 'discord_answer_reminder_days', 'discord_locale', 'discord_notice_cancelled', 'discord_notice_confirmed', 'discord_notice_declined', 'discord_post_time', 'discord_reminder_days', 'discord_request_ping', 'discord_webhook_url', 'engineer_before_cut', 'engineer_minimum', 'home_address', 'home_lat', 'home_lon', 'icon_file', 'icon_version', 'id', 'logo_file', 'logo_version', 'petrol_price')) = 26"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_settings\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_settings\" (\n  \"answer_days\" INTEGER,\n  \"band_cut_percent\" REAL DEFAULT 0 NOT NULL,\n  \"band_name\" TEXT DEFAULT 'twiceasmad' NOT NULL,\n  \"brand_color\" TEXT DEFAULT '#933D83' NOT NULL,\n  \"diesel_price\" REAL DEFAULT 1.7 NOT NULL,\n  \"discord_answer_reminder\" INTEGER DEFAULT 1 NOT NULL,\n  \"discord_answer_reminder_days\" INTEGER DEFAULT 2 NOT NULL,\n  \"discord_locale\" TEXT DEFAULT 'de' NOT NULL,\n  \"discord_notice_cancelled\" INTEGER DEFAULT 1 NOT NULL,\n  \"discord_notice_confirmed\" INTEGER DEFAULT 1 NOT NULL,\n  \"discord_notice_declined\" INTEGER DEFAULT 1 NOT NULL,\n  \"discord_post_time\" TEXT DEFAULT '10:00:00.000' NOT NULL,\n  \"discord_reminder_days\" INTEGER DEFAULT 7 NOT NULL,\n  \"discord_request_ping\" INTEGER DEFAULT 1 NOT NULL,\n  \"discord_webhook_url\" TEXT DEFAULT '' NOT NULL,\n  \"engineer_before_cut\" INTEGER DEFAULT 0 NOT NULL,\n  \"engineer_minimum\" REAL DEFAULT 0 NOT NULL,\n  \"home_address\" TEXT DEFAULT '' NOT NULL,\n  \"home_lat\" REAL,\n  \"home_lon\" REAL,\n  \"icon_file\" TEXT,\n  \"icon_version\" INTEGER DEFAULT 0 NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"logo_file\" TEXT,\n  \"logo_version\" INTEGER DEFAULT 0 NOT NULL,\n  \"petrol_price\" REAL DEFAULT 1.8 NOT NULL,\n  PRIMARY KEY (\"id\")\n)"
+      },
+      {
+        "description": "copy data from \"settings\" to \"_prisma_new_settings\"",
+        "sql": "INSERT INTO \"_prisma_new_settings\" (\"answer_days\", \"band_cut_percent\", \"band_name\", \"brand_color\", \"diesel_price\", \"discord_answer_reminder\", \"discord_answer_reminder_days\", \"discord_locale\", \"discord_notice_cancelled\", \"discord_notice_confirmed\", \"discord_notice_declined\", \"discord_post_time\", \"discord_reminder_days\", \"discord_request_ping\", \"discord_webhook_url\", \"engineer_before_cut\", \"engineer_minimum\", \"home_address\", \"home_lat\", \"home_lon\", \"icon_file\", \"icon_version\", \"id\", \"logo_file\", \"logo_version\", \"petrol_price\") SELECT \"answer_days\", \"band_cut_percent\", \"band_name\", \"brand_color\", \"diesel_price\", \"discord_answer_reminder\", \"discord_answer_reminder_days\", \"discord_locale\", \"discord_notice_cancelled\", \"discord_notice_confirmed\", \"discord_notice_declined\", \"discord_post_time\", \"discord_reminder_days\", \"discord_request_ping\", \"discord_webhook_url\", \"engineer_before_cut\", \"engineer_minimum\", \"home_address\", \"home_lat\", \"home_lon\", \"icon_file\", \"icon_version\", \"id\", \"logo_file\", \"logo_version\", \"petrol_price\" FROM \"settings\""
+      },
+      {
+        "description": "drop old table \"settings\"",
+        "sql": "DROP TABLE \"settings\""
+      },
+      {
+        "description": "rename \"_prisma_new_settings\" to \"settings\"",
+        "sql": "ALTER TABLE \"_prisma_new_settings\" RENAME TO \"settings\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"settings\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "settings"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"settings\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_settings\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_settings"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_settings\""
+        }
+      },
+      {
+        "description": "verify \"settings\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'settings') = 'CREATE TABLE \"settings\" (\n  \"answer_days\" INTEGER,\n  \"band_cut_percent\" REAL DEFAULT 0 NOT NULL,\n  \"band_name\" TEXT DEFAULT ''twiceasmad'' NOT NULL,\n  \"brand_color\" TEXT DEFAULT ''#933D83'' NOT NULL,\n  \"diesel_price\" REAL DEFAULT 1.7 NOT NULL,\n  \"discord_answer_reminder\" INTEGER DEFAULT 1 NOT NULL,\n  \"discord_answer_reminder_days\" INTEGER DEFAULT 2 NOT NULL,\n  \"discord_locale\" TEXT DEFAULT ''de'' NOT NULL,\n  \"discord_notice_cancelled\" INTEGER DEFAULT 1 NOT NULL,\n  \"discord_notice_confirmed\" INTEGER DEFAULT 1 NOT NULL,\n  \"discord_notice_declined\" INTEGER DEFAULT 1 NOT NULL,\n  \"discord_post_time\" TEXT DEFAULT ''10:00:00.000'' NOT NULL,\n  \"discord_reminder_days\" INTEGER DEFAULT 7 NOT NULL,\n  \"discord_request_ping\" INTEGER DEFAULT 1 NOT NULL,\n  \"discord_webhook_url\" TEXT DEFAULT '''' NOT NULL,\n  \"engineer_before_cut\" INTEGER DEFAULT 0 NOT NULL,\n  \"engineer_minimum\" REAL DEFAULT 0 NOT NULL,\n  \"home_address\" TEXT DEFAULT '''' NOT NULL,\n  \"home_lat\" REAL,\n  \"home_lon\" REAL,\n  \"icon_file\" TEXT,\n  \"icon_version\" INTEGER DEFAULT 0 NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"logo_file\" TEXT,\n  \"logo_version\" INTEGER DEFAULT 0 NOT NULL,\n  \"petrol_price\" REAL DEFAULT 1.8 NOT NULL,\n  PRIMARY KEY (\"id\")\n)'"
+      },
+      {
+        "description": "verify \"discord_post_time\" default on \"settings\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('settings') WHERE name = 'discord_post_time' AND dflt_value = '''10:00:00.000'''"
+      }
+    ]
+  },
+  {
+    "id": "recreateTable.support_acts",
+    "label": "Recreate table support_acts",
+    "summary": "Recreates table support_acts to apply schema changes: database/support_acts/column:stage_time; database/support_acts/column:stage_time/default",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "support_acts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"support_acts\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "support_acts"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"support_acts\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_support_acts\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_support_acts"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_support_acts\""
+        }
+      },
+      {
+        "description": "ensure table \"support_acts\" has exactly the columns the rebuild copies or leaves out (act_id, fee, gig_id, id, position, shares_backline, stage_time)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('support_acts')) = 7 AND (SELECT COUNT(*) FROM pragma_table_info('support_acts') WHERE name IN ('act_id', 'fee', 'gig_id', 'id', 'position', 'shares_backline', 'stage_time')) = 7"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_support_acts\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_support_acts\" (\n  \"act_id\" TEXT NOT NULL,\n  \"fee\" REAL,\n  \"gig_id\" TEXT NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"position\" INTEGER NOT NULL,\n  \"shares_backline\" INTEGER DEFAULT 0 NOT NULL,\n  \"stage_time\" TEXT,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"gig_id\") REFERENCES \"gigs\" (\"id\") ON DELETE CASCADE,\n  FOREIGN KEY (\"act_id\") REFERENCES \"acts\" (\"id\") ON DELETE CASCADE\n)"
+      },
+      {
+        "description": "copy data from \"support_acts\" to \"_prisma_new_support_acts\"",
+        "sql": "INSERT INTO \"_prisma_new_support_acts\" (\"act_id\", \"fee\", \"gig_id\", \"id\", \"position\", \"shares_backline\", \"stage_time\") SELECT \"act_id\", \"fee\", \"gig_id\", \"id\", \"position\", \"shares_backline\", \"stage_time\" FROM \"support_acts\""
+      },
+      {
+        "description": "drop old table \"support_acts\"",
+        "sql": "DROP TABLE \"support_acts\""
+      },
+      {
+        "description": "rename \"_prisma_new_support_acts\" to \"support_acts\"",
+        "sql": "ALTER TABLE \"_prisma_new_support_acts\" RENAME TO \"support_acts\""
+      },
+      {
+        "description": "recreate index \"support_acts_act_id_idx_18c1a47a\" on \"support_acts\"",
+        "sql": "CREATE INDEX \"support_acts_act_id_idx_18c1a47a\" ON \"support_acts\" (\"act_id\")"
+      },
+      {
+        "description": "recreate index \"support_acts_gig_id_idx_f99649af\" on \"support_acts\"",
+        "sql": "CREATE INDEX \"support_acts_gig_id_idx_f99649af\" ON \"support_acts\" (\"gig_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"support_acts\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "support_acts"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"support_acts\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_support_acts\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_support_acts"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_support_acts\""
+        }
+      },
+      {
+        "description": "verify \"support_acts\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'support_acts') = 'CREATE TABLE \"support_acts\" (\n  \"act_id\" TEXT NOT NULL,\n  \"fee\" REAL,\n  \"gig_id\" TEXT NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"position\" INTEGER NOT NULL,\n  \"shares_backline\" INTEGER DEFAULT 0 NOT NULL,\n  \"stage_time\" TEXT,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"gig_id\") REFERENCES \"gigs\" (\"id\") ON DELETE CASCADE,\n  FOREIGN KEY (\"act_id\") REFERENCES \"acts\" (\"id\") ON DELETE CASCADE\n)'"
+      },
+      {
+        "description": "verify \"stage_time\" nullability on \"support_acts\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('support_acts') WHERE name = 'stage_time' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify \"stage_time\" has no default on \"support_acts\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('support_acts') WHERE name = 'stage_time' AND dflt_value IS NULL"
+      }
+    ]
+  },
+  {
+    "id": "recreateTable.timetable_entries",
+    "label": "Recreate table timetable_entries",
+    "summary": "Recreates table timetable_entries to apply schema changes: database/timetable_entries/column:end; database/timetable_entries/column:end/default; database/timetable_entries/column:start; database/timetable_entries/column:start/default",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "timetable_entries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"timetable_entries\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "timetable_entries"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"timetable_entries\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_timetable_entries\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_timetable_entries"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_timetable_entries\""
+        }
+      },
+      {
+        "description": "ensure table \"timetable_entries\" has exactly the columns the rebuild copies or leaves out (end, fixed, gig_id, id, kind, label, position, start)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('timetable_entries')) = 8 AND (SELECT COUNT(*) FROM pragma_table_info('timetable_entries') WHERE name IN ('end', 'fixed', 'gig_id', 'id', 'kind', 'label', 'position', 'start')) = 8"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_timetable_entries\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_timetable_entries\" (\n  \"end\" TEXT,\n  \"fixed\" INTEGER DEFAULT 0 NOT NULL,\n  \"gig_id\" TEXT NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"kind\" TEXT NOT NULL,\n  \"label\" TEXT DEFAULT '' NOT NULL,\n  \"position\" INTEGER NOT NULL,\n  \"start\" TEXT,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"gig_id\") REFERENCES \"gigs\" (\"id\") ON DELETE CASCADE\n)"
+      },
+      {
+        "description": "copy data from \"timetable_entries\" to \"_prisma_new_timetable_entries\"",
+        "sql": "INSERT INTO \"_prisma_new_timetable_entries\" (\"end\", \"fixed\", \"gig_id\", \"id\", \"kind\", \"label\", \"position\", \"start\") SELECT \"end\", \"fixed\", \"gig_id\", \"id\", \"kind\", \"label\", \"position\", \"start\" FROM \"timetable_entries\""
+      },
+      {
+        "description": "drop old table \"timetable_entries\"",
+        "sql": "DROP TABLE \"timetable_entries\""
+      },
+      {
+        "description": "rename \"_prisma_new_timetable_entries\" to \"timetable_entries\"",
+        "sql": "ALTER TABLE \"_prisma_new_timetable_entries\" RENAME TO \"timetable_entries\""
+      },
+      {
+        "description": "recreate index \"timetable_entries_gig_id_idx_f99649af\" on \"timetable_entries\"",
+        "sql": "CREATE INDEX \"timetable_entries_gig_id_idx_f99649af\" ON \"timetable_entries\" (\"gig_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"timetable_entries\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "timetable_entries"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"timetable_entries\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_timetable_entries\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_timetable_entries"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_timetable_entries\""
+        }
+      },
+      {
+        "description": "verify \"timetable_entries\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'timetable_entries') = 'CREATE TABLE \"timetable_entries\" (\n  \"end\" TEXT,\n  \"fixed\" INTEGER DEFAULT 0 NOT NULL,\n  \"gig_id\" TEXT NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"kind\" TEXT NOT NULL,\n  \"label\" TEXT DEFAULT '''' NOT NULL,\n  \"position\" INTEGER NOT NULL,\n  \"start\" TEXT,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"gig_id\") REFERENCES \"gigs\" (\"id\") ON DELETE CASCADE\n)'"
+      },
+      {
+        "description": "verify \"end\" nullability on \"timetable_entries\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('timetable_entries') WHERE name = 'end' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify \"end\" has no default on \"timetable_entries\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('timetable_entries') WHERE name = 'end' AND dflt_value IS NULL"
+      },
+      {
+        "description": "verify \"start\" nullability on \"timetable_entries\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('timetable_entries') WHERE name = 'start' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify \"start\" has no default on \"timetable_entries\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('timetable_entries') WHERE name = 'start' AND dflt_value IS NULL"
+      }
+    ]
+  },
+  {
+    "id": "unset-empty-timetable-entries-start",
+    "label": "Unset empty timetable_entries.start",
+    "summary": "An empty time meant no time; a time column holds NULL for that",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "timetable_entries"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "An empty time meant no time; a time column holds NULL for that",
+        "sql": "UPDATE \"timetable_entries\" SET \"start\" = NULL WHERE \"start\" = ''"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "unset-empty-timetable-entries-end",
+    "label": "Unset empty timetable_entries.end",
+    "summary": "An empty time meant no time; a time column holds NULL for that",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "timetable_entries"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "An empty time meant no time; a time column holds NULL for that",
+        "sql": "UPDATE \"timetable_entries\" SET \"end\" = NULL WHERE \"end\" = ''"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "unset-empty-support-acts-stage-time",
+    "label": "Unset empty support_acts.stage_time",
+    "summary": "An empty time meant no time; a time column holds NULL for that",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "support_acts"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "An empty time meant no time; a time column holds NULL for that",
+        "sql": "UPDATE \"support_acts\" SET \"stage_time\" = NULL WHERE \"stage_time\" = ''"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "unset-empty-lodgings-check-in",
+    "label": "Unset empty lodgings.check_in",
+    "summary": "An empty time meant no time; a time column holds NULL for that",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "lodgings"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "An empty time meant no time; a time column holds NULL for that",
+        "sql": "UPDATE \"lodgings\" SET \"check_in\" = NULL WHERE \"check_in\" = ''"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "seconds-timetable-entries-start",
+    "label": "Write timetable_entries.start with seconds",
+    "summary": "Times were stored as HH:MM; the time codec writes HH:MM:SS.sss, so stored and written text compare alike",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "timetable_entries"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Times were stored as HH:MM; the time codec writes HH:MM:SS.sss, so stored and written text compare alike",
+        "sql": "UPDATE \"timetable_entries\" SET \"start\" = \"start\" || ':00.000' WHERE length(\"start\") = 5"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "seconds-timetable-entries-end",
+    "label": "Write timetable_entries.end with seconds",
+    "summary": "Times were stored as HH:MM; the time codec writes HH:MM:SS.sss, so stored and written text compare alike",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "timetable_entries"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Times were stored as HH:MM; the time codec writes HH:MM:SS.sss, so stored and written text compare alike",
+        "sql": "UPDATE \"timetable_entries\" SET \"end\" = \"end\" || ':00.000' WHERE length(\"end\") = 5"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "seconds-support-acts-stage-time",
+    "label": "Write support_acts.stage_time with seconds",
+    "summary": "Times were stored as HH:MM; the time codec writes HH:MM:SS.sss, so stored and written text compare alike",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "support_acts"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Times were stored as HH:MM; the time codec writes HH:MM:SS.sss, so stored and written text compare alike",
+        "sql": "UPDATE \"support_acts\" SET \"stage_time\" = \"stage_time\" || ':00.000' WHERE length(\"stage_time\") = 5"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "seconds-lodgings-check-in",
+    "label": "Write lodgings.check_in with seconds",
+    "summary": "Times were stored as HH:MM; the time codec writes HH:MM:SS.sss, so stored and written text compare alike",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "lodgings"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Times were stored as HH:MM; the time codec writes HH:MM:SS.sss, so stored and written text compare alike",
+        "sql": "UPDATE \"lodgings\" SET \"check_in\" = \"check_in\" || ':00.000' WHERE length(\"check_in\") = 5"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "seconds-rehearsals-start",
+    "label": "Write rehearsals.start with seconds",
+    "summary": "Times were stored as HH:MM; the time codec writes HH:MM:SS.sss, so stored and written text compare alike",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "rehearsals"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Times were stored as HH:MM; the time codec writes HH:MM:SS.sss, so stored and written text compare alike",
+        "sql": "UPDATE \"rehearsals\" SET \"start\" = \"start\" || ':00.000' WHERE length(\"start\") = 5"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "seconds-rehearsals-end",
+    "label": "Write rehearsals.end with seconds",
+    "summary": "Times were stored as HH:MM; the time codec writes HH:MM:SS.sss, so stored and written text compare alike",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "rehearsals"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Times were stored as HH:MM; the time codec writes HH:MM:SS.sss, so stored and written text compare alike",
+        "sql": "UPDATE \"rehearsals\" SET \"end\" = \"end\" || ':00.000' WHERE length(\"end\") = 5"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "seconds-rehearsal-series-start",
+    "label": "Write rehearsal_series.start with seconds",
+    "summary": "Times were stored as HH:MM; the time codec writes HH:MM:SS.sss, so stored and written text compare alike",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "rehearsal_series"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Times were stored as HH:MM; the time codec writes HH:MM:SS.sss, so stored and written text compare alike",
+        "sql": "UPDATE \"rehearsal_series\" SET \"start\" = \"start\" || ':00.000' WHERE length(\"start\") = 5"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "seconds-rehearsal-series-end",
+    "label": "Write rehearsal_series.end with seconds",
+    "summary": "Times were stored as HH:MM; the time codec writes HH:MM:SS.sss, so stored and written text compare alike",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "rehearsal_series"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Times were stored as HH:MM; the time codec writes HH:MM:SS.sss, so stored and written text compare alike",
+        "sql": "UPDATE \"rehearsal_series\" SET \"end\" = \"end\" || ':00.000' WHERE length(\"end\") = 5"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "seconds-settings-discord-post-time",
+    "label": "Write settings.discord_post_time with seconds",
+    "summary": "Times were stored as HH:MM; the time codec writes HH:MM:SS.sss, so stored and written text compare alike",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "settings"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Times were stored as HH:MM; the time codec writes HH:MM:SS.sss, so stored and written text compare alike",
+        "sql": "UPDATE \"settings\" SET \"discord_post_time\" = \"discord_post_time\" || ':00.000' WHERE length(\"discord_post_time\") = 5"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "unset-empty-gigs-open-until",
+    "label": "Unset empty gigs.open_until",
+    "summary": "The day codec refuses empty text; an empty day means no day",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "gigs"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "The day codec refuses empty text; an empty day means no day",
+        "sql": "UPDATE \"gigs\" SET \"open_until\" = NULL WHERE \"open_until\" = ''"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "unset-empty-gigs-answer-by",
+    "label": "Unset empty gigs.answer_by",
+    "summary": "The day codec refuses empty text; an empty day means no day",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "gigs"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "The day codec refuses empty text; an empty day means no day",
+        "sql": "UPDATE \"gigs\" SET \"answer_by\" = NULL WHERE \"answer_by\" = ''"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "unset-empty-gigs-requested-at",
+    "label": "Unset empty gigs.requested_at",
+    "summary": "The day codec refuses empty text; an empty day means no day",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "gigs"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "The day codec refuses empty text; an empty day means no day",
+        "sql": "UPDATE \"gigs\" SET \"requested_at\" = NULL WHERE \"requested_at\" = ''"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "unset-empty-gigs-follow-up-on",
+    "label": "Unset empty gigs.follow_up_on",
+    "summary": "The day codec refuses empty text; an empty day means no day",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "gigs"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "The day codec refuses empty text; an empty day means no day",
+        "sql": "UPDATE \"gigs\" SET \"follow_up_on\" = NULL WHERE \"follow_up_on\" = ''"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "unset-empty-rehearsals-end-date",
+    "label": "Unset empty rehearsals.end_date",
+    "summary": "The day codec refuses empty text; an empty day means no day",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "rehearsals"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "The day codec refuses empty text; an empty day means no day",
+        "sql": "UPDATE \"rehearsals\" SET \"end_date\" = NULL WHERE \"end_date\" = ''"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "unset-empty-rehearsal-series-until",
+    "label": "Unset empty rehearsal_series.until",
+    "summary": "The day codec refuses empty text; an empty day means no day",
+    "operationClass": "data",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "rehearsal_series"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "The day codec refuses empty text; an empty day means no day",
+        "sql": "UPDATE \"rehearsal_series\" SET \"until\" = NULL WHERE \"until\" = ''"
+      }
+    ],
+    "postcheck": []
+  }
+]

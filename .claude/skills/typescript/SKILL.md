@@ -28,15 +28,16 @@ The must-follow rules are injected from `.claude/rules/typescript.md`; this skil
 
 Only server code (`server/`, `*.server.ts`, `+server.ts`) uses Temporal; the browser floor has none (ADR-0045).
 
-| Value                                             | Database row         | Server code          | DTO and client |
-| ------------------------------------------------- | -------------------- | -------------------- | -------------- |
-| A moment (`createdAt`, `settledAt`, an expiry)    | `Temporal.Instant`   | `Temporal.Instant`   | `Date`         |
-| A calendar day (`date`, `answerBy`, `followUpOn`) | `Temporal.PlainDate` | `Temporal.PlainDate` | `"YYYY-MM-DD"` |
+| Value                                             | Database row                                 | Server code          | DTO and client           |
+| ------------------------------------------------- | -------------------------------------------- | -------------------- | ------------------------ |
+| A moment (`createdAt`, `settledAt`, an expiry)    | `Temporal.Instant`                           | `Temporal.Instant`   | `Date`                   |
+| A calendar day (`date`, `answerBy`, `followUpOn`) | `Temporal.PlainDate`                         | `Temporal.PlainDate` | `"YYYY-MM-DD"`           |
+| A time of day (`start`, `checkIn`, the post time) | `Temporal.PlainTime` (`null` where optional) | `Temporal.PlainTime` | `"HH:MM"`, `""` for none |
 
-- Read the clock through `#lib/server/clock.js`: `now()` is the current instant, cut to whole milliseconds because the columns hold milliseconds and Prisma refuses finer ones. `currentDay()` is today in Berlin, the band's time zone, not the server's. Never read the time from `Temporal.Now` yourself.
+- Read the clock through `#lib/server/clock.js`: `now()` is the current instant, cut to whole milliseconds because the columns hold milliseconds and Prisma refuses finer ones. `currentDay()` and `currentTime()` are today and the wall clock in Berlin, the band's time zone, not the server's. Never read the time from `Temporal.Now` yourself.
 - A service whose answer depends on the time (an expiry check, what counts as today) takes it as a parameter: `at = now()`, or `today: Temporal.PlainDate` from the route (`currentDay()`), so tests pass a fixed one. Stamping a write with `now()` inline is fine.
 - Compare with `Temporal.Instant.compare(a, b)` or `a.equals(b)`; `<` and `===` don't work on Temporal objects. Shift with `at.add({ hours: 1 })` or `day.add({ days: 7 })` and count with `today.until(day).days`. Filter day columns with a `PlainDate` (`gig.date.gte(today)`).
-- Convert at the edges: a mapper turns an instant into a `Date` with `toDate()` / `toNullableDate()` and a day into text with `dayText()`. A posted day becomes a `PlainDate` with `toDay()` in the service; Zod input schemas keep validating strings. A server function reading a DTO's `Date` gets an instant with `fromDate()`.
+- Convert at the edges: a mapper turns an instant into a `Date` with `toDate()` / `toNullableDate()`, a day into text with `dayText()` and a time into `"HH:MM"` with `timeText()` (`""` for none). A posted day becomes a `PlainDate` with `toDay()` in the service, a posted time a `PlainTime` with `toTime()`, or `optionalTime()` where `""` means none; Zod input schemas keep validating strings. A server function reading a DTO's `Date` gets an instant with `fromDate()`.
 - A shared rule (`src/lib/<domain>/*.ts`) runs in the browser too, so it keeps taking `Date`. A rule that only asks whether a stamp is set takes `object | null`, which fits both. Hand a row's days to a shared rule as text (`dayText()`, `datedText(row)` from `#lib/gig/server/dated.js` for a gig's date and open day) and turn the answer back with `toDay()`; don't write a Temporal twin of a shared rule. A rule only the server uses lives in `server/` and works with Temporal.
 
 ## Zod

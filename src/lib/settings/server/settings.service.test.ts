@@ -6,6 +6,7 @@ import {
   buildRequestSettingsInput,
   saveDiscordSettings,
 } from "#lib/discord/server/fakeDiscord.js";
+import { toTime } from "#lib/server/clock.js";
 import { buildBrandingInput, buildHomeInput, test } from "#lib/server/testing.js";
 
 import {
@@ -136,7 +137,7 @@ describe("settings", () => {
       webhookUrl: input.discordWebhookUrl,
       locale: input.discordLocale,
       reminderDays: input.discordReminderDays,
-      postTime: input.discordPostTime,
+      postTime: toTime(input.discordPostTime),
       requestPing: input.discordRequestPing,
       answerReminder: input.discordAnswerReminder,
       answerReminderDays: input.discordAnswerReminderDays,

@@ -1,5 +1,5 @@
 import { gigIdSchema } from "#lib/ids.js";
-import { dayText } from "#lib/server/clock.js";
+import { dayText, timeText } from "#lib/server/clock.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 import { byPosition } from "#lib/sort.js";
 import { orderStops } from "#lib/tour/tour.js";
@@ -49,12 +49,14 @@ export function toGigCalendarEvent(row: CalendarGigRow): GigCalendarEvent {
       postalCode: row.venue.postalCode,
       city: row.venue.city,
     },
-    timetable: inTimetableOrder(row.timetable.toSorted(byPosition)).map((entry) => ({
-      kind: entry.kind,
-      start: entry.start,
-      end: entry.end,
-      label: entry.label,
-    })),
+    timetable: inTimetableOrder(
+      row.timetable.toSorted(byPosition).map((entry) => ({
+        kind: entry.kind,
+        start: timeText(entry.start),
+        end: timeText(entry.end),
+        label: entry.label,
+      })),
+    ),
     rsvps: row.rsvps.map((rsvp) => ({ userId: rsvp.userId, answer: rsvp.answer })),
   });
 }

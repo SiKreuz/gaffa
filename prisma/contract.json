@@ -3943,9 +3943,9 @@
                 }
               },
               "checkIn": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
-                  "codecId": "sqlite/text@1",
+                  "codecId": "sqlite/time-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -4660,7 +4660,7 @@
               "end": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/text@1",
+                  "codecId": "sqlite/time-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -4702,7 +4702,7 @@
               "start": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/text@1",
+                  "codecId": "sqlite/time-temporal@1",
                   "kind": "scalar"
                 }
               }
@@ -4892,7 +4892,7 @@
               "end": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/text@1",
+                  "codecId": "sqlite/time-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -4927,7 +4927,7 @@
               "start": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/text@1",
+                  "codecId": "sqlite/time-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -5335,7 +5335,7 @@
               "discordPostTime": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/text@1",
+                  "codecId": "sqlite/time-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -5818,9 +5818,9 @@
                 }
               },
               "stageTime": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
-                  "codecId": "sqlite/text@1",
+                  "codecId": "sqlite/time-temporal@1",
                   "kind": "scalar"
                 }
               }
@@ -5890,9 +5890,9 @@
           "TimetableEntry": {
             "fields": {
               "end": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
-                  "codecId": "sqlite/text@1",
+                  "codecId": "sqlite/time-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -5945,9 +5945,9 @@
                 }
               },
               "start": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
-                  "codecId": "sqlite/text@1",
+                  "codecId": "sqlite/time-temporal@1",
                   "kind": "scalar"
                 }
               }
@@ -9909,13 +9909,9 @@
                   "nullable": false
                 },
                 "check_in": {
-                  "codecId": "sqlite/text@1",
-                  "dataType": "sqlite/text",
-                  "default": {
-                    "kind": "literal",
-                    "value": ""
-                  },
-                  "nullable": false
+                  "codecId": "sqlite/time-temporal@1",
+                  "dataType": "sqlite/time",
+                  "nullable": true
                 },
                 "contact": {
                   "codecId": "sqlite/text@1",
@@ -10513,8 +10509,8 @@
                   "nullable": true
                 },
                 "end": {
-                  "codecId": "sqlite/text@1",
-                  "dataType": "sqlite/text",
+                  "codecId": "sqlite/time-temporal@1",
+                  "dataType": "sqlite/time",
                   "nullable": false
                 },
                 "from": {
@@ -10546,8 +10542,8 @@
                   "nullable": false
                 },
                 "start": {
-                  "codecId": "sqlite/text@1",
-                  "dataType": "sqlite/text",
+                  "codecId": "sqlite/time-temporal@1",
+                  "dataType": "sqlite/time",
                   "nullable": false
                 },
                 "until": {
@@ -10702,8 +10698,8 @@
                   "nullable": false
                 },
                 "end": {
-                  "codecId": "sqlite/text@1",
-                  "dataType": "sqlite/text",
+                  "codecId": "sqlite/time-temporal@1",
+                  "dataType": "sqlite/time",
                   "nullable": false
                 },
                 "end_date": {
@@ -10740,8 +10736,8 @@
                   "nullable": true
                 },
                 "start": {
-                  "codecId": "sqlite/text@1",
-                  "dataType": "sqlite/text",
+                  "codecId": "sqlite/time-temporal@1",
+                  "dataType": "sqlite/time",
                   "nullable": false
                 }
               },
@@ -11052,11 +11048,11 @@
                   "nullable": false
                 },
                 "discord_post_time": {
-                  "codecId": "sqlite/text@1",
-                  "dataType": "sqlite/text",
+                  "codecId": "sqlite/time-temporal@1",
+                  "dataType": "sqlite/time",
                   "default": {
                     "kind": "literal",
-                    "value": "10:00"
+                    "value": "10:00:00.000"
                   },
                   "nullable": false
                 },
@@ -11452,13 +11448,9 @@
                   "nullable": false
                 },
                 "stage_time": {
-                  "codecId": "sqlite/text@1",
-                  "dataType": "sqlite/text",
-                  "default": {
-                    "kind": "literal",
-                    "value": ""
-                  },
-                  "nullable": false
+                  "codecId": "sqlite/time-temporal@1",
+                  "dataType": "sqlite/time",
+                  "nullable": true
                 }
               },
               "foreignKeys": [
@@ -11531,13 +11523,9 @@
             "timetable_entries": {
               "columns": {
                 "end": {
-                  "codecId": "sqlite/text@1",
-                  "dataType": "sqlite/text",
-                  "default": {
-                    "kind": "literal",
-                    "value": ""
-                  },
-                  "nullable": false
+                  "codecId": "sqlite/time-temporal@1",
+                  "dataType": "sqlite/time",
+                  "nullable": true
                 },
                 "fixed": {
                   "codecId": "sqlite/boolean@1",
@@ -11584,13 +11572,9 @@
                   "nullable": false
                 },
                 "start": {
-                  "codecId": "sqlite/text@1",
-                  "dataType": "sqlite/text",
-                  "default": {
-                    "kind": "literal",
-                    "value": ""
-                  },
-                  "nullable": false
+                  "codecId": "sqlite/time-temporal@1",
+                  "dataType": "sqlite/time",
+                  "nullable": true
                 }
               },
               "foreignKeys": [
@@ -12319,7 +12303,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "aa124eddf8d705162074fde3a710635156cc158c8e9882e70b1cc89edd761a19"
+    "storageHash": "1b57b6724c63a69935b962176b25faed53b03454bc0f42d7e182f82867ed9374"
   },
   "capabilities": {
     "sql": {

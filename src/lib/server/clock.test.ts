@@ -1,6 +1,18 @@
 import { describe, expect, test } from "vitest";
 
-import { currentDay, currentTime, dayText, fromDate, now, toDate, toDay, yearStart } from "./clock";
+import {
+  currentDay,
+  currentTime,
+  dayText,
+  fromDate,
+  now,
+  optionalTime,
+  timeText,
+  toDate,
+  toDay,
+  toTime,
+  yearStart,
+} from "./clock";
 
 describe("clock", () => {
   test("now reads the current instant", () => {
@@ -60,5 +72,16 @@ describe("clock", () => {
     const instant = fromDate(new Date("2026-12-04T17:30:12.345Z"));
 
     expect(instant.toString()).toBe("2026-12-04T17:30:12.345Z");
+  });
+
+  test("a time of day reads and writes as HH:MM", () => {
+    const time = toTime("07:05");
+
+    expect(time.toString()).toBe("07:05:00");
+    expect(timeText(time)).toBe("07:05");
+  });
+
+  test("an empty time is no time, and no time writes as empty", () => {
+    expect([optionalTime(""), timeText(null)]).toStrictEqual([null, ""]);
   });
 });

@@ -3,6 +3,7 @@
 types {
   Instant = DateTime(as: temporal)
   Day     = Date(as: temporal)
+  Clock   = Time(as: temporal)
 }
 
 enum GigStatus {
@@ -182,7 +183,7 @@ model Settings {
   discordLocale Locale @default(de) @map("discord_locale")
   discordWebhookUrl String @default("") @map("discord_webhook_url")
   discordReminderDays Int @default(7) @map("discord_reminder_days")
-  discordPostTime String @default("10:00") @map("discord_post_time")
+  discordPostTime Clock  @default(time`10:00`) @map("discord_post_time")
   discordRequestPing Boolean @default(true) @map("discord_request_ping")
   discordAnswerReminder Boolean @default(true) @map("discord_answer_reminder")
   discordAnswerReminderDays Int @default(2) @map("discord_answer_reminder_days")
@@ -504,8 +505,8 @@ model TimetableEntry {
   gig      Gig           @relation(fields: [gigId], references: [id], onDelete: Cascade)
   position Int
   kind     TimetableKind
-  start    String        @default("")
-  end      String        @default("")
+  start    Clock?
+  end      Clock?
   label    String        @default("")
   fixed    Boolean           @default(false)
 
@@ -518,7 +519,7 @@ model SupportAct {
   gigId          String  @map("gig_id")
   gig            Gig     @relation(fields: [gigId], references: [id], onDelete: Cascade)
   position       Int
-  stageTime      String  @default("") @map("stage_time")
+  stageTime      Clock? @map("stage_time")
   sharesBackline Boolean     @default(false) @map("shares_backline")
   fee            Float?
   actId          String  @map("act_id")
@@ -540,7 +541,7 @@ model Lodging {
   contact   String         @default("")
   link      String         @default("")
   beds      Int?
-  checkIn   String         @default("") @map("check_in")
+  checkIn   Clock? @map("check_in")
   breakfast Boolean            @default(false)
   paid      Boolean            @default(false)
   notes     String         @default("")
@@ -766,8 +767,8 @@ model Rehearsal {
   id          String          @id
   date        Day
   endDate     Day?          @map("end_date")
-  start       String
-  end         String
+  start       Clock
+  end         Clock
   place       String          @default("")
   notes       String          @default("")
   cancelledAt Instant?        @map("cancelled_at")
@@ -786,8 +787,8 @@ model Rehearsal {
 model RehearsalSeries {
   id         String      @id
   weekday    Weekday
-  start      String
-  end        String
+  start      Clock
+  end        Clock
   place      String      @default("")
   notes      String      @default("")
   from       Day

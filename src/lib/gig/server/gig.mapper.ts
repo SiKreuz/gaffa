@@ -2,7 +2,7 @@ import type { GigTasks } from "#lib/checklist/checklist.types.js";
 import type { RsvpAnswer } from "#lib/enums.js";
 import type { UserId } from "#lib/ids.js";
 import { answerOf } from "#lib/rsvp/roster.js";
-import { dayText } from "#lib/server/clock.js";
+import { dayText, optionalTime, timeText } from "#lib/server/clock.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 
 import { inGigDayOrder } from "../daysheet";
@@ -32,8 +32,10 @@ type GigSummaryRow = Pick<
   setlist: Pick<Scalars<Models.SetlistEntry>, "songId">[];
 };
 
-export const startOf = (row: Pick<GigSummaryRow, "timetable">, kind: string) =>
-  inGigDayOrder(row.timetable).find((entry) => entry.kind === kind)?.start ?? "";
+export function startOf(row: Pick<GigSummaryRow, "timetable">, kind: string): string {
+  const entries = row.timetable.map((entry) => ({ ...entry, start: timeText(entry.start) }));
+  return inGigDayOrder(entries).find((entry) => entry.kind === kind)?.start ?? "";
+}
 
 type SummaryAnswers = { myRsvp: RsvpAnswer | null; yes: number; members: number };
 
@@ -91,7 +93,7 @@ export function toGigChoice(row: GigChoiceRow): GigChoice {
 
 export function toSupportActRow(act: SupportActInput) {
   return {
-    stageTime: act.stageTime,
+    stageTime: optionalTime(act.stageTime),
     sharesBackline: act.sharesBackline,
     fee: act.fee,
     actId: act.actId,

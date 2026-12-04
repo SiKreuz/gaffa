@@ -1,4 +1,5 @@
 import type { GigId, LodgingId } from "#lib/ids.js";
+import { optionalTime, timeText } from "#lib/server/clock.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 import { byPosition } from "#lib/sort.js";
 
@@ -31,7 +32,7 @@ function toLodging(row: LodgingRow) {
     contact: row.contact,
     link: row.link,
     beds: row.beds,
-    checkIn: row.checkIn,
+    checkIn: timeText(row.checkIn),
     breakfast: row.breakfast,
     paid: row.paid,
     notes: row.notes,
@@ -61,7 +62,7 @@ export function toLodgingRow(
     contact: spot.contact,
     link: spot.link,
     beds: spot.beds,
-    checkIn: spot.checkIn,
+    checkIn: optionalTime(spot.checkIn),
     breakfast: spot.breakfast,
     paid: spot.paid,
     notes: spot.notes,

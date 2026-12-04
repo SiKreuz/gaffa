@@ -41,3 +41,15 @@ export function dayText(day: Temporal.PlainDate | null): string | null;
 export function dayText(day: Temporal.PlainDate | null): string | null {
   return day === null ? null : day.toString();
 }
+
+export function toTime(text: string): Temporal.PlainTime {
+  return Temporal.PlainTime.from(text);
+}
+
+export function optionalTime(text: string): Temporal.PlainTime | null {
+  return text === "" ? null : toTime(text);
+}
+
+export function timeText(time: Temporal.PlainTime | null): string {
+  return time === null ? "" : time.toString({ smallestUnit: "minute" });
+}

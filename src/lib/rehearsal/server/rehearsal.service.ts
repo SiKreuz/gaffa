@@ -1,7 +1,7 @@
 import { rehearsalIdSchema } from "#lib/ids.js";
 import type { RehearsalId, UserId } from "#lib/ids.js";
 import { answerOf } from "#lib/rsvp/roster.js";
-import { dayText, now, toDay } from "#lib/server/clock.js";
+import { dayText, now, toDay, toTime } from "#lib/server/clock.js";
 import { newId, transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
 
@@ -18,6 +18,8 @@ export function createRehearsal(db: Db, input: RehearsalInput): Promise<Rehearsa
       ...input,
       date: toDay(input.date),
       endDate: toDay(input.endDate),
+      start: toTime(input.start),
+      end: toTime(input.end),
     });
     return id;
   });
@@ -41,6 +43,8 @@ export function updateRehearsal(db: Db, id: RehearsalId, input: RehearsalInput):
       ...input,
       date: toDay(input.date),
       endDate: inSeries ? null : toDay(input.endDate),
+      start: toTime(input.start),
+      end: toTime(input.end),
       detached: inSeries,
     });
     return true;

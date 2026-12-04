@@ -1,4 +1,5 @@
 import type { ReminderTiming } from "#lib/discord/reminder.js";
+import { timeText } from "#lib/server/clock.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Models, Scalars, Tx } from "#lib/server/db.js";
 import { forgetHomeRoutes } from "#lib/venue/server/venue.service.js";
@@ -141,12 +142,14 @@ export async function getDiscordAnswerReminder(db: Db): Promise<ReminderTiming |
   const row = await settingsRow(db);
   return row.discordWebhookUrl === "" || !row.discordAnswerReminder
     ? null
-    : { days: row.discordAnswerReminderDays, time: row.discordPostTime };
+    : { days: row.discordAnswerReminderDays, time: timeText(row.discordPostTime) };
 }
 
 export async function getDiscordReminder(db: Db): Promise<ReminderTiming | null> {
   const { discordWebhookUrl, discordReminderDays, discordPostTime } = await settingsRow(db);
-  return discordWebhookUrl === "" ? null : { days: discordReminderDays, time: discordPostTime };
+  return discordWebhookUrl === ""
+    ? null
+    : { days: discordReminderDays, time: timeText(discordPostTime) };
 }
 
 export async function getDiscordConfig(db: Db): Promise<DiscordConfig> {

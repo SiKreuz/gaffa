@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 
 import type { GigStatus } from "#lib/enums.js";
-import { toDay } from "#lib/server/clock.js";
+import { toDay, toTime } from "#lib/server/clock.js";
 
 import { isDue, isRunTime, reminderWindowEnd } from "./reminderSchedule";
 
@@ -70,13 +70,13 @@ describe("isRunTime", () => {
     ["after a run today", "2026-11-07T15:00:00Z", toDay("2026-11-07"), false],
     ["after a run yesterday", "2026-11-07T15:00:00Z", toDay("2026-11-06"), true],
   ] as const)("runs %s: %s", ([, at, lastRun, expected]) => {
-    expect(isRunTime(Temporal.Instant.from(at), lastRun, "10:00")).toBe(expected);
+    expect(isRunTime(Temporal.Instant.from(at), lastRun, toTime("10:00"))).toBe(expected);
   });
 
   test.for([
     ["before 07:30 in Berlin", "2026-11-07T06:29:00Z", false],
     ["at 07:30 in Berlin", "2026-11-07T06:30:00Z", true],
   ] as const)("runs at the chosen time %s: %s", ([, at, expected]) => {
-    expect(isRunTime(Temporal.Instant.from(at), null, "07:30")).toBe(expected);
+    expect(isRunTime(Temporal.Instant.from(at), null, toTime("07:30"))).toBe(expected);
   });
 });

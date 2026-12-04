@@ -105,7 +105,7 @@ export function toCar(row: Scalars<Models.Car>): Car {
 
 - ❌ `return { ...row }`. A spread forwards every new column to the client.
 - ✅ Name each field the DTO has.
-- Rows carry Temporal values and DTOs never do: an instant goes out as `toDate(row.createdAt)` / `toNullableDate(row.paidAt)`, a day as `dayText(row.date)`, all from `#lib/server/clock.js`. A row that meets a shared rule passes its days as text too (`datedText(row)` for a gig's date and open day) (ADR-0045).
+- Rows carry Temporal values and DTOs never do: an instant goes out as `toDate(row.createdAt)` / `toNullableDate(row.paidAt)`, a day as `dayText(row.date)`, a time of day as `timeText(row.start)` (`""` for none), all from `#lib/server/clock.js`. A row that meets a shared rule passes its days as text too (`datedText(row)` for a gig's date and open day) (ADR-0045).
 - A write mapper exists only when it converts or renames, e.g. `soundEngineer` → `soundEngineerId` + `houseEngineer`. Otherwise spread the Input into the ORM call.
 - Mappers get no separate spec: service tests cover them.
 

@@ -1,3 +1,4 @@
+import { timeText, toTime } from "#lib/server/clock.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 
 import { discordColor } from "../brandColor";
@@ -23,7 +24,7 @@ export function toSettings(row: SettingsRow): Settings {
     answerDays: row.answerDays,
     discordLocale: row.discordLocale,
     discordReminderDays: row.discordReminderDays,
-    discordPostTime: row.discordPostTime,
+    discordPostTime: timeText(row.discordPostTime),
     discordRequestPing: row.discordRequestPing,
     discordAnswerReminder: row.discordAnswerReminder,
     discordAnswerReminderDays: row.discordAnswerReminderDays,
@@ -68,7 +69,7 @@ export function toDiscordSettingsRow(input: DiscordWebhookInput) {
     discordLocale: input.discordLocale,
     discordWebhookUrl: input.discordWebhookUrl,
     discordReminderDays: input.discordReminderDays,
-    discordPostTime: input.discordPostTime,
+    discordPostTime: toTime(input.discordPostTime),
     discordNoticeConfirmed: input.discordNoticeConfirmed,
     discordNoticeDeclined: input.discordNoticeDeclined,
     discordNoticeCancelled: input.discordNoticeCancelled,

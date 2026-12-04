@@ -5,7 +5,7 @@ import {
   toGigAccommodation,
   toGigHospitality,
 } from "#lib/hospitality/server/hospitality.mapper.js";
-import { dayText, toDate, toNullableDate } from "#lib/server/clock.js";
+import { dayText, timeText, toDate, toNullableDate } from "#lib/server/clock.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 import { byPosition, compareText } from "#lib/sort.js";
 import { toGigTech } from "#lib/tech/server/tech.mapper.js";
@@ -71,14 +71,16 @@ function toBasics(row: GigRow) {
 }
 
 function toTimetable(row: GigRow) {
-  return inTimetableOrder(row.timetable.toSorted(byPosition)).map((entry) => ({
-    id: entry.id,
-    kind: entry.kind,
-    start: entry.start,
-    end: entry.end,
-    label: entry.label,
-    fixed: entry.fixed,
-  }));
+  return inTimetableOrder(
+    row.timetable.toSorted(byPosition).map((entry) => ({
+      id: entry.id,
+      kind: entry.kind,
+      start: timeText(entry.start),
+      end: timeText(entry.end),
+      label: entry.label,
+      fixed: entry.fixed,
+    })),
+  );
 }
 
 function toLineup(row: GigRow) {
@@ -87,7 +89,7 @@ function toLineup(row: GigRow) {
     actId: act.actId,
     name: act.act?.name,
     link: act.act?.link,
-    stageTime: act.stageTime,
+    stageTime: timeText(act.stageTime),
     sharesBackline: act.sharesBackline,
     fee: act.fee,
   }));

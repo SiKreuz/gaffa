@@ -17,10 +17,8 @@ export function reminderWindowEnd(today: Temporal.PlainDate, reminderDays: numbe
 export function isRunTime(
   at: Temporal.Instant,
   lastRunDay: Temporal.PlainDate | null,
-  time: string,
+  time: Temporal.PlainTime,
 ): boolean {
   const ranToday = lastRunDay?.equals(currentDay(at)) ?? false;
-  return (
-    !ranToday && Temporal.PlainTime.compare(currentTime(at), Temporal.PlainTime.from(time)) >= 0
-  );
+  return !ranToday && Temporal.PlainTime.compare(currentTime(at), time) >= 0;
 }

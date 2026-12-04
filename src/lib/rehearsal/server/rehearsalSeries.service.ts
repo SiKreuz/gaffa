@@ -2,7 +2,7 @@ import { or } from "@prisma/orm-sqlite/orm-client";
 
 import { rehearsalIdSchema, rehearsalSeriesIdSchema } from "#lib/ids.js";
 import type { RehearsalId, RehearsalSeriesId } from "#lib/ids.js";
-import { dayText, now, toDay } from "#lib/server/clock.js";
+import { dayText, now, toDay, toTime } from "#lib/server/clock.js";
 import { newId, transaction } from "#lib/server/db.js";
 import type { Db, Models, Scalars, Tx } from "#lib/server/db.js";
 
@@ -27,6 +27,8 @@ const seriesColumns = (input: RehearsalSeriesInput) => ({
   ...input,
   from: toDay(input.from),
   until: toDay(input.until),
+  start: toTime(input.start),
+  end: toTime(input.end),
 });
 
 const laterOf = (day: string, today: string) => (day > today ? day : today);
@@ -141,7 +143,7 @@ async function updateInPlace(
   today: Temporal.PlainDate,
 ): Promise<void> {
   const { start, end, place, notes, until } = input;
-  const times = { start, end, place, notes };
+  const times = { start: toTime(start), end: toTime(end), place, notes };
   await tx.orm.RehearsalSeries.where({ id: series.id }).update({ ...times, until: toDay(until) });
   await rowsFrom(tx, series.id, date)
     .where((rehearsal) => rehearsal.deletedAt.isNull())

@@ -2,7 +2,7 @@ import { copyChecklistTemplate } from "#lib/checklist/server/checklist.service.j
 import { booksLocked, isSettled } from "#lib/finance/server/settle.service.js";
 import { gigIdSchema, timetableEntryIdSchema } from "#lib/ids.js";
 import type { ActId, FestivalId, GigId, TourId, UserId } from "#lib/ids.js";
-import { dayText, toDay } from "#lib/server/clock.js";
+import { dayText, optionalTime, toDay } from "#lib/server/clock.js";
 import { newId, positioned, transaction } from "#lib/server/db.js";
 import type { Db, Models, Reader, Scalars, Tx } from "#lib/server/db.js";
 import { addDefaultBackline } from "#lib/tech/server/tech.service.js";
@@ -33,9 +33,12 @@ export type NewGig = Pick<GigBasicsInput, "title" | "date" | "venueId" | "answer
 
 async function replaceTimetable(tx: Tx, gigId: GigId, entries: TimetableEntryInput[]) {
   await tx.orm.TimetableEntry.where({ gigId }).deleteAll();
-  await tx.orm.TimetableEntry.createAndCount(
-    positioned(timetableEntryIdSchema, { gigId }, entries),
-  );
+  const rows = entries.map((entry) => ({
+    ...entry,
+    start: optionalTime(entry.start),
+    end: optionalTime(entry.end),
+  }));
+  await tx.orm.TimetableEntry.createAndCount(positioned(timetableEntryIdSchema, { gigId }, rows));
 }
 
 export async function insertGig(tx: Tx, gig: NewGig): Promise<GigId> {
