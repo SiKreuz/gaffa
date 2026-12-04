@@ -9,8 +9,9 @@
 
   import TourStopList from "./TourStopList.svelte";
 
-  const first = buildTourStop({ distanceKm: 120 });
-  const last = buildTourStop({ ownTravel: true, returnKm: 80 });
+  const [firstTitle, lastTitle] = faker.helpers.uniqueArray(faker.music.songName, 2);
+  const first = buildTourStop({ title: firstTitle, distanceKm: 120 });
+  const last = buildTourStop({ title: lastTitle, ownTravel: true, returnKm: 80 });
   const legs = [
     { stop: first, from: null, returnsHome: false, cost: 42 },
     { stop: last, from: first, returnsHome: true, cost: null },

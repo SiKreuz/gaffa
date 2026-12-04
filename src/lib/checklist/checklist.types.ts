@@ -92,11 +92,3 @@ export const openTaskSchema = checklistItemSchema.extend({
 });
 
 export type OpenTask = z.output<typeof openTaskSchema>;
-
-export const dueSummarySchema = z.object({
-  overdue: z.number().int(),
-  soon: z.number().int(),
-  next: z.object({ label: z.string(), gigTitle: z.string(), dueDate: z.string() }).nullable(),
-});
-
-export type DueSummary = z.output<typeof dueSummarySchema>;

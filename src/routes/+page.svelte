@@ -8,7 +8,6 @@
   import { Plus } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
-  import DueTasksStrip from "#lib/checklist/components/DueTasksStrip.svelte";
   import EmptyState from "#lib/components/EmptyState.svelte";
   import { todayIso } from "#lib/format.js";
   import CrewGigList from "#lib/gig/components/CrewGigList.svelte";
@@ -92,10 +91,6 @@
       {onsearch}
       bind:height={toolbarHeight}
     />
-
-    {#if data.due}
-      <DueTasksStrip due={data.due} {today} />
-    {/if}
 
     {#if view.next}
       <NextGigCard gig={view.next} {today} />

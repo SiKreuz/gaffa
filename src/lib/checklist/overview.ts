@@ -5,7 +5,7 @@ import type { GigId } from "#lib/ids.js";
 
 import { dueDate, urgency } from "./checklist";
 import type { Urgency } from "./checklist";
-import type { DueSummary, GigTasks, OpenTask, TaskLevel } from "./checklist.types";
+import type { GigTasks, OpenTask, TaskLevel } from "./checklist.types";
 import { nextOpen, progress, rowDetails } from "./checks";
 import type { ChecklistFacts, ResolvedChecklistItem } from "./checks";
 
@@ -150,15 +150,6 @@ export function tasksByGig<T extends { gig: TaskGig | null }>(
   return [...groups.values()].toSorted((a, b) => a.gig.date.localeCompare(b.gig.date));
 }
 
-export function dueSummary(tasks: readonly OpenTask[]): DueSummary {
-  const [next] = tasks.flatMap((task) =>
-    task.dueDate === null
-      ? []
-      : [{ label: task.label, gigTitle: task.gig.title, dueDate: task.dueDate }],
-  );
-  return {
-    overdue: tasks.filter((task) => task.level === "overdue").length,
-    soon: tasks.filter((task) => task.level === "soon").length,
-    next: next ?? null,
-  };
+export function overdueTaskCount(tasks: readonly OpenTask[]): number {
+  return tasks.filter((task) => task.level === "overdue").length;
 }

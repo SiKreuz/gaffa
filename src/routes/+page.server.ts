@@ -26,12 +26,12 @@ export const load: PageServerLoad = async ({ url, locals }) => {
   }
   const query = parseGigListQuery(url.searchParams);
   if (!can(locals.user.roles, "band")) {
-    return { gigs: [], due: null, query, crewGigs: await listCrewGigs(db, locals.user.id) };
+    return { gigs: [], query, crewGigs: await listCrewGigs(db, locals.user.id) };
   }
   if (!can(locals.user.roles, "edit")) {
     const gigs = await listGigs(db, settings, locals.user.id);
-    return { gigs, due: null, query, crewGigs: null };
+    return { gigs, query, crewGigs: null };
   }
-  const { gigs, due } = await listGigsWithTasks(db, settings, locals.user.id, today);
-  return { gigs, due, query, crewGigs: null };
+  const gigs = await listGigsWithTasks(db, settings, locals.user.id, today);
+  return { gigs, query, crewGigs: null };
 };

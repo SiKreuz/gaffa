@@ -19,14 +19,14 @@ const today = "2026-10-28";
 const userId = fakeId("user");
 
 describe("gig tasks", () => {
-  test("adds task counts and the due tasks for editors", async ({ db, insertGig }) => {
+  test("adds task counts for editors", async ({ db, insertGig }) => {
     await updateChecklistTemplate(db, { items: [] });
-    const { id, title } = await insertGig({ date: "2026-11-07", status: "confirmed" });
+    const { id } = await insertGig({ date: "2026-11-07", status: "confirmed" });
     const overdue = faker.lorem.words();
     await addChecklistItem(db, id, { label: overdue, dueOffsetDays: -14 });
     await addChecklistItem(db, id, { label: faker.lorem.words(), dueOffsetDays: 30 });
 
-    const { gigs, due } = await listGigsWithTasks(db, settings, userId, today);
+    const gigs = await listGigsWithTasks(db, settings, userId, today);
 
     expect(gigs[0]?.tasks).toStrictEqual({
       open: 2,
@@ -34,11 +34,6 @@ describe("gig tasks", () => {
       total: 2,
       level: "overdue",
       next: { label: overdue, dueDate: "2026-10-24" },
-    });
-    expect(due).toStrictEqual({
-      overdue: 1,
-      soon: 0,
-      next: { label: overdue, gigTitle: title, dueDate: "2026-10-24" },
     });
   });
 

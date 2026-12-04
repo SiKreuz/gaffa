@@ -1,4 +1,4 @@
-import type { DueSummary, OpenTask } from "#lib/checklist/checklist.types.js";
+import type { OpenTask } from "#lib/checklist/checklist.types.js";
 import {
   countOverdueTasks,
   openTaskList,
@@ -48,9 +48,9 @@ export async function listGigsWithTasks(
   settings: TravelSettings,
   userId: UserId,
   today: string,
-): Promise<{ gigs: GigSummary[]; due: DueSummary }> {
+): Promise<GigSummary[]> {
   const [gigs, members] = await Promise.all([overviewRows(db), listMembers(db)]);
-  const { tasks, due } = await taskOverview(db, gigs, today);
+  const tasks = await taskOverview(db, gigs, today);
   const summaries = gigs.map(({ row, gig }) =>
     toGigSummary(
       row,
@@ -59,7 +59,7 @@ export async function listGigsWithTasks(
       tasks.get(gig.id) ?? null,
     ),
   );
-  return { gigs: summaries.toSorted(byDateAndTitle), due };
+  return summaries.toSorted(byDateAndTitle);
 }
 
 export async function listOpenTasks(db: Reader, today: string): Promise<OpenTask[]> {

@@ -9,10 +9,10 @@ import type { ChecklistFacts } from "./checks";
 import { resolveChecklist } from "./checks";
 import {
   countsGig,
-  dueSummary,
   gigTasks,
   openTasks,
   overdueCount,
+  overdueTaskCount,
   taskBuckets,
   tasksByGig,
   withTicked,
@@ -107,29 +107,18 @@ describe("gigTasks", () => {
   });
 });
 
-describe("dueSummary", () => {
-  test("counts overdue and soon tasks and picks the first dated one as next", () => {
-    const first = buildOpenTask({ level: "overdue", dueDate: "2026-10-20" });
+describe("overdueTaskCount", () => {
+  test("counts only the overdue tasks", () => {
     const tasks = [
-      first,
+      buildOpenTask({ level: "overdue", dueDate: "2026-10-20" }),
       buildOpenTask({ level: "overdue", dueDate: "2026-10-25" }),
       buildOpenTask({ level: "soon", dueDate: "2026-10-30" }),
       buildOpenTask({ level: "later", dueDate: null }),
     ];
 
-    const summary = dueSummary(tasks);
+    const count = overdueTaskCount(tasks);
 
-    expect(summary).toStrictEqual({
-      overdue: 2,
-      soon: 1,
-      next: { label: first.label, gigTitle: first.gig.title, dueDate: "2026-10-20" },
-    });
-  });
-
-  test("has no next task when no task has a due date", () => {
-    const summary = dueSummary([buildOpenTask({ level: "later", dueDate: null })]);
-
-    expect(summary).toStrictEqual({ overdue: 0, soon: 0, next: null });
+    expect(count).toBe(2);
   });
 });
 
