@@ -64,7 +64,7 @@ export default defineConfig({
       },
       "test:stories": {
         command: "bun --bun vp test run --project storybook",
-        cache: { input: generated },
+        cache: { input: generated, untrackedEnv: ["VITEST_MAX_WORKERS"] },
       },
       intlayer: { command: "intlayer build", cache: { input: generated } },
       patches: { command: "bun scripts/checkPatches.ts", cache: false },

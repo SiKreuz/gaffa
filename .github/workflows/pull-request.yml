@@ -87,15 +87,17 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    container: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Install tools for the Bun setup
-        run: apt-get update && apt-get install -y unzip
       - uses: ./.github/actions/setup # zizmor: ignore[self-repository] $/ breaks on the dangling prisma-8 skill symlink
+      - name: Install Chromium
+        run: bunx playwright install chromium --only-shell
       - run: bun vp run test:stories
+        env:
+          # Vitest's default on 2 vCPUs is one worker, which leaves a core idle.
+          VITEST_MAX_WORKERS: 2
 
   all-green:
     name: All green
