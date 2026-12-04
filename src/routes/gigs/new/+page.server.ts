@@ -1,33 +1,50 @@
 import { resolve } from "$app/paths";
 import { fail, redirect } from "@sveltejs/kit";
 
-import { defaultFollowUpWeeks, requestStart } from "#lib/booking/booking.js";
+import { listActs } from "#lib/act/server/act.service.js";
+import { listOptions } from "#lib/booking/server/booking.service.js";
+import { listAllContacts } from "#lib/contact/server/contact.service.js";
 import { requestPlan } from "#lib/discord/request.js";
 import { announceNewGig } from "#lib/discord/server/newGig.service.js";
 import { reminderContext } from "#lib/discord/server/reminderContext.js";
+import { listFestivals } from "#lib/festival/server/festival.service.js";
 import { todayIso } from "#lib/format.js";
 import { parseForm } from "#lib/forms.js";
-import { newGigInputSchema } from "#lib/gig/gig.schema.js";
-import { createNewGig } from "#lib/gig/server/newGig.service.js";
+import { announcesGig, newGigErrors, newGigHome, newGigQuery } from "#lib/gig/newGig.js";
+import { newGigInputSchema } from "#lib/gig/newGig.schema.js";
+import { createGigs } from "#lib/gig/server/gigCreation.service.js";
 import { getDb } from "#lib/server/context.js";
 import { invalid, signedInUser } from "#lib/server/forms.js";
 import { getDiscordConfig, getSettings } from "#lib/settings/server/settings.service.js";
+import { listTourChoices } from "#lib/tour/server/tour.service.js";
 import { updateRoutes } from "#lib/travel/server/autoRoute.js";
 import { listVenues } from "#lib/venue/server/venue.service.js";
 
 import type { Actions, PageServerLoad } from "./$types";
 
-export const load: PageServerLoad = async () => {
+export const load: PageServerLoad = async ({ url }) => {
   const db = getDb();
-  const [venues, settings, discord] = await Promise.all([
-    listVenues(db),
+  const [settings, discord, venues, acts, festivals, contacts, tours] = await Promise.all([
     getSettings(db),
     getDiscordConfig(db),
+    listVenues(db),
+    listActs(db),
+    listFestivals(db),
+    listAllContacts(db),
+    listTourChoices(db),
   ]);
   return {
-    venues,
-    answerDays: settings.answerDays,
-    request: requestPlan({ ...discord, connected: discord.webhookUrl !== "" }),
+    ...newGigQuery(url.searchParams),
+    choices: {
+      options: await listOptions(db, settings, todayIso()),
+      venues,
+      acts,
+      festivals,
+      contacts,
+      tours,
+      answerDays: settings.answerDays,
+      request: requestPlan({ ...discord, connected: discord.webhookUrl !== "" }),
+    },
   };
 };
 
@@ -37,29 +54,27 @@ export const actions: Actions = {
     if (!result.success) {
       return fail(400, invalid(result));
     }
-    const { title, date, status, answerBy, venueId } = result.data;
     const db = getDb();
     const user = signedInUser(locals);
-    const asked =
-      status === "requested"
-        ? {
-            requestedById: user.id,
-            ...requestStart({ today: todayIso(), date, weeks: defaultFollowUpWeeks }),
-          }
-        : {};
-    const created = await createNewGig(db, result.data, asked);
-    if (created === "unknownVenue") {
-      const values = { title, date, status, answerBy: answerBy ?? "", venueId: "" };
-      return fail(400, invalid({ errors: { venueId: "venueGone" }, values }));
+    const today = todayIso();
+    const ids = await createGigs(db, result.data, { userId: user.id, today });
+    if (typeof ids === "string") {
+      return fail(400, invalid({ errors: newGigErrors(ids, result.data.to), values: {} }));
     }
-    if (created === "pastDate") {
-      const values = { title, date, status, answerBy: answerBy ?? "", venueId: venueId ?? "" };
-      return fail(400, invalid({ errors: { date: "pastDate" }, values }));
+    await updateRoutes(ids);
+    const { stage: status } = result.data;
+    for (const gigId of announcesGig(result.data, today) ? ids : []) {
+      // oxlint-disable-next-line no-await-in-loop -- Discord posts go out one after another
+      await announceNewGig(
+        db,
+        { gigId, status, actorName: user.name },
+        reminderContext(new Date()),
+      );
     }
-    const { id } = created;
-    await updateRoutes([id]);
-    const announced = { gigId: id, status, actorName: user.name };
-    await announceNewGig(db, announced, reminderContext(new Date()));
-    redirect(303, resolve("/gigs/[id]", { id }));
+    const [first] = ids;
+    if (ids.length === 1 && first !== undefined) {
+      redirect(303, resolve("/gigs/[id]", { id: first }));
+    }
+    redirect(303, resolve(newGigHome(status)));
   },
 };

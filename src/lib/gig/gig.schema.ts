@@ -48,14 +48,14 @@ const answerByAfterGig = {
 const notAfterGig = (gig: { date: string; answerBy?: string | null }) =>
   gig.answerBy === undefined || gig.answerBy === null || gig.answerBy <= gig.date;
 
-const newGigStatuses = ["requested", "pending", "confirmed"] as const;
+const importedGigStatuses = ["pending", "confirmed"] as const;
 
-export const newGigInputSchema = z
+export const importGigInputSchema = z
   .object({
     title: text(200),
     date: isoDate,
     venueId: optionalId(venueIdSchema),
-    status: oneOf(newGigStatuses).default("pending"),
+    status: oneOf(importedGigStatuses).default("pending"),
     answerBy,
   })
   .refine((gig) => gig.title !== "" || gig.venueId !== null, {
@@ -66,7 +66,7 @@ export const newGigInputSchema = z
   .transform((gig) => (gig.status === "pending" ? gig : { ...gig, answerBy: null }))
   .refine(notAfterGig, answerByAfterGig);
 
-export type NewGigInput = z.output<typeof newGigInputSchema>;
+export type ImportGigInput = z.output<typeof importGigInputSchema>;
 
 export const gigBasicsInputSchema = z
   .object({

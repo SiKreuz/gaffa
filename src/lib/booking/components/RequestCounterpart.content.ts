@@ -16,6 +16,7 @@ export default {
     venue: t({ de: "Venue", en: "Venue" }),
     festival: t({ de: "Festival", en: "Festival" }),
     contact: t({ de: "Angefragt bei", en: "Contact asked" }),
+    contactAny: t({ de: "Kontakt", en: "Contact" }),
     infoAddress: t({ de: "Info-Adresse", en: "General address" }),
     contactSearch: t({ de: "Kontakt suchen …", en: "Search contacts …" }),
     contactEmpty: t({ de: "Kein Kontakt gefunden.", en: "No contact found." }),

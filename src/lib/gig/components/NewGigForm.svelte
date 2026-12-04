@@ -1,115 +1,156 @@
 <script lang="ts">
   import { enhance } from "$app/forms";
-  import { resolve } from "$app/paths";
   import Button from "@gaffa/ui/Button.svelte";
-  import DateInput from "@gaffa/ui/DateInput.svelte";
-  import Field from "@gaffa/ui/Field.svelte";
-  import Input from "@gaffa/ui/Input.svelte";
-  import Label from "@gaffa/ui/Label.svelte";
-  import RadioCard from "@gaffa/ui/RadioCard.svelte";
+  import Card from "@gaffa/ui/Card.svelte";
+  import Message from "@gaffa/ui/Message.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
-  import { defaultFollowUpWeeks } from "#lib/booking/booking.js";
-  import type { RequestPlan } from "#lib/discord/discord.types.js";
+  import { defaultFollowUpWeeks, newDateRow } from "#lib/booking/booking.js";
+  import DealTerms from "#lib/deal/components/DealTerms.svelte";
+  import type { RequestTarget } from "#lib/enums.js";
   import { todayIso } from "#lib/format.js";
-  import type { FieldErrors } from "#lib/forms.js";
-  import { venueIdSchema } from "#lib/ids.js";
-  import type { VenueId } from "#lib/ids.js";
-  import VenuePicker from "#lib/venue/components/VenuePicker.svelte";
-  import type { VenueSummary } from "#lib/venue/venue.types.js";
+  import type { FormFailure } from "#lib/forms.js";
+  import type { ActId, FestivalId, VenueId } from "#lib/ids.js";
+  import type { Created } from "#lib/quickCreate.js";
 
-  import { defaultAnswerBy } from "../gig";
+  import { answerByFor, festivalsFor, keptForStage, newGigCount, plannedDates } from "../newGig";
+  import { gigType, openFestivalDay } from "../newGig.schema";
+  import type { NewGigStage } from "../newGig.schema";
+  import type { NewGigChoices } from "../newGig.types";
+  import NewGigAfter from "./NewGigAfter.svelte";
+  import NewGigCounterpart from "./NewGigCounterpart.svelte";
+  import NewGigStagePicker from "./NewGigStagePicker.svelte";
+  import NewGigSummary from "./NewGigSummary.svelte";
+  import NewGigWhen from "./NewGigWhen.svelte";
 
   let {
-    venues,
-    answerDays,
-    request,
+    choices,
+    stage: initialStage,
+    to: initialTo,
+    cancelHref,
     form = null,
   }: {
-    venues: VenueSummary[];
-    answerDays: number | null;
-    request: RequestPlan;
-    form?: Partial<FieldErrors> | null;
+    choices: NewGigChoices;
+    stage: NewGigStage;
+    to: RequestTarget;
+    cancelHref?: string;
+    form?: Partial<FormFailure> | null;
   } = $props();
 
   const content = useIntlayer("NewGigForm");
+  const { venues, acts, contacts, tours, options, answerDays, request } = $derived(choices);
 
-  let date = $derived(form?.values?.date ?? "");
-  let venueId: VenueId | null = $derived(
-    venueIdSchema.safeParse(form?.values?.venueId).data ?? null,
+  let stage = $derived(initialStage);
+  let to = $derived(initialTo);
+  let actId: ActId | null = $state(null);
+  let festivalId: FestivalId | null = $state(null);
+  let dates = $state([newDateRow()]);
+  let days: string[] = $state([]);
+  let weeks = $state<number>(defaultFollowUpWeeks);
+  let chosenAnswerBy: string | null = $state(null);
+  let pending = $state(false);
+  let createdActs: Created<ActId>[] = $state([]);
+  let createdVenues: Created<VenueId>[] = $state([]);
+
+  const errors = $derived(form?.errors ?? {});
+  const festivals = $derived(festivalsFor(stage, choices.festivals, todayIso()));
+  const festival = $derived(festivals.find((entry) => entry.id === festivalId));
+  const draft = $derived({ stage, to, dates, days, festival });
+  const count = $derived(newGigCount(draft));
+  const first = $derived(plannedDates(draft)[0] ?? "");
+  const answerBy = $derived(
+    answerByFor({ chosen: chosenAnswerBy, first, today: todayIso(), answerDays }),
   );
-  let status = $derived(
-    form?.values?.status === "confirmed" || form?.values?.status === "requested"
-      ? form.values.status
-      : "pending",
-  );
-  let answerBy = $derived(
-    form?.values?.answerBy ?? defaultAnswerBy(todayIso(), date, answerDays) ?? "",
-  );
+
+  function setStage(next: NewGigStage) {
+    stage = next;
+    ({ dates, days } = keptForStage({ ...draft, stage: next }));
+  }
 </script>
 
-<form method="POST" use:enhance class="flex flex-col gap-5">
-  <Field label={$content.when} error={form?.errors?.date}>
-    <DateInput name="date" bind:value={date} required />
-  </Field>
-  <Field label={$content.where} error={form?.errors?.venueId}>
-    <VenuePicker {venues} name="venueId" clearable bind:value={venueId} />
-  </Field>
-  <Field label={$content.name} hint={$content.nameHint}>
-    <Input name="title" value={form?.values?.title ?? ""} placeholder={$content.namePlaceholder} />
-  </Field>
-  <fieldset class="flex flex-col gap-2">
-    <Label as="legend" class="mb-2">{$content.stage}</Label>
-    <div class="grid gap-2 sm:grid-cols-3">
-      <RadioCard
-        name="status"
-        value="requested"
-        bind:group={status}
-        label={$content.requested}
-        description={$content.requestedDescription}
-      />
-      <RadioCard
-        name="status"
-        value="pending"
-        bind:group={status}
-        label={$content.request}
-        description={$content.requestDescription}
-      />
-      <RadioCard
-        name="status"
-        value="confirmed"
-        bind:group={status}
-        label={$content.confirmed}
-        description={$content.confirmedDescription}
-      />
-    </div>
-  </fieldset>
-  {#if status === "pending"}
-    <Field
-      label={$content.answerBy}
-      error={form?.errors?.answerBy}
-      hint={answerDays === null
-        ? $content.optional
-        : $content.answerDaysHint({ count: answerDays })}
-    >
-      <DateInput name="answerBy" bind:value={answerBy} max={date || undefined} />
-    </Field>
-    {#if request}
-      <p class="text-sm text-muted">
-        {request.reminderDays === null || answerBy === ""
-          ? $content.discordAsks
-          : $content.discordReminds({ count: request.reminderDays })}
-      </p>
+<form
+  method="POST"
+  class="grid gap-x-6 gap-y-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start"
+  use:enhance={() => {
+    pending = true;
+    return async ({ update }) => {
+      await update({ reset: false });
+      pending = false;
+    };
+  }}
+>
+  <div class="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1">
+    <NewGigStagePicker {stage} onchange={setStage} />
+    <NewGigCounterpart
+      {stage}
+      {venues}
+      {acts}
+      {festivals}
+      {contacts}
+      {errors}
+      bind:to
+      bind:actId
+      bind:festivalId
+      bind:createdActs
+      bind:createdVenues
+    />
+    <NewGigWhen
+      {stage}
+      {to}
+      {festival}
+      {acts}
+      {actId}
+      {options}
+      {venues}
+      {tours}
+      {errors}
+      {createdActs}
+      bind:createdVenues
+      bind:dates
+      bind:days
+    />
+    <Card as="section" padding="lg" class="flex flex-col gap-4">
+      <h2 class="text-base font-semibold">{$content.deal}</h2>
+      <DealTerms asked={stage === "requested"} {errors} />
+    </Card>
+    <NewGigAfter
+      {stage}
+      {answerDays}
+      {first}
+      {errors}
+      bind:weeks
+      bind:answerBy={() => answerBy, (chosen) => (chosenAnswerBy = chosen)}
+    />
+  </div>
+
+  <div class="lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+    <NewGigSummary
+      {stage}
+      type={gigType(to)}
+      dayOpen={openFestivalDay({ stage, to })}
+      {count}
+      {request}
+      {answerBy}
+    />
+  </div>
+
+  <div class="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-2">
+    {#if errors._}
+      <Message tone="danger">{errors._}</Message>
     {/if}
-  {:else if status === "requested"}
-    <p class="text-sm text-muted">{$content.requestedHint({ count: defaultFollowUpWeeks })}</p>
-  {:else}
-    <p class="text-sm text-muted">{$content.confirmedHint}</p>
-  {/if}
-  <div class="flex justify-end gap-2 border-t border-border pt-4">
-    <Button href={resolve("/")}>{$content.cancel}</Button>
-    <Button type="submit" variant="primary">
-      {#if status === "pending"}{$content.createRequest}{:else if status === "requested"}{$content.createRequested}{:else}{$content.create}{/if}
-    </Button>
+    <div class="flex flex-wrap justify-end gap-2">
+      {#if cancelHref}
+        <Button href={cancelHref}>{$content.cancel}</Button>
+      {/if}
+      <Button type="submit" variant="primary" loading={pending}>
+        {#if stage === "requested"}
+          {$content.createRequests({ count: Math.max(1, count) })}
+        {:else if stage === "pending"}
+          {$content.createOffers({ count: Math.max(1, count) })}
+        {:else}
+          {$content.create}
+        {/if}
+      </Button>
+    </div>
   </div>
 </form>

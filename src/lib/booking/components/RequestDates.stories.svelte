@@ -80,7 +80,7 @@
   name="English"
   globals={{ locale: "en" }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByText(en.hint)).toBeVisible();
+    await expect(canvas.getByText(en.hint.requested)).toBeVisible();
     await expect(canvas.getByRole("button", { name: en.addDate })).toBeVisible();
   }}
 />
@@ -98,8 +98,8 @@
   name="Support"
   args={{ support: true }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByText(de.supportHint)).toBeVisible();
-    await expect(canvas.queryByText(de.hint)).not.toBeInTheDocument();
+    await expect(canvas.getByText(de.supportHint.requested)).toBeVisible();
+    await expect(canvas.queryByText(de.hint.requested)).not.toBeInTheDocument();
   }}
 />
 
@@ -165,8 +165,38 @@
   args={{ support: true, dates: [on(busy)] }}
   globals={{ locale: "en", viewport: { value: "tablet" } }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByText(en.supportHint)).toBeVisible();
+    await expect(canvas.getByText(en.supportHint.requested)).toBeVisible();
     await expect(canvas.getByText(en.venueColumn)).toBeVisible();
     await expect(canvas.getByLabelText(en.venueLabel({ number: 1 }))).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Offer"
+  args={{ stage: "pending" }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.hint.pending)).toBeVisible();
+    await expect(canvas.getByRole("button", { name: de.addDate })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Fixed gig on one date"
+  args={{ stage: "confirmed", dates: [on(busy)] }}
+  play={async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByRole("group", { name: de.date })).toBeVisible();
+    await expect(canvas.getByRole("textbox", { name: de.date })).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: de.addDate })).toBeNull();
+    await expect(canvas.queryByText(de.hint.requested)).toBeNull();
+    await expect(posted(canvasElement, "dates")).toStrictEqual([on(busy)]);
+  }}
+/>
+
+<Story
+  name="Fixed support gig"
+  args={{ stage: "confirmed", support: true, dates: [on(busy)] }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.singleSupportHint)).toBeVisible();
+    await expect(canvas.getByLabelText(de.venueLabel({ number: 1 }))).toBeVisible();
   }}
 />

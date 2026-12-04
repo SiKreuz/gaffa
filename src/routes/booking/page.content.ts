@@ -11,6 +11,7 @@ export default {
       de: "Alle offenen Anfragen und Angebote, nach Termin gruppiert.",
       en: "Every open request and offer, grouped by date.",
     }),
+    newRequest: t({ de: "Neue Anfrage", en: "New request" }),
     grouping: t({ de: "Gruppierung", en: "Grouping" }),
     byDate: t({ de: "Nach Datum", en: "By date" }),
     byVenue: t({ de: "Nach Venue / Band", en: "By venue / band" }),

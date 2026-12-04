@@ -73,14 +73,32 @@ export async function unlinkContact(db: Db, gigId: GigId, contactId: ContactId):
   await transaction(db, (tx) => tx.orm.GigContact.where({ gigId, contactId }).delete());
 }
 
-export async function linkAsBooker(tx: Tx, gigId: GigId, contact: ContactSummary) {
+export async function askedContact(
+  db: Reader,
+  contactId: ContactId | null,
+  owner: ContactOwner | null,
+): Promise<ContactSummary | "foreignContact" | undefined> {
+  if (contactId === null) {
+    return;
+  }
+  const contact = await getContact(db, contactId);
+  return contact !== undefined && owner !== null && belongsTo(contact, owner)
+    ? contact
+    : "foreignContact";
+}
+
+export async function setBooker(tx: Tx, gigId: GigId, contact: ContactSummary | undefined) {
+  await (contact ? linkAsBooker(tx, gigId, contact) : dropOtherBookers(tx, gigId, null));
+}
+
+async function linkAsBooker(tx: Tx, gigId: GigId, contact: ContactSummary) {
   const roles = contactRoles.filter((role) => role === "booker" || contact.roles.includes(role));
   await tx.orm.GigContact.where({ gigId, contactId: contact.id }).delete();
   await tx.orm.GigContact.create({ gigId, contactId: contact.id, roles: toRolesColumn(roles) });
   await dropOtherBookers(tx, gigId, contact.id);
 }
 
-export async function dropOtherBookers(tx: Tx, gigId: GigId, bookerId: ContactId | null) {
+async function dropOtherBookers(tx: Tx, gigId: GigId, bookerId: ContactId | null) {
   const links = await tx.orm.GigContact.where({ gigId }).select("contactId", "roles").all();
   for (const { contactId, roles: column } of links) {
     const roles = toRoles(column);

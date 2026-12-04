@@ -2,12 +2,13 @@ import { assert, describe, expect } from "vitest";
 
 import { assignContact } from "#lib/contact/server/contact.service.js";
 import { getGig } from "#lib/gig/server/gig.service.js";
+import { createGigs } from "#lib/gig/server/gigCreation.service.js";
 import type { ContactId, UserId } from "#lib/ids.js";
 import type { Db } from "#lib/server/db.js";
 import { insertFestival } from "#lib/server/festivalTesting.js";
+import { buildNewGigInput } from "#lib/server/newGigTesting.js";
 import { test } from "#lib/server/testing.js";
 
-import { createFestivalRequest } from "./festivalRequest.service";
 import { daysFit } from "./festivalYes.service";
 import { confirmOffer, venueYes } from "./venueYes.service";
 
@@ -18,21 +19,15 @@ async function openRequest(db: Db, userId: UserId, contactId: ContactId | null =
   if (contactId !== null) {
     await assignContact(db, { owner: { kind: "festival", id: festival.id }, contactId });
   }
-  const ids = await createFestivalRequest(
+  const ids = await createGigs(
     db,
-    {
+    buildNewGigInput({
       to: "festival",
-      title: "",
-      venueId: null,
-      actId: null,
+      type: "festival",
       festivalId: festival.id,
       contactId,
-      dates: [],
-      dealType: "fixedFee",
       fee: 900,
-      followUpWeeks: 2,
-      note: "",
-    },
+    }),
     { userId, today },
   );
   assert(Array.isArray(ids));

@@ -7,7 +7,7 @@ import type { Db, Models, Reader, Scalars, Tx } from "#lib/server/db.js";
 import { addDefaultBackline } from "#lib/tech/server/tech.service.js";
 
 import { defaultTimetable, gigNeighbours } from "../gig";
-import type { GigBasicsInput, NewGigInput, TimetableEntryInput } from "../gig.schema";
+import type { GigBasicsInput, TimetableEntryInput } from "../gig.schema";
 import { gigNeighboursSchema } from "../gig.types";
 import type { GigDetail, GigNeighbours } from "../gig.types";
 import { saveBasics } from "./gigBasics.service";
@@ -15,15 +15,17 @@ import { actOwner, festivalOwner, relinkContacts, venueOwner } from "./gigContac
 import { toGigDetail } from "./gigDetail.mapper";
 
 export type NewGig = Pick<GigBasicsInput, "title" | "date" | "venueId" | "answerBy"> &
-  Partial<Pick<NewGigInput, "status">> &
   Partial<
     Pick<
       Scalars<Models.Gig>,
+      | "status"
       | "requestedAt"
       | "requestTo"
       | "followUpOn"
       | "dealType"
       | "fee"
+      | "doorPercent"
+      | "rent"
       | "notes"
       | "type"
       | "openUntil"
@@ -32,6 +34,7 @@ export type NewGig = Pick<GigBasicsInput, "title" | "date" | "venueId" | "answer
     requestedById?: UserId | null;
     headlinerId?: ActId | null;
     festivalId?: FestivalId | null;
+    tourId?: TourId | null;
   };
 
 async function replaceTimetable(tx: Tx, gigId: GigId, entries: TimetableEntryInput[]) {

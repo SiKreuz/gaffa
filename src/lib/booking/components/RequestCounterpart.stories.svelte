@@ -5,6 +5,7 @@
 
   import { buildAct } from "#lib/testing/actFixtures.js";
   import { hiddenValue } from "#lib/testing/dom.js";
+  import { buildFestivalSummary } from "#lib/testing/festivalFixtures.js";
   import { buildContact, buildVenue } from "#lib/testing/fixtures.js";
 
   import RequestCounterpart from "./RequestCounterpart.svelte";
@@ -16,6 +17,7 @@
   const act = buildAct();
   const booker = buildContact({ owners: [{ kind: "venue", id: venue.id }], roles: ["booker"] });
   const actBooker = buildContact({ owners: [{ kind: "act", id: act.id }], roles: ["booker"] });
+  const festival = buildFestivalSummary();
 
   const { Story } = defineMeta({
     title: "Booking/RequestCounterpart",
@@ -65,5 +67,23 @@
   globals={{ locale: "en" }}
   play={async ({ canvas }) => {
     await expect(canvas.getByLabelText(en.contact)).toHaveTextContent(en.infoAddress);
+  }}
+/>
+
+<Story
+  name="A festival request leaves the day open"
+  args={{ to: "festival", festivals: [festival], festivalId: festival.id }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(new RegExp(RegExp.escape(de.dateOpen), "u"))).toBeVisible();
+    await expect(canvas.getByRole("button", { name: de.contact })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="A festival offer has no open day"
+  args={{ to: "festival", festivals: [festival], festivalId: festival.id, stage: "pending" }}
+  play={async ({ canvas }) => {
+    await expect(canvas.queryByText(new RegExp(RegExp.escape(de.dateOpen), "u"))).toBeNull();
+    await expect(canvas.getByRole("button", { name: de.contactAny })).toBeVisible();
   }}
 />

@@ -62,7 +62,7 @@ export async function hasFestival(tx: Reader, id: FestivalId): Promise<boolean> 
   return (await tx.orm.Festival.where({ id }).select("id").first()) !== null;
 }
 
-type FestivalSpan = {
+export type FestivalSpan = {
   id: FestivalId;
   name: string;
   startDate: string;

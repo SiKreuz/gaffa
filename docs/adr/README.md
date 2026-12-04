@@ -47,3 +47,4 @@ Each file here records one significant decision: its context, the options consid
 | [0041](0041-treasurer-checks-with-expenses-paid-later.md)    | Treasurer checks with expenses paid later, member invoices, receipt ZIP | accepted           |
 | [0042](0042-date-and-time-fields-follow-the-app-language.md) | Date and time fields follow the app language                            | accepted           |
 | [0043](0043-addresses-are-picked-from-geoapify.md)           | Addresses are picked from Geoapify suggestions                          | accepted           |
+| [0044](0044-one-flow-creates-every-new-gig.md)               | One flow creates every new gig                                          | accepted           |

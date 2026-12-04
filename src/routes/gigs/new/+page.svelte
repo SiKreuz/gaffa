@@ -1,10 +1,11 @@
 <script lang="ts">
-  import Card from "@gaffa/ui/Card.svelte";
+  import { resolve } from "$app/paths";
   import Page from "@gaffa/ui/Page.svelte";
   import PageTitle from "@gaffa/ui/PageTitle.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import NewGigForm from "#lib/gig/components/NewGigForm.svelte";
+  import { newGigHome } from "#lib/gig/newGig.js";
 
   let { data, form } = $props();
 
@@ -15,9 +16,13 @@
   <title>{$content.title}</title>
 </svelte:head>
 
-<Page width="reading">
-  <PageTitle class="mb-6">{$content.heading}</PageTitle>
-  <Card padding="lg">
-    <NewGigForm venues={data.venues} answerDays={data.answerDays} request={data.request} {form} />
-  </Card>
+<Page>
+  <PageTitle>{$content.heading}</PageTitle>
+  <NewGigForm
+    choices={data.choices}
+    stage={data.stage}
+    to={data.to}
+    cancelHref={resolve(newGigHome(data.stage))}
+    {form}
+  />
 </Page>

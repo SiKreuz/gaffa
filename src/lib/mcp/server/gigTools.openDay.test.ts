@@ -1,12 +1,12 @@
 import { assert, describe, expect, vi } from "vitest";
 
-import type { NewRequestInput } from "#lib/booking/booking.schema.js";
-import { createFestivalRequest } from "#lib/booking/server/festivalRequest.service.js";
 import { getGig } from "#lib/gig/server/gig.service.js";
+import { createGigs } from "#lib/gig/server/gigCreation.service.js";
 import type { GigId } from "#lib/ids.js";
 import type { Db } from "#lib/server/db.js";
 import { insertFestival } from "#lib/server/festivalTesting.js";
 import { callAs } from "#lib/server/mcpTesting.js";
+import { buildNewGigInput } from "#lib/server/newGigTesting.js";
 import { test } from "#lib/server/testing.js";
 import type { User } from "#lib/user/user.types.js";
 
@@ -18,20 +18,8 @@ const call = (db: Db, name: string, args: object) => callAs(db, ["booking"], nam
 
 async function openFestivalRequest(db: Db, user: Pick<User, "id">): Promise<GigId> {
   const festival = await insertFestival(db, { startDate: "2027-06-11", endDate: "2027-06-13" });
-  const request = {
-    to: "festival",
-    title: "",
-    venueId: null,
-    actId: null,
-    festivalId: festival.id,
-    contactId: null,
-    dates: [],
-    dealType: "fixedFee",
-    fee: null,
-    followUpWeeks: 2,
-    note: "",
-  } satisfies NewRequestInput;
-  const created = await createFestivalRequest(db, request, {
+  const request = buildNewGigInput({ to: "festival", type: "festival", festivalId: festival.id });
+  const created = await createGigs(db, request, {
     userId: user.id,
     today: "2027-02-10",
   });

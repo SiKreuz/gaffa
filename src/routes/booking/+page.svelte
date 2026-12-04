@@ -1,17 +1,19 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
+  import Button from "@gaffa/ui/Button.svelte";
   import Card from "@gaffa/ui/Card.svelte";
+  import IconButton from "@gaffa/ui/IconButton.svelte";
   import Link from "@gaffa/ui/Link.svelte";
   import Message from "@gaffa/ui/Message.svelte";
   import PageTitle from "@gaffa/ui/PageTitle.svelte";
   import SegmentedControl from "@gaffa/ui/SegmentedControl.svelte";
   import SegmentedItem from "@gaffa/ui/SegmentedItem.svelte";
+  import { Plus } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import BookingFilter from "#lib/booking/components/BookingFilter.svelte";
   import BookingList from "#lib/booking/components/BookingList.svelte";
   import BookingRow from "#lib/booking/components/BookingRow.svelte";
-  import NewRequestDialog from "#lib/booking/components/NewRequestDialog.svelte";
   import {
     bookingOptions,
     bookingSearch,
@@ -29,6 +31,7 @@
   const passed = $derived(passedRequests(data.options, data.today, data.query.filter));
   const counts = $derived(filterCounts(data.options, data.today));
   const closed = $derived(closedRequests(data.options));
+  const newRequest = `${resolve("/gigs/new")}?stage=requested`;
   const href = (patch: Partial<typeof data.query>) =>
     `${resolve("/booking")}${bookingSearch({ ...data.query, ...patch })}`;
 </script>
@@ -44,14 +47,13 @@
       <p class="hidden text-sm text-muted sm:block">{$content.subtitle}</p>
     </div>
     {#if allowed("edit")}
-      <NewRequestDialog
-        venues={data.venues}
-        acts={data.acts}
-        festivals={data.festivals}
-        contacts={data.contacts}
-        options={data.options}
-        {form}
-      />
+      <Button href={newRequest} variant="primary" size="md" class="hidden sm:inline-flex">
+        <Plus />
+        {$content.newRequest}
+      </Button>
+      <IconButton href={newRequest} label={$content.newRequest} class="sm:hidden">
+        <Plus />
+      </IconButton>
     {/if}
   </div>
 

@@ -7,6 +7,7 @@
   import { Plus, Trash2 } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import type { NewGigStage } from "#lib/gig/newGig.schema.js";
   import type { VenueId } from "#lib/ids.js";
   import { withCreated } from "#lib/quickCreate.js";
   import type { Created } from "#lib/quickCreate.js";
@@ -25,6 +26,7 @@
     dates = $bindable([newDateRow()]),
     error,
     support = false,
+    stage = "requested",
   }: {
     options: BookingOption[];
     venues?: Created<VenueId>[];
@@ -33,15 +35,17 @@
     dates?: RequestDate[];
     error?: string;
     support?: boolean;
+    stage?: NewGigStage;
   } = $props();
 
   const content = useIntlayer("RequestDates");
   const hints = $derived(dates.map((row) => dateHint(options, row.date)));
   const choices = $derived(withCreated(venues, created));
+  const single = $derived(stage === "confirmed");
 </script>
 
 <fieldset class="flex flex-col gap-2">
-  <Label as="legend" class="mb-2">{$content.dates}</Label>
+  <Label as="legend" class="mb-2">{single ? $content.date : $content.dates}</Label>
   {#if support}
     <div
       class="hidden grid-cols-[10rem_minmax(0,1fr)_2.5rem] gap-2 text-xs text-muted sm:grid"
@@ -61,7 +65,7 @@
             : "flex items-center gap-2"}
         >
           <DateInput
-            aria-label={$content.dateLabel({ number: index + 1 })}
+            aria-label={single ? $content.date : $content.dateLabel({ number: index + 1 })}
             bind:value={row.date}
             class="flex-1"
           />
@@ -76,7 +80,7 @@
               />
             </div>
           {/if}
-          {#if dates.length > 1}
+          {#if dates.length > 1 && !single}
             <IconButton
               label={$content.removeDate({ number: index + 1 })}
               class={support ? "col-start-2 row-start-1 sm:col-start-3" : undefined}
@@ -97,11 +101,15 @@
       </div>
     {/each}
   </div>
-  <Button variant="subtle" size="sm" class="self-start" onclick={() => dates.push(newDateRow())}>
-    <Plus />
-    {$content.addDate}
-  </Button>
-  <p class="text-xs text-muted">{support ? $content.supportHint : $content.hint}</p>
+  {#if stage === "confirmed"}
+    {#if support}<p class="text-xs text-muted">{$content.singleSupportHint}</p>{/if}
+  {:else}
+    <Button variant="subtle" size="sm" class="self-start" onclick={() => dates.push(newDateRow())}>
+      <Plus />
+      {$content.addDate}
+    </Button>
+    <p class="text-xs text-muted">{support ? $content.supportHint[stage] : $content.hint[stage]}</p>
+  {/if}
   {#if error}
     <Message tone="danger">{error}</Message>
   {/if}

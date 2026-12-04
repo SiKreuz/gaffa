@@ -48,6 +48,10 @@ export default {
       }),
       duplicateDate: t({ de: "Jeden Termin nur einmal", en: "Each date only once" }),
       tooManyDates: t({ de: "Höchstens 20 Termine", en: "At most 20 dates" }),
+      oneDateOnly: t({
+        de: "Bitte genau einen Termin angeben",
+        en: "Please enter exactly one date",
+      }),
       pastDate: t({ de: "Der Termin liegt in der Vergangenheit.", en: "The date is in the past." }),
       contactNotAtFestival: t({
         de: "Dieser Kontakt gehört nicht zu diesem Festival.",
@@ -62,6 +66,15 @@ export default {
       festivalOver: t({
         de: "Das Festival ist schon vorbei.",
         en: "The festival is already over.",
+      }),
+      dayOutsideFestival: t({ de: "Nur Festivaltage", en: "Festival days only" }),
+      tourGone: t({
+        de: "Diese Tour gibt es nicht mehr. Bitte wähl eine andere.",
+        en: "This tour no longer exists. Please choose another.",
+      }),
+      tourSettled: t({
+        de: "Diese Tour ist schon abgerechnet.",
+        en: "This tour has already been settled.",
       }),
       contactNotAtVenue: t({
         de: "Dieser Kontakt gehört nicht zu dieser Venue.",

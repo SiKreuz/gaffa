@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-import { newGigInputSchema } from "#lib/gig/gig.schema.js";
-import { createNewGig } from "#lib/gig/server/newGig.service.js";
+import { importGigInputSchema } from "#lib/gig/gig.schema.js";
+import { createImportedGig } from "#lib/gig/server/importGig.service.js";
 import { gigIdSchema } from "#lib/ids.js";
 import { updateRoutes } from "#lib/travel/server/autoRoute.js";
 
@@ -36,16 +36,13 @@ const createGig = tool({
       return refused(unknown);
     }
     const title = basics.title ?? (basics.venueId ? undefined : await defaultTitle(db, basics));
-    const parsed = formInput(newGigInputSchema, { ...basics, title, status });
+    const parsed = formInput(importGigInputSchema, { ...basics, title, status });
     if (!parsed.ok) {
       return parsed;
     }
-    const created = await createNewGig(db, parsed.data, {});
+    const created = await createImportedGig(db, parsed.data);
     if (created === "unknownVenue") {
       return refused("Venue not found; use find_venues.");
-    }
-    if (created === "pastDate") {
-      return refused("A request can't be for a past date.");
     }
     const { id } = created;
     const steps = [

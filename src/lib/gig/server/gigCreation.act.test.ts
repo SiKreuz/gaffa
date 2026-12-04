@@ -1,55 +1,43 @@
 import { faker } from "@faker-js/faker";
 import { assert, describe, expect } from "vitest";
 
+import { listOptions } from "#lib/booking/server/booking.service.js";
 import { getGig, updateBasics } from "#lib/gig/server/gig.service.js";
 import type { ActId, UserId, VenueId } from "#lib/ids.js";
 import { insertAct, insertActContact } from "#lib/server/actTesting.js";
-import type { Db } from "#lib/server/db.js";
+import { buildNewGigInput, createdGigs } from "#lib/server/newGigTesting.js";
 import { buildGigBasicsInput, test } from "#lib/server/testing.js";
 import { fakeId } from "#lib/testing/ids.js";
 
-import type { NewRequestInput } from "../booking.schema";
-import { listOptions } from "./booking.service";
-import { createRequests } from "./newRequest.service";
+import type { NewGigInput } from "../newGig.schema";
+import { createGigs } from "./gigCreation.service";
 
 const today = "2027-02-10";
 
 function buildBandRequestInput(
   actId: ActId | null,
-  overrides: Partial<NewRequestInput> = {},
-): NewRequestInput {
-  return {
+  overrides: Partial<NewGigInput> = {},
+): NewGigInput {
+  return buildNewGigInput({
     to: "act",
-    title: "",
-    venueId: null,
+    type: "support",
     actId,
-    festivalId: null,
-    contactId: null,
     dates: [{ date: "2027-05-01", venueId: null }],
-    dealType: "fixedFee",
-    fee: null,
-    followUpWeeks: 2,
-    note: "",
     ...overrides,
-  };
+  });
 }
 
-function toVenue(venueId: VenueId): NewRequestInput {
+function toVenue(venueId: VenueId): NewGigInput {
   return buildBandRequestInput(null, {
     to: "venue",
+    type: "club",
     venueId,
     dates: [{ date: "2027-05-01", venueId }],
   });
 }
 
-async function requested(db: Db, input: NewRequestInput, userId: UserId) {
-  const ids = await createRequests(db, input, { userId, today });
-  assert(Array.isArray(ids));
-  const gigs = await Promise.all(ids.map((id) => getGig(db, id)));
-  return gigs.map((gig) => {
-    assert(gig);
-    return gig;
-  });
+function requested(db: Parameters<typeof createdGigs>[0], input: NewGigInput, userId: UserId) {
+  return createdGigs(db, input, { userId, today });
 }
 
 describe("new request to a band", () => {
@@ -102,7 +90,7 @@ describe("new request to a band", () => {
     const user = await insertUser();
     const input = buildBandRequestInput(fakeId("act"));
 
-    const ids = await createRequests(db, input, { userId: user.id, today });
+    const ids = await createGigs(db, input, { userId: user.id, today });
     const acts = await db.orm.Act.select("id").all();
     const gigs = await db.orm.Gig.select("id").all();
 
@@ -126,7 +114,7 @@ describe("new request to a band", () => {
       ],
     });
 
-    const ids = await createRequests(db, input, { userId: user.id, today });
+    const ids = await createGigs(db, input, { userId: user.id, today });
     const gigs = await db.orm.Gig.select("id").all();
 
     expect(ids).toBe("unknownVenue");
@@ -191,7 +179,7 @@ describe("new request to a band", () => {
     const foreign = await insertActContact(db);
     const input = buildBandRequestInput(act.id, { contactId: foreign.id });
 
-    const ids = await createRequests(db, input, { userId: user.id, today });
+    const ids = await createGigs(db, input, { userId: user.id, today });
     const gigs = await db.orm.Gig.select("id").all();
 
     expect(ids).toBe("foreignContact");
@@ -213,7 +201,7 @@ describe("new request to a band", () => {
       contactId: foreign.id,
     });
 
-    const ids = await createRequests(db, input, { userId: user.id, today });
+    const ids = await createGigs(db, input, { userId: user.id, today });
     const gigs = await db.orm.Gig.select("id").all();
 
     expect(ids).toBe("foreignContact");
@@ -225,7 +213,7 @@ describe("new request to a band", () => {
     const act = await insertAct(db);
     const asked = await insertActContact(db, { actId: act.id });
     const input = buildBandRequestInput(act.id, { contactId: asked.id });
-    await createRequests(db, input, { userId: user.id, today });
+    await createGigs(db, input, { userId: user.id, today });
 
     const options = await listOptions(db, { petrolPrice: 1.8, dieselPrice: 1.7 }, today);
 

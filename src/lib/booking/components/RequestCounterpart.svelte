@@ -8,6 +8,7 @@
   import type { ContactSummary } from "#lib/contact/contact.types.js";
   import FestivalPicker from "#lib/festival/components/FestivalPicker.svelte";
   import type { FestivalSummary } from "#lib/festival/festival.types.js";
+  import type { NewGigStage } from "#lib/gig/newGig.schema.js";
   import { useFormat } from "#lib/i18n/context.js";
   import type { ActId, ContactId, FestivalId, VenueId } from "#lib/ids.js";
   import { withCreated } from "#lib/quickCreate.js";
@@ -31,6 +32,8 @@
     onactcreated,
     createdVenues = [],
     onvenuecreated,
+    onfestivalcreated,
+    stage = "requested",
   }: {
     to: BookingOption["to"];
     venues: VenueSummary[];
@@ -44,6 +47,8 @@
     onactcreated: (created: Created<ActId>) => void;
     createdVenues?: Created<VenueId>[];
     onvenuecreated: (created: Created<VenueId>) => void;
+    onfestivalcreated?: (created: Created<FestivalId>) => void;
+    stage?: NewGigStage;
   } = $props();
 
   const content = useIntlayer("RequestCounterpart");
@@ -67,7 +72,10 @@
   </Field>
 {/if}
 {#snippet contactField()}
-  <Field label={$content.contact} error={errors.contactId}>
+  <Field
+    label={stage === "requested" ? $content.contact : $content.contactAny}
+    error={errors.contactId}
+  >
     <Combobox
       options={contactOptions}
       name="contactId"
@@ -83,17 +91,24 @@
 {/snippet}
 {#if toFestival}
   <Field label={$content.festival} error={errors.festivalId}>
-    <FestivalPicker {festivals} name="festivalId" bind:value={festivalId} />
+    <FestivalPicker
+      {festivals}
+      name="festivalId"
+      bind:value={festivalId}
+      oncreated={onfestivalcreated}
+    />
   </Field>
   {@render contactField()}
-  <div class="flex flex-col gap-1 rounded-lg border border-dashed border-border p-3">
-    <p class="text-sm font-medium">
-      {$content.dateOpen}{festival
-        ? ` · ${format.dayRange(festival.startDate, festival.endDate)}`
-        : ""}
-    </p>
-    <p class="text-sm text-muted">{$content.dateOpenHint}</p>
-  </div>
+  {#if stage === "requested"}
+    <div class="flex flex-col gap-1 rounded-lg border border-dashed border-border p-3">
+      <p class="text-sm font-medium">
+        {$content.dateOpen}{festival
+          ? ` · ${format.dayRange(festival.startDate, festival.endDate)}`
+          : ""}
+      </p>
+      <p class="text-sm text-muted">{$content.dateOpenHint}</p>
+    </div>
+  {/if}
 {:else if toAct}
   {@render contactField()}
 {:else}

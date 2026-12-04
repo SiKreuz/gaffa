@@ -4,7 +4,7 @@ import type { Dictionary } from "intlayer";
 export default {
   key: "RequestTargetSwitch",
   content: {
-    to: t({ de: "Anfrage an", en: "Request to" }),
+    to: t({ de: "Mit wem?", en: "With whom?" }),
     target: {
       venue: t({ de: "Venue", en: "Venue" }),
       act: t({ de: "Band (Support)", en: "Band (support)" }),

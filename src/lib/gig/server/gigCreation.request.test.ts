@@ -4,11 +4,12 @@ import { assert, describe, expect } from "vitest";
 import { getGig } from "#lib/gig/server/gig.service.js";
 import type { GigId, VenueId } from "#lib/ids.js";
 import type { Db } from "#lib/server/db.js";
+import { buildNewGigInput } from "#lib/server/newGigTesting.js";
 import { test } from "#lib/server/testing.js";
 import { fakeId } from "#lib/testing/ids.js";
 
-import type { NewRequestInput } from "../booking.schema";
-import { createRequests } from "./newRequest.service";
+import type { NewGigInput } from "../newGig.schema";
+import { createGigs } from "./gigCreation.service";
 
 const today = "2027-02-10";
 
@@ -17,24 +18,15 @@ function buildNewRequestInput(
   {
     dates = ["2027-05-01"],
     ...overrides
-  }: Partial<Omit<NewRequestInput, "dates">> & {
+  }: Partial<Omit<NewGigInput, "dates">> & {
     dates?: string[];
   } = {},
-): NewRequestInput {
-  return {
-    to: "venue",
-    title: "",
+): NewGigInput {
+  return buildNewGigInput({
     venueId,
-    actId: null,
-    festivalId: null,
-    contactId: null,
     dates: dates.map((date) => ({ date, venueId })),
-    dealType: "fixedFee",
-    fee: null,
-    followUpWeeks: 2,
-    note: "",
     ...overrides,
-  };
+  });
 }
 
 async function requestedGigs(db: Db, ids: readonly GigId[]) {
@@ -55,7 +47,7 @@ describe("new request service", () => {
     const user = await insertUser();
     const input = buildNewRequestInput(venue.id, { dates: ["2027-05-01", "2027-05-08"] });
 
-    const ids = await createRequests(db, input, { userId: user.id, today });
+    const ids = await createGigs(db, input, { userId: user.id, today });
     assert(Array.isArray(ids));
     const gigs = await requestedGigs(db, ids);
 
@@ -82,7 +74,7 @@ describe("new request service", () => {
     const user = await insertUser();
     const input = buildNewRequestInput(venue.id);
 
-    const ids = await createRequests(db, input, { userId: user.id, today });
+    const ids = await createGigs(db, input, { userId: user.id, today });
     assert(Array.isArray(ids));
     const [gig] = await requestedGigs(db, ids);
 
@@ -95,7 +87,7 @@ describe("new request service", () => {
     const title = faker.music.songName();
     const input = buildNewRequestInput(venue.id, { title, dates: ["2027-05-01", "2027-05-08"] });
 
-    const ids = await createRequests(db, input, { userId: user.id, today });
+    const ids = await createGigs(db, input, { userId: user.id, today });
     assert(Array.isArray(ids));
     const gigs = await requestedGigs(db, ids);
 
@@ -111,13 +103,13 @@ describe("new request service", () => {
     const user = await insertUser();
     const fee = faker.number.int({ min: 100, max: 3000 });
     const note = faker.lorem.sentence();
-    const input = buildNewRequestInput(venue.id, { dealType: "doorDeal", fee, note });
+    const input = buildNewRequestInput(venue.id, { dealType: "versus", fee, note });
 
-    const ids = await createRequests(db, input, { userId: user.id, today });
+    const ids = await createGigs(db, input, { userId: user.id, today });
     assert(Array.isArray(ids));
     const [gig] = await requestedGigs(db, ids);
 
-    expect(gig?.deal).toMatchObject({ dealType: "doorDeal", fee });
+    expect(gig?.deal).toMatchObject({ dealType: "versus", fee });
     expect(gig?.basics.notes).toBe(note);
     expect(gig?.basics.answerBy).toBeNull();
   });
@@ -135,7 +127,7 @@ describe("new request service", () => {
         followUpWeeks: weeks,
       });
 
-      const ids = await createRequests(db, input, { userId: user.id, today });
+      const ids = await createGigs(db, input, { userId: user.id, today });
       assert(Array.isArray(ids));
       const [gig] = await requestedGigs(db, ids);
 
@@ -147,7 +139,7 @@ describe("new request service", () => {
     const user = await insertUser();
     const input = buildNewRequestInput(fakeId("venue"));
 
-    const ids = await createRequests(db, input, { userId: user.id, today });
+    const ids = await createGigs(db, input, { userId: user.id, today });
     const venues = await db.orm.Venue.select("id").all();
     const gigs = await db.orm.Gig.select("id").all();
 
@@ -171,7 +163,7 @@ describe("new request service", () => {
       dates: ["2027-05-01", "2027-05-08"],
     });
 
-    const ids = await createRequests(db, input, { userId: user.id, today });
+    const ids = await createGigs(db, input, { userId: user.id, today });
     assert(Array.isArray(ids));
     const gigs = await requestedGigs(db, ids);
 
@@ -191,7 +183,7 @@ describe("new request service", () => {
     const user = await insertUser();
     const input = buildNewRequestInput(venue.id, { dates: ["2027-05-01", "2027-02-09"] });
 
-    const ids = await createRequests(db, input, { userId: user.id, today });
+    const ids = await createGigs(db, input, { userId: user.id, today });
     const gigs = await db.orm.Gig.select("id").all();
 
     expect(ids).toBe("pastDate");
@@ -209,7 +201,7 @@ describe("new request service", () => {
     const user = await insertUser();
     const input = buildNewRequestInput(venue.id, { contactId: elsewhere.id });
 
-    const ids = await createRequests(db, input, { userId: user.id, today });
+    const ids = await createGigs(db, input, { userId: user.id, today });
     const gigs = await db.orm.Gig.select("id").all();
 
     expect(ids).toBe("foreignContact");
@@ -228,7 +220,7 @@ describe("new request service", () => {
     const user = await insertUser();
     const input = buildNewRequestInput(venue.id, { contactId: asked.id });
 
-    const ids = await createRequests(db, input, { userId: user.id, today });
+    const ids = await createGigs(db, input, { userId: user.id, today });
     assert(Array.isArray(ids));
     const [gig] = await requestedGigs(db, ids);
     assert(gig);
@@ -253,7 +245,7 @@ describe("new request service", () => {
     const user = await insertUser();
     const input = buildNewRequestInput(venue.id);
 
-    const ids = await createRequests(db, input, { userId: user.id, today });
+    const ids = await createGigs(db, input, { userId: user.id, today });
     assert(Array.isArray(ids));
     const [gig] = await requestedGigs(db, ids);
 

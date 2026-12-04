@@ -4,161 +4,194 @@
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
-  import { addDays, todayIso } from "#lib/format.js";
-  import { hiddenValue, shownDate } from "#lib/testing/dom.js";
-  import { buildVenue } from "#lib/testing/fixtures.js";
+  import { addDays, formatter, todayIso } from "#lib/format.js";
+  import { buildAct } from "#lib/testing/actFixtures.js";
+  import { hiddenValue, posted, shownDate } from "#lib/testing/dom.js";
+  import { buildFestivalSummary } from "#lib/testing/festivalFixtures.js";
+  import { buildContact, buildVenue } from "#lib/testing/fixtures.js";
+  import { fakeId } from "#lib/testing/ids.js";
 
   import NewGigForm from "./NewGigForm.svelte";
 
   const de = getIntlayer("NewGigForm", "de");
   const en = getIntlayer("NewGigForm", "en");
+  const stages = getIntlayer("NewGigStagePicker", "de");
+  const enStages = getIntlayer("NewGigStagePicker", "en");
+  const when = getIntlayer("NewGigWhen", "de");
+  const after = getIntlayer("NewGigAfter", "de");
+  const dates = getIntlayer("RequestDates", "de");
+  const who = getIntlayer("RequestCounterpart", "de");
+  const target = getIntlayer("RequestTargetSwitch", "de");
+  const days = getIntlayer("FestivalDays", "de");
+  const weeks = getIntlayer("FollowUpWeeks", "de");
+  const summary = getIntlayer("NewGigSummary", "de");
+  const shown = formatter("de");
   const gigDate = addDays(todayIso(), 60);
-  const invalid = faker.lorem.sentence();
-  const sharedName = faker.company.name();
-  const cologne = buildVenue({ name: sharedName, city: "Köln" });
-  const bremen = buildVenue({ name: sharedName, city: "Bremen" });
+  const venue = buildVenue();
+  const act = buildAct();
+  const festival = buildFestivalSummary({
+    startDate: addDays(todayIso(), 200),
+    endDate: addDays(todayIso(), 202),
+  });
+  const later = buildFestivalSummary({
+    startDate: addDays(todayIso(), 300),
+    endDate: addDays(todayIso(), 301),
+  });
+  const past = buildFestivalSummary({
+    startDate: addDays(todayIso(), -300),
+    endDate: addDays(todayIso(), -299),
+  });
+  const booker = buildContact({ owners: [{ kind: "venue", id: venue.id }], roles: ["booker"] });
+  const tour = { id: fakeId("tour"), name: faker.music.album() };
+  const venueError = faker.lorem.sentence();
+  const choices = {
+    venues: [venue],
+    acts: [act],
+    festivals: [festival, later, past],
+    contacts: [booker],
+    tours: [tour],
+    options: [],
+    answerDays: 14,
+    request: null,
+  };
 
   const { Story } = defineMeta({
     title: "Gig/NewGigForm",
     component: NewGigForm,
-    args: { venues: [], answerDays: 14, request: null },
+    args: {
+      choices,
+      stage: "pending",
+      to: "venue",
+    },
   });
 </script>
 
 <Story
-  name="Request"
-  play={async ({ canvas, userEvent }) => {
-    await expect(canvas.getByRole("radio", { name: de.request })).toBeChecked();
-    await userEvent.type(canvas.getByLabelText(de.when), gigDate);
-    await expect(canvas.getByLabelText(de.answerBy)).toHaveValue(
+  name="Offer from the gig list"
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    await expect(canvas.getByRole("radio", { name: stages.stage.pending })).toBeChecked();
+    await userEvent.type(canvas.getByLabelText(dates.dateLabel({ number: 1 })), gigDate);
+
+    await expect(canvas.getByLabelText(after.answerBy)).toHaveValue(
       shownDate(addDays(todayIso(), 14)),
     );
-    await expect(canvas.getByText(de.answerDaysHint({ count: 14 }))).toBeVisible();
-    await expect(canvas.getByRole("button", { name: de.createRequest })).toBeVisible();
+    await expect(canvas.getByLabelText(when.tour)).toBeVisible();
+    await expect(canvas.queryByText(weeks.followUp)).toBeNull();
+    await expect(canvas.getByRole("button", { name: de.createOffers({ count: 1 }) })).toBeVisible();
   }}
 />
 
 <Story
-  name="Picks a venue"
-  args={{ venues: [cologne, bremen] }}
+  name="Request from Booking"
+  args={{ stage: "requested" }}
   play={async ({ canvas, canvasElement, userEvent }) => {
-    const where = canvas.getByRole("button", { name: de.where });
-    await userEvent.click(where);
-    await userEvent.click(canvas.getByRole("option", { name: new RegExp("Bremen", "u") }));
+    await expect(canvas.getByRole("radio", { name: stages.stage.requested })).toBeChecked();
+    await userEvent.type(canvas.getByLabelText(dates.dateLabel({ number: 1 })), gigDate);
+    await userEvent.click(canvas.getByRole("button", { name: dates.addDate }));
+    await userEvent.type(
+      canvas.getByLabelText(dates.dateLabel({ number: 2 })),
+      addDays(gigDate, 1),
+    );
 
-    await expect(where).toHaveTextContent("Bremen");
-    await expect(hiddenValue(canvasElement, "venueId")).toBe(bremen.id);
+    await expect(canvas.getByText(weeks.followUp)).toBeVisible();
+    await expect(canvas.queryByLabelText(when.tour)).toBeNull();
+    await expect(canvas.queryByLabelText(after.answerBy)).toBeNull();
+    await expect(posted(canvasElement, "dates")).toHaveLength(2);
+    await expect(
+      canvas.getByRole("button", { name: de.createRequests({ count: 2 }) }),
+    ).toBeVisible();
   }}
 />
 
 <Story
-  name="Keeps the venue after a failed submit"
-  args={{
-    venues: [cologne, bremen],
-    form: { errors: { venueId: invalid }, values: { venueId: cologne.id } },
-  }}
-  play={async ({ canvas, canvasElement }) => {
-    const where = canvas.getByRole("button", { name: de.where });
-    await expect(where).toHaveTextContent("Köln");
-    await expect(where).toHaveAccessibleDescription(new RegExp(invalid, "u"));
-    await expect(hiddenValue(canvasElement, "venueId")).toBe(cologne.id);
-  }}
-/>
-
-<Story
-  name="Answer date capped at the gig"
+  name="Several offers"
   play={async ({ canvas, userEvent }) => {
-    const soon = addDays(todayIso(), 3);
-    await userEvent.type(canvas.getByLabelText(de.when), soon);
-    await expect(canvas.getByLabelText(de.answerBy)).toHaveValue(shownDate(soon));
+    await userEvent.type(canvas.getByLabelText(dates.dateLabel({ number: 1 })), gigDate);
+    await userEvent.click(canvas.getByRole("button", { name: dates.addDate }));
+    await userEvent.type(
+      canvas.getByLabelText(dates.dateLabel({ number: 2 })),
+      addDays(gigDate, 1),
+    );
+
+    await expect(canvas.getByRole("button", { name: de.createOffers({ count: 2 }) })).toBeVisible();
+    await expect(canvas.getByText(summary.dates({ count: 2 }))).toBeVisible();
   }}
 />
 
 <Story
-  name="Confirmed"
-  play={async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("radio", { name: de.confirmed }));
-    await expect(canvas.queryByLabelText(de.answerBy)).not.toBeInTheDocument();
-    await expect(canvas.getByText(de.confirmedHint)).toBeVisible();
+  name="A fixed gig keeps one date"
+  args={{ stage: "requested" }}
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.type(canvas.getByLabelText(dates.dateLabel({ number: 1 })), gigDate);
+    await userEvent.click(canvas.getByRole("button", { name: dates.addDate }));
+    await userEvent.type(
+      canvas.getByLabelText(dates.dateLabel({ number: 2 })),
+      addDays(gigDate, 1),
+    );
+    await userEvent.click(canvas.getByRole("radio", { name: stages.stage.confirmed }));
+
+    await expect(posted(canvasElement, "dates")).toStrictEqual([{ date: gigDate, venueId: null }]);
+    await expect(canvas.queryByRole("button", { name: dates.addDate })).toBeNull();
+    await expect(canvas.getByText(when.pastHint)).toBeVisible();
     await expect(canvas.getByRole("button", { name: de.create })).toBeVisible();
   }}
 />
 
 <Story
-  name="Requested from the venue"
-  args={{ request: { reminderDays: 2 } }}
+  name="Support for a band"
   play={async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("radio", { name: de.requested }));
-    await expect(canvas.queryByLabelText(de.answerBy)).not.toBeInTheDocument();
-    await expect(canvas.getByText(de.requestedHint({ count: 2 }))).toBeVisible();
-    await expect(canvas.queryByText(de.discordAsks)).not.toBeInTheDocument();
-    await expect(canvas.getByRole("button", { name: de.createRequested })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: target.target.act }));
+
+    await expect(canvas.getByRole("button", { name: who.act })).toBeVisible();
+    await expect(canvas.getByLabelText(dates.venueLabel({ number: 1 }))).toBeVisible();
+    await expect(canvas.getByText(summary.type.support)).toBeVisible();
   }}
 />
 
 <Story
-  name="Failed submit keeps Angefragt"
-  args={{ form: { errors: { venueId: invalid }, values: { status: "requested" } } }}
+  name="Festival request leaves the day open"
+  args={{ stage: "requested", to: "festival" }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("radio", { name: de.requested })).toBeChecked();
+    await expect(canvas.queryByLabelText(dates.dateLabel({ number: 1 }))).toBeNull();
+    await expect(canvas.queryByRole("group", { name: days.days })).toBeNull();
+    await expect(canvas.getByText(summary.dayOpen)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Festival offer on two days"
+  args={{ to: "festival" }}
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(canvas.getByLabelText(who.festival));
+    await userEvent.click(
+      canvas.getByRole("option", { name: new RegExp(RegExp.escape(festival.name), "u") }),
+    );
+    await userEvent.click(canvas.getByRole("button", { name: shown.date(festival.startDate) }));
+    await userEvent.click(canvas.getByRole("button", { name: shown.date(festival.endDate) }));
+
+    await expect(posted(canvasElement, "dates")).toHaveLength(2);
+    await expect(canvas.getByRole("button", { name: de.createOffers({ count: 2 }) })).toBeVisible();
   }}
 />
 
 <Story
   name="No answer window"
-  args={{ answerDays: null }}
+  args={{ choices: { ...choices, answerDays: null } }}
   play={async ({ canvas, userEvent }) => {
-    await userEvent.type(canvas.getByLabelText(de.when), gigDate);
-    await expect(canvas.getByLabelText(de.answerBy)).toHaveValue("");
-    await expect(canvas.getByText(de.optional)).toBeVisible();
-  }}
-/>
+    await userEvent.type(canvas.getByLabelText(dates.dateLabel({ number: 1 })), gigDate);
 
-<Story
-  name="Discord asks and reminds"
-  args={{ request: { reminderDays: 2 } }}
-  play={async ({ canvas, userEvent }) => {
-    await userEvent.type(canvas.getByLabelText(de.when), gigDate);
-    await expect(canvas.getByText(de.discordReminds({ count: 2 }))).toBeVisible();
-  }}
-/>
-
-<Story
-  name="Discord asks without an answer date"
-  args={{ answerDays: null, request: { reminderDays: 2 } }}
-  play={async ({ canvas, userEvent }) => {
-    await userEvent.type(canvas.getByLabelText(de.when), gigDate);
-    await expect(canvas.getByText(de.discordAsks)).toBeVisible();
-    await expect(canvas.queryByText(de.discordReminds({ count: 2 }))).toBeNull();
-  }}
-/>
-
-<Story
-  name="Discord asks"
-  args={{ request: { reminderDays: null } }}
-  play={async ({ canvas, userEvent }) => {
-    await expect(canvas.getByText(de.discordAsks)).toBeVisible();
-    await userEvent.click(canvas.getByRole("radio", { name: de.confirmed }));
-    await expect(canvas.queryByText(de.discordAsks)).not.toBeInTheDocument();
+    await expect(canvas.getByLabelText(after.answerBy)).toHaveValue("");
+    await expect(canvas.getByLabelText(after.answerBy)).toHaveAccessibleDescription(after.optional);
   }}
 />
 
 <Story
   name="Invalid"
-  args={{ form: { errors: { answerBy: invalid }, values: { status: "pending" } } }}
+  args={{ form: { errors: { venueId: venueError }, values: {} } }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByLabelText(de.answerBy)).toHaveAccessibleDescription(
-      new RegExp(invalid, "u"),
+    await expect(canvas.getByLabelText(who.venue)).toHaveAccessibleDescription(
+      new RegExp(venueError, "u"),
     );
-  }}
-/>
-
-<Story
-  name="Failed submit keeps Schon fest"
-  args={{ form: { errors: { venueId: invalid }, values: { status: "confirmed" } } }}
-  play={async ({ canvas }) => {
-    await expect(canvas.getByRole("radio", { name: de.confirmed })).toBeChecked();
-    await expect(canvas.queryByLabelText(de.answerBy)).toBeNull();
   }}
 />
 
@@ -166,8 +199,107 @@
   name="English"
   globals={{ locale: "en" }}
   play={async ({ canvas }) => {
-    await expect(canvas.getByRole("radio", { name: en.request })).toBeChecked();
-    await expect(canvas.getByLabelText(en.answerBy)).toBeVisible();
-    await expect(canvas.getByRole("radio", { name: en.requested })).toBeVisible();
+    await expect(canvas.getByRole("group", { name: enStages.legend })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: en.createOffers({ count: 1 }) })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Phone"
+  globals={{ viewport: { value: "mobile1" } }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("radio", { name: stages.stage.pending })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Switching festivals drops the days of the first"
+  args={{ to: "festival" }}
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    const pick = async (name: string) => {
+      await userEvent.click(canvas.getByLabelText(who.festival));
+      await userEvent.click(
+        canvas.getByRole("option", { name: new RegExp(RegExp.escape(name), "u") }),
+      );
+    };
+    await pick(festival.name);
+    await userEvent.click(canvas.getByRole("button", { name: shown.date(festival.startDate) }));
+    await userEvent.click(canvas.getByRole("button", { name: shown.date(festival.endDate) }));
+    await pick(later.name);
+
+    await expect(posted(canvasElement, "dates")).toStrictEqual([]);
+    await expect(canvas.getByText(summary.noDate)).toBeVisible();
+    await expect(canvas.getByRole("button", { name: de.createOffers({ count: 1 }) })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="A fixed gig keeps the date that was filled"
+  args={{ stage: "requested" }}
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: dates.addDate }));
+    await userEvent.type(canvas.getByLabelText(dates.dateLabel({ number: 2 })), gigDate);
+    await userEvent.click(canvas.getByRole("radio", { name: stages.stage.confirmed }));
+
+    await expect(posted(canvasElement, "dates")).toStrictEqual([{ date: gigDate, venueId: null }]);
+  }}
+/>
+
+<Story
+  name="A request without a date still reads as one"
+  args={{ stage: "requested" }}
+  play={async ({ canvas }) => {
+    await expect(
+      canvas.getByRole("button", { name: de.createRequests({ count: 1 }) }),
+    ).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Only a fixed gig offers past festivals"
+  args={{ to: "festival" }}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByLabelText(who.festival));
+    await expect(
+      canvas.queryByRole("option", { name: new RegExp(RegExp.escape(past.name), "u") }),
+    ).toBeNull();
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(canvas.getByRole("radio", { name: stages.stage.confirmed }));
+    await userEvent.click(canvas.getByLabelText(who.festival));
+
+    await expect(
+      canvas.getByRole("option", { name: new RegExp(RegExp.escape(past.name), "u") }),
+    ).toBeVisible();
+  }}
+/>
+
+<Story
+  name="A picked answer date survives another date"
+  play={async ({ canvas, userEvent }) => {
+    const answer = addDays(todayIso(), 5);
+    await userEvent.type(canvas.getByLabelText(dates.dateLabel({ number: 1 })), gigDate);
+    const answerBy = canvas.getByLabelText(after.answerBy);
+    await userEvent.clear(answerBy);
+    await userEvent.type(answerBy, shownDate(answer));
+    await userEvent.tab();
+    await userEvent.click(canvas.getByRole("button", { name: dates.addDate }));
+    await userEvent.type(
+      canvas.getByLabelText(dates.dateLabel({ number: 2 })),
+      addDays(gigDate, 3),
+    );
+
+    await expect(canvas.getByLabelText(after.answerBy)).toHaveValue(shownDate(answer));
+  }}
+/>
+
+<Story
+  name="Follow-up weeks survive a stage switch"
+  args={{ stage: "requested" }}
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: weeks.weeks({ count: 4 }) }));
+    await userEvent.click(canvas.getByRole("radio", { name: stages.stage.pending }));
+    await userEvent.click(canvas.getByRole("radio", { name: stages.stage.requested }));
+
+    await expect(hiddenValue(canvasElement, "followUpWeeks")).toBe("4");
   }}
 />

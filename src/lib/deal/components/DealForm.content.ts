@@ -3,7 +3,7 @@ import type { Dictionary } from "intlayer";
 
 import type { DealType } from "#lib/enums.js";
 
-import type { CostsLabel, DepositLabel, FeeLabel } from "../deal";
+import type { CostsLabel, DepositLabel } from "../deal";
 import dealContent from "../deal.content";
 
 const { dealType, breakEven } = dealContent.content;
@@ -41,13 +41,9 @@ export default {
       }),
     } satisfies Record<DealType, unknown>,
     optional: t({ de: "Optional.", en: "Optional." }),
-    feeLabel: {
-      fee: t({ de: "Gage (€)", en: "Fee (€)" }),
-      guarantee: t({ de: "Garantie (€)", en: "Guarantee (€)" }),
-      hat: t({ de: "Erwartet im Hut (€)", en: "Expected in the hat (€)" }),
-    } satisfies Record<FeeLabel, unknown>,
-    doorPercent: t({ de: "Anteil Tür (%)", en: "Door share (%)" }),
-    rent: t({ de: "Miete (€)", en: "Rent (€)" }),
+    feeLabel: dealContent.content.feeLabel,
+    doorPercent: dealContent.content.doorPercent,
+    rent: dealContent.content.rent,
     costsLabel: {
       promoter: t({ de: "Abzüge des Veranstalters (€)", en: "Promoter deductions (€)" }),
       own: t({ de: "Eigene Kosten (€)", en: "Own costs (€)" }),

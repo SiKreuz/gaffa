@@ -2,12 +2,13 @@ import { assert, describe, expect } from "vitest";
 
 import { settle } from "#lib/finance/server/settle.service.js";
 import { getGig } from "#lib/gig/server/gig.service.js";
+import { createGigs } from "#lib/gig/server/gigCreation.service.js";
 import { transaction } from "#lib/server/db.js";
 import { insertFestival } from "#lib/server/festivalTesting.js";
+import { buildNewGigInput } from "#lib/server/newGigTesting.js";
 import { buildTourInput, test } from "#lib/server/testing.js";
 import { createTour } from "#lib/tour/server/tour.service.js";
 
-import { createFestivalRequest } from "./festivalRequest.service";
 import { venueYes } from "./venueYes.service";
 
 const today = "2027-02-10";
@@ -16,21 +17,15 @@ describe("a festival saying yes to a request on a settled tour", () => {
   test("adds the further days outside the tour", async ({ db, insertUser }) => {
     const user = await insertUser();
     const festival = await insertFestival(db, { startDate: "2027-06-11", endDate: "2027-06-13" });
-    const ids = await createFestivalRequest(
+    const ids = await createGigs(
       db,
-      {
+      buildNewGigInput({
         to: "festival",
-        title: "",
-        venueId: null,
-        actId: null,
+        type: "festival",
         festivalId: festival.id,
         contactId: null,
-        dates: [],
-        dealType: "fixedFee",
         fee: 900,
-        followUpWeeks: 2,
-        note: "",
-      },
+      }),
       { userId: user.id, today },
     );
     assert(Array.isArray(ids) && ids[0] !== undefined);

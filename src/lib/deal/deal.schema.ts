@@ -11,7 +11,7 @@ import {
   validationMessage,
 } from "#lib/forms.js";
 
-const percent = number.pipe(
+export const percent = number.pipe(
   z.number().max(100, validationMessage("atMostHundredPercent")).nullable(),
 );
 
