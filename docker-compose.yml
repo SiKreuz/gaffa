@@ -10,6 +10,7 @@ services:
       OIDC_CLIENT_ID: ${OIDC_CLIENT_ID}
       OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET}
       ADMIN_SUBJECT: ${ADMIN_SUBJECT}
+      GEOAPIFY_API_KEY: ${GEOAPIFY_API_KEY}
     volumes:
       - gaffa-data:/data
     restart: unless-stopped
