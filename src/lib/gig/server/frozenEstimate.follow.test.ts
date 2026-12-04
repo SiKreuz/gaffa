@@ -3,6 +3,7 @@ import { describe, expect } from "vitest";
 import { updateDeal } from "#lib/deal/server/deal.service.js";
 import { settle } from "#lib/finance/server/settle.service.js";
 import type { GigId } from "#lib/ids.js";
+import { toDay } from "#lib/server/clock.js";
 import type { Db } from "#lib/server/db.js";
 import { transaction } from "#lib/server/db.js";
 import { putOnTour } from "#lib/server/financeTesting.js";
@@ -19,6 +20,7 @@ import { freezeEstimates, keepingEstimateCurrent } from "./frozenEstimate.servic
 import { updateBasics, updateTimetable } from "./gig.service";
 
 const today = "2026-11-29";
+const day = toDay(today);
 const yesterday = "2026-11-28";
 
 function plannedOf(db: Db, id: GigId) {
@@ -33,7 +35,7 @@ describe("keepingEstimateCurrent", () => {
   test("stamps a frozen gig again when the change moves its plan", async ({ db, insertGig }) => {
     const { id } = await insertGig({ status: "confirmed", date: yesterday });
     await setFee(db, id, 400);
-    await freezeEstimates(db, today);
+    await freezeEstimates(db, day);
 
     await keepingEstimateCurrent(db, id, () => setFee(db, id, 900));
     const planned = await plannedOf(db, id);
@@ -47,7 +49,7 @@ describe("keepingEstimateCurrent", () => {
   }) => {
     const { id } = await insertGig({ status: "confirmed", date: yesterday });
     await setFee(db, id, 400);
-    await freezeEstimates(db, today);
+    await freezeEstimates(db, day);
     await setFee(db, id, 900);
 
     await keepingEstimateCurrent(db, id, () => updateTimetable(db, id, []));
@@ -68,7 +70,7 @@ describe("keepingEstimateCurrent", () => {
   test("keeps the estimate of a settled gig", async ({ db, insertGig, insertUser }) => {
     const { id } = await insertGig({ status: "confirmed", date: yesterday });
     await setFee(db, id, 400);
-    await freezeEstimates(db, today);
+    await freezeEstimates(db, day);
     await settle(db, { gigId: id }, { by: (await insertUser()).id, played: [] });
 
     await keepingEstimateCurrent(db, id, () => setFee(db, id, 900));
@@ -88,7 +90,7 @@ describe("keepingEstimateCurrent", () => {
   test("stamps only the figures the change moved", async ({ db, insertGig }) => {
     const { id } = await insertGig({ status: "confirmed", date: yesterday });
     await updateTravel(db, id, buildTravelInput({ carIds: [], tolls: 20 }));
-    await freezeEstimates(db, today);
+    await freezeEstimates(db, day);
     await updateTravel(db, id, buildTravelInput({ carIds: [], tolls: 35 }));
 
     await keepingEstimateCurrent(db, id, () => setFee(db, id, 900));
@@ -103,7 +105,7 @@ describe("keepingEstimateCurrent", () => {
   }) => {
     const { id } = await insertGig({ status: "confirmed", date: yesterday });
     await updateTravel(db, id, buildTravelInput({ carIds: [], tolls: 20 }));
-    await freezeEstimates(db, today);
+    await freezeEstimates(db, day);
 
     await keepingEstimateCurrent(db, id, () =>
       transaction(db, (tx) => clearRoutes(tx, { legs: [id], returns: [] })),
@@ -117,7 +119,7 @@ describe("keepingEstimateCurrent", () => {
     const gig = await insertGig({ status: "confirmed", date: yesterday });
     const tourId = await putOnTour(db, [{ id: gig.id, title: gig.title, date: yesterday }]);
     await setFee(db, gig.id, 400);
-    await freezeEstimates(db, today);
+    await freezeEstimates(db, day);
     await settle(db, { tourId }, { by: (await insertUser()).id, played: [] });
 
     await keepingEstimateCurrent(db, gig.id, () => setFee(db, gig.id, 900));
@@ -129,7 +131,7 @@ describe("keepingEstimateCurrent", () => {
   test("leaves a gig thawed by the change unstamped", async ({ db, insertGig }) => {
     const gig = await insertGig({ status: "confirmed", date: yesterday });
     await setFee(db, gig.id, 400);
-    await freezeEstimates(db, today);
+    await freezeEstimates(db, day);
 
     await keepingEstimateCurrent(db, gig.id, async () => {
       await updateBasics(db, gig.id, buildGigBasicsInput({ title: gig.title, date: "2030-01-10" }));

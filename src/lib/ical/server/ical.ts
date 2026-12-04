@@ -55,13 +55,11 @@ const basicDate = (date: string) => date.replaceAll("-", "");
 const basicTime = (time: string) => `${time.replace(":", "")}00`;
 
 export function nextDate(date: string): string {
-  const next = new Date(`${date}T00:00:00Z`);
-  next.setUTCDate(next.getUTCDate() + 1);
-  return next.toISOString().slice(0, 10);
+  return Temporal.PlainDate.from(date).add({ days: 1 }).toString();
 }
 
-export function stampLine(now: Date): string {
-  return `DTSTAMP:${now.toISOString().replaceAll(/[-:]/gu, "").slice(0, 15)}Z`;
+export function stampLine(now: Temporal.Instant): string {
+  return `DTSTAMP:${now.toString({ smallestUnit: "second" }).replaceAll(/[-:]/gu, "")}`;
 }
 
 export function allDayLines(date: string): string[] {

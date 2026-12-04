@@ -2,6 +2,7 @@ import type { GigTasks } from "#lib/checklist/checklist.types.js";
 import type { RsvpAnswer } from "#lib/enums.js";
 import type { UserId } from "#lib/ids.js";
 import { answerOf } from "#lib/rsvp/roster.js";
+import { dayText } from "#lib/server/clock.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 
 import { inGigDayOrder } from "../daysheet";
@@ -53,12 +54,12 @@ export function toGigSummary(
   return gigSummarySchema.parse({
     id: row.id,
     title: row.title,
-    date: row.date,
-    openUntil: row.openUntil,
+    date: dayText(row.date),
+    openUntil: dayText(row.openUntil),
     status: row.status,
-    answerBy: row.answerBy,
-    requestedAt: row.requestedAt,
-    followUpOn: row.followUpOn,
+    answerBy: dayText(row.answerBy),
+    requestedAt: dayText(row.requestedAt),
+    followUpOn: dayText(row.followUpOn),
     settled: isSettled(row, row.tour),
     type: row.type,
     venue: row.venue ? { name: row.venue.name, city: row.venue.city } : null,
@@ -83,7 +84,7 @@ export function toGigChoice(row: GigChoiceRow): GigChoice {
   return gigChoiceSchema.parse({
     id: row.id,
     title: row.title,
-    date: row.date,
+    date: dayText(row.date),
     venue: row.venue ? { name: row.venue.name, city: row.venue.city } : null,
   });
 }

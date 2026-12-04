@@ -2,8 +2,9 @@ import { faker } from "@faker-js/faker/locale/en";
 import { getIntlayer } from "intlayer";
 import { describe, expect, test } from "vitest";
 
-import { calendarFeed } from "#lib/ical/ical.js";
+import { calendarFeed } from "#lib/ical/server/ical.js";
 import type { GigId } from "#lib/ids.js";
+import { now } from "#lib/server/clock.js";
 import { buildGigCalendarEvent } from "#lib/testing/calendarFixtures.js";
 import { buildMember } from "#lib/testing/fixtures.js";
 import { fakeId } from "#lib/testing/ids.js";
@@ -14,7 +15,7 @@ const toICalendar = (...args: Parameters<typeof gigEvents>) =>
   calendarFeed(faker.music.artist(), gigEvents(...args));
 
 const options = {
-  now: new Date(),
+  now: now(),
   gigUrl: (id: GigId) => `https://gigs.example.org/gigs/${id}`,
   locale: "de",
   members: [],

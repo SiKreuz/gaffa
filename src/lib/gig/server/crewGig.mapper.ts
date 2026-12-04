@@ -1,4 +1,5 @@
 import type { UserId } from "#lib/ids.js";
+import { dayText } from "#lib/server/clock.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 import { byPosition } from "#lib/sort.js";
 
@@ -44,7 +45,7 @@ export function toCrewGigSummary(row: CrewGigRow, userId: UserId): CrewGigSummar
   return crewGigSummarySchema.parse({
     id: row.id,
     title: row.title,
-    date: row.date,
+    date: dayText(row.date),
     status: row.status,
     venue: row.venue ? { name: row.venue.name, city: row.venue.city } : null,
     tour: row.tour ? { id: row.tour.id, name: row.tour.name } : null,

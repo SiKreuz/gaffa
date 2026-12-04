@@ -4,6 +4,7 @@ import { assignContact } from "#lib/contact/server/contact.service.js";
 import { getGig } from "#lib/gig/server/gig.service.js";
 import { createGigs } from "#lib/gig/server/gigCreation.service.js";
 import type { ContactId, UserId } from "#lib/ids.js";
+import { toDay } from "#lib/server/clock.js";
 import type { Db } from "#lib/server/db.js";
 import { insertFestival } from "#lib/server/festivalTesting.js";
 import { buildNewGigInput } from "#lib/server/newGigTesting.js";
@@ -13,6 +14,7 @@ import { daysFit } from "./festivalYes.service";
 import { confirmOffer, venueYes } from "./venueYes.service";
 
 const today = "2027-02-10";
+const day = toDay(today);
 
 async function openRequest(db: Db, userId: UserId, contactId: ContactId | null = null) {
   const festival = await insertFestival(db, { startDate: "2027-06-11", endDate: "2027-06-13" });
@@ -53,7 +55,7 @@ describe("a festival saying yes", () => {
       days,
       withdraw: [],
       userId: user.id,
-      today,
+      today: day,
     });
     const [first, second] = await Promise.all(outcome.accepted.map((gigId) => getGig(db, gigId)));
 
@@ -84,7 +86,7 @@ describe("a festival saying yes", () => {
       days,
       withdraw: [],
       userId: user.id,
-      today,
+      today: day,
     });
     const gig = await getGig(db, id);
 
@@ -109,7 +111,7 @@ describe("a festival saying yes", () => {
       days: ["2027-06-12"],
       withdraw,
       userId: user.id,
-      today,
+      today: day,
     });
 
     expect(outcome.withdrawn).toStrictEqual([{ id: saturday.id, from: "requested" }]);
@@ -128,7 +130,7 @@ describe("a festival saying yes", () => {
       days,
       withdraw: [],
       userId: user.id,
-      today,
+      today: day,
     });
     const [friday, saturday] = accepted;
     assert(friday !== undefined);
@@ -139,7 +141,7 @@ describe("a festival saying yes", () => {
       withdraw: [friday],
       userId: user.id,
       reason: "",
-      today,
+      today: day,
     });
     const gig = await getGig(db, friday);
 

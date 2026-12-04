@@ -126,7 +126,7 @@ export async function getVenue(db: Reader, id: VenueId): Promise<VenueDetail | u
   const { gigs, contacts, ...row } = venue;
   return toVenueDetail(
     row,
-    gigs.toSorted((a, b) => b.date.localeCompare(a.date)),
+    gigs.toSorted((a, b) => Temporal.PlainDate.compare(b.date, a.date)),
     contacts
       .flatMap(({ contact }) => (contact ? [toContactSummary(contact)] : []))
       .toSorted(byName),

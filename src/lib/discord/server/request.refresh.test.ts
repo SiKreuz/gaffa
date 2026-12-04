@@ -3,6 +3,7 @@ import { describe, expect } from "vitest";
 import { changeStatus } from "#lib/gig/server/gigStatus.service.js";
 import { answerGig } from "#lib/gig/server/rsvp.service.js";
 import type { GigId } from "#lib/ids.js";
+import { toDay } from "#lib/server/clock.js";
 import type { Db } from "#lib/server/db.js";
 import { test } from "#lib/server/testing.js";
 import { fakeId } from "#lib/testing/ids.js";
@@ -52,7 +53,7 @@ describe("refreshRequestMessage", () => {
     const gig = await insertGig({ status: "pending" });
     const user = await insertUser();
     const { context, edited } = await postedRequest(db, gig.id);
-    const confirm = { id: gig.id, userId: user.id, reason: "", today: gig.date };
+    const confirm = { id: gig.id, userId: user.id, reason: "", today: toDay(gig.date) };
     await changeStatus(db, { ...confirm, to: "confirmed" });
 
     await refreshRequestMessage(db, gig.id, context);

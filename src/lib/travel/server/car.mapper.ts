@@ -1,3 +1,4 @@
+import { dayText } from "#lib/server/clock.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 import { byName } from "#lib/sort.js";
 
@@ -25,13 +26,13 @@ function toCarGig(row: CarGigRow): CarGig {
   return carGigSchema.parse({
     id: row.id,
     title: row.title,
-    date: row.date,
+    date: dayText(row.date),
     status: row.status,
     venue: row.venue && { name: row.venue.name, city: row.venue.city },
   });
 }
 
-const latestFirst = (a: CarGigRow, b: CarGigRow) => b.date.localeCompare(a.date);
+const latestFirst = (a: CarGigRow, b: CarGigRow) => Temporal.PlainDate.compare(b.date, a.date);
 
 export function toCarDetail(
   row: Scalars<Models.Car>,

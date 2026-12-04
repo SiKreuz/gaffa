@@ -1,11 +1,10 @@
-import { isRunTime } from "#lib/discord/reminder.js";
 import { runDiscordJobs } from "#lib/discord/server/jobs.js";
 import { reminderContext } from "#lib/discord/server/reminderContext.js";
-import { todayIso } from "#lib/format.js";
+import { isRunTime } from "#lib/discord/server/reminderSchedule.js";
 import { freezeEstimates } from "#lib/gig/server/frozenEstimate.service.js";
 import { pruneOAuth } from "#lib/oauth/server/connection.service.js";
 import { topUpSeries } from "#lib/rehearsal/server/rehearsalSeries.service.js";
-import { now, toDate } from "#lib/server/clock.js";
+import { currentDay, now } from "#lib/server/clock.js";
 import { getDb } from "#lib/server/context.js";
 import { getDiscordConfig } from "#lib/settings/server/settings.service.js";
 
@@ -21,14 +20,14 @@ async function logged(failure: string, job: () => Promise<unknown>): Promise<voi
   }
 }
 
-async function housekeeping(today: string): Promise<void> {
+async function housekeeping(today: Temporal.PlainDate): Promise<void> {
   await logged("Rehearsal series top-up failed", () => topUpSeries(getDb(), today));
   await logged("Freezing gig estimates failed", () => freezeEstimates(getDb(), today));
   await logged("Pruning OAuth clients failed", () => pruneOAuth(getDb()));
 }
 
 function discordSchedule() {
-  let lastRunDay: string | null = null;
+  let lastRunDay: Temporal.PlainDate | null = null;
   let retryAt: Temporal.Instant | null = null;
   return async (at: Temporal.Instant) => {
     if (retryAt !== null && Temporal.Instant.compare(at, retryAt) < 0) {
@@ -36,11 +35,11 @@ function discordSchedule() {
     }
     try {
       const { postTime } = await getDiscordConfig(getDb());
-      if (!isRunTime(toDate(at), lastRunDay, postTime)) {
+      if (!isRunTime(at, lastRunDay, postTime)) {
         return;
       }
       if (await runDiscordJobs(getDb(), reminderContext(at))) {
-        lastRunDay = todayIso(toDate(at));
+        lastRunDay = currentDay(at);
       } else {
         retryAt = at.add(retryAfter);
       }
@@ -56,7 +55,7 @@ export function startDailySchedule(): void {
     return;
   }
   const discordRun = discordSchedule();
-  let housekeptOn: string | null = null;
+  let housekeptOn: Temporal.PlainDate | null = null;
   let running = false;
   async function run() {
     if (running) {
@@ -65,8 +64,8 @@ export function startDailySchedule(): void {
     running = true;
     try {
       const at = now();
-      const today = todayIso(toDate(at));
-      if (housekeptOn !== today) {
+      const today = currentDay(at);
+      if (housekeptOn === null || !housekeptOn.equals(today)) {
         housekeptOn = today;
         await housekeeping(today);
       }

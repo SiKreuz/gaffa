@@ -1,11 +1,12 @@
 import type { GigStatus } from "#lib/enums.js";
 import { defaultAnswerBy } from "#lib/gig/gig.js";
+import { datedText } from "#lib/gig/server/dated.js";
 import { changeStatusIn, closureOf } from "#lib/gig/server/gigStatus.service.js";
 import type { StatusChangeResult } from "#lib/gig/server/gigStatus.service.js";
 import { keepingRoutesCurrent } from "#lib/gig/server/gigTour.service.js";
 import { festivalIdSchema, gigIdSchema, tourIdSchema } from "#lib/ids.js";
 import type { FestivalId, GigId, UserId } from "#lib/ids.js";
-import { now } from "#lib/server/clock.js";
+import { dayText, now, toDay } from "#lib/server/clock.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Tx } from "#lib/server/db.js";
 import { getSettings } from "#lib/settings/server/settings.service.js";
@@ -44,7 +45,7 @@ async function withdrawOthers(tx: Tx, { keep, date, festivalId, ids, userId }: W
     .all();
   const sameFestival = (gig: { festivalId: string | null }) =>
     festivalId !== undefined && festivalId !== null && gig.festivalId === festivalId;
-  const gigs = candidates.filter((gig) => overlaps(gig, { date }) || sameFestival(gig));
+  const gigs = candidates.filter((gig) => overlaps(datedText(gig), { date }) || sameFestival(gig));
   if (gigs.length > 0) {
     const closed = closureOf({ to: "declined", userId, reason: "" });
     const tourIds = gigs.map((gig) => tourIdSchema.nullable().parse(gig.tourId));
@@ -63,7 +64,7 @@ type VenueYes = Omit<VenueYesInput, "days"> & {
   days?: readonly string[];
   id: GigId;
   userId: UserId;
-  today: string;
+  today: Temporal.PlainDate;
 };
 
 const refused = (result: StatusChangeResult): VenueYesResult => ({
@@ -82,8 +83,10 @@ export async function venueYes(db: Db, change: VenueYes): Promise<VenueYesResult
     if (gig === null) {
       return refused("notFound");
     }
-    const chosen = gig.openUntil === null ? [gig.date] : days.toSorted();
-    if (!venueMaySayYes(gig, today) || !daysFit(gig, chosen, today)) {
+    const dated = { status: gig.status, ...datedText(gig) };
+    const chosen = gig.openUntil === null ? [dated.date] : days.toSorted();
+    const day = dayText(today);
+    if (!venueMaySayYes(dated, day) || !daysFit(dated, chosen, day)) {
       return refused("notAllowed");
     }
     const accept = (date: string) =>
@@ -91,7 +94,7 @@ export async function venueYes(db: Db, change: VenueYes): Promise<VenueYesResult
         ? { status: "confirmed" as const, venueAcceptedAt: now() }
         : {
             status: "pending" as const,
-            answerBy: defaultAnswerBy(today, date, answerDays),
+            answerBy: toDay(defaultAnswerBy(day, date, answerDays)),
             venueAcceptedAt: now(),
           };
     const accepted = await acceptDays(tx, {
@@ -115,7 +118,7 @@ type OfferConfirmation = {
   withdraw: readonly GigId[];
   userId: UserId;
   reason: string;
-  today: string;
+  today: Temporal.PlainDate;
 };
 
 export function confirmOffer(db: Db, confirmation: OfferConfirmation): Promise<VenueYesResult> {
@@ -127,7 +130,7 @@ export function confirmOffer(db: Db, confirmation: OfferConfirmation): Promise<V
       return refused(result);
     }
     const festivalId = festivalIdSchema.nullable().parse(gig.festivalId);
-    const withdrawal = { keep: id, date: gig.date, festivalId, ids: withdraw, userId };
+    const withdrawal = { keep: id, date: dayText(gig.date), festivalId, ids: withdraw, userId };
     return { result, withdrawn: await withdrawOthers(tx, withdrawal), accepted: [id] };
   });
 }

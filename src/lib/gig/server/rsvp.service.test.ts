@@ -1,5 +1,6 @@
 import { describe, expect } from "vitest";
 
+import { toDay } from "#lib/server/clock.js";
 import { test } from "#lib/server/testing.js";
 import { fakeId } from "#lib/testing/ids.js";
 import { deleteUser } from "#lib/user/server/user.service.js";
@@ -134,7 +135,13 @@ describe("rsvp service", () => {
     const user = await insertUser();
     await answerGig(db, { gigId: id, userId: user.id, answer: "yes" });
     const today = "2026-11-14";
-    await changeStatus(db, { id, to: "declined", userId: user.id, reason: "", today });
+    await changeStatus(db, {
+      id,
+      to: "declined",
+      userId: user.id,
+      reason: "",
+      today: toDay(today),
+    });
 
     const result = await clearAnswer(db, { gigId: id, userId: user.id });
     const gig = await getGig(db, id);

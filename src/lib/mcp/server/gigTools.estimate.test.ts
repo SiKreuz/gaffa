@@ -1,17 +1,17 @@
 import { faker } from "@faker-js/faker/locale/en";
 import { assert, describe, expect } from "vitest";
 
-import { todayIso } from "#lib/format.js";
 import { freezeEstimates } from "#lib/gig/server/frozenEstimate.service.js";
 import { getGig } from "#lib/gig/server/gig.service.js";
 import { insertAct } from "#lib/server/actTesting.js";
+import { currentDay } from "#lib/server/clock.js";
 import { callAs } from "#lib/server/mcpTesting.js";
 import { test } from "#lib/server/testing.js";
 
 describe("gig tools on a played gig", () => {
   test("keep the frozen estimate current when the deal changes", async ({ db, insertGig }) => {
     const { id } = await insertGig({ status: "confirmed", date: "2018-05-12" });
-    await freezeEstimates(db, todayIso());
+    await freezeEstimates(db, currentDay());
     const fee = faker.number.int({ min: 100, max: 2000 });
 
     const saved = await callAs(db, ["booking"], "set_gig_deal", {
@@ -26,7 +26,7 @@ describe("gig tools on a played gig", () => {
 
   test("leave the frozen estimate when only the notes change", async ({ db, insertGig }) => {
     const { id } = await insertGig({ status: "confirmed", date: "2018-05-12" });
-    await freezeEstimates(db, todayIso());
+    await freezeEstimates(db, currentDay());
     const before = (await getGig(db, id))?.planned;
 
     const saved = await callAs(db, ["booking"], "update_gig", {
@@ -44,7 +44,7 @@ describe("gig tools on a played gig", () => {
     insertUser,
   }) => {
     const { id } = await insertGig({ status: "confirmed", date: "2018-05-12" });
-    await freezeEstimates(db, todayIso());
+    await freezeEstimates(db, currentDay());
     const member = await insertUser();
 
     const saved = await callAs(db, ["booking"], "set_answer", {
@@ -62,7 +62,7 @@ describe("gig tools on a played gig", () => {
     insertGig,
   }) => {
     const { id } = await insertGig({ status: "confirmed", date: "2018-05-12" });
-    await freezeEstimates(db, todayIso());
+    await freezeEstimates(db, currentDay());
     const act = await insertAct(db);
 
     const saved = await callAs(db, ["booking"], "set_gig_lineup", {

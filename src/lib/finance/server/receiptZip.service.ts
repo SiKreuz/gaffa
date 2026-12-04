@@ -20,9 +20,14 @@ function ownBuffer(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
     : Uint8Array.from(bytes);
 }
 
-function noonOf(isoDate: string): Date {
-  const year = Math.min(Math.max(Number(isoDate.slice(0, 4)) || 1980, 1980), 2099);
-  return new Date(`${year}${isoDate.slice(4)}T12:00:00`);
+// ZIP stores the server's local wall time, and only for the years 1980 to 2099.
+function noonOf(isoDate: string): number {
+  const day = Temporal.PlainDate.from(isoDate);
+  const year = Math.min(Math.max(day.year, 1980), 2099);
+  return day.with({ year }).toZonedDateTime({
+    timeZone: Temporal.Now.timeZoneId(),
+    plainTime: "12:00",
+  }).epochMilliseconds;
 }
 
 async function readReceipt(dataDir: string, fileId: string | null): Promise<Uint8Array | null> {

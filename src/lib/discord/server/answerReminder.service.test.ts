@@ -3,7 +3,7 @@ import { describe, expect, vi } from "vitest";
 import { z } from "zod";
 
 import { getGig, updateBasics } from "#lib/gig/server/gig.service.js";
-import { toDate } from "#lib/server/clock.js";
+import { toDate, toDay } from "#lib/server/clock.js";
 import type { Db } from "#lib/server/db.js";
 import { buildGigBasicsInput, test } from "#lib/server/testing.js";
 
@@ -17,9 +17,7 @@ const now = Temporal.Instant.from("2026-11-07T09:30:00Z");
 const today = "2026-11-07";
 
 function inDays(days: number): string {
-  const date = new Date(`${today}T00:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().slice(0, 10);
+  return toDay(today).add({ days }).toString();
 }
 
 const postedSchema = z.object({

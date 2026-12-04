@@ -47,7 +47,7 @@ export async function listGigsWithTasks(
   db: Reader,
   settings: TravelSettings,
   userId: UserId,
-  today: string,
+  today: Temporal.PlainDate,
 ): Promise<GigSummary[]> {
   const [gigs, members] = await Promise.all([overviewRows(db), listMembers(db)]);
   const tasks = await taskOverview(db, gigs, today);
@@ -62,10 +62,10 @@ export async function listGigsWithTasks(
   return summaries.toSorted(byDateAndTitle);
 }
 
-export async function listOpenTasks(db: Reader, today: string): Promise<OpenTask[]> {
+export async function listOpenTasks(db: Reader, today: Temporal.PlainDate): Promise<OpenTask[]> {
   return openTaskList(db, await overviewRows(db), today);
 }
 
-export async function countOverdueGigTasks(db: Reader, today: string): Promise<number> {
+export async function countOverdueGigTasks(db: Reader, today: Temporal.PlainDate): Promise<number> {
   return countOverdueTasks(db, await overviewRows(db), today);
 }

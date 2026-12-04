@@ -45,7 +45,7 @@ src/routes/<path>/
 
 Domains: `gig`, `attachment`, `deal`, `travel`, `tech`, `hospitality`, `tour`, `venue`, `act`, `contact`, `song`, `rehearsal`, `user`, `settings`.
 
-Logic that several domains share without owning data lives in a plain module folder with no `server/`: `rsvp/` (answer schema, roster and answer lookup for anything members answer) and `ical/` (feed envelope, line folding, escaping, event time lines). Domains build their own events or rosters on top of them.
+Logic that several domains share without owning data lives in a plain module folder: `rsvp/` (answer schema, roster and answer lookup for anything members answer) and `ical/` (its dictionary, plus `ical/server/ical.ts`: feed envelope, line folding, escaping, event time lines; only the feed uses it, so it works with Temporal). Domains build their own events or rosters on top of them.
 
 - SvelteKit 3 treats any path segment named `server` as server-only, so `<domain>/server/` can never reach the browser bundle. Type-only imports pass that guard, so lint forbids `server/` imports from client code too. The same holds for a `*.server.ts` file next to a route.
 - Cross-domain logic lives in the domain that owns the rule. A domain may import another domain's `*.types.ts`, `*.schema.ts` and `<domain>.ts`. A service may call another domain's service; it never queries another domain's tables. For example, routing asks the venue service to store geocoded coordinates (`setVenueLocation`).
@@ -105,7 +105,7 @@ export function toCar(row: Scalars<Models.Car>): Car {
 
 - ❌ `return { ...row }`. A spread forwards every new column to the client.
 - ✅ Name each field the DTO has.
-- Rows carry Temporal values and DTOs never do: an instant goes out as `toDate(row.createdAt)` / `toNullableDate(row.paidAt)` from `#lib/server/clock.js` (ADR-0045).
+- Rows carry Temporal values and DTOs never do: an instant goes out as `toDate(row.createdAt)` / `toNullableDate(row.paidAt)`, a day as `dayText(row.date)`, all from `#lib/server/clock.js`. A row that meets a shared rule passes its days as text too (`datedText(row)` for a gig's date and open day) (ADR-0045).
 - A write mapper exists only when it converts or renames, e.g. `soundEngineer` → `soundEngineerId` + `houseEngineer`. Otherwise spread the Input into the ORM call.
 - Mappers get no separate spec: service tests cover them.
 

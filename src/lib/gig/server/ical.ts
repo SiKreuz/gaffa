@@ -10,21 +10,21 @@ import {
   nextDate,
   stampLine,
   timedLines,
-} from "#lib/ical/ical.js";
+} from "#lib/ical/server/ical.js";
 import type { GigId } from "#lib/ids.js";
 import type { Member } from "#lib/user/user.types.js";
 import { postalAddress } from "#lib/venue/venue.js";
 
-import { gigLabel } from "./calendar";
-import { inGigDayOrder } from "./daysheet";
-import type { GigCalendarEvent, TimetableEntry } from "./gig.types";
+import { gigLabel } from "../calendar";
+import { inGigDayOrder } from "../daysheet";
+import type { GigCalendarEvent, TimetableEntry } from "../gig.types";
 
 type Entry = Pick<TimetableEntry, "kind" | "start" | "end" | "label">;
 
 export type EventTimes = { start: string; end: string; nextDay: boolean };
 
 export type ICalendarOptions = {
-  now: Date;
+  now: Temporal.Instant;
   gigUrl: (id: GigId) => string;
   locale: Locale;
   members: readonly Member[];

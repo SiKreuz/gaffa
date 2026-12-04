@@ -3,6 +3,7 @@ import type { SuggestedScope } from "#lib/finance/finance.types.js";
 import { suggestedScope } from "#lib/finance/suggestedScope.js";
 import { gigIdSchema, tourIdSchema } from "#lib/ids.js";
 import type { GigId, TourId, UserId } from "#lib/ids.js";
+import { dayText } from "#lib/server/clock.js";
 import type { Reader } from "#lib/server/db.js";
 
 import type { GigChoice } from "../gig.types";
@@ -46,7 +47,7 @@ export async function toursOfGigs(db: Reader, ids: readonly GigId[]): Promise<Ma
 
 export async function suggestedEntryScope(
   db: Reader,
-  today: string,
+  today: Temporal.PlainDate,
   soundEngineerId?: UserId,
 ): Promise<SuggestedScope | null> {
   const rows = await db.orm.Gig.where({ status: "confirmed" })
@@ -58,9 +59,9 @@ export async function suggestedEntryScope(
     .filter((row) => (row.tour?.settledAt ?? null) === null)
     .map((row) => ({
       id: gigIdSchema.parse(row.id),
-      date: row.date,
+      date: dayText(row.date),
       tourId: row.tourId === null ? null : tourIdSchema.parse(row.tourId),
       mine: soundEngineerId === undefined || row.soundEngineerId === soundEngineerId,
     }));
-  return suggestedScopeSchema.nullable().parse(suggestedScope(open, today));
+  return suggestedScopeSchema.nullable().parse(suggestedScope(open, dayText(today)));
 }

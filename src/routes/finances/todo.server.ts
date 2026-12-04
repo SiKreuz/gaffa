@@ -11,7 +11,6 @@ import { listTodo } from "#lib/finance/server/todo.service.js";
 import type { TodoQuery } from "#lib/finance/server/todo.service.js";
 import { openCount } from "#lib/finance/todo.js";
 import { openInvoiceCount, todoKinds } from "#lib/finance/todoInvoices.js";
-import { yearOf } from "#lib/finance/year.js";
 import { failure, parseForm } from "#lib/forms.js";
 import { userIdSchema } from "#lib/ids.js";
 import { getDb } from "#lib/server/context.js";
@@ -31,9 +30,9 @@ function kindOf(url: URL) {
   return kind.success ? kind.data : null;
 }
 
-export async function loadTodo(db: Reader, url: URL, view: FinanceView, today: string) {
+export async function loadTodo(db: Reader, url: URL, view: FinanceView, today: Temporal.PlainDate) {
   const filter = { ...filterOf(url, view), kind: kindOf(url) };
-  const query: TodoQuery = filter.done ? { done: true, year: yearOf(today) } : { done: false };
+  const query: TodoQuery = filter.done ? { done: true, year: today.year } : { done: false };
   const [entries, invoices, uninvoiced] = await Promise.all([
     listTodo(db, query),
     listInvoices(db, query),

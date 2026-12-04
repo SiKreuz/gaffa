@@ -2,6 +2,7 @@ import { faker } from "@faker-js/faker/locale/en";
 import { assert, describe, expect } from "vitest";
 
 import { getGig } from "#lib/gig/server/gig.service.js";
+import { toDay } from "#lib/server/clock.js";
 import { test } from "#lib/server/testing.js";
 import { fakeId } from "#lib/testing/ids.js";
 
@@ -9,6 +10,7 @@ import { listOptions } from "./booking.service";
 import { closeRequest, followedUp, markVenueTold } from "./request.service";
 
 const today = "2027-02-10";
+const day = toDay(today);
 const date = "2027-05-01";
 
 describe("request service", () => {
@@ -40,7 +42,7 @@ describe("request service", () => {
     const note = faker.lorem.sentence();
     await closeRequest(db, { id, outcome: "venueDeclined", note, userId: user.id });
 
-    const [option] = await listOptions(db, { petrolPrice: 1.8, dieselPrice: 1.7 }, today);
+    const [option] = await listOptions(db, { petrolPrice: 1.8, dieselPrice: 1.7 }, day);
 
     expect(option?.note).toBe(note);
   });
@@ -62,7 +64,7 @@ describe("request service", () => {
     async ({ followUpOn, moved }, { db, insertGig }) => {
       const { id } = await insertGig({ status: "requested", date, followUpOn });
 
-      const result = await followedUp(db, id, today);
+      const result = await followedUp(db, id, day);
       const gig = await getGig(db, id);
 
       expect(result).toBe("changed");
@@ -73,7 +75,7 @@ describe("request service", () => {
   test("clears the follow-up when nothing is left before the gig", async ({ db, insertGig }) => {
     const { id } = await insertGig({ status: "requested", date: today, followUpOn: today });
 
-    const result = await followedUp(db, id, today);
+    const result = await followedUp(db, id, day);
     const gig = await getGig(db, id);
 
     expect(result).toBe("changed");
@@ -87,7 +89,7 @@ describe("request service", () => {
       followUpOn: "2027-02-01",
     });
 
-    const result = await followedUp(db, id, today);
+    const result = await followedUp(db, id, day);
 
     expect(result).toBe("notAllowed");
   });
@@ -95,13 +97,13 @@ describe("request service", () => {
   test("follows up only while the venue has not answered", async ({ db, insertGig }) => {
     const { id } = await insertGig({ status: "pending", date, requestedAt: "2027-02-01" });
 
-    const result = await followedUp(db, id, today);
+    const result = await followedUp(db, id, day);
 
     expect(result).toBe("notAllowed");
   });
 
   test("reports a follow-up on an unknown gig", async ({ db }) => {
-    const result = await followedUp(db, fakeId("gig"), today);
+    const result = await followedUp(db, fakeId("gig"), day);
 
     expect(result).toBe("notFound");
   });

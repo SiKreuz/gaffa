@@ -1,21 +1,23 @@
 import { or } from "@prisma/orm-sqlite/orm-client";
 
+import { datedText } from "#lib/gig/server/dated.js";
 import { listGigDates, listGigsBetween } from "#lib/gig/server/gig.service.js";
 import { lastDay } from "#lib/gig/status.js";
 import { gigIdSchema, tourIdSchema } from "#lib/ids.js";
 import type { GigId, TourId, UserId } from "#lib/ids.js";
+import { dayText } from "#lib/server/clock.js";
 import type { Db, Reader } from "#lib/server/db.js";
 import { getSettings } from "#lib/settings/server/settings.service.js";
 
 import { expectedFor } from "../finance";
-import { countsInYear, financeYears, yearOf, yearSteps } from "../year";
+import { countsInYear, financeYears, yearSteps } from "../year";
 import { yearBooksSchema } from "../year.types";
 import type { PayoutCount, YearBooks, YearTour } from "../year.types";
 import { toLedgerEntry } from "./ledger.mapper";
 import type { EntryRow } from "./ledger.mapper";
 import { namesOf } from "./ledgerList.service";
 
-type Span = { from: string; to: string };
+type Span = { from: Temporal.PlainDate; to: Temporal.PlainDate };
 
 function byDate(db: Reader) {
   return db.orm.LedgerEntry.orderBy((entry) => entry.date.asc()).orderBy((entry) => entry.id.asc());
@@ -92,7 +94,7 @@ async function lastDays(db: Reader, tourIds: readonly TourId[]): Promise<Map<str
     .all();
   const days = new Map<string, string>();
   for (const row of rows) {
-    const day = lastDay(row);
+    const day = lastDay(datedText(row));
     const known = row.tourId === null ? undefined : days.get(row.tourId);
     if (row.tourId !== null && (known === undefined || day > known)) {
       days.set(row.tourId, day);
@@ -165,7 +167,10 @@ function ownEntries(rows: readonly EntryRow[], { names, tours }: Context) {
 }
 
 export async function getYearBooks(db: Db, year: number): Promise<YearBooks> {
-  const span = { from: `${year}-01-01`, to: `${year}-12-31` };
+  const span = {
+    from: Temporal.PlainDate.from({ year, month: 1, day: 1 }),
+    to: Temporal.PlainDate.from({ year, month: 12, day: 31 }),
+  };
   const [gigs, own, settings] = await Promise.all([
     listGigsBetween(db, span.from, span.to),
     ownEntriesIn(db, span),
@@ -212,14 +217,18 @@ export async function listFinanceYears(db: Reader): Promise<number[]> {
     gigs,
     entries.map(({ gigId, date }) => ({
       gigId: gigId === null ? null : gigIdSchema.parse(gigId),
-      date,
+      date: dayText(date),
     })),
   );
 }
 
 export type YearView = { books: YearBooks; previous: number | null; next: number | null };
 
-export async function getYearView(db: Db, year: number, today: string): Promise<YearView> {
+export async function getYearView(
+  db: Db,
+  year: number,
+  today: Temporal.PlainDate,
+): Promise<YearView> {
   const [books, years] = await Promise.all([getYearBooks(db, year), listFinanceYears(db)]);
-  return { books, ...yearSteps(years, year, yearOf(today)) };
+  return { books, ...yearSteps(years, year, today.year) };
 }

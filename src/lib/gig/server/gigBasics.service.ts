@@ -1,8 +1,8 @@
 import { hasAct } from "#lib/act/server/act.service.js";
 import { festivalSpan } from "#lib/festival/server/festival.service.js";
-import { todayIso } from "#lib/format.js";
 import { actIdSchema, festivalIdSchema, tourIdSchema, venueIdSchema } from "#lib/ids.js";
 import type { ActId, FestivalId, GigId, TourId, VenueId } from "#lib/ids.js";
+import { currentDay, dayText, toDay } from "#lib/server/clock.js";
 import type { Models, Scalars, Tx } from "#lib/server/db.js";
 import { hasTour } from "#lib/tour/server/tour.service.js";
 import { hasVenue } from "#lib/venue/server/venue.service.js";
@@ -32,7 +32,7 @@ function remindersToReset(
 }
 
 function thawedEstimate(input: Basics) {
-  return lastDay(input) < todayIso()
+  return lastDay(input) < dayText(currentDay())
     ? {}
     : { plannedIncome: null, plannedTravel: null, plannedPeople: null, plannedAt: null };
 }
@@ -52,11 +52,21 @@ type StoredRow = Pick<
   | "status"
 >;
 
-type StoredBasics = Omit<StoredRow, "tourId" | "venueId" | "headlinerId" | "festivalId"> & {
+type DayColumn = "date" | "openUntil" | "answerBy" | "requestedAt" | "followUpOn";
+
+type StoredBasics = Omit<
+  StoredRow,
+  "tourId" | "venueId" | "headlinerId" | "festivalId" | DayColumn
+> & {
   tourId: TourId | null;
   venueId: VenueId | null;
   headlinerId: ActId | null;
   festivalId: FestivalId | null;
+  date: string;
+  openUntil: string | null;
+  answerBy: string | null;
+  requestedAt: string | null;
+  followUpOn: string | null;
 };
 
 function storedBasics(row: StoredRow): StoredBasics {
@@ -66,6 +76,11 @@ function storedBasics(row: StoredRow): StoredBasics {
     venueId: venueIdSchema.nullable().parse(row.venueId),
     headlinerId: actIdSchema.nullable().parse(row.headlinerId),
     festivalId: festivalIdSchema.nullable().parse(row.festivalId),
+    date: dayText(row.date),
+    openUntil: dayText(row.openUntil),
+    answerBy: dayText(row.answerBy),
+    requestedAt: dayText(row.requestedAt),
+    followUpOn: dayText(row.followUpOn),
   };
 }
 
@@ -75,16 +90,17 @@ async function writeBasics(tx: Tx, id: GigId, before: StoredBasics, input: Basic
   if (before.tourId !== input.tourId) {
     await changeTour(tx, id, before, input.tourId);
   }
-  const answerBy = keptAnswerBy(input, before.answerBy);
+  const { answerBy, ...fields } = { ...input, ...keptAnswerBy(input, before.answerBy) };
   await tx.orm.Gig.where({ id }).update({
-    ...input,
-    ...answerBy,
-    ...remindersToReset(before, { ...input, ...answerBy }),
+    ...fields,
+    date: toDay(fields.date),
+    openUntil: toDay(fields.openUntil),
+    ...(answerBy === undefined ? {} : { answerBy: toDay(answerBy) }),
+    ...remindersToReset(before, { ...fields, answerBy }),
     ...thawedEstimate(input),
-    followUpOn: keptFollowUp(before.followUpOn, {
-      requestedAt: before.requestedAt,
-      until: lastDay(input),
-    }),
+    followUpOn: toDay(
+      keptFollowUp(before.followUpOn, { requestedAt: before.requestedAt, until: lastDay(input) }),
+    ),
   });
   if (before.venueId !== input.venueId) {
     await relinkContacts(tx, id, {

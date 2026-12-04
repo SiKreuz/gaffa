@@ -11,7 +11,12 @@ import type { RehearsalSeriesSummary } from "../rehearsal.types";
 import { toRehearsalSeriesSummary } from "./rehearsal.mapper";
 import { answerOpen } from "./rehearsalRsvp.service";
 
-type AutoYes = { seriesId: RehearsalSeriesId; userId: UserId; on: boolean; today: string };
+type AutoYes = {
+  seriesId: RehearsalSeriesId;
+  userId: UserId;
+  on: boolean;
+  today: Temporal.PlainDate;
+};
 
 export function setAutoYes(db: Db, { seriesId, userId, on, today }: AutoYes): Promise<boolean> {
   return transaction(db, async (tx) => {
@@ -71,7 +76,7 @@ const weekdayOrder = (series: RehearsalSeriesSummary) => weekdays.indexOf(series
 export async function listSeriesFor(
   db: Reader,
   userId: UserId,
-  today: string,
+  today: Temporal.PlainDate,
 ): Promise<RehearsalSeriesSummary[]> {
   const rows = await db.orm.RehearsalSeries.where((series) =>
     or(series.until.isNull(), series.until.gte(today)),

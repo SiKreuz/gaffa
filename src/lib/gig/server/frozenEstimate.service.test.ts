@@ -4,6 +4,7 @@ import { describe, expect } from "vitest";
 import { updateDeal } from "#lib/deal/server/deal.service.js";
 import { updateHospitality } from "#lib/hospitality/server/hospitality.service.js";
 import type { GigId } from "#lib/ids.js";
+import { toDay } from "#lib/server/clock.js";
 import type { Db } from "#lib/server/db.js";
 import {
   buildDealInput,
@@ -17,6 +18,7 @@ import { freezeEstimates } from "./frozenEstimate.service";
 import { answerGig } from "./rsvp.service";
 
 const today = "2026-11-29";
+const day = toDay(today);
 const yesterday = "2026-11-28";
 
 function plannedOf(db: Db, id: GigId) {
@@ -45,7 +47,7 @@ describe("freezeEstimates", () => {
     const member = await insertUser();
     await answerGig(db, { gigId: id, userId: member.id, answer: "yes" });
 
-    await freezeEstimates(db, today);
+    await freezeEstimates(db, day);
     const planned = await plannedOf(db, id);
 
     expect(planned).toMatchObject({
@@ -60,7 +62,7 @@ describe("freezeEstimates", () => {
     const tonight = await insertGig({ status: "confirmed", date: today });
     const later = await insertGig({ status: "confirmed", date: "2026-12-02" });
 
-    await freezeEstimates(db, today);
+    await freezeEstimates(db, day);
     const planned = await Promise.all([plannedOf(db, tonight.id), plannedOf(db, later.id)]);
 
     expect(planned.map((gig) => gig?.plannedAt)).toStrictEqual([null, null]);
@@ -71,7 +73,7 @@ describe("freezeEstimates", () => {
     async (status, { db, insertGig }) => {
       const { id } = await insertGig({ status, date: yesterday });
 
-      await freezeEstimates(db, today);
+      await freezeEstimates(db, day);
       const planned = await plannedOf(db, id);
 
       expect(planned?.plannedAt).toBeNull();
@@ -81,11 +83,11 @@ describe("freezeEstimates", () => {
   test("never overwrites a stamped gig", async ({ db, insertGig }) => {
     const { id } = await insertGig({ status: "confirmed", date: yesterday });
     await setFee(db, id, 400);
-    await freezeEstimates(db, today);
+    await freezeEstimates(db, day);
     const first = await plannedOf(db, id);
 
     await setFee(db, id, 900);
-    await freezeEstimates(db, "2026-11-30");
+    await freezeEstimates(db, toDay("2026-11-30"));
     const second = await plannedOf(db, id);
 
     expect(second).toStrictEqual(first);

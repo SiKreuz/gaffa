@@ -3,6 +3,7 @@ import { assert, describe, expect } from "vitest";
 import { settle } from "#lib/finance/server/settle.service.js";
 import { getGig } from "#lib/gig/server/gig.service.js";
 import { createGigs } from "#lib/gig/server/gigCreation.service.js";
+import { toDay } from "#lib/server/clock.js";
 import { transaction } from "#lib/server/db.js";
 import { insertFestival } from "#lib/server/festivalTesting.js";
 import { buildNewGigInput } from "#lib/server/newGigTesting.js";
@@ -12,6 +13,7 @@ import { createTour } from "#lib/tour/server/tour.service.js";
 import { venueYes } from "./venueYes.service";
 
 const today = "2027-02-10";
+const day = toDay(today);
 
 describe("a festival saying yes to a request on a settled tour", () => {
   test("adds the further days outside the tour", async ({ db, insertUser }) => {
@@ -40,7 +42,7 @@ describe("a festival saying yes to a request on a settled tour", () => {
       days: ["2027-06-11", "2027-06-12"],
       withdraw: [],
       userId: user.id,
-      today,
+      today: day,
     });
     const [, copyId] = outcome.accepted;
     assert(copyId !== undefined);

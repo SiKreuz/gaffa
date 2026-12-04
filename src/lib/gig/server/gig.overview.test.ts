@@ -2,6 +2,7 @@ import { faker } from "@faker-js/faker/locale/en";
 import { assert, describe, expect } from "vitest";
 
 import { updateDeal } from "#lib/deal/server/deal.service.js";
+import { currentDay } from "#lib/server/clock.js";
 import {
   buildDealInput,
   buildGigBasicsInput,
@@ -104,7 +105,9 @@ describe("gig overview", () => {
   });
 
   test("adds the answer-by date to the overview", async ({ db, insertGig }) => {
-    const answerBy = faker.date.future().toISOString().slice(0, 10);
+    const answerBy = currentDay()
+      .add({ days: faker.number.int({ min: 1, max: 365 }) })
+      .toString();
     await insertGig({ date: "2099-12-31", answerBy });
 
     const [gig] = await listGigs(db, settings, userId);

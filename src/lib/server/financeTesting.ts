@@ -5,7 +5,7 @@ import type { EntryAccess } from "#lib/finance/entryAccess.js";
 import type { LedgerEntryInput } from "#lib/finance/finance.schema.js";
 import { updateBasics } from "#lib/gig/server/gig.service.js";
 import type { GigId, LedgerEntryId, TourId, UserId } from "#lib/ids.js";
-import { now } from "#lib/server/clock.js";
+import { currentDay, now } from "#lib/server/clock.js";
 import { createTour } from "#lib/tour/server/tour.service.js";
 
 import { transaction } from "./db";
@@ -18,7 +18,9 @@ export const buildLedgerEntryInput = (
   direction: faker.helpers.arrayElement(ledgerDirections),
   category: faker.helpers.arrayElement(ledgerCategories),
   amount: faker.number.float({ min: 0.01, max: 2000, fractionDigits: 2 }),
-  date: faker.date.recent().toISOString().slice(0, 10),
+  date: currentDay()
+    .subtract({ days: faker.number.int({ min: 0, max: 1 }) })
+    .toString(),
   note: faker.lorem.words(3),
   heldById: null,
   payLater: false,

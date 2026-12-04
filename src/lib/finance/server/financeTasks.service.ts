@@ -1,7 +1,8 @@
-import { addDays } from "#lib/format.js";
+import { datedText } from "#lib/gig/server/dated.js";
 import { gigChoices } from "#lib/gig/server/gigChoice.service.js";
 import { lastDay } from "#lib/gig/status.js";
 import { gigIdSchema, tourIdSchema } from "#lib/ids.js";
+import { dayText } from "#lib/server/clock.js";
 import type { Reader } from "#lib/server/db.js";
 
 import type { FinanceTask } from "../finance.types";
@@ -11,9 +12,9 @@ import { openTodoCount } from "./todoCount.service";
 
 const lookBackDays = 120;
 
-async function playedGigs(db: Reader, today: string): Promise<PlayedGig[]> {
+async function playedGigs(db: Reader, today: Temporal.PlainDate): Promise<PlayedGig[]> {
   const rows = await db.orm.Gig.where({ status: "confirmed" })
-    .where((gig) => gig.date.gte(addDays(today, 0 - lookBackDays)))
+    .where((gig) => gig.date.gte(today.subtract({ days: lookBackDays })))
     .select("id", "date", "openUntil", "tourId", "settledAt")
     .all();
   const tourIds = rows.flatMap((row) => (row.tourId === null ? [] : [row.tourId]));
@@ -37,8 +38,8 @@ async function playedGigs(db: Reader, today: string): Promise<PlayedGig[]> {
       {
         id: choice.id,
         title: choice.title,
-        date: row.date,
-        lastDay: lastDay(row),
+        date: dayText(row.date),
+        lastDay: lastDay(datedText(row)),
         city: choice.venue?.city ?? null,
         settled: row.settledAt !== null,
         tour:
@@ -54,7 +55,10 @@ async function playedGigs(db: Reader, today: string): Promise<PlayedGig[]> {
   });
 }
 
-export async function listFinanceTasks(db: Reader, today: string): Promise<FinanceTask[]> {
+export async function listFinanceTasks(
+  db: Reader,
+  today: Temporal.PlainDate,
+): Promise<FinanceTask[]> {
   const [gigs, openTodo] = await Promise.all([playedGigs(db, today), openTodoCount(db)]);
-  return financeTasks({ gigs, openTodo }, today);
+  return financeTasks({ gigs, openTodo }, dayText(today));
 }

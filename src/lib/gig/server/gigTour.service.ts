@@ -2,6 +2,7 @@ import { or } from "@prisma/orm-sqlite/orm-client";
 
 import { gigIdSchema, tourIdSchema, venueIdSchema } from "#lib/ids.js";
 import type { GigId, TourId, VenueId } from "#lib/ids.js";
+import { dayText } from "#lib/server/clock.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Models, Scalars, Tx } from "#lib/server/db.js";
 import { readTourTravel, setTourTravel } from "#lib/tour/server/tour.service.js";
@@ -55,6 +56,7 @@ function toPlacedStop(row: StopRow) {
     id: gigIdSchema.parse(row.id),
     venueId: venueIdSchema.nullable().parse(row.venueId),
     tourId: tourIdSchema.nullable().parse(row.tourId),
+    date: dayText(row.date),
   };
 }
 
@@ -78,7 +80,11 @@ export async function keepingRoutesCurrent<T>(
   return result;
 }
 
-export function clearRoutesAround(db: Db, place: VenueId | null, today: string): Promise<void> {
+export function clearRoutesAround(
+  db: Db,
+  place: VenueId | null,
+  today: Temporal.PlainDate,
+): Promise<void> {
   return transaction(db, async (tx) => {
     const rows = await tx.orm.Gig.where((gig) => gig.date.gte(today))
       .where((gig) => gig.status.in([...routedStatuses]))

@@ -1,4 +1,5 @@
 import type { ContactSummary } from "#lib/contact/contact.types.js";
+import { dayText } from "#lib/server/clock.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 
 import { festivalDetailSchema, festivalSchema, festivalSummarySchema } from "../festival.types";
@@ -12,8 +13,8 @@ function toFestival(row: FestivalRow): Festival {
   return festivalSchema.parse({
     id: row.id,
     name: row.name,
-    startDate: row.startDate,
-    endDate: row.endDate,
+    startDate: dayText(row.startDate),
+    endDate: dayText(row.endDate),
     venueId: row.venueId,
     link: row.link,
     notes: row.notes,
@@ -26,8 +27,8 @@ export function toFestivalSummary(
   return festivalSummarySchema.parse({
     id: row.id,
     name: row.name,
-    startDate: row.startDate,
-    endDate: row.endDate,
+    startDate: dayText(row.startDate),
+    endDate: dayText(row.endDate),
     city: row.venue?.city ?? "",
   });
 }
@@ -40,6 +41,8 @@ export function toFestivalDetail(
     ...toFestival(row),
     venue: row.venue && { id: row.venue.id, name: row.venue.name, city: row.venue.city },
     contacts: relations.contacts,
-    gigs: relations.gigs.toSorted((a, b) => a.date.localeCompare(b.date)),
+    gigs: relations.gigs
+      .toSorted((a, b) => Temporal.PlainDate.compare(a.date, b.date))
+      .map((gig) => ({ ...gig, date: dayText(gig.date) })),
   });
 }

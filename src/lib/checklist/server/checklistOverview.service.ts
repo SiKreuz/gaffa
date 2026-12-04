@@ -1,6 +1,7 @@
 import type { GigDetail } from "#lib/gig/gig.types.js";
 import { gigIdSchema } from "#lib/ids.js";
 import type { GigId } from "#lib/ids.js";
+import { dayText } from "#lib/server/clock.js";
 import type { Reader } from "#lib/server/db.js";
 
 import { orderItems } from "../checklist";
@@ -44,24 +45,26 @@ async function checklistGigs(
 export async function taskOverview(
   db: Reader,
   gigs: readonly OverviewGig[],
-  today: string,
+  today: Temporal.PlainDate,
 ): Promise<Map<GigId, GigTasks | null>> {
   const checklists = await checklistGigs(db, gigs);
-  return new Map(checklists.map((gig) => [gig.id, gigTasks(gig, today)]));
+  return new Map(checklists.map((gig) => [gig.id, gigTasks(gig, dayText(today))]));
 }
 
 export async function openTaskList(
   db: Reader,
   gigs: readonly OverviewGig[],
-  today: string,
+  today: Temporal.PlainDate,
 ): Promise<OpenTask[]> {
-  return openTasks(await checklistGigs(db, gigs), today).map((task) => openTaskSchema.parse(task));
+  return openTasks(await checklistGigs(db, gigs), dayText(today)).map((task) =>
+    openTaskSchema.parse(task),
+  );
 }
 
 export async function countOverdueTasks(
   db: Reader,
   gigs: readonly OverviewGig[],
-  today: string,
+  today: Temporal.PlainDate,
 ): Promise<number> {
-  return overdueTaskCount(openTasks(await checklistGigs(db, gigs), today));
+  return overdueTaskCount(openTasks(await checklistGigs(db, gigs), dayText(today)));
 }

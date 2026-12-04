@@ -7,7 +7,7 @@ import {
   venueToldAction,
 } from "#lib/booking/server/requestActions.js";
 import { venueYesAction } from "#lib/booking/server/venueYesActions.js";
-import { todayIso } from "#lib/format.js";
+import { currentDay, dayText } from "#lib/server/clock.js";
 import { getDb } from "#lib/server/context.js";
 import { getSettings } from "#lib/settings/server/settings.service.js";
 import { withRoutes } from "#lib/travel/server/autoRoute.js";
@@ -17,13 +17,13 @@ import type { Actions, PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async ({ url }) => {
   const db = getDb();
-  const today = todayIso();
+  const day = currentDay();
   const [settings, members] = await Promise.all([getSettings(db), listMembers(db)]);
   return {
-    options: await listOptions(db, settings, today),
+    options: await listOptions(db, settings, day),
     members,
     query: parseBookingQuery(url.searchParams),
-    today,
+    today: dayText(day),
   };
 };
 

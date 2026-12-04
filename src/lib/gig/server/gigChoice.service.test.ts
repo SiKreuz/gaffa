@@ -1,6 +1,6 @@
 import { describe, expect } from "vitest";
 
-import { now } from "#lib/server/clock.js";
+import { now, toDay } from "#lib/server/clock.js";
 import { transaction } from "#lib/server/db.js";
 import { putOnTour } from "#lib/server/financeTesting.js";
 import { buildTechInput, test } from "#lib/server/testing.js";
@@ -45,7 +45,7 @@ describe("gig choices", () => {
     await insertGig({ date: "2026-11-28", status: "cancelled" });
     await insertGig({ date: "2026-12-12", status: "confirmed" });
 
-    const suggested = await suggestedEntryScope(db, "2026-11-30");
+    const suggested = await suggestedEntryScope(db, toDay("2026-11-30"));
 
     expect(suggested).toStrictEqual({ kind: "gig", gigId: latest.id });
   });
@@ -54,7 +54,7 @@ describe("gig choices", () => {
     const played = await insertGig({ date: "2026-11-28", status: "confirmed" });
     const tourId = await putOnTour(db, [played]);
 
-    const suggested = await suggestedEntryScope(db, "2026-11-30");
+    const suggested = await suggestedEntryScope(db, toDay("2026-11-30"));
 
     expect(suggested).toStrictEqual({ kind: "tour", tourId });
   });
@@ -64,7 +64,7 @@ describe("gig choices", () => {
     const cancelled = await insertGig({ date: "2026-12-05", status: "cancelled" });
     await putOnTour(db, [played, cancelled]);
 
-    expect(await suggestedEntryScope(db, "2026-11-30")).toBeNull();
+    expect(await suggestedEntryScope(db, toDay("2026-11-30"))).toBeNull();
   });
 
   test("skips a settled gig and a settled tour", async ({ db, insertGig }) => {
@@ -78,7 +78,7 @@ describe("gig choices", () => {
       await tx.orm.Tour.where({ id: tourId }).update({ settledAt: at });
     });
 
-    const suggested = await suggestedEntryScope(db, "2026-11-30");
+    const suggested = await suggestedEntryScope(db, toDay("2026-11-30"));
 
     expect(suggested).toStrictEqual({ kind: "gig", gigId: open.id });
   });
@@ -89,7 +89,7 @@ describe("gig choices", () => {
     const crew = await insertCrew();
     await updateTech(db, mixed.id, buildTechInput({ soundEngineer: crew.id }));
 
-    const suggested = await suggestedEntryScope(db, "2026-11-30", crew.id);
+    const suggested = await suggestedEntryScope(db, toDay("2026-11-30"), crew.id);
 
     expect(suggested).toStrictEqual({ kind: "gig", gigId: mixed.id });
   });
@@ -97,6 +97,6 @@ describe("gig choices", () => {
   test("suggests nothing without a gig in the last 7 days", async ({ db, insertGig }) => {
     await insertGig({ date: "2026-11-20", status: "confirmed" });
 
-    expect(await suggestedEntryScope(db, "2026-11-30")).toBeNull();
+    expect(await suggestedEntryScope(db, toDay("2026-11-30"))).toBeNull();
   });
 });

@@ -1,12 +1,14 @@
 import { describe, expect } from "vitest";
 
 import { updateDeal } from "#lib/deal/server/deal.service.js";
+import { toDay } from "#lib/server/clock.js";
 import { buildDealInput, test } from "#lib/server/testing.js";
 
 import { freezeEstimates } from "./frozenEstimate.service";
 import { getGig } from "./gig.service";
 
 const today = "2026-11-29";
+const day = toDay(today);
 const yesterday = "2026-11-28";
 
 describe("freezing the rent", () => {
@@ -14,7 +16,7 @@ describe("freezing the rent", () => {
     const { id } = await insertGig({ status: "confirmed", date: yesterday });
     await updateDeal(db, id, buildDealInput({ dealType: "venueRental", rent: 249.5 }));
 
-    await freezeEstimates(db, today);
+    await freezeEstimates(db, day);
     const gig = await getGig(db, id);
 
     expect(gig?.planned?.rent).toBe(249.5);
@@ -24,7 +26,7 @@ describe("freezing the rent", () => {
     const { id } = await insertGig({ status: "confirmed", date: yesterday });
     await updateDeal(db, id, buildDealInput({ dealType: "fixedFee", fee: 500 }));
 
-    await freezeEstimates(db, today);
+    await freezeEstimates(db, day);
     const gig = await getGig(db, id);
 
     expect(gig?.planned).toMatchObject({ rent: null });

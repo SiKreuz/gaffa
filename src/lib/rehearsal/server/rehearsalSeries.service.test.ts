@@ -1,7 +1,7 @@
 import { assert, describe, expect } from "vitest";
 
 import type { Weekday } from "#lib/enums.js";
-import { addDays } from "#lib/format.js";
+import { toDay } from "#lib/server/clock.js";
 import { test } from "#lib/server/testing.js";
 import { buildRehearsalSeriesInput } from "#lib/testing/rehearsalFixtures.js";
 
@@ -10,6 +10,7 @@ import { deleteRehearsal, listRehearsals } from "./rehearsal.service";
 import { createRehearsalSeries, topUpSeries } from "./rehearsalSeries.service";
 
 const today = "2026-11-14";
+const day = toDay(today);
 
 const buildSeriesInput = (overrides: Partial<RehearsalSeriesInput> = {}) =>
   buildRehearsalSeriesInput({ from: today, ...overrides });
@@ -23,7 +24,7 @@ describe("rehearsal series service", () => {
   test("creates one rehearsal per week with the same times, place and notes", async ({ db }) => {
     const input = buildSeriesInput({ until: "2026-12-01" });
 
-    const count = await createRehearsalSeries(db, input, today);
+    const count = await createRehearsalSeries(db, input, day);
     const rehearsals = await listRehearsals(db);
 
     expect(count).toBe(3);
@@ -41,7 +42,7 @@ describe("rehearsal series service", () => {
   });
 
   test("links each rehearsal to its series", async ({ db }) => {
-    await createRehearsalSeries(db, buildSeriesInput({ until: "2026-11-17" }), today);
+    await createRehearsalSeries(db, buildSeriesInput({ until: "2026-11-17" }), day);
 
     const [rehearsal] = await listRehearsals(db);
 
@@ -50,7 +51,7 @@ describe("rehearsal series service", () => {
   });
 
   test("fills a series without an end 84 days ahead", async ({ db }) => {
-    await createRehearsalSeries(db, buildSeriesInput(), today);
+    await createRehearsalSeries(db, buildSeriesInput(), day);
 
     const dates = await datesOf(db);
 
@@ -63,7 +64,7 @@ describe("rehearsal series service", () => {
     await createRehearsalSeries(
       db,
       buildSeriesInput({ from: "2026-11-01", until: "2026-11-17" }),
-      today,
+      day,
     );
 
     const dates = await datesOf(db);
@@ -72,20 +73,20 @@ describe("rehearsal series service", () => {
   });
 
   test("tops up nothing on the same day", async ({ db }) => {
-    await createRehearsalSeries(db, buildSeriesInput(), today);
+    await createRehearsalSeries(db, buildSeriesInput(), day);
     const before = await datesOf(db);
 
-    await topUpSeries(db, today);
-    await topUpSeries(db, today);
+    await topUpSeries(db, day);
+    await topUpSeries(db, day);
     const after = await datesOf(db);
 
     expect(after).toStrictEqual(before);
   });
 
   test("adds the dates that come into reach as time goes on", async ({ db }) => {
-    await createRehearsalSeries(db, buildSeriesInput(), today);
+    await createRehearsalSeries(db, buildSeriesInput(), day);
 
-    await topUpSeries(db, addDays(today, 14));
+    await topUpSeries(db, day.add({ days: 14 }));
     const dates = await datesOf(db);
 
     expect(dates.at(-1)).toBe("2027-02-16");
@@ -93,21 +94,21 @@ describe("rehearsal series service", () => {
   });
 
   test("stops at the end date of the series", async ({ db }) => {
-    await createRehearsalSeries(db, buildSeriesInput({ until: "2026-12-01" }), today);
+    await createRehearsalSeries(db, buildSeriesInput({ until: "2026-12-01" }), day);
 
-    await topUpSeries(db, "2026-11-30");
+    await topUpSeries(db, toDay("2026-11-30"));
     const dates = await datesOf(db);
 
     expect(dates).toStrictEqual(["2026-11-17", "2026-11-24", "2026-12-01"]);
   });
 
   test("never brings back a deleted date", async ({ db }) => {
-    await createRehearsalSeries(db, buildSeriesInput(), today);
+    await createRehearsalSeries(db, buildSeriesInput(), day);
     const [first] = await listRehearsals(db);
     assert(first);
     await deleteRehearsal(db, first.id);
 
-    await topUpSeries(db, today);
+    await topUpSeries(db, day);
     const dates = await datesOf(db);
 
     expect(dates).not.toContain("2026-11-17");
@@ -117,10 +118,10 @@ describe("rehearsal series service", () => {
     { weekday: "sat", first: "2026-11-14" },
     { weekday: "sun", first: "2026-11-15" },
   ])("fills a $weekday series beside another one", async ({ weekday, first }, { db }) => {
-    await createRehearsalSeries(db, buildSeriesInput({ until: "2026-11-24" }), today);
-    await createRehearsalSeries(db, buildSeriesInput({ weekday, until: first }), today);
+    await createRehearsalSeries(db, buildSeriesInput({ until: "2026-11-24" }), day);
+    await createRehearsalSeries(db, buildSeriesInput({ weekday, until: first }), day);
 
-    await topUpSeries(db, today);
+    await topUpSeries(db, day);
     const dates = await datesOf(db);
 
     expect(dates).toStrictEqual([first, "2026-11-17", "2026-11-24"]);
@@ -129,7 +130,7 @@ describe("rehearsal series service", () => {
   test("leaves single rehearsals alone", async ({ db, insertRehearsal }) => {
     const { id } = await insertRehearsal({ date: "2026-11-20" });
 
-    await topUpSeries(db, today);
+    await topUpSeries(db, day);
     const rehearsals = await listRehearsals(db);
 
     expect(rehearsals).toMatchObject([{ id, series: null, detached: false }]);

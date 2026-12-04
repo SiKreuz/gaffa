@@ -1,11 +1,11 @@
 import { resolve } from "$app/paths";
 import { error, redirect } from "@sveltejs/kit";
 
-import { todayIso } from "#lib/format.js";
 import { calendarSearch, monthParam } from "#lib/gig/calendar.js";
 import { parseGigListQuery } from "#lib/gig/listQuery.js";
 import { listCrewGigs } from "#lib/gig/server/crewGig.service.js";
 import { listGigs, listGigsWithTasks } from "#lib/gig/server/gigOverview.service.js";
+import { currentDay } from "#lib/server/clock.js";
 import { getDb } from "#lib/server/context.js";
 import { message } from "#lib/server/forms.js";
 import { getSettings } from "#lib/settings/server/settings.service.js";
@@ -20,7 +20,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
   }
   const db = getDb();
   const settings = await getSettings(db);
-  const today = todayIso();
+  const today = currentDay();
   if (!locals.user) {
     error(401, message("notSignedIn"));
   }

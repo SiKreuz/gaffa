@@ -1,6 +1,7 @@
 import { describe, expect } from "vitest";
 
 import { updateDeal } from "#lib/deal/server/deal.service.js";
+import { toDay } from "#lib/server/clock.js";
 import {
   actor,
   buildExpenseInput,
@@ -145,7 +146,7 @@ describe("year books", () => {
   }) => {
     await insertGig({ date: "2022-05-01", status: "confirmed" });
 
-    const view = await getYearView(db, 2024, "2026-11-29");
+    const view = await getYearView(db, 2024, toDay("2026-11-29"));
 
     expect(view).toMatchObject({ books: { year: 2024 }, previous: 2022, next: 2026 });
   });

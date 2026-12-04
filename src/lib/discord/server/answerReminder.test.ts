@@ -5,8 +5,10 @@ import { assert, describe, expect, test } from "vitest";
 import type { GigStatus } from "#lib/enums.js";
 import type { GigDetail } from "#lib/gig/gig.types.js";
 import type { MemberRsvp } from "#lib/rsvp/roster.js";
+import { toDay } from "#lib/server/clock.js";
 import { buildGigBasics, buildGigDetail, buildMember, buildVenue } from "#lib/testing/fixtures.js";
 
+import type { AnswerReminderSchedule } from "../discord.types";
 import {
   answerReminderFor,
   answerReminderSchedule,
@@ -15,7 +17,6 @@ import {
   toAnswerReminderMessage,
 } from "./answerReminder";
 import type { AnswerReminderCandidate, AnswerReminderOptions } from "./answerReminder";
-import type { AnswerReminderSchedule } from "./discord.types";
 
 const today = "2026-11-07";
 const [lena, tim] = [buildMember(), buildMember()];
@@ -57,23 +58,23 @@ describe("isAnswerReminderDue", () => {
     ["the reminder was already sent", { answerReminderSentAt: new Date() }, false],
     ["everyone answered", { rsvps: [lenaIn, timOut] }, false],
   ])("is %s → %s", ([, overrides, due]) => {
-    expect(isAnswerReminderDue(candidate(overrides), members, today, 2)).toBe(due);
+    expect(isAnswerReminderDue(candidate(overrides), members, toDay(today), 2)).toBe(due);
   });
 
   test.for<GigStatus>(["confirmed", "declined", "cancelled"])(
     "is never due for a %s gig",
     (status) => {
-      expect(isAnswerReminderDue(candidate({ status }), members, today, 2)).toBe(false);
+      expect(isAnswerReminderDue(candidate({ status }), members, toDay(today), 2)).toBe(false);
     },
   );
 });
 
-const beforeRun = new Date("2026-11-07T07:00:00Z");
-const afterRun = new Date("2026-11-07T10:00:00Z");
+const beforeRun = Temporal.Instant.from("2026-11-07T07:00:00Z");
+const afterRun = Temporal.Instant.from("2026-11-07T10:00:00Z");
 const timing = { days: 2, time: "10:00" };
 
 describe("answerReminderSchedule", () => {
-  test.for<[string, string, Date, AnswerReminderSchedule | null]>([
+  test.for<[string, string, Temporal.Instant, AnswerReminderSchedule | null]>([
     ["the lead days ahead", "2026-11-20", afterRun, { kind: "planned", on: "2026-11-18" }],
     ["today before the run", "2026-11-08", beforeRun, { kind: "planned", on: today }],
     ["tomorrow after the run", "2026-11-08", afterRun, { kind: "planned", on: "2026-11-08" }],
@@ -86,9 +87,9 @@ describe("answerReminderSchedule", () => {
     expect(schedule).toStrictEqual(expected);
   });
 
-  test.for<[string, Date, string]>([
-    ["today before the chosen time", new Date("2026-11-07T06:59:00Z"), today],
-    ["tomorrow after the chosen time", new Date("2026-11-07T07:00:00Z"), "2026-11-08"],
+  test.for<[string, Temporal.Instant, string]>([
+    ["today before the chosen time", Temporal.Instant.from("2026-11-07T06:59:00Z"), today],
+    ["tomorrow after the chosen time", Temporal.Instant.from("2026-11-07T07:00:00Z"), "2026-11-08"],
   ])("plans the reminder %s", ([, now, on]) => {
     const early = { days: 2, time: "08:00" };
 

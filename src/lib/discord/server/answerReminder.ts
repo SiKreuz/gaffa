@@ -1,15 +1,16 @@
 import type { GigStatus } from "#lib/enums.js";
-import { addDays, daysUntil, formatter, timeNow, todayIso } from "#lib/format.js";
+import { formatter } from "#lib/format.js";
 import { gigLabel } from "#lib/gig/calendar.js";
 import type { GigDetail } from "#lib/gig/gig.types.js";
 import type { Locale } from "#lib/i18n/locale.js";
 import { rsvpRoster } from "#lib/rsvp/roster.js";
 import type { MemberRsvp } from "#lib/rsvp/roster.js";
+import { currentDay, currentTime, dayText, fromDate, toDay } from "#lib/server/clock.js";
 import type { Member } from "#lib/user/user.types.js";
 
-import type { AnswerReminderSchedule } from "./discord.types";
-import { field, noMentions, rsvpField, rsvpUrl, textsOf, venueField } from "./reminder";
-import type { DiscordField, DiscordMessage, ReminderTiming } from "./reminder";
+import type { AnswerReminderSchedule } from "../discord.types";
+import { field, noMentions, rsvpField, rsvpUrl, textsOf, venueField } from "../reminder";
+import type { DiscordField, DiscordMessage, ReminderTiming } from "../reminder";
 
 export type AnswerReminderCandidate = {
   status: GigStatus;
@@ -34,35 +35,44 @@ export function openNames(members: readonly Member[], rsvps: readonly MemberRsvp
 export function isAnswerReminderDue(
   gig: AnswerReminderCandidate,
   members: readonly Member[],
-  today: string,
+  today: Temporal.PlainDate,
   leadDays: number,
 ): boolean {
   if (gig.status !== "pending" || gig.answerBy === null || gig.answerReminderSentAt !== null) {
     return false;
   }
-  const days = daysUntil(gig.answerBy, today);
+  const { days } = today.until(toDay(gig.answerBy));
   return days >= 0 && days <= leadDays && openNames(members, gig.rsvps).length > 0;
 }
 
-function plannedDay(answerBy: string, now: Date, { days, time }: ReminderTiming): string | null {
-  const today = todayIso(now);
-  const earliest = timeNow(now) < time ? today : addDays(today, 1);
-  const planned = addDays(answerBy, -days);
-  const on = planned < earliest ? earliest : planned;
-  return on > answerBy ? null : on;
+const isBefore = (a: Temporal.PlainDate, b: Temporal.PlainDate) =>
+  Temporal.PlainDate.compare(a, b) < 0;
+
+function plannedDay(
+  answerBy: string,
+  now: Temporal.Instant,
+  { days, time }: ReminderTiming,
+): string | null {
+  const today = currentDay(now);
+  const beforeRun = Temporal.PlainTime.compare(currentTime(now), Temporal.PlainTime.from(time)) < 0;
+  const earliest = beforeRun ? today : today.add({ days: 1 });
+  const due = toDay(answerBy);
+  const planned = due.subtract({ days });
+  const on = isBefore(planned, earliest) ? earliest : planned;
+  return isBefore(due, on) ? null : dayText(on);
 }
 
 export function answerReminderSchedule(
   gig: AnswerReminderCandidate,
   members: readonly Member[],
-  now: Date,
+  now: Temporal.Instant,
   timing: ReminderTiming,
 ): AnswerReminderSchedule | null {
   if (gig.status !== "pending") {
     return null;
   }
   if (gig.answerReminderSentAt !== null) {
-    return { kind: "sent", on: todayIso(gig.answerReminderSentAt) };
+    return { kind: "sent", on: dayText(currentDay(fromDate(gig.answerReminderSentAt))) };
   }
   if (gig.answerBy === null || openNames(members, gig.rsvps).length === 0) {
     return null;
@@ -74,7 +84,7 @@ export function answerReminderSchedule(
 export function answerReminderFor(
   gig: GigDetail,
   members: readonly Member[],
-  now: Date,
+  now: Temporal.Instant,
   timing: ReminderTiming | null,
 ): AnswerReminderSchedule | null {
   if (timing === null) {

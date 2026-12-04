@@ -1,16 +1,23 @@
 import type { GigStatus } from "#lib/enums.js";
 import { tourIdSchema } from "#lib/ids.js";
 import type { GigId, UserId } from "#lib/ids.js";
-import { now } from "#lib/server/clock.js";
+import { dayText, now, toDay } from "#lib/server/clock.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
 
 import { canCancel, canChange, isClosed, lastDay, nextFollowUp, reopenedStatus } from "../status";
+import { datedText } from "./dated";
 import { keepingRoutesCurrent } from "./gigTour.service";
 
 export type StatusChangeResult = "changed" | "notFound" | "notAllowed";
 
-type StatusChange = { id: GigId; to: GigStatus; userId: UserId; reason: string; today: string };
+type StatusChange = {
+  id: GigId;
+  to: GigStatus;
+  userId: UserId;
+  reason: string;
+  today: Temporal.PlainDate;
+};
 
 export function closureOf({ to, userId, reason }: Omit<StatusChange, "id" | "today">) {
   if (!isClosed(to)) {
@@ -30,7 +37,9 @@ export async function changeStatusIn(tx: Tx, change: StatusChange): Promise<Stat
     return "notFound";
   }
   const allowed =
-    change.to === "cancelled" ? canCancel(gig, change.today) : canChange(gig.status, change.to);
+    change.to === "cancelled"
+      ? canCancel({ status: gig.status, date: dayText(gig.date) }, dayText(change.today))
+      : canChange(gig.status, change.to);
   if (!allowed) {
     return "notAllowed";
   }
@@ -47,23 +56,34 @@ export function changeStatus(db: Db, change: StatusChange): Promise<StatusChange
 }
 
 type ReopenedDates = {
-  date: string;
-  openUntil: string | null;
-  answerBy: string | null;
-  followUpOn: string | null;
+  date: Temporal.PlainDate;
+  openUntil: Temporal.PlainDate | null;
+  answerBy: Temporal.PlainDate | null;
+  followUpOn: Temporal.PlainDate | null;
 };
 
-function freshDates(gig: ReopenedDates, today: string) {
-  const { answerBy, followUpOn } = gig;
+const isBefore = (day: Temporal.PlainDate | null, today: Temporal.PlainDate) =>
+  day !== null && Temporal.PlainDate.compare(day, today) < 0;
+
+function freshDates(gig: ReopenedDates, today: Temporal.PlainDate) {
+  const shift = {
+    current: dayText(gig.followUpOn),
+    today: dayText(today),
+    gigDate: lastDay(datedText(gig)),
+  };
   return {
-    ...(answerBy !== null && answerBy < today ? { answerBy: null } : {}),
-    ...(followUpOn !== null && followUpOn < today
-      ? { followUpOn: nextFollowUp({ current: followUpOn, today, gigDate: lastDay(gig) }) }
+    ...(isBefore(gig.answerBy, today) ? { answerBy: null } : {}),
+    ...(shift.current !== null && isBefore(gig.followUpOn, today)
+      ? { followUpOn: toDay(nextFollowUp({ ...shift, current: shift.current })) }
       : {}),
   };
 }
 
-export function reopenGig(db: Db, id: GigId, today: string): Promise<StatusChangeResult> {
+export function reopenGig(
+  db: Db,
+  id: GigId,
+  today: Temporal.PlainDate,
+): Promise<StatusChangeResult> {
   return transaction(db, async (tx) => {
     const gig = await tx.orm.Gig.where({ id })
       .select(
@@ -80,7 +100,7 @@ export function reopenGig(db: Db, id: GigId, today: string): Promise<StatusChang
     if (gig === null) {
       return "notFound";
     }
-    const to = reopenedStatus(gig);
+    const to = reopenedStatus({ ...gig, requestedAt: dayText(gig.requestedAt) });
     if (to === undefined) {
       return "notAllowed";
     }

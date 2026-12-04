@@ -86,6 +86,35 @@ describe("listTodo", () => {
     expect(withDone.map((entry) => entry.date)).toStrictEqual([finishedNow.date]);
   });
 
+  test("counts a check ticked after midnight on 1 January in Berlin to the new year", async ({
+    db,
+    root,
+    insertUser,
+  }) => {
+    const { id: treasurer } = await insertUser();
+    await addEntry(
+      db,
+      root,
+      { actor: actor(treasurer) },
+      buildExpenseInput({ date: "2025-12-20" }),
+    );
+    const [entry] = await listAllEntries(db);
+    assert(entry);
+    const at = Temporal.Instant.from("2025-12-31T23:30:00Z");
+    await transaction(db, (tx) =>
+      tx.orm.LedgerEntry.where({ id: entry.id }).update({
+        filedAt: at,
+        filedById: treasurer,
+        bookedAt: at,
+        bookedById: treasurer,
+      }),
+    );
+
+    const withDone = await listTodo(db, { done: true, year: 2026 });
+
+    expect(withDone.map((row) => row.id)).toStrictEqual([entry.id]);
+  });
+
   test("keeps band-account income open until it is received", async ({ db, root, insertUser }) => {
     const { id: treasurer } = await insertUser();
     await addEntry(

@@ -6,8 +6,8 @@ import { getYearView } from "#lib/finance/server/yearBooks.service.js";
 import { financeView } from "#lib/finance/views.js";
 import { yearOf } from "#lib/finance/year.js";
 import { yearParamSchema } from "#lib/finance/year.schema.js";
-import { todayIso } from "#lib/format.js";
 import { listGigChoices, suggestedEntryScope } from "#lib/gig/server/gigChoice.service.js";
+import { currentDay, dayText } from "#lib/server/clock.js";
 import { getDb } from "#lib/server/context.js";
 import { signedInUser } from "#lib/server/forms.js";
 import { listTourChoices } from "#lib/tour/server/tour.service.js";
@@ -35,16 +35,17 @@ export const load: PageServerLoad = async ({ locals, url }) => {
   const finance = can(user.roles, "finance");
   const view = financeView(url.searchParams.get("view"), user.roles);
   const mixedBy = band ? undefined : user.id;
-  const today = todayIso();
+  const day = currentDay();
+  const today = dayText(day);
   const settlements = view === "settlements";
   const [entries, year, unpaid, todo, shares, gigs, suggested, tours, people] = await Promise.all([
     listOwnEntries(db, user.id),
-    settlements ? getYearView(db, shownYear(url, today), today) : null,
+    settlements ? getYearView(db, shownYear(url, today), day) : null,
     settlements ? listUnpaidShares(db) : null,
-    finance ? loadTodo(db, url, view, today) : null,
+    finance ? loadTodo(db, url, view, day) : null,
     view === "shares" ? loadShares(db, invoiceActor(locals)) : null,
     listGigChoices(db, mixedBy),
-    suggestedEntryScope(db, today, mixedBy),
+    suggestedEntryScope(db, day, mixedBy),
     listTourChoices(db, mixedBy),
     finance ? listPeople(db) : [],
   ]);

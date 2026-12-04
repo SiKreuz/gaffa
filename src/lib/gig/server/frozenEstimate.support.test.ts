@@ -1,6 +1,7 @@
 import { describe, expect } from "vitest";
 
 import { buildSupportActInput, insertAct } from "#lib/server/actTesting.js";
+import { toDay } from "#lib/server/clock.js";
 import { test } from "#lib/server/testing.js";
 
 import { freezeEstimates, keepingEstimateCurrent } from "./frozenEstimate.service";
@@ -8,6 +9,7 @@ import { getGig } from "./gig.service";
 import { updateLineup } from "./lineup.service";
 
 const today = "2026-11-29";
+const day = toDay(today);
 const yesterday = "2026-11-28";
 
 describe("freezing the support fees", () => {
@@ -20,7 +22,7 @@ describe("freezing the support fees", () => {
       buildSupportActInput({ actId: nachtfalter.id, fee: 49.95 }),
     ]);
 
-    await freezeEstimates(db, today);
+    await freezeEstimates(db, day);
     const gig = await getGig(db, id);
 
     expect(gig?.planned?.support).toBe(150.05);
@@ -31,7 +33,7 @@ describe("freezing the support fees", () => {
     const act = await insertAct(db);
     await updateLineup(db, id, [buildSupportActInput({ actId: act.id, fee: null })]);
 
-    await freezeEstimates(db, today);
+    await freezeEstimates(db, day);
     const gig = await getGig(db, id);
 
     expect(gig?.planned).toMatchObject({ support: null });
@@ -39,7 +41,7 @@ describe("freezing the support fees", () => {
 
   test("stamps the support fees again when the line-up changes", async ({ db, insertGig }) => {
     const { id } = await insertGig({ status: "confirmed", date: yesterday });
-    await freezeEstimates(db, today);
+    await freezeEstimates(db, day);
     const act = await insertAct(db);
 
     await keepingEstimateCurrent(db, id, () =>

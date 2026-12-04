@@ -1,6 +1,5 @@
 import { fail } from "@sveltejs/kit";
 
-import { todayIso } from "#lib/format.js";
 import { failure, parseForm } from "#lib/forms.js";
 import { rehearsalIdSchema, rehearsalSeriesIdSchema } from "#lib/ids.js";
 import {
@@ -25,6 +24,7 @@ import {
   updateSeriesFrom,
 } from "#lib/rehearsal/server/rehearsalSeries.service.js";
 import { rsvpInputSchema } from "#lib/rsvp/rsvp.schema.js";
+import { currentDay, dayText } from "#lib/server/clock.js";
 import { getDb } from "#lib/server/context.js";
 import { invalid, message, notFound, postedId, signedInUser } from "#lib/server/forms.js";
 import { listMembers } from "#lib/user/server/user.service.js";
@@ -34,14 +34,14 @@ import type { Actions, PageServerLoad } from "./$types";
 export const load: PageServerLoad = async ({ locals }) => {
   const user = signedInUser(locals);
   const db = getDb();
-  const today = todayIso();
-  await topUpSeries(db, today);
+  const day = currentDay();
+  await topUpSeries(db, day);
   const [rehearsals, members, series] = await Promise.all([
     listRehearsals(db),
     listMembers(db),
-    listSeriesFor(db, user.id, today),
+    listSeriesFor(db, user.id, day),
   ]);
-  return { rehearsals, members, series, today, userId: user.id };
+  return { rehearsals, members, series, today: dayText(day), userId: user.id };
 };
 
 export const actions: Actions = {
@@ -58,7 +58,7 @@ export const actions: Actions = {
     if (!result.success) {
       return fail(400, invalid(result, "new"));
     }
-    await createRehearsalSeries(getDb(), result.data, todayIso());
+    await createRehearsalSeries(getDb(), result.data, currentDay());
     return { section: "new", success: true as const };
   },
   update: async ({ request }) => {
@@ -80,7 +80,7 @@ export const actions: Actions = {
     if (!result.success) {
       return fail(400, invalid(result, id));
     }
-    if (!(await updateSeriesFrom(getDb(), id, result.data, todayIso()))) {
+    if (!(await updateSeriesFrom(getDb(), id, result.data, currentDay()))) {
       notFound("rehearsal");
     }
     return { section: id, success: true as const };
@@ -119,7 +119,7 @@ export const actions: Actions = {
     if (!result.success) {
       return fail(400, failure(message("invalidAnswer"), "rsvpAll"));
     }
-    await answerAllOpen(getDb(), { userId: user.id, today: todayIso(), ...result.data });
+    await answerAllOpen(getDb(), { userId: user.id, today: currentDay(), ...result.data });
     return { section: "rsvpAll", success: true as const };
   },
   autoYes: async (event) => {
@@ -130,7 +130,7 @@ export const actions: Actions = {
     if (!result.success) {
       return fail(400, invalid(result, "autoYes"));
     }
-    const autoYes = { seriesId, userId: user.id, on: result.data.on, today: todayIso() };
+    const autoYes = { seriesId, userId: user.id, on: result.data.on, today: currentDay() };
     if (!(await setAutoYes(getDb(), autoYes))) {
       notFound("rehearsal");
     }

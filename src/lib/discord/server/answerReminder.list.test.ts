@@ -1,15 +1,16 @@
 import { describe, expect } from "vitest";
 
-import { addDays } from "#lib/format.js";
 import { answerGig } from "#lib/gig/server/rsvp.service.js";
+import { toDay } from "#lib/server/clock.js";
 import { test } from "#lib/server/testing.js";
 import { listMembers } from "#lib/user/server/user.service.js";
 
 import { listAnswerReminderGigs } from "./answerReminder.service";
 
 const today = "2026-11-07";
+const day = toDay(today);
 
-const inDays = (days: number) => addDays(today, days);
+const inDays = (days: number) => toDay(today).add({ days }).toString();
 
 describe("listAnswerReminderGigs", () => {
   test("lists pending gigs whose answer-by date is within the lead days and someone is open", async ({
@@ -27,7 +28,7 @@ describe("listAnswerReminderGigs", () => {
     const answered = await insertGig({ answerBy: inDays(1) });
     await answerGig(db, { gigId: answered.id, userId: member.id, answer: "yes" });
 
-    const gigs = await listAnswerReminderGigs(db, today, 2, await listMembers(db));
+    const gigs = await listAnswerReminderGigs(db, day, 2, await listMembers(db));
 
     expect(gigs.map((gig) => gig.id).toSorted()).toStrictEqual([due.id, dueToday.id].toSorted());
   });

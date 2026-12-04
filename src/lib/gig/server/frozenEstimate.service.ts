@@ -1,7 +1,7 @@
 import { booksLocked } from "#lib/finance/server/settle.service.js";
 import { gigIdSchema } from "#lib/ids.js";
 import type { GigId, TourId } from "#lib/ids.js";
-import { now } from "#lib/server/clock.js";
+import { dayText, now } from "#lib/server/clock.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db } from "#lib/server/db.js";
 import { getSettings } from "#lib/settings/server/settings.service.js";
@@ -28,13 +28,15 @@ function plannedColumns(gig: GigDetail, settings: TravelSettings, at: Temporal.I
   return { ...plannedFieldsOf(plannedFigures(gig, settings)), plannedAt: at };
 }
 
-export async function freezeEstimates(db: Db, today: string): Promise<void> {
+export async function freezeEstimates(db: Db, today: Temporal.PlainDate): Promise<void> {
   const rows = await withDetail(db)
     .where((gig) => gig.plannedAt.isNull())
     .where((gig) => gig.status.eq("confirmed"))
     .where((gig) => gig.date.lt(today))
     .all();
-  const played = rows.map((row) => toGigDetail(row)).filter((gig) => lastDay(gig.basics) < today);
+  const played = rows
+    .map((row) => toGigDetail(row))
+    .filter((gig) => lastDay(gig.basics) < dayText(today));
   if (played.length === 0) {
     return;
   }

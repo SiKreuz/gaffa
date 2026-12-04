@@ -2,11 +2,11 @@ import { fail } from "@sveltejs/kit";
 import type { RequestEvent } from "@sveltejs/kit";
 
 import { withRequestRefresh, withStatusNotice } from "#lib/discord/server/requestActions.js";
-import { todayIso } from "#lib/format.js";
 import { failure, parseForm } from "#lib/forms.js";
 import type { StatusChangeResult } from "#lib/gig/server/gigStatus.service.js";
 import { gigIdSchema } from "#lib/ids.js";
 import type { GigId } from "#lib/ids.js";
+import { currentDay } from "#lib/server/clock.js";
 import { getDb } from "#lib/server/context.js";
 import { invalid, message, notFound, postedId, routeId, signedInUser } from "#lib/server/forms.js";
 
@@ -50,7 +50,7 @@ export function requestOutcome(result: StatusChangeResult) {
 }
 
 export async function followedUpAction({ params }: RequestCall) {
-  return requestOutcome(await followedUp(getDb(), params.id, todayIso()));
+  return requestOutcome(await followedUp(getDb(), params.id, currentDay()));
 }
 
 export async function followUpOnAction({ params, formData }: RequestCall) {
@@ -59,7 +59,7 @@ export async function followUpOnAction({ params, formData }: RequestCall) {
     return fail(400, invalid(result, "request"));
   }
   const { followUpOn } = result.data;
-  const outcome = await setFollowUp(getDb(), { id: params.id, followUpOn, today: todayIso() });
+  const outcome = await setFollowUp(getDb(), { id: params.id, followUpOn, today: currentDay() });
   if (outcome === "pastDate" || outcome === "afterGig") {
     const errors = { followUpOn: outcome };
     return fail(400, invalid({ errors, values: { followUpOn } }, "request"));

@@ -2,7 +2,7 @@ import { mimeTypeOf } from "#lib/attachment/attachment.js";
 import type { GigChoice } from "#lib/gig/gig.types.js";
 import { gigIdSchema, tourIdSchema, userIdSchema } from "#lib/ids.js";
 import type { FileId, GigId, TourId, UserId } from "#lib/ids.js";
-import { toNullableDate } from "#lib/server/clock.js";
+import { dayText, toDay, toNullableDate } from "#lib/server/clock.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 import type { Tour } from "#lib/tour/tour.types.js";
 
@@ -27,7 +27,7 @@ export function toLedgerEntry(row: EntryRow, names: ReadonlyMap<UserId, string>)
     direction: row.direction,
     category: row.category,
     amount: row.amount,
-    date: row.date,
+    date: dayText(row.date),
     note: row.note,
     heldBy: heldById === null ? null : { id: heldById, name: names.get(heldById) ?? "" },
     payLater: row.payLater,
@@ -90,11 +90,11 @@ export function toEntryColumns({
   payLater,
 }: LedgerEntryInput) {
   const stored = storedPayLater({ direction, heldById, payLater });
-  return { direction, category, amount, date, note, heldById, payLater: stored };
+  return { direction, category, amount, date: toDay(date), note, heldById, payLater: stored };
 }
 
 export function clearsBooking(row: EntryRow, input: LedgerEntryInput): boolean {
-  return row.bookedAt !== null && changesBooking(row, input);
+  return row.bookedAt !== null && changesBooking({ ...row, date: dayText(row.date) }, input);
 }
 
 export function toReceiptColumns(fileId: FileId, file: File) {

@@ -1,4 +1,5 @@
 import { gigLabel } from "#lib/gig/calendar.js";
+import { dayText } from "#lib/server/clock.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 
 import { setlistEntrySchema, setlistSourceSchema, songSchema } from "../song.types";
@@ -38,7 +39,7 @@ export function toSetlistSource(
   return setlistSourceSchema.parse({
     gigId: gig.id,
     label: gigLabel(gig),
-    date: gig.date,
+    date: dayText(gig.date),
     entries: entries.map((row) => toSetlistEntry(row)),
   });
 }

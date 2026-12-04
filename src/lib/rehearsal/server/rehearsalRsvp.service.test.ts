@@ -1,6 +1,7 @@
 import { describe, expect } from "vitest";
 
 import type { RehearsalId } from "#lib/ids.js";
+import { toDay } from "#lib/server/clock.js";
 import { test } from "#lib/server/testing.js";
 import { fakeId } from "#lib/testing/ids.js";
 import { deleteUser } from "#lib/user/server/user.service.js";
@@ -9,6 +10,7 @@ import { cancelRehearsal, listRehearsals } from "./rehearsal.service";
 import { answerAllOpen, answerRehearsal } from "./rehearsalRsvp.service";
 
 const today = "2026-11-14";
+const day = toDay(today);
 
 async function rsvpsOf(db: Parameters<typeof listRehearsals>[0], id: RehearsalId) {
   const rehearsals = await listRehearsals(db);
@@ -59,7 +61,7 @@ describe("rehearsal rsvp service", () => {
   test("answers nothing when no rehearsal is open", async ({ db, insertUser }) => {
     const user = await insertUser();
 
-    const count = await answerAllOpen(db, { userId: user.id, answer: "yes", today });
+    const count = await answerAllOpen(db, { userId: user.id, answer: "yes", today: day });
 
     expect(count).toBe(0);
   });
@@ -92,7 +94,7 @@ describe("rehearsal rsvp service", () => {
     await answerRehearsal(db, { rehearsalId: answeredByOther.id, userId: other.id, answer: "no" });
     await cancelRehearsal(db, cancelled.id);
 
-    const count = await answerAllOpen(db, { userId: user.id, answer: "yes", today });
+    const count = await answerAllOpen(db, { userId: user.id, answer: "yes", today: day });
     const answers = await Promise.all(
       [open, answered, answeredByOther, past, cancelled].map(
         async ({ id }) => (await rsvpsOf(db, id))?.find((rsvp) => rsvp.userId === user.id)?.answer,
@@ -111,7 +113,7 @@ describe("rehearsal rsvp service", () => {
     const user = await insertUser();
     const running = await insertRehearsal({ date: "2026-11-12", endDate: today });
 
-    const count = await answerAllOpen(db, { userId: user.id, answer: "yes", today });
+    const count = await answerAllOpen(db, { userId: user.id, answer: "yes", today: day });
     const answer = (await rsvpsOf(db, running.id))?.find((rsvp) => rsvp.userId === user.id)?.answer;
 
     expect(count).toBe(1);
@@ -121,7 +123,7 @@ describe("rehearsal rsvp service", () => {
   test("leaves a rehearsal added later open", async ({ db, insertRehearsal, insertUser }) => {
     const user = await insertUser();
     await insertRehearsal({ date: "2026-11-20" });
-    await answerAllOpen(db, { userId: user.id, answer: "no", today });
+    await answerAllOpen(db, { userId: user.id, answer: "no", today: day });
 
     const { id } = await insertRehearsal({ date: "2026-11-27" });
     const rsvps = await rsvpsOf(db, id);

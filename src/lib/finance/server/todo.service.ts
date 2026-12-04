@@ -30,7 +30,10 @@ function todoRows(db: Reader, query: TodoQuery) {
     const { year } = query;
     const [start, end] = [yearStart(year), yearStart(year + 1)];
     const ofYear = or(
-      and(entry.date.gte(`${year}-01-01`), entry.date.lte(`${year}-12-31`)),
+      and(
+        entry.date.gte(Temporal.PlainDate.from({ year, month: 1, day: 1 })),
+        entry.date.lte(Temporal.PlainDate.from({ year, month: 12, day: 31 })),
+      ),
       and(entry.filedAt.gte(start), entry.filedAt.lt(end)),
       and(entry.bookedAt.gte(start), entry.bookedAt.lt(end)),
       and(entry.settledAt.gte(start), entry.settledAt.lt(end)),

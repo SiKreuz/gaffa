@@ -1,22 +1,16 @@
-import { todayIso } from "#lib/format.js";
 import type { GigDetail } from "#lib/gig/gig.types.js";
 import { getGig, withDetail } from "#lib/gig/server/gig.service.js";
 import { toGigDetail } from "#lib/gig/server/gigDetail.mapper.js";
 import type { GigId } from "#lib/ids.js";
-import { toDate } from "#lib/server/clock.js";
+import { currentDay, dayText } from "#lib/server/clock.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Reader } from "#lib/server/db.js";
 import type { ErrorMessage } from "#lib/server/forms.js";
 import { getDiscordConfig, getDiscordWebhookUrl } from "#lib/settings/server/settings.service.js";
 import { listMembers } from "#lib/user/server/user.service.js";
 
-import {
-  isDue,
-  isReminded,
-  remindedStatuses,
-  reminderWindowEnd,
-  toDiscordMessage,
-} from "../reminder";
+import { isReminded, remindedStatuses, toDiscordMessage } from "../reminder";
+import { isDue, reminderWindowEnd } from "./reminderSchedule";
 import { postWebhook } from "./webhook";
 import type { WebhookClient } from "./webhook";
 
@@ -32,7 +26,7 @@ export type SendResult = { ok: true } | { ok: false; message: ErrorMessage };
 
 export async function listDueGigs(
   db: Reader,
-  today: string,
+  today: Temporal.PlainDate,
   reminderDays: number,
 ): Promise<GigDetail[]> {
   const rows = await withDetail(db)
@@ -60,7 +54,7 @@ async function postReminder(
   const [{ locale, color }, members] = await Promise.all([getDiscordConfig(db), listMembers(db)]);
   const message = toDiscordMessage(gig, {
     locale,
-    today: todayIso(toDate(context.now)),
+    today: dayText(currentDay(context.now)),
     gigUrl: context.gigUrl(gig.id),
     members,
     test,
@@ -90,13 +84,16 @@ export async function sendReminders(
   if (url === "") {
     return undefined;
   }
-  const gigs = await listDueGigs(db, todayIso(toDate(context.now)), reminderDays);
+  const gigs = await listDueGigs(db, currentDay(context.now), reminderDays);
   const results = await Promise.all(gigs.map((gig) => announce(db, gig, context, url)));
   const sent = results.filter(Boolean).length;
   return { sent, failed: results.length - sent };
 }
 
-async function nextRemindedGig(db: Reader, today: string): Promise<GigDetail | undefined> {
+async function nextRemindedGig(
+  db: Reader,
+  today: Temporal.PlainDate,
+): Promise<GigDetail | undefined> {
   const row = await withDetail(db)
     .where((gig) => gig.status.in([...remindedStatuses]))
     .where((gig) => gig.date.gte(today))
@@ -106,7 +103,7 @@ async function nextRemindedGig(db: Reader, today: string): Promise<GigDetail | u
 }
 
 export async function sendTestReminder(db: Db, context: ReminderContext): Promise<SendResult> {
-  const gig = await nextRemindedGig(db, todayIso(toDate(context.now)));
+  const gig = await nextRemindedGig(db, currentDay(context.now));
   if (!gig) {
     return { ok: false, message: "noUpcomingGig" };
   }

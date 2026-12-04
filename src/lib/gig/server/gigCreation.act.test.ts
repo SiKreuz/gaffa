@@ -5,6 +5,7 @@ import { listOptions } from "#lib/booking/server/booking.service.js";
 import { getGig, updateBasics } from "#lib/gig/server/gig.service.js";
 import type { ActId, UserId, VenueId } from "#lib/ids.js";
 import { insertAct, insertActContact } from "#lib/server/actTesting.js";
+import { toDay } from "#lib/server/clock.js";
 import { buildNewGigInput, createdGigs } from "#lib/server/newGigTesting.js";
 import { buildGigBasicsInput, test } from "#lib/server/testing.js";
 import { fakeId } from "#lib/testing/ids.js";
@@ -13,6 +14,7 @@ import type { NewGigInput } from "../newGig.schema";
 import { createGigs } from "./gigCreation.service";
 
 const today = "2027-02-10";
+const day = toDay(today);
 
 function buildBandRequestInput(
   actId: ActId | null,
@@ -215,7 +217,7 @@ describe("new request to a band", () => {
     const input = buildBandRequestInput(act.id, { contactId: asked.id });
     await createGigs(db, input, { userId: user.id, today });
 
-    const options = await listOptions(db, { petrolPrice: 1.8, dieselPrice: 1.7 }, today);
+    const options = await listOptions(db, { petrolPrice: 1.8, dieselPrice: 1.7 }, day);
 
     expect(options).toMatchObject([
       { to: "act", act: { id: act.id, name: act.name }, venue: null, contact: asked.name },

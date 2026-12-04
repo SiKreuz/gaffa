@@ -1,6 +1,7 @@
 import { assert, describe, expect } from "vitest";
 
 import { ledgerEntryIdSchema } from "#lib/ids.js";
+import { toDay } from "#lib/server/clock.js";
 import { newId, transaction } from "#lib/server/db.js";
 import { actor, buildExpenseInput } from "#lib/server/financeTesting.js";
 import { test } from "#lib/server/testing.js";
@@ -92,7 +93,7 @@ describe("band-account expenses paid later", () => {
     const id = newId(ledgerEntryIdSchema);
     const { direction, category, amount, date } = buildExpenseInput();
     await transaction(db, (tx) =>
-      tx.orm.LedgerEntry.create({ id, direction, category, amount, date }),
+      tx.orm.LedgerEntry.create({ id, direction, category, amount, date: toDay(date) }),
     );
 
     const [entry] = await listAllEntries(db);

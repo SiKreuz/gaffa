@@ -3,6 +3,7 @@ import { keepingRoutesCurrent } from "#lib/gig/server/gigTour.service.js";
 import { lastDay } from "#lib/gig/status.js";
 import { festivalIdSchema, userIdSchema, venueIdSchema } from "#lib/ids.js";
 import type { GigId, TourId } from "#lib/ids.js";
+import { dayText, toDay } from "#lib/server/clock.js";
 import type { Models, Scalars, Tx } from "#lib/server/db.js";
 
 type Acceptance = Partial<Pick<Scalars<Models.Gig>, "status" | "answerBy" | "venueAcceptedAt">>;
@@ -64,6 +65,8 @@ async function copyDay(tx: Tx, sourceId: GigId, date: string): Promise<GigId> {
     venueId: venueIdSchema.nullable().parse(request.venueId),
     festivalId: festivalIdSchema.nullable().parse(request.festivalId),
     requestedById: userIdSchema.nullable().parse(request.requestedById),
+    requestedAt: dayText(request.requestedAt),
+    followUpOn: dayText(request.followUpOn),
     date,
     answerBy: null,
     status: "requested",
@@ -89,7 +92,7 @@ export async function acceptDays(
     return [];
   }
   await keepingRoutesCurrent(tx, { id, tourIds: [tourId] }, () =>
-    tx.orm.Gig.where({ id }).update({ date: first, openUntil: null, ...accept(first) }),
+    tx.orm.Gig.where({ id }).update({ date: toDay(first), openUntil: null, ...accept(first) }),
   );
   const accepted = [id];
   for (const date of rest) {

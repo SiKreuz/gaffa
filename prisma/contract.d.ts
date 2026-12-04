@@ -16,7 +16,7 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'5da890a08a6c6fb47a24431e4da397606148fd34454102b5443d1ac037753fec'>;
+  StorageHashBase<'aa124eddf8d705162074fde3a710635156cc158c8e9882e70b1cc89edd761a19'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -2208,8 +2208,8 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly end_date: {
-                  readonly dataType: 'sqlite/text';
-                  readonly codecId: 'sqlite/text@1';
+                  readonly dataType: 'sqlite/date';
+                  readonly codecId: 'sqlite/date-temporal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -2246,8 +2246,8 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly start_date: {
-                  readonly dataType: 'sqlite/text';
-                  readonly codecId: 'sqlite/text@1';
+                  readonly dataType: 'sqlite/date';
+                  readonly codecId: 'sqlite/date-temporal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -2529,8 +2529,8 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly answer_by: {
-                  readonly dataType: 'sqlite/text';
-                  readonly codecId: 'sqlite/text@1';
+                  readonly dataType: 'sqlite/date';
+                  readonly codecId: 'sqlite/date-temporal@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -2594,8 +2594,8 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly date: {
-                  readonly dataType: 'sqlite/text';
-                  readonly codecId: 'sqlite/text@1';
+                  readonly dataType: 'sqlite/date';
+                  readonly codecId: 'sqlite/date-temporal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -2694,8 +2694,8 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly follow_up_on: {
-                  readonly dataType: 'sqlite/text';
-                  readonly codecId: 'sqlite/text@1';
+                  readonly dataType: 'sqlite/date';
+                  readonly codecId: 'sqlite/date-temporal@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -2762,8 +2762,8 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly open_until: {
-                  readonly dataType: 'sqlite/text';
-                  readonly codecId: 'sqlite/text@1';
+                  readonly dataType: 'sqlite/date';
+                  readonly codecId: 'sqlite/date-temporal@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -2850,8 +2850,8 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly requested_at: {
-                  readonly dataType: 'sqlite/text';
-                  readonly codecId: 'sqlite/text@1';
+                  readonly dataType: 'sqlite/date';
+                  readonly codecId: 'sqlite/date-temporal@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -3358,8 +3358,8 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly date: {
-                  readonly dataType: 'sqlite/text';
-                  readonly codecId: 'sqlite/text@1';
+                  readonly dataType: 'sqlite/date';
+                  readonly codecId: 'sqlite/date-temporal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -4202,8 +4202,8 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly from: {
-                  readonly dataType: 'sqlite/text';
-                  readonly codecId: 'sqlite/text@1';
+                  readonly dataType: 'sqlite/date';
+                  readonly codecId: 'sqlite/date-temporal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -4240,8 +4240,8 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly until: {
-                  readonly dataType: 'sqlite/text';
-                  readonly codecId: 'sqlite/text@1';
+                  readonly dataType: 'sqlite/date';
+                  readonly codecId: 'sqlite/date-temporal@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -4338,8 +4338,8 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly date: {
-                  readonly dataType: 'sqlite/text';
-                  readonly codecId: 'sqlite/text@1';
+                  readonly dataType: 'sqlite/date';
+                  readonly codecId: 'sqlite/date-temporal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -4366,8 +4366,8 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly end_date: {
-                  readonly dataType: 'sqlite/text';
-                  readonly codecId: 'sqlite/text@1';
+                  readonly dataType: 'sqlite/date';
+                  readonly codecId: 'sqlite/date-temporal@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -6641,7 +6641,10 @@ type ContractBase = Omit<
               };
               readonly endDate: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/date-temporal@1';
+                };
               };
               readonly id: {
                 readonly nullable: false;
@@ -6661,7 +6664,10 @@ type ContractBase = Omit<
               };
               readonly startDate: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/date-temporal@1';
+                };
               };
               readonly venueId: {
                 readonly nullable: true;
@@ -6780,7 +6786,10 @@ type ContractBase = Omit<
               };
               readonly answerBy: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/date-temporal@1';
+                };
               };
               readonly answerReminderSentAt: {
                 readonly nullable: true;
@@ -6829,7 +6838,10 @@ type ContractBase = Omit<
               };
               readonly date: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/date-temporal@1';
+                };
               };
               readonly dealNotes: {
                 readonly nullable: false;
@@ -6881,7 +6893,10 @@ type ContractBase = Omit<
               };
               readonly followUpOn: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/date-temporal@1';
+                };
               };
               readonly gemaReported: {
                 readonly nullable: false;
@@ -6913,7 +6928,10 @@ type ContractBase = Omit<
               };
               readonly openUntil: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/date-temporal@1';
+                };
               };
               readonly ownTravel: {
                 readonly nullable: false;
@@ -6975,7 +6993,10 @@ type ContractBase = Omit<
               };
               readonly requestedAt: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/date-temporal@1';
+                };
               };
               readonly requestedById: {
                 readonly nullable: true;
@@ -7761,7 +7782,10 @@ type ContractBase = Omit<
               };
               readonly date: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/date-temporal@1';
+                };
               };
               readonly direction: {
                 readonly nullable: false;
@@ -8413,7 +8437,10 @@ type ContractBase = Omit<
               };
               readonly date: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/date-temporal@1';
+                };
               };
               readonly deletedAt: {
                 readonly nullable: true;
@@ -8432,7 +8459,10 @@ type ContractBase = Omit<
               };
               readonly endDate: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/date-temporal@1';
+                };
               };
               readonly id: {
                 readonly nullable: false;
@@ -8580,7 +8610,10 @@ type ContractBase = Omit<
               };
               readonly from: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/date-temporal@1';
+                };
               };
               readonly id: {
                 readonly nullable: false;
@@ -8600,7 +8633,10 @@ type ContractBase = Omit<
               };
               readonly until: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/date-temporal@1';
+                };
               };
               readonly weekday: {
                 readonly nullable: false;

@@ -5,7 +5,7 @@ import {
   toGigAccommodation,
   toGigHospitality,
 } from "#lib/hospitality/server/hospitality.mapper.js";
-import { toDate, toNullableDate } from "#lib/server/clock.js";
+import { dayText, toDate, toNullableDate } from "#lib/server/clock.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 import { byPosition, compareText } from "#lib/sort.js";
 import { toGigTech } from "#lib/tech/server/tech.mapper.js";
@@ -57,7 +57,7 @@ type GigRow = GigScalars & {
 function toBasics(row: GigRow) {
   return {
     title: row.title,
-    date: row.date,
+    date: dayText(row.date),
     status: row.status,
     type: row.type,
     notes: row.notes,
@@ -65,8 +65,8 @@ function toBasics(row: GigRow) {
     tourId: row.tourId,
     headlinerId: row.headlinerId,
     festivalId: row.festivalId,
-    openUntil: row.openUntil,
-    answerBy: row.answerBy,
+    openUntil: dayText(row.openUntil),
+    answerBy: dayText(row.answerBy),
   };
 }
 
@@ -119,9 +119,9 @@ function toRequest(row: GigRow) {
     return null;
   }
   return {
-    requestedAt: row.requestedAt,
+    requestedAt: dayText(row.requestedAt),
     requestedBy: row.requestedBy?.name ?? null,
-    followUpOn: row.followUpOn,
+    followUpOn: dayText(row.followUpOn),
     outcome: row.requestOutcome,
     to: row.requestTo,
     venueToldAt: toNullableDate(row.venueToldAt),
@@ -154,8 +154,8 @@ export function toGigDetail(row: GigRow): GigDetail {
     festival: row.festival && {
       id: row.festival.id,
       name: row.festival.name,
-      startDate: row.festival.startDate,
-      endDate: row.festival.endDate,
+      startDate: dayText(row.festival.startDate),
+      endDate: dayText(row.festival.endDate),
     },
     tourLeg: row.tour && tourTravel ? toTourLeg(row.tour, id, tourTravel) : null,
     timetable: toTimetable(row),

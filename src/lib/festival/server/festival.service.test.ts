@@ -1,6 +1,7 @@
 import { describe, expect } from "vitest";
 
 import { assignContact, getContact } from "#lib/contact/server/contact.service.js";
+import { transaction } from "#lib/server/db.js";
 import { buildFestivalInput, insertFestival } from "#lib/server/festivalTesting.js";
 import { test } from "#lib/server/testing.js";
 import { fakeId } from "#lib/testing/ids.js";
@@ -119,6 +120,24 @@ describe("festivals", () => {
 
     expect(festival?.contacts.map((entry) => entry.id)).toStrictEqual([contact.id]);
     expect(kept?.owners).toStrictEqual([{ kind: "venue", id: contact.venueId }]);
+  });
+
+  test("lists its gigs by date", async ({ db, insertGig }) => {
+    const { id } = await insertFestival(db);
+    const later = await insertGig({ date: "2028-07-12" });
+    const earlier = await insertGig({ date: "2028-07-10" });
+    await transaction(db, async (tx) => {
+      await tx.orm.Gig.where((gig) => gig.id.in([later.id, earlier.id])).updateAll({
+        festivalId: id,
+      });
+    });
+
+    const festival = await getFestival(db, id);
+
+    expect(festival?.gigs.map((gig) => [gig.id, gig.date])).toStrictEqual([
+      [earlier.id, "2028-07-10"],
+      [later.id, "2028-07-12"],
+    ]);
   });
 
   test("returns undefined for an unknown festival", async ({ db }) => {

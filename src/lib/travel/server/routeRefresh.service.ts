@@ -11,7 +11,7 @@ import { routeToGig, unavailable } from "./routing.service";
 import type { RoutingConfig } from "./routing.service";
 import { saveRouteError } from "./travel.service";
 
-export type RouteScope = { today: string; gigIds?: readonly GigId[] };
+export type RouteScope = { today: Temporal.PlainDate; gigIds?: readonly GigId[] };
 
 async function refreshRoute(
   db: Db,

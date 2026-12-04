@@ -1,5 +1,6 @@
 import { carIdSchema, gigIdSchema, tourIdSchema } from "#lib/ids.js";
 import type { TourId, UserId } from "#lib/ids.js";
+import { dayText } from "#lib/server/clock.js";
 import { newId, transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
 import { byName, compareText } from "#lib/sort.js";
@@ -103,9 +104,9 @@ export async function listTours(db: Reader): Promise<TourSummary[]> {
     .map(({ gigs, ...tour }) =>
       toTourSummary(
         tour,
-        orderStops(gigs.map((gig) => ({ ...gig, id: gigIdSchema.parse(gig.id) }))).map(
-          (gig) => gig.date,
-        ),
+        orderStops(
+          gigs.map((gig) => ({ ...gig, id: gigIdSchema.parse(gig.id), date: dayText(gig.date) })),
+        ).map((gig) => gig.date),
       ),
     )
     .toSorted(byStart);

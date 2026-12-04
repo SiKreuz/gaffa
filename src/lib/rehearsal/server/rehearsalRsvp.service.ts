@@ -1,6 +1,6 @@
 import type { RehearsalId, RehearsalSeriesId, UserId } from "#lib/ids.js";
 import type { RsvpInput } from "#lib/rsvp/rsvp.schema.js";
-import { now } from "#lib/server/clock.js";
+import { dayText, now } from "#lib/server/clock.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Tx } from "#lib/server/db.js";
 import { hasMember } from "#lib/user/server/user.service.js";
@@ -9,7 +9,7 @@ import { lastDay } from "../rehearsal";
 import { isAnswerable } from "./rehearsal.service";
 
 type RehearsalAnswer = RsvpInput & { rehearsalId: RehearsalId; userId: UserId };
-type AnswerAll = RsvpInput & { userId: UserId; today: string };
+type AnswerAll = RsvpInput & { userId: UserId; today: Temporal.PlainDate };
 
 export function answerRehearsal(
   db: Db,
@@ -43,7 +43,8 @@ export async function answerOpen(
   const open = rehearsals.filter(
     (rehearsal) =>
       (seriesId === undefined || rehearsal.seriesId === seriesId) &&
-      lastDay(rehearsal) >= today &&
+      lastDay({ date: dayText(rehearsal.date), endDate: dayText(rehearsal.endDate) }) >=
+        dayText(today) &&
       rehearsal.cancelledAt === null &&
       rehearsal.rsvps.length === 0,
   );

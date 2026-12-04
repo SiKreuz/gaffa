@@ -3,7 +3,7 @@ import { assert, describe, expect, vi } from "vitest";
 import { z } from "zod";
 
 import { getGig, updateBasics } from "#lib/gig/server/gig.service.js";
-import { toDate } from "#lib/server/clock.js";
+import { toDate, toDay } from "#lib/server/clock.js";
 import type { Db } from "#lib/server/db.js";
 import { buildBrandingInput, buildGigBasicsInput, test } from "#lib/server/testing.js";
 import { setDiscordWebhookUrl, updateBranding } from "#lib/settings/server/settings.service.js";
@@ -17,11 +17,10 @@ import type { WebhookFetch } from "./webhook";
 
 const now = Temporal.Instant.from("2026-11-07T09:30:00Z");
 const today = "2026-11-07";
+const day = toDay(today);
 
 function inDays(days: number): string {
-  const date = new Date(`${today}T00:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().slice(0, 10);
+  return toDay(today).add({ days }).toString();
 }
 
 const fieldSchema = z.object({ name: z.string(), value: z.string() });
@@ -70,7 +69,7 @@ describe("listDueGigs", () => {
     await insertGig({ status: "declined", date: inDays(3) });
     await insertGig({ status: "cancelled", date: inDays(3) });
 
-    const due = await listDueGigs(db, today, 7);
+    const due = await listDueGigs(db, day, 7);
 
     expect(due.map((gig) => gig.id).toSorted()).toStrictEqual(
       [confirmed.id, confirmedToday.id].toSorted(),

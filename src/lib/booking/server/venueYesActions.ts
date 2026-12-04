@@ -1,9 +1,9 @@
 import { fail } from "@sveltejs/kit";
 
 import { noticeVenueYes, noticeWithdrawals } from "#lib/discord/server/venueYesNotice.service.js";
-import { todayIso } from "#lib/format.js";
 import { parseForm } from "#lib/forms.js";
 import { statusOutcome } from "#lib/gig/server/statusActions.js";
+import { currentDay } from "#lib/server/clock.js";
 import { getDb } from "#lib/server/context.js";
 import { invalid, signedInUser } from "#lib/server/forms.js";
 
@@ -18,7 +18,7 @@ export async function venueYesAction({ params, locals, formData }: RequestCall) 
   if (!result.success) {
     return fail(400, invalid(result, "request"));
   }
-  const change = { id: params.id, ...result.data, userId: user.id, today: todayIso() };
+  const change = { id: params.id, ...result.data, userId: user.id, today: currentDay() };
   const { result: outcome, withdrawn, accepted } = await venueYes(getDb(), change);
   if (outcome === "changed") {
     const notices = accepted.map((gigId) => ({ gigId, next: change.next, actorName: user.name }));
@@ -33,7 +33,7 @@ export async function confirmAction({ params, locals, formData }: RequestCall) {
   if (!result.success) {
     return fail(400, invalid(result, "status"));
   }
-  const confirmation = { id: params.id, ...result.data, userId: user.id, today: todayIso() };
+  const confirmation = { id: params.id, ...result.data, userId: user.id, today: currentDay() };
   const { result: outcome, withdrawn } = await confirmOffer(getDb(), confirmation);
   await noticeWithdrawals({ withdrawn, actorName: user.name });
   return statusOutcome(outcome);

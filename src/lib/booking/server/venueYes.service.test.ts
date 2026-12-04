@@ -2,6 +2,7 @@ import { assert, describe, expect } from "vitest";
 
 import { getGig } from "#lib/gig/server/gig.service.js";
 import { changeStatus, reopenGig } from "#lib/gig/server/gigStatus.service.js";
+import { toDay } from "#lib/server/clock.js";
 import { test } from "#lib/server/testing.js";
 import { updateRequestSettings } from "#lib/settings/server/settings.service.js";
 import { fakeId } from "#lib/testing/ids.js";
@@ -9,6 +10,7 @@ import { fakeId } from "#lib/testing/ids.js";
 import { confirmOffer, venueYes } from "./venueYes.service";
 
 const today = "2027-02-10";
+const day = toDay(today);
 const date = "2027-05-01";
 
 describe("venueYes", () => {
@@ -21,7 +23,13 @@ describe("venueYes", () => {
     const { id } = await insertGig({ status: "requested", date });
     const user = await insertUser();
 
-    const outcome = await venueYes(db, { id, next: "offer", withdraw: [], userId: user.id, today });
+    const outcome = await venueYes(db, {
+      id,
+      next: "offer",
+      withdraw: [],
+      userId: user.id,
+      today: day,
+    });
     const gig = await getGig(db, id);
 
     expect(outcome).toStrictEqual({ result: "changed", withdrawn: [], accepted: [id] });
@@ -34,7 +42,7 @@ describe("venueYes", () => {
     const { id } = await insertGig({ status: "requested", date });
     const user = await insertUser();
 
-    await venueYes(db, { id, next: "confirm", withdraw: [], userId: user.id, today });
+    await venueYes(db, { id, next: "confirm", withdraw: [], userId: user.id, today: day });
     const gig = await getGig(db, id);
 
     expect(gig?.basics.status).toBe("confirmed");
@@ -52,7 +60,13 @@ describe("venueYes", () => {
     const user = await insertUser();
     const withdraw = [asked.id, offered.id];
 
-    const outcome = await venueYes(db, { id, next: "confirm", withdraw, userId: user.id, today });
+    const outcome = await venueYes(db, {
+      id,
+      next: "confirm",
+      withdraw,
+      userId: user.id,
+      today: day,
+    });
     const [first, second] = await Promise.all([getGig(db, asked.id), getGig(db, offered.id)]);
 
     expect(outcome.withdrawn).toStrictEqual(
@@ -79,7 +93,7 @@ describe("venueYes", () => {
     const user = await insertUser();
     const withdraw = [offered.id];
 
-    await venueYes(db, { id, next: "confirm", withdraw, userId: user.id, today });
+    await venueYes(db, { id, next: "confirm", withdraw, userId: user.id, today: day });
     const gig = await getGig(db, offered.id);
 
     expect(gig?.request).toStrictEqual(
@@ -91,7 +105,13 @@ describe("venueYes", () => {
     const { id } = await insertGig({ status: "requested", date: "2027-02-09" });
     const user = await insertUser();
 
-    const outcome = await venueYes(db, { id, next: "offer", withdraw: [], userId: user.id, today });
+    const outcome = await venueYes(db, {
+      id,
+      next: "offer",
+      withdraw: [],
+      userId: user.id,
+      today: day,
+    });
     const gig = await getGig(db, id);
 
     expect(outcome).toStrictEqual({ result: "notAllowed", withdrawn: [], accepted: [] });
@@ -109,7 +129,13 @@ describe("venueYes", () => {
     const user = await insertUser();
     const withdraw = [elsewhen.id, confirmed.id, id, fakeId("gig")];
 
-    const outcome = await venueYes(db, { id, next: "offer", withdraw, userId: user.id, today });
+    const outcome = await venueYes(db, {
+      id,
+      next: "offer",
+      withdraw,
+      userId: user.id,
+      today: day,
+    });
     const gigs = await Promise.all([getGig(db, elsewhen.id), getGig(db, confirmed.id)]);
 
     expect(outcome.withdrawn).toStrictEqual([]);
@@ -126,7 +152,7 @@ describe("venueYes", () => {
       next: "confirm",
       withdraw: [other.id],
       userId: user.id,
-      today,
+      today: day,
     });
     const untouched = await getGig(db, other.id);
 
@@ -138,7 +164,13 @@ describe("venueYes", () => {
     const user = await insertUser();
     const id = fakeId("gig");
 
-    const outcome = await venueYes(db, { id, next: "offer", withdraw: [], userId: user.id, today });
+    const outcome = await venueYes(db, {
+      id,
+      next: "offer",
+      withdraw: [],
+      userId: user.id,
+      today: day,
+    });
 
     expect(outcome.result).toBe("notFound");
   });
@@ -150,10 +182,16 @@ describe("venueYes", () => {
   }) => {
     const { id } = await insertGig({ status: "requested", date });
     const user = await insertUser();
-    await venueYes(db, { id, next: "offer", withdraw: [], userId: user.id, today });
-    await changeStatus(db, { id, to: "declined", userId: user.id, reason: "", today });
+    await venueYes(db, { id, next: "offer", withdraw: [], userId: user.id, today: day });
+    await changeStatus(db, {
+      id,
+      to: "declined",
+      userId: user.id,
+      reason: "",
+      today: day,
+    });
 
-    await reopenGig(db, id, today);
+    await reopenGig(db, id, day);
     const gig = await getGig(db, id);
 
     expect(gig?.basics.status).toBe("pending");
@@ -176,7 +214,7 @@ describe("confirmOffer", () => {
       withdraw: [other.id],
       userId: user.id,
       reason: "",
-      today,
+      today: day,
     });
     const [gig, withdrawn] = await Promise.all([getGig(db, id), getGig(db, other.id)]);
 
@@ -201,7 +239,13 @@ describe("confirmOffer", () => {
     const { id } = await insertGig({ status: "confirmed", date });
     const other = await insertGig({ status: "requested", date });
     const user = await insertUser();
-    const confirmation = { id, withdraw: [other.id], userId: user.id, reason: "", today };
+    const confirmation = {
+      id,
+      withdraw: [other.id],
+      userId: user.id,
+      reason: "",
+      today: day,
+    };
 
     const outcome = await confirmOffer(db, confirmation);
     const untouched = await getGig(db, other.id);
@@ -219,7 +263,7 @@ describe("confirmOffer", () => {
       withdraw: [],
       userId: user.id,
       reason: "",
-      today,
+      today: day,
     });
     const gig = await getGig(db, id);
 

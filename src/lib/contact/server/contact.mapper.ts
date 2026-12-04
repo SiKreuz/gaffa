@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import type { ContactRole } from "#lib/enums.js";
 import { festivalLabel } from "#lib/festival/festival.js";
+import { dayText } from "#lib/server/clock.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 
 import { toRole } from "../contact";
@@ -79,7 +80,7 @@ export function toContactRow(input: ContactInput) {
 }
 
 type Named = { id: string; name: string } | null;
-type NamedFestival = { id: string; name: string; startDate: string } | null;
+type NamedFestival = { id: string; name: string; startDate: Temporal.PlainDate } | null;
 type NamedAssignments = {
   venues: { venue: Named }[];
   acts: { act: Named }[];
@@ -96,7 +97,13 @@ function toAssignments({ venues, acts, festivals }: NamedAssignments) {
     ...acts.flatMap(({ act }) => (act ? [{ kind: "act" as const, ...act }] : [])),
     ...festivals.flatMap(({ festival }) =>
       festival
-        ? [{ kind: "festival" as const, id: festival.id, name: festivalLabel(festival) }]
+        ? [
+            {
+              kind: "festival" as const,
+              id: festival.id,
+              name: festivalLabel({ ...festival, startDate: dayText(festival.startDate) }),
+            },
+          ]
         : [],
     ),
   ];
@@ -121,6 +128,7 @@ export function toContactDetail(row: ContactListRow & { gigs: ContactGigRow[] })
     notes: row.notes,
     gigs: row.gigs
       .flatMap(({ gig }) => (gig ? [gig] : []))
-      .toSorted((a, b) => b.date.localeCompare(a.date)),
+      .toSorted((a, b) => Temporal.PlainDate.compare(b.date, a.date))
+      .map((gig) => ({ ...gig, date: dayText(gig.date) })),
   });
 }

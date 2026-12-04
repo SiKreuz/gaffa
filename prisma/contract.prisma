@@ -2,6 +2,7 @@
 
 types {
   Instant = DateTime(as: temporal)
+  Day     = Date(as: temporal)
 }
 
 enum GigStatus {
@@ -345,8 +346,8 @@ model VenueContact {
 model Festival {
   id        String            @id
   name      String
-  startDate String            @map("start_date")
-  endDate   String            @map("end_date")
+  startDate Day            @map("start_date")
+  endDate   Day            @map("end_date")
   venueId   String?           @map("venue_id")
   venue     Venue?            @relation(fields: [venueId], references: [id], onDelete: SetNull)
   link      String            @default("")
@@ -385,7 +386,7 @@ model ActContact {
 model Gig {
   id                 String            @id
   title              String
-  date               String
+  date               Day
   status             GigStatus         @default(pending) @map("decision")
   type               GigType           @default(club)
   venueId            String?           @map("venue_id")
@@ -395,7 +396,7 @@ model Gig {
   headlinerId        String?           @map("headliner_id")
   headliner          Act?              @relation(fields: [headlinerId], references: [id], onDelete: SetNull)
   festivalId         String?           @map("festival_id")
-  openUntil          String?           @map("open_until")
+  openUntil          Day?           @map("open_until")
   festival           Festival?         @relation(fields: [festivalId], references: [id], onDelete: SetNull)
   soundEngineerId    String?           @map("sound_engineer_id")
   soundEngineer      User?             @relation("GigSoundEngineer", fields: [soundEngineerId], references: [id], onDelete: SetNull)
@@ -429,7 +430,7 @@ model Gig {
   buyout             Float?
   hospitalityNotes   String            @default("") @map("hospitality_notes")
   accommodationNotNeeded Boolean           @default(false) @map("accommodation_not_needed")
-  answerBy           String?           @map("answer_by")
+  answerBy           Day?           @map("answer_by")
   announcedAt        Instant?         @map("announced_at")
   requestAnnouncedAt Instant?         @map("request_announced_at")
   answerReminderSentAt Instant?       @map("answer_reminder_sent_at")
@@ -438,10 +439,10 @@ model Gig {
   closedById         String?           @map("closed_by_id")
   closedBy           User?             @relation("GigClosedBy", fields: [closedById], references: [id], onDelete: SetNull)
   closeReason        String?           @map("close_reason")
-  requestedAt        String?           @map("requested_at")
+  requestedAt        Day?           @map("requested_at")
   requestedById      String?           @map("requested_by_id")
   requestedBy        User?             @relation("GigRequestedBy", fields: [requestedById], references: [id], onDelete: SetNull)
-  followUpOn         String?           @map("follow_up_on")
+  followUpOn         Day?           @map("follow_up_on")
   requestOutcome     RequestOutcome?   @map("request_outcome")
   requestTo          RequestTarget?    @map("request_to")
   venueToldAt        Instant?         @map("venue_told_at")
@@ -763,8 +764,8 @@ model GigRsvp {
 
 model Rehearsal {
   id          String          @id
-  date        String
-  endDate     String?          @map("end_date")
+  date        Day
+  endDate     Day?          @map("end_date")
   start       String
   end         String
   place       String          @default("")
@@ -789,8 +790,8 @@ model RehearsalSeries {
   end        String
   place      String      @default("")
   notes      String      @default("")
-  from       String
-  until      String?
+  from       Day
+  until      Day?
   deletedAt  Instant?   @map("deleted_at")
   createdAt  Instant    @default(now()) @map("created_at")
   rehearsals Rehearsal[]
@@ -872,7 +873,7 @@ model LedgerEntry {
   direction   LedgerDirection
   category    LedgerCategory
   amount      Float
-  date        String
+  date        Day
   note        String          @default("")
   heldById    String?         @map("held_by_id")
   heldBy      User?           @relation("LedgerEntryHeldBy", fields: [heldById], references: [id], onDelete: Restrict)

@@ -1,6 +1,7 @@
 import { isSettled } from "#lib/gig/status.js";
 import { gigIdSchema } from "#lib/ids.js";
 import type { GigId } from "#lib/ids.js";
+import { dayText } from "#lib/server/clock.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 import { toGigTravel, toTravelDefaults } from "#lib/travel/server/travel.mapper.js";
 import type { TravelDefaultsRow } from "#lib/travel/server/travel.mapper.js";
@@ -17,6 +18,8 @@ type StopRow = Scalars<Models.Gig> & {
   venue: Scalars<Models.Venue> | null;
   cars: { car: Scalars<Models.Car> }[];
 };
+type DatedStop = Omit<StopRow, "id" | "date"> & { id: GigId; date: string };
+
 type LegStopRow = Pick<Scalars<Models.Gig>, "id" | "title" | "date" | "status"> & {
   venue: Pick<Scalars<Models.Venue>, "name" | "city"> | null;
 };
@@ -32,7 +35,7 @@ export function toTourSummary(row: TourRow, dates: string[]): TourSummary {
   });
 }
 
-function toTourStop(row: StopRow, defaults: TravelDefaults, tour: Stamp) {
+function toTourStop(row: DatedStop, defaults: TravelDefaults, tour: Stamp) {
   const travel = toGigTravel(row, defaults);
   return {
     id: row.id,
@@ -61,9 +64,9 @@ export function toTourDetail(
     id: row.id,
     name: row.name,
     travel,
-    stops: orderStops(stops.map((stop) => ({ ...stop, id: gigIdSchema.parse(stop.id) }))).map(
-      (stop) => toTourStop(stop, travel, row),
-    ),
+    stops: orderStops(
+      stops.map((stop) => ({ ...stop, id: gigIdSchema.parse(stop.id), date: dayText(stop.date) })),
+    ).map((stop) => toTourStop(stop, travel, row)),
   });
 }
 
@@ -72,7 +75,11 @@ export function toTourLeg(
   gigId: GigId,
   travel: TravelDefaults,
 ): TourLeg {
-  const gigs = row.gigs.map((gig) => ({ ...gig, id: gigIdSchema.parse(gig.id) }));
+  const gigs = row.gigs.map((gig) => ({
+    ...gig,
+    id: gigIdSchema.parse(gig.id),
+    date: dayText(gig.date),
+  }));
   const { from, returnsHome } = legOf(gigs, gigId);
   return tourLegSchema.parse({
     tour: { id: row.id, name: row.name },

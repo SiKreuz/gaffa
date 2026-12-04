@@ -1,5 +1,6 @@
 import { describe, expect } from "vitest";
 
+import { toDay } from "#lib/server/clock.js";
 import { transaction } from "#lib/server/db.js";
 import { actor, buildIncomeInput, payShare, putOnTour } from "#lib/server/financeTesting.js";
 import { test } from "#lib/server/testing.js";
@@ -12,7 +13,7 @@ describe("year books settlement state", () => {
   test("holds a gig's status and last day", async ({ db, insertGig }) => {
     const festival = await insertGig({ date: "2026-07-10", status: "confirmed" });
     await transaction(db, (tx) =>
-      tx.orm.Gig.where({ id: festival.id }).update({ openUntil: "2026-07-12" }),
+      tx.orm.Gig.where({ id: festival.id }).update({ openUntil: toDay("2026-07-12") }),
     );
 
     const [gig] = (await getYearBooks(db, 2026)).gigs;

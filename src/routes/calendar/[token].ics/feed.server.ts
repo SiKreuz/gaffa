@@ -1,13 +1,14 @@
 import { resolve } from "$app/paths";
 
 import type { Role } from "#lib/enums.js";
-import { gigEvents } from "#lib/gig/ical.js";
 import { listCalendarGigs, listCrewCalendarGigs } from "#lib/gig/server/gigCalendar.service.js";
+import { gigEvents } from "#lib/gig/server/ical.js";
 import type { Locale } from "#lib/i18n/locale.js";
-import { calendarFeed } from "#lib/ical/ical.js";
+import { calendarFeed } from "#lib/ical/server/ical.js";
 import type { UserId } from "#lib/ids.js";
-import { rehearsalEvents } from "#lib/rehearsal/ical.js";
+import { rehearsalEvents } from "#lib/rehearsal/server/ical.js";
 import { listCalendarRehearsals } from "#lib/rehearsal/server/rehearsal.service.js";
+import { now } from "#lib/server/clock.js";
 import type { Db } from "#lib/server/db.js";
 import { getBranding } from "#lib/settings/server/settings.service.js";
 import { can } from "#lib/user/permissions.js";
@@ -23,7 +24,7 @@ export async function feedFor(db: Db, user: FeedUser, here: URL): Promise<string
     band ? listMembers(db) : [],
     getBranding(db),
   ]);
-  const shared = { now: new Date(), locale: user.locale, members };
+  const shared = { now: now(), locale: user.locale, members };
   return calendarFeed(bandName, [
     ...gigEvents(gigs, {
       ...shared,

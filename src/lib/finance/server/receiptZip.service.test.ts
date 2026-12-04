@@ -88,6 +88,21 @@ describe("receiptZip", () => {
     expect(await listAllEntries(db)).toStrictEqual(before);
   });
 
+  test("stamps each file with noon on its day", async ({ db, root, insertGig, insertUser }) => {
+    const { id: treasurer } = await insertUser();
+    const date = "2026-03-08";
+    const { id: gigId } = await insertGig({ date });
+    const input = buildExpenseInput({ date, receipt: receiptFile() });
+    await addEntry(db, root, { gigId, actor: actor(treasurer) }, input);
+
+    const zip = await receiptZip(db, root, { kind: "gig", gigId }, "de");
+    assert(zip);
+    const header = new DataView(zip.bytes.buffer, zip.bytes.byteOffset);
+
+    expect(header.getUint16(10, true)).toBe(12 << 11);
+    expect(header.getUint16(12, true)).toBe(((2026 - 1980) << 9) | (3 << 5) | 8);
+  });
+
   test("finds nothing for a gig on a tour, an unknown tour or an empty month", async ({
     db,
     root,

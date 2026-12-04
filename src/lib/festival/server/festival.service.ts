@@ -2,6 +2,7 @@ import { moveOpenRequests } from "#lib/booking/server/request.service.js";
 import { toContactSummary } from "#lib/contact/server/contact.mapper.js";
 import { festivalIdSchema, venueIdSchema } from "#lib/ids.js";
 import type { FestivalId, VenueId } from "#lib/ids.js";
+import { dayText, toDay } from "#lib/server/clock.js";
 import { newId, transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
 import { byName, findByName } from "#lib/sort.js";
@@ -17,12 +18,18 @@ type NameTaken = "nameTaken";
 async function nameTaken(tx: Tx, input: FestivalInput, ownId?: FestivalId): Promise<boolean> {
   const year = festivalYear(input);
   const rows = await tx.orm.Festival.select("id", "name", "startDate").all();
-  const sameYear = rows.filter((row) => row.id !== ownId && festivalYear(row) === year);
+  const sameYear = rows.filter(
+    (row) => row.id !== ownId && festivalYear({ startDate: dayText(row.startDate) }) === year,
+  );
   return findByName(sameYear, input.name) !== undefined;
 }
 
 async function knownVenue(tx: Tx, venueId: VenueId | null): Promise<VenueId | null> {
   return venueId !== null && (await hasVenue(tx, venueId)) ? venueId : null;
+}
+
+function festivalColumns(input: FestivalInput) {
+  return { ...input, startDate: toDay(input.startDate), endDate: toDay(input.endDate) };
 }
 
 export function createFestival(db: Db, input: FestivalInput): Promise<FestivalId | undefined> {
@@ -31,7 +38,11 @@ export function createFestival(db: Db, input: FestivalInput): Promise<FestivalId
       return;
     }
     const id = newId(festivalIdSchema);
-    await tx.orm.Festival.create({ id, ...input, venueId: await knownVenue(tx, input.venueId) });
+    await tx.orm.Festival.create({
+      id,
+      ...festivalColumns(input),
+      venueId: await knownVenue(tx, input.venueId),
+    });
     return id;
   });
 }
@@ -46,10 +57,11 @@ export function updateFestival(
       return "nameTaken";
     }
     const venueId = await knownVenue(tx, input.venueId);
-    if ((await tx.orm.Festival.where({ id }).update({ ...input, venueId })) === null) {
+    const columns = festivalColumns(input);
+    if ((await tx.orm.Festival.where({ id }).update({ ...columns, venueId })) === null) {
       return false;
     }
-    await moveOpenRequests(tx, { id, startDate: input.startDate, endDate: input.endDate });
+    await moveOpenRequests(tx, { id, startDate: columns.startDate, endDate: columns.endDate });
     return true;
   });
 }
@@ -81,6 +93,8 @@ export async function festivalSpan(db: Reader, id: FestivalId): Promise<Festival
     ...row,
     id: festivalIdSchema.parse(row.id),
     venueId: venueIdSchema.nullable().parse(row.venueId),
+    startDate: dayText(row.startDate),
+    endDate: dayText(row.endDate),
   };
 }
 

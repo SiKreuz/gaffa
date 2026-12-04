@@ -2,6 +2,7 @@ import { assert, describe, expect } from "vitest";
 
 import type { RehearsalSeriesId, UserId } from "#lib/ids.js";
 import { answerOf } from "#lib/rsvp/roster.js";
+import { toDay } from "#lib/server/clock.js";
 import type { Db } from "#lib/server/db.js";
 import { test } from "#lib/server/testing.js";
 import { buildRehearsalSeriesInput } from "#lib/testing/rehearsalFixtures.js";
@@ -12,6 +13,7 @@ import { answerRehearsal } from "./rehearsalRsvp.service";
 import { createRehearsalSeries, topUpSeries, updateSeriesFrom } from "./rehearsalSeries.service";
 
 const today = "2026-11-14";
+const day = toDay(today);
 
 async function seriesIds(db: Db): Promise<Set<RehearsalSeriesId>> {
   const rehearsals = await listRehearsals(db);
@@ -22,7 +24,7 @@ type SeriesOverrides = Parameters<typeof buildRehearsalSeriesInput>[0];
 
 async function createSeries(db: Db, overrides: SeriesOverrides = {}) {
   const before = await seriesIds(db);
-  await createRehearsalSeries(db, buildRehearsalSeriesInput({ from: today, ...overrides }), today);
+  await createRehearsalSeries(db, buildRehearsalSeriesInput({ from: today, ...overrides }), day);
   const created = [...(await seriesIds(db))].find((id) => !before.has(id));
   assert(created !== undefined, "the series has no rehearsals");
   return created;
@@ -54,7 +56,7 @@ describe("auto-yes for a rehearsal series", () => {
     await answerRehearsal(db, { rehearsalId: declined, userId, answer: "no" });
     await cancelRehearsal(db, on(rehearsals, "2026-12-01").id);
 
-    const found = await setAutoYes(db, { seriesId, userId, on: true, today });
+    const found = await setAutoYes(db, { seriesId, userId, on: true, today: day });
     const answers = await answersOf(db, userId);
 
     expect(found).toBe(true);
@@ -73,7 +75,7 @@ describe("auto-yes for a rehearsal series", () => {
     const { id: userId } = await insertUser();
     const { id: otherId } = await insertUser();
 
-    await setAutoYes(db, { seriesId: tuesdays, userId, on: true, today });
+    await setAutoYes(db, { seriesId: tuesdays, userId, on: true, today: day });
     const answers = await answersOf(db, userId);
     const otherAnswers = await answersOf(db, otherId);
 
@@ -90,9 +92,9 @@ describe("auto-yes for a rehearsal series", () => {
     const seriesId = await createSeries(db, { weekday: "tue" });
     const { id: userId } = await insertUser();
     const { id: otherId } = await insertUser();
-    await setAutoYes(db, { seriesId, userId, on: true, today });
+    await setAutoYes(db, { seriesId, userId, on: true, today: day });
 
-    await topUpSeries(db, "2027-01-30");
+    await topUpSeries(db, toDay("2027-01-30"));
     const answers = await answersOf(db, userId);
     const otherAnswers = await answersOf(db, otherId);
 
@@ -107,10 +109,10 @@ describe("auto-yes for a rehearsal series", () => {
   }) => {
     const seriesId = await createSeries(db, { weekday: "tue" });
     const { id: userId } = await insertUser();
-    await setAutoYes(db, { seriesId, userId, on: true, today });
+    await setAutoYes(db, { seriesId, userId, on: true, today: day });
 
-    await setAutoYes(db, { seriesId, userId, on: false, today });
-    await topUpSeries(db, "2027-01-30");
+    await setAutoYes(db, { seriesId, userId, on: false, today: day });
+    await topUpSeries(db, toDay("2027-01-30"));
     const answers = await answersOf(db, userId);
 
     expect(answers["2026-11-17"]).toBe("yes");
@@ -120,11 +122,11 @@ describe("auto-yes for a rehearsal series", () => {
   test("carries over to the new weekday when the series moves", async ({ db, insertUser }) => {
     const seriesId = await createSeries(db, { weekday: "tue", until: "2026-12-08" });
     const { id: userId } = await insertUser();
-    await setAutoYes(db, { seriesId, userId, on: true, today });
+    await setAutoYes(db, { seriesId, userId, on: true, today: day });
     const rehearsals = await listRehearsals(db);
 
     const moved = buildRehearsalSeriesInput({ weekday: "thu", until: "2026-12-10" });
-    await updateSeriesFrom(db, on(rehearsals, "2026-11-24").id, moved, today);
+    await updateSeriesFrom(db, on(rehearsals, "2026-11-24").id, moved, day);
     const answers = await answersOf(db, userId);
 
     expect(answers).toStrictEqual({
@@ -139,8 +141,8 @@ describe("auto-yes for a rehearsal series", () => {
     const seriesId = await createSeries(db, { weekday: "tue", until: "2026-11-24" });
     const { id: userId } = await insertUser();
 
-    await setAutoYes(db, { seriesId, userId, on: true, today });
-    const found = await setAutoYes(db, { seriesId, userId, on: true, today });
+    await setAutoYes(db, { seriesId, userId, on: true, today: day });
+    const found = await setAutoYes(db, { seriesId, userId, on: true, today: day });
     const rehearsals = await listRehearsals(db);
 
     expect(found).toBe(true);
@@ -160,10 +162,10 @@ describe("listing the series for a member", () => {
     await createSeries(db, { weekday: "wed", from: "2026-11-04", until: "2026-11-11" });
     const { id: userId } = await insertUser();
     const { id: otherId } = await insertUser();
-    await setAutoYes(db, { seriesId: tuesdayId, userId, on: true, today });
-    await setAutoYes(db, { seriesId: thursdayId, userId: otherId, on: true, today });
+    await setAutoYes(db, { seriesId: tuesdayId, userId, on: true, today: day });
+    await setAutoYes(db, { seriesId: thursdayId, userId: otherId, on: true, today: day });
 
-    const series = await listSeriesFor(db, userId, today);
+    const series = await listSeriesFor(db, userId, day);
 
     expect(series).toStrictEqual([
       { id: tuesdayId, ...pick(tuesdays), autoYes: true },

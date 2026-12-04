@@ -1,4 +1,5 @@
 import type { ContactSummary } from "#lib/contact/contact.types.js";
+import { dayText } from "#lib/server/clock.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 
 import { actDetailSchema, actGigSchema, actSchema, actSummarySchema } from "../act.types";
@@ -28,13 +29,13 @@ function toActGig(row: ActGigRow): ActGig {
   return actGigSchema.parse({
     id: row.id,
     title: row.title,
-    date: row.date,
+    date: dayText(row.date),
     status: row.status,
     venue: row.venue && { name: row.venue.name, city: row.venue.city },
   });
 }
 
-const latestFirst = (a: ActGigRow, b: ActGigRow) => b.date.localeCompare(a.date);
+const latestFirst = (a: ActGigRow, b: ActGigRow) => Temporal.PlainDate.compare(b.date, a.date);
 
 type ActRelations = { contacts: ContactSummary[]; headlined: ActGigRow[]; supported: ActGigRow[] };
 

@@ -10,7 +10,6 @@ import { createAssignedContact } from "#lib/contact/server/contact.service.js";
 import type { DealInput } from "#lib/deal/deal.schema.js";
 import { lodgingTypes, backlineProviders, contactRoles, dealTypes, fuelTypes } from "#lib/enums.js";
 import type { GigStatus } from "#lib/enums.js";
-import { addDays } from "#lib/format.js";
 import type { GigBasicsInput } from "#lib/gig/gig.schema.js";
 import { createGig } from "#lib/gig/server/gig.service.js";
 import type { NewGig } from "#lib/gig/server/gig.service.js";
@@ -22,6 +21,7 @@ import type {
 import type { VenueId } from "#lib/ids.js";
 import type { RehearsalInput } from "#lib/rehearsal/rehearsal.schema.js";
 import { createRehearsal } from "#lib/rehearsal/server/rehearsal.service.js";
+import { currentDay, toDay } from "#lib/server/clock.js";
 import type { BrandingInput, HomeInput } from "#lib/settings/settings.schema.js";
 import type { SongInput } from "#lib/song/song.schema.js";
 import type { BacklineItemInput, TechInput } from "#lib/tech/tech.schema.js";
@@ -40,9 +40,11 @@ import { createDb, transaction } from "./db";
 type GigRequest = Required<Pick<NewGig, "requestedAt" | "followUpOn" | "requestedById">>;
 
 function buildGigRequest(status: GigStatus, overrides: Partial<GigRequest>): GigRequest {
-  const recent = faker.date.recent({ days: 14 }).toISOString().slice(0, 10);
-  const { requestedAt = status === "requested" ? recent : null } = overrides;
-  const { followUpOn = requestedAt === null ? null : addDays(requestedAt, 14) } = overrides;
+  const recent = currentDay().subtract({ days: faker.number.int({ min: 0, max: 14 }) });
+  const { requestedAt = status === "requested" ? recent.toString() : null } = overrides;
+  const {
+    followUpOn = requestedAt === null ? null : toDay(requestedAt).add({ days: 14 }).toString(),
+  } = overrides;
   return { requestedAt, followUpOn, requestedById: overrides.requestedById ?? null };
 }
 
@@ -72,7 +74,9 @@ export const buildContactInput = (overrides: Partial<ContactInput> = {}): Contac
 
 export const buildGigBasicsInput = (overrides: Partial<GigBasicsInput> = {}): GigBasicsInput => ({
   title: faker.music.album(),
-  date: faker.date.future().toISOString().slice(0, 10),
+  date: currentDay()
+    .add({ days: faker.number.int({ min: 1, max: 365 }) })
+    .toString(),
   type: "club",
   venueId: null,
   tourId: null,
@@ -259,7 +263,14 @@ export const test = base
         const { status = "pending" } = overrides;
         const request = buildGigRequest(status, overrides);
         const id = await createGig(db, { ...input, answerBy });
-        await transaction(db, (tx) => tx.orm.Gig.where({ id }).update({ status, ...request }));
+        await transaction(db, (tx) =>
+          tx.orm.Gig.where({ id }).update({
+            status,
+            ...request,
+            requestedAt: toDay(request.requestedAt),
+            followUpOn: toDay(request.followUpOn),
+          }),
+        );
         return { id, status, ...input };
       },
   )

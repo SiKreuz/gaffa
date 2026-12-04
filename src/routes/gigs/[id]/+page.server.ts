@@ -1,10 +1,11 @@
 import { getChecklist } from "#lib/checklist/server/gigChecklist.service.js";
-import { answerReminderFor } from "#lib/discord/answerReminder.js";
+import { answerReminderFor } from "#lib/discord/server/answerReminder.js";
 import { withRequestRefresh } from "#lib/discord/server/requestActions.js";
 import { playedGig } from "#lib/finance/split.js";
 import { getGig, getGigNeighbours } from "#lib/gig/server/gig.service.js";
 import { gigIdSchema } from "#lib/ids.js";
 import type { GigId } from "#lib/ids.js";
+import { now } from "#lib/server/clock.js";
 import { getDb } from "#lib/server/context.js";
 import { notFound, routeId, signedInUser } from "#lib/server/forms.js";
 import { getDiscordAnswerReminder, getSettings } from "#lib/settings/server/settings.service.js";
@@ -83,7 +84,7 @@ async function bandData(
     played: playedGig(gig, members, true, related.formerPlayers),
     ...related,
     ...(await editorData(db, gig.id, roles)),
-    answerReminder: answerReminderFor(gig, members, new Date(), discordAnswerReminder),
+    answerReminder: answerReminderFor(gig, members, now(), discordAnswerReminder),
   };
 }
 

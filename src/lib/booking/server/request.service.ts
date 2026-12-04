@@ -1,17 +1,22 @@
+import { datedText } from "#lib/gig/server/dated.js";
 import { closureOf } from "#lib/gig/server/gigStatus.service.js";
 import type { StatusChangeResult } from "#lib/gig/server/gigStatus.service.js";
 import { keepingRoutesCurrent } from "#lib/gig/server/gigTour.service.js";
 import { canCloseRequest, keptFollowUp, lastDay, nextFollowUp } from "#lib/gig/status.js";
 import { tourIdSchema } from "#lib/ids.js";
 import type { FestivalId, GigId, UserId } from "#lib/ids.js";
-import { now } from "#lib/server/clock.js";
+import { dayText, now, toDay } from "#lib/server/clock.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Tx } from "#lib/server/db.js";
 
 import { canFollowUp } from "../booking";
 import type { CloseRequestInput } from "../booking.schema";
 
-export function followedUp(db: Db, id: GigId, today: string): Promise<StatusChangeResult> {
+export function followedUp(
+  db: Db,
+  id: GigId,
+  today: Temporal.PlainDate,
+): Promise<StatusChangeResult> {
   return transaction(db, async (tx) => {
     const gig = await tx.orm.Gig.where({ id })
       .select("status", "date", "openUntil", "followUpOn")
@@ -19,17 +24,18 @@ export function followedUp(db: Db, id: GigId, today: string): Promise<StatusChan
     if (gig === null) {
       return "notFound";
     }
-    if (!canFollowUp(gig, today)) {
+    const dated = { status: gig.status, ...datedText(gig) };
+    if (!canFollowUp(dated, dayText(today))) {
       return "notAllowed";
     }
-    const current = gig.followUpOn ?? "";
-    const followUpOn = nextFollowUp({ current, today, gigDate: lastDay(gig) });
-    await tx.orm.Gig.where({ id }).update({ followUpOn });
+    const current = dayText(gig.followUpOn) ?? "";
+    const followUpOn = nextFollowUp({ current, today: dayText(today), gigDate: lastDay(dated) });
+    await tx.orm.Gig.where({ id }).update({ followUpOn: toDay(followUpOn) });
     return "changed";
   });
 }
 
-type FollowUpChange = { id: GigId; followUpOn: string; today: string };
+type FollowUpChange = { id: GigId; followUpOn: string; today: Temporal.PlainDate };
 
 export function setFollowUp(
   db: Db,
@@ -40,16 +46,17 @@ export function setFollowUp(
     if (gig === null) {
       return "notFound";
     }
-    if (!canFollowUp(gig, today)) {
+    const dated = { status: gig.status, ...datedText(gig) };
+    if (!canFollowUp(dated, dayText(today))) {
       return "notAllowed";
     }
-    if (followUpOn < today) {
+    if (followUpOn < dayText(today)) {
       return "pastDate";
     }
-    if (followUpOn > lastDay(gig)) {
+    if (followUpOn > lastDay(dated)) {
       return "afterGig";
     }
-    await tx.orm.Gig.where({ id }).update({ followUpOn });
+    await tx.orm.Gig.where({ id }).update({ followUpOn: toDay(followUpOn) });
     return "changed";
   });
 }
@@ -63,7 +70,7 @@ export function closeRequest(db: Db, closure: RequestClosure): Promise<StatusCha
     if (gig === null) {
       return "notFound";
     }
-    if (!canCloseRequest(gig)) {
+    if (!canCloseRequest({ status: gig.status, requestedAt: dayText(gig.requestedAt) })) {
       return "notAllowed";
     }
     const closed = closureOf({ to: "declined", userId, reason: note });
@@ -90,20 +97,23 @@ export function markVenueTold(db: Db, id: GigId): Promise<boolean> {
   });
 }
 
-type FestivalDays = { id: FestivalId; startDate: string; endDate: string };
+type FestivalDays = { id: FestivalId; startDate: Temporal.PlainDate; endDate: Temporal.PlainDate };
 
 export async function moveOpenRequests(tx: Tx, festival: FestivalDays): Promise<void> {
   const gigs = await tx.orm.Gig.where({ festivalId: festival.id })
     .select("id", "openUntil", "requestedAt", "followUpOn")
     .all();
-  const bounds = { until: festival.endDate };
+  const until = dayText(festival.endDate);
   for (const gig of gigs.filter(({ openUntil }) => openUntil !== null)) {
-    const followUpOn = keptFollowUp(gig.followUpOn, { ...bounds, requestedAt: gig.requestedAt });
+    const followUpOn = keptFollowUp(dayText(gig.followUpOn), {
+      until,
+      requestedAt: dayText(gig.requestedAt),
+    });
     // oxlint-disable-next-line no-await-in-loop -- writes on one transaction connection run in order
     await tx.orm.Gig.where({ id: gig.id }).update({
       date: festival.startDate,
       openUntil: festival.endDate,
-      followUpOn,
+      followUpOn: toDay(followUpOn),
     });
   }
 }

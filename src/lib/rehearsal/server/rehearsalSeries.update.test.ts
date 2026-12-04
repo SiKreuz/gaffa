@@ -1,5 +1,6 @@
 import { assert, describe, expect } from "vitest";
 
+import { toDay } from "#lib/server/clock.js";
 import type { Db } from "#lib/server/db.js";
 import { test } from "#lib/server/testing.js";
 import { buildRehearsalInput, buildRehearsalSeriesInput } from "#lib/testing/rehearsalFixtures.js";
@@ -11,12 +12,13 @@ import { answerRehearsal } from "./rehearsalRsvp.service";
 import { createRehearsalSeries, topUpSeries, updateSeriesFrom } from "./rehearsalSeries.service";
 
 const today = "2026-11-14";
+const day = toDay(today);
 
 async function weeklyTuesdays(db: Db, overrides: Partial<RehearsalSeriesInput> = {}) {
   await createRehearsalSeries(
     db,
     buildRehearsalSeriesInput({ from: today, start: "19:00", end: "22:00", ...overrides }),
-    today,
+    day,
   );
   return listRehearsals(db);
 }
@@ -35,7 +37,7 @@ describe("updating a rehearsal series from a date on", () => {
     const before = await weeklyTuesdays(db, { until: "2026-12-08" });
     const input = change({ until: "2026-12-08" });
 
-    const found = await updateSeriesFrom(db, on(before, "2026-11-24").id, input, today);
+    const found = await updateSeriesFrom(db, on(before, "2026-11-24").id, input, day);
     const after = await listRehearsals(db);
 
     expect(found).toBe(true);
@@ -53,7 +55,7 @@ describe("updating a rehearsal series from a date on", () => {
     const rehearsalId = on(before, "2026-12-01").id;
     await answerRehearsal(db, { rehearsalId, userId, answer: "yes" });
 
-    await updateSeriesFrom(db, on(before, "2026-11-24").id, change(), today);
+    await updateSeriesFrom(db, on(before, "2026-11-24").id, change(), day);
     const after = await listRehearsals(db);
 
     expect(on(after, "2026-12-01").rsvps).toStrictEqual([{ userId, answer: "yes" }]);
@@ -64,7 +66,7 @@ describe("updating a rehearsal series from a date on", () => {
     const own = buildRehearsalInput({ date: "2026-12-01", start: "10:00", end: "12:00" });
     await updateRehearsal(db, on(before, "2026-12-01").id, own);
 
-    await updateSeriesFrom(db, on(before, "2026-11-24").id, change(), today);
+    await updateSeriesFrom(db, on(before, "2026-11-24").id, change(), day);
     const after = await listRehearsals(db);
 
     expect(on(after, "2026-12-01")).toMatchObject({ start: "10:00", detached: true });
@@ -75,7 +77,7 @@ describe("updating a rehearsal series from a date on", () => {
     const { id } = on(before, "2026-11-24");
     await updateRehearsal(db, id, buildRehearsalInput({ date: "2026-11-24" }));
 
-    await updateSeriesFrom(db, id, change(), today);
+    await updateSeriesFrom(db, id, change(), day);
     const after = await listRehearsals(db);
 
     expect(on(after, "2026-11-24")).toMatchObject({ start: "18:00", detached: false });
@@ -84,8 +86,8 @@ describe("updating a rehearsal series from a date on", () => {
   test("gives dates filled later the new times", async ({ db }) => {
     const before = await weeklyTuesdays(db);
 
-    await updateSeriesFrom(db, on(before, "2026-11-24").id, change(), today);
-    await topUpSeries(db, "2026-11-28");
+    await updateSeriesFrom(db, on(before, "2026-11-24").id, change(), day);
+    await topUpSeries(db, toDay("2026-11-28"));
     const after = await listRehearsals(db);
 
     expect(on(after, "2027-02-16").start).toBe("18:00");
@@ -94,8 +96,8 @@ describe("updating a rehearsal series from a date on", () => {
   test("removes the dates after a new, earlier end", async ({ db }) => {
     const before = await weeklyTuesdays(db);
 
-    await updateSeriesFrom(db, on(before, "2026-11-24").id, change({ until: "2026-12-01" }), today);
-    await topUpSeries(db, today);
+    await updateSeriesFrom(db, on(before, "2026-11-24").id, change({ until: "2026-12-01" }), day);
+    await topUpSeries(db, day);
     const after = await listRehearsals(db);
 
     expect(after.map(({ date }) => date)).toStrictEqual(["2026-11-17", "2026-11-24", "2026-12-01"]);
@@ -105,9 +107,9 @@ describe("updating a rehearsal series from a date on", () => {
   test("fills every date again when an earlier end is removed", async ({ db }) => {
     const before = await weeklyTuesdays(db);
     const { id } = on(before, "2026-11-24");
-    await updateSeriesFrom(db, id, change({ until: "2026-12-01" }), today);
+    await updateSeriesFrom(db, id, change({ until: "2026-12-01" }), day);
 
-    await updateSeriesFrom(db, id, change(), today);
+    await updateSeriesFrom(db, id, change(), day);
     const after = await listRehearsals(db);
 
     expect(after.map(({ date }) => date)).toStrictEqual(before.map(({ date }) => date));
@@ -117,9 +119,9 @@ describe("updating a rehearsal series from a date on", () => {
     const before = await weeklyTuesdays(db);
     const { id } = on(before, "2026-11-24");
     await deleteRehearsal(db, on(before, "2026-12-15").id);
-    await updateSeriesFrom(db, id, change({ until: "2026-12-01" }), today);
+    await updateSeriesFrom(db, id, change({ until: "2026-12-01" }), day);
 
-    await updateSeriesFrom(db, id, change(), today);
+    await updateSeriesFrom(db, id, change(), day);
     const after = await listRehearsals(db);
 
     expect(after.map(({ date }) => date)).toStrictEqual(
@@ -130,7 +132,7 @@ describe("updating a rehearsal series from a date on", () => {
   test("returns false for a rehearsal outside a series", async ({ db, insertRehearsal }) => {
     const { id } = await insertRehearsal();
 
-    const found = await updateSeriesFrom(db, id, change(), today);
+    const found = await updateSeriesFrom(db, id, change(), day);
 
     expect(found).toBe(false);
   });
@@ -144,7 +146,7 @@ describe("moving a rehearsal series to another weekday", () => {
       db,
       on(before, "2026-11-24").id,
       change({ weekday: "thu", until: "2026-12-10" }),
-      today,
+      day,
     );
     const after = await listRehearsals(db);
 
@@ -162,7 +164,7 @@ describe("moving a rehearsal series to another weekday", () => {
     await answerRehearsal(db, { rehearsalId: on(before, "2026-11-17").id, userId, answer: "no" });
     await answerRehearsal(db, { rehearsalId: on(before, "2026-11-24").id, userId, answer: "yes" });
 
-    await updateSeriesFrom(db, on(before, "2026-11-24").id, change({ weekday: "wed" }), today);
+    await updateSeriesFrom(db, on(before, "2026-11-24").id, change({ weekday: "wed" }), day);
     const after = await listRehearsals(db);
 
     expect(on(after, "2026-11-17").rsvps).toStrictEqual([{ userId, answer: "no" }]);
@@ -176,7 +178,7 @@ describe("moving a rehearsal series to another weekday", () => {
       db,
       on(before, "2026-10-27").id,
       change({ weekday: "wed", until: "2026-11-24" }),
-      today,
+      day,
     );
     const after = await listRehearsals(db);
 
@@ -196,7 +198,7 @@ describe("moving a rehearsal series to another weekday", () => {
     const { id: userId } = await insertUser();
     await answerRehearsal(db, { rehearsalId: on(before, "2026-11-03").id, userId, answer: "no" });
 
-    await updateSeriesFrom(db, on(before, "2026-10-27").id, change({ weekday: "wed" }), today);
+    await updateSeriesFrom(db, on(before, "2026-10-27").id, change({ weekday: "wed" }), day);
     const after = await listRehearsals(db);
 
     expect(on(after, "2026-11-03").rsvps).toStrictEqual([{ userId, answer: "no" }]);
@@ -214,7 +216,7 @@ describe("moving a rehearsal series to another weekday", () => {
       db,
       on(before, "2026-11-24").id,
       change({ weekday: "wed", until: "2026-12-02" }),
-      today,
+      day,
     );
     const after = await listRehearsals(db);
 
@@ -233,7 +235,7 @@ describe("moving a rehearsal series to another weekday", () => {
       db,
       on(before, "2026-11-24").id,
       change({ weekday: "wed", until: "2026-12-01" }),
-      today,
+      day,
     );
     const moved = await listRehearsals(db);
 
@@ -241,7 +243,7 @@ describe("moving a rehearsal series to another weekday", () => {
       db,
       on(moved, "2026-11-25").id,
       change({ weekday: "tue", until: "2026-12-01" }),
-      today,
+      day,
     );
     const after = await listRehearsals(db);
 
@@ -284,7 +286,7 @@ describe("changing one rehearsal of a series", () => {
       on(before, "2026-11-24").id,
       buildRehearsalInput({ date: "2026-11-25" }),
     );
-    await topUpSeries(db, today);
+    await topUpSeries(db, day);
     const after = await listRehearsals(db);
 
     expect(after.map(({ date }) => date)).toStrictEqual(["2026-11-17", "2026-11-25", "2026-12-01"]);

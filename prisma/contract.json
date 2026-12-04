@@ -1810,7 +1810,7 @@
               "endDate": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/text@1",
+                  "codecId": "sqlite/date-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -1845,7 +1845,7 @@
               "startDate": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/text@1",
+                  "codecId": "sqlite/date-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -2019,7 +2019,7 @@
               "answerBy": {
                 "nullable": true,
                 "type": {
-                  "codecId": "sqlite/text@1",
+                  "codecId": "sqlite/date-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -2089,7 +2089,7 @@
               "date": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/text@1",
+                  "codecId": "sqlite/date-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -2186,7 +2186,7 @@
               "followUpOn": {
                 "nullable": true,
                 "type": {
-                  "codecId": "sqlite/text@1",
+                  "codecId": "sqlite/date-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -2248,7 +2248,7 @@
               "openUntil": {
                 "nullable": true,
                 "type": {
-                  "codecId": "sqlite/text@1",
+                  "codecId": "sqlite/date-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -2358,7 +2358,7 @@
               "requestedAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "sqlite/text@1",
+                  "codecId": "sqlite/date-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -3616,7 +3616,7 @@
               "date": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/text@1",
+                  "codecId": "sqlite/date-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -4639,7 +4639,7 @@
               "date": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/text@1",
+                  "codecId": "sqlite/date-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -4667,7 +4667,7 @@
               "endDate": {
                 "nullable": true,
                 "type": {
-                  "codecId": "sqlite/text@1",
+                  "codecId": "sqlite/date-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -4899,7 +4899,7 @@
               "from": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/text@1",
+                  "codecId": "sqlite/date-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -4934,7 +4934,7 @@
               "until": {
                 "nullable": true,
                 "type": {
-                  "codecId": "sqlite/text@1",
+                  "codecId": "sqlite/date-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -8136,8 +8136,8 @@
                   "nullable": false
                 },
                 "end_date": {
-                  "codecId": "sqlite/text@1",
-                  "dataType": "sqlite/text",
+                  "codecId": "sqlite/date-temporal@1",
+                  "dataType": "sqlite/date",
                   "nullable": false
                 },
                 "id": {
@@ -8169,8 +8169,8 @@
                   "nullable": false
                 },
                 "start_date": {
-                  "codecId": "sqlite/text@1",
-                  "dataType": "sqlite/text",
+                  "codecId": "sqlite/date-temporal@1",
+                  "dataType": "sqlite/date",
                   "nullable": false
                 },
                 "venue_id": {
@@ -8548,8 +8548,8 @@
                   "nullable": true
                 },
                 "answer_by": {
-                  "codecId": "sqlite/text@1",
-                  "dataType": "sqlite/text",
+                  "codecId": "sqlite/date-temporal@1",
+                  "dataType": "sqlite/date",
                   "nullable": true
                 },
                 "answer_reminder_sent_at": {
@@ -8606,8 +8606,8 @@
                   "nullable": false
                 },
                 "date": {
-                  "codecId": "sqlite/text@1",
-                  "dataType": "sqlite/text",
+                  "codecId": "sqlite/date-temporal@1",
+                  "dataType": "sqlite/date",
                   "nullable": false
                 },
                 "deal_notes": {
@@ -8704,8 +8704,8 @@
                   "nullable": true
                 },
                 "follow_up_on": {
-                  "codecId": "sqlite/text@1",
-                  "dataType": "sqlite/text",
+                  "codecId": "sqlite/date-temporal@1",
+                  "dataType": "sqlite/date",
                   "nullable": true
                 },
                 "gema_reported": {
@@ -8770,8 +8770,8 @@
                   "nullable": false
                 },
                 "open_until": {
-                  "codecId": "sqlite/text@1",
-                  "dataType": "sqlite/text",
+                  "codecId": "sqlite/date-temporal@1",
+                  "dataType": "sqlite/date",
                   "nullable": true
                 },
                 "own_travel": {
@@ -8856,8 +8856,8 @@
                   }
                 },
                 "requested_at": {
-                  "codecId": "sqlite/text@1",
-                  "dataType": "sqlite/text",
+                  "codecId": "sqlite/date-temporal@1",
+                  "dataType": "sqlite/date",
                   "nullable": true
                 },
                 "requested_by_id": {
@@ -9489,8 +9489,8 @@
                   "nullable": true
                 },
                 "date": {
-                  "codecId": "sqlite/text@1",
-                  "dataType": "sqlite/text",
+                  "codecId": "sqlite/date-temporal@1",
+                  "dataType": "sqlite/date",
                   "nullable": false
                 },
                 "direction": {
@@ -10518,8 +10518,8 @@
                   "nullable": false
                 },
                 "from": {
-                  "codecId": "sqlite/text@1",
-                  "dataType": "sqlite/text",
+                  "codecId": "sqlite/date-temporal@1",
+                  "dataType": "sqlite/date",
                   "nullable": false
                 },
                 "id": {
@@ -10551,8 +10551,8 @@
                   "nullable": false
                 },
                 "until": {
-                  "codecId": "sqlite/text@1",
-                  "dataType": "sqlite/text",
+                  "codecId": "sqlite/date-temporal@1",
+                  "dataType": "sqlite/date",
                   "nullable": true
                 },
                 "weekday": {
@@ -10683,8 +10683,8 @@
                   "nullable": false
                 },
                 "date": {
-                  "codecId": "sqlite/text@1",
-                  "dataType": "sqlite/text",
+                  "codecId": "sqlite/date-temporal@1",
+                  "dataType": "sqlite/date",
                   "nullable": false
                 },
                 "deleted_at": {
@@ -10707,8 +10707,8 @@
                   "nullable": false
                 },
                 "end_date": {
-                  "codecId": "sqlite/text@1",
-                  "dataType": "sqlite/text",
+                  "codecId": "sqlite/date-temporal@1",
+                  "dataType": "sqlite/date",
                   "nullable": true
                 },
                 "id": {
@@ -12319,7 +12319,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "5da890a08a6c6fb47a24431e4da397606148fd34454102b5443d1ac037753fec"
+    "storageHash": "aa124eddf8d705162074fde3a710635156cc158c8e9882e70b1cc89edd761a19"
   },
   "capabilities": {
     "sql": {

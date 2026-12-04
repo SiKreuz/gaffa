@@ -1,6 +1,7 @@
 import { describe, expect } from "vitest";
 
 import type { GigId, TourId, VenueId } from "#lib/ids.js";
+import { toDay } from "#lib/server/clock.js";
 import type { Db } from "#lib/server/db.js";
 import {
   buildGigBasicsInput,
@@ -166,7 +167,7 @@ describe("a stored route of a changed leg", () => {
       to: "cancelled",
       userId: user.id,
       reason: "",
-      today: "2027-01-01",
+      today: toDay("2027-01-01"),
     });
     const route = await routeOf(db, second.id);
 
@@ -213,7 +214,7 @@ describe("the routes around a moved place", () => {
     const pastTravel = await routed(db, past, null);
     const cancelledTravel = await routed(db, cancelled, null);
 
-    await clearRoutesAround(db, moved, today);
+    await clearRoutesAround(db, moved, toDay(today));
     const gigs = [first, second, solo, past, cancelled];
     const routes = await Promise.all(gigs.map(({ id }) => routeOf(db, id)));
 
@@ -233,7 +234,7 @@ describe("the routes around a moved place", () => {
     const firstTravel = await routed(db, first, tourId);
     const secondTravel = await routed(db, second, tourId);
 
-    await clearRoutesAround(db, null, today);
+    await clearRoutesAround(db, null, toDay(today));
     const routes = await Promise.all([first, second].map(({ id }) => routeOf(db, id)));
 
     expect(routes).toStrictEqual([

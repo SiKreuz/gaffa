@@ -5,6 +5,7 @@ import { assert, describe, expect } from "vitest";
 import { z } from "zod";
 
 import { ledgerEntryIdSchema } from "#lib/ids.js";
+import { toDay } from "#lib/server/clock.js";
 import { newId, transaction } from "#lib/server/db.js";
 import type { Db } from "#lib/server/db.js";
 import { buildExpenseInput } from "#lib/server/financeTesting.js";
@@ -32,7 +33,7 @@ async function insertEntry(db: Db, settled: { at: Temporal.Instant; by: string }
       direction,
       category,
       amount,
-      date,
+      date: toDay(date),
       settledAt: settled?.at ?? null,
       settledById: settled?.by ?? null,
     }),

@@ -1,6 +1,7 @@
 import { assert, describe, expect } from "vitest";
 
 import type { RehearsalId } from "#lib/ids.js";
+import { toDay } from "#lib/server/clock.js";
 import type { Db } from "#lib/server/db.js";
 import { test } from "#lib/server/testing.js";
 import { fakeId } from "#lib/testing/ids.js";
@@ -15,6 +16,7 @@ import {
 } from "./rehearsalSeries.service";
 
 const today = "2026-11-14";
+const day = toDay(today);
 
 async function tuesdayIdOn(db: Db, date: string): Promise<RehearsalId> {
   const rehearsals = await listRehearsals(db);
@@ -30,7 +32,7 @@ async function dates(db: Db) {
 
 describe("ending a rehearsal series", () => {
   test("removes that date and all later ones and keeps earlier ones", async ({ db }) => {
-    await createRehearsalSeries(db, buildRehearsalSeriesInput({ from: "2026-11-01" }), today);
+    await createRehearsalSeries(db, buildRehearsalSeriesInput({ from: "2026-11-01" }), day);
 
     await endSeries(db, await tuesdayIdOn(db, "2026-11-17"));
     const left = await dates(db);
@@ -39,7 +41,7 @@ describe("ending a rehearsal series", () => {
   });
 
   test("ends the series the day before", async ({ db }) => {
-    await createRehearsalSeries(db, buildRehearsalSeriesInput({ from: today }), today);
+    await createRehearsalSeries(db, buildRehearsalSeriesInput({ from: today }), day);
 
     await endSeries(db, await tuesdayIdOn(db, "2026-11-24"));
     const [first] = await listRehearsals(db);
@@ -48,17 +50,17 @@ describe("ending a rehearsal series", () => {
   });
 
   test("brings back no date when topped up later", async ({ db }) => {
-    await createRehearsalSeries(db, buildRehearsalSeriesInput({ from: today }), today);
+    await createRehearsalSeries(db, buildRehearsalSeriesInput({ from: today }), day);
 
     await endSeries(db, await tuesdayIdOn(db, "2026-11-24"));
-    await topUpSeries(db, "2026-12-30");
+    await topUpSeries(db, toDay("2026-12-30"));
     const left = await dates(db);
 
     expect(left).toStrictEqual(["2026-11-17"]);
   });
 
   test("fills the removed dates again when the series is extended later", async ({ db }) => {
-    await createRehearsalSeries(db, buildRehearsalSeriesInput({ from: today }), today);
+    await createRehearsalSeries(db, buildRehearsalSeriesInput({ from: today }), day);
     const before = await dates(db);
 
     await endSeries(db, await tuesdayIdOn(db, "2026-12-08"));
@@ -66,7 +68,7 @@ describe("ending a rehearsal series", () => {
       db,
       await tuesdayIdOn(db, "2026-11-24"),
       buildRehearsalSeriesInput({ weekday: "tue", until: null }),
-      today,
+      day,
     );
     const after = await dates(db);
 
@@ -77,7 +79,7 @@ describe("ending a rehearsal series", () => {
     await createRehearsalSeries(
       db,
       buildRehearsalSeriesInput({ from: today, until: "2026-12-01" }),
-      today,
+      day,
     );
     const ownId = await tuesdayIdOn(db, "2026-12-01");
     await updateRehearsal(db, ownId, buildRehearsalInput({ date: "2026-12-02" }));
@@ -89,7 +91,7 @@ describe("ending a rehearsal series", () => {
   });
 
   test("does nothing the second time", async ({ db }) => {
-    await createRehearsalSeries(db, buildRehearsalSeriesInput({ from: today }), today);
+    await createRehearsalSeries(db, buildRehearsalSeriesInput({ from: today }), day);
     const id = await tuesdayIdOn(db, "2026-11-24");
 
     await endSeries(db, id);

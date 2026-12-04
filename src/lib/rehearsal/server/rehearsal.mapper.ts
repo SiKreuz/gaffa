@@ -1,3 +1,4 @@
+import { dayText } from "#lib/server/clock.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 
 import { rehearsalSchema, rehearsalSeriesSummarySchema } from "../rehearsal.types";
@@ -13,8 +14,8 @@ type RehearsalRow = Scalars<Models.Rehearsal> & {
 export function toRehearsal(row: RehearsalRow): Rehearsal {
   return rehearsalSchema.parse({
     id: row.id,
-    date: row.date,
-    endDate: row.endDate,
+    date: dayText(row.date),
+    endDate: dayText(row.endDate),
     start: row.start,
     end: row.end,
     place: row.place,
@@ -23,7 +24,7 @@ export function toRehearsal(row: RehearsalRow): Rehearsal {
     series:
       row.series === null
         ? null
-        : { id: row.series.id, weekday: row.series.weekday, until: row.series.until },
+        : { id: row.series.id, weekday: row.series.weekday, until: dayText(row.series.until) },
     detached: row.detached,
     rsvps: row.rsvps
       .filter((rsvp) => rsvp.user !== null)

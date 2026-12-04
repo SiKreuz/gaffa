@@ -2,10 +2,10 @@ import { setTimeout as sleep } from "node:timers/promises";
 
 import { isActionFailure } from "@sveltejs/kit";
 
-import { todayIso } from "#lib/format.js";
 import { clearRoutesAround } from "#lib/gig/server/gigTour.service.js";
 import { gigIdSchema } from "#lib/ids.js";
 import type { GigId, VenueId } from "#lib/ids.js";
+import { currentDay } from "#lib/server/clock.js";
 import { config } from "#lib/server/config.js";
 import { getDb } from "#lib/server/context.js";
 import { routeId } from "#lib/server/forms.js";
@@ -25,7 +25,7 @@ function routing() {
 async function sweepAfter(previous: Promise<void>, gigIds: readonly GigId[]): Promise<void> {
   await previous;
   try {
-    await refreshRoutes(getDb(), routing(), { today: todayIso(), gigIds });
+    await refreshRoutes(getDb(), routing(), { today: currentDay(), gigIds });
   } catch (error: unknown) {
     console.error("Route refresh failed", error);
   }
@@ -62,7 +62,7 @@ export function withRoutes<Call extends { params: { id: string } }, Result>(
 }
 
 export async function rerouteAround(place: VenueId | null): Promise<void> {
-  await clearRoutesAround(getDb(), place, todayIso());
+  await clearRoutesAround(getDb(), place, currentDay());
   await updateRoutes();
 }
 

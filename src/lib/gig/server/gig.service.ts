@@ -2,6 +2,7 @@ import { copyChecklistTemplate } from "#lib/checklist/server/checklist.service.j
 import { booksLocked, isSettled } from "#lib/finance/server/settle.service.js";
 import { gigIdSchema, timetableEntryIdSchema } from "#lib/ids.js";
 import type { ActId, FestivalId, GigId, TourId, UserId } from "#lib/ids.js";
+import { dayText, toDay } from "#lib/server/clock.js";
 import { newId, positioned, transaction } from "#lib/server/db.js";
 import type { Db, Models, Reader, Scalars, Tx } from "#lib/server/db.js";
 import { addDefaultBackline } from "#lib/tech/server/tech.service.js";
@@ -18,19 +19,12 @@ export type NewGig = Pick<GigBasicsInput, "title" | "date" | "venueId" | "answer
   Partial<
     Pick<
       Scalars<Models.Gig>,
-      | "status"
-      | "requestedAt"
-      | "requestTo"
-      | "followUpOn"
-      | "dealType"
-      | "fee"
-      | "doorPercent"
-      | "rent"
-      | "notes"
-      | "type"
-      | "openUntil"
+      "status" | "requestTo" | "dealType" | "fee" | "doorPercent" | "rent" | "notes" | "type"
     >
   > & {
+    requestedAt?: string | null;
+    followUpOn?: string | null;
+    openUntil?: string | null;
     requestedById?: UserId | null;
     headlinerId?: ActId | null;
     festivalId?: FestivalId | null;
@@ -46,7 +40,15 @@ async function replaceTimetable(tx: Tx, gigId: GigId, entries: TimetableEntryInp
 
 export async function insertGig(tx: Tx, gig: NewGig): Promise<GigId> {
   const id = newId(gigIdSchema);
-  await tx.orm.Gig.create({ id, ...gig });
+  await tx.orm.Gig.create({
+    id,
+    ...gig,
+    date: toDay(gig.date),
+    answerBy: toDay(gig.answerBy ?? null),
+    requestedAt: toDay(gig.requestedAt ?? null),
+    followUpOn: toDay(gig.followUpOn ?? null),
+    openUntil: toDay(gig.openUntil ?? null),
+  });
   await replaceTimetable(tx, id, defaultTimetable);
   await addDefaultBackline(tx, id);
   await copyChecklistTemplate(tx, id);
@@ -113,11 +115,11 @@ export function updateAnswerBy(
     if (gig === null) {
       return "notFound";
     }
-    if (answerBy !== null && answerBy > gig.date) {
+    if (answerBy !== null && answerBy > dayText(gig.date)) {
       return "afterGig";
     }
-    const reminder = answerBy === gig.answerBy ? {} : { answerReminderSentAt: null };
-    await tx.orm.Gig.where({ id }).update({ answerBy, ...reminder });
+    const reminder = answerBy === dayText(gig.answerBy) ? {} : { answerReminderSentAt: null };
+    await tx.orm.Gig.where({ id }).update({ answerBy: toDay(answerBy), ...reminder });
     return "updated";
   });
 }
@@ -180,7 +182,11 @@ export function withDetail(db: Reader) {
 
 export async function getGigNeighbours(db: Reader, id: GigId): Promise<GigNeighbours> {
   const rows = await db.orm.Gig.select("id", "title", "date", "status").all();
-  const gigs = rows.map((gig) => ({ ...gig, id: gigIdSchema.parse(gig.id) }));
+  const gigs = rows.map((gig) => ({
+    ...gig,
+    id: gigIdSchema.parse(gig.id),
+    date: dayText(gig.date),
+  }));
   return gigNeighboursSchema.parse(gigNeighbours(gigs, id));
 }
 
@@ -201,7 +207,11 @@ export async function listTourGigs(db: Reader, tourId: TourId): Promise<GigDetai
   return rows.map((row) => toGigDetail(row));
 }
 
-export async function listGigsBetween(db: Reader, from: string, to: string): Promise<GigDetail[]> {
+export async function listGigsBetween(
+  db: Reader,
+  from: Temporal.PlainDate,
+  to: Temporal.PlainDate,
+): Promise<GigDetail[]> {
   const rows = await withDetail(db)
     .where((gig) => gig.date.gte(from))
     .where((gig) => gig.date.lte(to))
@@ -215,5 +225,9 @@ export async function listGigDates(
   db: Reader,
 ): Promise<{ id: GigId; date: string; status: GigDetail["basics"]["status"] }[]> {
   const rows = await db.orm.Gig.select("id", "date", "status").all();
-  return rows.map(({ id, date, status }) => ({ id: gigIdSchema.parse(id), date, status }));
+  return rows.map(({ id, date, status }) => ({
+    id: gigIdSchema.parse(id),
+    date: dayText(date),
+    status,
+  }));
 }

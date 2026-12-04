@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { getGig, listGigsBetween } from "#lib/gig/server/gig.service.js";
 import { gigIdSchema } from "#lib/ids.js";
+import { toDay } from "#lib/server/clock.js";
 import { listCars } from "#lib/travel/server/car.service.js";
 import { can } from "#lib/user/permissions.js";
 
@@ -24,7 +25,9 @@ const findGigs = tool({
     query: z.string().optional(),
   }),
   run: async ({ from = earliest, to = latest, query }, { db }) => {
-    const gigs = (await listGigsBetween(db, from, to)).map((gig) => gigRow(gig)).toReversed();
+    const gigs = (await listGigsBetween(db, toDay(from), toDay(to)))
+      .map((gig) => gigRow(gig))
+      .toReversed();
     return done(
       matching(gigs, query, (gig) => [gig.title, gig.venue?.name ?? "", gig.venue?.city ?? ""]),
     );

@@ -1,5 +1,6 @@
 import { assert, describe, expect } from "vitest";
 
+import { dayText, toDay } from "#lib/server/clock.js";
 import {
   buildCarInput,
   buildGigBasicsInput,
@@ -33,8 +34,9 @@ describe("freezing a tour's estimates", () => {
       }),
     );
 
-    await freezeEstimates(db, "2026-11-29");
-    const planned = await db.orm.Gig.where({ tourId }).select("date", "plannedTravel").all();
+    await freezeEstimates(db, toDay("2026-11-29"));
+    const rows = await db.orm.Gig.where({ tourId }).select("date", "plannedTravel").all();
+    const planned = rows.map((row) => ({ ...row, date: dayText(row.date) }));
 
     const tour = await getTour(db, tourId);
     assert(tour);

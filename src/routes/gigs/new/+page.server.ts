@@ -8,12 +8,11 @@ import { requestPlan } from "#lib/discord/request.js";
 import { announceNewGig } from "#lib/discord/server/newGig.service.js";
 import { reminderContext } from "#lib/discord/server/reminderContext.js";
 import { listFestivals } from "#lib/festival/server/festival.service.js";
-import { todayIso } from "#lib/format.js";
 import { parseForm } from "#lib/forms.js";
 import { announcesGig, newGigErrors, newGigHome, newGigQuery } from "#lib/gig/newGig.js";
 import { newGigInputSchema } from "#lib/gig/newGig.schema.js";
 import { createGigs } from "#lib/gig/server/gigCreation.service.js";
-import { now } from "#lib/server/clock.js";
+import { currentDay, dayText, now } from "#lib/server/clock.js";
 import { getDb } from "#lib/server/context.js";
 import { invalid, signedInUser } from "#lib/server/forms.js";
 import { getDiscordConfig, getSettings } from "#lib/settings/server/settings.service.js";
@@ -37,7 +36,7 @@ export const load: PageServerLoad = async ({ url }) => {
   return {
     ...newGigQuery(url.searchParams),
     choices: {
-      options: await listOptions(db, settings, todayIso()),
+      options: await listOptions(db, settings, currentDay()),
       venues,
       acts,
       festivals,
@@ -57,7 +56,7 @@ export const actions: Actions = {
     }
     const db = getDb();
     const user = signedInUser(locals);
-    const today = todayIso();
+    const today = dayText(currentDay());
     const ids = await createGigs(db, result.data, { userId: user.id, today });
     if (typeof ids === "string") {
       return fail(400, invalid({ errors: newGigErrors(ids, result.data.to), values: {} }));

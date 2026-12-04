@@ -1,6 +1,7 @@
 import { describe, expect } from "vitest";
 
 import type { GigId } from "#lib/ids.js";
+import { toDay } from "#lib/server/clock.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db } from "#lib/server/db.js";
 import { putOnTour } from "#lib/server/financeTesting.js";
@@ -11,6 +12,7 @@ import { createCar } from "#lib/travel/server/car.service.js";
 import { freezeEstimates, keepingTourEstimatesCurrent } from "./frozenEstimate.service";
 
 const today = "2026-11-29";
+const day = toDay(today);
 const yesterday = "2026-11-28";
 
 function plannedOf(db: Db, id: GigId) {
@@ -24,7 +26,7 @@ describe("keepingTourEstimatesCurrent", () => {
     await transaction(db, (tx) =>
       tx.orm.Gig.where({ id: gig.id }).update({ distanceKm: 120, returnKm: 120 }),
     );
-    await freezeEstimates(db, today);
+    await freezeEstimates(db, day);
     const before = await plannedOf(db, gig.id);
     const carId = await createCar(db, buildCarInput({ ratePerKm: 0.3 }));
 

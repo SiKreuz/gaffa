@@ -3,7 +3,7 @@ import { getIntlayer } from "intlayer";
 import { describe, expect, test } from "vitest";
 
 import type { TimetableEntry } from "#lib/gig/gig.types.js";
-import { calendarFeed, escapeText } from "#lib/ical/ical.js";
+import { calendarFeed, escapeText } from "#lib/ical/server/ical.js";
 import type { GigId } from "#lib/ids.js";
 import { buildGigCalendarEvent } from "#lib/testing/calendarFixtures.js";
 
@@ -14,7 +14,7 @@ const bandName = faker.music.artist();
 const toICalendar = (...args: Parameters<typeof gigEvents>) =>
   calendarFeed(bandName, gigEvents(...args));
 
-const now = new Date("2026-10-28T12:00:00Z");
+const now = Temporal.Instant.from("2026-10-28T12:00:00Z");
 const options = {
   now,
   gigUrl: (id: GigId) => `https://gigs.example.org/gigs/${id}`,

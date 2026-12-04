@@ -3,6 +3,7 @@ import { assert, describe, expect } from "vitest";
 import { createGig, getGig, updateBasics } from "#lib/gig/server/gig.service.js";
 import { clearRoutesAround } from "#lib/gig/server/gigTour.service.js";
 import type { GigId, VenueId } from "#lib/ids.js";
+import { toDay } from "#lib/server/clock.js";
 import type { Db } from "#lib/server/db.js";
 import { fakeServices } from "#lib/server/routingTesting.js";
 import {
@@ -20,6 +21,7 @@ import { refreshRoutes } from "./routeRefresh.service";
 
 const settings = buildHomeInput();
 const today = "2026-10-01";
+const day = toDay(today);
 
 async function tourOfTwo(
   db: Db,
@@ -60,7 +62,7 @@ describe("refreshRoutes", () => {
       [locationQuery(ulm)]: [48.4, 10],
     });
 
-    await refreshRoutes(db, config, { today });
+    await refreshRoutes(db, config, { today: day });
     const [first, last] = await Promise.all(stops.map((id) => travelOf(db, id)));
 
     expect(calls.filter((path) => path.startsWith("/route"))).toStrictEqual([
@@ -80,10 +82,10 @@ describe("refreshRoutes", () => {
       [settings.homeAddress]: [48.1, 11.5],
       [locationQuery(venue)]: [48.3, 10.9],
     });
-    await refreshRoutes(db, config, { today });
+    await refreshRoutes(db, config, { today: day });
     calls.length = 0;
 
-    await refreshRoutes(db, config, { today });
+    await refreshRoutes(db, config, { today: day });
 
     expect(calls).toStrictEqual([]);
   });
@@ -108,7 +110,7 @@ describe("refreshRoutes", () => {
       [locationQuery(venue)]: [48.3, 10.9],
     });
 
-    await refreshRoutes(db, config, { today, gigIds: [named.id] });
+    await refreshRoutes(db, config, { today: day, gigIds: [named.id] });
     const gigs = [past, named, cancelled, withoutVenue];
     const routes = await Promise.all(gigs.map(({ id }) => travelOf(db, id)));
 
@@ -129,10 +131,10 @@ describe("refreshRoutes", () => {
       [settings.homeAddress]: [48.1, 11.5],
       [locationQuery(known)]: [48.3, 10.9],
     });
-    await refreshRoutes(db, config, { today });
+    await refreshRoutes(db, config, { today: day });
     const tried = calls.length;
 
-    await refreshRoutes(db, config, { today });
+    await refreshRoutes(db, config, { today: day });
     const [lostTravel, foundTravel] = await Promise.all(
       [lost, found].map(({ id }) => travelOf(db, id)),
     );
@@ -162,8 +164,8 @@ describe("refreshRoutes", () => {
       answer: () => Promise.resolve(new Response(undefined, { status: 503 })),
     });
 
-    await refreshRoutes(db, down.config, { today });
-    await refreshRoutes(db, fakeServices(places).config, { today });
+    await refreshRoutes(db, down.config, { today: day });
+    await refreshRoutes(db, fakeServices(places).config, { today: day });
     const routes = await Promise.all(gigs.map(({ id }) => travelOf(db, id)));
 
     expect(down.calls).toStrictEqual(["/search"]);
@@ -177,13 +179,13 @@ describe("refreshRoutes", () => {
       [settings.homeAddress]: [48.1, 11.5],
       [locationQuery(venue)]: [48.3, 10.9],
     };
-    await refreshRoutes(db, fakeServices(places).config, { today });
+    await refreshRoutes(db, fakeServices(places).config, { today: day });
     const failed = await travelOf(db, id);
     assert(failed?.routeError === "noHome");
     await updateHome(db, settings);
-    await clearRoutesAround(db, null, today);
+    await clearRoutesAround(db, null, day);
 
-    await refreshRoutes(db, fakeServices(places).config, { today });
+    await refreshRoutes(db, fakeServices(places).config, { today: day });
     const travel = await travelOf(db, id);
 
     expect(travel).toMatchObject({ distanceKm: 123.5, routeError: null });

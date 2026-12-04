@@ -1,5 +1,6 @@
 import type { ContactSummary } from "#lib/contact/contact.types.js";
 import { isSettled } from "#lib/gig/status.js";
+import { dayText } from "#lib/server/clock.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 
 import { venueDetailSchema, venueSchema, venueSummarySchema } from "../venue.types";
@@ -47,7 +48,7 @@ export function toVenueDetail(
     gigs: gigs.map((gig) => ({
       id: gig.id,
       title: gig.title,
-      date: gig.date,
+      date: dayText(gig.date),
       status: gig.status,
       settled: isSettled(gig, gig.tour),
     })),

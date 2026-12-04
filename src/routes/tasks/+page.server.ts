@@ -7,8 +7,8 @@ import {
 import { taskGrouping } from "#lib/checklist/checklist.schema.js";
 import { toggleChecklistItemAction } from "#lib/checklist/server/toggleAction.js";
 import { listFinanceTasks } from "#lib/finance/server/financeTasks.service.js";
-import { todayIso } from "#lib/format.js";
 import { listOpenTasks } from "#lib/gig/server/gigOverview.service.js";
+import { currentDay } from "#lib/server/clock.js";
 import { getDb } from "#lib/server/context.js";
 import { getSettings } from "#lib/settings/server/settings.service.js";
 import { can } from "#lib/user/permissions.js";
@@ -17,7 +17,7 @@ import type { Actions, PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async ({ url, locals }) => {
   const db = getDb();
-  const today = todayIso();
+  const today = currentDay();
   const roles = locals.user?.roles;
   const booking = can(roles, "edit");
   const [tasks, settings, financeTasks] = await Promise.all([

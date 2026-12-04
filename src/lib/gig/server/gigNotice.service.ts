@@ -22,8 +22,8 @@ export async function releaseRequestPost(db: Db, id: GigId): Promise<void> {
 
 export async function listPendingWithAnswerByBetween(
   db: Reader,
-  from: string,
-  to: string,
+  from: Temporal.PlainDate,
+  to: Temporal.PlainDate,
 ): Promise<GigDetail[]> {
   const rows = await withDetail(db)
     .where({ status: "pending" })

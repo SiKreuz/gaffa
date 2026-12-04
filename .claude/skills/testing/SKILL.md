@@ -67,6 +67,7 @@ The service under test comes from its own module; reads it needs for the asserti
 ## Time
 
 - A service whose answer depends on the time takes it as a parameter (`now`, `at`), so a test passes a fixed `Temporal.Instant.from("2026-11-07T09:30:00Z")` instead of faking the clock: fake timers don't move `Temporal.Now`. A stamp written with `now()` is checked against a window (`toBeGreaterThanOrEqual(before.epochMilliseconds)`).
+- A service that takes `today` gets a `PlainDate`. A file with a fixed day declares it once as text for inputs and once as a day for calls: `const today = "2026-11-30";` and `const day = toDay(today);`. Build relative days with `toDay(today).add({ days: 3 }).toString()` or from `currentDay()`, not with `faker.date` or `addDays`.
 - A DTO carries a `Date`, so compare a stamp read back through a service with `toDate(at)`; compare a raw row with the instant itself.
 
 ## Splitting a service test
@@ -90,7 +91,7 @@ When a service test file grows too long, move one behaviour group into a second 
 
 - Incidental data (names, addresses, ids, notes, titles) comes from a factory or faker. An id comes from `fakeId("gig")` (`#lib/testing/ids.js`), never a bare `faker.string.uuid()`. Whatever stays literal is what the test is about: deal math inputs, boundary and ordering dates, parse edge cases (`"9,5"`, `""`, `"25:00"`), sort-order names, defaults, role names, protocol values.
 - Faker is unseeded in unit tests, so every run gets fresh data. A test must pass for any value faker can produce.
-- Constrain faker where the assertion depends on the shape: ranges (`faker.number.int({ min, max })`), `fractionDigits` for money, `faker.date.future()` for dates that must lie ahead. Don't fall back to literals for formatted output; narrow the input instead.
+- Constrain faker where the assertion depends on the shape: ranges (`faker.number.int({ min, max })`), `fractionDigits` for money, `currentDay().add({ days: faker.number.int({ min: 1, max: 365 }) })` for days that must lie ahead. Don't fall back to literals for formatted output; narrow the input instead.
 - A value inside snapshot content must be a pinned literal, since faker changes it on every run.
 - Module-scope faker values are evaluated once per file and shared by its tests. That's fine for read-only values; build a mutable object inside the test. Keep faker out of test names (`%o`, `$name`), or the name changes on every run.
 

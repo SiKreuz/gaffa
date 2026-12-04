@@ -17,7 +17,7 @@ The must-follow rules are injected from `.claude/rules/prisma.md`. For anything 
    - Flags are `Boolean` with `@default(false)` or `@default(true)`; SQLite stores them as 0/1 integers.
    - Enums are `enum X { @@type("sqlite/text@1") … }`; keep their keys in `src/lib/enums.ts` and their labels in `src/lib/enums.content.ts` in sync.
    - Money is `Float` in euros.
-   - A moment in time is `Instant` (`DateTime(as: temporal)`, declared in the `types` block), never a plain `DateTime`. A soft-deleted table's `deletedAt` must be `Instant?`: the soft-delete middleware finds it by its codec, `sqlite/datetime-temporal@1` (ADR-0009, ADR-0045).
+   - A moment in time is `Instant` (`DateTime(as: temporal)`, declared in the `types` block), never a plain `DateTime`. A calendar day is `Day` (`Date(as: temporal)`), never a `String`. A soft-deleted table's `deletedAt` must be `Instant?`: the soft-delete middleware finds it by its codec, `sqlite/datetime-temporal@1` (ADR-0009, ADR-0045).
 2. `bunx --bun prisma contract emit`. This writes `contract.json` and `contract.d.ts`; never edit those by hand.
 3. `bunx --bun prisma migration plan --name <snake_slug>`. It writes `prisma/migrations/app/<timestamp>_<slug>/` (`migration.ts`, `ops.json`, `migration.json`) plus a snapshot.
    - A change that loses data asks first. Answer explicitly with `--delete <Model.field>`, `--rename <Old>:<New>` or `--convert <Model.field>`; never guess.

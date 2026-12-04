@@ -1,3 +1,4 @@
+import { dayText } from "#lib/server/clock.js";
 import type { Reader } from "#lib/server/db.js";
 import type { TravelSettings } from "#lib/travel/travel.js";
 
@@ -8,7 +9,7 @@ import { listOptions } from "./booking.service";
 export async function listBookingTasks(
   db: Reader,
   settings: TravelSettings,
-  today: string,
+  today: Temporal.PlainDate,
 ): Promise<BookingTask[]> {
-  return bookingTasks(await listOptions(db, settings, today), today);
+  return bookingTasks(await listOptions(db, settings, today), dayText(today));
 }

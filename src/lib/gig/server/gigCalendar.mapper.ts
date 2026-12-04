@@ -1,4 +1,5 @@
 import { gigIdSchema } from "#lib/ids.js";
+import { dayText } from "#lib/server/clock.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 import { byPosition } from "#lib/sort.js";
 import { orderStops } from "#lib/tour/tour.js";
@@ -25,7 +26,11 @@ function toCalendarTour(row: CalendarGigRow) {
   if (!row.tour) {
     return null;
   }
-  const gigs = row.tour.gigs.map((stop) => ({ ...stop, id: gigIdSchema.parse(stop.id) }));
+  const gigs = row.tour.gigs.map((stop) => ({
+    ...stop,
+    id: gigIdSchema.parse(stop.id),
+    date: dayText(stop.date),
+  }));
   const stops = orderStops(gigs);
   const position = stops.findIndex((stop) => stop.id === row.id) + 1;
   return position === 0 ? null : { name: row.tour.name, position, count: stops.length };
@@ -35,7 +40,7 @@ export function toGigCalendarEvent(row: CalendarGigRow): GigCalendarEvent {
   return gigCalendarEventSchema.parse({
     id: row.id,
     title: row.title,
-    date: row.date,
+    date: dayText(row.date),
     status: row.status,
     tour: toCalendarTour(row),
     venue: row.venue && {

@@ -1,7 +1,7 @@
 import { faker } from "@faker-js/faker/locale/en";
 import { describe, expect, vi } from "vitest";
 
-import { addDays } from "#lib/format.js";
+import { toDay } from "#lib/server/clock.js";
 import type { Db } from "#lib/server/db.js";
 import { test } from "#lib/server/testing.js";
 
@@ -39,8 +39,8 @@ describe("runDiscordJobs", () => {
     insertUser,
   }) => {
     await insertUser();
-    await insertGig({ status: "confirmed", date: addDays(today, 7) });
-    await insertGig({ status: "pending", answerBy: addDays(today, 2) });
+    await insertGig({ status: "confirmed", date: toDay(today).add({ days: 7 }).toString() });
+    await insertGig({ status: "pending", answerBy: toDay(today).add({ days: 2 }).toString() });
     await discordWith(db);
     const { context, fetch } = client(204);
 
@@ -56,14 +56,14 @@ describe("runDiscordJobs", () => {
     insertUser,
   }) => {
     await insertUser();
-    await insertGig({ status: "pending", answerBy: addDays(today, 1) });
+    await insertGig({ status: "pending", answerBy: toDay(today).add({ days: 1 }).toString() });
     await discordWith(db);
 
     expect(await runDiscordJobs(db, client(500).context)).toBe(false);
   });
 
   test("finishes the day without a webhook", async ({ db, insertGig }) => {
-    await insertGig({ status: "confirmed", date: addDays(today, 7) });
+    await insertGig({ status: "confirmed", date: toDay(today).add({ days: 7 }).toString() });
     await discordWith(db, "");
     const { context, fetch } = client(204);
 

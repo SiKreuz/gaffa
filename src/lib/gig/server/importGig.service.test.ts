@@ -1,6 +1,7 @@
 import { faker } from "@faker-js/faker/locale/en";
 import { assert, describe, expect } from "vitest";
 
+import { currentDay } from "#lib/server/clock.js";
 import { test } from "#lib/server/testing.js";
 import { fakeId } from "#lib/testing/ids.js";
 
@@ -11,7 +12,9 @@ import { createImportedGig } from "./importGig.service";
 function buildImportGigInput(overrides: Partial<ImportGigInput> = {}): ImportGigInput {
   return {
     title: "",
-    date: faker.date.future().toISOString().slice(0, 10),
+    date: currentDay()
+      .add({ days: faker.number.int({ min: 1, max: 365 }) })
+      .toString(),
     venueId: null,
     status: "pending",
     answerBy: null,

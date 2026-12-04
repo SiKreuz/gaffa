@@ -3,6 +3,7 @@ import { describe, expect } from "vitest";
 
 import { updateChecklistTemplate } from "#lib/checklist/server/checklist.service.js";
 import { addChecklistItem } from "#lib/checklist/server/gigChecklist.service.js";
+import { toDay } from "#lib/server/clock.js";
 import { test } from "#lib/server/testing.js";
 import { updateSetlist } from "#lib/song/server/song.service.js";
 import { fakeId } from "#lib/testing/ids.js";
@@ -16,6 +17,7 @@ import {
 
 const settings = { petrolPrice: 1.8, dieselPrice: 1.7 };
 const today = "2026-10-28";
+const day = toDay(today);
 const userId = fakeId("user");
 
 describe("gig tasks", () => {
@@ -26,7 +28,7 @@ describe("gig tasks", () => {
     await addChecklistItem(db, id, { label: overdue, dueOffsetDays: -14 });
     await addChecklistItem(db, id, { label: faker.lorem.words(), dueOffsetDays: 30 });
 
-    const gigs = await listGigsWithTasks(db, settings, userId, today);
+    const gigs = await listGigsWithTasks(db, settings, userId, day);
 
     expect(gigs[0]?.tasks).toStrictEqual({
       open: 2,
@@ -43,7 +45,7 @@ describe("gig tasks", () => {
     await addChecklistItem(db, id, { label: faker.lorem.words(), dueOffsetDays: -14 });
     await addChecklistItem(db, id, { label: faker.lorem.words(), dueOffsetDays: -20 });
 
-    const count = await countOverdueGigTasks(db, today);
+    const count = await countOverdueGigTasks(db, day);
 
     expect(count).toBe(2);
   });
@@ -55,7 +57,7 @@ describe("gig tasks", () => {
     const later = faker.lorem.words();
     await addChecklistItem(db, id, { label: later, dueOffsetDays: 30 });
 
-    const tasks = await listOpenTasks(db, today);
+    const tasks = await listOpenTasks(db, day);
 
     expect(tasks).toMatchObject([
       {
@@ -78,7 +80,7 @@ describe("gig tasks", () => {
       const { id } = await insertGig({ status: "confirmed", venueId: venue.id });
       await addChecklistItem(db, id, { label: faker.lorem.words(), dueOffsetDays: -7 });
 
-      const [task] = await listOpenTasks(db, today);
+      const [task] = await listOpenTasks(db, day);
 
       expect(task?.gig.city).toBe(expected);
     },
@@ -89,7 +91,7 @@ describe("gig tasks", () => {
     const { id } = await insertGig({ status: "confirmed", venueId: null });
     await addChecklistItem(db, id, { label: faker.lorem.words(), dueOffsetDays: -7 });
 
-    const [task] = await listOpenTasks(db, today);
+    const [task] = await listOpenTasks(db, day);
 
     expect(task?.gig.city).toBeNull();
   });
@@ -105,7 +107,7 @@ describe("gig tasks", () => {
     const { id } = await insertGig({ date: "2026-11-07", status: "confirmed" });
     await updateSetlist(db, id, { entries: [{ kind: "transition", text: faker.lorem.words() }] });
 
-    const tasks = await listOpenTasks(db, today);
+    const tasks = await listOpenTasks(db, day);
 
     expect(tasks.map((task) => task.label)).toStrictEqual([label]);
   });

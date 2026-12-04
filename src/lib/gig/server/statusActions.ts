@@ -2,9 +2,9 @@ import { fail } from "@sveltejs/kit";
 import type { RequestEvent } from "@sveltejs/kit";
 
 import type { GigStatus } from "#lib/enums.js";
-import { todayIso } from "#lib/format.js";
 import { failure, parseForm } from "#lib/forms.js";
 import { gigIdSchema } from "#lib/ids.js";
+import { currentDay } from "#lib/server/clock.js";
 import { getDb } from "#lib/server/context.js";
 import { invalid, message, notFound, routeId, signedInUser } from "#lib/server/forms.js";
 
@@ -33,13 +33,13 @@ export function statusAction(to: GigStatus) {
     }
     const { reason } = result.data;
     const id = routeId(gigIdSchema, event.params.id, "gig");
-    const change = { id, to, userId: user.id, reason, today: todayIso() };
+    const change = { id, to, userId: user.id, reason, today: currentDay() };
     return statusOutcome(await changeStatus(getDb(), change));
   };
 }
 
 export async function reopenAction(event: GigEvent) {
   return statusOutcome(
-    await reopenGig(getDb(), routeId(gigIdSchema, event.params.id, "gig"), todayIso()),
+    await reopenGig(getDb(), routeId(gigIdSchema, event.params.id, "gig"), currentDay()),
   );
 }
