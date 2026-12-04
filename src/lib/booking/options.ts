@@ -206,6 +206,10 @@ export function sameDateOptions(
   );
 }
 
+export function onOtherDays(option: Dated, gig: Dated): boolean {
+  return option.date !== gig.date || lastDay(option) !== lastDay(gig);
+}
+
 export type OptionMoney = { kind: "fixed" | "door" | "estimate"; amount: number | null };
 
 export function optionMoney(option: BookingOption): OptionMoney {

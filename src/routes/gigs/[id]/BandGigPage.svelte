@@ -179,7 +179,11 @@
         {/if}
 
         {#if data.sameDateOptions.length > 0}
-          <SameDateOptions date={gig.basics.date} options={data.sameDateOptions} />
+          <SameDateOptions
+            date={gig.basics.date}
+            openUntil={gig.basics.openUntil}
+            options={data.sameDateOptions}
+          />
         {/if}
       </div>
       <div class="max-xl:order-5">

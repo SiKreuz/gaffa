@@ -8,6 +8,7 @@ import {
   closedRequests,
   filterCounts,
   followUpDue,
+  onOtherDays,
   optionMoney,
   optionPlace,
   parseBookingQuery,
@@ -199,6 +200,26 @@ describe("sameDateOptions", () => {
 
     expect(same).toStrictEqual([other]);
   });
+});
+
+describe("onOtherDays", () => {
+  test.for([
+    { option: ["2027-03-14", null], gig: ["2027-03-14", null], expected: false },
+    { option: ["2027-07-03", null], gig: ["2027-07-02", "2027-07-11"], expected: true },
+    { option: ["2027-07-02", null], gig: ["2027-07-02", "2027-07-11"], expected: true },
+    { option: ["2027-07-02", "2027-07-11"], gig: ["2027-07-02", "2027-07-11"], expected: false },
+    { option: ["2027-07-02", "2027-07-04"], gig: ["2027-07-02", null], expected: true },
+  ] as const)(
+    "says $option lies on other days than $gig: $expected",
+    ({ option, gig, expected }) => {
+      const other = onOtherDays(
+        { date: option[0], openUntil: option[1] },
+        { date: gig[0], openUntil: gig[1] },
+      );
+
+      expect(other).toBe(expected);
+    },
+  );
 });
 
 describe("optionMoney", () => {
