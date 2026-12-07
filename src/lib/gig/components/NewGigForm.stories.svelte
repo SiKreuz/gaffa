@@ -3,6 +3,7 @@
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
+  import { tick } from "svelte";
 
   import { addDays, formatter, todayIso } from "#lib/format.js";
   import { buildAct } from "#lib/testing/actFixtures.js";
@@ -54,6 +55,10 @@
     answerDays: 14,
     request: null,
   };
+
+  const page: { data: { choices: typeof choices; stage: "pending"; to: "venue" } } = $state({
+    data: { choices, stage: "pending", to: "venue" },
+  });
 
   const { Story } = defineMeta({
     title: "Gig/NewGigForm",
@@ -173,6 +178,23 @@
     await expect(canvas.getByRole("button", { name: de.createOffers({ count: 2 }) })).toBeVisible();
   }}
 />
+
+<Story
+  name="Reloaded page data keeps the chosen counterpart"
+  asChild
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: target.target.festival }));
+    await userEvent.click(canvas.getByRole("radio", { name: stages.stage.confirmed }));
+
+    page.data = { ...page.data, choices: { ...choices } };
+    await tick();
+
+    await expect(canvas.getByLabelText(who.festival)).toBeVisible();
+    await expect(canvas.getByRole("radio", { name: stages.stage.confirmed })).toBeChecked();
+  }}
+>
+  <NewGigForm choices={page.data.choices} stage={page.data.stage} to={page.data.to} />
+</Story>
 
 <Story
   name="No answer window"

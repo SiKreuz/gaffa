@@ -40,8 +40,11 @@
   const content = useIntlayer("NewGigForm");
   const { venues, acts, contacts, tours, options, answerDays, request } = $derived(choices);
 
-  let stage = $derived(initialStage);
-  let to = $derived(initialTo);
+  // Reloaded page data is a new object: only a changed value may reset the user's choice.
+  const askedStage = $derived(initialStage);
+  const askedTo = $derived(initialTo);
+  let stage = $derived(askedStage);
+  let to = $derived(askedTo);
   let actId: ActId | null = $state(null);
   let festivalId: FestivalId | null = $state(null);
   let dates = $state([newDateRow()]);
