@@ -3,6 +3,7 @@
 
   import { dialog as dialogClasses } from "./dialog.js";
   import type { DialogVariants } from "./dialog.js";
+  import { ChangedFields } from "./dismissGuard.js";
 
   let {
     open = $bindable(false),
@@ -21,9 +22,11 @@
 
   const titleId = $props.id();
   let dialog: HTMLDialogElement;
+  const changed = new ChangedFields();
 
   $effect(() => {
     if (open && !dialog.open) {
+      changed.clear();
       dialog.showModal();
     }
     if (!open && dialog.open) {
@@ -32,8 +35,26 @@
   });
 
   function closeOnOwnEvent(event: Event) {
-    if (event.target === dialog) {
-      open = false;
+    if (event.target !== dialog) {
+      return;
+    }
+    if (changed.within(dialog)) {
+      event.preventDefault();
+      return;
+    }
+    open = false;
+  }
+
+  function keepOnEscape(event: KeyboardEvent) {
+    const otherDialog = event.target instanceof Element && event.target.closest("dialog[open]");
+    if (
+      event.key === "Escape" &&
+      !event.defaultPrevented &&
+      dialog.open &&
+      (!otherDialog || otherDialog === dialog) &&
+      changed.within(dialog)
+    ) {
+      event.preventDefault();
     }
   }
 
@@ -46,6 +67,8 @@
   }
 </script>
 
+<svelte:window onkeydown={keepOnEscape} />
+
 <dialog
   bind:this={dialog}
   aria-labelledby={titleId}
@@ -54,6 +77,8 @@
   onclick={closeOnOwnEvent}
   oncancel={closeOnOwnEvent}
   onclose={syncClosed}
+  oninput={changed.note}
+  onreset={changed.forget}
 >
   <div class="flex flex-col gap-5 p-5">
     <p id={titleId} class="text-base font-medium">{title}</p>

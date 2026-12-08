@@ -3,12 +3,14 @@
   import { tick } from "svelte";
   import type { Snippet } from "svelte";
   import type { HTMLButtonAttributes } from "svelte/elements";
+  import { on } from "svelte/events";
 
   import { textAttributes } from "./attributes.js";
   import { combobox, matchOptions, offersCreate } from "./combobox.js";
   import type { ComboboxCreate, ComboboxOption } from "./combobox.js";
   import { control } from "./control.js";
   import type { ControlVariants } from "./control.js";
+  import { holdsOpenPopover } from "./dismissGuard.js";
   import { controlAttributes, useField } from "./fieldContext.js";
 
   type Props = ControlVariants &
@@ -214,10 +216,62 @@
     }
   }
 
+  function close() {
+    if (open && !creating) {
+      panel.hidePopover();
+    }
+  }
+
   function closeWhenFocusLeaves(event: FocusEvent) {
     const next = event.relatedTarget;
-    if (open && next instanceof Node && next !== trigger && !panel.contains(next)) {
-      panel.hidePopover();
+    if (next instanceof Node && next !== trigger && !panel.contains(next)) {
+      close();
+    }
+  }
+
+  function isOutside(target: EventTarget | null): boolean {
+    return target instanceof Node && !panel.contains(target) && !trigger.contains(target);
+  }
+
+  function closeOnOutsidePress() {
+    let pressed: EventTarget | null = null;
+    const offs = [
+      on(document, "pointerdown", (event) => {
+        pressed = isOutside(event.target) ? event.target : null;
+      }),
+      on(document, "pointercancel", () => {
+        pressed = null;
+      }),
+      on(document, "pointerup", (event) => {
+        if (pressed !== null && event.target === pressed) {
+          close();
+        }
+        pressed = null;
+      }),
+    ];
+    return () => {
+      for (const off of offs) {
+        off();
+      }
+    };
+  }
+
+  function closeOnEscape(node: HTMLElement) {
+    return on(node, "keydown", (event) => {
+      if (event.key !== "Escape" || event.defaultPrevented || !open || holdsOpenPopover(panel)) {
+        return;
+      }
+      event.preventDefault();
+      if (!creating) {
+        close();
+        trigger.focus();
+      }
+    });
+  }
+
+  function keepCreateStep(event: MouseEvent) {
+    if (open && creating) {
+      event.preventDefault();
     }
   }
 
@@ -226,7 +280,7 @@
   }
 </script>
 
-<div class={styles.wrapper()}>
+<div class={styles.wrapper()} {@attach closeOnEscape}>
   {#if label !== undefined}<span id={labelId} class="sr-only">{String(label)}</span>{/if}
   <button
     {...rest}
@@ -237,6 +291,7 @@
     data-slot="combobox"
     class={triggerClasses}
     style:anchor-name={anchor}
+    onclick={keepCreateStep}
     onfocusout={closeWhenFocusLeaves}
   >
     <span id={textId} class={styles.text()}>
@@ -259,12 +314,13 @@
   <div
     bind:this={panel}
     id={panelId}
-    popover="auto"
+    popover="manual"
     class={styles.panel()}
     style:position-anchor={anchor}
     onbeforetoggle={reset}
     ontoggle={onToggle}
     onfocusout={closeWhenFocusLeaves}
+    {@attach closeOnOutsidePress}
   >
     <div class={styles.header()}>
       <button

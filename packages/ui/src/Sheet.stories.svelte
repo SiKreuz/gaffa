@@ -11,12 +11,14 @@
 
   let open = $state(false);
   let mounted = $state(true);
+  let editing = $state(true);
 
   const { Story } = defineMeta({
     title: "UI/Sheet",
     beforeEach: () => {
       open = false;
       mounted = true;
+      editing = true;
     },
   });
 
@@ -25,6 +27,10 @@
   const title = faker.lorem.sentence(3);
   const body = faker.lorem.sentence(6);
   const fileLabel = faker.lorem.words(2);
+  const noteLabel = faker.lorem.words(2);
+  const sendLabel = faker.lorem.words(2);
+  const cancelLabel = faker.lorem.words(2);
+  const searchLabel = faker.lorem.words(2);
 
   function closeEventOf(sheet: HTMLElement) {
     const { promise, resolve } = Promise.withResolvers<Event>();
@@ -37,6 +43,48 @@
   <Button onclick={() => (open = true)}>{trigger}</Button>
   <Sheet bind:open {title} {closeLabel}>
     <p class="text-sm text-muted">{body}</p>
+  </Sheet>
+{/snippet}
+
+{#snippet withNote()}
+  <Button onclick={() => (open = true)}>{trigger}</Button>
+  <Sheet bind:open {title} {closeLabel}>
+    <form
+      class="flex flex-col gap-2"
+      onsubmit={(event) => {
+        event.preventDefault();
+        event.currentTarget.reset();
+      }}
+    >
+      <label class="flex flex-col gap-1 text-sm">{noteLabel} <input class="border" /></label>
+      <Button type="submit">{sendLabel}</Button>
+    </form>
+  </Sheet>
+{/snippet}
+
+{#snippet editor()}
+  <Button onclick={() => (open = true)}>{trigger}</Button>
+  <Sheet bind:open {title} {closeLabel}>
+    {#if editing}
+      <label class="flex flex-col gap-1 text-sm">{noteLabel} <input class="border" /></label>
+      <Button onclick={() => (editing = false)}>{cancelLabel}</Button>
+    {:else}
+      <p class="text-sm text-muted">{body}</p>
+    {/if}
+  </Sheet>
+{/snippet}
+
+{#snippet withSearch()}
+  <Button onclick={() => (open = true)}>{trigger}</Button>
+  <Sheet bind:open {title} {closeLabel}>
+    <input
+      role="combobox"
+      aria-expanded="false"
+      aria-controls="sheet-search-results"
+      aria-label={searchLabel}
+      class="border"
+    />
+    <div id="sheet-search-results"></div>
   </Sheet>
 {/snippet}
 
@@ -169,6 +217,65 @@
     await userEvent.click(canvas.getByRole("button", { name: trigger }));
     const sheet = canvas.getByRole("dialog");
     sheet.click();
+    await waitFor(() => expect(sheet).not.toBeVisible());
+  }}
+/>
+
+<Story
+  name="KeepsTypedInputOnBackdropAndEscape"
+  template={withNote}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: trigger }));
+    const sheet = canvas.getByRole("dialog");
+    await browserUserEvent.type(within(sheet).getByLabelText(noteLabel), body);
+    sheet.click();
+    await browserUserEvent.keyboard("{Escape}");
+    await browserUserEvent.keyboard("{Escape}");
+
+    await expect(sheet).toBeVisible();
+    await expect(within(sheet).getByLabelText(noteLabel)).toHaveValue(body);
+    await userEvent.click(within(sheet).getByRole("button", { name: closeLabel }));
+    await waitFor(() => expect(sheet).not.toBeVisible());
+  }}
+/>
+
+<Story
+  name="BackdropClosesAfterTheFormWasSent"
+  template={withNote}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: trigger }));
+    const sheet = canvas.getByRole("dialog");
+    await browserUserEvent.type(within(sheet).getByLabelText(noteLabel), body);
+    await userEvent.click(within(sheet).getByRole("button", { name: sendLabel }));
+    sheet.click();
+
+    await waitFor(() => expect(sheet).not.toBeVisible());
+  }}
+/>
+
+<Story
+  name="BackdropClosesOnceTheChangedFieldsAreGone"
+  template={editor}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: trigger }));
+    const sheet = canvas.getByRole("dialog");
+    await browserUserEvent.type(within(sheet).getByLabelText(noteLabel), body);
+    await userEvent.click(within(sheet).getByRole("button", { name: cancelLabel }));
+    sheet.click();
+
+    await waitFor(() => expect(sheet).not.toBeVisible());
+  }}
+/>
+
+<Story
+  name="ASearchIsNoChange"
+  template={withSearch}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: trigger }));
+    const sheet = canvas.getByRole("dialog");
+    await browserUserEvent.type(within(sheet).getByRole("combobox", { name: searchLabel }), body);
+    sheet.click();
+
     await waitFor(() => expect(sheet).not.toBeVisible());
   }}
 />

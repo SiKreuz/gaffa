@@ -3,6 +3,7 @@
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, fn, waitFor } from "storybook/test";
   import type { ComponentProps } from "svelte";
+  import { userEvent as browserUserEvent } from "vitest/browser";
 
   import Button from "./Button.svelte";
   import type { ComboboxCreate } from "./combobox.js";
@@ -19,6 +20,8 @@
   const backLabel = faker.lorem.word();
   const createdName = faker.lorem.words(2);
   const footerText = faker.lorem.sentence();
+  const outsideLabel = faker.lorem.words(2);
+  const menuLabel = faker.lorem.words(2);
   const createLabel = (query: string) => `„${query}“ anlegen`;
   const submit = fn();
   const options = [
@@ -50,6 +53,18 @@
 
 {#snippet field(args: ComponentProps<typeof Combobox<string>>)}
   <Field {label}><Combobox {...args} /></Field>
+{/snippet}
+
+{#snippet withOutside(args: ComponentProps<typeof Combobox<string>>)}
+  <div class="flex flex-col gap-40">
+    <Field {label}><Combobox {...args} create={createStep} /></Field>
+    <Button>{outsideLabel}</Button>
+  </div>
+{/snippet}
+
+{#snippet menuStep()}
+  <Button popovertarget="create-menu">{menuLabel}</Button>
+  <div popover="auto" id="create-menu" role="group" aria-label={menuLabel}>{footerText}</div>
 {/snippet}
 
 {#snippet note()}
@@ -312,11 +327,12 @@
 <Story
   name="A closed create step does not block the form"
   args={{ createLabel }}
+  globals={{ viewport: { value: "mobile2" } }}
   play={async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: label }));
     await userEvent.type(canvas.getByRole("combobox", { name: searchLabel }), "Werk 2{Enter}");
     await expect(canvas.getByRole("textbox", { name: backLabel })).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: createdName }));
+    await userEvent.click(canvas.getByRole("button", { name: closeLabel }));
     await userEvent.click(canvas.getByRole("button", { name: createdName }));
 
     await expect(submit).toHaveBeenCalled();
@@ -334,6 +350,125 @@
     </form>
   {/snippet}
 </Story>
+
+<Story
+  name="Closes on an outside click"
+  template={withOutside}
+  play={async ({ canvas }) => {
+    const trigger = canvas.getByRole("button", { name: label });
+    await browserUserEvent.click(trigger);
+    await expect(canvas.getByRole("listbox", { name: title })).toBeVisible();
+    await browserUserEvent.click(canvas.getByRole("button", { name: outsideLabel }));
+
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  }}
+/>
+
+<Story
+  name="Closes on Escape"
+  template={field}
+  play={async ({ canvas }) => {
+    const trigger = canvas.getByRole("button", { name: label });
+    await browserUserEvent.click(trigger);
+    await waitFor(() => expect(canvas.getByRole("combobox", { name: searchLabel })).toHaveFocus());
+    await browserUserEvent.keyboard("{Escape}");
+
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await expect(trigger).toHaveFocus();
+  }}
+/>
+
+<Story
+  name="Closes on Escape from the trigger"
+  template={field}
+  play={async ({ canvas }) => {
+    const trigger = canvas.getByRole("button", { name: label });
+    await browserUserEvent.click(trigger);
+    await waitFor(() => expect(canvas.getByRole("combobox", { name: searchLabel })).toHaveFocus());
+    await browserUserEvent.keyboard("{Shift>}{Tab}{/Shift}");
+    await expect(trigger).toHaveFocus();
+    await browserUserEvent.keyboard("{Escape}");
+
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  }}
+/>
+
+<Story
+  name="A scrolling touch outside keeps the list open"
+  template={withOutside}
+  play={async ({ canvas }) => {
+    const trigger = canvas.getByRole("button", { name: label });
+    await browserUserEvent.click(trigger);
+    const outside = canvas.getByRole("button", { name: outsideLabel });
+    outside.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    outside.dispatchEvent(new PointerEvent("pointercancel", { bubbles: true }));
+
+    await expect(canvas.getByRole("listbox", { name: title })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Escape closes a popover inside the create step first"
+  args={{ createLabel }}
+  play={async ({ canvas }) => {
+    const trigger = canvas.getByRole("button", { name: label });
+    await browserUserEvent.click(trigger);
+    await browserUserEvent.type(
+      canvas.getByRole("combobox", { name: searchLabel }),
+      "Werk 2{Enter}",
+    );
+    await browserUserEvent.click(canvas.getByRole("button", { name: menuLabel }));
+    const menu = canvas.getByRole("group", { name: menuLabel });
+    await expect(menu).toBeVisible();
+    await browserUserEvent.keyboard("{Escape}");
+
+    await expect(menu).not.toBeVisible();
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  }}
+>
+  {#snippet template(args)}
+    <Field {label}><Combobox {...args} create={menuStep} /></Field>
+  {/snippet}
+</Story>
+
+<Story
+  name="Keeps the create step open on an outside click"
+  args={{ createLabel }}
+  template={withOutside}
+  play={async ({ canvas }) => {
+    const trigger = canvas.getByRole("button", { name: label });
+    await browserUserEvent.click(trigger);
+    await browserUserEvent.type(
+      canvas.getByRole("combobox", { name: searchLabel }),
+      "Werk 2{Enter}",
+    );
+    await browserUserEvent.click(canvas.getByRole("button", { name: outsideLabel }));
+    await browserUserEvent.click(trigger);
+
+    await expect(canvas.getByText("Werk 2")).toBeVisible();
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  }}
+/>
+
+<Story
+  name="Keeps the create step open on Escape"
+  args={{ createLabel }}
+  template={withOutside}
+  play={async ({ canvas }) => {
+    const trigger = canvas.getByRole("button", { name: label });
+    await browserUserEvent.click(trigger);
+    await browserUserEvent.type(
+      canvas.getByRole("combobox", { name: searchLabel }),
+      "Werk 2{Enter}",
+    );
+    await browserUserEvent.keyboard("{Escape}");
+
+    await expect(canvas.getByText("Werk 2")).toBeVisible();
+    await browserUserEvent.click(canvas.getByRole("button", { name: backLabel }));
+    await browserUserEvent.keyboard("{Escape}");
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  }}
+/>
 
 <Story
   name="Clears a value that is not among the options"

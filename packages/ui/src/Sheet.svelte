@@ -2,6 +2,7 @@
   import { X } from "@lucide/svelte";
   import type { Snippet } from "svelte";
 
+  import { ChangedFields } from "./dismissGuard.js";
   import IconButton from "./IconButton.svelte";
 
   let {
@@ -20,9 +21,11 @@
 
   const titleId = $props.id();
   let dialog: HTMLDialogElement;
+  const changed = new ChangedFields();
 
   $effect(() => {
     if (open && !dialog.open) {
+      changed.clear();
       dialog.showModal();
     }
     if (!open && dialog.open) {
@@ -31,8 +34,26 @@
   });
 
   function closeOnOwnEvent(event: Event) {
-    if (event.target === dialog) {
-      open = false;
+    if (event.target !== dialog) {
+      return;
+    }
+    if (changed.within(dialog)) {
+      event.preventDefault();
+      return;
+    }
+    open = false;
+  }
+
+  function keepOnEscape(event: KeyboardEvent) {
+    const otherDialog = event.target instanceof Element && event.target.closest("dialog[open]");
+    if (
+      event.key === "Escape" &&
+      !event.defaultPrevented &&
+      dialog.open &&
+      (!otherDialog || otherDialog === dialog) &&
+      changed.within(dialog)
+    ) {
+      event.preventDefault();
     }
   }
 
@@ -45,6 +66,8 @@
   }
 </script>
 
+<svelte:window onkeydown={keepOnEscape} />
+
 <dialog
   bind:this={dialog}
   aria-labelledby={titleId}
@@ -56,6 +79,8 @@
   onclick={closeOnOwnEvent}
   oncancel={closeOnOwnEvent}
   onclose={syncClosed}
+  oninput={changed.note}
+  onreset={changed.forget}
 >
   <div class="flex h-full flex-col">
     <div class="flex items-center gap-3 border-b border-border px-5 py-4">

@@ -26,6 +26,9 @@
   const title = faker.lorem.sentence(3);
   const body = faker.lorem.sentence(6);
   const fileLabel = faker.lorem.words(2);
+  const noteLabel = faker.lorem.words(2);
+  const sendLabel = faker.lorem.words(2);
+  const menuLabel = faker.lorem.words(2);
 
   function widthOf(element: HTMLElement) {
     return element.getBoundingClientRect().width;
@@ -42,6 +45,36 @@
   <Button onclick={() => (open = true)}>{trigger}</Button>
   <Dialog bind:open {title} size={args.size}>
     <p class="text-sm text-muted">{body}</p>
+    {#snippet actions()}
+      <Button onclick={() => (open = false)}>{cancel}</Button>
+    {/snippet}
+  </Dialog>
+{/snippet}
+
+{#snippet withNote()}
+  <Button onclick={() => (open = true)}>{trigger}</Button>
+  <Dialog bind:open {title}>
+    <label class="flex flex-col gap-1 text-sm">{noteLabel} <input class="border" /></label>
+    {#snippet actions()}
+      <Button onclick={() => (open = false)}>{cancel}</Button>
+    {/snippet}
+  </Dialog>
+{/snippet}
+
+{#snippet failingSave()}
+  <Button onclick={() => (open = true)}>{trigger}</Button>
+  <Dialog bind:open {title}>
+    <form class="flex flex-col gap-2" onsubmit={(event) => event.preventDefault()}>
+      <label class="flex flex-col gap-1 text-sm">{noteLabel} <input class="border" /></label>
+      <Button type="submit">{sendLabel}</Button>
+    </form>
+  </Dialog>
+{/snippet}
+
+{#snippet withMenu()}
+  <Button onclick={() => (open = true)}>{trigger}</Button>
+  <Dialog bind:open {title}>
+    <div popover="manual" id="dialog-menu" role="group" aria-label={menuLabel}>{body}</div>
     {#snippet actions()}
       <Button onclick={() => (open = false)}>{cancel}</Button>
     {/snippet}
@@ -180,6 +213,69 @@
     const dialog = canvas.getByRole("dialog");
     await userEvent.click(dialog);
     await expect(dialog).not.toBeVisible();
+  }}
+/>
+
+<Story
+  name="KeepsTypedInputOnBackdropAndEscape"
+  template={withNote}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: trigger }));
+    const dialog = canvas.getByRole("dialog");
+    await browserUserEvent.type(within(dialog).getByLabelText(noteLabel), body);
+    await userEvent.click(dialog);
+    await browserUserEvent.keyboard("{Escape}");
+    await browserUserEvent.keyboard("{Escape}");
+
+    await expect(dialog).toBeVisible();
+    await expect(within(dialog).getByLabelText(noteLabel)).toHaveValue(body);
+    await userEvent.click(within(dialog).getByRole("button", { name: cancel }));
+    await expect(dialog).not.toBeVisible();
+  }}
+/>
+
+<Story
+  name="BackdropClosesAgainAfterReopening"
+  template={withNote}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: trigger }));
+    const dialog = canvas.getByRole("dialog");
+    await browserUserEvent.type(within(dialog).getByLabelText(noteLabel), body);
+    await userEvent.click(within(dialog).getByRole("button", { name: cancel }));
+    await userEvent.click(canvas.getByRole("button", { name: trigger }));
+    await userEvent.click(dialog);
+
+    await expect(dialog).not.toBeVisible();
+  }}
+/>
+
+<Story
+  name="KeepsInputAfterAFailedSave"
+  template={failingSave}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: trigger }));
+    const dialog = canvas.getByRole("dialog");
+    await browserUserEvent.type(within(dialog).getByLabelText(noteLabel), body);
+    await userEvent.click(within(dialog).getByRole("button", { name: sendLabel }));
+    await userEvent.click(dialog);
+
+    await expect(dialog).toBeVisible();
+  }}
+/>
+
+<Story
+  name="ClosingHidesPopoversInside"
+  template={withMenu}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: trigger }));
+    const dialog = canvas.getByRole("dialog");
+    const menu = dialog.querySelector("#dialog-menu");
+    assert(menu instanceof HTMLElement);
+    menu.showPopover();
+    await expect(within(dialog).getByRole("group", { name: menuLabel })).toBeVisible();
+    await userEvent.click(within(dialog).getByRole("button", { name: cancel }));
+
+    await expect(menu).not.toBeVisible();
   }}
 />
 
