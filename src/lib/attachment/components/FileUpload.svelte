@@ -59,9 +59,9 @@
   }
 
   function left(event: DragEvent & { currentTarget: HTMLElement }) {
-    if (
-      !(event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget))
-    ) {
+    if (!(
+      event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)
+    )) {
       dragging = false;
     }
   }
@@ -165,9 +165,9 @@
               <FileTile name={item.file.name} />
               <span class="flex min-w-0 flex-1 flex-col gap-1">
                 <span class="truncate font-medium">{item.file.name}</span>
-                <span class="text-xs text-muted tabular-nums"
-                  >{format.fileSize(item.file.size)}</span
-                >
+                <span class="text-xs text-muted tabular-nums">
+                  {format.fileSize(item.file.size)}
+                </span>
                 {#if message}
                   <Message tone="danger" class="text-xs font-semibold">{message}</Message>
                 {/if}

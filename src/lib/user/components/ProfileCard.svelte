@@ -42,11 +42,11 @@
     {/if}
     <span class="flex min-w-0 flex-col">
       <span class="truncate font-semibold">{user.name || user.email}</span>
-      <span class="truncate text-sm text-muted"
-        >{shownRoles(user.roles)
+      <span class="truncate text-sm text-muted">
+        {shownRoles(user.roles)
           .map((role) => $content.role[role])
-          .join(", ")} · {user.email}</span
-      >
+          .join(", ")} · {user.email}
+      </span>
     </span>
   </div>
   {#if accountUrl}

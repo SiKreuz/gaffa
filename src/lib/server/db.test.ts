@@ -36,6 +36,7 @@ describe("ping", () => {
     const empty = createDb(`${root}/empty.db`);
 
     await expect(ping(empty)).rejects.toThrow(/no such table/u);
+
     await empty.close();
   });
 });

@@ -73,9 +73,9 @@
           <form method="POST" action="?/unassign" use:enhance>
             <input type="hidden" name="kind" value={owner.kind} />
             <input type="hidden" name="ownerId" value={owner.id} />
-            <IconButton type="submit" label={$content.remove({ name: owner.name })}
-              ><X /></IconButton
-            >
+            <IconButton type="submit" label={$content.remove({ name: owner.name })}>
+              <X />
+            </IconButton>
           </form>
         {/if}
       </li>
@@ -98,9 +98,9 @@
       <input type="hidden" name="kind" value={kind} />
       <SegmentedControl label={$content.kindLabel} size="sm" class="w-max">
         {#each contactOwnerKinds as key (key)}
-          <SegmentedItem active={kind === key} onclick={() => choose(key)}
-            >{$content.kind[key]}</SegmentedItem
-          >
+          <SegmentedItem active={kind === key} onclick={() => choose(key)}>
+            {$content.kind[key]}
+          </SegmentedItem>
         {/each}
       </SegmentedControl>
       <div class="flex flex-col gap-3 sm:flex-row sm:items-end">

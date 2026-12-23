@@ -98,8 +98,8 @@
     {/if}
     <span class="truncate font-medium">
       {#if rehearsal.cancelled}<del>{$content.rehearsal}</del><span class="sr-only">
-          ({$content.cancelled})</span
-        >{:else}{$content.rehearsal}{/if}
+          ({$content.cancelled})
+        </span>{:else}{$content.rehearsal}{/if}
     </span>
   </a>
 {/snippet}
@@ -107,9 +107,9 @@
 <Card as="section" aria-labelledby="calendar-month" padding="sm" class="flex flex-col gap-3">
   <div class="flex items-center gap-1">
     <h2 id="calendar-month" class="mr-auto text-lg font-semibold">{format.month(`${month}-01`)}</h2>
-    <Button href={monthQuery(null)} size="md" data-sveltekit-noscroll data-sveltekit-keepfocus
-      >{$content.today}</Button
-    >
+    <Button href={monthQuery(null)} size="md" data-sveltekit-noscroll data-sveltekit-keepfocus>
+      {$content.today}
+    </Button>
     <IconButton
       href={monthQuery(shiftMonth(month, -1))}
       label={$content.previousMonth}
@@ -163,8 +163,10 @@
                       : day.inMonth
                         ? "text-text"
                         : "text-muted",
-                  ]}>{Number(day.date.slice(8, 10))}</span
+                  ]}
                 >
+                  {Number(day.date.slice(8, 10))}
+                </span>
                 {#each dayGigs.slice(0, shown) as gig (gig.id)}
                   {const time = $derived(dayTime(gig))}
                   <a
@@ -178,8 +180,9 @@
                   >
                     <span class="flex min-w-0 items-center gap-1.5">
                       <StatusDot status={displayStatus(gig, today)} />
-                      {#if time}<span class="shrink-0 text-muted tabular-nums">{time.time}</span
-                        >{/if}
+                      {#if time}<span class="shrink-0 text-muted tabular-nums">
+                          {time.time}
+                        </span>{/if}
                       <span class="truncate font-medium">
                         {@render gigName(gig)}
                       </span>
@@ -212,9 +215,9 @@
 
   <div class="grid grid-cols-7 gap-y-1 sm:hidden">
     {#each weekdays as weekday (weekday)}
-      <span class="pb-1 text-center text-xs font-semibold text-muted" aria-hidden="true"
-        >{$content.weekdays[weekday]}</span
-      >
+      <span class="pb-1 text-center text-xs font-semibold text-muted" aria-hidden="true">
+        {$content.weekdays[weekday]}
+      </span>
     {/each}
     {#each weeks.flat() as day (day.date)}
       {const dayGigs = $derived(byDate.get(day.date) ?? [])}
@@ -236,8 +239,10 @@
               : day.inMonth
                 ? "text-text"
                 : "text-muted",
-          ]}>{Number(day.date.slice(8, 10))}</span
+          ]}
         >
+          {Number(day.date.slice(8, 10))}
+        </span>
         <span class="flex gap-0.5">
           {#each dayGigs.slice(0, 3) as gig (gig.id)}
             <StatusDot status={displayStatus(gig, today)} />
@@ -294,8 +299,8 @@
         <span class="flex min-w-0 flex-col">
           <span class="truncate font-medium">
             {#if rehearsal.cancelled}<del>{$content.rehearsal}</del><span class="sr-only">
-                ({$content.cancelled})</span
-              >{:else}{$content.rehearsal}{/if}
+                ({$content.cancelled})
+              </span>{:else}{$content.rehearsal}{/if}
           </span>
           <span class="truncate text-sm text-muted">
             {[rehearsalTimes(rehearsal, format.shortDay), rehearsal.place]

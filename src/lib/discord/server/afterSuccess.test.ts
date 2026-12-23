@@ -42,6 +42,7 @@ describe("afterSuccess", () => {
     const result = await afterSuccess(saved, broken)(event);
 
     expect(result).toStrictEqual({ section: "rsvp", success: true });
+
     await vi.waitFor(() => {
       expect(error).toHaveBeenCalledWith("Discord follow-up failed", expect.any(Error));
     });

@@ -142,9 +142,9 @@
         loading={status === "saving"}
         aria-keyshortcuts={mac ? "Meta+Enter" : "Control+Enter"}
       >
-        {label ?? $content.save}<Kbd class="border-transparent bg-black/15 text-current"
-          >{mac ? $content.saveKeyMac : $content.saveKey}</Kbd
-        >
+        {label ?? $content.save}<Kbd class="border-transparent bg-black/15 text-current">
+          {mac ? $content.saveKeyMac : $content.saveKey}
+        </Kbd>
       </Button>
     </div>
   {/if}

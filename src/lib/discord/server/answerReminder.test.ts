@@ -193,6 +193,7 @@ describe("toAnswerReminderMessage", () => {
     const [embed] = toAnswerReminderMessage(gig, messageOptions({ gigUrl, color })).embeds;
 
     assert(embed);
+
     expect(embed).toMatchObject({
       title: `${gig.basics.title} · ${venue.name}`,
       url: `${gigUrl}#rsvp`,
@@ -210,6 +211,7 @@ describe("toAnswerReminderMessage", () => {
     ).embeds;
 
     assert(embed);
+
     expect(embed.fields.map((field) => field.name)).toStrictEqual([de.date, de.venue, de.whoIsIn]);
     expect(embed.description).toBe(`[${de.request.answer}](${gigUrl}#rsvp)`);
   });

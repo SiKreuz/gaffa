@@ -47,6 +47,7 @@ describe("newGigInputSchema for an offer", () => {
     });
 
     assert(!result.success);
+
     expect(result.errors).toStrictEqual({ answerBy: "afterGig" });
   });
 
@@ -72,6 +73,7 @@ describe("newGigInputSchema for an offer", () => {
     const result = offer({ to: "festival", festivalId });
 
     assert(!result.success);
+
     expect(result.errors).toStrictEqual({ dates: "dateRequired" });
   });
 });
@@ -100,6 +102,7 @@ describe("newGigInputSchema for a fixed gig", () => {
     const result = fixed({ venueId, dates: rows({ date: "2027-03-14" }, { date: "2027-03-15" }) });
 
     assert(!result.success);
+
     expect(result.errors).toStrictEqual({ dates: "oneDateOnly" });
   });
 
@@ -110,6 +113,7 @@ describe("newGigInputSchema for a fixed gig", () => {
     });
 
     assert(!result.success);
+
     expect(result.errors).toStrictEqual({ venueId: "venueRequired" });
   });
 });
@@ -122,6 +126,7 @@ describe("newGigInputSchema stage", () => {
     );
 
     assert(!result.success);
+
     expect(Object.keys(result.errors)).toStrictEqual(["stage"]);
   });
 
@@ -132,6 +137,7 @@ describe("newGigInputSchema stage", () => {
     );
 
     assert(!result.success);
+
     expect(Object.keys(result.errors)).toStrictEqual(["stage"]);
   });
 });

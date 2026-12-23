@@ -110,6 +110,7 @@ describe("split", () => {
 
     const shares = result.shares.reduce((sum, share) => sum + Math.round(share.amount * 100), 0);
     const kept = Math.round(result.cut * 100) + shares - Math.round(result.shortfall * 100);
+
     expect(kept).toBe(Math.round(profit * 100));
   });
 });

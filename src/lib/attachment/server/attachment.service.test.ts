@@ -53,7 +53,9 @@ describe("attachment service", () => {
       size: file.size,
       uploadedBy: "Lena",
     });
+
     assert(attachment);
+
     expect(await stored(root, gigId, attachment.id).text()).toBe(await file.text());
   });
 
@@ -143,7 +145,9 @@ describe("attachment service", () => {
     await deleteGig(db, root, gigId);
 
     expect(await stored(root, gigId, attachment.id).exists()).toBe(false);
+
     const rows = await db.orm.Attachment.where({ gigId }).all();
+
     expect(rows).toStrictEqual([]);
   });
 

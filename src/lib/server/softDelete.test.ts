@@ -37,6 +37,7 @@ describe("soft delete", () => {
     const removed = await findRemoved(db, user.id);
 
     assert(removed?.deletedAt);
+
     expect(removed.deletedAt.epochMilliseconds).toBeGreaterThanOrEqual(
       before.epochMilliseconds - 1000,
     );

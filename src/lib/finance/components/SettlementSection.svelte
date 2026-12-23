@@ -211,9 +211,9 @@
                 >
                   {format.amount(line.expected)}
                 </td>
-                <td class="py-1.5 pl-3 text-right max-sm:col-start-2 max-sm:row-start-1 max-sm:p-0"
-                  >{format.amount(line.actual)}</td
-                >
+                <td class="py-1.5 pl-3 text-right max-sm:col-start-2 max-sm:row-start-1 max-sm:p-0">
+                  {format.amount(line.actual)}
+                </td>
                 <td
                   class="py-1.5 pl-3 text-right text-muted max-sm:col-start-2 max-sm:row-start-2 max-sm:p-0 max-sm:text-xs"
                 >
@@ -237,8 +237,10 @@
                 class={[
                   "py-1.5 pl-3 text-right max-sm:col-start-2 max-sm:row-start-1 max-sm:p-0",
                   amountTone(result.actual),
-                ]}>{format.amount(result.actual)}</td
+                ]}
               >
+                {format.amount(result.actual)}
+              </td>
               <td
                 class={[
                   "py-1.5 pl-3 text-right max-sm:col-start-2 max-sm:row-start-2 max-sm:p-0 max-sm:text-xs",

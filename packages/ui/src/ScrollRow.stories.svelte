@@ -35,8 +35,10 @@
       <a
         href="#{chip}"
         aria-current={chip === current ? "page" : undefined}
-        class="rounded-full border border-border px-3 py-1.5 text-sm whitespace-nowrap">{chip}</a
+        class="rounded-full border border-border px-3 py-1.5 text-sm whitespace-nowrap"
       >
+        {chip}
+      </a>
     {/each}
   </ScrollRow>
 </Story>
@@ -51,9 +53,9 @@
 >
   <ScrollRow wrap="sm">
     {#each chips as chip (chip)}
-      <span class="rounded-full border border-border px-3 py-1.5 text-sm whitespace-nowrap"
-        >{chip}</span
-      >
+      <span class="rounded-full border border-border px-3 py-1.5 text-sm whitespace-nowrap">
+        {chip}
+      </span>
     {/each}
   </ScrollRow>
 </Story>

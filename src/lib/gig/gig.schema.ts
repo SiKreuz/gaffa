@@ -59,7 +59,7 @@ export const importGigInputSchema = z
     answerBy,
   })
   .refine((gig) => gig.title !== "" || gig.venueId !== null, {
-    message: validationMessage("venueOrName"),
+    error: validationMessage("venueOrName"),
     path: ["venueId"],
     when: ({ issues }) => issues.length === 0,
   })

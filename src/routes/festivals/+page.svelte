@@ -28,9 +28,10 @@
       <p class="hidden text-sm text-muted sm:block">{$content.subtitle}</p>
     </div>
     {#if !creating && !form && allowed("edit")}
-      <Button variant="primary" onclick={() => (creating = true)}
-        ><Plus /> {$content.newFestival}</Button
-      >
+      <Button variant="primary" onclick={() => (creating = true)}>
+        <Plus />
+        {$content.newFestival}
+      </Button>
     {/if}
   </div>
 
@@ -40,9 +41,9 @@
         <h2 class="font-semibold">{$content.newFestival}</h2>
         <FestivalFields venues={data.venues} values={form?.values} errors={form?.errors} />
         <div class="flex justify-end gap-2">
-          <Button href={resolve("/festivals")} onclick={() => (creating = false)}
-            >{$content.cancel}</Button
-          >
+          <Button href={resolve("/festivals")} onclick={() => (creating = false)}>
+            {$content.cancel}
+          </Button>
           <Button type="submit" variant="primary">{$content.create}</Button>
         </div>
       </form>

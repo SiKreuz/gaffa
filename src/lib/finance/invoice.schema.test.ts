@@ -26,6 +26,7 @@ describe("invoiceInputSchema", () => {
     );
 
     assert(result.success);
+
     expect([result.data.shares, result.data.userId]).toStrictEqual([shares, null]);
   });
 
@@ -38,6 +39,7 @@ describe("invoiceInputSchema", () => {
     );
 
     assert(result.success);
+
     expect(result.data.userId).toBe(userId);
   });
 
@@ -45,6 +47,7 @@ describe("invoiceInputSchema", () => {
     const result = parseForm(invoiceInputSchema, form({ file: pdf(), shares: "[]" }));
 
     assert(!result.success);
+
     expect(result.errors.shares).toBe("sharesRequired");
   });
 
@@ -55,6 +58,7 @@ describe("invoiceInputSchema", () => {
     );
 
     assert(!result.success);
+
     expect(result.errors.file).toBe("fileRequired");
   });
 });

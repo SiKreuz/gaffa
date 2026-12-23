@@ -10,5 +10,7 @@
   class={[
     "rounded border border-border bg-surface-2 px-1 font-sans text-xs font-medium text-muted pointer-coarse:hidden",
     className,
-  ]}>{@render children()}</kbd
+  ]}
 >
+  {@render children()}
+</kbd>

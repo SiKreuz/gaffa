@@ -20,7 +20,9 @@ describe("gig contacts", () => {
     expect((await getGig(db, id))?.contacts).toMatchObject([
       { roles, contact: { name: contact.name } },
     ]);
+
     await unlinkContact(db, id, contact.id);
+
     expect((await getGig(db, id))?.contacts).toStrictEqual([]);
   });
 

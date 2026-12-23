@@ -28,6 +28,7 @@ describe("set_accommodation", () => {
     const saved = await call(db, { gigId: id, notNeeded: true });
 
     assert(saved.ok);
+
     expect((await getGig(db, id))?.accommodation).toMatchObject({
       notNeeded: true,
       spots: [expect.anything()],
@@ -46,6 +47,7 @@ describe("set_accommodation", () => {
     });
 
     assert(saved.ok);
+
     expect((await getGig(db, id))?.accommodation.spots).toMatchObject([
       {
         type: "hotel",
@@ -67,6 +69,7 @@ describe("set_accommodation", () => {
     const saved = await call(db, { gigId: id, spots: [{ id: existing.id, paid: !spot.paid }] });
 
     assert(saved.ok);
+
     expect((await getGig(db, id))?.accommodation.spots).toStrictEqual([
       { ...existing, paid: !spot.paid },
     ]);
@@ -82,6 +85,7 @@ describe("set_accommodation", () => {
     });
 
     assert(!saved.ok);
+
     expect(saved.error).toContain("search_address");
   });
 
@@ -95,6 +99,7 @@ describe("set_accommodation", () => {
     });
 
     assert(!saved.ok);
+
     expect(saved.error).toContain("logistics");
   });
 
@@ -110,6 +115,7 @@ describe("set_accommodation", () => {
     });
 
     assert(!saved.ok);
+
     expect((await getGig(db, id))?.accommodation.spots).toStrictEqual([existing]);
   });
 });

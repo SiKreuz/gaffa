@@ -15,12 +15,12 @@ export const festivalInputSchema = z
     notes: text(5000),
   })
   .refine((festival) => festival.endDate >= festival.startDate, {
-    message: validationMessage("lastDayBeforeFirst"),
+    error: validationMessage("lastDayBeforeFirst"),
     path: ["endDate"],
     when: ({ issues }) => issues.length === 0,
   })
   .refine((festival) => festivalDays(festival).length <= maxFestivalDays, {
-    message: validationMessage("spanTooLong"),
+    error: validationMessage("spanTooLong"),
     path: ["endDate"],
     when: ({ issues }) => issues.length === 0,
   });

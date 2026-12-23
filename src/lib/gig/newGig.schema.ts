@@ -86,23 +86,23 @@ function answerByOf({ stage, answerBy: date }: Pick<Fields, "stage" | "answerBy"
 
 export const newGigInputSchema = fields
   .refine((gig) => gig.to !== "venue" || gig.venueId !== null, {
-    message: validationMessage("venueRequired"),
+    error: validationMessage("venueRequired"),
     path: ["venueId"],
   })
   .refine((gig) => gig.to !== "act" || gig.actId !== null, {
-    message: validationMessage("actRequired"),
+    error: validationMessage("actRequired"),
     path: ["actId"],
   })
   .refine((gig) => gig.to !== "festival" || gig.festivalId !== null, {
-    message: validationMessage("festivalRequired"),
+    error: validationMessage("festivalRequired"),
     path: ["festivalId"],
   })
   .refine((gig) => openFestivalDay(gig) || gig.dates.length > 0, {
-    message: validationMessage("dateRequired"),
+    error: validationMessage("dateRequired"),
     path: ["dates"],
   })
   .refine((gig) => gig.stage !== "confirmed" || gig.dates.length <= 1, {
-    message: validationMessage("oneDateOnly"),
+    error: validationMessage("oneDateOnly"),
     path: ["dates"],
   })
   .refine(
@@ -110,7 +110,7 @@ export const newGigInputSchema = fields
       const earliest = firstDate(gig.dates);
       return answerByOf(gig) === null || earliest === null || (gig.answerBy ?? "") <= earliest;
     },
-    { message: validationMessage("afterGig"), path: ["answerBy"] },
+    { error: validationMessage("afterGig"), path: ["answerBy"] },
   )
   .transform((gig) => ({
     ...gig,

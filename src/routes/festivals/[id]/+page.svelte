@@ -37,8 +37,10 @@
       variant="quiet"
       muted
       class="mb-3 inline-flex items-center gap-1 text-sm"
-      ><ArrowLeft class="size-4" /> {$content.allFestivals}</Link
     >
+      <ArrowLeft class="size-4" />
+      {$content.allFestivals}
+    </Link>
     <PageTitle>{title}</PageTitle>
     <p class="text-sm text-muted">
       {format.dayRange(data.festival.startDate, data.festival.endDate)}{data.festival.venue

@@ -164,9 +164,9 @@
     {/if}
     <div class="flex justify-end gap-2">
       <Button onclick={() => setOpen(false)}>{$content.cancel}</Button>
-      <Button type="submit" variant="primary" loading={pending} disabled={missingDay}
-        >{submit}</Button
-      >
+      <Button type="submit" variant="primary" loading={pending} disabled={missingDay}>
+        {submit}
+      </Button>
     </div>
   </form>
 </Dialog>

@@ -62,11 +62,11 @@ export default defineConfig({
       test: { command: "bun --bun vp test run", cache: { input: generated } },
       "test:unit": {
         command: "bun --bun vp test run --project unit",
-        cache: { input: generated },
+        cache: { input: generated, untrackedEnv: ["GITHUB_*"] },
       },
       "test:stories": {
         command: "bun --bun vp test run --project storybook",
-        cache: { input: generated, untrackedEnv: ["VITEST_MAX_WORKERS"] },
+        cache: { input: generated, untrackedEnv: ["GITHUB_*", "VITEST_MAX_WORKERS"] },
       },
       intlayer: { command: "intlayer build", cache: { input: generated } },
       patches: { command: "bun scripts/checkPatches.ts", cache: false },

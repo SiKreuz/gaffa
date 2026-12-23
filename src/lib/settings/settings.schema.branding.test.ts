@@ -33,6 +33,7 @@ describe("brandingInputSchema", () => {
     );
 
     assert(!result.success);
+
     expect(result.errors).toHaveProperty("bandName");
   });
 

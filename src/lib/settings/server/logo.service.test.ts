@@ -49,7 +49,9 @@ describe("logo service", () => {
     const logo = await openBrandImage(db, root, "logo");
 
     expect(result).toStrictEqual({ ok: true });
+
     assert(logo);
+
     expect(logo.format).toBe("svg");
     expect(await logo.file.text()).toBe(await file.text());
   });
@@ -87,6 +89,7 @@ describe("logo service", () => {
     const logo = await openBrandImage(db, root, "logo");
 
     assert(logo);
+
     expect(logo.format).toBe("png");
     expect(await logo.file.text()).toBe(await file.text());
     expect(await stored(root)).toStrictEqual(["logo-2"]);
@@ -103,7 +106,9 @@ describe("logo service", () => {
     const logo = await openBrandImage(db, root, "logo");
 
     expect(result).toStrictEqual({ ok: false, message: "logoUnreadable" });
+
     assert(logo);
+
     expect(await logo.file.text()).toBe(await old.text());
   });
 
@@ -149,8 +154,10 @@ describe("icon service", () => {
     const storedLogo = await openBrandImage(db, root, "logo");
 
     expect(result).toStrictEqual({ ok: true });
+
     assert(storedIcon);
     assert(storedLogo);
+
     expect(storedIcon.version).toBe(1);
     expect(await storedIcon.file.bytes()).toStrictEqual(await icon.bytes());
     expect(await storedLogo.file.text()).toBe(await logo.text());

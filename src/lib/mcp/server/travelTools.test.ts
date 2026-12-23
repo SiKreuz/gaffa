@@ -21,6 +21,7 @@ describe("set_gig_travel", () => {
 
     assert(saved.ok);
     const gig = await getGig(db, id);
+
     expect(gig?.travel.cars.map((car) => car.id)).toStrictEqual([carId]);
     expect(gig?.travel).toMatchObject({
       petrolPrice: travel.petrolPrice,
@@ -38,6 +39,7 @@ describe("set_gig_travel", () => {
     const saved = await call(db, { gigId: id, carIds: [carId], seats });
 
     assert(saved.ok);
+
     expect((await getGig(db, id))?.travel.passengers).toHaveLength(2);
   });
 
@@ -50,6 +52,7 @@ describe("set_gig_travel", () => {
     const saved = await call(db, { gigId: id, seats: [{ carId, userId: second.id }] });
 
     assert(saved.ok);
+
     expect((await getGig(db, id))?.travel.passengers).toStrictEqual([{ carId, userId: second.id }]);
   });
 
@@ -61,6 +64,7 @@ describe("set_gig_travel", () => {
     const saved = await call(db, { gigId: id, seats: [{ carId, userId: user.id }] });
 
     assert(!saved.ok);
+
     expect(saved.error).toContain("carIds");
   });
 
@@ -80,6 +84,7 @@ describe("set_gig_travel", () => {
     const saved = await call(db, { gigId: gig.id, carIds: [carId] });
 
     assert(!saved.ok);
+
     expect(saved.error).toContain("ownTravel");
   });
 
@@ -91,6 +96,7 @@ describe("set_gig_travel", () => {
     const saved = await call(db, { gigId: gig.id, carIds: [carId], ownTravel: true });
 
     assert(saved.ok);
+
     expect((await getGig(db, gig.id))?.travel).toMatchObject({
       ownTravel: true,
       cars: [{ id: carId }],
@@ -103,6 +109,7 @@ describe("set_gig_travel", () => {
     const saved = await call(db, { gigId: id, ownTravel: true });
 
     assert(saved.ok);
+
     expect((await getGig(db, id))?.travel.ownTravel).toBe(false);
   });
 
@@ -121,6 +128,7 @@ describe("set_gig_travel", () => {
     });
 
     assert(!saved.ok);
+
     expect((await getGig(db, id))?.travel.cars).toStrictEqual([]);
   });
 });

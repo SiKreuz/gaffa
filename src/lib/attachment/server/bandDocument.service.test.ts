@@ -69,7 +69,9 @@ describe("band document service", () => {
     expect(replaced).toBe(true);
     expect(found?.document).toMatchObject({ name: "Rider_2027.pdf", version: 2 });
     expect(await found?.file.text()).toBe(await next.text());
+
     const files = await stored(root);
+
     expect(files).toHaveLength(1);
     expect(files).not.toContain(oldFile);
   });

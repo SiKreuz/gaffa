@@ -33,6 +33,7 @@ describe("checklist tools", () => {
     const saved = await call(db, "set_gema_reported", { gigId: id, reported: true });
 
     assert(saved.ok);
+
     expect((await getGig(db, id))?.deal.gemaReported).toBe(true);
   });
 
@@ -49,6 +50,7 @@ describe("checklist tools", () => {
     const saved = await call(db, "toggle_checklist_item", { gigId: id, id: item.id, done: true });
 
     assert(saved.ok);
+
     expect((await getChecklist(db, id)).find(({ id: itemId }) => itemId === item.id)?.done).toBe(
       true,
     );
@@ -61,6 +63,7 @@ describe("checklist tools", () => {
     const saved = await call(db, "toggle_checklist_item", { gigId: id, id: item.id, done: true });
 
     assert(!saved.ok);
+
     expect(saved.error).toContain("accommodation");
   });
 
@@ -71,6 +74,7 @@ describe("checklist tools", () => {
     const removed = await call(db, "delete_checklist_item", { gigId: id, id: item.id });
 
     assert(removed.ok);
+
     expect(removed.data).toMatchObject({ deleted: { id: item.id, label: item.label } });
     expect((await getChecklist(db, id)).map(({ id: itemId }) => itemId)).not.toContain(item.id);
   });
@@ -82,6 +86,7 @@ describe("checklist tools", () => {
     const removed = await call(db, "delete_checklist_item", { gigId: id, id: item.id });
 
     assert(!removed.ok);
+
     expect((await getChecklist(db, id)).map(({ id: itemId }) => itemId)).toContain(item.id);
   });
 

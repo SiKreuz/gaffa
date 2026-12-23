@@ -77,11 +77,11 @@
                   aria-hidden="true"
                 ></span>
               {/if}
-              <span class="min-w-0"
-                >{item.label}{#if item.filled === false}<span class="sr-only"
-                    >, {$content.empty}</span
-                  >{/if}</span
-              >
+              <span class="min-w-0">
+                {item.label}{#if item.filled === false}<span class="sr-only">
+                    , {$content.empty}
+                  </span>{/if}
+              </span>
             </a>
           </li>
         {/each}

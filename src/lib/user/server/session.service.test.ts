@@ -30,12 +30,14 @@ describe("sessions", () => {
   test("rejects unknown tokens", async ({ db, insertUser }) => {
     const user = await insertUser();
     await createSession(db, user.id);
+
     expect(await validateSession(db, "not-a-token")).toBeNull();
   });
 
   test("does not store the token itself", async ({ db, insertUser }) => {
     const user = await insertUser();
     const { token } = await createSession(db, user.id);
+
     expect(await db.orm.Session.where({ id: token }).first()).toBeNull();
   });
 
@@ -43,6 +45,7 @@ describe("sessions", () => {
     const user = await insertUser();
     const { token } = await createSession(db, user.id);
     const later = now().add({ milliseconds: 31 * day });
+
     expect(await validateSession(db, token, later)).toBeNull();
     expect(await db.orm.Session.where({ userId: user.id }).first()).toBeNull();
   });
@@ -66,6 +69,7 @@ describe("sessions", () => {
     const user = await insertUser();
     const { id, token } = await createSession(db, user.id);
     await invalidateSession(db, id);
+
     expect(await validateSession(db, token)).toBeNull();
   });
 });

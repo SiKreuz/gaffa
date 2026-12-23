@@ -30,6 +30,7 @@ describe("band tools", () => {
     const created = await call(db, "create_act", { name });
 
     assert(!created.ok);
+
     expect(created.error).toContain("find_acts");
   });
 });

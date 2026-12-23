@@ -78,8 +78,9 @@
         <input type="hidden" name="userId" value={member.id} />
         <Checkbox name="seated" label={member.name} checked={here} onchange={submitOnChange} />
         {#if hint !== undefined}
-          <span class={["text-xs", member.id in carOf ? "text-muted" : "text-warning"]}>{hint}</span
-          >
+          <span class={["text-xs", member.id in carOf ? "text-muted" : "text-warning"]}>
+            {hint}
+          </span>
         {/if}
       </form>
     {/each}

@@ -100,8 +100,10 @@
       <Card>
         <EmptyState title={$content.emptyTitle} description={$content.emptyList}>
           {#if allowed("edit")}
-            <Button href={resolve("/gigs/new")} variant="primary"><Plus /> {$content.newGig}</Button
-            >
+            <Button href={resolve("/gigs/new")} variant="primary">
+              <Plus />
+              {$content.newGig}
+            </Button>
           {/if}
         </EmptyState>
       </Card>

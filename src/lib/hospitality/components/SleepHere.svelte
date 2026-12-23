@@ -50,7 +50,7 @@
       </Button>
     </form>
   {/if}
-  <span role="status" class="sr-only"
-    >{#if choice === "mine"}{$content.mine}{/if}</span
-  >
+  <span role="status" class="sr-only">
+    {#if choice === "mine"}{$content.mine}{/if}
+  </span>
 </div>

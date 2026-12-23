@@ -52,8 +52,10 @@
         variant="quiet"
         muted
         class="inline-flex items-center gap-1 text-sm"
-        ><ArrowLeft class="size-4" /> {$content.allTours}</Link
       >
+        <ArrowLeft class="size-4" />
+        {$content.allTours}
+      </Link>
       {#if !editing && allowed("edit")}
         <Button size="md" onclick={() => (editing = true)}>
           <Pencil />

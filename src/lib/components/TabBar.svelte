@@ -82,12 +82,16 @@
             tone={badge.tone}
             size="sm"
             class="absolute -top-1 right-1.5"
-            aria-hidden="true">{badge.count}</Badge
+            aria-hidden="true"
           >
+            {badge.count}
+          </Badge>
         {/if}
       </span>
-      {$content[tab.label]}{#if badge}<span class="sr-only">, {badge.count} {badge.label}</span
-        >{/if}
+      {$content[tab.label]}{#if badge}<span class="sr-only">
+          , {badge.count}
+          {badge.label}
+        </span>{/if}
     </a>
   {/each}
 </nav>

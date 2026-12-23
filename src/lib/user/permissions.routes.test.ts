@@ -41,6 +41,7 @@ const newActionHelp =
   "A form action was added, renamed or changed its access. Decide who may call it. If requiredAction() or isPublicPath() in permissions.ts gives the wrong access, fix it there with a case in permissions.test.ts. Then list the action in this table.";
 const newRouteHelp =
   "A route was added, renamed or changed its access. Decide who may open it. Every path under /calendar/ is public by pattern, so keep non-feed pages elsewhere. If requiredAction() or isPublicPath() in permissions.ts gives the wrong access, fix it there with a case in permissions.test.ts. Then list the route in this table.";
+
 // Importing every route module cold takes seconds on a busy machine.
 describe("route permissions", { timeout: 30_000 }, () => {
   test("gives every form action the expected access", async () => {

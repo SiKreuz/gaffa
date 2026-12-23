@@ -169,6 +169,7 @@ describe("new request service", () => {
 
     for (const gig of gigs) {
       const roles = new Map(gig.contacts.map((link) => [link.contact.id, link.roles]));
+
       expect(roles).toStrictEqual(
         new Map([
           [asked.id, ["booker", "onSite"]],

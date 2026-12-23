@@ -16,6 +16,7 @@ const state = { state: "s", nonce: "n", codeVerifier: "c", redirectTo: "/gigs" }
 describe("takeLoginCookie", () => {
   test("returns the stored login state once", () => {
     const cookies = fakeCookies(JSON.stringify(state));
+
     expect(takeLoginCookie(cookies)).toStrictEqual(state);
     expect(takeLoginCookie(cookies)).toBeUndefined();
   });

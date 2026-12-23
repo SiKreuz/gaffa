@@ -46,26 +46,28 @@
         <Link
           href={resolve("/contacts/[id]", { id: contact.id })}
           variant="quiet"
-          class="font-medium">{contact.name}</Link
+          class="font-medium"
         >
+          {contact.name}
+        </Link>
         {#each contact.roles as role (role)}<Badge>{roleLabel(role, locale.current)}</Badge>{/each}
       </div>
       {#if contact.phone}
-        <IconButton href="tel:{contact.phone}" label={$content.call({ name: contact.name })}
-          ><Phone /></IconButton
-        >
+        <IconButton href="tel:{contact.phone}" label={$content.call({ name: contact.name })}>
+          <Phone />
+        </IconButton>
       {/if}
       {#if contact.email}
-        <IconButton href="mailto:{contact.email}" label={$content.write({ name: contact.name })}
-          ><Mail /></IconButton
-        >
+        <IconButton href="mailto:{contact.email}" label={$content.write({ name: contact.name })}>
+          <Mail />
+        </IconButton>
       {/if}
       {#if allowed("edit")}
         <form method="POST" action="?/unassignContact" use:enhance>
           <input type="hidden" name="contactId" value={contact.id} />
-          <IconButton type="submit" label={$content.remove({ name: contact.name })}
-            ><X /></IconButton
-          >
+          <IconButton type="submit" label={$content.remove({ name: contact.name })}>
+            <X />
+          </IconButton>
         </form>
       {/if}
     </div>

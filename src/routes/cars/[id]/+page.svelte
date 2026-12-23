@@ -34,8 +34,10 @@
       variant="quiet"
       muted
       class="mb-3 inline-flex items-center gap-1 text-sm"
-      ><ArrowLeft class="size-4" /> {$content.allCars}</Link
     >
+      <ArrowLeft class="size-4" />
+      {$content.allCars}
+    </Link>
     <PageTitle>{data.car.name}</PageTitle>
   </div>
 

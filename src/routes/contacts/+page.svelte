@@ -28,9 +28,10 @@
       <p class="hidden text-sm text-muted sm:block">{$content.subtitle}</p>
     </div>
     {#if !creating && !form && allowed("edit")}
-      <Button variant="primary" onclick={() => (creating = true)}
-        ><Plus /> {$content.newContact}</Button
-      >
+      <Button variant="primary" onclick={() => (creating = true)}>
+        <Plus />
+        {$content.newContact}
+      </Button>
     {/if}
   </div>
 
@@ -40,9 +41,9 @@
         <h2 class="font-semibold">{$content.newContact}</h2>
         <ContactFields values={form?.values} errors={form?.errors} />
         <div class="flex justify-end gap-2">
-          <Button href={resolve("/contacts")} onclick={() => (creating = false)}
-            >{$content.cancel}</Button
-          >
+          <Button href={resolve("/contacts")} onclick={() => (creating = false)}>
+            {$content.cancel}
+          </Button>
           <Button type="submit" variant="primary">{$content.create}</Button>
         </div>
       </form>

@@ -101,6 +101,7 @@ describe("newGigInputSchema for a request", () => {
     const result = request(values);
 
     assert(!result.success);
+
     expect(result.errors[field]).toBe(error);
   });
 
@@ -123,6 +124,7 @@ describe("newGigInputSchema for a request", () => {
     const result = request({ to: "act", venueId, dates: rows({ date: "2027-03-14" }) });
 
     assert(!result.success);
+
     expect(result.errors).toStrictEqual({ actId: "actRequired" });
   });
 
@@ -145,6 +147,7 @@ describe("newGigInputSchema for a request", () => {
     const result = request({ to: "festival" });
 
     assert(!result.success);
+
     expect(result.errors).toStrictEqual({ festivalId: "festivalRequired" });
   });
 
@@ -152,6 +155,7 @@ describe("newGigInputSchema for a request", () => {
     const result = request({ venueId });
 
     assert(!result.success);
+
     expect(result.errors).toStrictEqual({ dates: "dateRequired" });
   });
 
@@ -159,6 +163,7 @@ describe("newGigInputSchema for a request", () => {
     const result = request({ to: "promoter", venueId, dates: rows({ date: "2027-03-14" }) });
 
     assert(!result.success);
+
     expect(Object.keys(result.errors)).toStrictEqual(["to"]);
   });
 
@@ -170,6 +175,7 @@ describe("newGigInputSchema for a request", () => {
     const result = request({ venueId, dates: rows(...dates) });
 
     assert(!result.success);
+
     expect(result.errors.dates).toBe("tooManyDates");
   });
 

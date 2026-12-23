@@ -65,7 +65,9 @@ describe("gig checklist", () => {
     const checklist = await getChecklist(db, id);
 
     expect(added).toBe(true);
+
     const index = checklist.findIndex((item) => item.label === label);
+
     expect(checklist[index - 1]?.dueOffsetDays).toBe(-7);
     expect(checklist[index + 1]?.dueOffsetDays).toBe(1);
   });

@@ -166,6 +166,7 @@ describe("setlist sources", () => {
     const sources = await listSetlistSources(db, current.id);
 
     const entry = { kind: "song", songId, title: hit.title, durationSec: hit.durationSec };
+
     expect(sources).toStrictEqual([
       {
         gigId: newer.id,

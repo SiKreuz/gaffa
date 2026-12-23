@@ -26,8 +26,10 @@
   <div class="flex items-center justify-between gap-4">
     <PageTitle>{$content.cars}</PageTitle>
     {#if !creating && !form && allowed("logistics")}
-      <Button variant="primary" onclick={() => (creating = true)}><Plus /> {$content.newCar}</Button
-      >
+      <Button variant="primary" onclick={() => (creating = true)}>
+        <Plus />
+        {$content.newCar}
+      </Button>
     {/if}
   </div>
 
@@ -36,9 +38,9 @@
       <form method="POST" action="?/create" use:enhance class="flex flex-col gap-4">
         <CarFields values={form?.values} errors={form?.errors ?? {}} />
         <div class="flex justify-end gap-2">
-          <Button href={resolve("/cars")} onclick={() => (creating = false)}
-            >{$content.cancel}</Button
-          >
+          <Button href={resolve("/cars")} onclick={() => (creating = false)}>
+            {$content.cancel}
+          </Button>
           <Button type="submit" variant="primary">{$content.create}</Button>
         </div>
       </form>

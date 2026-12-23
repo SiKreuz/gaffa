@@ -25,8 +25,10 @@
   <div class="flex items-center justify-between gap-4">
     <PageTitle>{$content.title}</PageTitle>
     {#if !creating && !form && allowed("edit")}
-      <Button variant="primary" onclick={() => (creating = true)}><Plus /> {$content.newAct}</Button
-      >
+      <Button variant="primary" onclick={() => (creating = true)}>
+        <Plus />
+        {$content.newAct}
+      </Button>
     {/if}
   </div>
 
@@ -36,9 +38,9 @@
         <h2 class="font-semibold">{$content.newAct}</h2>
         <ActFields values={form?.values} errors={form?.errors} />
         <div class="flex justify-end gap-2">
-          <Button href={resolve("/acts")} onclick={() => (creating = false)}
-            >{$content.cancel}</Button
-          >
+          <Button href={resolve("/acts")} onclick={() => (creating = false)}>
+            {$content.cancel}
+          </Button>
           <Button type="submit" variant="primary">{$content.create}</Button>
         </div>
       </form>

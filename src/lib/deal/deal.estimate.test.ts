@@ -30,6 +30,7 @@ describe("estimate", () => {
       ticketPresale: 10,
       expectedAttendance: 100,
     });
+
     expect(estimate(deal, 0, 4)).toMatchObject({ income: 560 });
   });
 
@@ -41,11 +42,13 @@ describe("estimate", () => {
       ticketPresale: 10,
       expectedAttendance: 10,
     });
+
     expect(estimate(deal, 0, 4)).toMatchObject({ income: 0 });
   });
 
   test("computes the attendance needed to cover costs and travel on a door deal", () => {
     const deal = terms({ dealType: "doorDeal", doorPercent: 50, costs: 100, ticketPresale: 10 });
+
     expect(estimate(deal, 100, 4)).toMatchObject({
       income: null,
       breakEven: { tickets: 30, covers: "costsAndTravel" },
@@ -57,12 +60,14 @@ describe("estimate", () => {
     ["rental", { dealType: "venueRental", rent: 400, costs: 100, ticketPresale: 15 }, 34],
   ] as const)("covers only the costs of a %s while travel is unknown", ([, deal, tickets]) => {
     const result = estimate(terms(deal), null, 4);
+
     expect(result.breakEven).toStrictEqual({ tickets, covers: "costs" });
   });
 
   test("needs no extra ticket for a floating-point remainder", () => {
     const deal = terms({ dealType: "doorDeal", doorPercent: 29, costs: null, ticketPresale: 10 });
     const result = estimate(deal, 145, 4);
+
     expect(result.breakEven).toStrictEqual({ tickets: 50, covers: "costsAndTravel" });
   });
 
@@ -71,6 +76,7 @@ describe("estimate", () => {
     ["free", 0],
   ] as const)("has no break-even when nothing is to cover and travel is %s", ([, travel]) => {
     const deal = terms({ dealType: "doorDeal", doorPercent: 70, costs: null, ticketPresale: 10 });
+
     expect(estimate(deal, travel, 4).breakEven).toBeNull();
   });
 
@@ -82,6 +88,7 @@ describe("estimate", () => {
       ticketPresale: 10,
       expectedAttendance: 20,
     });
+
     expect(estimate(deal, 0, 4)).toMatchObject({
       income: 300,
       breakEven: { tickets: 38, covers: "guarantee" },
@@ -97,6 +104,7 @@ describe("estimate", () => {
       ticketPresale: 15,
       expectedAttendance: 60,
     });
+
     expect(estimate(deal, 50, 4)).toMatchObject({
       income: 400,
       net: 350,
@@ -140,6 +148,7 @@ describe("estimate", () => {
     ["rental", { dealType: "venueRental", rent: 400, costs: 100, ticketPresale: 15 }, 44],
   ] as const)("covers the support fees in the break-even of a %s", ([, deal, tickets]) => {
     const result = estimate(terms(deal), 100, 4, 50);
+
     expect(result.breakEven).toStrictEqual({ tickets, covers: "costsTravelAndSupport" });
   });
 

@@ -36,8 +36,10 @@
       variant="quiet"
       muted
       class="mb-3 inline-flex items-center gap-1 text-sm"
-      ><ArrowLeft class="size-4" /> {$content.allVenues}</Link
     >
+      <ArrowLeft class="size-4" />
+      {$content.allVenues}
+    </Link>
     <PageTitle>{data.venue.name}</PageTitle>
   </div>
   <Card padding="lg">

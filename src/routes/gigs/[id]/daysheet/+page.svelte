@@ -123,9 +123,9 @@
                   {$content.timetableKind[entry.kind]}
                   {#if entry.fixed}<Lock class="size-3" />{/if}
                 </span>
-                {#if entry.label}<span class="col-start-2 min-w-0 font-normal text-muted"
-                    >{entry.label}</span
-                  >{/if}
+                {#if entry.label}<span class="col-start-2 min-w-0 font-normal text-muted">
+                    {entry.label}
+                  </span>{/if}
               </li>
             {/each}
           </ol>
@@ -162,26 +162,28 @@
               <div>
                 <span class="font-medium">{link.contact.name}</span>
                 {#if link.roles.length > 0}<span class="text-muted">
-                    · {link.roles.map((role) => roleLabel(role, locale.current)).join(", ")}</span
-                  >{/if}
+                    · {link.roles.map((role) => roleLabel(role, locale.current)).join(", ")}
+                  </span>{/if}
                 <div class="flex flex-wrap gap-x-4 text-muted">
                   {#if link.contact.phone}
                     <Link
                       href="tel:{link.contact.phone}"
                       variant="quiet"
                       class="flex items-center gap-1"
-                      ><Phone class="size-3.5" />{link.contact.phone}</Link
                     >
+                      <Phone class="size-3.5" />{link.contact.phone}
+                    </Link>
                   {/if}
                   {#if link.contact.email}
                     <Link
                       href="mailto:{link.contact.email}"
                       variant="quiet"
                       class="flex min-w-0 items-center gap-1"
-                      ><Mail class="size-3.5 shrink-0" /><span class="min-w-0 wrap-anywhere"
-                        >{link.contact.email}</span
-                      ></Link
                     >
+                      <Mail class="size-3.5 shrink-0" /><span class="min-w-0 wrap-anywhere">
+                        {link.contact.email}
+                      </span>
+                    </Link>
                   {/if}
                 </div>
               </div>
@@ -198,16 +200,16 @@
         <section class="break-inside-avoid">
           {@render heading($content.hospitality)}
           <dl class="flex flex-col gap-2">
-            <Fact label={$content.food}
-              >{hospitality.catering ? $content.catering : $content.noCatering}</Fact
-            >
-            {#if hospitality.buyout !== null}<Fact label={$content.buyout}
-                >{format.money(hospitality.buyout)}</Fact
-              >{/if}
+            <Fact label={$content.food}>
+              {hospitality.catering ? $content.catering : $content.noCatering}
+            </Fact>
+            {#if hospitality.buyout !== null}<Fact label={$content.buyout}>
+                {format.money(hospitality.buyout)}
+              </Fact>{/if}
             {#if hospitality.drinks}<Fact label={$content.drinks}>{hospitality.drinks}</Fact>{/if}
-            {#if hospitality.hospitalityNotes}<Fact label={$content.notes}
-                >{hospitality.hospitalityNotes}</Fact
-              >{/if}
+            {#if hospitality.hospitalityNotes}<Fact label={$content.notes}>
+                {hospitality.hospitalityNotes}
+              </Fact>{/if}
           </dl>
         </section>
       {/if}

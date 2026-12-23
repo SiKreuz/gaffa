@@ -34,7 +34,9 @@ describe("venue attachments", () => {
     assert(attachment);
 
     expect(attachment).toMatchObject({ name: file.name, kind: "stagePlot" });
+
     const stored = Bun.file(`${root}/attachments/venues/${venueId}/${attachment.id}`);
+
     expect(await stored.text()).toBe(await file.text());
   });
 

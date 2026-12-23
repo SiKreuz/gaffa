@@ -17,6 +17,7 @@ describe("deleting catalog entries", () => {
     const deleted = await callAs(db, ["booking"], "delete_venue", { id });
 
     assert(deleted.ok);
+
     expect(deleted.data).toStrictEqual({ deleted: { id, name } });
     expect(await getVenue(db, id)).toBeUndefined();
   });
@@ -60,6 +61,7 @@ describe("deleting catalog entries", () => {
     const deleted = await callAs(db, ["booking"], "delete_venue", { id });
 
     assert(deleted.ok);
+
     expect(deleted.data).toStrictEqual({ alreadyGone: id });
   });
 });

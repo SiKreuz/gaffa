@@ -39,9 +39,9 @@
       <ScrollRow trackClass="-mx-4 px-4 sm:mx-0 sm:px-0">
         <SegmentedControl label={$content.filterLabel} size="sm" class="w-max">
           {#each contactFilters as key (key)}
-            <SegmentedItem active={filter === key} onclick={() => (filter = key)}
-              >{$content.filter[key]}</SegmentedItem
-            >
+            <SegmentedItem active={filter === key} onclick={() => (filter = key)}>
+              {$content.filter[key]}
+            </SegmentedItem>
           {/each}
         </SegmentedControl>
       </ScrollRow>
@@ -60,10 +60,13 @@
                 <Link
                   href={resolve("/contacts/[id]", { id: contact.id })}
                   variant="quiet"
-                  class="font-medium">{contact.name}</Link
+                  class="font-medium"
                 >
-                {#each contact.roles as role (role)}<Badge>{$content.contactRole[role]}</Badge
-                  >{/each}
+                  {contact.name}
+                </Link>
+                {#each contact.roles as role (role)}<Badge>
+                    {$content.contactRole[role]}
+                  </Badge>{/each}
               </div>
               <div class="flex min-w-0 flex-wrap gap-1.5">
                 {#each contact.assignments as owner (`${owner.kind}-${owner.id}`)}
@@ -77,9 +80,9 @@
                   <Link href="tel:{contact.phone}" variant="quiet" muted>{contact.phone}</Link>
                 {/if}
                 {#if contact.email}
-                  <Link href="mailto:{contact.email}" variant="quiet" muted class="wrap-anywhere"
-                    >{local}{#if domain !== undefined}<wbr />@{domain}{/if}</Link
-                  >
+                  <Link href="mailto:{contact.email}" variant="quiet" muted class="wrap-anywhere">
+                    {local}{#if domain !== undefined}<wbr />@{domain}{/if}
+                  </Link>
                 {/if}
               </div>
             </ColumnListRow>

@@ -101,6 +101,7 @@ describe("users", () => {
     const user = await getUser(db, id);
 
     assert(user);
+
     expect(user).toStrictEqual({
       id,
       email,

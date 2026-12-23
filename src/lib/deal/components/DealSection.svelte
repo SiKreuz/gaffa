@@ -118,12 +118,12 @@
           <Fact label={$content.tickets}>{tickets.join(" · ")}</Fact>
         {/if}
         {#if profile.payment !== "none"}
-          <Fact label={$content.paymentLabel}
-            >{$content.payment[profile.payment][shown.invoiceStatus]}{profile.deposit &&
+          <Fact label={$content.paymentLabel}>
+            {$content.payment[profile.payment][shown.invoiceStatus]}{profile.deposit &&
             shown.deposit
               ? ` · ${$content.deposit[profile.deposit]({ amount: format.money(shown.deposit) })}`
-              : ""}</Fact
-          >
+              : ""}
+          </Fact>
         {/if}
         {#if shown.presaleLinks.length > 0}
           <Fact label={$content.presaleLinks} wide>

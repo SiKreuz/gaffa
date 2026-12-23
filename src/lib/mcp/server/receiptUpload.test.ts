@@ -35,7 +35,9 @@ describe("receipt uploads", () => {
     );
 
     expect(received.ok).toBe(true);
+
     const [after] = await listAllEntries(db);
+
     expect(after?.receipt?.name).toBe(fileName);
   });
 
@@ -58,6 +60,7 @@ describe("receipt uploads", () => {
 
     const [after] = await listAllEntries(db);
     const { receipt: _before, ...unchanged } = entry;
+
     expect(after).toMatchObject(unchanged);
   });
 

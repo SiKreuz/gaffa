@@ -69,13 +69,14 @@
           <Icon class="size-4.5" aria-hidden="true" />
           {$content[key]}
           {#if key === "tasks" && overdue > 0}
-            <Badge variant="solid" tone="danger" class="ml-auto" aria-hidden="true">{overdue}</Badge
-            >
+            <Badge variant="solid" tone="danger" class="ml-auto" aria-hidden="true">
+              {overdue}
+            </Badge>
             <span class="sr-only">, {overdue} {$content.overdue}</span>
           {:else if key === "booking" && dueFollowUps > 0}
-            <Badge variant="solid" tone="warning" class="ml-auto" aria-hidden="true"
-              >{dueFollowUps}</Badge
-            >
+            <Badge variant="solid" tone="warning" class="ml-auto" aria-hidden="true">
+              {dueFollowUps}
+            </Badge>
             <span class="sr-only">, {dueFollowUps} {$content.due}</span>
           {/if}
         </a>
@@ -141,11 +142,11 @@
           <MemberAvatar member={user} tone="side" />
           <span class="flex min-w-0 flex-1 flex-col">
             <span class="truncate text-sm font-semibold">{user.name || user.email}</span>
-            <span class="text-xs text-side-muted"
-              >{shownRoles(user.roles)
+            <span class="text-xs text-side-muted">
+              {shownRoles(user.roles)
                 .map((role) => $content.role[role])
-                .join(", ")}</span
-            >
+                .join(", ")}
+            </span>
           </span>
           <ChevronUp class="size-4 text-side-muted" aria-hidden="true" />
         </button>

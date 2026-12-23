@@ -93,6 +93,7 @@ describe("oidc", () => {
   test("builds an authorization url with state, nonce and PKCE", async () => {
     const { oidc } = setup();
     const { url, checks } = await oidc.start();
+
     expect(url.origin + url.pathname).toBe(`${issuer}/authorize`);
     expect(Object.fromEntries(url.searchParams)).toMatchObject({
       client_id: clientId,
@@ -112,6 +113,7 @@ describe("oidc", () => {
     setNonce(checks.nonce);
     const callback = new URL(`${redirectUri}?code=abc&state=${checks.state}`);
     const claims = await oidc.finish(callback, checks);
+
     expect(claims).toStrictEqual({ sub: "pocket-1", email, name: "Max", picture: "" });
   });
 
@@ -121,6 +123,7 @@ describe("oidc", () => {
     setNonce(checks.nonce);
     const callback = new URL(`${redirectUri}?code=abc&state=${checks.state}`);
     const claims = await oidc.finish(callback, checks);
+
     expect(claims.name).toBe("Max Mustermann");
   });
 
@@ -131,6 +134,7 @@ describe("oidc", () => {
     setNonce(checks.nonce);
     const callback = new URL(`${redirectUri}?code=abc&state=${checks.state}`);
     const claims = await oidc.finish(callback, checks);
+
     expect(claims.picture).toBe(picture);
   });
 
@@ -139,6 +143,7 @@ describe("oidc", () => {
     const { checks } = await oidc.start();
     setNonce(checks.nonce);
     const callback = new URL(`${redirectUri}?code=abc&state=forged`);
+
     await expect(oidc.finish(callback, checks)).rejects.toThrow("invalid response encountered");
   });
 
@@ -147,6 +152,7 @@ describe("oidc", () => {
     const { checks } = await oidc.start();
     setNonce("replayed");
     const callback = new URL(`${redirectUri}?code=abc&state=${checks.state}`);
+
     await expect(oidc.finish(callback, checks)).rejects.toThrow(
       "unexpected JWT claim value encountered",
     );

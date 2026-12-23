@@ -33,6 +33,7 @@ describe("update_gig and a festival request's open day", () => {
     const saved = await call(db, "update_gig", { id, dayOpen: true });
 
     assert(saved.ok);
+
     expect((await getGig(db, id))?.basics).toMatchObject({
       date: "2027-06-11",
       openUntil: "2027-06-13",
@@ -45,6 +46,7 @@ describe("update_gig and a festival request's open day", () => {
     const saved = await call(db, "update_gig", { id, dayOpen: false });
 
     assert(saved.ok);
+
     expect((await getGig(db, id))?.basics).toMatchObject({ date: "2027-06-11", openUntil: null });
   });
 
@@ -54,6 +56,7 @@ describe("update_gig and a festival request's open day", () => {
     const saved = await call(db, "update_gig", { id, notes: "Mail an Booking" });
 
     assert(saved.ok);
+
     expect((await getGig(db, id))?.basics.openUntil).toBe("2027-06-13");
   });
 
@@ -66,6 +69,7 @@ describe("update_gig and a festival request's open day", () => {
     const saved = await call(db, "update_gig", { id, dayOpen: true });
 
     assert(!saved.ok);
+
     expect(saved.error).toContain("festival request");
   });
 });

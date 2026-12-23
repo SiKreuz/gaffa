@@ -170,6 +170,7 @@ describe("sendReminders", () => {
 
     const fields = posted[0]?.embeds[0]?.fields;
     assert(fields);
+
     expect(fields.find((field) => field.name === "Dabei?")?.value).toBe(`❔ ${member.name}`);
   });
 

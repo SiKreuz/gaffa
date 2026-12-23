@@ -37,7 +37,9 @@
       type="button"
       class="cursor-pointer hover:text-danger"
       aria-label={String(removeLabel)}
-      onclick={onremove}><X /></button
+      onclick={onremove}
     >
+      <X />
+    </button>
   {/if}
 </span>

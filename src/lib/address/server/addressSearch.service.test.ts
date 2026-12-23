@@ -145,6 +145,7 @@ describe("searchAddresses", () => {
 
     const url = fetch.mock.calls[0]?.[0];
     assert(url);
+
     expect(`${url.origin}${url.pathname}`).toBe("https://api.geoapify.com/v1/geocode/autocomplete");
     expect(Object.fromEntries(url.searchParams)).toStrictEqual({
       text: query,

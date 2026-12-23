@@ -78,6 +78,7 @@ describe("assignOwnerInputSchema", () => {
     );
 
     assert(!result.success);
+
     expect(Object.keys(result.errors)).toStrictEqual(["ownerId"]);
   });
 });

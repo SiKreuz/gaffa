@@ -152,8 +152,9 @@
     </div>
     {#if result.revenue !== null}
       <div class="flex justify-between">
-        <span class="text-muted">{$content.revenue}</span><span>{format.money(result.revenue)}</span
-        >
+        <span class="text-muted">{$content.revenue}</span><span>
+          {format.money(result.revenue)}
+        </span>
       </div>
     {/if}
     <div class="flex justify-between">
@@ -171,14 +172,14 @@
     {/if}
     <div class="mt-1 flex justify-between border-t border-accent/20 pt-2 text-base font-semibold">
       <span>{$content.net}</span>
-      <span class={result.net !== null && result.net < 0 ? "text-danger" : ""}
-        >{format.money(result.net)}</span
-      >
+      <span class={result.net !== null && result.net < 0 ? "text-danger" : ""}>
+        {format.money(result.net)}
+      </span>
     </div>
     <div class="flex justify-between">
-      <span class="text-muted">{$content.perPerson({ people })}</span><span
-        >{format.money(result.perPerson)}</span
-      >
+      <span class="text-muted">{$content.perPerson({ people })}</span><span>
+        {format.money(result.perPerson)}
+      </span>
     </div>
     {#if result.breakEven !== null}
       <div class="mt-2 rounded-lg bg-surface/70 p-2.5 text-xs">

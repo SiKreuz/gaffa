@@ -35,9 +35,9 @@
           <StatusChip status={displayStatus(leg.stop, todayIso())} />
         </span>
       </div>
-      <Link href={resolve("/gigs/[id]", { id: leg.stop.id })} variant="quiet" class="font-medium"
-        >{leg.stop.title}</Link
-      >
+      <Link href={resolve("/gigs/[id]", { id: leg.stop.id })} variant="quiet" class="font-medium">
+        {leg.stop.title}
+      </Link>
       <div class="flex flex-wrap gap-x-4 text-sm text-muted">
         <span>
           {$content.from({ origin: originName(leg.from) })}{leg.stop.distanceKm === null

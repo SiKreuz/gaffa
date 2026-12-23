@@ -27,6 +27,7 @@ describe("song tools", () => {
     });
 
     assert(!created.ok);
+
     expect(created.error).toContain("duration");
   });
 
@@ -57,6 +58,7 @@ describe("song tools", () => {
     const found = await callAs(db, [], "find_songs", { query: "twice" });
 
     assert(found.ok);
+
     expect(found.data).toStrictEqual({
       total: 1,
       truncated: false,
@@ -71,6 +73,7 @@ describe("song tools", () => {
     const deleted = await callAs(db, ["booking"], "delete_song", { id });
 
     assert(deleted.ok);
+
     expect(deleted.data).toStrictEqual({ deleted: { id, title: hit.title } });
     expect(await getSong(db, id)).toBeUndefined();
   });
@@ -89,6 +92,7 @@ describe("setlist tools", () => {
     });
 
     assert(saved.ok);
+
     expect(await getSetlist(db, gigId)).toStrictEqual([
       { kind: "transition", text },
       { kind: "song", songId, title: hit.title, durationSec: hit.durationSec },
@@ -103,6 +107,7 @@ describe("setlist tools", () => {
     await callAs(db, ["booking"], "set_setlist", { gigId, entries: [{ songId }, { songId }] });
 
     const entry = { kind: "song", songId, title: hit.title, durationSec: hit.durationSec };
+
     expect(await getSetlist(db, gigId)).toStrictEqual([entry, entry]);
   });
 
@@ -128,6 +133,7 @@ describe("setlist tools", () => {
     });
 
     assert(!saved.ok);
+
     expect(saved.error).toContain("find_songs");
     expect(await getSetlist(db, gigId)).toHaveLength(1);
   });
@@ -145,6 +151,7 @@ describe("setlist tools", () => {
     ];
 
     const notFound = { ok: false, error: "Gig not found." };
+
     expect(outcomes).toStrictEqual([notFound, notFound, notFound]);
   });
 
@@ -166,6 +173,7 @@ describe("setlist tools", () => {
     const shown = await callAs(db, [], "get_setlist", { gigId });
 
     assert(shown.ok);
+
     expect(shown.data).toStrictEqual({
       gigId,
       duration: "7:05",

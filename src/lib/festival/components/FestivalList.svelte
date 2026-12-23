@@ -30,13 +30,13 @@
             href={resolve("/festivals/[id]", { id: festival.id })}
             class="flex items-center gap-4 px-5 py-3.5 hover:bg-surface-2"
           >
-            <span class="w-24 flex-none text-sm font-medium tabular-nums"
-              >{format.dayRange(festival.startDate, festival.endDate)}</span
-            >
+            <span class="w-24 flex-none text-sm font-medium tabular-nums">
+              {format.dayRange(festival.startDate, festival.endDate)}
+            </span>
             <span class="min-w-0 flex-1">
-              <span class={["block font-medium", isPastFestival(festival, today) && "text-muted"]}
-                >{festivalLabel(festival)}</span
-              >
+              <span class={["block font-medium", isPastFestival(festival, today) && "text-muted"]}>
+                {festivalLabel(festival)}
+              </span>
               {#if festival.city}<span class="block text-sm text-muted">{festival.city}</span>{/if}
             </span>
             <ChevronRight class="size-4 text-muted" />

@@ -26,9 +26,15 @@
 
 <div class="flex flex-col gap-6">
   <div>
-    <Link href={back.href} variant="quiet" muted class="mb-3 inline-flex items-center gap-1 text-sm"
-      ><ArrowLeft class="size-4" /> {back.label}</Link
+    <Link
+      href={back.href}
+      variant="quiet"
+      muted
+      class="mb-3 inline-flex items-center gap-1 text-sm"
     >
+      <ArrowLeft class="size-4" />
+      {back.label}
+    </Link>
     <PageTitle>{contact.name}</PageTitle>
   </div>
   <Card padding="lg">

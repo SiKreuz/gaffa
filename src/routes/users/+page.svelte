@@ -55,10 +55,10 @@
   <div class="flex flex-wrap items-center justify-between gap-4">
     <PageTitle>{$content.title}</PageTitle>
     {#if data.identityProvider}
-      <Button href={data.identityProvider} external
-        ><ExternalLink />
-        {$content.invite}</Button
-      >
+      <Button href={data.identityProvider} external>
+        <ExternalLink />
+        {$content.invite}
+      </Button>
     {/if}
   </div>
   <details class="max-w-prose text-sm text-muted">

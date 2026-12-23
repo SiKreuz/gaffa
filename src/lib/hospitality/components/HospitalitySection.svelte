@@ -35,16 +35,16 @@
 >
   {#snippet summary()}
     <FactList>
-      <Fact label={$content.food}
-        >{hospitality.catering ? $content.cateringOnSite : $content.noCatering}</Fact
-      >
-      {#if hospitality.buyout !== null}<Fact label={$content.buyoutFact}
-          >{format.money(hospitality.buyout)}</Fact
-        >{/if}
+      <Fact label={$content.food}>
+        {hospitality.catering ? $content.cateringOnSite : $content.noCatering}
+      </Fact>
+      {#if hospitality.buyout !== null}<Fact label={$content.buyoutFact}>
+          {format.money(hospitality.buyout)}
+        </Fact>{/if}
       {#if hospitality.drinks}<Fact label={$content.drinks}>{hospitality.drinks}</Fact>{/if}
-      {#if hospitality.hospitalityNotes}<Fact label={$content.notes} wide
-          >{hospitality.hospitalityNotes}</Fact
-        >{/if}
+      {#if hospitality.hospitalityNotes}<Fact label={$content.notes} wide>
+          {hospitality.hospitalityNotes}
+        </Fact>{/if}
     </FactList>
   {/snippet}
   {#snippet form()}

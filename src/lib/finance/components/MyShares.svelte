@@ -84,9 +84,9 @@
             <span class="min-w-0">
               {scopeName(share.scope)}
               {#if share.paidAt}
-                <span class="text-muted"
-                  >{$content.paidOn({ date: format.dayMonth(share.paidAt) })}</span
-                >
+                <span class="text-muted">
+                  {$content.paidOn({ date: format.dayMonth(share.paidAt) })}
+                </span>
               {/if}
             </span>
             <span class="whitespace-nowrap tabular-nums">{format.amount(share.amount)}</span>

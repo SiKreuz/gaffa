@@ -267,6 +267,7 @@ describe("monthGroups", () => {
     const [december] = monthGroups([first, between, last]);
 
     const keys = december?.runs.map((run) => run.key);
+
     expect(keys).toStrictEqual([first.id, between.id, last.id]);
   });
 

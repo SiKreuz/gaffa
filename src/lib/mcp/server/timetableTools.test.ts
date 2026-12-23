@@ -25,6 +25,7 @@ describe("set_timetable", () => {
     });
 
     assert(saved.ok);
+
     expect(
       (await getGig(db, id))?.timetable.map(({ kind, start, end, label: text, fixed }) => ({
         kind,
@@ -52,6 +53,7 @@ describe("set_timetable", () => {
     });
 
     assert(saved.ok);
+
     expect((await getGig(db, id))?.timetable.map(({ kind }) => kind)).toStrictEqual([
       "getin",
       "show",

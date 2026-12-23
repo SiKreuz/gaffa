@@ -40,6 +40,7 @@ describe("checkAuthorize", () => {
     const outcome = await checkAuthorize(db, params, origin);
 
     assert(outcome.kind === "consent");
+
     expect(outcome.client.name).toBe(client.name);
     expect(outcome.request.codeChallenge).toBe(challenge);
   });
@@ -84,6 +85,7 @@ describe("checkAuthorize", () => {
 
     assert(outcome.kind === "redirect");
     const location = new URL(outcome.location);
+
     expect(location.origin + location.pathname).toBe(redirectUri);
     expect(Object.fromEntries(location.searchParams)).toStrictEqual({
       error,

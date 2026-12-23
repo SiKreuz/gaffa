@@ -34,6 +34,7 @@ describe("people", () => {
     const listed = await named("list_members").call({}, toolContext(db, member));
 
     assert(listed.ok);
+
     expect(listedPeople.parse(listed.data)).toStrictEqual(
       expect.arrayContaining([
         expect.objectContaining({ id: member.id, crew: false }),
@@ -55,6 +56,7 @@ describe("answers", () => {
     );
 
     assert(saved.ok);
+
     expect((await getGig(db, id))?.rsvps).toMatchObject([{ userId: viewer.id, answer: "yes" }]);
   });
 
@@ -99,6 +101,7 @@ describe("ledger entries", () => {
 
     const after = await named("list_ledger_entries").call({ gigId }, context);
     assert(after.ok);
+
     expect(listedEntries.parse(after.data)).toMatchObject([{ id: entry.id, amount, note }]);
   });
 
@@ -144,6 +147,7 @@ describe("ledger entries", () => {
     assert(saved.ok);
     const listed = await named("list_ledger_entries").call({ gigId }, context);
     assert(listed.ok);
+
     expect(listed.data).toMatchObject([{ heldById: engineer, amount: 40 }]);
   });
 
@@ -163,6 +167,7 @@ describe("ledger entries", () => {
     const listed = await named("list_ledger_entries").call({ gigId }, context);
 
     assert(listed.ok);
+
     expect(listed.data).toMatchObject([{ payLater: true, note: "Rechnung" }]);
   });
 });
@@ -182,6 +187,7 @@ describe("deleting ledger entries", () => {
     );
 
     assert(deleted.ok);
+
     expect(deleted.data).toMatchObject({ deleted: { id: entry.id, amount: input.amount } });
     expect(await listAllEntries(db)).toStrictEqual([]);
   });

@@ -146,12 +146,12 @@
                     {#if row.estimated}<Badge size="sm">{$content.estimated}</Badge>{/if}
                   </span>
                 </th>
-                <td class="py-1.5 pl-3 text-right {amountCell}" data-label={$content.income.value}
-                  >{format.amount(row.income)}</td
-                >
-                <td class="py-1.5 pl-3 text-right {amountCell}" data-label={$content.costs.value}
-                  >{format.amount(row.costs)}</td
-                >
+                <td class="py-1.5 pl-3 text-right {amountCell}" data-label={$content.income.value}>
+                  {format.amount(row.income)}
+                </td>
+                <td class="py-1.5 pl-3 text-right {amountCell}" data-label={$content.costs.value}>
+                  {format.amount(row.costs)}
+                </td>
                 <td
                   class={[
                     "py-1.5 pl-3 text-right",
@@ -177,12 +177,12 @@
                     <Badge size="sm">{$content.estimated}</Badge>
                   </span>
                 </th>
-                <td class="py-1.5 pl-3 text-right {amountCell}" data-label={$content.income.value}
-                  >{format.amount(null)}</td
-                >
-                <td class="py-1.5 pl-3 text-right {amountCell}" data-label={$content.costs.value}
-                  >{format.amount(comparison.travel.costs)}</td
-                >
+                <td class="py-1.5 pl-3 text-right {amountCell}" data-label={$content.income.value}>
+                  {format.amount(null)}
+                </td>
+                <td class="py-1.5 pl-3 text-right {amountCell}" data-label={$content.costs.value}>
+                  {format.amount(comparison.travel.costs)}
+                </td>
                 <td class="py-1.5 pl-3 text-right {amountCell}" data-label={$content.result.value}>
                   {format.signedAmount(comparison.travel.result)}
                 </td>
@@ -242,15 +242,15 @@
             <tr
               class="border-t-2 border-border font-semibold max-sm:grid max-sm:grid-cols-3 max-sm:gap-x-3 max-sm:py-1.5"
             >
-              <th scope="row" class="py-1.5 pr-3 text-left max-sm:col-span-3 max-sm:p-0"
-                >{$content.total}</th
-              >
-              <td class="py-1.5 pl-3 text-right {amountCell}" data-label={$content.income.value}
-                >{format.amount(comparison.totals.income)}</td
-              >
-              <td class="py-1.5 pl-3 text-right {amountCell}" data-label={$content.costs.value}
-                >{format.amount(comparison.totals.costs)}</td
-              >
+              <th scope="row" class="py-1.5 pr-3 text-left max-sm:col-span-3 max-sm:p-0">
+                {$content.total}
+              </th>
+              <td class="py-1.5 pl-3 text-right {amountCell}" data-label={$content.income.value}>
+                {format.amount(comparison.totals.income)}
+              </td>
+              <td class="py-1.5 pl-3 text-right {amountCell}" data-label={$content.costs.value}>
+                {format.amount(comparison.totals.costs)}
+              </td>
               <td
                 class={["py-1.5 pl-3 text-right", amountCell, amountTone(comparison.totals.result)]}
                 data-label={$content.result.value}

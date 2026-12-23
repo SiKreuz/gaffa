@@ -64,8 +64,10 @@
       <Link
         href={resolve("/contacts/[id]", { id: link.contact.id })}
         variant="quiet"
-        class="font-medium">{link.contact.name}</Link
+        class="font-medium"
       >
+        {link.contact.name}
+      </Link>
       {#each link.roles as role (role)}<Badge>{roleLabel(role, locale.current)}</Badge>{/each}
       {#if headliner && fromHeadliner(link.contact)}
         <Badge tone="accent">{headliner.name}</Badge>
@@ -73,19 +75,20 @@
     </div>
     <div class="mt-0.5 flex flex-wrap gap-x-4 text-muted">
       {#if link.contact.phone}
-        <Link href="tel:{link.contact.phone}" variant="quiet" class="flex items-center gap-1"
-          ><Phone class="size-3.5" />{link.contact.phone}</Link
-        >
+        <Link href="tel:{link.contact.phone}" variant="quiet" class="flex items-center gap-1">
+          <Phone class="size-3.5" />{link.contact.phone}
+        </Link>
       {/if}
       {#if link.contact.email}
         <Link
           href="mailto:{link.contact.email}"
           variant="quiet"
           class="flex min-w-0 items-center gap-1"
-          ><Mail class="size-3.5 shrink-0" /><span class="min-w-0 wrap-anywhere"
-            >{link.contact.email}</span
-          ></Link
         >
+          <Mail class="size-3.5 shrink-0" /><span class="min-w-0 wrap-anywhere">
+            {link.contact.email}
+          </span>
+        </Link>
       {/if}
     </div>
   </div>
@@ -96,9 +99,13 @@
     <div class="flex flex-col gap-4">
       {#if venue}
         <div>
-          <Link href={resolve("/venues/[id]", { id: venue.id })} variant="quiet" class="font-medium"
-            >{venue.name}</Link
+          <Link
+            href={resolve("/venues/[id]", { id: venue.id })}
+            variant="quiet"
+            class="font-medium"
           >
+            {venue.name}
+          </Link>
           {#if postalAddress(venue)}
             <Link
               href={mapsUrl}
@@ -110,9 +117,9 @@
               <MapPin class="size-3.5" />{postalAddress(venue)}
             </Link>
           {:else}
-            <Link href={resolve("/venues/[id]", { id: venue.id })} variant="accent" class="text-xs"
-              >{$content.addAddress}</Link
-            >
+            <Link href={resolve("/venues/[id]", { id: venue.id })} variant="accent" class="text-xs">
+              {$content.addAddress}
+            </Link>
           {/if}
         </div>
         {#if venue.capacity || venue.stage || venue.loadIn || venue.website}
@@ -126,8 +133,9 @@
                   external
                   variant="accent"
                   class="inline-flex items-center gap-1"
-                  >{$content.open}<ExternalLink class="size-3" /></Link
                 >
+                  {$content.open}<ExternalLink class="size-3" />
+                </Link>
               </Fact>
             {/if}
             {#if venue.loadIn}<Fact label={$content.loadIn} wide>{venue.loadIn}</Fact>{/if}
@@ -152,13 +160,15 @@
               href={resolve("/contacts/[id]", { id: link.contact.id })}
               id="{uid}-{link.contact.id}"
               variant="quiet"
-              class="min-w-0 flex-1 text-sm font-medium">{link.contact.name}</Link
+              class="min-w-0 flex-1 text-sm font-medium"
             >
+              {link.contact.name}
+            </Link>
             <form method="POST" action="?/unlinkContact" use:enhance>
               <input type="hidden" name="contactId" value={link.contact.id} />
-              <IconButton type="submit" tone="danger" label={$content.removeContact}
-                ><X /></IconButton
-              >
+              <IconButton type="submit" tone="danger" label={$content.removeContact}>
+                <X />
+              </IconButton>
             </form>
           </div>
           <form

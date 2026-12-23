@@ -82,9 +82,9 @@
         {format.dayMonthOf(entry.date)}
       </span>
       <span class="col-start-1 row-start-1 flex min-w-0 items-center gap-1 lg:col-auto lg:row-auto">
-        <span class="truncate font-medium" title={entry.note || undefined}
-          >{entry.note || $content.categories[entry.category]}</span
-        >
+        <span class="truncate font-medium" title={entry.note || undefined}>
+          {entry.note || $content.categories[entry.category]}
+        </span>
         {#if mine && userId !== undefined && lacksReceipt(entry, userId)}
           <Badge size="sm" tone="warning" class="shrink-0">{$content.missingReceipt}</Badge>
         {/if}

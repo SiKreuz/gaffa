@@ -113,6 +113,7 @@ describe("toICalendar", () => {
       `20:30 ${de.timetableKind.support}: ${act}`,
       `21:30–23:00 ${de.timetableKind.show}`,
     ].join(newline);
+
     expect(lines).toContain(`DESCRIPTION:${description}`);
   });
 
@@ -130,6 +131,7 @@ describe("toICalendar", () => {
     const lines = eventLines(toICalendar([gig], { ...options, locale: "en" }));
 
     expect(lines).toContain(`SUMMARY:${en.cancelled({ title: gig.title })}`);
+
     const description = [
       en.status({ status: en.gigStatus.cancelled }),
       en.tour({ name: tour, position: 2, count: 3 }),
@@ -137,6 +139,7 @@ describe("toICalendar", () => {
       `12:30 ${en.timetableKind.departure}`,
       `20:30 ${en.timetableKind.support}: ${act}`,
     ].join(newline);
+
     expect(lines).toContain(`DESCRIPTION:${description}`);
   });
 
@@ -179,9 +182,11 @@ describe("toICalendar", () => {
 
     expect(lines).toContain(String.raw`SUMMARY:Ölfässer\, Bühne\; Größe\\Übergröße · Schräglage`);
     expect(lines).toContain(String.raw`LOCATION:Schräglage\, Hüttenstraße 1\, 01157 Dresden`);
+
     for (const line of feed.split("\r\n")) {
       expect(new TextEncoder().encode(line).length).toBeLessThanOrEqual(75);
     }
+
     expect(feed).not.toContain("�");
   });
 
@@ -219,6 +224,7 @@ describe("toICalendar", () => {
       `18:00 ${word}`,
       "X-INJECTED:1",
     ].join(newline);
+
     expect(lines).toContain(`DESCRIPTION:${description}`);
     expect(lines.filter((line) => line.startsWith("X-INJECTED"))).toStrictEqual([]);
   });

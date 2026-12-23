@@ -56,6 +56,7 @@ describe("formInput", () => {
     const result = formInput(schema, { name: "x".repeat(11), capacity: -1 });
 
     assert(!result.ok);
+
     expect(result.error).toMatch(/^Invalid input: name: .+; capacity: .+$/u);
   });
 });

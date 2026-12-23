@@ -224,7 +224,9 @@ describe("confirmOffer", () => {
       accepted: [id],
     });
     expect(gig?.basics.status).toBe("confirmed");
+
     assert(withdrawn);
+
     expect([withdrawn.basics.status, withdrawn.request?.outcome]).toStrictEqual([
       "declined",
       "withdrawn",

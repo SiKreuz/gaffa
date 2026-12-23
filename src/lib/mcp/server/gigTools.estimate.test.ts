@@ -21,6 +21,7 @@ describe("gig tools on a played gig", () => {
     });
 
     assert(saved.ok);
+
     expect((await getGig(db, id))?.planned?.income).toBe(fee);
   });
 
@@ -35,6 +36,7 @@ describe("gig tools on a played gig", () => {
     });
 
     assert(saved.ok);
+
     expect((await getGig(db, id))?.planned).toStrictEqual(before);
   });
 
@@ -54,6 +56,7 @@ describe("gig tools on a played gig", () => {
     });
 
     assert(saved.ok);
+
     expect((await getGig(db, id))?.planned?.people).toBe(1);
   });
 
@@ -71,6 +74,7 @@ describe("gig tools on a played gig", () => {
     });
 
     assert(saved.ok);
+
     expect((await getGig(db, id))?.planned?.support).toBe(75);
   });
 });

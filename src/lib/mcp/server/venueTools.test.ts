@@ -31,6 +31,7 @@ describe("venue tools", () => {
     );
 
     assert(outcome.ok);
+
     expect(outcome.data).toMatchObject({ results: [{ name: venue.name, city: venue.city }] });
   });
 
@@ -48,6 +49,7 @@ describe("venue tools", () => {
 
     assert(outcome.ok);
     const venue = await getVenue(db, created.parse(outcome.data).id);
+
     expect(venue).toMatchObject({ name, lat, lon });
     expect(routes.prepareVenueInBackground).toHaveBeenCalledWith(venue?.id);
   });
@@ -61,6 +63,7 @@ describe("venue tools", () => {
     );
 
     assert(!outcome.ok);
+
     expect(outcome.error).toContain("address");
   });
 
@@ -91,6 +94,7 @@ describe("venue tools", () => {
     );
 
     assert(outcome.ok);
+
     expect(await getVenue(db, id)).toMatchObject({
       name: venue.name,
       notes: venue.notes,
@@ -112,6 +116,7 @@ describe("venue tools", () => {
     );
 
     assert(!outcome.ok);
+
     expect(outcome.error).toContain("search_address");
   });
 

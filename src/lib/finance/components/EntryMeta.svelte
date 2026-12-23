@@ -33,8 +33,9 @@
     {/if}
   </span>
   {#if state}
-    <Badge size="sm" tone={state === "open" ? "warning" : "success"}>{$content.states[state]}</Badge
-    >
+    <Badge size="sm" tone={state === "open" ? "warning" : "success"}>
+      {$content.states[state]}
+    </Badge>
   {/if}
   {#if locked}
     <Badge size="sm" tone="neutral"><Lock />{$content.locked}</Badge>

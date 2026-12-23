@@ -28,9 +28,10 @@
   <div class="flex items-center justify-between gap-4">
     <PageTitle>{$content.tours}</PageTitle>
     {#if !creating && !form && allowed("edit")}
-      <Button variant="primary" onclick={() => (creating = true)}
-        ><Plus /> {$content.newTour}</Button
-      >
+      <Button variant="primary" onclick={() => (creating = true)}>
+        <Plus />
+        {$content.newTour}
+      </Button>
     {/if}
   </div>
 
@@ -46,9 +47,9 @@
           />
         </Field>
         <div class="flex justify-end gap-2">
-          <Button href={resolve("/tours")} onclick={() => (creating = false)}
-            >{$content.cancel}</Button
-          >
+          <Button href={resolve("/tours")} onclick={() => (creating = false)}>
+            {$content.cancel}
+          </Button>
           <Button type="submit" variant="primary">{$content.create}</Button>
         </div>
       </form>

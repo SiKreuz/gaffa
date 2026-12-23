@@ -54,6 +54,7 @@ describe("code exchange", () => {
     });
 
     assert(tokens !== "invalid_grant");
+
     expect(tokens.expiresIn).toBe(accessLifetime / 1000);
   });
 
@@ -196,6 +197,7 @@ describe("refresh", () => {
     const next = await refreshGrant(db, { clientId: client.id, refreshToken: tokens.refreshToken });
 
     assert(next !== "invalid_grant");
+
     expect(await authenticateAccessToken(db, tokens.accessToken)).toBeUndefined();
     expect((await authenticateAccessToken(db, next.accessToken))?.userId).toBe(user.id);
   });

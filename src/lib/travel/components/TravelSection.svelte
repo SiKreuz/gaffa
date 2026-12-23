@@ -129,8 +129,8 @@
         <Fact label={$content.travelCost}>
           <span class="font-semibold">{format.money(cost)}</span>
           {#if travel.tolls}<span class="text-xs text-muted">
-              {$content.includingTolls({ tolls: format.money(travel.tolls) })}</span
-            >{/if}
+              {$content.includingTolls({ tolls: format.money(travel.tolls) })}
+            </span>{/if}
         </Fact>
       </FactList>
       {@render seats?.()}

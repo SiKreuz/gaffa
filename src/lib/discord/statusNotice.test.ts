@@ -100,6 +100,7 @@ describe("toStatusNotice", () => {
     const [embed] = toStatusNotice(decidedGig(status), options(status)).embeds;
 
     assert(embed);
+
     expect(embed.color).toBe(color);
   });
 
@@ -110,6 +111,7 @@ describe("toStatusNotice", () => {
     const [embed] = toStatusNotice(gig, settings).embeds;
 
     assert(embed);
+
     expect(embed).toMatchObject({
       title: titleOf(gig),
       url: settings.gigUrl,
@@ -128,6 +130,7 @@ describe("toStatusNotice", () => {
     const [embed] = toStatusNotice(decidedGig(status), options(status)).embeds;
 
     assert(embed);
+
     expect(embed.fields.map((field) => field.name)).toStrictEqual(names);
   });
 
@@ -135,6 +138,7 @@ describe("toStatusNotice", () => {
     const [embed] = toStatusNotice(decidedGig("cancelled"), options("cancelled")).embeds;
 
     assert(embed);
+
     expect(embed.fields[0]?.value).toBe("~~Sa. 12.12.2026~~");
     expect(embed.description).toBeUndefined();
   });

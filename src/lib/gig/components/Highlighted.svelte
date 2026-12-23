@@ -5,6 +5,7 @@
 </script>
 
 {#each highlightParts(text, needle) as part, index (index)}
-  {#if part.hit}<mark class="rounded-sm bg-warning-soft text-text">{part.text}</mark
-    >{:else}{part.text}{/if}
+  {#if part.hit}<mark class="rounded-sm bg-warning-soft text-text">
+      {part.text}
+    </mark>{:else}{part.text}{/if}
 {/each}

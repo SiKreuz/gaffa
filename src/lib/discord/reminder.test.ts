@@ -185,6 +185,7 @@ describe("toDiscordMessage", () => {
     const value = fieldOf(gig, de.timetable);
 
     const width = `${de.timetableKind.support} · ${act}`.length;
+
     expect(value).toBe(
       [
         "```",

@@ -61,12 +61,13 @@
       {#if meta && !editing}
         <span
           class="order-last basis-full pl-11 text-sm text-muted empty:hidden sm:order-none sm:basis-auto sm:pl-0"
-          >{@render meta()}</span
         >
+          {@render meta()}
+        </span>
       {/if}
       {#if saved && !editing}
-        <Message tone="success"
-          ><Check />
+        <Message tone="success">
+          <Check />
           {$content.saved}
         </Message>
       {/if}

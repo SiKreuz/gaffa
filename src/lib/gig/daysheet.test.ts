@@ -21,6 +21,7 @@ describe("timesOf", () => {
       { id: "a", start: "18:00" },
       { id: "b", start: "" },
     ];
+
     expect(timesOf(timetable).map((entry) => entry.id)).toStrictEqual(["a"]);
   });
 });
@@ -128,6 +129,7 @@ describe("playtime", () => {
       { kind: "show", start: "20:00", end: "20:45" },
       { kind: "show", start: "21:15", end: "22:00" },
     ];
+
     expect(playtime({ timetable })).toBe(90);
   });
 
@@ -136,6 +138,7 @@ describe("playtime", () => {
       { kind: "soundcheck", start: "17:00", end: "17:30" },
       { kind: "show", start: "21:00", end: "" },
     ];
+
     expect(playtime({ timetable })).toBeNull();
   });
 });

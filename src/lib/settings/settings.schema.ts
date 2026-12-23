@@ -115,7 +115,7 @@ export const requestSettingsInputSchema = requestWindowInputSchema
     ),
   })
   .refine((input) => !input.discordAnswerReminder || input.discordAnswerReminderDays !== null, {
-    message: answerReminderDaysOutOfRange,
+    error: answerReminderDaysOutOfRange,
     path: ["discordAnswerReminderDays"],
     when: ({ issues }) => issues.length === 0,
   });

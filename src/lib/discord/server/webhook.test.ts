@@ -27,7 +27,9 @@ describe("postWebhook", () => {
     const sent = await postWebhook(url, payload, { fetch, wait: noWait });
 
     expect(sent).toBe(true);
+
     const init = fetch.mock.lastCall?.[1];
+
     expect(fetch).toHaveBeenCalledWith(url, init);
     expect(init).toMatchObject({
       method: "POST",
@@ -108,7 +110,9 @@ describe("postWebhookMessage", () => {
     const result = await postWebhookMessage(url, payload, { fetch, wait: noWait });
 
     expect(result).toStrictEqual({ ok: true, messageId: id });
+
     const init = fetch.mock.lastCall?.[1];
+
     expect(fetch).toHaveBeenCalledWith(`${url}?wait=true`, init);
     expect(init).toMatchObject({
       method: "POST",
@@ -153,7 +157,9 @@ describe("editWebhookMessage", () => {
     const result = await editWebhookMessage(url, messageId, payload, { fetch, wait: noWait });
 
     expect(result).toBe("ok");
+
     const init = fetch.mock.lastCall?.[1];
+
     expect(fetch).toHaveBeenCalledWith(`${url}/messages/${messageId}`, init);
     expect(init).toMatchObject({
       method: "PATCH",

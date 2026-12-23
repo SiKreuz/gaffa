@@ -25,6 +25,7 @@ describe("authenticateMcp", () => {
     const outcome = await authenticateMcp(db, mcpRequest(bearer(token)), origin);
 
     assert(!(outcome instanceof Response));
+
     expect(outcome.user).toStrictEqual(member);
   });
 
@@ -32,6 +33,7 @@ describe("authenticateMcp", () => {
     const outcome = await authenticateMcp(db, mcpRequest(), origin);
 
     assert(outcome instanceof Response);
+
     expect(outcome.status).toBe(401);
     expect(outcome.headers.get("www-authenticate")).toBe(
       `Bearer resource_metadata="${origin}/.well-known/oauth-protected-resource"`,
@@ -46,6 +48,7 @@ describe("authenticateMcp", () => {
     );
 
     assert(outcome instanceof Response);
+
     expect(outcome.status).toBe(401);
   });
 
@@ -57,6 +60,7 @@ describe("authenticateMcp", () => {
     );
 
     assert(outcome instanceof Response);
+
     expect(outcome.status).toBe(401);
     expect(outcome.headers.get("www-authenticate")).toContain('error="invalid_token"');
   });
@@ -68,6 +72,7 @@ describe("authenticateMcp", () => {
     const outcome = await authenticateMcp(db, mcpRequest(bearer(token)), origin);
 
     assert(outcome instanceof Response);
+
     expect(outcome.status).toBe(403);
   });
 
@@ -82,6 +87,7 @@ describe("authenticateMcp", () => {
     );
 
     assert(outcome instanceof Response);
+
     expect(outcome.status).toBe(403);
   });
 });

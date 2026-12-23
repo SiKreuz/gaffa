@@ -139,9 +139,9 @@
     {/each}
     {#if item.own}
       <tr class="text-xs text-muted">
-        <th scope="row" class="py-1 pr-3 pl-4 text-left font-normal wrap-anywhere"
-          >{$content.tourOwn}</th
-        >
+        <th scope="row" class="py-1 pr-3 pl-4 text-left font-normal wrap-anywhere">
+          {$content.tourOwn}
+        </th>
         {@render amounts(item.own)}
       </tr>
     {/if}

@@ -39,6 +39,7 @@ describe("dealInputSchema", () => {
     );
 
     assert(result.success);
+
     expect(Object.keys(result.data)).not.toContain("invoiceStatus");
     expect(Object.keys(result.data)).not.toContain("gemaReported");
   });

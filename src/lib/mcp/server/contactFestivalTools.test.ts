@@ -24,6 +24,7 @@ describe("contact tools", () => {
 
     assert(created.ok);
     const contact = await getContact(db, createdId(contactIdSchema, created.data));
+
     expect(contact).toMatchObject({ roles: ["booker"], owners: [{ kind: "venue", id: venueId }] });
   });
 
@@ -67,6 +68,7 @@ describe("festival tools", () => {
     });
 
     assert(!created.ok);
+
     expect(created.error).toContain("endDate");
   });
 });

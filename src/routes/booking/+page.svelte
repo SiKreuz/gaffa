@@ -63,13 +63,17 @@
       <SegmentedItem
         href={href({ grouping: "date" })}
         active={data.query.grouping === "date"}
-        data-sveltekit-noscroll>{$content.byDate}</SegmentedItem
+        data-sveltekit-noscroll
       >
+        {$content.byDate}
+      </SegmentedItem>
       <SegmentedItem
         href={href({ grouping: "venue" })}
         active={data.query.grouping === "venue"}
-        data-sveltekit-noscroll>{$content.byVenue}</SegmentedItem
+        data-sveltekit-noscroll
       >
+        {$content.byVenue}
+      </SegmentedItem>
     </SegmentedControl>
   </div>
 

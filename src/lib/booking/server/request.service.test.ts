@@ -169,6 +169,7 @@ describe("request service", () => {
     const gig = await getGig(db, id);
 
     assert(first);
+
     expect(found).toBe(true);
     expect(gig?.request?.venueToldAt).toStrictEqual(first);
   });

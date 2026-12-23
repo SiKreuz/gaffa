@@ -187,9 +187,9 @@
         <p>{$content.tellVenue[place.kind]}</p>
         {#if allowed("edit")}
           <form method="POST" action="?/venueTold" use:enhance={submitting}>
-            <Button type="submit" size="md" loading={pending}
-              >{$content.venueTold[place.kind]}</Button
-            >
+            <Button type="submit" size="md" loading={pending}>
+              {$content.venueTold[place.kind]}
+            </Button>
           </form>
         {/if}
       </div>

@@ -48,9 +48,9 @@
           {const label = $derived(
             `${$content.categories[draft.category]}${draft.note ? ` ${draft.note}` : ""}`,
           )}
-          <span class="min-w-0 truncate" title={label}>{label}</span><span class="tabular-nums"
-            >{format.amount(draft.amount)}</span
-          >
+          <span class="min-w-0 truncate" title={label}>{label}</span><span class="tabular-nums">
+            {format.amount(draft.amount)}
+          </span>
         </Button>
       {/each}
     </div>

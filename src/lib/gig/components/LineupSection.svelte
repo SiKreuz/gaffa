@@ -70,8 +70,10 @@
             <Link
               href={resolve("/acts/[id]", { id: headliner.id })}
               variant="quiet"
-              class="font-medium">{headliner.name}</Link
+              class="font-medium"
             >
+              {headliner.name}
+            </Link>
           {:else}
             <span class="font-medium">{headliner.name}</span>
           {/if}
@@ -90,8 +92,10 @@
             <Link
               href={resolve("/acts/[id]", { id: act.actId })}
               variant="quiet"
-              class="font-medium">{act.name}</Link
+              class="font-medium"
             >
+              {act.name}
+            </Link>
           {:else}
             <span class="font-medium">{act.name}</span>
           {/if}
@@ -108,9 +112,9 @@
           {/if}
           {#if act.sharesBackline}<Badge>{$content.sharesBackline}</Badge>{/if}
           {#if act.fee !== null && allowed("band")}
-            <span class="text-muted tabular-nums"
-              >{$content.feeOf({ amount: format.amount(act.fee) })}</span
-            >
+            <span class="text-muted tabular-nums">
+              {$content.feeOf({ amount: format.amount(act.fee) })}
+            </span>
           {/if}
         </li>
       {/each}

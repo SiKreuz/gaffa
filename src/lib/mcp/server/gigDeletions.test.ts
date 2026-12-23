@@ -24,6 +24,7 @@ describe("deleting gigs and tours", () => {
     const deleted = await callAs(db, ["booking"], "delete_gig", { id });
 
     assert(!deleted.ok);
+
     expect(deleted.error).toContain("delete_ledger_entry");
     expect(await getGig(db, id)).toBeDefined();
   });
@@ -45,6 +46,7 @@ describe("deleting gigs and tours", () => {
     const deleted = await callAs(db, ["booking"], "delete_tour", { id });
 
     assert(!deleted.ok);
+
     expect(await getTour(db, id)).toBeDefined();
   });
 

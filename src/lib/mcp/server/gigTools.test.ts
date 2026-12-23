@@ -28,6 +28,7 @@ describe("gig tools", () => {
 
     assert(created.ok);
     const gig = await getGig(db, createdId(gigIdSchema, created.data));
+
     expect(gig?.basics).toMatchObject({
       date: "2018-05-12",
       status: "confirmed",
@@ -51,6 +52,7 @@ describe("gig tools", () => {
     const saved = await call(db, "update_gig", { id, notes });
 
     assert(saved.ok);
+
     expect((await getGig(db, id))?.basics).toStrictEqual({ ...before?.basics, notes });
   });
 
@@ -60,6 +62,7 @@ describe("gig tools", () => {
     const saved = await call(db, "set_gig_lineup", { gigId: id, acts: [{ actId: fakeId("act") }] });
 
     assert(!saved.ok);
+
     expect(saved.error).toContain("find_acts");
   });
 
@@ -71,6 +74,7 @@ describe("gig tools", () => {
     const found = await call(db, "find_gigs", { from: "2017-01-01", to: "2017-12-31" });
 
     assert(found.ok);
+
     expect(found.data).toMatchObject({
       total: 2,
       truncated: false,
@@ -89,6 +93,7 @@ describe("gig tools", () => {
 
     assert(created.ok);
     const gig = await getGig(db, createdId(gigIdSchema, created.data));
+
     expect(gig?.basics).toMatchObject({ title: `Support ${act.name}`, headlinerId: act.id });
   });
 
@@ -100,6 +105,7 @@ describe("gig tools", () => {
     });
 
     assert(!created.ok);
+
     expect(created.error).toContain("tourId");
   });
 
@@ -119,6 +125,7 @@ describe("gig tools", () => {
     const saved = await call(db, "update_gig", { id, date: "2030-06-01" });
 
     assert(saved.ok);
+
     expect((await getGig(db, id))?.basics.date).toBe("2030-06-01");
   });
 
@@ -130,6 +137,7 @@ describe("gig tools", () => {
     });
 
     assert(!created.ok);
+
     expect(created.error).toMatch(/created.*find_acts/u);
   });
 });

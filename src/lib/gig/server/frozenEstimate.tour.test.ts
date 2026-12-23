@@ -41,6 +41,7 @@ describe("freezing a tour's estimates", () => {
     const tour = await getTour(db, tourId);
     assert(tour);
     const legs = tourLegs(tour.stops, await getSettings(db));
+
     expect(legs.map((leg) => leg.returnsHome)).toStrictEqual([false, true]);
     expect(planned.toSorted((a, b) => a.date.localeCompare(b.date))).toStrictEqual(
       legs.map((leg) => ({ date: leg.stop.date, plannedTravel: leg.cost })),

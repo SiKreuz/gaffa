@@ -55,6 +55,7 @@ describe("calendar gigs", () => {
     const [event] = await listCalendarGigs(db, user.id);
 
     assert(event);
+
     expect(event.rsvps).toHaveLength(2);
     expect(event.rsvps).toContainEqual({ userId: user.id, answer: "yes" });
     expect(event.rsvps).toContainEqual({ userId: declined.id, answer: "no" });
@@ -79,6 +80,7 @@ describe("calendar gigs", () => {
     const [stop] = await listCalendarGigs(db, user.id);
 
     assert(stop);
+
     expect(stop.tour).toStrictEqual({ name: tourInput.name, position: 2, count: 2 });
   });
 

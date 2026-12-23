@@ -83,6 +83,7 @@ describe("receiptZip", () => {
     const twice = await receiptZip(db, root, { kind: "gig", gigId }, "de");
 
     assert(once && twice);
+
     expect(Object.keys(unzipSync(once.bytes))).toHaveLength(3);
     expect(once.bytes).toStrictEqual(twice.bytes);
     expect(await listAllEntries(db)).toStrictEqual(before);

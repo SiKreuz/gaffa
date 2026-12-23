@@ -61,6 +61,7 @@ describe("the ledger checks migration", () => {
     const open = await db.orm.LedgerEntry.where({ id: openId }).first();
 
     assert(settled !== null && open !== null);
+
     expect(settled).toMatchObject({
       filedAt: at,
       filedById: treasurer.id,

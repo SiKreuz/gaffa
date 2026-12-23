@@ -117,13 +117,16 @@ describe("gig overview", () => {
 
   test("marks gigs with a setlist in the overview", async ({ db, insertGig }) => {
     const { id } = await insertGig();
+
     expect((await listGigs(db, settings, userId))[0]?.hasSetlist).toBe(false);
+
     const songId = await createSong(db, buildSongInput());
 
     await updateSetlist(db, id, { entries: [{ kind: "song", songId }] });
     const [gig] = await listGigs(db, settings, userId);
 
     assert(gig);
+
     expect(gig.hasSetlist).toBe(true);
   });
 

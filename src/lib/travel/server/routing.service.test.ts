@@ -11,6 +11,7 @@ import { locationQuery } from "#lib/venue/venue.js";
 import { routeToGig } from "./routing.service";
 
 const settings = buildHomeInput();
+
 describe("routeToGig", () => {
   test("geocodes both ends, caches the coordinates and stores the route", async ({
     db,
@@ -35,15 +36,19 @@ describe("routeToGig", () => {
     expect(await getHome(db)).toMatchObject({ homeLat: 48.1, homeLon: 11.5 });
 
     await routeToGig(db, config, id);
+
     expect(calls.filter((path) => path === "/search")).toHaveLength(2);
   });
 
   test("needs a venue and a home address", async ({ db, insertGig, insertVenue }) => {
     const { config } = fakeServices({});
     const withoutVenue = await insertGig();
+
     expect(await routeToGig(db, config, withoutVenue.id)).toMatchObject({ ok: false });
+
     const venue = await insertVenue();
     const withVenue = await insertGig({ venueId: venue.id });
+
     expect(await routeToGig(db, config, withVenue.id)).toStrictEqual({
       ok: false,
       message: "noHome",
@@ -55,6 +60,7 @@ describe("routeToGig", () => {
     const venue = await insertVenue();
     const { id } = await insertGig({ venueId: venue.id });
     const { config } = fakeServices({ [settings.homeAddress]: [48.1, 11.5] });
+
     expect(await routeToGig(db, config, id)).toStrictEqual({
       ok: false,
       message: "venueAddressNotFound",
@@ -137,6 +143,7 @@ describe("routeToGig", () => {
       buildGigBasicsInput({ date: second.date, venueId: venue.id, tourId: tour }),
     );
     const { config } = fakeServices({});
+
     expect(await routeToGig(db, config, second.id)).toStrictEqual({
       ok: false,
       message: "previousGigNoVenue",

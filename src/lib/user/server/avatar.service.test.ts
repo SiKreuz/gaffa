@@ -63,6 +63,7 @@ describe("avatars", () => {
     const avatar = await openAvatar(db, root, user.id);
 
     assert(avatar);
+
     expect(avatar.type).toBe("image/webp");
     expect(await avatar.file.text()).toBe("webp");
   });

@@ -51,8 +51,10 @@
     <div class="flex flex-col gap-0.5">
       <a
         href={resolve("/gigs/[id]", { id: gig.id })}
-        class="text-2xl font-bold tracking-tight after:absolute after:inset-0">{gig.title}</a
+        class="text-2xl font-bold tracking-tight after:absolute after:inset-0"
       >
+        {gig.title}
+      </a>
       {#if venue}<span class="text-muted">{venue}</span>{/if}
     </div>
     {#if times.length > 0}
@@ -69,9 +71,9 @@
       <div class="flex flex-col gap-2 rounded-xl bg-surface-2 p-3 text-sm">
         <div class="flex items-baseline justify-between gap-2">
           <span class="font-semibold">{$content.checklist}</span>
-          <span class="text-muted"
-            >{$content.doneOf({ done: gig.tasks.done, total: gig.tasks.total })}</span
-          >
+          <span class="text-muted">
+            {$content.doneOf({ done: gig.tasks.done, total: gig.tasks.total })}
+          </span>
         </div>
         <ChecklistProgress
           done={gig.tasks.done}
@@ -82,9 +84,9 @@
           <div class="flex flex-wrap items-baseline gap-x-2">
             <span class="text-xs text-muted">{$content.upNext}</span>
             <span class="font-medium">{gig.tasks.next.label}</span>
-            <span class="text-xs text-muted"
-              >{dueLabel(gig.tasks.next.dueDate, today, locale.current)}</span
-            >
+            <span class="text-xs text-muted">
+              {dueLabel(gig.tasks.next.dueDate, today, locale.current)}
+            </span>
           </div>
         {/if}
       </div>

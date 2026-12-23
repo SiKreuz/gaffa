@@ -105,9 +105,9 @@
   style:anchor-name={anchor}
   onfocusout={closeWhenFocusLeaves}
 >
-  <span id={textId} class={styles.text({ empty: chosen === "" })}
-    >{chosen || String(placeholder)}</span
-  >
+  <span id={textId} class={styles.text({ empty: chosen === "" })}>
+    {chosen || String(placeholder)}
+  </span>
   <ChevronDown />
 </button>
 

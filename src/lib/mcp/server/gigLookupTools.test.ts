@@ -46,6 +46,7 @@ describe("gig lookup tools", () => {
     const found = await callAs(db, [], "get_gig", { id });
 
     assert(found.ok);
+
     expect(found.data).toMatchObject({
       timetable: [{ kind: "show", start: "21:00", end: "22:30" }],
       tech: { soundEngineer: null, houseEngineer: true, techNotes: tech.techNotes },
@@ -62,6 +63,7 @@ describe("gig lookup tools", () => {
 
     assert(found.ok);
     const { checklist } = checklistSchema.parse(found.data);
+
     expect(checklist?.find((item) => item.check === "accommodation")).toMatchObject({
       kind: "derived",
       done: true,
@@ -78,6 +80,7 @@ describe("gig lookup tools", () => {
     const found = await callAs(db, [], "get_gig", { id });
 
     assert(found.ok);
+
     expect(checklistSchema.parse(found.data).checklist).toBeUndefined();
   });
 
@@ -88,6 +91,7 @@ describe("gig lookup tools", () => {
     const listed = await callAs(db, [], "list_cars", {});
 
     assert(listed.ok);
+
     expect(listed.data).toContainEqual(expect.objectContaining({ id, name }));
   });
 });

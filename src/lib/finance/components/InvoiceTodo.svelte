@@ -113,9 +113,9 @@
           <th scope="col" class="px-3 py-2 text-left whitespace-nowrap">{$content.columns.date}</th>
           <th scope="col" class="px-2 py-2 text-left whitespace-nowrap">{$content.columns.who}</th>
           <th scope="col" class="px-2 py-2 text-left whitespace-nowrap">{$content.columns.what}</th>
-          <th scope="col" class="px-2 py-2 text-right whitespace-nowrap"
-            >{$content.columns.amount}</th
-          >
+          <th scope="col" class="px-2 py-2 text-right whitespace-nowrap">
+            {$content.columns.amount}
+          </th>
           <th scope="col" class="px-2 py-2 text-left whitespace-nowrap">{$content.columns.file}</th>
           {#each checkKinds as check (check)}
             <th scope="col" class="px-2 py-2 text-left whitespace-nowrap">

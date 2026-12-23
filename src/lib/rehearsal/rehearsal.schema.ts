@@ -22,11 +22,11 @@ const rehearsalFields = {
 export const rehearsalInputSchema = z
   .object({ date: isoDate, endDate: optionalIsoDate, ...rehearsalFields })
   .refine((rehearsal) => rehearsal.endDate === null || rehearsal.endDate > rehearsal.date, {
-    message: validationMessage("endDateAfterDate"),
+    error: validationMessage("endDateAfterDate"),
     path: ["endDate"],
   })
   .refine((rehearsal) => rehearsal.endDate === null || isShortEnough(rehearsal), {
-    message: validationMessage("spanTooLong"),
+    error: validationMessage("spanTooLong"),
     path: ["endDate"],
   })
   .refine(

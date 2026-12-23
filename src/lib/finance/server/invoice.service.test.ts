@@ -38,7 +38,9 @@ describe("invoice upload", () => {
     const [invoice] = await listInvoices(db, { userId: lena.id });
 
     expect(outcome).toBe("saved");
+
     assert(invoice);
+
     expect(invoice.shares.map((share) => share.id).toSorted()).toStrictEqual(
       shares.map((share) => share.id).toSorted(),
     );

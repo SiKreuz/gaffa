@@ -22,6 +22,7 @@ describe("set_gig_tech", () => {
 
     assert(saved.ok);
     const gig = await getGig(db, id);
+
     expect(gig?.tech).toMatchObject({
       soundEngineer: null,
       houseEngineer: true,
@@ -40,6 +41,7 @@ describe("set_gig_tech", () => {
     const saved = await call(db, { gigId: id, soundEngineerId: crew.id });
 
     assert(saved.ok);
+
     expect((await getGig(db, id))?.tech).toMatchObject({
       soundEngineer: { id: crew.id },
       houseEngineer: false,
@@ -53,6 +55,7 @@ describe("set_gig_tech", () => {
     const saved = await call(db, { gigId: id, soundEngineerId: null });
 
     assert(saved.ok);
+
     expect((await getGig(db, id))?.tech).toMatchObject({
       soundEngineer: null,
       houseEngineer: false,
@@ -69,6 +72,7 @@ describe("set_gig_tech", () => {
     const saved = await call(db, { gigId: id, backline: [item] });
 
     assert(saved.ok);
+
     expect((await getGig(db, id))?.tech.backline).toMatchObject([{ ...item, note: "" }]);
   });
 
@@ -79,6 +83,7 @@ describe("set_gig_tech", () => {
     const saved = await call(db, { gigId: id, soundEngineerId: member.id });
 
     assert(!saved.ok);
+
     expect(saved.error).toContain("list_members");
   });
 
