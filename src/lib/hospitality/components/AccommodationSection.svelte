@@ -89,7 +89,7 @@
         {/if}
         <ul class="-mx-3 flex flex-col gap-1">
           {#each spots as spot, position (spot.id)}
-            {@const mine = spot === mySpot}
+            {const mine = $derived(spot === mySpot)}
             <li class={["rounded-lg p-3", mine && "bg-accent-soft"]}>
               <LodgingRow {spot} {position} {members}>
                 {#snippet actions()}

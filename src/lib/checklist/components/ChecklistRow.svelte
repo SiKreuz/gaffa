@@ -96,7 +96,7 @@
       <span class="text-xs text-muted">{$content.effect[details.effect]}</span>
     {/if}
     {#if details.link}
-      {@const { section } = details.link}
+      {const { section } = $derived(details.link)}
       <Link
         href="{linkBase}#{section}"
         onclick={() => onlink?.(section)}

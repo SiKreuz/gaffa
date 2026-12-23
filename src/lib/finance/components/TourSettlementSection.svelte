@@ -189,8 +189,8 @@
               </tr>
             {/if}
             {#each books.entries as entry (entry.id)}
-              {@const amount = bookedAmount(entry)}
-              {@const what = entry.note || $content.categories[entry.category].value}
+              {const amount = $derived(bookedAmount(entry))}
+              {const what = $derived(entry.note || $content.categories[entry.category].value)}
               <tr
                 class="border-t border-border max-sm:grid max-sm:grid-cols-3 max-sm:gap-x-3 max-sm:py-1.5"
               >

@@ -78,8 +78,8 @@
 </script>
 
 {#snippet totals(total: number)}
-  {@const over = overrun(total, slot)}
-  {@const share = slotShare(total, slot)}
+  {const over = $derived(overrun(total, slot))}
+  {const share = $derived(slotShare(total, slot))}
   <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm">
     <span>{$content.total} <strong class="tabular-nums">{formatSongDuration(total)}</strong></span>
     {#if slot !== null}

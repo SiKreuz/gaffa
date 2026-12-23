@@ -126,7 +126,7 @@
       </div>
       <div class="flex flex-col">
         {#each phases as group (group.phase)}
-          {@const count = progress(group.items)}
+          {const count = $derived(progress(group.items))}
           <details class="group border-t border-border" open={group.phase === openPhase}>
             <summary
               class="flex cursor-pointer list-none items-center gap-2 py-3 text-sm font-semibold"

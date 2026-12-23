@@ -27,7 +27,7 @@
 {#snippet links(keys: NavKey[])}
   <Card as="ul" divided class="px-3">
     {#each keys as key (key)}
-      {@const Icon = pages[key].icon}
+      {const Icon = $derived(pages[key].icon)}
       <li>
         <a href={pages[key].href} class="flex min-h-13 items-center gap-3 px-1 font-medium">
           <Icon class="size-5 text-muted" aria-hidden="true" />

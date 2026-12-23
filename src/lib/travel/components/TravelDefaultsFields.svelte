@@ -54,7 +54,7 @@
   {#if cars.length > 0}
     <div class="flex flex-wrap gap-2">
       {#each cars as car (car.id)}
-        {@const active = values.carIds.includes(car.id)}
+        {const active = $derived(values.carIds.includes(car.id))}
         <button
           type="button"
           class={[

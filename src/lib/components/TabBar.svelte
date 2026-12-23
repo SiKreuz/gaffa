@@ -48,15 +48,19 @@
 
 <nav
   aria-label={$content.mainNavigation}
-  class:grid-cols-3={visible.length === 3}
-  class:grid-cols-4={visible.length === 4}
-  class:grid-cols-5={visible.length === 5}
-  class="grid border-t border-border bg-surface/90 px-1 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md"
+  class={[
+    "grid border-t border-border bg-surface/90 px-1 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md",
+    {
+      "grid-cols-3": visible.length === 3,
+      "grid-cols-4": visible.length === 4,
+      "grid-cols-5": visible.length === 5,
+    },
+  ]}
 >
   {#each visible as tab (tab.href)}
-    {@const Icon = tab.icon}
-    {@const active = isActive(page.url.pathname, tab.match)}
-    {@const badge = badgeOf(tab)}
+    {const Icon = $derived(tab.icon)}
+    {const active = $derived(isActive(page.url.pathname, tab.match))}
+    {const badge = $derived(badgeOf(tab))}
     <a
       href={tab.href}
       aria-current={active ? "page" : undefined}

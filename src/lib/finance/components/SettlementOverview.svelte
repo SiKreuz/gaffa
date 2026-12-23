@@ -215,7 +215,7 @@
     <p class="text-sm text-muted">{$content.empty({ year })}</p>
   {:else}
     {#each shownGroups as group (group)}
-      {@const rows = rowsOf(group)}
+      {const rows = $derived(rowsOf(group))}
       <Card as="section" padding="md" aria-labelledby="group-{group}" class="flex flex-col gap-2">
         <div class="flex flex-wrap items-baseline gap-x-2">
           <h3 id="group-{group}" class="font-semibold">{$content.groups[group]}</h3>

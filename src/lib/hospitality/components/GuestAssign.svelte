@@ -42,9 +42,9 @@
     <p class="px-2.5 py-1.5 text-muted">{$content.nobody}</p>
   {/if}
   {#each candidates as member (member.id)}
-    {@const hint = elsewhere[member.id]}
-    {@const placedHere = guestIds.includes(member.id)}
-    {@const described = hint !== undefined || !placedHere}
+    {const hint = $derived(elsewhere[member.id])}
+    {const placedHere = $derived(guestIds.includes(member.id))}
+    {const described = $derived(hint !== undefined || !placedHere)}
     <form
       method="POST"
       action="?/placeGuest"

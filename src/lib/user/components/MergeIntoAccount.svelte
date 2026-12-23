@@ -36,7 +36,7 @@
       {/each}
     </Select>
     {#if chosen}
-      {@const account = displayName(chosen)}
+      {const account = $derived(displayName(chosen))}
       <ConfirmButton
         message={[
           $content.confirm({ engineer: engineer.name, account }).value,

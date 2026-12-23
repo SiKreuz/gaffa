@@ -14,7 +14,7 @@
 <span class="relative flex shrink-0">
   <MemberAvatar {member} tone={avatarTone[member.answer ?? "open"]} {ringed} />
   {#if member.answer}
-    {@const Mark = member.answer === "yes" ? Check : X}
+    {const Mark = $derived(member.answer === "yes" ? Check : X)}
     <span
       aria-hidden="true"
       class={[

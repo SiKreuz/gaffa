@@ -56,7 +56,9 @@
   {:else}
     <Card as="ul" padding="none" divided>
       {#each invoices as invoice (invoice.id)}
-        {@const title = $content.invoiceOf({ date: format.dayMonth(invoice.createdAt) }).value}
+        {const title = $derived(
+          $content.invoiceOf({ date: format.dayMonth(invoice.createdAt) }).value,
+        )}
         <li class="flex flex-col gap-1.5 px-4 py-3">
           <div class="flex items-baseline justify-between gap-3">
             <span class="font-medium">{title}</span>

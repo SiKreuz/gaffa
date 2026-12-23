@@ -52,9 +52,9 @@
 {#snippet links(keys: NavKey[], labelledby?: string)}
   <ul class="flex flex-col gap-0.5" aria-labelledby={labelledby}>
     {#each keys as key (key)}
-      {@const item = navLink[key]}
-      {@const Icon = item.icon}
-      {@const active = isActive(page.url.pathname, navMatch[key])}
+      {const item = $derived(navLink[key])}
+      {const Icon = $derived(item.icon)}
+      {const active = $derived(isActive(page.url.pathname, navMatch[key]))}
       <li>
         <a
           href={item.href}

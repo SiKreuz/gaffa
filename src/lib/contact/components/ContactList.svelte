@@ -51,7 +51,7 @@
       <Card class="overflow-hidden">
         <ColumnList columns={[{ fit: "18rem" }, "fill", { fit: "20rem" }]}>
           {#each shown as contact (contact.id)}
-            {@const [local, domain] = contact.email.split("@")}
+            {const [local, domain] = $derived(contact.email.split("@"))}
             <ColumnListRow
               as="li"
               class="flex flex-col gap-2 border-t border-border px-5 py-3.5 first:border-t-0 lg:items-start"

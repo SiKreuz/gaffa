@@ -138,7 +138,7 @@
 
 {#snippet fixedScope()}
   {#if editing}
-    {@const fields = scopeFields(editing.scope)}
+    {const fields = $derived(scopeFields(editing.scope))}
     <input type="hidden" name="scope" value={fields.scope} />
     <input type="hidden" name="gigId" value={fields.gigId} />
     <input type="hidden" name="tourId" value={fields.tourId} />

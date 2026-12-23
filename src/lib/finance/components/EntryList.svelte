@@ -71,7 +71,7 @@
 
 <ColumnList {columns} {label}>
   {#each entries as entry (entry.id)}
-    {@const amount = bookedAmount(entry)}
+    {const amount = $derived(bookedAmount(entry))}
     <ColumnListRow
       as="li"
       class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 border-t border-border py-2.5 text-sm first:border-t-0"

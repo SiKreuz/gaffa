@@ -126,7 +126,7 @@
     <p class="text-sm text-muted">{$content.empty}</p>
   {:else if grouping === "due"}
     {#each levels as level (level)}
-      {@const items = buckets[level]}
+      {const items = $derived(buckets[level])}
       {#if items.length > 0}
         <Card as="section" aria-labelledby="tasks-{level}" class="flex flex-col py-1">
           <div class="flex items-center gap-2 px-4 py-2">

@@ -69,7 +69,7 @@
 
   <Card divided>
     {#each data.users as user (user.id)}
-      {@const self = user.id === data.user?.id}
+      {const self = $derived(user.id === data.user?.id)}
       <div
         class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 px-5 py-3.5 sm:flex sm:flex-wrap"
       >

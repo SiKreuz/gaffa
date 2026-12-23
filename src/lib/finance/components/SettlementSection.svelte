@@ -117,7 +117,7 @@
     </h3>
     <ul aria-labelledby={listId} class="flex flex-col divide-y divide-border">
       {#each entries as entry (entry.id)}
-        {@const amount = bookedAmount(entry)}
+        {const amount = $derived(bookedAmount(entry))}
         <li class="flex items-center gap-3 py-2 text-sm">
           <span class="w-12 shrink-0 self-start text-muted tabular-nums">
             {format.dayMonthOf(entry.date)}

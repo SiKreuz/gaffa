@@ -9,7 +9,7 @@
 
   const content = useIntlayer("AuthorizePage");
 
-  const location = $derived(form && "location" in form ? form.location : null);
+  const location = $derived(form?.location ?? null);
 </script>
 
 <svelte:head>

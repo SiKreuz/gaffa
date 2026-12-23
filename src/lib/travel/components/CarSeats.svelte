@@ -53,7 +53,7 @@
 </script>
 
 {#snippet assign(car: Car, inCar: UserId[])}
-  {@const label = $content.assign({ car: car.name }).value}
+  {const label = $derived($content.assign({ car: car.name }).value)}
   <Popover {label}>
     {#snippet trigger(attributes: PopoverTrigger)}
       <IconButton {...attributes} {label} title={label}><UserPlus /></IconButton>
@@ -63,8 +63,8 @@
       <p class="px-2.5 py-1.5 text-muted">{$content.nobody}</p>
     {/if}
     {#each candidates as member (member.id)}
-      {@const here = inCar.includes(member.id)}
-      {@const hint = here ? undefined : (carOf[member.id] ?? $content.unseatedShort.value)}
+      {const here = $derived(inCar.includes(member.id))}
+      {const hint = $derived(here ? undefined : (carOf[member.id] ?? $content.unseatedShort.value))}
       <form
         method="POST"
         action="?/placePassenger"
@@ -90,8 +90,8 @@
   <div class="flex flex-col gap-2">
     <ul class="flex flex-col divide-y divide-border">
       {#each cars as car (car.id)}
-        {@const inCar = passengerIds(passengers, car.id)}
-        {@const riders = membersWithIds(members, inCar)}
+        {const inCar = $derived(passengerIds(passengers, car.id))}
+        {const riders = $derived(membersWithIds(members, inCar))}
         <li class="flex flex-col gap-2 py-3">
           <div class="flex items-baseline justify-between gap-3">
             <span class="min-w-0 text-sm font-semibold">{car.name}</span>

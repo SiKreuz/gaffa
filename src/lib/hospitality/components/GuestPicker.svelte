@@ -31,8 +31,8 @@
   {:else}
     <div role="group" aria-labelledby={labelId} class="flex flex-wrap gap-2">
       {#each candidates as member (member.id)}
-        {@const sleepsHere = guestIds.includes(member.id)}
-        {@const otherSpot = elsewhere[member.id]}
+        {const sleepsHere = $derived(guestIds.includes(member.id))}
+        {const otherSpot = $derived(elsewhere[member.id])}
         <Button
           variant="toggle"
           size="md"

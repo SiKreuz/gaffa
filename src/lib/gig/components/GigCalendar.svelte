@@ -142,11 +142,11 @@
       {#each weeks as week (week[0]?.date)}
         <tr>
           {#each week as day (day.date)}
-            {@const dayGigs = byDate.get(day.date) ?? []}
-            {@const dayRehearsals = rehearsalsByDate.get(day.date) ?? []}
-            {@const total = dayGigs.length + dayRehearsals.length}
-            {@const open = expanded.has(day.date)}
-            {@const shown = open || total <= fitsInADay ? total : fitsInADay - 1}
+            {const dayGigs = $derived(byDate.get(day.date) ?? [])}
+            {const dayRehearsals = $derived(rehearsalsByDate.get(day.date) ?? [])}
+            {const total = $derived(dayGigs.length + dayRehearsals.length)}
+            {const open = $derived(expanded.has(day.date))}
+            {const shown = $derived(open || total <= fitsInADay ? total : fitsInADay - 1)}
             <td
               aria-current={day.date === today ? "date" : undefined}
               class={[
@@ -166,7 +166,7 @@
                   ]}>{Number(day.date.slice(8, 10))}</span
                 >
                 {#each dayGigs.slice(0, shown) as gig (gig.id)}
-                  {@const time = dayTime(gig)}
+                  {const time = $derived(dayTime(gig))}
                   <a
                     href={resolve("/gigs/[id]", { id: gig.id })}
                     title={[gigLabel(gig), gig.venue?.city].filter(Boolean).join(" · ")}
@@ -217,7 +217,7 @@
       >
     {/each}
     {#each weeks.flat() as day (day.date)}
-      {@const dayGigs = byDate.get(day.date) ?? []}
+      {const dayGigs = $derived(byDate.get(day.date) ?? [])}
       <button
         type="button"
         aria-pressed={selected === day.date}
@@ -256,7 +256,7 @@
   >
     <h3 class="text-sm font-semibold">{format.longDate(selected)}</h3>
     {#each selectedGigs as gig (gig.id)}
-      {@const time = dayTime(gig)}
+      {const time = $derived(dayTime(gig))}
       <a
         href={resolve("/gigs/[id]", { id: gig.id })}
         class={[

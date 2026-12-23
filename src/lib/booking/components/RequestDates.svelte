@@ -57,7 +57,7 @@
   {/if}
   <div class={["flex flex-col", support ? "divide-y divide-border sm:divide-y-0" : "gap-2"]}>
     {#each dates as row, index (row)}
-      {@const hint = hints[index]}
+      {const hint = $derived(hints[index])}
       <div class={["flex flex-col gap-1", support && "py-3 first:pt-0 sm:py-1 sm:first:pt-0"]}>
         <div
           class={support

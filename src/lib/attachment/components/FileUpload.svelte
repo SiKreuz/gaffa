@@ -156,7 +156,9 @@
         <h3 class="text-xs font-semibold tracking-wide text-muted uppercase">{$content.ready}</h3>
         <ul class="flex flex-col">
           {#each staged as item (item.key)}
-            {@const message = item.problem ? $content.problems[item.problem].value : item.error}
+            {const message = $derived(
+              item.problem ? $content.problems[item.problem].value : item.error,
+            )}
             <li
               class="flex min-h-16 flex-wrap items-center gap-x-3.5 gap-y-2 border-b border-border py-2"
             >

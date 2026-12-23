@@ -49,7 +49,7 @@
 
 <ColumnList {columns}>
   {#each groups as group, index (group.key)}
-    {@const count = $content.options({ count: group.options.length }).value}
+    {const count = $derived($content.options({ count: group.options.length }).value)}
     <ColumnListRow as="li" class="flex flex-col gap-y-2 pt-6 first:pt-0">
       <div class="col-span-full flex flex-wrap items-baseline justify-between gap-x-3 px-1">
         <h2 id="booking-group-{index}" class="font-semibold">
@@ -68,7 +68,7 @@
         </span>
       </div>
       {#if group.confirmed}
-        {@const href = resolve("/gigs/[id]", { id: group.confirmed.id })}
+        {const href = $derived(resolve("/gigs/[id]", { id: group.confirmed.id }))}
         <p
           class="col-span-full flex items-center gap-2 rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger"
         >

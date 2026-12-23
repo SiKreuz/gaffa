@@ -136,7 +136,7 @@
 {/snippet}
 
 {#snippet checkCell(entry: TodoEntry, check: CheckKind)}
-  {@const label = check === "settled" ? settledLabel(entry) : null}
+  {const label = $derived(check === "settled" ? settledLabel(entry) : null)}
   <td class="px-2 py-1.5 whitespace-nowrap">
     {#if check === "settled" && label === null}
       <span aria-hidden="true" class="text-muted">{$content.dash}</span>
@@ -245,7 +245,7 @@
             {@render sectionTitle(section)}
           {/if}
           {#each section.entries as entry (entry.id)}
-            {@const amount = bookedAmount(entry)}
+            {const amount = $derived(bookedAmount(entry))}
             <tr class="border-t border-border">
               <td class="px-3 py-1.5 whitespace-nowrap text-muted tabular-nums">
                 {format.dayMonthOf(entry.date)}
