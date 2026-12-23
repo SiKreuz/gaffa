@@ -155,9 +155,19 @@ describe("auto-yes for a rehearsal series", () => {
 
 describe("listing the series for a member", () => {
   test("lists the running series with the member's switch", async ({ db, insertUser }) => {
-    const thursdays = buildRehearsalSeriesInput({ weekday: "thu", start: "18:00", end: "20:00" });
+    const thursdays = buildRehearsalSeriesInput({
+      weekday: "thu",
+      from: today,
+      start: "18:00",
+      end: "20:00",
+    });
     const thursdayId = await createSeries(db, thursdays);
-    const tuesdays = buildRehearsalSeriesInput({ weekday: "tue", start: "19:00", end: "22:00" });
+    const tuesdays = buildRehearsalSeriesInput({
+      weekday: "tue",
+      from: today,
+      start: "19:00",
+      end: "22:00",
+    });
     const tuesdayId = await createSeries(db, tuesdays);
     await createSeries(db, { weekday: "wed", from: "2026-11-04", until: "2026-11-11" });
     const { id: userId } = await insertUser();
