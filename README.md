@@ -43,8 +43,8 @@ Local development needs a Pocket ID for login too (see below). Create a separate
 
 Pocket ID is not part of this repo and runs separately, e.g. next to the reverse proxy (with HTTPS, otherwise passkeys don't work).
 
-1. In Pocket ID, create a group `myband` and add the band members.
-2. Create an OIDC client for Gaffa with the callback URL `https://<your-domain>/auth/callback` and restrict it to `myband` under "Allowed User Groups".
+1. In Pocket ID, create a group `band` and add the band members.
+2. Create an OIDC client for Gaffa with the callback URL `https://<your-domain>/auth/callback` and restrict it to `band` under "Allowed User Groups".
 3. Leave self-registration in Pocket ID turned off. Invite new members as an admin: create the user and send them the one-time login link so they can register a passkey.
 4. Set `ORIGIN`, `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` and `ADMIN_SUBJECT`. `ADMIN_SUBJECT` is the ID of your user in Pocket ID (shown in Pocket ID in the address of the user page, `/settings/admin/users/<id>`).
 5. Remove basic auth from the reverse proxy; it breaks the login redirect.

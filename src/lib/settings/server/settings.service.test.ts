@@ -198,11 +198,11 @@ describe("settings", () => {
 });
 
 describe("branding", () => {
-  test("starts with myband and its purple", async ({ db }) => {
+  test("starts with the product name and its purple", async ({ db }) => {
     const branding = await getBranding(db);
 
     expect(branding).toStrictEqual({
-      bandName: "myband",
+      bandName: "Gaffa",
       brandColor: "#933D83",
       logoVersion: null,
       iconVersion: null,

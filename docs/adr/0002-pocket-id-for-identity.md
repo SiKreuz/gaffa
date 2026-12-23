@@ -27,7 +27,7 @@ Recorded retroactively from #2. GigOrga sat behind basic auth at the reverse pro
 
 ## Decision
 
-Identity comes from a self-hosted Pocket ID, deployed separately and not part of this repo, not even for development. GigOrga is an OIDC client (`openid-client`, auth code flow with PKCE, state and nonce, ID token verified against the JWKS). Pocket ID decides who may use the app at all: signups are disabled, members are invited, and the client is restricted to the group `myband`.
+Identity comes from a self-hosted Pocket ID, deployed separately and not part of this repo, not even for development. GigOrga is an OIDC client (`openid-client`, auth code flow with PKCE, state and nonce, ID token verified against the JWKS). Pocket ID decides who may use the app at all: signups are disabled, members are invited, and the client is restricted to the band's group.
 
 Sessions live in SQLite. The cookie holds a random 32-byte token and only its SHA-256 hash is stored. Sessions last 30 days and slide forward past half their lifetime.
 

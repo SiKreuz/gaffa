@@ -191,7 +191,7 @@ model Settings {
   discordNoticeDeclined Boolean @default(true) @map("discord_notice_declined")
   discordNoticeCancelled Boolean @default(true) @map("discord_notice_cancelled")
   answerDays Int? @map("answer_days")
-  bandName String @default("twiceasmad") @map("band_name")
+  bandName String @default("Gaffa") @map("band_name")
   brandColor String @default("#933D83") @map("brand_color")
   logoFile String? @map("logo_file")
   logoVersion Int @default(0) @map("logo_version")

@@ -16,7 +16,7 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'1b57b6724c63a69935b962176b25faed53b03454bc0f42d7e182f82867ed9374'>;
+  StorageHashBase<'326938fe5cfc33035646b25d921c221486905f75655395f752892e64fb5901ed'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
@@ -4587,7 +4587,7 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'twiceasmad'>;
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'Gaffa'>;
                   };
                   readonly many: false;
                 };

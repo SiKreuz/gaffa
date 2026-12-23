@@ -1,0 +1,97 @@
+[
+  {
+    "id": "recreateTable.settings",
+    "label": "Recreate table settings",
+    "summary": "Recreates table settings to apply schema changes: database/settings/column:band_name/default",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "settings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"settings\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "settings"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"settings\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_settings\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_settings"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_settings\""
+        }
+      },
+      {
+        "description": "ensure table \"settings\" has exactly the columns the rebuild copies or leaves out (answer_days, band_cut_percent, band_name, brand_color, diesel_price, discord_answer_reminder, discord_answer_reminder_days, discord_locale, discord_notice_cancelled, discord_notice_confirmed, discord_notice_declined, discord_post_time, discord_reminder_days, discord_request_ping, discord_webhook_url, engineer_before_cut, engineer_minimum, home_address, home_lat, home_lon, icon_file, icon_version, id, logo_file, logo_version, petrol_price)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('settings')) = 26 AND (SELECT COUNT(*) FROM pragma_table_info('settings') WHERE name IN ('answer_days', 'band_cut_percent', 'band_name', 'brand_color', 'diesel_price', 'discord_answer_reminder', 'discord_answer_reminder_days', 'discord_locale', 'discord_notice_cancelled', 'discord_notice_confirmed', 'discord_notice_declined', 'discord_post_time', 'discord_reminder_days', 'discord_request_ping', 'discord_webhook_url', 'engineer_before_cut', 'engineer_minimum', 'home_address', 'home_lat', 'home_lon', 'icon_file', 'icon_version', 'id', 'logo_file', 'logo_version', 'petrol_price')) = 26"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_settings\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_settings\" (\n  \"answer_days\" INTEGER,\n  \"band_cut_percent\" REAL DEFAULT 0 NOT NULL,\n  \"band_name\" TEXT DEFAULT 'Gaffa' NOT NULL,\n  \"brand_color\" TEXT DEFAULT '#933D83' NOT NULL,\n  \"diesel_price\" REAL DEFAULT 1.7 NOT NULL,\n  \"discord_answer_reminder\" INTEGER DEFAULT 1 NOT NULL,\n  \"discord_answer_reminder_days\" INTEGER DEFAULT 2 NOT NULL,\n  \"discord_locale\" TEXT DEFAULT 'de' NOT NULL,\n  \"discord_notice_cancelled\" INTEGER DEFAULT 1 NOT NULL,\n  \"discord_notice_confirmed\" INTEGER DEFAULT 1 NOT NULL,\n  \"discord_notice_declined\" INTEGER DEFAULT 1 NOT NULL,\n  \"discord_post_time\" TEXT DEFAULT '10:00:00.000' NOT NULL,\n  \"discord_reminder_days\" INTEGER DEFAULT 7 NOT NULL,\n  \"discord_request_ping\" INTEGER DEFAULT 1 NOT NULL,\n  \"discord_webhook_url\" TEXT DEFAULT '' NOT NULL,\n  \"engineer_before_cut\" INTEGER DEFAULT 0 NOT NULL,\n  \"engineer_minimum\" REAL DEFAULT 0 NOT NULL,\n  \"home_address\" TEXT DEFAULT '' NOT NULL,\n  \"home_lat\" REAL,\n  \"home_lon\" REAL,\n  \"icon_file\" TEXT,\n  \"icon_version\" INTEGER DEFAULT 0 NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"logo_file\" TEXT,\n  \"logo_version\" INTEGER DEFAULT 0 NOT NULL,\n  \"petrol_price\" REAL DEFAULT 1.8 NOT NULL,\n  PRIMARY KEY (\"id\")\n)"
+      },
+      {
+        "description": "copy data from \"settings\" to \"_prisma_new_settings\"",
+        "sql": "INSERT INTO \"_prisma_new_settings\" (\"answer_days\", \"band_cut_percent\", \"band_name\", \"brand_color\", \"diesel_price\", \"discord_answer_reminder\", \"discord_answer_reminder_days\", \"discord_locale\", \"discord_notice_cancelled\", \"discord_notice_confirmed\", \"discord_notice_declined\", \"discord_post_time\", \"discord_reminder_days\", \"discord_request_ping\", \"discord_webhook_url\", \"engineer_before_cut\", \"engineer_minimum\", \"home_address\", \"home_lat\", \"home_lon\", \"icon_file\", \"icon_version\", \"id\", \"logo_file\", \"logo_version\", \"petrol_price\") SELECT \"answer_days\", \"band_cut_percent\", \"band_name\", \"brand_color\", \"diesel_price\", \"discord_answer_reminder\", \"discord_answer_reminder_days\", \"discord_locale\", \"discord_notice_cancelled\", \"discord_notice_confirmed\", \"discord_notice_declined\", \"discord_post_time\", \"discord_reminder_days\", \"discord_request_ping\", \"discord_webhook_url\", \"engineer_before_cut\", \"engineer_minimum\", \"home_address\", \"home_lat\", \"home_lon\", \"icon_file\", \"icon_version\", \"id\", \"logo_file\", \"logo_version\", \"petrol_price\" FROM \"settings\""
+      },
+      {
+        "description": "drop old table \"settings\"",
+        "sql": "DROP TABLE \"settings\""
+      },
+      {
+        "description": "rename \"_prisma_new_settings\" to \"settings\"",
+        "sql": "ALTER TABLE \"_prisma_new_settings\" RENAME TO \"settings\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"settings\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "settings"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"settings\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_settings\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_settings"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_settings\""
+        }
+      },
+      {
+        "description": "verify \"settings\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'settings') = 'CREATE TABLE \"settings\" (\n  \"answer_days\" INTEGER,\n  \"band_cut_percent\" REAL DEFAULT 0 NOT NULL,\n  \"band_name\" TEXT DEFAULT ''Gaffa'' NOT NULL,\n  \"brand_color\" TEXT DEFAULT ''#933D83'' NOT NULL,\n  \"diesel_price\" REAL DEFAULT 1.7 NOT NULL,\n  \"discord_answer_reminder\" INTEGER DEFAULT 1 NOT NULL,\n  \"discord_answer_reminder_days\" INTEGER DEFAULT 2 NOT NULL,\n  \"discord_locale\" TEXT DEFAULT ''de'' NOT NULL,\n  \"discord_notice_cancelled\" INTEGER DEFAULT 1 NOT NULL,\n  \"discord_notice_confirmed\" INTEGER DEFAULT 1 NOT NULL,\n  \"discord_notice_declined\" INTEGER DEFAULT 1 NOT NULL,\n  \"discord_post_time\" TEXT DEFAULT ''10:00:00.000'' NOT NULL,\n  \"discord_reminder_days\" INTEGER DEFAULT 7 NOT NULL,\n  \"discord_request_ping\" INTEGER DEFAULT 1 NOT NULL,\n  \"discord_webhook_url\" TEXT DEFAULT '''' NOT NULL,\n  \"engineer_before_cut\" INTEGER DEFAULT 0 NOT NULL,\n  \"engineer_minimum\" REAL DEFAULT 0 NOT NULL,\n  \"home_address\" TEXT DEFAULT '''' NOT NULL,\n  \"home_lat\" REAL,\n  \"home_lon\" REAL,\n  \"icon_file\" TEXT,\n  \"icon_version\" INTEGER DEFAULT 0 NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"logo_file\" TEXT,\n  \"logo_version\" INTEGER DEFAULT 0 NOT NULL,\n  \"petrol_price\" REAL DEFAULT 1.8 NOT NULL,\n  PRIMARY KEY (\"id\")\n)'"
+      },
+      {
+        "description": "verify \"band_name\" default on \"settings\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('settings') WHERE name = 'band_name' AND dflt_value = '''Gaffa'''"
+      }
+    ]
+  }
+]

@@ -28,7 +28,7 @@
   const venueId = fakeId("venue");
   const venuePlan = buildAttachment({ name: "Bühnenplan.pdf", kind: "stagePlot" });
   const bandRider = buildBandDocument({
-    name: "myband_Tech-Rider_2026.pdf",
+    name: "Band_Tech-Rider_2026.pdf",
     kind: "rider",
     updatedAt: new Date("2026-10-12T10:00:00Z"),
   });

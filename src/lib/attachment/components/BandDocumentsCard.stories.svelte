@@ -11,7 +11,7 @@
 
   const rider = buildBandDocument({
     title: "Tech Rider",
-    name: "myband_Rider_2026.pdf",
+    name: "Band_Rider_2026.pdf",
     kind: "rider",
     size: 290_816,
     version: 3,

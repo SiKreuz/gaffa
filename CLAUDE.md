@@ -1,6 +1,6 @@
 # Gaffa
 
-Gaffa holds every gig together: a self-hosted gig planner, built for the band. The product name is Gaffa; the band's name, logo and color are settings (ADR-0013, ADR-0015). Each gig holds everything around it: venue, contacts, timetable (with fixed times such as get-in), support acts, tech/backline, deal & tickets with a live income estimate, travel cost (route via Nominatim + OSRM, also across tours of several gigs), hospitality and accommodation. Band members log in through Pocket ID (OIDC, deployed separately); Pocket ID decides who may use the app at all.
+Gaffa holds every gig together: a self-hosted gig planner, built for one band. The product name is Gaffa; the band's name, logo and color are settings (ADR-0013, ADR-0015). Each gig holds everything around it: venue, contacts, timetable (with fixed times such as get-in), support acts, tech/backline, deal & tickets with a live income estimate, travel cost (route via Nominatim + OSRM, also across tours of several gigs), hospitality and accommodation. Band members log in through Pocket ID (OIDC, deployed separately); Pocket ID decides who may use the app at all.
 
 The UI speaks German (default) and English through Intlayer dictionaries (`*.content.ts`, `de` + `en`); no visible text is hard-coded. Everything else is English: code, identifiers, routes, query params, element ids, enum and database values, and commits.
 
@@ -113,5 +113,5 @@ The only `package.json` script is `prepare`, which installs the git hooks; tasks
 
 - Clean, modern and minimal. Show only what is essential.
 - Light and dark mode: follow `prefers-color-scheme`, with a manual toggle.
-- The accent defaults to the myband brand purple (#933D83 ≈ `oklch(0.5 0.144 335)`, deep #5A1F52; neutrals carry a faint tint of the same hue). An admin can pick another brand color: the tokens keep their lightness and take hue and chroma from `--brand-hue` and `--brand-chroma-scale` (`src/lib/settings/brandColor.ts`); status, danger, success and warning stay fixed (ADR-0013). Colors are design tokens in `packages/ui/src/theme.css`; don't hard-code colors in components.
+- The accent defaults to the brand purple (#933D83 ≈ `oklch(0.5 0.144 335)`, deep #5A1F52; neutrals carry a faint tint of the same hue). An admin can pick another brand color: the tokens keep their lightness and take hue and chroma from `--brand-hue` and `--brand-chroma-scale` (`src/lib/settings/brandColor.ts`); status, danger, success and warning stay fixed (ADR-0013). Colors are design tokens in `packages/ui/src/theme.css`; don't hard-code colors in components.
 - Dates and times are entered with `DateInput` and `TimeInput` from `@gaffa/ui`, which format by the app language and post ISO values; on touch screens they open the system picker. Never put a native `type="date"` or `type="time"` at a call site: the browser formats it by its own language (ADR-0042).

@@ -14,7 +14,7 @@
   const act = buildSupportAct({ sharesBackline: true });
   const paid = buildSupportAct({ fee: 150.5 });
   const headliner = buildAct();
-  const bandName = "myband";
+  const bandName = "Krachkiste";
   const known = [buildAct({ name: "Glasgarten" }), buildAct({ name: "Nachtfalter" })];
 
   const de = getIntlayer("LineupSection", "de");

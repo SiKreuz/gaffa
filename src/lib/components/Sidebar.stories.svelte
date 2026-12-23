@@ -256,7 +256,7 @@
 
 <Story
   name="Fits a laptop 800 px tall"
-  args={{ user: buildAuthUser("admin"), bandName: "myband" }}
+  args={{ user: buildAuthUser("admin"), bandName: "Krachkiste" }}
   parameters={atPath("/", "admin")}
   globals={{ viewport: { value: "laptop" } }}
   play={async ({ canvas }) => {
