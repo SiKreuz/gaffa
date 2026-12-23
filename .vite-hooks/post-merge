@@ -1,0 +1,2 @@
+git diff --quiet ORIG_HEAD HEAD -- bun.lock ':(glob)**/package.json' patches ||
+  bun install --frozen-lockfile

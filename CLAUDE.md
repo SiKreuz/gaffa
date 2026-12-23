@@ -39,7 +39,7 @@ This file holds what applies everywhere. Area rules live in `.claude/rules/` (in
 
 ## Commands
 
-There are no `package.json` scripts; tasks live in `vite.config.ts` under `run.tasks` and run with `bunx vp run <task>` (or `vpr <task>` with the global Vite+ CLI).
+The only `package.json` script is `prepare`, which installs the git hooks; tasks live in `vite.config.ts` under `run.tasks` and run with `bunx vp run <task>` (or `vpr <task>` with the global Vite+ CLI).
 
 - `bun install`: install dependencies
 - `bunx vp run dev`: apply migrations, then start the dev server (Vite on Bun)
@@ -64,6 +64,7 @@ There are no `package.json` scripts; tasks live in `vite.config.ts` under `run.t
 - Avoid comments unless absolutely necessary. Prefer clear names.
 - 2-space indentation everywhere (Oxfmt + `.editorconfig`).
 - Run `bunx vp run test` and `bunx vp run check` before every commit; both must pass.
+- Git hooks live in `.vite-hooks/`: a checkout or merge that changes dependencies runs `bun install`, and a push runs `check` and `test:unit` on the checked-out tree (story tests run in CI).
 - Commit per feature in small, logical steps, in a useful order. Never one big commit. Larger work goes out as a stack of PRs (`gh-stack` skill).
 - Significant decisions (hard to reverse, a dependency or tool, cross-domain) get an ADR in `docs/adr/`; rules cite it as `(ADR-NNNN)`. Check the index before changing a rule, and supersede an accepted ADR rather than editing it (ADR-0001).
 - Conventional commit messages: `feat:`, `fix:`, `test:`, `refactor:`, `chore:`, `docs:`, `build:`, `style:`.

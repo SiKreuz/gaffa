@@ -35,6 +35,8 @@ bunx vp run test     # unit tests
 bunx vp run check    # format, lint, types
 ```
 
+`bun install` also sets up git hooks: switching branches or pulling reinstalls changed dependencies, and a push first runs the check and the unit tests. Skip them once with `git push --no-verify`.
+
 Local development needs a Pocket ID for login too (see below). Create a separate OIDC client there with the callback URL `http://localhost:5173/auth/callback`, then `cp .env.example .env` and fill it in.
 
 ## Login with Pocket ID

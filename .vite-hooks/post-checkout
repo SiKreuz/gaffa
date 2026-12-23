@@ -1,0 +1,5 @@
+# Only on a branch checkout ($3=1), not a file checkout.
+[ "$3" = "1" ] || exit 0
+
+git diff --quiet "$1" "$2" -- bun.lock ':(glob)**/package.json' patches ||
+  bun install --frozen-lockfile
