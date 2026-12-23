@@ -18,10 +18,10 @@
     "@resvg/resvg-js": "2.6.2",
     "core-js": "3.51.0",
     "fflate": "0.8.3",
-    "intlayer": "9.9.1",
+    "intlayer": "9.12.0",
     "openid-client": "6.9.1",
     "prisma": "8.0.0-rc.36",
-    "svelte-intlayer": "9.9.1",
+    "svelte-intlayer": "9.12.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
@@ -48,7 +48,7 @@
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
     "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
-    "vite-intlayer": "9.9.1",
+    "vite-intlayer": "9.12.0",
     "vite-plus": "1.8.0"
   },
   "overrides": {
