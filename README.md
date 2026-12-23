@@ -20,7 +20,7 @@ The app runs on http://localhost:3000; the data lives in the `gaffa-data` volume
 
 The port is only reachable from the host itself (`127.0.0.1:3000`). On a server, put a reverse proxy with TLS in front of it (e.g. Caddy or Traefik) and forward it to `localhost:3000`.
 
-Back up the volume regularly, for example nightly with `sqlite3 gaffa.db ".backup gaffa-backup.db"` (safe while the app is running) or continuously with [Litestream](https://litestream.io), together with the `attachments/`, `band-documents/` and `receipts/` folders next to it.
+Back up the volume regularly, for example nightly with `sqlite3 gaffa.db ".backup gaffa-backup.db"` (safe while the app is running) or continuously with [Litestream](https://litestream.io), together with the `attachments/`, `band-documents/`, `receipts/`, `invoices/` and `branding/` folders next to it.
 
 Uploads are limited to 25 MB per file. A reverse proxy in front must accept request bodies of at least 26 MB (Caddy and Traefik do by default; nginx needs `client_max_body_size 26m`).
 
@@ -85,7 +85,7 @@ Connecting runs through OAuth: add the server address in Claude, sign in to Gaff
 
   Then sign in from `/mcp` in Claude Code. Inside a clone of this repo the marketplace is already registered (`.claude/settings.json`), so Claude Code offers the plugin after you trust the folder. Without the plugin: `claude mcp add --transport http gaffa https://gigs.example.org/mcp`.
 
-The tools cover venues, bands, contacts, festivals, tours, gigs (basics, deal, line-up), who played and ledger entries. Settling, deleting, status changes, receipts and the other gig sections stay in the app. Each connection may make 120 calls a minute. Registering apps and fetching tokens are limited per client address; behind a reverse proxy set `ADDRESS_HEADER=X-Forwarded-For` (and `XFF_DEPTH` to the number of proxies) so the limit counts each client, not the proxy.
+The tools cover venues, bands, contacts, festivals, tours, songs, gigs (basics, deal, line-up, timetable, setlist, tech, travel, accommodation, checklist), who played, ledger entries and file uploads. Settling, the treasurer's checks, members' invoices and status changes stay in the app. Each connection may make 120 calls a minute. Registering apps and fetching tokens are limited per client address; behind a reverse proxy set `ADDRESS_HEADER=X-Forwarded-For` (and `XFF_DEPTH` to the number of proxies) so the limit counts each client, not the proxy.
 
 ## Environment variables
 
