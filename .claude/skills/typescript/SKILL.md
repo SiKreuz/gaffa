@@ -66,7 +66,7 @@ export type VenueInput = z.output<typeof venueInputSchema>;
 
 ## Comments
 
-None, unless the code is untypical and correct as written: a load-bearing statement order, a workaround for a named upstream bug, or a value that must match something elsewhere. Write those as one present-tense line naming the constraint. A comment you want is usually a naming problem: extract a named `const` or function instead. No `TODO`/`FIXME`; open an issue.
+Write code that needs none: a better name or a small extracted function says it instead. The exception is something a reader would otherwise "fix" and break, such as an order that matters, a bug in a dependency we work around (name it) or a value tied to another place. One line in the present tense says what holds it there. Open work goes into an issue, not a `TODO`.
 
 ## Errors
 

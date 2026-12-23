@@ -256,7 +256,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: "unit",
-          include: ["src/**/*.test.ts", "packages/*/src/**/*.test.ts"],
+          include: ["src/**/*.test.ts", "packages/*/src/**/*.test.ts", ".claude/hooks/*.test.ts"],
           isolate: false,
           restoreMocks: true,
           globalSetup: ["src/lib/server/testDatabase.setup.ts"],
