@@ -3,7 +3,7 @@
   import Button from "@gaffa/ui/Button.svelte";
   import { overflowing } from "@gaffa/ui/overflow.js";
   import { Settings } from "@lucide/svelte";
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/sveltekit";
   import { expect } from "storybook/test";
 
   import SectionCard from "./SectionCard.svelte";

@@ -20,8 +20,8 @@
   },
   "devDependencies": {
     "@faker-js/faker": "10.6.0",
-    "@storybook/addon-svelte-csf": "5.1.6",
-    "storybook": "10.6.9",
+    "@storybook/sveltekit": "11.0.7",
+    "storybook": "11.0.7",
     "svelte": "5.62.0"
   },
   "peerDependencies": {

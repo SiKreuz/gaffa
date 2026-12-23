@@ -1,4 +1,5 @@
 import "../src/app.css";
+import { page } from "$app/state";
 import { faker } from "@faker-js/faker/locale/en";
 import { withThemeByDataAttribute } from "@storybook/addon-themes";
 import type { Preview, SvelteRenderer } from "@storybook/sveltekit";
@@ -37,8 +38,9 @@ const preview: Preview = {
       themes: { light: "light", dark: "dark" },
     }),
   ],
-  beforeEach: () => {
+  beforeEach: ({ parameters }) => {
     setActionResult();
+    Object.assign(page, parameters.page);
   },
   parameters: {
     a11y: { test: "error" },

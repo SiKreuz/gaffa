@@ -1,6 +1,6 @@
 <script module lang="ts">
   import { overflowing } from "@gaffa/ui/overflow.js";
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/sveltekit";
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 

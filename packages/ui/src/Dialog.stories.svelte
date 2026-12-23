@@ -1,6 +1,6 @@
 <script module lang="ts">
   import { faker } from "@faker-js/faker/locale/en";
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/sveltekit";
   import { expect, within } from "storybook/test";
   import { flushSync } from "svelte";
   import { assert } from "vitest";

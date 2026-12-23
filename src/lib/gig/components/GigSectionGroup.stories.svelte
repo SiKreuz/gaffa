@@ -2,7 +2,7 @@
   import { faker } from "@faker-js/faker/locale/en";
   import Card from "@gaffa/ui/Card.svelte";
   import CardHeader from "@gaffa/ui/CardHeader.svelte";
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/sveltekit";
   import { getIntlayer } from "intlayer";
   import { expect, within } from "storybook/test";
 

@@ -1,6 +1,6 @@
 <script module lang="ts">
   import { faker } from "@faker-js/faker/locale/en";
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/sveltekit";
   import { expect, fn, waitFor } from "storybook/test";
 
   import type { ControlLabels } from "./controlLocale.js";

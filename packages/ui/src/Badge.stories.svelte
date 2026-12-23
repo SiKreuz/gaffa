@@ -1,7 +1,7 @@
 <script module lang="ts">
   import { faker } from "@faker-js/faker/locale/en";
   import { Eye } from "@lucide/svelte";
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/sveltekit";
   import { expect, fn } from "storybook/test";
 
   import { badgeTones } from "./badge.js";

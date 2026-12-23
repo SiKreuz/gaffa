@@ -8,13 +8,11 @@ export default defineMain({
   framework: "@storybook/sveltekit",
   stories: ["../src/**/*.stories.svelte", "../packages/*/src/**/*.stories.svelte"],
   addons: [
-    "@storybook/addon-svelte-csf",
     "@storybook/addon-vitest",
     "@storybook/addon-a11y",
     "@storybook/addon-themes",
     "@storybook/addon-mcp",
   ],
-  features: { experimentalReview: true },
   core: { disableTelemetry: true },
   viteFinal: (config) => ({
     ...config,

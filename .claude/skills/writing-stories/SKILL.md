@@ -18,11 +18,11 @@ Every story is a test. `@storybook/addon-vitest` runs it in Chromium as part of 
   - `Components/<Name>` for the domain-free components in `src/lib/components/`
   - `<Domain>/<Name>` for `src/lib/<domain>/components/` (`Deal/DealSection`, `Gig/TimetableSection`)
 - Write the story with its `play` function before the component, or before the change. Watch it fail first.
-- Svelte CSF (v5): `defineMeta` in `<script module>`, then one `<Story>` per state.
+- Svelte CSF (built into `@storybook/sveltekit`): `defineMeta` in `<script module>`, then one `<Story>` per state.
 
 ```svelte
 <script module lang="ts">
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/sveltekit";
   import { expect } from "storybook/test";
 
   import { asRole, buildGigHospitality } from "#lib/testing/fixtures.js";
@@ -63,7 +63,7 @@ Every story is a test. `@storybook/addon-vitest` runs it in Chromium as part of 
 ## Mocking SvelteKit
 
 - The user role for `allowed()`: stories run as a member with logistics, booking and finance by default. Use `parameters={asRole("viewer")}`, `asRole("finance")`, `asRole("logistics", "booking")` or `asRole("admin")`. `Section` and `SectionForm` decide by action and path (`mayPost()`), so a story that depends on a route exception sets the path with `atPath("/gigs/<id>", "viewer")`.
-- `$app/state`: `parameters.sveltekit_experimental.state.page` sets `page.data`, `page.url` and so on (see `Header.stories.svelte`). This replaces the default user, so include it via `asRole(...)`.
+- `$app/state`: `parameters.page` sets `page.data`, `page.url` and so on: `beforeEach` in `.storybook/preview.ts` assigns it to Storybook's mock of `page`. `asRole(...)` and `atPath(...)` build it.
 - `$app/forms`: aliased to `#lib/testing/forms.js`, where `enhance` runs the component's submit callback with a success result. For a failure, set it in the story: `beforeEach={() => { setActionResult({ type: "failure", status: 400 }); }}`. It resets before every story.
 - `$app/navigation` and link clicks are mocked by `@storybook/sveltekit` and log to the Actions panel.
 - `ConfirmButton` opens an in-app `<dialog>`: click the trigger, then query inside `canvas.getByRole("dialog")`. Testing Library's `userEvent` sends synthetic keys, which don't trigger the browser's built-in behaviour (Escape closing a dialog). For those, use `userEvent` from `vitest/browser`, which presses real keys through Playwright.
@@ -88,7 +88,7 @@ Every story is a test. `@storybook/addon-vitest` runs it in Chromium as part of 
 
 ## Reviewing
 
-`@storybook/addon-mcp` serves Storybook's MCP server at `http://localhost:6006/mcp` while `bunx vp run storybook` runs; `.mcp.json` registers it as `storybook` (ADR-0010). `features.experimentalReview` turns on its review page.
+`@storybook/addon-mcp` serves Storybook's MCP server at `http://localhost:6006/mcp` while `bunx vp run storybook` runs; `.mcp.json` registers it as `storybook` (ADR-0010).
 
 - After a visual change (component, story, style, token, dictionary), publish a review with the `review-create` tool so the user can spot-check it. Get story ids from `stories-changed` or `stories-find-by-component`, never from file names. Pass the changed files in `changedFiles`.
 - Every story added in the change goes into the review; group the stories from the changed component outwards to the sections and pages that use it.

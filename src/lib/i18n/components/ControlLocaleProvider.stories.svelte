@@ -2,7 +2,7 @@
   import { faker } from "@faker-js/faker/locale/en";
   import DateInput from "@gaffa/ui/DateInput.svelte";
   import TimeInput from "@gaffa/ui/TimeInput.svelte";
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/sveltekit";
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 

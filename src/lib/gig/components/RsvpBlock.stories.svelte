@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/sveltekit";
   import { getIntlayer } from "intlayer";
   import { expect, within } from "storybook/test";
 
@@ -20,9 +20,9 @@
     { userId: no.id, answer: "no" as const, answeredBy: null },
   ];
   const admin = asRole("admin");
-  const adminName = admin.sveltekit_experimental.state.page.data.user.name;
+  const adminName = admin.page.data.user.name;
   const booking = asRole("booking");
-  const bookingName = booking.sveltekit_experimental.state.page.data.user.name;
+  const bookingName = booking.page.data.user.name;
 
   const de = getIntlayer("RsvpBlock", "de");
   const en = getIntlayer("RsvpBlock", "en");

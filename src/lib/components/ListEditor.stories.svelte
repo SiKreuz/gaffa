@@ -1,7 +1,7 @@
 <script module lang="ts">
   import { faker } from "@faker-js/faker/locale/en";
   import Input from "@gaffa/ui/Input.svelte";
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/sveltekit";
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
   import { assert } from "vitest";

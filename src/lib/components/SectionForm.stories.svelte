@@ -2,7 +2,7 @@
   import { faker } from "@faker-js/faker/locale/en";
   import Button from "@gaffa/ui/Button.svelte";
   import Input from "@gaffa/ui/Input.svelte";
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/sveltekit";
   import { getIntlayer } from "intlayer";
   import { expect, fn } from "storybook/test";
   import { userEvent as browserUserEvent } from "vitest/browser";

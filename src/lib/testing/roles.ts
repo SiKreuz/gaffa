@@ -17,13 +17,10 @@ export const buildAuthUser = (...roles: Role[]): AuthUser =>
   });
 
 export const asRole = (...roles: Role[]) => ({
-  sveltekit_experimental: { state: { page: { data: { user: buildAuthUser(...roles) } } } },
+  page: { data: { user: buildAuthUser(...roles) } },
 });
 
-export const atPath = (path: string, ...roles: Role[]) => {
-  const { page } = asRole(...roles).sveltekit_experimental.state;
-  return {
-    layout: "fullscreen",
-    sveltekit_experimental: { state: { page: { ...page, url: new URL(path, location.origin) } } },
-  };
-};
+export const atPath = (path: string, ...roles: Role[]) => ({
+  layout: "fullscreen",
+  page: { ...asRole(...roles).page, url: new URL(path, location.origin) },
+});
