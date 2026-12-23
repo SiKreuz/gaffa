@@ -18,6 +18,8 @@ This file holds what applies everywhere. Area rules live in `.claude/rules/` (in
 | Contract, migrations, Prisma upgrades                     | `prisma-migrations` (+ `prisma-8` for the API)                    |
 | Building a feature end to end                             | `feature-workflow`                                                |
 | Restructuring without behaviour change                    | `refactor`                                                        |
+| Reviewing a diff, branch or PR (also `/code-review`)      | `review-changes`                                                  |
+| Checking or repairing a dependency update                 | `dependency-updates`                                              |
 | Stacked PRs                                               | `gh-stack`                                                        |
 | Architecture decisions (why, options, superseding)        | `adr`                                                             |
 
