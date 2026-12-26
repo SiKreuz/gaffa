@@ -50,3 +50,4 @@ Each file here records one significant decision: its context, the options consid
 | [0044](0044-one-flow-creates-every-new-gig.md)               | One flow creates every new gig                                          | accepted           |
 | [0045](0045-temporal-on-the-server.md)                       | The server works with Temporal; the browser never sees it               | proposed           |
 | [0046](0046-zip-files-with-bun-archive.md)                   | ZIP files are built with Bun.Archive                                    | accepted           |
+| [0047](0047-unit-tests-on-bun-test.md)                       | Unit tests run on bun test, stories on Vitest                           | accepted           |

@@ -25,7 +25,7 @@ The must-follow rules are injected from `.claude/rules/prisma.md`. For anything 
    - A new required column gets a temporary value. To fill it from existing data, use `--backfill <Model.field>`.
 4. Review `ops.json`. SQLite changes most columns by rebuilding the table (`recreateTable`), which is expected.
 5. Edit `migration.ts` only to fill placeholders, data transforms and backfills. Then self-emit with `bun prisma/migrations/app/<dir>/migration.ts`. Never hand-edit `ops.json`.
-6. `bunx vp run migrate` (`prisma db migrate`) applies the migration locally. The service tests migrate a fresh DB per test, so `bunx vp run test:unit` proves the migration replays from empty.
+6. `bunx vp run migrate` (`prisma db migrate`) applies the migration locally. The service tests migrate an empty DB once per worker, so `bunx vp run test:unit` proves the migration replays from empty.
 7. Commit the contract, the emitted files, the migration and the snapshot together, in one `feat:`/`fix:` commit with the code that needs them.
    - Snapshots can't be regenerated, so never gitignore or delete them. `.gitattributes` marks the generated files (`contract.json`/`.d.ts`, snapshots, `ops.json`, `migration.json`) as `linguist-generated`, so GitHub collapses them in PR diffs; review `contract.prisma` and `migration.ts`.
 
