@@ -1,8 +1,8 @@
 {
-  "schemaVersion": "1",
+  "formatVersion": 1,
   "targetFamily": "sql",
   "target": "sqlite",
-  "profileHash": "260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53",
+  "profileHash": "357fbac0a0cecb0c2788ca86b5b7cbba92d4ecb7ea5d11531a4492675188cd2b",
   "roots": {
     "act_contacts": {
       "model": "ActContact",
@@ -7351,26 +7351,6 @@
                 },
                 {
                   "index": {
-                    "name": "attachments_venue_id_idx_7506cf3f"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "venue_id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "attachments"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "venues"
-                  }
-                },
-                {
-                  "index": {
                     "name": "attachments_uploaded_by_id_idx_3b353c4a"
                   },
                   "onDelete": "setNull",
@@ -7387,6 +7367,26 @@
                     ],
                     "namespaceId": "__unbound__",
                     "tableName": "users"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "attachments_venue_id_idx_7506cf3f"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "venue_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "attachments"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "venues"
                   }
                 }
               ],
@@ -7650,26 +7650,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "car_passengers_gig_id_idx_f99649af"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "gig_id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "car_passengers"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "gigs"
-                  }
-                },
-                {
-                  "index": {
                     "name": "car_passengers_car_id_idx_4e7b9f04"
                   },
                   "onDelete": "cascade",
@@ -7686,6 +7666,26 @@
                     ],
                     "namespaceId": "__unbound__",
                     "tableName": "cars"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "car_passengers_gig_id_idx_f99649af"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "gig_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "car_passengers"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "gigs"
                   }
                 },
                 {
@@ -7869,26 +7869,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "checklist_items_gig_id_idx_f99649af"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "gig_id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "checklist_items"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "gigs"
-                  }
-                },
-                {
-                  "index": {
                     "name": "checklist_items_done_by_id_idx_5d18767d"
                   },
                   "onDelete": "setNull",
@@ -7905,6 +7885,26 @@
                     ],
                     "namespaceId": "__unbound__",
                     "tableName": "users"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "checklist_items_gig_id_idx_f99649af"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "gig_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "checklist_items"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "gigs"
                   }
                 }
               ],
@@ -8059,26 +8059,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "festival_contacts_festival_id_idx_c3d8d8d9"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "festival_id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "festival_contacts"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "festivals"
-                  }
-                },
-                {
-                  "index": {
                     "name": "festival_contacts_contact_id_idx_f6f6ad79"
                   },
                   "onDelete": "cascade",
@@ -8095,6 +8075,26 @@
                     ],
                     "namespaceId": "__unbound__",
                     "tableName": "contacts"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "festival_contacts_festival_id_idx_c3d8d8d9"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "festival_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "festival_contacts"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "festivals"
                   }
                 }
               ],
@@ -8242,26 +8242,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "gig_cars_gig_id_idx_f99649af"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "gig_id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "gig_cars"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "gigs"
-                  }
-                },
-                {
-                  "index": {
                     "name": "gig_cars_car_id_idx_4e7b9f04"
                   },
                   "onDelete": "cascade",
@@ -8278,6 +8258,26 @@
                     ],
                     "namespaceId": "__unbound__",
                     "tableName": "cars"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "gig_cars_gig_id_idx_f99649af"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "gig_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "gig_cars"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "gigs"
                   }
                 }
               ],
@@ -8332,26 +8332,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "gig_contacts_gig_id_idx_f99649af"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "gig_id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "gig_contacts"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "gigs"
-                  }
-                },
-                {
-                  "index": {
                     "name": "gig_contacts_contact_id_idx_f6f6ad79"
                   },
                   "onDelete": "cascade",
@@ -8368,6 +8348,26 @@
                     ],
                     "namespaceId": "__unbound__",
                     "tableName": "contacts"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "gig_contacts_gig_id_idx_f99649af"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "gig_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "gig_contacts"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "gigs"
                   }
                 }
               ],
@@ -8438,6 +8438,26 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "gig_rsvps_answered_by_id_idx_f515ce81"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "answered_by_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "gig_rsvps"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "users"
+                  }
+                },
+                {
+                  "index": {
                     "name": "gig_rsvps_gig_id_idx_f99649af"
                   },
                   "onDelete": "cascade",
@@ -8464,26 +8484,6 @@
                   "source": {
                     "columns": [
                       "user_id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "gig_rsvps"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "users"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "gig_rsvps_answered_by_id_idx_f515ce81"
-                  },
-                  "onDelete": "setNull",
-                  "source": {
-                    "columns": [
-                      "answered_by_id"
                     ],
                     "namespaceId": "__unbound__",
                     "tableName": "gig_rsvps"
@@ -8978,12 +8978,12 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "gigs_venue_id_idx_7506cf3f"
+                    "name": "gigs_closed_by_id_idx_faa103f9"
                   },
                   "onDelete": "setNull",
                   "source": {
                     "columns": [
-                      "venue_id"
+                      "closed_by_id"
                     ],
                     "namespaceId": "__unbound__",
                     "tableName": "gigs"
@@ -8993,47 +8993,7 @@
                       "id"
                     ],
                     "namespaceId": "__unbound__",
-                    "tableName": "venues"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "gigs_tour_id_idx_be575d54"
-                  },
-                  "onDelete": "setNull",
-                  "source": {
-                    "columns": [
-                      "tour_id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "gigs"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "tours"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "gigs_headliner_id_idx_d149bf93"
-                  },
-                  "onDelete": "setNull",
-                  "source": {
-                    "columns": [
-                      "headliner_id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "gigs"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "acts"
+                    "tableName": "users"
                   }
                 },
                 {
@@ -9058,12 +9018,12 @@
                 },
                 {
                   "index": {
-                    "name": "gigs_sound_engineer_id_idx_19ca55aa"
+                    "name": "gigs_headliner_id_idx_d149bf93"
                   },
                   "onDelete": "setNull",
                   "source": {
                     "columns": [
-                      "sound_engineer_id"
+                      "headliner_id"
                     ],
                     "namespaceId": "__unbound__",
                     "tableName": "gigs"
@@ -9073,27 +9033,7 @@
                       "id"
                     ],
                     "namespaceId": "__unbound__",
-                    "tableName": "users"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "gigs_closed_by_id_idx_faa103f9"
-                  },
-                  "onDelete": "setNull",
-                  "source": {
-                    "columns": [
-                      "closed_by_id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "gigs"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "users"
+                    "tableName": "acts"
                   }
                 },
                 {
@@ -9134,6 +9074,66 @@
                     ],
                     "namespaceId": "__unbound__",
                     "tableName": "users"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "gigs_sound_engineer_id_idx_19ca55aa"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "sound_engineer_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "gigs"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "users"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "gigs_tour_id_idx_be575d54"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "tour_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "gigs"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "tours"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "gigs_venue_id_idx_7506cf3f"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "venue_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "gigs"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "venues"
                   }
                 }
               ],
@@ -9298,12 +9298,12 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "invoices_user_id_idx_6c952402"
+                    "name": "invoices_booked_by_id_idx_33f79f0a"
                   },
-                  "onDelete": "restrict",
+                  "onDelete": "setNull",
                   "source": {
                     "columns": [
-                      "user_id"
+                      "booked_by_id"
                     ],
                     "namespaceId": "__unbound__",
                     "tableName": "invoices"
@@ -9358,12 +9358,12 @@
                 },
                 {
                   "index": {
-                    "name": "invoices_booked_by_id_idx_33f79f0a"
+                    "name": "invoices_settled_by_id_idx_eeae7e93"
                   },
                   "onDelete": "setNull",
                   "source": {
                     "columns": [
-                      "booked_by_id"
+                      "settled_by_id"
                     ],
                     "namespaceId": "__unbound__",
                     "tableName": "invoices"
@@ -9378,12 +9378,12 @@
                 },
                 {
                   "index": {
-                    "name": "invoices_settled_by_id_idx_eeae7e93"
+                    "name": "invoices_user_id_idx_6c952402"
                   },
-                  "onDelete": "setNull",
+                  "onDelete": "restrict",
                   "source": {
                     "columns": [
-                      "settled_by_id"
+                      "user_id"
                     ],
                     "namespaceId": "__unbound__",
                     "tableName": "invoices"
@@ -9586,6 +9586,66 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "ledger_entries_booked_by_id_idx_33f79f0a"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "booked_by_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "ledger_entries"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "users"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ledger_entries_created_by_id_idx_2b1d9a03"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "created_by_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "ledger_entries"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "users"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ledger_entries_filed_by_id_idx_c5f818d5"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "filed_by_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "ledger_entries"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "users"
+                  }
+                },
+                {
+                  "index": {
                     "name": "ledger_entries_gig_id_idx_f99649af"
                   },
                   "onDelete": "restrict",
@@ -9602,26 +9662,6 @@
                     ],
                     "namespaceId": "__unbound__",
                     "tableName": "gigs"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "ledger_entries_tour_id_idx_be575d54"
-                  },
-                  "onDelete": "restrict",
-                  "source": {
-                    "columns": [
-                      "tour_id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "ledger_entries"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "tours"
                   }
                 },
                 {
@@ -9666,12 +9706,12 @@
                 },
                 {
                   "index": {
-                    "name": "ledger_entries_filed_by_id_idx_c5f818d5"
+                    "name": "ledger_entries_tour_id_idx_be575d54"
                   },
-                  "onDelete": "setNull",
+                  "onDelete": "restrict",
                   "source": {
                     "columns": [
-                      "filed_by_id"
+                      "tour_id"
                     ],
                     "namespaceId": "__unbound__",
                     "tableName": "ledger_entries"
@@ -9681,47 +9721,7 @@
                       "id"
                     ],
                     "namespaceId": "__unbound__",
-                    "tableName": "users"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "ledger_entries_booked_by_id_idx_33f79f0a"
-                  },
-                  "onDelete": "setNull",
-                  "source": {
-                    "columns": [
-                      "booked_by_id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "ledger_entries"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "users"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "ledger_entries_created_by_id_idx_2b1d9a03"
-                  },
-                  "onDelete": "setNull",
-                  "source": {
-                    "columns": [
-                      "created_by_id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "ledger_entries"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "users"
+                    "tableName": "tours"
                   }
                 }
               ],
@@ -11238,6 +11238,46 @@
                 },
                 {
                   "index": {
+                    "name": "shares_invoice_id_idx_a3b7555d"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "invoice_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "shares"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "invoices"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "shares_paid_by_id_idx_dc90a31b"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "paid_by_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "shares"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "users"
+                  }
+                },
+                {
+                  "index": {
                     "name": "shares_tour_id_idx_be575d54"
                   },
                   "onDelete": "restrict",
@@ -11274,46 +11314,6 @@
                     ],
                     "namespaceId": "__unbound__",
                     "tableName": "users"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "shares_paid_by_id_idx_dc90a31b"
-                  },
-                  "onDelete": "setNull",
-                  "source": {
-                    "columns": [
-                      "paid_by_id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "shares"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "users"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "shares_invoice_id_idx_a3b7555d"
-                  },
-                  "onDelete": "restrict",
-                  "source": {
-                    "columns": [
-                      "invoice_id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "shares"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "invoices"
                   }
                 }
               ],
@@ -11456,26 +11456,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "support_acts_gig_id_idx_f99649af"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "gig_id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "support_acts"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "gigs"
-                  }
-                },
-                {
-                  "index": {
                     "name": "support_acts_act_id_idx_18c1a47a"
                   },
                   "onDelete": "cascade",
@@ -11492,6 +11472,26 @@
                     ],
                     "namespaceId": "__unbound__",
                     "tableName": "acts"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "support_acts_gig_id_idx_f99649af"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "gig_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "support_acts"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "gigs"
                   }
                 }
               ],
@@ -11632,26 +11632,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "tour_cars_tour_id_idx_be575d54"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "tour_id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "tour_cars"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "tours"
-                  }
-                },
-                {
-                  "index": {
                     "name": "tour_cars_car_id_idx_4e7b9f04"
                   },
                   "onDelete": "cascade",
@@ -11668,6 +11648,26 @@
                     ],
                     "namespaceId": "__unbound__",
                     "tableName": "cars"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "tour_cars_tour_id_idx_be575d54"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "tour_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "tour_cars"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "tours"
                   }
                 }
               ],
@@ -11891,12 +11891,12 @@
               "uniques": [
                 {
                   "columns": [
-                    "subject"
+                    "calendar_token"
                   ]
                 },
                 {
                   "columns": [
-                    "calendar_token"
+                    "subject"
                   ]
                 }
               ]
@@ -11917,26 +11917,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "venue_contacts_venue_id_idx_7506cf3f"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "venue_id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "venue_contacts"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "venues"
-                  }
-                },
-                {
-                  "index": {
                     "name": "venue_contacts_contact_id_idx_f6f6ad79"
                   },
                   "onDelete": "cascade",
@@ -11953,6 +11933,26 @@
                     ],
                     "namespaceId": "__unbound__",
                     "tableName": "contacts"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "venue_contacts_venue_id_idx_7506cf3f"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "venue_id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "venue_contacts"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "venues"
                   }
                 }
               ],
@@ -12303,22 +12303,21 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "326938fe5cfc33035646b25d921c221486905f75655395f752892e64fb5901ed"
+    "storageHash": "ec9ef24856971d891e33214604ee803af5dfb170721159532e0523c5c719cd61"
   },
-  "capabilities": {
-    "sql": {
-      "foreignKeys": true,
-      "insertOnConflictSkip": true,
-      "insertOnConflictTarget": true,
-      "insertOnConflictWithoutTarget": true,
-      "jsonAgg": true,
-      "jsonAggWithoutTruncation": true,
-      "limit": true,
-      "orderBy": true,
-      "outerReferencesInDerivedTables": true,
-      "returning": true
-    }
-  },
+  "requiredCapabilities": [
+    "conn.interactiveTransactions",
+    "db.foreignKeys",
+    "db.insertOnConflictSkip",
+    "db.insertOnConflictTarget",
+    "db.insertOnConflictWithoutTarget",
+    "db.jsonAgg",
+    "db.jsonAggWithoutTruncation",
+    "db.limit",
+    "db.orderBy",
+    "db.outerReferencesInDerivedTables",
+    "db.returning"
+  ],
   "extensions": {},
   "meta": {},
   "_generated": {

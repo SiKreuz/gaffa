@@ -16,10 +16,10 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'326938fe5cfc33035646b25d921c221486905f75655395f752892e64fb5901ed'>;
+  StorageHashBase<'ec9ef24856971d891e33214604ee803af5dfb170721159532e0523c5c719cd61'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
-  ProfileHashBase<'260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53'>;
+  ProfileHashBase<'357fbac0a0cecb0c2788ca86b5b7cbba92d4ecb7ea5d11531a4492675188cd2b'>;
 
 export type CodecTypes = SqliteTypes;
 export type LaneCodecTypes = CodecTypes;
@@ -1595,11 +1595,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'attachments';
-                    readonly columns: readonly ['venue_id'];
+                    readonly columns: readonly ['uploaded_by_id'];
                   };
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
-                    readonly tableName: 'venues';
+                    readonly tableName: 'users';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -1607,11 +1607,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'attachments';
-                    readonly columns: readonly ['uploaded_by_id'];
+                    readonly columns: readonly ['venue_id'];
                   };
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
-                    readonly tableName: 'users';
+                    readonly tableName: 'venues';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -1846,11 +1846,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'car_passengers';
-                    readonly columns: readonly ['gig_id'];
+                    readonly columns: readonly ['car_id'];
                   };
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
-                    readonly tableName: 'gigs';
+                    readonly tableName: 'cars';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -1858,11 +1858,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'car_passengers';
-                    readonly columns: readonly ['car_id'];
+                    readonly columns: readonly ['gig_id'];
                   };
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
-                    readonly tableName: 'cars';
+                    readonly tableName: 'gigs';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -2013,11 +2013,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'checklist_items';
-                    readonly columns: readonly ['gig_id'];
+                    readonly columns: readonly ['done_by_id'];
                   };
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
-                    readonly tableName: 'gigs';
+                    readonly tableName: 'users';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -2025,11 +2025,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'checklist_items';
-                    readonly columns: readonly ['done_by_id'];
+                    readonly columns: readonly ['gig_id'];
                   };
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
-                    readonly tableName: 'users';
+                    readonly tableName: 'gigs';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -2176,11 +2176,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'festival_contacts';
-                    readonly columns: readonly ['festival_id'];
+                    readonly columns: readonly ['contact_id'];
                   };
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
-                    readonly tableName: 'festivals';
+                    readonly tableName: 'contacts';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -2188,11 +2188,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'festival_contacts';
-                    readonly columns: readonly ['contact_id'];
+                    readonly columns: readonly ['festival_id'];
                   };
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
-                    readonly tableName: 'contacts';
+                    readonly tableName: 'festivals';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -2325,11 +2325,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'gig_cars';
-                    readonly columns: readonly ['gig_id'];
+                    readonly columns: readonly ['car_id'];
                   };
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
-                    readonly tableName: 'gigs';
+                    readonly tableName: 'cars';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -2337,11 +2337,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'gig_cars';
-                    readonly columns: readonly ['car_id'];
+                    readonly columns: readonly ['gig_id'];
                   };
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
-                    readonly tableName: 'cars';
+                    readonly tableName: 'gigs';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -2393,11 +2393,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'gig_contacts';
-                    readonly columns: readonly ['gig_id'];
+                    readonly columns: readonly ['contact_id'];
                   };
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
-                    readonly tableName: 'gigs';
+                    readonly tableName: 'contacts';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -2405,11 +2405,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'gig_contacts';
-                    readonly columns: readonly ['contact_id'];
+                    readonly columns: readonly ['gig_id'];
                   };
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
-                    readonly tableName: 'contacts';
+                    readonly tableName: 'gigs';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -2476,6 +2476,18 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'gig_rsvps';
+                    readonly columns: readonly ['answered_by_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'gig_rsvps';
                     readonly columns: readonly ['gig_id'];
                   };
                   readonly target: {
@@ -2489,18 +2501,6 @@ type ContractBase = Omit<
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'gig_rsvps';
                     readonly columns: readonly ['user_id'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: '__unbound__' & NamespaceId;
-                    readonly tableName: 'users';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: '__unbound__' & NamespaceId;
-                    readonly tableName: 'gig_rsvps';
-                    readonly columns: readonly ['answered_by_id'];
                   };
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
@@ -3039,35 +3039,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'gigs';
-                    readonly columns: readonly ['venue_id'];
+                    readonly columns: readonly ['closed_by_id'];
                   };
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
-                    readonly tableName: 'venues';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: '__unbound__' & NamespaceId;
-                    readonly tableName: 'gigs';
-                    readonly columns: readonly ['tour_id'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: '__unbound__' & NamespaceId;
-                    readonly tableName: 'tours';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: '__unbound__' & NamespaceId;
-                    readonly tableName: 'gigs';
-                    readonly columns: readonly ['headliner_id'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: '__unbound__' & NamespaceId;
-                    readonly tableName: 'acts';
+                    readonly tableName: 'users';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -3087,23 +3063,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'gigs';
-                    readonly columns: readonly ['sound_engineer_id'];
+                    readonly columns: readonly ['headliner_id'];
                   };
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
-                    readonly tableName: 'users';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: '__unbound__' & NamespaceId;
-                    readonly tableName: 'gigs';
-                    readonly columns: readonly ['closed_by_id'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: '__unbound__' & NamespaceId;
-                    readonly tableName: 'users';
+                    readonly tableName: 'acts';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -3128,6 +3092,42 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'gigs';
+                    readonly columns: readonly ['sound_engineer_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'gigs';
+                    readonly columns: readonly ['tour_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'tours';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'gigs';
+                    readonly columns: readonly ['venue_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'venues';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -3260,7 +3260,7 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'invoices';
-                    readonly columns: readonly ['user_id'];
+                    readonly columns: readonly ['booked_by_id'];
                   };
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
@@ -3296,7 +3296,7 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'invoices';
-                    readonly columns: readonly ['booked_by_id'];
+                    readonly columns: readonly ['settled_by_id'];
                   };
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
@@ -3308,7 +3308,7 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'invoices';
-                    readonly columns: readonly ['settled_by_id'];
+                    readonly columns: readonly ['user_id'];
                   };
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
@@ -3513,11 +3513,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'ledger_entries';
-                    readonly columns: readonly ['gig_id'];
+                    readonly columns: readonly ['booked_by_id'];
                   };
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
-                    readonly tableName: 'gigs';
+                    readonly tableName: 'users';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -3525,11 +3525,35 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'ledger_entries';
-                    readonly columns: readonly ['tour_id'];
+                    readonly columns: readonly ['created_by_id'];
                   };
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
-                    readonly tableName: 'tours';
+                    readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'ledger_entries';
+                    readonly columns: readonly ['filed_by_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'ledger_entries';
+                    readonly columns: readonly ['gig_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'gigs';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -3561,35 +3585,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'ledger_entries';
-                    readonly columns: readonly ['filed_by_id'];
+                    readonly columns: readonly ['tour_id'];
                   };
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
-                    readonly tableName: 'users';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: '__unbound__' & NamespaceId;
-                    readonly tableName: 'ledger_entries';
-                    readonly columns: readonly ['booked_by_id'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: '__unbound__' & NamespaceId;
-                    readonly tableName: 'users';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: '__unbound__' & NamespaceId;
-                    readonly tableName: 'ledger_entries';
-                    readonly columns: readonly ['created_by_id'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: '__unbound__' & NamespaceId;
-                    readonly tableName: 'users';
+                    readonly tableName: 'tours';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -4909,23 +4909,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'shares';
-                    readonly columns: readonly ['tour_id'];
+                    readonly columns: readonly ['invoice_id'];
                   };
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
-                    readonly tableName: 'tours';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: '__unbound__' & NamespaceId;
-                    readonly tableName: 'shares';
-                    readonly columns: readonly ['user_id'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: '__unbound__' & NamespaceId;
-                    readonly tableName: 'users';
+                    readonly tableName: 'invoices';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -4945,11 +4933,23 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'shares';
-                    readonly columns: readonly ['invoice_id'];
+                    readonly columns: readonly ['tour_id'];
                   };
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
-                    readonly tableName: 'invoices';
+                    readonly tableName: 'tours';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'shares';
+                    readonly columns: readonly ['user_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'users';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -5068,11 +5068,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'support_acts';
-                    readonly columns: readonly ['gig_id'];
+                    readonly columns: readonly ['act_id'];
                   };
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
-                    readonly tableName: 'gigs';
+                    readonly tableName: 'acts';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -5080,11 +5080,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'support_acts';
-                    readonly columns: readonly ['act_id'];
+                    readonly columns: readonly ['gig_id'];
                   };
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
-                    readonly tableName: 'acts';
+                    readonly tableName: 'gigs';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -5210,11 +5210,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'tour_cars';
-                    readonly columns: readonly ['tour_id'];
+                    readonly columns: readonly ['car_id'];
                   };
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
-                    readonly tableName: 'tours';
+                    readonly tableName: 'cars';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -5222,11 +5222,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'tour_cars';
-                    readonly columns: readonly ['car_id'];
+                    readonly columns: readonly ['tour_id'];
                   };
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
-                    readonly tableName: 'cars';
+                    readonly tableName: 'tours';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -5410,8 +5410,8 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [
-                { readonly columns: readonly ['subject'] },
                 { readonly columns: readonly ['calendar_token'] },
+                { readonly columns: readonly ['subject'] },
               ];
               indexes: readonly [];
               foreignKeys: readonly [];
@@ -5452,11 +5452,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'venue_contacts';
-                    readonly columns: readonly ['venue_id'];
+                    readonly columns: readonly ['contact_id'];
                   };
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
-                    readonly tableName: 'venues';
+                    readonly tableName: 'contacts';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -5464,11 +5464,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'venue_contacts';
-                    readonly columns: readonly ['contact_id'];
+                    readonly columns: readonly ['venue_id'];
                   };
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
-                    readonly tableName: 'contacts';
+                    readonly tableName: 'venues';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -10381,20 +10381,19 @@ type ContractBase = Omit<
       };
     };
   };
-  readonly capabilities: {
-    readonly sql: {
-      readonly foreignKeys: true;
-      readonly insertOnConflictSkip: true;
-      readonly insertOnConflictTarget: true;
-      readonly insertOnConflictWithoutTarget: true;
-      readonly jsonAgg: true;
-      readonly jsonAggWithoutTruncation: true;
-      readonly limit: true;
-      readonly orderBy: true;
-      readonly outerReferencesInDerivedTables: true;
-      readonly returning: true;
-    };
-  };
+  readonly requiredCapabilities: readonly (
+    | 'conn.interactiveTransactions'
+    | 'db.foreignKeys'
+    | 'db.insertOnConflictSkip'
+    | 'db.insertOnConflictTarget'
+    | 'db.insertOnConflictWithoutTarget'
+    | 'db.jsonAgg'
+    | 'db.jsonAggWithoutTruncation'
+    | 'db.limit'
+    | 'db.orderBy'
+    | 'db.outerReferencesInDerivedTables'
+    | 'db.returning'
+  )[];
   readonly extensions: {};
   readonly meta: {};
   readonly profileHash: ProfileHash;

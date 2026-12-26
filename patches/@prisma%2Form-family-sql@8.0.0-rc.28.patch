@@ -1,0 +1,13 @@
+diff --git a/dist/orm-client.d.mts b/dist/orm-client.d.mts
+index 0754506e12c510cc53772122225a247ccbb8a957..998bb7f78ea78b9a09a651c5258ccc40ac05e469 100644
+--- a/dist/orm-client.d.mts
++++ b/dist/orm-client.d.mts
+@@ -91,7 +91,7 @@ type UniquelyFiltered<C> = C & HasWhere & HasUniqueFilter;
+ /** A collection with an order applied: `C & HasOrderBy`. */
+ type Ordered<C> = C & HasOrderBy;
+ /** A collection whose rows also have the fields of `Added`, such as an included relation. */
+-type Including<C extends HasRow, Added> = C & HasRow<CollectionRowOf<C> & Added>;
++type Including<C extends HasRow, Added> = C & HasRow<Added>;
+ /** A query fragment: a function from one collection to another. `collection.with(fragment)` runs it. A fragment that only adds conditions is also called a scope. */
+ type QueryFragment<In, Out> = (collection: In) => Out;
+ /** What a fragment made by `collection.fragment` accepts: a collection of the model, in the same namespace when the fragment's collection names one, whose rows have every field of the model and that is not narrowed to a variant. */
