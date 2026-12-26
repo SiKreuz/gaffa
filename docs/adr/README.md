@@ -48,6 +48,6 @@ Each file here records one significant decision: its context, the options consid
 | [0042](0042-date-and-time-fields-follow-the-app-language.md) | Date and time fields follow the app language                            | accepted           |
 | [0043](0043-addresses-are-picked-from-geoapify.md)           | Addresses are picked from Geoapify suggestions                          | accepted           |
 | [0044](0044-one-flow-creates-every-new-gig.md)               | One flow creates every new gig                                          | accepted           |
-| [0045](0045-temporal-on-the-server.md)                       | The server works with Temporal; the browser never sees it               | proposed           |
+| [0045](0045-temporal-on-the-server.md)                       | The server works with Temporal; the browser never sees it               | accepted           |
 | [0046](0046-zip-files-with-bun-archive.md)                   | ZIP files are built with Bun.Archive                                    | accepted           |
 | [0047](0047-unit-tests-on-bun-test.md)                       | Unit tests run on bun test, stories on Vitest                           | accepted           |
