@@ -22,6 +22,7 @@ Prisma updates also follow "Upgrading Prisma 8" in the `prisma-migrations` skill
 | `packageManager`, `@types/bun` and both Bun images in the `Dockerfile`             | Tests run on another Bun than production                                                                                                                                                        |
 | The same package in the root and in `packages/ui`                                  | Two installed copies                                                                                                                                                                            |
 
+- An update of SvelteKit, Svelte or Bun can break `scripts/testPreload.ts`, which stands in for `$app/*` and compiles `*.svelte.ts` in unit tests (ADR-0047). Compare it with the real modules when `$app/paths` or `$app/env` changed.
 - `typescript` stays below 7: the Svelte tooling needs 6, and TypeScript 7 comes in as `@typescript/native`. `.github/renovate.json` explains this and the groups.
 
 ## 2. What changed upstream?

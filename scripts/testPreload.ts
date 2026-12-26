@@ -1,0 +1,57 @@
+import { plugin } from "bun";
+import { compileModule } from "svelte/compiler";
+
+import { variables } from "../src/env";
+
+const transpiler = new Bun.Transpiler({ loader: "ts", target: "bun" });
+
+function resolve(route: string, params: Record<string, string> = {}): string {
+  return route.replaceAll(/\[(?<name>\w+)\]/gu, (_, name: string) => {
+    const value = params[name];
+    if (value === undefined || value === "" || value.startsWith("/") || value.endsWith("/")) {
+      throw new Error(`Invalid param ${name} for ${route}`);
+    }
+    return value;
+  });
+}
+
+function unavailable(name: string) {
+  return () => {
+    throw new Error(`${name} is not available in unit tests`);
+  };
+}
+
+// The fallbacks, never process.env: Bun loads the developer's .env on its own.
+async function fallback(name: string, { schema }: (typeof variables)["DATA_DIR"]) {
+  // oxlint-disable-next-line unicorn/no-useless-undefined -- validate() requires its argument
+  const result = await schema["~standard"].validate(undefined);
+  if (result.issues) {
+    throw new Error(`${name} has no fallback`);
+  }
+  return [name, result.value] as const;
+}
+
+const env = Object.fromEntries(
+  await Promise.all(Object.entries(variables).map(([name, variable]) => fallback(name, variable))),
+);
+
+plugin({
+  name: "sveltekit",
+  setup(build) {
+    build.module("$app/paths", () => ({ loader: "object", exports: { resolve } }));
+    build.module("$app/env/private", () => ({ loader: "object", exports: env }));
+    build.module("$app/server", () => ({
+      loader: "object",
+      exports: { getRequestEvent: unavailable("getRequestEvent") },
+    }));
+    build.module("$app/forms", () => ({
+      loader: "object",
+      exports: { deserialize: unavailable("deserialize") },
+    }));
+    build.onLoad({ filter: /\.svelte\.ts$/u }, async ({ path }) => {
+      const source = transpiler.transformSync(await Bun.file(path).text());
+      const { js } = compileModule(source, { filename: path, generate: "server" });
+      return { contents: js.code, loader: "js" };
+    });
+  },
+});

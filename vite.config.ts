@@ -63,16 +63,21 @@ export default defineConfig({
         cache: false,
         dependsOn: ["build"],
       },
-      test: { command: "bun --bun vp test run", cache: { input: generated } },
+      test: { command: "vp run test:unit && vp run test:stories", cache: false },
       "test:unit": {
-        command: "bun --bun vp test run --project unit",
+        command:
+          "svelte-kit sync && bun test --parallel --no-isolate --only-failures src packages ./.claude/hooks",
+        dependsOn: ["intlayer"],
         cache: { input: generated, untrackedEnv: ["GITHUB_*"] },
       },
       "test:stories": {
         command: "bun --bun vp test run --project storybook",
         cache: { input: generated, untrackedEnv: ["GITHUB_*", "VITEST_MAX_WORKERS"] },
       },
-      intlayer: { command: "intlayer build", cache: { input: generated } },
+      intlayer: {
+        command: "intlayer build",
+        cache: { input: generated, output: [".intlayer/**"] },
+      },
       patches: { command: "bun scripts/checkPatches.ts", cache: false },
       check: {
         dependsOn: ["patches", "intlayer"],
@@ -265,16 +270,6 @@ export default defineConfig({
   test: {
     silent: "passed-only",
     projects: [
-      {
-        extends: true,
-        test: {
-          name: "unit",
-          include: ["src/**/*.test.ts", "packages/*/src/**/*.test.ts", ".claude/hooks/*.test.ts"],
-          isolate: false,
-          restoreMocks: true,
-          globalSetup: ["src/lib/server/testDatabase.setup.ts"],
-        },
-      },
       {
         plugins: [storybookTest({ configDir: join(import.meta.dirname, ".storybook") })],
         test: {

@@ -1,9 +1,9 @@
-import { copyFile, mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { faker } from "@faker-js/faker/locale/en";
-import { test as base, inject } from "vitest";
+import { test as base } from "vitest";
 
 import type { ContactInput } from "#lib/contact/contact.schema.js";
 import { createAssignedContact } from "#lib/contact/server/contact.service.js";
@@ -36,6 +36,7 @@ import { createVenue } from "#lib/venue/server/venue.service.js";
 import type { VenueInput } from "#lib/venue/venue.schema.js";
 
 import { createDb, transaction } from "./db";
+import { migratedDb } from "./testDatabase";
 
 type GigRequest = Required<Pick<NewGig, "requestedAt" | "followUpOn" | "requestedById">>;
 
@@ -227,7 +228,7 @@ export const test = base
   })
   .extend("db", async ({ root }, { onCleanup }) => {
     const path = join(root, "test.db");
-    await copyFile(inject("migratedDb"), path);
+    await writeFile(path, await migratedDb());
     const db = createDb(path);
     onCleanup(() => db.close());
     return db;

@@ -26,7 +26,7 @@ Write the test first and watch it fail. No E2E tests.
 
 ## The DB fixture
 
-`src/lib/server/testing.ts` exports `test`, a Vitest `test.extend` chain. It creates a temp dir, copies in a SQLite file that `testDatabase.setup.ts` (the unit project's `globalSetup`) migrated once per run, and provides `db` plus inserters (`insertVenue`, `insertContact`, `insertGig`, `insertUser`) that go through the real services. Import `test` from there, and `describe`/`expect` from `vitest`.
+`src/lib/server/testing.ts` exports `test`, a `test.extend` chain. It creates a temp dir, writes a SQLite file into it that `testDatabase.ts` migrated once per worker, and provides `db` plus inserters (`insertVenue`, `insertContact`, `insertGig`, `insertUser`) that go through the real services. Import `test` from there, and `describe`/`expect` from `vitest`.
 
 ```ts
 import { faker } from "@faker-js/faker/locale/en";
@@ -60,9 +60,13 @@ The service under test comes from its own module; reads it needs for the asserti
 
 ## Shared workers
 
-- The unit project runs with `isolate: false`: the test files in one worker share their loaded modules, so Prisma, faker and intlayer load once per worker instead of once per file. `restoreMocks` undoes every `vi.spyOn` between tests.
+- Unit tests run on `bun test --parallel --no-isolate` (ADR-0047): the test files in one worker share their loaded modules, so Prisma, faker and intlayer load once per worker instead of once per file. `restoreMocks` (`bunfig.toml`) undoes every `vi.spyOn` between tests.
 - No `vi.mock`. A mocked module can stay bound in modules the next file imports. Hand the dependency in instead, the way MCP tools get `ToolContext.routes` (`idleRoutes()` from `#lib/server/mcpTesting.js` gives fresh spies) and services get `fetch` in their config.
 - Code under test never reaches for `getDb()` or the routing queue in `autoRoute.ts`: they open the real `DATA_DIR` and call real services. Pass the `db` fixture and inject the rest.
+
+## Outside Vite
+
+No Vite plugin runs in unit tests. `scripts/testPreload.ts` provides `$app/paths`, `$app/env/private` (the fallbacks from `src/env.ts`, never `.env`), `$app/server` and `$app/forms`, and compiles `*.svelte.ts`. When code under test imports another `$app/*` module or export, add it there. Tests can't import `.svelte` components; those get a story.
 
 ## Time
 
@@ -107,7 +111,7 @@ When a service test file grows too long, move one behaviour group into a second 
 
 ## Running
 
-- `bunx vp run test:unit`: the unit project only, no browser.
+- `bunx vp run test:unit`: the unit tests only, no browser.
 - `bunx vp run test:stories`: the story tests only.
-- One file: `bun --bun vp test run --project unit src/lib/deal/deal.test.ts` (`--bun` runs Vitest on Bun, which `newId(schema)` needs).
+- One file: `bun test src/lib/deal/deal.test.ts`. It reads the dictionaries generated in `.intlayer/`; in a new worktree or after editing a `*.content.ts`, run `bunx vp run intlayer` first (`test:unit` does so itself).
 - Everything, stories included: `bunx vp run test`.

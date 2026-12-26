@@ -3,3 +3,7 @@ exact = true
 linker = "hoisted"
 # Supply-chain delay: only resolve versions at least this old
 minimumReleaseAge = "3d"
+
+[test]
+preload = ["./scripts/testPreload.ts"]
+restoreMocks = true
