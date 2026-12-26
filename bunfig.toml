@@ -1,5 +1,5 @@
 [install]
 exact = true
 linker = "hoisted"
-# Only resolve versions published at least 3 days ago (supply-chain delay)
-minimumReleaseAge = 259200
+# Supply-chain delay: only resolve versions at least this old
+minimumReleaseAge = "3d"
