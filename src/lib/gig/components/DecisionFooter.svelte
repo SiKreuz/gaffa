@@ -60,7 +60,11 @@
     </Button>
     <ConfirmOfferDialog bind:open={confirming} {date} options={otherOptions} />
   {:else if canConfirm}
-    <form method="POST" action="?/confirm" use:enhance={statusChange((busy) => (pending = busy))}>
+    <form
+      method="POST"
+      action="?/confirm"
+      {@attach enhance(statusChange((busy) => (pending = busy)))}
+    >
       <Button
         type="submit"
         variant={next.kind === "allIn" ? "primary" : "subtle"}

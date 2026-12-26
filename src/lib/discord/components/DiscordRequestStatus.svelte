@@ -40,13 +40,13 @@
     method="POST"
     action="?/announceRequest"
     class="flex flex-wrap items-center gap-2 text-sm text-muted"
-    use:enhance={() => {
+    {@attach enhance(() => {
       sendState = "sending";
       return async ({ result, update }) => {
         await update({ reset: false });
         sendState = result.type === "success" ? "sent" : "failed";
       };
-    }}
+    })}
   >
     <MessageCircle class="size-4 shrink-0" aria-hidden="true" />
     <span>

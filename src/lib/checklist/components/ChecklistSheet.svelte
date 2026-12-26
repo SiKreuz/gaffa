@@ -96,7 +96,7 @@
 
   <Sheet bind:open={() => open, setOpen} title={$content.title} closeLabel={$content.close}>
     {#if items.length === 0}
-      <form method="POST" action="?/applyChecklistTemplate" use:enhance>
+      <form method="POST" action="?/applyChecklistTemplate" {@attach enhance()}>
         <Button type="submit" size="sm"><Plus /> {$content.applyTemplate}</Button>
       </form>
     {:else if editing}
@@ -157,7 +157,7 @@
       <form
         method="POST"
         action="?/addChecklistItem"
-        use:enhance
+        {@attach enhance()}
         class="flex flex-wrap items-start gap-2 border-t border-border pt-4"
       >
         <label for="checklist-new" class="sr-only">{$content.newTask}</label>

@@ -188,13 +188,13 @@
           method="POST"
           action="?/discordTest"
           class="flex flex-wrap items-center gap-2"
-          use:enhance={() => {
+          {@attach enhance(() => {
             testState = "sending";
             return async ({ result, update }) => {
               await update({ reset: false });
               testState = result.type === "success" ? "sent" : "failed";
             };
-          }}
+          })}
         >
           <Button variant="subtle" onclick={() => (editing = true)}>
             <Pencil />

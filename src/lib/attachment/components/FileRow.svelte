@@ -59,7 +59,7 @@
       <Download />
     </IconButton>
     {#if !source && allowed("edit")}
-      <form method="POST" action="?/deleteFile" use:enhance>
+      <form method="POST" action="?/deleteFile" {@attach enhance()}>
         <input type="hidden" name="id" value={file.id} />
         <ConfirmButton
           message={$content.confirmRemove({ name: file.name }).value}

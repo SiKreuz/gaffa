@@ -68,10 +68,9 @@
       <form
         method="POST"
         action="?/placePassenger"
-        use:enhance={() =>
-          async ({ update }) => {
-            await update({ reset: false });
-          }}
+        {@attach enhance(() => async ({ update }) => {
+          await update({ reset: false });
+        })}
         class="flex items-center justify-between gap-3 rounded-md px-2.5 py-1.5 hover:bg-surface-2"
       >
         <input type="hidden" name="carId" value={car.id} />

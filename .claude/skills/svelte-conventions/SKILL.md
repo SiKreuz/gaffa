@@ -1,6 +1,6 @@
 ---
 name: svelte-conventions
-description: "Use when writing or editing a Svelte component, a +page.svelte/+layout.svelte, or a .svelte.ts module: props and types, runes ($state, $derived, $effect), forms with use:enhance, accessibility and styling. Complements the official svelte-code-writer and svelte-core-bestpractices skills from the svelte plugin."
+description: "Use when writing or editing a Svelte component, a +page.svelte/+layout.svelte, or a .svelte.ts module: props and types, runes ($state, $derived, $effect), forms with enhance, accessibility and styling. Complements the official svelte-code-writer and svelte-core-bestpractices skills from the svelte plugin."
 paths:
   - "**/*.svelte"
   - "**/*.svelte.ts"
@@ -47,7 +47,7 @@ A `.svelte` file renders and wires events. Rules (fallbacks, totals, which field
 | `$effect(() => { total = a + b })`                   | `const total = $derived(a + b)`                                   |
 | A mirrored prop in `$state` plus an effect to resync | `$derived(prop)`, overridable since Svelte 5.25 for optimistic UI |
 | `$effect(() => onChange(value))`                     | Call `onChange` in the event handler                              |
-| An effect that watches a submit result               | The `use:enhance` callback (`({ result, update }) => …`)          |
+| An effect that watches a submit result               | The `enhance` callback (`({ result, update }) => …`)              |
 | An effect that fetches on mount                      | `load` in `+page.server.ts`                                       |
 | Two effects keeping two values in sync               | A function binding, `bind:value={() => x, (v) => setX(v)}`        |
 
@@ -62,7 +62,7 @@ A `.svelte` file renders and wires events. Rules (fallbacks, totals, which field
 
 ## Forms
 
-- `<form method="POST" action="?/deal" use:enhance={…}>`. The action name equals the section id and the failure's `section` (English: `timetable`, `travel`, `tech`, `accommodation`, …).
+- `<form method="POST" action="?/deal" {@attach enhance(…)}>`. The action name equals the section id and the failure's `section` (English: `timetable`, `travel`, `tech`, `accommodation`, …).
 - Field errors come from `sectionErrors(form, section)` (`#lib/forms.js`), or `form?.errors` on a single-form page, and show through `Field`'s `error` prop, which sets `aria-invalid` and `aria-describedby`. A message that belongs to no field arrives as `errors._`.
 - Internal links use `resolve()` from `$app/paths` (`href={resolve("/gigs/[id]", { id })}`); external links use `Link external` from `@gaffa/ui`.
 - Boolean DTO fields bind directly (`checked={deal.gemaReported}`).

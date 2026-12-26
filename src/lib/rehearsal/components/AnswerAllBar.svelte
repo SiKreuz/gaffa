@@ -13,7 +13,7 @@
 <form
   method="POST"
   action="?/rsvpAll"
-  use:enhance
+  {@attach enhance()}
   class="flex flex-wrap items-center gap-3 rounded-2xl bg-accent-soft px-4 py-3"
 >
   <p class="mr-auto flex min-w-0 flex-col text-sm">

@@ -173,13 +173,13 @@
       <form
         method="POST"
         action="?/followedUp"
-        use:enhance={() => {
+        {@attach enhance(() => {
           pending = true;
           return async ({ update }) => {
             await update();
             pending = false;
           };
-        }}
+        })}
       >
         <input type="hidden" name="id" value={option.id} />
         <Button type="submit" size="sm" loading={pending}>{$content.followedUp}</Button>

@@ -138,7 +138,7 @@
             method="POST"
             action="?/rsvp"
             class="flex gap-2"
-            use:enhance={({ formData }) => {
+            {@attach enhance(({ formData }) => {
               const answer = formData.get("answer");
               if (answer === "yes" || answer === "no") {
                 answered(answer);
@@ -149,7 +149,7 @@
                   rsvps = rehearsal.rsvps;
                 }
               };
-            }}
+            })}
           >
             <input type="hidden" name="id" value={rehearsal.id} />
             {#each choices as { answer, icon: Icon } (answer)}
@@ -170,7 +170,7 @@
         {/if}
         {#if allowed("edit")}
           {#if rehearsal.cancelled}
-            <form method="POST" action="?/reinstate" use:enhance>
+            <form method="POST" action="?/reinstate" {@attach enhance()}>
               <input type="hidden" name="id" value={rehearsal.id} />
               <Button type="submit" size="sm"><RotateCcw />{$content.reinstate}</Button>
             </form>

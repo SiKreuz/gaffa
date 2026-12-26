@@ -62,13 +62,13 @@
       method="POST"
       {action}
       class="contents"
-      use:enhance={() => {
+      {@attach enhance(() => {
         const done = !item.done;
         return async ({ result, update }) => {
           if (result.type === "success") ontoggle?.(done);
           await update();
         };
-      }}
+      })}
     >
       <input type="hidden" name="id" value={item.id} />
       <input type="hidden" name="done" value={item.done ? "" : "on"} />

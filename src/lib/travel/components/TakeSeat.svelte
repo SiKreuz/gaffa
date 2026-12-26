@@ -39,7 +39,7 @@
     <Badge tone="accent" variant="solid" size="md" aria-hidden="true">
       <Check />{$content.mine}
     </Badge>
-    <form method="POST" action="?/leaveCar" use:enhance={submit}>
+    <form method="POST" action="?/leaveCar" {@attach enhance(submit)}>
       <Button type="submit" variant="subtle" size="sm" loading={pending}>
         {$content.leave}<span class="sr-only">: {car}</span>
       </Button>
@@ -47,7 +47,7 @@
   {:else if choice === "full"}
     <Button size="sm" disabled>{$content.full}<span class="sr-only">: {car}</span></Button>
   {:else}
-    <form method="POST" action="?/takeSeat" use:enhance={submit}>
+    <form method="POST" action="?/takeSeat" {@attach enhance(submit)}>
       <input type="hidden" name="carId" value={carId} />
       <Button type="submit" size="sm" loading={pending}>
         {#if choice === "switch"}<ArrowRightLeft />{$content.switch}{:else}<Plus

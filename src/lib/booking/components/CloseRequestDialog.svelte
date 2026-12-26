@@ -45,7 +45,7 @@
     method="POST"
     action="?/closeRequest"
     class="flex flex-col gap-5"
-    use:enhance={() => {
+    {@attach enhance(() => {
       pending = true;
       error = null;
       return async ({ result, update }) => {
@@ -54,7 +54,7 @@
         setOpen(result.type !== "success");
         error = result.type === "failure" ? failureMessage(result.data) : null;
       };
-    }}
+    })}
   >
     {#if gigId}
       <input type="hidden" name="id" value={gigId} />

@@ -70,7 +70,7 @@
       <li class="flex items-center gap-2">
         <div class="flex-1"><OwnerChip {owner} /></div>
         {#if allowed("edit")}
-          <form method="POST" action="?/unassign" use:enhance>
+          <form method="POST" action="?/unassign" {@attach enhance()}>
             <input type="hidden" name="kind" value={owner.kind} />
             <input type="hidden" name="ownerId" value={owner.id} />
             <IconButton type="submit" label={$content.remove({ name: owner.name })}>
@@ -88,11 +88,10 @@
     <form
       method="POST"
       action="?/assign"
-      use:enhance={() =>
-        async ({ result, update }) => {
-          await update();
-          if (result.type === "success") clearPicks();
-        }}
+      {@attach enhance(() => async ({ result, update }) => {
+        await update();
+        if (result.type === "success") clearPicks();
+      })}
       class="flex flex-col gap-3 border-t border-border pt-4"
     >
       <input type="hidden" name="kind" value={kind} />

@@ -48,14 +48,13 @@
     <form
       method="POST"
       action="?/placeGuest"
-      use:enhance={({ formElement }) =>
-        async ({ result, update }) => {
-          await update({ reset: false });
-          const box = formElement.elements.namedItem("sleeps");
-          if (result.type !== "success" && box instanceof HTMLInputElement) {
-            box.checked = guestIds.includes(member.id);
-          }
-        }}
+      {@attach enhance(({ formElement }) => async ({ result, update }) => {
+        await update({ reset: false });
+        const box = formElement.elements.namedItem("sleeps");
+        if (result.type !== "success" && box instanceof HTMLInputElement) {
+          box.checked = guestIds.includes(member.id);
+        }
+      })}
       class="flex items-center justify-between gap-3 rounded-md px-2.5 py-1.5 hover:bg-surface-2"
     >
       <input type="hidden" name="lodgingId" value={lodgingId} />

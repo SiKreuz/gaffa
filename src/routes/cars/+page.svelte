@@ -36,7 +36,7 @@
 
   {#if creating || form}
     <Card padding="lg">
-      <form method="POST" action="?/create" use:enhance class="flex flex-col gap-4">
+      <form method="POST" action="?/create" {@attach enhance()} class="flex flex-col gap-4">
         <CarFields values={form?.values} errors={form?.errors ?? {}} />
         <div class="flex justify-end gap-2">
           <Button href={resolve("/cars")} onclick={() => (creating = false)}>

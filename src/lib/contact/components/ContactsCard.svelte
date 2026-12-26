@@ -63,7 +63,7 @@
         </IconButton>
       {/if}
       {#if allowed("edit")}
-        <form method="POST" action="?/unassignContact" use:enhance>
+        <form method="POST" action="?/unassignContact" {@attach enhance()}>
           <input type="hidden" name="contactId" value={contact.id} />
           <IconButton type="submit" label={$content.remove({ name: contact.name })}>
             <X />
@@ -82,11 +82,10 @@
     <form
       method="POST"
       action="?/assignContact"
-      use:enhance={() =>
-        async ({ result, update }) => {
-          await update();
-          if (result.type === "success") picked = null;
-        }}
+      {@attach enhance(() => async ({ result, update }) => {
+        await update();
+        if (result.type === "success") picked = null;
+      })}
       class="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-end"
     >
       <Field label={$content.pick} error={errors.contactId} class="sm:flex-1">

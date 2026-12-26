@@ -16,7 +16,7 @@
   const locale = useLocale();
 </script>
 
-<form method="POST" action={resolve("/locale")} use:enhance>
+<form method="POST" action={resolve("/locale")} {@attach enhance()}>
   <input type="hidden" name="redirectTo" value={page.url.pathname + page.url.search} />
   <SegmentedControl label={$content.label} {tone}>
     {#each locales as code (code)}

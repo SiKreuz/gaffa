@@ -28,7 +28,7 @@
 <form
   method="POST"
   action="?/engineerShare"
-  use:enhance={() => {
+  {@attach enhance(() => {
     saving = true;
     return async ({ result, update }) => {
       await update({ reset: false });
@@ -37,7 +37,7 @@
         onsaved();
       }
     };
-  }}
+  })}
   class="flex flex-col gap-3 border-t border-border pt-4 text-sm"
 >
   <Field label={$content.label({ name }).value} hint={$content.hint.value} {error}>

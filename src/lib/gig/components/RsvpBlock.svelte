@@ -119,7 +119,7 @@
         method="POST"
         action="?/rsvp"
         class="flex gap-2"
-        use:enhance={({ formData }) => {
+        {@attach enhance(({ formData }) => {
           const answer = formData.get("answer");
           if (answer === "yes" || answer === "no") {
             answers = withAnswer(answers, { userId, answer });
@@ -130,7 +130,7 @@
               answers = rsvps;
             }
           };
-        }}
+        })}
       >
         {#each choices as { answer, icon: Icon } (answer)}
           <Button
@@ -173,7 +173,7 @@
           <form
             method="POST"
             action="?/memberRsvp"
-            use:enhance={({ formData }) => {
+            {@attach enhance(({ formData }) => {
               const answer = formData.get("answer");
               if (isMemberAnswer(answer)) {
                 const answeredBy = member.id === userId ? null : (page.data.user?.name ?? null);
@@ -185,7 +185,7 @@
                   answers = rsvps;
                 }
               };
-            }}
+            })}
           >
             <input type="hidden" name="userId" value={member.id} />
             <SegmentedControl label={member.name}>

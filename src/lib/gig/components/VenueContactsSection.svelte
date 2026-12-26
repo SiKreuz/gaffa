@@ -164,7 +164,7 @@
             >
               {link.contact.name}
             </Link>
-            <form method="POST" action="?/unlinkContact" use:enhance>
+            <form method="POST" action="?/unlinkContact" {@attach enhance()}>
               <input type="hidden" name="contactId" value={link.contact.id} />
               <IconButton type="submit" tone="danger" label={$content.removeContact}>
                 <X />
@@ -174,9 +174,11 @@
           <form
             method="POST"
             action="?/linkContact"
-            use:enhance={() =>
-              ({ update }) =>
-                update({ reset: false })}
+            {@attach enhance(
+              () =>
+                ({ update }) =>
+                  update({ reset: false }),
+            )}
             class="flex flex-col gap-2 sm:flex-row sm:items-center"
           >
             <input type="hidden" name="contactId" value={link.contact.id} />
@@ -191,7 +193,7 @@
         <form
           method="POST"
           action="?/linkContact"
-          use:enhance
+          {@attach enhance()}
           class="flex flex-col gap-2 sm:flex-row sm:items-center"
         >
           <Select

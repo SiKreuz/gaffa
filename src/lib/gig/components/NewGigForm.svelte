@@ -74,13 +74,13 @@
 <form
   method="POST"
   class="grid gap-x-6 gap-y-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start"
-  use:enhance={() => {
+  {@attach enhance(() => {
     pending = true;
     return async ({ update }) => {
       await update({ reset: false });
       pending = false;
     };
-  }}
+  })}
 >
   <div class="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1">
     <NewGigStagePicker {stage} onchange={setStage} />

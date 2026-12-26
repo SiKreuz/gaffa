@@ -35,7 +35,7 @@
     method="POST"
     action="?/confirm"
     class="flex flex-col gap-5"
-    use:enhance={() => {
+    {@attach enhance(() => {
       pending = true;
       error = null;
       return async ({ result, update }) => {
@@ -44,7 +44,7 @@
         setOpen(result.type !== "success");
         error = result.type === "failure" ? failureMessage(result.data) : null;
       };
-    }}
+    })}
   >
     <p class="text-sm text-muted">{$content.intro}</p>
     <WithdrawOptions {date} {options} bind:selected />

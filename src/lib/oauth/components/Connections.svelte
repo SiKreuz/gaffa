@@ -84,7 +84,7 @@
                 : $content.lastUsed({ date: day(connection.lastUsedAt) }).value}
             </p>
           </div>
-          <form method="POST" action="?/disconnect" use:enhance>
+          <form method="POST" action="?/disconnect" {@attach enhance()}>
             <input type="hidden" name="id" value={connection.id} />
             <ConfirmButton
               label={$content.disconnect.value}

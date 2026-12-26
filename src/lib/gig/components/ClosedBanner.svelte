@@ -59,7 +59,11 @@
     {/if}
   </div>
   {#if allowed("edit")}
-    <form method="POST" action="?/reopen" use:enhance={statusChange((busy) => (pending = busy))}>
+    <form
+      method="POST"
+      action="?/reopen"
+      {@attach enhance(statusChange((busy) => (pending = busy)))}
+    >
       <Button type="submit" size="md" disabled={pending} aria-busy={pending}>
         <RotateCcw />{$content.reopen}
       </Button>

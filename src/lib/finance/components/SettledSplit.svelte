@@ -61,7 +61,7 @@
           {/if}
           <span class="font-medium tabular-nums">{format.amount(share.amount)}</span>
           {#if takesBack && payoutTakesBack(share)}
-            <form method="POST" action="?/takeBackPayout" use:enhance={answered}>
+            <form method="POST" action="?/takeBackPayout" {@attach enhance(answered)}>
               <input type="hidden" name="shareId" value={share.id} />
               <ConfirmButton
                 size="xs"
@@ -92,7 +92,7 @@
     <form
       method="POST"
       action="?/reopenSettlement"
-      use:enhance={answered}
+      {@attach enhance(answered)}
       class="flex flex-col items-end gap-2"
     >
       <Button type="submit" size="sm"><LockOpen />{$content.reopen}</Button>
