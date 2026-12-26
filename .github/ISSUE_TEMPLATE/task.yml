@@ -1,5 +1,6 @@
 name: ⚙️ Task
 description: Maintenance, refactoring, dependencies, docs or setup
+type: Task
 body:
   - type: textarea
     id: description
