@@ -1,0 +1,109 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read # read the version, its history and the tags
+    outputs:
+      version: ${{ steps.unreleased.outputs.version }}
+      commit: ${{ steps.unreleased.outputs.commit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # The commit that set the version, so a push that lands in between is not released with it.
+      - id: unreleased
+        name: Find a version without a release
+        run: |
+          version=$(jq -r .version package.json)
+          if git rev-parse --verify --quiet "refs/tags/v$version" > /dev/null; then
+            echo "v$version is already released"
+            exit 0
+          fi
+          commit=$(git log -1 --format=%H -S"\"version\": \"$version\"" -- package.json)
+          [[ -n $commit ]]
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+
+  image:
+    name: Docker image
+    needs: plan
+    if: needs.plan.outputs.version != ''
+    permissions:
+      contents: read # check out the released commit
+      packages: write # push the image to ghcr.io
+    uses: ./.github/workflows/docker.yml # zizmor: ignore[self-repository] $/ breaks on the dangling prisma-8 skill symlink
+    with:
+      version: ${{ needs.plan.outputs.version }}
+      commit: ${{ needs.plan.outputs.commit }}
+
+  publish:
+    name: Publish release
+    needs: [plan, image]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # create the tag and the release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.plan.outputs.commit }}
+          persist-credentials: false
+      - name: Create the release from its changelog section
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.plan.outputs.version }}
+          COMMIT: ${{ needs.plan.outputs.commit }}
+        run: |
+          notes="$RUNNER_TEMP/notes.md"
+          awk -v heading="## $VERSION" '/^## /{found = ($0 == heading); next} found' CHANGELOG.md > "$notes"
+          grep -q '[^[:space:]]' "$notes"
+          previous=$(gh release view --json tagName --jq .tagName)
+          echo "**Full changelog**: $GITHUB_SERVER_URL/$GH_REPO/compare/$previous...v$VERSION" >> "$notes"
+          gh release create "v$VERSION" --target "$COMMIT" --title "v$VERSION" --notes-file "$notes"
+
+  pull-request:
+    name: Release pull request
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # push the release branch
+      pull-requests: write # open and update the release pull request
+    env:
+      # The action switches branches, and the post-checkout hook would reinstall dependencies.
+      VP_GIT_HOOKS: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup # zizmor: ignore[self-repository] $/ breaks on the dangling prisma-8 skill symlink
+      - id: next
+        name: Read the next version
+        run: |
+          bunx changeset status --output "$RUNNER_TEMP/plan.json"
+          echo "version=$(jq -r '.releases[0].newVersion // empty' "$RUNNER_TEMP/plan.json")" >> "$GITHUB_OUTPUT"
+      - name: Open or update the release pull request
+        if: steps.next.outputs.version != ''
+        uses: changesets/action/version@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
+        env:
+          GITHUB_TOKEN: ${{ github.token }} # the changelog links pull requests
+        with:
+          script: bun vp run release:version
+          commit-message: "chore(release): v${{ steps.next.outputs.version }}"
+          pr-title: "chore(release): v${{ steps.next.outputs.version }}"
