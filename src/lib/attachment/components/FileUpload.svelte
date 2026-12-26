@@ -59,9 +59,9 @@
   }
 
   function left(event: DragEvent & { currentTarget: HTMLElement }) {
-    if (!(
-      event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)
-    )) {
+    if (
+      !(event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget))
+    ) {
       dragging = false;
     }
   }

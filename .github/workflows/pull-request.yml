@@ -57,7 +57,7 @@ jobs:
       - uses: ./.github/actions/setup # zizmor: ignore[self-repository] $/ breaks on the dangling prisma-8 skill symlink
       - name: Format
         if: needs.changes.outputs.code != 'true'
-        run: bun vp fmt --check
+        run: bun fmt --check
       - name: Format, lint and types
         if: needs.changes.outputs.code == 'true'
         run: bun vp run check

@@ -52,3 +52,4 @@ Each file here records one significant decision: its context, the options consid
 | [0046](0046-zip-files-with-bun-archive.md)                   | ZIP files are built with Bun.Archive                                    | accepted           |
 | [0047](0047-unit-tests-on-bun-test.md)                       | Unit tests run on bun test, stories on Vitest                           | accepted           |
 | [0048](0048-release-with-changesets.md)                      | Release with changesets and semantic versions                           | accepted           |
+| [0049](0049-format-with-bun-fmt.md)                          | Format with bun fmt                                                     | accepted           |

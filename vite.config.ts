@@ -82,15 +82,15 @@ export default defineConfig({
       check: {
         dependsOn: ["patches", "intlayer"],
         command:
-          "vp check && svelte-check --tsgo --fail-on-warnings --tsconfig ./tsconfig.svelte.json && knip --no-progress",
+          "bun fmt --check && vp check --no-fmt && svelte-check --tsgo --fail-on-warnings --tsconfig ./tsconfig.svelte.json && knip --no-progress",
         cache: { input: generated },
       },
       knip: { command: "knip --no-progress", cache: false },
       audit: { command: "bun audit --prod --audit-level=high", cache: false },
-      fix: { command: "vp check --fix --continue-on-error", cache: false },
+      fix: { command: "vp check --no-fmt --fix; s=$?; bun fmt && exit $s", cache: false },
       storybook: { command: "bun --bun storybook dev -p 6006 --ci", cache: false },
       "build-storybook": { command: "bun --bun storybook build", cache: { input: generated } },
-      "release:version": { command: "changeset version && vp fmt CHANGELOG.md", cache: false },
+      "release:version": { command: "changeset version && bun fmt CHANGELOG.md", cache: false },
       migrate: { command: "bunx --bun prisma db migrate", cache: false },
     },
   },
