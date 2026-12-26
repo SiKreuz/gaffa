@@ -10,7 +10,7 @@ paths: ["src/lib/finance/server/receiptZip.service.ts"]
 
 ## Context
 
-ADR-0041 builds the receipt ZIP with `fflate`, because Bun could not write ZIP files. Since 1.5 it can: `Bun.Archive` writes and reads them, stores entries without compressing them and takes each entry's date from its `File`. That is all the receipt ZIP needs.
+This replaces only the `fflate` choice in ADR-0041's receipt ZIP; the rest of that ADR stays binding. When `fflate` was picked, Bun could not write ZIP files. Since 1.5 it can: `Bun.Archive` writes and reads them, stores entries without compressing them and takes each entry's date from its `File`. That is all the receipt ZIP needs.
 
 ## Options
 
@@ -19,9 +19,9 @@ ADR-0041 builds the receipt ZIP with `fflate`, because Bun could not write ZIP f
 
 ## Decision
 
-We choose `Bun.Archive` with `format: "zip"` and `compress: "store"`. The rest of ADR-0041 stays as it was, including what the ZIP holds and that downloading ticks nothing.
+We choose `Bun.Archive` with `format: "zip"` and `compress: "store"`.
 
 ## Consequences
 
-- Good: `fflate` is no longer a dependency of ours, and the code that copied its output into its own buffer is gone.
+- Good: `fflate` is no longer a direct dependency (the `prisma` CLI still installs it), and the code that copied its output into its own buffer is gone.
 - Bad: the receipt ZIP needs Bun 1.5 or newer. The image and `packageManager` pin it.
