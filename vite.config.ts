@@ -58,7 +58,11 @@ export default defineConfig({
     tasks: {
       dev: { command: "bun --bun vp dev", cache: false, dependsOn: ["migrate"] },
       build: { command: "bun --bun vp build", cache: { input: generated } },
-      start: { command: "bun ./build/index.js", cache: false, dependsOn: ["build"] },
+      start: {
+        command: "bun --disallow-code-generation-from-strings=strict ./build/index.js",
+        cache: false,
+        dependsOn: ["build"],
+      },
       test: { command: "bun --bun vp test run", cache: { input: generated } },
       "test:unit": {
         command: "bun --bun vp test run --project unit",
