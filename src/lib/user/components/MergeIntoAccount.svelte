@@ -21,7 +21,7 @@
 {#if accounts.length === 0}
   <span class="text-xs text-muted">{$content.noAccounts}</span>
 {:else}
-  <form method="POST" action="?/merge" use:enhance class="flex items-center gap-2">
+  <form method="POST" action="?/merge" {@attach enhance()} class="flex items-center gap-2">
     <input type="hidden" name="engineerId" value={engineer.id} />
     <Select
       name="accountId"

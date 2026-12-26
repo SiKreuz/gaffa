@@ -34,7 +34,11 @@
 </script>
 
 {#snippet remove(user: User)}
-  <form method="POST" action={user.hasAccount ? "?/delete" : "?/removeWithoutAccount"} use:enhance>
+  <form
+    method="POST"
+    action={user.hasAccount ? "?/delete" : "?/removeWithoutAccount"}
+    {@attach enhance()}
+  >
     <input type="hidden" name="id" value={user.id} />
     <ConfirmButton
       message={user.hasAccount
@@ -91,7 +95,7 @@
             {#each shownRoles(user.roles) as role (role)}<Badge>{$content.role[role]}</Badge>{/each}
           {:else if user.deleted}
             <Badge>{$content.removed}</Badge>
-            <form method="POST" action="?/restore" use:enhance>
+            <form method="POST" action="?/restore" {@attach enhance()}>
               <input type="hidden" name="id" value={user.id} />
               <Button type="submit" size="md"><Undo2 />{$content.restore}</Button>
             </form>

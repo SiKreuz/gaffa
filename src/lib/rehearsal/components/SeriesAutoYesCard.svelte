@@ -39,14 +39,13 @@
           <form
             method="POST"
             action="?/autoYes"
-            use:enhance={({ formElement }) =>
-              async ({ result, update }) => {
-                await update({ reset: false });
-                const toggle = formElement.elements.namedItem("on");
-                if (result.type !== "success" && toggle instanceof HTMLInputElement) {
-                  toggle.checked = entry.autoYes;
-                }
-              }}
+            {@attach enhance(({ formElement }) => async ({ result, update }) => {
+              await update({ reset: false });
+              const toggle = formElement.elements.namedItem("on");
+              if (result.type !== "success" && toggle instanceof HTMLInputElement) {
+                toggle.checked = entry.autoYes;
+              }
+            })}
           >
             <input type="hidden" name="id" value={entry.id} />
             <Switch

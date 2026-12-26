@@ -36,13 +36,13 @@
 
 <div bind:this={root} class="flex flex-1 @lg:flex-none">
   {#if choice === "mine"}
-    <form method="POST" action="?/leaveLodging" use:enhance={submit} class="flex flex-1">
+    <form method="POST" action="?/leaveLodging" {@attach enhance(submit)} class="flex flex-1">
       <Button type="submit" size="sm" loading={pending} class="flex-1">
         {$content.leave}<span class="sr-only">: {spot}</span>
       </Button>
     </form>
   {:else if choice !== "full"}
-    <form method="POST" action="?/sleepHere" use:enhance={submit} class="flex flex-1">
+    <form method="POST" action="?/sleepHere" {@attach enhance(submit)} class="flex flex-1">
       <input type="hidden" name="lodgingId" value={lodgingId} />
       <Button type="submit" variant="primary" size="sm" loading={pending} class="flex-1">
         {#if choice === "switch"}<ArrowRightLeft />{$content.switch}{:else}<Plus

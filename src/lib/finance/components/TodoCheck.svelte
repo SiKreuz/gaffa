@@ -48,7 +48,7 @@
   }
 </script>
 
-<form method="POST" action="?/setCheck" use:enhance={tick}>
+<form method="POST" action="?/setCheck" {@attach enhance(tick)}>
   <input type="hidden" name="items" value={JSON.stringify([item])} />
   <input type="hidden" name="check" value={check} />
   {#if caption === null}

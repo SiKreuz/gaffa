@@ -91,7 +91,7 @@
               <form
                 method="POST"
                 action="?view=shares&/withdrawInvoice"
-                use:enhance={withdraw}
+                {@attach enhance(withdraw)}
                 class="ml-auto"
               >
                 <input type="hidden" name="id" value={invoice.id} />

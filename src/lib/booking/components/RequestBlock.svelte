@@ -164,7 +164,7 @@
           </Button>
         {/if}
         {#if followable}
-          <form method="POST" action="?/followedUp" use:enhance={submitting}>
+          <form method="POST" action="?/followedUp" {@attach enhance(submitting)}>
             <Button type="submit" size="md" loading={pending}>{$content.followedUp}</Button>
           </form>
         {/if}
@@ -186,7 +186,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3 text-sm">
         <p>{$content.tellVenue[place.kind]}</p>
         {#if allowed("edit")}
-          <form method="POST" action="?/venueTold" use:enhance={submitting}>
+          <form method="POST" action="?/venueTold" {@attach enhance(submitting)}>
             <Button type="submit" size="md" loading={pending}>
               {$content.venueTold[place.kind]}
             </Button>

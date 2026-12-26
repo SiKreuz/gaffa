@@ -95,7 +95,7 @@
   enctype={upload ? "multipart/form-data" : undefined}
   class="flex flex-col gap-5"
   {@attach track}
-  use:enhance={({ formElement }) => {
+  {@attach enhance(({ formElement }) => {
     status = "saving";
     clearTimeout(timer);
     return async ({ result, update }) => {
@@ -109,7 +109,7 @@
       }
       timer = setTimeout(() => (status = "idle"), 2500);
     };
-  }}
+  })}
 >
   {#if editable}
     <!-- Enter in a field submits through the form's first submit button, so this one saves before any delete or cancel button in `extra` gets the chance. -->

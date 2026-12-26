@@ -35,7 +35,7 @@
     </IconTile>
     <h2 class="font-semibold">{$content.noLinkTitle}</h2>
     <p class="max-w-sm text-sm text-muted">{$content.noLinkText}</p>
-    <form method="POST" action="?/token" use:enhance>
+    <form method="POST" action="?/token" {@attach enhance()}>
       <Button type="submit" variant="primary">{$content.createLink}</Button>
     </form>
   </Card>
@@ -91,7 +91,7 @@
       <h2 class="font-semibold">{$content.resetTitle}</h2>
       <p class="text-sm text-muted">{$content.resetText}</p>
     </div>
-    <form method="POST" action="?/token" use:enhance>
+    <form method="POST" action="?/token" {@attach enhance()}>
       <ConfirmButton label={$content.resetLink} message={$content.resetConfirm} />
     </form>
   </section>

@@ -31,10 +31,12 @@
     method="POST"
     action="?/{kind}"
     class="flex flex-col gap-5"
-    use:enhance={statusChange((busy) => {
-      pending = busy;
-      open = busy;
-    })}
+    {@attach enhance(
+      statusChange((busy) => {
+        pending = busy;
+        open = busy;
+      }),
+    )}
   >
     <p class="text-sm text-muted">{texts.hint}</p>
     <Field label={$content.reason}>

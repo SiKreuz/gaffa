@@ -89,7 +89,7 @@
       </MetaLine>
     </div>
     {#if mayWithdraw(invoice)}
-      <form method="POST" action="?/withdrawInvoice" use:enhance={withdrawn}>
+      <form method="POST" action="?/withdrawInvoice" {@attach enhance(withdrawn)}>
         <input type="hidden" name="id" value={invoice.id} />
         <input type="hidden" name="from" value="todo" />
         <ConfirmButton

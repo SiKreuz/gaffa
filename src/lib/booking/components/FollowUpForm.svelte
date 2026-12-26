@@ -39,7 +39,7 @@
   method="POST"
   action="?/followUpOn"
   class="flex flex-col gap-3 rounded-xl bg-surface-2 p-3"
-  use:enhance={() => {
+  {@attach enhance(() => {
     saving = true;
     return async ({ result, update }) => {
       await update({ reset: false });
@@ -48,7 +48,7 @@
         onclose();
       }
     };
-  }}
+  })}
 >
   <Field
     label={$content.label}

@@ -58,9 +58,9 @@
   method="POST"
   action="?/{kind}"
   enctype="multipart/form-data"
-  use:enhance={() => {
+  {@attach enhance(() => {
     problem = undefined;
-  }}
+  })}
 >
   <fieldset class="flex flex-col gap-2">
     <Label as="legend" class="mb-2">{text.label}</Label>

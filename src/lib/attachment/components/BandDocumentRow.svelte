@@ -56,7 +56,7 @@
   </span>
   <span class="flex flex-wrap items-center gap-1">
     {#if allowed("edit")}
-      <form method="POST" action="?/toggleBandDocument" use:enhance>
+      <form method="POST" action="?/toggleBandDocument" {@attach enhance()}>
         <input type="hidden" name="id" value={document.id} />
         <Switch
           name="onEveryGig"
@@ -68,7 +68,12 @@
             event.currentTarget.form?.requestSubmit()}
         />
       </form>
-      <form method="POST" action="?/replaceBandDocument" enctype="multipart/form-data" use:enhance>
+      <form
+        method="POST"
+        action="?/replaceBandDocument"
+        enctype="multipart/form-data"
+        {@attach enhance()}
+      >
         <input type="hidden" name="id" value={document.id} />
         <label class={button({ variant: "secondary", size: "md" })}>
           <Upload />
@@ -92,7 +97,7 @@
       <Download />
     </IconButton>
     {#if allowed("edit")}
-      <form method="POST" action="?/deleteBandDocument" use:enhance>
+      <form method="POST" action="?/deleteBandDocument" {@attach enhance()}>
         <input type="hidden" name="id" value={document.id} />
         <ConfirmButton
           message={$content.confirmDelete({ title: document.title }).value}

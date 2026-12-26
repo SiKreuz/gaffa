@@ -53,7 +53,7 @@
   }
 </script>
 
-<form bind:this={form} method="POST" action="?/change" use:enhance={submit}>
+<form bind:this={form} method="POST" action="?/change" {@attach enhance(submit)}>
   <input type="hidden" name="id" value={user.id} />
   {#each roles as role (role)}<input type="hidden" name={role} value="on" />{/each}
   <MultiSelect

@@ -109,7 +109,7 @@
 
 {#snippet bulk(check: CheckKind, change: ReturnType<typeof bulkChange>)}
   {#if change.ids.length > 0}
-    <form method="POST" action="?/setCheck" use:enhance={tickAll(check)}>
+    <form method="POST" action="?/setCheck" {@attach enhance(tickAll(check))}>
       <input type="hidden" name="items" value={posted(change.ids)} />
       <input type="hidden" name="check" value={check} />
       {#if change.on}

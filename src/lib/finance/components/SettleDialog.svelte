@@ -81,7 +81,7 @@
     method="POST"
     action="?/settle"
     class="flex flex-col gap-5"
-    use:enhance={() => {
+    {@attach enhance(() => {
       pending = true;
       return async ({ result, update }) => {
         await update({ reset: false });
@@ -91,7 +91,7 @@
           open = false;
         }
       };
-    }}
+    })}
   >
     <input type="hidden" name="played" value={posted} />
     {#if error}

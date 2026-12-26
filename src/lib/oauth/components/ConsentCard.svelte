@@ -49,7 +49,7 @@
     <p role="alert" class="text-sm text-danger">{error}</p>
   {/if}
   {#if location === null}
-    <form method="POST" use:enhance={leave} class="flex flex-wrap justify-end gap-2">
+    <form method="POST" {@attach enhance(leave)} class="flex flex-wrap justify-end gap-2">
       {#each Object.entries(consent.fields) as [name, value] (name)}
         <input type="hidden" {name} {value} />
       {/each}

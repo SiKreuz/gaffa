@@ -34,8 +34,6 @@ export default defineConfig({
     (await import("vite-intlayer")).intlayer(),
     tailwindcss(),
     sveltekit({
-      // The deprecated use:enhance stays until SvelteKit 3.7, where enhance also works as an attachment.
-      compilerOptions: { warningFilter: ({ code }) => code !== "action_deprecated" },
       adapter: adapter({ serverOptions: { maxRequestBodySize: 26 * 1024 * 1024 } }),
       // The origin check runs in hooks.server.ts, which exempts the OAuth token endpoints.
       csrf: { trustedOrigins: ["*"] },

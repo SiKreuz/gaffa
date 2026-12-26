@@ -34,7 +34,7 @@
 
   {#if creating || form}
     <Card padding="lg">
-      <form method="POST" action="?/create" use:enhance class="flex flex-col gap-4">
+      <form method="POST" action="?/create" {@attach enhance()} class="flex flex-col gap-4">
         <h2 class="font-semibold">{$content.newVenue}</h2>
         <VenueFields values={form?.values} errors={form?.errors} />
         <div class="flex justify-end gap-2">

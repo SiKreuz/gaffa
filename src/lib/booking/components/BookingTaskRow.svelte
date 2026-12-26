@@ -42,13 +42,13 @@
       method="POST"
       {action}
       class="contents"
-      use:enhance={() => {
+      {@attach enhance(() => {
         pending = true;
         return async ({ update }) => {
           await update();
           pending = false;
         };
-      }}
+      })}
     >
       <input type="hidden" name="id" value={task.gig.id} />
       <button

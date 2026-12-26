@@ -37,7 +37,11 @@
   {#if request.kind === "overdue" && allowed("edit")}
     <Button size="md" onclick={onmove}>{$content.moveDate}</Button>
   {:else if request.kind === "undecided" && allowed("edit")}
-    <form method="POST" action="?/decline" use:enhance={statusChange((busy) => (pending = busy))}>
+    <form
+      method="POST"
+      action="?/decline"
+      {@attach enhance(statusChange((busy) => (pending = busy)))}
+    >
       <Button type="submit" size="md" disabled={pending} aria-busy={pending}>
         {$content.fileAsDeclined}
       </Button>

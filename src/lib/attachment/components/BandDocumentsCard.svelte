@@ -81,12 +81,11 @@
           action="?/addBandDocument"
           enctype="multipart/form-data"
           class="flex flex-col gap-4 rounded-xl border border-accent/40 p-4"
-          use:enhance={() =>
-            async ({ result, update }) => {
-              await update();
-              if (result.type === "success") close();
-              else showErrors = true;
-            }}
+          {@attach enhance(() => async ({ result, update }) => {
+            await update();
+            if (result.type === "success") close();
+            else showErrors = true;
+          })}
         >
           <Field
             label={$content.file.value}

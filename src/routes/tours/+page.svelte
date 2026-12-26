@@ -37,7 +37,7 @@
 
   {#if creating || form}
     <Card padding="lg">
-      <form method="POST" action="?/create" use:enhance class="flex flex-col gap-4">
+      <form method="POST" action="?/create" {@attach enhance()} class="flex flex-col gap-4">
         <Field label={$content.tourName} error={form?.errors?.name}>
           <Input
             name="name"
