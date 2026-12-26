@@ -38,6 +38,7 @@ jobs:
               - "!.github/release-drafter.yml"
               - "!.github/renovate.json"
               - "!.github/workflows/docker.yml"
+              - "!.github/workflows/pr-title.yml"
               - "!.github/workflows/release-drafter.yml"
               - "!Dockerfile"
               - "!.dockerignore"

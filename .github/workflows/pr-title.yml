@@ -1,0 +1,28 @@
+name: PR title
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  title:
+    name: PR title
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require a conventional commit title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          scope='\([a-z0-9][a-z0-9.-]*\)'
+          pattern="^((feat|fix|security|perf|refactor|test|docs|style|build|ci|revert)($scope)?|chore\(deps\))!?: [^ ].*$"
+          if [[ ! $TITLE =~ $pattern ]]; then
+            echo "::error title=Invalid pull request title::Use <type>(<optional scope>): <subject>, with ! before the colon for a breaking change. Types: feat, fix, security, perf, refactor, test, docs, style, build, ci, revert, and chore(deps) for dependency updates."
+            exit 1
+          fi
