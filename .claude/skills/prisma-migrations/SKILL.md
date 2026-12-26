@@ -40,12 +40,12 @@ The must-follow rules are injected from `.claude/rules/prisma.md`. For anything 
 Bumps arrive as Renovate PRs (`chore(deps): update prisma`). Follow `references/upgrade-app.md` in the `prisma-8` skill:
 
 1. Walk the `upgrading/app/upgrades/<from>-to-<to>/instructions.md` chain. SQLite is Early Access, so any release may change it.
-2. Run the scripts it names from the project root.
-3. Re-emit.
-4. Adapt the code.
-5. Move every `@prisma/orm-*` entry, `prisma` and the patch together.
+2. For each step, move every `@prisma/orm-*` entry, `prisma` and the patch to its version together and install.
+3. Run the scripts it names from the project root.
+4. Re-emit.
+5. Adapt the code.
 
-When an upgrade changes the storage hash of the existing migrations, every database needs a one-time `prisma db sign` before the new image's `db migrate` (rc.18 → rc.21 and rc.25 → 8.0.1 did). It signs only a database that has every migration, so start the previous image once before. Put both deploy steps in the PR description, and a backup before them if the upgrade can't be rolled back. For a local database: `bunx --bun prisma db sign --no-advance-ref`, then `bunx vp run migrate`.
+When an upgrade changes the storage hash of the existing migrations or the profile hash of the contract, every database needs a one-time `prisma db sign` before the new image's `db migrate` (rc.18 → rc.21 and rc.25 → 8.0.1 did). It signs only a database that has every migration, so start the previous image once before. Put both deploy steps in the PR description and in "Upgrading" in the README, with a backup before them if the upgrade can't be rolled back, and mark the PR title with `!`. For a local database: `bunx --bun prisma db sign --no-advance-ref`, then `bunx vp run migrate`.
 
 ## Types in code
 
