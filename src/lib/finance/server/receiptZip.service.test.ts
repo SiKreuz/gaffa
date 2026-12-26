@@ -1,4 +1,3 @@
-import { strFromU8, unzipSync } from "fflate";
 import { getIntlayer } from "intlayer";
 import { assert, describe, expect } from "vitest";
 
@@ -13,12 +12,14 @@ import { listAllEntries } from "./ledgerList.service";
 import { receiptZip } from "./receiptZip.service";
 
 const de = getIntlayer("receiptZip", "de");
-const byteOrderMark = String.fromCodePoint(65_279);
 
-function rowsOf(csv: Uint8Array | undefined): string[][] {
+async function rowsOf(csv: File | undefined): Promise<string[][]> {
   assert(csv);
-  const text = strFromU8(csv).replace(byteOrderMark, "").trimEnd();
-  return text.split("\r\n").map((row) => row.split(";"));
+  const text = await csv.text();
+  return text
+    .trimEnd()
+    .split("\r\n")
+    .map((row) => row.split(";"));
 }
 
 describe("receiptZip", () => {
@@ -42,8 +43,8 @@ describe("receiptZip", () => {
 
     const zip = await receiptZip(db, root, { kind: "tour", tourId }, "de");
     assert(zip);
-    const files = unzipSync(zip.bytes);
-    const paths = Object.keys(files).filter((path) => path !== de.overview);
+    const files = await new Bun.Archive(zip.bytes).files();
+    const paths = [...files.keys()].filter((path) => path !== de.overview);
 
     const fuelPath = paths.find((path) => path.startsWith("02_"));
     assert(fuelPath !== undefined);
@@ -52,9 +53,9 @@ describe("receiptZip", () => {
       "00_",
       "02_",
     ]);
-    expect(strFromU8(files[fuelPath] ?? new Uint8Array())).toBe(await fuel.text());
+    expect(await files.get(fuelPath)?.text()).toBe(await fuel.text());
     expect(
-      rowsOf(files[de.overview])
+      (await rowsOf(files.get(de.overview)))
         .map((cells) => cells.at(-1) ?? "")
         .toSorted(compareText),
     ).toStrictEqual([de.columns.receipt, de.missing, ...paths].toSorted(compareText));
@@ -84,7 +85,7 @@ describe("receiptZip", () => {
 
     assert(once && twice);
 
-    expect(Object.keys(unzipSync(once.bytes))).toHaveLength(3);
+    expect((await new Bun.Archive(once.bytes).files()).size).toBe(3);
     expect(once.bytes).toStrictEqual(twice.bytes);
     expect(await listAllEntries(db)).toStrictEqual(before);
   });

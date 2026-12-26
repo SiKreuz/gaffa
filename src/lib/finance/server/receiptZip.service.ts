@@ -1,6 +1,3 @@
-import { strToU8, zipSync } from "fflate";
-import type { Zippable } from "fflate";
-
 import { filePath, receiptFolder } from "#lib/attachment/server/attachmentStore.js";
 import type { Locale } from "#lib/i18n/locale.js";
 import type { Reader } from "#lib/server/db.js";
@@ -13,13 +10,6 @@ import { todoEntries } from "./todo.service";
 
 export type ReceiptZip = { name: string; bytes: Uint8Array<ArrayBuffer> };
 
-function ownBuffer(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
-  const { buffer, byteOffset, byteLength } = bytes;
-  return buffer instanceof ArrayBuffer
-    ? new Uint8Array(buffer, byteOffset, byteLength)
-    : Uint8Array.from(bytes);
-}
-
 // ZIP stores the server's local wall time, and only for the years 1980 to 2099.
 function noonOf(isoDate: string): number {
   const day = Temporal.PlainDate.from(isoDate);
@@ -30,7 +20,10 @@ function noonOf(isoDate: string): number {
   }).epochMilliseconds;
 }
 
-async function readReceipt(dataDir: string, fileId: string | null): Promise<Uint8Array | null> {
+async function readReceipt(
+  dataDir: string,
+  fileId: string | null,
+): Promise<Uint8Array<ArrayBuffer> | null> {
   if (fileId === null) {
     return null;
   }
@@ -54,16 +47,19 @@ export async function receiptZip(
   }
   const fileIds = new Map(rows.map((row) => [row.id, row.fileId]));
   const plan = receiptPlan(group, locale);
-  const zippable: Zippable = {};
+  const files: Record<string, File> = {};
   const items: PlannedReceipt[] = [];
   for (const { entry, path } of plan.items) {
     // oxlint-disable-next-line no-await-in-loop -- reads one receipt at a time instead of opening all at once
     const bytes = path === null ? null : await readReceipt(dataDir, fileIds.get(entry.id) ?? null);
     if (path !== null && bytes !== null) {
-      zippable[path] = [bytes, { mtime: noonOf(entry.date) }];
+      files[path] = new File([bytes], path, { lastModified: noonOf(entry.date) });
     }
     items.push({ entry, path: bytes === null ? null : path });
   }
-  zippable[plan.overview] = [strToU8(overviewCsv(items, locale)), { mtime: noonOf(group.date) }];
-  return { name: plan.name, bytes: ownBuffer(zipSync(zippable, { level: 0 })) };
+  files[plan.overview] = new File([overviewCsv(items, locale)], plan.overview, {
+    lastModified: noonOf(group.date),
+  });
+  const archive = new Bun.Archive(files, { format: "zip", compress: "store" });
+  return { name: plan.name, bytes: await archive.bytes() };
 }

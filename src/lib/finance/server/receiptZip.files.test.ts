@@ -1,6 +1,5 @@
 import { chmod } from "node:fs/promises";
 
-import { strFromU8, unzipSync } from "fflate";
 import { getIntlayer } from "intlayer";
 import { assert, describe, expect } from "vitest";
 
@@ -11,12 +10,14 @@ import { addEntry } from "./ledger.service";
 import { receiptZip } from "./receiptZip.service";
 
 const de = getIntlayer("receiptZip", "de");
-const byteOrderMark = String.fromCodePoint(65_279);
 
-function lastCells(csv: Uint8Array | undefined): string[] {
+async function lastCells(csv: File | undefined): Promise<string[]> {
   assert(csv);
-  const rows = strFromU8(csv).replace(byteOrderMark, "").trimEnd().split("\r\n");
-  return rows.map((row) => row.split(";").at(-1) ?? "");
+  const text = await csv.text();
+  return text
+    .trimEnd()
+    .split("\r\n")
+    .map((row) => row.split(";").at(-1) ?? "");
 }
 
 async function storedFile(root: string): Promise<string> {
@@ -41,11 +42,11 @@ describe("receipt files", () => {
 
       const zip = await receiptZip(db, root, { kind: "month", month: "2026-11" }, "de");
       assert(zip);
-      const files = unzipSync(zip.bytes);
+      const files = await new Bun.Archive(zip.bytes).files();
 
       expect(zip.name).toBe("band-2026-11.zip");
-      expect(Object.keys(files)).toStrictEqual([de.overview]);
-      expect(lastCells(files[de.overview])[1]).toBe(de.missing);
+      expect([...files.keys()]).toStrictEqual([de.overview]);
+      expect((await lastCells(files.get(de.overview)))[1]).toBe(de.missing);
     },
   );
 
@@ -59,7 +60,7 @@ describe("receipt files", () => {
       const zip = await receiptZip(db, root, { kind: "month", month }, "de");
       assert(zip);
 
-      expect(Object.keys(unzipSync(zip.bytes))).toHaveLength(2);
+      expect((await new Bun.Archive(zip.bytes).files()).size).toBe(2);
     },
   );
 });
