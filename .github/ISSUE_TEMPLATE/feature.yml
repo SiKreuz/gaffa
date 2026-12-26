@@ -1,6 +1,6 @@
 name: ✨ Feature
 description: New feature or intentional behavior change
-labels: [enhancement]
+type: Feature
 body:
   - type: textarea
     id: description
