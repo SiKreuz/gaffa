@@ -26,14 +26,14 @@ export const load: PageServerLoad = async ({ params }) => {
   if (tour === undefined) {
     notFound("tour");
   }
-  const [cars, settings, books, people, members] = await Promise.all([
-    listCars(db),
-    getSettings(db),
-    getTourBooks(db, id),
-    listPeople(db),
-    listMembers(db),
-  ]);
-  return { tour, cars, settings, books, people, members };
+  const lookups = await Promise.allKeyed({
+    cars: listCars(db),
+    settings: getSettings(db),
+    books: getTourBooks(db, id),
+    people: listPeople(db),
+    members: listMembers(db),
+  });
+  return { tour, ...lookups };
 };
 
 export const actions: Actions = {

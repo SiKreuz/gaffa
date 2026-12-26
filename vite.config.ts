@@ -165,6 +165,14 @@ export default defineConfig({
           message: "Browsers below the floor lack Temporal; only server code uses it (ADR-0045).",
         },
       ],
+      "eslint/no-restricted-properties": [
+        "error",
+        ...["allKeyed", "allSettledKeyed"].map((property) => ({
+          object: "Promise",
+          property,
+          message: "Browsers below the floor lack it; only server code uses it.",
+        })),
+      ],
       "promise/no-return-in-finally": "error",
       "unicorn/prefer-node-protocol": "error",
       "unicorn/prefer-number-properties": "error",
@@ -234,6 +242,7 @@ export default defineConfig({
         rules: {
           "eslint/no-restricted-imports": ["error", { paths: [fakerRoot] }],
           "eslint/no-restricted-globals": "off",
+          "eslint/no-restricted-properties": "off",
         },
       },
     ],

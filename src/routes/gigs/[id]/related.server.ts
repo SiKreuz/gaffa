@@ -12,17 +12,17 @@ import type { Reader } from "#lib/server/db.js";
 import type { Settings } from "#lib/settings/settings.types.js";
 
 export async function relatedData(db: Reader, gig: GigDetail, settings: Settings) {
-  const [files, sameDateOptions, acts, festivals, contacts, ledger, settlement, removed] =
-    await Promise.all([
-      listGigFiles(db, gig),
-      listSameDateOptions(db, settings, gig, currentDay()),
-      listActs(db),
-      listFestivals(db),
-      listGigContactChoices(db, gig.basics),
-      listGigEntries(db, gig.id),
-      getSettlement(db, { gigId: gig.id }),
-      removedYesSayers(db, [gig.id]),
-    ]);
+  const { files, sameDateOptions, acts, festivals, contacts, ledger, settlement, removed } =
+    await Promise.allKeyed({
+      files: listGigFiles(db, gig),
+      sameDateOptions: listSameDateOptions(db, settings, gig, currentDay()),
+      acts: listActs(db),
+      festivals: listFestivals(db),
+      contacts: listGigContactChoices(db, gig.basics),
+      ledger: listGigEntries(db, gig.id),
+      settlement: getSettlement(db, { gigId: gig.id }),
+      removed: removedYesSayers(db, [gig.id]),
+    });
   const formerPlayers = removed.get(gig.id) ?? [];
   return {
     ...files,

@@ -46,40 +46,23 @@ async function bandData(
   if (gig === undefined) {
     notFound("gig");
   }
-  const [
-    venues,
-    cars,
-    settings,
-    tours,
-    songs,
-    setlist,
-    members,
-    discordAnswerReminder,
-    neighbours,
-  ] = await Promise.all([
-    listVenues(db),
-    listCars(db),
-    getSettings(db),
-    listTours(db),
-    listSongs(db),
-    getSetlist(db, gig.id),
-    listMembers(db),
-    getDiscordAnswerReminder(db),
-    getGigNeighbours(db, gig.id),
-  ]);
+  const lookups = await Promise.allKeyed({
+    venues: listVenues(db),
+    cars: listCars(db),
+    settings: getSettings(db),
+    tours: listTours(db),
+    songs: listSongs(db),
+    setlist: getSetlist(db, gig.id),
+    members: listMembers(db),
+    discordAnswerReminder: getDiscordAnswerReminder(db),
+    neighbours: getGigNeighbours(db, gig.id),
+  });
+  const { members, settings, discordAnswerReminder } = lookups;
   const related = await relatedData(db, gig, settings);
   return {
     view: "band" as const,
     gig,
-    venues,
-    cars,
-    settings,
-    tours,
-    songs,
-    setlist,
-    members,
-    discordAnswerReminder,
-    neighbours,
+    ...lookups,
     payers: withSoundEngineer(members, gig.tech.soundEngineer),
     played: playedGig(gig, members, true, related.formerPlayers),
     ...related,

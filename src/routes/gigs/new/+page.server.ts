@@ -24,15 +24,15 @@ import type { Actions, PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async ({ url }) => {
   const db = getDb();
-  const [settings, discord, venues, acts, festivals, contacts, tours] = await Promise.all([
-    getSettings(db),
-    getDiscordConfig(db),
-    listVenues(db),
-    listActs(db),
-    listFestivals(db),
-    listAllContacts(db),
-    listTourChoices(db),
-  ]);
+  const { settings, discord, venues, acts, festivals, contacts, tours } = await Promise.allKeyed({
+    settings: getSettings(db),
+    discord: getDiscordConfig(db),
+    venues: listVenues(db),
+    acts: listActs(db),
+    festivals: listFestivals(db),
+    contacts: listAllContacts(db),
+    tours: listTourChoices(db),
+  });
   return {
     ...newGigQuery(url.searchParams),
     choices: {
