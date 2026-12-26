@@ -75,8 +75,9 @@ export default defineConfig({
       sync: { command: "svelte-kit sync", cache: false },
       intlayer: {
         dependsOn: ["sync"],
+        // A cached build restores its old lock file, and svelte-check then regenerates the types while it reads them.
         command: "intlayer build",
-        cache: { input: generated, output: [".intlayer/**"] },
+        cache: false,
       },
       patches: { command: "bun scripts/checkPatches.ts", cache: false },
       check: {
