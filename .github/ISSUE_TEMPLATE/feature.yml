@@ -3,10 +3,11 @@ description: New feature or intentional behavior change
 type: Feature
 body:
   - type: textarea
-    id: description
+    id: user-story
     attributes:
-      label: What and why
-      placeholder: Show the travel cost per person on the tour overview, so splitting costs with the band is quick.
+      label: User story
+      description: Name the role (member, booking, logistics, finance, admin or crew). Technical detail goes in a comment.
+      placeholder: As a finance member, I want to see the travel cost per person on the tour overview, so that splitting costs is quick.
     validations:
       required: true
 
@@ -25,4 +26,4 @@ body:
     id: additional-context
     attributes:
       label: Notes
-      description: Sketches, related issues, technical considerations
+      description: Sketches, related issues
