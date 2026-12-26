@@ -1,0 +1,11 @@
+{
+  "$schema": "https://unpkg.com/@changesets/config@4.1.0/schema.json",
+  "baseBranch": "main",
+  "changelog": [
+    "@changesets/changelog-github",
+    { "repo": "SiKreuz/gaffa", "template": "- {summary} {ref}" }
+  ],
+  "commit": false,
+  "format": false,
+  "privatePackages": { "tag": false, "version": true }
+}

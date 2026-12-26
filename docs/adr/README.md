@@ -51,3 +51,4 @@ Each file here records one significant decision: its context, the options consid
 | [0045](0045-temporal-on-the-server.md)                       | The server works with Temporal; the browser never sees it               | accepted           |
 | [0046](0046-zip-files-with-bun-archive.md)                   | ZIP files are built with Bun.Archive                                    | accepted           |
 | [0047](0047-unit-tests-on-bun-test.md)                       | Unit tests run on bun test, stories on Vitest                           | accepted           |
+| [0048](0048-release-with-changesets.md)                      | Release with changesets and semantic versions                           | accepted           |
