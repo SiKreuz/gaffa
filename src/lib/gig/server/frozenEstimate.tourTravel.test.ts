@@ -35,6 +35,7 @@ describe("keepingTourEstimatesCurrent", () => {
     );
     const planned = await plannedOf(db, gig.id);
 
-    expect(planned?.plannedTravel).toBeGreaterThan(before?.plannedTravel ?? 0);
+    expect(before?.plannedTravel).toBe(0);
+    expect(planned?.plannedTravel).toBeGreaterThan(0);
   });
 });

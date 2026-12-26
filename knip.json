@@ -14,6 +14,7 @@
       ],
       "ignore": ["prisma/contract.d.ts", "prisma/migrations/snapshots/**"],
       "ignoreDependencies": ["@sveltejs/ts-content-mapper", "@typescript/native"],
+      "ignoreBinaries": ["lint"],
       "prisma": false
     },
     "packages/ui": {

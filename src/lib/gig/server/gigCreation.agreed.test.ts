@@ -2,7 +2,9 @@ import { faker } from "@faker-js/faker/locale/en";
 import { describe, expect } from "vitest";
 
 import { settle } from "#lib/finance/server/settle.service.js";
+import type { UserId } from "#lib/ids.js";
 import { insertAct } from "#lib/server/actTesting.js";
+import type { Db } from "#lib/server/db.js";
 import { buildNewGigInput, createdGigs } from "#lib/server/newGigTesting.js";
 import { buildTourInput, test } from "#lib/server/testing.js";
 import { fakeId } from "#lib/testing/ids.js";
@@ -11,6 +13,12 @@ import { createTour } from "#lib/tour/server/tour.service.js";
 import { createGigs } from "./gigCreation.service";
 
 const today = "2027-02-10";
+
+async function insertSettledTour(db: Db, by: UserId) {
+  const tourId = await createTour(db, buildTourInput());
+  await settle(db, { tourId }, { by, played: [] });
+  return tourId;
+}
 
 describe("new offers and fixed gigs", () => {
   test("creates one offer per date with the answer-by date and no request", async ({
@@ -112,16 +120,15 @@ describe("new offers and fixed gigs", () => {
     expect(gig?.basics.tourId).toBe(tourId);
   });
 
-  test.for(["unknownTour", "tourSettled"] as const)(
-    "creates nothing for a tour that is %s",
-    async (refusal, { db, insertVenue, insertUser }) => {
+  test.for([
+    { refusal: "unknownTour", tour: () => fakeId("tour") },
+    { refusal: "tourSettled", tour: insertSettledTour },
+  ])(
+    "creates nothing for a tour that is refused as $refusal",
+    async ({ refusal, tour }, { db, insertVenue, insertUser }) => {
       const venue = await insertVenue();
       const user = await insertUser();
-      const tourId =
-        refusal === "unknownTour" ? fakeId("tour") : await createTour(db, buildTourInput());
-      if (refusal === "tourSettled") {
-        await settle(db, { tourId }, { by: user.id, played: [] });
-      }
+      const tourId = await tour(db, user.id);
       const input = buildNewGigInput({
         stage: "pending",
         venueId: venue.id,

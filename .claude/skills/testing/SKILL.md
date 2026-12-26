@@ -103,7 +103,7 @@ When a service test file grows too long, move one behaviour group into a second 
 
 - Derive the expected value independently of the implementation. Never recompute it with the function under test.
 - Bind the act's result to a `const`, then assert. A throwing act goes inline: `await expect(run()).rejects.toThrow(…)`.
-- Narrow with `assert` from `vitest` instead of `?.` chains when later lines need the value.
+- Narrow with `assert` from `vitest` instead of `?.` chains when later lines need the value: one `assert` per value, no `&&` or `??` in a test (lint).
 - Cases that differ only in input and expected value form one `test.for` table: `test.for([...])("parses %s", ...)`.
 - A test name states the behaviour in the third person: `test("returns undefined for an unknown id")`.
 - At most 10 `expect`s per test (lint). Split by behaviour.

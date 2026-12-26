@@ -56,7 +56,7 @@ describe("receiptZip", () => {
     expect(await files.get(fuelPath)?.text()).toBe(await fuel.text());
     expect(
       (await rowsOf(files.get(de.overview)))
-        .map((cells) => cells.at(-1) ?? "")
+        .flatMap((cells) => cells.slice(-1))
         .toSorted(compareText),
     ).toStrictEqual([de.columns.receipt, de.missing, ...paths].toSorted(compareText));
   });
@@ -83,7 +83,8 @@ describe("receiptZip", () => {
     const once = await receiptZip(db, root, { kind: "gig", gigId }, "de");
     const twice = await receiptZip(db, root, { kind: "gig", gigId }, "de");
 
-    assert(once && twice);
+    assert(once);
+    assert(twice);
 
     expect((await new Bun.Archive(once.bytes).files()).size).toBe(3);
     expect(once.bytes).toStrictEqual(twice.bytes);

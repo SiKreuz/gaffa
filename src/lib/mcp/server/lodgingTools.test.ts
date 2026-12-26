@@ -3,6 +3,7 @@ import { assert, describe, expect } from "vitest";
 
 import { getGig } from "#lib/gig/server/gig.service.js";
 import { updateAccommodation } from "#lib/hospitality/server/hospitality.service.js";
+import type { GigId } from "#lib/ids.js";
 import type { Db } from "#lib/server/db.js";
 import { callAs } from "#lib/server/mcpTesting.js";
 import { buildAccommodationInput, buildLodgingInput, test } from "#lib/server/testing.js";
@@ -19,6 +20,14 @@ const pickedAddress = () => ({
 
 const locatedSpot = () =>
   buildLodgingInput({ lat: faker.location.latitude(), lon: faker.location.longitude() });
+
+async function spotOfGig(db: Db, id: GigId) {
+  const gig = await getGig(db, id);
+  assert(gig);
+  const [spot] = gig.accommodation.spots;
+  assert(spot);
+  return spot;
+}
 
 describe("set_accommodation", () => {
   test("marks accommodation as not needed and keeps the spots", async ({ db, insertGig }) => {
@@ -63,8 +72,7 @@ describe("set_accommodation", () => {
     const { id } = await insertGig();
     const spot = locatedSpot();
     await updateAccommodation(db, id, buildAccommodationInput({ spots: [spot] }));
-    const [existing] = (await getGig(db, id))?.accommodation.spots ?? [];
-    assert(existing);
+    const existing = await spotOfGig(db, id);
 
     const saved = await call(db, { gigId: id, spots: [{ id: existing.id, paid: !spot.paid }] });
 
@@ -106,8 +114,7 @@ describe("set_accommodation", () => {
   test("refuses coordinates without an address", async ({ db, insertGig }) => {
     const { id } = await insertGig();
     await updateAccommodation(db, id, buildAccommodationInput({ spots: [locatedSpot()] }));
-    const [existing] = (await getGig(db, id))?.accommodation.spots ?? [];
-    assert(existing);
+    const existing = await spotOfGig(db, id);
 
     const saved = await call(db, {
       gigId: id,
