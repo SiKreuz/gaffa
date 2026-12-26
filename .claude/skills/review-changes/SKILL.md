@@ -54,7 +54,7 @@ Assume the change runs on the band's real data, which is one SQLite file plus th
 - **Text that is no longer true.** Reread the labels, hints, messages and MCP tool descriptions around the change, also those it doesn't touch. Do they still hold in the new state?
 - **Other writers.** A rule enforced in the form must also hold for `/mcp`, quick-create and the daily schedule (`src/lib/server/schedule.ts`), unless an ADR says otherwise.
 - **Converted values.** Run each parser, rounding, truncation, escape and sort over ordinary data: umlauts and emoji in names, `1.234,50`, an empty list, a time after midnight, a gig on a clock change, a tour across New Year.
-- **Deleted and concurrent rows.** Soft-deleted rows are hidden from reads. `delete()` removes a single row, so several need `deleteAll()`. Writes go through `transaction()`, and a check that guards a write belongs in the same transaction.
+- **Deleted and concurrent rows.** Soft-deleted rows are hidden from reads. `deleteFirst()` removes a single row, so several need `deleteAll()`. Writes go through `transaction()`, and a check that guards a write belongs in the same transaction.
 - **Outside the code.** Check for new environment variables, `DATA_DIR` folders that backups must include, manual deploy steps, and browser APIs newer than the supported floor. The PR description must name any step the person deploying has to take.
 
 ### 4. Who can see or do this now?
