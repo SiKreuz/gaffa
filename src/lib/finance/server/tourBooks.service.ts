@@ -21,13 +21,13 @@ async function bookedOn(db: Db, gigIds: readonly GigId[]) {
 }
 
 export async function getTourBooks(db: Db, tourId: TourId): Promise<TourBooks> {
-  const [gigs, entries, settings, members, settlement] = await Promise.all([
-    listTourGigs(db, tourId),
-    listTourEntries(db, tourId),
-    getSettings(db),
-    listMembers(db),
-    getSettlement(db, { tourId }),
-  ]);
+  const { gigs, entries, settings, members, settlement } = await Promise.allKeyed({
+    gigs: listTourGigs(db, tourId),
+    entries: listTourEntries(db, tourId),
+    settings: getSettings(db),
+    members: listMembers(db),
+    settlement: getSettlement(db, { tourId }),
+  });
   const gigIds = gigs.map((gig) => gig.id);
   const [booked, removed] = await Promise.all([bookedOn(db, gigIds), removedYesSayers(db, gigIds)]);
   const counted = gigs.filter((gig) => gig.basics.status === "confirmed" || booked.has(gig.id));

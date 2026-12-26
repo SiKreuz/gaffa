@@ -14,13 +14,13 @@ export async function crewData(db: Reader, gigId: GigId, userId: UserId) {
   if (gig === undefined) {
     notFound("gig");
   }
-  const [songs, setlist, members, files, entries] = await Promise.all([
-    listSongs(db),
-    getSetlist(db, gig.id),
-    listMembers(db),
-    listAttachments(db, { gigId: gig.id }),
-    listOwnEntries(db, userId, gig.id),
-  ]);
+  const { songs, setlist, members, files, entries } = await Promise.allKeyed({
+    songs: listSongs(db),
+    setlist: getSetlist(db, gig.id),
+    members: listMembers(db),
+    files: listAttachments(db, { gigId: gig.id }),
+    entries: listOwnEntries(db, userId, gig.id),
+  });
   return {
     view: "crew" as const,
     gig,

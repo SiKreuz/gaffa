@@ -38,17 +38,18 @@ export const load: PageServerLoad = async ({ locals, url }) => {
   const day = currentDay();
   const today = dayText(day);
   const settlements = view === "settlements";
-  const [entries, year, unpaid, todo, shares, gigs, suggested, tours, people] = await Promise.all([
-    listOwnEntries(db, user.id),
-    settlements ? getYearView(db, shownYear(url, today), day) : null,
-    settlements ? listUnpaidShares(db) : null,
-    finance ? loadTodo(db, url, view, day) : null,
-    view === "shares" ? loadShares(db, invoiceActor(locals)) : null,
-    listGigChoices(db, mixedBy),
-    suggestedEntryScope(db, day, mixedBy),
-    listTourChoices(db, mixedBy),
-    finance ? listPeople(db) : [],
-  ]);
+  const { entries, year, unpaid, todo, shares, gigs, suggested, tours, people } =
+    await Promise.allKeyed({
+      entries: listOwnEntries(db, user.id),
+      year: settlements ? getYearView(db, shownYear(url, today), day) : null,
+      unpaid: settlements ? listUnpaidShares(db) : null,
+      todo: finance ? loadTodo(db, url, view, day) : null,
+      shares: view === "shares" ? loadShares(db, invoiceActor(locals)) : null,
+      gigs: listGigChoices(db, mixedBy),
+      suggested: suggestedEntryScope(db, day, mixedBy),
+      tours: listTourChoices(db, mixedBy),
+      people: finance ? listPeople(db) : [],
+    });
   return {
     view,
     today,
