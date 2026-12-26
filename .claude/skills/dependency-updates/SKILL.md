@@ -67,10 +67,11 @@ Find out why each workaround for the package exists (`git log -S'<name>' -- pack
 | `svelte`, `@sveltejs/*`                         | Open the app (below), navigate, submit a form, and read the browser console and the dev server's output for warnings                                               |
 | Tailwind, `tailwind-variants`, icons, fonts     | Look at the primitives in Storybook in light and dark mode                                                                                                         |
 | `openid-client`, `@modelcontextprotocol/server` | Read the diff of the used API closely. Tests mock the other side, so ask the user to try a login or connection                                                     |
-| `.github/` actions                              | The rules in `.claude/rules/workflows.md`. `docker.yml` and the release drafter don't run on a PR                                                                  |
+| `.github/` actions                              | The rules in `.claude/rules/workflows.md`. `docker.yml` and `release.yml` don't run on a PR                                                                        |
 
 - The app needs no Pocket ID to be opened: set `DATA_DIR` to a scratch folder, run `bunx --bun prisma db migrate --no-advance-ref`, insert an admin into `users` and a row into `sessions` whose `id` is the SHA-256 hex of a token, start the dev server on a free port, and set the cookie `session=<token>`.
 - Keep repairs in separate commits on top of Renovate's. Renovate stops updating a branch someone else has committed to, so do it only when the PR is meant to be merged. Push, merge or close only when the user asks.
+- An update alone releases nothing. If it has a visible effect (a closed security hole, a bug people notice), it needs a changeset that describes that effect (`.changeset/README.md`).
 
 ## The report
 

@@ -66,7 +66,7 @@ export default defineConfig({
       test: { command: "vp run test:unit && vp run test:stories", cache: false },
       "test:unit": {
         command:
-          "svelte-kit sync && bun test --parallel --no-isolate --only-failures src packages ./.claude/hooks",
+          "svelte-kit sync && bun test --parallel --no-isolate --only-failures src packages ./scripts ./.claude/hooks",
         dependsOn: ["intlayer"],
         cache: { input: generated, untrackedEnv: ["GITHUB_*"] },
       },
@@ -90,6 +90,7 @@ export default defineConfig({
       fix: { command: "vp check --fix --continue-on-error", cache: false },
       storybook: { command: "bun --bun storybook dev -p 6006 --ci", cache: false },
       "build-storybook": { command: "bun --bun storybook build", cache: { input: generated } },
+      "release:version": { command: "changeset version && vp fmt CHANGELOG.md", cache: false },
       migrate: { command: "bunx --bun prisma db migrate", cache: false },
     },
   },

@@ -124,7 +124,7 @@ docker compose run --rm -T gaffa sh -c 'rm -f /data/gaffa.db-wal /data/gaffa.db-
 
 ## Upgrading
 
-Read the release notes and make a [backup](#backup) before you update. Then run `docker compose up -d --build` on the new version.
+Read the [release notes](https://github.com/SiKreuz/gaffa/releases) and make a [backup](#backup) before you update. A new major version (`3.0.0`) needs a manual step, which its notes describe; minor and patch versions don't. Then run `docker compose up -d --build` on the new version.
 
 ## License
 
