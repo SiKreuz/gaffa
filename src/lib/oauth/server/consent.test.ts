@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker/locale/en";
-import { describe, expect } from "vitest";
+import { assert, describe, expect } from "vitest";
 
 import { loopbackRedirect, pkce } from "#lib/server/oauthTesting.js";
 import { test } from "#lib/server/testing.js";
@@ -44,7 +44,8 @@ describe("consent", () => {
     const request = { clientId: client.id, redirectUri, codeChallenge: challenge, state };
 
     const location = new URL(await decide(db, { request, userId: user.id }, origin));
-    const code = location.searchParams.get("code") ?? "";
+    const code = location.searchParams.get("code");
+    assert(code !== null);
     const tokens = await exchangeCode(db, {
       clientId: client.id,
       code,

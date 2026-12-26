@@ -49,7 +49,8 @@ describe("a settled split", () => {
 
     const crewGig = await getCrewGig(db, gig.id);
     const [summary] = await listCrewGigs(db, crew.id);
-    assert(crewGig && summary);
+    assert(crewGig);
+    assert(summary);
 
     expect(crewGig).not.toHaveProperty("settled");
     expect(Object.keys(summary)).not.toContain("settled");

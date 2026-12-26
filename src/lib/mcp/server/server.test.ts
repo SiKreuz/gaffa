@@ -1,5 +1,5 @@
 import { createMcpHandler } from "@modelcontextprotocol/server";
-import { describe, expect } from "vitest";
+import { assert, describe, expect } from "vitest";
 import { z } from "zod";
 
 import type { BandRole } from "#lib/enums.js";
@@ -76,7 +76,9 @@ describe("the MCP server", () => {
 
     const [content] = called.parse(body).result.content;
 
-    expect(JSON.parse(content?.text ?? "")).toMatchObject({ id: user.id, name: user.name });
+    assert(content);
+
+    expect(JSON.parse(content.text)).toMatchObject({ id: user.id, name: user.name });
   });
 
   test("names every tool once", () => {

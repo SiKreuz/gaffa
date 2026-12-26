@@ -1,4 +1,4 @@
-import { describe, expect } from "vitest";
+import { assert, describe, expect } from "vitest";
 
 import type { GigId, UserId } from "#lib/ids.js";
 import type { Db } from "#lib/server/db.js";
@@ -14,6 +14,7 @@ import { updateFinanceSettings } from "#lib/settings/server/settings.service.js"
 import { updateTech } from "#lib/tech/server/tech.service.js";
 import { fakeId } from "#lib/testing/ids.js";
 
+import type { Settlement } from "../finance.types";
 import { setEngineerShare } from "./engineerShare.service";
 import { addEntry } from "./ledger.service";
 import { getSettlement, reopen, settle } from "./settle.service";
@@ -21,8 +22,10 @@ import { getSettlement, reopen, settle } from "./settle.service";
 const mixes = (db: Db, gigId: GigId, engineerId: UserId) =>
   updateTech(db, gigId, buildTechInput({ soundEngineer: engineerId }));
 
-const amounts = (shares: { person: { id: UserId }; amount: number }[]) =>
-  new Map(shares.map((share) => [share.person.id, share.amount]));
+function amounts(settlement: Settlement | null) {
+  assert(settlement);
+  return new Map(settlement.shares.map((share) => [share.person.id, share.amount]));
+}
 
 describe("settling a gig", () => {
   test("writes a share for each person who played and keeps the band cut", async ({
@@ -56,7 +59,7 @@ describe("settling a gig", () => {
     expect(outcome).toBe("settled");
     expect(settlement?.bandCut).toBe(83.65);
     expect(settlement?.by).toBe(lena.name);
-    expect([...amounts(settlement?.shares ?? []).values()]).toStrictEqual([
+    expect([...amounts(settlement).values()]).toStrictEqual([
       150.53, 150.53, 150.53, 150.53, 150.53,
     ]);
   });
@@ -91,7 +94,7 @@ describe("settling a gig", () => {
     );
     const settlement = await getSettlement(db, { gigId: gig.id });
 
-    expect(amounts(settlement?.shares ?? [])).toStrictEqual(
+    expect(amounts(settlement)).toStrictEqual(
       new Map([
         [member.id, 0],
         [engineer.id, 150],
@@ -125,7 +128,7 @@ describe("settling a gig", () => {
     );
     const settlement = await getSettlement(db, { gigId: gig.id });
 
-    expect(amounts(settlement?.shares ?? [])).toStrictEqual(
+    expect(amounts(settlement)).toStrictEqual(
       new Map([
         [member.id, 420],
         [engineer.id, 80],
@@ -234,7 +237,8 @@ describe("settling a tour", () => {
   }) => {
     const confirmed = { status: "confirmed" } as const;
     const dresden = await insertGig(confirmed);
-    const stops = [dresden, await insertGig(confirmed), await insertGig(confirmed)];
+    const [leipzig, berlin] = [await insertGig(confirmed), await insertGig(confirmed)];
+    const stops = [dresden, leipzig, berlin];
     const tourId = await putOnTour(db, stops);
     const [simon, lena, jonas, mara] = [
       await insertUser(),
@@ -253,17 +257,18 @@ describe("settling a tour", () => {
     await addEntry(db, root, { gigId: dresden.id, actor: editor }, buildIncomeInput(1270));
     await addEntry(db, root, { tourId, actor: editor }, buildExpenseInput({ amount: 270 }));
     const everyone = [simon.id, lena.id, jonas.id, mara.id, tobi.id];
-    const played = stops.map((stop, index) => ({
-      gigId: stop.id,
-      userIds: index === 1 ? everyone.filter((id) => id !== mara.id) : everyone,
-    }));
+    const played = [
+      { gigId: dresden.id, userIds: everyone },
+      { gigId: leipzig.id, userIds: everyone.filter((id) => id !== mara.id) },
+      { gigId: berlin.id, userIds: everyone },
+    ];
 
     const outcome = await settle(db, { tourId }, { by: simon.id, played });
     const settlement = await getSettlement(db, { tourId });
 
     expect(outcome).toBe("settled");
     expect(settlement?.bandCut).toBe(100.03);
-    expect(amounts(settlement?.shares ?? [])).toStrictEqual(
+    expect(amounts(settlement)).toStrictEqual(
       new Map([
         [simon.id, 122.72],
         [lena.id, 122.72],

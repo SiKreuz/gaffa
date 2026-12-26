@@ -186,7 +186,8 @@ describe("receipts", () => {
     const entries = await listGigEntries(db, gigId);
     const crews = entries.find((entry) => entry.heldBy?.id === crew.id);
     const editors = entries.find((entry) => entry.heldBy?.id === editor.id);
-    assert(crews && editors);
+    assert(crews);
+    assert(editors);
 
     const served = await Promise.all([
       openReceipt(db, root, { id: editors.id, actor: actor(viewer.id, "own") }),

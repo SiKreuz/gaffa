@@ -69,7 +69,8 @@ describe("ledger access", () => {
     const entries = await listGigEntries(db, gigId);
     const mine = entries.find((entry) => entry.heldBy?.id === me.id);
     const theirs = entries.find((entry) => entry.heldBy?.id === other.id);
-    assert(mine && theirs);
+    assert(mine);
+    assert(theirs);
     const as = actor(me.id, "own");
 
     const outcomes = [
