@@ -45,7 +45,7 @@ Bumps arrive as Renovate PRs (`chore(deps): update prisma`). Follow `references/
 4. Re-emit.
 5. Adapt the code.
 
-When an upgrade changes the storage hash of the existing migrations or the profile hash of the contract, every database needs a one-time `prisma db sign` before the new image's `db migrate` (rc.18 → rc.21 and rc.25 → 8.0.1 did). It signs only a database that has every migration, so start the previous image once before. Put both deploy steps in the PR description and in "Upgrading" in the README, with a backup before them if the upgrade can't be rolled back, and copy them into the release notes, which list only PR titles. For a local database: `bunx --bun prisma db sign --no-advance-ref`, then `bunx vp run migrate`.
+When an upgrade changes the storage hash of the existing migrations or the profile hash of the contract, every database needs a one-time `prisma db sign` before the new image's `db migrate` (rc.18 → rc.21 and rc.25 → 8.0.1 did). It signs only a database that has every migration, so start the previous image once before. Put both deploy steps in the PR description, in "Upgrading" in the README and in a `major` changeset (so the title is `chore(deps)!: …`), with a backup before them if the upgrade can't be rolled back (ADR-0048). For a local database: `bunx --bun prisma db sign --no-advance-ref`, then `bunx vp run migrate`.
 
 ## Types in code
 

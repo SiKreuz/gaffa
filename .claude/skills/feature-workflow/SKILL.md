@@ -17,6 +17,7 @@ Build only what is asked, in the order below. Each step starts with its test, an
 7. **Component.** Write the story with `play` functions first, covering the states empty, filled, editing, invalid and viewer. Then build the component until the stories pass (the `writing-stories` and `svelte-conventions` skills).
 8. **Wire up.** Use the component in the page. Editing UI is hidden behind `allowed("edit")`; `Section` and `SectionForm` follow `requiredAction` for their action through `mayPost()`.
 9. **Check.** Run `bunx vp run test` and `bunx vp run check`. For UI changes, also run the app (`bunx vp run dev`) and look at the change in light and dark mode, and publish a Storybook review of the affected stories (`writing-stories` skill) (ADR-0010).
+10. **Changeset.** Describe the feature for the people who use it in `.changeset/<what-changed>.md` (`.changeset/README.md`). In a stack, only the PR that makes it usable does; the `feat` and `fix` PRs below add an empty one.
 
 ## Common mistakes
 

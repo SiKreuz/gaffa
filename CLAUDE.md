@@ -68,7 +68,8 @@ The only `package.json` script is `prepare`, which installs the git hooks; tasks
 - Git hooks live in `.vite-hooks/`: a checkout or merge that changes dependencies runs `bun install`, and a push runs `check` and `test:unit` on the checked-out tree (story tests run in CI).
 - Commit per feature in small, logical steps, in a useful order. Never one big commit. Larger work goes out as a stack of PRs (`gh-stack` skill).
 - Significant decisions (hard to reverse, a dependency or tool, cross-domain) get an ADR in `docs/adr/`; rules cite it as `(ADR-NNNN)`. Check the index before changing a rule, and supersede an accepted ADR rather than editing it (ADR-0001).
-- Conventional commits, with an optional scope (`feat(finance): …`) and `!` for a breaking change. Subjects are short lower-case imperatives without a trailing period; the why goes in the body. A PR title follows the same rule: it becomes the squash commit on `main`, and its type picks the release notes section and version bump (`.github/release-drafter.yml`). Types:
+- A PR with a visible change (`feat`, `fix`, `security`, `perf` or breaking) adds a changeset, written for the people who use and host Gaffa. Only a visible change gets text, without PR numbers; if the check asks for one and nothing is visible, add an empty one. `major` means whoever hosts it must act when upgrading. A dependency update adds one only if its effect is visible (a closed security hole) and stays `chore(deps)`. Merging the `chore(release)` PR publishes the release; never bump the version in `package.json`, edit `CHANGELOG.md` or tag by hand. Details in `.changeset/README.md` (ADR-0048).
+- Conventional commits, with an optional scope (`feat(finance): …`) and `!` for a breaking change. Subjects are short lower-case imperatives without a trailing period; the why goes in the body. A PR title follows the same rule: it becomes the squash commit on `main`, and its type decides whether CI asks for a changeset. Types:
   - `feat`: new or intentionally changed behavior, visual changes included
   - `fix`: a bug
   - `security`: closes a hole or hardens the app
@@ -78,8 +79,8 @@ The only `package.json` script is `prepare`, which installs the git hooks; tasks
   - `docs`: READMEs, ADRs, agent instructions and skills
   - `style`: formatting and lint rules, never the app's look
   - `build`: toolchain, bundling, Docker image, patches, git hooks and other repo tooling
-  - `ci`: GitHub Actions, Renovate and Release Drafter config
-  - `chore`: only `chore(deps)`, dependency updates
+  - `ci`: GitHub Actions, Renovate and the release workflow
+  - `chore`: only `chore(deps)`, dependency updates, and `chore(release)`, the release pull request the workflow opens
   - `revert`: undoes an earlier commit
 
 ## Architecture in brief
