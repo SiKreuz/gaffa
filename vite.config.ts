@@ -4,8 +4,7 @@ import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import adapter from "@sveltejs/adapter-bun";
 import { sveltekit } from "@sveltejs/kit/vite";
 import tailwindcss from "@tailwindcss/vite";
-import { intlayer } from "vite-intlayer";
-import { defineConfig } from "vite-plus";
+import { defineConfig, lazyPlugins } from "vite-plus";
 import { playwright } from "vite-plus/test/browser-playwright";
 
 const generated = [
@@ -30,8 +29,9 @@ const fakerRoot = {
 
 export default defineConfig({
   defaultPackage: ".",
-  plugins: [
-    intlayer(),
+  plugins: lazyPlugins(async () => [
+    // Importing vite-intlayer already loads its config, which warns until `sync` has run.
+    (await import("vite-intlayer")).intlayer(),
     tailwindcss(),
     sveltekit({
       // The deprecated use:enhance stays until SvelteKit 3.7, where enhance also works as an attachment.
@@ -53,7 +53,7 @@ export default defineConfig({
         },
       },
     }),
-  ],
+  ]),
   run: {
     tasks: {
       dev: { command: "bun --bun vp dev", cache: false, dependsOn: ["migrate"] },
@@ -66,7 +66,7 @@ export default defineConfig({
       test: { command: "vp run test:unit && vp run test:stories", cache: false },
       "test:unit": {
         command:
-          "svelte-kit sync && bun test --parallel --no-isolate --only-failures src packages ./scripts ./.claude/hooks",
+          "bun test --parallel --no-isolate --only-failures src packages ./scripts ./.claude/hooks",
         dependsOn: ["intlayer"],
         cache: { input: generated, untrackedEnv: ["GITHUB_*"] },
       },
@@ -74,7 +74,9 @@ export default defineConfig({
         command: "bun --bun vp test run --project storybook",
         cache: { input: generated, untrackedEnv: ["GITHUB_*", "VITEST_MAX_WORKERS"] },
       },
+      sync: { command: "svelte-kit sync", cache: false },
       intlayer: {
+        dependsOn: ["sync"],
         command: "intlayer build",
         cache: { input: generated, output: [".intlayer/**"] },
       },
@@ -82,7 +84,7 @@ export default defineConfig({
       check: {
         dependsOn: ["patches", "intlayer"],
         command:
-          "svelte-kit sync && vp check && svelte-check --tsgo --fail-on-warnings --tsconfig ./tsconfig.svelte.json && knip --no-progress",
+          "vp check && svelte-check --tsgo --fail-on-warnings --tsconfig ./tsconfig.svelte.json && knip --no-progress",
         cache: { input: generated },
       },
       knip: { command: "knip --no-progress", cache: false },
