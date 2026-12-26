@@ -126,16 +126,6 @@ docker compose run --rm -T gaffa sh -c 'rm -f /data/gaffa.db-wal /data/gaffa.db-
 
 Read the release notes and make a [backup](#backup) before you update. Then run `docker compose up -d --build` on the new version.
 
-**From v2.0.0 or older**, the database has to be signed once, or the new version doesn't start. Don't start the new version before steps 1 and 2: once it has run, even if it failed, an older version can't use the database any more, and the backup is the only way back.
-
-1. Start v2.0.0 once, so that it applies all its migrations.
-2. Stop it and make the [backup](#backup).
-3. Check out the new version and run `docker compose build`.
-4. Run `docker compose run --rm gaffa bunx --bun prisma db sign --no-advance-ref`.
-5. Start it with `docker compose up -d`.
-
-A new installation needs none of this.
-
 ## License
 
 Copyright (C) 2026 Simon Kreuzer
