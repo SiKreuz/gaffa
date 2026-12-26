@@ -5,10 +5,11 @@
   import Card from "@gaffa/ui/Card.svelte";
   import IconTile from "@gaffa/ui/IconTile.svelte";
   import PageTitle from "@gaffa/ui/PageTitle.svelte";
-  import { Car as CarIcon, ChevronRight, Plus } from "@lucide/svelte";
+  import { ChevronRight, Plus } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import CarFields from "#lib/travel/components/CarFields.svelte";
+  import CarIcon from "#lib/travel/components/CarIcon.svelte";
   import CarSummary from "#lib/travel/components/CarSummary.svelte";
   import { allowed } from "#lib/user/access.svelte.js";
 
@@ -54,7 +55,7 @@
           href={resolve("/cars/[id]", { id: car.id })}
           class="flex items-center gap-4 px-5 py-3.5 hover:bg-surface-2"
         >
-          <IconTile size="md"><CarIcon /></IconTile>
+          <IconTile size="md"><CarIcon fuel={car.fuel} /></IconTile>
           <div class="min-w-0 flex-1">
             <div class="font-medium">{car.name}</div>
             <div class="text-sm text-muted"><CarSummary {car} /></div>
