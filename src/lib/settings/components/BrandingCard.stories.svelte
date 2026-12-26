@@ -85,6 +85,18 @@
 />
 
 <Story
+  name="Reset keeps the picked color"
+  play={async ({ canvas, canvasElement }) => {
+    const picker = canvas.getByLabelText(de.colorPicker);
+    await fireEvent.input(picker, { target: { value: "#2f5bb0" } });
+
+    canvasElement.querySelector("form")?.reset();
+
+    await expect(picker).toHaveValue("#2f5bb0");
+  }}
+/>
+
+<Story
   name="Unsaved color survives a reload of the page data"
   asChild
   play={async ({ canvas, userEvent }) => {
