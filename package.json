@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@fontsource-variable/inter": "5.3.2",
-    "@lucide/svelte": "1.94.0",
+    "@lucide/svelte": "1.96.0",
     "@modelcontextprotocol/server": "2.4.0",
     "@oddbird/popover-polyfill": "0.7.3",
     "@prisma/orm-family-sql": "8.0.1",
