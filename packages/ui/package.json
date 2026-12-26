@@ -22,9 +22,9 @@
     "@faker-js/faker": "10.6.0",
     "@storybook/sveltekit": "11.1.0",
     "storybook": "11.1.0",
-    "svelte": "5.62.0"
+    "svelte": "5.63.0"
   },
   "peerDependencies": {
-    "svelte": "5.62.0"
+    "svelte": "5.63.0"
   }
 }
