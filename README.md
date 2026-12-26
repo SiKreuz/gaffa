@@ -26,7 +26,7 @@ Uploads are limited to 25 MB per file. A reverse proxy in front must accept requ
 
 ## Development
 
-Requires [Bun](https://bun.sh) 1.4.
+Requires [Bun](https://bun.sh) 1.5.
 
 ```sh
 bun install
