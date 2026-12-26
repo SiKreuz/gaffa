@@ -152,21 +152,23 @@
   <div class="flex flex-wrap items-center gap-3">
     <h2 id="settlements" class="text-lg font-semibold">{$content.title({ year })}</h2>
     <div role="group" aria-label={$content.years} class="flex items-center gap-1">
-      {#if previous === null}
-        <IconButton label={$content.previous} disabled><ChevronLeft /></IconButton>
-      {:else}
-        <IconButton label={$content.previous} href={yearHref(previous)} data-sveltekit-noscroll>
-          <ChevronLeft />
-        </IconButton>
-      {/if}
+      <IconButton
+        label={$content.previous}
+        href={yearHref(previous ?? books.year)}
+        aria-disabled={previous === null}
+        data-sveltekit-reset="false"
+      >
+        <ChevronLeft />
+      </IconButton>
       <span class="tabular-nums">{year}</span>
-      {#if next === null}
-        <IconButton label={$content.next} disabled><ChevronRight /></IconButton>
-      {:else}
-        <IconButton label={$content.next} href={yearHref(next)} data-sveltekit-noscroll>
-          <ChevronRight />
-        </IconButton>
-      {/if}
+      <IconButton
+        label={$content.next}
+        href={yearHref(next ?? books.year)}
+        aria-disabled={next === null}
+        data-sveltekit-reset="false"
+      >
+        <ChevronRight />
+      </IconButton>
     </div>
     <Button size="sm" href={resolve("/finances/[year].csv", { year })} download class="ml-auto">
       <Download />{$content.download}

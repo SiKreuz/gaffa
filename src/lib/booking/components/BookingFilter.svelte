@@ -16,8 +16,7 @@
 {#snippet chip(filter: BookingFilter)}
   <a
     href="{resolve('/booking')}{bookingSearch({ ...query, filter })}"
-    data-sveltekit-noscroll
-    data-sveltekit-keepfocus
+    data-sveltekit-reset="false"
     aria-current={query.filter === filter ? "page" : undefined}
     class={[
       "inline-flex h-9 shrink-0 items-center gap-2 rounded-full border px-3.5 text-sm font-semibold transition-colors",

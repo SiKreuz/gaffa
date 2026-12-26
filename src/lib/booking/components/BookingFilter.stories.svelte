@@ -50,6 +50,15 @@
 />
 
 <Story
+  name="KeepsScrollAndFocus"
+  play={async ({ canvas }) => {
+    for (const link of canvas.getAllByRole("link")) {
+      await expect(link).toHaveAttribute("data-sveltekit-reset", "false");
+    }
+  }}
+/>
+
+<Story
   name="Phone"
   globals={{ viewport: { value: "mobile2" } }}
   play={async ({ canvas }) => {

@@ -23,7 +23,7 @@
     <NavTab
       href="{resolve('/finances')}?view=todo"
       active={view === "todo"}
-      data-sveltekit-noscroll
+      data-sveltekit-reset="false"
     >
       {$content.todo}
       {#if todoOpen !== null && todoOpen > 0}
@@ -31,13 +31,17 @@
       {/if}
     </NavTab>
   {/if}
-  <NavTab href="{resolve('/finances')}?view=mine" active={view === "mine"} data-sveltekit-noscroll>
+  <NavTab
+    href="{resolve('/finances')}?view=mine"
+    active={view === "mine"}
+    data-sveltekit-reset="false"
+  >
     {@render label($content.mine.value, $content.mineShort.value)}
   </NavTab>
   <NavTab
     href="{resolve('/finances')}?view=shares"
     active={view === "shares"}
-    data-sveltekit-noscroll
+    data-sveltekit-reset="false"
   >
     {@render label($content.shares.value, $content.sharesShort.value)}
   </NavTab>
@@ -45,7 +49,7 @@
     <NavTab
       href="{resolve('/finances')}?view=settlements"
       active={view === "settlements"}
-      data-sveltekit-noscroll
+      data-sveltekit-reset="false"
     >
       {$content.settlements}
     </NavTab>

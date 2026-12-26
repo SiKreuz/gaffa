@@ -111,6 +111,16 @@
 />
 
 <Story
+  name="FilterKeepsScrollAndFocus"
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("form", { name: de.filters })).toHaveAttribute(
+      "data-sveltekit-reset",
+      "false",
+    );
+  }}
+/>
+
+<Story
   name="Empty"
   args={{ entries: [] }}
   play={async ({ canvas }) => {
