@@ -39,7 +39,7 @@
     "@sveltejs/kit": "3.5.3",
     "@sveltejs/vite-plugin-svelte": "7.3.3",
     "@tailwindcss/vite": "4.3.5",
-    "@types/bun": "1.4.5",
+    "@types/bun": "1.5.0",
     "@typescript/native": "npm:typescript@7.0.2",
     "@vitest/browser-playwright": "5.1.2",
     "knip": "6.57.0",
@@ -58,7 +58,7 @@
     "valibot": "1.5.0",
     "vitest": "5.1.2"
   },
-  "packageManager": "bun@1.4.5",
+  "packageManager": "bun@1.5.0",
   "patchedDependencies": {
     "@prisma/orm-family-sql@8.0.0-rc.25": "patches/@prisma%2Form-family-sql@8.0.0-rc.25.patch"
   }
