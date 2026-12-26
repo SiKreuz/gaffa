@@ -17,7 +17,7 @@ export function claimRequestPost(db: Db, id: GigId, at: Temporal.Instant): Promi
 }
 
 export async function releaseRequestPost(db: Db, id: GigId): Promise<void> {
-  await transaction(db, (tx) => tx.orm.Gig.where({ id }).update({ requestAnnouncedAt: null }));
+  await transaction(db, (tx) => tx.orm.Gig.where({ id }).updateFirst({ requestAnnouncedAt: null }));
 }
 
 export async function listPendingWithAnswerByBetween(
@@ -39,7 +39,7 @@ export async function markAnswerReminderSent(
   id: GigId,
   at: Temporal.Instant,
 ): Promise<void> {
-  await transaction(db, (tx) => tx.orm.Gig.where({ id }).update({ answerReminderSentAt: at }));
+  await transaction(db, (tx) => tx.orm.Gig.where({ id }).updateFirst({ answerReminderSentAt: at }));
 }
 
 export async function storeRequestMessage(
@@ -47,7 +47,9 @@ export async function storeRequestMessage(
   id: GigId,
   messageId: DiscordMessageId,
 ): Promise<void> {
-  await transaction(db, (tx) => tx.orm.Gig.where({ id }).update({ requestMessageId: messageId }));
+  await transaction(db, (tx) =>
+    tx.orm.Gig.where({ id }).updateFirst({ requestMessageId: messageId }),
+  );
 }
 
 export async function requestMessageId(db: Db, id: GigId): Promise<DiscordMessageId | null> {
@@ -56,5 +58,5 @@ export async function requestMessageId(db: Db, id: GigId): Promise<DiscordMessag
 }
 
 export async function forgetRequestMessage(db: Db, id: GigId): Promise<void> {
-  await transaction(db, (tx) => tx.orm.Gig.where({ id }).update({ requestMessageId: null }));
+  await transaction(db, (tx) => tx.orm.Gig.where({ id }).updateFirst({ requestMessageId: null }));
 }

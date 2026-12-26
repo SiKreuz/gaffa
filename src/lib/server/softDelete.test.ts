@@ -9,7 +9,7 @@ import type { Db } from "./db";
 import { test } from "./testing";
 
 function deleteRow(db: Db, id: UserId) {
-  return transaction(db, (tx) => tx.orm.User.where({ id }).delete());
+  return transaction(db, (tx) => tx.orm.User.where({ id }).deleteFirst());
 }
 
 function findRemoved(db: Db, id: UserId) {
@@ -59,7 +59,7 @@ describe("soft delete", () => {
     await deleteRow(db, user.id);
 
     const updated = await transaction(db, (tx) =>
-      tx.orm.User.where({ id: user.id }).update({ crew: true }),
+      tx.orm.User.where({ id: user.id }).updateFirst({ crew: true }),
     );
     const removed = await findRemoved(db, user.id);
 

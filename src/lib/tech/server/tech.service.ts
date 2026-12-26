@@ -52,12 +52,12 @@ export function updateTech(
     if (!(await knownEngineer(tx, tech.soundEngineer, former))) {
       return false;
     }
-    const gig = await tx.orm.Gig.where({ id: gigId }).update(toTechRow(tech));
+    const gig = await tx.orm.Gig.where({ id: gigId }).updateFirst(toTechRow(tech));
     if (gig === null) {
       return false;
     }
     if (former !== gig.soundEngineerId) {
-      await tx.orm.Gig.where({ id: gigId }).update({ engineerShare: null });
+      await tx.orm.Gig.where({ id: gigId }).updateFirst({ engineerShare: null });
     }
     if (former !== null && former !== gig.soundEngineerId) {
       await releaseGuest(tx, gigId, former);

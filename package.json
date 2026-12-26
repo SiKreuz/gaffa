@@ -17,13 +17,18 @@
     "@lucide/svelte": "1.94.0",
     "@modelcontextprotocol/server": "2.4.0",
     "@oddbird/popover-polyfill": "0.7.3",
-    "@prisma/orm-sqlite": "8.0.0-rc.25",
+    "@prisma/orm-family-sql": "8.0.1",
+    "@prisma/orm-framework": "8.0.1",
+    "@prisma/orm-sqlite": "8.0.1-ea.0",
+    "@prisma/orm-target-sqlite": "8.0.1-ea.0",
+    "@prisma/orm-toolchain": "8.0.1",
     "@resvg/resvg-js": "2.6.2",
     "core-js": "3.51.0",
     "intlayer": "9.12.0",
     "openid-client": "6.9.1",
-    "prisma": "8.0.0-rc.36",
+    "prisma": "8.0.1",
     "svelte-intlayer": "9.12.0",
+    "temporal-polyfill": "1.0.9",
     "zod": "4.6.7"
   },
   "devDependencies": {
@@ -60,6 +65,6 @@
   },
   "packageManager": "bun@1.5.0",
   "patchedDependencies": {
-    "@prisma/orm-family-sql@8.0.0-rc.25": "patches/@prisma%2Form-family-sql@8.0.0-rc.25.patch"
+    "@prisma/orm-family-sql@8.0.1": "patches/@prisma%2Form-family-sql@8.0.1.patch"
   }
 }

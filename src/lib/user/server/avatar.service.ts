@@ -57,7 +57,7 @@ async function fetchAvatar({ issuer, fetch }: AvatarSource, picture: string): Pr
 
 async function removeAvatar(db: Db, dataDir: string, userId: UserId): Promise<void> {
   await transaction(db, (tx) =>
-    tx.orm.User.where({ id: userId }).update({ avatarType: null, avatarUpdatedAt: null }),
+    tx.orm.User.where({ id: userId }).updateFirst({ avatarType: null, avatarUpdatedAt: null }),
   );
   await removeFile(dataDir, avatarFolder, userId);
 }
@@ -89,7 +89,7 @@ export async function syncAvatar(
   await saveFile(source.dataDir, avatarFolder, staged, image);
   try {
     await transaction(db, async (tx) => {
-      await tx.orm.User.where({ id: userId }).update({
+      await tx.orm.User.where({ id: userId }).updateFirst({
         avatarType: image.type,
         avatarUpdatedAt: now(),
       });

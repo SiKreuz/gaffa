@@ -18,7 +18,7 @@ Prisma updates also follow "Upgrading Prisma 8" in the `prisma-migrations` skill
 | Together                                                                           | Otherwise                                                                                                                                                                                       |
 | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `vite-plus`, the `vite` alias, `overrides.vitest` and `@vitest/browser-playwright` | Can lead to two copies of Vite or Vitest, and type errors in `vite.config.ts`. `vite-plus`'s dependencies and peerDependencies name the matches; a newer Vitest patch is fine if `check` passes |
-| `prisma`, `@prisma/orm-sqlite` and the patched `@prisma/orm-family-sql`            | The patch no longer applies. The numbers of `prisma` and `@prisma/orm-sqlite` differ even when they match                                                                                       |
+| `prisma`, every `@prisma/orm-*` package and the patch for `@prisma/orm-family-sql` | Two copies of the ORM, and the patch no longer applies. The SQLite packages are Early Access (`8.0.1-ea.0`), the others are not (`8.0.1`); their peer dependencies name the matches             |
 | `packageManager`, `@types/bun` and both Bun images in the `Dockerfile`             | Tests run on another Bun than production                                                                                                                                                        |
 | The same package in the root and in `packages/ui`                                  | Two installed copies                                                                                                                                                                            |
 
@@ -59,14 +59,14 @@ Find out why each workaround for the package exists (`git log -S'<name>' -- pack
 - Run `check`, `test:unit`, `test:stories`, `build` and `audit` after a change.
 - CI doesn't cover everything. Do by hand what the package touches:
 
-| The update touches                              | Also do                                                                                                                                                 |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Bun, `Dockerfile`, native or runtime packages   | `docker build .`, since no PR builds the image                                                                                                          |
-| `prisma`, `@prisma/*`                           | Re-emit and look for a diff, then migrate a copy of a real database, with `DATA_DIR` set explicitly to the copy. A new storage hash needs a deploy step |
-| `svelte`, `@sveltejs/*`                         | Open the app (below), navigate, submit a form, and read the browser console and the dev server's output for warnings                                    |
-| Tailwind, `tailwind-variants`, icons, fonts     | Look at the primitives in Storybook in light and dark mode                                                                                              |
-| `openid-client`, `@modelcontextprotocol/server` | Read the diff of the used API closely. Tests mock the other side, so ask the user to try a login or connection                                          |
-| `.github/` actions                              | The rules in `.claude/rules/workflows.md`. `docker.yml` and the release drafter don't run on a PR                                                       |
+| The update touches                              | Also do                                                                                                                                                            |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Bun, `Dockerfile`, native or runtime packages   | `docker build .`, since no PR builds the image                                                                                                                     |
+| `prisma`, `@prisma/*`                           | Re-emit and look for a diff, then migrate a copy of a real database, with `DATA_DIR` set explicitly to the copy. A new storage or profile hash needs a deploy step |
+| `svelte`, `@sveltejs/*`                         | Open the app (below), navigate, submit a form, and read the browser console and the dev server's output for warnings                                               |
+| Tailwind, `tailwind-variants`, icons, fonts     | Look at the primitives in Storybook in light and dark mode                                                                                                         |
+| `openid-client`, `@modelcontextprotocol/server` | Read the diff of the used API closely. Tests mock the other side, so ask the user to try a login or connection                                                     |
+| `.github/` actions                              | The rules in `.claude/rules/workflows.md`. `docker.yml` and the release drafter don't run on a PR                                                                  |
 
 - The app needs no Pocket ID to be opened: set `DATA_DIR` to a scratch folder, run `bunx --bun prisma db migrate --no-advance-ref`, insert an admin into `users` and a row into `sessions` whose `id` is the SHA-256 hex of a token, start the dev server on a free port, and set the cookie `session=<token>`.
 - Keep repairs in separate commits on top of Renovate's. Renovate stops updating a branch someone else has committed to, so do it only when the PR is meant to be merged. Push, merge or close only when the user asks.

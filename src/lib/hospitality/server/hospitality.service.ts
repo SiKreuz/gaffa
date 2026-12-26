@@ -17,7 +17,7 @@ type Placement = { gigId: GigId; lodgingId: LodgingId; userId: UserId };
 export function updateHospitality(db: Db, gigId: GigId, input: HospitalityInput): Promise<boolean> {
   return transaction(
     db,
-    async (tx) => (await tx.orm.Gig.where({ id: gigId }).update(input)) !== null,
+    async (tx) => (await tx.orm.Gig.where({ id: gigId }).updateFirst(input)) !== null,
   );
 }
 
@@ -70,7 +70,7 @@ export function updateAccommodation(
     if (refused !== undefined) {
       return refused;
     }
-    await tx.orm.Gig.where({ id: gigId }).update({
+    await tx.orm.Gig.where({ id: gigId }).updateFirst({
       accommodationNotNeeded: input.notNeeded,
     });
     await replaceSpots(tx, gigId, spots);

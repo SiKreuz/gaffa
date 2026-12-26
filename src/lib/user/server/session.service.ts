@@ -42,5 +42,5 @@ export async function validateSession(db: Db, token: string, at = now()): Promis
 }
 
 export async function invalidateSession(db: Db, id: SessionId) {
-  await transaction(db, (tx) => tx.orm.Session.where({ id }).delete());
+  await transaction(db, (tx) => tx.orm.Session.where({ id }).deleteFirst());
 }

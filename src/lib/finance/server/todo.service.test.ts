@@ -18,7 +18,7 @@ async function finishOn(db: Db, by: UserId, finished: ReadonlyMap<string, string
       const on = finished.get(entry.date);
       if (on !== undefined) {
         const at = Temporal.Instant.from(`${on}T10:00:00Z`);
-        await tx.orm.LedgerEntry.where({ id: entry.id }).update({
+        await tx.orm.LedgerEntry.where({ id: entry.id }).updateFirst({
           filedAt: at,
           filedById: by,
           bookedAt: at,
@@ -102,7 +102,7 @@ describe("listTodo", () => {
     assert(entry);
     const at = Temporal.Instant.from("2025-12-31T23:30:00Z");
     await transaction(db, (tx) =>
-      tx.orm.LedgerEntry.where({ id: entry.id }).update({
+      tx.orm.LedgerEntry.where({ id: entry.id }).updateFirst({
         filedAt: at,
         filedById: treasurer,
         bookedAt: at,

@@ -35,7 +35,7 @@ describe("contacts", () => {
   }) => {
     const { id } = await insertContact();
     await transaction(db, (tx) =>
-      tx.orm.Contact.where({ id }).update({
+      tx.orm.Contact.where({ id }).updateFirst({
         roles: JSON.stringify(["Technik", "promoter", "Merch", "Veranstalter"]),
       }),
     );

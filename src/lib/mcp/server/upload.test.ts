@@ -23,7 +23,7 @@ describe("receiving an upload", () => {
     );
     assert(link.ok);
     await transaction(db, (tx) =>
-      tx.orm.User.where({ id: booking.id }).update({ roles: storedRoles([]) }),
+      tx.orm.User.where({ id: booking.id }).updateFirst({ roles: storedRoles([]) }),
     );
     const body = new Blob([faker.lorem.paragraphs()], { type: "application/pdf" });
 

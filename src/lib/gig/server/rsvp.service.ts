@@ -25,7 +25,7 @@ export function answerGig(
     if (isClosed(gig.status)) {
       return "closed";
     }
-    await tx.orm.GigRsvp.where({ gigId, userId }).delete();
+    await tx.orm.GigRsvp.where({ gigId, userId }).deleteFirst();
     await tx.orm.GigRsvp.create({
       gigId,
       userId,
@@ -69,7 +69,7 @@ export function clearAnswer(db: Db, { gigId, userId }: MemberOfGig): Promise<"cl
     if (gig && isClosed(gig.status)) {
       return "closed";
     }
-    await tx.orm.GigRsvp.where({ gigId, userId }).delete();
+    await tx.orm.GigRsvp.where({ gigId, userId }).deleteFirst();
     return "cleared";
   });
 }

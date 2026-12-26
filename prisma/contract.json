@@ -1,173 +1,173 @@
 {
-  "schemaVersion": "1",
+  "formatVersion": 1,
   "targetFamily": "sql",
   "target": "sqlite",
-  "profileHash": "260b8608d1aacaf1f690779a6cff39a12947c599597c5ba464ca75b9e775df53",
+  "profileHash": "9b8b51d2caea1e538fa1c8d18e20a0e0b08051d67a1be828489cc796fd9e6a20",
   "roots": {
     "act_contacts": {
       "model": "ActContact",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "acts": {
       "model": "Act",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "attachments": {
       "model": "Attachment",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "backline_items": {
       "model": "BacklineItem",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "band_documents": {
       "model": "BandDocument",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "car_passengers": {
       "model": "CarPassenger",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "cars": {
       "model": "Car",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "checklist_items": {
       "model": "ChecklistItem",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "checklist_template_items": {
       "model": "ChecklistTemplateItem",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "contacts": {
       "model": "Contact",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "festival_contacts": {
       "model": "FestivalContact",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "festivals": {
       "model": "Festival",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "gig_cars": {
       "model": "GigCar",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "gig_contacts": {
       "model": "GigContact",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "gig_rsvps": {
       "model": "GigRsvp",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "gigs": {
       "model": "Gig",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "invoices": {
       "model": "Invoice",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "ledger_entries": {
       "model": "LedgerEntry",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "lodging_guests": {
       "model": "LodgingGuest",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "lodgings": {
       "model": "Lodging",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "oauth_clients": {
       "model": "OAuthClient",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "oauth_codes": {
       "model": "OAuthCode",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "oauth_grants": {
       "model": "OAuthGrant",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "presale_links": {
       "model": "PresaleLink",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "rehearsal_rsvps": {
       "model": "RehearsalRsvp",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "rehearsal_series": {
       "model": "RehearsalSeries",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "rehearsal_series_auto_yes": {
       "model": "RehearsalSeriesAutoYes",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "rehearsals": {
       "model": "Rehearsal",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "sessions": {
       "model": "Session",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "setlist_entries": {
       "model": "SetlistEntry",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "settings": {
       "model": "Settings",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "shares": {
       "model": "Share",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "songs": {
       "model": "Song",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "support_acts": {
       "model": "SupportAct",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "timetable_entries": {
       "model": "TimetableEntry",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "tour_cars": {
       "model": "TourCar",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "tours": {
       "model": "Tour",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "users": {
       "model": "User",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "venue_contacts": {
       "model": "VenueContact",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     },
     "venues": {
       "model": "Venue",
-      "namespace": "__unbound__"
+      "namespace": "unbound"
     }
   },
   "domain": {
     "namespaces": {
-      "__unbound__": {
+      "unbound": {
         "enum": {
           "AttachmentKind": {
             "codecId": "sqlite/text@1",
@@ -699,7 +699,7 @@
                 },
                 "to": {
                   "model": "ActContact",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "gigs": {
@@ -714,7 +714,7 @@
                 },
                 "to": {
                   "model": "Gig",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "supportActs": {
@@ -729,7 +729,7 @@
                 },
                 "to": {
                   "model": "SupportAct",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -754,7 +754,7 @@
                   "column": "notes"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "acts"
             }
           },
@@ -789,7 +789,7 @@
                 },
                 "to": {
                   "model": "Act",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "contact": {
@@ -805,7 +805,7 @@
                 },
                 "to": {
                   "model": "Contact",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -818,7 +818,7 @@
                   "column": "contact_id"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "act_contacts"
             }
           },
@@ -854,7 +854,7 @@
                 "valueSet": {
                   "entityKind": "enum",
                   "entityName": "AttachmentKind",
-                  "namespaceId": "__unbound__",
+                  "namespaceId": "unbound",
                   "plane": "domain"
                 }
               },
@@ -908,7 +908,7 @@
                 },
                 "to": {
                   "model": "Gig",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "uploadedBy": {
@@ -924,7 +924,7 @@
                 },
                 "to": {
                   "model": "User",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "venue": {
@@ -940,7 +940,7 @@
                 },
                 "to": {
                   "model": "Venue",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -974,7 +974,7 @@
                   "column": "venue_id"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "attachments"
             }
           },
@@ -1024,7 +1024,7 @@
                 "valueSet": {
                   "entityKind": "enum",
                   "entityName": "BacklineProvider",
-                  "namespaceId": "__unbound__",
+                  "namespaceId": "unbound",
                   "plane": "domain"
                 }
               }
@@ -1043,7 +1043,7 @@
                 },
                 "to": {
                   "model": "Gig",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -1068,7 +1068,7 @@
                   "column": "provider"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "backline_items"
             }
           },
@@ -1097,7 +1097,7 @@
                 "valueSet": {
                   "entityKind": "enum",
                   "entityName": "AttachmentKind",
-                  "namespaceId": "__unbound__",
+                  "namespaceId": "unbound",
                   "plane": "domain"
                 }
               },
@@ -1179,7 +1179,7 @@
                 },
                 "to": {
                   "model": "User",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -1222,7 +1222,7 @@
                   "column": "version"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "band_documents"
             }
           },
@@ -1258,7 +1258,7 @@
                 "valueSet": {
                   "entityKind": "enum",
                   "entityName": "FuelType",
-                  "namespaceId": "__unbound__",
+                  "namespaceId": "unbound",
                   "plane": "domain"
                 }
               },
@@ -1304,7 +1304,7 @@
                 },
                 "to": {
                   "model": "GigCar",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "passengers": {
@@ -1319,7 +1319,7 @@
                 },
                 "to": {
                   "model": "CarPassenger",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "tours": {
@@ -1334,7 +1334,7 @@
                 },
                 "to": {
                   "model": "TourCar",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -1365,7 +1365,7 @@
                   "column": "seats"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "cars"
             }
           },
@@ -1407,7 +1407,7 @@
                 },
                 "to": {
                   "model": "Car",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "gig": {
@@ -1423,7 +1423,7 @@
                 },
                 "to": {
                   "model": "Gig",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "user": {
@@ -1439,7 +1439,7 @@
                 },
                 "to": {
                   "model": "User",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -1455,7 +1455,7 @@
                   "column": "user_id"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "car_passengers"
             }
           },
@@ -1470,7 +1470,7 @@
                 "valueSet": {
                   "entityKind": "enum",
                   "entityName": "ChecklistCheck",
-                  "namespaceId": "__unbound__",
+                  "namespaceId": "unbound",
                   "plane": "domain"
                 }
               },
@@ -1538,7 +1538,7 @@
                 },
                 "to": {
                   "model": "User",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "gig": {
@@ -1554,7 +1554,7 @@
                 },
                 "to": {
                   "model": "Gig",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -1585,7 +1585,7 @@
                   "column": "position"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "checklist_items"
             }
           },
@@ -1600,7 +1600,7 @@
                 "valueSet": {
                   "entityKind": "enum",
                   "entityName": "ChecklistCheck",
-                  "namespaceId": "__unbound__",
+                  "namespaceId": "unbound",
                   "plane": "domain"
                 }
               },
@@ -1652,7 +1652,7 @@
                   "column": "position"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "checklist_template_items"
             }
           },
@@ -1721,7 +1721,7 @@
                 },
                 "to": {
                   "model": "ActContact",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "festivals": {
@@ -1736,7 +1736,7 @@
                 },
                 "to": {
                   "model": "FestivalContact",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "gigs": {
@@ -1751,7 +1751,7 @@
                 },
                 "to": {
                   "model": "GigContact",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "venues": {
@@ -1766,7 +1766,7 @@
                 },
                 "to": {
                   "model": "VenueContact",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -1794,7 +1794,7 @@
                   "column": "roles"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "contacts"
             }
           },
@@ -1870,7 +1870,7 @@
                 },
                 "to": {
                   "model": "FestivalContact",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "gigs": {
@@ -1885,7 +1885,7 @@
                 },
                 "to": {
                   "model": "Gig",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "venue": {
@@ -1901,7 +1901,7 @@
                 },
                 "to": {
                   "model": "Venue",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -1932,7 +1932,7 @@
                   "column": "venue_id"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "festivals"
             }
           },
@@ -1967,7 +1967,7 @@
                 },
                 "to": {
                   "model": "Contact",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "festival": {
@@ -1983,7 +1983,7 @@
                 },
                 "to": {
                   "model": "Festival",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -1996,7 +1996,7 @@
                   "column": "festival_id"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "festival_contacts"
             }
           },
@@ -2109,7 +2109,7 @@
                 "valueSet": {
                   "entityKind": "enum",
                   "entityName": "DealType",
-                  "namespaceId": "__unbound__",
+                  "namespaceId": "unbound",
                   "plane": "domain"
                 }
               },
@@ -2234,7 +2234,7 @@
                 "valueSet": {
                   "entityKind": "enum",
                   "entityName": "InvoiceStatus",
-                  "namespaceId": "__unbound__",
+                  "namespaceId": "unbound",
                   "plane": "domain"
                 }
               },
@@ -2338,7 +2338,7 @@
                 "valueSet": {
                   "entityKind": "enum",
                   "entityName": "RequestOutcome",
-                  "namespaceId": "__unbound__",
+                  "namespaceId": "unbound",
                   "plane": "domain"
                 }
               },
@@ -2351,7 +2351,7 @@
                 "valueSet": {
                   "entityKind": "enum",
                   "entityName": "RequestTarget",
-                  "namespaceId": "__unbound__",
+                  "namespaceId": "unbound",
                   "plane": "domain"
                 }
               },
@@ -2399,7 +2399,7 @@
                 "valueSet": {
                   "entityKind": "enum",
                   "entityName": "RouteProblem",
-                  "namespaceId": "__unbound__",
+                  "namespaceId": "unbound",
                   "plane": "domain"
                 }
               },
@@ -2433,7 +2433,7 @@
                 "valueSet": {
                   "entityKind": "enum",
                   "entityName": "GigStatus",
-                  "namespaceId": "__unbound__",
+                  "namespaceId": "unbound",
                   "plane": "domain"
                 }
               },
@@ -2488,7 +2488,7 @@
                 "valueSet": {
                   "entityKind": "enum",
                   "entityName": "GigType",
-                  "namespaceId": "__unbound__",
+                  "namespaceId": "unbound",
                   "plane": "domain"
                 }
               },
@@ -2527,7 +2527,7 @@
                 },
                 "to": {
                   "model": "Attachment",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "backline": {
@@ -2542,7 +2542,7 @@
                 },
                 "to": {
                   "model": "BacklineItem",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "cars": {
@@ -2557,7 +2557,7 @@
                 },
                 "to": {
                   "model": "GigCar",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "checklist": {
@@ -2572,7 +2572,7 @@
                 },
                 "to": {
                   "model": "ChecklistItem",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "closedBy": {
@@ -2588,7 +2588,7 @@
                 },
                 "to": {
                   "model": "User",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "contacts": {
@@ -2603,7 +2603,7 @@
                 },
                 "to": {
                   "model": "GigContact",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "festival": {
@@ -2619,7 +2619,7 @@
                 },
                 "to": {
                   "model": "Festival",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "headliner": {
@@ -2635,7 +2635,7 @@
                 },
                 "to": {
                   "model": "Act",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "ledgerEntries": {
@@ -2650,7 +2650,7 @@
                 },
                 "to": {
                   "model": "LedgerEntry",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "lodgings": {
@@ -2665,7 +2665,7 @@
                 },
                 "to": {
                   "model": "Lodging",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "passengers": {
@@ -2680,7 +2680,7 @@
                 },
                 "to": {
                   "model": "CarPassenger",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "presaleLinks": {
@@ -2695,7 +2695,7 @@
                 },
                 "to": {
                   "model": "PresaleLink",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "requestedBy": {
@@ -2711,7 +2711,7 @@
                 },
                 "to": {
                   "model": "User",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "rsvps": {
@@ -2726,7 +2726,7 @@
                 },
                 "to": {
                   "model": "GigRsvp",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "setlist": {
@@ -2741,7 +2741,7 @@
                 },
                 "to": {
                   "model": "SetlistEntry",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "settledBy": {
@@ -2757,7 +2757,7 @@
                 },
                 "to": {
                   "model": "User",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "shares": {
@@ -2772,7 +2772,7 @@
                 },
                 "to": {
                   "model": "Share",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "soundEngineer": {
@@ -2788,7 +2788,7 @@
                 },
                 "to": {
                   "model": "User",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "supportActs": {
@@ -2803,7 +2803,7 @@
                 },
                 "to": {
                   "model": "SupportAct",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "timetable": {
@@ -2818,7 +2818,7 @@
                 },
                 "to": {
                   "model": "TimetableEntry",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "tour": {
@@ -2834,7 +2834,7 @@
                 },
                 "to": {
                   "model": "Tour",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "venue": {
@@ -2850,7 +2850,7 @@
                 },
                 "to": {
                   "model": "Venue",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -3058,7 +3058,7 @@
                   "column": "venue_told_at"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "gigs"
             }
           },
@@ -3093,7 +3093,7 @@
                 },
                 "to": {
                   "model": "Car",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "gig": {
@@ -3109,7 +3109,7 @@
                 },
                 "to": {
                   "model": "Gig",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -3122,7 +3122,7 @@
                   "column": "gig_id"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "gig_cars"
             }
           },
@@ -3164,7 +3164,7 @@
                 },
                 "to": {
                   "model": "Contact",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "gig": {
@@ -3180,7 +3180,7 @@
                 },
                 "to": {
                   "model": "Gig",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -3196,7 +3196,7 @@
                   "column": "roles"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "gig_contacts"
             }
           },
@@ -3211,7 +3211,7 @@
                 "valueSet": {
                   "entityKind": "enum",
                   "entityName": "RsvpAnswer",
-                  "namespaceId": "__unbound__",
+                  "namespaceId": "unbound",
                   "plane": "domain"
                 }
               },
@@ -3258,7 +3258,7 @@
                 },
                 "to": {
                   "model": "User",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "gig": {
@@ -3274,7 +3274,7 @@
                 },
                 "to": {
                   "model": "Gig",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "user": {
@@ -3290,7 +3290,7 @@
                 },
                 "to": {
                   "model": "User",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -3312,7 +3312,7 @@
                   "column": "user_id"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "gig_rsvps"
             }
           },
@@ -3431,7 +3431,7 @@
                 },
                 "to": {
                   "model": "User",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "createdBy": {
@@ -3447,7 +3447,7 @@
                 },
                 "to": {
                   "model": "User",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "filedBy": {
@@ -3463,7 +3463,7 @@
                 },
                 "to": {
                   "model": "User",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "settledBy": {
@@ -3479,7 +3479,7 @@
                 },
                 "to": {
                   "model": "User",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "shares": {
@@ -3494,7 +3494,7 @@
                 },
                 "to": {
                   "model": "Share",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "user": {
@@ -3510,7 +3510,7 @@
                 },
                 "to": {
                   "model": "User",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -3559,7 +3559,7 @@
                   "column": "user_id"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "invoices"
             }
           },
@@ -3595,7 +3595,7 @@
                 "valueSet": {
                   "entityKind": "enum",
                   "entityName": "LedgerCategory",
-                  "namespaceId": "__unbound__",
+                  "namespaceId": "unbound",
                   "plane": "domain"
                 }
               },
@@ -3629,7 +3629,7 @@
                 "valueSet": {
                   "entityKind": "enum",
                   "entityName": "LedgerDirection",
-                  "namespaceId": "__unbound__",
+                  "namespaceId": "unbound",
                   "plane": "domain"
                 }
               },
@@ -3746,7 +3746,7 @@
                 },
                 "to": {
                   "model": "User",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "createdBy": {
@@ -3762,7 +3762,7 @@
                 },
                 "to": {
                   "model": "User",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "filedBy": {
@@ -3778,7 +3778,7 @@
                 },
                 "to": {
                   "model": "User",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "gig": {
@@ -3794,7 +3794,7 @@
                 },
                 "to": {
                   "model": "Gig",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "heldBy": {
@@ -3810,7 +3810,7 @@
                 },
                 "to": {
                   "model": "User",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "settledBy": {
@@ -3826,7 +3826,7 @@
                 },
                 "to": {
                   "model": "User",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "tour": {
@@ -3842,7 +3842,7 @@
                 },
                 "to": {
                   "model": "Tour",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -3915,7 +3915,7 @@
                   "column": "tour_id"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "ledger_entries"
             }
           },
@@ -4028,7 +4028,7 @@
                 "valueSet": {
                   "entityKind": "enum",
                   "entityName": "LodgingType",
-                  "namespaceId": "__unbound__",
+                  "namespaceId": "unbound",
                   "plane": "domain"
                 }
               }
@@ -4047,7 +4047,7 @@
                 },
                 "to": {
                   "model": "Gig",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "guests": {
@@ -4062,7 +4062,7 @@
                 },
                 "to": {
                   "model": "LodgingGuest",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -4114,7 +4114,7 @@
                   "column": "type"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "lodgings"
             }
           },
@@ -4156,7 +4156,7 @@
                 },
                 "to": {
                   "model": "Lodging",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "user": {
@@ -4172,7 +4172,7 @@
                 },
                 "to": {
                   "model": "User",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -4188,7 +4188,7 @@
                   "column": "user_id"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "lodging_guests"
             }
           },
@@ -4243,7 +4243,7 @@
                 },
                 "to": {
                   "model": "OAuthCode",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "grants": {
@@ -4258,7 +4258,7 @@
                 },
                 "to": {
                   "model": "OAuthGrant",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -4280,7 +4280,7 @@
                   "column": "redirect_uris"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "oauth_clients"
             }
           },
@@ -4343,7 +4343,7 @@
                 },
                 "to": {
                   "model": "OAuthClient",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "user": {
@@ -4359,7 +4359,7 @@
                 },
                 "to": {
                   "model": "User",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -4384,7 +4384,7 @@
                   "column": "user_id"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "oauth_codes"
             }
           },
@@ -4482,7 +4482,7 @@
                 },
                 "to": {
                   "model": "OAuthClient",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "user": {
@@ -4498,7 +4498,7 @@
                 },
                 "to": {
                   "model": "User",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -4538,7 +4538,7 @@
                   "column": "user_id"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "oauth_grants"
             }
           },
@@ -4594,7 +4594,7 @@
                 },
                 "to": {
                   "model": "Gig",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -4616,7 +4616,7 @@
                   "column": "url"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "presale_links"
             }
           },
@@ -4720,7 +4720,7 @@
                 },
                 "to": {
                   "model": "RehearsalRsvp",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "series": {
@@ -4736,7 +4736,7 @@
                 },
                 "to": {
                   "model": "RehearsalSeries",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -4779,7 +4779,7 @@
                   "column": "start"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "rehearsals"
             }
           },
@@ -4794,7 +4794,7 @@
                 "valueSet": {
                   "entityKind": "enum",
                   "entityName": "RsvpAnswer",
-                  "namespaceId": "__unbound__",
+                  "namespaceId": "unbound",
                   "plane": "domain"
                 }
               },
@@ -4834,7 +4834,7 @@
                 },
                 "to": {
                   "model": "Rehearsal",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "user": {
@@ -4850,7 +4850,7 @@
                 },
                 "to": {
                   "model": "User",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -4869,7 +4869,7 @@
                   "column": "user_id"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "rehearsal_rsvps"
             }
           },
@@ -4947,7 +4947,7 @@
                 "valueSet": {
                   "entityKind": "enum",
                   "entityName": "Weekday",
-                  "namespaceId": "__unbound__",
+                  "namespaceId": "unbound",
                   "plane": "domain"
                 }
               }
@@ -4965,7 +4965,7 @@
                 },
                 "to": {
                   "model": "RehearsalSeriesAutoYes",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "rehearsals": {
@@ -4980,7 +4980,7 @@
                 },
                 "to": {
                   "model": "Rehearsal",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -5017,7 +5017,7 @@
                   "column": "weekday"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "rehearsal_series"
             }
           },
@@ -5059,7 +5059,7 @@
                 },
                 "to": {
                   "model": "RehearsalSeries",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "user": {
@@ -5075,7 +5075,7 @@
                 },
                 "to": {
                   "model": "User",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -5091,7 +5091,7 @@
                   "column": "user_id"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "rehearsal_series_auto_yes"
             }
           },
@@ -5133,7 +5133,7 @@
                 },
                 "to": {
                   "model": "User",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -5149,7 +5149,7 @@
                   "column": "user_id"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "sessions"
             }
           },
@@ -5205,7 +5205,7 @@
                 },
                 "to": {
                   "model": "Gig",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "song": {
@@ -5221,7 +5221,7 @@
                 },
                 "to": {
                   "model": "Song",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -5243,7 +5243,7 @@
                   "column": "text"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "setlist_entries"
             }
           },
@@ -5307,7 +5307,7 @@
                 "valueSet": {
                   "entityKind": "enum",
                   "entityName": "Locale",
-                  "namespaceId": "__unbound__",
+                  "namespaceId": "unbound",
                   "plane": "domain"
                 }
               },
@@ -5520,7 +5520,7 @@
                   "column": "petrol_price"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "settings"
             }
           },
@@ -5597,7 +5597,7 @@
                 },
                 "to": {
                   "model": "Gig",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "invoice": {
@@ -5613,7 +5613,7 @@
                 },
                 "to": {
                   "model": "Invoice",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "paidBy": {
@@ -5629,7 +5629,7 @@
                 },
                 "to": {
                   "model": "User",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "tour": {
@@ -5645,7 +5645,7 @@
                 },
                 "to": {
                   "model": "Tour",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "user": {
@@ -5661,7 +5661,7 @@
                 },
                 "to": {
                   "model": "User",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -5692,7 +5692,7 @@
                   "column": "user_id"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "shares"
             }
           },
@@ -5747,7 +5747,7 @@
                 },
                 "to": {
                   "model": "SetlistEntry",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -5769,7 +5769,7 @@
                   "column": "title"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "songs"
             }
           },
@@ -5839,7 +5839,7 @@
                 },
                 "to": {
                   "model": "Act",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "gig": {
@@ -5855,7 +5855,7 @@
                 },
                 "to": {
                   "model": "Gig",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -5883,7 +5883,7 @@
                   "column": "stage_time"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "support_acts"
             }
           },
@@ -5926,7 +5926,7 @@
                 "valueSet": {
                   "entityKind": "enum",
                   "entityName": "TimetableKind",
-                  "namespaceId": "__unbound__",
+                  "namespaceId": "unbound",
                   "plane": "domain"
                 }
               },
@@ -5966,7 +5966,7 @@
                 },
                 "to": {
                   "model": "Gig",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -5997,7 +5997,7 @@
                   "column": "start"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "timetable_entries"
             }
           },
@@ -6073,7 +6073,7 @@
                 },
                 "to": {
                   "model": "TourCar",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "gigs": {
@@ -6088,7 +6088,7 @@
                 },
                 "to": {
                   "model": "Gig",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "ledgerEntries": {
@@ -6103,7 +6103,7 @@
                 },
                 "to": {
                   "model": "LedgerEntry",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "settledBy": {
@@ -6119,7 +6119,7 @@
                 },
                 "to": {
                   "model": "User",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "shares": {
@@ -6134,7 +6134,7 @@
                 },
                 "to": {
                   "model": "Share",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -6165,7 +6165,7 @@
                   "column": "settled_by_id"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "tours"
             }
           },
@@ -6200,7 +6200,7 @@
                 },
                 "to": {
                   "model": "Car",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "tour": {
@@ -6216,7 +6216,7 @@
                 },
                 "to": {
                   "model": "Tour",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -6229,7 +6229,7 @@
                   "column": "tour_id"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "tour_cars"
             }
           },
@@ -6307,7 +6307,7 @@
                 "valueSet": {
                   "entityKind": "enum",
                   "entityName": "Locale",
-                  "namespaceId": "__unbound__",
+                  "namespaceId": "unbound",
                   "plane": "domain"
                 }
               },
@@ -6346,7 +6346,7 @@
                 },
                 "to": {
                   "model": "Attachment",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "bandDocuments": {
@@ -6361,7 +6361,7 @@
                 },
                 "to": {
                   "model": "BandDocument",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "bookedInvoices": {
@@ -6376,7 +6376,7 @@
                 },
                 "to": {
                   "model": "Invoice",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "bookedLedgerEntries": {
@@ -6391,7 +6391,7 @@
                 },
                 "to": {
                   "model": "LedgerEntry",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "carSeats": {
@@ -6406,7 +6406,7 @@
                 },
                 "to": {
                   "model": "CarPassenger",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "checklistItemsDone": {
@@ -6421,7 +6421,7 @@
                 },
                 "to": {
                   "model": "ChecklistItem",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "closedGigs": {
@@ -6436,7 +6436,7 @@
                 },
                 "to": {
                   "model": "Gig",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "createdInvoices": {
@@ -6451,7 +6451,7 @@
                 },
                 "to": {
                   "model": "Invoice",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "filedInvoices": {
@@ -6466,7 +6466,7 @@
                 },
                 "to": {
                   "model": "Invoice",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "filedLedgerEntries": {
@@ -6481,7 +6481,7 @@
                 },
                 "to": {
                   "model": "LedgerEntry",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "heldLedgerEntries": {
@@ -6496,7 +6496,7 @@
                 },
                 "to": {
                   "model": "LedgerEntry",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "invoices": {
@@ -6511,7 +6511,7 @@
                 },
                 "to": {
                   "model": "Invoice",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "ledgerEntries": {
@@ -6526,7 +6526,7 @@
                 },
                 "to": {
                   "model": "LedgerEntry",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "lodgings": {
@@ -6541,7 +6541,7 @@
                 },
                 "to": {
                   "model": "LodgingGuest",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "oauthCodes": {
@@ -6556,7 +6556,7 @@
                 },
                 "to": {
                   "model": "OAuthCode",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "oauthGrants": {
@@ -6571,7 +6571,7 @@
                 },
                 "to": {
                   "model": "OAuthGrant",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "paidShares": {
@@ -6586,7 +6586,7 @@
                 },
                 "to": {
                   "model": "Share",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "rehearsalRsvps": {
@@ -6601,7 +6601,7 @@
                 },
                 "to": {
                   "model": "RehearsalRsvp",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "rehearsalSeriesAutoYes": {
@@ -6616,7 +6616,7 @@
                 },
                 "to": {
                   "model": "RehearsalSeriesAutoYes",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "requestedGigs": {
@@ -6631,7 +6631,7 @@
                 },
                 "to": {
                   "model": "Gig",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "rsvps": {
@@ -6646,7 +6646,7 @@
                 },
                 "to": {
                   "model": "GigRsvp",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "rsvpsAnsweredForOthers": {
@@ -6661,7 +6661,7 @@
                 },
                 "to": {
                   "model": "GigRsvp",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "sessions": {
@@ -6676,7 +6676,7 @@
                 },
                 "to": {
                   "model": "Session",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "settledGigs": {
@@ -6691,7 +6691,7 @@
                 },
                 "to": {
                   "model": "Gig",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "settledInvoices": {
@@ -6706,7 +6706,7 @@
                 },
                 "to": {
                   "model": "Invoice",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "settledLedgerEntries": {
@@ -6721,7 +6721,7 @@
                 },
                 "to": {
                   "model": "LedgerEntry",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "settledTours": {
@@ -6736,7 +6736,7 @@
                 },
                 "to": {
                   "model": "Tour",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "shares": {
@@ -6751,7 +6751,7 @@
                 },
                 "to": {
                   "model": "Share",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "soundEngineerGigs": {
@@ -6766,7 +6766,7 @@
                 },
                 "to": {
                   "model": "Gig",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -6812,7 +6812,7 @@
                   "column": "subject"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "users"
             }
           },
@@ -6951,7 +6951,7 @@
                 },
                 "to": {
                   "model": "Attachment",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "contacts": {
@@ -6966,7 +6966,7 @@
                 },
                 "to": {
                   "model": "VenueContact",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "festivals": {
@@ -6981,7 +6981,7 @@
                 },
                 "to": {
                   "model": "Festival",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "gigs": {
@@ -6996,7 +6996,7 @@
                 },
                 "to": {
                   "model": "Gig",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -7054,7 +7054,7 @@
                   "column": "website"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "venues"
             }
           },
@@ -7089,7 +7089,7 @@
                 },
                 "to": {
                   "model": "Contact",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               },
               "venue": {
@@ -7105,7 +7105,7 @@
                 },
                 "to": {
                   "model": "Venue",
-                  "namespace": "__unbound__"
+                  "namespace": "unbound"
                 }
               }
             },
@@ -7118,7 +7118,7 @@
                   "column": "venue_id"
                 }
               },
-              "namespaceId": "__unbound__",
+              "namespaceId": "unbound",
               "table": "venue_contacts"
             }
           }
@@ -7128,7 +7128,7 @@
   },
   "storage": {
     "namespaces": {
-      "__unbound__": {
+      "unbound": {
         "entries": {
           "table": {
             "act_contacts": {
@@ -7154,14 +7154,14 @@
                     "columns": [
                       "act_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "act_contacts"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "acts"
                   }
                 },
@@ -7174,14 +7174,14 @@
                     "columns": [
                       "contact_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "act_contacts"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "contacts"
                   }
                 }
@@ -7298,7 +7298,7 @@
                   "valueSet": {
                     "entityKind": "valueSet",
                     "entityName": "AttachmentKind",
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "plane": "storage"
                   }
                 },
@@ -7338,35 +7338,15 @@
                     "columns": [
                       "gig_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "attachments"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "gigs"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "attachments_venue_id_idx_7506cf3f"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "venue_id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "attachments"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "venues"
                   }
                 },
                 {
@@ -7378,15 +7358,35 @@
                     "columns": [
                       "uploaded_by_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "attachments"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "users"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "attachments_venue_id_idx_7506cf3f"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "venue_id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "attachments"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "venues"
                   }
                 }
               ],
@@ -7465,7 +7465,7 @@
                   "valueSet": {
                     "entityKind": "valueSet",
                     "entityName": "BacklineProvider",
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "plane": "storage"
                   }
                 }
@@ -7480,14 +7480,14 @@
                     "columns": [
                       "gig_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "backline_items"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "gigs"
                   }
                 }
@@ -7528,7 +7528,7 @@
                   "valueSet": {
                     "entityKind": "valueSet",
                     "entityName": "AttachmentKind",
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "plane": "storage"
                   }
                 },
@@ -7600,14 +7600,14 @@
                     "columns": [
                       "updated_by_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "band_documents"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "users"
                   }
                 }
@@ -7650,26 +7650,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "car_passengers_gig_id_idx_f99649af"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "gig_id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "car_passengers"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "gigs"
-                  }
-                },
-                {
-                  "index": {
                     "name": "car_passengers_car_id_idx_4e7b9f04"
                   },
                   "onDelete": "cascade",
@@ -7677,15 +7657,35 @@
                     "columns": [
                       "car_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "car_passengers"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "cars"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "car_passengers_gig_id_idx_f99649af"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "gig_id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "car_passengers"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "gigs"
                   }
                 },
                 {
@@ -7697,14 +7697,14 @@
                     "columns": [
                       "user_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "car_passengers"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "users"
                   }
                 }
@@ -7783,7 +7783,7 @@
                   "valueSet": {
                     "entityKind": "valueSet",
                     "entityName": "FuelType",
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "plane": "storage"
                   }
                 },
@@ -7826,7 +7826,7 @@
                   "valueSet": {
                     "entityKind": "valueSet",
                     "entityName": "ChecklistCheck",
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "plane": "storage"
                   }
                 },
@@ -7869,26 +7869,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "checklist_items_gig_id_idx_f99649af"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "gig_id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "checklist_items"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "gigs"
-                  }
-                },
-                {
-                  "index": {
                     "name": "checklist_items_done_by_id_idx_5d18767d"
                   },
                   "onDelete": "setNull",
@@ -7896,15 +7876,35 @@
                     "columns": [
                       "done_by_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "checklist_items"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "users"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "checklist_items_gig_id_idx_f99649af"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "gig_id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "checklist_items"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "gigs"
                   }
                 }
               ],
@@ -7942,7 +7942,7 @@
                   "valueSet": {
                     "entityKind": "valueSet",
                     "entityName": "ChecklistCheck",
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "plane": "storage"
                   }
                 },
@@ -8059,26 +8059,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "festival_contacts_festival_id_idx_c3d8d8d9"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "festival_id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "festival_contacts"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "festivals"
-                  }
-                },
-                {
-                  "index": {
                     "name": "festival_contacts_contact_id_idx_f6f6ad79"
                   },
                   "onDelete": "cascade",
@@ -8086,15 +8066,35 @@
                     "columns": [
                       "contact_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "festival_contacts"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "contacts"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "festival_contacts_festival_id_idx_c3d8d8d9"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "festival_id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "festival_contacts"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "festivals"
                   }
                 }
               ],
@@ -8189,14 +8189,14 @@
                     "columns": [
                       "venue_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "festivals"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "venues"
                   }
                 }
@@ -8242,26 +8242,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "gig_cars_gig_id_idx_f99649af"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "gig_id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "gig_cars"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "gigs"
-                  }
-                },
-                {
-                  "index": {
                     "name": "gig_cars_car_id_idx_4e7b9f04"
                   },
                   "onDelete": "cascade",
@@ -8269,15 +8249,35 @@
                     "columns": [
                       "car_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "gig_cars"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "cars"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "gig_cars_gig_id_idx_f99649af"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "gig_id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "gig_cars"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "gigs"
                   }
                 }
               ],
@@ -8332,26 +8332,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "gig_contacts_gig_id_idx_f99649af"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "gig_id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "gig_contacts"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "gigs"
-                  }
-                },
-                {
-                  "index": {
                     "name": "gig_contacts_contact_id_idx_f6f6ad79"
                   },
                   "onDelete": "cascade",
@@ -8359,15 +8339,35 @@
                     "columns": [
                       "contact_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "gig_contacts"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "contacts"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "gig_contacts_gig_id_idx_f99649af"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "gig_id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "gig_contacts"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "gigs"
                   }
                 }
               ],
@@ -8406,7 +8406,7 @@
                   "valueSet": {
                     "entityKind": "valueSet",
                     "entityName": "RsvpAnswer",
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "plane": "storage"
                   }
                 },
@@ -8438,6 +8438,26 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "gig_rsvps_answered_by_id_idx_f515ce81"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "answered_by_id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "gig_rsvps"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "users"
+                  }
+                },
+                {
+                  "index": {
                     "name": "gig_rsvps_gig_id_idx_f99649af"
                   },
                   "onDelete": "cascade",
@@ -8445,14 +8465,14 @@
                     "columns": [
                       "gig_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "gig_rsvps"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "gigs"
                   }
                 },
@@ -8465,34 +8485,14 @@
                     "columns": [
                       "user_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "gig_rsvps"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "users"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "gig_rsvps_answered_by_id_idx_f515ce81"
-                  },
-                  "onDelete": "setNull",
-                  "source": {
-                    "columns": [
-                      "answered_by_id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "gig_rsvps"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "users"
                   }
                 }
@@ -8630,7 +8630,7 @@
                   "valueSet": {
                     "entityKind": "valueSet",
                     "entityName": "DealType",
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "plane": "storage"
                   }
                 },
@@ -8645,7 +8645,7 @@
                   "valueSet": {
                     "entityKind": "valueSet",
                     "entityName": "GigStatus",
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "plane": "storage"
                   }
                 },
@@ -8756,7 +8756,7 @@
                   "valueSet": {
                     "entityKind": "valueSet",
                     "entityName": "InvoiceStatus",
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "plane": "storage"
                   }
                 },
@@ -8840,7 +8840,7 @@
                   "valueSet": {
                     "entityKind": "valueSet",
                     "entityName": "RequestOutcome",
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "plane": "storage"
                   }
                 },
@@ -8851,7 +8851,7 @@
                   "valueSet": {
                     "entityKind": "valueSet",
                     "entityName": "RequestTarget",
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "plane": "storage"
                   }
                 },
@@ -8891,7 +8891,7 @@
                   "valueSet": {
                     "entityKind": "valueSet",
                     "entityName": "RouteProblem",
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "plane": "storage"
                   }
                 },
@@ -8955,7 +8955,7 @@
                   "valueSet": {
                     "entityKind": "valueSet",
                     "entityName": "GigType",
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "plane": "storage"
                   }
                 },
@@ -8978,62 +8978,22 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "gigs_venue_id_idx_7506cf3f"
+                    "name": "gigs_closed_by_id_idx_faa103f9"
                   },
                   "onDelete": "setNull",
                   "source": {
                     "columns": [
-                      "venue_id"
+                      "closed_by_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "gigs"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "venues"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "gigs_tour_id_idx_be575d54"
-                  },
-                  "onDelete": "setNull",
-                  "source": {
-                    "columns": [
-                      "tour_id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "gigs"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "tours"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "gigs_headliner_id_idx_d149bf93"
-                  },
-                  "onDelete": "setNull",
-                  "source": {
-                    "columns": [
-                      "headliner_id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "gigs"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "acts"
+                    "namespaceId": "unbound",
+                    "tableName": "users"
                   }
                 },
                 {
@@ -9045,55 +9005,35 @@
                     "columns": [
                       "festival_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "gigs"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "festivals"
                   }
                 },
                 {
                   "index": {
-                    "name": "gigs_sound_engineer_id_idx_19ca55aa"
+                    "name": "gigs_headliner_id_idx_d149bf93"
                   },
                   "onDelete": "setNull",
                   "source": {
                     "columns": [
-                      "sound_engineer_id"
+                      "headliner_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "gigs"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "users"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "gigs_closed_by_id_idx_faa103f9"
-                  },
-                  "onDelete": "setNull",
-                  "source": {
-                    "columns": [
-                      "closed_by_id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "gigs"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "users"
+                    "namespaceId": "unbound",
+                    "tableName": "acts"
                   }
                 },
                 {
@@ -9105,14 +9045,14 @@
                     "columns": [
                       "requested_by_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "gigs"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "users"
                   }
                 },
@@ -9125,15 +9065,75 @@
                     "columns": [
                       "settled_by_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "gigs"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "users"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "gigs_sound_engineer_id_idx_19ca55aa"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "sound_engineer_id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "gigs"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "users"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "gigs_tour_id_idx_be575d54"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "tour_id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "gigs"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "tours"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "gigs_venue_id_idx_7506cf3f"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "venue_id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "gigs"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "venues"
                   }
                 }
               ],
@@ -9298,21 +9298,21 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "invoices_user_id_idx_6c952402"
+                    "name": "invoices_booked_by_id_idx_33f79f0a"
                   },
-                  "onDelete": "restrict",
+                  "onDelete": "setNull",
                   "source": {
                     "columns": [
-                      "user_id"
+                      "booked_by_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "invoices"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "users"
                   }
                 },
@@ -9325,14 +9325,14 @@
                     "columns": [
                       "created_by_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "invoices"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "users"
                   }
                 },
@@ -9345,34 +9345,14 @@
                     "columns": [
                       "filed_by_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "invoices"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "users"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "invoices_booked_by_id_idx_33f79f0a"
-                  },
-                  "onDelete": "setNull",
-                  "source": {
-                    "columns": [
-                      "booked_by_id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "invoices"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "users"
                   }
                 },
@@ -9385,14 +9365,34 @@
                     "columns": [
                       "settled_by_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "invoices"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
+                    "tableName": "users"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "invoices_user_id_idx_6c952402"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "user_id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "invoices"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
                     "tableName": "users"
                   }
                 }
@@ -9470,7 +9470,7 @@
                   "valueSet": {
                     "entityKind": "valueSet",
                     "entityName": "LedgerCategory",
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "plane": "storage"
                   }
                 },
@@ -9500,7 +9500,7 @@
                   "valueSet": {
                     "entityKind": "valueSet",
                     "entityName": "LedgerDirection",
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "plane": "storage"
                   }
                 },
@@ -9586,106 +9586,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "ledger_entries_gig_id_idx_f99649af"
-                  },
-                  "onDelete": "restrict",
-                  "source": {
-                    "columns": [
-                      "gig_id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "ledger_entries"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "gigs"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "ledger_entries_tour_id_idx_be575d54"
-                  },
-                  "onDelete": "restrict",
-                  "source": {
-                    "columns": [
-                      "tour_id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "ledger_entries"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "tours"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "ledger_entries_held_by_id_idx_2887eec0"
-                  },
-                  "onDelete": "restrict",
-                  "source": {
-                    "columns": [
-                      "held_by_id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "ledger_entries"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "users"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "ledger_entries_settled_by_id_idx_eeae7e93"
-                  },
-                  "onDelete": "setNull",
-                  "source": {
-                    "columns": [
-                      "settled_by_id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "ledger_entries"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "users"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "ledger_entries_filed_by_id_idx_c5f818d5"
-                  },
-                  "onDelete": "setNull",
-                  "source": {
-                    "columns": [
-                      "filed_by_id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "ledger_entries"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "users"
-                  }
-                },
-                {
-                  "index": {
                     "name": "ledger_entries_booked_by_id_idx_33f79f0a"
                   },
                   "onDelete": "setNull",
@@ -9693,14 +9593,14 @@
                     "columns": [
                       "booked_by_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "ledger_entries"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "users"
                   }
                 },
@@ -9713,15 +9613,115 @@
                     "columns": [
                       "created_by_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "ledger_entries"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "users"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ledger_entries_filed_by_id_idx_c5f818d5"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "filed_by_id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "ledger_entries"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "users"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ledger_entries_gig_id_idx_f99649af"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "gig_id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "ledger_entries"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "gigs"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ledger_entries_held_by_id_idx_2887eec0"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "held_by_id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "ledger_entries"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "users"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ledger_entries_settled_by_id_idx_eeae7e93"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "settled_by_id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "ledger_entries"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "users"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ledger_entries_tour_id_idx_be575d54"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "tour_id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "ledger_entries"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "tours"
                   }
                 }
               ],
@@ -9818,14 +9818,14 @@
                     "columns": [
                       "lodging_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "lodging_guests"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "lodgings"
                   }
                 },
@@ -9838,14 +9838,14 @@
                     "columns": [
                       "user_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "lodging_guests"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "users"
                   }
                 }
@@ -9990,7 +9990,7 @@
                   "valueSet": {
                     "entityKind": "valueSet",
                     "entityName": "LodgingType",
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "plane": "storage"
                   }
                 }
@@ -10005,14 +10005,14 @@
                     "columns": [
                       "gig_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "lodgings"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "gigs"
                   }
                 }
@@ -10118,14 +10118,14 @@
                     "columns": [
                       "client_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "oauth_codes"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "oauth_clients"
                   }
                 },
@@ -10138,14 +10138,14 @@
                     "columns": [
                       "user_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "oauth_codes"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "users"
                   }
                 }
@@ -10247,14 +10247,14 @@
                     "columns": [
                       "client_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "oauth_grants"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "oauth_clients"
                   }
                 },
@@ -10267,14 +10267,14 @@
                     "columns": [
                       "user_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "oauth_grants"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "users"
                   }
                 }
@@ -10362,14 +10362,14 @@
                     "columns": [
                       "gig_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "presale_links"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "gigs"
                   }
                 }
@@ -10400,7 +10400,7 @@
                   "valueSet": {
                     "entityKind": "valueSet",
                     "entityName": "RsvpAnswer",
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "plane": "storage"
                   }
                 },
@@ -10434,14 +10434,14 @@
                     "columns": [
                       "rehearsal_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "rehearsal_rsvps"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "rehearsals"
                   }
                 },
@@ -10454,14 +10454,14 @@
                     "columns": [
                       "user_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "rehearsal_rsvps"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "users"
                   }
                 }
@@ -10558,7 +10558,7 @@
                   "valueSet": {
                     "entityKind": "valueSet",
                     "entityName": "Weekday",
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "plane": "storage"
                   }
                 }
@@ -10604,14 +10604,14 @@
                     "columns": [
                       "series_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "rehearsal_series_auto_yes"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "rehearsal_series"
                   }
                 },
@@ -10624,14 +10624,14 @@
                     "columns": [
                       "user_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "rehearsal_series_auto_yes"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "users"
                   }
                 }
@@ -10751,14 +10751,14 @@
                     "columns": [
                       "series_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "rehearsals"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "rehearsal_series"
                   }
                 }
@@ -10816,14 +10816,14 @@
                     "columns": [
                       "user_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "sessions"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "users"
                   }
                 }
@@ -10887,14 +10887,14 @@
                     "columns": [
                       "gig_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "setlist_entries"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "gigs"
                   }
                 },
@@ -10907,14 +10907,14 @@
                     "columns": [
                       "song_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "setlist_entries"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "songs"
                   }
                 }
@@ -11016,7 +11016,7 @@
                   "valueSet": {
                     "entityKind": "valueSet",
                     "entityName": "Locale",
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "plane": "storage"
                   }
                 },
@@ -11225,15 +11225,55 @@
                     "columns": [
                       "gig_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "shares"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "gigs"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "shares_invoice_id_idx_a3b7555d"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "invoice_id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "shares"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "invoices"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "shares_paid_by_id_idx_dc90a31b"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "paid_by_id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "shares"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "users"
                   }
                 },
                 {
@@ -11245,14 +11285,14 @@
                     "columns": [
                       "tour_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "shares"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "tours"
                   }
                 },
@@ -11265,55 +11305,15 @@
                     "columns": [
                       "user_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "shares"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "users"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "shares_paid_by_id_idx_dc90a31b"
-                  },
-                  "onDelete": "setNull",
-                  "source": {
-                    "columns": [
-                      "paid_by_id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "shares"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "users"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "shares_invoice_id_idx_a3b7555d"
-                  },
-                  "onDelete": "restrict",
-                  "source": {
-                    "columns": [
-                      "invoice_id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "shares"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "invoices"
                   }
                 }
               ],
@@ -11456,26 +11456,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "support_acts_gig_id_idx_f99649af"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "gig_id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "support_acts"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "gigs"
-                  }
-                },
-                {
-                  "index": {
                     "name": "support_acts_act_id_idx_18c1a47a"
                   },
                   "onDelete": "cascade",
@@ -11483,15 +11463,35 @@
                     "columns": [
                       "act_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "support_acts"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "acts"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "support_acts_gig_id_idx_f99649af"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "gig_id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "support_acts"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "gigs"
                   }
                 }
               ],
@@ -11553,7 +11553,7 @@
                   "valueSet": {
                     "entityKind": "valueSet",
                     "entityName": "TimetableKind",
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "plane": "storage"
                   }
                 },
@@ -11587,14 +11587,14 @@
                     "columns": [
                       "gig_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "timetable_entries"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "gigs"
                   }
                 }
@@ -11632,26 +11632,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "tour_cars_tour_id_idx_be575d54"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "tour_id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "tour_cars"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "tours"
-                  }
-                },
-                {
-                  "index": {
                     "name": "tour_cars_car_id_idx_4e7b9f04"
                   },
                   "onDelete": "cascade",
@@ -11659,15 +11639,35 @@
                     "columns": [
                       "car_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "tour_cars"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "cars"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "tour_cars_tour_id_idx_be575d54"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "tour_id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "tour_cars"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "tours"
                   }
                 }
               ],
@@ -11754,14 +11754,14 @@
                     "columns": [
                       "settled_by_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "tours"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "users"
                   }
                 }
@@ -11853,7 +11853,7 @@
                   "valueSet": {
                     "entityKind": "valueSet",
                     "entityName": "Locale",
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "plane": "storage"
                   }
                 },
@@ -11891,12 +11891,12 @@
               "uniques": [
                 {
                   "columns": [
-                    "subject"
+                    "calendar_token"
                   ]
                 },
                 {
                   "columns": [
-                    "calendar_token"
+                    "subject"
                   ]
                 }
               ]
@@ -11917,26 +11917,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "venue_contacts_venue_id_idx_7506cf3f"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "venue_id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "venue_contacts"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "__unbound__",
-                    "tableName": "venues"
-                  }
-                },
-                {
-                  "index": {
                     "name": "venue_contacts_contact_id_idx_f6f6ad79"
                   },
                   "onDelete": "cascade",
@@ -11944,15 +11924,35 @@
                     "columns": [
                       "contact_id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "venue_contacts"
                   },
                   "target": {
                     "columns": [
                       "id"
                     ],
-                    "namespaceId": "__unbound__",
+                    "namespaceId": "unbound",
                     "tableName": "contacts"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "venue_contacts_venue_id_idx_7506cf3f"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "venue_id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "venue_contacts"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "venues"
                   }
                 }
               ],
@@ -12300,25 +12300,21 @@
             }
           }
         },
-        "id": "__unbound__"
+        "id": "unbound"
       }
     },
-    "storageHash": "326938fe5cfc33035646b25d921c221486905f75655395f752892e64fb5901ed"
+    "storageHash": "30bce6022ba35affbc94f686995c222e354b5d54b3e3ed79aac1116aa4cc8d86"
   },
-  "capabilities": {
-    "sql": {
-      "foreignKeys": true,
-      "insertOnConflictSkip": true,
-      "insertOnConflictTarget": true,
-      "insertOnConflictWithoutTarget": true,
-      "jsonAgg": true,
-      "jsonAggWithoutTruncation": true,
-      "limit": true,
-      "orderBy": true,
-      "outerReferencesInDerivedTables": true,
-      "returning": true
-    }
-  },
+  "requiredCapabilities": [
+    "conn.interactiveTransactions",
+    "db.insertOnConflictSkip",
+    "db.insertOnConflictTarget",
+    "db.insertOnConflictWithoutTarget",
+    "db.jsonAgg",
+    "db.jsonAggWithoutTruncation",
+    "db.outerReferencesInDerivedTables",
+    "db.returning"
+  ],
   "extensions": {},
   "meta": {},
   "_generated": {

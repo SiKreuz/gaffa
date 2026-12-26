@@ -45,7 +45,7 @@ describe("setting a request's follow-up date", () => {
   }) => {
     const { id } = await insertGig({ status: "requested", date, followUpOn: "2027-02-15" });
     await transaction(db, (tx) =>
-      tx.orm.Gig.where({ id }).update({ openUntil: toDay("2027-05-03") }),
+      tx.orm.Gig.where({ id }).updateFirst({ openUntil: toDay("2027-05-03") }),
     );
 
     const result = await setFollowUp(db, { id, followUpOn: "2027-05-03", today: day });

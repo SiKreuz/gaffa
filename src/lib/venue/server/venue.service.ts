@@ -69,13 +69,13 @@ export function updateVenue(
     const located = current.lat !== null && current.lon !== null;
     const { lat: _lat, lon: _lon, ...fields } = input;
     const kept = located ? fields : input;
-    await tx.orm.Venue.where({ id }).update(moved ? { ...input, ...noHomeRoutes } : kept);
+    await tx.orm.Venue.where({ id }).updateFirst(moved ? { ...input, ...noHomeRoutes } : kept);
     return { moved };
   });
 }
 
 export async function setVenueLocation(db: Db, id: VenueId, lat: number, lon: number) {
-  await transaction(db, (tx) => tx.orm.Venue.where({ id }).update({ lat, lon }));
+  await transaction(db, (tx) => tx.orm.Venue.where({ id }).updateFirst({ lat, lon }));
 }
 
 export async function setVenueHomeRoutes(
@@ -83,7 +83,7 @@ export async function setVenueHomeRoutes(
   venue: LocatedVenue,
   routes: Partial<HomeRoutes>,
 ): Promise<void> {
-  await tx.orm.Venue.where(venue).update(routes);
+  await tx.orm.Venue.where(venue).updateFirst(routes);
 }
 
 export async function forgetHomeRoutes(tx: Tx): Promise<void> {
@@ -93,7 +93,7 @@ export async function forgetHomeRoutes(tx: Tx): Promise<void> {
 }
 
 export async function deleteVenue(db: Db, dataDir: string, id: VenueId): Promise<void> {
-  const deleted = await transaction(db, (tx) => tx.orm.Venue.where({ id }).delete());
+  const deleted = await transaction(db, (tx) => tx.orm.Venue.where({ id }).deleteFirst());
   if (deleted) {
     await removeFolder(dataDir, venueFolder(id));
   }

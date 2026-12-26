@@ -63,14 +63,14 @@ export function linkContact(
     ) {
       return false;
     }
-    await tx.orm.GigContact.where({ gigId, contactId }).delete();
+    await tx.orm.GigContact.where({ gigId, contactId }).deleteFirst();
     await tx.orm.GigContact.create({ gigId, contactId, roles: toRolesColumn(roles) });
     return true;
   });
 }
 
 export async function unlinkContact(db: Db, gigId: GigId, contactId: ContactId): Promise<void> {
-  await transaction(db, (tx) => tx.orm.GigContact.where({ gigId, contactId }).delete());
+  await transaction(db, (tx) => tx.orm.GigContact.where({ gigId, contactId }).deleteFirst());
 }
 
 export async function askedContact(
@@ -93,7 +93,7 @@ export async function setBooker(tx: Tx, gigId: GigId, contact: ContactSummary | 
 
 async function linkAsBooker(tx: Tx, gigId: GigId, contact: ContactSummary) {
   const roles = contactRoles.filter((role) => role === "booker" || contact.roles.includes(role));
-  await tx.orm.GigContact.where({ gigId, contactId: contact.id }).delete();
+  await tx.orm.GigContact.where({ gigId, contactId: contact.id }).deleteFirst();
   await tx.orm.GigContact.create({ gigId, contactId: contact.id, roles: toRolesColumn(roles) });
   await dropOtherBookers(tx, gigId, contact.id);
 }
@@ -105,7 +105,9 @@ async function dropOtherBookers(tx: Tx, gigId: GigId, bookerId: ContactId | null
     if (contactId !== bookerId && roles.includes("booker")) {
       const kept = roles.filter((role) => role !== "booker");
       // oxlint-disable-next-line no-await-in-loop -- writes on one transaction connection run in order
-      await tx.orm.GigContact.where({ gigId, contactId }).update({ roles: toRolesColumn(kept) });
+      await tx.orm.GigContact.where({ gigId, contactId }).updateFirst({
+        roles: toRolesColumn(kept),
+      });
     }
   }
 }

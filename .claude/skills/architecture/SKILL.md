@@ -65,7 +65,7 @@ Logic that several domains share without owning data lives in a plain module fol
 - Ids are branded (ADR-0031). Each entity has `xIdSchema` → `XId` in `src/lib/ids.ts`; DTO and Input schemas use it for `id` and every foreign key, and function parameters take `GigId`, `UserId`, …, never `string`. Prisma rows carry `string`, so a service that passes a row's id onward parses it (`venueIdSchema.parse(row.venueId)`); mappers brand through their DTO `parse`. Test data uses `fakeId("gig")` from `#lib/testing/ids.js`.
 - Never derive a DTO type from a function (`Awaited<ReturnType<typeof getGig>>`).
 - Never let a row cross into a route or a component.
-- Import Prisma types through `#lib/server/db.js`, which re-exports `Models` and `Scalars`; add `Shape` or `ResultType` to those re-exports when a service first needs them. The underlying paths are `@prisma/orm-sqlite/family-contract/types` and `@prisma/orm-sqlite/components/runtime`.
+- Import Prisma types through `#lib/server/db.js`, which re-exports `Models` and `Scalars`; add `Shape` or `ResultType` to those re-exports when a service first needs them. The underlying path is `@prisma/orm-sqlite/components/runtime`.
 
 ### DTO schemas
 
@@ -115,7 +115,7 @@ export function toCar(row: Scalars<Models.Car>): Car {
 - Ordered child lists (timetable, backline, …) are replaced wholesale: `deleteAll()` the old rows, then `createAndCount(positioned(backlineItemIdSchema, { gigId }, rows))`. IDs come from `newId(schema)` (UUIDv7).
 - Not found is a value, never a silent no-op and never a thrown error:
   - A lookup that finds nothing returns `undefined`.
-  - A write by id (update, link, list replacement) returns `Promise<boolean>`: `true` when the target row existed. The ORM's `update()` resolves to the row or `null`, so `(await tx.orm.Car.where({ id }).update(input)) !== null`. A list replacement checks its parent first (`if (!(await hasGig(tx, gigId))) return false;`).
+  - A write by id (update, link, list replacement) returns `Promise<boolean>`: `true` when the target row existed. The ORM's `updateFirst()` resolves to the row or `null`, so `(await tx.orm.Car.where({ id }).updateFirst(input)) !== null`. A list replacement checks its parent first (`if (!(await hasGig(tx, gigId))) return false;`).
   - The route turns `undefined`/`false` into `notFound("<subject>")` (`#lib/server/forms.js`).
   - Removals (delete, archive, unlink) are idempotent and return `Promise<void>`: removing what is already gone does nothing, so a double submit lands where the first one did.
 - Sort names with `byName` from `#lib/sort.js` (German collation), never an inline `localeCompare`.

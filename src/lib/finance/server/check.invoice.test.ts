@@ -82,7 +82,7 @@ describe("checks on invoices", () => {
     const lastYear = Temporal.Instant.from("2025-12-20T10:00:00Z");
     const ticked = Temporal.Instant.from("2026-01-05T10:00:00Z");
     await transaction(db, (tx) =>
-      tx.orm.Invoice.where({ id: invoice.id }).update({
+      tx.orm.Invoice.where({ id: invoice.id }).updateFirst({
         createdAt: lastYear,
         filedAt: ticked,
         bookedAt: ticked,

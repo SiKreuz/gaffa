@@ -1,8 +1,8 @@
 #!/usr/bin/env -S bun
-import type { Contract as Start } from "../../snapshots/800a0c736db1a66f81880f4c64933d9e8a966156a0fd78fe94f3f90b381b2fd2/contract";
-import startContract from "../../snapshots/800a0c736db1a66f81880f4c64933d9e8a966156a0fd78fe94f3f90b381b2fd2/contract.json" with { type: "json" };
-import type { Contract as End } from "../../snapshots/a866dacab0d08ba6ecd5265e217477493dbbb4b1964d128651c021d0215e57ff/contract";
-import endContract from "../../snapshots/a866dacab0d08ba6ecd5265e217477493dbbb4b1964d128651c021d0215e57ff/contract.json" with { type: "json" };
+import type { Contract as Start } from "../../snapshots/131a69e4a4d0c69a5e2f1a83552a421d130aacb0be17a47edbc7229ed2d559f1/contract";
+import startContract from "../../snapshots/131a69e4a4d0c69a5e2f1a83552a421d130aacb0be17a47edbc7229ed2d559f1/contract.json" with { type: "json" };
+import type { Contract as End } from "../../snapshots/d13cad822c86bec6c5ac5291db662876f44afa0566c7240dde91b68b4d037952/contract";
+import endContract from "../../snapshots/d13cad822c86bec6c5ac5291db662876f44afa0566c7240dde91b68b4d037952/contract.json" with { type: "json" };
 import { Migration, MigrationCLI, dataTransform } from "@prisma/orm-sqlite/migration";
 
 const uuidV7 = `lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-7' || substr(hex(randomblob(2)), 2) || '-' || substr('89ab', 1 + abs(random()) % 4, 1) || substr(hex(randomblob(2)), 2) || '-' || hex(randomblob(6)))`;

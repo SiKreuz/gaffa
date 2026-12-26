@@ -72,7 +72,7 @@ async function copyDay(tx: Tx, sourceId: GigId, date: string): Promise<GigId> {
     status: "requested",
   });
   const deal = { doorPercent, costs, rent, deposit, ticketPresale, ticketDoor };
-  await tx.orm.Gig.where({ id }).update({ ...deal, expectedAttendance, dealNotes });
+  await tx.orm.Gig.where({ id }).updateFirst({ ...deal, expectedAttendance, dealNotes });
   const links = await tx.orm.GigContact.where({ gigId: sourceId })
     .select("contactId", "roles")
     .all();
@@ -92,14 +92,14 @@ export async function acceptDays(
     return [];
   }
   await keepingRoutesCurrent(tx, { id, tourIds: [tourId] }, () =>
-    tx.orm.Gig.where({ id }).update({ date: toDay(first), openUntil: null, ...accept(first) }),
+    tx.orm.Gig.where({ id }).updateFirst({ date: toDay(first), openUntil: null, ...accept(first) }),
   );
   const accepted = [id];
   for (const date of rest) {
     // oxlint-disable-next-line no-await-in-loop -- writes on one transaction connection run in order
     const copy = await copyDay(tx, id, date);
     // oxlint-disable-next-line no-await-in-loop -- writes on one transaction connection run in order
-    await tx.orm.Gig.where({ id: copy }).update(accept(date));
+    await tx.orm.Gig.where({ id: copy }).updateFirst(accept(date));
     accepted.push(copy);
   }
   return accepted;

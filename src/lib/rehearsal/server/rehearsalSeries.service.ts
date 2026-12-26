@@ -144,7 +144,10 @@ async function updateInPlace(
 ): Promise<void> {
   const { start, end, place, notes, until } = input;
   const times = { start: toTime(start), end: toTime(end), place, notes };
-  await tx.orm.RehearsalSeries.where({ id: series.id }).update({ ...times, until: toDay(until) });
+  await tx.orm.RehearsalSeries.where({ id: series.id }).updateFirst({
+    ...times,
+    until: toDay(until),
+  });
   await rowsFrom(tx, series.id, date)
     .where((rehearsal) => rehearsal.deletedAt.isNull())
     .where((rehearsal) => or(rehearsal.detached.eq(false), rehearsal.id.eq(rowId)))
@@ -162,7 +165,7 @@ async function moveWeekday(
 ): Promise<void> {
   const from = laterOf(date, dayText(today));
   const until = endBefore(from);
-  await tx.orm.RehearsalSeries.where({ id: series.id }).update({ until: toDay(until) });
+  await tx.orm.RehearsalSeries.where({ id: series.id }).updateFirst({ until: toDay(until) });
   const moved = toSeriesRow(
     await tx.orm.RehearsalSeries.create({
       ...seriesColumns({ ...input, from }),
@@ -206,7 +209,7 @@ export async function endSeries(db: Db, rowId: RehearsalId): Promise<void> {
     }
     const { date, series } = following;
     const until = endBefore(date);
-    await tx.orm.RehearsalSeries.where({ id: series.id }).update({ until: toDay(until) });
+    await tx.orm.RehearsalSeries.where({ id: series.id }).updateFirst({ until: toDay(until) });
     await removeAfter(tx, series.id, until);
   });
 }

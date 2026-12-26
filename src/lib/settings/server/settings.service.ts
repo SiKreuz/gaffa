@@ -53,7 +53,7 @@ export async function getBranding(db: Db): Promise<Branding> {
 
 export async function updateBranding(db: Db, input: BrandingInput) {
   await settingsRow(db);
-  await transaction(db, (tx) => tx.orm.Settings.where({ id }).update(input));
+  await transaction(db, (tx) => tx.orm.Settings.where({ id }).updateFirst(input));
 }
 
 export type StoredBrandImage = { format: LogoFormat; version: number };
@@ -97,7 +97,7 @@ export async function swapBrandImage(
     if (format) {
       await store(version);
     }
-    await tx.orm.Settings.where({ id }).update(imageColumns(kind, format, version));
+    await tx.orm.Settings.where({ id }).updateFirst(imageColumns(kind, format, version));
     return previous;
   });
 }
@@ -109,7 +109,7 @@ export async function getHome(db: Db): Promise<Home> {
 
 export async function updateFuelPrices(db: Db, input: FuelPricesInput) {
   await settingsRow(db);
-  await transaction(db, (tx) => tx.orm.Settings.where({ id }).update(input));
+  await transaction(db, (tx) => tx.orm.Settings.where({ id }).updateFirst(input));
 }
 
 export async function updateHome(db: Db, input: HomeInput): Promise<"saved" | "moved"> {
@@ -118,7 +118,7 @@ export async function updateHome(db: Db, input: HomeInput): Promise<"saved" | "m
   const located = current.homeLat !== null && current.homeLon !== null;
   const { homeLat: _lat, homeLon: _lon, ...fields } = input;
   await transaction(db, async (tx) => {
-    await tx.orm.Settings.where({ id }).update(!moved && located ? fields : input);
+    await tx.orm.Settings.where({ id }).updateFirst(!moved && located ? fields : input);
     if (moved) {
       await forgetHomeRoutes(tx);
     }
@@ -127,7 +127,7 @@ export async function updateHome(db: Db, input: HomeInput): Promise<"saved" | "m
 }
 
 export async function setHomeLocation(db: Db, homeLat: number, homeLon: number) {
-  await transaction(db, (tx) => tx.orm.Settings.where({ id }).update({ homeLat, homeLon }));
+  await transaction(db, (tx) => tx.orm.Settings.where({ id }).updateFirst({ homeLat, homeLon }));
 }
 
 export async function hasHomeAt(tx: Tx, homeLat: number, homeLon: number): Promise<boolean> {
@@ -158,7 +158,9 @@ export async function getDiscordConfig(db: Db): Promise<DiscordConfig> {
 
 export async function updateDiscordSettings(db: Db, input: DiscordWebhookInput) {
   await settingsRow(db);
-  await transaction(db, (tx) => tx.orm.Settings.where({ id }).update(toDiscordSettingsRow(input)));
+  await transaction(db, (tx) =>
+    tx.orm.Settings.where({ id }).updateFirst(toDiscordSettingsRow(input)),
+  );
 }
 
 export async function updateRequestSettings(
@@ -166,15 +168,17 @@ export async function updateRequestSettings(
   input: RequestWindowInput | RequestSettingsInput,
 ) {
   await settingsRow(db);
-  await transaction(db, (tx) => tx.orm.Settings.where({ id }).update(toRequestSettingsRow(input)));
+  await transaction(db, (tx) =>
+    tx.orm.Settings.where({ id }).updateFirst(toRequestSettingsRow(input)),
+  );
 }
 
 export async function setDiscordWebhookUrl(db: Db, discordWebhookUrl: string) {
   await settingsRow(db);
-  await transaction(db, (tx) => tx.orm.Settings.where({ id }).update({ discordWebhookUrl }));
+  await transaction(db, (tx) => tx.orm.Settings.where({ id }).updateFirst({ discordWebhookUrl }));
 }
 
 export async function updateFinanceSettings(db: Db, input: FinanceSettingsInput) {
   await settingsRow(db);
-  await transaction(db, (tx) => tx.orm.Settings.where({ id }).update(input));
+  await transaction(db, (tx) => tx.orm.Settings.where({ id }).updateFirst(input));
 }

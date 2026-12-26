@@ -46,9 +46,10 @@
       "matchPackageNames": ["storybook", "@storybook/**"]
     },
     {
-      "description": "Group Prisma packages",
+      "description": "Group Prisma packages; the SQLite ones are published as prereleases (8.0.1-ea.0), so all of them follow the latest tag instead of the version order, which offers dev builds and skips the next -ea release",
       "groupName": "prisma",
-      "matchPackageNames": ["prisma", "@prisma/**"]
+      "matchPackageNames": ["prisma", "@prisma/**"],
+      "followTag": "latest"
     },
     {
       "description": "Group Svelte and SvelteKit packages",

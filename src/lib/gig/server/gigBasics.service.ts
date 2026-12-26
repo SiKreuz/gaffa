@@ -91,7 +91,7 @@ async function writeBasics(tx: Tx, id: GigId, before: StoredBasics, input: Basic
     await changeTour(tx, id, before, input.tourId);
   }
   const { answerBy, ...fields } = { ...input, ...keptAnswerBy(input, before.answerBy) };
-  await tx.orm.Gig.where({ id }).update({
+  await tx.orm.Gig.where({ id }).updateFirst({
     ...fields,
     date: toDay(fields.date),
     openUntil: toDay(fields.openUntil),

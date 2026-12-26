@@ -91,7 +91,7 @@ describe("invoice upload", () => {
     await settleGig(db, root, gig.id, [lena.id]);
     const [share] = await listMyShares(db, lena.id);
     assert(share);
-    await transaction(db, (tx) => tx.orm.Share.where({ id: share.id }).update({ amount: 0 }));
+    await transaction(db, (tx) => tx.orm.Share.where({ id: share.id }).updateFirst({ amount: 0 }));
 
     const outcome = await uploadInvoice(db, root, {
       input: buildInvoiceInput([share]),
@@ -167,7 +167,7 @@ describe("invoice withdraw and download", () => {
       actor: { id: jonas.id, finance: false },
     });
     await transaction(db, (tx) =>
-      tx.orm.Invoice.where({ id: invoice.id }).update({ filedAt: now() }),
+      tx.orm.Invoice.where({ id: invoice.id }).updateFirst({ filedAt: now() }),
     );
     const checked = await withdrawInvoice(db, root, { id: invoice.id, actor: me });
 

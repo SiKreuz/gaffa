@@ -23,7 +23,7 @@ export async function tourRefusal(tx: Tx, tourId: TourId | null): Promise<TourRe
 
 async function joinTour(tx: Tx, id: GigId, tourId: TourId) {
   await keepingRoutesCurrent(tx, { id, tourIds: [tourId] }, async () => {
-    await tx.orm.Gig.where({ id }).update({ tourId });
+    await tx.orm.Gig.where({ id }).updateFirst({ tourId });
     await changeTour(tx, id, { tourId: null, ownTravel: false }, tourId);
   });
 }

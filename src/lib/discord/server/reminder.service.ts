@@ -40,7 +40,7 @@ export async function listDueGigs(
 }
 
 async function markAnnounced(db: Db, id: GigId, at: Temporal.Instant): Promise<void> {
-  await transaction(db, (tx) => tx.orm.Gig.where({ id }).update({ announcedAt: at }));
+  await transaction(db, (tx) => tx.orm.Gig.where({ id }).updateFirst({ announcedAt: at }));
 }
 
 type Delivery = { url: string; test: boolean };

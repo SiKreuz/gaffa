@@ -133,7 +133,7 @@ export function updateEntry(
       const file = receipt ?? (input.removeReceipt ? noReceipt : {});
       const unbooked = clearsBooking(row, input);
       const unbook = unbooked ? { bookedAt: null, bookedById: null } : {};
-      await tx.orm.LedgerEntry.where({ id }).update({
+      await tx.orm.LedgerEntry.where({ id }).updateFirst({
         ...toEntryColumns(input),
         ...file,
         ...unbook,
@@ -157,7 +157,7 @@ export async function deleteEntry(
     if (refusal !== null) {
       return { outcome: refusal, fileId: null };
     }
-    await tx.orm.LedgerEntry.where({ id }).delete();
+    await tx.orm.LedgerEntry.where({ id }).deleteFirst();
     return { outcome: "deleted" as const, fileId: row.fileId };
   });
   if (result.fileId !== null) {

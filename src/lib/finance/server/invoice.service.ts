@@ -80,7 +80,7 @@ export async function withdrawInvoice(
       return { outcome: "checked" as const, fileId: null };
     }
     await tx.orm.Share.where({ invoiceId: id }).updateAll({ invoiceId: null });
-    await tx.orm.Invoice.where({ id }).delete();
+    await tx.orm.Invoice.where({ id }).deleteFirst();
     return { outcome: "withdrawn" as const, fileId: row.fileId };
   });
   if (result.fileId !== null) {

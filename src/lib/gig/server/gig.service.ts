@@ -122,7 +122,7 @@ export function updateAnswerBy(
       return "afterGig";
     }
     const reminder = answerBy === dayText(gig.answerBy) ? {} : { answerReminderSentAt: null };
-    await tx.orm.Gig.where({ id }).update({ answerBy: toDay(answerBy), ...reminder });
+    await tx.orm.Gig.where({ id }).updateFirst({ answerBy: toDay(answerBy), ...reminder });
     return "updated";
   });
 }

@@ -1,8 +1,8 @@
 #!/usr/bin/env -S bun
-import type { Contract as End } from "../../snapshots/7bc26af0723e003ba6166f0646a650bf34feff703a0b89600093f78ca8d404a0/contract";
-import endContract from "../../snapshots/7bc26af0723e003ba6166f0646a650bf34feff703a0b89600093f78ca8d404a0/contract.json" with { type: "json" };
-import type { Contract as Start } from "../../snapshots/eb3a06e0394e64839efd93e720f0a9cff444572dc2184cb9b1d2bacd72b401b2/contract";
-import startContract from "../../snapshots/eb3a06e0394e64839efd93e720f0a9cff444572dc2184cb9b1d2bacd72b401b2/contract.json" with { type: "json" };
+import type { Contract as End } from "../../snapshots/017dba7067065047d96f8c6571fec972fd5c7284f85207b37d503c528b7a3d32/contract";
+import endContract from "../../snapshots/017dba7067065047d96f8c6571fec972fd5c7284f85207b37d503c528b7a3d32/contract.json" with { type: "json" };
+import type { Contract as Start } from "../../snapshots/4f5f120cb4aa4915674c35a39f3fedef5427a0200f267a0046583681e5f0feeb/contract";
+import startContract from "../../snapshots/4f5f120cb4aa4915674c35a39f3fedef5427a0200f267a0046583681e5f0feeb/contract.json" with { type: "json" };
 import { Migration, MigrationCLI, dataTransform } from "@prisma/orm-sqlite/migration";
 
 const roleKey = `CASE lower(trim("value")) WHEN 'veranstalter' THEN 'organizer' WHEN 'booker' THEN 'booker' WHEN 'ansprechpartner vor ort' THEN 'onSite' WHEN 'technik' THEN 'tech' WHEN 'promoter' THEN 'promoter' ELSE "value" END`;

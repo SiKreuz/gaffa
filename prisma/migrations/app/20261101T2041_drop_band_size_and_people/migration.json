@@ -1,7 +1,8 @@
 {
-  "from": "4a2dcb1b2716c3ddf746f42e9e78dc96a4be897d2a241d55ac60ba5e877bef7a",
-  "to": "ddb61224d78514edbe01970c1dd498d3ab31d25d7e89c7faf605936265b8fecc",
+  "formatVersion": 1,
+  "from": "6fb9631de8b6a0f223c8eba9a99dc6f09d30fc8ab70823554746e31d6434bdbc",
+  "to": "4c087e1bf20dabd1483322002b30f6619edc8de8a53bea6734138828fca935b1",
   "providedInvariants": [],
   "createdAt": "2026-11-01T20:41:31.164Z",
-  "migrationHash": "3c234fd14b0a142be1d7d239f699deacc0ec04f9c8a7285ddf4ac8072d72cb16"
+  "migrationHash": "ea60661c0196fd1ab85dbe3c635859cb07720c628c2f3482b4d55a91d53f0066"
 }

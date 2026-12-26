@@ -16,7 +16,7 @@ cp .env.example .env   # fill in ORIGIN and OIDC_*
 docker compose up -d --build
 ```
 
-The app runs on http://localhost:3000; the data lives in the `gaffa-data` volume (`/data/gaffa.db`). Migrations run automatically on startup.
+The app runs on http://localhost:3000; the data lives in the `gaffa-data` volume (`/data/gaffa.db`). Migrations run automatically on startup; before an update, read [Upgrading](#upgrading).
 
 The port is only reachable from the host itself (`127.0.0.1:3000`). On a server, put a reverse proxy with TLS in front of it (e.g. Caddy or Traefik) and forward it to `localhost:3000`.
 
@@ -106,7 +106,35 @@ The public Nominatim and OSRM servers are meant for occasional, fair-use queries
 
 ## Backup
 
-The database is one file: `gaffa.db` in `DATA_DIR` (in WAL mode plus `-wal`/`-shm`). To back it up, stop the container or use `sqlite3 gaffa.db ".backup backup.db"`. Uploaded files live in `DATA_DIR/attachments/`, `DATA_DIR/band-documents/`, `DATA_DIR/receipts/`, `DATA_DIR/invoices/` and `DATA_DIR/branding/` (logo and app icon) and need to be copied as well; a file without its row is harmless, a row without its file answers 404.
+The database is one file: `gaffa.db` in `DATA_DIR` (in WAL mode plus `-wal`/`-shm`). To back it up while the app runs, use `sqlite3 gaffa.db ".backup backup.db"`; never copy `gaffa.db` alone, because recent changes may still be in `gaffa.db-wal`, also after the app has stopped. Uploaded files live in `DATA_DIR/attachments/`, `DATA_DIR/band-documents/`, `DATA_DIR/receipts/`, `DATA_DIR/invoices/` and `DATA_DIR/branding/` (logo and app icon) and need to be copied as well; a file without its row is harmless, a row without its file answers 404.
+
+With Docker, this saves everything, uploads included:
+
+```sh
+docker compose down
+docker compose run --rm -T gaffa tar -cz -C /data . > gaffa-backup.tar.gz
+```
+
+To restore it, remove the leftover `-wal` and `-shm` files first; next to an older `gaffa.db` they corrupt it:
+
+```sh
+docker compose down
+docker compose run --rm -T gaffa sh -c 'rm -f /data/gaffa.db-wal /data/gaffa.db-shm && tar -xz -C /data' < gaffa-backup.tar.gz
+```
+
+## Upgrading
+
+Read the release notes and make a [backup](#backup) before you update. Then run `docker compose up -d --build` on the new version.
+
+**From v2.0.0 or older**, the database has to be signed once, or the new version doesn't start. Don't start the new version before steps 1 and 2: once it has run, even if it failed, an older version can't use the database any more, and the backup is the only way back.
+
+1. Start v2.0.0 once, so that it applies all its migrations.
+2. Stop it and make the [backup](#backup).
+3. Check out the new version and run `docker compose build`.
+4. Run `docker compose run --rm gaffa bunx --bun prisma db sign --no-advance-ref`.
+5. Start it with `docker compose up -d`.
+
+A new installation needs none of this.
 
 ## License
 

@@ -98,13 +98,13 @@ export function createAssignedContact(
 
 export function updateContact(db: Db, id: ContactId, input: ContactInput): Promise<boolean> {
   return transaction(db, async (tx) => {
-    const row = await tx.orm.Contact.where({ id }).update(toContactRow(input));
+    const row = await tx.orm.Contact.where({ id }).updateFirst(toContactRow(input));
     return row !== null;
   });
 }
 
 export async function deleteContact(db: Db, id: ContactId): Promise<void> {
-  await transaction(db, (tx) => tx.orm.Contact.where({ id }).delete());
+  await transaction(db, (tx) => tx.orm.Contact.where({ id }).deleteFirst());
 }
 
 export function assignContact(db: Db, assignment: Assignment): Promise<boolean> {

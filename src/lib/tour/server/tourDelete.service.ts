@@ -20,7 +20,7 @@ export function deleteTour(db: Db, id: TourId): Promise<"deleted" | "hasEntries"
         stops.map((stop) => setGigTravel(tx, gigIdSchema.parse(stop.id), travel, false)),
       );
     }
-    await tx.orm.Tour.where({ id }).delete();
+    await tx.orm.Tour.where({ id }).deleteFirst();
     return "deleted";
   });
 }

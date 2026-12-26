@@ -45,7 +45,9 @@ export async function freezeEstimates(db: Db, today: Temporal.PlainDate): Promis
   await transaction(db, (tx) =>
     Promise.all(
       played.map((gig) =>
-        tx.orm.Gig.where({ id: gig.id, plannedAt: null }).update(plannedColumns(gig, settings, at)),
+        tx.orm.Gig.where({ id: gig.id, plannedAt: null }).updateFirst(
+          plannedColumns(gig, settings, at),
+        ),
       ),
     ),
   );
@@ -91,7 +93,7 @@ async function stampMoved(
         if (!(await booksLocked(tx, { gigId: id }))) {
           await tx.orm.Gig.where({ id })
             .where((gig) => gig.plannedAt.isNotNull())
-            .update({ ...moved, plannedAt });
+            .updateFirst({ ...moved, plannedAt });
         }
       }),
     ),

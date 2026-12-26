@@ -13,7 +13,7 @@ describe("year books settlement state", () => {
   test("holds a gig's status and last day", async ({ db, insertGig }) => {
     const festival = await insertGig({ date: "2026-07-10", status: "confirmed" });
     await transaction(db, (tx) =>
-      tx.orm.Gig.where({ id: festival.id }).update({ openUntil: toDay("2026-07-12") }),
+      tx.orm.Gig.where({ id: festival.id }).updateFirst({ openUntil: toDay("2026-07-12") }),
     );
 
     const [gig] = (await getYearBooks(db, 2026)).gigs;

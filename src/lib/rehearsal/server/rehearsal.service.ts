@@ -39,7 +39,7 @@ export function updateRehearsal(db: Db, id: RehearsalId, input: RehearsalInput):
       ]);
     }
     const inSeries = row.seriesId !== null;
-    await tx.orm.Rehearsal.where({ id }).update({
+    await tx.orm.Rehearsal.where({ id }).updateFirst({
       ...input,
       date: toDay(input.date),
       endDate: inSeries ? null : toDay(input.endDate),
@@ -58,7 +58,7 @@ function setCancelled(
 ): Promise<boolean> {
   return transaction(
     db,
-    async (tx) => (await tx.orm.Rehearsal.where({ id }).update({ cancelledAt })) !== null,
+    async (tx) => (await tx.orm.Rehearsal.where({ id }).updateFirst({ cancelledAt })) !== null,
   );
 }
 
@@ -76,7 +76,7 @@ export async function isAnswerable(tx: Tx, id: RehearsalId): Promise<boolean> {
 }
 
 export async function deleteRehearsal(db: Db, id: RehearsalId): Promise<void> {
-  await transaction(db, (tx) => tx.orm.Rehearsal.where({ id }).delete());
+  await transaction(db, (tx) => tx.orm.Rehearsal.where({ id }).deleteFirst());
 }
 
 export async function listRehearsals(db: Reader): Promise<Rehearsal[]> {

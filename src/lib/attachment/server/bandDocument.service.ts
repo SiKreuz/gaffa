@@ -87,7 +87,7 @@ export async function replaceBandDocument(
       if (!before) {
         return null;
       }
-      await tx.orm.BandDocument.where({ id }).update({
+      await tx.orm.BandDocument.where({ id }).updateFirst({
         ...fileColumns(fileId, file),
         version: before.version + 1,
         updatedById,
@@ -106,7 +106,7 @@ export async function setBandDocumentOnEveryGig(
   onEveryGig: boolean,
 ): Promise<boolean> {
   const updated = await transaction(db, (tx) =>
-    tx.orm.BandDocument.where({ id }).update({ onEveryGig }),
+    tx.orm.BandDocument.where({ id }).updateFirst({ onEveryGig }),
   );
   return updated !== null;
 }
@@ -116,7 +116,7 @@ export async function deleteBandDocument(
   dataDir: string,
   id: BandDocumentId,
 ): Promise<void> {
-  const deleted = await transaction(db, (tx) => tx.orm.BandDocument.where({ id }).delete());
+  const deleted = await transaction(db, (tx) => tx.orm.BandDocument.where({ id }).deleteFirst());
   if (deleted) {
     await removeFile(dataDir, folder, deleted.fileId);
   }
