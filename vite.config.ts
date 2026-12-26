@@ -73,7 +73,7 @@ export default defineConfig({
       check: {
         dependsOn: ["patches", "intlayer"],
         command:
-          "svelte-kit sync && vp check && svelte-check --tsgo --fail-on-warnings --tsconfig ./tsconfig.json && knip --no-progress",
+          "svelte-kit sync && vp check && svelte-check --tsgo --fail-on-warnings --tsconfig ./tsconfig.svelte.json && knip --no-progress",
         cache: { input: generated },
       },
       knip: { command: "knip --no-progress", cache: false },
