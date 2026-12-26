@@ -113,8 +113,7 @@
     action={resolve("/finances")}
     aria-label={$content.filters}
     class="flex flex-wrap items-end gap-x-6 gap-y-3"
-    data-sveltekit-keepfocus
-    data-sveltekit-noscroll
+    data-sveltekit-reset="false"
   >
     <input type="hidden" name="view" value="todo" />
     <Field label={$content.person} class="w-48">

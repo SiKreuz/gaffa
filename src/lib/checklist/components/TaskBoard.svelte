@@ -107,16 +107,14 @@
     <SegmentedItem
       href={resolve("/tasks")}
       active={grouping === "due"}
-      data-sveltekit-noscroll
-      data-sveltekit-keepfocus
+      data-sveltekit-reset="false"
     >
       {$content.byDue}
     </SegmentedItem>
     <SegmentedItem
       href="{resolve('/tasks')}?group=gig"
       active={grouping === "gig"}
-      data-sveltekit-noscroll
-      data-sveltekit-keepfocus
+      data-sveltekit-reset="false"
     >
       {$content.byGig}
     </SegmentedItem>

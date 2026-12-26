@@ -1,7 +1,7 @@
 <script module lang="ts">
   import { defineMeta } from "@storybook/sveltekit";
   import { getIntlayer } from "intlayer";
-  import { expect, within } from "storybook/test";
+  import { expect, waitFor, within } from "storybook/test";
 
   import { asRole } from "#lib/testing/roles.js";
   import { buildYearBooks, exampleSettlements } from "#lib/testing/yearFixtures.js";
@@ -41,6 +41,8 @@
 
   const group = (canvas: HTMLElement, name: string) => within(canvas).getByRole("region", { name });
 
+  let earlier = $state<number | null>(null);
+
   const { Story } = defineMeta({
     title: "Finance/SettlementOverview",
     component: SettlementOverview,
@@ -73,6 +75,45 @@
     ).toBeVisible();
   }}
 />
+
+<Story
+  name="KeepsScrollAndFocus"
+  args={{ previous: 2025, next: 2027 }}
+  play={async ({ canvas }) => {
+    for (const name of [de.previous, de.next]) {
+      await expect(canvas.getByRole("link", { name })).toHaveAttribute(
+        "data-sveltekit-reset",
+        "false",
+      );
+    }
+  }}
+/>
+
+<Story
+  name="FocusStaysOnTheArrowAtTheFirstYear"
+  asChild
+  beforeEach={() => {
+    earlier = 2025;
+  }}
+  play={async ({ canvas }) => {
+    const arrow = canvas.getByRole("link", { name: de.previous });
+    await expect(arrow).not.toHaveAttribute("aria-disabled", "true");
+    arrow.focus();
+
+    earlier = null;
+
+    await waitFor(() => expect(arrow).toHaveAttribute("aria-disabled", "true"));
+    await expect(arrow).toHaveFocus();
+  }}
+>
+  <SettlementOverview
+    {books}
+    previous={earlier}
+    next={null}
+    today="2026-11-30"
+    openPayouts={{ amount: 1284, people: 4 }}
+  />
+</Story>
 
 <Story
   name="Links to the settlement"

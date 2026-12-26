@@ -187,9 +187,10 @@
     );
     await expect(canvas.getByRole("link", { name: de.today })).toHaveAttribute("href", "/calendar");
     for (const name of [de.previousMonth, de.nextMonth, de.today]) {
-      const link = canvas.getByRole("link", { name });
-      await expect(link).toHaveAttribute("data-sveltekit-noscroll");
-      await expect(link).toHaveAttribute("data-sveltekit-keepfocus");
+      await expect(canvas.getByRole("link", { name })).toHaveAttribute(
+        "data-sveltekit-reset",
+        "false",
+      );
     }
   }}
 />

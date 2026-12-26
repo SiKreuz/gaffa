@@ -107,22 +107,20 @@
 <Card as="section" aria-labelledby="calendar-month" padding="sm" class="flex flex-col gap-3">
   <div class="flex items-center gap-1">
     <h2 id="calendar-month" class="mr-auto text-lg font-semibold">{format.month(`${month}-01`)}</h2>
-    <Button href={monthQuery(null)} size="md" data-sveltekit-noscroll data-sveltekit-keepfocus>
+    <Button href={monthQuery(null)} size="md" data-sveltekit-reset="false">
       {$content.today}
     </Button>
     <IconButton
       href={monthQuery(shiftMonth(month, -1))}
       label={$content.previousMonth}
-      data-sveltekit-noscroll
-      data-sveltekit-keepfocus
+      data-sveltekit-reset="false"
     >
       <ChevronLeft />
     </IconButton>
     <IconButton
       href={monthQuery(shiftMonth(month, 1))}
       label={$content.nextMonth}
-      data-sveltekit-noscroll
-      data-sveltekit-keepfocus
+      data-sveltekit-reset="false"
     >
       <ChevronRight />
     </IconButton>

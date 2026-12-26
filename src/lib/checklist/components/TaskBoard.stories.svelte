@@ -190,6 +190,18 @@
 />
 
 <Story
+  name="KeepsScrollAndFocus"
+  play={async ({ canvas }) => {
+    for (const name of [de.byDue, de.byGig]) {
+      await expect(canvas.getByRole("link", { name })).toHaveAttribute(
+        "data-sveltekit-reset",
+        "false",
+      );
+    }
+  }}
+/>
+
+<Story
   name="WithBookingTasks"
   args={{ bookingTasks: [followUp] }}
   play={async ({ canvas }) => {

@@ -63,14 +63,14 @@
       <SegmentedItem
         href={href({ grouping: "date" })}
         active={data.query.grouping === "date"}
-        data-sveltekit-noscroll
+        data-sveltekit-reset="false"
       >
         {$content.byDate}
       </SegmentedItem>
       <SegmentedItem
         href={href({ grouping: "venue" })}
         active={data.query.grouping === "venue"}
-        data-sveltekit-noscroll
+        data-sveltekit-reset="false"
       >
         {$content.byVenue}
       </SegmentedItem>
@@ -84,25 +84,29 @@
   <BookingList {groups} {passed} options={data.options} members={data.members} today={data.today} />
 
   {#if closed.options.length > 0}
-    {#if data.query.closed}
-      <section aria-labelledby="closed" class="flex flex-col gap-2">
-        <div class="flex flex-wrap items-baseline justify-between gap-x-3 px-1">
+    <section aria-labelledby={data.query.closed ? "closed" : undefined} class="flex flex-col gap-2">
+      <div class="flex flex-wrap items-baseline justify-between gap-x-3 px-1">
+        {#if data.query.closed}
           <h2 id="closed" class="font-semibold">{$content.closed}</h2>
-          <Link href={href({ closed: false })} data-sveltekit-noscroll>{$content.hideClosed}</Link>
-        </div>
+        {/if}
+        <Link href={href({ closed: !data.query.closed })} data-sveltekit-reset="false">
+          {#if data.query.closed}
+            {$content.hideClosed}
+          {:else}
+            {$content.showClosed({
+              declined: $content.declined({ count: closed.declined }).value,
+              withdrawn: $content.withdrawn({ count: closed.withdrawn }).value,
+            })}
+          {/if}
+        </Link>
+      </div>
+      {#if data.query.closed}
         <Card as="ul" divided padding="none">
           {#each closed.options as option (option.id)}
             <li><BookingRow {option} today={data.today} /></li>
           {/each}
         </Card>
-      </section>
-    {:else}
-      <Link href={href({ closed: true })} data-sveltekit-noscroll class="self-start px-1">
-        {$content.showClosed({
-          declined: $content.declined({ count: closed.declined }).value,
-          withdrawn: $content.withdrawn({ count: closed.withdrawn }).value,
-        })}
-      </Link>
-    {/if}
+      {/if}
+    </section>
   {/if}
 </div>

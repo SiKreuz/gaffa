@@ -60,6 +60,16 @@
 />
 
 <Story
+  name="KeepsScrollAndFocus"
+  parameters={asRole("finance")}
+  play={async ({ canvas }) => {
+    for (const link of canvas.getAllByRole("link")) {
+      await expect(link).toHaveAttribute("data-sveltekit-reset", "false");
+    }
+  }}
+/>
+
+<Story
   name="Member"
   args={{ todoOpen: null }}
   parameters={asRole("viewer")}
