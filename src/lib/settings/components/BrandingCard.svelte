@@ -56,10 +56,12 @@
     <fieldset class="flex flex-col gap-2" aria-describedby="{colorId}-hint">
       <Label as="legend" class="mb-1.5">{$content.color}</Label>
       <div class="flex flex-wrap items-center gap-3">
+        <!-- Without a default value, hydration removes the value attribute and the browser warns about an invalid color. -->
         <Input
           type="color"
           aria-label={$content.colorPicker}
           value={shown.toLowerCase()}
+          defaultValue={shown.toLowerCase()}
           oninput={(event: Event & { currentTarget: HTMLInputElement }) =>
             pick(event.currentTarget.value)}
           class="w-14"
