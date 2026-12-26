@@ -86,10 +86,6 @@ A pattern earns a primitive when it is design, not meaning, and repeats. A singl
 
 Props and attributes take intlayer nodes (`label={$content.save}`) without `.value`. Svelte drops function values on spread attributes, so every primitive runs its rest attributes through `textAttributes()` (`attributes.ts`) and stringifies its own text props. A new primitive that spreads attributes must do the same.
 
-## Event handlers
-
-`svelte-check --tsgo` cannot infer the event parameter of a handler passed to a component, although the full `tsc` can. If the handler uses its event, annotate it: `onchange={(event: Event & { currentTarget: HTMLSelectElement }) => …}`.
-
 ## Adding a primitive
 
 1. Check that no existing primitive or variant already covers the need. Prefer adding a variant to inventing a new primitive.

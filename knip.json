@@ -13,7 +13,7 @@
         "src/lib/testing/forms.ts"
       ],
       "ignore": ["prisma/contract.d.ts", "prisma/migrations/snapshots/**"],
-      "ignoreDependencies": ["@typescript/native"],
+      "ignoreDependencies": ["@sveltejs/ts-content-mapper", "@typescript/native"],
       "prisma": false
     },
     "packages/ui": {
