@@ -9,6 +9,11 @@ categories:
     when:
       conventional:
         breaking: true
+  - title: "🔒 Security"
+    exclusive: true
+    when:
+      conventional:
+        type: security
   - title: "🚀 Features"
     semver-increment: minor
     exclusive: true
@@ -20,6 +25,11 @@ categories:
     when:
       conventional:
         type: fix
+  - title: "⚡ Performance"
+    exclusive: true
+    when:
+      conventional:
+        type: perf
   - title: "🧰 Maintenance"
   - title: "⬆️ Dependencies"
     collapse-after: 3
