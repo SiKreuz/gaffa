@@ -1,8 +1,8 @@
 ---
-status: accepted
+status: superseded
 date: 2026-10-24
 supersedes:
-superseded-by:
+superseded-by: ADR-0050
 paths: ["vite.config.ts", "package.json"]
 ---
 

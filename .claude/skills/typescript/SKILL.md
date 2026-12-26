@@ -1,6 +1,6 @@
 ---
 name: typescript
-description: "Use when writing or editing TypeScript in src/: type assertions and narrowing, Zod schemas and inferred types, naming, comments, error handling, and what the strict Oxlint config expects."
+description: "Use when writing or editing TypeScript in src/: type assertions and narrowing, Zod schemas and inferred types, naming, comments, error handling, and what the strict lint config expects."
 paths:
   - "src/**/*.ts"
 ---

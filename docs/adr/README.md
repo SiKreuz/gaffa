@@ -8,7 +8,7 @@ Each file here records one significant decision: its context, the options consid
 | [0002](0002-pocket-id-for-identity.md)                       | Pocket ID for identity, sessions in SQLite                              | accepted           |
 | [0003](0003-roles-in-the-app.md)                             | Roles live in the app and are enforced in the hook                      | superseded by 0008 |
 | [0004](0004-sqlite-with-queued-writes.md)                    | SQLite via Prisma 8, with all writes queued through transaction()       | accepted           |
-| [0005](0005-oxlint-only.md)                                  | Lint with Oxlint only, no ESLint                                        | accepted           |
+| [0005](0005-oxlint-only.md)                                  | Lint with Oxlint only, no ESLint                                        | superseded by 0050 |
 | [0006](0006-stories-instead-of-e2e.md)                       | Component tests as Storybook stories, no E2E tests                      | accepted           |
 | [0007](0007-ui-primitives-package.md)                        | UI primitives in a workspace package                                    | accepted           |
 | [0008](0008-admin-pinned-by-subject.md)                      | Roles live in the app; the first admin is pinned by OIDC subject        | superseded by 0033 |
@@ -53,3 +53,4 @@ Each file here records one significant decision: its context, the options consid
 | [0047](0047-unit-tests-on-bun-test.md)                       | Unit tests run on bun test, stories on Vitest                           | accepted           |
 | [0048](0048-release-with-changesets.md)                      | Release with changesets and semantic versions                           | accepted           |
 | [0049](0049-format-with-bun-fmt.md)                          | Format with bun fmt                                                     | accepted           |
+| [0050](0050-lint-with-bun-lint.md)                           | Lint with bun lint, no ESLint                                           | accepted           |

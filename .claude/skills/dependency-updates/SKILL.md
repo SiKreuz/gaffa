@@ -49,6 +49,7 @@ Find out why each workaround for the package exists (`git log -S'<name>' -- pack
 - **Overrides.** Most lift a transitive package to a version without an advisory. Take the entry out, run `bun install`, then `bun why <package>` and `bunx vp run audit`. The task skips dev dependencies, so for a package only they need, run `bun audit --audit-level=high`. If the audit stays clean, the entry can go. `overrides.vitest` is different: it follows `vite-plus`.
 - **Code.** Search `src`, `packages`, `.storybook`, `scripts` and `vite.config.ts` for the package near a suppression or a comment, and for helpers it now ships itself. Check `src/lib/polyfills.ts` for `core-js`.
 - **Copied internals.** `src/lib/user/permissions.ts` repeats how SvelteKit decodes and matches a path, and access is decided on the result. On a Kit update, compare `decode_pathname()` and the route matching with `routedPath()`.
+- **Lint rules.** On a Bun update, look in `bun lint --rules` for the rules ADR-0050 lists as missing. Name the ones it has now in the `lint` block, since the category alone may not enable them.
 - **Our own docs.** A rule, skill or line in `CLAUDE.md` that describes the old behaviour is now wrong. Correct it on the branch.
 
 ## 4. Does it work?
@@ -56,7 +57,6 @@ Find out why each workaround for the package exists (`git log -S'<name>' -- pack
 - Read `gh pr checks <n>` and the log of every red job first (`gh run view --job <id> --log-failed`). Compare with `main` and the other open update PRs: a new advisory or a test that depends on the date turns all of them red, and its fix belongs in a PR of its own.
 - A red Lint job shows only its first failure: format, lint, svelte-check, knip, audit and build run in that order and stop at the first error. Repeat them after each repair until all pass.
 - To fix or try something, use the PR's own branch in a worktree: `wt switch pr:<n> --no-cd`, and `wt remove -D <branch>` afterwards. If the branch is behind, also check it merged with `origin/main`, as CI does. Compare `bun --version` with `packageManager`.
-- Run `check` once before `fix`. Without the generated types, `fix` deletes `oxlint-disable` lines that are still needed.
 - Run `check`, `test:unit`, `test:stories`, `build` and `audit` after a change.
 - CI doesn't cover everything. Do by hand what the package touches:
 

@@ -35,7 +35,7 @@ A finding needs a file, a line and a concrete case: this input or state leads to
 - Use the rules as they stand at the PR's head. If its base has gained a rule since, report a breach as "needs a rebase", not as a broken convention.
 - Look up the area in `docs/adr/README.md`. A change that contradicts an accepted ADR needs a superseding one in the same PR.
 - A changed rule, route, tool or convention also changes its description in `CLAUDE.md`, the rules or the skills. A new or changed MCP tool updates `instructions.ts` and the `gaffa-import` skill.
-- Don't report what Oxlint, `bun fmt` or `svelte-check` would catch.
+- Don't report what `bun lint`, `bun fmt` or `svelte-check` would catch.
 
 ### 2. Is this the simplest shape?
 

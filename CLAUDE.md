@@ -26,7 +26,7 @@ This file holds what applies everywhere. Area rules live in `.claude/rules/` (in
 ## Stack
 
 - Bun for everything: package manager and runtime (dev, tests, production). Never use npm, npx, yarn, pnpm or node.
-- Vite+ (`vp`) as the toolchain: Vite for dev/build, Vitest for the story tests, Oxlint for linting (type-aware). `bun fmt` formats (ADR-0049). The config of both lives in `vite.config.ts`. No ESLint (ADR-0005).
+- Vite+ (`vp`) as the toolchain: Vite for dev/build, Vitest for the story tests. `bun lint` lints (type-aware, ADR-0050) and `bun fmt` formats (ADR-0049). All of it is configured in `vite.config.ts`. No ESLint (ADR-0050).
 - Unit tests run on `bun test`, whose built-in `vitest` module serves the `vitest` imports. `scripts/testPreload.ts` (`bunfig.toml`) stands in for `$app/*` and compiles `*.svelte.ts` (ADR-0047).
 - SvelteKit 3 + Svelte 5 (runes) + TypeScript 7 (`@typescript/native`; TypeScript 6 stays installed for the Svelte tooling), `@sveltejs/adapter-bun`. SvelteKit config is passed to `sveltekit()` in `vite.config.ts` (there is no `svelte.config.js`).
 - SQLite via Prisma 8 (`@prisma/orm-sqlite`, Early Access; the packages it builds on are listed next to it in `package.json`). The data contract and migrations live in `prisma/`. The database lives under `DATA_DIR` (ADR-0004).
@@ -49,7 +49,7 @@ The only `package.json` script is `prepare`, which installs the git hooks; tasks
 - `bunx vp run test:stories`: only the story tests
 - `bunx vp run storybook`: start Storybook on port 6006
 - `bunx vp run build-storybook`: static Storybook build in `storybook-static/`
-- `bunx vp run check`: format check, lint and type check (`bun fmt --check` + `vp check` + `svelte-check --tsgo`)
+- `bunx vp run check`: format check, lint and type check (`bun fmt --check` + `bun lint` + `svelte-check --tsgo`)
 - `bunx vp run fix`: apply formatting and lint autofixes
 - `bunx vp run audit`: audit production dependencies (CI runs it on PRs that change dependencies)
 - `bunx vp run build`: production build
