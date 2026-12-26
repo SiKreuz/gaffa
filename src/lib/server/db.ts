@@ -24,7 +24,7 @@ export type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 export type Reader = Pick<Db, "orm">;
 
 export type { Models } from "../../../prisma/contract";
-export type { Scalars } from "@prisma/orm-sqlite/family-contract/types";
+export type { Scalars } from "@prisma/orm-sqlite/components/runtime";
 
 export async function ping(db: Reader): Promise<void> {
   await db.orm.Gig.select("id").first();

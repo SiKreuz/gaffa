@@ -20,7 +20,7 @@ export async function deleteGig(
     const gig = await tx.orm.Gig.where({ id }).select("tourId").first();
     const tourIds = [tourIdSchema.nullable().parse(gig?.tourId ?? null)];
     const deleted = await keepingRoutesCurrent(tx, { id, tourIds }, () =>
-      tx.orm.Gig.where({ id }).delete(),
+      tx.orm.Gig.where({ id }).deleteFirst(),
     );
     return deleted ? ("removed" as const) : ("deleted" as const);
   });

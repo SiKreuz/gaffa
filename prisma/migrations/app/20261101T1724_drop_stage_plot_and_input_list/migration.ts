@@ -1,8 +1,8 @@
 #!/usr/bin/env -S bun
-import type { Contract as End } from "../../snapshots/15c6ac5f8485dd1d3189e921e6bfe1b76b9dd8705d74f74327131d8904d7eb32/contract";
-import endContract from "../../snapshots/15c6ac5f8485dd1d3189e921e6bfe1b76b9dd8705d74f74327131d8904d7eb32/contract.json" with { type: "json" };
-import type { Contract as Start } from "../../snapshots/9468686c90cde5b825288dcb0cb701b0d5f98ecccd6d4167406735131bd61d03/contract";
-import startContract from "../../snapshots/9468686c90cde5b825288dcb0cb701b0d5f98ecccd6d4167406735131bd61d03/contract.json" with { type: "json" };
+import type { Contract as End } from "../../snapshots/bbeefe4c703cd857670a5a876250dc5e3fcb226d49663e489ef27bada3320a5f/contract";
+import endContract from "../../snapshots/bbeefe4c703cd857670a5a876250dc5e3fcb226d49663e489ef27bada3320a5f/contract.json" with { type: "json" };
+import type { Contract as Start } from "../../snapshots/49eee3b7f8702f2c6763c309bb088e2fd494c9c6108d030eb4f6d186a15d83e7/contract";
+import startContract from "../../snapshots/49eee3b7f8702f2c6763c309bb088e2fd494c9c6108d030eb4f6d186a15d83e7/contract.json" with { type: "json" };
 import { Migration, MigrationCLI } from "@prisma/orm-sqlite/migration";
 
 export default class M extends Migration<Start, End> {

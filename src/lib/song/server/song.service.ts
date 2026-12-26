@@ -19,11 +19,14 @@ export function createSong(db: Db, input: SongInput): Promise<SongId> {
 }
 
 export function updateSong(db: Db, id: SongId, input: SongInput): Promise<boolean> {
-  return transaction(db, async (tx) => (await tx.orm.Song.where({ id }).update(input)) !== null);
+  return transaction(
+    db,
+    async (tx) => (await tx.orm.Song.where({ id }).updateFirst(input)) !== null,
+  );
 }
 
 export async function deleteSong(db: Db, id: SongId): Promise<void> {
-  await transaction(db, (tx) => tx.orm.Song.where({ id }).delete());
+  await transaction(db, (tx) => tx.orm.Song.where({ id }).deleteFirst());
 }
 
 export async function getSong(db: Reader, id: SongId): Promise<Song | undefined> {

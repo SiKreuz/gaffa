@@ -74,8 +74,8 @@ describe("gig choices", () => {
     const tourId = await putOnTour(db, [onTour]);
     await transaction(db, async (tx) => {
       const at = now();
-      await tx.orm.Gig.where({ id: settled.id }).update({ settledAt: at });
-      await tx.orm.Tour.where({ id: tourId }).update({ settledAt: at });
+      await tx.orm.Gig.where({ id: settled.id }).updateFirst({ settledAt: at });
+      await tx.orm.Tour.where({ id: tourId }).updateFirst({ settledAt: at });
     });
 
     const suggested = await suggestedEntryScope(db, toDay("2026-11-30"));

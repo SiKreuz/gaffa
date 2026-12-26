@@ -85,7 +85,7 @@ async function takeCode(tx: Tx, code: string) {
   const id = hashToken(code);
   const row = await tx.orm.OAuthCode.where({ id }).first();
   if (row) {
-    await tx.orm.OAuthCode.where({ id }).delete();
+    await tx.orm.OAuthCode.where({ id }).deleteFirst();
   }
   return row;
 }
@@ -100,7 +100,7 @@ async function startGrant(tx: Tx, clientId: OAuthClientId, userId: UserId, at: T
     lastUsedAt: at,
     ...stored,
   });
-  await tx.orm.OAuthClient.where({ id: clientId }).update({ lastUsedAt: at });
+  await tx.orm.OAuthClient.where({ id: clientId }).updateFirst({ lastUsedAt: at });
   return tokens;
 }
 
@@ -129,7 +129,7 @@ async function revokeReplayed(tx: Tx, presented: string, at: Temporal.Instant): 
   const refreshedAt = spent?.refreshedAt ?? null;
   const retried = refreshedAt !== null && millisecondsBetween(refreshedAt, at) < retryWindow;
   if (spent && !retried) {
-    await tx.orm.OAuthGrant.where({ id: spent.id }).delete();
+    await tx.orm.OAuthGrant.where({ id: spent.id }).deleteFirst();
   }
 }
 
@@ -149,7 +149,7 @@ export function refreshGrant(
       return "invalid_grant";
     }
     const { tokens, stored } = freshTokens(at);
-    await tx.orm.OAuthGrant.where({ id: grant.id }).update({
+    await tx.orm.OAuthGrant.where({ id: grant.id }).updateFirst({
       ...stored,
       spentRefreshHash: presented,
       refreshedAt: at,
@@ -178,7 +178,7 @@ export async function authenticateAccessToken(
   }
   if (grant.lastUsedAt === null || millisecondsBetween(grant.lastUsedAt, at) > lastUsedPrecision) {
     await transaction(db, (tx) =>
-      tx.orm.OAuthGrant.where({ id: grant.id }).update({ lastUsedAt: at }),
+      tx.orm.OAuthGrant.where({ id: grant.id }).updateFirst({ lastUsedAt: at }),
     );
   }
   return {

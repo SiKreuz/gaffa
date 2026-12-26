@@ -24,7 +24,7 @@ describe("keepingTourEstimatesCurrent", () => {
     const gig = await insertGig({ status: "confirmed", date: yesterday });
     const tourId = await putOnTour(db, [{ id: gig.id, title: gig.title, date: yesterday }]);
     await transaction(db, (tx) =>
-      tx.orm.Gig.where({ id: gig.id }).update({ distanceKm: 120, returnKm: 120 }),
+      tx.orm.Gig.where({ id: gig.id }).updateFirst({ distanceKm: 120, returnKm: 120 }),
     );
     await freezeEstimates(db, day);
     const before = await plannedOf(db, gig.id);

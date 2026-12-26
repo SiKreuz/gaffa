@@ -50,7 +50,7 @@ export function upsertUserFromClaims(db: Db, { sub, email, name }: UserClaims, a
       return { id: userIdSchema.parse(existing.id), deleted: true };
     }
     if (existing) {
-      await tx.orm.User.where({ id: existing.id }).update({
+      await tx.orm.User.where({ id: existing.id }).updateFirst({
         email,
         name,
         lastLoginAt: now(),
@@ -174,13 +174,14 @@ export async function getCalendarToken(db: Reader, id: UserId): Promise<string |
 }
 
 export async function setUserLocale(db: Db, id: UserId, locale: Locale): Promise<void> {
-  await transaction(db, (tx) => tx.orm.User.where({ id }).update({ locale }));
+  await transaction(db, (tx) => tx.orm.User.where({ id }).updateFirst({ locale }));
 }
 
 export function rotateCalendarToken(db: Db, id: UserId): Promise<boolean> {
   return transaction(
     db,
-    async (tx) => (await tx.orm.User.where({ id }).update({ calendarToken: newToken() })) !== null,
+    async (tx) =>
+      (await tx.orm.User.where({ id }).updateFirst({ calendarToken: newToken() })) !== null,
   );
 }
 
@@ -212,7 +213,7 @@ export function changeUser(
       throw new UserChangeRefusedError("withoutAccount");
     }
     const changed = { crew, roles: storedRoles(crew ? [] : roles) };
-    return (await tx.orm.User.where({ id }).update(changed)) !== null;
+    return (await tx.orm.User.where({ id }).updateFirst(changed)) !== null;
   });
 }
 
@@ -222,7 +223,7 @@ export function deleteUser(db: Db, actorId: UserId, id: UserId): Promise<void> {
     if (await hasNoAccount(tx, id)) {
       throw new UserChangeRefusedError("withoutAccount");
     }
-    await tx.orm.User.where({ id }).delete();
+    await tx.orm.User.where({ id }).deleteFirst();
     await tx.orm.Session.where({ userId: id }).deleteAll();
     await endConnectionsOf(tx, id);
   });
@@ -235,6 +236,6 @@ export function restoreUser(db: Db, id: UserId): Promise<boolean> {
       (await withDeleted(tx)
         .where((user) => user.subject.isNotNull())
         .where({ id })
-        .update({ deletedAt: null })) !== null,
+        .updateFirst({ deletedAt: null })) !== null,
   );
 }

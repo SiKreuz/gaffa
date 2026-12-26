@@ -60,9 +60,9 @@ export function updateChecklist(db: Db, gigId: GigId, input: ChecklistInput): Pr
     const kept = new Set(input.items.map((item) => item.id));
     const removed = existing.filter(({ id, check }) => !kept.has(id) && removable(check));
     await Promise.all([
-      ...removed.map(({ id }) => tx.orm.ChecklistItem.where({ id }).delete()),
+      ...removed.map(({ id }) => tx.orm.ChecklistItem.where({ id }).deleteFirst()),
       ...input.items.map(({ id, label, dueOffsetDays }) =>
-        tx.orm.ChecklistItem.where({ id }).update({ label, dueOffsetDays }),
+        tx.orm.ChecklistItem.where({ id }).updateFirst({ label, dueOffsetDays }),
       ),
     ]);
     return true;
@@ -84,7 +84,7 @@ export function removeChecklistItem(
     if (!removable(item.check)) {
       return "linked";
     }
-    await tx.orm.ChecklistItem.where({ id }).delete();
+    await tx.orm.ChecklistItem.where({ id }).deleteFirst();
     return "removed";
   });
 }
@@ -136,7 +136,7 @@ export function toggleChecklistItem(db: Db, { id, done, userId }: Toggle): Promi
       await writeLinkedField(tx, gigIdSchema.parse(item.gigId), item.check, done);
       return "toggled";
     }
-    await tx.orm.ChecklistItem.where({ id }).update(
+    await tx.orm.ChecklistItem.where({ id }).updateFirst(
       done ? { doneAt: now(), doneById: userId } : { doneAt: null, doneById: null },
     );
     return "toggled";

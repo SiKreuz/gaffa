@@ -51,12 +51,12 @@ export function updateAct(db: Db, id: ActId, input: ActInput): Promise<boolean |
     if (await nameTaken(tx, input.name, id)) {
       return "nameTaken";
     }
-    return (await tx.orm.Act.where({ id }).update(input)) !== null;
+    return (await tx.orm.Act.where({ id }).updateFirst(input)) !== null;
   });
 }
 
 export async function deleteAct(db: Db, id: ActId): Promise<void> {
-  await transaction(db, (tx) => tx.orm.Act.where({ id }).delete());
+  await transaction(db, (tx) => tx.orm.Act.where({ id }).deleteFirst());
 }
 
 export async function listActs(db: Reader): Promise<ActSummary[]> {

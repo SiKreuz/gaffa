@@ -89,7 +89,7 @@ export async function deleteAttachment(
   { owner, id }: { owner: FileOwner; id: AttachmentId },
 ): Promise<void> {
   const deleted = await transaction(db, (tx) =>
-    tx.orm.Attachment.where({ ...ownerColumns(owner), id }).delete(),
+    tx.orm.Attachment.where({ ...ownerColumns(owner), id }).deleteFirst(),
   );
   if (deleted) {
     await removeFile(dataDir, ownerFolder(ownerOf(deleted)), deleted.id);

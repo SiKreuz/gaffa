@@ -28,7 +28,7 @@ export async function setGigTravel(
   { carIds, ...values }: TravelValues,
   ownTravel: boolean,
 ): Promise<void> {
-  await tx.orm.Gig.where({ id: gigId }).update({ ...values, ownTravel });
+  await tx.orm.Gig.where({ id: gigId }).updateFirst({ ...values, ownTravel });
   await tx.orm.GigCar.where({ gigId }).deleteAll();
   await tx.orm.GigCar.createAndCount([...new Set(carIds)].map((carId) => ({ gigId, carId })));
 }
@@ -39,7 +39,7 @@ export function updateTravel(
   { carIds, ownTravel, petrolPrice, dieselPrice, ...leg }: TravelInput,
 ): Promise<boolean> {
   return transaction(db, async (tx) => {
-    const gig = await tx.orm.Gig.where({ id: gigId }).update({ ...leg, routeError: null });
+    const gig = await tx.orm.Gig.where({ id: gigId }).updateFirst({ ...leg, routeError: null });
     if (gig === null) {
       return false;
     }
@@ -53,16 +53,16 @@ export function updateTravel(
 export type RoutedGig = { id: GigId; venueId: VenueId };
 
 export async function saveRoute(db: Db, gig: RoutedGig, route: Route) {
-  await transaction(db, (tx) => tx.orm.Gig.where(gig).update({ ...route, routeError: null }));
+  await transaction(db, (tx) => tx.orm.Gig.where(gig).updateFirst({ ...route, routeError: null }));
 }
 
 export async function saveRouteError(db: Db, gig: RoutedGig, routeError: RouteProblem) {
-  await transaction(db, (tx) => tx.orm.Gig.where(gig).update({ routeError }));
+  await transaction(db, (tx) => tx.orm.Gig.where(gig).updateFirst({ routeError }));
 }
 
 export async function saveReturnRoute(db: Db, gig: RoutedGig, route: Route) {
   await transaction(db, (tx) =>
-    tx.orm.Gig.where(gig).update({
+    tx.orm.Gig.where(gig).updateFirst({
       returnKm: route.distanceKm,
       returnMin: route.durationMin,
     }),

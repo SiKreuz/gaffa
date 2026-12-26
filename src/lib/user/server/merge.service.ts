@@ -26,8 +26,10 @@ export function mergeIntoAccount(db: Db, { engineerId, accountId }: MergeInput):
     }
     await handOver(tx, engineerId, accountId);
     await handOverBooks(tx, engineerId, accountId);
-    await tx.orm.User.where({ id: accountId, crew: false, roles: "[]" }).update({ crew: true });
-    await tx.orm.User.where({ id: engineerId }).delete();
+    await tx.orm.User.where({ id: accountId, crew: false, roles: "[]" }).updateFirst({
+      crew: true,
+    });
+    await tx.orm.User.where({ id: engineerId }).deleteFirst();
     return true;
   });
 }
@@ -38,6 +40,6 @@ export async function removeCrewWithoutAccount(db: Db, id: UserId): Promise<void
       return;
     }
     await handOver(tx, id, null);
-    await tx.orm.User.where({ id }).delete();
+    await tx.orm.User.where({ id }).deleteFirst();
   });
 }

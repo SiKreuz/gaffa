@@ -25,7 +25,10 @@ export async function hasTour(tx: Tx, id: TourId): Promise<boolean> {
 }
 
 export function updateTour(db: Db, id: TourId, input: TourInput): Promise<boolean> {
-  return transaction(db, async (tx) => (await tx.orm.Tour.where({ id }).update(input)) !== null);
+  return transaction(
+    db,
+    async (tx) => (await tx.orm.Tour.where({ id }).updateFirst(input)) !== null,
+  );
 }
 
 export async function readTourTravel(tx: Tx, tourId: TourId): Promise<TravelValues | undefined> {
@@ -45,7 +48,7 @@ export async function setTourTravel(
   tourId: TourId,
   { carIds, ...travel }: TourTravelInput,
 ): Promise<boolean> {
-  if ((await tx.orm.Tour.where({ id: tourId }).update(travel)) === null) {
+  if ((await tx.orm.Tour.where({ id: tourId }).updateFirst(travel)) === null) {
     return false;
   }
   await tx.orm.TourCar.where({ tourId }).deleteAll();

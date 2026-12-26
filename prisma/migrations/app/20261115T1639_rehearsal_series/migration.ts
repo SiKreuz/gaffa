@@ -1,8 +1,8 @@
 #!/usr/bin/env -S bun
-import type { Contract as Start } from "../../snapshots/c5a73ff811782542bd3d6951cc10e147f478af97527d5e3ba4295439c2bc1378/contract";
-import startContract from "../../snapshots/c5a73ff811782542bd3d6951cc10e147f478af97527d5e3ba4295439c2bc1378/contract.json" with { type: "json" };
-import type { Contract as End } from "../../snapshots/d42ede2b7869de03d8653d8e0416aaf48e3d5683c03441236aac30efee034374/contract";
-import endContract from "../../snapshots/d42ede2b7869de03d8653d8e0416aaf48e3d5683c03441236aac30efee034374/contract.json" with { type: "json" };
+import type { Contract as Start } from "../../snapshots/9f471effd3ba563962bbb27305d40d2f7a82500d1e38e77a1b193c162fe58449/contract";
+import startContract from "../../snapshots/9f471effd3ba563962bbb27305d40d2f7a82500d1e38e77a1b193c162fe58449/contract.json" with { type: "json" };
+import type { Contract as End } from "../../snapshots/4ee67ba1ec389de07cbec169c0111d9eb53aae6a17fbf1f2c381b9254daf7487/contract";
+import endContract from "../../snapshots/4ee67ba1ec389de07cbec169c0111d9eb53aae6a17fbf1f2c381b9254daf7487/contract.json" with { type: "json" };
 import {
   Migration,
   MigrationCLI,

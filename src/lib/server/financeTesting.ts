@@ -52,7 +52,7 @@ export async function putOnTour(
 
 export async function settleEntry(db: Db, id: LedgerEntryId, settledById: UserId): Promise<void> {
   await transaction(db, (tx) =>
-    tx.orm.LedgerEntry.where({ id }).update({ settledAt: now(), settledById }),
+    tx.orm.LedgerEntry.where({ id }).updateFirst({ settledAt: now(), settledById }),
   );
 }
 

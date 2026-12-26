@@ -170,7 +170,7 @@ describe("attachment service", () => {
       },
     );
 
-    await transaction(db, (tx) => tx.orm.User.where({ id: user.id }).delete());
+    await transaction(db, (tx) => tx.orm.User.where({ id: user.id }).deleteFirst());
     const [attachment] = await listAttachments(db, { gigId });
 
     expect(attachment?.uploadedBy).toBeNull();

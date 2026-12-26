@@ -22,7 +22,7 @@ export function takeBackPayout(
     if (share.invoiceId !== null) {
       return "shareOnInvoice";
     }
-    await tx.orm.Share.where({ id: shareId }).update({ paidAt: null, paidById: null });
+    await tx.orm.Share.where({ id: shareId }).updateFirst({ paidAt: null, paidById: null });
     return "takenBack";
   });
 }

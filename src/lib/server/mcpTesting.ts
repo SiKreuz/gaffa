@@ -20,7 +20,7 @@ export async function insertMember(db: Db, roles: BandRole[] = []): Promise<Auth
     name: faker.person.fullName(),
   });
   await transaction(db, (tx) =>
-    tx.orm.User.where({ id: user.id }).update({ roles: storedRoles(roles) }),
+    tx.orm.User.where({ id: user.id }).updateFirst({ roles: storedRoles(roles) }),
   );
   const member = await getAuthUser(db, user.id);
   assert(member);

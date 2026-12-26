@@ -58,7 +58,7 @@ export function updateFestival(
     }
     const venueId = await knownVenue(tx, input.venueId);
     const columns = festivalColumns(input);
-    if ((await tx.orm.Festival.where({ id }).update({ ...columns, venueId })) === null) {
+    if ((await tx.orm.Festival.where({ id }).updateFirst({ ...columns, venueId })) === null) {
       return false;
     }
     await moveOpenRequests(tx, { id, startDate: columns.startDate, endDate: columns.endDate });
@@ -67,7 +67,7 @@ export function updateFestival(
 }
 
 export async function deleteFestival(db: Db, id: FestivalId): Promise<void> {
-  await transaction(db, (tx) => tx.orm.Festival.where({ id }).delete());
+  await transaction(db, (tx) => tx.orm.Festival.where({ id }).deleteFirst());
 }
 
 export async function hasFestival(tx: Reader, id: FestivalId): Promise<boolean> {

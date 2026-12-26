@@ -12,11 +12,11 @@ export async function setInvoiceStatus(
   gigId: GigId,
   invoiceStatus: GigDeal["invoiceStatus"],
 ) {
-  await tx.orm.Gig.where({ id: gigId }).update({ invoiceStatus });
+  await tx.orm.Gig.where({ id: gigId }).updateFirst({ invoiceStatus });
 }
 
 export async function setGemaReported(tx: Tx, gigId: GigId, gemaReported: boolean) {
-  await tx.orm.Gig.where({ id: gigId }).update({ gemaReported });
+  await tx.orm.Gig.where({ id: gigId }).updateFirst({ gemaReported });
 }
 
 export function updateDeal(db: Db, gigId: GigId, input: DealInput): Promise<boolean> {
@@ -29,7 +29,7 @@ export function updateDeal(db: Db, gigId: GigId, input: DealInput): Promise<bool
     }
     const { presaleLinks, ...deal } = usedDeal(input);
     const invoiceStatus = paymentStatus(current.dealType, deal.dealType, current.invoiceStatus);
-    await tx.orm.Gig.where({ id: gigId }).update({ ...deal, invoiceStatus });
+    await tx.orm.Gig.where({ id: gigId }).updateFirst({ ...deal, invoiceStatus });
     await tx.orm.PresaleLink.where({ gigId }).deleteAll();
     await tx.orm.PresaleLink.createAndCount(
       positioned(presaleLinkIdSchema, { gigId }, presaleLinks),

@@ -19,7 +19,7 @@ export function answerRehearsal(
     if (!((await isAnswerable(tx, rehearsalId)) && (await hasMember(tx, userId)))) {
       return false;
     }
-    await tx.orm.RehearsalRsvp.where({ rehearsalId, userId }).delete();
+    await tx.orm.RehearsalRsvp.where({ rehearsalId, userId }).deleteFirst();
     await tx.orm.RehearsalRsvp.create({ rehearsalId, userId, answer, answeredAt: now() });
     return true;
   });

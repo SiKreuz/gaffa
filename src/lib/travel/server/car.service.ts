@@ -17,11 +17,14 @@ export function createCar(db: Db, input: CarInput): Promise<CarId> {
 }
 
 export function updateCar(db: Db, id: CarId, input: CarInput): Promise<boolean> {
-  return transaction(db, async (tx) => (await tx.orm.Car.where({ id }).update(input)) !== null);
+  return transaction(
+    db,
+    async (tx) => (await tx.orm.Car.where({ id }).updateFirst(input)) !== null,
+  );
 }
 
 export async function deleteCar(db: Db, id: CarId): Promise<void> {
-  await transaction(db, (tx) => tx.orm.Car.where({ id }).delete());
+  await transaction(db, (tx) => tx.orm.Car.where({ id }).deleteFirst());
 }
 
 export async function getCar(db: Reader, id: CarId): Promise<CarDetail | undefined> {

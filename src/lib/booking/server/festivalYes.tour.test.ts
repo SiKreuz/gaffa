@@ -33,7 +33,7 @@ describe("a festival saying yes to a request on a settled tour", () => {
     assert(Array.isArray(ids) && ids[0] !== undefined);
     const [id] = ids;
     const tourId = await createTour(db, buildTourInput());
-    await transaction(db, (tx) => tx.orm.Gig.where({ id }).update({ tourId }));
+    await transaction(db, (tx) => tx.orm.Gig.where({ id }).updateFirst({ tourId }));
     await settle(db, { tourId }, { by: user.id, played: [] });
 
     const outcome = await venueYes(db, {

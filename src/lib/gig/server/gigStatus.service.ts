@@ -46,7 +46,8 @@ export async function changeStatusIn(tx: Tx, change: StatusChange): Promise<Stat
   await keepingRoutesCurrent(
     tx,
     { id: change.id, tourIds: [tourIdSchema.nullable().parse(gig.tourId)] },
-    () => tx.orm.Gig.where({ id: change.id }).update({ status: change.to, ...closureOf(change) }),
+    () =>
+      tx.orm.Gig.where({ id: change.id }).updateFirst({ status: change.to, ...closureOf(change) }),
   );
   return "changed";
 }
@@ -108,7 +109,7 @@ export function reopenGig(
       tx,
       { id, tourIds: [tourIdSchema.nullable().parse(gig.tourId)] },
       () =>
-        tx.orm.Gig.where({ id }).update({
+        tx.orm.Gig.where({ id }).updateFirst({
           status: to,
           closedAt: null,
           closedById: null,

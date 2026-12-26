@@ -24,7 +24,7 @@ export function setEngineerShare(
     if (gig.houseEngineer || gig.soundEngineerId === null) {
       return "invalid";
     }
-    await tx.orm.Gig.where({ id: gigId }).update({ engineerShare: amount });
+    await tx.orm.Gig.where({ id: gigId }).updateFirst({ engineerShare: amount });
     return "saved";
   });
 }

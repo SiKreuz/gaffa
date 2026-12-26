@@ -30,7 +30,7 @@ export function followedUp(
     }
     const current = dayText(gig.followUpOn) ?? "";
     const followUpOn = nextFollowUp({ current, today: dayText(today), gigDate: lastDay(dated) });
-    await tx.orm.Gig.where({ id }).update({ followUpOn: toDay(followUpOn) });
+    await tx.orm.Gig.where({ id }).updateFirst({ followUpOn: toDay(followUpOn) });
     return "changed";
   });
 }
@@ -56,7 +56,7 @@ export function setFollowUp(
     if (followUpOn > lastDay(dated)) {
       return "afterGig";
     }
-    await tx.orm.Gig.where({ id }).update({ followUpOn: toDay(followUpOn) });
+    await tx.orm.Gig.where({ id }).updateFirst({ followUpOn: toDay(followUpOn) });
     return "changed";
   });
 }
@@ -78,7 +78,11 @@ export function closeRequest(db: Db, closure: RequestClosure): Promise<StatusCha
       tx,
       { id, tourIds: [tourIdSchema.nullable().parse(gig.tourId)] },
       () =>
-        tx.orm.Gig.where({ id }).update({ status: "declined", requestOutcome: outcome, ...closed }),
+        tx.orm.Gig.where({ id }).updateFirst({
+          status: "declined",
+          requestOutcome: outcome,
+          ...closed,
+        }),
     );
     return "changed";
   });
@@ -91,7 +95,7 @@ export function markVenueTold(db: Db, id: GigId): Promise<boolean> {
       return false;
     }
     if (gig.venueToldAt === null) {
-      await tx.orm.Gig.where({ id }).update({ venueToldAt: now() });
+      await tx.orm.Gig.where({ id }).updateFirst({ venueToldAt: now() });
     }
     return true;
   });
@@ -110,7 +114,7 @@ export async function moveOpenRequests(tx: Tx, festival: FestivalDays): Promise<
       requestedAt: dayText(gig.requestedAt),
     });
     // oxlint-disable-next-line no-await-in-loop -- writes on one transaction connection run in order
-    await tx.orm.Gig.where({ id: gig.id }).update({
+    await tx.orm.Gig.where({ id: gig.id }).updateFirst({
       date: festival.startDate,
       openUntil: festival.endDate,
       followUpOn: toDay(followUpOn),

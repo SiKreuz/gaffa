@@ -264,7 +264,7 @@ export const test = base
         const request = buildGigRequest(status, overrides);
         const id = await createGig(db, { ...input, answerBy });
         await transaction(db, (tx) =>
-          tx.orm.Gig.where({ id }).update({
+          tx.orm.Gig.where({ id }).updateFirst({
             status,
             ...request,
             requestedAt: toDay(request.requestedAt),
@@ -284,6 +284,6 @@ export const test = base
   })
   .extend("insertCrew", ({ db, insertUser }) => async (overrides: Partial<UserClaims> = {}) => {
     const user = await insertUser(overrides);
-    await transaction(db, (tx) => tx.orm.User.where({ id: user.id }).update({ crew: true }));
+    await transaction(db, (tx) => tx.orm.User.where({ id: user.id }).updateFirst({ crew: true }));
     return user;
   });

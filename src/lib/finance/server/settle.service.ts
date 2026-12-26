@@ -139,8 +139,8 @@ type Stamp = {
 
 async function stamp(tx: Tx, scope: SettleScope, columns: Stamp) {
   await (scope.gigId === undefined
-    ? tx.orm.Tour.where({ id: scope.tourId }).update(columns)
-    : tx.orm.Gig.where({ id: scope.gigId }).update(columns));
+    ? tx.orm.Tour.where({ id: scope.tourId }).updateFirst(columns)
+    : tx.orm.Gig.where({ id: scope.gigId }).updateFirst(columns));
 }
 
 type Settling = {
