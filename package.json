@@ -64,7 +64,6 @@
   },
   "overrides": {
     "tar": "8.2.1",
-    "valibot": "1.6.0",
     "vitest": "5.1.2"
   },
   "packageManager": "bun@1.5.0",
