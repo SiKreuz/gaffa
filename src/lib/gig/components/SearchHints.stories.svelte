@@ -1,7 +1,7 @@
 <script module lang="ts">
   import { defineMeta } from "@storybook/sveltekit";
   import { getIntlayer } from "intlayer";
-  import { expect } from "storybook/test";
+  import { expect, fn, waitFor } from "storybook/test";
 
   import SearchHints from "./SearchHints.svelte";
 
@@ -16,9 +16,82 @@
       shown: 0,
       tabs: { upcoming: 0, past: 3 },
       otherStatuses: 0,
+      onfocuslost: fn(),
     },
   });
+
+  const noMatches = { shown: 0, tabs: { upcoming: 0, past: 3 }, otherStatuses: 2 };
+  const matches = { shown: 3, tabs: { upcoming: 0, past: 3 }, otherStatuses: 0 };
+
+  let results = $state(noMatches);
+  let list = $state<HTMLElement>();
+
+  function startWithoutMatches() {
+    results = noMatches;
+  }
 </script>
+
+{#snippet inList()}
+  <input type="search" aria-label="Search" />
+  <section bind:this={list} aria-label="Matches" tabindex="-1">
+    <SearchHints
+      query={{ statuses: ["confirmed"], past: false, q: "Rakete" }}
+      {...results}
+      onfocuslost={() => list?.focus()}
+    />
+  </section>
+{/snippet}
+
+<Story
+  name="FocusMovesToTheMatchesInTheOtherTab"
+  asChild
+  beforeEach={startWithoutMatches}
+  play={async ({ canvas }) => {
+    const hint = canvas.getByRole("link", { name: de.showPast });
+    hint.focus();
+
+    results = matches;
+
+    await waitFor(() => expect(hint).not.toBeInTheDocument());
+    await expect(canvas.getByRole("region", { name: "Matches" })).toHaveFocus();
+  }}
+>
+  {@render inList()}
+</Story>
+
+<Story
+  name="FocusMovesToTheMatchesWithOtherStatuses"
+  asChild
+  beforeEach={startWithoutMatches}
+  play={async ({ canvas }) => {
+    const hint = canvas.getByRole("link", { name: de.searchAllStatuses });
+    hint.focus();
+
+    results = matches;
+
+    await waitFor(() => expect(hint).not.toBeInTheDocument());
+    await expect(canvas.getByRole("region", { name: "Matches" })).toHaveFocus();
+  }}
+>
+  {@render inList()}
+</Story>
+
+<Story
+  name="FocusStaysInTheSearchField"
+  asChild
+  beforeEach={startWithoutMatches}
+  play={async ({ canvas }) => {
+    const hint = canvas.getByRole("link", { name: de.showPast });
+    canvas.getByRole("searchbox").focus();
+
+    results = matches;
+
+    await waitFor(() => expect(hint).not.toBeInTheDocument());
+    await expect(canvas.getByRole("searchbox")).toHaveFocus();
+  }}
+>
+  {@render inList()}
+</Story>
 
 <Story
   name="MatchesInTheOtherTab"
