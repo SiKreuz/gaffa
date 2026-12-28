@@ -19,9 +19,7 @@ const called = z.object({ result: z.object({ content: z.array(text) }) });
 
 async function rpc(db: Db, roles: BandRole[], method: string, params: object = {}) {
   const user = await insertMember(db, roles);
-  const handler = createMcpHandler(() => createGaffaServer(toolContext(db, user)), {
-    responseMode: "json",
-  });
+  const handler = createMcpHandler(() => createGaffaServer(toolContext(db, user)));
   const response = await handler.fetch(
     new Request("https://gaffa.example/mcp", {
       method: "POST",
