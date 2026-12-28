@@ -77,6 +77,24 @@
 </Story>
 
 <Story
+  name="FocusStaysOnAHintThatRemains"
+  asChild
+  beforeEach={startWithoutMatches}
+  play={async ({ canvas }) => {
+    const hint = canvas.getByRole("link", { name: de.showPast });
+    const leaving = canvas.getByRole("link", { name: de.searchAllStatuses });
+    hint.focus();
+
+    results = { ...noMatches, otherStatuses: 0 };
+
+    await waitFor(() => expect(leaving).not.toBeInTheDocument());
+    await expect(hint).toHaveFocus();
+  }}
+>
+  {@render inList()}
+</Story>
+
+<Story
   name="FocusStaysInTheSearchField"
   asChild
   beforeEach={startWithoutMatches}
@@ -124,8 +142,9 @@
 <Story
   name="NothingWithoutASearch"
   args={{ query: { statuses: ["confirmed"], past: true, q: "" }, otherStatuses: 0 }}
-  play={async ({ canvasElement }) => {
+  play={async ({ args, canvasElement }) => {
     await expect(canvasElement.textContent?.trim()).toBe("");
+    await expect(args.onfocuslost).not.toHaveBeenCalled();
   }}
 />
 
