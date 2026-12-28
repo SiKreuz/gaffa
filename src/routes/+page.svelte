@@ -108,7 +108,12 @@
         </EmptyState>
       </Card>
     {:else}
-      <section bind:this={listSection} aria-labelledby="gig-list" class="flex flex-col">
+      <section
+        bind:this={listSection}
+        aria-labelledby="gig-list"
+        tabindex="-1"
+        class="flex flex-col outline-none"
+      >
         <h2 id="gig-list" class="sr-only">
           {data.query.past ? $content.past : $content.upcoming}
         </h2>
@@ -139,6 +144,7 @@
             shown={view.shown.length}
             tabs={view.tabs}
             otherStatuses={view.otherStatuses}
+            onfocuslost={() => listSection?.focus({ preventScroll: true })}
           />
         </div>
       </section>

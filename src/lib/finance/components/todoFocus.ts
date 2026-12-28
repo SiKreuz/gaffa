@@ -1,3 +1,5 @@
+import { focusLost } from "#lib/focus.js";
+
 const checkBoxes = (list: Element, check: string | null): HTMLInputElement[] =>
   [...list.querySelectorAll<HTMLInputElement>('input[type="checkbox"][name="on"]')].filter(
     (box) =>
@@ -14,11 +16,6 @@ function nearestCheck(leaving: Element, list: Element | null, check: string | nu
   return (
     others.find((box) => follows(leaving, box)) ?? others.findLast((box) => !follows(leaving, box))
   );
-}
-
-function focusLost(): boolean {
-  const active = document.activeElement;
-  return active === null || active === document.body;
 }
 
 export function keepFocus(
