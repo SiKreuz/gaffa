@@ -19,9 +19,6 @@ export const POST: RequestHandler = ({ request, locals, fetch }) => {
     addressSearch: addressSearchConfig(fetch),
     routes: autoRoutes,
   };
-  const handler = createMcpHandler(() => createGaffaServer(context), {
-    responseMode: "json",
-    maxRequestBodySize,
-  });
+  const handler = createMcpHandler(() => createGaffaServer(context), { maxRequestBodySize });
   return handler.fetch(request);
 };
