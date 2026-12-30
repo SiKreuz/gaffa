@@ -1,3 +1,4 @@
+import { countable } from "#lib/countable.js";
 import { fuelTypes } from "#lib/enums.js";
 import type { FuelType, GigStatus } from "#lib/enums.js";
 import type { Formatter } from "#lib/format.js";
@@ -38,7 +39,7 @@ export function travelCost(
       sum + ((km * car.consumption) / 100) * energyPrice(car, prices) + km * (car.ratePerKm ?? 0),
     0,
   );
-  return Math.round((carCost + (trip.tolls ?? 0)) * 100) / 100;
+  return countable(Math.round((carCost + (trip.tolls ?? 0)) * 100) / 100);
 }
 
 function energyPrice(car: TravelCar, prices: FuelPrices): number {
