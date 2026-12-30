@@ -15,6 +15,8 @@
 
   let sendState = $state<"idle" | "sending" | "sent" | "failed">("idle");
 
+  const sendable = $derived(status.kind === "sent" ? !status.past : status.kind !== "planned");
+
   const content = useIntlayer("DiscordStatus");
   const format = useFormat();
 </script>
@@ -43,7 +45,7 @@
       {$content.reminded({ date: format.date(status.on) })}
     {/if}
   </span>
-  {#if status.kind !== "planned" && allowed("edit")}
+  {#if sendable && allowed("edit")}
     <Button type="submit" variant="subtle" size="xs" loading={sendState === "sending"}>
       {status.kind === "sent" ? $content.resend : $content.sendNow}
     </Button>

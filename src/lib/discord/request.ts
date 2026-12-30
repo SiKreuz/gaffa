@@ -6,7 +6,7 @@ import type { Locale } from "#lib/i18n/locale.js";
 import type { Member } from "#lib/user/user.types.js";
 
 import type { RequestPlan } from "./discord.types";
-import { field, noMentions, rsvpField, rsvpUrl, textsOf, venueField } from "./reminder";
+import { embedTitle, field, noMentions, rsvpField, rsvpUrl, textsOf, venueField } from "./reminder";
 import type { DiscordField, DiscordMessage, Texts } from "./reminder";
 
 export type RequestOptions = {
@@ -46,7 +46,7 @@ export function toRequestMessage(gig: GigDetail, options: RequestOptions): Disco
     content: `**${texts.request.lead}:** ${texts.request.question({ title })}`,
     embeds: [
       {
-        title,
+        title: embedTitle(gig),
         url,
         description: `[${texts.request.answer}](${url})`,
         color: options.color,

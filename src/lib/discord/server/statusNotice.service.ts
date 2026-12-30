@@ -1,6 +1,7 @@
 import type { GigStatus } from "#lib/enums.js";
 import { getGig } from "#lib/gig/server/gig.service.js";
 import type { GigId } from "#lib/ids.js";
+import { currentDay, dayText } from "#lib/server/clock.js";
 import type { Db } from "#lib/server/db.js";
 import { getDiscordConfig } from "#lib/settings/server/settings.service.js";
 import { listMembers } from "#lib/user/server/user.service.js";
@@ -28,6 +29,9 @@ async function postNotice(
   }
   const [gig, config] = await Promise.all([getGig(db, gigId), getDiscordConfig(db)]);
   if (gig?.basics.status !== status || config.webhookUrl === "" || !config.notices[status]) {
+    return;
+  }
+  if (status === "confirmed" && gig.basics.date < dayText(currentDay(context.now))) {
     return;
   }
   const message = toStatusNotice(gig, {

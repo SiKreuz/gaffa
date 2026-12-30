@@ -10,11 +10,11 @@
   const de = getIntlayer("OnThisPage", "de");
   const en = getIntlayer("OnThisPage", "en");
 
-  const [first, second, third] = faker.helpers.uniqueArray(() => faker.lorem.word(), 3);
+  const [title, first, second, third] = faker.helpers.uniqueArray(() => faker.lorem.word(), 4);
   const long = faker.lorem.words(8);
   const groups = [
     {
-      title: faker.lorem.word(),
+      title,
       items: [
         { id: "first", label: first ?? "", filled: true },
         { id: "second", label: second ?? "", filled: false },
@@ -35,7 +35,7 @@
   play={async ({ canvas }) => {
     const nav = canvas.getByRole("navigation", { name: de.onThisPage });
     await expect(nav).toBeVisible();
-    await expect(canvas.getByText(groups[0]?.title ?? "")).toBeVisible();
+    await expect(canvas.getByText(title ?? "")).toBeVisible();
     await expect(canvas.getByRole("link", { name: first })).toHaveAttribute(
       "aria-current",
       "location",

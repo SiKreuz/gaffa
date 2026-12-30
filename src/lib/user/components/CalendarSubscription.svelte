@@ -9,6 +9,7 @@
 
   import ConfirmButton from "#lib/components/ConfirmButton.svelte";
   import { webcalUrl } from "#lib/gig/calendar.js";
+  import { allowed } from "#lib/user/access.svelte.js";
 
   let { feedUrl }: { feedUrl: string | null } = $props();
 
@@ -43,7 +44,9 @@
   <Card as="section" padding="md" class="flex flex-col gap-4">
     <div class="flex flex-col gap-1">
       <label for="feed-url" class="font-semibold">{$content.yourLink}</label>
-      <p class="text-sm text-muted">{$content.keepSecret}</p>
+      <p class="text-sm text-muted">
+        {allowed("band") ? $content.keepSecret : $content.keepSecretCrew}
+      </p>
     </div>
     <div class="flex gap-2">
       <Input

@@ -14,11 +14,17 @@ export function reminderWindowEnd(today: Temporal.PlainDate, reminderDays: numbe
   return today.add({ days: reminderDays });
 }
 
+// The schedule only checks every few minutes, so a later post time could fall between the last check of a day and midnight.
+const latestRun = Temporal.PlainTime.from("23:50");
+
+const earlier = (a: Temporal.PlainTime, b: Temporal.PlainTime) =>
+  Temporal.PlainTime.compare(a, b) < 0 ? a : b;
+
 export function isRunTime(
   at: Temporal.Instant,
   lastRunDay: Temporal.PlainDate | null,
   time: Temporal.PlainTime,
 ): boolean {
   const ranToday = lastRunDay?.equals(currentDay(at)) ?? false;
-  return !ranToday && Temporal.PlainTime.compare(currentTime(at), time) >= 0;
+  return !ranToday && Temporal.PlainTime.compare(currentTime(at), earlier(time, latestRun)) >= 0;
 }

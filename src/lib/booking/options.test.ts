@@ -251,6 +251,7 @@ describe("optionMoney", () => {
 
 describe("timeUntil", () => {
   test.for([
+    { days: -2, expected: { unit: "running", count: 0 } },
     { days: 0, expected: { unit: "day", count: 0 } },
     { days: 6, expected: { unit: "day", count: 6 } },
     { days: 7, expected: { unit: "week", count: 1 } },

@@ -30,6 +30,18 @@ describe("songInputSchema", () => {
       errors: { duration: "durationFormat" },
     });
   });
+
+  test("takes a song of 99:59 at most", () => {
+    const title = faker.music.songName();
+
+    const longest = parseForm(songInputSchema, formData({ title, duration: "99:59" }));
+    const tooLong = parseForm(songInputSchema, formData({ title, duration: "100" }));
+    const absurd = parseForm(songInputSchema, formData({ title, duration: "9".repeat(15) }));
+
+    expect(longest).toMatchObject({ success: true, data: { durationSec: 5999 } });
+    expect(tooLong).toMatchObject({ success: false, errors: { duration: "durationTooLong" } });
+    expect(absurd).toMatchObject({ success: false, errors: { duration: "durationTooLong" } });
+  });
 });
 
 describe("setlistInputSchema", () => {

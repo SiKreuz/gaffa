@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { failedLoginSearch, safeRedirect } from "./redirect";
+import { failedLoginSearch, loginFailure, safeRedirect } from "./redirect";
 
 describe("safeRedirect", () => {
   test.for([
@@ -32,5 +32,22 @@ describe("failedLoginSearch", () => {
     ["//evil.example.com", "?error"],
   ] as const)("%s → %s", ([redirectTo, expected]) => {
     expect(failedLoginSearch(redirectTo)).toBe(expected);
+  });
+
+  test("names the reason", () => {
+    expect(failedLoginSearch("/gigs/1", "unavailable")).toBe(
+      "?error=unavailable&redirectTo=%2Fgigs%2F1",
+    );
+  });
+});
+
+describe("loginFailure", () => {
+  test.for([
+    ["", null],
+    ["?error", "refused"],
+    ["?error=maybe", "refused"],
+    ["?error=unavailable", "unavailable"],
+  ] as const)("%o → %s", ([search, expected]) => {
+    expect(loginFailure(new URLSearchParams(search))).toBe(expected);
   });
 });

@@ -143,6 +143,21 @@
 />
 
 <Story
+  name="A fixed gig in the past promises no Discord post"
+  args={{ stage: "confirmed", choices: { ...choices, request: { reminderDays: null } } }}
+  play={async ({ canvas, userEvent }) => {
+    await expect(canvas.getByText(summary.next.confirmed.discord)).toBeVisible();
+
+    const date = canvas.getByLabelText(dates.date, { exact: true });
+    await userEvent.type(date, addDays(todayIso(), -30));
+    await userEvent.tab();
+
+    await expect(canvas.queryByText(summary.next.confirmed.discord)).toBeNull();
+    await expect(canvas.getByText(summary.next.confirmed.calendar)).toBeVisible();
+  }}
+/>
+
+<Story
   name="Support for a band"
   play={async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: target.target.act }));

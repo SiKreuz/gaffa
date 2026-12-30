@@ -13,10 +13,16 @@ export default {
         en: "Sign in with your account for {{band}}.",
       }),
     ),
-    failed: t({
-      de: "Anmeldung fehlgeschlagen. Bist du für Gaffa freigeschaltet?",
-      en: "Sign-in failed. Have you been given access to Gaffa?",
-    }),
+    failure: {
+      refused: t({
+        de: "Anmeldung fehlgeschlagen. Bist du für Gaffa freigeschaltet?",
+        en: "Sign-in failed. Have you been given access to Gaffa?",
+      }),
+      unavailable: t({
+        de: "Pocket ID ist gerade nicht erreichbar. Versuch es später noch einmal.",
+        en: "Pocket ID can't be reached right now. Please try again later.",
+      }),
+    },
     signIn: t({ de: "Mit Pocket ID anmelden", en: "Sign in with Pocket ID" }),
   },
 } satisfies Dictionary;

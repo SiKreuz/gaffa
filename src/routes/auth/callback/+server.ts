@@ -4,15 +4,17 @@ import { redirect } from "@sveltejs/kit";
 import { setSessionCookie, takeLoginCookie } from "#lib/server/authCookies.js";
 import { config } from "#lib/server/config.js";
 import { getDb, getOidc, redirectUri } from "#lib/server/context.js";
+import { OidcUnavailableError } from "#lib/server/oidc.js";
 import { failedLoginSearch } from "#lib/user/redirect.js";
+import type { LoginFailure } from "#lib/user/redirect.js";
 import { syncAvatar } from "#lib/user/server/avatar.service.js";
 import { createSession } from "#lib/user/server/session.service.js";
 import { upsertUserFromClaims } from "#lib/user/server/user.service.js";
 
 import type { RequestHandler } from "./$types";
 
-function failed(redirectTo?: string): never {
-  redirect(303, `${resolve("/login")}${failedLoginSearch(redirectTo)}`);
+function failed(redirectTo?: string, reason?: LoginFailure): never {
+  redirect(303, `${resolve("/login")}${failedLoginSearch(redirectTo, reason)}`);
 }
 
 export const GET: RequestHandler = async ({ cookies, url }) => {
@@ -26,7 +28,7 @@ export const GET: RequestHandler = async ({ cookies, url }) => {
     claims = await getOidc().finish(new URL(redirectUri + url.search), login);
   } catch (error) {
     console.warn("Login failed", error);
-    failed(login.redirectTo);
+    failed(login.redirectTo, error instanceof OidcUnavailableError ? "unavailable" : "refused");
   }
 
   const db = getDb();

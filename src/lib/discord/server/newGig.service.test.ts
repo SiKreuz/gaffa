@@ -14,7 +14,7 @@ describe("announceNewGig", () => {
     db,
     insertGig,
   }) => {
-    const gig = await insertGig({ status: "confirmed" });
+    const gig = await insertGig({ status: "confirmed", date: "2027-06-12" });
     const { context, posted } = await discordWith(db, everything);
     const actorName = faker.person.firstName();
 
@@ -27,7 +27,7 @@ describe("announceNewGig", () => {
   });
 
   test("asks the band for a request", async ({ db, insertGig }) => {
-    const gig = await insertGig({ status: "pending" });
+    const gig = await insertGig({ status: "pending", date: "2027-06-12" });
     const { context, posted } = await discordWith(db, everything);
 
     await announceNewGig(

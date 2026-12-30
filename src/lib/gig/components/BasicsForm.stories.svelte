@@ -118,6 +118,14 @@
 />
 
 <Story
+  name="NotesTooLong"
+  args={{ errors: { notes: validation.tooLong } }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByLabelText(de.notes)).toHaveAccessibleDescription(validation.tooLong);
+  }}
+/>
+
+<Story
   name="Invalid"
   args={{ errors: { title: validation.titleRequired } }}
   play={async ({ canvas }) => {

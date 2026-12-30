@@ -52,6 +52,12 @@
     }
   }
 
+  function forgetRefused() {
+    if (rest["aria-invalid"] === "true" && fileName !== undefined) {
+      clear();
+    }
+  }
+
   function clearAndFocus() {
     clear();
     ref?.focus();
@@ -78,6 +84,7 @@
       type="file"
       class="sr-only"
       bind:this={ref}
+      onclick={forgetRefused}
       onchange={changed}
       {@attach forgetOnReset}
     />

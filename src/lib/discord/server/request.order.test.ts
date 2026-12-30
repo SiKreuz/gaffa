@@ -18,7 +18,7 @@ describe("refreshRequestMessage order", () => {
     insertGig,
     insertUser,
   }) => {
-    const gig = await insertGig({ status: "pending" });
+    const gig = await insertGig({ status: "pending", date: "2027-06-12" });
     const [first, second] = [await insertUser(), await insertUser()];
     const { context } = await discordWith(db);
     await announceRequest(db, gig.id, context);

@@ -95,6 +95,32 @@
 </Story>
 
 <Story
+  name="RefusedFileCanBePickedAgain"
+  args={{ onchange: fn() }}
+  play={async ({ args, canvas, canvasElement, userEvent }) => {
+    const input = fileInput(canvasElement);
+    const file = pdf(fileName);
+    await userEvent.upload(input, file);
+    await expect(args.onchange).toHaveBeenCalledOnce();
+
+    await userEvent.upload(input, file);
+
+    await expect(args.onchange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ target: input }),
+    );
+    await expect(args.onchange).toHaveBeenCalledTimes(3);
+    await expect(canvas.getByText(fileName)).toBeVisible();
+    await expect(input.files).toHaveLength(1);
+  }}
+>
+  {#snippet template(args)}
+    <Field label={fieldLabel} {error}>
+      <FileInput name="file" {buttonLabel} {emptyText} {clearLabel} onchange={args.onchange} />
+    </Field>
+  {/snippet}
+</Story>
+
+<Story
   name="FormReset"
   asChild
   play={async ({ canvas, canvasElement, userEvent }) => {

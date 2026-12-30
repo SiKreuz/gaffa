@@ -274,6 +274,16 @@ describe("announceGig", () => {
     },
   );
 
+  test("refuses to announce a past gig", async ({ db, insertGig }) => {
+    const gig = await insertGig({ status: "confirmed", date: inDays(-1) });
+    const { context, fetch } = await fakeDiscord(db);
+
+    const result = await announceGig(db, gig.id, context);
+
+    expect(result).toStrictEqual({ ok: false, message: "notAnnounceable" });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   test("returns undefined for an unknown gig", async ({ db }) => {
     const { context, fetch } = await fakeDiscord(db);
 

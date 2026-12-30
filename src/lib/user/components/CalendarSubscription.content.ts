@@ -15,6 +15,10 @@ export default {
       de: "Wer diesen Link hat, sieht alle Gigs. Gib ihn nicht weiter.",
       en: "Anyone with this link can see all gigs. Don't share it.",
     }),
+    keepSecretCrew: t({
+      de: "Wer diesen Link hat, sieht alle Gigs, die du mischst. Gib ihn nicht weiter.",
+      en: "Anyone with this link can see all gigs you mix. Don't share it.",
+    }),
     copy: t({ de: "Kopieren", en: "Copy" }),
     copied: t({ de: "Link kopiert", en: "Link copied" }),
     copyFailed: t({

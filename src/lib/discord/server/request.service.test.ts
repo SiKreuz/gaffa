@@ -12,7 +12,7 @@ import { announceRequest, sendRequestNow } from "./request.service";
 
 describe("announceRequest", () => {
   test("posts a new request and remembers when", async ({ db, insertGig }) => {
-    const gig = await insertGig({ status: "pending" });
+    const gig = await insertGig({ status: "pending", date: "2027-06-12" });
     const { context, posted, fetch, url } = await discordWith(db);
 
     await announceRequest(db, gig.id, context);
@@ -24,7 +24,7 @@ describe("announceRequest", () => {
   });
 
   test("colours the request in the band's brand color", async ({ db, insertGig }) => {
-    const gig = await insertGig({ status: "pending" });
+    const gig = await insertGig({ status: "pending", date: "2027-06-12" });
     await updateBranding(db, buildBrandingInput({ brandColor: "#2e8b57" }));
     const { context, posted } = await discordWith(db);
 
@@ -34,7 +34,7 @@ describe("announceRequest", () => {
   });
 
   test("posts a request only once", async ({ db, insertGig }) => {
-    const gig = await insertGig({ status: "pending" });
+    const gig = await insertGig({ status: "pending", date: "2027-06-12" });
     await announceRequest(db, gig.id, (await discordWith(db)).context);
     const again = fakeClient();
 
@@ -55,8 +55,18 @@ describe("announceRequest", () => {
     },
   );
 
+  test("posts nothing for a past offer", async ({ db, insertGig }) => {
+    const gig = await insertGig({ status: "pending", date: "2027-05-02" });
+    const { context, fetch } = await discordWith(db);
+
+    await announceRequest(db, gig.id, context);
+
+    expect(fetch).not.toHaveBeenCalled();
+    expect((await getGig(db, gig.id))?.requestAnnouncedAt).toBeNull();
+  });
+
   test("posts nothing when request pings are off", async ({ db, insertGig }) => {
-    const gig = await insertGig({ status: "pending" });
+    const gig = await insertGig({ status: "pending", date: "2027-06-12" });
     const { context, fetch } = await discordWith(db, { discordRequestPing: false });
 
     await announceRequest(db, gig.id, context);
@@ -66,7 +76,7 @@ describe("announceRequest", () => {
   });
 
   test("posts nothing without a webhook", async ({ db, insertGig }) => {
-    const gig = await insertGig({ status: "pending" });
+    const gig = await insertGig({ status: "pending", date: "2027-06-12" });
     const { context, fetch } = await discordWith(db, { discordWebhookUrl: "" });
 
     await announceRequest(db, gig.id, context);
@@ -75,7 +85,7 @@ describe("announceRequest", () => {
   });
 
   test("leaves the request unsent when Discord rejects it", async ({ db, insertGig }) => {
-    const gig = await insertGig({ status: "pending" });
+    const gig = await insertGig({ status: "pending", date: "2027-06-12" });
     const { context } = await discordWith(db, {}, 500);
 
     await announceRequest(db, gig.id, context);
@@ -84,7 +94,7 @@ describe("announceRequest", () => {
   });
 
   test("never throws and releases the claim when posting breaks", async ({ db, insertGig }) => {
-    const gig = await insertGig({ status: "pending" });
+    const gig = await insertGig({ status: "pending", date: "2027-06-12" });
     const { context } = await discordWith(db);
     const error = vi.spyOn(console, "error").mockReturnValue();
     const broken: ReminderContext = {
@@ -110,7 +120,7 @@ describe("announceRequest", () => {
 
 describe("sendRequestNow", () => {
   test("posts an unposted request even when request pings are off", async ({ db, insertGig }) => {
-    const gig = await insertGig({ status: "pending" });
+    const gig = await insertGig({ status: "pending", date: "2027-06-12" });
     const { context, fetch, url } = await discordWith(db, { discordRequestPing: false });
 
     const result = await sendRequestNow(db, gig.id, context);
@@ -121,7 +131,7 @@ describe("sendRequestNow", () => {
   });
 
   test("does not post an already posted request again", async ({ db, insertGig }) => {
-    const gig = await insertGig({ status: "pending" });
+    const gig = await insertGig({ status: "pending", date: "2027-06-12" });
     await announceRequest(db, gig.id, (await discordWith(db)).context);
     const again = fakeClient();
 
@@ -132,7 +142,7 @@ describe("sendRequestNow", () => {
   });
 
   test("posts once when sent twice at the same time", async ({ db, insertGig }) => {
-    const gig = await insertGig({ status: "pending" });
+    const gig = await insertGig({ status: "pending", date: "2027-06-12" });
     const { context, posted } = await discordWith(db);
 
     await Promise.all([
@@ -145,7 +155,7 @@ describe("sendRequestNow", () => {
   });
 
   test("reports when Discord rejects the post", async ({ db, insertGig }) => {
-    const gig = await insertGig({ status: "pending" });
+    const gig = await insertGig({ status: "pending", date: "2027-06-12" });
     const { context } = await discordWith(db, {}, 401);
 
     const result = await sendRequestNow(db, gig.id, context);
@@ -155,7 +165,7 @@ describe("sendRequestNow", () => {
   });
 
   test("reports a missing webhook", async ({ db, insertGig }) => {
-    const gig = await insertGig({ status: "pending" });
+    const gig = await insertGig({ status: "pending", date: "2027-06-12" });
     const { context, fetch } = await discordWith(db, { discordWebhookUrl: "" });
 
     const result = await sendRequestNow(db, gig.id, context);

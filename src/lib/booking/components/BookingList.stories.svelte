@@ -28,6 +28,7 @@
     date: "2026-11-14",
     venue: { name: "Posthalle", city: "Würzburg" },
   });
+  const running = buildBookingOption({ date: "2026-11-19", openUntil: "2026-11-22" });
   const confirmed = { id: fakeId("gig"), title: "Stadtfest Landshut" };
   const byDate: BookingGroup[] = [
     {
@@ -112,6 +113,26 @@
       "href",
       `/gigs/${confirmed.id}`,
     );
+  }}
+/>
+
+<Story
+  name="RunningFestival"
+  args={{
+    groups: [
+      {
+        key: running.date,
+        title: running.date,
+        date: running.date,
+        until: running.openUntil,
+        venue: null,
+        options: [running],
+        confirmed: null,
+      },
+    ],
+  }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(`1 Option · ${de.running}`)).toBeVisible();
   }}
 />
 

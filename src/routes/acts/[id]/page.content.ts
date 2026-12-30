@@ -7,8 +7,8 @@ export default {
     allActs: t({ de: "Alle Bands", en: "All bands" }),
     deleteAct: t({ de: "Band löschen", en: "Delete band" }),
     deleteConfirm: t({
-      de: "Band löschen? Ihre Kontakte bleiben unter Kontakte. Sie wird aus allen Line-ups entfernt. Die Gigs bleiben, verlieren aber ihren Headliner; offene Anfragen an die Band zählen dann als Anfragen an die Venue.",
-      en: "Delete this band? Its contacts stay under Contacts. It is removed from every line-up. The gigs stay but lose their headliner; open requests to the band then count as requests to the venue.",
+      de: "Band löschen? Ihre Kontakte bleiben unter Kontakte. Sie wird aus allen Line-ups entfernt. Die Gigs bleiben, verlieren aber ihren Headliner.",
+      en: "Delete this band? Its contacts stay under Contacts. It is removed from every line-up. The gigs stay but lose their headliner.",
     }),
     headlined: insert(
       t({ de: "Wir als Support · {{count}}", en: "We supported them · {{count}}" }),

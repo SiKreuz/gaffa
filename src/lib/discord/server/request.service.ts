@@ -8,6 +8,7 @@ import {
   storeRequestMessage,
 } from "#lib/gig/server/gigNotice.service.js";
 import type { GigId } from "#lib/ids.js";
+import { currentDay, dayText } from "#lib/server/clock.js";
 import type { Db } from "#lib/server/db.js";
 import type { DiscordConfig } from "#lib/settings/server/discordConfig.js";
 import { getDiscordConfig } from "#lib/settings/server/settings.service.js";
@@ -73,7 +74,8 @@ function isUnsent(gig: GigDetail, config: DiscordConfig): boolean {
 export async function announceRequest(db: Db, id: GigId, context: ReminderContext): Promise<void> {
   try {
     const [gig, config] = await Promise.all([getGig(db, id), getDiscordConfig(db)]);
-    if (gig !== undefined && isUnsent(gig, config)) {
+    const today = dayText(currentDay(context.now));
+    if (gig !== undefined && gig.basics.date >= today && isUnsent(gig, config)) {
       await claimAndPost(db, gig, context, config);
     }
   } catch (error: unknown) {

@@ -219,10 +219,13 @@ export function optionMoney(option: BookingOption): OptionMoney {
   return { kind: option.dealType === "doorDeal" ? "door" : "estimate", amount: option.net };
 }
 
-export type TimeUntil = { unit: "day" | "week"; count: number };
+export type TimeUntil = { unit: "running" | "day" | "week"; count: number };
 
 export function timeUntil(date: string, today: string): TimeUntil {
   const days = daysUntil(date, today);
+  if (days < 0) {
+    return { unit: "running", count: 0 };
+  }
   return days < 7 ? { unit: "day", count: days } : { unit: "week", count: Math.floor(days / 7) };
 }
 

@@ -2,7 +2,7 @@ import { faker } from "@faker-js/faker/locale/en";
 import { beforeAll, describe, expect, test } from "vitest";
 
 import { now } from "#lib/server/clock.js";
-import { createOidc } from "#lib/server/oidc.js";
+import { createOidc, OidcUnavailableError } from "#lib/server/oidc.js";
 
 const issuer = "https://id.example.com";
 const clientId = "gaffa";
@@ -74,6 +74,8 @@ function setup(profile: Record<string, string> = {}) {
   });
   return { oidc, setNonce: (value: string) => (nonce = value) };
 }
+
+const unreachable = () => Promise.reject(new TypeError("fetch failed"));
 
 describe("oidc", () => {
   beforeAll(async () => {
@@ -156,5 +158,61 @@ describe("oidc", () => {
     await expect(oidc.finish(callback, checks)).rejects.toThrow(
       "unexpected JWT claim value encountered",
     );
+  });
+
+  const outages = [
+    ["cannot be reached", unreachable],
+    ["answers with an error", () => Promise.resolve(new Response("", { status: 502 }))],
+  ] as const;
+
+  test("reports a provider whose proxy answers 404 when a login starts", async () => {
+    const oidc = createOidc({
+      issuer,
+      clientId,
+      clientSecret: "secret",
+      redirectUri,
+      fetch: () => Promise.resolve(new Response("404 page not found", { status: 404 })),
+    });
+
+    await expect(oidc.start()).rejects.toThrow(OidcUnavailableError);
+  });
+
+  test.for(outages)("reports a provider that %s when a login starts", async ([, down]) => {
+    const oidc = createOidc({ issuer, clientId, clientSecret: "secret", redirectUri, fetch: down });
+
+    await expect(oidc.start()).rejects.toThrow(OidcUnavailableError);
+  });
+
+  test.for(outages)("reports a provider that %s when a login ends", async ([, down]) => {
+    let answer: (url: string) => Promise<Response> = provider(() => "", {});
+    const oidc = createOidc({
+      issuer,
+      clientId,
+      clientSecret: "secret",
+      redirectUri,
+      fetch: (url) => answer(url),
+    });
+    const { checks } = await oidc.start();
+    answer = down;
+    const callback = new URL(`${redirectUri}?code=abc&state=${checks.state}`);
+
+    await expect(oidc.finish(callback, checks)).rejects.toThrow(OidcUnavailableError);
+  });
+
+  test("starts a login once the provider is back", async () => {
+    let answer: (url: string) => Promise<Response> = unreachable;
+    const oidc = createOidc({
+      issuer,
+      clientId,
+      clientSecret: "secret",
+      redirectUri,
+      fetch: (url) => answer(url),
+    });
+    await expect(oidc.start()).rejects.toThrow(OidcUnavailableError);
+    answer = provider(() => "", {});
+
+    const { url } = await oidc.start();
+
+    expect(url.origin).toBe(issuer);
   });
 });

@@ -29,8 +29,8 @@
   <PageTitle>{$content.welcome}</PageTitle>
   <p class="mt-1 font-medium text-accent">{$content.tagline}</p>
   <p class="mt-4 text-sm text-muted">{$content.intro({ band: data.branding.bandName })}</p>
-  {#if data.failed}
-    <Message tone="danger" class="mt-4">{$content.failed}</Message>
+  {#if data.failure}
+    <Message tone="danger" class="mt-4">{$content.failure[data.failure]}</Message>
   {/if}
   <form method="POST" {action} class="mt-8 w-full">
     <Button type="submit" variant="primary" class="w-full">

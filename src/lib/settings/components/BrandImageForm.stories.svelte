@@ -73,6 +73,20 @@
 />
 
 <Story
+  name="A file the server refused can be picked again"
+  args={{ error: serverError }}
+  play={async ({ canvas, canvasElement, userEvent }) => {
+    const submits = countSubmits(canvasElement);
+    const logo = new File(["<svg/>"], "logo.svg", { type: "image/svg+xml" });
+
+    await userEvent.upload(canvas.getByLabelText(de.logo.upload), logo);
+    await userEvent.upload(canvas.getByLabelText(de.logo.upload), logo);
+
+    await expect(submits()).toBe(2);
+  }}
+/>
+
+<Story
   name="Too large file is rejected in the browser"
   args={{ version: 2 }}
   play={async ({ canvas, canvasElement, userEvent }) => {

@@ -1,3 +1,4 @@
+import { copyPresaleLinks } from "#lib/deal/server/deal.service.js";
 import { insertGig } from "#lib/gig/server/gig.service.js";
 import { keepingRoutesCurrent } from "#lib/gig/server/gigTour.service.js";
 import { lastDay } from "#lib/gig/status.js";
@@ -73,6 +74,7 @@ async function copyDay(tx: Tx, sourceId: GigId, date: string): Promise<GigId> {
   });
   const deal = { doorPercent, costs, rent, deposit, ticketPresale, ticketDoor };
   await tx.orm.Gig.where({ id }).updateFirst({ ...deal, expectedAttendance, dealNotes });
+  await copyPresaleLinks(tx, sourceId, id);
   const links = await tx.orm.GigContact.where({ gigId: sourceId })
     .select("contactId", "roles")
     .all();
