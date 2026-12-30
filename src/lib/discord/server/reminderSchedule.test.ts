@@ -79,4 +79,12 @@ describe("isRunTime", () => {
   ] as const)("runs at the chosen time %s: %s", ([, at, expected]) => {
     expect(isRunTime(Temporal.Instant.from(at), null, toTime("07:30"))).toBe(expected);
   });
+
+  test.for([
+    ["2026-11-07T22:49:00Z", false],
+    ["2026-11-07T22:50:00Z", true],
+    ["2026-11-07T22:54:00Z", true],
+  ] as const)("runs a post time of 23:58 at %s: %s", ([at, expected]) => {
+    expect(isRunTime(Temporal.Instant.from(at), null, toTime("23:58"))).toBe(expected);
+  });
 });

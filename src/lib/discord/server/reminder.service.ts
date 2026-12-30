@@ -121,7 +121,8 @@ export async function announceGig(
   if (!gig) {
     return undefined;
   }
-  if (!isReminded(gig.basics.status)) {
+  const isPast = gig.basics.date < dayText(currentDay(context.now));
+  if (isPast || !isReminded(gig.basics.status)) {
     return { ok: false, message: "notAnnounceable" };
   }
   const url = await getDiscordWebhookUrl(db);

@@ -5,7 +5,7 @@ import type { Locale } from "#lib/i18n/locale.js";
 import type { Member } from "#lib/user/user.types.js";
 
 import type { NoticeStatus } from "./notices";
-import { field, noMentions, rsvpField, textsOf, venueField } from "./reminder";
+import { embedTitle, field, noMentions, rsvpField, textsOf, venueField } from "./reminder";
 import type { DiscordField, DiscordMessage, Texts } from "./reminder";
 
 export type StatusNoticeOptions = {
@@ -48,7 +48,7 @@ export function toStatusNotice(gig: GigDetail, options: StatusNoticeOptions): Di
     content: `**${texts.statusNotice.lead[status]}:** ${sentenceOf(gig, status, texts, date)}`,
     embeds: [
       {
-        title: gigLabel({ title: gig.basics.title, venue: gig.venue }),
+        title: embedTitle(gig),
         url: gigUrl,
         ...(status === "confirmed"
           ? { description: `[${texts.statusNotice.open}](${gigUrl})` }

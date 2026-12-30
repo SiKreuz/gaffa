@@ -17,7 +17,7 @@ const allNotices = {
 
 describe("announceVenueYes", () => {
   test("posts the request when the venue's yes becomes an offer", async ({ db, insertGig }) => {
-    const gig = await insertGig({ status: "pending" });
+    const gig = await insertGig({ status: "pending", date: "2027-06-12" });
     const { context, posted } = await discordWith(db, allNotices);
     const actorName = faker.person.firstName();
 
@@ -32,7 +32,7 @@ describe("announceVenueYes", () => {
     db,
     insertGig,
   }) => {
-    const gig = await insertGig({ status: "confirmed" });
+    const gig = await insertGig({ status: "confirmed", date: "2027-06-12" });
     const { context, posted } = await discordWith(db, allNotices);
     const actorName = faker.person.firstName();
 
@@ -61,7 +61,7 @@ describe("announceWithdrawals", () => {
   });
 
   test("updates the request post of a withdrawn offer", async ({ db, insertGig }) => {
-    const offered = await insertGig({ status: "pending" });
+    const offered = await insertGig({ status: "pending", date: "2027-06-12" });
     const discord = await discordWith(db, { ...allNotices, discordNoticeDeclined: false });
     await announceRequest(db, offered.id, discord.context);
     const { context, edited } = await discordWith(db, {

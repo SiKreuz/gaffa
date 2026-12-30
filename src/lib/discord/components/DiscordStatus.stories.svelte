@@ -60,7 +60,7 @@
 
 <Story
   name="Sent"
-  args={{ status: { kind: "sent", on: "2026-11-07" } }}
+  args={{ status: { kind: "sent", on: "2026-11-07", past: false } }}
   play={async ({ canvas, userEvent }) => {
     await expect(canvas.getByText(de.reminded({ date: formattedDate }))).toBeVisible();
 
@@ -71,8 +71,17 @@
 />
 
 <Story
+  name="Sent for a past gig"
+  args={{ status: { kind: "sent", on: "2026-11-07", past: true } }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.reminded({ date: formattedDate }))).toBeVisible();
+    await expect(canvas.queryByRole("button")).toBeNull();
+  }}
+/>
+
+<Story
   name="Send failed"
-  args={{ status: { kind: "sent", on: "2026-11-07" }, error: failed }}
+  args={{ status: { kind: "sent", on: "2026-11-07", past: false }, error: failed }}
   beforeEach={() => {
     setActionResult({ type: "failure", status: 400 });
   }}
@@ -85,7 +94,7 @@
 
 <Story
   name="Viewer"
-  args={{ status: { kind: "sent", on: "2026-11-07" } }}
+  args={{ status: { kind: "sent", on: "2026-11-07", past: false } }}
   parameters={asRole("viewer")}
   play={async ({ canvas }) => {
     await expect(canvas.getByText(de.reminded({ date: formattedDate }))).toBeVisible();

@@ -47,7 +47,21 @@ describe("reminderStatus", () => {
     const announcedAt = new Date("2026-11-06T23:30:00Z");
     const gig = { date: "2026-11-10", status: "confirmed" as const, announcedAt };
 
-    expect(reminderStatus(gig, evening, week)).toStrictEqual({ kind: "sent", on: "2026-11-07" });
+    expect(reminderStatus(gig, evening, week)).toStrictEqual({
+      kind: "sent",
+      on: "2026-11-07",
+      past: false,
+    });
+  });
+
+  test.for([
+    ["2026-11-07", false],
+    ["2026-11-06", true],
+  ] as const)("marks a reminder sent for a gig on %s as past: %s", ([date, past]) => {
+    const announcedAt = new Date("2026-11-01T09:00:00Z");
+    const gig = { date, status: "confirmed" as const, announcedAt };
+
+    expect(reminderStatus(gig, evening, week)).toMatchObject({ kind: "sent", past });
   });
 
   test.for(["pending", "declined", "cancelled"] as const)(

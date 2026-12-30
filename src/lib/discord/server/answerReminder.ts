@@ -1,6 +1,5 @@
 import type { GigStatus } from "#lib/enums.js";
 import { formatter } from "#lib/format.js";
-import { gigLabel } from "#lib/gig/calendar.js";
 import type { GigDetail } from "#lib/gig/gig.types.js";
 import type { Locale } from "#lib/i18n/locale.js";
 import { rsvpRoster } from "#lib/rsvp/roster.js";
@@ -9,7 +8,15 @@ import { currentDay, currentTime, dayText, fromDate, toDay } from "#lib/server/c
 import type { Member } from "#lib/user/user.types.js";
 
 import type { AnswerReminderSchedule } from "../discord.types";
-import { field, noMentions, rsvpField, rsvpUrl, textsOf, venueField } from "../reminder";
+import {
+  embedTitle,
+  field,
+  noMentions,
+  rsvpField,
+  rsvpUrl,
+  textsOf,
+  venueField,
+} from "../reminder";
 import type { DiscordField, DiscordMessage, ReminderTiming } from "../reminder";
 
 export type AnswerReminderCandidate = {
@@ -116,7 +123,7 @@ export function toAnswerReminderMessage(
     content: lead,
     embeds: [
       {
-        title: gigLabel({ title: gig.basics.title, venue: gig.venue }),
+        title: embedTitle(gig),
         url: answerUrl,
         description: `[${texts.request.answer}](${answerUrl})`,
         color,

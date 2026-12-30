@@ -76,7 +76,7 @@ export type ReminderStatus =
   | { kind: "planned"; on: string }
   | { kind: "due"; today: boolean }
   | { kind: "missed" }
-  | { kind: "sent"; on: string };
+  | { kind: "sent"; on: string; past: boolean };
 
 export function reminderStatus(
   gig: DueCandidate,
@@ -86,10 +86,10 @@ export function reminderStatus(
   if (!isReminded(gig.status)) {
     return null;
   }
-  if (gig.announcedAt !== null) {
-    return { kind: "sent", on: todayIso(gig.announcedAt) };
-  }
   const days = daysUntil(gig.date, todayIso(now));
+  if (gig.announcedAt !== null) {
+    return { kind: "sent", on: todayIso(gig.announcedAt), past: days < 0 };
+  }
   if (days < 0) {
     return null;
   }
@@ -113,11 +113,19 @@ function when(days: number, texts: Texts): string {
   return days === daysInAWeek ? texts.inAWeek : texts.inDays({ count: days });
 }
 
+const titleLimit = 256;
+
 const fieldValueLimit = 1024;
+
+const cut = (text: string, limit: number) =>
+  text.length > limit ? `${text.slice(0, limit - 1).replace(/[\uD800-\uDBFF]$/u, "")}…` : text;
+
+export const embedTitle = ({ basics, venue }: Pick<GigDetail, "basics" | "venue">) =>
+  cut(gigLabel({ title: basics.title, venue }), titleLimit);
 
 export const field = (name: string, value: string, inline = true): DiscordField => ({
   name,
-  value: value.length > fieldValueLimit ? `${value.slice(0, fieldValueLimit - 1)}…` : value,
+  value: cut(value, fieldValueLimit),
   inline,
 });
 
@@ -127,7 +135,8 @@ export function venueField(gig: GigDetail, texts: Texts): DiscordField | null {
   }
   const { name, address, city } = gig.venue;
   const place = [name, address, city].filter((part) => part !== "").join(", ");
-  return field(texts.venue, `${place} · [${texts.map}](${mapsSearchUrl(place)})`);
+  const linked = `${place} · [${texts.map}](${mapsSearchUrl(place)})`;
+  return field(texts.venue, linked.length > fieldValueLimit ? place : linked);
 }
 
 function entryText({ kind, label }: TimetableEntry, texts: Texts): string {
@@ -229,7 +238,7 @@ export function toDiscordMessage(gig: GigDetail, options: ReminderOptions): Disc
     content: options.test ? `${texts.test} · ${lead}` : lead,
     embeds: [
       {
-        title,
+        title: embedTitle(gig),
         url: options.gigUrl,
         color: options.color,
         fields: fieldsOf(gig, options, texts),

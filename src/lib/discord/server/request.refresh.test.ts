@@ -28,7 +28,7 @@ describe("refreshRequestMessage", () => {
     insertGig,
     insertUser,
   }) => {
-    const gig = await insertGig({ status: "pending" });
+    const gig = await insertGig({ status: "pending", date: "2027-06-12" });
     const user = await insertUser();
     const { context, edited, url, messageId } = await postedRequest(db, gig.id);
     await answerGig(db, { gigId: gig.id, userId: user.id, answer: "no" });
@@ -40,7 +40,7 @@ describe("refreshRequestMessage", () => {
   });
 
   test("edits without pinging anyone again", async ({ db, insertGig }) => {
-    const gig = await insertGig({ status: "pending" });
+    const gig = await insertGig({ status: "pending", date: "2027-06-12" });
     const { context, edited } = await postedRequest(db, gig.id);
 
     await refreshRequestMessage(db, gig.id, context);
@@ -50,7 +50,7 @@ describe("refreshRequestMessage", () => {
   });
 
   test("shows the decision in the footer", async ({ db, insertGig, insertUser }) => {
-    const gig = await insertGig({ status: "pending" });
+    const gig = await insertGig({ status: "pending", date: "2027-06-12" });
     const user = await insertUser();
     const { context, edited } = await postedRequest(db, gig.id);
     const confirm = { id: gig.id, userId: user.id, reason: "", today: toDay(gig.date) };
@@ -62,7 +62,7 @@ describe("refreshRequestMessage", () => {
   });
 
   test("edits even after request pings were switched off", async ({ db, insertGig }) => {
-    const gig = await insertGig({ status: "pending" });
+    const gig = await insertGig({ status: "pending", date: "2027-06-12" });
     const { context, edited, url } = await postedRequest(db, gig.id);
     await saveDiscordSettings(db, { discordWebhookUrl: url, discordRequestPing: false });
 
@@ -72,7 +72,7 @@ describe("refreshRequestMessage", () => {
   });
 
   test("does nothing for a request that was never posted", async ({ db, insertGig }) => {
-    const gig = await insertGig({ status: "pending" });
+    const gig = await insertGig({ status: "pending", date: "2027-06-12" });
     const { context, fetch } = await discordWith(db);
 
     await refreshRequestMessage(db, gig.id, context);
@@ -81,7 +81,7 @@ describe("refreshRequestMessage", () => {
   });
 
   test("does nothing once the webhook is removed", async ({ db, insertGig }) => {
-    const gig = await insertGig({ status: "pending" });
+    const gig = await insertGig({ status: "pending", date: "2027-06-12" });
     await postedRequest(db, gig.id);
     await saveDiscordSettings(db, { discordWebhookUrl: "" });
     const later = fakeClient();
@@ -92,7 +92,7 @@ describe("refreshRequestMessage", () => {
   });
 
   test("forgets a message that was deleted in Discord", async ({ db, insertGig }) => {
-    const gig = await insertGig({ status: "pending" });
+    const gig = await insertGig({ status: "pending", date: "2027-06-12" });
     await postedRequest(db, gig.id);
     await refreshRequestMessage(db, gig.id, fakeClient(200, 404).context);
     const later = fakeClient();
@@ -103,7 +103,7 @@ describe("refreshRequestMessage", () => {
   });
 
   test("keeps the message when an edit fails", async ({ db, insertGig }) => {
-    const gig = await insertGig({ status: "pending" });
+    const gig = await insertGig({ status: "pending", date: "2027-06-12" });
     await postedRequest(db, gig.id);
     await refreshRequestMessage(db, gig.id, fakeClient(200, 500).context);
     const later = fakeClient();
@@ -114,7 +114,7 @@ describe("refreshRequestMessage", () => {
   });
 
   test("edits the message a manual send posted after a failed post", async ({ db, insertGig }) => {
-    const gig = await insertGig({ status: "pending" });
+    const gig = await insertGig({ status: "pending", date: "2027-06-12" });
     await discordWith(db);
     await announceRequest(db, gig.id, fakeClient(500).context);
     const sent = fakeClient();
