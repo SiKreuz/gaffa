@@ -17,7 +17,7 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'30bce6022ba35affbc94f686995c222e354b5d54b3e3ed79aac1116aa4cc8d86'>;
+  StorageHashBase<'b596b373ecd62fe9d390f5488b88a1e7932577a5889d54af51ea8eedcd5a6d30'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'9b8b51d2caea1e538fa1c8d18e20a0e0b08051d67a1be828489cc796fd9e6a20'>;
@@ -1037,8 +1037,15 @@ export namespace Models {
     spentRefreshHash: FieldOutputTypes['unbound']['OAuthGrant']['spentRefreshHash'];
     userId: FieldOutputTypes['unbound']['OAuthGrant']['userId'];
     client: OAuthClient;
+    spentTokens: OAuthSpentToken[];
     user: User;
-    readonly [RelationKeys]?: 'client' | 'user';
+    readonly [RelationKeys]?: 'client' | 'spentTokens' | 'user';
+  };
+  export type OAuthSpentToken = {
+    grantId: FieldOutputTypes['unbound']['OAuthSpentToken']['grantId'];
+    id: FieldOutputTypes['unbound']['OAuthSpentToken']['id'];
+    grant: OAuthGrant;
+    readonly [RelationKeys]?: 'grant';
   };
   export type PresaleLink = {
     gigId: FieldOutputTypes['unbound']['PresaleLink']['gigId'];
@@ -1347,6 +1354,7 @@ export declare const models: {
   OAuthClient: Models.OAuthClient;
   OAuthCode: Models.OAuthCode;
   OAuthGrant: Models.OAuthGrant;
+  OAuthSpentToken: Models.OAuthSpentToken;
   PresaleLink: Models.PresaleLink;
   Rehearsal: Models.Rehearsal;
   RehearsalRsvp: Models.RehearsalRsvp;
@@ -4044,6 +4052,46 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly oauth_spent_tokens: {
+              columns: {
+                readonly grant_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'oauth_spent_tokens_grant_id_idx_9ec986d5';
+                  readonly prefix: 'oauth_spent_tokens_grant_id_idx';
+                  readonly columns: readonly ['grant_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'oauth_spent_tokens';
+                    readonly columns: readonly ['grant_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'oauth_grants';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly presale_links: {
               columns: {
                 readonly gig_id: {
@@ -5817,6 +5865,10 @@ type ContractBase = Omit<
     readonly oauth_grants: {
       readonly namespace: 'unbound' & NamespaceId;
       readonly model: 'OAuthGrant';
+    };
+    readonly oauth_spent_tokens: {
+      readonly namespace: 'unbound' & NamespaceId;
+      readonly model: 'OAuthSpentToken';
     };
     readonly presale_links: {
       readonly namespace: 'unbound' & NamespaceId;
@@ -8255,6 +8307,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly spentTokens: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'OAuthSpentToken';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['grantId'];
+                };
+              };
               readonly user: {
                 readonly to: {
                   readonly namespace: 'unbound' & NamespaceId;
@@ -8283,6 +8346,40 @@ type ContractBase = Omit<
                 readonly refreshedAt: { readonly column: 'refreshed_at' };
                 readonly spentRefreshHash: { readonly column: 'spent_refresh_hash' };
                 readonly userId: { readonly column: 'user_id' };
+              };
+            };
+          };
+          readonly OAuthSpentToken: {
+            readonly fields: {
+              readonly grantId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly grant: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'OAuthGrant';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['grantId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'oauth_spent_tokens';
+              readonly namespaceId: 'unbound';
+              readonly fields: {
+                readonly grantId: { readonly column: 'grant_id' };
+                readonly id: { readonly column: 'id' };
               };
             };
           };

@@ -1,0 +1,106 @@
+[
+  {
+    "id": "table.oauth_spent_tokens",
+    "label": "Create table oauth_spent_tokens",
+    "summary": "Creates table oauth_spent_tokens with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "oauth_spent_tokens"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"oauth_spent_tokens\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "oauth_spent_tokens"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"oauth_spent_tokens\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"oauth_spent_tokens\"",
+        "sql": "CREATE TABLE \"oauth_spent_tokens\" (\n  \"grant_id\" TEXT NOT NULL,\n  \"id\" TEXT NOT NULL,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"grant_id\") REFERENCES \"oauth_grants\" (\"id\") ON DELETE CASCADE\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"oauth_spent_tokens\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "oauth_spent_tokens"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"oauth_spent_tokens\""
+        }
+      },
+      {
+        "description": "verify table \"oauth_spent_tokens\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('oauth_spent_tokens')) = 2 AND (SELECT COUNT(*) FROM pragma_table_info('oauth_spent_tokens') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('grant_id', 'text', 1, 0), ('id', 'text', 1, 1))) = 2"
+      }
+    ]
+  },
+  {
+    "id": "index.oauth_spent_tokens.oauth_spent_tokens_grant_id_idx_9ec986d5",
+    "label": "Create index oauth_spent_tokens_grant_id_idx_9ec986d5 on oauth_spent_tokens",
+    "summary": "Creates index oauth_spent_tokens_grant_id_idx_9ec986d5 on oauth_spent_tokens",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "oauth_spent_tokens_grant_id_idx_9ec986d5",
+        "table": "oauth_spent_tokens"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"oauth_spent_tokens_grant_id_idx_9ec986d5\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "oauth_spent_tokens_grant_id_idx_9ec986d5"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"oauth_spent_tokens_grant_id_idx_9ec986d5\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"oauth_spent_tokens_grant_id_idx_9ec986d5\"",
+        "sql": "CREATE INDEX \"oauth_spent_tokens_grant_id_idx_9ec986d5\" ON \"oauth_spent_tokens\" (\"grant_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"oauth_spent_tokens_grant_id_idx_9ec986d5\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "oauth_spent_tokens_grant_id_idx_9ec986d5"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"oauth_spent_tokens_grant_id_idx_9ec986d5\""
+        }
+      },
+      {
+        "description": "verify index \"oauth_spent_tokens_grant_id_idx_9ec986d5\" on \"oauth_spent_tokens\" covers (grant_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('oauth_spent_tokens') WHERE name = 'oauth_spent_tokens_grant_id_idx_9ec986d5' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('oauth_spent_tokens_grant_id_idx_9ec986d5') WHERE \"key\" = 1)) = 1 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('oauth_spent_tokens_grant_id_idx_9ec986d5') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'grant_id', 0))) = 1"
+      }
+    ]
+  }
+]
