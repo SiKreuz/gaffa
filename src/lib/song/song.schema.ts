@@ -5,11 +5,17 @@ import { songIdSchema } from "#lib/ids.js";
 
 import { parseSongDuration } from "./song";
 
+const maxDurationSec = 99 * 60 + 59;
+
 const songDuration = z
   .string()
   .default("")
   .transform(parseSongDuration)
-  .pipe(z.number({ error: validationMessage("durationFormat") }));
+  .pipe(
+    z
+      .number({ error: validationMessage("durationFormat") })
+      .max(maxDurationSec, validationMessage("durationTooLong")),
+  );
 
 export const songInputSchema = z
   .object({

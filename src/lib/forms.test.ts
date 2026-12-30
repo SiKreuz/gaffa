@@ -16,6 +16,7 @@ import {
   number,
   optionalId,
   parseForm,
+  required,
   requiredLink,
   sectionErrors,
   text,
@@ -193,6 +194,17 @@ describe("maxLength", () => {
     const limit = maxLength(text(max));
 
     expect(limit).toBe(max);
+  });
+});
+
+describe("text that is too long", () => {
+  test.for([
+    ["text", text(5)],
+    ["required", required("nameRequired", 5)],
+  ] as const)("is named by %s", ([, schema]) => {
+    const result = schema.safeParse("sechs!");
+
+    expect(result.error?.issues[0]?.message).toBe("tooLong");
   });
 });
 

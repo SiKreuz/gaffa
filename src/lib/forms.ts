@@ -15,10 +15,12 @@ function parseJson(value: string): unknown {
   }
 }
 
-export const text = (max: number) => z.string().trim().max(max).default("");
+const tooLong = validationMessage("tooLong");
+
+export const text = (max: number) => z.string().trim().max(max, tooLong).default("");
 export const maxLength = (field: ReturnType<typeof text>) => field.unwrap().maxLength ?? undefined;
 export const required = (message: ValidationMessage, max = 200) =>
-  z.string({ error: message }).trim().min(1, message).max(max);
+  z.string({ error: message }).trim().min(1, message).max(max, tooLong);
 export const time = z
   .string()
   .trim()

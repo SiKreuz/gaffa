@@ -8,6 +8,7 @@ export default {
   content: {
     validation: {
       invalid: t({ de: "Ungültige Eingabe", en: "Invalid input" }),
+      tooLong: t({ de: "Der Text ist zu lang", en: "The text is too long" }),
       nameRequired: t({ de: "Bitte einen Namen angeben", en: "Please enter a name" }),
       addressNotPicked: t({
         de: "Bitte eine Adresse aus der Liste wählen",
@@ -161,6 +162,7 @@ export default {
       }),
       afterGig: t({ de: "Höchstens bis zum Gig-Tag", en: "No later than the gig day" }),
       durationFormat: t({ de: "Dauer als m:ss angeben", en: "Enter the duration as m:ss" }),
+      durationTooLong: t({ de: "Höchstens 99:59", en: "At most 99:59" }),
       fileRequired: t({ de: "Bitte eine Datei wählen", en: "Please choose a file" }),
       fileTooLarge: t({ de: "Größer als 25 MB", en: "Larger than 25 MB" }),
       logoTooLarge: t({ de: "Höchstens 512 KB", en: "At most 512 KB" }),
@@ -260,8 +262,8 @@ export default {
         en: "Only offers are posted to Discord.",
       }),
       notAnnounceable: t({
-        de: "Nur bestätigte Gigs werden angekündigt.",
-        en: "Only confirmed gigs are announced.",
+        de: "Nur bestätigte, kommende Gigs werden angekündigt.",
+        en: "Only confirmed, upcoming gigs are announced.",
       }),
     },
     notFound: {
