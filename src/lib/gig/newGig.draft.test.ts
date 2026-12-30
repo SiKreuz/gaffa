@@ -8,6 +8,7 @@ import {
   answerByFor,
   festivalsFor,
   keptForStage,
+  mayBeAnnounced,
   newGigCount,
   newGigHome,
   plannedDates,
@@ -122,6 +123,19 @@ describe("announcesGig", () => {
     const announces = announcesGig({ stage, dates: [row(date)] }, today);
 
     expect(announces).toBe(expected);
+  });
+});
+
+describe("mayBeAnnounced", () => {
+  test.for([
+    { dates: [], expected: true },
+    { dates: ["2027-02-09"], expected: false },
+    { dates: [today], expected: true },
+    { dates: ["2027-02-09", "2027-05-01"], expected: true },
+  ])("says $expected for a draft on $dates", ({ dates, expected }) => {
+    const draft = { to: "venue", dates: dates.map(row), days: [], festival: undefined } as const;
+
+    expect(mayBeAnnounced(draft, today)).toBe(expected);
   });
 });
 

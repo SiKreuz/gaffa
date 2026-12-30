@@ -13,7 +13,14 @@
   import type { ActId, FestivalId, VenueId } from "#lib/ids.js";
   import type { Created } from "#lib/quickCreate.js";
 
-  import { answerByFor, festivalsFor, keptForStage, newGigCount, plannedDates } from "../newGig";
+  import {
+    answerByFor,
+    festivalsFor,
+    keptForStage,
+    mayBeAnnounced,
+    newGigCount,
+    plannedDates,
+  } from "../newGig";
   import { gigType, openFestivalDay } from "../newGig.schema";
   import type { NewGigStage } from "../newGig.schema";
   import type { NewGigChoices } from "../newGig.types";
@@ -132,7 +139,7 @@
       type={gigType(to)}
       dayOpen={openFestivalDay({ stage, to })}
       {count}
-      {request}
+      request={mayBeAnnounced(draft, todayIso()) ? request : null}
       {answerBy}
     />
   </div>

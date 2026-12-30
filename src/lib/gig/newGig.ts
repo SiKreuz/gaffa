@@ -130,6 +130,11 @@ export function plannedDates({ to, dates, days, festival }: Omit<Draft, "stage">
   return days.filter((day) => choices.includes(day)).toSorted();
 }
 
+export function mayBeAnnounced(draft: Omit<Draft, "stage">, today: string): boolean {
+  const planned = plannedDates(draft);
+  return planned.length === 0 || planned.some((date) => date >= today);
+}
+
 type AnswerByOf = {
   chosen: string | null;
   first: string;
