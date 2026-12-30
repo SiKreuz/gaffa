@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 const base = "https://gaffa.invalid";
 
 export function safeRedirect(target: string | null): string {
@@ -11,7 +13,21 @@ export function safeRedirect(target: string | null): string {
   return url.pathname + url.search + url.hash;
 }
 
-export function failedLoginSearch(redirectTo: string | undefined): string {
+const loginFailures = ["refused", "unavailable"] as const;
+export type LoginFailure = (typeof loginFailures)[number];
+
+export function loginFailure(params: URLSearchParams): LoginFailure | null {
+  if (!params.has("error")) {
+    return null;
+  }
+  return z.enum(loginFailures).safeParse(params.get("error")).data ?? "refused";
+}
+
+export function failedLoginSearch(
+  redirectTo: string | undefined,
+  reason: LoginFailure = "refused",
+): string {
   const target = safeRedirect(redirectTo ?? null);
-  return target === "/" ? "?error" : `?error&redirectTo=${encodeURIComponent(target)}`;
+  const error = reason === "refused" ? "?error" : `?error=${reason}`;
+  return target === "/" ? error : `${error}&redirectTo=${encodeURIComponent(target)}`;
 }
