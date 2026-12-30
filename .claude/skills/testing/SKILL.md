@@ -64,7 +64,7 @@ The service under test comes from its own module; reads it needs for the asserti
 
 - Unit tests run on `bun test --parallel --no-isolate` (ADR-0047): the test files in one worker share their loaded modules, so Prisma, faker and intlayer load once per worker instead of once per file. `restoreMocks` (`bunfig.toml`) undoes every `vi.spyOn` between tests.
 - No `vi.mock`. A mocked module can stay bound in modules the next file imports. Hand the dependency in instead, the way MCP tools get `ToolContext.routes` (`idleRoutes()` from `#lib/server/mcpTesting.js` gives fresh spies) and services get `fetch` in their config.
-- Services take the `db` fixture. Code that calls `getDb()` itself (a `load`, a `GET`, a form action, the request hook) runs only through `visit`; without it, opening the database throws. Don't test an action that routes gigs (`withRoutes`, `updateRoutes()` in `autoRoute.ts`): its sweep runs in the background and only logs its errors, so it can outlive the test.
+- Services take the `db` fixture. Code that calls `getDb()` itself (a `load`, a `GET`, a form action, the request hook) runs only through `visit`; without it, opening the database throws. An action that routes gigs (`withRoutes`, `updateRoutes()` in `autoRoute.ts`) waits only four seconds for its sweep, which then goes on in the background and only logs its errors. Test one only where the route decides the outcome, with `globalThis.fetch` answering at once (`fakeServices()` from `#lib/server/routingTesting.js`), so the sweep can't outlive the test.
 
 ## Routes and the request hook
 
