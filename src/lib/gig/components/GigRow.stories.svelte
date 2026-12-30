@@ -4,7 +4,7 @@
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
-  import { formatter } from "#lib/format.js";
+  import { addDays, formatter, todayIso } from "#lib/format.js";
   import { buildGigTasks } from "#lib/testing/checklistFixtures.js";
   import { buildGigSummary } from "#lib/testing/fixtures.js";
   import { fakeId } from "#lib/testing/ids.js";
@@ -24,7 +24,7 @@
   const open = buildGigSummary({ date: faker.date.future().toISOString().slice(0, 10) });
   const answered = buildGigSummary({ myRsvp: "yes" });
   const settled = buildGigSummary({ tasks: buildGigTasks({ open: 0, level: null }) });
-  const lastYear = faker.date.past().toISOString().slice(0, 10);
+  const lastYear = addDays(todayIso(), -faker.number.int({ min: 1, max: 365 }));
   const played = buildGigSummary({ date: lastYear });
   const paid = buildGigSummary({ date: lastYear, settled: true });
   const waiting = buildGigSummary({ status: "pending", answers: { yes: 2, total: 4 } });
