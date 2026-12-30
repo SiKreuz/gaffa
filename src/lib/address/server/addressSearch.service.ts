@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import type { Locale } from "#lib/i18n/locale.js";
+import { fetchFailure } from "#lib/server/fetchFailure.js";
 
 import { addressLine } from "../address";
 import { pickedAddressSchema } from "../address.types";
@@ -73,7 +74,7 @@ async function ask(config: AddressSearchConfig, url: URL): Promise<unknown> {
     }
     return await response.json();
   } catch (error: unknown) {
-    console.warn("Address search failed", error instanceof Error ? error.name : typeof error);
+    console.warn("Address search failed", fetchFailure(error));
     return undefined;
   }
 }

@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { discordMessageIdSchema } from "#lib/ids.js";
 import type { DiscordMessageId } from "#lib/ids.js";
+import { fetchFailure } from "#lib/server/fetchFailure.js";
 
 export type WebhookFetch = (url: string, init: RequestInit) => Promise<Response>;
 
@@ -58,7 +59,7 @@ async function send(
     await wait(delay);
     return await request();
   } catch (error: unknown) {
-    console.error("Discord webhook failed", error);
+    console.error("Discord webhook failed", URL.parse(url)?.host, fetchFailure(error));
     return null;
   }
 }
