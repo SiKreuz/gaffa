@@ -13,6 +13,7 @@ const dueFields = {
     .number()
     .int(validationMessage("wholeNumber"))
     .min(0, validationMessage("notNegative"))
+    .max(1000, validationMessage("countTooLarge"))
     .nullable(),
   unit: oneOf(dueUnits),
 };

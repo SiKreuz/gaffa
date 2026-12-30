@@ -31,6 +31,7 @@ export const checkbox = z
 const plainDecimal = /^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/u;
 const decimalOf = (value: string) =>
   plainDecimal.test(value) ? Number(value.replace(",", ".")) : Number.NaN;
+const maxNumber = 1_000_000;
 export const number = z
   .string()
   .default("")
@@ -40,6 +41,7 @@ export const number = z
     z
       .number({ error: validationMessage("invalidNumber") })
       .min(0, validationMessage("notNegative"))
+      .max(maxNumber, validationMessage("numberTooLarge"))
       .nullable(),
   );
 export const hasAtMostCents = (euros: number) =>
@@ -68,7 +70,14 @@ const linkText = z.string().trim().max(500, validationMessage("invalidLink")).tr
 
 export const link = linkText.default("").pipe(z.union([z.literal(""), httpUrl]));
 export const requiredLink = linkText.pipe(httpUrl);
-export const isoDate = z.iso.date({ error: validationMessage("dateRequired") });
+const earliestDate = "1970-01-01";
+const latestDate = "2100-12-31";
+export const isoDate = z.iso
+  .date({ error: validationMessage("dateRequired") })
+  .refine(
+    (date) => date >= earliestDate && date <= latestDate,
+    validationMessage("dateOutOfRange"),
+  );
 
 type Schema = z.ZodType<Record<string, unknown>>;
 

@@ -10,11 +10,13 @@ import {
   failure,
   failureMessage,
   integer,
+  isoDate,
   jsonList,
   link,
   maxLength,
   number,
   optionalId,
+  optionalIsoDate,
   parseForm,
   requiredLink,
   sectionErrors,
@@ -92,10 +94,39 @@ describe("parseForm", () => {
     ["0,5", 0.5],
     [",5", 0.5],
     ["12.", 12],
+    ["1000000", 1_000_000],
   ] as const)("reads %s as %d", ([price, expected]) => {
     const result = parseForm(sampleSchema, formData({ price }));
 
     expect(result).toMatchObject({ success: true, data: { price: expected } });
+  });
+
+  test("rejects numbers above a million", () => {
+    const values = { price: "1000000,01", count: "9".repeat(308) };
+
+    const result = parseForm(sampleSchema, formData(values));
+
+    expect(result).toMatchObject({
+      success: false,
+      errors: { price: "numberTooLarge", count: "numberTooLarge" },
+    });
+  });
+});
+
+describe.for([
+  ["isoDate", isoDate],
+  ["optionalIsoDate", optionalIsoDate],
+] as const)("%s", ([, schema]) => {
+  test.for(["1970-01-01", "2100-12-31"])("accepts %s", (date) => {
+    const result = schema.safeParse(date);
+
+    expect(result).toStrictEqual({ success: true, data: date });
+  });
+
+  test.for(["0000-01-01", "1969-12-31", "2101-01-01", "9999-12-31"])("rejects %s", (date) => {
+    const result = schema.safeParse(date);
+
+    expect(result.error?.issues[0]?.message).toBe("dateOutOfRange");
   });
 });
 

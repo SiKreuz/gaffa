@@ -111,7 +111,7 @@ describe("ledgerEntryInputSchema", () => {
     ["1e30", "invalidNumber"],
     ["0x10", "invalidNumber"],
     ["0,004", "atMostCents"],
-    ["1000000,01", "amountTooLarge"],
+    ["1000000,01", "numberTooLarge"],
   ] as const)("refuses the amount %o with %s", ([amount, message]) => {
     const result = parseForm(ledgerEntryInputSchema, posted({ amount }));
 

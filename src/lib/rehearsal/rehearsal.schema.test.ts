@@ -75,6 +75,16 @@ describe("rehearsalSeriesInputSchema", () => {
       errors: { from: "dateRequired" },
     },
     {
+      name: "an end date in the year 9999",
+      fields: { until: "9999-12-31" },
+      errors: { until: "dateOutOfRange" },
+    },
+    {
+      name: "a start date in the year 1026",
+      fields: { from: "1026-11-14" },
+      errors: { from: "dateOutOfRange" },
+    },
+    {
       name: "an end date before the start date",
       fields: { until: "2026-11-01" },
       errors: { until: "untilAfterFrom" },

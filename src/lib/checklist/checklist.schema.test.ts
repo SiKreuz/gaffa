@@ -52,6 +52,16 @@ describe("checklistInputSchema", () => {
 
     expect(result).toMatchObject({ success: false, errors: { items: "invalidTask" } });
   });
+
+  test("accepts at most 1000 weeks or days", () => {
+    const row = { id: fakeId("checklistItem"), label: faker.lorem.words(), unit: "weeksBefore" };
+
+    const most = parseForm(checklistInputSchema, items([{ ...row, amount: 1000 }]));
+    const tooMany = parseForm(checklistInputSchema, items([{ ...row, amount: 1001 }]));
+
+    expect(most).toMatchObject({ success: true, data: { items: [{ dueOffsetDays: -7000 }] } });
+    expect(tooMany).toMatchObject({ success: false, errors: { items: "countTooLarge" } });
+  });
 });
 
 describe("checklistItemInputSchema", () => {

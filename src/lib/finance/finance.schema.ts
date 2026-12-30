@@ -7,6 +7,7 @@ import {
   hasAtMostCents,
   isoDate,
   jsonList,
+  money,
   number,
   oneOf,
   optionalId,
@@ -24,13 +25,10 @@ import {
 
 import { checkKinds } from "./checks";
 
-const maxAmount = 1_000_000;
-
 const amount = number.pipe(
   z
     .number({ error: validationMessage("amountRequired") })
     .positive(validationMessage("amountRequired"))
-    .max(maxAmount, validationMessage("amountTooLarge"))
     .refine(hasAtMostCents, validationMessage("atMostCents")),
 );
 
@@ -78,13 +76,7 @@ export const settleInputSchema = z.object({
 export type SettleInput = z.output<typeof settleInputSchema>;
 
 export const engineerShareInputSchema = z.object({
-  engineerShare: number.pipe(
-    z
-      .number()
-      .max(maxAmount, validationMessage("amountTooLarge"))
-      .refine(hasAtMostCents, validationMessage("atMostCents"))
-      .nullable(),
-  ),
+  engineerShare: money,
 });
 
 const checkRefSchema = z.discriminatedUnion("kind", [
