@@ -126,6 +126,14 @@ describe("gigsByDate", () => {
 
     expect([...byDate.keys()]).toStrictEqual(["2027-06-11", "2027-06-12", "2027-06-13"]);
   });
+
+  test("puts a gig on the last day of the year 9999 on that day only", () => {
+    const gig = buildGigSummary({ date: "9999-12-31" });
+
+    const byDate = gigsByDate([gig]);
+
+    expect([...byDate]).toStrictEqual([["9999-12-31", [gig]]]);
+  });
 });
 
 describe("calendarGigs", () => {

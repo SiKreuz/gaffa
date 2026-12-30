@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 
 import {
   addDays,
+  daysBetween,
   daysUntil,
   formatter,
   mapsSearchUrl,
@@ -22,6 +23,17 @@ describe("calendar", () => {
     ["2026-03-28", 2, "2026-03-30"],
   ] as const)("moves %s by %i days to %s", ([date, days, moved]) => {
     expect(addDays(date, days)).toBe(moved);
+  });
+
+  test.for([
+    { first: "2026-11-14", last: "2026-11-14", expected: ["2026-11-14"] },
+    { first: "2026-11-30", last: "2026-12-01", expected: ["2026-11-30", "2026-12-01"] },
+    { first: "2026-11-14", last: "2026-11-13", expected: [] },
+    { first: "9999-12-30", last: "9999-12-31", expected: ["9999-12-30", "9999-12-31"] },
+  ])("lists the days from $first to $last", ({ first, last, expected }) => {
+    const days = daysBetween(first, last);
+
+    expect(days).toStrictEqual(expected);
   });
 
   test("uses the Berlin calendar day", () => {

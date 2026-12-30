@@ -95,7 +95,8 @@ export function dueDate(gigDate: string, offset: number | null): string | null {
   }
   const date = new Date(`${gigDate}T00:00:00Z`);
   date.setUTCDate(date.getUTCDate() + offset);
-  return date.toISOString().slice(0, 10);
+  const year = date.getUTCFullYear();
+  return year >= 0 && year <= 9999 ? date.toISOString().slice(0, 10) : null;
 }
 
 export function urgency(due: string | null, today: string): Urgency | null {

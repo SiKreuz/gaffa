@@ -21,6 +21,10 @@ describe("dueDate", () => {
     { offset: -28, expected: "2026-10-31" },
     { offset: 0, expected: "2026-11-28" },
     { offset: 7, expected: "2026-12-05" },
+    { offset: 700_000_000, expected: null },
+    { offset: -700_000_000, expected: null },
+    { offset: 7_000_000, expected: null },
+    { offset: -7_000_000, expected: null },
   ] as const)("moves the gig date by $offset days", ({ offset, expected }) => {
     const due = dueDate("2026-11-28", offset);
 
