@@ -8,6 +8,7 @@
   import { timeNow, todayIso } from "#lib/format.js";
   import BasicsForm from "#lib/gig/components/BasicsForm.svelte";
   import GigHeader from "#lib/gig/components/GigHeader.svelte";
+  import GigNote from "#lib/gig/components/GigNote.svelte";
   import GigOverview from "#lib/gig/components/GigOverview.svelte";
   import GigPager from "#lib/gig/components/GigPager.svelte";
   import GigSummaryBar from "#lib/gig/components/GigSummaryBar.svelte";
@@ -161,6 +162,8 @@
             onclose={() => (editingBasics = false)}
             answerReminderDays={data.discordAnswerReminder?.days ?? null}
           />
+        {:else}
+          <GigNote notes={gig.basics.notes} />
         {/if}
 
         {#if gig.request && showsRequest({ status: gig.basics.status, request: gig.request })}
