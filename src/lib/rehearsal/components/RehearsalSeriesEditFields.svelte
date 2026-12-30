@@ -61,4 +61,9 @@
 <Field label={$content.note} error={errors.notes}>
   <Input name="notes" value={rehearsal.notes} />
 </Field>
-<p class="text-sm text-muted">{$content.appliesFollowing}</p>
+<div class="flex flex-col gap-1 text-sm text-muted">
+  <p>{$content.appliesFollowing}</p>
+  {#if weekday === series.weekday}
+    <p>{$content.answersKept}</p>
+  {/if}
+</div>

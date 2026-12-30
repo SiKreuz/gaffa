@@ -22,8 +22,12 @@ export default {
     place,
     note,
     appliesFollowing: t({
-      de: "Gilt für diesen und alle folgenden Termine. Frühere Termine und einzeln geänderte bleiben, wie sie sind. Bereits gegebene Antworten bleiben erhalten.",
-      en: "Applies to this and all following dates. Earlier dates and those changed on their own stay as they are. Answers already given are kept.",
+      de: "Gilt für diesen und alle folgenden Termine. Frühere Termine und einzeln geänderte bleiben, wie sie sind.",
+      en: "Applies to this and all following dates. Earlier dates and those changed on their own stay as they are.",
+    }),
+    answersKept: t({
+      de: "Bereits gegebene Antworten bleiben erhalten.",
+      en: "Answers already given are kept.",
     }),
   },
 } satisfies Dictionary;

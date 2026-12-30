@@ -47,6 +47,7 @@
     await expect(canvas.getByLabelText(de.place)).toHaveValue(rehearsal.place);
     await expect(canvas.getByLabelText(de.note)).toHaveValue("Neue Setlist");
     await expect(canvas.getByText(de.appliesFollowing)).toBeVisible();
+    await expect(canvas.getByText(de.answersKept)).toBeVisible();
     await expect(canvas.queryByText(de.weekdayMoves)).toBeNull();
   }}
 />
@@ -65,6 +66,7 @@
     await userEvent.click(canvas.getByRole("button", { name: de.weekday.thu }));
     await expect(posted(canvasElement, "weekday")).toBe("thu");
     await expect(canvas.getByText(de.weekdayMoves)).toBeVisible();
+    await expect(canvas.queryByText(de.answersKept)).toBeNull();
   }}
 />
 
