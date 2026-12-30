@@ -4,6 +4,7 @@ description: "Use when writing or editing unit tests (*.test.ts): service tests 
 paths:
   - "**/*.test.ts"
   - "src/lib/server/testing.ts"
+  - "src/lib/server/routeTesting.ts"
   - "src/lib/testing/**"
 ---
 
@@ -21,6 +22,7 @@ The must-follow rules are injected from `.claude/rules/tests.md`; this skill hol
 | `server/<domain>.mapper.ts`  | No own spec. Service tests exercise it, and its `.parse` catches contract drift             |
 | Components                   | A story with a `play` function (the `writing-stories` skill)                                |
 | Routing, OIDC                | Unit tests with a mocked `fetch`                                                            |
+| Routes, form actions, hook   | `*.server.test.ts` or `<x>Actions.test.ts` through `visit` from `routeTesting.ts` (below)   |
 
 Write the test first and watch it fail. No E2E tests.
 
@@ -62,11 +64,26 @@ The service under test comes from its own module; reads it needs for the asserti
 
 - Unit tests run on `bun test --parallel --no-isolate` (ADR-0047): the test files in one worker share their loaded modules, so Prisma, faker and intlayer load once per worker instead of once per file. `restoreMocks` (`bunfig.toml`) undoes every `vi.spyOn` between tests.
 - No `vi.mock`. A mocked module can stay bound in modules the next file imports. Hand the dependency in instead, the way MCP tools get `ToolContext.routes` (`idleRoutes()` from `#lib/server/mcpTesting.js` gives fresh spies) and services get `fetch` in their config.
-- Code under test never reaches for `getDb()` or the routing queue in `autoRoute.ts`: they open the real `DATA_DIR` and call real services. Pass the `db` fixture and inject the rest.
+- Services take the `db` fixture. Code that calls `getDb()` itself (a `load`, a `GET`, a form action, the request hook) runs only through `visit`; without it, opening the database throws. Don't test an action that routes gigs (`withRoutes`, `updateRoutes()` in `autoRoute.ts`): its sweep runs in the background and only logs its errors, so it can outlive the test.
+
+## Routes and the request hook
+
+`test` from `#lib/server/routeTesting.js` adds `insertMember(...roles)` and `visit(target, act)`. `visit` signs `target.as` in with a real session, sends the request through the real `handle` and calls `act` (a `load`, `GET` or form action) only when the hook lets it pass:
+
+```ts
+const visited = await visit({ route: "/gigs/[id]", params: { id }, as: crew.id }, load);
+
+expect(visited).toMatchObject({ status: 404, reached: false });
+```
+
+- `status` also covers thrown redirects and errors and a `fail()`; `reached` says whether the hook let the request through, `result` is what `act` returned. A form action takes `search: "?/name"` and `form`.
+- Use it for what a route or action decides itself: which role gets which data, and which rights it passes to the service. The rules themselves stay in the tests of `permissions.ts` and the services.
+- `visit` swaps the database for the whole worker, so its tests can't run concurrently (`test.concurrent`).
+- A test next to a route is named `<topic>.server.test.ts`; SvelteKit reserves names starting with `+`.
 
 ## Outside Vite
 
-No Vite plugin runs in unit tests. `scripts/testPreload.ts` provides `$app/paths`, `$app/env/private` (the fallbacks from `src/env.ts`, never `.env`), `$app/server` and `$app/forms`, and compiles `*.svelte.ts`. When code under test imports another `$app/*` module or export, add it there. Tests can't import `.svelte` components; those get a story.
+No Vite plugin runs in unit tests. `scripts/testPreload.ts` provides `$app/paths`, `$app/env/private` (the fallbacks from `src/env.ts`, never `.env`, with an unusable `DATA_DIR` and unreachable route and geocoding services), `$app/server` and `$app/forms`, and compiles `*.svelte.ts`. When code under test imports another `$app/*` module or export, add it there. Tests can't import `.svelte` components; those get a story.
 
 ## Time
 

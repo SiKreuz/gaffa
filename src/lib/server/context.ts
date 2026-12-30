@@ -18,6 +18,10 @@ export function getDb(): Db {
   return db;
 }
 
+export function useDb(next?: Db): void {
+  db = next;
+}
+
 export const redirectUri = `${config.origin}/auth/callback`;
 
 export function getOidc(): Oidc {
