@@ -2,6 +2,7 @@ import { plugin } from "bun";
 import { compileModule } from "svelte/compiler";
 
 import { variables } from "../src/env";
+import { getRequestEvent } from "../src/lib/testing/requestEvent";
 
 const transpiler = new Bun.Transpiler({ loader: "ts", target: "bun" });
 
@@ -35,14 +36,24 @@ const env = Object.fromEntries(
   await Promise.all(Object.entries(variables).map(([name, variable]) => fallback(name, variable))),
 );
 
+// Nothing can be created or reached there: tests never touch the real database or public services.
+const isolated = {
+  DATA_DIR: "/dev/null/gaffa",
+  GEOCODER_URL: "http://geocoder.invalid",
+  ROUTER_URL: "http://router.invalid",
+};
+
 plugin({
   name: "sveltekit",
   setup(build) {
     build.module("$app/paths", () => ({ loader: "object", exports: { resolve } }));
-    build.module("$app/env/private", () => ({ loader: "object", exports: env }));
+    build.module("$app/env/private", () => ({
+      loader: "object",
+      exports: { ...env, ...isolated },
+    }));
     build.module("$app/server", () => ({
       loader: "object",
-      exports: { getRequestEvent: unavailable("getRequestEvent") },
+      exports: { getRequestEvent },
     }));
     build.module("$app/forms", () => ({
       loader: "object",

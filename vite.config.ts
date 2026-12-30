@@ -247,7 +247,12 @@ export default defineConfig({
         rules: { "typescript/consistent-type-definitions": "off" },
       },
       {
-        files: ["src/**/server/**", "src/**/*.server.ts", "src/routes/**/+server.ts"],
+        files: [
+          "src/**/server/**",
+          "src/**/*.server.ts",
+          "src/**/*.server.test.ts",
+          "src/routes/**/+server.ts",
+        ],
         rules: {
           "eslint/no-restricted-imports": ["error", { paths: [fakerRoot] }],
           "eslint/no-restricted-globals": "off",
