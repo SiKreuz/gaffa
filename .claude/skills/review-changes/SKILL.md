@@ -21,7 +21,7 @@ This skill adds Gaffa's own questions and report format to whatever runs the rev
 - For a local review, compare with the merge base of `origin/main` and include uncommitted and untracked files (`git status --short` lists them, `git diff` leaves untracked ones out). If some don't seem to belong to the branch, ask before starting.
 - Of the generated files, read only `ops.json`, to confirm it does what `migration.ts` and `contract.prisma` say.
 - Read the PR description and its issue first. A change that works but misses an acceptance criterion is a finding.
-- CI already runs format, lint, types, knip, build and tests. Read its result with `gh pr checks <n>` instead of running them again, and report what is red or pending. It skips draft PRs, checks only the formatting when a PR touches nothing but docs, skills or Docker files, and never builds the image. Without a PR nothing has run.
+- CI already runs format, lint, types, knip, build and tests. Read its result with `gh pr checks <n>` instead of running them again, and report what is red or pending. It skips draft PRs, checks only the formatting when a PR touches nothing but docs, skills or Docker files, and builds and starts the image (amd64) only when a file in the `image` filter of `pull-request.yml` changes. Without a PR nothing has run.
 
 ## What to look for
 
