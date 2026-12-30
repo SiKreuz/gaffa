@@ -28,6 +28,7 @@ export const rehearsalInputSchema = z
   .refine((rehearsal) => rehearsal.endDate === null || isShortEnough(rehearsal), {
     error: validationMessage("spanTooLong"),
     path: ["endDate"],
+    when: ({ issues }) => issues.length === 0,
   })
   .refine(
     (rehearsal) => rehearsal.endDate !== null || rehearsal.end > rehearsal.start,

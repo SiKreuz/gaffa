@@ -1,6 +1,7 @@
 import { t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
+import { goneErrors } from "./messages.gone";
 import { settlementErrors } from "./messages.settlement";
 
 export default {
@@ -29,11 +30,14 @@ export default {
       titleRequired: t({ de: "Bitte einen Titel angeben", en: "Please enter a title" }),
       taskRequired: t({ de: "Bitte eine Aufgabe angeben", en: "Please enter a task" }),
       dateRequired: t({ de: "Bitte ein Datum angeben", en: "Please enter a date" }),
+      dateOutOfRange: t({
+        de: "Bitte ein Jahr von 1970 bis 2100 angeben",
+        en: "Please enter a year from 1970 to 2100",
+      }),
       amountRequired: t({
         de: "Bitte einen Betrag über 0 angeben",
         en: "Please enter an amount above 0",
       }),
-      amountTooLarge: t({ de: "Höchstens 1.000.000 €", en: "At most €1,000,000" }),
       atMostCents: t({
         de: "Höchstens zwei Nachkommastellen",
         en: "At most two decimal places",
@@ -58,10 +62,7 @@ export default {
         de: "Dieser Kontakt gehört nicht zu diesem Festival.",
         en: "This contact doesn't belong to this festival.",
       }),
-      festivalGone: t({
-        de: "Dieses Festival gibt es nicht mehr. Bitte wähl ein anderes.",
-        en: "This festival no longer exists. Please choose another.",
-      }),
+      ...goneErrors,
       festivalRequired: t({ de: "Bitte ein Festival wählen", en: "Please choose a festival" }),
       sharesRequired: t({ de: "Bitte mindestens einen Anteil wählen", en: "Please pick a share" }),
       festivalOver: t({
@@ -69,10 +70,6 @@ export default {
         en: "The festival is already over.",
       }),
       dayOutsideFestival: t({ de: "Nur Festivaltage", en: "Festival days only" }),
-      tourGone: t({
-        de: "Diese Tour gibt es nicht mehr. Bitte wähl eine andere.",
-        en: "This tour no longer exists. Please choose another.",
-      }),
       tourSettled: t({
         de: "Diese Tour ist schon abgerechnet.",
         en: "This tour has already been settled.",
@@ -89,14 +86,6 @@ export default {
         de: "Bitte Venue oder Namen angeben",
         en: "Please choose a venue or enter a name",
       }),
-      actGone: t({
-        de: "Diese Band gibt es nicht mehr. Bitte wähl eine andere.",
-        en: "This band no longer exists. Please choose another.",
-      }),
-      venueGone: t({
-        de: "Diese Venue gibt es nicht mehr. Bitte wähl eine andere.",
-        en: "This venue no longer exists. Please choose another.",
-      }),
       consumptionRequired: t({
         de: "Bitte den Verbrauch angeben",
         en: "Please enter the consumption",
@@ -106,7 +95,12 @@ export default {
       userMissing: t({ de: "Benutzer fehlt", en: "User missing" }),
       taskMissing: t({ de: "Aufgabe fehlt", en: "Task missing" }),
       countMissing: t({ de: "Anzahl fehlt", en: "Count missing" }),
+      countTooLarge: t({
+        de: "Aufgaben dürfen höchstens 1.000 Tage oder Wochen vom Gig entfernt sein",
+        en: "Tasks may be at most 1,000 days or weeks from the gig",
+      }),
       invalidNumber: t({ de: "Keine gültige Zahl", en: "Not a valid number" }),
+      numberTooLarge: t({ de: "Höchstens 1.000.000", en: "At most 1,000,000" }),
       notNegative: t({ de: "Darf nicht negativ sein", en: "Must not be negative" }),
       wholeNumber: t({ de: "Ganze Zahl angeben", en: "Enter a whole number" }),
       atMostHundredPercent: t({ de: "Höchstens 100 %", en: "At most 100 %" }),

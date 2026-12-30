@@ -25,6 +25,9 @@
 </script>
 
 <input type="hidden" name="from" value={rehearsal.date} />
+{#if errors.from}
+  <Message tone="danger">{errors.from}</Message>
+{/if}
 <div class="flex flex-col gap-1.5">
   <Label as="span">{$content.weekdayLabel}</Label>
   <input type="hidden" name="weekday" value={weekday} />

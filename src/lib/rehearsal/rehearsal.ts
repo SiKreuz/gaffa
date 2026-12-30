@@ -1,6 +1,6 @@
 import { weekdays } from "#lib/enums.js";
 import type { Weekday } from "#lib/enums.js";
-import { addDays } from "#lib/format.js";
+import { addDays, daysBetween } from "#lib/format.js";
 import type { UserId } from "#lib/ids.js";
 import { answerOf } from "#lib/rsvp/roster.js";
 
@@ -31,11 +31,8 @@ export const isShortEnough = (rehearsal: Span): boolean =>
   lastDay(rehearsal) <= addDays(rehearsal.date, maxSpanDays);
 
 export function rehearsalDays(rehearsal: Span): string[] {
-  const days = [rehearsal.date];
-  for (let day = addDays(rehearsal.date, 1); day <= lastDay(rehearsal); day = addDays(day, 1)) {
-    days.push(day);
-  }
-  return days;
+  const days = daysBetween(rehearsal.date, lastDay(rehearsal));
+  return days.length > 0 ? days : [rehearsal.date];
 }
 
 export function rehearsalsByDay<T extends Span>(rehearsals: readonly T[]): Map<string, T[]> {

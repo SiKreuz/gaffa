@@ -1,3 +1,4 @@
+import { countable } from "#lib/countable.js";
 import type { DealType, InvoiceStatus } from "#lib/enums.js";
 
 export type DealTerms = {
@@ -94,7 +95,7 @@ function breakEven(deal: DealTerms, price: number | null, own: OwnCosts): BreakE
   if (price === null || price <= 0) {
     return null;
   }
-  const exact = breakEvenTickets(deal, price, (own.travel ?? 0) + (own.support ?? 0));
+  const exact = countable(breakEvenTickets(deal, price, (own.travel ?? 0) + (own.support ?? 0)));
   const tickets = exact === null ? null : Math.ceil(round(exact));
   if (tickets === null || tickets <= 0) {
     return null;
@@ -113,8 +114,10 @@ export function estimate(
 ): Estimate {
   const price = deal.ticketPresale ?? deal.ticketDoor;
   const revenue =
-    price === null || deal.expectedAttendance === null ? null : price * deal.expectedAttendance;
-  const value = income(deal, revenue);
+    price === null || deal.expectedAttendance === null
+      ? null
+      : countable(price * deal.expectedAttendance);
+  const value = countable(income(deal, revenue));
   const ownCosts = (travel ?? 0) + (support ?? 0);
   const net = value === null ? null : round(value - ownCosts);
   return {

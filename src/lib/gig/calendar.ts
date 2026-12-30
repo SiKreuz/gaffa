@@ -1,14 +1,17 @@
 import { z } from "zod";
 
 import type { TimetableKind } from "#lib/enums.js";
-import { addDays } from "#lib/format.js";
+import { daysBetween } from "#lib/format.js";
 import type { GigId } from "#lib/ids.js";
 
 import type { StatusOfGig } from "./status";
 
 export type CalendarDay = { date: string; inMonth: boolean };
 
-const monthSchema = z.string().regex(/^\d{4}-(?:0[1-9]|1[0-2])$/u);
+const monthSchema = z
+  .string()
+  .regex(/^\d{4}-(?:0[1-9]|1[0-2])$/u)
+  .refine((month) => month > "0000-01" && month < "9999-12");
 
 const isoDate = (date: Date) => date.toISOString().slice(0, 10);
 
@@ -50,20 +53,12 @@ export function monthGrid(month: string): CalendarDay[][] {
   return Array.from({ length: count / 7 }, (_, week) => days.slice(week * 7, week * 7 + 7));
 }
 
-function daysOf({ date, openUntil = null }: { date: string; openUntil?: string | null }) {
-  const days: string[] = [];
-  for (let day = date; day <= (openUntil ?? date); day = addDays(day, 1)) {
-    days.push(day);
-  }
-  return days;
-}
-
 export function gigsByDate<T extends { date: string; openUntil?: string | null }>(
   gigs: readonly T[],
 ): Map<string, T[]> {
   const byDate = new Map<string, T[]>();
   for (const gig of gigs) {
-    for (const day of daysOf(gig)) {
+    for (const day of daysBetween(gig.date, gig.openUntil ?? gig.date)) {
       byDate.set(day, [...(byDate.get(day) ?? []), gig]);
     }
   }

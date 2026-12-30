@@ -1,3 +1,4 @@
+import { countable } from "#lib/countable.js";
 import { estimate } from "#lib/deal/deal.js";
 import type { GigDeal } from "#lib/deal/deal.types.js";
 import type { GigStatus } from "#lib/enums.js";
@@ -122,7 +123,7 @@ const cents = (euros: number) => Math.round(euros * 100);
 
 function supportFees(lineup: FiguresGig["lineup"]): number | null {
   const fees = lineup.flatMap(({ fee }) => (fee === null ? [] : [cents(fee)]));
-  return fees.length === 0 ? null : fees.reduce((sum, fee) => sum + fee, 0) / 100;
+  return fees.length === 0 ? null : countable(fees.reduce((sum, fee) => sum + fee, 0) / 100);
 }
 
 export function gigFigures(gig: FiguresGig, settings: TravelSettings): GigFigures {
@@ -130,7 +131,9 @@ export function gigFigures(gig: FiguresGig, settings: TravelSettings): GigFigure
   const prices = fuelPrices(gig.travel, settings);
   const trip = tripOf(gig.travel, gig.tourLeg);
   const tripKm =
-    trip.distanceKm === null || trip.returnKm === null ? null : trip.distanceKm + trip.returnKm;
+    trip.distanceKm === null || trip.returnKm === null
+      ? null
+      : countable(trip.distanceKm + trip.returnKm);
   const cost = travelCost(trip, gig.travel.cars, prices);
   const support = supportFees(gig.lineup);
   const { net, perPerson } = estimate(gig.deal, cost, people, support);
@@ -152,10 +155,10 @@ export function plannedFigures(gig: PlannedGig, settings: TravelSettings): Plann
   const { income } = estimate(gig.deal, cost, people);
   const buyout = gig.hospitality.buyout ?? 0;
   return {
-    income: income === null ? null : (cents(income) + cents(buyout)) / 100,
+    income: income === null ? null : countable((cents(income) + cents(buyout)) / 100),
     travel: cost,
     support,
-    rent: gig.deal.dealType === "venueRental" ? gig.deal.rent : null,
+    rent: gig.deal.dealType === "venueRental" ? countable(gig.deal.rent) : null,
     people,
   };
 }

@@ -42,6 +42,9 @@ describe("calendarMonth", () => {
     { param: "2026-13", expected: "2026-10" },
     { param: "2026-1", expected: "2026-10" },
     { param: "November", expected: "2026-10" },
+    { param: "9999-11", expected: "9999-11" },
+    { param: "9999-12", expected: "2026-10" },
+    { param: "0000-01", expected: "2026-10" },
   ])("reads the month param $param", ({ param, expected }) => {
     const month = calendarMonth(param, "2026-10-28");
 
@@ -125,6 +128,14 @@ describe("gigsByDate", () => {
     const byDate = gigsByDate([open]);
 
     expect([...byDate.keys()]).toStrictEqual(["2027-06-11", "2027-06-12", "2027-06-13"]);
+  });
+
+  test("puts a gig on the last day of the year 9999 on that day only", () => {
+    const gig = buildGigSummary({ date: "9999-12-31" });
+
+    const byDate = gigsByDate([gig]);
+
+    expect([...byDate]).toStrictEqual([["9999-12-31", [gig]]]);
   });
 });
 

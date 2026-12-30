@@ -160,6 +160,11 @@ export function addDays(isoDate: string, days: number): string {
   return moved.toISOString().slice(0, 10);
 }
 
+export function daysBetween(first: string, last: string): string[] {
+  const count = Math.max(0, daysUntil(last, first) + 1);
+  return Array.from({ length: count }, (_, index) => addDays(first, index));
+}
+
 export function todayIso(now = new Date()): string {
   return now.toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
 }

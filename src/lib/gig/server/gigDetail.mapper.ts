@@ -1,5 +1,6 @@
 import { toGigContact } from "#lib/contact/server/contact.mapper.js";
 import type { ContactRow } from "#lib/contact/server/contact.mapper.js";
+import { countable } from "#lib/countable.js";
 import { toGigDeal } from "#lib/deal/server/deal.mapper.js";
 import {
   toGigAccommodation,
@@ -136,10 +137,10 @@ function toPlanned(row: GigRow) {
     return null;
   }
   return {
-    income: row.plannedIncome,
-    travel: row.plannedTravel,
-    support: row.plannedSupport,
-    rent: row.plannedRent,
+    income: countable(row.plannedIncome),
+    travel: countable(row.plannedTravel),
+    support: countable(row.plannedSupport),
+    rent: countable(row.plannedRent),
     people: row.plannedPeople ?? 0,
     at: toDate(row.plannedAt),
   };

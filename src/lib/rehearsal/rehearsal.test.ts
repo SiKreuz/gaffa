@@ -86,6 +86,12 @@ describe("rehearsalDays", () => {
       endDate: "2026-11-12",
       expected: ["2026-11-13"],
     },
+    {
+      name: "days up to the end of the year 9999",
+      date: "9999-12-30",
+      endDate: "9999-12-31",
+      expected: ["9999-12-30", "9999-12-31"],
+    },
   ])("covers $name", ({ date, endDate, expected }) => {
     const days = rehearsalDays(buildRehearsal({ date, endDate }));
 

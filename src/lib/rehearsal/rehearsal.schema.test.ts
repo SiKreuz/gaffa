@@ -75,6 +75,16 @@ describe("rehearsalSeriesInputSchema", () => {
       errors: { from: "dateRequired" },
     },
     {
+      name: "an end date in the year 9999",
+      fields: { until: "9999-12-31" },
+      errors: { until: "dateOutOfRange" },
+    },
+    {
+      name: "a start date in the year 1026",
+      fields: { from: "1026-11-14" },
+      errors: { from: "dateOutOfRange" },
+    },
+    {
       name: "an end date before the start date",
       fields: { until: "2026-11-01" },
       errors: { until: "untilAfterFrom" },
@@ -153,6 +163,11 @@ describe("rehearsalInputSchema", () => {
 
   test.for<{ name: string; fields: Record<string, string>; errors: Record<string, string> }>([
     { name: "a missing date", fields: { date: "" }, errors: { date: "dateRequired" } },
+    {
+      name: "a missing date with an end date",
+      fields: { date: "", endDate: "2026-12-01" },
+      errors: { date: "dateRequired" },
+    },
     { name: "a missing start", fields: { start: "" }, errors: { start: "timeRequired" } },
     { name: "a missing end", fields: { end: "" }, errors: { end: "timeRequired" } },
     { name: "an invalid time", fields: { start: "25:00" }, errors: { start: "invalidTime" } },
