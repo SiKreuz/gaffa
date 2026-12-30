@@ -56,6 +56,7 @@
     await expect(canvas.getByText(de.pickDay)).toBeVisible();
 
     await userEvent.click(canvas.getByRole("checkbox", { name: day("2027-06-11") }));
+    await expect(canvas.getByText(/^1 Tag ·/u)).toBeVisible();
     await userEvent.click(canvas.getByRole("checkbox", { name: day("2027-06-12") }));
 
     await expect(posted(canvasElement, "days")).toStrictEqual(["2027-06-11", "2027-06-12"]);

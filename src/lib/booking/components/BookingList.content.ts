@@ -8,6 +8,7 @@ export default {
       de: plural({ one: "{{count}} Option", other: "{{count}} Optionen" }),
       en: plural({ one: "{{count}} option", other: "{{count}} options" }),
     }),
+    running: t({ de: "läuft gerade", en: "on now" }),
     today: t({ de: "heute", en: "today" }),
     inDays: t({
       de: plural({ one: "morgen", other: "in {{count}} Tagen" }),

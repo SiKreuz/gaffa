@@ -1,4 +1,4 @@
-import { insert, t } from "intlayer";
+import { insert, plural, t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
 import commonContent from "#lib/common.content.js";
@@ -10,12 +10,16 @@ export default {
     legend: t({ de: "Wie geht es weiter?", en: "What happens next?" }),
     daysLegend: t({ de: "Angebotene Tage", en: "Offered days" }),
     pickDay: t({ de: "Mindestens einen Tag wählen.", en: "Choose at least one day." }),
-    daysChosen: insert(
-      t({
-        de: "{{count}} Tage · jeder Tag wird ein eigenes Angebot",
-        en: "{{count}} days · each day becomes its own offer",
+    daysChosen: t({
+      de: plural({
+        one: "{{count}} Tag · jeder Tag wird ein eigenes Angebot",
+        other: "{{count}} Tage · jeder Tag wird ein eigenes Angebot",
       }),
-    ),
+      en: plural({
+        one: "{{count}} day · each day becomes its own offer",
+        other: "{{count}} days · each day becomes its own offer",
+      }),
+    }),
     confirm: t({ de: "Gig bestätigen", en: "Confirm the gig" }),
     everyoneIn: insert(
       t({ de: "Alle {{count}} haben schon zugesagt.", en: "All {{count}} have said yes." }),
@@ -28,7 +32,7 @@ export default {
     ),
     offer: t({ de: "Als Angebot an die Band", en: "Offer it to the band" }),
     offerHint: t({
-      de: "Die Band entscheidet wie bei jeder Anfrage, mit Antwortfrist.",
+      de: "Die Band entscheidet wie bei jedem Angebot, mit Antwortfrist.",
       en: "The band decides as with any offer, with an answer-by date.",
     }),
     cancel: commonContent.content.cancel,

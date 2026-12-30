@@ -36,6 +36,9 @@
 
   function distance(date: string) {
     const { unit, count } = timeUntil(date, today);
+    if (unit === "running") {
+      return $content.running.value;
+    }
     if (unit === "week") {
       return $content.inWeeks({ count }).value;
     }
