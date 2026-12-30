@@ -54,3 +54,4 @@ Each file here records one significant decision: its context, the options consid
 | [0048](0048-release-with-changesets.md)                      | Release with changesets and semantic versions                           | accepted           |
 | [0049](0049-format-with-bun-fmt.md)                          | Format with bun fmt                                                     | accepted           |
 | [0050](0050-lint-with-bun-lint.md)                           | Lint with bun lint, no ESLint                                           | accepted           |
+| [0051](0051-migrate-on-start-without-the-prisma-cli.md)      | The image migrates on start without the Prisma CLI                      | accepted           |
