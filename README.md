@@ -24,6 +24,8 @@ Back up the volume regularly, for example nightly with `sqlite3 gaffa.db ".backu
 
 Uploads are limited to 25 MB per file. A reverse proxy in front must accept request bodies of at least 26 MB (Caddy and Traefik do by default; nginx needs `client_max_body_size 26m`).
 
+Gaffa sends its scripts and styles compressed, but not the pages themselves. Turn on compression in the reverse proxy for those (`encode` in Caddy, the `compress` middleware in Traefik, `gzip on` with `gzip_types application/json text/sveltekit-data` in nginx).
+
 ## Development
 
 Requires [Bun](https://bun.sh) 1.5.
