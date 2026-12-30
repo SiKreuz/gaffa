@@ -133,7 +133,12 @@ describe("mayBeAnnounced", () => {
     { dates: [today], expected: true },
     { dates: ["2027-02-09", "2027-05-01"], expected: true },
   ])("says $expected for a draft on $dates", ({ dates, expected }) => {
-    const draft = { to: "venue", dates: dates.map(row), days: [], festival: undefined } as const;
+    const draft = {
+      to: "venue",
+      dates: dates.map((date) => row(date)),
+      days: [],
+      festival: undefined,
+    } as const;
 
     expect(mayBeAnnounced(draft, today)).toBe(expected);
   });

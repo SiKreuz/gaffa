@@ -44,7 +44,9 @@
   <Card as="section" padding="md" class="flex flex-col gap-4">
     <div class="flex flex-col gap-1">
       <label for="feed-url" class="font-semibold">{$content.yourLink}</label>
-      <p class="text-sm text-muted">{allowed("band") ? $content.keepSecret : $content.keepSecretCrew}</p>
+      <p class="text-sm text-muted">
+        {allowed("band") ? $content.keepSecret : $content.keepSecretCrew}
+      </p>
     </div>
     <div class="flex gap-2">
       <Input
