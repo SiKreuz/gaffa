@@ -7,30 +7,24 @@ import type { CrewGig, CrewGigSummary } from "../crewGig.types";
 import { byDateAndTitle } from "../gig";
 import { toCrewGigSummary } from "./crewGig.mapper";
 import { getGig } from "./gig.service";
+import { mixedGigs } from "./mixedGigs";
 
 export async function isSoundEngineerOf(
   db: Reader,
   gigId: GigId,
   userId: UserId,
 ): Promise<boolean> {
-  const gig = await db.orm.Gig.where({ id: gigId, soundEngineerId: userId })
-    .where((row) => row.status.neq("requested"))
-    .select("id")
-    .first();
+  const gig = await mixedGigs(db, userId).where({ id: gigId }).select("id").first();
   return gig !== null;
 }
 
 export async function mixesOnTour(db: Reader, tourId: TourId, userId: UserId): Promise<boolean> {
-  const gig = await db.orm.Gig.where({ tourId, soundEngineerId: userId })
-    .where((row) => row.status.neq("requested"))
-    .select("id")
-    .first();
+  const gig = await mixedGigs(db, userId).where({ tourId }).select("id").first();
   return gig !== null;
 }
 
 export async function listCrewGigs(db: Reader, userId: UserId): Promise<CrewGigSummary[]> {
-  const rows = await db.orm.Gig.where({ soundEngineerId: userId })
-    .where((row) => row.status.neq("requested"))
+  const rows = await mixedGigs(db, userId)
     .select("id", "title", "date", "status", "accommodationNotNeeded", "ownTravel")
     .include("venue", (venue) => venue.select("name", "city"))
     .include("tour", (tour) =>

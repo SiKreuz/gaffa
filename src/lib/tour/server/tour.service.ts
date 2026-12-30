@@ -1,3 +1,4 @@
+import { mixedGigs } from "#lib/gig/server/mixedGigs.js";
 import { carIdSchema, gigIdSchema, tourIdSchema } from "#lib/ids.js";
 import type { TourId, UserId } from "#lib/ids.js";
 import { dayText } from "#lib/server/clock.js";
@@ -71,10 +72,7 @@ export async function tourChoices(db: Reader, ids: readonly TourId[]): Promise<T
 }
 
 async function mixedTourIds(db: Reader, soundEngineerId: UserId): Promise<TourId[]> {
-  const gigs = await db.orm.Gig.where({ soundEngineerId })
-    .where((gig) => gig.status.neq("requested"))
-    .select("tourId")
-    .all();
+  const gigs = await mixedGigs(db, soundEngineerId).select("tourId").all();
   return gigs.flatMap((gig) => (gig.tourId === null ? [] : [tourIdSchema.parse(gig.tourId)]));
 }
 
