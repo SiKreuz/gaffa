@@ -3,7 +3,7 @@ import { describe, expect } from "vitest";
 import { updateDeal } from "#lib/deal/server/deal.service.js";
 import { settle } from "#lib/finance/server/settle.service.js";
 import type { GigId } from "#lib/ids.js";
-import { toDay } from "#lib/server/clock.js";
+import { currentDay, toDay } from "#lib/server/clock.js";
 import type { Db } from "#lib/server/db.js";
 import { transaction } from "#lib/server/db.js";
 import { putOnTour } from "#lib/server/financeTesting.js";
@@ -132,9 +132,10 @@ describe("keepingEstimateCurrent", () => {
     const gig = await insertGig({ status: "confirmed", date: yesterday });
     await setFee(db, gig.id, 400);
     await freezeEstimates(db, day);
+    const later = currentDay().add({ days: 3 }).toString();
 
     await keepingEstimateCurrent(db, gig.id, async () => {
-      await updateBasics(db, gig.id, buildGigBasicsInput({ title: gig.title, date: "2030-01-10" }));
+      await updateBasics(db, gig.id, buildGigBasicsInput({ title: gig.title, date: later }));
       await setFee(db, gig.id, 900);
     });
     const planned = await plannedOf(db, gig.id);
