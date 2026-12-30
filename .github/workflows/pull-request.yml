@@ -22,6 +22,7 @@ jobs:
     outputs:
       code: ${{ steps.filter.outputs.code }}
       deps: ${{ steps.filter.outputs.deps }}
+      image: ${{ steps.filter.outputs.image }}
     steps:
       - id: filter
         uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
@@ -44,6 +45,8 @@ jobs:
               - "!docker-compose.yml"
             deps:
               - "{package.json,bun.lock,packages/*/package.json}"
+            image:
+              - "{Dockerfile,.dockerignore,scripts/migrate.ts}"
 
   lint:
     name: Lint
@@ -99,10 +102,39 @@ jobs:
           # Vitest's default on 2 vCPUs is one worker, which leaves a core idle.
           VITEST_MAX_WORKERS: 2
 
+  image:
+    name: Docker image
+    needs: changes
+    if: needs.changes.outputs.image == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        run: docker build --tag gaffa .
+      - id: start
+        name: Migrate an empty database and start
+        run: |
+          docker run --detach --name gaffa --publish 3000:3000 \
+            --env ORIGIN=http://localhost:3000 \
+            --env OIDC_ISSUER=https://id.example.com \
+            --env OIDC_CLIENT_ID=gaffa \
+            --env OIDC_CLIENT_SECRET=secret \
+            gaffa
+          curl --silent --show-error --fail --retry 30 --retry-delay 1 --retry-all-errors \
+            --max-time 5 http://localhost:3000/healthz
+          # Rendering the icon loads resvg, the image's only native package.
+          curl --silent --show-error --fail --output /dev/null http://localhost:3000/apple-touch-icon.png
+      - name: Show the container's log
+        if: failure() && steps.start.outcome == 'failure'
+        run: docker logs gaffa
+
   all-green:
     name: All green
     if: always()
-    needs: [changes, lint, unit, stories]
+    needs: [changes, lint, unit, stories, image]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
