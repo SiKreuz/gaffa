@@ -15,6 +15,10 @@ export const carSchema = z.object({
 
 export type Car = z.output<typeof carSchema>;
 
+export const crewCarSchema = carSchema.pick({ id: true, name: true, seats: true });
+
+export type CrewCar = z.output<typeof crewCarSchema>;
+
 export const carGigSchema = z.object({
   id: gigIdSchema,
   title: z.string(),

@@ -21,6 +21,20 @@ export const venueSchema = z.object({
 
 export type Venue = z.output<typeof venueSchema>;
 
+export const crewVenueSchema = venueSchema.pick({
+  id: true,
+  name: true,
+  address: true,
+  postalCode: true,
+  city: true,
+  capacity: true,
+  website: true,
+  loadIn: true,
+  stage: true,
+});
+
+export type CrewVenue = z.output<typeof crewVenueSchema>;
+
 export const venueSummarySchema = z.object({
   id: venueIdSchema,
   name: z.string(),
