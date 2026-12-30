@@ -52,7 +52,8 @@ describe("year books settlement state", () => {
     ];
     const tourId = await putOnTour(db, gigs);
     const member = await insertUser();
-    await addEntry(db, root, { tourId, actor: actor(member.id) }, buildIncomeInput(300));
+    const income = { ...buildIncomeInput(300), date: "2026-09-27" };
+    await addEntry(db, root, { tourId, actor: actor(member.id) }, income);
     const played = gigs.map((gig) => ({ gigId: gig.id, userIds: [member.id] }));
     await settle(db, { tourId }, { by: member.id, played });
 
