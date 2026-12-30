@@ -8,7 +8,10 @@ import type { StatusOfGig } from "./status";
 
 export type CalendarDay = { date: string; inMonth: boolean };
 
-const monthSchema = z.string().regex(/^\d{4}-(?:0[1-9]|1[0-2])$/u);
+const monthSchema = z
+  .string()
+  .regex(/^\d{4}-(?:0[1-9]|1[0-2])$/u)
+  .refine((month) => month > "0000-01" && month < "9999-12");
 
 const isoDate = (date: Date) => date.toISOString().slice(0, 10);
 

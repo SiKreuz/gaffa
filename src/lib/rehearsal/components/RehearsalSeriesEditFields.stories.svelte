@@ -82,6 +82,14 @@
 />
 
 <Story
+  name="DateOutOfRange"
+  args={{ errors: { from: "Bitte ein Jahr von 1970 bis 2100 angeben" } }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText("Bitte ein Jahr von 1970 bis 2100 angeben")).toBeVisible();
+  }}
+/>
+
+<Story
   name="English"
   globals={{ locale: "en" }}
   play={async ({ canvas }) => {

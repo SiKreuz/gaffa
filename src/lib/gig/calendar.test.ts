@@ -42,6 +42,9 @@ describe("calendarMonth", () => {
     { param: "2026-13", expected: "2026-10" },
     { param: "2026-1", expected: "2026-10" },
     { param: "November", expected: "2026-10" },
+    { param: "9999-11", expected: "9999-11" },
+    { param: "9999-12", expected: "2026-10" },
+    { param: "0000-01", expected: "2026-10" },
   ])("reads the month param $param", ({ param, expected }) => {
     const month = calendarMonth(param, "2026-10-28");
 

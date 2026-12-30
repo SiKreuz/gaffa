@@ -94,7 +94,10 @@ export default {
       userMissing: t({ de: "Benutzer fehlt", en: "User missing" }),
       taskMissing: t({ de: "Aufgabe fehlt", en: "Task missing" }),
       countMissing: t({ de: "Anzahl fehlt", en: "Count missing" }),
-      countTooLarge: t({ de: "Höchstens 1.000", en: "At most 1,000" }),
+      countTooLarge: t({
+        de: "Aufgaben dürfen höchstens 1.000 Tage oder Wochen vom Gig entfernt sein",
+        en: "Tasks may be at most 1,000 days or weeks from the gig",
+      }),
       invalidNumber: t({ de: "Keine gültige Zahl", en: "Not a valid number" }),
       numberTooLarge: t({ de: "Höchstens 1.000.000", en: "At most 1,000,000" }),
       notNegative: t({ de: "Darf nicht negativ sein", en: "Must not be negative" }),
