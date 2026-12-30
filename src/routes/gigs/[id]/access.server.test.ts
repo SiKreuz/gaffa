@@ -1,0 +1,74 @@
+import { describe, expect } from "vitest";
+
+import { createAttachment } from "#lib/attachment/server/attachment.service.js";
+import { addEntry } from "#lib/finance/server/ledger.service.js";
+import { updateHospitality } from "#lib/hospitality/server/hospitality.service.js";
+import { actor, buildExpenseInput } from "#lib/server/financeTesting.js";
+import { invoiceFile } from "#lib/server/invoiceTesting.js";
+import { test } from "#lib/server/routeTesting.js";
+import { buildHospitalityInput, buildTechInput } from "#lib/server/testing.js";
+import { updateTech } from "#lib/tech/server/tech.service.js";
+
+import { load } from "./+page.server";
+
+describe("gig page", () => {
+  test("shows crew their gig without money, contracts or others' entries", async ({
+    db,
+    root,
+    visit,
+    insertGig,
+    insertMember,
+    insertCrew,
+  }) => {
+    const { id } = await insertGig();
+    const [member, crew] = [await insertMember("finance"), await insertCrew()];
+    await updateTech(db, id, buildTechInput({ soundEngineer: crew.id }));
+    await updateHospitality(db, id, buildHospitalityInput({ buyout: 20 }));
+    for (const kind of ["contract", "invoice", "rider"] as const) {
+      const file = { file: invoiceFile(), kind, uploadedById: null };
+      await createAttachment(db, root, { gigId: id }, file);
+    }
+    for (const heldById of [member.id, crew.id]) {
+      const input = buildExpenseInput({ heldById });
+      await addEntry(db, root, { gigId: id, actor: actor(member.id) }, input);
+    }
+
+    const elsewhere = { gigId: (await insertGig()).id, actor: actor(member.id) };
+    await addEntry(db, root, elsewhere, buildExpenseInput({ heldById: crew.id }));
+
+    const { result } = await visit({ route: "/gigs/[id]", params: { id }, as: crew.id }, load);
+
+    expect(result).toMatchObject({
+      view: "crew",
+      gig: { id, hospitality: { buyout: null } },
+      files: [{ kind: "rider" }],
+      entries: [{ heldBy: { id: crew.id } }],
+    });
+    expect(result).not.toHaveProperty("gig.deal");
+    expect(result).not.toHaveProperty("settings");
+  });
+
+  test("shows a member the whole gig, but the checklist and crew only to booking", async ({
+    visit,
+    insertGig,
+    insertMember,
+    insertCrew,
+  }) => {
+    const { id } = await insertGig();
+    const crew = await insertCrew();
+    const [viewer, booking] = [await insertMember(), await insertMember("booking")];
+    const open = (as: typeof viewer.id) => visit({ route: "/gigs/[id]", params: { id }, as }, load);
+
+    const [asViewer, asBooking] = [await open(viewer.id), await open(booking.id)];
+
+    expect(asViewer.result).toMatchObject({
+      view: "band",
+      gig: { id },
+      checklist: null,
+      crew: [],
+      setlistSources: [],
+    });
+    expect(asBooking.result).toMatchObject({ view: "band", gig: { id }, crew: [{ id: crew.id }] });
+    expect(asBooking.result).not.toMatchObject({ checklist: null });
+  });
+});
