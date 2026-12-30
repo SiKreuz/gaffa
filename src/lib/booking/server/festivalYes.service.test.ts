@@ -1,6 +1,7 @@
 import { assert, describe, expect } from "vitest";
 
 import { assignContact } from "#lib/contact/server/contact.service.js";
+import { updateDeal } from "#lib/deal/server/deal.service.js";
 import { getGig } from "#lib/gig/server/gig.service.js";
 import { createGigs } from "#lib/gig/server/gigCreation.service.js";
 import type { ContactId, UserId } from "#lib/ids.js";
@@ -8,7 +9,7 @@ import { toDay } from "#lib/server/clock.js";
 import type { Db } from "#lib/server/db.js";
 import { insertFestival } from "#lib/server/festivalTesting.js";
 import { buildNewGigInput } from "#lib/server/newGigTesting.js";
-import { test } from "#lib/server/testing.js";
+import { buildDealInput, test } from "#lib/server/testing.js";
 
 import { daysFit } from "./festivalYes.service";
 import { confirmOffer, venueYes } from "./venueYes.service";
@@ -71,6 +72,28 @@ describe("a festival saying yes", () => {
     expect(second?.deal).toStrictEqual(first?.deal);
     expect(second?.request?.venueAcceptedAt).toBeInstanceOf(Date);
     expect(second?.contacts).toStrictEqual(first?.contacts);
+  });
+
+  test("keeps the presale links on every further day", async ({ db, insertUser }) => {
+    const user = await insertUser();
+    const { id } = await openRequest(db, user.id);
+    const deal = buildDealInput({ dealType: "doorDeal" });
+    await updateDeal(db, id, deal);
+
+    const { accepted } = await venueYes(db, {
+      id,
+      next: "offer",
+      days: ["2027-06-11", "2027-06-12"],
+      withdraw: [],
+      userId: user.id,
+      today: day,
+    });
+    const gigs = await Promise.all(accepted.map((gigId) => getGig(db, gigId)));
+    const links = gigs.map((gig) =>
+      gig?.deal.presaleLinks.map(({ label, url }) => ({ label, url })),
+    );
+
+    expect(links).toStrictEqual([deal.presaleLinks, deal.presaleLinks]);
   });
 
   test.for([

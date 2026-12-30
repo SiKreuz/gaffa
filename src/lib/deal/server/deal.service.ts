@@ -19,6 +19,15 @@ export async function setGemaReported(tx: Tx, gigId: GigId, gemaReported: boolea
   await tx.orm.Gig.where({ id: gigId }).updateFirst({ gemaReported });
 }
 
+export async function copyPresaleLinks(tx: Tx, from: GigId, to: GigId) {
+  const links = await tx.orm.PresaleLink.where({ gigId: from })
+    .select("label", "url", "position")
+    .all();
+  if (links.length > 0) {
+    await tx.orm.PresaleLink.createAndCount(positioned(presaleLinkIdSchema, { gigId: to }, links));
+  }
+}
+
 export function updateDeal(db: Db, gigId: GigId, input: DealInput): Promise<boolean> {
   return transaction(db, async (tx) => {
     const current = await tx.orm.Gig.where({ id: gigId })
