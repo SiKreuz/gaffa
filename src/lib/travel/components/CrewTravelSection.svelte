@@ -7,7 +7,7 @@
   import { useFormat } from "#lib/i18n/context.js";
   import type { UserId } from "#lib/ids.js";
   import type { Member } from "#lib/user/user.types.js";
-  import type { Venue } from "#lib/venue/venue.types.js";
+  import type { CrewVenue } from "#lib/venue/venue.types.js";
 
   import type { CrewTravel } from "../travel.types";
   import CarSeats from "./CarSeats.svelte";
@@ -20,7 +20,7 @@
     userId,
   }: {
     travel: CrewTravel;
-    venue: Venue | null;
+    venue: CrewVenue | null;
     members?: Member[];
     coming?: UserId[];
     userId?: UserId;

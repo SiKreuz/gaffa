@@ -21,7 +21,7 @@
   import { contactIdSchema } from "#lib/ids.js";
   import type { ActId, ContactId } from "#lib/ids.js";
   import { postalAddress } from "#lib/venue/venue.js";
-  import type { Venue } from "#lib/venue/venue.types.js";
+  import type { CrewVenue } from "#lib/venue/venue.types.js";
 
   let {
     venue,
@@ -31,7 +31,7 @@
     errors,
     editing = $bindable(false),
   }: {
-    venue: Venue | null;
+    venue: CrewVenue | null;
     headliner?: { id: ActId; name: string } | null;
     linked: GigContact[];
     contacts: ContactSummary[];

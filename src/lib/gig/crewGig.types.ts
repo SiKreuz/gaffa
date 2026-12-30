@@ -4,6 +4,7 @@ import { gigStatuses, lodgingTypes } from "#lib/enums.js";
 import { gigHospitalitySchema } from "#lib/hospitality/hospitality.types.js";
 import { gigIdSchema, tourIdSchema, userIdSchema } from "#lib/ids.js";
 import { crewTravelSchema } from "#lib/travel/travel.types.js";
+import { crewVenueSchema } from "#lib/venue/venue.types.js";
 
 import { gigBasicsSchema, gigDetailSchema, supportActSchema } from "./gig.types";
 
@@ -29,7 +30,6 @@ export type CrewGigSummary = z.output<typeof crewGigSummarySchema>;
 export const crewGigSchema = gigDetailSchema
   .pick({
     id: true,
-    venue: true,
     headliner: true,
     timetable: true,
     contacts: true,
@@ -37,9 +37,10 @@ export const crewGigSchema = gigDetailSchema
     accommodation: true,
   })
   .extend({
+    venue: crewVenueSchema.nullable(),
     lineup: z.array(supportActSchema.extend({ fee: z.null() })),
     hospitality: gigHospitalitySchema.extend({ buyout: z.null() }),
-    basics: gigBasicsSchema.omit({ notes: true }),
+    basics: gigBasicsSchema.pick({ title: true, date: true, status: true }),
     travel: crewTravelSchema,
     coming: z.array(userIdSchema),
   });

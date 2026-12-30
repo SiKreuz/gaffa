@@ -1,6 +1,7 @@
 import { dealSpecified } from "#lib/deal/deal.js";
 import type { GigStatus } from "#lib/enums.js";
 import { hasAccommodation } from "#lib/hospitality/accommodation.js";
+import type { CrewVenue } from "#lib/venue/venue.types.js";
 
 import { hasContacts, hasHospitality, timesOf } from "./daysheet";
 import type { GigDetail } from "./gig.types";
@@ -57,10 +58,8 @@ const hasLineup = (gig: Pick<SectionGig, "lineup" | "headliner">) =>
   gig.lineup.length > 0 || gig.headliner !== null;
 
 export function emptySections(
-  gig: Pick<
-    SectionGig,
-    "venue" | "contacts" | "lineup" | "headliner" | "hospitality" | "accommodation"
-  > & {
+  gig: Pick<SectionGig, "contacts" | "lineup" | "headliner" | "hospitality" | "accommodation"> & {
+    venue: CrewVenue | null;
     basics: { status: GigStatus };
   },
   counts: SectionCounts,

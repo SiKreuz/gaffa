@@ -14,7 +14,7 @@
   import MemberAvatar from "#lib/user/components/MemberAvatar.svelte";
   import type { Member } from "#lib/user/user.types.js";
 
-  import type { Car } from "../car.types";
+  import type { CrewCar } from "../car.types";
   import { passengerIds, seatChoice, unseated } from "../seats";
   import type { Passenger } from "../seats";
   import TakeSeat from "./TakeSeat.svelte";
@@ -26,7 +26,7 @@
     coming,
     userId,
   }: {
-    cars: Car[];
+    cars: CrewCar[];
     passengers: Passenger[];
     members: Member[];
     coming: UserId[];
@@ -52,7 +52,7 @@
   }
 </script>
 
-{#snippet assign(car: Car, inCar: UserId[])}
+{#snippet assign(car: CrewCar, inCar: UserId[])}
   {const label = $derived($content.assign({ car: car.name }).value)}
   <Popover {label}>
     {#snippet trigger(attributes: PopoverTrigger)}

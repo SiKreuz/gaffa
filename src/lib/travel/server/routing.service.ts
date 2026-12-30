@@ -8,6 +8,7 @@ import type { GigId, VenueId } from "#lib/ids.js";
 import { now } from "#lib/server/clock.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db } from "#lib/server/db.js";
+import { fetchFailure } from "#lib/server/fetchFailure.js";
 import { getHome, hasHomeAt, setHomeLocation } from "#lib/settings/server/settings.service.js";
 import {
   getVenueLocation,
@@ -43,12 +44,19 @@ const noRouteStatus = 400;
 
 type Answer = { status: number; body: unknown };
 
-async function ask(config: RoutingConfig, url: URL): Promise<Answer | undefined> {
+type Query = { service: string; path: string; params: Record<string, string> };
+
+async function ask(
+  config: RoutingConfig,
+  { service, path, params }: Query,
+): Promise<Answer | undefined> {
   try {
+    const url = new URL(path, service);
+    url.search = new URLSearchParams(params).toString();
     const response = await config.fetch(url, { headers, signal: AbortSignal.timeout(timeoutMs) });
     return { status: response.status, body: response.ok ? await response.json() : undefined };
   } catch (error: unknown) {
-    console.warn("Route service failed", error);
+    console.warn("Route service failed", URL.parse(service)?.host, fetchFailure(error));
     return undefined;
   }
 }
@@ -69,9 +77,9 @@ async function geocode(
   query: string,
 ): Promise<Point | typeof unavailable | undefined> {
   await waitForGeocoder(config);
-  const url = new URL("/search", config.geocoderUrl);
-  url.search = new URLSearchParams({ q: query, format: "jsonv2", limit: "1" }).toString();
-  const body = geocodeResponse.safeParse((await ask(config, url))?.body);
+  const params = { q: query, format: "jsonv2", limit: "1" };
+  const answer = await ask(config, { service: config.geocoderUrl, path: "/search", params });
+  const body = geocodeResponse.safeParse(answer?.body);
   if (!body.success) {
     return unavailable;
   }
@@ -85,9 +93,8 @@ async function drivingRoute(
   to: Point,
 ): Promise<Route | RouteProblem> {
   const path = `/route/v1/driving/${from.lon},${from.lat};${to.lon},${to.lat}`;
-  const url = new URL(path, config.routerUrl);
-  url.searchParams.set("overview", "false");
-  const answer = await ask(config, url);
+  const params = { overview: "false" };
+  const answer = await ask(config, { service: config.routerUrl, path, params });
   if (answer?.status === noRouteStatus) {
     return "noRoute";
   }

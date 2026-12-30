@@ -100,6 +100,31 @@ describe("postWebhook", () => {
 
     expect(sent).toBe(false);
   });
+
+  test("logs a failed connection without the secret in the URL", async () => {
+    const secretUrl = `https://discord.test/api/webhooks/1/${faker.string.alphanumeric(32)}`;
+    const refused = Object.assign(new TypeError("Unable to connect"), {
+      code: "ECONNREFUSED",
+      path: secretUrl,
+    });
+    const fetch = vi.fn<WebhookFetch>(() => Promise.reject(refused));
+    const log = vi.spyOn(console, "error").mockReturnValue();
+
+    await postWebhook(secretUrl, payload, { fetch, wait: noWait });
+
+    expect(log.mock.calls).toStrictEqual([
+      ["Discord webhook failed", "discord.test", "TypeError ECONNREFUSED"],
+    ]);
+  });
+
+  test("reports a malformed webhook URL as a failed post", async () => {
+    const fetch = vi.fn<WebhookFetch>(() => Promise.reject(new TypeError("Invalid URL")));
+    vi.spyOn(console, "error").mockReturnValue();
+
+    const sent = await postWebhook("not a url", payload, { fetch, wait: noWait });
+
+    expect(sent).toBe(false);
+  });
 });
 
 describe("postWebhookMessage", () => {

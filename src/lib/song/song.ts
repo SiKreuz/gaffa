@@ -47,7 +47,7 @@ export function repertoireMatching(songs: readonly Song[], query: string): Song[
   );
 }
 
-export function repertoireDuration(songs: readonly Song[]): number {
+export function repertoireDuration(songs: readonly { durationSec: number }[]): number {
   return songs.reduce((sum, song) => sum + song.durationSec, 0);
 }
 

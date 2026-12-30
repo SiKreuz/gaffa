@@ -96,6 +96,55 @@ describe("routeToGig", () => {
     },
   );
 
+  test.for([
+    { service: "/search", host: "geo.test" },
+    { service: "/route", host: "route.test" },
+  ] as const)(
+    "logs a failed $service without the address",
+    async (outage, { db, insertGig, insertVenue }) => {
+      const warn = vi.spyOn(console, "warn").mockReturnValue();
+      await updateHome(db, settings);
+      const venue = await insertVenue();
+      const { id } = await insertGig({ venueId: venue.id });
+      const refused = Object.assign(new TypeError("Unable to connect"), {
+        code: "ECONNREFUSED",
+        path: `https://${outage.host}/${settings.homeAddress}`,
+      });
+      const { config } = fakeServices(
+        { [settings.homeAddress]: [48.1, 11.5], [locationQuery(venue)]: [48.3, 10.9] },
+        { service: outage.service, answer: () => Promise.reject(refused) },
+      );
+
+      await routeToGig(db, config, id);
+
+      expect(warn.mock.calls).toStrictEqual([
+        ["Route service failed", outage.host, "TypeError ECONNREFUSED"],
+      ]);
+    },
+  );
+
+  test("logs a malformed router URL without the coordinates", async ({
+    db,
+    insertGig,
+    insertVenue,
+  }) => {
+    const warn = vi.spyOn(console, "warn").mockReturnValue();
+    await updateHome(db, settings);
+    const venue = await insertVenue();
+    const { id } = await insertGig({ venueId: venue.id });
+    const { config } = fakeServices({
+      [settings.homeAddress]: [48.1, 11.5],
+      [locationQuery(venue)]: [48.3, 10.9],
+    });
+
+    const result = await routeToGig(db, { ...config, routerUrl: "router.test" }, id);
+
+    expect(result).toStrictEqual({ ok: false, message: "routeServiceUnavailable" });
+    expect(warn.mock.calls).toStrictEqual([
+      ["Route service failed", undefined, "TypeError ERR_INVALID_URL"],
+    ]);
+  });
+
   test("reports no route when the router rejects the route", async ({
     db,
     insertGig,
