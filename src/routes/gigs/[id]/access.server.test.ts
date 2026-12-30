@@ -6,7 +6,8 @@ import { updateHospitality } from "#lib/hospitality/server/hospitality.service.j
 import { actor, buildExpenseInput } from "#lib/server/financeTesting.js";
 import { invoiceFile } from "#lib/server/invoiceTesting.js";
 import { test } from "#lib/server/routeTesting.js";
-import { buildHospitalityInput, buildTechInput } from "#lib/server/testing.js";
+import { buildHospitalityInput, buildSongInput, buildTechInput } from "#lib/server/testing.js";
+import { createSong, updateSetlist } from "#lib/song/server/song.service.js";
 import { updateTech } from "#lib/tech/server/tech.service.js";
 
 import { load } from "./+page.server";
@@ -46,6 +47,27 @@ describe("gig page", () => {
     });
     expect(result).not.toHaveProperty("gig.deal");
     expect(result).not.toHaveProperty("settings");
+  });
+
+  test("shows crew the setlist without the band's other songs and notes", async ({
+    db,
+    visit,
+    insertGig,
+    insertCrew,
+  }) => {
+    const { id } = await insertGig();
+    const crew = await insertCrew();
+    await updateTech(db, id, buildTechInput({ soundEngineer: crew.id }));
+    const [played, other] = [buildSongInput(), buildSongInput()];
+    const songId = await createSong(db, played);
+    await createSong(db, other);
+    await updateSetlist(db, id, { entries: [{ kind: "song", songId }] });
+
+    const { result } = await visit({ route: "/gigs/[id]", params: { id }, as: crew.id }, load);
+
+    const { title, durationSec } = played;
+    expect(result).toMatchObject({ setlist: [{ kind: "song", songId, title, durationSec }] });
+    expect(result).not.toHaveProperty("songs");
   });
 
   test("shows a member the whole gig, but the checklist and crew only to booking", async ({

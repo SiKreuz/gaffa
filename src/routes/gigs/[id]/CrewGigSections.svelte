@@ -38,7 +38,6 @@
     <SetlistSection
       gigId={gig.id}
       timetable={gig.timetable}
-      songs={data.songs}
       setlist={data.setlist}
       errors={noErrors}
     />

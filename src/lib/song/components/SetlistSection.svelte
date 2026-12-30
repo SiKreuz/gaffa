@@ -14,6 +14,7 @@
   import {
     formatSongDuration,
     overrun,
+    repertoireDuration,
     setlistDuration,
     slotOf,
     slotShare,
@@ -29,7 +30,7 @@
   let {
     gigId,
     timetable,
-    songs,
+    songs = [],
     setlist,
     sources = [],
     errors,
@@ -37,7 +38,7 @@
   }: {
     gigId: GigId;
     timetable: Slot[];
-    songs: Song[];
+    songs?: Song[];
     setlist: SetlistEntry[];
     sources?: SetlistSource[];
     errors: Record<string, string>;
@@ -56,7 +57,7 @@
   const source = $derived(sources.find((candidate) => candidate.gigId === picked));
 
   const slot = $derived(slotOf({ timetable }));
-  const duration = $derived(setlistDuration(setlist, songs));
+  const duration = $derived(repertoireDuration(setlist.filter((entry) => entry.kind === "song")));
   const overtime = $derived(overrun(duration, slot));
   const toRow = (entry: SetlistEntry): Row =>
     entry.kind === "song" ? { kind: "song", songId: entry.songId } : entry;
