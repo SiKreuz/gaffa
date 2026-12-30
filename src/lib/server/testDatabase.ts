@@ -2,26 +2,7 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { createSqliteControlClient } from "@prisma/orm-sqlite/control";
-
-import contractJson from "../../../prisma/contract.json" with { type: "json" };
-
-async function migrate(path: string) {
-  const client = createSqliteControlClient({ connection: path });
-  try {
-    const result = await client.migrate({
-      contract: contractJson,
-      migrationsDir: join(process.cwd(), "prisma/migrations"),
-      connection: path,
-      invocation: { cwd: process.cwd(), configPath: undefined, dbGiven: false },
-    });
-    if (!result.ok) {
-      throw result.failure;
-    }
-  } finally {
-    await client.close();
-  }
-}
+import { migrate } from "../../../scripts/migrate";
 
 async function createMigratedDb(): Promise<Uint8Array> {
   const root = await mkdtemp(join(tmpdir(), "gaffa-migrated-"));
