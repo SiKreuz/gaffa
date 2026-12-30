@@ -1,3 +1,6 @@
+import { readdir } from "node:fs/promises";
+import { join } from "node:path";
+
 import { faker } from "@faker-js/faker/locale/en";
 
 import type { InvoiceInput } from "#lib/finance/invoice.schema.js";
@@ -28,3 +31,11 @@ export const buildInvoiceInput = (
   shares: readonly ShareLine[],
   userId: UserId | null = null,
 ): InvoiceInput => ({ file: invoiceFile(), shares: shares.map((share) => share.id), userId });
+
+export async function invoiceFilesIn(root: string): Promise<string[]> {
+  try {
+    return await readdir(join(root, "invoices"));
+  } catch {
+    return [];
+  }
+}
