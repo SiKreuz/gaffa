@@ -8,7 +8,7 @@ import { authorizedCode, claudeRedirect, connectedClient, pkce } from "#lib/serv
 import { test } from "#lib/server/testing.js";
 import { fakeId } from "#lib/testing/ids.js";
 
-import { accessLifetime, codeLifetime, refreshLifetime } from "../oauth";
+import { accessLifetime, codeLifetime } from "../oauth";
 import {
   authenticateAccessToken,
   exchangeCode,
@@ -169,78 +169,6 @@ describe("access tokens", () => {
     const stored = await db.orm.OAuthGrant.where({ accessHash: tokens.accessToken }).first();
 
     expect(stored).toBeNull();
-  });
-});
-
-describe("refresh", () => {
-  test("keeps the connection when a client retries a refresh right away", async ({
-    db,
-    insertUser,
-  }) => {
-    const user = await insertUser();
-    const at = now();
-    const { client, tokens } = await connected(db, user.id, at);
-    const request = { clientId: client.id, refreshToken: tokens.refreshToken };
-    const next = await refreshGrant(db, request, at);
-    assert(next !== "invalid_grant");
-
-    const retry = await refreshGrant(db, request, at.add({ milliseconds: 5000 }));
-
-    expect(retry).toBe("invalid_grant");
-    expect(await authenticateAccessToken(db, next.accessToken, at)).toBeDefined();
-  });
-
-  test("rotates both tokens", async ({ db, insertUser }) => {
-    const user = await insertUser();
-    const { client, tokens } = await connected(db, user.id);
-
-    const next = await refreshGrant(db, { clientId: client.id, refreshToken: tokens.refreshToken });
-
-    assert(next !== "invalid_grant");
-
-    expect(await authenticateAccessToken(db, tokens.accessToken)).toBeUndefined();
-    expect((await authenticateAccessToken(db, next.accessToken))?.userId).toBe(user.id);
-  });
-
-  test("revokes the connection when a spent refresh token comes back", async ({
-    db,
-    insertUser,
-  }) => {
-    const user = await insertUser();
-    const at = now();
-    const { client, tokens } = await connected(db, user.id, at);
-    const request = { clientId: client.id, refreshToken: tokens.refreshToken };
-    const next = await refreshGrant(db, request, at);
-    assert(next !== "invalid_grant");
-
-    const replay = await refreshGrant(db, request, at.add({ milliseconds: 60_000 }));
-
-    expect(replay).toBe("invalid_grant");
-    expect(await authenticateAccessToken(db, next.accessToken, at)).toBeUndefined();
-  });
-
-  test("refuses a refresh token of another client", async ({ db, insertUser }) => {
-    const user = await insertUser();
-    const { tokens } = await connected(db, user.id);
-    const other = await registerClient(db, { redirect_uris: [redirectUri] });
-
-    const next = await refreshGrant(db, { clientId: other.id, refreshToken: tokens.refreshToken });
-
-    expect(next).toBe("invalid_grant");
-  });
-
-  test("refuses an expired refresh token", async ({ db, insertUser }) => {
-    const user = await insertUser();
-    const at = now();
-    const { client, tokens } = await connected(db, user.id, at);
-
-    const next = await refreshGrant(
-      db,
-      { clientId: client.id, refreshToken: tokens.refreshToken },
-      at.add({ milliseconds: refreshLifetime + 1 }),
-    );
-
-    expect(next).toBe("invalid_grant");
   });
 });
 

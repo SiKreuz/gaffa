@@ -3,7 +3,12 @@ import { describe, expect } from "vitest";
 import { now, toDate } from "#lib/server/clock.js";
 import { test } from "#lib/server/testing.js";
 
-import { createSession, invalidateSession, validateSession } from "./session.service";
+import {
+  createSession,
+  invalidateSession,
+  pruneSessions,
+  validateSession,
+} from "./session.service";
 
 const day = 24 * 60 * 60 * 1000;
 
@@ -71,5 +76,33 @@ describe("sessions", () => {
     await invalidateSession(db, id);
 
     expect(await validateSession(db, token)).toBeNull();
+  });
+
+  test("replaces the session the browser had and keeps the other devices", async ({
+    db,
+    insertUser,
+  }) => {
+    const user = await insertUser();
+    const browser = await createSession(db, user.id);
+    const phone = await createSession(db, user.id);
+
+    const { token } = await createSession(db, user.id, now(), browser.id);
+
+    expect(await validateSession(db, browser.token)).toBeNull();
+    expect(await validateSession(db, phone.token)).not.toBeNull();
+    expect(await validateSession(db, token)).not.toBeNull();
+  });
+
+  test("prunes only expired sessions", async ({ db, insertUser }) => {
+    const user = await insertUser();
+    const at = now();
+    await createSession(db, user.id, at.subtract({ milliseconds: 30 * day }));
+    const live = await createSession(db, user.id, at.subtract({ milliseconds: 29 * day }));
+
+    await pruneSessions(db, at);
+
+    const left = await db.orm.Session.where({ userId: user.id }).all();
+
+    expect(left.map(({ id }) => id)).toStrictEqual([live.id]);
   });
 });

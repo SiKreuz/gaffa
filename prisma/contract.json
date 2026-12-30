@@ -96,6 +96,10 @@
       "model": "OAuthGrant",
       "namespace": "unbound"
     },
+    "oauth_spent_tokens": {
+      "model": "OAuthSpentToken",
+      "namespace": "unbound"
+    },
     "presale_links": {
       "model": "PresaleLink",
       "namespace": "unbound"
@@ -4485,6 +4489,21 @@
                   "namespace": "unbound"
                 }
               },
+              "spentTokens": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "grantId"
+                  ]
+                },
+                "to": {
+                  "model": "OAuthSpentToken",
+                  "namespace": "unbound"
+                }
+              },
               "user": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -4540,6 +4559,54 @@
               },
               "namespaceId": "unbound",
               "table": "oauth_grants"
+            }
+          },
+          "OAuthSpentToken": {
+            "fields": {
+              "grantId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "grant": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "grantId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "OAuthGrant",
+                  "namespace": "unbound"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "grantId": {
+                  "column": "grant_id"
+                },
+                "id": {
+                  "column": "id"
+                }
+              },
+              "namespaceId": "unbound",
+              "table": "oauth_spent_tokens"
             }
           },
           "PresaleLink": {
@@ -10320,6 +10387,58 @@
                 }
               ]
             },
+            "oauth_spent_tokens": {
+              "columns": {
+                "grant_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "oauth_spent_tokens_grant_id_idx_9ec986d5"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "grant_id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "oauth_spent_tokens"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "oauth_grants"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "grant_id"
+                  ],
+                  "name": "oauth_spent_tokens_grant_id_idx_9ec986d5",
+                  "prefix": "oauth_spent_tokens_grant_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "presale_links": {
               "columns": {
                 "gig_id": {
@@ -12303,7 +12422,7 @@
         "id": "unbound"
       }
     },
-    "storageHash": "30bce6022ba35affbc94f686995c222e354b5d54b3e3ed79aac1116aa4cc8d86"
+    "storageHash": "b596b373ecd62fe9d390f5488b88a1e7932577a5889d54af51ea8eedcd5a6d30"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

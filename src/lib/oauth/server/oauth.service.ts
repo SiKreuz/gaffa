@@ -125,11 +125,15 @@ export function exchangeCode(
 }
 
 async function revokeReplayed(tx: Tx, presented: string, at: Temporal.Instant): Promise<void> {
-  const spent = await tx.orm.OAuthGrant.where({ spentRefreshHash: presented }).first();
-  const refreshedAt = spent?.refreshedAt ?? null;
-  const retried = refreshedAt !== null && millisecondsBetween(refreshedAt, at) < retryWindow;
-  if (spent && !retried) {
-    await tx.orm.OAuthGrant.where({ id: spent.id }).deleteFirst();
+  const latest = await tx.orm.OAuthGrant.where({ spentRefreshHash: presented }).first();
+  const refreshedAt = latest?.refreshedAt ?? null;
+  if (refreshedAt !== null && millisecondsBetween(refreshedAt, at) < retryWindow) {
+    return;
+  }
+  const older = await tx.orm.OAuthSpentToken.where({ id: presented }).first();
+  const grantId = latest?.id ?? older?.grantId;
+  if (grantId !== undefined) {
+    await tx.orm.OAuthGrant.where({ id: grantId }).deleteFirst();
   }
 }
 
@@ -147,6 +151,9 @@ export function refreshGrant(
     }
     if (grant.clientId !== clientId || Temporal.Instant.compare(at, grant.refreshExpiresAt) >= 0) {
       return "invalid_grant";
+    }
+    if (grant.spentRefreshHash !== null) {
+      await tx.orm.OAuthSpentToken.create({ id: grant.spentRefreshHash, grantId: grant.id });
     }
     const { tokens, stored } = freshTokens(at);
     await tx.orm.OAuthGrant.where({ id: grant.id }).updateFirst({

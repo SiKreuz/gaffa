@@ -1,3 +1,4 @@
+import { boundedText } from "#lib/server/boundedText.js";
 import { now } from "#lib/server/clock.js";
 import type { Db } from "#lib/server/db.js";
 
@@ -17,11 +18,6 @@ function oauthError(error: string, status = 400): Response {
   return json({ error }, status);
 }
 
-async function boundedText(request: Request): Promise<string | undefined> {
-  const text = await request.text();
-  return new TextEncoder().encode(text).length > maxBodyBytes ? undefined : text;
-}
-
 function parsedJson(text: string): unknown {
   try {
     return JSON.parse(text);
@@ -31,7 +27,7 @@ function parsedJson(text: string): unknown {
 }
 
 export async function register(db: Db, request: Request): Promise<Response> {
-  const text = await boundedText(request);
+  const text = await boundedText(request, maxBodyBytes);
   if (text === undefined) {
     return oauthError("invalid_client_metadata", 413);
   }
@@ -56,7 +52,7 @@ export async function register(db: Db, request: Request): Promise<Response> {
 }
 
 async function formFields(request: Request): Promise<Record<string, string> | undefined> {
-  const text = await boundedText(request);
+  const text = await boundedText(request, maxBodyBytes);
   return text === undefined ? undefined : Object.fromEntries(new URLSearchParams(text));
 }
 
@@ -99,7 +95,11 @@ export async function token(db: Db, request: Request): Promise<Response> {
 }
 
 export async function revoke(db: Db, request: Request): Promise<Response> {
-  const parsed = revokeRequestSchema.safeParse(await formFields(request));
+  const fields = await formFields(request);
+  if (fields === undefined) {
+    return oauthError("invalid_request", 413);
+  }
+  const parsed = revokeRequestSchema.safeParse(fields);
   if (parsed.success) {
     await revokeToken(db, parsed.data.token);
   }

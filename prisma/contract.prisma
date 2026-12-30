@@ -719,10 +719,20 @@ model OAuthGrant {
   refreshExpiresAt    Instant    @map("refresh_expires_at")
   spentRefreshHash    String?     @unique @map("spent_refresh_hash")
   refreshedAt         Instant?   @map("refreshed_at")
+  spentTokens         OAuthSpentToken[]
 
   @@index([clientId])
   @@index([userId])
   @@map("oauth_grants")
+}
+
+model OAuthSpentToken {
+  id      String     @id
+  grantId String     @map("grant_id")
+  grant   OAuthGrant @relation(fields: [grantId], references: [id], onDelete: Cascade)
+
+  @@index([grantId])
+  @@map("oauth_spent_tokens")
 }
 
 model ChecklistTemplateItem {

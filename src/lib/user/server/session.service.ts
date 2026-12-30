@@ -13,11 +13,14 @@ function sessionIdOf(token: string): SessionId {
   return sessionIdSchema.parse(hashToken(token));
 }
 
-export function createSession(db: Db, userId: UserId, at = now()) {
+export function createSession(db: Db, userId: UserId, at = now(), replaced?: SessionId) {
   const token = newToken();
   const expiresAt = at.add({ milliseconds: lifetime });
   const id = sessionIdOf(token);
   return transaction(db, async (tx) => {
+    if (replaced !== undefined) {
+      await tx.orm.Session.where({ id: replaced }).deleteFirst();
+    }
     await tx.orm.Session.create({ id, userId, expiresAt });
     return { id, token, expiresAt };
   });
@@ -43,4 +46,10 @@ export async function validateSession(db: Db, token: string, at = now()): Promis
 
 export async function invalidateSession(db: Db, id: SessionId) {
   await transaction(db, (tx) => tx.orm.Session.where({ id }).deleteFirst());
+}
+
+export async function pruneSessions(db: Db, at = now()): Promise<void> {
+  await transaction(db, async (tx) => {
+    await tx.orm.Session.where((session) => session.expiresAt.lte(at)).deleteAll();
+  });
 }

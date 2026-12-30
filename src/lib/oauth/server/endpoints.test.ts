@@ -176,6 +176,12 @@ describe("revoke", () => {
     expect(await authenticateAccessToken(db, tokens.access_token)).toBeUndefined();
   });
 
+  test("refuses an oversized body", async ({ db }) => {
+    const response = await revoke(db, formPost("/oauth/revoke", { token: "x".repeat(70_000) }));
+
+    expect(response.status).toBe(413);
+  });
+
   test("answers an unknown token with success", async ({ db }) => {
     const response = await revoke(
       db,
