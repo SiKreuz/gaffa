@@ -35,12 +35,22 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByLabelText(de.yourLink)).toHaveValue(feedUrl);
     await expect(canvas.getByLabelText(de.yourLink)).toHaveAttribute("readonly");
+    await expect(canvas.getByText(de.keepSecret)).toBeVisible();
     await expect(canvas.getByRole("link", { name: de.openInApp })).toHaveAttribute(
       "href",
       "webcal://gigs.example.org/calendar/q7Xc2mVb9KpR4tLw8nZy1sHd.ics",
     );
     await expect(canvas.getByRole("heading", { name: de.apple })).toBeVisible();
     await expect(canvas.getByRole("heading", { name: de.google })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Crew"
+  parameters={asRole("crew")}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.keepSecretCrew)).toBeVisible();
+    await expect(canvas.queryByText(de.keepSecret)).toBeNull();
   }}
 />
 
