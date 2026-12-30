@@ -31,7 +31,7 @@ The must-follow rules are injected from `.claude/rules/prisma.md`. For anything 
 
 ## Don'ts
 
-- Don't run `prisma db update` against `data/`; settings ask before it runs. The app's database changes only through committed migrations, because the Docker image runs `prisma db migrate` on start.
+- Don't run `prisma db update` against `data/`; settings ask before it runs. The app's database changes only through committed migrations, because the Docker image runs `scripts/migrate.ts` on start (ADR-0051).
 - Never delete `data/*.db`, reset a database, or delete a migration that has been merged.
 - Never rename a column without `--rename`. The planner would otherwise drop and re-add it, losing the data.
 
@@ -45,7 +45,7 @@ Bumps arrive as Renovate PRs (`chore(deps): update prisma`). Follow `references/
 4. Re-emit.
 5. Adapt the code.
 
-When an upgrade changes the storage hash of the existing migrations or the profile hash of the contract, every database needs a one-time `prisma db sign` before the new image's `db migrate` (rc.18 → rc.21 and rc.25 → 8.0.1 did). It signs only a database that has every migration, so start the previous image once before. Put both deploy steps in the PR description, in "Upgrading" in the README and in a `major` changeset (so the title is `chore(deps)!: …`), with a backup before them if the upgrade can't be rolled back (ADR-0048). For a local database: `bunx --bun prisma db sign --no-advance-ref`, then `bunx vp run migrate`.
+When an upgrade changes the storage hash of the existing migrations or the profile hash of the contract, every database needs a one-time `prisma db sign` before the new image migrates it (rc.18 → rc.21 and rc.25 → 8.0.1 did). It signs only a database that has every migration, so start the previous image once before. Put both deploy steps in the PR description, in "Upgrading" in the README and in a `major` changeset (so the title is `chore(deps)!: …`), with a backup before them if the upgrade can't be rolled back (ADR-0048). The image has no Prisma CLI (ADR-0051), so ship the sign step as a script on the control client's `dbSign()` and test it on a copy of a real database. For a local database: `bunx --bun prisma db sign --no-advance-ref`, then `bunx vp run migrate`.
 
 ## Types in code
 

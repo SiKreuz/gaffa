@@ -13,6 +13,7 @@ Prisma updates also follow "Upgrading Prisma 8" in the `prisma-migrations` skill
 
 - Take the old and new versions from the diff of `package.json`, `packages/ui/package.json`, `Dockerfile` and `.github/`, not from the PR title. A group moves several packages at once, and `bun.lock` may move more.
 - Check that each new version is really newer and meant for us: `curl -s https://registry.npmjs.org/<package>` lists `time` and `dist-tags` (write the slash of a scoped name as `%2f`). Version order misleads for prereleases: `8.0.0-rc.9-dev.13` sorts above `8.0.0-rc.25` but is older. Refuse a downgrade, and a dev build nobody asked for.
+- Check that a package is in the right list: `dependencies` holds only what the built server or `scripts/migrate.ts` loads at runtime, plus the peers those packages require. What Vite bundles, and every tool, is a dev dependency (ADR-0051). The adapter bundles dev dependencies into the server, so a bundled package under `dependencies` only makes the image larger. A native package, or one `scripts/migrate.ts` loads, breaks the image when it is a dev dependency.
 - Check that packages that belong together moved together:
 
 | Together                                                                           | Otherwise                                                                                                                                                                                       |
