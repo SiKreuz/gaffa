@@ -2,6 +2,7 @@ import { resolve } from "$app/paths";
 import { redirect } from "@sveltejs/kit";
 
 import { setSessionCookie, takeLoginCookie } from "#lib/server/authCookies.js";
+import { now } from "#lib/server/clock.js";
 import { config } from "#lib/server/config.js";
 import { getDb, getOidc, redirectUri } from "#lib/server/context.js";
 import { failedLoginSearch } from "#lib/user/redirect.js";
@@ -15,7 +16,7 @@ function failed(redirectTo?: string): never {
   redirect(303, `${resolve("/login")}${failedLoginSearch(redirectTo)}`);
 }
 
-export const GET: RequestHandler = async ({ cookies, url }) => {
+export const GET: RequestHandler = async ({ cookies, locals, url }) => {
   const login = takeLoginCookie(cookies);
   if (!login) {
     failed();
@@ -44,7 +45,7 @@ export const GET: RequestHandler = async ({ cookies, url }) => {
   } catch (error) {
     console.warn("Avatar not updated", error);
   }
-  const { token, expiresAt } = await createSession(db, user.id);
+  const { token, expiresAt } = await createSession(db, user.id, now(), locals.session?.id);
   setSessionCookie(cookies, token, expiresAt);
   redirect(303, login.redirectTo);
 };

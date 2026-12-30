@@ -7,6 +7,7 @@ import { topUpSeries } from "#lib/rehearsal/server/rehearsalSeries.service.js";
 import { currentDay, now } from "#lib/server/clock.js";
 import { getDb } from "#lib/server/context.js";
 import { getDiscordConfig } from "#lib/settings/server/settings.service.js";
+import { pruneSessions } from "#lib/user/server/session.service.js";
 
 const checkEveryMs = 5 * 60 * 1000;
 const retryAfter = Temporal.Duration.from({ hours: 1 });
@@ -24,6 +25,7 @@ async function housekeeping(today: Temporal.PlainDate): Promise<void> {
   await logged("Rehearsal series top-up failed", () => topUpSeries(getDb(), today));
   await logged("Freezing gig estimates failed", () => freezeEstimates(getDb(), today));
   await logged("Pruning OAuth clients failed", () => pruneOAuth(getDb()));
+  await logged("Pruning sessions failed", () => pruneSessions(getDb()));
 }
 
 function discordSchedule() {
