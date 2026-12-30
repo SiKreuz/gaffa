@@ -1,3 +1,4 @@
+import { faker } from "@faker-js/faker/locale/en";
 import { assert, describe, expect } from "vitest";
 
 import { assignContact } from "#lib/contact/server/contact.service.js";
@@ -6,6 +7,7 @@ import { getGig } from "#lib/gig/server/gig.service.js";
 import { createGigs } from "#lib/gig/server/gigCreation.service.js";
 import type { ContactId, UserId } from "#lib/ids.js";
 import { toDay } from "#lib/server/clock.js";
+import { transaction } from "#lib/server/db.js";
 import type { Db } from "#lib/server/db.js";
 import { insertFestival } from "#lib/server/festivalTesting.js";
 import { buildNewGigInput } from "#lib/server/newGigTesting.js";
@@ -94,6 +96,38 @@ describe("a festival saying yes", () => {
     );
 
     expect(links).toStrictEqual([deal.presaleLinks, deal.presaleLinks]);
+  });
+
+  test("takes every deal term over to a further day", async ({ db, insertUser }) => {
+    const user = await insertUser();
+    const { id } = await openRequest(db, user.id);
+    const terms = {
+      dealType: "doorDeal",
+      fee: 900,
+      doorPercent: 70,
+      costs: 120.5,
+      rent: 310,
+      deposit: 50,
+      ticketPresale: 12,
+      ticketDoor: 15,
+      expectedAttendance: 180,
+      dealNotes: faker.lorem.sentence(),
+    } as const;
+    await transaction(db, (tx) => tx.orm.Gig.where({ id }).updateFirst(terms));
+
+    const { accepted } = await venueYes(db, {
+      id,
+      next: "offer",
+      days: ["2027-06-11", "2027-06-12"],
+      withdraw: [],
+      userId: user.id,
+      today: day,
+    });
+    const [, further] = accepted;
+    assert(further !== undefined);
+    const gig = await getGig(db, further);
+
+    expect(gig?.deal).toMatchObject(terms);
   });
 
   test.for([

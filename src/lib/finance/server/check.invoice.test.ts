@@ -50,6 +50,31 @@ describe("checks on invoices", () => {
     expect(unpaid?.shares.every((share) => share.paidAt === null)).toBe(true);
   });
 
+  test("keeps who paid an invoice and when if it is ticked again", async ({
+    db,
+    root,
+    insertGig,
+    insertUser,
+  }) => {
+    const [lena, treasurer, other] = [await insertUser(), await insertUser(), await insertUser()];
+    const gig = await insertGig();
+    await settleGig(db, root, gig.id, [lena.id]);
+    const { id } = await invoiced(db, root, lena.id);
+    await setChecks(db, tick(id, "settled", true), treasurer.id);
+    const paidAt = Temporal.Instant.from("2026-01-05T10:00:00Z");
+    await transaction(db, async (tx) => {
+      await tx.orm.Invoice.where({ id }).updateFirst({ settledAt: paidAt });
+      await tx.orm.Share.where({ invoiceId: id }).updateAll({ paidAt });
+    });
+
+    await setChecks(db, tick(id, "settled", true), other.id);
+    const invoice = await db.orm.Invoice.where({ id }).select("settledAt", "settledById").first();
+    const share = await db.orm.Share.where({ invoiceId: id }).select("paidAt", "paidById").first();
+
+    expect(invoice).toStrictEqual({ settledAt: paidAt, settledById: treasurer.id });
+    expect(share).toStrictEqual({ paidAt, paidById: treasurer.id });
+  });
+
   test("stamps filed and booked without paying", async ({ db, root, insertGig, insertUser }) => {
     const lena = await insertUser();
     const gig = await insertGig();
@@ -169,6 +194,7 @@ describe("checks on invoices", () => {
     const row = await db.orm.Invoice.where({ id: invoice.id })
       .select("filedById", "bookedById", "settledById", "createdById")
       .first();
+    const share = await db.orm.Share.where({ invoiceId: invoice.id }).select("paidById").first();
 
     expect(row).toStrictEqual({
       filedById: account.id,
@@ -176,6 +202,7 @@ describe("checks on invoices", () => {
       settledById: account.id,
       createdById: lena.id,
     });
+    expect(share?.paidById).toBe(account.id);
   });
 
   test("unticking one invoice clears only its own shares", async ({

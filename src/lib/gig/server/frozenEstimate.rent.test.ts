@@ -4,7 +4,7 @@ import { updateDeal } from "#lib/deal/server/deal.service.js";
 import { toDay } from "#lib/server/clock.js";
 import { buildDealInput, test } from "#lib/server/testing.js";
 
-import { freezeEstimates } from "./frozenEstimate.service";
+import { freezeEstimates, keepingEstimateCurrent } from "./frozenEstimate.service";
 import { getGig } from "./gig.service";
 
 const today = "2026-11-29";
@@ -20,6 +20,32 @@ describe("freezing the rent", () => {
     const gig = await getGig(db, id);
 
     expect(gig?.planned?.rent).toBe(249.5);
+  });
+
+  test("follows a rent changed after the gig", async ({ db, insertGig }) => {
+    const { id } = await insertGig({ status: "confirmed", date: yesterday });
+    await updateDeal(db, id, buildDealInput({ dealType: "venueRental", rent: 249.5 }));
+    await freezeEstimates(db, day);
+
+    await keepingEstimateCurrent(db, id, () =>
+      updateDeal(db, id, buildDealInput({ dealType: "venueRental", rent: 310 })),
+    );
+    const gig = await getGig(db, id);
+
+    expect(gig?.planned?.rent).toBe(310);
+  });
+
+  test("drops the rent when the deal is no longer a rental", async ({ db, insertGig }) => {
+    const { id } = await insertGig({ status: "confirmed", date: yesterday });
+    await updateDeal(db, id, buildDealInput({ dealType: "venueRental", rent: 249.5 }));
+    await freezeEstimates(db, day);
+
+    await keepingEstimateCurrent(db, id, () =>
+      updateDeal(db, id, buildDealInput({ dealType: "fixedFee", fee: 500 })),
+    );
+    const gig = await getGig(db, id);
+
+    expect(gig?.planned).toMatchObject({ rent: null });
   });
 
   test("stamps no rent for any other deal", async ({ db, insertGig }) => {

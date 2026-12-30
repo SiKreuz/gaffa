@@ -88,8 +88,10 @@ describe("receipts", () => {
       buildExpenseInput({ receipt }),
     );
     const [updated] = await listGigEntries(db, gigId);
+    const found = await openReceipt(db, root, { id: entry.id, actor: actor(me) });
 
     expect(updated?.receipt?.name).toBe("Quittung.pdf");
+    expect(await found?.file.text()).toBe(await receipt.text());
     expect(await stored(root)).toHaveLength(1);
   });
 

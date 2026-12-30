@@ -51,4 +51,16 @@ describe("freezing the support fees", () => {
 
     expect(gig?.planned?.support).toBe(75);
   });
+
+  test("drops the support fees when the line-up is cleared", async ({ db, insertGig }) => {
+    const { id } = await insertGig({ status: "confirmed", date: yesterday });
+    const act = await insertAct(db);
+    await updateLineup(db, id, [buildSupportActInput({ actId: act.id, fee: 75 })]);
+    await freezeEstimates(db, day);
+
+    await keepingEstimateCurrent(db, id, () => updateLineup(db, id, []));
+    const gig = await getGig(db, id);
+
+    expect(gig?.planned).toMatchObject({ support: null });
+  });
 });
