@@ -9,7 +9,7 @@ export const settlementErrors = {
   }),
   shareOnInvoice: t({
     de: "Dieser Anteil wurde über eine Rechnung ausgezahlt: dort Ausgeglichen zurücknehmen.",
-    en: "This share was paid through an invoice: untick its Ausgeglichen there.",
+    en: "This share was paid through an invoice: untick its Settled there.",
   }),
   shareInvoiced: t({
     de: "Ein Anteil steht auf einer Rechnung: erst ihre Haken zurücknehmen, dann sie zurückziehen.",
