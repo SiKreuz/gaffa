@@ -83,6 +83,7 @@
             name="file"
             class="sr-only"
             aria-label={$content.newVersionOf({ title: document.title }).value}
+            onclick={(event) => (event.currentTarget.value = "")}
             onchange={newVersion}
           />
         </label>

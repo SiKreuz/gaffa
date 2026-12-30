@@ -1,7 +1,7 @@
 <script module lang="ts">
   import { defineMeta } from "@storybook/sveltekit";
   import { getIntlayer } from "intlayer";
-  import { expect, within } from "storybook/test";
+  import { expect, fn, within } from "storybook/test";
 
   import { buildBandDocument } from "#lib/testing/attachmentFixtures.js";
   import { setActionResult } from "#lib/testing/forms.js";
@@ -75,6 +75,24 @@
     await userEvent.upload(input, tooLarge);
 
     await expect(canvas.getByText(validation.fileTooLarge)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="New version refused by the server can be picked again"
+  beforeEach={() => {
+    setActionResult({ type: "failure", status: 400 });
+  }}
+  play={async ({ canvas, userEvent }) => {
+    const input = canvas.getByLabelText<HTMLInputElement>(row.newVersionOf({ title: rider.title }));
+    const submitted = fn((event: Event) => event.preventDefault());
+    input.form?.addEventListener("submit", submitted);
+    const file = new File(["%PDF"], "Rider.pdf");
+
+    await userEvent.upload(input, file);
+    await userEvent.upload(input, file);
+
+    await expect(submitted).toHaveBeenCalledTimes(2);
   }}
 />
 

@@ -101,6 +101,7 @@
             accept={brandImageAccept(kind)}
             class="sr-only"
             aria-describedby={describedBy}
+            onclick={(event) => (event.currentTarget.value = "")}
             onchange={picked}
           />
         </label>
