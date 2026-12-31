@@ -8,7 +8,7 @@ import type { EntryState } from "./entryAccess";
 import type { EntryScopeKind } from "./entryScope";
 import { gigPlace, plannedFeeCents, plannedResultCents, withoutTravel } from "./finance";
 import type { LedgerEntry } from "./finance.types";
-import { plannedTourTravelCents } from "./year";
+import { countsAsBooked, plannedTourTravelCents } from "./year";
 import type { YearBooks, YearGig, YearTour } from "./year.types";
 
 export type CsvLine = {
@@ -133,9 +133,9 @@ function tourTravelLines(gigs: readonly YearGig[]): CsvLine[] {
 export function yearLines({ gigs, tourEntries, bandEntries }: YearBooks): CsvLine[] {
   const lines = [
     ...gigs.flatMap((gig) =>
-      gig.entries.length === 0
-        ? estimateLines(gig)
-        : gig.entries.map((entry) => entryLine(entry, "gig", gigPlace(gig))),
+      countsAsBooked(gig)
+        ? gig.entries.map((entry) => entryLine(entry, "gig", gigPlace(gig)))
+        : estimateLines(gig),
     ),
     ...tourTravelLines(gigs),
     ...tourEntries.map((entry) => entryLine(entry, "tour", entry.tour.name)),

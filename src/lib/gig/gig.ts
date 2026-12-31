@@ -12,6 +12,7 @@ import type { GigTravel } from "#lib/travel/travel.types.js";
 
 import type { TimetableEntryInput } from "./gig.schema";
 import type { GigDetail, GigNeighbours, GigRsvp, SupportAct } from "./gig.types";
+import { isOver } from "./status";
 
 export const defaultTimetable: TimetableEntryInput[] = [
   { kind: "getin", start: "", end: "", label: "", fixed: true },
@@ -231,5 +232,5 @@ export function upcomingCount(gigs: readonly ListedGig[], today: string): number
 }
 
 export function playedCount(gigs: readonly ListedGig[], today: string): number {
-  return gigs.filter((gig) => gig.status === "confirmed" && gig.date < today).length;
+  return gigs.filter((gig) => isOver(gig, today)).length;
 }

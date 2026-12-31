@@ -22,7 +22,7 @@
     gigs,
     members,
     people,
-    booked,
+    ready,
     scope = "gig",
     tour = null,
   }: {
@@ -32,7 +32,7 @@
     gigs: (PlayedGig & { label: string })[];
     members: Person[];
     people: Person[];
-    booked: boolean;
+    ready: boolean;
     scope?: "gig" | "tour";
     tour?: Tour | null;
   } = $props();
@@ -47,6 +47,6 @@
   </p>
 {:else if settlement}
   <SettledSplit {settlement} {profit} />
-{:else if booked}
+{:else if ready}
   <SplitBlock {profit} rule={ruleOf(settings)} {gigs} {members} {people} {scope} />
 {/if}

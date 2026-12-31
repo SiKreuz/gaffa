@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 
 import { buildLedgerEntry, buildTourGigBooks } from "#lib/testing/financeFixtures.js";
 
-import { tourComparison } from "./tourBooks";
+import { tourComparison, tourSettleable } from "./tourBooks";
 
 const income = (amount: number) => ({
   direction: "income" as const,
@@ -172,5 +172,49 @@ describe("tourComparison's travel estimate", () => {
     const comparison = tourComparison({ gigs: [unrouted], entries: [] });
 
     expect(comparison.travel).toBeNull();
+  });
+});
+
+describe("tourComparison of a settled tour", () => {
+  test("estimates nothing for a gig or travel without entries", () => {
+    const gigs = [{ ...jena, booked: [] }];
+
+    const comparison = tourComparison({ gigs, entries: [] }, true);
+
+    expect(comparison.rows).toMatchObject([{ income: 0, costs: 0, result: 0, estimated: false }]);
+    expect(comparison.travel).toBeNull();
+    expect(comparison.unbooked).toStrictEqual([]);
+    expect(comparison.expected).toBe(450);
+  });
+});
+
+const stop = (date: string, confirmed = true) => buildTourGigBooks({ date, confirmed, booked: [] });
+
+describe("tourSettleable", () => {
+  const today = "2026-10-05";
+
+  test.for([
+    { name: "its last gig is over", gigs: [stop("2026-10-02"), stop("2026-10-04")], ready: true },
+    { name: "its last gig is today", gigs: [stop("2026-10-02"), stop(today)], ready: false },
+    {
+      name: "only an unconfirmed gig is ahead",
+      gigs: [stop("2026-10-02"), stop("2026-10-09", false)],
+      ready: true,
+    },
+    { name: "no gig is confirmed", gigs: [stop("2026-10-02", false)], ready: false },
+    { name: "it has no gigs", gigs: [], ready: false },
+  ])("says $ready without entries when $name", ({ gigs, ready }) => {
+    const result = tourSettleable({ gigs, entries: [] }, today);
+
+    expect(result).toBe(ready);
+  });
+
+  test("is true ahead of the last gig once something is booked", () => {
+    const ahead = stop("2026-10-09");
+
+    expect(tourSettleable({ gigs: [ahead], entries: [bus] }, today)).toBe(true);
+    expect(
+      tourSettleable({ gigs: [{ ...ahead, booked: [income(100)] }], entries: [] }, today),
+    ).toBe(true);
   });
 });

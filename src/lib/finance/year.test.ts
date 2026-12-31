@@ -63,6 +63,33 @@ describe("yearOverview", () => {
     expect(overview.estimated).toBe(130);
   });
 
+  test("counts a settled gig without entries as nothing instead of its estimate", () => {
+    const gig = buildYearGig({
+      settled: true,
+      expected: { income: 500, travel: 60, support: null, rent: null },
+    });
+
+    const overview = yearOverview(buildYearBooks({ gigs: [gig] }));
+
+    expect(overview.rows).toMatchObject([{ income: 0, costs: 0, result: 0, estimate: "none" }]);
+    expect(overview.totals).toStrictEqual({ income: 0, costs: 0, result: 0 });
+    expect(overview.estimated).toBe(0);
+  });
+
+  test("counts a settled tour without entries as nothing, its travel included", () => {
+    const tour = buildYearTour({ settled: true });
+    const gig = buildYearGig({
+      tour,
+      settled: true,
+      expected: { income: 500, travel: 60, support: null, rent: null },
+    });
+
+    const overview = yearOverview(buildYearBooks({ gigs: [gig] }));
+
+    expect(overview.totals).toStrictEqual({ income: 0, costs: 0, result: 0 });
+    expect(overview.estimated).toBe(0);
+  });
+
   test("plans a tour's travel on the tour while none is booked", () => {
     const tour = buildYearTour();
     const books = buildYearBooks({

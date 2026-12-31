@@ -49,6 +49,19 @@ describe("yearLines", () => {
     expect(lines[4]?.name).toBe(tour.name);
   });
 
+  test("lists no estimate for a settled gig or tour without entries", () => {
+    const expected = { income: 500, travel: 60, support: null, rent: null };
+    const tour = buildYearTour({ settled: true });
+    const gigs = [
+      buildYearGig({ settled: true, expected }),
+      buildYearGig({ settled: true, tour, expected }),
+    ];
+
+    const lines = yearLines(buildYearBooks({ gigs }));
+
+    expect(lines).toStrictEqual([]);
+  });
+
   test("books the estimate as income, travel and support lines", () => {
     const gig = buildYearGig({ expected: { income: 500, travel: 88, support: 50, rent: null } });
 

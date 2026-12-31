@@ -83,6 +83,11 @@
     entries: [parking],
     settlement: null,
   };
+  const unbooked = {
+    gigs: herbsttour.gigs.map((stop) => ({ ...stop, booked: [] })),
+    entries: [],
+    settlement: null,
+  };
   const anyEntry = new RegExp(String(de.editEntry({ category: ".+", date: ".+" })), "u");
 
   const cells = (canvas: HTMLElement, name: string) =>
@@ -98,6 +103,7 @@
     args: {
       books: herbsttour,
       date: "2026-10-02",
+      today: "2026-10-05",
       people: [simon, me],
       userId: me.id,
       errors: {},
@@ -329,6 +335,22 @@
 />
 
 <Story
+  name="OverWithoutEntries"
+  args={{ books: unbooked }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: deSplit.settle })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="UnderwayWithoutEntries"
+  args={{ books: unbooked, today: "2026-10-04" }}
+  play={async ({ canvas }) => {
+    await expect(canvas.queryByRole("heading", { name: deSplit.title })).toBeNull();
+  }}
+/>
+
+<Story
   name="Settled"
   args={{ books: { ...herbsttour, settlement: buildSettlement() } }}
   play={async ({ canvas }) => {
@@ -336,6 +358,20 @@
     await expect(canvas.queryByRole("button", { name: deActions.add })).toBeNull();
     await expect(canvas.queryByRole("button", { name: deActions.addExpense })).toBeNull();
     await expect(canvas.queryByRole("button", { name: anyEntry })).toBeNull();
+  }}
+/>
+
+<Story
+  name="SettledWithoutEntries"
+  args={{ books: { ...unbooked, settlement: buildSettlement() } }}
+  play={async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByText(deSettled.settled)).toBeVisible();
+    await expect(canvas.queryByText(de.estimated)).toBeNull();
+    await expect(cells(canvasElement, "Jena").slice(1)).toStrictEqual([
+      "0,00 €",
+      "0,00 €",
+      "0,00 €",
+    ]);
   }}
 />
 

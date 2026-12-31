@@ -33,8 +33,8 @@ function plannedCosts({ support, rent }: TourGigBooks["expected"]): number | nul
   return costs.length === 0 ? null : costs.reduce((sum, cost) => sum + toCents(cost), 0) / 100;
 }
 
-function rowOf(gig: TourGigBooks): TourRow {
-  if (gig.booked.length > 0) {
+function rowOf(gig: TourGigBooks, settled: boolean): TourRow {
+  if (settled || gig.booked.length > 0) {
     return { gig, ...entryTotals(gig.booked), estimated: false };
   }
   const expected = withoutTravel(gig.expected);
@@ -60,18 +60,29 @@ function travelRow({
   return cents === null ? null : { costs: cents / 100, result: (0 - cents) / 100 };
 }
 
-export function tourComparison({
-  gigs,
-  entries,
-}: Pick<TourBooks, "gigs" | "entries">): TourComparison {
+export function tourComparison(
+  { gigs, entries }: Pick<TourBooks, "gigs" | "entries">,
+  settled = false,
+): TourComparison {
   const totals = entryTotals([...gigs.flatMap((gig) => gig.booked), ...entries]);
   const expected = confirmedPlanCents(gigs);
   return {
-    rows: gigs.map((gig) => rowOf(gig)),
-    travel: travelRow({ gigs, entries }),
+    rows: gigs.map((gig) => rowOf(gig, settled)),
+    travel: settled ? null : travelRow({ gigs, entries }),
     totals,
     expected: expected === null ? null : expected / 100,
     difference: expected === null ? null : (toCents(totals.result) - expected) / 100,
-    unbooked: gigs.filter((gig) => gig.booked.length === 0),
+    unbooked: settled ? [] : gigs.filter((gig) => gig.booked.length === 0),
   };
+}
+
+export function tourSettleable(
+  { gigs, entries }: Pick<TourBooks, "gigs" | "entries">,
+  today: string,
+): boolean {
+  if (entries.length > 0 || gigs.some((gig) => gig.booked.length > 0)) {
+    return true;
+  }
+  const played = gigs.filter((gig) => gig.confirmed);
+  return played.length > 0 && played.every((gig) => gig.date < today);
 }

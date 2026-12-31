@@ -38,8 +38,8 @@ const toCents = (euros: number) => Math.round(euros * 100);
 
 const toEuros = (cents: number | null) => (cents === null ? null : cents / 100);
 
-function actualCents(entries: readonly Entry[]): number | null {
-  if (entries.length === 0) {
+function actualCents(entries: readonly Entry[], settled = false): number | null {
+  if (entries.length === 0 && !settled) {
     return null;
   }
   return entries.reduce(
@@ -48,8 +48,12 @@ function actualCents(entries: readonly Entry[]): number | null {
   );
 }
 
-function figures(planned: number | null, entries: readonly Entry[]): Figures & Counts {
-  const actual = actualCents(entries);
+function figures(
+  planned: number | null,
+  entries: readonly Entry[],
+  settled: boolean,
+): Figures & Counts {
+  const actual = actualCents(entries, settled);
   return {
     planned: toEuros(planned),
     actual: toEuros(actual),
@@ -72,7 +76,7 @@ function gigRow(gig: YearGig): SettlementRow {
     date: gig.date,
     lastDay: gig.lastDay,
     payout: gig.payout,
-    ...figures(confirmedPlanCents([confirmed(gig)]), gig.entries),
+    ...figures(confirmedPlanCents([confirmed(gig)]), gig.entries, gig.settled),
   };
 }
 
@@ -80,11 +84,16 @@ function tourLine(gig: YearGig): SettlementLine {
   const { planned, actual, difference } = figures(
     confirmedPlanCents([{ ...confirmed(gig), expected: withoutTravel(gig.expected) }]),
     gig.entries,
+    gig.settled,
   );
   return { gig, planned, actual, difference };
 }
 
-function ownLine(stops: readonly YearGig[], own: readonly TourEntry[]): OwnLine | null {
+function ownLine(
+  stops: readonly YearGig[],
+  own: readonly TourEntry[],
+  settled: boolean,
+): OwnLine | null {
   const travel = tourTravelCents(stops.map((gig) => confirmed(gig)));
   if (own.length === 0 && travel === null) {
     return null;
@@ -92,6 +101,7 @@ function ownLine(stops: readonly YearGig[], own: readonly TourEntry[]): OwnLine 
   const { planned, actual, difference, entryCount } = figures(
     travel === null ? null : 0 - travel,
     own,
+    settled,
   );
   return { planned, actual, difference, entryCount };
 }
@@ -112,17 +122,18 @@ function tourRow(
     kind: "tour",
     tour,
     gigs: stops.map((gig) => tourLine(gig)),
-    own: ownLine(stops, own),
+    own: ownLine(stops, own, tour.settled),
     date: earliest(dates),
     lastDay: latest([
       ...(tour.lastDay === null ? [] : [tour.lastDay]),
       ...(stops.length > 0 ? stops.map((gig) => gig.lastDay) : ownDates),
     ]),
     payout: tour.payout,
-    ...figures(confirmedPlanCents(stops.map((gig) => confirmed(gig))), [
-      ...stops.flatMap((gig) => gig.entries),
-      ...own,
-    ]),
+    ...figures(
+      confirmedPlanCents(stops.map((gig) => confirmed(gig))),
+      [...stops.flatMap((gig) => gig.entries), ...own],
+      tour.settled,
+    ),
   };
 }
 

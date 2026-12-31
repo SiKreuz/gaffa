@@ -48,6 +48,28 @@ describe("settlementOverview", () => {
     expect(groupOf(overview, gig.id)).toBe("settled");
   });
 
+  test("compares a settled gig without entries with an actual of nothing", () => {
+    const gig = buildYearGig({ settled: true, expected: plan(500) });
+
+    const [row] = settlementOverview(buildYearBooks({ gigs: [gig] }), today).groups.settled;
+
+    expect(row).toMatchObject({ planned: 500, actual: 0, difference: -500, entryCount: 0 });
+  });
+
+  test("compares a settled tour without entries with an actual of nothing", () => {
+    const tour = buildYearTour({ settled: true });
+    const gig = buildYearGig({ tour, settled: true, expected: plan(500) });
+
+    const [row] = settlementOverview(buildYearBooks({ gigs: [gig] }), today).groups.settled;
+
+    expect(row).toMatchObject({
+      planned: 500,
+      actual: 0,
+      difference: -500,
+      gigs: [{ planned: 500, actual: 0, difference: -500 }],
+    });
+  });
+
   test("puts a cancelled gig with entries from the past among the ones to settle", () => {
     const gig = buildYearGig({ date: "2026-06-01", status: "cancelled", entries: [expense(80)] });
 

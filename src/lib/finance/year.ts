@@ -49,8 +49,15 @@ function bookedPart(entries: readonly Pick<LedgerEntry, "direction" | "amount">[
   return { income, costs, estimated: false, planned: true };
 }
 
-function gigPart({ entries, expected }: YearGig): Part {
-  if (entries.length > 0) {
+export function countsAsBooked({
+  entries,
+  settled,
+}: Pick<YearGig, "entries" | "settled">): boolean {
+  return settled || entries.length > 0;
+}
+
+function gigPart({ entries, expected, settled }: YearGig): Part {
+  if (countsAsBooked({ entries, settled })) {
     return bookedPart(entries);
   }
   if (plannedResultCents(expected) === null) {
@@ -67,7 +74,7 @@ function gigPart({ entries, expected }: YearGig): Part {
 }
 
 export function plannedTourTravelCents(tour: YearTour, stops: readonly YearGig[]): number | null {
-  if (tour.travelBooked) {
+  if (tour.travelBooked || tour.settled) {
     return null;
   }
   return tourTravelCents(

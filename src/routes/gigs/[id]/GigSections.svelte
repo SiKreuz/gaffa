@@ -4,6 +4,7 @@
   import FilesSection from "#lib/attachment/components/FilesSection.svelte";
   import DealSection from "#lib/deal/components/DealSection.svelte";
   import SettlementSection from "#lib/finance/components/SettlementSection.svelte";
+  import { todayIso } from "#lib/format.js";
   import { gigCompany } from "#lib/gig/company.js";
   import EmptySection from "#lib/gig/components/EmptySection.svelte";
   import GigSectionGroup from "#lib/gig/components/GigSectionGroup.svelte";
@@ -19,6 +20,7 @@
     showsPlaceholder,
   } from "#lib/gig/sections.js";
   import type { GigSectionId, SectionCounts } from "#lib/gig/sections.js";
+  import { isOver } from "#lib/gig/status.js";
   import AccommodationSection from "#lib/hospitality/components/AccommodationSection.svelte";
   import HospitalitySection from "#lib/hospitality/components/HospitalitySection.svelte";
   import SetlistSection from "#lib/song/components/SetlistSection.svelte";
@@ -152,6 +154,7 @@
       settings={data.settings}
       settlement={data.settlement}
       tour={gig.tourLeg?.tour ?? null}
+      over={isOver(gig.basics, todayIso())}
       locked={gig.settled}
       {bookedCleared}
       bind:editing={editing.settlement}

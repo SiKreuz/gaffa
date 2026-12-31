@@ -122,6 +122,7 @@
   <TourSettlementSection
     books={data.books}
     date={entryDate}
+    today={todayIso()}
     people={data.people}
     userId={data.user?.id}
     errors={settlementErrors}

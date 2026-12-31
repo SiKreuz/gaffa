@@ -14,8 +14,12 @@ export function isSettled(gig: Stamped, tour: Stamped | null): boolean {
   return gig.settledAt !== null || (tour !== null && tour.settledAt !== null);
 }
 
+export function isOver(gig: Pick<StatusOfGig, "status" | "date">, today: string): boolean {
+  return gig.status === "confirmed" && gig.date < today;
+}
+
 export function displayStatus(gig: StatusOfGig, today: string): DisplayStatus {
-  if (gig.status !== "confirmed" || gig.date >= today) {
+  if (!isOver(gig, today)) {
     return gig.status;
   }
   return gig.settled === true ? "settled" : "played";

@@ -27,7 +27,7 @@
       gigs: [{ id: fakeId("gig"), label: "", engineerId: null, played: [member.id] }],
       members: [member],
       people: [member],
-      booked: true,
+      ready: true,
     },
   });
 </script>
@@ -41,8 +41,8 @@
 />
 
 <Story
-  name="Nothing booked"
-  args={{ booked: false }}
+  name="Not ready"
+  args={{ ready: false }}
   play={async ({ canvas }) => {
     await expect(canvas.queryByRole("heading", { name: deSplit.title })).toBeNull();
   }}
