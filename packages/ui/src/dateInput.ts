@@ -1,5 +1,7 @@
 import { tv } from "tailwind-variants";
 
+import { addMonths } from "./calendar.js";
+
 type DatePart = "day" | "month" | "year";
 
 export type DatePattern = { order: DatePart[]; separator: string };
@@ -70,10 +72,7 @@ function assign(parts: string[], pattern: DatePattern): DayMonthYear {
   };
 }
 
-function fullYear(year: string | undefined, today: string): number | undefined {
-  if (year === undefined) {
-    return Number(today.slice(0, 4));
-  }
+function fullYear(year: string): number | undefined {
   if (year.length === 2) {
     return 2000 + Number(year);
   }
@@ -89,12 +88,28 @@ function toIso(year: number, month: number, day: number): string | null {
   return valid ? date.toISOString().slice(0, 10) : null;
 }
 
+function withoutYear(month: number, day: number, today: string): string | null {
+  const thisYear = Number(today.slice(0, 4));
+  const next = toIso(thisYear + 1, month, day);
+  if (next !== null && next <= addMonths(today, 2)) {
+    return next;
+  }
+  const last = toIso(thisYear - 1, month, day);
+  if (last !== null && last >= addMonths(today, -1)) {
+    return last;
+  }
+  return toIso(thisYear, month, day);
+}
+
 function fromParts({ day, month, year }: DayMonthYear, today: string): string | null {
-  const fullYearValue = fullYear(year, today);
-  if (fullYearValue === undefined || day.length > 2 || month.length > 2) {
+  if (day.length > 2 || month.length > 2) {
     return null;
   }
-  return toIso(fullYearValue, Number(month), Number(day));
+  if (year === undefined) {
+    return withoutYear(Number(month), Number(day), today);
+  }
+  const typedYear = fullYear(year);
+  return typedYear === undefined ? null : toIso(typedYear, Number(month), Number(day));
 }
 
 export function parseDate(text: string, pattern: DatePattern, today: string): string | null {
