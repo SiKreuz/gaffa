@@ -1,7 +1,7 @@
 import { defineEnvVars } from "@sveltejs/kit/env";
 
 const withFallback = (fallback: string) => ({
-  schema: (value: string | undefined) => value ?? fallback,
+  schema: (value: string | undefined) => (value === undefined || value === "" ? fallback : value),
 });
 
 export const variables = defineEnvVars({

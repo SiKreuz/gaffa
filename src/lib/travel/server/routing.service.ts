@@ -51,7 +51,8 @@ async function ask(
   { service, path, params }: Query,
 ): Promise<Answer | undefined> {
   try {
-    const url = new URL(path, service);
+    const url = new URL(service);
+    url.pathname = url.pathname.replace(/\/+$/u, "") + path;
     url.search = new URLSearchParams(params).toString();
     const response = await config.fetch(url, { headers, signal: AbortSignal.timeout(timeoutMs) });
     return { status: response.status, body: response.ok ? await response.json() : undefined };
