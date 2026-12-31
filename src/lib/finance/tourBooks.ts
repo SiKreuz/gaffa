@@ -75,3 +75,14 @@ export function tourComparison({
     unbooked: gigs.filter((gig) => gig.booked.length === 0),
   };
 }
+
+export function tourSettleable(
+  { gigs, entries }: Pick<TourBooks, "gigs" | "entries">,
+  today: string,
+): boolean {
+  if (entries.length > 0 || gigs.some((gig) => gig.booked.length > 0)) {
+    return true;
+  }
+  const played = gigs.filter((gig) => gig.confirmed);
+  return played.length > 0 && played.every((gig) => gig.date < today);
+}

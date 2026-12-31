@@ -83,6 +83,11 @@
     entries: [parking],
     settlement: null,
   };
+  const unbooked = {
+    gigs: herbsttour.gigs.map((stop) => ({ ...stop, booked: [] })),
+    entries: [],
+    settlement: null,
+  };
   const anyEntry = new RegExp(String(de.editEntry({ category: ".+", date: ".+" })), "u");
 
   const cells = (canvas: HTMLElement, name: string) =>
@@ -98,6 +103,7 @@
     args: {
       books: herbsttour,
       date: "2026-10-02",
+      today: "2026-10-05",
       people: [simon, me],
       userId: me.id,
       errors: {},
@@ -325,6 +331,22 @@
     const dialog = within(canvas.getByRole("dialog", { name: deDialog.titleTour }));
     await expect(dialog.getByRole("group", { name: /^Dresden/u })).toBeVisible();
     await expect(dialog.queryByRole("group", { name: /^Erfurt/u })).toBeNull();
+  }}
+/>
+
+<Story
+  name="OverWithoutEntries"
+  args={{ books: unbooked }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: deSplit.settle })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="UnderwayWithoutEntries"
+  args={{ books: unbooked, today: "2026-10-04" }}
+  play={async ({ canvas }) => {
+    await expect(canvas.queryByRole("heading", { name: deSplit.title })).toBeNull();
   }}
 />
 

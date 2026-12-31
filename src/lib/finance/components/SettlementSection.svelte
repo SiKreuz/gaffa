@@ -46,6 +46,7 @@
     settings,
     settlement,
     tour,
+    over,
     locked,
     bookedCleared = false,
     editing = $bindable(false),
@@ -63,6 +64,7 @@
     settings: Pick<Settings, "bandCutPercent" | "engineerMinimum" | "engineerBeforeCut">;
     settlement: Settlement | null;
     tour: Tour | null;
+    over: boolean;
     locked: boolean;
     bookedCleared?: boolean;
     editing?: boolean;
@@ -261,7 +263,7 @@
         gigs={[{ ...played, label: "" }]}
         {members}
         {people}
-        booked={entries.length > 0}
+        ready={over || entries.length > 0}
         {tour}
       />
       {@render addActions()}

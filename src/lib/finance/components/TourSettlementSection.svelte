@@ -17,7 +17,7 @@
   import type { OpenEntry } from "../finance";
   import type { TourBooks } from "../finance.types";
   import { amountTone } from "../tone";
-  import { tourComparison } from "../tourBooks";
+  import { tourComparison, tourSettleable } from "../tourBooks";
   import EntryActions from "./EntryActions.svelte";
   import EntryForm from "./EntryForm.svelte";
   import EntryMeta from "./EntryMeta.svelte";
@@ -26,6 +26,7 @@
   let {
     books,
     date,
+    today,
     people,
     userId,
     errors,
@@ -36,6 +37,7 @@
   }: {
     books: TourBooks;
     date: string;
+    today: string;
     people: Pick<Member, "id" | "name">[];
     userId: UserId | undefined;
     errors: Record<string, string>;
@@ -56,9 +58,6 @@
   const me = $derived(people.find((person) => person.id === userId) ?? null);
   const empty = $derived(books.gigs.length === 0 && books.entries.length === 0);
   const locked = $derived(books.settlement !== null);
-  const booked = $derived(
-    books.entries.length > 0 || books.gigs.some((gig) => gig.booked.length > 0),
-  );
   const played = $derived(
     books.gigs
       .filter((gig) => gig.confirmed)
@@ -277,7 +276,7 @@
         gigs={played}
         {members}
         {people}
-        {booked}
+        ready={tourSettleable(books, today)}
         scope="tour"
       />
       {#if !locked}

@@ -121,6 +121,7 @@
       settings: buildSettings({ bandCutPercent: 10, engineerMinimum: 150 }),
       settlement: null,
       tour: null,
+      over: false,
       locked: false,
     },
   });
@@ -493,9 +494,29 @@
 />
 
 <Story
-  name="NoSplitWithoutEntries"
+  name="UpcomingWithoutEntries"
   play={async ({ canvas }) => {
     await expect(canvas.queryByRole("heading", { name: deSplit.title })).toBeNull();
+  }}
+/>
+
+<Story
+  name="OverWithoutEntries"
+  args={{ over: true }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.noEntries)).toBeVisible();
+    await expect(canvas.getByRole("heading", { name: deSplit.title })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: deSplit.settle })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="ViewerCannotSettle"
+  args={{ over: true }}
+  parameters={atPath(gigPage, "viewer")}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { name: deSplit.title })).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: deSplit.settle })).toBeNull();
   }}
 />
 

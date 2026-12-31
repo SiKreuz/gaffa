@@ -7,6 +7,7 @@ import {
   canCancel,
   canChange,
   displayStatus,
+  isOver,
   nextFollowUp,
   reopenedStatus,
   requestState,
@@ -39,6 +40,19 @@ describe("displayStatus", () => {
     const shown = displayStatus({ status: "confirmed", date: past }, today);
 
     expect(shown).toBe("played");
+  });
+});
+
+describe("isOver", () => {
+  test.for([
+    { status: "confirmed", date: "2027-05-09", over: true },
+    { status: "confirmed", date: "2027-05-10", over: false },
+    { status: "pending", date: "2027-05-09", over: false },
+    { status: "cancelled", date: "2027-05-09", over: false },
+  ] as const)("says $over for a $status gig on $date", ({ status, date, over }) => {
+    const result = isOver({ status, date }, "2027-05-10");
+
+    expect(result).toBe(over);
   });
 });
 
