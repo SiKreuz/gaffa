@@ -17,7 +17,7 @@ Read `docs/adr/README.md` (the index) before you:
 - change, weaken or work around a rule;
 - answer "why do we …?".
 
-Open every ADR whose title or `paths` matches the area. An `accepted` ADR is binding. To go against it, stop and propose a superseding ADR to the user. Never override an ADR silently, and never edit an accepted ADR's decision.
+Open every ADR whose title or `paths` matches the area. An ADR on `main` is binding unless its frontmatter names a `superseded-by` or says `deprecated: true`. To go against it, stop and propose a superseding ADR to the user. Never override an ADR silently, and never edit the decision of an ADR on `main`.
 
 ## Is it worth an ADR?
 
@@ -35,8 +35,8 @@ Otherwise it is a plain rule in the right file, or nothing at all.
 1. Copy `docs/adr/0000-template.md` to `docs/adr/NNNN-kebab-title.md`, where `NNNN` is the next free number. Numbers are never reused or renumbered.
 2. Fill in the frontmatter. `paths` lists the globs of the code the decision governs.
 3. Keep it short (roughly 20 to 40 lines). Write `Options` as one line each, and put the bad consequences next to the good ones.
-4. Write it as `accepted`: the PR is the proposal, and merging it is the agreement. Until it is on `main`, edit it freely.
-5. Add a row to the index in `docs/adr/README.md`.
+4. There is no status to set: the PR is the proposal, and merging it is the agreement. Until it is on `main`, edit it freely.
+5. Add a row to the index in `docs/adr/README.md`, with an empty status.
 6. Put the resulting short "must" into CLAUDE.md, a rule or a skill, ending with `(ADR-NNNN)`.
 
 A decision recorded after the fact keeps the original date and says "Recorded retroactively." at the top of `Context`.
@@ -44,8 +44,8 @@ A decision recorded after the fact keeps the original date and says "Recorded re
 ## Superseding one
 
 1. Write the new ADR, with `supersedes: ADR-NNNN` in its frontmatter.
-2. In the old ADR, change only the frontmatter: `status: superseded` and `superseded-by: ADR-MMMM`. Leave its text as it was.
-3. Update both rows in the index.
+2. In the old ADR, change only the frontmatter: `superseded-by: ADR-MMMM`. Leave its text as it was.
+3. Add the new row to the index and set the old one's status to `superseded by MMMM`.
 4. Point the rule text at the new ADR and adjust it.
 
-`deprecated` is for a decision that no longer applies and has no replacement, for example because the feature is gone.
+A decision that no longer applies and has no replacement, for example because the feature is gone, gets `deprecated: true` in its frontmatter and `deprecated` as its status in the index.

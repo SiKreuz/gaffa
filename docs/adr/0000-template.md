@@ -1,5 +1,4 @@
 ---
-status: accepted
 date: YYYY-MM-DD
 supersedes:
 superseded-by:
