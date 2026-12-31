@@ -76,7 +76,7 @@ Gaffa has an MCP server at `<ORIGIN>/mcp`, so Claude can read and enter data for
 
 Connecting runs through OAuth: add the server address in Claude, sign in to Gaffa when asked and click "Erlauben".
 
-- **claude.ai, Claude Desktop and mobile**: in the connector settings choose "Add custom connector" and paste `<ORIGIN>/mcp`. For the import guidance, zip the folder `plugins/gaffa/skills/gaffa-import` (the folder itself, not just its contents) and upload it in the skill settings. Claude reaches the connector from Anthropic's servers (`160.79.104.0/21`), so the instance must be reachable over HTTPS; you may restrict `/mcp` and `/oauth/*` to that range in your reverse proxy.
+- **claude.ai, Claude Desktop and mobile**: in the connector settings choose "Add custom connector" and paste `<ORIGIN>/mcp`. For the import guidance, zip the folder `plugins/gaffa/skills/gaffa-import` (the folder itself, not just its contents) and upload it in the skill settings. Claude reaches the connector from Anthropic's servers (`160.79.104.0/21`), so the instance must be reachable over HTTPS. If nobody uses Claude Code, which connects from each member's own computer, you may restrict `/mcp`, `/oauth/register`, `/oauth/token` and `/oauth/revoke` to that range in your reverse proxy. Leave `/oauth/authorize` open: members allow the connection there in their browser.
 - **Claude Code**: install the plugin, which brings the connection and the `gaffa-import` skill, and set `GAFFA_URL` to your `ORIGIN`:
 
   ```sh
@@ -87,22 +87,26 @@ Connecting runs through OAuth: add the server address in Claude, sign in to Gaff
 
   Then sign in from `/mcp` in Claude Code. Inside a clone of this repo the marketplace is already registered (`.claude/settings.json`), so Claude Code offers the plugin after you trust the folder. Without the plugin: `claude mcp add --transport http gaffa https://gigs.example.org/mcp`.
 
-The tools cover venues, bands, contacts, festivals, tours, songs, gigs (basics, deal, line-up, timetable, setlist, tech, travel, accommodation, checklist), who played, ledger entries and file uploads. Settling, the treasurer's checks, members' invoices and status changes stay in the app. Each connection may make 120 calls a minute. Registering apps and fetching tokens are limited per client address; behind a reverse proxy set `ADDRESS_HEADER=X-Forwarded-For` (and `XFF_DEPTH` to the number of proxies) so the limit counts each client, not the proxy.
+The tools cover venues, bands, contacts, festivals, tours, songs, gigs (basics, deal, line-up, timetable, setlist, tech, travel, accommodation, checklist), who played, ledger entries and file uploads. Settling, the treasurer's checks, members' invoices and status changes stay in the app. Each connection may make 120 calls a minute. Registering apps and fetching tokens are limited per client address; behind a reverse proxy set `ADDRESS_HEADER=X-Forwarded-For` (and `XFF_DEPTH` to the number of proxies that add an address to it) so the limit counts each client, not the proxy. nginx only sends that header with `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`.
 
 ## Environment variables
 
-| Variable             | Default                               | Purpose                                                                            |
-| -------------------- | ------------------------------------- | ---------------------------------------------------------------------------------- |
-| `DATA_DIR`           | `data`                                | Folder for the SQLite database and uploaded files                                  |
-| `PORT`               | `3000`                                | Server port                                                                        |
-| `ORIGIN`             | `http://localhost:5173`               | Public URL of the app (base of the OIDC callback URL)                              |
-| `OIDC_ISSUER`        | –                                     | URL of the Pocket ID                                                               |
-| `OIDC_CLIENT_ID`     | –                                     | Client ID of the Gaffa client in Pocket ID                                         |
-| `OIDC_CLIENT_SECRET` | –                                     | Its client secret                                                                  |
-| `ADMIN_SUBJECT`      | –                                     | Pocket ID user ID that becomes admin on login                                      |
-| `GEOCODER_URL`       | `https://nominatim.openstreetmap.org` | Geocoding for route calculation                                                    |
-| `ROUTER_URL`         | `https://router.project-osrm.org`     | Routing (OSRM) for distance and driving time                                       |
-| `GEOAPIFY_API_KEY`   | –                                     | Geoapify API key for the address suggestions; without it no address can be entered |
+| Variable             | Default                               | Purpose                                                                                                                                 |
+| -------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `DATA_DIR`           | `data`                                | Folder for the SQLite database and uploaded files                                                                                       |
+| `PORT`               | `3000`                                | Server port                                                                                                                             |
+| `ORIGIN`             | `http://localhost:5173`               | Public URL of the app (base of the OIDC callback URL)                                                                                   |
+| `OIDC_ISSUER`        | –                                     | URL of the Pocket ID                                                                                                                    |
+| `OIDC_CLIENT_ID`     | –                                     | Client ID of the Gaffa client in Pocket ID                                                                                              |
+| `OIDC_CLIENT_SECRET` | –                                     | Its client secret                                                                                                                       |
+| `ADMIN_SUBJECT`      | –                                     | Pocket ID user ID that becomes admin on login                                                                                           |
+| `GEOCODER_URL`       | `https://nominatim.openstreetmap.org` | Geocoding (Nominatim) for route calculation: the base address, without `/search`                                                        |
+| `ROUTER_URL`         | `https://router.project-osrm.org`     | Routing (OSRM) for distance and driving time: the base address, without `/route/v1/driving`                                             |
+| `GEOAPIFY_API_KEY`   | –                                     | Geoapify API key for the address suggestions; without it no address can be entered                                                      |
+| `ADDRESS_HEADER`     | –                                     | Header with the client's address behind a reverse proxy, e.g. `X-Forwarded-For`; the proxy must send it, otherwise Claude can't connect |
+| `XFF_DEPTH`          | `1`                                   | Which address in `X-Forwarded-For` is the client's, counted from the right: the number of proxies that add one                          |
+
+With Docker, `DATA_DIR` and `PORT` are fixed at `/data` and `3000`; to use another port, change the left side of `ports` in `docker-compose.yml`.
 
 The public Nominatim and OSRM servers are meant for occasional, fair-use queries; point the variables at your own instances for heavier use. Address suggestions come from Geoapify: create a free account (3,000 lookups a day), restrict its API key to your server's IP in Geoapify's dashboard and set `GEOAPIFY_API_KEY`. The key stays on the server, and the suggestions credit Geoapify and OpenStreetMap. Addresses are picked from these suggestions, which come with coordinates, so venues, the home address and sleeping spots store them right away; Nominatim only geocodes older addresses saved without them.
 
@@ -116,6 +120,8 @@ With Docker, this saves everything, uploads included:
 docker compose down
 docker compose run --rm -T gaffa tar -cz -C /data . > gaffa-backup.tar.gz
 ```
+
+The archive holds the whole database and every uploaded file, receipts and invoices included, so move it out of the repository folder to a safe place.
 
 To restore it, remove the leftover `-wal` and `-shm` files first; next to an older `gaffa.db` they corrupt it:
 
