@@ -105,7 +105,9 @@ describe("ledgerEntryInputSchema", () => {
     ["0", "amountRequired"],
     ["0,00", "amountRequired"],
     ["-5", "notNegative"],
-    ["12,345", "atMostCents"],
+    ["1.500", "thousandsSeparator"],
+    ["12,345", "thousandsSeparator"],
+    ["1234,567", "atMostCents"],
     ["zwölf", "invalidNumber"],
     ["1e-9", "invalidNumber"],
     ["1e30", "invalidNumber"],
@@ -198,10 +200,16 @@ describe("engineerShareInputSchema", () => {
     expect(result).toStrictEqual({ success: true, data: { engineerShare: amount } });
   });
 
-  test.for(["-5", "1000000,01", "12,345", "abc"])("refuses %s", (value) => {
+  test.for([
+    ["-5", "notNegative"],
+    ["1000000,01", "numberTooLarge"],
+    ["12,345", "thousandsSeparator"],
+    ["1234,567", "atMostCents"],
+    ["abc", "invalidNumber"],
+  ] as const)("refuses %s with %s", ([value, message]) => {
     const result = parseForm(engineerShareInputSchema, formData({ engineerShare: value }));
 
-    expect(result.success).toBe(false);
+    expect(result).toMatchObject({ success: false, errors: { engineerShare: message } });
   });
 });
 

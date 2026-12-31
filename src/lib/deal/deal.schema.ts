@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { dealTypes } from "#lib/enums.js";
 import {
+  decimal,
   integer,
   jsonList,
   number,
@@ -11,7 +12,7 @@ import {
   validationMessage,
 } from "#lib/forms.js";
 
-export const percent = number.pipe(
+export const percent = decimal.pipe(
   z.number().max(100, validationMessage("atMostHundredPercent")).nullable(),
 );
 

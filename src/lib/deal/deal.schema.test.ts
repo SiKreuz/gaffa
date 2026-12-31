@@ -56,6 +56,17 @@ describe("dealInputSchema", () => {
     });
   });
 
+  test("reads three decimals as a percentage but not as a fee", () => {
+    const result = parseForm(
+      dealInputSchema,
+      formData({ dealType: "doorDeal", doorPercent: "33,333", fee: "1.500" }),
+    );
+
+    assert(!result.success);
+
+    expect(result.errors).toStrictEqual({ fee: "thousandsSeparator" });
+  });
+
   test("rejects an invalid presale link", () => {
     const result = parseForm(
       dealInputSchema,

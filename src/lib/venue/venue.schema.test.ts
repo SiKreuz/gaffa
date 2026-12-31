@@ -64,6 +64,15 @@ describe("venueInputSchema", () => {
     expect(result).toMatchObject({ success: false, errors: { capacity: "wholeNumber" } });
   });
 
+  test("refuses a capacity with a thousands separator", () => {
+    const result = parseForm(
+      venueInputSchema,
+      formData({ name: faker.company.name(), capacity: "1.000" }),
+    );
+
+    expect(result).toMatchObject({ success: false, errors: { capacity: "thousandsSeparator" } });
+  });
+
   test("takes a picked address with its coordinates", () => {
     const address = buildPickedAddress();
 

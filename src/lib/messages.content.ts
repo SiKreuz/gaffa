@@ -100,6 +100,10 @@ export default {
         en: "Tasks may be at most 1,000 days or weeks from the gig",
       }),
       invalidNumber: t({ de: "Keine gültige Zahl", en: "Not a valid number" }),
+      thousandsSeparator: t({
+        de: "Tausender bitte ohne Trennzeichen angeben, z. B. 1500",
+        en: "Enter thousands without a separator, e.g. 1500",
+      }),
       numberTooLarge: t({ de: "Höchstens 1.000.000", en: "At most 1,000,000" }),
       notNegative: t({ de: "Darf nicht negativ sein", en: "Must not be negative" }),
       wholeNumber: t({ de: "Ganze Zahl angeben", en: "Enter a whole number" }),

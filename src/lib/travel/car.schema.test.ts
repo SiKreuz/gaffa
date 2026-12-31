@@ -60,6 +60,24 @@ describe("carInputSchema", () => {
     expect(result).toMatchObject({ success: false, errors: { ratePerKm: "unrealisticRatePerKm" } });
   });
 
+  test("keeps three decimals of the consumption and the rates", () => {
+    const result = parseForm(
+      carInputSchema,
+      formData({
+        name: faker.vehicle.model(),
+        consumption: "17,125",
+        fuel: "electric",
+        ratePerKm: "1,125",
+        electricityPrice: "1,125",
+      }),
+    );
+
+    expect(result).toMatchObject({
+      success: true,
+      data: { consumption: 17.125, ratePerKm: 1.125, electricityPrice: 1.125 },
+    });
+  });
+
   test("requires a consumption", () => {
     const result = parseForm(carInputSchema, formData({ name: faker.vehicle.model() }));
 

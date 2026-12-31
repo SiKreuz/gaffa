@@ -51,7 +51,7 @@ export const venueInputSchema = z.object({
 export type VenueInput = z.output<typeof venueInputSchema>;
 ```
 
-- Zod 4 (`import { z } from "zod"`). Build input schemas from the field helpers in `#lib/forms.js` (`text`, `required`, `time`, `checkbox`, `number`, `integer`, `requiredNumber`, `isoDate`, `jsonList`, `oneOf`, `optionalId(schema)`). They handle trimming, the German decimal comma and empty strings.
+- Zod 4 (`import { z } from "zod"`). Build input schemas from the field helpers in `#lib/forms.js` (`text`, `required`, `time`, `checkbox`, `number`, `decimal`, `integer`, `requiredDecimal`, `isoDate`, `jsonList`, `oneOf`, `optionalId(schema)`). They handle trimming, the German decimal comma and empty strings.
 - Validation messages are ids from `src/lib/messages.content.ts` (`required("nameRequired")`, `validationMessage("invalidNumber")`); `invalid()` translates them on the server.
 - A checkbox that is always posted with its form uses `checkbox` (missing means `false`). A flag a form may leave out, where missing means "unchanged", is `.optional()` instead.
 - A schema reshapes only what the form needs to look like. Converting to DB columns is the write mapper's job.

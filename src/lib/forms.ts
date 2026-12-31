@@ -34,25 +34,34 @@ const plainDecimal = /^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/u;
 const decimalOf = (value: string) =>
   plainDecimal.test(value) ? Number(value.replace(",", ".")) : Number.NaN;
 const maxNumber = 1_000_000;
-export const number = z
-  .string()
-  .default("")
-  .transform((value) => value.trim())
-  .transform((value) => (value === "" ? null : decimalOf(value)))
-  .pipe(
-    z
-      .number({ error: validationMessage("invalidNumber") })
-      .min(0, validationMessage("notNegative"))
-      .max(maxNumber, validationMessage("numberTooLarge"))
-      .nullable(),
-  );
+const maybeThousands = /^\+?[1-9]\d{0,2}[.,]\d{3}$/u;
+const numberText = z.string().trim();
+const numberFrom = (posted: typeof numberText) =>
+  posted
+    .default("")
+    .transform((value) => (value === "" ? null : decimalOf(value)))
+    .pipe(
+      z
+        .number({ error: validationMessage("invalidNumber") })
+        .min(0, validationMessage("notNegative"))
+        .max(maxNumber, validationMessage("numberTooLarge"))
+        .nullable(),
+    );
+export const decimal = numberFrom(numberText);
+export const number = numberFrom(
+  numberText.refine(
+    (value) => !maybeThousands.test(value),
+    validationMessage("thousandsSeparator"),
+  ),
+);
 export const hasAtMostCents = (euros: number) =>
   Math.abs(euros * 100 - Math.round(euros * 100)) < 1e-6;
 export const money = number.pipe(
   z.number().refine(hasAtMostCents, validationMessage("atMostCents")).nullable(),
 );
 export const integer = number.pipe(z.number().int(validationMessage("wholeNumber")).nullable());
-export const requiredNumber = (fallback: number) => number.transform((value) => value ?? fallback);
+export const requiredDecimal = (fallback: number) =>
+  decimal.transform((value) => value ?? fallback);
 export const jsonList = <T extends z.ZodType>(item: T) =>
   z.string().default("[]").transform(parseJson).pipe(z.array(item));
 export const oneOf = <K extends string>(values: readonly [K, ...K[]]) => z.enum(values);
