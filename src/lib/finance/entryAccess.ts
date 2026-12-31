@@ -15,7 +15,7 @@ export type Ownership = Pick<
   heldBy: { id: UserId } | null;
 };
 
-export type EntryState = "open" | "paidBack" | "handedIn";
+export type EntryState = "open" | "paidBack" | "handedIn" | "received" | "paid";
 
 export type Payer =
   | { kind: "band" }
@@ -81,17 +81,14 @@ export function lockedByChecks(access: EntryAccess, userId: UserId, entry: Owner
   return access !== "all" && anyChecked(entry) && mayChangeUnchecked(access, userId, entry);
 }
 
-export function entryState({ direction, heldBy, settledAt }: Ownership): EntryState | null {
-  if (heldBy === null) {
-    return null;
-  }
+function personState({ direction, settledAt }: Ownership): EntryState {
   if (settledAt === null) {
     return "open";
   }
   return direction === "income" ? "handedIn" : "paidBack";
 }
 
-function bandAccountState({ direction, payLater, settledAt }: Ownership) {
+function bandAccountState({ direction, payLater, settledAt }: Ownership): EntryState | null {
   if (direction === "income") {
     return settledAt === null ? null : "received";
   }
@@ -101,8 +98,8 @@ function bandAccountState({ direction, payLater, settledAt }: Ownership) {
   return settledAt === null ? "open" : "paid";
 }
 
-export function shownState(entry: Ownership): EntryState | "received" | "paid" | null {
-  return entry.heldBy === null ? bandAccountState(entry) : entryState(entry);
+export function shownState(entry: Ownership): EntryState | null {
+  return entry.heldBy === null ? bandAccountState(entry) : personState(entry);
 }
 
 export function payerOf({ direction, heldBy }: Pick<LedgerEntry, "direction" | "heldBy">): Payer {

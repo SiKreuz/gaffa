@@ -224,6 +224,25 @@ describe("yearCsv", () => {
     );
   });
 
+  const paidAt = new Date("2026-11-20T10:00:00Z");
+
+  test.for([
+    ["an expense still to pay", { payLater: true }, "Offen", "Open"],
+    ["an expense paid later", { payLater: true, settledAt: paidAt }, "Bezahlt", "Paid"],
+    ["an expense paid at once", {}, "", ""],
+    ["received income", { direction: "income", settledAt: paidAt }, "Eingegangen", "Received"],
+    ["income not ticked yet", { direction: "income" }, "", ""],
+  ] as const)("shows the state of %s on the band account", ([, overrides, german, english]) => {
+    const entry = buildLedgerEntry({ heldBy: null, ...overrides });
+    const lines = yearLines(buildYearBooks({ bandEntries: [entry] }));
+
+    const states = (["de", "en"] as const).map(
+      (locale) => rowsOf(yearCsv(lines, locale))[1]?.split(";")[9],
+    );
+
+    expect(states).toStrictEqual([german, english]);
+  });
+
   test("follows the locale for the labels only", () => {
     const gig = buildYearGig({
       date: "2026-12-12",

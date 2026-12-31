@@ -12,11 +12,7 @@ export default {
     paidBy,
     paidByMe,
     cashWith,
-    states: {
-      ...states,
-      received: t({ de: "Eingegangen", en: "Received" }),
-      paid: t({ de: "Bezahlt", en: "Paid" }),
-    },
+    states,
     openReceipt,
     locked: t({ de: "Von Finanzen abgehakt", en: "Checked off by finance" }),
   },
