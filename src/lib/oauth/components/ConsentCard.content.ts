@@ -10,8 +10,8 @@ export default {
     unnamedApp: t({ de: "Eine unbenannte App", en: "An unnamed app" }),
     actsAs: insert(
       t({
-        de: "Die App handelt als {{name}}: Sie sieht und ändert, was du siehst und ändern darfst. Löschen kann sie nichts.",
-        en: "The app acts as {{name}}: it sees and changes what you may see and change. It can't delete anything.",
+        de: "Die App handelt als {{name}}: Sie kann sehen, ändern und löschen, was du sehen, ändern und löschen darfst.",
+        en: "The app acts as {{name}}: it can see, change and delete what you may see, change and delete.",
       }),
     ),
     returnsTo: t({ de: "Zurück zu", en: "Returns to" }),
