@@ -17,16 +17,6 @@ const passedOn = [
   "resource",
 ] as const;
 
-export function stringFields(entries: Iterable<[string, FormDataEntryValue | string]>) {
-  const fields: Record<string, string> = {};
-  for (const [key, value] of entries) {
-    if (typeof value === "string") {
-      fields[key] = value;
-    }
-  }
-  return fields;
-}
-
 export function toConsent(
   clientName: string,
   redirectUri: string,

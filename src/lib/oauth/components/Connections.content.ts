@@ -6,8 +6,8 @@ export default {
   content: {
     connectTitle: t({ de: "Claude verbinden", en: "Connect Claude" }),
     connectText: t({
-      de: "Mit Claude kannst du viele Gigs, Venues und Buchungen auf einmal eintragen, zum Beispiel aus alten Listen. Claude darf dabei genau das, was du darfst, und löscht nichts.",
-      en: "With Claude you can enter many gigs, venues and ledger entries at once, for example from old lists. Claude may do exactly what you may do, and deletes nothing.",
+      de: "Mit Claude kannst du viele Gigs, Venues und Buchungen auf einmal eintragen, zum Beispiel aus alten Listen. Claude handelt dabei mit deinen Rechten und kann auch löschen.",
+      en: "With Claude you can enter many gigs, venues and ledger entries at once, for example from old lists. Claude acts with your rights and can also delete.",
     }),
     serverUrl: t({ de: "Server-Adresse", en: "Server address" }),
     copy: t({ de: "Kopieren", en: "Copy" }),

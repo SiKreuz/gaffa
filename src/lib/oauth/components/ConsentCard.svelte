@@ -24,6 +24,7 @@
   const content = useIntlayer("ConsentCard");
 
   const app = $derived(consent.clientName || $content.unnamedApp.value);
+  const request = $derived(new URLSearchParams(consent.fields).toString());
 
   const leave: SubmitFunction =
     () =>
@@ -50,11 +51,10 @@
   {/if}
   {#if location === null}
     <form method="POST" {@attach enhance(leave)} class="flex flex-wrap justify-end gap-2">
-      {#each Object.entries(consent.fields) as [name, value] (name)}
-        <input type="hidden" {name} {value} />
-      {/each}
-      <Button type="submit" formaction="?/deny">{$content.deny}</Button>
-      <Button type="submit" variant="primary" formaction="?/allow">{$content.allow}</Button>
+      <Button type="submit" formaction={`?/deny&${request}`}>{$content.deny}</Button>
+      <Button type="submit" variant="primary" formaction={`?/allow&${request}`}
+        >{$content.allow}</Button
+      >
     </form>
     <p class="text-xs text-muted">{$content.disconnectHint}</p>
   {:else}
