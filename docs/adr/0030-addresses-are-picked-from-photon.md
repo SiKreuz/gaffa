@@ -1,5 +1,4 @@
 ---
-status: superseded
 date: 2026-11-28
 supersedes:
 superseded-by: ADR-0043

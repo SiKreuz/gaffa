@@ -33,7 +33,7 @@ A finding needs a file, a line and a concrete case: this input or state leads to
 
 - Read the `.claude/rules/` files whose `paths` match a changed file and the domain rules in `CLAUDE.md`. Open them yourself: `git show` doesn't trigger their loading. Open a skill's `SKILL.md` where you need its detail. Cite the rule or ADR a finding breaks.
 - Use the rules as they stand at the PR's head. If its base has gained a rule since, report a breach as "needs a rebase", not as a broken convention.
-- Look up the area in `docs/adr/README.md`. A change that contradicts an accepted ADR needs a superseding one in the same PR.
+- Look up the area in `docs/adr/README.md`. A change that contradicts an ADR in force needs a superseding one in the same PR.
 - A changed rule, route, tool or convention also changes its description in `CLAUDE.md`, the rules or the skills. A new or changed MCP tool updates `instructions.ts` and the `gaffa-import` skill.
 - Don't report what `bun lint`, `bun fmt` or `svelte-check` would catch.
 
@@ -89,7 +89,7 @@ Assume the change runs on the band's real data, which is one SQLite file plus th
 
 Start with one or two sentences: whether it can be merged, and the main reason. Then these sections, leaving out empty ones:
 
-- **Blockers** (`B1`, `B2`, …): loses or leaks data, miscounts money, breaks a page or the deploy, or goes against an accepted ADR.
+- **Blockers** (`B1`, `B2`, …): loses or leaks data, miscounts money, breaks a page or the deploy, or goes against an ADR in force.
 - **Should fix** (`S1`, …): a real problem with a smaller reach, or a broken convention.
 - **Nits** (`N1`, …): optional, one line each.
 - **Already there** (`A1`, …): found on the way, not caused by this change.

@@ -1,5 +1,4 @@
 ---
-status: accepted
 date: 2026-11-16
 supersedes:
 superseded-by:
