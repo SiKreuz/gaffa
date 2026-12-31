@@ -11,6 +11,11 @@ services:
       OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET}
       ADMIN_SUBJECT: ${ADMIN_SUBJECT}
       GEOAPIFY_API_KEY: ${GEOAPIFY_API_KEY}
+      # Without a value here, these reach the container only when they are set
+      GEOCODER_URL:
+      ROUTER_URL:
+      ADDRESS_HEADER:
+      XFF_DEPTH: ${XFF_DEPTH:-1}
     volumes:
       - gaffa-data:/data
     restart: unless-stopped
