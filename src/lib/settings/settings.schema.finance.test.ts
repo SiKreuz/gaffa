@@ -33,11 +33,18 @@ describe("financeSettingsInputSchema", () => {
     });
   });
 
+  test("keeps three decimals of the band cut", () => {
+    const result = parseForm(financeSettingsInputSchema, formData({ bandCutPercent: "33,333" }));
+
+    expect(result).toMatchObject({ success: true, data: { bandCutPercent: 33.333 } });
+  });
+
   test.for([
     { field: "bandCutPercent", value: "101", message: "atMostHundredPercent" },
     { field: "bandCutPercent", value: "-1", message: "notNegative" },
     { field: "engineerMinimum", value: "-5", message: "notNegative" },
-    { field: "engineerMinimum", value: "150,555", message: "atMostCents" },
+    { field: "engineerMinimum", value: "150,555", message: "thousandsSeparator" },
+    { field: "engineerMinimum", value: "1500,555", message: "atMostCents" },
   ])("rejects $value as $field with $message", ({ field, value, message }) => {
     const result = parseForm(financeSettingsInputSchema, formData({ [field]: value }));
 

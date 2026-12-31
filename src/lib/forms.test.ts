@@ -7,6 +7,7 @@ import { formData } from "#lib/testing/formData.js";
 
 import {
   checkbox,
+  decimal,
   failure,
   failureMessage,
   integer,
@@ -96,11 +97,25 @@ describe("parseForm", () => {
     [",5", 0.5],
     ["12.", 12],
     ["1000000", 1_000_000],
+    ["0,004", 0.004],
+    ["1234,567", 1234.567],
   ] as const)("reads %s as %d", ([price, expected]) => {
     const result = parseForm(sampleSchema, formData({ price }));
 
     expect(result).toMatchObject({ success: true, data: { price: expected } });
   });
+
+  test.for(["1.500", "1,500", "12.345", "+1.500", " 1.000 "])(
+    "refuses %o, which may be meant as thousands",
+    (value) => {
+      const result = parseForm(sampleSchema, formData({ price: value, count: value }));
+
+      expect(result).toMatchObject({
+        success: false,
+        errors: { price: "thousandsSeparator", count: "thousandsSeparator" },
+      });
+    },
+  );
 
   test("rejects numbers above a million", () => {
     const values = { price: "1000000,01", count: "9".repeat(308) };
@@ -111,6 +126,18 @@ describe("parseForm", () => {
       success: false,
       errors: { price: "numberTooLarge", count: "numberTooLarge" },
     });
+  });
+});
+
+describe("decimal", () => {
+  test.for([
+    ["1,799", 1.799],
+    ["1.799", 1.799],
+    ["", null],
+  ] as const)("reads %o as %o", ([value, expected]) => {
+    const result = decimal.safeParse(value);
+
+    expect(result).toStrictEqual({ success: true, data: expected });
   });
 });
 

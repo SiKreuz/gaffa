@@ -15,8 +15,8 @@ describe("travelInputSchema", () => {
       formData({
         returnKm: "88,5",
         returnMin: "",
-        petrolPrice: "1,89",
-        dieselPrice: "1,69",
+        petrolPrice: "1,899",
+        dieselPrice: "1,699",
         carIds: JSON.stringify(carIds),
       }),
     );
@@ -28,8 +28,8 @@ describe("travelInputSchema", () => {
         durationMin: null,
         returnKm: 88.5,
         returnMin: null,
-        petrolPrice: 1.89,
-        dieselPrice: 1.69,
+        petrolPrice: 1.899,
+        dieselPrice: 1.699,
         tolls: null,
         carIds,
         ownTravel: false,
@@ -56,6 +56,15 @@ describe("travelInputSchema", () => {
     const result = parseForm(travelInputSchema, formData({ returnKm: "-5" }));
 
     expect(result).toMatchObject({ success: false, errors: { returnKm: "notNegative" } });
+  });
+
+  test.for([
+    { field: "returnKm", value: "1.200", message: "thousandsSeparator" },
+    { field: "returnMin", value: "abc", message: "invalidNumber" },
+  ])("names what is wrong with $value as $field", ({ field, value, message }) => {
+    const result = parseForm(travelInputSchema, formData({ [field]: value }));
+
+    expect(result).toMatchObject({ success: false, errors: { [field]: message } });
   });
 
   test("rejects a fractional duration", () => {

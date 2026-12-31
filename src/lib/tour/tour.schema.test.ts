@@ -27,15 +27,24 @@ describe("tourTravelInputSchema", () => {
     const result = parseForm(
       tourTravelInputSchema,
       formData({
-        petrolPrice: "1,89",
-        dieselPrice: "",
+        petrolPrice: "1,899",
+        dieselPrice: "1,699",
         carIds: JSON.stringify(carIds),
       }),
     );
 
     expect(result).toStrictEqual({
       success: true,
-      data: { petrolPrice: 1.89, dieselPrice: null, carIds },
+      data: { petrolPrice: 1.899, dieselPrice: 1.699, carIds },
+    });
+  });
+
+  test("leaves empty fuel prices empty", () => {
+    const result = parseForm(tourTravelInputSchema, formData({ petrolPrice: "", dieselPrice: "" }));
+
+    expect(result).toMatchObject({
+      success: true,
+      data: { petrolPrice: null, dieselPrice: null },
     });
   });
 });

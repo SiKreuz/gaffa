@@ -33,10 +33,13 @@ describe("fuelPricesInputSchema", () => {
   test("parses prices with a decimal comma", () => {
     const result = parseForm(
       fuelPricesInputSchema,
-      formData({ petrolPrice: "1,89", dieselPrice: "1,69" }),
+      formData({ petrolPrice: "1,899", dieselPrice: "1,699" }),
     );
 
-    expect(result).toMatchObject({ success: true, data: { petrolPrice: 1.89, dieselPrice: 1.69 } });
+    expect(result).toMatchObject({
+      success: true,
+      data: { petrolPrice: 1.899, dieselPrice: 1.699 },
+    });
   });
 });
 

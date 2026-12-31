@@ -5,12 +5,12 @@ import { answerReminderDaysRange, reminderDaysRange } from "#lib/discord/reminde
 import { webhookUrlPattern } from "#lib/discord/webhookUrl.js";
 import {
   checkbox,
+  decimal,
   integer,
   money,
-  number,
   oneOf,
   required,
-  requiredNumber,
+  requiredDecimal,
   text,
   time,
   validationMessage,
@@ -38,8 +38,8 @@ export const homeInputSchema = z
 export type HomeInput = z.output<typeof homeInputSchema>;
 
 export const fuelPricesInputSchema = z.object({
-  petrolPrice: requiredNumber(1.8),
-  dieselPrice: requiredNumber(1.7),
+  petrolPrice: requiredDecimal(1.8),
+  dieselPrice: requiredDecimal(1.7),
 });
 
 export type FuelPricesInput = z.output<typeof fuelPricesInputSchema>;
@@ -123,7 +123,7 @@ export const requestSettingsInputSchema = requestWindowInputSchema
 export type RequestSettingsInput = z.output<typeof requestSettingsInputSchema>;
 
 export const financeSettingsInputSchema = z.object({
-  bandCutPercent: number
+  bandCutPercent: decimal
     .pipe(z.number().max(100, validationMessage("atMostHundredPercent")).nullable())
     .transform((value) => value ?? 0),
   engineerMinimum: money.transform((value) => value ?? 0),

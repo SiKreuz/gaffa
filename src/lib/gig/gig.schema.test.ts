@@ -218,7 +218,8 @@ describe("lineupInputSchema", () => {
 
   test.for([
     { fee: "-5", message: "notNegative" },
-    { fee: "12,345", message: "atMostCents" },
+    { fee: "12,345", message: "thousandsSeparator" },
+    { fee: "1234,567", message: "atMostCents" },
   ])("refuses the support fee $fee", ({ fee, message }) => {
     const acts = [{ actId: fakeId("act"), stageTime: "", sharesBackline: false, fee }];
 
