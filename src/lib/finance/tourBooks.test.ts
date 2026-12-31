@@ -175,6 +175,19 @@ describe("tourComparison's travel estimate", () => {
   });
 });
 
+describe("tourComparison of a settled tour", () => {
+  test("estimates nothing for a gig or travel without entries", () => {
+    const gigs = [{ ...jena, booked: [] }];
+
+    const comparison = tourComparison({ gigs, entries: [] }, true);
+
+    expect(comparison.rows).toMatchObject([{ income: 0, costs: 0, result: 0, estimated: false }]);
+    expect(comparison.travel).toBeNull();
+    expect(comparison.unbooked).toStrictEqual([]);
+    expect(comparison.expected).toBe(450);
+  });
+});
+
 const stop = (date: string, confirmed = true) => buildTourGigBooks({ date, confirmed, booked: [] });
 
 describe("tourSettleable", () => {

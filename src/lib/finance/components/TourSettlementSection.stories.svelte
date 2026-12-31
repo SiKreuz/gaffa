@@ -362,6 +362,20 @@
 />
 
 <Story
+  name="SettledWithoutEntries"
+  args={{ books: { ...unbooked, settlement: buildSettlement() } }}
+  play={async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByText(deSettled.settled)).toBeVisible();
+    await expect(canvas.queryByText(de.estimated)).toBeNull();
+    await expect(cells(canvasElement, "Jena").slice(1)).toStrictEqual([
+      "0,00 €",
+      "0,00 €",
+      "0,00 €",
+    ]);
+  }}
+/>
+
+<Story
   name="SumsDontCollideOnASmallPhone"
   globals={{ viewport: { value: "mobile1" } }}
   play={async ({ canvasElement }) => {

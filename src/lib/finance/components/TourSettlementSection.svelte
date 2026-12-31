@@ -53,11 +53,11 @@
   const keepsBooks = $derived(access === "all");
   const amountCell =
     "max-sm:row-start-2 max-sm:p-0 max-sm:text-left max-sm:before:block max-sm:before:text-xs max-sm:before:font-normal max-sm:before:text-muted max-sm:before:content-[attr(data-label)]";
-  const comparison = $derived(tourComparison(books));
-  const drafts = $derived(tourDrafts(comparison.travel?.costs ?? null, date));
   const me = $derived(people.find((person) => person.id === userId) ?? null);
   const empty = $derived(books.gigs.length === 0 && books.entries.length === 0);
   const locked = $derived(books.settlement !== null);
+  const comparison = $derived(tourComparison(books, locked));
+  const drafts = $derived(tourDrafts(comparison.travel?.costs ?? null, date));
   const played = $derived(
     books.gigs
       .filter((gig) => gig.confirmed)
