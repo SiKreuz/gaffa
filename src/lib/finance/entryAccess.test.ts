@@ -7,7 +7,6 @@ import { fakeId } from "#lib/testing/ids.js";
 import {
   asksIfPaid,
   entryAccess,
-  entryState,
   isOwnEntry,
   lockedByChecks,
   mayChange,
@@ -141,27 +140,14 @@ describe("asksIfPaid", () => {
   });
 });
 
-describe("entryState", () => {
-  test.for([
-    ["nothing on the band account", { heldBy: null }, null],
-    ["open while someone is owed", { heldBy: person(), settledAt: null }, "open"],
-    ["paid back once settled", { heldBy: person(), settledAt }, "paidBack"],
-    [
-      "handed in once cash is settled",
-      { direction: "income", heldBy: person(), settledAt },
-      "handedIn",
-    ],
-  ] as const)("is %s", ([, overrides, state]) => {
-    expect(entryState(buildLedgerEntry(overrides))).toBe(state);
-  });
-});
-
 describe("shownState", () => {
   test.for([
     ["received once band-account income is settled", "income", null, settledAt, "received"],
     ["nothing while band-account income is open", "income", null, null, null],
     ["nothing for a band-account expense", "expense", null, settledAt, null],
+    ["open while a person is owed", "expense", person(), null, "open"],
     ["paid back for money a person laid out", "expense", person(), settledAt, "paidBack"],
+    ["handed in once a person's cash is settled", "income", person(), settledAt, "handedIn"],
   ] as const)("is %s", ([, direction, heldBy, settled, state]) => {
     expect(shownState(buildLedgerEntry({ direction, heldBy, settledAt: settled }))).toBe(state);
   });

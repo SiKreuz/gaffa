@@ -12,6 +12,8 @@ export default {
       open: t({ de: "Offen", en: "Open" }),
       paidBack: t({ de: "Erstattet", en: "Paid back" }),
       handedIn: t({ de: "Abgegeben", en: "Handed in" }),
+      received: t({ de: "Eingegangen", en: "Received" }),
+      paid: t({ de: "Bezahlt", en: "Paid" }),
     },
     openReceipt: insert(t({ de: "Beleg {{name}} öffnen", en: "Open receipt {{name}}" })),
     addExpense: t({ de: "Ausgabe eintragen", en: "Add an expense" }),

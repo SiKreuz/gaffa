@@ -3,7 +3,7 @@ import { getIntlayer } from "intlayer";
 import type { LedgerCategory, LedgerDirection } from "#lib/enums.js";
 import type { Locale } from "#lib/i18n/locale.js";
 
-import { entryState } from "./entryAccess";
+import { shownState } from "./entryAccess";
 import type { EntryState } from "./entryAccess";
 import type { EntryScopeKind } from "./entryScope";
 import { gigPlace, plannedFeeCents, plannedResultCents, withoutTravel } from "./finance";
@@ -59,7 +59,7 @@ function entryLine(entry: LedgerEntry, scope: EntryScopeKind, name: string): Csv
     note: entry.note,
     amount: entry.amount,
     heldBy: entry.heldBy?.name ?? null,
-    state: entryState(entry),
+    state: shownState(entry),
     estimated: false,
   };
 }
