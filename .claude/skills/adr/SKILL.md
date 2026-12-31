@@ -35,7 +35,7 @@ Otherwise it is a plain rule in the right file, or nothing at all.
 1. Copy `docs/adr/0000-template.md` to `docs/adr/NNNN-kebab-title.md`, where `NNNN` is the next free number. Numbers are never reused or renumbered.
 2. Fill in the frontmatter. `paths` lists the globs of the code the decision governs.
 3. Keep it short (roughly 20 to 40 lines). Write `Options` as one line each, and put the bad consequences next to the good ones.
-4. A new decision made during feature work starts as `proposed` and becomes `accepted` when the user agrees (at the latest when the PR merges).
+4. Write it as `accepted`: the PR is the proposal, and merging it is the agreement. Until it is on `main`, edit it freely.
 5. Add a row to the index in `docs/adr/README.md`.
 6. Put the resulting short "must" into CLAUDE.md, a rule or a skill, ending with `(ADR-NNNN)`.
 
