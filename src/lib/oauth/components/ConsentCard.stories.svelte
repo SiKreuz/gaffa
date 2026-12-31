@@ -16,6 +16,10 @@
   const de = getIntlayer("ConsentCard", "de");
   const en = getIntlayer("ConsentCard", "en");
 
+  function postedTo(button: HTMLElement) {
+    return Object.fromEntries(new URLSearchParams(button.getAttribute("formaction") ?? ""));
+  }
+
   const { Story } = defineMeta({
     title: "OAuth/ConsentCard",
     component: ConsentCard,
@@ -30,16 +34,14 @@
     await expect(canvas.getByRole("heading", { level: 1 })).toHaveTextContent(consent.clientName);
     await expect(canvas.getByText(consent.redirectHost)).toBeVisible();
     await expect(canvas.getByText(userName, { exact: false })).toBeVisible();
-    const allow = canvas.getByRole("button", { name: de.allow });
-    await expect(allow).toHaveAttribute("formaction", "?/allow");
-    await expect(canvas.getByRole("button", { name: de.deny })).toHaveAttribute(
-      "formaction",
-      "?/deny",
-    );
-    const form = allow.closest("form");
-    await expect(form?.querySelector('input[name="code_challenge"]')).toHaveValue(
-      consent.fields.code_challenge,
-    );
+    await expect(postedTo(canvas.getByRole("button", { name: de.allow }))).toEqual({
+      "/allow": "",
+      ...consent.fields,
+    });
+    await expect(postedTo(canvas.getByRole("button", { name: de.deny }))).toEqual({
+      "/deny": "",
+      ...consent.fields,
+    });
   }}
 />
 

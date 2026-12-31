@@ -4,7 +4,7 @@ import { assert, describe, expect } from "vitest";
 import { loopbackRedirect, pkce } from "#lib/server/oauthTesting.js";
 import { test } from "#lib/server/testing.js";
 
-import { denied, decide, stringFields, toConsent } from "./consent";
+import { denied, decide, toConsent } from "./consent";
 import { exchangeCode, registerClient } from "./oauth.service";
 
 const origin = "https://gaffa.example";
@@ -22,16 +22,6 @@ describe("consent", () => {
       redirectHost: "localhost:4567",
       fields: { client_id: "c", state: "s" },
     });
-  });
-
-  test("keeps only text form fields", () => {
-    const form = new FormData();
-    form.set("state", "s");
-    form.set("file", new File(["x"], "x.txt"));
-
-    const fields = stringFields(form);
-
-    expect(fields).toStrictEqual({ state: "s" });
   });
 
   test("sends an allowed request back with a code the client can trade", async ({
