@@ -9,6 +9,8 @@ import { file, spawn, write } from "bun";
 import { afterEach, assert, beforeEach, describe, expect, test } from "vitest";
 import { z } from "zod";
 
+import currentContract from "../prisma/contract.json" with { type: "json" };
+import ref from "../prisma/migrations/app/refs/db.json" with { type: "json" };
 import { migrate } from "./migrate";
 
 const migrationsDir = join(import.meta.dirname, "../prisma/migrations");
@@ -22,17 +24,25 @@ function query(path: string, sql: string) {
   }
 }
 
-const manifestSchema = z.object({ from: z.string() });
+const manifestSchema = z.object({ from: z.string().nullable() });
+
+async function listMigrations() {
+  const entries = await readdir(join(migrationsDir, "app"));
+  const names = entries.filter((entry) => /^\d/u.test(entry)).toSorted();
+  return Promise.all(
+    names.map(async (name) => {
+      const manifest: unknown = await file(
+        join(migrationsDir, "app", name, "migration.json"),
+      ).json();
+      return { name, from: manifestSchema.parse(manifest).from };
+    }),
+  );
+}
 
 async function contractBeforeNewestMigration() {
-  const entries = await readdir(join(migrationsDir, "app"));
-  const newest = entries
-    .filter((entry) => /^\d/u.test(entry))
-    .toSorted()
-    .at(-1);
-  assert(newest !== undefined);
-  const manifest: unknown = await file(join(migrationsDir, "app", newest, "migration.json")).json();
-  const { from } = manifestSchema.parse(manifest);
+  const migrations = await listMigrations();
+  const from = migrations.at(-1)?.from;
+  assert(typeof from === "string");
   const contract: unknown = await file(
     join(migrationsDir, "snapshots", from, "contract.json"),
   ).json();
@@ -66,6 +76,24 @@ async function runScript(dataDir: string) {
   ]);
   return { errors, exitCode, output };
 }
+
+describe("migration history", () => {
+  test("never forks, since an existing database can't follow a second branch", async () => {
+    const migrations = await listMigrations();
+
+    const forks = [...Map.groupBy(migrations, ({ from }) => from).values()]
+      .filter((siblings) => siblings.length > 1)
+      .map((siblings) => siblings.map(({ name }) => name));
+
+    expect(forks, "Plan the newer migration again from the older one").toStrictEqual([]);
+  });
+
+  test("ends where the reference points and the next migration starts", () => {
+    expect(ref.hash, "Run `bunx vp run migrate` and commit refs/db.json").toBe(
+      currentContract.storage.storageHash,
+    );
+  });
+});
 
 describe("migrate", () => {
   let dataDir = "";

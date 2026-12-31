@@ -21,13 +21,23 @@ The must-follow rules are injected from `.claude/rules/prisma.md`. For anything 
    - A moment in time is `Instant` (`DateTime(as: temporal)`, declared in the `types` block), never a plain `DateTime`. A calendar day is `Day` (`Date(as: temporal)`) and a time of day `Clock` (`Time(as: temporal)`, a default written ``@default(time`10:00`)``), never a `String`; an optional one is nullable, never `""`, which the codecs refuse to read. A soft-deleted table's `deletedAt` must be `Instant?`: the soft-delete middleware finds it by its codec, `sqlite/datetime-temporal@1` (ADR-0009, ADR-0045).
 2. `bunx --bun prisma contract emit`. This writes `contract.json` and `contract.d.ts`; never edit those by hand.
 3. `bunx --bun prisma migration plan --name <snake_slug>`. It writes `prisma/migrations/app/<timestamp>_<slug>/` (`migration.ts`, `ops.json`, `migration.json`) plus a snapshot.
+   - It starts from the contract named in `prisma/migrations/app/refs/db.json`, not from the newest migration. The warning `PLAN_ORIGIN_FORKS` means that file is behind: delete the new migration, run `bunx --bun prisma migration ref set db <newest merged migration>` and plan again. Existing databases refuse a forked migration, although it replays from empty.
    - A change that loses data asks first. Answer explicitly with `--delete <Model.field>`, `--rename <Old>:<New>` or `--convert <Model.field>`; never guess.
    - A new required column gets a temporary value. To fill it from existing data, use `--backfill <Model.field>`.
 4. Review `ops.json`. SQLite changes most columns by rebuilding the table (`recreateTable`), which is expected.
 5. Edit `migration.ts` only to fill placeholders, data transforms and backfills. Then self-emit with `bun prisma/migrations/app/<dir>/migration.ts`. Never hand-edit `ops.json`.
-6. `bunx vp run migrate` (`prisma db migrate`) applies the migration locally. The service tests migrate an empty DB once per worker, so `bunx vp run test:unit` proves the migration replays from empty.
-7. Commit the contract, the emitted files, the migration and the snapshot together, in one `feat:`/`fix:` commit with the code that needs them.
+6. `bunx vp run migrate` (`prisma db migrate`) applies the migration locally and moves `refs/db.json` to it. The service tests migrate an empty DB once per worker, so `bunx vp run test:unit` proves the migration replays from empty.
+7. Commit the contract, the emitted files, the migration, the snapshot and `refs/db.json` together, in one `feat:`/`fix:` commit with the code that needs them.
    - Snapshots can't be regenerated, so never gitignore or delete them. `.gitattributes` marks the generated files (`contract.json`/`.d.ts`, snapshots, `ops.json`, `migration.json`) as `linguist-generated`, so GitHub collapses them in PR diffs; review `contract.prisma` and `migration.ts`.
+
+### When `main` added a migration too
+
+Both migrations start from the same contract, so `refs/db.json`, `contract.json` and `contract.d.ts` conflict. An existing database can follow only one of them, so plan yours again on top of `main`'s:
+
+1. Resolve `contract.prisma` to hold both changes, and take `main`'s `refs/db.json`, `contract.json` and `contract.d.ts`.
+2. Delete your migration directory, which isn't merged yet; keep any hand-written backfill for the new one.
+3. Go through steps 2 to 5 above again: emit, plan, review, and put the backfill back.
+4. Your local database has the deleted migration, so `migrate` refuses it (`SIGNATURE_NOT_IN_GRAPH`). Move the worktree's `data/` aside, copy the main checkout's `data/` in its place, then run `bunx vp run migrate`.
 
 ## Don'ts
 
