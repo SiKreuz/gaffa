@@ -9,6 +9,8 @@ import { file, spawn, write } from "bun";
 import { afterEach, assert, beforeEach, describe, expect, test } from "vitest";
 import { z } from "zod";
 
+import currentContract from "../prisma/contract.json" with { type: "json" };
+import ref from "../prisma/migrations/app/refs/db.json" with { type: "json" };
 import { migrate } from "./migrate";
 
 const migrationsDir = join(import.meta.dirname, "../prisma/migrations");
@@ -66,6 +68,14 @@ async function runScript(dataDir: string) {
   ]);
   return { errors, exitCode, output };
 }
+
+describe("migration reference", () => {
+  test("points at the current contract, where the next migration starts", () => {
+    expect(ref.hash, "Run `bunx vp run migrate` and commit refs/db.json").toBe(
+      currentContract.storage.storageHash,
+    );
+  });
+});
 
 describe("migrate", () => {
   let dataDir = "";
