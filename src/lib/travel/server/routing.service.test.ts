@@ -123,6 +123,43 @@ describe("routeToGig", () => {
     },
   );
 
+  test.for([
+    { path: "", prefix: "" },
+    { path: "/", prefix: "" },
+    { path: "/maps", prefix: "/maps" },
+    { path: "/maps/", prefix: "/maps" },
+    { path: "/maps ", prefix: "/maps" },
+    { path: "/maps?key=1", prefix: "/maps" },
+  ])(
+    "keeps the path '$path' of the service URLs",
+    async ({ path, prefix }, { db, insertGig, insertVenue }) => {
+      await updateHome(db, settings);
+      const venue = await insertVenue();
+      const { id } = await insertGig({ venueId: venue.id });
+      const answers: Record<string, unknown> = {
+        "geo.test": [{ lat: "48.1", lon: "11.5" }],
+        "route.test": { routes: [{ distance: 1000, duration: 60 }] },
+      };
+      const asked: string[] = [];
+      const fetch = (url: URL) => {
+        asked.push(url.origin + url.pathname);
+        return Promise.resolve(Response.json(answers[url.host]));
+      };
+
+      await routeToGig(
+        db,
+        { geocoderUrl: `https://geo.test${path}`, routerUrl: `https://route.test${path}`, fetch },
+        id,
+      );
+
+      expect(asked).toStrictEqual([
+        `https://geo.test${prefix}/search`,
+        `https://geo.test${prefix}/search`,
+        `https://route.test${prefix}/route/v1/driving/11.5,48.1;11.5,48.1`,
+      ]);
+    },
+  );
+
   test("logs a malformed router URL without the coordinates", async ({
     db,
     insertGig,
