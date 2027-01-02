@@ -3,7 +3,7 @@ import { deleteGig } from "#lib/gig/server/gigDelete.service.js";
 import { gigIdSchema, tourIdSchema } from "#lib/ids.js";
 import type { GigId, TourId } from "#lib/ids.js";
 import { getTour } from "#lib/tour/server/tour.service.js";
-import { deleteTour } from "#lib/tour/server/tourDelete.service.js";
+import { deleteTourAndReroute } from "#lib/tour/server/tourDelete.service.js";
 
 import { deletion, named } from "./deletion";
 
@@ -16,8 +16,10 @@ const deleteTourTool = deletion<TourId>({
     "Deletes a tour; its gigs stay as single gigs. Refused while the tour has ledger entries of its own or is settled.",
   id: tourIdSchema,
   find: async ({ db }, id) => named(await getTour(db, id)),
-  remove: async ({ db }, id) =>
-    (await deleteTour(db, id)) === "hasEntries" ? hasEntries("tour") : null,
+  remove: async ({ db, routes }, id) =>
+    (await deleteTourAndReroute(db, id, routes.updateRoutes)) === "hasEntries"
+      ? hasEntries("tour")
+      : null,
 });
 
 const deleteGigTool = deletion<GigId>({
