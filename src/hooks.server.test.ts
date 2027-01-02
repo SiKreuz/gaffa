@@ -77,7 +77,7 @@ describe("request hook", () => {
   });
 
   test("shows a crew user only the gigs they mix", async ({ db, visit, insertCrew, insertGig }) => {
-    const [mixed, other] = [await insertGig(), await insertGig()];
+    const [mixed, other] = [await insertGig(), await insertGig({ status: "requested" })];
     const crew = await insertCrew();
     await updateTech(db, mixed.id, buildTechInput({ soundEngineers: [crew.id] }));
 

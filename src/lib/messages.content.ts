@@ -1,6 +1,7 @@
 import { t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
+import { crewAnswerClosed, houseEngineerAlone } from "./messages.crew";
 import { goneErrors } from "./messages.gone";
 import { lodgingFull, othersMoved } from "./messages.lodging";
 import { settlementErrors } from "./messages.settlement";
@@ -101,10 +102,7 @@ export default {
         en: "Tasks may be at most 1,000 days or weeks from the gig",
       }),
       invalidNumber: t({ de: "Keine gültige Zahl", en: "Not a valid number" }),
-      houseEngineerAlone: t({
-        de: "Entweder der Haustechniker oder eigene Tontechnik, nicht beides",
-        en: "Either the house engineer or your own sound engineers, not both",
-      }),
+      houseEngineerAlone,
       thousandsSeparator: t({
         de: "Tausender bitte ohne Trennzeichen angeben, z. B. 1500",
         en: "Enter thousands without a separator, e.g. 1500",
@@ -224,6 +222,7 @@ export default {
         de: "Der Gig ist abgelehnt oder abgesagt.",
         en: "The gig is declined or cancelled.",
       }),
+      crewAnswerClosed,
       statusNotAllowed: t({
         de: "Dieser Statuswechsel ist nicht möglich.",
         en: "This status change is not possible.",

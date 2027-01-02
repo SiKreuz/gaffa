@@ -8,14 +8,12 @@ import { transaction } from "#lib/server/db.js";
 import type { Db, Reader, Tx } from "#lib/server/db.js";
 import { isCrew } from "#lib/user/server/user.service.js";
 
-import type { CrewGigLists, CrewOffer, CrewView, UnneededGig } from "../crewOffer.types";
+import type { CrewGigLists, CrewOffer, CrewOfGig, CrewView, UnneededGig } from "../crewOffer.types";
 import { byDateAndTitle } from "../gig";
 import { isSoundEngineerOf, listCrewGigs } from "./crewGig.service";
 import { toCrewOffer, toUnneededGig } from "./crewOffer.mapper";
 import { answerableGigs, openOffers } from "./openOffers";
 import type { AnswerResult } from "./rsvp.service";
-
-type CrewOfGig = { gigId: GigId; userId: UserId };
 
 export async function crewView(
   db: Reader,
@@ -105,11 +103,14 @@ export function answerAsCrew(
   today = currentDay(),
 ): Promise<AnswerResult> {
   return transaction(db, async (tx) => {
-    if (!(await isCrew(tx, own.userId)) || (await crewView(tx, own, today)) === undefined) {
+    if (!(await isCrew(tx, own.userId))) {
       return "notFound";
     }
-    const answerable = answerableGigs(tx, today).where({ id: own.gigId });
-    if ((await answerable.select("id").first()) === null) {
+    const answerable = await answerableGigs(tx, today)
+      .where({ id: own.gigId })
+      .select("id")
+      .first();
+    if (answerable === null || (await crewView(tx, own, today)) === undefined) {
       return "closed";
     }
     await tx.orm.CrewAnswer.where(own).deleteFirst();

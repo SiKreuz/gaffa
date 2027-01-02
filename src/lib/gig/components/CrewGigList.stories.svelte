@@ -3,7 +3,7 @@
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
-  import { buildCrewGigSummary } from "#lib/testing/crewFixtures.js";
+  import { buildCrewGigSummary, buildCrewOffer } from "#lib/testing/crewFixtures.js";
 
   import CrewGigList from "./CrewGigList.svelte";
 
@@ -12,12 +12,14 @@
 
   const today = "2026-11-18";
   const next = buildCrewGigSummary({ date: "2026-12-05" });
+  const offer = buildCrewOffer({ date: "2026-12-12" });
+  const unneeded = buildCrewOffer({ date: "2026-12-19" });
   const played = buildCrewGigSummary({ date: "2026-10-03" });
 
   const { Story } = defineMeta({
     title: "Gig/CrewGigList",
     component: CrewGigList,
-    args: { gigs: [played, next], today },
+    args: { gigs: [played, next], offers: [], unneeded: [], today },
   });
 </script>
 
@@ -31,6 +33,28 @@
     await expect(upcoming).toHaveTextContent(next.title);
     await expect(past).toHaveTextContent(played.title);
     await expect(upcoming).not.toHaveTextContent(played.title);
+  }}
+/>
+
+<Story
+  name="Open offers on top, gigs without need for them at the end"
+  args={{ offers: [offer], unneeded: [unneeded] }}
+  play={async ({ canvas }) => {
+    const [first] = canvas.getAllByRole("region");
+    await expect(first).toHaveAccessibleName(de.offers);
+    await expect(first).toHaveTextContent(offer.title);
+    const last = canvas.getByRole("region", { name: de.unneeded });
+    await expect(last).toHaveTextContent(unneeded.title);
+    await expect(canvas.queryByRole("link", { name: unneeded.title })).toBeNull();
+  }}
+/>
+
+<Story
+  name="Only open offers"
+  args={{ gigs: [], offers: [offer] }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("region", { name: de.offers })).toBeVisible();
+    await expect(canvas.queryByText(de.emptyTitle)).toBeNull();
   }}
 />
 

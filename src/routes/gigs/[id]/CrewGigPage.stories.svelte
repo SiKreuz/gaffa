@@ -5,6 +5,7 @@
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
+  import { formatter } from "#lib/format.js";
   import { buildCrewGig } from "#lib/testing/crewFixtures.js";
   import { buildCrewPage } from "#lib/testing/crewPageFixtures.js";
   import { buildGigDeal, buildMember, buildVenue } from "#lib/testing/fixtures.js";
@@ -104,7 +105,8 @@
   name="Long notes on a phone"
   args={{ data: buildCrewPage(longNotes) }}
   globals={{ viewport: { value: "mobile1" } }}
-  play={async ({ canvasElement }) => {
+  play={async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByText(formatter("de").date("2026-11-21"))).toBeVisible();
     await expect(overflowing(canvasElement)).toEqual([]);
   }}
 />

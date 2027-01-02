@@ -81,7 +81,7 @@ describe("open offers", () => {
 
     expect(await listCrewOffers(db, crew.id)).toStrictEqual([]);
     expect(await crewView(db, own)).toBeUndefined();
-    expect(answer).toBe("notFound");
+    expect(answer).toBe("closed");
   });
 
   test("disappear once somebody is picked or the venue provides the engineer", async ({

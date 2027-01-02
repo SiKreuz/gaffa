@@ -12,6 +12,7 @@ export const buildCrewPage = (gig: CrewGig = buildCrewGig()) => ({
   people: [],
   files: [],
   entries: [],
+  ownAnswer: null,
   settlement: buildCrewSettlement(),
   user: buildAuthUser("crew"),
   locale: "de" as const,

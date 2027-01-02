@@ -92,6 +92,7 @@ const everyoneGigActions = new Set([
   "leaveLodging",
   "takeSeat",
   "leaveCar",
+  "crewAnswer",
   ...entryActions,
 ]);
 
@@ -120,6 +121,17 @@ function gigSegment(path: string): string | undefined {
 
 export function isGigPath(path: string): boolean {
   return gigSegment(path) !== undefined;
+}
+
+export function readsGigPage(method: string, path: string): boolean {
+  return method === "GET" && isGigPage(path);
+}
+
+export function answersAsCrew(method: string, path: string, search: string): boolean {
+  const actions = [...new URLSearchParams(search).keys()].filter((name) => name.startsWith("/"));
+  return (
+    method === "POST" && isGigPage(path) && actions.length === 1 && actions[0] === "/crewAnswer"
+  );
 }
 
 export function gigIdOf(path: string): GigId | undefined {

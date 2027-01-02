@@ -1,9 +1,12 @@
 import { z } from "zod";
 
 import { rsvpAnswers } from "#lib/enums.js";
+import type { GigId, UserId } from "#lib/ids.js";
 
 import { crewGigSummarySchema } from "./crewGig.types";
 import type { CrewGigSummary } from "./crewGig.types";
+
+export type CrewOfGig = { gigId: GigId; userId: UserId };
 
 export type CrewView = "full" | "offer";
 

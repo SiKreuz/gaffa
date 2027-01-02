@@ -1,9 +1,11 @@
-import type { GigId, UserId } from "#lib/ids.js";
+import type { CrewOfGig, CrewView } from "#lib/gig/crewOffer.types.js";
 import {
+  answersAsCrew,
   can,
   gigIdOf,
   isGigPath,
   isPublicPath,
+  readsGigPage,
   requiredAction,
   routedPath,
 } from "#lib/user/permissions.js";
@@ -12,8 +14,6 @@ import type { AuthUser } from "#lib/user/user.types.js";
 import { isCrossSiteForm } from "./csrf";
 
 type RequestFacts = { request: Request; url: URL };
-
-type Mixes = (gigId: GigId, userId: UserId) => Promise<boolean>;
 
 export type Entry = "badRequest" | "crossSite" | "open";
 
@@ -27,7 +27,9 @@ export function entry({ request, url }: RequestFacts): Entry {
   return isCrossSiteForm(request, path, url.origin) ? "crossSite" : "open";
 }
 
-type CrewGig = { gigId: GigId; userId: UserId };
+type CrewGig = CrewOfGig & { opensOffer: boolean };
+
+type ViewOf = (own: CrewOfGig) => Promise<CrewView | undefined>;
 
 function decide({ request, url }: RequestFacts, user: AuthUser | undefined): Admission | CrewGig {
   const path = routedPath(url.pathname);
@@ -45,17 +47,25 @@ function decide({ request, url }: RequestFacts, user: AuthUser | undefined): Adm
     return "pass";
   }
   const gigId = gigIdOf(path);
-  return gigId === undefined ? "notFound" : { gigId, userId: user.id };
+  if (gigId === undefined) {
+    return "notFound";
+  }
+  if (answersAsCrew(request.method, path, url.search)) {
+    return "pass";
+  }
+  return { gigId, userId: user.id, opensOffer: readsGigPage(request.method, path) };
 }
 
 export async function admission(
   facts: RequestFacts,
   user: AuthUser | undefined,
-  mixes: Mixes,
+  viewOf: ViewOf,
 ): Promise<Admission> {
   const decision = decide(facts, user);
   if (typeof decision === "string") {
     return decision;
   }
-  return (await mixes(decision.gigId, decision.userId)) ? "pass" : "notFound";
+  const { opensOffer, ...own } = decision;
+  const view = await viewOf(own);
+  return view === "full" || (view === "offer" && opensOffer) ? "pass" : "notFound";
 }

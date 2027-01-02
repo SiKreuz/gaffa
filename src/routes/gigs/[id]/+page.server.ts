@@ -19,7 +19,7 @@ import { listVenues } from "#lib/venue/server/venue.service.js";
 
 import type { Actions, PageServerLoad } from "./$types";
 import { gigActions } from "./actions.server";
-import { crewData } from "./crew.server";
+import { crewPage } from "./crew.server";
 import { relatedData } from "./related.server";
 import { sectionActions } from "./sections.server";
 
@@ -75,7 +75,9 @@ export const load: PageServerLoad = ({ params, locals }) => {
   const db = getDb();
   const user = signedInUser(locals);
   const gigId = routeId(gigIdSchema, params.id, "gig");
-  return can(user.roles, "band") ? bandData(db, gigId, user.roles) : crewData(db, gigId, user.id);
+  return can(user.roles, "band")
+    ? bandData(db, gigId, user.roles)
+    : crewPage(db, { gigId, userId: user.id });
 };
 
 export const actions: Actions = {
