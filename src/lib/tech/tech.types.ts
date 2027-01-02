@@ -14,7 +14,7 @@ export const backlineItemSchema = z.object({
 export type BacklineItem = z.output<typeof backlineItemSchema>;
 
 export const gigTechSchema = z.object({
-  soundEngineer: memberSchema.nullable(),
+  soundEngineers: z.array(memberSchema),
   houseEngineer: z.boolean(),
   riderSent: z.boolean(),
   techNotes: z.string(),

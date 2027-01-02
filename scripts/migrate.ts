@@ -7,11 +7,11 @@ import contract from "../prisma/contract.json" with { type: "json" };
 
 const root = join(import.meta.dirname, "..");
 
-export async function migrate(path: string): Promise<number> {
+export async function migrate(path: string, target: unknown = contract): Promise<number> {
   const client = createSqliteControlClient({ connection: path });
   try {
     const result = await client.migrate({
-      contract,
+      contract: target,
       migrationsDir: join(root, "prisma/migrations"),
       invocation: { cwd: root, configPath: undefined, dbGiven: false },
     });

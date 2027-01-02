@@ -119,7 +119,7 @@ describe("settling a gig", () => {
       engineerBeforeCut: false,
     });
     await addEntry(db, root, { gigId: gig.id, actor: actor(member.id) }, buildIncomeInput(500));
-    await setEngineerShare(db, gig.id, 80);
+    await setEngineerShare(db, { gigId: gig.id, userId: engineer.id, amount: 80 });
 
     await settle(
       db,

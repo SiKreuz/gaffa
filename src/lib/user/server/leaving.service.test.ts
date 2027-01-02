@@ -8,6 +8,7 @@ import type { GigId, UserId } from "#lib/ids.js";
 import { toDay } from "#lib/server/clock.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db } from "#lib/server/db.js";
+import { addGigEngineer } from "#lib/server/engineerTesting.js";
 import {
   buildAccommodationInput,
   buildCarInput,
@@ -53,7 +54,7 @@ async function fillPlaces(db: Db, gigId: GigId, userId: UserId) {
 
 async function mix(db: Db, gigId: GigId, engineerId: UserId) {
   await updateTech(db, gigId, buildTechInput({ soundEngineer: engineerId }));
-  await setEngineerShare(db, gigId, 150);
+  await setEngineerShare(db, { gigId, userId: engineerId, amount: 150 });
 }
 
 async function traces(db: Db, gigId: GigId) {
@@ -64,12 +65,12 @@ async function traces(db: Db, gigId: GigId) {
     answered: answers.map((answer) => answer.userId),
     seated: gig.travel.passengers.map((seat) => seat.userId),
     sleeping: gig.accommodation.spots.flatMap((spot) => spot.guestIds),
-    engineer: gig.tech.soundEngineer?.id ?? null,
-    engineerShare: gig.engineerShare,
+    engineers: gig.tech.soundEngineers.map((engineer) => engineer.id),
+    shares: gig.engineerShares.map((share) => share.amount),
   };
 }
 
-const none = { answered: [], seated: [], sleeping: [], engineer: null, engineerShare: null };
+const none = { answered: [], seated: [], sleeping: [], engineers: [], shares: [] };
 
 describe("leaving the band", () => {
   test.for([
@@ -198,8 +199,8 @@ describe("a sound engineer leaving", () => {
         answered: [],
         seated: [engineer.id],
         sleeping: [engineer.id],
-        engineer: engineer.id,
-        engineerShare: 150,
+        engineers: [engineer.id],
+        shares: [150],
       },
       none,
     ]);
@@ -217,7 +218,7 @@ describe("a sound engineer leaving", () => {
     const left = await Promise.all(gigs.map((gig) => traces(db, gig.id)));
 
     expect(left).toMatchObject([
-      { engineer: engineerId, engineerShare: 150, seated: [engineerId] },
+      { engineers: [engineerId], shares: [150], seated: [engineerId] },
       none,
     ]);
   });
@@ -229,7 +230,7 @@ describe("a sound engineer leaving", () => {
 
     await deleteUser(db, admin.id, leaving.id, day);
 
-    expect(await traces(db, gig.id)).toMatchObject({ engineer: staying.id, engineerShare: 150 });
+    expect(await traces(db, gig.id)).toMatchObject({ engineers: [staying.id], shares: [150] });
   });
 });
 
@@ -242,9 +243,7 @@ describe("a member becoming crew", () => {
     const gig = await insertGig({ date: tomorrow });
     const [admin, member] = [await insertUser(), await insertUser()];
     await answerGig(db, { gigId: gig.id, userId: member.id, answer: "yes" });
-    await transaction(db, (tx) =>
-      tx.orm.Gig.where({ id: gig.id }).updateFirst({ soundEngineerId: member.id }),
-    );
+    await addGigEngineer(db, gig.id, member.id);
     await fillPlaces(db, gig.id, member.id);
 
     await changeUser(db, admin.id, { id: member.id, crew: true, roles: [] }, day);
@@ -253,8 +252,8 @@ describe("a member becoming crew", () => {
       answered: [],
       seated: [member.id],
       sleeping: [member.id],
-      engineer: member.id,
-      engineerShare: null,
+      engineers: [member.id],
+      shares: [],
     });
   });
 
@@ -274,7 +273,7 @@ describe("a member becoming crew", () => {
     await mergeIntoAccount(db, { engineerId, accountId: account.id }, day);
 
     expect(await traces(db, mixed.id)).toMatchObject({
-      engineer: account.id,
+      engineers: [account.id],
       seated: [account.id],
       sleeping: [account.id],
     });

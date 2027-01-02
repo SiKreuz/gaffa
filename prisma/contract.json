@@ -60,6 +60,10 @@
       "model": "GigContact",
       "namespace": "unbound"
     },
+    "gig_engineers": {
+      "model": "GigEngineer",
+      "namespace": "unbound"
+    },
     "gig_rsvps": {
       "model": "GigRsvp",
       "namespace": "unbound"
@@ -2159,13 +2163,6 @@
                   "kind": "scalar"
                 }
               },
-              "engineerShare": {
-                "nullable": true,
-                "type": {
-                  "codecId": "sqlite/real@1",
-                  "kind": "scalar"
-                }
-              },
               "expectedAttendance": {
                 "nullable": true,
                 "type": {
@@ -2421,13 +2418,6 @@
                   "kind": "scalar"
                 }
               },
-              "soundEngineerId": {
-                "nullable": true,
-                "type": {
-                  "codecId": "sqlite/text@1",
-                  "kind": "scalar"
-                }
-              },
               "status": {
                 "nullable": false,
                 "type": {
@@ -2610,6 +2600,21 @@
                   "namespace": "unbound"
                 }
               },
+              "engineers": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "gigId"
+                  ]
+                },
+                "to": {
+                  "model": "GigEngineer",
+                  "namespace": "unbound"
+                }
+              },
               "festival": {
                 "cardinality": "N:1",
                 "nullable": true,
@@ -2779,22 +2784,6 @@
                   "namespace": "unbound"
                 }
               },
-              "soundEngineer": {
-                "cardinality": "N:1",
-                "nullable": true,
-                "on": {
-                  "localFields": [
-                    "soundEngineerId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "User",
-                  "namespace": "unbound"
-                }
-              },
               "supportActs": {
                 "cardinality": "1:N",
                 "on": {
@@ -2923,9 +2912,6 @@
                 "durationMin": {
                   "column": "duration_min"
                 },
-                "engineerShare": {
-                  "column": "engineer_share"
-                },
                 "expectedAttendance": {
                   "column": "expected_attendance"
                 },
@@ -3024,9 +3010,6 @@
                 },
                 "settledById": {
                   "column": "settled_by_id"
-                },
-                "soundEngineerId": {
-                  "column": "sound_engineer_id"
                 },
                 "status": {
                   "column": "decision"
@@ -3202,6 +3185,80 @@
               },
               "namespaceId": "unbound",
               "table": "gig_contacts"
+            }
+          },
+          "GigEngineer": {
+            "fields": {
+              "gigId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "share": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/real@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "gig": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "gigId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Gig",
+                  "namespace": "unbound"
+                }
+              },
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "unbound"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "gigId": {
+                  "column": "gig_id"
+                },
+                "share": {
+                  "column": "share"
+                },
+                "userId": {
+                  "column": "user_id"
+                }
+              },
+              "namespaceId": "unbound",
+              "table": "gig_engineers"
             }
           },
           "GigRsvp": {
@@ -6521,6 +6578,21 @@
                   "namespace": "unbound"
                 }
               },
+              "engineerGigs": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "GigEngineer",
+                  "namespace": "unbound"
+                }
+              },
               "filedInvoices": {
                 "cardinality": "1:N",
                 "on": {
@@ -6818,21 +6890,6 @@
                 },
                 "to": {
                   "model": "Share",
-                  "namespace": "unbound"
-                }
-              },
-              "soundEngineerGigs": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "soundEngineerId"
-                  ]
-                },
-                "to": {
-                  "model": "Gig",
                   "namespace": "unbound"
                 }
               }
@@ -8464,6 +8521,92 @@
               },
               "uniques": []
             },
+            "gig_engineers": {
+              "columns": {
+                "gig_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "share": {
+                  "codecId": "sqlite/real@1",
+                  "dataType": "sqlite/real",
+                  "nullable": true
+                },
+                "user_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "gig_engineers_gig_id_idx_f99649af"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "gig_id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "gig_engineers"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "gigs"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "gig_engineers_user_id_idx_6c952402"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "user_id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "gig_engineers"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "users"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "gig_id"
+                  ],
+                  "name": "gig_engineers_gig_id_idx_f99649af",
+                  "prefix": "gig_engineers_gig_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "user_id"
+                  ],
+                  "name": "gig_engineers_user_id_idx_6c952402",
+                  "prefix": "gig_engineers_user_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "gig_id",
+                  "user_id"
+                ]
+              },
+              "uniques": []
+            },
             "gig_rsvps": {
               "columns": {
                 "answer": {
@@ -8750,11 +8893,6 @@
                   "dataType": "sqlite/integer",
                   "nullable": true
                 },
-                "engineer_share": {
-                  "codecId": "sqlite/real@1",
-                  "dataType": "sqlite/real",
-                  "nullable": true
-                },
                 "expected_attendance": {
                   "codecId": "sqlite/integer@1",
                   "dataType": "sqlite/integer",
@@ -8972,11 +9110,6 @@
                   "dataType": "sqlite/text",
                   "nullable": true
                 },
-                "sound_engineer_id": {
-                  "codecId": "sqlite/text@1",
-                  "dataType": "sqlite/text",
-                  "nullable": true
-                },
                 "tech_notes": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -9145,26 +9278,6 @@
                 },
                 {
                   "index": {
-                    "name": "gigs_sound_engineer_id_idx_19ca55aa"
-                  },
-                  "onDelete": "setNull",
-                  "source": {
-                    "columns": [
-                      "sound_engineer_id"
-                    ],
-                    "namespaceId": "unbound",
-                    "tableName": "gigs"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "unbound",
-                    "tableName": "users"
-                  }
-                },
-                {
-                  "index": {
                     "name": "gigs_tour_id_idx_be575d54"
                   },
                   "onDelete": "setNull",
@@ -9251,14 +9364,6 @@
                   ],
                   "name": "gigs_settled_by_id_idx_eeae7e93",
                   "prefix": "gigs_settled_by_id_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "sound_engineer_id"
-                  ],
-                  "name": "gigs_sound_engineer_id_idx_19ca55aa",
-                  "prefix": "gigs_sound_engineer_id_idx",
                   "unique": false
                 },
                 {
@@ -12422,7 +12527,7 @@
         "id": "unbound"
       }
     },
-    "storageHash": "b596b373ecd62fe9d390f5488b88a1e7932577a5889d54af51ea8eedcd5a6d30"
+    "storageHash": "21f06b725375b373a1b71afbd326fe2ff2fda629319d4df999d9cc5b6ce32a49"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

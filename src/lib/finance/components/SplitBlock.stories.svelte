@@ -21,11 +21,16 @@
   const tobi = buildPerson();
   const everyone = [...members.map((member) => member.id), tobi.id];
   const rule = { cutPercent: 10, minimum: 150 };
-  const kabelsalat = { id: fakeId("gig"), label: "", engineerId: tobi.id, played: everyone };
+  const kabelsalat = {
+    id: fakeId("gig"),
+    label: "",
+    engineers: [{ id: tobi.id, share: null }],
+    played: everyone,
+  };
   const tour = ["Dresden", "Erfurt", "Jena"].map((label, index) => ({
     id: fakeId("gig"),
     label,
-    engineerId: tobi.id,
+    engineers: [{ id: tobi.id, share: null }],
     played: index === 1 ? everyone.filter((id) => id !== mara.id) : everyone,
   }));
 
@@ -113,7 +118,7 @@
 
 <Story
   name="Kept in the band with a fixed engineer share"
-  args={{ gigs: [{ ...kabelsalat, engineerShare: 120 }] }}
+  args={{ gigs: [{ ...kabelsalat, engineers: [{ id: tobi.id, share: 120 }] }] }}
   play={async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: de.settle }));
     const settle = within(canvas.getByRole("dialog"));
@@ -174,7 +179,7 @@
 
 <Story
   name="FixedEngineerShare"
-  args={{ gigs: [{ ...kabelsalat, engineerShare: 120 }] }}
+  args={{ gigs: [{ ...kabelsalat, engineers: [{ id: tobi.id, share: 120 }] }] }}
   play={async ({ canvas }) => {
     const shares = within(canvas.getByRole("list", { name: de.shares }));
     await expect(shares.getByText(/^Tontechnik · festgelegt 120,00\s€$/u)).toBeVisible();
@@ -187,7 +192,9 @@
   name="TourWithAFixedGig"
   args={{
     profit: 1000,
-    gigs: tour.map((gig, index) => (index === 0 ? { ...gig, engineerShare: 120 } : gig)),
+    gigs: tour.map((gig, index) =>
+      index === 0 ? { ...gig, engineers: [{ id: tobi.id, share: 120 }] } : gig,
+    ),
     scope: "tour",
   }}
   play={async ({ canvas }) => {

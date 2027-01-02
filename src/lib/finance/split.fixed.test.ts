@@ -81,8 +81,8 @@ describe("shareUnits with a fixed engineer share", () => {
 
   test("gives the engineer of a gig with a fixed share that amount instead of a unit", () => {
     const units = shareUnits([
-      { id: dresden, engineerId: tobi, played: [simon, tobi], engineerShare: 120 },
-      { id: erfurt, engineerId: tobi, played: [simon, tobi], engineerShare: null },
+      { id: dresden, engineers: [{ id: tobi, share: 120 }], played: [simon, tobi] },
+      { id: erfurt, engineers: [{ id: tobi, share: null }], played: [simon, tobi] },
     ]);
 
     expect(units).toStrictEqual([
@@ -93,7 +93,7 @@ describe("shareUnits with a fixed engineer share", () => {
 
   test("pays a fixed share only to an engineer who played", () => {
     const units = shareUnits([
-      { id: dresden, engineerId: tobi, played: [simon], engineerShare: 120 },
+      { id: dresden, engineers: [{ id: tobi, share: 120 }], played: [simon] },
     ]);
 
     expect(units).toStrictEqual([{ id: simon, units: 1, mixed: 0, fixed: 0 }]);

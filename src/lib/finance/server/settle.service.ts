@@ -23,8 +23,7 @@ export type ReopenOutcome = "reopened" | "notFound" | "sharePaid" | "shareInvoic
 
 type Stop = {
   id: GigId;
-  engineerId: UserId | null;
-  engineerShare: number | null;
+  engineers: PlayedGig["engineers"];
   played: boolean;
 };
 
@@ -32,15 +31,15 @@ type Books = { settledAt: Temporal.Instant | null; onTour: boolean; stops: Stop[
 
 type StopRow = {
   id: string;
-  soundEngineerId: string | null;
   houseEngineer: boolean;
-  engineerShare: number | null;
+  engineers: { userId: string; share: number | null }[];
 };
 
 const stopOf = (row: StopRow, played = true): Stop => ({
   id: gigIdSchema.parse(row.id),
-  engineerId: row.houseEngineer ? null : userIdSchema.nullable().parse(row.soundEngineerId),
-  engineerShare: row.houseEngineer ? null : row.engineerShare,
+  engineers: row.houseEngineer
+    ? []
+    : row.engineers.map(({ userId, share }) => ({ id: userIdSchema.parse(userId), share })),
   played,
 });
 
@@ -50,7 +49,8 @@ const ownerOf = (scope: SettleScope) =>
 async function booksOf(tx: Tx, scope: SettleScope): Promise<Books | undefined> {
   if (scope.gigId !== undefined) {
     const gig = await tx.orm.Gig.where({ id: scope.gigId })
-      .select("id", "tourId", "settledAt", "soundEngineerId", "houseEngineer", "engineerShare")
+      .select("id", "tourId", "settledAt", "houseEngineer")
+      .include("engineers", (engineer) => engineer.select("userId", "share"))
       .first();
     return gig === null
       ? undefined
@@ -61,7 +61,8 @@ async function booksOf(tx: Tx, scope: SettleScope): Promise<Books | undefined> {
     return undefined;
   }
   const gigs = await tx.orm.Gig.where({ tourId: scope.tourId })
-    .select("id", "soundEngineerId", "houseEngineer", "engineerShare", "status")
+    .select("id", "houseEngineer", "status")
+    .include("engineers", (engineer) => engineer.select("userId", "share"))
     .all();
   return {
     settledAt: tour.settledAt,
@@ -102,8 +103,9 @@ async function playedGigs(
   const byId = new Map(stops.map((stop) => [stop.id, stop]));
   const playedThere = (gigId: GigId, id: UserId) =>
     members.has(id) ||
-    id === byId.get(gigId)?.engineerId ||
-    (former.get(gigId) ?? []).some((person) => person.id === id);
+    [...(byId.get(gigId)?.engineers ?? []), ...(former.get(gigId) ?? [])].some(
+      (person) => person.id === id,
+    );
   const valid =
     new Set(played.map((gig) => gig.gigId)).size === played.length &&
     played.every(({ gigId, userIds }) => {
@@ -117,8 +119,7 @@ async function playedGigs(
   return valid
     ? played.map(({ gigId, userIds }) => ({
         id: gigId,
-        engineerId: byId.get(gigId)?.engineerId ?? null,
-        engineerShare: byId.get(gigId)?.engineerShare ?? null,
+        engineers: byId.get(gigId)?.engineers ?? [],
         played: userIds,
       }))
     : undefined;

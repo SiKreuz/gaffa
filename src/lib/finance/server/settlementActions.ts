@@ -2,7 +2,7 @@ import { fail } from "@sveltejs/kit";
 import type { RequestEvent } from "@sveltejs/kit";
 
 import { failure, parseForm } from "#lib/forms.js";
-import { gigIdSchema, shareIdSchema, tourIdSchema } from "#lib/ids.js";
+import { gigIdSchema, shareIdSchema, tourIdSchema, userIdSchema } from "#lib/ids.js";
 import { getDb } from "#lib/server/context.js";
 import { invalid, message, notFound, postedId, routeId, signedInUser } from "#lib/server/forms.js";
 
@@ -31,11 +31,17 @@ const onTour: Owner = {
 };
 
 async function engineerShareAction(event: IdEvent) {
-  const result = parseForm(engineerShareInputSchema, await event.request.formData());
+  const formData = await event.request.formData();
+  const userId = postedId(userIdSchema, formData, "engineerId");
+  const result = parseForm(engineerShareInputSchema, formData);
   if (!result.success) {
     return fail(400, invalid(result, section));
   }
-  const outcome = await setEngineerShare(getDb(), gigOf(event), result.data.engineerShare);
+  const outcome = await setEngineerShare(getDb(), {
+    gigId: gigOf(event),
+    userId,
+    amount: result.data.engineerShare,
+  });
   if (outcome === "notFound") {
     notFound("gig");
   }

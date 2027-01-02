@@ -221,7 +221,7 @@ describe("toDiscordMessage", () => {
     const spot = buildLodging({ guestIds: [max.id, engineer.id] });
     const gig = gigIn(7, {
       accommodation: buildGigAccommodation({ spots: [spot] }),
-      tech: buildGigTech({ soundEngineer: engineer }),
+      tech: buildGigTech({ soundEngineers: [engineer] }),
     });
 
     const value = fieldOf(gig, de.accommodation, { members: [max] });

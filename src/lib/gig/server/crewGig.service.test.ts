@@ -87,7 +87,7 @@ describe("crew gigs", () => {
 
     const gig = await getCrewGig(db, id);
 
-    expect(gig?.tech.soundEngineer?.id).toBe(crew.id);
+    expect(gig?.tech.soundEngineers.map(({ id: mixing }) => mixing)).toStrictEqual([crew.id]);
     expect(gig?.coming).toStrictEqual([crew.id]);
   });
 

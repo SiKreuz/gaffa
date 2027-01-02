@@ -116,7 +116,10 @@ describe("tour books", () => {
 
     const books = await getTourBooks(db, tourId);
 
-    expect(books.gigs[0]).toMatchObject({ engineerId: engineer.id, played: [yes.id, engineer.id] });
+    expect(books.gigs[0]).toMatchObject({
+      engineers: [{ id: engineer.id, share: null }],
+      played: [yes.id, engineer.id],
+    });
     expect(books.settlement).toBeNull();
   });
 
@@ -137,6 +140,9 @@ describe("tour books", () => {
 
     const books = await getTourBooks(db, tourId);
 
-    expect(books.gigs[0]).toMatchObject({ engineerId: engineer.id, played: [] });
+    expect(books.gigs[0]).toMatchObject({
+      engineers: [{ id: engineer.id, share: null }],
+      played: [],
+    });
   });
 });

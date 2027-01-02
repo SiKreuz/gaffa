@@ -21,7 +21,7 @@ const backlineItem = z.object({
 });
 
 function currentTech({
-  soundEngineer,
+  soundEngineers: [soundEngineer],
   houseEngineer: byHouse,
   riderSent,
   techNotes,

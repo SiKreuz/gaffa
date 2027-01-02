@@ -94,13 +94,13 @@ export function gigOverview<T extends ListedGig>(
 
 type Crew = {
   rsvps: readonly GigRsvp[];
-  tech: Pick<GigDetail["tech"], "soundEngineer">;
+  tech: Pick<GigDetail["tech"], "soundEngineers">;
   travel: Pick<GigTravel, "passengers">;
 };
 
 export function headcount({ rsvps, tech, travel }: Crew): number {
   const seated = travel.passengers.map((passenger) => passenger.userId);
-  return new Set([...comingIds(rsvps, tech.soundEngineer), ...seated]).size;
+  return new Set([...comingIds(rsvps, tech.soundEngineers), ...seated]).size;
 }
 
 type FiguresGig = Crew & {

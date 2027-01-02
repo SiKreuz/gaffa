@@ -3,6 +3,7 @@ import { describe, expect } from "vitest";
 import { getGig } from "#lib/gig/server/gig.service.js";
 import type { GigId, UserId } from "#lib/ids.js";
 import type { Db } from "#lib/server/db.js";
+import { addGigEngineer } from "#lib/server/engineerTesting.js";
 import { putOnTour } from "#lib/server/financeTesting.js";
 import { buildTechInput, test } from "#lib/server/testing.js";
 import { updateTech } from "#lib/tech/server/tech.service.js";
@@ -22,16 +23,17 @@ describe("engineer share", () => {
     insertCrew,
   }) => {
     const gig = await insertGig();
-    await mixes(db, gig.id, (await insertCrew()).id);
+    const engineer = await insertCrew();
+    await mixes(db, gig.id, engineer.id);
 
-    const fixed = await setEngineerShare(db, gig.id, 120.5);
+    const fixed = await setEngineerShare(db, { gigId: gig.id, userId: engineer.id, amount: 120.5 });
     const withShare = await getGig(db, gig.id);
-    await setEngineerShare(db, gig.id, null);
+    await setEngineerShare(db, { gigId: gig.id, userId: engineer.id, amount: null });
     const automatic = await getGig(db, gig.id);
 
     expect(fixed).toBe("saved");
-    expect(withShare?.engineerShare).toBe(120.5);
-    expect(automatic?.engineerShare).toBeNull();
+    expect(withShare?.engineerShares).toStrictEqual([{ userId: engineer.id, amount: 120.5 }]);
+    expect(automatic?.engineerShares).toStrictEqual([]);
   });
 
   test("refuses a change once the gig is settled", async ({ db, insertGig, insertCrew }) => {
@@ -44,10 +46,10 @@ describe("engineer share", () => {
       { by: engineer.id, played: [{ gigId: gig.id, userIds: [engineer.id] }] },
     );
 
-    const outcome = await setEngineerShare(db, gig.id, 50);
+    const outcome = await setEngineerShare(db, { gigId: gig.id, userId: engineer.id, amount: 50 });
 
     expect(outcome).toBe("booksLocked");
-    expect((await getGig(db, gig.id))?.engineerShare).toBeNull();
+    expect((await getGig(db, gig.id))?.engineerShares).toStrictEqual([]);
   });
 
   test("refuses a change once the gig's tour is settled", async ({ db, insertGig, insertCrew }) => {
@@ -57,7 +59,7 @@ describe("engineer share", () => {
     const tourId = await putOnTour(db, [gig]);
     await settle(db, { tourId }, { by: engineer.id, played: [{ gigId: gig.id, userIds: [] }] });
 
-    const outcome = await setEngineerShare(db, gig.id, 50);
+    const outcome = await setEngineerShare(db, { gigId: gig.id, userId: engineer.id, amount: 50 });
 
     expect(outcome).toBe("booksLocked");
   });
@@ -69,13 +71,21 @@ describe("engineer share", () => {
     const gig = await insertGig();
     await updateTech(db, gig.id, buildTechInput({ soundEngineer: engineer }));
 
-    const outcome = await setEngineerShare(db, gig.id, 50);
+    const outcome = await setEngineerShare(db, {
+      gigId: gig.id,
+      userId: fakeId("user"),
+      amount: 50,
+    });
 
     expect(outcome).toBe("invalid");
   });
 
   test("reports an unknown gig", async ({ db }) => {
-    const outcome = await setEngineerShare(db, fakeId("gig"), 50);
+    const outcome = await setEngineerShare(db, {
+      gigId: fakeId("gig"),
+      userId: fakeId("user"),
+      amount: 50,
+    });
 
     expect(outcome).toBe("notFound");
   });
@@ -86,13 +96,14 @@ describe("engineer share", () => {
     insertCrew,
   }) => {
     const gig = await insertGig();
-    await mixes(db, gig.id, (await insertCrew()).id);
-    await setEngineerShare(db, gig.id, 120);
+    const engineer = await insertCrew();
+    await mixes(db, gig.id, engineer.id);
+    await setEngineerShare(db, { gigId: gig.id, userId: engineer.id, amount: 120 });
 
     await mixes(db, gig.id, (await insertCrew()).id);
     const changed = await getGig(db, gig.id);
 
-    expect(changed?.engineerShare).toBeNull();
+    expect(changed?.engineerShares).toStrictEqual([]);
   });
 
   test("keeps the fixed share when the tech section is saved with the same engineer", async ({
@@ -103,11 +114,39 @@ describe("engineer share", () => {
     const gig = await insertGig();
     const engineer = await insertCrew();
     await mixes(db, gig.id, engineer.id);
-    await setEngineerShare(db, gig.id, 120);
+    await setEngineerShare(db, { gigId: gig.id, userId: engineer.id, amount: 120 });
 
     await mixes(db, gig.id, engineer.id);
     const saved = await getGig(db, gig.id);
 
-    expect(saved?.engineerShare).toBe(120);
+    expect(saved?.engineerShares).toStrictEqual([{ userId: engineer.id, amount: 120 }]);
+  });
+
+  test("fixes only the share of the named engineer", async ({ db, insertGig, insertCrew }) => {
+    const gig = await insertGig();
+    const [named, other] = [await insertCrew(), await insertCrew()];
+    await addGigEngineer(db, gig.id, named.id);
+    await addGigEngineer(db, gig.id, other.id);
+
+    await setEngineerShare(db, { gigId: gig.id, userId: named.id, amount: 120 });
+    const saved = await getGig(db, gig.id);
+
+    expect(saved?.engineerShares).toStrictEqual([{ userId: named.id, amount: 120 }]);
+  });
+
+  test("refuses someone who does not mix the gig", async ({ db, insertGig, insertCrew }) => {
+    const [gig, other] = [await insertGig(), await insertGig()];
+    const [engineer, elsewhere] = [await insertCrew(), await insertCrew()];
+    await mixes(db, gig.id, engineer.id);
+    await mixes(db, other.id, elsewhere.id);
+
+    const outcome = await setEngineerShare(db, {
+      gigId: gig.id,
+      userId: elsewhere.id,
+      amount: 50,
+    });
+
+    expect(outcome).toBe("invalid");
+    expect((await getGig(db, gig.id))?.engineerShares).toStrictEqual([]);
   });
 });

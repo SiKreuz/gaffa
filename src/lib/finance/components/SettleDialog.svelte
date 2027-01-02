@@ -118,7 +118,7 @@
         <Label as="legend" class="mb-1">{scope === "tour" ? gig.label : $content.whoPlayed}</Label>
         {#each candidates(gig, memberIds) as id (id)}
           <Checkbox
-            label={id === gig.engineerId
+            label={gig.engineers.some((engineer) => engineer.id === id)
               ? $content.engineerName({ name: nameOf(id) }).value
               : nameOf(id)}
             checked={gig.played.includes(id)}

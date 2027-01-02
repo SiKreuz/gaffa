@@ -41,7 +41,7 @@ export async function becomeCrew(tx: Tx, id: UserId, today: Temporal.PlainDate):
   );
   await releasePlaces(
     tx,
-    gigs.filter((gig) => gig.engineerId !== id).map((gig) => gig.id),
+    gigs.filter((gig) => !gig.engineerIds.includes(id)).map((gig) => gig.id),
     id,
   );
   await tx.orm.User.where({ id }).updateFirst({ crew: true, roles: storedRoles([]) });

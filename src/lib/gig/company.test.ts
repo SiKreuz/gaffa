@@ -12,7 +12,7 @@ describe("gigCompany", () => {
   ];
 
   test("counts who said yes among the members", () => {
-    const company = gigCompany({ rsvps, tech: buildGigTech({ soundEngineer: null }) }, [anna, ben]);
+    const company = gigCompany({ rsvps, tech: buildGigTech({ soundEngineers: [] }) }, [anna, ben]);
 
     expect(company).toStrictEqual({ coming: [anna.id], people: [anna, ben] });
   });
@@ -20,7 +20,7 @@ describe("gigCompany", () => {
   test("brings the sound engineer along", () => {
     const engineer = buildMember({ name: "Toni" });
 
-    const company = gigCompany({ rsvps, tech: buildGigTech({ soundEngineer: engineer }) }, [
+    const company = gigCompany({ rsvps, tech: buildGigTech({ soundEngineers: [engineer] }) }, [
       anna,
       ben,
     ]);

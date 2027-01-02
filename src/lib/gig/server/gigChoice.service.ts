@@ -53,7 +53,8 @@ export async function suggestedEntryScope(
 ): Promise<SuggestedScope | null> {
   const rows = await db.orm.Gig.where({ status: "confirmed" })
     .where((gig) => gig.settledAt.isNull())
-    .select("id", "date", "tourId", "soundEngineerId")
+    .select("id", "date", "tourId")
+    .include("engineers", (engineer) => engineer.select("userId"))
     .include("tour", (tour) => tour.select("settledAt"))
     .all();
   const open = rows
@@ -62,7 +63,9 @@ export async function suggestedEntryScope(
       id: gigIdSchema.parse(row.id),
       date: dayText(row.date),
       tourId: row.tourId === null ? null : tourIdSchema.parse(row.tourId),
-      mine: soundEngineerId === undefined || row.soundEngineerId === soundEngineerId,
+      mine:
+        soundEngineerId === undefined ||
+        row.engineers.some((engineer) => engineer.userId === soundEngineerId),
     }));
   return suggestedScopeSchema.nullable().parse(suggestedScope(open, dayText(today)));
 }

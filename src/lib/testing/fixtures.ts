@@ -211,7 +211,7 @@ export const buildTravelDefaults = (overrides: Partial<TravelDefaults> = {}): Tr
 
 export const buildGigTech = (overrides: Partial<GigTech> = {}): GigTech =>
   gigTechSchema.parse({
-    soundEngineer: null,
+    soundEngineers: [],
     houseEngineer: false,
     riderSent: false,
     techNotes: "",
@@ -260,7 +260,7 @@ export const buildGigDetail = (overrides: Partial<GigDetail> = {}): GigDetail =>
     closure: null,
     request: null,
     planned: null,
-    engineerShare: null,
+    engineerShares: [],
     settled: false,
     ...overrides,
   });

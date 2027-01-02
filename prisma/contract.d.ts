@@ -17,7 +17,7 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'b596b373ecd62fe9d390f5488b88a1e7932577a5889d54af51ea8eedcd5a6d30'>;
+  StorageHashBase<'21f06b725375b373a1b71afbd326fe2ff2fda629319d4df999d9cc5b6ce32a49'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'9b8b51d2caea1e538fa1c8d18e20a0e0b08051d67a1be828489cc796fd9e6a20'>;
@@ -800,7 +800,6 @@ export namespace Models {
     doorPercent: FieldOutputTypes['unbound']['Gig']['doorPercent'];
     drinks: FieldOutputTypes['unbound']['Gig']['drinks'];
     durationMin: FieldOutputTypes['unbound']['Gig']['durationMin'];
-    engineerShare: FieldOutputTypes['unbound']['Gig']['engineerShare'];
     expectedAttendance: FieldOutputTypes['unbound']['Gig']['expectedAttendance'];
     fee: FieldOutputTypes['unbound']['Gig']['fee'];
     festivalId: FieldOutputTypes['unbound']['Gig']['festivalId'];
@@ -834,7 +833,6 @@ export namespace Models {
     routeError: FieldOutputTypes['unbound']['Gig']['routeError'];
     settledAt: FieldOutputTypes['unbound']['Gig']['settledAt'];
     settledById: FieldOutputTypes['unbound']['Gig']['settledById'];
-    soundEngineerId: FieldOutputTypes['unbound']['Gig']['soundEngineerId'];
     status: FieldOutputTypes['unbound']['Gig']['status'];
     techNotes: FieldOutputTypes['unbound']['Gig']['techNotes'];
     ticketDoor: FieldOutputTypes['unbound']['Gig']['ticketDoor'];
@@ -852,6 +850,7 @@ export namespace Models {
     checklist: ChecklistItem[];
     closedBy: User | null;
     contacts: GigContact[];
+    engineers: GigEngineer[];
     festival: Festival | null;
     headliner: Act | null;
     ledgerEntries: LedgerEntry[];
@@ -863,7 +862,6 @@ export namespace Models {
     setlist: SetlistEntry[];
     settledBy: User | null;
     shares: Share[];
-    soundEngineer: User | null;
     supportActs: SupportAct[];
     timetable: TimetableEntry[];
     tour: Tour | null;
@@ -875,6 +873,7 @@ export namespace Models {
       | 'checklist'
       | 'closedBy'
       | 'contacts'
+      | 'engineers'
       | 'festival'
       | 'headliner'
       | 'ledgerEntries'
@@ -886,7 +885,6 @@ export namespace Models {
       | 'setlist'
       | 'settledBy'
       | 'shares'
-      | 'soundEngineer'
       | 'supportActs'
       | 'timetable'
       | 'tour'
@@ -906,6 +904,14 @@ export namespace Models {
     contact: Contact;
     gig: Gig;
     readonly [RelationKeys]?: 'contact' | 'gig';
+  };
+  export type GigEngineer = {
+    gigId: FieldOutputTypes['unbound']['GigEngineer']['gigId'];
+    share: FieldOutputTypes['unbound']['GigEngineer']['share'];
+    userId: FieldOutputTypes['unbound']['GigEngineer']['userId'];
+    gig: Gig;
+    user: User;
+    readonly [RelationKeys]?: 'gig' | 'user';
   };
   export type GigRsvp = {
     answer: FieldOutputTypes['unbound']['GigRsvp']['answer'];
@@ -1245,6 +1251,7 @@ export namespace Models {
     checklistItemsDone: ChecklistItem[];
     closedGigs: Gig[];
     createdInvoices: Invoice[];
+    engineerGigs: GigEngineer[];
     filedInvoices: Invoice[];
     filedLedgerEntries: LedgerEntry[];
     heldLedgerEntries: LedgerEntry[];
@@ -1265,7 +1272,6 @@ export namespace Models {
     settledLedgerEntries: LedgerEntry[];
     settledTours: Tour[];
     shares: Share[];
-    soundEngineerGigs: Gig[];
     readonly [RelationKeys]?:
       | 'attachments'
       | 'bandDocuments'
@@ -1275,6 +1281,7 @@ export namespace Models {
       | 'checklistItemsDone'
       | 'closedGigs'
       | 'createdInvoices'
+      | 'engineerGigs'
       | 'filedInvoices'
       | 'filedLedgerEntries'
       | 'heldLedgerEntries'
@@ -1294,8 +1301,7 @@ export namespace Models {
       | 'settledInvoices'
       | 'settledLedgerEntries'
       | 'settledTours'
-      | 'shares'
-      | 'soundEngineerGigs';
+      | 'shares';
   };
   export type Venue = {
     address: FieldOutputTypes['unbound']['Venue']['address'];
@@ -1346,6 +1352,7 @@ export declare const models: {
   Gig: Models.Gig;
   GigCar: Models.GigCar;
   GigContact: Models.GigContact;
+  GigEngineer: Models.GigEngineer;
   GigRsvp: Models.GigRsvp;
   Invoice: Models.Invoice;
   LedgerEntry: Models.LedgerEntry;
@@ -2424,6 +2431,70 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly gig_engineers: {
+              columns: {
+                readonly gig_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly share: {
+                  readonly dataType: 'sqlite/real';
+                  readonly codecId: 'sqlite/real@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly user_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['gig_id', 'user_id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'gig_engineers_gig_id_idx_f99649af';
+                  readonly prefix: 'gig_engineers_gig_id_idx';
+                  readonly columns: readonly ['gig_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'gig_engineers_user_id_idx_6c952402';
+                  readonly prefix: 'gig_engineers_user_id_idx';
+                  readonly columns: readonly ['user_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'gig_engineers';
+                    readonly columns: readonly ['gig_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'gigs';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'gig_engineers';
+                    readonly columns: readonly ['user_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly gig_rsvps: {
               columns: {
                 readonly answer: {
@@ -2678,12 +2749,6 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
-                readonly engineer_share: {
-                  readonly dataType: 'sqlite/real';
-                  readonly codecId: 'sqlite/real@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
                 readonly expected_attendance: {
                   readonly dataType: 'sqlite/integer';
                   readonly codecId: 'sqlite/integer@1';
@@ -2910,12 +2975,6 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
-                readonly sound_engineer_id: {
-                  readonly dataType: 'sqlite/text';
-                  readonly codecId: 'sqlite/text@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
                 readonly tech_notes: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -3025,12 +3084,6 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
                 {
-                  readonly name: 'gigs_sound_engineer_id_idx_19ca55aa';
-                  readonly prefix: 'gigs_sound_engineer_id_idx';
-                  readonly columns: readonly ['sound_engineer_id'];
-                  readonly unique: false;
-                },
-                {
                   readonly name: 'gigs_tour_id_idx_be575d54';
                   readonly prefix: 'gigs_tour_id_idx';
                   readonly columns: readonly ['tour_id'];
@@ -3097,18 +3150,6 @@ type ContractBase = Omit<
                     readonly namespaceId: 'unbound' & NamespaceId;
                     readonly tableName: 'gigs';
                     readonly columns: readonly ['settled_by_id'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'unbound' & NamespaceId;
-                    readonly tableName: 'users';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'unbound' & NamespaceId;
-                    readonly tableName: 'gigs';
-                    readonly columns: readonly ['sound_engineer_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'unbound' & NamespaceId;
@@ -5842,6 +5883,10 @@ type ContractBase = Omit<
       readonly namespace: 'unbound' & NamespaceId;
       readonly model: 'GigContact';
     };
+    readonly gig_engineers: {
+      readonly namespace: 'unbound' & NamespaceId;
+      readonly model: 'GigEngineer';
+    };
     readonly gig_rsvps: { readonly namespace: 'unbound' & NamespaceId; readonly model: 'GigRsvp' };
     readonly gigs: { readonly namespace: 'unbound' & NamespaceId; readonly model: 'Gig' };
     readonly invoices: { readonly namespace: 'unbound' & NamespaceId; readonly model: 'Invoice' };
@@ -6861,10 +6906,6 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
               };
-              readonly engineerShare: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
-              };
               readonly expectedAttendance: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
@@ -7015,10 +7056,6 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
-              readonly soundEngineerId: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
-              };
               readonly status: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -7131,6 +7168,17 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'unbound' & NamespaceId;
                   readonly model: 'GigContact';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['gigId'];
+                };
+              };
+              readonly engineers: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'GigEngineer';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -7260,18 +7308,6 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['gigId'];
                 };
               };
-              readonly soundEngineer: {
-                readonly to: {
-                  readonly namespace: 'unbound' & NamespaceId;
-                  readonly model: 'User';
-                };
-                readonly cardinality: 'N:1';
-                readonly nullable: true;
-                readonly on: {
-                  readonly localFields: readonly ['soundEngineerId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
               readonly supportActs: {
                 readonly to: {
                   readonly namespace: 'unbound' & NamespaceId;
@@ -7344,7 +7380,6 @@ type ContractBase = Omit<
                 readonly doorPercent: { readonly column: 'door_percent' };
                 readonly drinks: { readonly column: 'drinks' };
                 readonly durationMin: { readonly column: 'duration_min' };
-                readonly engineerShare: { readonly column: 'engineer_share' };
                 readonly expectedAttendance: { readonly column: 'expected_attendance' };
                 readonly fee: { readonly column: 'fee' };
                 readonly festivalId: { readonly column: 'festival_id' };
@@ -7378,7 +7413,6 @@ type ContractBase = Omit<
                 readonly routeError: { readonly column: 'route_error' };
                 readonly settledAt: { readonly column: 'settled_at' };
                 readonly settledById: { readonly column: 'settled_by_id' };
-                readonly soundEngineerId: { readonly column: 'sound_engineer_id' };
                 readonly status: { readonly column: 'decision' };
                 readonly techNotes: { readonly column: 'tech_notes' };
                 readonly ticketDoor: { readonly column: 'ticket_door' };
@@ -7478,6 +7512,54 @@ type ContractBase = Omit<
                 readonly contactId: { readonly column: 'contact_id' };
                 readonly gigId: { readonly column: 'gig_id' };
                 readonly roles: { readonly column: 'roles' };
+              };
+            };
+          };
+          readonly GigEngineer: {
+            readonly fields: {
+              readonly gigId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly share: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly gig: {
+                readonly to: { readonly namespace: 'unbound' & NamespaceId; readonly model: 'Gig' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['gigId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'User';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'gig_engineers';
+              readonly namespaceId: 'unbound';
+              readonly fields: {
+                readonly gigId: { readonly column: 'gig_id' };
+                readonly share: { readonly column: 'share' };
+                readonly userId: { readonly column: 'user_id' };
               };
             };
           };
@@ -9611,6 +9693,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['createdById'];
                 };
               };
+              readonly engineerGigs: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'GigEngineer';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
               readonly filedInvoices: {
                 readonly to: {
                   readonly namespace: 'unbound' & NamespaceId;
@@ -9823,14 +9916,6 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['userId'];
-                };
-              };
-              readonly soundEngineerGigs: {
-                readonly to: { readonly namespace: 'unbound' & NamespaceId; readonly model: 'Gig' };
-                readonly cardinality: '1:N';
-                readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['soundEngineerId'];
                 };
               };
             };

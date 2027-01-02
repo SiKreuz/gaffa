@@ -82,7 +82,12 @@
   const drafts = $derived(estimateDrafts(plan, date, lineup));
   const result = $derived(comparison.result);
   const me = $derived(people.find((person) => person.id === userId) ?? null);
-  const engineer = $derived(people.find((person) => person.id === played.engineerId) ?? null);
+  const engineers = $derived(
+    played.engineers.flatMap(({ id, share }) => {
+      const engineer = people.find((person) => person.id === id);
+      return engineer ? [{ id, name: engineer.name, share }] : [];
+    }),
+  );
 
   let open = $state<OpenEntry | null>(null);
 
@@ -230,10 +235,9 @@
       {#if books}
         <SettlementAdjustments
           {planned}
-          engineer={engineer?.name ?? null}
-          share={played.engineerShare ?? null}
+          {engineers}
           errors={{ engineerShare: errors.engineerShare, _: open ? undefined : errors._ }}
-          onsaved={() => (editing = false)}
+          onsaved={() => (editing = engineers.length > 1)}
         />
       {/if}
     </div>

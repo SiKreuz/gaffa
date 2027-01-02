@@ -10,7 +10,7 @@ import { getDb } from "#lib/server/context.js";
 import { notFound, routeId, signedInUser } from "#lib/server/forms.js";
 import { getDiscordAnswerReminder, getSettings } from "#lib/settings/server/settings.service.js";
 import { getSetlist, listSetlistSources, listSongs } from "#lib/song/server/song.service.js";
-import { withSoundEngineer } from "#lib/tech/tech.js";
+import { withSoundEngineers } from "#lib/tech/tech.js";
 import { listTours } from "#lib/tour/server/tour.service.js";
 import { listCars } from "#lib/travel/server/car.service.js";
 import { can } from "#lib/user/permissions.js";
@@ -63,7 +63,7 @@ async function bandData(
     view: "band" as const,
     gig,
     ...lookups,
-    payers: withSoundEngineer(members, gig.tech.soundEngineer),
+    payers: withSoundEngineers(members, gig.tech.soundEngineers),
     played: playedGig(gig, members, true, related.formerPlayers),
     ...related,
     ...(await editorData(db, gig.id, roles)),

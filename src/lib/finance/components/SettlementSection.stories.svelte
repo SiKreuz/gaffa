@@ -13,6 +13,7 @@
     buildTour,
   } from "#lib/testing/financeFixtures.js";
   import { buildSettings } from "#lib/testing/fixtures.js";
+  import { onUpdate } from "#lib/testing/forms.js";
   import { fakeId } from "#lib/testing/ids.js";
   import { asRole, atPath } from "#lib/testing/roles.js";
 
@@ -104,6 +105,16 @@
         .querySelectorAll("th, td"),
     ].map((cell) => cell.textContent.trim().replaceAll("\u00A0", " "));
 
+  const twoEngineers = (jonasShare: number | null) => ({
+    id: fakeId("gig"),
+    engineers: [
+      { id: jonas.id, share: jonasShare },
+      { id: me.id, share: null },
+    ],
+    played: [lena.id, jonas.id, me.id],
+  });
+  let mixedByTwo = $state(twoEngineers(null));
+
   const { Story } = defineMeta({
     title: "Finance/SettlementSection",
     component: SettlementSection,
@@ -117,7 +128,7 @@
       userId: me.id,
       errors: {},
       members: [lena, jonas, me],
-      played: { id: fakeId("gig"), engineerId: null, played: [lena.id, jonas.id, me.id] },
+      played: { id: fakeId("gig"), engineers: [], played: [lena.id, jonas.id, me.id] },
       settings: buildSettings({ bandCutPercent: 10, engineerMinimum: 150 }),
       settlement: null,
       tour: null,
@@ -367,8 +378,7 @@
     errors: { engineerShare: validation.atMostCents },
     played: {
       id: fakeId("gig"),
-      engineerId: jonas.id,
-      engineerShare: 120,
+      engineers: [{ id: jonas.id, share: 120 }],
       played: [lena.id, jonas.id],
     },
   }}
@@ -387,16 +397,49 @@
   args={{
     entries: kabelsalat,
     editing: true,
-    played: { id: fakeId("gig"), engineerId: jonas.id, played: [lena.id, jonas.id] },
+    played: {
+      id: fakeId("gig"),
+      engineers: [{ id: jonas.id, share: null }],
+      played: [lena.id, jonas.id],
+    },
   }}
   play={async ({ canvas, userEvent }) => {
     const label = String(deEngineerShare.label({ name: jonas.name }));
     await userEvent.type(canvas.getByRole("textbox", { name: label }), "80");
-    await userEvent.click(canvas.getByRole("button", { name: deEngineerShare.save }));
+    await userEvent.click(
+      canvas.getByRole("button", {
+        name: new RegExp(`^${deEngineerShare.save}\\W*${jonas.name}$`, "u"),
+      }),
+    );
 
     await expect(canvas.queryByRole("textbox", { name: label })).toBeNull();
   }}
 />
+
+<Story
+  name="SavingOneOfTwoEngineerSharesKeepsTheOther"
+  beforeEach={() => {
+    mixedByTwo = twoEngineers(null);
+    onUpdate(() => {
+      mixedByTwo = twoEngineers(80);
+    });
+  }}
+  play={async ({ canvas, userEvent }) => {
+    const fieldOf = (name: string) =>
+      canvas.getByRole("textbox", { name: String(deEngineerShare.label({ name })) });
+    await userEvent.type(fieldOf(me.name), "95,5");
+    await userEvent.type(fieldOf(jonas.name), "80{Enter}");
+
+    await expect(await canvas.findByText(deEngineerShare.saved)).toBeVisible();
+    await expect(canvas.getAllByText(deEngineerShare.saved)).toHaveLength(1);
+    await expect(fieldOf(jonas.name)).toHaveValue("80");
+    await expect(fieldOf(me.name)).toHaveValue("95,5");
+  }}
+>
+  {#snippet template(args)}
+    <SettlementSection {...args} entries={kabelsalat} played={mixedByTwo} editing />
+  {/snippet}
+</Story>
 
 <Story
   name="NoEngineerShareWithoutAnEngineer"

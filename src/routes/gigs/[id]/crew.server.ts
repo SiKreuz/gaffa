@@ -8,7 +8,7 @@ import { currentDay } from "#lib/server/clock.js";
 import type { Db } from "#lib/server/db.js";
 import { notFound } from "#lib/server/forms.js";
 import { getSetlist } from "#lib/song/server/song.service.js";
-import { withSoundEngineer } from "#lib/tech/tech.js";
+import { withSoundEngineers } from "#lib/tech/tech.js";
 import { listMembers } from "#lib/user/server/user.service.js";
 
 export async function crewData(db: Db, gigId: GigId, userId: UserId) {
@@ -30,7 +30,7 @@ export async function crewData(db: Db, gigId: GigId, userId: UserId) {
     gig,
     setlist,
     members,
-    people: withSoundEngineer(members, gig.tech.soundEngineer),
+    people: withSoundEngineers(members, gig.tech.soundEngineers),
     files: files.filter((file) => crewMaySee(file)),
     entries,
     settlement,

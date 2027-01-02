@@ -21,11 +21,11 @@ describe("playedGig", () => {
   ];
   const members = [simon, lena, jonas, mara].map((userId) => ({ id: userId }));
 
-  const mixedBy = (engineerShare: number | null = null) => ({
+  const mixedBy = (...amounts: number[]) => ({
     id,
     rsvps,
-    tech: { soundEngineer: { id: tobi }, houseEngineer: false },
-    engineerShare,
+    tech: { soundEngineers: [{ id: tobi }], houseEngineer: false },
+    engineerShares: amounts.map((amount) => ({ userId: tobi, amount })),
   });
 
   test("counts the members who said yes and the sound engineer", () => {
@@ -33,8 +33,7 @@ describe("playedGig", () => {
 
     expect(played).toStrictEqual({
       id,
-      engineerId: tobi,
-      engineerShare: null,
+      engineers: [{ id: tobi, share: null }],
       played: [simon, jonas, tobi],
       former: [],
     });
@@ -45,8 +44,7 @@ describe("playedGig", () => {
 
     expect(played).toStrictEqual({
       id,
-      engineerId: tobi,
-      engineerShare: null,
+      engineers: [{ id: tobi, share: null }],
       played: [],
       former: [],
     });
@@ -55,19 +53,23 @@ describe("playedGig", () => {
   test("carries the engineer's fixed share", () => {
     const played = playedGig(mixedBy(120), members);
 
-    expect(played.engineerShare).toBe(120);
+    expect(played.engineers).toStrictEqual([{ id: tobi, share: 120 }]);
   });
 
   test("leaves out a house engineer and a fixed share", () => {
     const played = playedGig(
-      { id, rsvps, tech: { soundEngineer: null, houseEngineer: true }, engineerShare: 120 },
+      {
+        id,
+        rsvps,
+        tech: { soundEngineers: [{ id: tobi }], houseEngineer: true },
+        engineerShares: [{ userId: tobi, amount: 120 }],
+      },
       members,
     );
 
     expect(played).toStrictEqual({
       id,
-      engineerId: null,
-      engineerShare: null,
+      engineers: [],
       played: [simon, jonas],
       former: [],
     });

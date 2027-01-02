@@ -17,7 +17,12 @@
   const [lena, mara] = [buildPerson(), buildPerson()];
   const tobi = buildPerson();
   const kai = buildPerson();
-  const gig = { id: fakeId("gig"), label: "", engineerId: tobi.id, played: [lena.id, tobi.id] };
+  const gig = {
+    id: fakeId("gig"),
+    label: "",
+    engineers: [{ id: tobi.id, share: null }],
+    played: [lena.id, tobi.id],
+  };
   const summary = { cut: 83.65, amounts: [150.53, 150.53] };
 
   const { Story } = defineMeta({
@@ -98,7 +103,7 @@
 
 <Story
   name="No engineer"
-  args={{ gigs: [{ ...gig, engineerId: null, played: [lena.id] }] }}
+  args={{ gigs: [{ ...gig, engineers: [], played: [lena.id] }] }}
   play={async ({ canvas }) => {
     const dialog = within(canvas.getByRole("dialog", { name: de.titleGig }));
     await expect(dialog.queryByRole("switch", { name: de.engineerFirst })).toBeNull();

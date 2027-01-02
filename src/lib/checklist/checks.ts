@@ -51,12 +51,12 @@ export function checklistFacts(gig: ChecklistGig, songCount: number): ChecklistF
     invoiceStatus: gig.deal.invoiceStatus,
     gemaReported: gig.deal.gemaReported,
     hasHouseContact: gig.contacts.some((link) => link.roles.includes(houseContactRole)),
-    hasSoundEngineer: gig.tech.soundEngineer !== null || gig.tech.houseEngineer,
+    hasSoundEngineer: gig.tech.soundEngineers.length > 0 || gig.tech.houseEngineer,
     hasGetIn: hasStart(gig, "getin"),
     hasShowStart: hasStart(gig, "show"),
     songCount,
     hasAccommodation: hasAccommodation(gig.accommodation),
-    unplacedCount: unplacedMembers(gig.accommodation, comingIds(gig.rsvps, gig.tech.soundEngineer))
+    unplacedCount: unplacedMembers(gig.accommodation, comingIds(gig.rsvps, gig.tech.soundEngineers))
       .length,
     carCount: gig.travel.cars.length,
   };

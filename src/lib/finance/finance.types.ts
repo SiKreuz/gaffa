@@ -94,8 +94,7 @@ export const tourGigBooksSchema = gigChoiceSchema.extend({
     rent: z.number().nullable(),
   }),
   booked: z.array(bookedSchema),
-  engineerId: userIdSchema.nullable(),
-  engineerShare: z.number().nullable(),
+  engineers: z.array(z.object({ id: userIdSchema, share: z.number().nullable() })),
   played: z.array(userIdSchema),
   former: z.array(z.object({ id: userIdSchema, name: z.string() })),
 });

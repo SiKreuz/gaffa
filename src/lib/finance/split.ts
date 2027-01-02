@@ -31,10 +31,11 @@ export type Split = {
 
 type FormerMember = { id: UserId; name: string };
 
+type GigEngineer = { id: UserId; share: number | null };
+
 export type PlayedGig = {
   id: GigId;
-  engineerId: UserId | null;
-  engineerShare?: number | null;
+  engineers: readonly GigEngineer[];
   played: readonly UserId[];
   former?: readonly FormerMember[];
 };
@@ -169,20 +170,26 @@ function shared(profit: number, people: readonly SplitPerson[], rule: SplitRule)
 type PlayingGig = {
   id: GigId;
   rsvps: readonly { userId: UserId; answer: RsvpAnswer }[];
-  tech: { soundEngineer: { id: UserId } | null; houseEngineer: boolean };
-  engineerShare: number | null;
+  tech: { soundEngineers: readonly { id: UserId }[]; houseEngineer: boolean };
+  engineerShares: readonly { userId: UserId; amount: number }[];
 };
 
+function engineersOf({ tech, engineerShares }: PlayingGig): GigEngineer[] {
+  const shares = new Map(engineerShares.map(({ userId, amount }) => [userId, amount]));
+  const engineers = tech.houseEngineer ? [] : tech.soundEngineers;
+  return engineers.map(({ id }) => ({ id, share: shares.get(id) ?? null }));
+}
+
 export function playedGig(
-  { id, rsvps, tech, engineerShare: agreed }: PlayingGig,
+  gig: PlayingGig,
   members: readonly { id: UserId }[],
   confirmed = true,
   former: readonly FormerMember[] = [],
 ): PlayedGig {
-  const engineerId = tech.houseEngineer ? null : (tech.soundEngineer?.id ?? null);
-  const engineerShare = engineerId === null ? null : agreed;
+  const { id, rsvps } = gig;
+  const engineers = engineersOf(gig);
   if (!confirmed) {
-    return { id, engineerId, engineerShare, played: [], former: [...former] };
+    return { id, engineers, played: [], former: [...former] };
   }
   const yes = rsvps
     .filter((rsvp) => rsvp.answer === "yes" && members.some((member) => member.id === rsvp.userId))
@@ -190,9 +197,8 @@ export function playedGig(
   const band = [...new Set([...yes, ...former.map((person) => person.id)])];
   return {
     id,
-    engineerId,
-    engineerShare,
-    played: engineerId === null ? band : [...new Set([...band, engineerId])],
+    engineers,
+    played: [...new Set([...band, ...engineers.map((engineer) => engineer.id)])],
     former: [...former],
   };
 }
@@ -202,12 +208,12 @@ export function shareUnits(gigs: readonly PlayedGig[]): SplitPerson[] {
   for (const gig of gigs) {
     for (const id of new Set(gig.played)) {
       const person = people.get(id) ?? { id, units: 0, mixed: 0, fixed: 0 };
-      const mixes = gig.engineerId === id;
-      const agreed = mixes ? (gig.engineerShare ?? null) : null;
+      const engineer = gig.engineers.find((candidate) => candidate.id === id);
+      const agreed = engineer?.share ?? null;
       people.set(id, {
         id,
         units: person.units + (agreed === null ? 1 : 0),
-        mixed: person.mixed + (mixes && agreed === null ? 1 : 0),
+        mixed: person.mixed + (engineer !== undefined && agreed === null ? 1 : 0),
         fixed: person.fixed + (agreed ?? 0),
       });
     }
@@ -216,12 +222,12 @@ export function shareUnits(gigs: readonly PlayedGig[]): SplitPerson[] {
 }
 
 export function engineerPlayed(gigs: readonly PlayedGig[]): boolean {
-  return gigs.some((gig) => gig.engineerId !== null && gig.played.includes(gig.engineerId));
+  return gigs.some((gig) => gig.engineers.some((engineer) => gig.played.includes(engineer.id)));
 }
 
 export function candidates(gig: PlayedGig, members: readonly UserId[]): UserId[] {
-  const offered = [...members, ...(gig.former ?? []).map((person) => person.id)];
-  return [...new Set(gig.engineerId === null ? offered : [...offered, gig.engineerId])];
+  const others = [...(gig.former ?? []), ...gig.engineers].map((person) => person.id);
+  return [...new Set([...members, ...others])];
 }
 
 export function namedPeople<Person extends { id: UserId; name: string }>(

@@ -74,7 +74,7 @@ describe("gig service", () => {
         passengers: [],
       },
       tech: {
-        soundEngineer: null,
+        soundEngineers: [],
         houseEngineer: false,
         riderSent: false,
         techNotes: "",
@@ -92,7 +92,7 @@ describe("gig service", () => {
       closure: null,
       request: null,
       planned: null,
-      engineerShare: null,
+      engineerShares: [],
       settled: false,
     });
   });

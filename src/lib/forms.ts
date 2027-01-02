@@ -117,6 +117,13 @@ export function failureMessage(data: unknown): string | null {
   return parsed.success ? parsed.data.errors._ : null;
 }
 
+const fieldsFailure = z.object({ errors: z.record(z.string(), z.string()) });
+
+export function fieldFailure(data: unknown, field: string): string | undefined {
+  const parsed = fieldsFailure.safeParse(data);
+  return parsed.success ? parsed.data.errors[field] : undefined;
+}
+
 export function parseForm<S extends Schema>(
   schema: S,
   formData: FormData,

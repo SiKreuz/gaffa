@@ -162,8 +162,8 @@ describe("shareUnits", () => {
 
   test("counts one unit per gig played and the gigs each engineer mixed", () => {
     const units = shareUnits([
-      { id: dresden, engineerId: tobi, played: [simon, mara, tobi] },
-      { id: erfurt, engineerId: tobi, played: [simon, tobi] },
+      { id: dresden, engineers: [{ id: tobi, share: null }], played: [simon, mara, tobi] },
+      { id: erfurt, engineers: [{ id: tobi, share: null }], played: [simon, tobi] },
     ]);
 
     expect(units).toStrictEqual([
@@ -175,8 +175,8 @@ describe("shareUnits", () => {
 
   test("counts an engineer the gig names as a member on another gig", () => {
     const units = shareUnits([
-      { id: dresden, engineerId: tobi, played: [tobi] },
-      { id: erfurt, engineerId: kai, played: [kai, tobi] },
+      { id: dresden, engineers: [{ id: tobi, share: null }], played: [tobi] },
+      { id: erfurt, engineers: [{ id: kai, share: null }], played: [kai, tobi] },
     ]);
 
     expect(units).toStrictEqual([
@@ -188,7 +188,10 @@ describe("shareUnits", () => {
 
 describe("candidates", () => {
   test("offers every member and the gig's engineer", () => {
-    const offered = candidates({ id: fakeId("gig"), engineerId: tobi, played: [] }, [simon, lena]);
+    const offered = candidates(
+      { id: fakeId("gig"), engineers: [{ id: tobi, share: null }], played: [] },
+      [simon, lena],
+    );
 
     expect(offered).toStrictEqual([simon, lena, tobi]);
   });
@@ -196,7 +199,7 @@ describe("candidates", () => {
 
 describe("togglePlayer", () => {
   const gigId = fakeId("gig");
-  const gigs = [{ id: gigId, engineerId: tobi, played: [lena, tobi] }];
+  const gigs = [{ id: gigId, engineers: [{ id: tobi, share: null }], played: [lena, tobi] }];
 
   test("adds a person in the order the gig offers them", () => {
     const toggled = togglePlayer(gigs, { gigId, userId: simon, on: true }, [simon, lena]);
@@ -217,7 +220,7 @@ describe("splitPreview", () => {
 
     const preview = splitPreview(
       200,
-      [{ id: gigId, engineerId: tobi, played: [simon, tobi] }],
+      [{ id: gigId, engineers: [{ id: tobi, share: null }], played: [simon, tobi] }],
       rule,
     );
 

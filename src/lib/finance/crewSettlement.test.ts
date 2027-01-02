@@ -7,13 +7,12 @@ import { previewSplit, settledSplit } from "./crewSettlement";
 
 const [lena, jonas, tobi, mara] = [fakeId("user"), fakeId("user"), fakeId("user"), fakeId("user")];
 const played = [lena, jonas, tobi];
-const mixed = { id: fakeId("gig"), engineerId: tobi, engineerShare: null, played };
-const other = { id: fakeId("gig"), engineerId: null, engineerShare: null, played: [lena, jonas] };
-const fixedForTobi = { ...mixed, engineerShare: 150 };
+const mixed = { id: fakeId("gig"), engineers: [{ id: tobi, share: null }], played };
+const other = { id: fakeId("gig"), engineers: [], played: [lena, jonas] };
+const fixedForTobi = { ...mixed, engineers: [{ id: tobi, share: 150 }] };
 const mixedByMara = (share: number | null) => ({
   id: fakeId("gig"),
-  engineerId: mara,
-  engineerShare: share,
+  engineers: [{ id: mara, share }],
   played: [lena, mara],
 });
 const rule = { cutPercent: 10, minimum: 0, engineerFirst: false };
@@ -51,7 +50,7 @@ describe("previewSplit", () => {
   });
 
   test("leaves a fixed share out of the units", () => {
-    const gigs = [{ ...mixed, engineerShare: 200 }];
+    const gigs = [{ ...mixed, engineers: [{ id: tobi, share: 200 }] }];
 
     const split = previewSplit({ profit: 1000, gigs }, rule, tobi);
 
@@ -65,6 +64,27 @@ describe("previewSplit", () => {
     const split = previewSplit({ profit: 900, gigs }, { ...rule, engineerFirst: true }, tobi);
 
     expect(split).toMatchObject({ cutAfterEngineer });
+  });
+
+  test("keeps the amount agreed with another engineer of the gig out of the own share", () => {
+    const engineers = [
+      { id: mara, share: 234.56 },
+      { id: tobi, share: null },
+    ];
+    const gigs = [{ ...mixed, engineers, played: [lena, mara, tobi] }];
+
+    const split = previewSplit({ profit: 1034.56, gigs }, { ...rule, cutPercent: 0 }, tobi);
+
+    expect(split).toStrictEqual({
+      kind: "preview",
+      profit: 1034.56,
+      bandCut: 0,
+      cutPercent: 0,
+      cutAfterEngineer: false,
+      units: 2,
+      shortfall: 0,
+      own: { amount: 400, units: 1, mixed: 1, minimum: null, fixed: null, othersFirst: true },
+    });
   });
 
   test.for([
@@ -112,7 +132,7 @@ describe("settledSplit", () => {
 
   test("leaves out an agreed amount that is less than the stored share", () => {
     const settlement = buildSettlement({ shares: [shareOf(tobi, 200)] });
-    const gigs = [{ ...mixed, engineerShare: 100 }, mixed];
+    const gigs = [{ ...mixed, engineers: [{ id: tobi, share: 100 }] }, mixed];
 
     const split = settledSplit(settlement, { profit: 900, gigs }, tobi);
 
@@ -121,10 +141,10 @@ describe("settledSplit", () => {
 
   test("compares the agreed amount with the stored share in cents", () => {
     const settlement = buildSettlement({ shares: [shareOf(tobi, 0.3)] });
-    const gigs = [0.1, 0.2].map((engineerShare) => ({
+    const gigs = [0.1, 0.2].map((share) => ({
       ...mixed,
       id: fakeId("gig"),
-      engineerShare,
+      engineers: [{ id: tobi, share }],
     }));
 
     const split = settledSplit(settlement, { profit: 900, gigs }, tobi);
@@ -134,12 +154,26 @@ describe("settledSplit", () => {
 
   test("leaves out an agreed amount that is more than the stored share", () => {
     const settlement = buildSettlement({ shares: [shareOf(tobi, 250)] });
-    const agreed = { ...mixed, engineerShare: 250 };
+    const agreed = { ...mixed, engineers: [{ id: tobi, share: 250 }] };
     const gigs = [agreed, { ...agreed, id: fakeId("gig") }];
 
     const split = settledSplit(settlement, { profit: 900, gigs }, tobi);
 
     expect(split.own).toMatchObject({ amount: 250, fixed: null });
+  });
+
+  test("compares each engineer's agreed amount with their own stored share", () => {
+    const settlement = buildSettlement({ shares: [shareOf(mara, 250), shareOf(tobi, 200)] });
+    const engineers = [
+      { id: mara, share: 300 },
+      { id: tobi, share: 200 },
+    ];
+    const pool = { profit: 900, gigs: [{ ...mixed, engineers }] };
+
+    const [maras, tobis] = [mara, tobi].map((id) => settledSplit(settlement, pool, id).own);
+
+    expect(maras).toMatchObject({ amount: 250, fixed: null });
+    expect(tobis).toMatchObject({ amount: 200, fixed: 200 });
   });
 
   test("shows the stored amounts and only the own share", () => {
@@ -175,11 +209,23 @@ describe("settledSplit", () => {
 
   test("names the amount agreed beforehand", () => {
     const settlement = buildSettlement({ shares: [shareOf(tobi, 250)] });
-    const gigs = [{ ...mixed, engineerShare: 250 }];
+    const gigs = [{ ...mixed, engineers: [{ id: tobi, share: 250 }] }];
 
     const split = settledSplit(settlement, { profit: 900, gigs }, tobi);
 
     expect(split.own).toMatchObject({ amount: 250, fixed: 250 });
+  });
+
+  test("leaves out the amount agreed with another engineer of the gig", () => {
+    const settlement = buildSettlement({ shares: [shareOf(mara, 250), shareOf(tobi, 300)] });
+    const engineers = [
+      { id: mara, share: 250 },
+      { id: tobi, share: null },
+    ];
+
+    const split = settledSplit(settlement, { profit: 900, gigs: [{ ...mixed, engineers }] }, tobi);
+
+    expect(split.own).toMatchObject({ amount: 300, fixed: null });
   });
 
   test("adds up the shares two merged entries left behind", () => {
