@@ -66,7 +66,7 @@
 </svelte:head>
 
 {#if data.crewGigs}
-  <CrewGigList gigs={data.crewGigs} {today} />
+  <CrewGigList {...data.crewGigs} {today} />
 {:else}
   <div class="flex flex-col gap-6" style:--column-list-top={listTop}>
     <div class="flex items-center justify-between gap-4">

@@ -21,7 +21,7 @@ describe("merging hands the books over", () => {
   }) => {
     const gig = await insertGig();
     const engineerId = await createCrewWithoutAccount(db);
-    await updateTech(db, gig.id, buildTechInput({ soundEngineer: engineerId }));
+    await updateTech(db, gig.id, buildTechInput({ soundEngineers: [engineerId] }));
     const editor = actor((await insertUser()).id);
     const target = { gigId: gig.id, actor: editor };
     await addEntry(db, root, target, buildIncomeInput(300));
@@ -46,7 +46,7 @@ describe("merging hands the books over", () => {
   }) => {
     const gig = await insertGig();
     const engineerId = await createCrewWithoutAccount(db);
-    await updateTech(db, gig.id, buildTechInput({ soundEngineer: engineerId }));
+    await updateTech(db, gig.id, buildTechInput({ soundEngineers: [engineerId] }));
     const account = await insertUser();
     await addEntry(db, root, { gigId: gig.id, actor: actor(account.id) }, buildIncomeInput(300));
     const played = [{ gigId: gig.id, userIds: [account.id, engineerId] }];

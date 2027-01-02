@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest";
 
 import { parseForm } from "#lib/forms.js";
 import { formData } from "#lib/testing/formData.js";
+import { fakeId } from "#lib/testing/ids.js";
 
 import { techInputSchema } from "./tech.schema";
 
@@ -15,7 +16,8 @@ describe("techInputSchema", () => {
     expect(result).toStrictEqual({
       success: true,
       data: {
-        soundEngineer: "",
+        soundEngineers: [],
+        houseEngineer: false,
         riderSent: false,
         techNotes: "",
         backline: [item],
@@ -23,12 +25,32 @@ describe("techInputSchema", () => {
     });
   });
 
-  test("parses checked checkboxes and the sound engineer choice", () => {
-    const result = parseForm(techInputSchema, formData({ soundEngineer: "haus", riderSent: "on" }));
+  test("parses checked checkboxes", () => {
+    const result = parseForm(techInputSchema, formData({ houseEngineer: "on", riderSent: "on" }));
 
     expect(result).toMatchObject({
       success: true,
-      data: { soundEngineer: "haus", riderSent: true },
+      data: { soundEngineers: [], houseEngineer: true, riderSent: true },
+    });
+  });
+
+  test("parses several sound engineers, each once", () => {
+    const [first, second] = [fakeId("user"), fakeId("user")];
+    const soundEngineers = JSON.stringify([first, second, first]);
+
+    const result = parseForm(techInputSchema, formData({ soundEngineers }));
+
+    expect(result).toMatchObject({ success: true, data: { soundEngineers: [first, second] } });
+  });
+
+  test("refuses a house engineer next to picked people", () => {
+    const soundEngineers = JSON.stringify([fakeId("user")]);
+
+    const result = parseForm(techInputSchema, formData({ soundEngineers, houseEngineer: "on" }));
+
+    expect(result).toMatchObject({
+      success: false,
+      errors: { soundEngineers: "houseEngineerAlone" },
     });
   });
 

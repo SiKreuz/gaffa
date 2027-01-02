@@ -3,7 +3,7 @@ import { redirect } from "@sveltejs/kit";
 import type { Cookies } from "@sveltejs/kit";
 import type { Handle, HandleServerError, ServerInit } from "@sveltejs/kit/hooks";
 
-import { isSoundEngineerOf } from "#lib/gig/server/crewGig.service.js";
+import { crewView } from "#lib/gig/server/crewOffer.service.js";
 import { localeCookie, resolveLocale, toLocale } from "#lib/i18n/locale.js";
 import { authenticateMcp } from "#lib/mcp/server/auth.js";
 import { mcpCallAllowed, tooManyCalls } from "#lib/mcp/server/limits.js";
@@ -84,9 +84,7 @@ async function serveApp({ event, resolve }: Parameters<Handle>[0]) {
   });
   event.locals.locale = locale;
 
-  const verdict = await admission(event, auth?.user, (gigId, userId) =>
-    isSoundEngineerOf(getDb(), gigId, userId),
-  );
+  const verdict = await admission(event, auth?.user, (own) => crewView(getDb(), own));
   if (verdict === "badRequest") {
     return badRequest();
   }

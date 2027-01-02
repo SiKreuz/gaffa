@@ -32,6 +32,7 @@
   }
 </script>
 
+<p class="text-sm text-muted">{allowed("band") ? $content.intro : $content.introCrew}</p>
 {#if feedUrl === null}
   <Card as="section" class="flex flex-col items-center gap-3 px-6 py-12 text-center">
     <IconTile size="lg">

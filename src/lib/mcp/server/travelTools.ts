@@ -19,7 +19,7 @@ const euros = z.number().nonnegative().nullable();
 
 const seat = z.object({
   carId: carIdSchema.describe("A car the gig uses (carIds)"),
-  userId: userIdSchema.describe("A band member, or the gig's sound engineer"),
+  userId: userIdSchema.describe("A band member, or one of the gig's sound engineers"),
 });
 
 type Seat = z.output<typeof seat>;
@@ -40,7 +40,7 @@ function currentTravel(travel: GigDetail["travel"]) {
 
 const seatRefusals = {
   notFound: "isn't a car this gig uses; add it to carIds first",
-  memberNotFound: "isn't a band member or the gig's sound engineer",
+  memberNotFound: "isn't a band member or one of the gig's sound engineers",
 } as const;
 
 async function seatEveryone(

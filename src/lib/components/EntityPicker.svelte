@@ -9,10 +9,11 @@
   import QuickCreateForm from "./QuickCreateForm.svelte";
   import type { QuickCreateField } from "./QuickCreateForm.svelte";
 
-  type Entity = { id: Id; name: string; city?: string };
+  type Entity = { id: Id; name: string; city?: string; detail?: string };
 
   let {
     entities,
+    exclude = [],
     value = $bindable(null),
     name,
     label,
@@ -31,6 +32,7 @@
     class: className,
   }: {
     entities: Entity[];
+    exclude?: readonly Id[];
     value?: Id | null;
     name?: string;
     label?: string;
@@ -52,11 +54,13 @@
   const content = useIntlayer("EntityPicker");
   let created: Created<Id>[] = $state([]);
   const options = $derived(
-    withCreated<Entity>(entities, created).map((entity) => ({
-      value: entity.id,
-      label: entity.name,
-      detail: entity.city === "" ? undefined : entity.city,
-    })),
+    withCreated<Entity>(entities, created)
+      .filter((entity) => !exclude.includes(entity.id))
+      .map((entity) => ({
+        value: entity.id,
+        label: entity.name,
+        detail: entity.detail ?? (entity.city === "" ? undefined : entity.city),
+      })),
   );
 
   function added(entity: Created<Id>) {

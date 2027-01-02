@@ -4,10 +4,10 @@ import { assert, describe, expect } from "vitest";
 import { backlineProviders } from "#lib/enums.js";
 import { getGig } from "#lib/gig/server/gig.service.js";
 import type { Db } from "#lib/server/db.js";
+import { addGigEngineer } from "#lib/server/engineerTesting.js";
 import { callAs } from "#lib/server/mcpTesting.js";
 import { buildTechInput, test } from "#lib/server/testing.js";
 import { updateTech } from "#lib/tech/server/tech.service.js";
-import { houseEngineer } from "#lib/tech/tech.schema.js";
 import { fakeId } from "#lib/testing/ids.js";
 
 const call = (db: Db, args: object) => callAs(db, ["booking"], "set_gig_tech", args);
@@ -18,7 +18,7 @@ describe("set_gig_tech", () => {
     const tech = buildTechInput();
     await updateTech(db, id, tech);
 
-    const saved = await call(db, { gigId: id, soundEngineerId: "house" });
+    const saved = await call(db, { gigId: id, houseEngineer: true });
 
     assert(saved.ok);
     const gig = await getGig(db, id);
@@ -34,25 +34,73 @@ describe("set_gig_tech", () => {
     );
   });
 
-  test("names a crew member as the sound engineer", async ({ db, insertGig, insertCrew }) => {
+  test("picks several crew members instead of the house engineer", async ({
+    db,
+    insertGig,
+    insertCrew,
+  }) => {
+    const { id } = await insertGig();
+    const ids = [(await insertCrew()).id, (await insertCrew()).id];
+    await updateTech(db, id, buildTechInput({ houseEngineer: true }));
+
+    const saved = await call(db, { gigId: id, soundEngineerIds: ids });
+
+    assert(saved.ok);
+    const gig = await getGig(db, id);
+    assert(gig);
+
+    expect(gig.tech.houseEngineer).toBe(false);
+    expect(new Set(gig.tech.soundEngineers.map((engineer) => engineer.id))).toStrictEqual(
+      new Set(ids),
+    );
+  });
+
+  test("refuses the house engineer next to picked people", async ({
+    db,
+    insertGig,
+    insertCrew,
+  }) => {
     const { id } = await insertGig();
     const crew = await insertCrew();
 
-    const saved = await call(db, { gigId: id, soundEngineerId: crew.id });
+    const saved = await call(db, {
+      gigId: id,
+      houseEngineer: true,
+      soundEngineerIds: [crew.id],
+    });
+
+    assert(!saved.ok);
+
+    expect(saved.error).toContain("house engineer");
+  });
+
+  test("keeps everyone picked while it changes only the notes", async ({
+    db,
+    insertGig,
+    insertCrew,
+  }) => {
+    const { id } = await insertGig();
+    const crew = await Promise.all(Array.from({ length: 12 }, () => insertCrew()));
+    const techNotes = faker.lorem.sentence();
+
+    const saving = call(db, { gigId: id, techNotes });
+    for (const engineer of crew) {
+      await addGigEngineer(db, id, engineer.id);
+    }
+    const saved = await saving;
+    const gig = await getGig(db, id);
 
     assert(saved.ok);
 
-    expect((await getGig(db, id))?.tech).toMatchObject({
-      soundEngineers: [{ id: crew.id }],
-      houseEngineer: false,
-    });
+    expect(gig?.tech.techNotes).toBe(techNotes);
+    expect(gig?.tech.soundEngineers).toHaveLength(crew.length);
   });
 
   test("clears the sound engineer", async ({ db, insertGig }) => {
     const { id } = await insertGig();
-    await updateTech(db, id, buildTechInput({ soundEngineer: houseEngineer }));
+    await updateTech(db, id, buildTechInput({ houseEngineer: true }));
 
-    const saved = await call(db, { gigId: id, soundEngineerId: null });
+    const saved = await call(db, { gigId: id, houseEngineer: false, soundEngineerIds: [] });
 
     assert(saved.ok);
 
@@ -60,6 +108,33 @@ describe("set_gig_tech", () => {
       soundEngineers: [],
       houseEngineer: false,
     });
+  });
+
+  test("takes off the house engineer when nobody is to mix", async ({ db, insertGig }) => {
+    const { id } = await insertGig();
+    await updateTech(db, id, buildTechInput({ houseEngineer: true }));
+
+    const saved = await call(db, { gigId: id, soundEngineerIds: [] });
+
+    assert(saved.ok);
+
+    expect((await getGig(db, id))?.tech.houseEngineer).toBe(false);
+  });
+
+  test("refuses the former single sound engineer and names the fields to use", async ({
+    db,
+    insertGig,
+    insertCrew,
+  }) => {
+    const { id } = await insertGig();
+    const crew = await insertCrew();
+
+    const saved = await call(db, { gigId: id, soundEngineerId: crew.id });
+
+    assert(!saved.ok);
+
+    expect(saved.error).toContain("soundEngineerIds");
+    expect(saved.error).toContain("houseEngineer");
   });
 
   test("replaces the backline when given", async ({ db, insertGig }) => {
@@ -80,7 +155,7 @@ describe("set_gig_tech", () => {
     const { id } = await insertGig();
     const member = await insertUser();
 
-    const saved = await call(db, { gigId: id, soundEngineerId: member.id });
+    const saved = await call(db, { gigId: id, soundEngineerIds: [member.id] });
 
     assert(!saved.ok);
 

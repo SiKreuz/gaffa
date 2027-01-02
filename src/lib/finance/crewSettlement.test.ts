@@ -57,6 +57,25 @@ describe("previewSplit", () => {
     expect(split).toMatchObject({ units: 2, own: { amount: 200, units: 0, fixed: 200 } });
   });
 
+  test("names an agreed amount of 0", () => {
+    const gigs = [{ ...mixed, engineers: [{ id: tobi, share: 0 }] }];
+    const settlement = buildSettlement({ shares: [shareOf(tobi, 0)] });
+
+    const preview = previewSplit({ profit: 1000, gigs }, rule, tobi);
+    const settled = settledSplit(settlement, { profit: 1000, gigs }, tobi);
+
+    expect(preview.own).toMatchObject({ amount: 0, units: 0, fixed: 0 });
+    expect(settled.own).toMatchObject({ amount: 0, fixed: 0 });
+  });
+
+  test("doesn't call an automatic share of 0 agreed", () => {
+    const settlement = buildSettlement({ shares: [shareOf(tobi, 0)] });
+
+    const settled = settledSplit(settlement, { profit: 0, gigs: [mixed] }, tobi);
+
+    expect(settled.own).toMatchObject({ amount: 0, fixed: null });
+  });
+
   test.for([
     { gigs: [mixed], cutAfterEngineer: true },
     { gigs: [other], cutAfterEngineer: false },

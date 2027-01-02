@@ -35,6 +35,8 @@
     place,
     availability,
     options,
+    engineerOpen = false,
+    houseEngineer = false,
   }: {
     request: GigRequest;
     status: BookingOption["status"];
@@ -46,6 +48,8 @@
     place: Counterpart & { city: string };
     availability: Availability;
     options: BookingOption[];
+    engineerOpen?: boolean;
+    houseEngineer?: boolean;
   } = $props();
 
   const content = useIntlayer("RequestBlock");
@@ -181,6 +185,8 @@
         {today}
         {availability}
         {options}
+        {engineerOpen}
+        {houseEngineer}
       />
     {:else if !open}
       <div class="flex flex-wrap items-center justify-between gap-3 text-sm">

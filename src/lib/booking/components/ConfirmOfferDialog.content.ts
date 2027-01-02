@@ -2,10 +2,12 @@ import { insert, t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
 import commonContent from "#lib/common.content.js";
+import techContent from "#lib/tech/tech.content.js";
 
 export default {
   key: "ConfirmOfferDialog",
   content: {
+    withoutEngineer: techContent.content.confirmWithoutEngineer,
     title: t({ de: "Gig bestätigen", en: "Confirm the gig" }),
     intro: t({
       de: "An diesem Tag sind noch andere Optionen offen.",

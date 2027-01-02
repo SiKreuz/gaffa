@@ -2,6 +2,7 @@ import { getChecklist } from "#lib/checklist/server/gigChecklist.service.js";
 import { answerReminderFor } from "#lib/discord/server/answerReminder.js";
 import { withRequestRefresh } from "#lib/discord/server/requestActions.js";
 import { playedGig } from "#lib/finance/split.js";
+import { listCrewReplies } from "#lib/gig/server/crewOffer.service.js";
 import { getGig, getGigNeighbours } from "#lib/gig/server/gig.service.js";
 import { gigIdSchema } from "#lib/ids.js";
 import type { GigId } from "#lib/ids.js";
@@ -19,7 +20,7 @@ import { listVenues } from "#lib/venue/server/venue.service.js";
 
 import type { Actions, PageServerLoad } from "./$types";
 import { gigActions } from "./actions.server";
-import { crewData } from "./crew.server";
+import { crewPage } from "./crew.server";
 import { relatedData } from "./related.server";
 import { sectionActions } from "./sections.server";
 
@@ -29,12 +30,13 @@ async function editorData(
   roles: Parameters<typeof can>[0],
 ) {
   const edit = can(roles, "edit");
-  const [setlistSources, checklist, crew] = await Promise.all([
+  const [setlistSources, checklist, crew, crewReplies] = await Promise.all([
     edit ? listSetlistSources(db, gigId) : [],
     edit ? getChecklist(db, gigId) : null,
     edit ? listCrew(db) : [],
+    edit ? listCrewReplies(db, gigId) : [],
   ]);
-  return { setlistSources, checklist, crew };
+  return { setlistSources, checklist, crew, crewReplies };
 }
 
 async function bandData(
@@ -75,7 +77,9 @@ export const load: PageServerLoad = ({ params, locals }) => {
   const db = getDb();
   const user = signedInUser(locals);
   const gigId = routeId(gigIdSchema, params.id, "gig");
-  return can(user.roles, "band") ? bandData(db, gigId, user.roles) : crewData(db, gigId, user.id);
+  return can(user.roles, "band")
+    ? bandData(db, gigId, user.roles)
+    : crewPage(db, { gigId, userId: user.id });
 };
 
 export const actions: Actions = {

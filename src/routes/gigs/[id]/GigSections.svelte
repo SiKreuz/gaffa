@@ -104,6 +104,7 @@
     <TechSection
       tech={gig.tech}
       crew={data.crew}
+      replies={data.crewReplies}
       errors={errorsFor("tech")}
       bind:editing={editing.tech}
     />

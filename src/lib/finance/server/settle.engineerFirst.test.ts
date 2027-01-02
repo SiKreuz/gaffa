@@ -21,7 +21,7 @@ describe("settling with the engineer paid before or after the band cut", () => {
       const gig = await insertGig();
       const member = await insertUser();
       const engineer = await insertCrew();
-      await updateTech(db, gig.id, buildTechInput({ soundEngineer: engineer.id }));
+      await updateTech(db, gig.id, buildTechInput({ soundEngineers: [engineer.id] }));
       await updateFinanceSettings(db, {
         bandCutPercent: 10,
         engineerMinimum: 0,
@@ -62,7 +62,7 @@ describe("settling with the engineer paid before or after the band cut", () => {
     const gig = await insertGig();
     const member = await insertUser();
     const engineer = await insertCrew();
-    await updateTech(db, gig.id, buildTechInput({ soundEngineer: engineer.id }));
+    await updateTech(db, gig.id, buildTechInput({ soundEngineers: [engineer.id] }));
     await updateFinanceSettings(db, {
       bandCutPercent: 10,
       engineerMinimum: 0,

@@ -7,11 +7,11 @@
   import { buildBacklineItem, buildGigTech, buildMember } from "#lib/testing/fixtures.js";
   import { asRole } from "#lib/testing/roles.js";
 
-  import { houseEngineer } from "../tech.schema";
   import TechSection from "./TechSection.svelte";
 
   const engineer = buildMember();
   const second = buildMember();
+  const silent = buildMember();
   const drums = buildBacklineItem({ name: "Drumset", provider: "venue", note: "ohne Becken" });
   const filled = buildGigTech({
     soundEngineers: [engineer],
@@ -35,6 +35,70 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByText(de.soundEngineerOpen)).toBeVisible();
     await expect(canvas.getByText(new RegExp(`${de.techRider}\\s+${de.open}`))).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Who can, who can't and who hasn't answered"
+  args={{
+    replies: [
+      { ...engineer, answer: "no" },
+      { ...second, answer: "yes" },
+      { ...silent, answer: null },
+    ],
+  }}
+  play={async ({ canvas }) => {
+    const shown = canvas.getAllByRole("term").map((term) => term.textContent.trim());
+    await expect(shown).toStrictEqual([de.reply.yes, de.reply.none, de.reply.no]);
+    await expect(canvas.getByText(second.name)).toBeVisible();
+    await expect(canvas.getByText(silent.name)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="A picked engineer can't after all"
+  args={{
+    tech: filled,
+    replies: [
+      { ...engineer, answer: "no" },
+      { ...second, answer: "yes" },
+    ],
+  }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.reply.no)).toBeVisible();
+    await expect(canvas.queryByText(second.name)).toBeNull();
+    await expect(canvas.getByText(de.askOthers({ names: engineer.name }))).toBeVisible();
+  }}
+/>
+
+<Story
+  name="All picked engineers can't after all"
+  args={{
+    tech: { ...filled, soundEngineers: [engineer, second] },
+    replies: [
+      { ...engineer, answer: "no" },
+      { ...second, answer: "no" },
+    ],
+    editing: true,
+  }}
+  play={async ({ canvas }) => {
+    const names = `${engineer.name} und ${second.name}`;
+    await expect(canvas.getByText(de.askOthers({ names }))).toBeVisible();
+  }}
+/>
+
+<Story
+  name="One of two picked engineers can't"
+  args={{
+    tech: { ...filled, soundEngineers: [engineer, second] },
+    replies: [
+      { ...engineer, answer: "no" },
+      { ...second, answer: "yes" },
+    ],
+  }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.reply.no)).toBeVisible();
+    await expect(canvas.queryByText(de.askOthers({ names: engineer.name }))).toBeNull();
   }}
 />
 
@@ -76,12 +140,11 @@
 
 <Story
   name="Editing"
-  args={{ tech: filled, editing: true }}
+  args={{ tech: { ...filled, soundEngineers: [engineer, second] }, editing: true }}
   play={async ({ canvas, canvasElement, userEvent }) => {
-    await expect(canvas.getByRole("button", { name: de.soundEngineer })).toHaveTextContent(
-      engineer.name,
-    );
-    await expect(hiddenValue(canvasElement, "soundEngineer")).toBe(engineer.id);
+    await expect(canvas.getByText(engineer.name)).toBeVisible();
+    await expect(canvas.getByText(second.name)).toBeVisible();
+    await expect(posted(canvasElement, "soundEngineers")).toEqual([engineer.id, second.id]);
     await expect(canvas.getByRole("checkbox", { name: de.riderSent })).toBeChecked();
     await expect(canvas.queryByRole("checkbox", { name: /Stageplot|Inputliste/ })).toBeNull();
     const providers = canvas.getAllByRole("combobox", { name: de.provider });
@@ -131,7 +194,7 @@
   name="HouseEngineerEditing"
   args={{ tech: buildGigTech({ houseEngineer: true }), editing: true }}
   play={async ({ canvasElement }) => {
-    await expect(hiddenValue(canvasElement, "soundEngineer")).toBe(houseEngineer);
+    await expect(hiddenValue(canvasElement, "houseEngineer")).toBe("on");
   }}
 />
 

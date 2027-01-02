@@ -103,7 +103,7 @@ describe("a removed sound engineer who mixed", () => {
     const gig = await insertGig({ status: "confirmed", date });
     const tourId = await putOnTour(db, [gig]);
     const [admin, engineer] = [await insertUser(), await insertCrew()];
-    await updateTech(db, gig.id, buildTechInput({ soundEngineer: engineer.id }));
+    await updateTech(db, gig.id, buildTechInput({ soundEngineers: [engineer.id] }));
     await setEngineerShare(db, { gigId: gig.id, userId: engineer.id, amount: 120 });
     await deleteUser(db, admin.id, engineer.id);
 

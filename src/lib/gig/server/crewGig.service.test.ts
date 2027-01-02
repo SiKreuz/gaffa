@@ -30,7 +30,7 @@ describe("crew gigs", () => {
   test("knows which gigs a crew member mixes", async ({ db, insertGig, insertCrew }) => {
     const [mixed, other] = [await insertGig(), await insertGig()];
     const crew = await insertCrew();
-    await updateTech(db, mixed.id, buildTechInput({ soundEngineer: crew.id }));
+    await updateTech(db, mixed.id, buildTechInput({ soundEngineers: [crew.id] }));
 
     const access = [
       await isSoundEngineerOf(db, mixed.id, crew.id),
@@ -48,7 +48,7 @@ describe("crew gigs", () => {
   }) => {
     const [mixed] = [await insertGig(), await insertGig()];
     const crew = await insertCrew();
-    await updateTech(db, mixed.id, buildTechInput({ soundEngineer: crew.id }));
+    await updateTech(db, mixed.id, buildTechInput({ soundEngineers: [crew.id] }));
     const spots = [buildLodgingInput(), buildLodgingInput({ guestIds: [crew.id] })];
     await updateAccommodation(db, mixed.id, buildAccommodationInput({ spots }));
 
@@ -69,7 +69,7 @@ describe("crew gigs", () => {
   test("shows the car a crew member rides in", async ({ db, insertGig, insertCrew }) => {
     const { id } = await insertGig();
     const crew = await insertCrew();
-    await updateTech(db, id, buildTechInput({ soundEngineer: crew.id }));
+    await updateTech(db, id, buildTechInput({ soundEngineers: [crew.id] }));
     const car = buildCarInput();
     const carId = await createCar(db, car);
     await updateTravel(db, id, buildTravelInput({ carIds: [carId], ownTravel: false }));
@@ -83,7 +83,7 @@ describe("crew gigs", () => {
   test("counts the sound engineer as coming", async ({ db, insertGig, insertCrew }) => {
     const { id } = await insertGig();
     const crew = await insertCrew();
-    await updateTech(db, id, buildTechInput({ soundEngineer: crew.id }));
+    await updateTech(db, id, buildTechInput({ soundEngineers: [crew.id] }));
 
     const gig = await getCrewGig(db, id);
 
@@ -94,7 +94,7 @@ describe("crew gigs", () => {
   test("hands out the buyout, but not on the day sheet", async ({ db, insertGig, insertCrew }) => {
     const { id } = await insertGig();
     const crew = await insertCrew();
-    await updateTech(db, id, buildTechInput({ soundEngineer: crew.id }));
+    await updateTech(db, id, buildTechInput({ soundEngineers: [crew.id] }));
     const hospitality = buildHospitalityInput({ catering: true, buyout: 25 });
     await updateHospitality(db, id, hospitality);
 
@@ -134,7 +134,7 @@ describe("crew gigs", () => {
   test("never hands a request to crew", async ({ db, insertGig, insertCrew }) => {
     const request = await insertGig({ status: "requested" });
     const crew = await insertCrew();
-    await updateTech(db, request.id, buildTechInput({ soundEngineer: crew.id }));
+    await updateTech(db, request.id, buildTechInput({ soundEngineers: [crew.id] }));
 
     const seen = {
       access: await isSoundEngineerOf(db, request.id, crew.id),
@@ -158,7 +158,7 @@ describe("crew gigs", () => {
   }) => {
     const [mixed] = [await insertGig(), await insertGig()];
     const crew = await insertCrew();
-    await updateTech(db, mixed.id, buildTechInput({ soundEngineer: crew.id }));
+    await updateTech(db, mixed.id, buildTechInput({ soundEngineers: [crew.id] }));
 
     const events = await listCrewCalendarGigs(db, crew.id);
 

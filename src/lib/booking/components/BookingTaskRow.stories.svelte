@@ -3,7 +3,7 @@
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
-  import { buildBookingTask } from "#lib/testing/bookingFixtures.js";
+  import { buildBookingTask, buildEngineerOutTask } from "#lib/testing/bookingFixtures.js";
   import { asRole } from "#lib/testing/roles.js";
 
   import BookingTaskRow from "./BookingTaskRow.svelte";
@@ -16,6 +16,8 @@
     dueDate: null,
     level: "soon",
   });
+
+  const engineerOut = buildEngineerOutTask(["Kim"]);
 
   const de = getIntlayer("BookingTaskRow", "de");
   const en = getIntlayer("BookingTaskRow", "en");
@@ -49,6 +51,16 @@
     ).toBeVisible();
     const done = canvas.getByRole("button", { name: /Absage an Club Kantine schicken/u });
     await expect(done.closest("form")).toHaveAttribute("action", "?/venueTold");
+  }}
+/>
+
+<Story
+  name="EngineerOut"
+  args={{ task: engineerOut }}
+  play={async ({ canvas }) => {
+    const link = canvas.getByRole("link", { name: de.engineerOut({ names: "Kim" }) });
+    await expect(link).toHaveAttribute("href", `/gigs/${engineerOut.gig.id}#tech`);
+    await expect(canvas.queryByRole("button")).toBeNull();
   }}
 />
 

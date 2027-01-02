@@ -43,7 +43,7 @@ describe("one of two sound engineers coming off a gig", () => {
     {
       how: "taken off in the tech section",
       takeOff: (db: Db, { gigId, staying }: Ids) =>
-        updateTech(db, gigId, buildTechInput({ soundEngineer: staying })),
+        updateTech(db, gigId, buildTechInput({ soundEngineers: [staying] })),
     },
   ])(
     "frees only their own seat, bed and share when $how",

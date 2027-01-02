@@ -53,6 +53,7 @@ async function copyDay(tx: Tx, sourceId: GigId, date: string): Promise<GigId> {
       "dealType",
       "fee",
       "notes",
+      "houseEngineer",
       ...dealColumns,
     )
     .first();
@@ -60,7 +61,7 @@ async function copyDay(tx: Tx, sourceId: GigId, date: string): Promise<GigId> {
     throw new Error("The accepted request vanished");
   }
   const { doorPercent, costs, rent, deposit, ticketPresale, ticketDoor, ...basics } = source;
-  const { expectedAttendance, dealNotes, ...request } = basics;
+  const { expectedAttendance, dealNotes, houseEngineer, ...request } = basics;
   const id = await insertGig(tx, {
     ...request,
     venueId: venueIdSchema.nullable().parse(request.venueId),
@@ -73,7 +74,8 @@ async function copyDay(tx: Tx, sourceId: GigId, date: string): Promise<GigId> {
     status: "requested",
   });
   const deal = { doorPercent, costs, rent, deposit, ticketPresale, ticketDoor };
-  await tx.orm.Gig.where({ id }).updateFirst({ ...deal, expectedAttendance, dealNotes });
+  const further = { expectedAttendance, dealNotes, houseEngineer };
+  await tx.orm.Gig.where({ id }).updateFirst({ ...deal, ...further });
   await copyPresaleLinks(tx, sourceId, id);
   const links = await tx.orm.GigContact.where({ gigId: sourceId })
     .select("contactId", "roles")

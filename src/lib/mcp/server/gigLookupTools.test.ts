@@ -13,7 +13,6 @@ import {
   test,
 } from "#lib/server/testing.js";
 import { updateTech } from "#lib/tech/server/tech.service.js";
-import { houseEngineer } from "#lib/tech/tech.schema.js";
 import { createCar } from "#lib/travel/server/car.service.js";
 import { updateTravel } from "#lib/travel/server/travel.service.js";
 
@@ -38,7 +37,7 @@ describe("gig lookup tools", () => {
     const carId = await createCar(db, car);
     const show = { kind: "show" as const, start: "21:00", end: "22:30", label: "", fixed: false };
     await updateTimetable(db, id, [show]);
-    const tech = buildTechInput({ soundEngineer: houseEngineer });
+    const tech = buildTechInput({ houseEngineer: true });
     await updateTech(db, id, tech);
     await updateTravel(db, id, buildTravelInput({ carIds: [carId] }));
     await updateAccommodation(db, id, buildAccommodationInput({ notNeeded: true, spots: [] }));
@@ -49,7 +48,7 @@ describe("gig lookup tools", () => {
 
     expect(found.data).toMatchObject({
       timetable: [{ kind: "show", start: "21:00", end: "22:30" }],
-      tech: { soundEngineer: null, houseEngineer: true, techNotes: tech.techNotes },
+      tech: { soundEngineers: [], houseEngineer: true, techNotes: tech.techNotes },
       travel: { cars: [{ id: carId, name: car.name }] },
       accommodation: { notNeeded: true, spots: [] },
     });

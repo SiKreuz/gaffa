@@ -39,7 +39,7 @@ export default {
     kept: insert(
       t({
         de: "Tontechnik {{engineer}} · Bandkonto {{cut}}",
-        en: "Sound engineer {{engineer}} · band account {{cut}}",
+        en: "Sound engineers {{engineer}} · band account {{cut}}",
       }),
     ),
     keptAll: insert(
@@ -50,15 +50,15 @@ export default {
     ),
     keepHint: t({
       de: "Die Mitglieder bekommen nichts ausgezahlt, die Tontechnik ihren Anteil wie sonst.",
-      en: "Members get no payout; the sound engineer gets their usual share.",
+      en: "Members get no payout; sound engineers get their usual share.",
     }),
     engineerFirst: t({
       de: "Tontechnik vor dem Bandanteil auszahlen",
-      en: "Pay the sound engineer before the band cut",
+      en: "Pay sound engineers before the band cut",
     }),
     engineerFirstHint: t({
       de: "Die Tontechnik bekommt ihren Anteil vom ganzen Gewinn, der Bandanteil wird erst danach abgezogen.",
-      en: "The sound engineer gets their share of the whole profit, the band cut comes off afterwards.",
+      en: "Sound engineers get their share of the whole profit, the band cut comes off afterwards.",
     }),
     shortfall: financeContent.content.shortfall,
     lockHint: t({

@@ -3,7 +3,7 @@ import { error, redirect } from "@sveltejs/kit";
 
 import { calendarSearch, monthParam } from "#lib/gig/calendar.js";
 import { parseGigListQuery } from "#lib/gig/listQuery.js";
-import { listCrewGigs } from "#lib/gig/server/crewGig.service.js";
+import { crewGigLists } from "#lib/gig/server/crewOffer.service.js";
 import { listGigs, listGigsWithTasks } from "#lib/gig/server/gigOverview.service.js";
 import { currentDay } from "#lib/server/clock.js";
 import { getDb } from "#lib/server/context.js";
@@ -26,7 +26,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
   }
   const query = parseGigListQuery(url.searchParams);
   if (!can(locals.user.roles, "band")) {
-    return { gigs: [], query, crewGigs: await listCrewGigs(db, locals.user.id) };
+    return { gigs: [], query, crewGigs: await crewGigLists(db, locals.user.id) };
   }
   if (!can(locals.user.roles, "edit")) {
     const gigs = await listGigs(db, settings, locals.user.id);

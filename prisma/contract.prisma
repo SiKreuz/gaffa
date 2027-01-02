@@ -472,6 +472,7 @@ model Gig {
   checklist          ChecklistItem[]
   rsvps              GigRsvp[]
   engineers          GigEngineer[]
+  crewAnswers        CrewAnswer[]
   attachments        Attachment[]
   lodgings           Lodging[]
   passengers         CarPassenger[]
@@ -499,6 +500,19 @@ model GigEngineer {
   @@id([gigId, userId])
   @@index([userId])
   @@map("gig_engineers")
+}
+
+model CrewAnswer {
+  gigId      String     @map("gig_id")
+  gig        Gig        @relation(fields: [gigId], references: [id], onDelete: Cascade)
+  userId     String     @map("user_id")
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  answer     RsvpAnswer
+  answeredAt Instant    @default(now()) @map("answered_at")
+
+  @@id([gigId, userId])
+  @@index([userId])
+  @@map("crew_answers")
 }
 
 model GigContact {
@@ -656,6 +670,7 @@ model User {
   bandDocuments BandDocument[]
   lodgings    LodgingGuest[]
   engineerGigs GigEngineer[]
+  crewAnswers CrewAnswer[]
   carSeats    CarPassenger[]
   ledgerEntries LedgerEntry[] @relation("LedgerEntryCreatedBy")
   heldLedgerEntries LedgerEntry[] @relation("LedgerEntryHeldBy")

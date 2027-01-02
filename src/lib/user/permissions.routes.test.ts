@@ -84,6 +84,7 @@ describe("route permissions", { timeout: 30_000 }, () => {
       "/gigs/[id]?/leaveLodging": "signedIn",
       "/gigs/[id]?/takeSeat": "signedIn",
       "/gigs/[id]?/leaveCar": "signedIn",
+      "/gigs/[id]?/crewAnswer": "signedIn",
       "/gigs/[id]?/placePassenger": "logistics",
       "/gigs/[id]?/placeGuest": "logistics",
       "/gigs/[id]?/checklist": "edit",

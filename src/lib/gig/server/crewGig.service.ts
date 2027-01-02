@@ -42,6 +42,7 @@ export async function listCrewGigs(db: Reader, userId: UserId): Promise<CrewGigS
         .select("position", "name", "type")
         .include("guests", (guest) => guest.select("userId")),
     )
+    .include("crewAnswers", (given) => given.where({ userId }).select("answer"))
     .all();
   return rows.map((row) => toCrewGigSummary(row, userId)).toSorted(byDateAndTitle);
 }

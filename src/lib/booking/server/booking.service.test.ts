@@ -65,6 +65,8 @@ describe("booking service", () => {
       fee: 600,
       net: 590,
       tripKm: 200,
+      engineerOpen: true,
+      houseEngineer: false,
     });
   });
 

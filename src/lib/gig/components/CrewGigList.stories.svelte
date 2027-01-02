@@ -1,9 +1,10 @@
 <script module lang="ts">
+  import { overflowing } from "@gaffa/ui/overflow.js";
   import { defineMeta } from "@storybook/sveltekit";
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
-  import { buildCrewGigSummary } from "#lib/testing/crewFixtures.js";
+  import { buildCrewGigSummary, buildCrewOffer } from "#lib/testing/crewFixtures.js";
 
   import CrewGigList from "./CrewGigList.svelte";
 
@@ -12,12 +13,17 @@
 
   const today = "2026-11-18";
   const next = buildCrewGigSummary({ date: "2026-12-05" });
+  const offer = buildCrewOffer({ date: "2026-12-12" });
+  const unneeded = buildCrewOffer({ date: "2026-12-19" });
+  const farAway = buildCrewOffer({
+    venue: { name: "Kulturzentrum Alte Spinnerei", city: "Garmisch-Partenkirchen" },
+  });
   const played = buildCrewGigSummary({ date: "2026-10-03" });
 
   const { Story } = defineMeta({
     title: "Gig/CrewGigList",
     component: CrewGigList,
-    args: { gigs: [played, next], today },
+    args: { gigs: [played, next], offers: [], unneeded: [], today },
   });
 </script>
 
@@ -31,6 +37,42 @@
     await expect(upcoming).toHaveTextContent(next.title);
     await expect(past).toHaveTextContent(played.title);
     await expect(upcoming).not.toHaveTextContent(played.title);
+  }}
+/>
+
+<Story
+  name="Open offers on top, gigs without need for them above the past ones"
+  args={{ offers: [offer], unneeded: [unneeded] }}
+  play={async ({ canvas }) => {
+    const [first, second, third, last] = canvas.getAllByRole("region");
+    await expect(first).toHaveAccessibleName(de.offers);
+    await expect(first).toHaveTextContent(offer.title);
+    await expect(second).toHaveAccessibleName(de.upcoming);
+    await expect(third).toHaveAccessibleName(de.unneeded);
+    await expect(third).toHaveTextContent(unneeded.title);
+    await expect(last).toHaveAccessibleName(de.past);
+    await expect(canvas.queryByRole("link", { name: unneeded.title })).toBeNull();
+  }}
+/>
+
+<Story
+  name="Shows the whole venue of a gig without need for them on a phone"
+  args={{ gigs: [], unneeded: [farAway] }}
+  globals={{ viewport: { value: "mobile1" } }}
+  play={async ({ canvas, canvasElement }) => {
+    const place = canvas.getByText(`${farAway.venue?.name}, ${farAway.venue?.city}`);
+    await expect(place).toBeVisible();
+    await expect(place.scrollWidth).toBeLessThanOrEqual(place.clientWidth);
+    await expect(overflowing(canvasElement)).toEqual([]);
+  }}
+/>
+
+<Story
+  name="Only open offers"
+  args={{ gigs: [], offers: [offer] }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("region", { name: de.offers })).toBeVisible();
+    await expect(canvas.queryByText(de.emptyTitle)).toBeNull();
   }}
 />
 

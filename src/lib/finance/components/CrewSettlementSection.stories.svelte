@@ -155,6 +155,14 @@
 />
 
 <Story
+  name="Agreed to mix for nothing"
+  args={{ settlement: withOwn({ amount: 0, units: 0, fixed: 0 }) }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(String(de.fixed({ amount: "0,00 €" })))).toBeVisible();
+  }}
+/>
+
+<Story
   name="Paid before the band cut"
   args={{ settlement: buildCrewSettlement({ split: { ...preview, cutAfterEngineer: true } }) }}
   play={async ({ canvas }) => {

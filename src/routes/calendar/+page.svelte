@@ -34,7 +34,6 @@
 </div>
 
 <Sheet bind:open={subscribing} title={$content.subscription} closeLabel={$content.close}>
-  <p class="text-sm text-muted">{$content.intro}</p>
   {#if subscribing}
     <CalendarSubscription feedUrl={data.feedUrl} />
   {/if}

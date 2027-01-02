@@ -44,7 +44,7 @@ describe("calendar feed", () => {
       await answerRehearsal(db, { rehearsalId: rehearsal.id, userId: id, answer: "yes" });
     }
     await changeUser(db, member.id, { id: crew.id, crew: true, roles: [] });
-    await updateTech(db, mixed.id, buildTechInput({ soundEngineer: crew.id }));
+    await updateTech(db, mixed.id, buildTechInput({ soundEngineers: [crew.id] }));
     for (const gigId of [mixed.id, other.id]) {
       await answerGig(db, { gigId, userId: member.id, answer: "yes" });
     }

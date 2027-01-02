@@ -86,6 +86,15 @@
 />
 
 <Story
+  name="NoSoundEngineer"
+  args={{ engineerOpen: true }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.withoutEngineer)).toBeVisible();
+    await expect(canvas.getByRole("button", { name: de.confirm })).toBeEnabled();
+  }}
+/>
+
+<Story
   name="AllIn"
   args={{ rsvps: [said(lena, "yes"), said(mara, "yes"), said(tim, "yes")] }}
   play={async ({ canvas }) => {

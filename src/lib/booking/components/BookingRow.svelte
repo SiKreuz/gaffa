@@ -208,6 +208,8 @@
         availability={option.availability}
         options={others}
         gigId={option.id}
+        engineerOpen={option.engineerOpen}
+        houseEngineer={option.houseEngineer}
       />
     {/if}
   </div>

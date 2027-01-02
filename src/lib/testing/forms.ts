@@ -5,9 +5,11 @@ import type { Attachment } from "svelte/attachments";
 
 type ResultWithoutLocation<R = ActionResult> = R extends unknown ? Omit<R, "location"> : never;
 
+type Reload = (options?: { reset?: boolean; navigate?: boolean }) => void;
+
 const success: ResultWithoutLocation = { type: "success", status: 200 };
 let next: ResultWithoutLocation = success;
-let reload: (() => void) | null = null;
+let reload: Reload | null = null;
 let held: { sent: FormData[]; released: Promise<null> } | null = null;
 
 export function setActionResult(result: ResultWithoutLocation = success) {
@@ -28,7 +30,7 @@ export function holdActions(): { sent: FormData[]; release: () => void } {
   };
 }
 
-export function onUpdate(reloaded: () => void) {
+export function onUpdate(reloaded: Reload) {
   reload = reloaded;
 }
 
@@ -60,9 +62,11 @@ export function enhance(submit: SubmitFunction = fn()): Attachment<HTMLFormEleme
       await held?.released;
       const result: ActionResult = { ...next, location: action.pathname };
       const reloaded = reload;
-      const update = fn(() => {
+      const update = fn((options?: Parameters<Reload>[0]) => {
         if (reloaded !== null) {
-          flushSync(reloaded);
+          flushSync(() => {
+            reloaded(options);
+          });
         }
         return Promise.resolve();
       });

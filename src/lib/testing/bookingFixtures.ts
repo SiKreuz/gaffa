@@ -1,7 +1,7 @@
 import { faker } from "@faker-js/faker/locale/en";
 
-import { bookingOptionSchema, bookingTaskSchema } from "#lib/booking/booking.types.js";
-import type { BookingOption, BookingTask } from "#lib/booking/booking.types.js";
+import { bookingOptionSchema, requestTaskSchema } from "#lib/booking/booking.types.js";
+import type { BookingOption, EngineerOutTask, RequestTask } from "#lib/booking/booking.types.js";
 import { fakeId } from "#lib/testing/ids.js";
 
 export const buildBookingOption = (overrides: Partial<BookingOption> = {}): BookingOption =>
@@ -29,12 +29,14 @@ export const buildBookingOption = (overrides: Partial<BookingOption> = {}): Book
     fee: null,
     net: null,
     tripKm: null,
+    engineerOpen: false,
+    houseEngineer: false,
     ...overrides,
   });
 
-export const buildBookingTask = (overrides: Partial<BookingTask> = {}): BookingTask => {
+export const buildBookingTask = (overrides: Partial<RequestTask> = {}): RequestTask => {
   const gigId = overrides.gig?.id ?? fakeId("gig");
-  return bookingTaskSchema.parse({
+  return requestTaskSchema.parse({
     id: `followUp:${gigId}`,
     kind: "followUp",
     venue: faker.company.name(),
@@ -48,4 +50,16 @@ export const buildBookingTask = (overrides: Partial<BookingTask> = {}): BookingT
     },
     ...overrides,
   });
+};
+
+export const buildEngineerOutTask = (names: string[]): EngineerOutTask => {
+  const { gig } = buildBookingTask();
+  return {
+    id: `engineerOut:${gig.id}`,
+    kind: "engineerOut",
+    names,
+    dueDate: null,
+    level: "soon",
+    gig,
+  };
 };

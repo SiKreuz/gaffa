@@ -110,7 +110,7 @@ export function withTicked(tasks: readonly OpenTask[], ticked: readonly OpenTask
 export type Task = OpenTask | BookingTask | FinanceTask;
 
 export function isBookingTask(task: Task): task is BookingTask {
-  return task.kind === "followUp" || task.kind === "tellVenue";
+  return ["followUp", "tellVenue", "engineerOut"].includes(task.kind);
 }
 
 export function isFinanceTask(task: Task): task is FinanceTask {

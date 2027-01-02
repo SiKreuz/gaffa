@@ -8,13 +8,14 @@
   import { useFormat } from "#lib/i18n/context.js";
 
   import type { CrewGigSummary } from "../crewGig.types";
-  import { displayStatus } from "../status";
+  import { displayStatus, isClosed } from "../status";
 
   let { gig, today }: { gig: CrewGigSummary; today: string } = $props();
 
   const content = useIntlayer("CrewGigRow");
   const format = useFormat();
 
+  const droppedOut = $derived(gig.answer === "no" && gig.date >= today && !isClosed(gig.status));
   const spot = $derived(
     gig.sleepsAt &&
       spotLabel(gig.sleepsAt, gig.sleepsAt.position, {
@@ -25,7 +26,7 @@
 </script>
 
 <div
-  class="relative grid grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-x-4 gap-y-1 px-4 py-3.5 transition-colors hover:bg-surface-2 sm:grid-cols-[4.5rem_minmax(0,1fr)_8rem_5rem_11rem_9rem]"
+  class="relative grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-x-4 gap-y-1 px-4 py-3.5 transition-colors hover:bg-surface-2 sm:grid-cols-[5.5rem_minmax(0,1fr)_8rem_5rem_11rem_9rem]"
 >
   <time datetime={gig.date} class="row-span-2 text-sm font-semibold tabular-nums sm:row-span-1">
     {format.date(gig.date)}
@@ -41,6 +42,9 @@
       <span class="truncate text-sm text-muted">
         {[gig.venue.name, gig.venue.city].filter(Boolean).join(", ")}
       </span>
+    {/if}
+    {#if droppedOut}
+      <span class="text-sm font-medium text-danger">{$content.droppedOut}</span>
     {/if}
   </div>
   <div class="col-start-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm sm:contents">

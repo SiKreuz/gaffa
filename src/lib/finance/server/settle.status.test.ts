@@ -47,7 +47,7 @@ describe("a settled split", () => {
   }) => {
     const gig = await insertGig();
     const crew = await insertCrew();
-    await updateTech(db, gig.id, buildTechInput({ soundEngineer: crew.id }));
+    await updateTech(db, gig.id, buildTechInput({ soundEngineers: [crew.id] }));
     const played = [{ gigId: gig.id, userIds: [crew.id] }];
     await settle(db, { gigId: gig.id }, { by: crew.id, played });
 
@@ -69,7 +69,7 @@ describe("a settled split", () => {
     const gig = await insertGig();
     const crew = await insertCrew();
     const tourId = await putOnTour(db, [gig]);
-    await updateTech(db, gig.id, buildTechInput({ soundEngineer: crew.id }));
+    await updateTech(db, gig.id, buildTechInput({ soundEngineers: [crew.id] }));
     await settle(db, { tourId }, { by: crew.id, played: [] });
 
     const crewGig = await getCrewGig(db, gig.id);

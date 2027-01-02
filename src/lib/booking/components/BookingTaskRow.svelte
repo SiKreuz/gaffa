@@ -7,7 +7,7 @@
 
   import { dueLabel, urgency } from "#lib/checklist/checklist.js";
   import { enhance } from "#lib/enhance.js";
-  import { useLocale } from "#lib/i18n/context.js";
+  import { useFormat, useLocale } from "#lib/i18n/context.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
   import type { BookingTask } from "../booking.types";
@@ -20,13 +20,18 @@
   }: { task: BookingTask; today: string; grouped?: boolean; meta?: Snippet } = $props();
 
   const content = useIntlayer("BookingTaskRow");
+  const format = useFormat();
   const locale = useLocale();
 
-  const label = $derived(
-    task.kind === "followUp"
+  const label = $derived.by(() => {
+    if (task.kind === "engineerOut") {
+      return $content.engineerOut({ names: format.list(task.names) }).value;
+    }
+    return task.kind === "followUp"
       ? $content.followUp({ venue: task.venue }).value
-      : $content.tellVenue({ venue: task.venue }).value,
-  );
+      : $content.tellVenue({ venue: task.venue }).value;
+  });
+  const section = $derived(task.kind === "engineerOut" ? "tech" : "request");
   const action = $derived(
     `?${grouped ? "group=gig&" : ""}/${task.kind === "followUp" ? "followedUp" : "venueTold"}`,
   );
@@ -37,7 +42,7 @@
 </script>
 
 <ColumnListRow class="flex flex-wrap items-start gap-x-3 gap-y-1 py-1.5">
-  {#if allowed("edit")}
+  {#if allowed("edit") && task.kind !== "engineerOut"}
     <form
       method="POST"
       {action}
@@ -58,11 +63,13 @@
         class="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md border-2 border-border transition-colors hover:border-accent"
       ></button>
     </form>
-  {:else if meta}
-    <span></span>
+  {:else if meta || task.kind === "engineerOut"}
+    <span class="size-5 shrink-0"></span>
   {/if}
   <span class="min-w-0 flex-1 text-sm">
-    <Link href="{resolve('/gigs/[id]', { id: task.gig.id })}#request" variant="quiet">{label}</Link>
+    <Link href="{resolve('/gigs/[id]', { id: task.gig.id })}#{section}" variant="quiet"
+      >{label}</Link
+    >
   </span>
   {#if meta}
     <span class="order-last min-w-0 basis-full pl-8 lg:order-none lg:basis-auto lg:pl-0">

@@ -9,6 +9,7 @@ export default {
   content: {
     breadcrumbs: t({ de: "Brotkrumen", en: "Breadcrumbs" }),
     atFestival: gigContent.content.atFestival,
+    bandUndecided: gigContent.content.bandUndecided,
     gigs: navigationContent.content.gigs,
   },
 } satisfies Dictionary;

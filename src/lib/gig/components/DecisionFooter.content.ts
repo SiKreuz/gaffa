@@ -1,9 +1,12 @@
 import { insert, t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
+import techContent from "#lib/tech/tech.content.js";
+
 export default {
   key: "DecisionFooter",
   content: {
+    withoutEngineer: techContent.content.confirmWithoutEngineer,
     waiting: insert(t({ de: "Noch offen: {{names}}.", en: "Still open: {{names}}." })),
     allIn: t({
       de: "Alle sind dabei. Sag dem Veranstalter zu und bestätige den Gig.",

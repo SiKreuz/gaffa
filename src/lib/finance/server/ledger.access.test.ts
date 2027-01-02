@@ -205,7 +205,7 @@ describe("ledger access", () => {
   }) => {
     const [mixed, other] = [await insertGig(), await insertGig()];
     const crew = await insertCrew();
-    await updateTech(db, mixed.id, buildTechInput({ soundEngineer: crew.id }));
+    await updateTech(db, mixed.id, buildTechInput({ soundEngineers: [crew.id] }));
     const as = actor(crew.id, "paidByMe");
 
     const outcomes = [
@@ -230,31 +230,6 @@ describe("ledger access", () => {
     ];
 
     expect(outcomes).toStrictEqual(["saved", "refused", "notFound"]);
-  });
-
-  test("refuses a former sound engineer changing their entry, but still lists it", async ({
-    db,
-    root,
-    insertGig,
-    insertCrew,
-  }) => {
-    const { id: gigId } = await insertGig();
-    const crew = await insertCrew();
-    await updateTech(db, gigId, buildTechInput({ soundEngineer: crew.id }));
-    const as = actor(crew.id, "paidByMe");
-    await addEntry(db, root, { gigId, actor: as }, buildExpenseInput({ heldById: crew.id }));
-    const [entry] = await listOwnEntries(db, crew.id);
-    assert(entry);
-    await updateTech(db, gigId, buildTechInput({ soundEngineer: "" }));
-    const target = { gigId, id: entry.id, actor: as };
-
-    const outcomes = [
-      await updateEntry(db, root, target, buildExpenseInput({ heldById: crew.id })),
-      await deleteEntry(db, root, target),
-    ];
-
-    expect(outcomes).toStrictEqual(["refused", "refused"]);
-    expect(await listOwnEntries(db, crew.id)).toStrictEqual([entry]);
   });
 
   test("lists a person's own entries with their gig, newest first", async ({

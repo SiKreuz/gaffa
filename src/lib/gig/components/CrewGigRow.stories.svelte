@@ -68,6 +68,22 @@
 />
 
 <Story
+  name="Dropped out"
+  args={{ gig: buildCrewGigSummary({ date: "2026-10-03", answer: "no" }) }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.droppedOut)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Dropped out of a gig that is over"
+  args={{ gig: buildCrewGigSummary({ date: "2026-10-03", answer: "no" }), today: "2026-12-01" }}
+  play={async ({ canvas }) => {
+    await expect(canvas.queryByText(de.droppedOut)).toBeNull();
+  }}
+/>
+
+<Story
   name="Settled"
   args={{ gig: buildCrewGigSummary({ date: "2026-10-03", settled: true }), today: "2026-12-01" }}
   play={async ({ canvas }) => {

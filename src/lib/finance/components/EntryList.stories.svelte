@@ -26,6 +26,7 @@
   const me = buildPerson();
   const mara = buildPerson({ name: "Mara" });
   const kabelsalat = buildGigChoice({ venue: { name: "Club Kabelsalat", city: "Leipzig" } });
+  const replacedOn = buildGigChoice({ venue: { name: "Jazzkeller", city: "Jena" } });
   const herbst = buildTour({ name: "Herbsttour 2026" });
   const label = faker.lorem.words(2);
 
@@ -139,6 +140,25 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByText("Herbsttour 2026")).toBeVisible();
     await expect(canvas.queryByRole("link", { name: "Herbsttour 2026" })).toBeNull();
+  }}
+/>
+
+<Story
+  name="GigForCrew"
+  parameters={asRole("crew")}
+  args={{
+    entries: [diesel, strings].map((entry) => ({
+      ...entry,
+      scope: onGig(entry === diesel ? kabelsalat : replacedOn),
+    })),
+    withScope: true,
+    access: "paidByMe",
+    opens: (gigId) => gigId === kabelsalat.id,
+  }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("link", { name: "Club Kabelsalat, Leipzig" })).toBeVisible();
+    await expect(canvas.getByText("Jazzkeller, Jena")).toBeVisible();
+    await expect(canvas.queryByRole("link", { name: "Jazzkeller, Jena" })).toBeNull();
   }}
 />
 

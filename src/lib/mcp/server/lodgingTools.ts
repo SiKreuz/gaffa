@@ -33,7 +33,9 @@ const spotInput = z.object({
   guestIds: z
     .array(userIdSchema)
     .optional()
-    .describe("Who sleeps here: band members or the gig's sound engineer; replaces the list"),
+    .describe(
+      "Who sleeps here: band members or any of the gig's sound engineers; replaces the list",
+    ),
 });
 
 type SpotInput = z.output<typeof spotInput>;

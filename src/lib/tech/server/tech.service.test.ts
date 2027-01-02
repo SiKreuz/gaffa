@@ -9,7 +9,6 @@ import { addGigEngineer } from "#lib/server/engineerTesting.js";
 import { buildBacklineItemInput, buildTechInput, test } from "#lib/server/testing.js";
 import { fakeId } from "#lib/testing/ids.js";
 
-import { houseEngineer } from "../tech.schema";
 import { updateTech } from "./tech.service";
 
 const anyId: unknown = expect.any(String);
@@ -20,22 +19,17 @@ describe("tech service", () => {
     insertGig,
   }) => {
     const { id } = await insertGig();
-    const {
-      soundEngineer: _,
-      backline,
-      ...flags
-    } = buildTechInput({
+    const { backline, ...tech } = buildTechInput({
       riderSent: true,
+      houseEngineer: true,
       backline: [buildBacklineItemInput(), buildBacklineItemInput()],
     });
 
-    await updateTech(db, id, { ...flags, soundEngineer: houseEngineer, backline });
+    await updateTech(db, id, { ...tech, backline });
     const gig = await getGig(db, id);
 
     expect(gig?.tech).toStrictEqual({
-      ...flags,
-      soundEngineers: [],
-      houseEngineer: true,
+      ...tech,
       backline: backline.map((item) => ({ id: anyId, ...item })),
     });
   });
@@ -47,9 +41,9 @@ describe("tech service", () => {
   }) => {
     const { id } = await insertGig();
     const crew = await insertCrew();
-    await updateTech(db, id, buildTechInput({ soundEngineer: houseEngineer }));
+    await updateTech(db, id, buildTechInput({ houseEngineer: true }));
 
-    const saved = await updateTech(db, id, buildTechInput({ soundEngineer: crew.id }));
+    const saved = await updateTech(db, id, buildTechInput({ soundEngineers: [crew.id] }));
     const gig = await getGig(db, id);
 
     expect(saved).toBe(true);
@@ -59,12 +53,30 @@ describe("tech service", () => {
     });
   });
 
+  test("saves nothing when one of several picked people is not crew", async ({
+    db,
+    insertGig,
+    insertCrew,
+    insertUser,
+  }) => {
+    const { id } = await insertGig();
+    const [assigned, crew, member] = [await insertCrew(), await insertCrew(), await insertUser()];
+    await updateTech(db, id, buildTechInput({ soundEngineers: [assigned.id] }));
+
+    const picks = buildTechInput({ soundEngineers: [crew.id, member.id] });
+    const saved = await updateTech(db, id, picks);
+    const gig = await getGig(db, id);
+
+    expect(saved).toBe(false);
+    expect(gig?.tech.soundEngineers).toMatchObject([{ id: assigned.id }]);
+  });
+
   test("clears the sound engineer", async ({ db, insertGig, insertCrew }) => {
     const { id } = await insertGig();
     const crew = await insertCrew();
-    await updateTech(db, id, buildTechInput({ soundEngineer: crew.id }));
+    await updateTech(db, id, buildTechInput({ soundEngineers: [crew.id] }));
 
-    await updateTech(db, id, buildTechInput({ soundEngineer: "" }));
+    await updateTech(db, id, buildTechInput({ soundEngineers: [] }));
     const gig = await getGig(db, id);
 
     expect(gig?.tech).toMatchObject({ soundEngineers: [], houseEngineer: false });
@@ -80,7 +92,7 @@ describe("tech service", () => {
     await addGigEngineer(db, id, kept.id, 120);
     await addGigEngineer(db, id, removed.id, 80);
 
-    await updateTech(db, id, buildTechInput({ soundEngineer: kept.id }));
+    await updateTech(db, id, buildTechInput({ soundEngineers: [kept.id] }));
     const gig = await getGig(db, id);
 
     expect(gig?.tech.soundEngineers).toMatchObject([{ id: kept.id }]);
@@ -94,10 +106,10 @@ describe("tech service", () => {
   }) => {
     const { id } = await insertGig();
     const crew = await insertCrew();
-    await updateTech(db, id, buildTechInput({ soundEngineer: crew.id }));
+    await updateTech(db, id, buildTechInput({ soundEngineers: [crew.id] }));
     await transaction(db, (tx) => tx.orm.User.where({ id: crew.id }).updateFirst({ crew: false }));
 
-    const saved = await updateTech(db, id, buildTechInput({ soundEngineer: crew.id }));
+    const saved = await updateTech(db, id, buildTechInput({ soundEngineers: [crew.id] }));
     const gig = await getGig(db, id);
 
     expect(saved).toBe(true);
@@ -111,7 +123,7 @@ describe("tech service", () => {
   }) => {
     const { id } = await insertGig({ date: "2026-10-10" });
     const crew = await insertCrew();
-    await updateTech(db, id, buildTechInput({ soundEngineer: crew.id }));
+    await updateTech(db, id, buildTechInput({ soundEngineers: [crew.id] }));
     await setEngineerShare(db, { gigId: id, userId: crew.id, amount: 120 });
     await transaction(db, (tx) =>
       tx.orm.User.where({ id: crew.id }).updateFirst({ avatarUpdatedAt: now(), deletedAt: now() }),
@@ -121,7 +133,7 @@ describe("tech service", () => {
 
     expect(before?.tech.soundEngineers).toMatchObject([{ id: crew.id }]);
 
-    await updateTech(db, id, buildTechInput({ soundEngineer: crew.id }));
+    await updateTech(db, id, buildTechInput({ soundEngineers: [crew.id] }));
     const gig = await getGig(db, id);
 
     expect(gig?.tech.soundEngineers).toStrictEqual([
@@ -137,7 +149,7 @@ describe("tech service", () => {
   }) => {
     const { id } = await insertGig({ date: "2026-10-10" });
     const crew = await insertCrew();
-    await updateTech(db, id, buildTechInput({ soundEngineer: crew.id }));
+    await updateTech(db, id, buildTechInput({ soundEngineers: [crew.id] }));
     const deletedAt = Temporal.Instant.from("2026-10-10T08:00:00Z");
     await transaction(db, (tx) => tx.orm.User.where({ id: crew.id }).updateFirst({ deletedAt }));
 
@@ -152,7 +164,7 @@ describe("tech service", () => {
     const { id } = await insertGig();
     const member = await insertUser();
 
-    const saved = await updateTech(db, id, buildTechInput({ soundEngineer: member.id }));
+    const saved = await updateTech(db, id, buildTechInput({ soundEngineers: [member.id] }));
     const gig = await getGig(db, id);
 
     expect(saved).toBe(false);
@@ -168,7 +180,7 @@ describe("tech service for unknown ids", () => {
     const found = [
       await updateTech(db, id, techInput),
       await updateTech(db, fakeId("gig"), techInput),
-      await updateTech(db, id, buildTechInput({ soundEngineer: fakeId("user") })),
+      await updateTech(db, id, buildTechInput({ soundEngineers: [fakeId("user")] })),
     ];
 
     expect(found).toStrictEqual([true, false, false]);
