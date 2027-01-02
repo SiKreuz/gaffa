@@ -1,6 +1,8 @@
 import { insert, t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
+import userContent from "../user.content";
+
 export default {
   key: "MergeIntoAccount",
   content: {
@@ -20,5 +22,6 @@ export default {
         en: "{{account}} gets the Crew role.",
       }),
     ),
+    crewLoses: userContent.content.crewLoses,
   },
 } satisfies Dictionary;
