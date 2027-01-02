@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { faker } from "@faker-js/faker/locale/en";
   import { defineMeta } from "@storybook/sveltekit";
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
@@ -75,5 +76,25 @@
     await userEvent.click(canvas.getByRole("button", { name: en.cancel.trigger }));
     await expect(canvas.getByRole("dialog", { name: en.cancel.question })).toBeVisible();
     await expect(canvas.getByRole("textbox", { name: en.reason })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="NotSavedKeepsTheReason"
+  beforeEach={() => {
+    setActionResult({ type: "error", error: { status: 500, message: faker.lorem.sentence() } });
+  }}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: de.decline.trigger }));
+    const reason = canvas.getByRole("textbox", { name: de.reason });
+    const text = faker.lorem.sentence();
+    await userEvent.type(reason, text);
+    await userEvent.click(canvas.getByRole("button", { name: de.decline.submit }));
+    await expect(await canvas.findByText(getIntlayer("SaveFailed", "de").notSaved)).toBeVisible();
+    await expect(reason).toBeVisible();
+    await expect(reason).toHaveValue(text);
+    await userEvent.click(canvas.getByRole("button", { name: de.back }));
+    await userEvent.click(canvas.getByRole("button", { name: de.decline.trigger }));
+    await expect(canvas.queryByText(getIntlayer("SaveFailed", "de").notSaved)).toBeNull();
   }}
 />

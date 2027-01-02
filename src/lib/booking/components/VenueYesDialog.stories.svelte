@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { faker } from "@faker-js/faker/locale/en";
   import { defineMeta } from "@storybook/sveltekit";
   import { getIntlayer } from "intlayer";
   import { expect, waitFor, within } from "storybook/test";
@@ -204,6 +205,21 @@
         "Diese Anfrage ist nicht mehr offen.",
       ),
     );
+    await expect(dialog).toBeVisible();
+  }}
+/>
+
+<Story
+  name="NotSaved"
+  beforeEach={() => {
+    setActionResult({ type: "error", error: { status: 500, message: faker.lorem.sentence() } });
+  }}
+  play={async ({ canvas, userEvent }) => {
+    const dialog = canvas.getByRole("dialog");
+    await userEvent.click(canvas.getByRole("button", { name: "Bestätigen und 2 zurückziehen" }));
+    await expect(
+      await within(dialog).findByText(getIntlayer("SaveFailed", "de").notSaved),
+    ).toBeVisible();
     await expect(dialog).toBeVisible();
   }}
 />

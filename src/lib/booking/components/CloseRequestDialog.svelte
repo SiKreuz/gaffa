@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import Button from "@gaffa/ui/Button.svelte";
   import Dialog from "@gaffa/ui/Dialog.svelte";
   import Field from "@gaffa/ui/Field.svelte";
@@ -9,6 +8,9 @@
   import Textarea from "@gaffa/ui/Textarea.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import SaveFailed from "#lib/components/SaveFailed.svelte";
+  import { enhance } from "#lib/enhance.js";
+  import type { SaveFailure } from "#lib/enhance.js";
   import { requestOutcomes } from "#lib/enums.js";
   import type { RequestOutcome, RequestTarget } from "#lib/enums.js";
   import { failureMessage } from "#lib/forms.js";
@@ -31,11 +33,13 @@
   });
   let pending = $state(false);
   let error = $state<string | null>(null);
+  let failure = $state<SaveFailure | null>(null);
 
   function setOpen(value: boolean) {
     open = value;
     if (!value) {
       error = null;
+      failure = null;
     }
   }
 </script>
@@ -45,16 +49,19 @@
     method="POST"
     action="?/closeRequest"
     class="flex flex-col gap-5"
-    {@attach enhance(() => {
-      pending = true;
-      error = null;
-      return async ({ result, update }) => {
-        await update();
-        pending = false;
-        setOpen(result.type !== "success");
-        error = result.type === "failure" ? failureMessage(result.data) : null;
-      };
-    })}
+    {@attach enhance(
+      () => {
+        pending = true;
+        error = null;
+        return async ({ result, update }) => {
+          await update();
+          pending = false;
+          setOpen(result.type !== "success");
+          error = result.type === "failure" ? failureMessage(result.data) : null;
+        };
+      },
+      { onfailure: (next) => (failure = next) },
+    )}
   >
     {#if gigId}
       <input type="hidden" name="id" value={gigId} />
@@ -77,6 +84,7 @@
     {#if error}
       <Message tone="danger">{error}</Message>
     {/if}
+    <SaveFailed {failure} />
     <div class="flex justify-end gap-2">
       <Button onclick={() => setOpen(false)}>{$content.back}</Button>
       <Button type="submit" variant="danger" loading={pending}>{$content.submit}</Button>

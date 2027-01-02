@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import Button from "@gaffa/ui/Button.svelte";
   import Checkbox from "@gaffa/ui/Checkbox.svelte";
   import Dialog from "@gaffa/ui/Dialog.svelte";
@@ -8,6 +7,9 @@
   import RadioCard from "@gaffa/ui/RadioCard.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import SaveFailed from "#lib/components/SaveFailed.svelte";
+  import { enhance } from "#lib/enhance.js";
+  import type { SaveFailure } from "#lib/enhance.js";
   import { festivalDays } from "#lib/festival/festival.js";
   import { failureMessage } from "#lib/forms.js";
   import { useFormat } from "#lib/i18n/context.js";
@@ -65,11 +67,13 @@
     days = offered.filter((entry) => (entry === day ? checked : days.includes(entry)));
   }
   let error = $state<string | null>(null);
+  let failure = $state<SaveFailure | null>(null);
 
   function setOpen(value: boolean) {
     open = value;
     if (!value) {
       error = null;
+      failure = null;
       chosen = null;
       days = [];
     }
@@ -103,16 +107,19 @@
     method="POST"
     action="?/venueYes"
     class="flex flex-col gap-5"
-    {@attach enhance(() => {
-      pending = true;
-      error = null;
-      return async ({ result, update }) => {
-        await update();
-        pending = false;
-        setOpen(result.type !== "success");
-        error = result.type === "failure" ? failureMessage(result.data) : null;
-      };
-    })}
+    {@attach enhance(
+      () => {
+        pending = true;
+        error = null;
+        return async ({ result, update }) => {
+          await update();
+          pending = false;
+          setOpen(result.type !== "success");
+          error = result.type === "failure" ? failureMessage(result.data) : null;
+        };
+      },
+      { onfailure: (next) => (failure = next) },
+    )}
   >
     {#if gigId}
       <input type="hidden" name="id" value={gigId} />
@@ -162,6 +169,7 @@
     {#if error}
       <Message tone="danger">{error}</Message>
     {/if}
+    <SaveFailed {failure} />
     <div class="flex justify-end gap-2">
       <Button onclick={() => setOpen(false)}>{$content.cancel}</Button>
       <Button type="submit" variant="primary" loading={pending} disabled={missingDay}>
