@@ -2,6 +2,7 @@ import { t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
 import { goneErrors } from "./messages.gone";
+import { lodgingFull, othersMoved } from "./messages.lodging";
 import { settlementErrors } from "./messages.settlement";
 
 export default {
@@ -141,6 +142,8 @@ export default {
         de: "Jede Person schläft nur an einem Ort",
         en: "Each person sleeps in one place only",
       }),
+      lodgingFull,
+      othersMoved,
       invalidWebhook: t({
         de: "Bitte eine Discord-Webhook-URL angeben (https://discord.com/api/webhooks/…)",
         en: "Please enter a Discord webhook URL (https://discord.com/api/webhooks/…)",
@@ -211,15 +214,8 @@ export default {
         de: "Das Symbol muss mindestens 180 × 180 Pixel groß sein.",
         en: "The icon must be at least 180 × 180 pixels.",
       }),
-      lodgingFull: t({
-        de: "Dieser Schlafplatz ist schon voll.",
-        en: "This place is already full.",
-      }),
+      lodgingFull,
       carFull: t({ de: "In diesem Auto ist kein Platz mehr.", en: "This car has no seat left." }),
-      othersMoved: t({
-        de: "Andere Leute einteilen darf nur die Logistik.",
-        en: "Only logistics may place other people.",
-      }),
       gigClosed: t({
         de: "Der Gig ist abgelehnt oder abgesagt.",
         en: "The gig is declined or cancelled.",
