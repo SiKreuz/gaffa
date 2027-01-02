@@ -59,3 +59,4 @@ Each file here records one significant decision: its context, the options consid
 | [0053](0053-leaving-frees-only-upcoming-gigs.md)             | Leaving frees only upcoming gigs                                        |                    |
 | [0054](0054-forms-save-through-our-own-enhance.md)           | Forms save through our own enhance                                      |                    |
 | [0055](0055-crew-see-their-gigs-in-full.md)                  | Crew see the gigs they mix in full, money included                      |                    |
+| [0056](0056-several-engineers-and-open-offers.md)            | A gig may have several sound engineers, and crew may answer open offers |                    |
