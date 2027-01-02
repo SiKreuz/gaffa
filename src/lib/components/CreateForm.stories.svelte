@@ -58,9 +58,14 @@
   play={async ({ canvas, canvasElement, userEvent }) => {
     const field = canvas.getByRole("textbox", { name: fieldLabel });
     const name = faker.company.name();
+    const { release } = holdActions();
+    const create = canvas.getByRole("button", { name: de.create });
     await userEvent.type(field, name);
-    await userEvent.click(canvas.getByRole("button", { name: de.create }));
+    await userEvent.click(create);
+    await waitFor(() => expect(create).not.toHaveFocus());
+    release();
     await expect(await canvas.findByText(notSaved)).toBeVisible();
+    await expect(create).toHaveFocus();
     await expect(field).toHaveValue(name);
     await expect(overflowing(canvasElement)).toEqual([]);
   }}

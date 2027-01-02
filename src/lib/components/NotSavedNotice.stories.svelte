@@ -9,6 +9,7 @@
   import { enhance } from "#lib/enhance.js";
   import { holdActions, setActionResult } from "#lib/testing/forms.js";
 
+  import CreateForm from "./CreateForm.svelte";
   import NotSavedNotice from "./NotSavedNotice.svelte";
 
   const { Story } = defineMeta({ title: "Components/NotSavedNotice" });
@@ -18,6 +19,8 @@
   const de = getIntlayer("NotSavedNotice", "de");
   const en = getIntlayer("NotSavedNotice", "en");
   const { notSaved } = getIntlayer("SaveFailed", "de");
+
+  let formOpen = $state(true);
 
   function failWith(status: number) {
     setActionResult({ type: "error", status, error: { status, message: reason } });
@@ -85,6 +88,30 @@
     await userEvent.dblClick(canvas.getByRole("button", { name: label }));
     await expect(sent).toHaveLength(2);
     release();
+  }}
+/>
+
+{#snippet closable()}
+  {#if formOpen}
+    <CreateForm cancelHref="#list" oncancel={() => (formOpen = false)}>{label}</CreateForm>
+  {/if}
+  <NotSavedNotice />
+{/snippet}
+
+<Story
+  name="FormClosedWhileSaving"
+  template={closable}
+  beforeEach={() => {
+    formOpen = true;
+    failWith(500);
+  }}
+  play={async ({ canvas, userEvent }) => {
+    const form = getIntlayer("CreateForm", "de");
+    const { release } = holdActions();
+    await userEvent.click(canvas.getByRole("button", { name: form.create }));
+    await userEvent.click(canvas.getByRole("link", { name: form.cancel }));
+    release();
+    await expect(await canvas.findByRole("alert")).toHaveTextContent(notSaved);
   }}
 />
 

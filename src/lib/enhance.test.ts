@@ -155,7 +155,7 @@ describe("guarded", () => {
 
     await answer(guarded(undefined, { onfailure }), submission(), { type: "error", status, error });
 
-    expect(onfailure.mock.calls).toStrictEqual([[null], [{ reason }]]);
+    expect(onfailure.mock.calls.map(([failure]) => failure)).toStrictEqual([null, { reason }]);
   });
 
   test("clears an earlier failure when a save starts", async () => {
@@ -163,6 +163,6 @@ describe("guarded", () => {
 
     await guarded(undefined, { onfailure })(submission());
 
-    expect(onfailure).toHaveBeenCalledExactlyOnceWith(null);
+    expect(onfailure).toHaveBeenCalledExactlyOnceWith(null, expect.anything());
   });
 });

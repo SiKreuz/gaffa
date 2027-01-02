@@ -158,6 +158,24 @@
 />
 
 <Story
+  name="EditedWhileSavingStaysUnsaved"
+  args={{ oncancel: fn() }}
+  {template}
+  play={async ({ args, canvas, userEvent }) => {
+    const { release } = holdActions();
+    const field = canvas.getByRole("textbox", { name: fieldLabel });
+    await userEvent.type(field, faker.lorem.word());
+    await userEvent.keyboard("{Control>}{Enter}{/Control}");
+    await userEvent.type(field, faker.lorem.word());
+    release();
+    await expect(await canvas.findByText(de.saved)).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: de.cancel }));
+    await expect(await canvas.findByRole("dialog", { name: guard.title })).toBeVisible();
+    await expect(args.oncancel).not.toHaveBeenCalled();
+  }}
+/>
+
+<Story
   name="Cancel"
   args={{ oncancel: fn() }}
   {template}

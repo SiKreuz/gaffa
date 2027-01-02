@@ -1,6 +1,6 @@
-// oxlint-disable-next-line no-restricted-imports -- the one place that wraps it (ADR-0054)
 import { enhance as enhanceForm } from "$app/forms";
 import type { ActionResult, SubmitFunction } from "$app/forms";
+import { tick } from "svelte";
 import type { Attachment } from "svelte/attachments";
 
 export type SaveFailure = { reason: string | null };
@@ -8,6 +8,11 @@ export type SaveFailure = { reason: string | null };
 export type SaveOptions = {
   repeat?: boolean;
   onfailure?: ((failure: SaveFailure | null) => void) | null;
+};
+
+type GuardOptions = {
+  repeat?: boolean;
+  onfailure?: (failure: SaveFailure | null, form: HTMLFormElement) => void;
 };
 
 type Submission = Parameters<SubmitFunction>[0];
@@ -20,7 +25,7 @@ function failureOf({ status, error }: Extract<ActionResult, { type: "error" }>):
 
 export function guarded(
   submit: SubmitFunction | undefined,
-  { repeat = false, onfailure }: SaveOptions,
+  { repeat = false, onfailure }: GuardOptions,
 ): SubmitFunction {
   async function begin(submission: Submission, release: () => void) {
     try {
@@ -51,7 +56,7 @@ export function guarded(
     if (!repeat) {
       saving.add(formElement);
     }
-    onfailure?.(null);
+    onfailure?.(null, formElement);
     const settle = await begin(submission, release);
 
     return async (answer) => {
@@ -60,7 +65,7 @@ export function guarded(
       try {
         await (settle ? settle({ ...answer, update }) : update());
         if (result.type === "error") {
-          onfailure?.(failureOf(result));
+          onfailure?.(failureOf(result), formElement);
         }
       } finally {
         release();
@@ -86,9 +91,40 @@ function announce(failure: SaveFailure | null) {
   }
 }
 
+function isShown(form: HTMLFormElement): boolean {
+  return form.isConnected && form.closest("dialog:not([open])") === null;
+}
+
+function keepingFocus(submit: SubmitFunction | undefined): SubmitFunction {
+  return async (submission) => {
+    const { activeElement } = document;
+    const settle = await submit?.(submission);
+    return async (answer) => {
+      await (settle ? settle(answer) : answer.update());
+      await tick();
+      const refused = answer.result.type === "error" || answer.result.type === "failure";
+      if (
+        refused &&
+        document.activeElement === document.body &&
+        activeElement instanceof HTMLElement
+      ) {
+        activeElement.focus();
+      }
+    };
+  };
+}
+
 export function enhance(
   submit?: SubmitFunction,
   { repeat, onfailure = announce }: SaveOptions = {},
 ): Attachment<HTMLFormElement> {
-  return enhanceForm(guarded(submit, { repeat, onfailure }));
+  return enhanceForm(
+    guarded(keepingFocus(submit), {
+      repeat,
+      onfailure(failure, form) {
+        const report = failure === null || isShown(form) ? onfailure : announce;
+        report?.(failure);
+      },
+    }),
+  );
 }

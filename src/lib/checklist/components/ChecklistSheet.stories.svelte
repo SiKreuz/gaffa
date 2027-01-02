@@ -154,6 +154,9 @@
     const sheet = within(canvas.getByRole("dialog"));
     await userEvent.click(sheet.getByRole("button", { name: hotel.label }));
     await expect(await sheet.findByText(notSaved)).toBeVisible();
+    await userEvent.click(sheet.getByRole("button", { name: de.close }));
+    await userEvent.click(canvas.getByRole("button", { name: new RegExp(de.title, "u") }));
+    await expect(sheet.queryByText(notSaved)).toBeNull();
   }}
 />
 

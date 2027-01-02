@@ -99,10 +99,12 @@
   class="flex flex-col gap-5"
   {@attach track}
   {@attach enhance(
-    ({ formElement }) => {
+    ({ formData, formElement }) => {
+      const sent = formSnapshot(formData);
       status = "saving";
       clearTimeout(timer);
       return async ({ result, update }) => {
+        const editedMeanwhile = formSnapshot(new FormData(formElement)) !== sent;
         await update({ reset: false });
         if (result.type === "error") {
           status = "idle";
@@ -112,8 +114,9 @@
         if (result.type === "success") {
           onsaved?.();
           await tick();
-          initial = formSnapshot(new FormData(formElement));
-          changed = false;
+          const current = formSnapshot(new FormData(formElement));
+          initial = editedMeanwhile ? sent : current;
+          changed = current !== initial;
         }
         timer = setTimeout(() => (status = "idle"), 2500);
       };

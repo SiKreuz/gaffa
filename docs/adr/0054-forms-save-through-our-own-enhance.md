@@ -2,7 +2,12 @@
 date: 2027-01-02
 supersedes:
 superseded-by:
-paths: ["src/lib/enhance.ts", "src/lib/components/SaveFailed.svelte"]
+paths:
+  [
+    "src/lib/enhance.ts",
+    "src/lib/components/SaveFailed.svelte",
+    "src/lib/components/NotSavedNotice.svelte",
+  ]
 ---
 
 # Forms save through our own enhance
@@ -19,7 +24,7 @@ SvelteKit's `enhance` sends every submit, also while the same form is still savi
 
 ## Decision
 
-We choose the last option. `enhance` from `#lib/enhance.js` ignores a submit while the same form is saving, and after an `error` result it keeps the page and reports the failure. A control whose next submit is a new choice (an answer, a tick, a switch) passes `repeat`, since dropping that submit would leave it showing something that wasn't stored.
+We choose the last option. `enhance` from `#lib/enhance.js` ignores a submit while the same form is saving, and after an `error` result it keeps the page and reports the failure: to the form, or in an app-wide notice when the form has no place for it or was closed meanwhile. A control whose next submit is a new choice (an answer, a tick, a switch) passes `repeat`, since dropping that submit would leave it showing something that wasn't stored.
 
 ## Consequences
 

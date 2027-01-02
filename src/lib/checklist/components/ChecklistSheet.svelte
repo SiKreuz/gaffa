@@ -83,7 +83,7 @@
   }
 
   function follow(section: CheckSection) {
-    open = false;
+    setOpen(false);
     onsection(section);
     revealSection(section);
   }
@@ -92,6 +92,8 @@
     open = value;
     if (!value) {
       editing = false;
+      addFailure = null;
+      tickFailure = null;
     }
   }
 </script>
@@ -146,7 +148,9 @@
         </div>
         <ChecklistProgress done={total.done} total={total.total} label={$content.title} />
       </div>
-      <SaveFailed failure={tickFailure} class="sticky top-0 z-10 bg-surface py-2" />
+      {#if tickFailure}
+        <div class="sticky top-0 z-10 bg-surface py-2"><SaveFailed failure={tickFailure} /></div>
+      {/if}
       <div class="flex flex-col">
         {#each phases as group (group.phase)}
           {const count = $derived(progress(group.items))}
