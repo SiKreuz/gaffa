@@ -1,5 +1,6 @@
 <script lang="ts">
   import IconButton from "@gaffa/ui/IconButton.svelte";
+  import Message from "@gaffa/ui/Message.svelte";
   import { Car as CarIcon, ExternalLink } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
@@ -18,12 +19,14 @@
     members = [],
     coming = [],
     userId,
+    errors,
   }: {
     travel: CrewTravel;
     venue: CrewVenue | null;
     members?: Member[];
     coming?: UserId[];
     userId?: UserId;
+    errors: Record<string, string>;
   } = $props();
 
   const content = useIntlayer("CrewTravelSection");
@@ -69,6 +72,7 @@
         {/if}
       </div>
       <CarSeats cars={travel.cars} passengers={travel.passengers} {members} {coming} {userId} />
+      {#if errors._}<Message tone="danger">{errors._}</Message>{/if}
     </div>
   {/snippet}
   {#snippet form()}{/snippet}
