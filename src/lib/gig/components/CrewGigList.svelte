@@ -75,9 +75,7 @@
       <h2 id="crew-unneeded" class={headingClass}>{$content.unneeded}</h2>
       <Card as="ul" divided>
         {#each unneeded as gig (gig.id)}
-          <li
-            class="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-4 px-4 py-3 text-sm sm:grid-cols-[4.5rem_minmax(0,1fr)]"
-          >
+          <li class="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-4 px-4 py-3 text-sm">
             <time datetime={gig.date} class="tabular-nums">{format.date(gig.date)}</time>
             <span class="min-w-0 truncate">
               {[gig.title, gig.venue?.name, gig.venue?.city].filter(Boolean).join(" · ")}

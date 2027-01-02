@@ -25,7 +25,7 @@
 </script>
 
 <div
-  class="relative grid grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-x-4 gap-y-1 px-4 py-3.5 transition-colors hover:bg-surface-2 sm:grid-cols-[4.5rem_minmax(0,1fr)_8rem_5rem_11rem_9rem]"
+  class="relative grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-x-4 gap-y-1 px-4 py-3.5 transition-colors hover:bg-surface-2 sm:grid-cols-[5.5rem_minmax(0,1fr)_8rem_5rem_11rem_9rem]"
 >
   <time datetime={gig.date} class="row-span-2 text-sm font-semibold tabular-nums sm:row-span-1">
     {format.date(gig.date)}

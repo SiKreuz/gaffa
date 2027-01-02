@@ -15,7 +15,7 @@
 </script>
 
 <div
-  class="relative grid grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 px-4 py-3.5 transition-colors hover:bg-surface-2 sm:grid-cols-[4.5rem_minmax(0,1fr)_5rem_auto]"
+  class="relative grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 px-4 py-3.5 transition-colors hover:bg-surface-2 sm:grid-cols-[5.5rem_minmax(0,1fr)_5rem_auto]"
 >
   <time datetime={offer.date} class="text-sm font-semibold tabular-nums">
     {format.date(offer.date)}
@@ -38,7 +38,7 @@
     <span class="sr-only">{$content.getIn}</span>
     {offer.getIn || "–"}
   </span>
-  <div class="relative col-start-2 sm:col-start-auto">
+  <div class="relative col-span-full sm:col-span-1">
     <CrewAnswerForm gigId={offer.id} title={offer.title} answer={offer.answer} />
   </div>
 </div>
