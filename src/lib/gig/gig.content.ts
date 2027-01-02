@@ -31,7 +31,7 @@ export default {
     atFestival: t({ de: "Festival", en: "Festival" }),
     soundEngineerReads: t({
       de: "Auch die Tontechnik des Gigs kann das lesen.",
-      en: "The gig’s sound engineer can read this too.",
+      en: "The gig’s sound engineers can read this too.",
     }),
     bandUndecided: t({
       de: "Die Band hat noch nicht zugesagt.",
