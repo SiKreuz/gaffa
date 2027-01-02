@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { buildLedgerEntry, buildPerson, buildReceipt } from "#lib/testing/financeFixtures.js";
+import { buildOwnEntry, buildPerson, buildReceipt } from "#lib/testing/financeFixtures.js";
 
 import { lacksReceipt, myExpenseSummary } from "./myExpenses";
 
@@ -18,9 +18,15 @@ describe("lacksReceipt", () => {
     ["a band-account expense", "expense", null, null, null, false],
     ["cash I hold", "income", lena, null, null, false],
   ] as const)("flags %s: %s", ([, direction, heldBy, withReceipt, filedAt, result]) => {
-    const entry = buildLedgerEntry({ direction, heldBy, receipt: withReceipt, filedAt });
+    const entry = buildOwnEntry({ direction, heldBy, receipt: withReceipt, filedAt });
 
     expect(lacksReceipt(entry, lena.id)).toBe(result);
+  });
+
+  test("asks for none once the books of its gig or tour are closed", () => {
+    const entry = buildOwnEntry({ heldBy: lena, booksLocked: true });
+
+    expect(lacksReceipt(entry, lena.id)).toBe(false);
   });
 });
 
@@ -28,18 +34,18 @@ describe("myExpenseSummary", () => {
   test("sums what I get back and what I still hand in, and counts missing receipts", () => {
     const summary = myExpenseSummary(
       [
-        buildLedgerEntry({ direction: "expense", heldBy: lena, amount: 84.2, receipt }),
-        buildLedgerEntry({ direction: "expense", heldBy: lena, amount: 15.8, receipt: null }),
-        buildLedgerEntry({
+        buildOwnEntry({ direction: "expense", heldBy: lena, amount: 84.2, receipt }),
+        buildOwnEntry({ direction: "expense", heldBy: lena, amount: 15.8, receipt: null }),
+        buildOwnEntry({
           direction: "expense",
           heldBy: lena,
           amount: 40,
           settledAt: at,
           receipt,
         }),
-        buildLedgerEntry({ direction: "expense", heldBy: null, amount: 30, receipt: null }),
-        buildLedgerEntry({ direction: "income", heldBy: lena, amount: 50, receipt }),
-        buildLedgerEntry({ direction: "income", heldBy: lena, amount: 20, settledAt: at, receipt }),
+        buildOwnEntry({ direction: "expense", heldBy: null, amount: 30, receipt: null }),
+        buildOwnEntry({ direction: "income", heldBy: lena, amount: 50, receipt }),
+        buildOwnEntry({ direction: "income", heldBy: lena, amount: 20, settledAt: at, receipt }),
       ],
       lena.id,
     );

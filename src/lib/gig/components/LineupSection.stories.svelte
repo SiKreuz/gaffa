@@ -54,12 +54,12 @@
 />
 
 <Story
-  name="FeeHiddenFromCrew"
+  name="FeeForCrew"
   args={{ lineup: [paid] }}
   parameters={asRole("crew")}
   play={async ({ canvas }) => {
     await expect(canvas.getByText(paid.name)).toBeVisible();
-    await expect(canvas.getByRole("listitem")).not.toHaveTextContent(/150/u);
+    await expect(canvas.getByRole("listitem")).toHaveTextContent(/150,50/u);
   }}
 />
 

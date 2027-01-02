@@ -8,7 +8,7 @@
     buildGigChoice,
     buildPerson,
     buildReceipt,
-    buildScopedEntry,
+    buildOwnEntry,
     buildTour,
     onBand,
     onGig,
@@ -40,7 +40,7 @@
   const tours = [herbst, buildTour()];
 
   const entries = [
-    buildScopedEntry({
+    buildOwnEntry({
       direction: "expense",
       category: "travel",
       amount: 96.4,
@@ -50,7 +50,7 @@
       receipt: buildReceipt(),
       scope: onGig(kabelsalat),
     }),
-    buildScopedEntry({
+    buildOwnEntry({
       direction: "expense",
       category: "travel",
       amount: 270,
@@ -59,7 +59,7 @@
       createdById: me.id,
       scope: onTour(herbst),
     }),
-    buildScopedEntry({
+    buildOwnEntry({
       direction: "expense",
       category: "gear",
       amount: 64.9,

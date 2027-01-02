@@ -9,6 +9,8 @@ paths:
     "src/lib/server/gate.ts",
     "src/lib/gig/crewGig.types.ts",
     "src/lib/gig/server/crewGig.service.ts",
+    "src/lib/finance/crewSettlement*",
+    "src/lib/finance/server/crewSettlement.service.ts",
     "src/routes/gigs/[id]/**",
   ]
 ---
@@ -27,7 +29,7 @@ ADR-0020 gave the sound engineer a login that reaches only the gigs they mix, an
 
 ## Decision
 
-We choose the last option. On a gig they mix, crew read its and the venue's notes, the festival, every member's answer, the deal, and planned against actual per line, the profit, the band cut and how their own share comes about. A gig on a tour shows the tour's totals and their share of them, without naming the gigs they don't mix.
+We choose the last option. On a gig they mix, crew read its and the venue's notes, the festival, every member's answer, the deal, and planned against actual per line. Once the gig, or the last confirmed gig of its tour, is over, they also see the profit, the band cut and how their own share comes about; a preview worked out from the first few entries would be taken for their pay. A gig on a tour shows the tour's totals and their share of them, without naming the gigs they don't mix.
 
 Crew never receive other people's shares, who paid or what was noted on an entry that isn't theirs, other people's receipts and invoices, contract and invoice files, or what a car consumes or costs. The server works the figures out and sends only results, so nothing hidden sits in the page data. The day sheet and the setlist carry neither notes nor money, for the band as well, because they get printed and handed around.
 

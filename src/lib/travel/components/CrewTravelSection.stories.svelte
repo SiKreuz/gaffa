@@ -55,6 +55,25 @@
 />
 
 <Story
+  name="WithCost"
+  args={{ cost: 142.5, roundTrip: true }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.travelCost)).toBeVisible();
+    await expect(canvas.getByText(/^142,50\s€$/u)).toBeVisible();
+    await expect(canvas.getByText(de.roundTrip)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="WithCostOfATourLeg"
+  args={{ cost: 142.5 }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(/142,5/u)).toBeVisible();
+    await expect(canvas.queryByText(de.roundTrip)).toBeNull();
+  }}
+/>
+
+<Story
   name="Failed"
   args={{ errors: { _: failure } }}
   play={async ({ canvas }) => {

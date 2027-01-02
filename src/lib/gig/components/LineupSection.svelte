@@ -111,7 +111,7 @@
             </Link>
           {/if}
           {#if act.sharesBackline}<Badge>{$content.sharesBackline}</Badge>{/if}
-          {#if act.fee !== null && allowed("band")}
+          {#if act.fee !== null}
             <span class="text-muted tabular-nums">
               {$content.feeOf({ amount: format.amount(act.fee) })}
             </span>

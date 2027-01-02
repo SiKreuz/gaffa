@@ -18,7 +18,7 @@
   import { entryScopeKinds, scopeFields } from "../entryScope";
   import { receiptDraft } from "../finance";
   import type { FinanceView, OpenEntry } from "../finance";
-  import type { ScopedEntry, SuggestedScope } from "../finance.types";
+  import type { OwnEntry, SuggestedScope } from "../finance.types";
   import EntryForm from "./EntryForm.svelte";
   import EntryList from "./EntryList.svelte";
   import EntryScopePicker from "./EntryScopePicker.svelte";
@@ -36,13 +36,13 @@
     userId,
     form = null,
   }: {
-    entries: ScopedEntry[];
+    entries: OwnEntry[];
     todoOpen?: number | null;
     view: FinanceView;
     gigs: GigChoice[];
     suggested?: SuggestedScope | null;
     tours: Tour[];
-    people: NonNullable<ScopedEntry["heldBy"]>[];
+    people: NonNullable<OwnEntry["heldBy"]>[];
     userId: UserId | undefined;
     form?: (Partial<FormFailure> & { bookedCleared?: boolean }) | null;
   } = $props();
@@ -57,7 +57,7 @@
   );
 
   let open = $state<OpenEntry | null>(null);
-  let editing = $state<ScopedEntry | null>(null);
+  let editing = $state<OwnEntry | null>(null);
 
   const sheetTitle = $derived.by(() => {
     if (editing !== null) {
@@ -73,7 +73,7 @@
       : receiptDraft(todayIso(), userId === undefined ? null : { id: userId, name: "" });
   }
 
-  function startEdit(entry: ScopedEntry) {
+  function startEdit(entry: OwnEntry) {
     editing = entry;
     open = entry;
   }

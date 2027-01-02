@@ -10,7 +10,7 @@ import { memberIds, userNames } from "#lib/user/server/user.service.js";
 import type { ScopeIds } from "../entryScope";
 import { entryTotals } from "../finance";
 import type { SettleInput } from "../finance.schema";
-import type { Settlement } from "../finance.types";
+import type { EntryScope, Settlement } from "../finance.types";
 import { shareUnits, split } from "../split";
 import type { PlayedGig, SplitRule } from "../split";
 import { toSettlement } from "./settlement.mapper";
@@ -262,4 +262,31 @@ export async function booksLocked(db: Reader, scope: ScopeIds): Promise<boolean>
     return true;
   }
   return gig.tourId !== null && isSettled(db, { tourId: tourIdSchema.parse(gig.tourId) });
+}
+
+export async function lockedScopes(
+  db: Reader,
+  scopes: readonly EntryScope[],
+): Promise<(scope: EntryScope) => boolean> {
+  const gigIds = scopes.flatMap((scope) => (scope.kind === "gig" ? [scope.gig.id] : []));
+  const tourIds = scopes.flatMap((scope) => (scope.kind === "tour" ? [scope.tour.id] : []));
+  const [gigs, tours] = await Promise.all([
+    db.orm.Gig.where((gig) => gig.id.in(gigIds))
+      .select("id", "settledAt")
+      .include("tour", (tour) => tour.select("settledAt"))
+      .all(),
+    db.orm.Tour.where((tour) => tour.id.in(tourIds))
+      .where((tour) => tour.settledAt.isNotNull())
+      .select("id")
+      .all(),
+  ]);
+  const locked = new Set(
+    [
+      ...gigs.filter((gig) => (gig.settledAt ?? gig.tour?.settledAt ?? null) !== null),
+      ...tours,
+    ].map(({ id }) => id),
+  );
+  return (scope) =>
+    (scope.kind === "gig" && locked.has(scope.gig.id)) ||
+    (scope.kind === "tour" && locked.has(scope.tour.id));
 }

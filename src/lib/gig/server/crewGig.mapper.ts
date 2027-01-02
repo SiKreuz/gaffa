@@ -5,16 +5,17 @@ import { byPosition } from "#lib/sort.js";
 
 import { crewGigSummarySchema } from "../crewGig.types";
 import type { CrewGigSummary } from "../crewGig.types";
+import { isSettled } from "../status";
 import { startOf } from "./gig.mapper";
 
 type CarLinkRow = Pick<Scalars<Models.GigCar>, "carId">;
 
 type CrewGigRow = Pick<
   Scalars<Models.Gig>,
-  "id" | "title" | "date" | "status" | "accommodationNotNeeded" | "ownTravel"
+  "id" | "title" | "date" | "status" | "accommodationNotNeeded" | "ownTravel" | "settledAt"
 > & {
   venue: Pick<Scalars<Models.Venue>, "name" | "city"> | null;
-  tour: (Pick<Scalars<Models.Tour>, "id" | "name"> & { cars: CarLinkRow[] }) | null;
+  tour: (Pick<Scalars<Models.Tour>, "id" | "name" | "settledAt"> & { cars: CarLinkRow[] }) | null;
   cars: CarLinkRow[];
   passengers: (Pick<Scalars<Models.CarPassenger>, "carId" | "userId"> & {
     car: Pick<Scalars<Models.Car>, "name"> | null;
@@ -55,5 +56,6 @@ export function toCrewGigSummary(row: CrewGigRow, userId: UserId): CrewGigSummar
     sleepsAt: sleepsAt(row, userId),
     accommodationNotNeeded: row.accommodationNotNeeded,
     car: carOf(row, userId),
+    settled: isSettled(row, row.tour),
   });
 }

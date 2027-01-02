@@ -10,7 +10,7 @@
   import { entryAccess } from "../entryAccess";
   import { receiptDraft } from "../finance";
   import type { OpenEntry } from "../finance";
-  import type { ScopedEntry } from "../finance.types";
+  import type { OwnEntry } from "../finance.types";
   import EntryForm from "./EntryForm.svelte";
   import EntryList from "./EntryList.svelte";
 
@@ -19,12 +19,14 @@
     date,
     userId,
     errors,
+    locked = false,
     editing = $bindable(false),
   }: {
-    entries: ScopedEntry[];
+    entries: OwnEntry[];
     date: string;
     userId: UserId | undefined;
     errors: Record<string, string>;
+    locked?: boolean;
     editing?: boolean;
   } = $props();
 
@@ -54,13 +56,21 @@
       {#if entries.length === 0}
         <p class="text-sm text-muted">{$content.noEntries}</p>
       {:else}
-        <EntryList {entries} label={$content.title.value} {access} {userId} onedit={start} />
+        <EntryList
+          {entries}
+          label={$content.title.value}
+          {access}
+          {userId}
+          onedit={locked ? undefined : start}
+        />
       {/if}
-      <div>
-        <Button size="sm" onclick={() => start(ownReceipt())}>
-          <Receipt />{$content.addExpense}
-        </Button>
-      </div>
+      {#if !locked}
+        <div>
+          <Button size="sm" onclick={() => start(ownReceipt())}>
+            <Receipt />{$content.addExpense}
+          </Button>
+        </div>
+      {/if}
     </div>
   {/snippet}
   {#snippet form()}

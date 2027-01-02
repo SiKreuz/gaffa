@@ -9,6 +9,7 @@
 
   const de = getIntlayer("CrewGigRow", "de");
   const en = getIntlayer("CrewGigRow", "en");
+  const statusDe = getIntlayer("StatusChip", "de");
   const statusEn = getIntlayer("StatusChip", "en");
 
   const placed = buildCrewGigSummary({
@@ -63,6 +64,14 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByText(de.notNeeded)).toBeVisible();
     await expect(canvas.queryByText(de.noSpot)).toBeNull();
+  }}
+/>
+
+<Story
+  name="Settled"
+  args={{ gig: buildCrewGigSummary({ date: "2026-10-03", settled: true }), today: "2026-12-01" }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(statusDe.status.settled)).toBeVisible();
   }}
 />
 

@@ -4,11 +4,15 @@ import { buildSupportActInput, insertAct } from "#lib/server/actTesting.js";
 import { buildTechInput, test } from "#lib/server/testing.js";
 import { updateTech } from "#lib/tech/server/tech.service.js";
 
-import { getCrewGig } from "./crewGig.service";
+import { getCrewGig, getDaySheetGig } from "./crewGig.service";
 import { updateLineup } from "./lineup.service";
 
 describe("crew line-up", () => {
-  test("hands out the line-up without the support fees", async ({ db, insertGig, insertCrew }) => {
+  test("hands out the support fees, but not on the day sheet", async ({
+    db,
+    insertGig,
+    insertCrew,
+  }) => {
     const { id } = await insertGig();
     const crew = await insertCrew();
     await updateTech(db, id, buildTechInput({ soundEngineer: crew.id }));
@@ -16,9 +20,10 @@ describe("crew line-up", () => {
     await updateLineup(db, id, [buildSupportActInput({ actId: act.id, fee: 250 })]);
 
     const gig = await getCrewGig(db, id);
+    const daySheet = await getDaySheetGig(db, id);
 
-    expect(gig?.lineup.map(({ name, fee }) => ({ name, fee }))).toStrictEqual([
-      { name: act.name, fee: null },
-    ]);
+    expect(gig?.lineup).toMatchObject([{ name: act.name, fee: 250 }]);
+    expect(gig?.figures.support).toBe(250);
+    expect(daySheet?.lineup).toMatchObject([{ name: act.name, fee: null }]);
   });
 });

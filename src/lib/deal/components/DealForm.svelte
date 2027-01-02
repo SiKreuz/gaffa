@@ -216,7 +216,7 @@
   </div>
 {/if}
 
-<Field label={$content.notes}>
+<Field label={$content.notes} hint={$content.notesHint}>
   <Textarea
     name="dealNotes"
     placeholder={$content.notesPlaceholder}

@@ -13,16 +13,7 @@ export const gigSectionGroups = [
   { id: "money", sections: ["deal", "travel", "settlement"] },
 ] as const;
 
-const crewSectionGroups = [
-  { id: "flow", sections: ["timetable", "setlist", "lineup"] },
-  { id: "place", sections: ["contacts"] },
-  { id: "supplies", sections: ["tech", "hospitality", "accommodation", "files"] },
-  { id: "trip", sections: ["travel", "settlement"] },
-] as const;
-
-export type GigSectionGroupId =
-  | (typeof gigSectionGroups)[number]["id"]
-  | (typeof crewSectionGroups)[number]["id"];
+export type GigSectionGroupId = (typeof gigSectionGroups)[number]["id"];
 
 export type GigSectionId = (typeof gigSectionGroups)[number]["sections"][number];
 
@@ -99,7 +90,7 @@ export function filledSections(gig: SectionGig, counts: SectionCounts): GigSecti
 export type SectionGroup = { id: GigSectionGroupId; sections: GigSectionId[] };
 
 export function crewGroups(empty: readonly GigSectionId[]): SectionGroup[] {
-  return crewSectionGroups
+  return gigSectionGroups
     .map((group) => ({
       id: group.id,
       sections: group.sections.filter((section) => !empty.includes(section)),

@@ -1,6 +1,6 @@
 import type { CrewGig } from "#lib/gig/crewGig.types.js";
 
-import { buildCrewGig } from "./crewFixtures";
+import { buildCrewGig, buildCrewSettlement } from "./crewFixtures";
 import { buildAuthUser } from "./roles";
 import { buildBranding } from "./settingsFixtures";
 
@@ -12,6 +12,7 @@ export const buildCrewPage = (gig: CrewGig = buildCrewGig()) => ({
   people: [],
   files: [],
   entries: [],
+  settlement: buildCrewSettlement(),
   user: buildAuthUser("crew"),
   locale: "de" as const,
   overdueTasks: 0,

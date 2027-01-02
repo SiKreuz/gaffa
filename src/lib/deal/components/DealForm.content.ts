@@ -2,6 +2,7 @@ import { insert, t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
 import type { DealType } from "#lib/enums.js";
+import gigContent from "#lib/gig/gig.content.js";
 
 import type { CostsLabel, DepositLabel } from "../deal";
 import dealContent from "../deal.content";
@@ -70,6 +71,7 @@ export default {
       toVenue: t({ de: "Anzahlung an die Venue (€)", en: "Deposit to the venue (€)" }),
     } satisfies Record<DepositLabel, unknown>,
     notes: t({ de: "Notizen zum Deal", en: "Deal notes" }),
+    notesHint: gigContent.content.soundEngineerReads,
     notesPlaceholder: t({
       de: "Merch-Provision, Gästeliste, Sonderabsprachen …",
       en: "Merch commission, guest list, special arrangements …",

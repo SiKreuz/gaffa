@@ -9,7 +9,7 @@
     buildGigChoice,
     buildPerson,
     buildReceipt,
-    buildScopedEntry,
+    buildOwnEntry,
     buildTour,
     onBand,
     onGig,
@@ -29,7 +29,7 @@
   const herbst = buildTour({ name: "Herbsttour 2026" });
   const label = faker.lorem.words(2);
 
-  const diesel = buildScopedEntry({
+  const diesel = buildOwnEntry({
     direction: "expense",
     category: "travel",
     amount: 96.4,
@@ -40,7 +40,7 @@
     receipt: buildReceipt(),
     scope: onGig(kabelsalat),
   });
-  const repaid = buildScopedEntry({
+  const repaid = buildOwnEntry({
     direction: "expense",
     category: "catering",
     amount: 12,
@@ -51,7 +51,7 @@
     settledAt: new Date("2026-11-20T10:00:00Z"),
     scope: onGig(kabelsalat),
   });
-  const bus = buildScopedEntry({
+  const bus = buildOwnEntry({
     direction: "expense",
     category: "travel",
     amount: 270,
@@ -61,7 +61,7 @@
     createdById: me.id,
     scope: onTour(herbst),
   });
-  const strings = buildScopedEntry({
+  const strings = buildOwnEntry({
     direction: "expense",
     category: "gear",
     amount: 64.9,
@@ -75,7 +75,7 @@
   const longGig = buildGigChoice({
     venue: { name: faker.lorem.words(9), city: faker.location.city() },
   });
-  const longEntry = buildScopedEntry({
+  const longEntry = buildOwnEntry({
     direction: "income",
     category: "merch",
     amount: 999_999.99,
@@ -168,6 +168,41 @@
   args={{ entries: [{ ...diesel, filedAt: new Date("2026-11-20T10:00:00Z") }], onedit: fn() }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText(deMeta.locked)).toBeVisible();
+    await expect(canvas.queryByRole("button")).toBeNull();
+  }}
+/>
+
+<Story
+  name="SettledGig"
+  args={{ entries: [{ ...bus, booksLocked: true }], onedit: fn() }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText("Mietbus")).toBeVisible();
+    await expect(canvas.queryByText(de.missingReceipt)).toBeNull();
+    await expect(canvas.queryByRole("button")).toBeNull();
+  }}
+/>
+
+<Story
+  name="RowsWithAndWithoutPencil"
+  args={{
+    entries: [diesel, { ...diesel, id: bus.id, booksLocked: true }],
+    withScope: true,
+    onedit: fn(),
+  }}
+  play={async ({ canvas }) => {
+    const [editable, locked] = canvas
+      .getAllByRole("listitem")
+      .map((row) => within(row).getByText("Diesel Bus").parentElement?.offsetHeight);
+    await expect(canvas.getAllByRole("button")).toHaveLength(1);
+    await expect(locked).toBe(editable);
+  }}
+/>
+
+<Story
+  name="SettledGigForFinance"
+  args={{ entries: [{ ...bus, booksLocked: true }], access: "all", onedit: fn() }}
+  parameters={asRole("finance")}
+  play={async ({ canvas }) => {
     await expect(canvas.queryByRole("button")).toBeNull();
   }}
 />

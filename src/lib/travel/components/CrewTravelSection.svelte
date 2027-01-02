@@ -16,6 +16,8 @@
   let {
     travel,
     venue,
+    cost = null,
+    roundTrip = false,
     members = [],
     coming = [],
     userId,
@@ -23,6 +25,8 @@
   }: {
     travel: CrewTravel;
     venue: CrewVenue | null;
+    cost?: number | null;
+    roundTrip?: boolean;
     members?: Member[];
     coming?: UserId[];
     userId?: UserId;
@@ -71,6 +75,15 @@
           </IconButton>
         {/if}
       </div>
+      {#if cost !== null}
+        <div class="text-sm">
+          <p class="flex items-baseline justify-between gap-3">
+            <span class="text-muted">{$content.travelCost}</span>
+            <span class="font-semibold">{format.amount(cost)}</span>
+          </p>
+          {#if roundTrip}<p class="text-xs text-muted">{$content.roundTrip}</p>{/if}
+        </div>
+      {/if}
       <CarSeats cars={travel.cars} passengers={travel.passengers} {members} {coming} {userId} />
       {#if errors._}<Message tone="danger">{errors._}</Message>{/if}
     </div>

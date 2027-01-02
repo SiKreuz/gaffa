@@ -7,9 +7,11 @@ import type { Reader } from "#lib/server/db.js";
 import { tourChoices } from "#lib/tour/server/tour.service.js";
 import { userNames } from "#lib/user/server/user.service.js";
 
-import type { LedgerEntry, ScopedEntry } from "../finance.types";
+import { ownEntrySchema } from "../finance.types";
+import type { LedgerEntry, OwnEntry, ScopedEntry } from "../finance.types";
 import { scopeOf, toLedgerEntry, toScopedEntry } from "./ledger.mapper";
 import type { EntryRow, Scopes } from "./ledger.mapper";
+import { lockedScopes } from "./settle.service";
 
 export function namesOf(db: Reader, rows: readonly EntryRow[]): Promise<Map<UserId, string>> {
   const ids = rows.flatMap((row) => (row.heldById === null ? [] : [row.heldById]));
@@ -69,11 +71,19 @@ export async function listOwnEntries(
   db: Reader,
   userId: UserId,
   gigId?: GigId,
-): Promise<ScopedEntry[]> {
+): Promise<OwnEntry[]> {
   const query = newestFirst(db).where((entry) =>
     or(entry.heldById.eq(userId), and(entry.heldById.isNull(), entry.createdById.eq(userId))),
   );
-  return withScopes(db, await (gigId === undefined ? query : query.where({ gigId })).all());
+  const rows = await (gigId === undefined ? query : query.where({ gigId })).all();
+  const entries = await withScopes(db, rows);
+  const isLocked = await lockedScopes(
+    db,
+    entries.map((entry) => entry.scope),
+  );
+  return entries.map((entry) =>
+    ownEntrySchema.parse({ ...entry, booksLocked: isLocked(entry.scope) }),
+  );
 }
 
 export async function listAllEntries(db: Reader): Promise<ScopedEntry[]> {

@@ -1,12 +1,19 @@
 import type { UserId } from "#lib/ids.js";
 
 import { anyChecked } from "./checks";
-import type { LedgerEntry } from "./finance.types";
+import type { OwnEntry } from "./finance.types";
 import { sumOf } from "./invoice";
 
 type Mine = Pick<
-  LedgerEntry,
-  "direction" | "heldBy" | "settledAt" | "filedAt" | "bookedAt" | "amount" | "receipt"
+  OwnEntry,
+  | "direction"
+  | "heldBy"
+  | "settledAt"
+  | "filedAt"
+  | "bookedAt"
+  | "amount"
+  | "receipt"
+  | "booksLocked"
 >;
 
 const heldByMe = (entry: Mine, userId: UserId) => entry.heldBy?.id === userId;
@@ -21,7 +28,8 @@ export function lacksReceipt(entry: Mine, userId: UserId): boolean {
     entry.direction === "expense" &&
     heldByMe(entry, userId) &&
     entry.receipt === null &&
-    !anyChecked(entry)
+    !anyChecked(entry) &&
+    !entry.booksLocked
   );
 }
 

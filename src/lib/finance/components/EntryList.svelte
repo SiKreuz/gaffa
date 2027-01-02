@@ -16,7 +16,7 @@
   import { lockedByChecks, mayChange } from "../entryAccess";
   import type { EntryAccess } from "../entryAccess";
   import { bookedAmount, gigPlace } from "../finance";
-  import type { ScopedEntry } from "../finance.types";
+  import type { OwnEntry } from "../finance.types";
   import { lacksReceipt } from "../myExpenses";
   import { amountTone } from "../tone";
   import EntryMeta from "./EntryMeta.svelte";
@@ -30,13 +30,13 @@
     mine = true,
     onedit,
   }: {
-    entries: ScopedEntry[];
+    entries: OwnEntry[];
     label: string;
     access: EntryAccess;
     userId: UserId | undefined;
     withScope?: boolean;
     mine?: boolean;
-    onedit?: (entry: ScopedEntry) => void;
+    onedit?: (entry: OwnEntry) => void;
   } = $props();
 
   const content = useIntlayer("EntryList");
@@ -45,7 +45,7 @@
   const columns: ColumnSize[] = ["fit", "fill", { fit: "18.75rem" }, { fit: "17.5rem" }, "fit"];
 </script>
 
-{#snippet scopeOf(entry: ScopedEntry)}
+{#snippet scopeOf(entry: OwnEntry)}
   {#if entry.scope.kind === "gig"}
     <Link
       variant="quiet"
@@ -81,14 +81,19 @@
       >
         {format.dayMonthOf(entry.date)}
       </span>
-      <span class="col-start-1 row-start-1 flex min-w-0 items-center gap-1 lg:col-auto lg:row-auto">
+      <span
+        class={[
+          "col-start-1 row-start-1 flex min-w-0 items-center gap-1 lg:col-auto lg:row-auto",
+          onedit && "min-h-9 pointer-coarse:min-h-11",
+        ]}
+      >
         <span class="truncate font-medium" title={entry.note || undefined}>
           {entry.note || $content.categories[entry.category]}
         </span>
         {#if mine && userId !== undefined && lacksReceipt(entry, userId)}
           <Badge size="sm" tone="warning" class="shrink-0">{$content.missingReceipt}</Badge>
         {/if}
-        {#if onedit && userId !== undefined && mayChange(access, userId, entry)}
+        {#if onedit && userId !== undefined && !entry.booksLocked && mayChange(access, userId, entry)}
           <IconButton
             label={$content.editEntry({
               category: $content.categories[entry.category].value,

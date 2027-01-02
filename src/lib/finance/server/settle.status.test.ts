@@ -1,6 +1,6 @@
 import { assert, describe, expect } from "vitest";
 
-import { getCrewGig, listCrewGigs } from "#lib/gig/server/crewGig.service.js";
+import { getCrewGig, getDaySheetGig, listCrewGigs } from "#lib/gig/server/crewGig.service.js";
 import { getGig } from "#lib/gig/server/gig.service.js";
 import { listGigs } from "#lib/gig/server/gigOverview.service.js";
 import { putOnTour } from "#lib/server/financeTesting.js";
@@ -40,7 +40,11 @@ describe("a settled split", () => {
     expect(tour?.stops.map((stop) => stop.settled)).toStrictEqual([true]);
   });
 
-  test("never reaches the sound engineer", async ({ db, insertGig, insertCrew }) => {
+  test("reaches the sound engineer, but not the day sheet", async ({
+    db,
+    insertGig,
+    insertCrew,
+  }) => {
     const gig = await insertGig();
     const crew = await insertCrew();
     await updateTech(db, gig.id, buildTechInput({ soundEngineer: crew.id }));
@@ -49,10 +53,29 @@ describe("a settled split", () => {
 
     const crewGig = await getCrewGig(db, gig.id);
     const [summary] = await listCrewGigs(db, crew.id);
-    assert(crewGig);
-    assert(summary);
+    const daySheet = await getDaySheetGig(db, gig.id);
+    assert(daySheet);
 
-    expect(crewGig).not.toHaveProperty("settled");
-    expect(Object.keys(summary)).not.toContain("settled");
+    expect(crewGig?.settled).toBe(true);
+    expect(summary?.settled).toBe(true);
+    expect(daySheet).not.toHaveProperty("settled");
+  });
+
+  test("reaches the sound engineer for a gig of a settled tour", async ({
+    db,
+    insertGig,
+    insertCrew,
+  }) => {
+    const gig = await insertGig();
+    const crew = await insertCrew();
+    const tourId = await putOnTour(db, [gig]);
+    await updateTech(db, gig.id, buildTechInput({ soundEngineer: crew.id }));
+    await settle(db, { tourId }, { by: crew.id, played: [] });
+
+    const crewGig = await getCrewGig(db, gig.id);
+    const [summary] = await listCrewGigs(db, crew.id);
+
+    expect(crewGig?.settled).toBe(true);
+    expect(summary?.settled).toBe(true);
   });
 });

@@ -6,7 +6,7 @@ import type { GigChoice, GigDetail, SupportAct } from "#lib/gig/gig.types.js";
 import type { LedgerEntryId } from "#lib/ids.js";
 import type { TravelSettings } from "#lib/travel/travel.js";
 
-import type { LedgerEntry, Share } from "./finance.types";
+import type { Comparison, LedgerEntry, Share } from "./finance.types";
 
 type Booked = Pick<LedgerEntry, "direction" | "category" | "amount">;
 
@@ -14,19 +14,7 @@ export type Expected = Pick<PlannedFigures, "income" | "travel" | "support" | "r
 
 type PaidAct = Pick<SupportAct, "name" | "fee">;
 
-type ComparisonKey = Exclude<LedgerCategory, "buyout">;
-
-type ComparisonLine = {
-  key: ComparisonKey;
-  expected: number | null;
-  actual: number;
-  difference: number;
-};
-
-export type Comparison = {
-  lines: ComparisonLine[];
-  result: { expected: number | null; actual: number; difference: number | null };
-};
+type ComparisonKey = Comparison["lines"][number]["key"];
 
 export type EntryDraft = Pick<LedgerEntry, "direction" | "category" | "date" | "note"> & {
   amount: number | null;

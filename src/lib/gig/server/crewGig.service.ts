@@ -1,10 +1,11 @@
 import type { GigId, TourId, UserId } from "#lib/ids.js";
 import { comingIds } from "#lib/rsvp/roster.js";
-import type { Reader } from "#lib/server/db.js";
+import type { Db, Reader } from "#lib/server/db.js";
+import { getSettings } from "#lib/settings/server/settings.service.js";
 
 import { crewGigSchema, daySheetGigSchema } from "../crewGig.types";
 import type { CrewGig, CrewGigSummary, DaySheetGig } from "../crewGig.types";
-import { byDateAndTitle } from "../gig";
+import { byDateAndTitle, gigFigures } from "../gig";
 import type { GigDetail } from "../gig.types";
 import { toCrewGigSummary } from "./crewGig.mapper";
 import { getGig } from "./gig.service";
@@ -26,10 +27,10 @@ export async function mixesOnTour(db: Reader, tourId: TourId, userId: UserId): P
 
 export async function listCrewGigs(db: Reader, userId: UserId): Promise<CrewGigSummary[]> {
   const rows = await mixedGigs(db, userId)
-    .select("id", "title", "date", "status", "accommodationNotNeeded", "ownTravel")
+    .select("id", "title", "date", "status", "accommodationNotNeeded", "ownTravel", "settledAt")
     .include("venue", (venue) => venue.select("name", "city"))
     .include("tour", (tour) =>
-      tour.select("id", "name").include("cars", (link) => link.select("carId")),
+      tour.select("id", "name", "settledAt").include("cars", (link) => link.select("carId")),
     )
     .include("cars", (link) => link.select("carId"))
     .include("passengers", (seat) =>
@@ -61,7 +62,17 @@ export async function getDaySheetGig(db: Reader, id: GigId): Promise<DaySheetGig
   return gig && daySheetGigSchema.parse(withoutMoney(gig));
 }
 
-export async function getCrewGig(db: Reader, id: GigId): Promise<CrewGig | undefined> {
+export async function getCrewGig(db: Db, id: GigId): Promise<CrewGig | undefined> {
   const gig = await getGig(db, id);
-  return gig && crewGigSchema.parse({ ...withoutMoney(gig), answers: gig.rsvps });
+  if (gig === undefined) {
+    return undefined;
+  }
+  const { people, cost, support } = gigFigures(gig, await getSettings(db));
+  return crewGigSchema.parse({
+    ...withoutMoney(gig),
+    lineup: gig.lineup,
+    hospitality: gig.hospitality,
+    figures: { people, travel: cost, roundTrip: gig.tourLeg === null, support },
+    answers: gig.rsvps,
+  });
 }

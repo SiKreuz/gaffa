@@ -22,7 +22,7 @@ import { createCar } from "#lib/travel/server/car.service.js";
 import { takeSeat } from "#lib/travel/server/seat.service.js";
 import { updateTravel } from "#lib/travel/server/travel.service.js";
 
-import { getCrewGig, isSoundEngineerOf, listCrewGigs } from "./crewGig.service";
+import { getCrewGig, getDaySheetGig, isSoundEngineerOf, listCrewGigs } from "./crewGig.service";
 import { updateBasics } from "./gig.service";
 import { listCrewCalendarGigs } from "./gigCalendar.service";
 
@@ -91,7 +91,7 @@ describe("crew gigs", () => {
     expect(gig?.coming).toStrictEqual([crew.id]);
   });
 
-  test("hands out the hospitality without the buyout", async ({ db, insertGig, insertCrew }) => {
+  test("hands out the buyout, but not on the day sheet", async ({ db, insertGig, insertCrew }) => {
     const { id } = await insertGig();
     const crew = await insertCrew();
     await updateTech(db, id, buildTechInput({ soundEngineer: crew.id }));
@@ -99,8 +99,10 @@ describe("crew gigs", () => {
     await updateHospitality(db, id, hospitality);
 
     const gig = await getCrewGig(db, id);
+    const daySheet = await getDaySheetGig(db, id);
 
-    expect(gig?.hospitality).toStrictEqual({ ...hospitality, buyout: null });
+    expect(gig?.hospitality).toStrictEqual(hospitality);
+    expect(daySheet?.hospitality).toStrictEqual({ ...hospitality, buyout: null });
   });
 
   test("shows the drive home only on the last stop of a tour", async ({ db, insertGig }) => {

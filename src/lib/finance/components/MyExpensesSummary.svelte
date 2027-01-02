@@ -6,10 +6,10 @@
   import { useFormat } from "#lib/i18n/context.js";
   import type { UserId } from "#lib/ids.js";
 
-  import type { LedgerEntry } from "../finance.types";
+  import type { OwnEntry } from "../finance.types";
   import { myExpenseSummary } from "../myExpenses";
 
-  let { entries, userId }: { entries: LedgerEntry[]; userId: UserId } = $props();
+  let { entries, userId }: { entries: OwnEntry[]; userId: UserId } = $props();
 
   const content = useIntlayer("MyExpensesSummary");
   const format = useFormat();

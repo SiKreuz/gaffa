@@ -7,20 +7,15 @@ export default {
   key: "SplitBlock",
   content: {
     title: t({ de: "Aufteilung (Vorschau)", en: "Split (preview)" }),
-    profit: t({ de: "Gewinn", en: "Profit" }),
-    bandCut: insert(t({ de: "Bandanteil {{percent}} %", en: "Band cut {{percent}} %" })),
-    bandCutAfterEngineer: insert(
-      t({
-        de: "Bandanteil {{percent}} % nach Tontechnik",
-        en: "Band cut {{percent}} % after sound engineer",
-      }),
-    ),
+    profit: financeContent.content.profit,
+    bandCut: financeContent.content.bandCutPercent,
+    bandCutAfterEngineer: financeContent.content.bandCutAfterEngineer,
     pool: t({ de: "zu verteilen", en: "to share" }),
     shares: t({ de: "Anteile", en: "Shares" }),
     member: t({ de: "Mitglied", en: "Member" }),
     engineer: t({ de: "Tontechnik", en: "Sound engineer" }),
-    minimum: insert(t({ de: "Mindestgage {{amount}}", en: "Minimum {{amount}}" })),
-    fixed: insert(t({ de: "festgelegt {{amount}}", en: "fixed {{amount}}" })),
+    minimum: financeContent.content.minimum,
+    fixed: financeContent.content.fixed,
     gigsPlayed: insert(
       t({ de: "{{count}} von {{total}} Gigs", en: "{{count}} of {{total}} gigs" }),
     ),
