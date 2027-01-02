@@ -2,6 +2,7 @@ import { or } from "@prisma/orm-sqlite/orm-client";
 
 import type { RsvpAnswer } from "#lib/enums.js";
 import { expectedPay } from "#lib/finance/expectedPay.js";
+import { userIdSchema } from "#lib/ids.js";
 import type { GigId, UserId } from "#lib/ids.js";
 import { currentDay, now } from "#lib/server/clock.js";
 import { transaction } from "#lib/server/db.js";
@@ -174,4 +175,9 @@ export function answerAsCrew(
     await tx.orm.CrewAnswer.create({ ...own, answer, answeredAt: now() });
     return "answered";
   });
+}
+
+export async function engineersOut(db: Reader, gigId: GigId): Promise<Set<UserId>> {
+  const rows = await db.orm.CrewAnswer.where({ gigId, answer: "no" }).select("userId").all();
+  return new Set(rows.map(({ userId }) => userIdSchema.parse(userId)));
 }

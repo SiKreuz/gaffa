@@ -4,6 +4,7 @@ import { discordWith, fakeClient } from "#lib/discord/server/fakeDiscord.js";
 import { announceRequest } from "#lib/discord/server/request.service.js";
 import type { GigId, UserId } from "#lib/ids.js";
 import { currentDay, now } from "#lib/server/clock.js";
+import { storeCrewAnswers } from "#lib/server/crewTesting.js";
 import type { Db } from "#lib/server/db.js";
 import { addGigEngineer } from "#lib/server/engineerTesting.js";
 import { test } from "#lib/server/routeTesting.js";
@@ -147,6 +148,30 @@ describe("a posted offer", () => {
     expect(fieldIn(posted, "Dabei?")).toContain(leaving.name);
     expect(fieldIn(await edited(), "Dabei?")).not.toContain(leaving.name);
   });
+
+  test.for([
+    { given: "yes", next: "no" },
+    { given: "no", next: "yes" },
+  ] as const)(
+    "follows a picked engineer's change from $given to $next",
+    async ({ given, next }, { db, visit, insertGig, insertCrew }) => {
+      const { id } = await insertGig({ status: "pending", date });
+      const engineer = await insertCrew();
+      await storeCrewAnswers(db, id, [{ userId: engineer.id, answer: given }]);
+      const { named, editedEngineers } = await postedOffer(db, id, engineer.id);
+      const form = { answer: next };
+
+      await visit(
+        { route: "/gigs/[id]", params: { id }, as: engineer.id, search: "?/crewAnswer", form },
+        (event) => gigActions.crewAnswer?.(event),
+      );
+
+      const shown = { yes: engineer.name, no: undefined };
+
+      expect(named).toBe(shown[given]);
+      expect(await editedEngineers()).toBe(shown[next]);
+    },
+  );
 
   test("asks a restored member again", async ({ db, visit, insertGig, insertMember }) => {
     const { id } = await insertGig({ status: "pending", date });

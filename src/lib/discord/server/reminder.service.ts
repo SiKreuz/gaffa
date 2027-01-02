@@ -10,6 +10,7 @@ import { getDiscordConfig, getDiscordWebhookUrl } from "#lib/settings/server/set
 import { listMembers } from "#lib/user/server/user.service.js";
 
 import { isReminded, remindedStatuses, toDiscordMessage } from "../reminder";
+import { withComingEngineers } from "./comingEngineers";
 import { isDue, reminderWindowEnd } from "./reminderSchedule";
 import { postWebhook } from "./webhook";
 import type { WebhookClient } from "./webhook";
@@ -52,7 +53,7 @@ async function postReminder(
   { url, test }: Delivery,
 ): Promise<boolean> {
   const [{ locale, color }, members] = await Promise.all([getDiscordConfig(db), listMembers(db)]);
-  const message = toDiscordMessage(gig, {
+  const message = toDiscordMessage(await withComingEngineers(db, gig), {
     locale,
     today: dayText(currentDay(context.now)),
     gigUrl: context.gigUrl(gig.id),
