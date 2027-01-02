@@ -10,7 +10,7 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import { useFormat } from "#lib/i18n/context.js";
-  import type { UserId } from "#lib/ids.js";
+  import type { GigId, UserId } from "#lib/ids.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
   import { lockedByChecks, mayChange } from "../entryAccess";
@@ -28,6 +28,7 @@
     userId,
     withScope = false,
     mine = true,
+    opens = () => true,
     onedit,
   }: {
     entries: OwnEntry[];
@@ -36,6 +37,7 @@
     userId: UserId | undefined;
     withScope?: boolean;
     mine?: boolean;
+    opens?: (gigId: GigId) => boolean;
     onedit?: (entry: OwnEntry) => void;
   } = $props();
 
@@ -46,7 +48,7 @@
 </script>
 
 {#snippet scopeOf(entry: OwnEntry)}
-  {#if entry.scope.kind === "gig"}
+  {#if entry.scope.kind === "gig" && opens(entry.scope.gig.id)}
     <Link
       variant="quiet"
       muted
@@ -54,6 +56,8 @@
     >
       {gigPlace(entry.scope.gig)}
     </Link>
+  {:else if entry.scope.kind === "gig"}
+    <span>{gigPlace(entry.scope.gig)}</span>
   {:else if entry.scope.kind === "tour" && allowed("band")}
     <Link
       variant="quiet"

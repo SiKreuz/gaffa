@@ -10,7 +10,7 @@
   import { sectionErrors } from "#lib/forms.js";
   import type { FormFailure } from "#lib/forms.js";
   import type { GigChoice } from "#lib/gig/gig.types.js";
-  import type { UserId } from "#lib/ids.js";
+  import type { GigId, UserId } from "#lib/ids.js";
   import type { Tour } from "#lib/tour/tour.types.js";
   import { currentRoles } from "#lib/user/access.svelte.js";
 
@@ -55,6 +55,8 @@
   const scopes = $derived(
     access === "paidByMe" ? entryScopeKinds.filter((kind) => kind !== "band") : entryScopeKinds,
   );
+
+  const opens = (gigId: GigId) => access !== "paidByMe" || gigs.some((gig) => gig.id === gigId);
 
   let open = $state<OpenEntry | null>(null);
   let editing = $state<OwnEntry | null>(null);
@@ -125,6 +127,7 @@
           {access}
           {userId}
           withScope
+          {opens}
           onedit={startEdit}
         />
       {/if}

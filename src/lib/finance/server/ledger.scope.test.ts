@@ -103,36 +103,6 @@ describe("entries on a tour or the band", () => {
     expect(outcomes).toStrictEqual(["saved", "notFound", "refused"]);
   });
 
-  test("refuses a tour entry once its sound engineer mixes no gig on the tour", async ({
-    db,
-    root,
-    insertGig,
-    insertCrew,
-  }) => {
-    const gig = await insertGig();
-    const tourId = await putOnTour(db, [gig]);
-    const crew = await insertCrew();
-    await updateTech(db, gig.id, buildTechInput({ soundEngineers: [crew.id] }));
-    const as = actor(crew.id, "paidByMe");
-    await addEntry(db, root, { tourId, actor: as }, buildExpenseInput({ heldById: crew.id }));
-    const [entry] = await listOwnEntries(db, crew.id);
-    assert(entry);
-    const target = { tourId, id: entry.id, actor: as };
-    const change = buildExpenseInput({ heldById: crew.id });
-    const whileMixing = await updateEntry(db, root, target, change);
-    const [changed] = await listOwnEntries(db, crew.id);
-    await updateTech(db, gig.id, buildTechInput({ soundEngineers: [] }));
-
-    const outcomes = [
-      whileMixing,
-      await updateEntry(db, root, target, buildExpenseInput({ heldById: crew.id })),
-      await deleteEntry(db, root, target),
-    ];
-
-    expect(outcomes).toStrictEqual(["saved", "refused", "refused"]);
-    expect(await listOwnEntries(db, crew.id)).toStrictEqual([changed]);
-  });
-
   test("changes and deletes an entry only within its own scope", async ({
     db,
     root,

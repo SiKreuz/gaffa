@@ -286,3 +286,15 @@
     await expect(canvas.getByRole("button", { name: en.addExpense })).toBeVisible();
   }}
 />
+
+<Story
+  name="CrewReplacedOnAGig"
+  parameters={atPath("/finances", "crew")}
+  args={{ gigs: [], tours: [] }}
+  play={async ({ canvas }) => {
+    const list = within(canvas.getByRole("list", { name: de.mine }));
+    await expect(list.getByText("Club Kabelsalat, Leipzig")).toBeVisible();
+    await expect(list.queryByRole("link", { name: "Club Kabelsalat, Leipzig" })).toBeNull();
+    await expect(list.getAllByRole("button")).toHaveLength(3);
+  }}
+/>

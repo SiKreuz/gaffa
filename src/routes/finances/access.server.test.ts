@@ -1,16 +1,18 @@
 import { assert, describe, expect } from "vitest";
 
 import { listInvoices, listMyShares } from "#lib/finance/server/invoiceList.service.js";
+import { addEntry as enter } from "#lib/finance/server/ledger.service.js";
 import { listOwnEntries } from "#lib/finance/server/ledgerList.service.js";
 import type { UserId } from "#lib/ids.js";
 import { currentDay } from "#lib/server/clock.js";
-import { putOnTour } from "#lib/server/financeTesting.js";
+import { actor, buildExpenseInput, putOnTour, receiptFile } from "#lib/server/financeTesting.js";
 import { invoiceFile, settleGig } from "#lib/server/invoiceTesting.js";
 import { test } from "#lib/server/routeTesting.js";
 import { buildTechInput } from "#lib/server/testing.js";
 import { updateTech } from "#lib/tech/server/tech.service.js";
 
 import { actions, load } from "./+page.server";
+import { GET as getReceipt } from "./receipts/[id]/+server";
 import { uploadInvoiceAction, withdrawInvoiceAction } from "./shares.server";
 
 const page = { route: "/finances", params: {} } as const;
@@ -134,6 +136,37 @@ describe("finances page", () => {
 
     expect(visited).toMatchObject({ status: 400, reached: true });
     expect(await listOwnEntries(db, crew.id)).toStrictEqual([]);
+  });
+
+  test("lets a replaced sound engineer hand in the receipt of their own expense", async ({
+    db,
+    root,
+    visit,
+    insertGig,
+    insertCrew,
+  }) => {
+    const { updateEntry } = actions;
+    assert(updateEntry);
+    const [gig, crew] = [await insertGig(), await insertCrew()];
+    await updateTech(db, gig.id, buildTechInput({ soundEngineers: [crew.id] }));
+    const books = { gigId: gig.id, actor: actor(crew.id, "paidByMe") };
+    await enter(db, root, books, buildExpenseInput({ heldById: crew.id }));
+    await updateTech(db, gig.id, buildTechInput({ soundEngineers: [] }));
+    const [entry] = await listOwnEntries(db, crew.id);
+    assert(entry);
+    const scope = { scope: "gig", gigId: gig.id, id: entry.id, receipt: receiptFile() };
+    const form = { ...expenseOf(crew.id), ...scope };
+
+    const saved = await visit({ ...page, search: "?/updateEntry", as: crew.id, form }, updateEntry);
+    const receipt = await visit(
+      { route: "/finances/receipts/[id]", params: { id: entry.id }, as: crew.id },
+      getReceipt,
+    );
+    const { result } = await visit({ ...page, as: crew.id }, load);
+
+    expect(saved.result).toMatchObject({ success: true });
+    expect(receipt).toMatchObject({ status: 200, reached: true });
+    expect(result).toMatchObject({ gigs: [], entries: [{ id: entry.id, booksLocked: false }] });
   });
 
   test("lets only the owner and finance handle a member's invoice", async ({

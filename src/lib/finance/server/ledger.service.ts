@@ -67,13 +67,6 @@ async function accessRefusal(tx: Tx, scope: ScopeIds, actor: Actor): Promise<Ent
 
 type Refusal = "settled" | "checked" | "refused" | "booksLocked";
 
-async function stillMixes(tx: Tx, actor: Actor, row: EntryRow): Promise<boolean> {
-  if (actor.access !== "paidByMe") {
-    return true;
-  }
-  return (await accessRefusal(tx, scopeOfRow(row), actor)) === null;
-}
-
 async function refusalOf(tx: Tx, actor: Actor, row: EntryRow): Promise<Refusal | null> {
   if (row.settledAt !== null) {
     return "settled";
@@ -81,7 +74,7 @@ async function refusalOf(tx: Tx, actor: Actor, row: EntryRow): Promise<Refusal |
   if (lockedByChecks(actor.access, actor.id, ownershipOf(row))) {
     return "checked";
   }
-  if (!mayChange(actor.access, actor.id, ownershipOf(row)) || !(await stillMixes(tx, actor, row))) {
+  if (!mayChange(actor.access, actor.id, ownershipOf(row))) {
     return "refused";
   }
   return (await booksLocked(tx, scopeOfRow(row))) ? "booksLocked" : null;
