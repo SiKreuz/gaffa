@@ -1,11 +1,12 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import ColumnListRow from "@gaffa/ui/ColumnListRow.svelte";
   import Link from "@gaffa/ui/Link.svelte";
   import { ArrowRight, Check } from "@lucide/svelte";
   import type { Snippet } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import { enhance } from "#lib/enhance.js";
+  import type { SaveOptions } from "#lib/enhance.js";
   import { useLocale } from "#lib/i18n/context.js";
 
   import { dueLabel, urgency } from "../checklist";
@@ -20,6 +21,7 @@
     action = "?/toggleChecklistItem",
     linkBase = "",
     ontoggle,
+    onfailure,
     onlink,
     meta,
   }: {
@@ -30,6 +32,7 @@
     action?: string;
     linkBase?: string;
     ontoggle?: (done: boolean) => void;
+    onfailure?: SaveOptions["onfailure"];
     onlink?: (section: CheckSection) => void;
     meta?: Snippet;
   } = $props();
@@ -62,13 +65,16 @@
       method="POST"
       {action}
       class="contents"
-      {@attach enhance(() => {
-        const done = !item.done;
-        return async ({ result, update }) => {
-          if (result.type === "success") ontoggle?.(done);
-          await update();
-        };
-      })}
+      {@attach enhance(
+        () => {
+          const done = !item.done;
+          return async ({ result, update }) => {
+            if (result.type === "success") ontoggle?.(done);
+            await update();
+          };
+        },
+        { onfailure },
+      )}
     >
       <input type="hidden" name="id" value={item.id} />
       <input type="hidden" name="done" value={item.done ? "" : "on"} />

@@ -1,12 +1,11 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
   import Button from "@gaffa/ui/Button.svelte";
-  import Card from "@gaffa/ui/Card.svelte";
   import PageTitle from "@gaffa/ui/PageTitle.svelte";
   import { Plus } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import CreateForm from "#lib/components/CreateForm.svelte";
   import ContactFields from "#lib/contact/components/ContactFields.svelte";
   import ContactList from "#lib/contact/components/ContactList.svelte";
   import { allowed } from "#lib/user/access.svelte.js";
@@ -36,18 +35,13 @@
   </div>
 
   {#if creating || form}
-    <Card padding="lg">
-      <form method="POST" action="?/create" {@attach enhance()} class="flex flex-col gap-4">
-        <h2 class="font-semibold">{$content.newContact}</h2>
-        <ContactFields values={form?.values} errors={form?.errors} />
-        <div class="flex justify-end gap-2">
-          <Button href={resolve("/contacts")} onclick={() => (creating = false)}>
-            {$content.cancel}
-          </Button>
-          <Button type="submit" variant="primary">{$content.create}</Button>
-        </div>
-      </form>
-    </Card>
+    <CreateForm
+      title={$content.newContact}
+      cancelHref={resolve("/contacts")}
+      oncancel={() => (creating = false)}
+    >
+      <ContactFields values={form?.values} errors={form?.errors} />
+    </CreateForm>
   {/if}
 
   <ContactList contacts={data.contacts} />

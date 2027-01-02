@@ -8,7 +8,7 @@
   import { userEvent as browserUserEvent } from "vitest/browser";
 
   import { submittedActions } from "#lib/testing/dom.js";
-  import { setActionResult } from "#lib/testing/forms.js";
+  import { holdActions, setActionResult } from "#lib/testing/forms.js";
   import { asRole } from "#lib/testing/roles.js";
 
   import ConfirmButton from "./ConfirmButton.svelte";
@@ -17,6 +17,7 @@
   const { Story } = defineMeta({ title: "Components/SectionForm" });
 
   const de = getIntlayer("SectionForm", "de");
+  const { notSaved } = getIntlayer("SaveFailed", "de");
   const guard = getIntlayer("UnsavedChangesGuard", "de");
   const guardEn = getIntlayer("UnsavedChangesGuard", "en");
   const fieldLabel = faker.lorem.word();
@@ -112,6 +113,65 @@
   play={async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: de.save }));
     await expect(await canvas.findByText(de.checkInput)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="SavesOnceWhileRunning"
+  {template}
+  play={async ({ canvas, userEvent }) => {
+    const { sent, release } = holdActions();
+    await browserUserEvent.type(
+      canvas.getByRole("textbox", { name: fieldLabel }),
+      `${faker.lorem.word()}{Enter}{Enter}`,
+    );
+    await userEvent.keyboard("{Control>}{Enter}{/Control}");
+    await expect(sent).toHaveLength(1);
+    release();
+    await expect(await canvas.findByText(de.saved)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="FailedSaveKeepsTheForm"
+  args={{ oncancel: fn() }}
+  {template}
+  beforeEach={() => {
+    setActionResult({ type: "error", error: { status: 500, message: faker.lorem.sentence() } });
+  }}
+  play={async ({ args, canvas, userEvent }) => {
+    const field = canvas.getByRole("textbox", { name: fieldLabel });
+    const notes = faker.lorem.sentence();
+    await userEvent.type(field, notes);
+    await userEvent.click(canvas.getByRole("button", { name: de.save }));
+    await expect(await canvas.findByText(notSaved)).toBeVisible();
+    await expect(field).toHaveValue(notes);
+    await userEvent.click(canvas.getByRole("button", { name: de.cancel }));
+    await expect(await canvas.findByRole("dialog", { name: guard.title })).toBeVisible();
+    await expect(args.oncancel).not.toHaveBeenCalled();
+    await userEvent.click(canvas.getByRole("button", { name: guard.keepEditing }));
+    setActionResult();
+    await userEvent.click(canvas.getByRole("button", { name: de.save }));
+    await expect(await canvas.findByText(de.saved)).toBeVisible();
+    await expect(canvas.queryByText(notSaved)).toBeNull();
+  }}
+/>
+
+<Story
+  name="EditedWhileSavingStaysUnsaved"
+  args={{ oncancel: fn() }}
+  {template}
+  play={async ({ args, canvas, userEvent }) => {
+    const { release } = holdActions();
+    const field = canvas.getByRole("textbox", { name: fieldLabel });
+    await userEvent.type(field, faker.lorem.word());
+    await userEvent.keyboard("{Control>}{Enter}{/Control}");
+    await userEvent.type(field, faker.lorem.word());
+    release();
+    await expect(await canvas.findByText(de.saved)).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: de.cancel }));
+    await expect(await canvas.findByRole("dialog", { name: guard.title })).toBeVisible();
+    await expect(args.oncancel).not.toHaveBeenCalled();
   }}
 />
 

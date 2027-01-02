@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
   import Button from "@gaffa/ui/Button.svelte";
   import Card from "@gaffa/ui/Card.svelte";
@@ -10,6 +9,7 @@
   import { ChevronRight, Plus, Route } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import CreateForm from "#lib/components/CreateForm.svelte";
   import { useFormat } from "#lib/i18n/context.js";
   import { allowed } from "#lib/user/access.svelte.js";
 
@@ -36,24 +36,16 @@
   </div>
 
   {#if creating || form}
-    <Card padding="lg">
-      <form method="POST" action="?/create" {@attach enhance()} class="flex flex-col gap-4">
-        <Field label={$content.tourName} error={form?.errors?.name}>
-          <Input
-            name="name"
-            value={form?.values?.name ?? ""}
-            placeholder={$content.namePlaceholder}
-            required
-          />
-        </Field>
-        <div class="flex justify-end gap-2">
-          <Button href={resolve("/tours")} onclick={() => (creating = false)}>
-            {$content.cancel}
-          </Button>
-          <Button type="submit" variant="primary">{$content.create}</Button>
-        </div>
-      </form>
-    </Card>
+    <CreateForm cancelHref={resolve("/tours")} oncancel={() => (creating = false)}>
+      <Field label={$content.tourName} error={form?.errors?.name}>
+        <Input
+          name="name"
+          value={form?.values?.name ?? ""}
+          placeholder={$content.namePlaceholder}
+          required
+        />
+      </Field>
+    </CreateForm>
   {/if}
 
   {#if data.tours.length > 0}

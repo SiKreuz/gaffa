@@ -57,7 +57,7 @@ plugin({
     }));
     build.module("$app/forms", () => ({
       loader: "object",
-      exports: { deserialize: unavailable("deserialize") },
+      exports: { deserialize: unavailable("deserialize"), enhance: unavailable("enhance") },
     }));
     build.onLoad({ filter: /\.svelte\.ts$/u }, async ({ path }) => {
       const source = transpiler.transformSync(await Bun.file(path).text());

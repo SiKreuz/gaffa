@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
   import Button from "@gaffa/ui/Button.svelte";
   import Card from "@gaffa/ui/Card.svelte";
@@ -8,6 +7,7 @@
   import { ChevronRight, Plus } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import CreateForm from "#lib/components/CreateForm.svelte";
   import CarFields from "#lib/travel/components/CarFields.svelte";
   import CarIcon from "#lib/travel/components/CarIcon.svelte";
   import CarSummary from "#lib/travel/components/CarSummary.svelte";
@@ -35,17 +35,9 @@
   </div>
 
   {#if creating || form}
-    <Card padding="lg">
-      <form method="POST" action="?/create" {@attach enhance()} class="flex flex-col gap-4">
-        <CarFields values={form?.values} errors={form?.errors ?? {}} />
-        <div class="flex justify-end gap-2">
-          <Button href={resolve("/cars")} onclick={() => (creating = false)}>
-            {$content.cancel}
-          </Button>
-          <Button type="submit" variant="primary">{$content.create}</Button>
-        </div>
-      </form>
-    </Card>
+    <CreateForm cancelHref={resolve("/cars")} oncancel={() => (creating = false)}>
+      <CarFields values={form?.values} errors={form?.errors ?? {}} />
+    </CreateForm>
   {/if}
 
   {#if data.cars.length > 0}
