@@ -79,12 +79,12 @@
   globals={{ viewport: { value: "laptop" } }}
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: "November 2026" })).toBeVisible();
-    const stop = canvas.getByRole("link", { name: (name) => name.includes(tourStop.title) });
-    await expect(stop).toHaveAttribute("href", `/gigs/${tourStop.id}`);
-    await expect(stop).toHaveTextContent("12:30");
-    await expect(
-      canvas.getByRole("link", { name: (name) => name.includes(sameDay.title) }),
-    ).toBeVisible();
+    const linkTo = ({ id }: { id: string }) =>
+      canvas.getAllByRole("link").find((link) => link.getAttribute("href") === `/gigs/${id}`);
+    await expect(linkTo(tourStop)).toHaveTextContent(tourStop.title);
+    await expect(linkTo(tourStop)).toHaveTextContent("12:30");
+    await expect(linkTo(sameDay)).toHaveTextContent(sameDay.title);
+    await expect(linkTo(sameDay)).toBeVisible();
     await expect(canvas.getByRole("deletion")).toHaveTextContent(cancelled.title);
   }}
 />
