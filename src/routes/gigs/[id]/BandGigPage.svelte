@@ -17,6 +17,7 @@
   import { gigFigures } from "#lib/gig/gig.js";
   import { filledSections } from "#lib/gig/sections.js";
   import { songCount } from "#lib/song/song.js";
+  import { soundEngineerOpen } from "#lib/tech/tech.js";
   import { postalAddress } from "#lib/venue/venue.js";
 
   import type { ActionData, PageData } from "./$types";
@@ -178,6 +179,8 @@
             place={{ ...asked, city: gig.venue?.city ?? "" }}
             availability={availabilityOf(data.members, gig.rsvps)}
             options={data.sameDateOptions}
+            engineerOpen={soundEngineerOpen(gig.tech)}
+            houseEngineer={gig.tech.houseEngineer}
           />
         {/if}
 
@@ -209,6 +212,7 @@
         outcome: gig.request?.outcome ?? null,
         asked: asked.kind,
         otherOptions: data.sameDateOptions,
+        engineerOpen: soundEngineerOpen(gig.tech),
         members: data.members,
         rsvps: gig.rsvps,
         userId: data.user?.id,

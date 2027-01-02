@@ -1,6 +1,7 @@
 import { festivalLabel } from "#lib/festival/festival.js";
 import type { GigFigures } from "#lib/gig/gig.js";
 import type { GigDetail } from "#lib/gig/gig.types.js";
+import { soundEngineerOpen } from "#lib/tech/tech.js";
 import type { Member } from "#lib/user/user.types.js";
 
 import { availabilityOf, requestContact } from "../booking";
@@ -36,5 +37,7 @@ export function toBookingOption(
     fee: gig.deal.fee,
     net,
     tripKm,
+    engineerOpen: soundEngineerOpen(gig.tech),
+    houseEngineer: gig.tech.houseEngineer,
   });
 }

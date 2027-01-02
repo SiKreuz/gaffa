@@ -38,6 +38,15 @@
 />
 
 <Story
+  name="NoSoundEngineer"
+  args={{ engineerOpen: true }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.withoutEngineer)).toBeVisible();
+    await expect(canvas.getByRole("button", { name: /^Bestätigen/u })).toBeEnabled();
+  }}
+/>
+
+<Story
   name="NoneTicked"
   play={async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("checkbox", { name: /^Club Kantine/u }));

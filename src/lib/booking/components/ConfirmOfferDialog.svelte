@@ -16,7 +16,13 @@
     open = $bindable(false),
     date,
     options,
-  }: { open?: boolean; date: string; options: BookingOption[] } = $props();
+    engineerOpen = false,
+  }: {
+    open?: boolean;
+    date: string;
+    options: BookingOption[];
+    engineerOpen?: boolean;
+  } = $props();
 
   const content = useIntlayer("ConfirmOfferDialog");
 
@@ -55,6 +61,7 @@
   >
     <p class="text-sm text-muted">{$content.intro}</p>
     <WithdrawOptions {date} {options} bind:selected />
+    {#if engineerOpen}<p class="text-sm text-warning">{$content.withoutEngineer}</p>{/if}
     {#if error}
       <Message tone="danger">{error}</Message>
     {/if}

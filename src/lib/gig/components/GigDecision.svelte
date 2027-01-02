@@ -30,6 +30,7 @@
     outcome = null,
     asked = "venue",
     otherOptions = [],
+    engineerOpen = false,
   }: {
     status: GigStatus;
     closure: GigClosure | null;
@@ -45,6 +46,7 @@
     outcome?: RequestOutcome | null;
     asked?: ComponentProps<typeof ClosedBanner>["asked"];
     otherOptions?: BookingOption[];
+    engineerOpen?: boolean;
   } = $props();
 
   const request = $derived(requestState({ status, date, answerBy }, today));
@@ -59,6 +61,7 @@
     canConfirm={request?.kind !== "undecided"}
     {date}
     {otherOptions}
+    {engineerOpen}
   />
 {/snippet}
 

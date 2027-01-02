@@ -41,6 +41,8 @@ export const bookingOptionSchema = z.object({
   fee: z.number().nullable(),
   net: z.number().nullable(),
   tripKm: z.number().nullable(),
+  engineerOpen: z.boolean(),
+  houseEngineer: z.boolean(),
 });
 
 export type BookingOption = z.output<typeof bookingOptionSchema>;

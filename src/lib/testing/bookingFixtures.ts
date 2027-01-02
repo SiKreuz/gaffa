@@ -29,6 +29,8 @@ export const buildBookingOption = (overrides: Partial<BookingOption> = {}): Book
     fee: null,
     net: null,
     tripKm: null,
+    engineerOpen: false,
+    houseEngineer: false,
     ...overrides,
   });
 

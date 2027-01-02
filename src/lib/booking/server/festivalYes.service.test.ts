@@ -11,7 +11,8 @@ import { transaction } from "#lib/server/db.js";
 import type { Db } from "#lib/server/db.js";
 import { insertFestival } from "#lib/server/festivalTesting.js";
 import { buildNewGigInput } from "#lib/server/newGigTesting.js";
-import { buildDealInput, test } from "#lib/server/testing.js";
+import { buildDealInput, buildTechInput, test } from "#lib/server/testing.js";
+import { updateTech } from "#lib/tech/server/tech.service.js";
 
 import { daysFit } from "./festivalYes.service";
 import { confirmOffer, venueYes } from "./venueYes.service";
@@ -74,6 +75,34 @@ describe("a festival saying yes", () => {
     expect(second?.deal).toStrictEqual(first?.deal);
     expect(second?.request?.venueAcceptedAt).toBeInstanceOf(Date);
     expect(second?.contacts).toStrictEqual(first?.contacts);
+  });
+
+  test("keeps the house engineer on a further day, but not the picked people", async ({
+    db,
+    insertUser,
+    insertCrew,
+  }) => {
+    const user = await insertUser();
+    const crew = await insertCrew();
+    const [house, picked] = [await openRequest(db, user.id), await openRequest(db, user.id)];
+    await updateTech(db, house.id, buildTechInput({ houseEngineer: true }));
+    await updateTech(db, picked.id, buildTechInput({ soundEngineers: [crew.id] }));
+    const accept = {
+      next: "offer" as const,
+      days: ["2027-06-11", "2027-06-12"],
+      withdraw: [],
+      userId: user.id,
+      today: day,
+    };
+
+    const ofHouse = await venueYes(db, { ...accept, id: house.id });
+    const ofPicked = await venueYes(db, { ...accept, id: picked.id });
+    const gigs = await Promise.all(
+      [...ofHouse.accepted, ...ofPicked.accepted].map((gigId) => getGig(db, gigId)),
+    );
+
+    expect(gigs.map((gig) => gig?.tech.houseEngineer)).toStrictEqual([true, true, false, false]);
+    expect(gigs.map((gig) => gig?.tech.soundEngineers.length)).toStrictEqual([0, 0, 1, 0]);
   });
 
   test("keeps the presale links on every further day", async ({ db, insertUser }) => {

@@ -29,6 +29,8 @@
     availability,
     options,
     gigId,
+    engineerOpen = false,
+    houseEngineer = false,
   }: {
     open?: boolean;
     place: { name: string; city: string };
@@ -38,6 +40,8 @@
     availability: Availability;
     options: BookingOption[];
     gigId?: GigId;
+    engineerOpen?: boolean;
+    houseEngineer?: boolean;
   } = $props();
 
   const content = useIntlayer("VenueYesDialog");
@@ -165,6 +169,11 @@
         options={relevant}
         bind:selected={() => selected, (ids) => (chosen = ids)}
       />
+    {/if}
+    {#if engineerOpen && next === "confirm"}
+      <p class="text-sm text-warning">{$content.withoutEngineer}</p>
+    {:else if days.length > 1 && !houseEngineer && next === "confirm"}
+      <p class="text-sm text-warning">{$content.furtherDaysWithoutEngineer}</p>
     {/if}
     {#if error}
       <Message tone="danger">{error}</Message>

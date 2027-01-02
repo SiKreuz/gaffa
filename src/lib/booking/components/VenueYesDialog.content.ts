@@ -2,22 +2,28 @@ import { insert, plural, t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
 import commonContent from "#lib/common.content.js";
+import techContent from "#lib/tech/tech.content.js";
 
 export default {
   key: "VenueYesDialog",
   content: {
+    withoutEngineer: techContent.content.confirmWithoutEngineer,
+    furtherDaysWithoutEngineer: t({
+      de: "Für die weiteren Tage ist noch niemand für die Tontechnik eingetragen. Bestätigen geht trotzdem.",
+      en: "Nobody is down for the sound on the further days yet. You can confirm anyway.",
+    }),
     title: insert(t({ de: "{{venue}} sagt zu", en: "{{venue}} says yes" })),
     legend: t({ de: "Wie geht es weiter?", en: "What happens next?" }),
     daysLegend: t({ de: "Angebotene Tage", en: "Offered days" }),
     pickDay: t({ de: "Mindestens einen Tag wählen.", en: "Choose at least one day." }),
     daysChosen: t({
       de: plural({
-        one: "{{count}} Tag · jeder Tag wird ein eigenes Angebot",
-        other: "{{count}} Tage · jeder Tag wird ein eigenes Angebot",
+        one: "{{count}} Tag · jeder Tag wird ein eigener Gig",
+        other: "{{count}} Tage · jeder Tag wird ein eigener Gig",
       }),
       en: plural({
-        one: "{{count}} day · each day becomes its own offer",
-        other: "{{count}} days · each day becomes its own offer",
+        one: "{{count}} day · each day becomes its own gig",
+        other: "{{count}} days · each day becomes its own gig",
       }),
     }),
     confirm: t({ de: "Gig bestätigen", en: "Confirm the gig" }),

@@ -40,6 +40,49 @@
 </script>
 
 <Story
+  name="NoSoundEngineer"
+  args={{ engineerOpen: true, options: [] }}
+  play={async ({ canvas, userEvent }) => {
+    await expect(canvas.getByText(de.withoutEngineer)).toBeVisible();
+    await expect(canvas.getByRole("button", { name: de.submitConfirm })).toBeEnabled();
+    await userEvent.click(canvas.getByRole("radio", { name: new RegExp(de.offer, "u") }));
+    await expect(canvas.queryByText(de.withoutEngineer)).toBeNull();
+  }}
+/>
+
+<Story
+  name="Further festival day without the picked engineer"
+  args={{ date: "2027-06-11", openUntil: "2027-06-13", today: "2027-06-11", options: [] }}
+  play={async ({ canvas, userEvent }) => {
+    const day = (iso: string) => formatter("de").shortDay(iso);
+    await userEvent.click(canvas.getByRole("checkbox", { name: day("2027-06-11") }));
+    await expect(canvas.queryByText(de.furtherDaysWithoutEngineer)).toBeNull();
+    await userEvent.click(canvas.getByRole("checkbox", { name: day("2027-06-12") }));
+    await expect(canvas.getByText(de.furtherDaysWithoutEngineer)).toBeVisible();
+    await userEvent.click(canvas.getByRole("radio", { name: new RegExp(de.offer, "u") }));
+    await expect(canvas.queryByText(de.furtherDaysWithoutEngineer)).toBeNull();
+  }}
+/>
+
+<Story
+  name="Further festival day with a house engineer"
+  args={{
+    date: "2027-06-11",
+    openUntil: "2027-06-13",
+    today: "2027-06-11",
+    options: [],
+    houseEngineer: true,
+  }}
+  play={async ({ canvas, userEvent }) => {
+    const day = (iso: string) => formatter("de").shortDay(iso);
+    await userEvent.click(canvas.getByRole("checkbox", { name: day("2027-06-11") }));
+    await userEvent.click(canvas.getByRole("checkbox", { name: day("2027-06-12") }));
+    await expect(canvas.getByRole("radio", { name: de.confirm })).toBeChecked();
+    await expect(canvas.queryByText(de.furtherDaysWithoutEngineer)).toBeNull();
+  }}
+/>
+
+<Story
   name="Festival offering days"
   args={{
     place: { name: "Waldrock 2027", city: "Lauterbach" },

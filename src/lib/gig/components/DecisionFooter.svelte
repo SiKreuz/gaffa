@@ -21,6 +21,7 @@
     canConfirm = true,
     date = "",
     otherOptions = [],
+    engineerOpen = false,
   }: {
     members: Member[];
     rsvps: MemberRsvp[];
@@ -28,6 +29,7 @@
     canConfirm?: boolean;
     date?: string;
     otherOptions?: BookingOption[];
+    engineerOpen?: boolean;
   } = $props();
 
   const content = useIntlayer("DecisionFooter");
@@ -58,7 +60,7 @@
     >
       {next.kind === "allIn" ? $content.confirmGig : $content.confirm}
     </Button>
-    <ConfirmOfferDialog bind:open={confirming} {date} options={otherOptions} />
+    <ConfirmOfferDialog bind:open={confirming} {date} options={otherOptions} {engineerOpen} />
   {:else if canConfirm}
     <form
       method="POST"
@@ -87,6 +89,9 @@
           ? $content.reminderSent({ date: format.date(answerReminder.on) })
           : $content.reminderPlanned({ date: format.date(answerReminder.on) })}
       </span>
+    {/if}
+    {#if canConfirm && engineerOpen}
+      <span class="block text-warning">{$content.withoutEngineer}</span>
     {/if}
   </p>
   <div class="flex flex-wrap gap-2">
