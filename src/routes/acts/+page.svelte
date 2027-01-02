@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
   import Button from "@gaffa/ui/Button.svelte";
   import Card from "@gaffa/ui/Card.svelte";
@@ -9,6 +8,7 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import ActFields from "#lib/act/components/ActFields.svelte";
+  import CreateForm from "#lib/components/CreateForm.svelte";
   import { allowed } from "#lib/user/access.svelte.js";
 
   let { data, form } = $props();
@@ -33,18 +33,13 @@
   </div>
 
   {#if creating || form}
-    <Card padding="lg">
-      <form method="POST" action="?/create" {@attach enhance()} class="flex flex-col gap-4">
-        <h2 class="font-semibold">{$content.newAct}</h2>
-        <ActFields values={form?.values} errors={form?.errors} />
-        <div class="flex justify-end gap-2">
-          <Button href={resolve("/acts")} onclick={() => (creating = false)}>
-            {$content.cancel}
-          </Button>
-          <Button type="submit" variant="primary">{$content.create}</Button>
-        </div>
-      </form>
-    </Card>
+    <CreateForm
+      title={$content.newAct}
+      cancelHref={resolve("/acts")}
+      oncancel={() => (creating = false)}
+    >
+      <ActFields values={form?.values} errors={form?.errors} />
+    </CreateForm>
   {/if}
 
   {#if data.acts.length > 0}

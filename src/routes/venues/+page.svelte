@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
   import Button from "@gaffa/ui/Button.svelte";
   import Card from "@gaffa/ui/Card.svelte";
@@ -8,6 +7,7 @@
   import { Building2, ChevronRight, Plus } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import CreateForm from "#lib/components/CreateForm.svelte";
   import { allowed } from "#lib/user/access.svelte.js";
   import VenueFields from "#lib/venue/components/VenueFields.svelte";
 
@@ -33,18 +33,13 @@
   </div>
 
   {#if creating || form}
-    <Card padding="lg">
-      <form method="POST" action="?/create" {@attach enhance()} class="flex flex-col gap-4">
-        <h2 class="font-semibold">{$content.newVenue}</h2>
-        <VenueFields values={form?.values} errors={form?.errors} />
-        <div class="flex justify-end gap-2">
-          <Button href={resolve("/venues")} onclick={() => (creating = false)}>
-            {$content.cancel}
-          </Button>
-          <Button type="submit" variant="primary">{$content.create}</Button>
-        </div>
-      </form>
-    </Card>
+    <CreateForm
+      title={$content.newVenue}
+      cancelHref={resolve("/venues")}
+      oncancel={() => (creating = false)}
+    >
+      <VenueFields values={form?.values} errors={form?.errors} />
+    </CreateForm>
   {/if}
 
   {#if data.venues.length > 0}
