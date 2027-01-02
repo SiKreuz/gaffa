@@ -1,4 +1,4 @@
-import { clearCrewAnswers } from "#lib/gig/server/crewOffer.service.js";
+import { clearCrewAnswers } from "#lib/gig/server/crewAnswers.service.js";
 import { clearAnswers } from "#lib/gig/server/rsvp.service.js";
 import { upcomingGigs } from "#lib/gig/server/upcomingGigs.service.js";
 import { releaseGuest } from "#lib/hospitality/server/hospitality.service.js";

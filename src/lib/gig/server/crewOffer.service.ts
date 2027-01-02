@@ -4,7 +4,7 @@ import type { RsvpAnswer } from "#lib/enums.js";
 import type { GigId, UserId } from "#lib/ids.js";
 import { currentDay, now } from "#lib/server/clock.js";
 import { transaction } from "#lib/server/db.js";
-import type { Db, Reader, Tx } from "#lib/server/db.js";
+import type { Db, Reader } from "#lib/server/db.js";
 import { isCrew, listCrewWithAccount } from "#lib/user/server/user.service.js";
 
 import { crewReplySchema } from "../crewOffer.types";
@@ -137,14 +137,4 @@ export function answerAsCrew(
     await tx.orm.CrewAnswer.create({ ...own, answer, answeredAt: now() });
     return "answered";
   });
-}
-
-export async function clearCrewAnswers(
-  tx: Tx,
-  gigIds: readonly GigId[],
-  userId: UserId,
-): Promise<void> {
-  await tx.orm.CrewAnswer.where({ userId })
-    .where((given) => given.gigId.in([...gigIds]))
-    .deleteAll();
 }

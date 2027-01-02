@@ -9,6 +9,7 @@ import { hasVenue } from "#lib/venue/server/venue.service.js";
 
 import type { GigBasicsInput } from "../gig.schema";
 import { canLeaveDayOpen, keptFollowUp, lastDay, requestDays } from "../status";
+import { askCrewAgainIfMoved } from "./crewAnswers.service";
 import { actOwner, festivalOwner, relinkContacts, venueOwner } from "./gigContact.service";
 import { changeTour, keepingRoutesCurrent } from "./gigTour.service";
 
@@ -102,6 +103,7 @@ async function writeBasics(tx: Tx, id: GigId, before: StoredBasics, input: Basic
       keptFollowUp(before.followUpOn, { requestedAt: before.requestedAt, until: lastDay(input) }),
     ),
   });
+  await askCrewAgainIfMoved(tx, id, before, input);
   if (before.venueId !== input.venueId) {
     await relinkContacts(tx, id, {
       from: venueOwner(before.venueId),
