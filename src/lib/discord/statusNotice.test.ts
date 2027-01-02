@@ -3,7 +3,13 @@ import { getIntlayer } from "intlayer";
 import { assert, describe, expect, test } from "vitest";
 
 import type { GigDetail } from "#lib/gig/gig.types.js";
-import { buildGigBasics, buildGigDetail, buildMember, buildVenue } from "#lib/testing/fixtures.js";
+import {
+  buildGigBasics,
+  buildGigDetail,
+  buildGigTech,
+  buildMember,
+  buildVenue,
+} from "#lib/testing/fixtures.js";
 
 import type { NoticeStatus } from "./notices";
 import { toStatusNotice } from "./statusNotice";
@@ -132,6 +138,22 @@ describe("toStatusNotice", () => {
     assert(embed);
 
     expect(embed.fields.map((field) => field.name)).toStrictEqual(names);
+  });
+
+  test.for<[NoticeStatus, string | undefined]>([
+    ["confirmed", `${lena.name}, ${tim.name}`],
+    ["declined", undefined],
+    ["cancelled", undefined],
+  ])("names the picked sound engineers of a %s gig only when confirmed", ([status, names]) => {
+    const gig = decidedGig(status, { tech: buildGigTech({ soundEngineers: [lena, tim] }) });
+
+    const [embed] = toStatusNotice(gig, options(status)).embeds;
+
+    assert(embed);
+
+    const engineers = embed.fields.find(({ name }) => name === de.soundEngineers);
+
+    expect(engineers?.value).toBe(names);
   });
 
   test("strikes through the date of a cancelled gig and links nothing to answer", () => {

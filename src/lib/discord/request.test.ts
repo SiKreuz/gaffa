@@ -5,7 +5,13 @@ import { assert, describe, expect, test } from "vitest";
 import type { GigStatus } from "#lib/enums.js";
 import { gigLabel } from "#lib/gig/calendar.js";
 import type { GigDetail } from "#lib/gig/gig.types.js";
-import { buildGigBasics, buildGigDetail, buildMember, buildVenue } from "#lib/testing/fixtures.js";
+import {
+  buildGigBasics,
+  buildGigDetail,
+  buildGigTech,
+  buildMember,
+  buildVenue,
+} from "#lib/testing/fixtures.js";
 
 import { requestPlan, requestStatus, toRequestMessage } from "./request";
 import type { RequestOptions } from "./request";
@@ -124,6 +130,25 @@ describe("toRequestMessage", () => {
     const value = fieldOf(gig, de.whoIsIn, { members: [yes, no, open] });
 
     expect(value).toBe(`✅ ${yes.name}   ❌ ${no.name}   ❔ ${open.name}`);
+  });
+
+  test("names the picked sound engineers before who is in", () => {
+    const [toni, mara] = [buildMember(), buildMember()];
+    const gig = pendingGig({
+      venue: null,
+      tech: buildGigTech({ soundEngineers: [toni, mara] }),
+    });
+
+    const { fields } = embedOf(gig, { members: [buildMember()] });
+
+    expect(fields.map(({ name }) => name).slice(-2)).toStrictEqual([de.soundEngineers, de.whoIsIn]);
+    expect(fields.at(-2)?.value).toBe(`${toni.name}, ${mara.name}`);
+  });
+
+  test("says nothing about sound when the venue's engineer mixes", () => {
+    const gig = pendingGig({ tech: buildGigTech({ houseEngineer: true }) });
+
+    expect(fieldOf(gig, de.soundEngineers)).toBeUndefined();
   });
 
   test.for<[GigStatus, string]>([
