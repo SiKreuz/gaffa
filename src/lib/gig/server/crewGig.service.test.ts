@@ -7,19 +7,23 @@ import {
 import {
   buildAccommodationInput,
   buildCarInput,
+  buildGigBasicsInput,
   buildHospitalityInput,
   buildLodgingInput,
   buildTechInput,
+  buildTourInput,
   buildTravelInput,
   test,
 } from "#lib/server/testing.js";
 import { updateTech } from "#lib/tech/server/tech.service.js";
 import { fakeId } from "#lib/testing/ids.js";
+import { createTour } from "#lib/tour/server/tour.service.js";
 import { createCar } from "#lib/travel/server/car.service.js";
 import { takeSeat } from "#lib/travel/server/seat.service.js";
 import { updateTravel } from "#lib/travel/server/travel.service.js";
 
 import { getCrewGig, isSoundEngineerOf, listCrewGigs } from "./crewGig.service";
+import { updateBasics } from "./gig.service";
 import { listCrewCalendarGigs } from "./gigCalendar.service";
 
 describe("crew gigs", () => {
@@ -122,6 +126,32 @@ describe("crew gigs", () => {
     const gig = await getCrewGig(db, id);
 
     expect(gig?.hospitality).toStrictEqual({ ...hospitality, buyout: null });
+  });
+
+  test("shows the drive home only on the last stop of a tour", async ({ db, insertGig }) => {
+    const tourId = await createTour(db, buildTourInput());
+    const first = await insertGig({ date: "2026-11-01" });
+    const last = await insertGig({ date: "2026-11-02" });
+    const alone = await insertGig();
+    const back = { returnKm: 120, returnMin: 80 };
+    for (const { id, ...basics } of [first, last]) {
+      await updateBasics(db, id, buildGigBasicsInput({ ...basics, tourId }));
+    }
+    for (const { id } of [first, last, alone]) {
+      await updateTravel(db, id, buildTravelInput(back));
+    }
+
+    const seen = {
+      first: await getCrewGig(db, first.id),
+      last: await getCrewGig(db, last.id),
+      alone: await getCrewGig(db, alone.id),
+    };
+
+    expect(seen).toMatchObject({
+      first: { travel: { returnKm: null, returnMin: null } },
+      last: { travel: back },
+      alone: { travel: { returnKm: null, returnMin: null } },
+    });
   });
 
   test("never hands a request to crew", async ({ db, insertGig, insertCrew }) => {
