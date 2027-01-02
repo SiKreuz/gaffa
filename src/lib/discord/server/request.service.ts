@@ -3,6 +3,7 @@ import { getGig } from "#lib/gig/server/gig.service.js";
 import {
   claimRequestPost,
   forgetRequestMessage,
+  listOpenRequestPosts,
   releaseRequestPost,
   requestMessageId,
   storeRequestMessage,
@@ -138,5 +139,12 @@ export async function refreshRequestMessage(
     if (refreshes.get(id) === current) {
       refreshes.delete(id);
     }
+  }
+}
+
+export async function refreshOpenRequests(db: Db, context: ReminderContext): Promise<void> {
+  for (const id of await listOpenRequestPosts(db, currentDay(context.now))) {
+    // oxlint-disable-next-line no-await-in-loop -- Discord limits how fast a webhook takes edits
+    await refreshRequestMessage(db, id, context);
   }
 }

@@ -7,21 +7,23 @@ type GigEvent = { params: { id: string } };
 
 type FollowUp<Event> = (gigId: GigId, event: Event) => Promise<void>;
 
-async function settle<Event extends GigEvent>(
-  followUp: FollowUp<Event>,
+type Mode = "wait" | "background";
+
+async function settle<Event>(
+  followUp: (event: Event) => Promise<void>,
   event: Event,
 ): Promise<void> {
   try {
-    await followUp(gigIdSchema.parse(event.params.id), event);
+    await followUp(event);
   } catch (error: unknown) {
     console.error("Discord follow-up failed", error);
   }
 }
 
-export function afterSuccess<Event extends GigEvent, Result>(
+export function afterAction<Event, Result>(
   action: (event: Event) => Promise<Result>,
-  followUp: FollowUp<Event>,
-  mode: "wait" | "background" = "background",
+  followUp: (event: Event) => Promise<void>,
+  mode: Mode = "background",
 ) {
   return async (event: Event): Promise<Result> => {
     const result = await action(event);
@@ -33,4 +35,18 @@ export function afterSuccess<Event extends GigEvent, Result>(
     }
     return result;
   };
+}
+
+export function afterSuccess<Event extends GigEvent, Result>(
+  action: (event: Event) => Promise<Result>,
+  followUp: FollowUp<Event>,
+  mode?: Mode,
+) {
+  return afterAction(
+    action,
+    async (event) => {
+      await followUp(gigIdSchema.parse(event.params.id), event);
+    },
+    mode,
+  );
 }
