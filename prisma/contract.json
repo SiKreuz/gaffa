@@ -44,6 +44,10 @@
       "model": "Contact",
       "namespace": "unbound"
     },
+    "crew_answers": {
+      "model": "CrewAnswer",
+      "namespace": "unbound"
+    },
     "festival_contacts": {
       "model": "FestivalContact",
       "namespace": "unbound"
@@ -1806,6 +1810,96 @@
               "table": "contacts"
             }
           },
+          "CrewAnswer": {
+            "fields": {
+              "answer": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "RsvpAnswer",
+                  "namespaceId": "unbound",
+                  "plane": "domain"
+                }
+              },
+              "answeredAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "gigId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "gig": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "gigId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Gig",
+                  "namespace": "unbound"
+                }
+              },
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "unbound"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "answer": {
+                  "column": "answer"
+                },
+                "answeredAt": {
+                  "column": "answered_at"
+                },
+                "gigId": {
+                  "column": "gig_id"
+                },
+                "userId": {
+                  "column": "user_id"
+                }
+              },
+              "namespaceId": "unbound",
+              "table": "crew_answers"
+            }
+          },
           "Festival": {
             "fields": {
               "createdAt": {
@@ -2597,6 +2691,21 @@
                 },
                 "to": {
                   "model": "GigContact",
+                  "namespace": "unbound"
+                }
+              },
+              "crewAnswers": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "gigId"
+                  ]
+                },
+                "to": {
+                  "model": "CrewAnswer",
                   "namespace": "unbound"
                 }
               },
@@ -6578,6 +6687,21 @@
                   "namespace": "unbound"
                 }
               },
+              "crewAnswers": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "CrewAnswer",
+                  "namespace": "unbound"
+                }
+              },
               "engineerGigs": {
                 "cardinality": "1:N",
                 "on": {
@@ -8163,6 +8287,107 @@
               "primaryKey": {
                 "columns": [
                   "id"
+                ]
+              },
+              "uniques": []
+            },
+            "crew_answers": {
+              "columns": {
+                "answer": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "RsvpAnswer",
+                    "namespaceId": "unbound",
+                    "plane": "storage"
+                  }
+                },
+                "answered_at": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "gig_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "user_id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "crew_answers_gig_id_idx_f99649af"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "gig_id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "crew_answers"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "gigs"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "crew_answers_user_id_idx_6c952402"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "user_id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "crew_answers"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "unbound",
+                    "tableName": "users"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "gig_id"
+                  ],
+                  "name": "crew_answers_gig_id_idx_f99649af",
+                  "prefix": "crew_answers_gig_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "user_id"
+                  ],
+                  "name": "crew_answers_user_id_idx_6c952402",
+                  "prefix": "crew_answers_user_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "gig_id",
+                  "user_id"
                 ]
               },
               "uniques": []
@@ -12527,7 +12752,7 @@
         "id": "unbound"
       }
     },
-    "storageHash": "21f06b725375b373a1b71afbd326fe2ff2fda629319d4df999d9cc5b6ce32a49"
+    "storageHash": "2df9288172778748e1a48504af5d9a4f42a56176db41b54f91bc8124871d8674"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

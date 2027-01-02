@@ -1,3 +1,4 @@
+import { clearCrewAnswers } from "#lib/gig/server/crewOffer.service.js";
 import { clearAnswers } from "#lib/gig/server/rsvp.service.js";
 import { upcomingGigs } from "#lib/gig/server/upcomingGigs.service.js";
 import { releaseGuest } from "#lib/hospitality/server/hospitality.service.js";
@@ -24,9 +25,18 @@ async function releasePlaces(tx: Tx, gigIds: readonly GigId[], id: UserId) {
   await releasePassenger(tx, gigIds, id);
 }
 
+async function upcomingIds(tx: Tx, today: Temporal.PlainDate): Promise<GigId[]> {
+  return (await upcomingGigs(tx, today)).map((gig) => gig.id);
+}
+
+function notPickedFor(gigs: Awaited<ReturnType<typeof upcomingGigs>>, id: UserId): GigId[] {
+  return gigs.filter((gig) => !gig.engineerIds.includes(id)).map((gig) => gig.id);
+}
+
 async function remove(tx: Tx, id: UserId, today: Temporal.PlainDate) {
-  const gigIds = (await upcomingGigs(tx, today)).map((gig) => gig.id);
+  const gigIds = await upcomingIds(tx, today);
   await clearAnswers(tx, gigIds, id);
+  await clearCrewAnswers(tx, gigIds, id);
   await releasePlaces(tx, gigIds, id);
   await releaseEngineer(tx, gigIds, id);
   await tx.orm.User.where({ id }).deleteFirst();
@@ -39,11 +49,7 @@ export async function becomeCrew(tx: Tx, id: UserId, today: Temporal.PlainDate):
     gigs.map((gig) => gig.id),
     id,
   );
-  await releasePlaces(
-    tx,
-    gigs.filter((gig) => !gig.engineerIds.includes(id)).map((gig) => gig.id),
-    id,
-  );
+  await releasePlaces(tx, notPickedFor(gigs, id), id);
   await tx.orm.User.where({ id }).updateFirst({ crew: true, roles: storedRoles([]) });
 }
 
@@ -61,6 +67,9 @@ export function changeUser(
     if (crew && (await hasMember(tx, id))) {
       await becomeCrew(tx, id, today);
       return true;
+    }
+    if (!crew) {
+      await clearCrewAnswers(tx, notPickedFor(await upcomingGigs(tx, today), id), id);
     }
     const changed = { crew, roles: storedRoles(crew ? [] : roles) };
     return (await tx.orm.User.where({ id }).updateFirst(changed)) !== null;

@@ -1,0 +1,158 @@
+[
+  {
+    "id": "table.crew_answers",
+    "label": "Create table crew_answers",
+    "summary": "Creates table crew_answers with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "crew_answers"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"crew_answers\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "crew_answers"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"crew_answers\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"crew_answers\"",
+        "sql": "CREATE TABLE \"crew_answers\" (\n  \"answer\" TEXT NOT NULL,\n  \"answered_at\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"gig_id\" TEXT NOT NULL,\n  \"user_id\" TEXT NOT NULL,\n  PRIMARY KEY (\"gig_id\", \"user_id\"),\n  FOREIGN KEY (\"gig_id\") REFERENCES \"gigs\" (\"id\") ON DELETE CASCADE,\n  FOREIGN KEY (\"user_id\") REFERENCES \"users\" (\"id\") ON DELETE CASCADE\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"crew_answers\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "crew_answers"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"crew_answers\""
+        }
+      },
+      {
+        "description": "verify table \"crew_answers\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('crew_answers')) = 4 AND (SELECT COUNT(*) FROM pragma_table_info('crew_answers') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('answer', 'text', 1, 0), ('answered_at', 'text', 1, 0), ('gig_id', 'text', 1, 1), ('user_id', 'text', 1, 2))) = 4"
+      }
+    ]
+  },
+  {
+    "id": "index.crew_answers.crew_answers_gig_id_idx_f99649af",
+    "label": "Create index crew_answers_gig_id_idx_f99649af on crew_answers",
+    "summary": "Creates index crew_answers_gig_id_idx_f99649af on crew_answers",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "crew_answers_gig_id_idx_f99649af",
+        "table": "crew_answers"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"crew_answers_gig_id_idx_f99649af\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "crew_answers_gig_id_idx_f99649af"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"crew_answers_gig_id_idx_f99649af\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"crew_answers_gig_id_idx_f99649af\"",
+        "sql": "CREATE INDEX \"crew_answers_gig_id_idx_f99649af\" ON \"crew_answers\" (\"gig_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"crew_answers_gig_id_idx_f99649af\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "crew_answers_gig_id_idx_f99649af"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"crew_answers_gig_id_idx_f99649af\""
+        }
+      },
+      {
+        "description": "verify index \"crew_answers_gig_id_idx_f99649af\" on \"crew_answers\" covers (gig_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('crew_answers') WHERE name = 'crew_answers_gig_id_idx_f99649af' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('crew_answers_gig_id_idx_f99649af') WHERE \"key\" = 1)) = 1 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('crew_answers_gig_id_idx_f99649af') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'gig_id', 0))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.crew_answers.crew_answers_user_id_idx_6c952402",
+    "label": "Create index crew_answers_user_id_idx_6c952402 on crew_answers",
+    "summary": "Creates index crew_answers_user_id_idx_6c952402 on crew_answers",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "crew_answers_user_id_idx_6c952402",
+        "table": "crew_answers"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"crew_answers_user_id_idx_6c952402\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "crew_answers_user_id_idx_6c952402"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"crew_answers_user_id_idx_6c952402\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"crew_answers_user_id_idx_6c952402\"",
+        "sql": "CREATE INDEX \"crew_answers_user_id_idx_6c952402\" ON \"crew_answers\" (\"user_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"crew_answers_user_id_idx_6c952402\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "crew_answers_user_id_idx_6c952402"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"crew_answers_user_id_idx_6c952402\""
+        }
+      },
+      {
+        "description": "verify index \"crew_answers_user_id_idx_6c952402\" on \"crew_answers\" covers (user_id)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('crew_answers') WHERE name = 'crew_answers_user_id_idx_6c952402' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('crew_answers_user_id_idx_6c952402') WHERE \"key\" = 1)) = 1 AND (SELECT COUNT(*) FROM (SELECT seqno, name, \"desc\" FROM pragma_index_xinfo('crew_answers_user_id_idx_6c952402') WHERE \"key\" = 1) WHERE (seqno, name, \"desc\") IN (VALUES (0, 'user_id', 0))) = 1"
+      }
+    ]
+  }
+]

@@ -1,0 +1,39 @@
+import { z } from "zod";
+
+import { rsvpAnswers } from "#lib/enums.js";
+
+import { crewGigSummarySchema } from "./crewGig.types";
+import type { CrewGigSummary } from "./crewGig.types";
+
+export type CrewView = "full" | "offer";
+
+const crewAnswerSchema = z.enum(rsvpAnswers).nullable();
+
+export const crewOfferSchema = crewGigSummarySchema
+  .pick({
+    id: true,
+    title: true,
+    date: true,
+    venue: true,
+    departure: true,
+    getIn: true,
+    showTime: true,
+  })
+  .extend({ answer: crewAnswerSchema });
+
+export type CrewOffer = z.output<typeof crewOfferSchema>;
+
+export const unneededGigSchema = crewOfferSchema.pick({
+  id: true,
+  title: true,
+  date: true,
+  venue: true,
+});
+
+export type UnneededGig = z.output<typeof unneededGigSchema>;
+
+export type CrewGigLists = {
+  gigs: CrewGigSummary[];
+  offers: CrewOffer[];
+  unneeded: UnneededGig[];
+};

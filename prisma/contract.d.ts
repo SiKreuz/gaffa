@@ -17,7 +17,7 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'21f06b725375b373a1b71afbd326fe2ff2fda629319d4df999d9cc5b6ce32a49'>;
+  StorageHashBase<'2df9288172778748e1a48504af5d9a4f42a56176db41b54f91bc8124871d8674'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'9b8b51d2caea1e538fa1c8d18e20a0e0b08051d67a1be828489cc796fd9e6a20'>;
@@ -262,6 +262,9 @@ type FieldTypeOverrides = {
             | 'gema';
         };
       };
+      readonly CrewAnswer: {
+        readonly answer: { readonly output: 'yes' | 'no'; readonly input: 'yes' | 'no' };
+      };
       readonly Gig: {
         readonly dealType: {
           readonly output:
@@ -492,6 +495,9 @@ type ColumnTypeOverrides = {
           | 'rentPaid'
           | 'gema';
       };
+    };
+    readonly crew_answers: {
+      readonly answer: { readonly output: 'yes' | 'no'; readonly input: 'yes' | 'no' };
     };
     readonly gig_rsvps: {
       readonly answer: { readonly output: 'yes' | 'no'; readonly input: 'yes' | 'no' };
@@ -757,6 +763,15 @@ export namespace Models {
     venues: VenueContact[];
     readonly [RelationKeys]?: 'acts' | 'festivals' | 'gigs' | 'venues';
   };
+  export type CrewAnswer = {
+    answer: FieldOutputTypes['unbound']['CrewAnswer']['answer'];
+    answeredAt: FieldOutputTypes['unbound']['CrewAnswer']['answeredAt'];
+    gigId: FieldOutputTypes['unbound']['CrewAnswer']['gigId'];
+    userId: FieldOutputTypes['unbound']['CrewAnswer']['userId'];
+    gig: Gig;
+    user: User;
+    readonly [RelationKeys]?: 'gig' | 'user';
+  };
   export type Festival = {
     createdAt: FieldOutputTypes['unbound']['Festival']['createdAt'];
     endDate: FieldOutputTypes['unbound']['Festival']['endDate'];
@@ -850,6 +865,7 @@ export namespace Models {
     checklist: ChecklistItem[];
     closedBy: User | null;
     contacts: GigContact[];
+    crewAnswers: CrewAnswer[];
     engineers: GigEngineer[];
     festival: Festival | null;
     headliner: Act | null;
@@ -873,6 +889,7 @@ export namespace Models {
       | 'checklist'
       | 'closedBy'
       | 'contacts'
+      | 'crewAnswers'
       | 'engineers'
       | 'festival'
       | 'headliner'
@@ -1251,6 +1268,7 @@ export namespace Models {
     checklistItemsDone: ChecklistItem[];
     closedGigs: Gig[];
     createdInvoices: Invoice[];
+    crewAnswers: CrewAnswer[];
     engineerGigs: GigEngineer[];
     filedInvoices: Invoice[];
     filedLedgerEntries: LedgerEntry[];
@@ -1281,6 +1299,7 @@ export namespace Models {
       | 'checklistItemsDone'
       | 'closedGigs'
       | 'createdInvoices'
+      | 'crewAnswers'
       | 'engineerGigs'
       | 'filedInvoices'
       | 'filedLedgerEntries'
@@ -1347,6 +1366,7 @@ export declare const models: {
   ChecklistItem: Models.ChecklistItem;
   ChecklistTemplateItem: Models.ChecklistTemplateItem;
   Contact: Models.Contact;
+  CrewAnswer: Models.CrewAnswer;
   Festival: Models.Festival;
   FestivalContact: Models.FestivalContact;
   Gig: Models.Gig;
@@ -2155,6 +2175,77 @@ type ContractBase = Omit<
               uniques: readonly [];
               indexes: readonly [];
               foreignKeys: readonly [];
+            };
+            readonly crew_answers: {
+              columns: {
+                readonly answer: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly answered_at: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly gig_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly user_id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['gig_id', 'user_id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'crew_answers_gig_id_idx_f99649af';
+                  readonly prefix: 'crew_answers_gig_id_idx';
+                  readonly columns: readonly ['gig_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'crew_answers_user_id_idx_6c952402';
+                  readonly prefix: 'crew_answers_user_id_idx';
+                  readonly columns: readonly ['user_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'crew_answers';
+                    readonly columns: readonly ['gig_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'gigs';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'crew_answers';
+                    readonly columns: readonly ['user_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'unbound' & NamespaceId;
+                    readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly festival_contacts: {
               columns: {
@@ -5873,6 +5964,10 @@ type ContractBase = Omit<
       readonly model: 'ChecklistTemplateItem';
     };
     readonly contacts: { readonly namespace: 'unbound' & NamespaceId; readonly model: 'Contact' };
+    readonly crew_answers: {
+      readonly namespace: 'unbound' & NamespaceId;
+      readonly model: 'CrewAnswer';
+    };
     readonly festival_contacts: {
       readonly namespace: 'unbound' & NamespaceId;
       readonly model: 'FestivalContact';
@@ -6664,6 +6759,62 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly CrewAnswer: {
+            readonly fields: {
+              readonly answer: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly answeredAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
+              };
+              readonly gigId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly gig: {
+                readonly to: { readonly namespace: 'unbound' & NamespaceId; readonly model: 'Gig' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['gigId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'User';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'crew_answers';
+              readonly namespaceId: 'unbound';
+              readonly fields: {
+                readonly answer: { readonly column: 'answer' };
+                readonly answeredAt: { readonly column: 'answered_at' };
+                readonly gigId: { readonly column: 'gig_id' };
+                readonly userId: { readonly column: 'user_id' };
+              };
+            };
+          };
           readonly Festival: {
             readonly fields: {
               readonly createdAt: {
@@ -7168,6 +7319,17 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'unbound' & NamespaceId;
                   readonly model: 'GigContact';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['gigId'];
+                };
+              };
+              readonly crewAnswers: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'CrewAnswer';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -9691,6 +9853,17 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['createdById'];
+                };
+              };
+              readonly crewAnswers: {
+                readonly to: {
+                  readonly namespace: 'unbound' & NamespaceId;
+                  readonly model: 'CrewAnswer';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
                 };
               };
               readonly engineerGigs: {
