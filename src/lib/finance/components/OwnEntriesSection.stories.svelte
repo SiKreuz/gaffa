@@ -4,7 +4,7 @@
   import { getIntlayer } from "intlayer";
   import { expect, within } from "storybook/test";
 
-  import { buildScopedEntry, buildPerson, buildReceipt } from "#lib/testing/financeFixtures.js";
+  import { buildOwnEntry, buildPerson, buildReceipt } from "#lib/testing/financeFixtures.js";
   import { atPath } from "#lib/testing/roles.js";
 
   import OwnEntriesSection from "./OwnEntriesSection.svelte";
@@ -18,7 +18,7 @@
   const engineer = buildPerson();
   const crewPage = atPath(`/gigs/${faker.string.uuid()}`, "crew");
 
-  const cables = buildScopedEntry({
+  const cables = buildOwnEntry({
     direction: "expense",
     category: "gear",
     amount: 24.9,
@@ -27,7 +27,7 @@
     createdById: engineer.id,
     receipt: buildReceipt(),
   });
-  const parking = buildScopedEntry({
+  const parking = buildOwnEntry({
     direction: "expense",
     category: "travel",
     amount: 8,

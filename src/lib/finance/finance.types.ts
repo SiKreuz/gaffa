@@ -42,6 +42,10 @@ export const scopedEntrySchema = ledgerEntrySchema.extend({ scope: entryScopeSch
 
 export type ScopedEntry = z.output<typeof scopedEntrySchema>;
 
+export const ownEntrySchema = scopedEntrySchema.extend({ booksLocked: z.boolean() });
+
+export type OwnEntry = z.output<typeof ownEntrySchema>;
+
 export const comparisonSchema = z.object({
   lines: z.array(
     z.object({

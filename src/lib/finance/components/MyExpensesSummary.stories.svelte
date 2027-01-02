@@ -4,7 +4,7 @@
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
-  import { buildLedgerEntry, buildPerson, buildReceipt } from "#lib/testing/financeFixtures.js";
+  import { buildOwnEntry, buildPerson, buildReceipt } from "#lib/testing/financeFixtures.js";
 
   import MyExpensesSummary from "./MyExpensesSummary.svelte";
 
@@ -13,9 +13,9 @@
 
   const lena = buildPerson();
   const entries = [
-    buildLedgerEntry({ direction: "expense", heldBy: lena, amount: 84.2, receipt: null }),
-    buildLedgerEntry({ direction: "expense", heldBy: lena, amount: 15.8, receipt: buildReceipt() }),
-    buildLedgerEntry({ direction: "income", heldBy: lena, amount: 45, receipt: buildReceipt() }),
+    buildOwnEntry({ direction: "expense", heldBy: lena, amount: 84.2, receipt: null }),
+    buildOwnEntry({ direction: "expense", heldBy: lena, amount: 15.8, receipt: buildReceipt() }),
+    buildOwnEntry({ direction: "income", heldBy: lena, amount: 45, receipt: buildReceipt() }),
   ];
 
   const { Story } = defineMeta({

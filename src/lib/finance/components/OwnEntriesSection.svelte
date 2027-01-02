@@ -10,7 +10,7 @@
   import { entryAccess } from "../entryAccess";
   import { receiptDraft } from "../finance";
   import type { OpenEntry } from "../finance";
-  import type { ScopedEntry } from "../finance.types";
+  import type { OwnEntry } from "../finance.types";
   import EntryForm from "./EntryForm.svelte";
   import EntryList from "./EntryList.svelte";
 
@@ -22,7 +22,7 @@
     locked = false,
     editing = $bindable(false),
   }: {
-    entries: ScopedEntry[];
+    entries: OwnEntry[];
     date: string;
     userId: UserId | undefined;
     errors: Record<string, string>;

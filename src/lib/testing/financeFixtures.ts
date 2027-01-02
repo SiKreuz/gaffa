@@ -3,6 +3,7 @@ import { faker } from "@faker-js/faker/locale/en";
 import {
   financeTaskSchema,
   ledgerEntrySchema,
+  ownEntrySchema,
   scopedEntrySchema,
   settlementSchema,
   shareSchema,
@@ -12,6 +13,7 @@ import type {
   EntryScope,
   FinanceTask,
   LedgerEntry,
+  OwnEntry,
   ScopedEntry,
   Settlement,
   Share,
@@ -79,8 +81,11 @@ export const onTour = (tour: Tour = buildTour()): EntryScope => ({ kind: "tour",
 
 export const onBand: EntryScope = { kind: "band" };
 
-export const buildScopedEntry = (overrides: Partial<ScopedEntry> = {}): ScopedEntry =>
+const buildScopedEntry = (overrides: Partial<ScopedEntry> = {}): ScopedEntry =>
   scopedEntrySchema.parse({ ...buildLedgerEntry(), scope: onGig(), ...overrides });
+
+export const buildOwnEntry = (overrides: Partial<OwnEntry> = {}): OwnEntry =>
+  ownEntrySchema.parse({ ...buildScopedEntry(), booksLocked: false, ...overrides });
 
 export const buildTodoTour = (overrides: Partial<TodoTour> = {}): TodoTour => {
   const start = faker.date.recent().toISOString().slice(0, 10);
