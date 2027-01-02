@@ -26,7 +26,7 @@ describe("plannedFigures", () => {
       tolls: 5,
       cars: [buildCar({ consumption: 10, fuel: "diesel", ratePerKm: null })],
     }),
-    tech: buildGigTech({ soundEngineer: buildMember() }),
+    tech: buildGigTech({ soundEngineers: [buildMember()] }),
     rsvps: answers("yes", "yes", "no"),
     hospitality: buildGigHospitality({ buyout: 30 }),
     tourLeg: null,

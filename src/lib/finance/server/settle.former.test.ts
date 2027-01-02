@@ -104,14 +104,13 @@ describe("a removed sound engineer who mixed", () => {
     const tourId = await putOnTour(db, [gig]);
     const [admin, engineer] = [await insertUser(), await insertCrew()];
     await updateTech(db, gig.id, buildTechInput({ soundEngineer: engineer.id }));
-    await setEngineerShare(db, gig.id, 120);
+    await setEngineerShare(db, { gigId: gig.id, userId: engineer.id, amount: 120 });
     await deleteUser(db, admin.id, engineer.id);
 
     const books = await getTourBooks(db, tourId);
 
     expect(books.gigs[0]).toMatchObject({
-      engineerId: engineer.id,
-      engineerShare: 120,
+      engineers: [{ id: engineer.id, share: 120 }],
       played: [engineer.id],
       former: [{ id: engineer.id, name: engineer.name }],
     });

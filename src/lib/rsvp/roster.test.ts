@@ -126,21 +126,21 @@ describe("comingIds", () => {
   ];
 
   test("lists who said yes", () => {
-    const coming = comingIds(rsvps, null);
+    const coming = comingIds(rsvps, []);
 
     expect(coming).toStrictEqual([yes]);
   });
 
-  test("adds the sound engineer, who never answers", () => {
-    const engineer = buildMember();
+  test("adds the sound engineers, who never answer", () => {
+    const engineers = [buildMember(), buildMember()];
 
-    const coming = comingIds(rsvps, engineer);
+    const coming = comingIds(rsvps, engineers);
 
-    expect(coming).toStrictEqual([yes, engineer.id]);
+    expect(coming).toStrictEqual([yes, ...engineers.map(({ id }) => id)]);
   });
 
   test("lists a sound engineer who also said yes once", () => {
-    const coming = comingIds(rsvps, buildMember({ id: yes }));
+    const coming = comingIds(rsvps, [buildMember({ id: yes })]);
 
     expect(coming).toStrictEqual([yes]);
   });

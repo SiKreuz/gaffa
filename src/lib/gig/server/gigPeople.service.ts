@@ -8,10 +8,12 @@ export async function gigPeople(
   gigId: GigId,
   ids: readonly UserId[],
 ): Promise<Set<UserId>> {
-  const [members, gig] = await Promise.all([
+  const [members, engineers] = await Promise.all([
     memberIds(tx, ids),
-    tx.orm.Gig.where({ id: gigId }).select("soundEngineerId").first(),
+    tx.orm.GigEngineer.where({ gigId })
+      .where((engineer) => engineer.userId.in([...ids]))
+      .select("userId")
+      .all(),
   ]);
-  const engineer = userIdSchema.nullable().parse(gig?.soundEngineerId ?? null);
-  return engineer !== null && ids.includes(engineer) ? members.add(engineer) : members;
+  return new Set([...members, ...engineers.map((row) => userIdSchema.parse(row.userId))]);
 }

@@ -14,6 +14,7 @@ import type { GigId, UserId } from "#lib/ids.js";
 import { buildSupportActInput, insertAct } from "#lib/server/actTesting.js";
 import { currentDay } from "#lib/server/clock.js";
 import type { Db } from "#lib/server/db.js";
+import { addGigEngineer } from "#lib/server/engineerTesting.js";
 import {
   actor,
   buildExpenseInput,
@@ -53,7 +54,7 @@ async function mix(db: Db, gigId: GigId, engineerId: UserId) {
 
 async function mixForFixedShare(db: Db, gigId: GigId, userId: UserId, amount: number) {
   await mix(db, gigId, userId);
-  await setEngineerShare(db, gigId, amount);
+  await setEngineerShare(db, { gigId, userId, amount });
 }
 
 async function addPapers(db: Db, root: string, gigId: GigId, fileName: string) {
@@ -144,6 +145,54 @@ describe("the money on the crew page", () => {
     const sent = JSON.stringify(result);
     expect(sent).not.toMatch(/:200[,}]/u);
     expect(sent).not.toMatch(/"(?:shares|person|paidAt|by)"/u);
+  });
+
+  test("gives each of two engineers only their own share and agreed amount", async ({
+    db,
+    root,
+    visit,
+    insertGig,
+    insertMember,
+    insertCrew,
+  }) => {
+    const { id } = await insertGig(played);
+    const [member, automatic, fixed] = [
+      await insertMember("finance"),
+      await insertCrew(),
+      await insertCrew(),
+    ];
+    await mix(db, id, automatic.id);
+    await addGigEngineer(db, id, fixed.id, 234.56);
+    await answerGig(db, { gigId: id, userId: member.id, answer: "yes" });
+    await updateFinanceSettings(db, { ...noCut, engineerMinimum: 456.78 });
+    await addEntry(db, root, { gigId: id, actor: actor(member.id) }, buildIncomeInput(1034.56));
+    const view = async (as: UserId) => {
+      const { result } = await visit({ route: "/gigs/[id]", params: { id }, as }, load);
+      return result;
+    };
+
+    const previews = [await view(automatic.id), await view(fixed.id)];
+    const userIds = [member.id, automatic.id, fixed.id];
+    await settle(db, { gigId: id }, { by: member.id, played: [{ gigId: id, userIds }] });
+    const settled = [await view(automatic.id), await view(fixed.id)];
+
+    expect(previews).toMatchObject([
+      { settlement: { split: { kind: "preview", own: { amount: 456.78, fixed: null } } } },
+      { settlement: { split: { kind: "preview", own: { amount: 234.56, fixed: 234.56 } } } },
+    ]);
+    expect(settled).toMatchObject([
+      { settlement: { split: { kind: "settled", own: { amount: 456.78, fixed: null } } } },
+      { settlement: { split: { kind: "settled", own: { amount: 234.56, fixed: 234.56 } } } },
+    ]);
+    const [toAutomatic, toFixed] = [
+      JSON.stringify([previews[0], settled[0]]),
+      JSON.stringify([previews[1], settled[1]]),
+    ];
+    expect(toAutomatic).not.toContain("234.56");
+    expect(toFixed).not.toContain("456.78");
+    expect(toAutomatic + toFixed).not.toMatch(/"(?:engineerShares|engineers|shares|share)"/u);
+    expect(JSON.stringify(previews[0]?.settlement)).not.toContain(fixed.id);
+    expect(JSON.stringify(settled[0]?.settlement)).not.toContain(fixed.id);
   });
 
   test("gives the totals of a tour without naming the gigs someone else mixes", async ({

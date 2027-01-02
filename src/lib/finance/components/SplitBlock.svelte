@@ -142,6 +142,7 @@
       summary={{
         cut: draftPreview.cut,
         amounts: paidLines.map((line) => line.amount),
+        shortfall: draftPreview.shortfall,
       }}
       onchange={(next) => (draft = next)}
     />

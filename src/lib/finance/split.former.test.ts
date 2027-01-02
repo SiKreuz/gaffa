@@ -18,7 +18,7 @@ describe("a removed member who said yes", () => {
     ];
 
     const played = playedGig(
-      { id, rsvps, tech: { soundEngineer: null, houseEngineer: false }, engineerShare: null },
+      { id, rsvps, tech: { soundEngineers: [], houseEngineer: false }, engineerShares: [] },
       [{ id: simon }, { id: lena }],
       true,
       [removed],
@@ -26,8 +26,7 @@ describe("a removed member who said yes", () => {
 
     expect(played).toStrictEqual({
       id,
-      engineerId: null,
-      engineerShare: null,
+      engineers: [],
       played: [simon, removed.id],
       former: [removed],
     });
@@ -40,8 +39,8 @@ describe("a removed member who said yes", () => {
       {
         id: fakeId("gig"),
         rsvps,
-        tech: { soundEngineer: removed, houseEngineer: false },
-        engineerShare: null,
+        tech: { soundEngineers: [removed], houseEngineer: false },
+        engineerShares: [],
       },
       [{ id: simon }],
       true,
@@ -52,7 +51,12 @@ describe("a removed member who said yes", () => {
   });
 
   test("is offered on that gig", () => {
-    const gig = { id: fakeId("gig"), engineerId: tobi, played: [], former: [removed] };
+    const gig = {
+      id: fakeId("gig"),
+      engineers: [{ id: tobi, share: null }],
+      played: [],
+      former: [removed],
+    };
 
     const offered = candidates(gig, [simon, lena]);
 
@@ -61,7 +65,7 @@ describe("a removed member who said yes", () => {
 
   test("is named once among the people", () => {
     const people = [{ id: simon, name: "Simon" }];
-    const gig = { id: fakeId("gig"), engineerId: null, played: [], former: [removed] };
+    const gig = { id: fakeId("gig"), engineers: [], played: [], former: [removed] };
 
     const named = namedPeople(people, [gig, { ...gig, id: fakeId("gig") }]);
 

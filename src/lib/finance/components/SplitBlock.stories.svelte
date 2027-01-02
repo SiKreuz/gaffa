@@ -21,11 +21,16 @@
   const tobi = buildPerson();
   const everyone = [...members.map((member) => member.id), tobi.id];
   const rule = { cutPercent: 10, minimum: 150 };
-  const kabelsalat = { id: fakeId("gig"), label: "", engineerId: tobi.id, played: everyone };
+  const kabelsalat = {
+    id: fakeId("gig"),
+    label: "",
+    engineers: [{ id: tobi.id, share: null }],
+    played: everyone,
+  };
   const tour = ["Dresden", "Erfurt", "Jena"].map((label, index) => ({
     id: fakeId("gig"),
     label,
-    engineerId: tobi.id,
+    engineers: [{ id: tobi.id, share: null }],
     played: index === 1 ? everyone.filter((id) => id !== mara.id) : everyone,
   }));
 
@@ -64,7 +69,7 @@
     await userEvent.click(settle.getByRole("checkbox", { name: mara.name }));
 
     await expect(
-      settle.getByText(/^4 Anteile zu je 188,16\s€ · Bandanteil 83,66\s€$/u),
+      settle.getByText(/^4 Personen zu je 188,16\s€ · Bandanteil 83,66\s€$/u),
     ).toBeVisible();
     await expect(posted(canvasElement, "played")).toStrictEqual([
       { gigId: kabelsalat.id, userIds: everyone.filter((id) => id !== mara.id) },
@@ -90,7 +95,7 @@
     await userEvent.click(settle.getByText(dialog.engineerFirst));
 
     await expect(
-      settle.getByText(/^5 Anteile zu je 180,00\s€ · Bandanteil 100,00\s€$/u),
+      settle.getByText(/^5 Personen zu je 180,00\s€ · Bandanteil 100,00\s€$/u),
     ).toBeVisible();
   }}
 />
@@ -113,7 +118,7 @@
 
 <Story
   name="Kept in the band with a fixed engineer share"
-  args={{ gigs: [{ ...kabelsalat, engineerShare: 120 }] }}
+  args={{ gigs: [{ ...kabelsalat, engineers: [{ id: tobi.id, share: 120 }] }] }}
   play={async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: de.settle }));
     const settle = within(canvas.getByRole("dialog"));
@@ -143,11 +148,16 @@
 <Story
   name="Shortfall"
   args={{ profit: 100 }}
-  play={async ({ canvas }) => {
+  play={async ({ canvas, userEvent }) => {
     const shares = within(canvas.getByRole("list", { name: de.shares }));
     await expect(shares.getByText(/^150,00\s€$/u)).toBeVisible();
     await expect(shares.getAllByText(/^0,00\s€$/u)).toHaveLength(4);
     await expect(canvas.getByText(/60,00\s€/u)).toBeVisible();
+
+    await userEvent.click(canvas.getByRole("button", { name: de.settle }));
+
+    const settle = within(canvas.getByRole("dialog"));
+    await expect(settle.getByText(String(de.shortfall({ amount: "60,00 €" })))).toBeVisible();
   }}
 />
 
@@ -174,7 +184,7 @@
 
 <Story
   name="FixedEngineerShare"
-  args={{ gigs: [{ ...kabelsalat, engineerShare: 120 }] }}
+  args={{ gigs: [{ ...kabelsalat, engineers: [{ id: tobi.id, share: 120 }] }] }}
   play={async ({ canvas }) => {
     const shares = within(canvas.getByRole("list", { name: de.shares }));
     await expect(shares.getByText(/^Tontechnik · festgelegt 120,00\s€$/u)).toBeVisible();
@@ -187,7 +197,9 @@
   name="TourWithAFixedGig"
   args={{
     profit: 1000,
-    gigs: tour.map((gig, index) => (index === 0 ? { ...gig, engineerShare: 120 } : gig)),
+    gigs: tour.map((gig, index) =>
+      index === 0 ? { ...gig, engineers: [{ id: tobi.id, share: 120 }] } : gig,
+    ),
     scope: "tour",
   }}
   play={async ({ canvas }) => {

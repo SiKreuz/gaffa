@@ -9,9 +9,10 @@ export const defaultBackline: BacklineItemInput[] = ["Drumset", "PA"].map((name)
   note: "",
 }));
 
-export function withSoundEngineer(people: readonly Member[], engineer: Member | null): Member[] {
-  if (engineer === null || people.some((member) => member.id === engineer.id)) {
-    return [...people];
-  }
-  return [...people, engineer].toSorted(byName);
+export function withSoundEngineers(
+  people: readonly Member[],
+  engineers: readonly Member[],
+): Member[] {
+  const missing = engineers.filter((engineer) => !people.some(({ id }) => id === engineer.id));
+  return missing.length === 0 ? [...people] : [...people, ...missing].toSorted(byName);
 }

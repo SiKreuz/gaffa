@@ -2,20 +2,20 @@ import { describe, expect, test } from "vitest";
 
 import { buildMember } from "#lib/testing/fixtures.js";
 
-import { withSoundEngineer } from "./tech";
+import { withSoundEngineers } from "./tech";
 
-describe("withSoundEngineer", () => {
+describe("withSoundEngineers", () => {
   const anna = buildMember({ name: "Anna" });
   const zora = buildMember({ name: "Zora" });
 
   test("lists the crew when nobody is assigned", () => {
-    const engineers = withSoundEngineer([anna, zora], null);
+    const engineers = withSoundEngineers([anna, zora], []);
 
     expect(engineers).toStrictEqual([anna, zora]);
   });
 
   test("keeps the assigned engineer once", () => {
-    const engineers = withSoundEngineer([anna, zora], zora);
+    const engineers = withSoundEngineers([anna, zora], [zora]);
 
     expect(engineers).toStrictEqual([anna, zora]);
   });
@@ -23,7 +23,7 @@ describe("withSoundEngineer", () => {
   test("adds an assigned engineer who is no longer crew, sorted by name", () => {
     const former = buildMember({ name: "Max" });
 
-    const engineers = withSoundEngineer([anna, zora], former);
+    const engineers = withSoundEngineers([anna, zora], [former, zora]);
 
     expect(engineers).toStrictEqual([anna, former, zora]);
   });

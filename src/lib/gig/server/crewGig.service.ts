@@ -53,7 +53,7 @@ function withoutMoney(gig: GigDetail) {
     lineup: gig.lineup.map((act) => ({ ...act, fee: null })),
     hospitality: { ...gig.hospitality, buyout: null },
     travel: gig.tourLeg?.returnsHome === true ? gig.travel : { ...gig.travel, ...noDriveHome },
-    coming: comingIds(gig.rsvps, gig.tech.soundEngineer),
+    coming: comingIds(gig.rsvps, gig.tech.soundEngineers),
   };
 }
 

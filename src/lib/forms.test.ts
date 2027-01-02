@@ -10,6 +10,7 @@ import {
   decimal,
   failure,
   failureMessage,
+  fieldFailure,
   integer,
   isoDate,
   jsonList,
@@ -178,6 +179,20 @@ describe("failureMessage", () => {
     { data: undefined, expected: null },
   ])("reads the form-wide message of $data", ({ data, expected }) => {
     const result = failureMessage(data);
+
+    expect(result).toBe(expected);
+  });
+});
+
+describe("fieldFailure", () => {
+  const message = "Bitte gib eine Zahl an.";
+
+  test.for([
+    { data: { errors: { price: message, _: "" }, values: {} }, expected: message },
+    { data: { errors: { _: message }, values: {} }, expected: undefined },
+    { data: undefined, expected: undefined },
+  ])("reads the message of one field of $data", ({ data, expected }) => {
+    const result = fieldFailure(data, "price");
 
     expect(result).toBe(expected);
   });

@@ -24,7 +24,7 @@
       settlement: null,
       profit: 400,
       settings: buildSettings({ bandCutPercent: 10, engineerMinimum: 150 }),
-      gigs: [{ id: fakeId("gig"), label: "", engineerId: null, played: [member.id] }],
+      gigs: [{ id: fakeId("gig"), label: "", engineers: [], played: [member.id] }],
       members: [member],
       people: [member],
       ready: true,

@@ -14,22 +14,22 @@ export default {
     engineerName: insert(t({ de: "{{name}} (Tontechnik)", en: "{{name}} (sound engineer)" })),
     equalShares: t({
       de: plural({
-        one: "{{count}} Anteil zu {{amount}} · Bandanteil {{cut}}",
-        other: "{{count}} Anteile zu je {{amount}} · Bandanteil {{cut}}",
+        one: "{{count}} Person zu {{amount}} · Bandanteil {{cut}}",
+        other: "{{count}} Personen zu je {{amount}} · Bandanteil {{cut}}",
       }),
       en: plural({
-        one: "{{count}} share of {{amount}} · band cut {{cut}}",
-        other: "{{count}} shares of {{amount}} each · band cut {{cut}}",
+        one: "{{count}} person, {{amount}} · band cut {{cut}}",
+        other: "{{count}} people, {{amount}} each · band cut {{cut}}",
       }),
     }),
     shares: t({
       de: plural({
-        one: "{{count}} Anteil · Bandanteil {{cut}}",
-        other: "{{count}} Anteile · Bandanteil {{cut}}",
+        one: "{{count}} Person · Bandanteil {{cut}}",
+        other: "{{count}} Personen · Bandanteil {{cut}}",
       }),
       en: plural({
-        one: "{{count}} share · band cut {{cut}}",
-        other: "{{count}} shares · band cut {{cut}}",
+        one: "{{count}} person · band cut {{cut}}",
+        other: "{{count}} people · band cut {{cut}}",
       }),
     }),
     keep: t({
@@ -60,6 +60,7 @@ export default {
       de: "Die Tontechnik bekommt ihren Anteil vom ganzen Gewinn, der Bandanteil wird erst danach abgezogen.",
       en: "The sound engineer gets their share of the whole profit, the band cut comes off afterwards.",
     }),
+    shortfall: financeContent.content.shortfall,
     lockHint: t({
       de: "Danach sind keine neuen Buchungen möglich, bis die Abrechnung wieder geöffnet wird.",
       en: "After this, no entries can be added or changed until the settlement is reopened.",

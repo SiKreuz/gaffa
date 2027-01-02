@@ -5,6 +5,7 @@ import { getGig } from "#lib/gig/server/gig.service.js";
 import { formerPlayers } from "#lib/gig/server/rsvp.service.js";
 import { now } from "#lib/server/clock.js";
 import { transaction } from "#lib/server/db.js";
+import { addGigEngineer } from "#lib/server/engineerTesting.js";
 import { buildBacklineItemInput, buildTechInput, test } from "#lib/server/testing.js";
 import { fakeId } from "#lib/testing/ids.js";
 
@@ -33,7 +34,7 @@ describe("tech service", () => {
 
     expect(gig?.tech).toStrictEqual({
       ...flags,
-      soundEngineer: null,
+      soundEngineers: [],
       houseEngineer: true,
       backline: backline.map((item) => ({ id: anyId, ...item })),
     });
@@ -53,7 +54,7 @@ describe("tech service", () => {
 
     expect(saved).toBe(true);
     expect(gig?.tech).toMatchObject({
-      soundEngineer: { id: crew.id, name: crew.name, avatarVersion: null },
+      soundEngineers: [{ id: crew.id, name: crew.name, avatarVersion: null }],
       houseEngineer: false,
     });
   });
@@ -66,7 +67,24 @@ describe("tech service", () => {
     await updateTech(db, id, buildTechInput({ soundEngineer: "" }));
     const gig = await getGig(db, id);
 
-    expect(gig?.tech).toMatchObject({ soundEngineer: null, houseEngineer: false });
+    expect(gig?.tech).toMatchObject({ soundEngineers: [], houseEngineer: false });
+  });
+
+  test("keeps the chosen engineer's fixed share when another one is taken off", async ({
+    db,
+    insertGig,
+    insertCrew,
+  }) => {
+    const { id } = await insertGig();
+    const [kept, removed] = [await insertCrew(), await insertCrew()];
+    await addGigEngineer(db, id, kept.id, 120);
+    await addGigEngineer(db, id, removed.id, 80);
+
+    await updateTech(db, id, buildTechInput({ soundEngineer: kept.id }));
+    const gig = await getGig(db, id);
+
+    expect(gig?.tech.soundEngineers).toMatchObject([{ id: kept.id }]);
+    expect(gig?.engineerShares).toStrictEqual([{ userId: kept.id, amount: 120 }]);
   });
 
   test("keeps an engineer who is no longer crew when the gig is saved again", async ({
@@ -83,7 +101,7 @@ describe("tech service", () => {
     const gig = await getGig(db, id);
 
     expect(saved).toBe(true);
-    expect(gig?.tech.soundEngineer?.id).toBe(crew.id);
+    expect(gig?.tech.soundEngineers).toMatchObject([{ id: crew.id }]);
   });
 
   test("keeps an engineer removed after the gig when it is saved again", async ({
@@ -94,24 +112,22 @@ describe("tech service", () => {
     const { id } = await insertGig({ date: "2026-10-10" });
     const crew = await insertCrew();
     await updateTech(db, id, buildTechInput({ soundEngineer: crew.id }));
-    await setEngineerShare(db, id, 120);
+    await setEngineerShare(db, { gigId: id, userId: crew.id, amount: 120 });
     await transaction(db, (tx) =>
       tx.orm.User.where({ id: crew.id }).updateFirst({ avatarUpdatedAt: now(), deletedAt: now() }),
     );
 
     const before = await getGig(db, id);
 
-    expect(before?.tech.soundEngineer?.id).toBe(crew.id);
+    expect(before?.tech.soundEngineers).toMatchObject([{ id: crew.id }]);
 
     await updateTech(db, id, buildTechInput({ soundEngineer: crew.id }));
     const gig = await getGig(db, id);
 
-    expect(gig?.tech.soundEngineer).toStrictEqual({
-      id: crew.id,
-      name: crew.name,
-      avatarVersion: null,
-    });
-    expect(gig?.engineerShare).toBe(120);
+    expect(gig?.tech.soundEngineers).toStrictEqual([
+      { id: crew.id, name: crew.name, avatarVersion: null },
+    ]);
+    expect(gig?.engineerShares).toStrictEqual([{ userId: crew.id, amount: 120 }]);
   });
 
   test("hides an engineer who was removed before the gig", async ({
@@ -128,7 +144,7 @@ describe("tech service", () => {
     const gig = await getGig(db, id);
     const former = await formerPlayers(db, [id]);
 
-    expect(gig?.tech.soundEngineer).toBeNull();
+    expect(gig?.tech.soundEngineers).toStrictEqual([]);
     expect(former.size).toBe(0);
   });
 
@@ -140,7 +156,7 @@ describe("tech service", () => {
     const gig = await getGig(db, id);
 
     expect(saved).toBe(false);
-    expect(gig?.tech.soundEngineer).toBeNull();
+    expect(gig?.tech.soundEngineers).toStrictEqual([]);
   });
 });
 

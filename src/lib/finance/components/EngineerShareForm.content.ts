@@ -12,5 +12,6 @@ export default {
       en: "A fixed amount for this gig instead of a share and the minimum. Leave empty for automatic.",
     }),
     save: commonContent.content.save,
+    saved: commonContent.content.saved,
   },
 } satisfies Dictionary;

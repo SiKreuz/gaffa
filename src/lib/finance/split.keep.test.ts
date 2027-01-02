@@ -49,7 +49,7 @@ describe("keeping the members' part in the band", () => {
   test("previews the members at zero", () => {
     const preview = splitPreview(
       200,
-      [{ id: fakeId("gig"), engineerId: tobi, played: [simon, tobi] }],
+      [{ id: fakeId("gig"), engineers: [{ id: tobi, share: null }], played: [simon, tobi] }],
       rule,
       true,
     );

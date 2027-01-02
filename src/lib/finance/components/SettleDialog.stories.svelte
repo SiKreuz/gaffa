@@ -17,8 +17,13 @@
   const [lena, mara] = [buildPerson(), buildPerson()];
   const tobi = buildPerson();
   const kai = buildPerson();
-  const gig = { id: fakeId("gig"), label: "", engineerId: tobi.id, played: [lena.id, tobi.id] };
-  const summary = { cut: 83.65, amounts: [150.53, 150.53] };
+  const gig = {
+    id: fakeId("gig"),
+    label: "",
+    engineers: [{ id: tobi.id, share: null }],
+    played: [lena.id, tobi.id],
+  };
+  const summary = { cut: 83.65, amounts: [150.53, 150.53], shortfall: 0 };
 
   const { Story } = defineMeta({
     title: "Finance/SettleDialog",
@@ -43,8 +48,9 @@
     await expect(dialog.getByRole("checkbox", { name: mara.name })).not.toBeChecked();
     await expect(dialog.getByRole("checkbox", { name: `${tobi.name} (Tontechnik)` })).toBeChecked();
     await expect(
-      dialog.getByText(/^2 Anteile zu je 150,53\s€ · Bandanteil 83,65\s€$/u),
+      dialog.getByText(/^2 Personen zu je 150,53\s€ · Bandanteil 83,65\s€$/u),
     ).toBeVisible();
+    await expect(dialog.queryByText(/Fehlbetrag/u)).toBeNull();
     await expect(dialog.getByText(de.lockHint)).toBeVisible();
   }}
 />
@@ -62,8 +68,18 @@
 />
 
 <Story
+  name="More than the profit"
+  args={{ summary: { cut: 0, amounts: [0, 150], shortfall: 50 } }}
+  play={async ({ canvas }) => {
+    const dialog = within(canvas.getByRole("dialog"));
+    await expect(dialog.getByText(/^2 Personen · Bandanteil 0,00\s€$/u)).toBeVisible();
+    await expect(dialog.getByText(String(de.shortfall({ amount: "50,00 €" })))).toBeVisible();
+  }}
+/>
+
+<Story
   name="Keeping it in the band"
-  args={{ summary: { cut: 83.65, amounts: [150.53] } }}
+  args={{ summary: { ...summary, amounts: [150.53] } }}
   play={async ({ canvas, userEvent }) => {
     const dialog = within(canvas.getByRole("dialog", { name: de.titleGig }));
     const keep = dialog.getByRole("switch", { name: de.keep });
@@ -98,7 +114,7 @@
 
 <Story
   name="No engineer"
-  args={{ gigs: [{ ...gig, engineerId: null, played: [lena.id] }] }}
+  args={{ gigs: [{ ...gig, engineers: [], played: [lena.id] }] }}
   play={async ({ canvas }) => {
     const dialog = within(canvas.getByRole("dialog", { name: de.titleGig }));
     await expect(dialog.queryByRole("switch", { name: de.engineerFirst })).toBeNull();
@@ -116,7 +132,7 @@
 
 <Story
   name="Keeping all of it"
-  args={{ keep: true, summary: { cut: 512.34, amounts: [] } }}
+  args={{ keep: true, summary: { ...summary, cut: 512.34, amounts: [] } }}
   play={async ({ canvas }) => {
     const dialog = within(canvas.getByRole("dialog", { name: de.titleGig }));
     await expect(dialog.getByText(/^Alles bleibt im Bandkonto: 512,34\s€$/u)).toBeVisible();
@@ -172,6 +188,7 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("dialog", { name: en.titleGig })).toBeVisible();
     await expect(canvas.getByRole("switch", { name: en.engineerFirst })).not.toBeChecked();
+    await expect(canvas.getByText(/^2 people, €150\.53 each · band cut €83\.65$/u)).toBeVisible();
   }}
 />
 

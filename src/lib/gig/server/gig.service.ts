@@ -161,10 +161,14 @@ export function withDetail(db: Reader) {
     .include("supportActs", (slot) => slot.include("act", (act) => act.select("name", "link")))
     .include("backline")
     .include("presaleLinks")
-    .include("soundEngineer", (engineer) =>
-      engineer
-        .where((user) => or(user.deletedAt.isNull(), user.deletedAt.isNotNull()))
-        .select("id", "name", "email", "avatarUpdatedAt", "deletedAt"),
+    .include("engineers", (link) =>
+      link
+        .select("userId", "share")
+        .include("user", (engineer) =>
+          engineer
+            .where((user) => or(user.deletedAt.isNull(), user.deletedAt.isNotNull()))
+            .select("id", "name", "email", "avatarUpdatedAt", "deletedAt"),
+        ),
     )
     .include("closedBy", (user) => user.select("name"))
     .include("requestedBy", (user) => user.select("name"))

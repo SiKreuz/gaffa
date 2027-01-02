@@ -81,7 +81,7 @@ describe("crew settlement", () => {
     await mix(db, id, crew.id);
     await updateFinanceSettings(db, cut(10));
     await addEntry(db, root, { gigId: id, actor: actor(member.id) }, buildIncomeInput(1000));
-    await setEngineerShare(db, id, 250);
+    await setEngineerShare(db, { gigId: id, userId: crew.id, amount: 250 });
     const people = [{ gigId: id, userIds: [member.id, crew.id] }];
     await settle(db, { gigId: id }, { by: member.id, played: people });
     await updateFinanceSettings(db, cut(50, 400));

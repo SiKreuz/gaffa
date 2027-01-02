@@ -3,6 +3,7 @@ import { describe, expect } from "vitest";
 import { setEngineerShare } from "#lib/finance/server/engineerShare.service.js";
 import { getGig } from "#lib/gig/server/gig.service.js";
 import { updateAccommodation } from "#lib/hospitality/server/hospitality.service.js";
+import { addGigEngineer } from "#lib/server/engineerTesting.js";
 import {
   buildAccommodationInput,
   buildCarInput,
@@ -40,7 +41,7 @@ describe("merging hands everything over", () => {
     const gig = await getGig(db, id);
 
     expect(merged).toBe(true);
-    expect(gig?.tech.soundEngineer?.id).toBe(account.id);
+    expect(gig?.tech.soundEngineers).toMatchObject([{ id: account.id }]);
     expect(gig?.travel.passengers).toStrictEqual([{ carId: van, userId: account.id }]);
     expect(gig?.accommodation.spots[0]?.guestIds).toStrictEqual([account.id]);
   });
@@ -117,11 +118,62 @@ describe("merging hands everything over", () => {
     const { id } = await insertGig();
     const engineerId = await createCrewWithoutAccount(db, userClaims().name);
     await updateTech(db, id, buildTechInput({ soundEngineer: engineerId }));
-    await setEngineerShare(db, id, 200);
+    await setEngineerShare(db, { gigId: id, userId: engineerId, amount: 200 });
 
-    await mergeIntoAccount(db, { engineerId, accountId: (await insertUser()).id });
+    const account = await insertUser();
+    await mergeIntoAccount(db, { engineerId, accountId: account.id });
     const gig = await getGig(db, id);
 
-    expect(gig?.engineerShare).toBe(200);
+    expect(gig?.engineerShares).toStrictEqual([{ userId: account.id, amount: 200 }]);
+  });
+
+  test.for([
+    { name: "the account's amount", own: 120, handedOver: 200, expected: 120 },
+    { name: "an account's amount of zero", own: 0, handedOver: 200, expected: 0 },
+    {
+      name: "the other amount when the account has none",
+      own: null,
+      handedOver: 200,
+      expected: 200,
+    },
+  ])(
+    "keeps one engineer with $name when both mixed the gig",
+    async ({ own, handedOver, expected }, { db, insertGig, insertCrew }) => {
+      const { id } = await insertGig();
+      const [account, other] = [await insertCrew(), await insertCrew()];
+      const engineerId = await createCrewWithoutAccount(db);
+      await addGigEngineer(db, id, account.id, own);
+      await addGigEngineer(db, id, engineerId, handedOver);
+      await addGigEngineer(db, id, other.id, 75);
+
+      const merged = await mergeIntoAccount(db, { engineerId, accountId: account.id });
+      const gig = await getGig(db, id);
+
+      expect(merged).toBe(true);
+      expect(new Set(gig?.tech.soundEngineers.map((engineer) => engineer.id))).toStrictEqual(
+        new Set([account.id, other.id]),
+      );
+      expect(
+        new Map(gig?.engineerShares.map(({ userId, amount }) => [userId, amount])),
+      ).toStrictEqual(
+        new Map([
+          [account.id, expected],
+          [other.id, 75],
+        ]),
+      );
+    },
+  );
+
+  test("leaves the account's other gigs alone", async ({ db, insertGig, insertCrew }) => {
+    const [mixedByAccount, mixedByOther] = [await insertGig(), await insertGig()];
+    const account = await insertCrew();
+    const engineerId = await createCrewWithoutAccount(db);
+    await addGigEngineer(db, mixedByAccount.id, account.id, 60);
+    await addGigEngineer(db, mixedByOther.id, engineerId);
+
+    await mergeIntoAccount(db, { engineerId, accountId: account.id });
+    const gig = await getGig(db, mixedByAccount.id);
+
+    expect(gig?.engineerShares).toStrictEqual([{ userId: account.id, amount: 60 }]);
   });
 });

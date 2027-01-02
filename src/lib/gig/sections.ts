@@ -70,13 +70,13 @@ export function emptySections(
 }
 
 export function filledSections(gig: SectionGig, counts: SectionCounts): GigSectionId[] {
-  const { soundEngineer, houseEngineer, riderSent } = gig.tech;
+  const { soundEngineers, houseEngineer, riderSent } = gig.tech;
   const filled: Record<GigSectionId, boolean> = {
     timetable: timesOf(gig.timetable).length > 0,
     setlist: counts.songs > 0,
     lineup: hasLineup(gig),
     contacts: hasContacts(gig),
-    tech: soundEngineer !== null || houseEngineer || riderSent,
+    tech: soundEngineers.length > 0 || houseEngineer || riderSent,
     hospitality: hasHospitality(gig.hospitality),
     accommodation: hasAccommodation(gig.accommodation),
     files: counts.files > 0,

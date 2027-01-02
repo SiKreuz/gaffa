@@ -10,7 +10,7 @@ import { dayText, timeText, toDate, toNullableDate } from "#lib/server/clock.js"
 import type { Models, Scalars } from "#lib/server/db.js";
 import { byPosition, compareText } from "#lib/sort.js";
 import { toGigTech } from "#lib/tech/server/tech.mapper.js";
-import type { EngineerRow } from "#lib/tech/server/tech.mapper.js";
+import type { EngineerLinkRow } from "#lib/tech/server/tech.mapper.js";
 import { toTourLeg } from "#lib/tour/server/tour.mapper.js";
 import { toGigTravel, toTravelDefaults } from "#lib/travel/server/travel.mapper.js";
 import type { TravelDefaultsRow } from "#lib/travel/server/travel.mapper.js";
@@ -44,7 +44,7 @@ type GigRow = GigScalars & {
   })[];
   backline: Scalars<Models.BacklineItem>[];
   presaleLinks: Scalars<Models.PresaleLink>[];
-  soundEngineer: EngineerRow | null;
+  engineers: EngineerLinkRow[];
   closedBy: Pick<Scalars<Models.User>, "name"> | null;
   requestedBy: Pick<Scalars<Models.User>, "name"> | null;
   lodgings: (Scalars<Models.Lodging> & {
@@ -179,7 +179,9 @@ export function toGigDetail(row: GigRow): GigDetail {
     closure: toClosure(row),
     request: toRequest(row),
     planned: toPlanned(row),
-    engineerShare: row.engineerShare,
+    engineerShares: row.engineers.flatMap(({ userId, share }) =>
+      share === null ? [] : [{ userId, amount: share }],
+    ),
     settled: row.settledAt !== null || (row.tour?.settledAt ?? null) !== null,
   });
 }

@@ -135,7 +135,7 @@ describe("gigFigures", () => {
     tolls: 5,
     cars: [buildCar({ consumption: 10, fuel: "diesel", ratePerKm: null })],
   });
-  const tech = buildGigTech({ soundEngineer: buildMember() });
+  const tech = buildGigTech({ soundEngineers: [buildMember()] });
   const rsvps = answers("yes", "yes", "yes", "no");
   const gig = { deal, travel, tech, rsvps, tourLeg: null, lineup: [] };
 

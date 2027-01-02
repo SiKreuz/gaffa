@@ -20,9 +20,15 @@ export function gigRow(gig: GigDetail) {
   };
 }
 
-function techView({ soundEngineer, houseEngineer, riderSent, techNotes, backline }: GigTech) {
+function techView({
+  soundEngineers: [soundEngineer],
+  houseEngineer,
+  riderSent,
+  techNotes,
+  backline,
+}: GigTech) {
   return {
-    soundEngineer: soundEngineer && { id: soundEngineer.id, name: soundEngineer.name },
+    soundEngineer: soundEngineer ? { id: soundEngineer.id, name: soundEngineer.name } : null,
     houseEngineer,
     riderSent,
     techNotes,

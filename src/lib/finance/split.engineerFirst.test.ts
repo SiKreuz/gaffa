@@ -116,12 +116,12 @@ describe("paying the sound engineer before the band cut", () => {
 });
 
 describe("engineerPlayed", () => {
-  const gig = { id: fakeId("gig"), engineerId: tobi, played: [tobi] };
+  const gig = { id: fakeId("gig"), engineers: [{ id: tobi, share: null }], played: [tobi] };
 
   test.for([
     { name: "an engineer ticked as played", gigs: [gig], played: true },
     { name: "an engineer left unticked", gigs: [{ ...gig, played: [] }], played: false },
-    { name: "a gig without engineer", gigs: [{ ...gig, engineerId: null }], played: false },
+    { name: "a gig without engineer", gigs: [{ ...gig, engineers: [] }], played: false },
     { name: "no gigs", gigs: [], played: false },
   ])("answers $played for $name", ({ gigs, played }) => {
     const answer = engineerPlayed(gigs);

@@ -15,30 +15,36 @@ describe("headcount", () => {
     {
       name: "counts the Zusagen",
       rsvps: answers("yes", "yes", "yes"),
-      soundEngineer: null,
+      soundEngineers: [],
       expected: 3,
     },
     {
       name: "leaves out the Absagen",
       rsvps: answers("yes", "no"),
-      soundEngineer: null,
+      soundEngineers: [],
       expected: 1,
     },
     {
       name: "adds a sound engineer person",
       rsvps: answers("yes", "yes"),
-      soundEngineer: engineer,
+      soundEngineers: [engineer],
       expected: 3,
     },
-    { name: "is zero without Zusagen", rsvps: [], soundEngineer: null, expected: 0 },
-  ])("$name", ({ rsvps, soundEngineer, expected }) => {
-    const tech = buildGigTech({ soundEngineer });
+    {
+      name: "adds every sound engineer",
+      rsvps: answers("yes"),
+      soundEngineers: [engineer, buildMember()],
+      expected: 3,
+    },
+    { name: "is zero without Zusagen", rsvps: [], soundEngineers: [], expected: 0 },
+  ])("$name", ({ rsvps, soundEngineers, expected }) => {
+    const tech = buildGigTech({ soundEngineers });
 
     expect(headcount({ rsvps, tech, travel: buildGigTravel() })).toBe(expected);
   });
 
   test("leaves out the house engineer", () => {
-    const tech = buildGigTech({ soundEngineer: null, houseEngineer: true });
+    const tech = buildGigTech({ soundEngineers: [], houseEngineer: true });
 
     expect(headcount({ rsvps: answers("yes"), tech, travel: buildGigTravel() })).toBe(1);
   });
@@ -49,7 +55,7 @@ describe("headcount", () => {
     const seated = rsvps.slice(0, 1).map(({ userId }) => ({ carId: car.id, userId }));
     const travel = buildGigTravel({ cars: [car], passengers: seated });
 
-    const people = headcount({ rsvps, tech: buildGigTech({ soundEngineer: null }), travel });
+    const people = headcount({ rsvps, tech: buildGigTech({ soundEngineers: [] }), travel });
 
     expect(people).toBe(3);
   });
@@ -63,7 +69,7 @@ describe("headcount", () => {
 
     const people = headcount({
       rsvps: answers("yes", "yes"),
-      tech: buildGigTech({ soundEngineer: null }),
+      tech: buildGigTech({ soundEngineers: [] }),
       travel,
     });
 

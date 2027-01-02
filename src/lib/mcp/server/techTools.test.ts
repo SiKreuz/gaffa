@@ -24,7 +24,7 @@ describe("set_gig_tech", () => {
     const gig = await getGig(db, id);
 
     expect(gig?.tech).toMatchObject({
-      soundEngineer: null,
+      soundEngineers: [],
       houseEngineer: true,
       riderSent: tech.riderSent,
       techNotes: tech.techNotes,
@@ -43,7 +43,7 @@ describe("set_gig_tech", () => {
     assert(saved.ok);
 
     expect((await getGig(db, id))?.tech).toMatchObject({
-      soundEngineer: { id: crew.id },
+      soundEngineers: [{ id: crew.id }],
       houseEngineer: false,
     });
   });
@@ -57,7 +57,7 @@ describe("set_gig_tech", () => {
     assert(saved.ok);
 
     expect((await getGig(db, id))?.tech).toMatchObject({
-      soundEngineer: null,
+      soundEngineers: [],
       houseEngineer: false,
     });
   });

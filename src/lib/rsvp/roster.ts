@@ -55,10 +55,8 @@ export function rsvpSummary(members: readonly Member[], rsvps: readonly MemberRs
 
 export function comingIds(
   rsvps: readonly MemberRsvp[],
-  soundEngineer: { id: UserId } | null,
+  soundEngineers: readonly { id: UserId }[],
 ): UserId[] {
   const yes = rsvps.filter((rsvp) => rsvp.answer === "yes").map((rsvp) => rsvp.userId);
-  return soundEngineer === null || yes.includes(soundEngineer.id)
-    ? yes
-    : [...yes, soundEngineer.id];
+  return [...new Set([...yes, ...soundEngineers.map((engineer) => engineer.id)])];
 }

@@ -404,8 +404,6 @@ model Gig {
   festivalId         String?           @map("festival_id")
   openUntil          Day?           @map("open_until")
   festival           Festival?         @relation(fields: [festivalId], references: [id], onDelete: SetNull)
-  soundEngineerId    String?           @map("sound_engineer_id")
-  soundEngineer      User?             @relation("GigSoundEngineer", fields: [soundEngineerId], references: [id], onDelete: SetNull)
   houseEngineer      Boolean               @default(false) @map("house_engineer")
   notes              String            @default("")
   dealType           DealType          @default(fixedFee) @map("deal_type")
@@ -463,7 +461,6 @@ model Gig {
   settledById        String?           @map("settled_by_id")
   settledBy          User?             @relation("GigSettledBy", fields: [settledById], references: [id], onDelete: SetNull)
   bandCut            Float?            @map("band_cut")
-  engineerShare      Float?            @map("engineer_share")
   createdAt         Instant          @default(now()) @map("created_at")
   contacts           GigContact[]
   cars               GigCar[]
@@ -474,6 +471,7 @@ model Gig {
   setlist            SetlistEntry[]
   checklist          ChecklistItem[]
   rsvps              GigRsvp[]
+  engineers          GigEngineer[]
   attachments        Attachment[]
   lodgings           Lodging[]
   passengers         CarPassenger[]
@@ -482,7 +480,6 @@ model Gig {
 
   @@index([venueId])
   @@index([tourId])
-  @@index([soundEngineerId])
   @@index([date])
   @@index([closedById])
   @@index([requestedById])
@@ -490,6 +487,18 @@ model Gig {
   @@index([festivalId])
   @@index([settledById])
   @@map("gigs")
+}
+
+model GigEngineer {
+  gigId  String @map("gig_id")
+  gig    Gig    @relation(fields: [gigId], references: [id], onDelete: Cascade)
+  userId String @map("user_id")
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  share  Float?
+
+  @@id([gigId, userId])
+  @@index([userId])
+  @@map("gig_engineers")
 }
 
 model GigContact {
@@ -646,7 +655,7 @@ model User {
   attachments Attachment[]
   bandDocuments BandDocument[]
   lodgings    LodgingGuest[]
-  soundEngineerGigs Gig[] @relation("GigSoundEngineer")
+  engineerGigs GigEngineer[]
   carSeats    CarPassenger[]
   ledgerEntries LedgerEntry[] @relation("LedgerEntryCreatedBy")
   heldLedgerEntries LedgerEntry[] @relation("LedgerEntryHeldBy")

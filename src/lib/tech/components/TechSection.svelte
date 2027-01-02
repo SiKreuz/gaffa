@@ -17,7 +17,7 @@
   import MemberAvatar from "#lib/user/components/MemberAvatar.svelte";
   import type { Member } from "#lib/user/user.types.js";
 
-  import { withSoundEngineer } from "../tech";
+  import { withSoundEngineers } from "../tech";
   import { houseEngineer, techInputSchema } from "../tech.schema";
   import type { BacklineItem, GigTech } from "../tech.types";
   import EngineerPicker from "./EngineerPicker.svelte";
@@ -53,9 +53,9 @@
     support: "neutral",
     headliner: "accent",
   };
-  const engineers = $derived(withSoundEngineer(crew, tech.soundEngineer));
+  const engineers = $derived(withSoundEngineers(crew, tech.soundEngineers));
   const engineerChoice = $derived(
-    tech.soundEngineer?.id ?? (tech.houseEngineer ? houseEngineer : null),
+    tech.soundEngineers[0]?.id ?? (tech.houseEngineer ? houseEngineer : null),
   );
   const checks = $derived([{ label: $content.techRider.value, done: tech.riderSent }]);
 </script>
@@ -63,11 +63,11 @@
 <Section id="tech" title={$content.title} icon={Drum} action="?/tech" bind:editing>
   {#snippet summary()}
     <div class="flex flex-col gap-4">
-      {#if tech.soundEngineer}
+      {#each tech.soundEngineers as engineer (engineer.id)}
         <div class="flex items-center gap-2.5">
-          <MemberAvatar member={tech.soundEngineer} />
+          <MemberAvatar member={engineer} />
           <div class="flex flex-col">
-            <span class="text-sm font-semibold">{tech.soundEngineer.name}</span>
+            <span class="text-sm font-semibold">{engineer.name}</span>
             <span class="text-xs text-muted">{$content.soundEngineer}</span>
           </div>
         </div>
@@ -80,7 +80,7 @@
             <span class="text-warning">{$content.soundEngineerOpen}</span>
           {/if}
         </span>
-      {/if}
+      {/each}
       {#if tech.backline.length > 0}
         <div class="flex flex-wrap gap-2">
           {#each tech.backline as item (item.id)}

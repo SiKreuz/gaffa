@@ -40,7 +40,7 @@
     gigs: LabelledGig[];
     members: Person[];
     people: Person[];
-    summary: { cut: number; amounts: number[] };
+    summary: { cut: number; amounts: number[]; shortfall: number };
     onchange: (gigs: LabelledGig[]) => void;
   } = $props();
 
@@ -118,7 +118,7 @@
         <Label as="legend" class="mb-1">{scope === "tour" ? gig.label : $content.whoPlayed}</Label>
         {#each candidates(gig, memberIds) as id (id)}
           <Checkbox
-            label={id === gig.engineerId
+            label={gig.engineers.some((engineer) => engineer.id === id)
               ? $content.engineerName({ name: nameOf(id) }).value
               : nameOf(id)}
             checked={gig.played.includes(id)}
@@ -155,6 +155,11 @@
       </div>
     {/if}
     <p class="text-sm tabular-nums">{summaryLine}</p>
+    {#if summary.shortfall > 0}
+      <Message tone="warning" live={false}>
+        {$content.shortfall({ amount: format.amount(summary.shortfall) })}
+      </Message>
+    {/if}
     <p class="text-sm text-muted">{$content.lockHint}</p>
     <SaveFailed {failure} />
     <div class="flex justify-end gap-2">

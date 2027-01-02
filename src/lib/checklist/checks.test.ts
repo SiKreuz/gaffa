@@ -69,7 +69,7 @@ describe("checklistFacts", () => {
   test("finds no house contact or sound engineer on a bare gig", () => {
     const gig = buildGigDetail({
       contacts: [buildGigContact({ roles: ["booker"] })],
-      tech: buildGigTech({ soundEngineer: null, houseEngineer: false }),
+      tech: buildGigTech({ soundEngineers: [], houseEngineer: false }),
     });
 
     const facts = checklistFacts(gig, 0);
