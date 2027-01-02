@@ -4,7 +4,7 @@ import type { LedgerEntryInput } from "#lib/finance/finance.schema.js";
 import { actor, buildLedgerEntryInput } from "#lib/server/financeTesting.js";
 import { test } from "#lib/server/testing.js";
 import { fakeId } from "#lib/testing/ids.js";
-import { deleteUser } from "#lib/user/server/user.service.js";
+import { deleteUser } from "#lib/user/server/leaving.service.js";
 
 import type { LedgerEntry } from "../finance.types";
 import { addEntry, deleteEntry, hasLedgerEntries, updateEntry } from "./ledger.service";

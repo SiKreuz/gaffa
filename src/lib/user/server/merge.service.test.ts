@@ -5,8 +5,9 @@ import { test } from "#lib/server/testing.js";
 import { createCrewWithoutAccount } from "#lib/server/userTesting.js";
 import { fakeId } from "#lib/testing/ids.js";
 
-import { mergeIntoAccount, removeCrewWithoutAccount } from "./merge.service";
-import { changeUser, deleteUser, getUser, listUsers, restoreUser } from "./user.service";
+import { changeUser, deleteUser, removeCrewWithoutAccount } from "./leaving.service";
+import { mergeIntoAccount } from "./merge.service";
+import { getUser, listUsers, restoreUser } from "./user.service";
 
 describe("merging a crew member without an account", () => {
   test("makes the account crew and removes the entry without an account", async ({

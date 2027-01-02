@@ -32,10 +32,18 @@ function knownEngineer(
   return isCrew(tx, choice);
 }
 
-export async function handOverEngineer(tx: Tx, fromId: UserId, toId: UserId | null): Promise<void> {
-  const handedOver =
-    toId === null ? { soundEngineerId: null, engineerShare: null } : { soundEngineerId: toId };
-  await tx.orm.Gig.where({ soundEngineerId: fromId }).updateAll(handedOver);
+export async function handOverEngineer(tx: Tx, fromId: UserId, toId: UserId): Promise<void> {
+  await tx.orm.Gig.where({ soundEngineerId: fromId }).updateAll({ soundEngineerId: toId });
+}
+
+export async function releaseEngineer(
+  tx: Tx,
+  gigIds: readonly GigId[],
+  userId: UserId,
+): Promise<void> {
+  await tx.orm.Gig.where({ soundEngineerId: userId })
+    .where((gig) => gig.id.in([...gigIds]))
+    .updateAll({ soundEngineerId: null, engineerShare: null });
 }
 
 export async function addDefaultBackline(tx: Tx, gigId: GigId) {
@@ -60,8 +68,8 @@ export function updateTech(
       await tx.orm.Gig.where({ id: gigId }).updateFirst({ engineerShare: null });
     }
     if (former !== null && former !== gig.soundEngineerId) {
-      await releaseGuest(tx, gigId, former);
-      await releasePassenger(tx, gigId, former);
+      await releaseGuest(tx, [gigId], former);
+      await releasePassenger(tx, [gigId], former);
     }
     await replaceBackline(tx, gigId, backline);
     return true;

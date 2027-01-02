@@ -8,11 +8,8 @@ import { test } from "#lib/server/routeTesting.js";
 import type { Visit } from "#lib/server/routeTesting.js";
 import { buildTechInput } from "#lib/server/testing.js";
 import { updateTech } from "#lib/tech/server/tech.service.js";
-import {
-  changeUser,
-  getCalendarToken,
-  rotateCalendarToken,
-} from "#lib/user/server/user.service.js";
+import { changeUser } from "#lib/user/server/leaving.service.js";
+import { getCalendarToken, rotateCalendarToken } from "#lib/user/server/user.service.js";
 
 import { GET } from "./+server";
 

@@ -7,7 +7,7 @@ import type { Db } from "#lib/server/db.js";
 import { putOnTour } from "#lib/server/financeTesting.js";
 import { buildTechInput, test } from "#lib/server/testing.js";
 import { updateTech } from "#lib/tech/server/tech.service.js";
-import { changeUser, deleteUser } from "#lib/user/server/user.service.js";
+import { changeUser, deleteUser } from "#lib/user/server/leaving.service.js";
 
 import { setEngineerShare } from "./engineerShare.service";
 import { getSettlement, settle } from "./settle.service";

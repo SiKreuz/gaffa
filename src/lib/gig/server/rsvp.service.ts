@@ -3,7 +3,7 @@ import type { GigId, UserId } from "#lib/ids.js";
 import type { RsvpInput } from "#lib/rsvp/rsvp.schema.js";
 import { now } from "#lib/server/clock.js";
 import { transaction } from "#lib/server/db.js";
-import type { Db, Reader } from "#lib/server/db.js";
+import type { Db, Reader, Tx } from "#lib/server/db.js";
 import { hasMember, formerMemberNames } from "#lib/user/server/user.service.js";
 
 import { isClosed } from "../status";
@@ -91,6 +91,16 @@ export async function formerPlayers(
     }
   }
   return former;
+}
+
+export async function clearAnswers(
+  tx: Tx,
+  gigIds: readonly GigId[],
+  userId: UserId,
+): Promise<void> {
+  await tx.orm.GigRsvp.where({ userId })
+    .where((rsvp) => rsvp.gigId.in([...gigIds]))
+    .deleteAll();
 }
 
 export function clearAnswer(db: Db, { gigId, userId }: MemberOfGig): Promise<"cleared" | "closed"> {

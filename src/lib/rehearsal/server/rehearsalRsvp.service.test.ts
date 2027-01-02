@@ -4,7 +4,7 @@ import type { RehearsalId } from "#lib/ids.js";
 import { toDay } from "#lib/server/clock.js";
 import { test } from "#lib/server/testing.js";
 import { fakeId } from "#lib/testing/ids.js";
-import { deleteUser } from "#lib/user/server/user.service.js";
+import { deleteUser } from "#lib/user/server/leaving.service.js";
 
 import { cancelRehearsal, listRehearsals } from "./rehearsal.service";
 import { answerAllOpen, answerRehearsal } from "./rehearsalRsvp.service";

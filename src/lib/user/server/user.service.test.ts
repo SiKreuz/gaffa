@@ -5,9 +5,8 @@ import { transaction } from "#lib/server/db.js";
 import { test, userClaims } from "#lib/server/testing.js";
 import { fakeId } from "#lib/testing/ids.js";
 
+import { changeUser, deleteUser } from "./leaving.service";
 import {
-  changeUser,
-  deleteUser,
   getUser,
   hasMember,
   listCrew,
