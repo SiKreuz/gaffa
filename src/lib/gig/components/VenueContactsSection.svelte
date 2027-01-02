@@ -20,6 +20,7 @@
   import { useLocale } from "#lib/i18n/context.js";
   import { contactIdSchema } from "#lib/ids.js";
   import type { ActId, ContactId } from "#lib/ids.js";
+  import { allowed } from "#lib/user/access.svelte.js";
   import { postalAddress } from "#lib/venue/venue.js";
   import type { CrewVenue } from "#lib/venue/venue.types.js";
 
@@ -61,13 +62,17 @@
 {#snippet contactDetails(link: GigContact)}
   <div class="min-w-0 flex-1 text-sm">
     <div class="flex flex-wrap items-center gap-2">
-      <Link
-        href={resolve("/contacts/[id]", { id: link.contact.id })}
-        variant="quiet"
-        class="font-medium"
-      >
-        {link.contact.name}
-      </Link>
+      {#if allowed("band")}
+        <Link
+          href={resolve("/contacts/[id]", { id: link.contact.id })}
+          variant="quiet"
+          class="font-medium"
+        >
+          {link.contact.name}
+        </Link>
+      {:else}
+        <span class="font-medium">{link.contact.name}</span>
+      {/if}
       {#each link.roles as role (role)}<Badge>{roleLabel(role, locale.current)}</Badge>{/each}
       {#if headliner && fromHeadliner(link.contact)}
         <Badge tone="accent">{headliner.name}</Badge>
@@ -99,13 +104,17 @@
     <div class="flex flex-col gap-4">
       {#if venue}
         <div>
-          <Link
-            href={resolve("/venues/[id]", { id: venue.id })}
-            variant="quiet"
-            class="font-medium"
-          >
-            {venue.name}
-          </Link>
+          {#if allowed("band")}
+            <Link
+              href={resolve("/venues/[id]", { id: venue.id })}
+              variant="quiet"
+              class="font-medium"
+            >
+              {venue.name}
+            </Link>
+          {:else}
+            <span class="font-medium">{venue.name}</span>
+          {/if}
           {#if postalAddress(venue)}
             <Link
               href={mapsUrl}
@@ -116,7 +125,7 @@
             >
               <MapPin class="size-3.5" />{postalAddress(venue)}
             </Link>
-          {:else}
+          {:else if allowed("edit")}
             <Link href={resolve("/venues/[id]", { id: venue.id })} variant="accent" class="text-xs">
               {$content.addAddress}
             </Link>

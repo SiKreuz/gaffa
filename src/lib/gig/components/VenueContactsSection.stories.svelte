@@ -6,10 +6,12 @@
   import { buildAct } from "#lib/testing/actFixtures.js";
   import { buildContact, buildGigContact, buildVenue } from "#lib/testing/fixtures.js";
   import { asRole } from "#lib/testing/roles.js";
+  import { postalAddress } from "#lib/venue/venue.js";
 
   import VenueContactsSection from "./VenueContactsSection.svelte";
 
   const venue = buildVenue({ stage: "6 × 4 m" });
+  const withoutAddress = buildVenue({ address: "", postalCode: "", city: "" });
   const booker = buildGigContact({ roles: ["booker", "tech"] });
   const other = buildGigContact({ contact: buildContact({ roles: ["onSite"] }) });
   const contacts = [booker, other].map(({ contact }) => contact);
@@ -78,6 +80,43 @@
   parameters={asRole("viewer")}
   play={async ({ canvas }) => {
     await expect(canvas.queryByRole("button", { name: /bearbeiten$/ })).toBeNull();
+    await expect(canvas.getByRole("link", { name: venue.name })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: booker.contact.name })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Crew"
+  parameters={asRole("crew")}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(venue.name)).toBeVisible();
+    await expect(canvas.queryByRole("link", { name: venue.name })).toBeNull();
+    await expect(canvas.getByText(booker.contact.name)).toBeVisible();
+    await expect(canvas.queryByRole("link", { name: booker.contact.name })).toBeNull();
+    await expect(canvas.getByRole("link", { name: booker.contact.phone })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: booker.contact.email })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: postalAddress(venue) })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Without address"
+  args={{ venue: withoutAddress }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("link", { name: de.addAddress })).toHaveAttribute(
+      "href",
+      `/venues/${withoutAddress.id}`,
+    );
+  }}
+/>
+
+<Story
+  name="Viewer without address"
+  args={{ venue: withoutAddress }}
+  parameters={asRole("viewer")}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("link", { name: withoutAddress.name })).toBeVisible();
+    await expect(canvas.queryByText(de.addAddress)).toBeNull();
   }}
 />
 
