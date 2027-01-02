@@ -30,16 +30,15 @@ export function deleteTour(db: Db, id: TourId): Promise<DeleteOutcome> {
   });
 }
 
-export async function deleteTourAndReroute(
+export function deleteTourAndReroute(
   db: Db,
   id: TourId,
   updateRoutes: AutoRoutes["updateRoutes"],
 ): Promise<DeleteOutcome> {
-  const stops = await db.orm.Gig.where({ tourId: id }).select("id").all();
-  return keepingTourEstimatesCurrent(db, id, async () => {
+  return keepingTourEstimatesCurrent(db, id, async (gigIds) => {
     const outcome = await deleteTour(db, id);
     if (outcome === "deleted") {
-      await updateRoutes(stops.map((stop) => gigIdSchema.parse(stop.id)));
+      await updateRoutes(gigIds);
     }
     return outcome;
   });
