@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { faker } from "@faker-js/faker/locale/en";
   import { defineMeta } from "@storybook/sveltekit";
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
@@ -22,11 +23,12 @@
     cars: [van, golf],
     passengers: [],
   };
+  const failure = faker.lorem.sentence();
 
   const { Story } = defineMeta({
     title: "Travel/CrewTravelSection",
     component: CrewTravelSection,
-    args: { travel, venue },
+    args: { travel, venue, errors: {} },
     parameters: asRole("crew"),
   });
 </script>
@@ -49,6 +51,14 @@
   args={{ travel: { ...travel, returnKm: 120, returnMin: 80 } }}
   play={async ({ canvas }) => {
     await expect(canvas.getByText(new RegExp(`120 km.*${de.returnTrip}`))).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Failed"
+  args={{ errors: { _: failure } }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(failure)).toBeVisible();
   }}
 />
 

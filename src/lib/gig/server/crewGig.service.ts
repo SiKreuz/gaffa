@@ -46,12 +46,15 @@ export async function listCrewGigs(db: Reader, userId: UserId): Promise<CrewGigS
 
 export async function getCrewGig(db: Reader, id: GigId): Promise<CrewGig | undefined> {
   const gig = await getGig(db, id);
-  return gig === undefined
-    ? undefined
-    : crewGigSchema.parse({
-        ...gig,
-        lineup: gig.lineup.map((act) => ({ ...act, fee: null })),
-        hospitality: { ...gig.hospitality, buyout: null },
-        coming: comingIds(gig.rsvps, gig.tech.soundEngineer),
-      });
+  if (gig === undefined) {
+    return undefined;
+  }
+  const noDriveHome = { returnKm: null, returnMin: null };
+  return crewGigSchema.parse({
+    ...gig,
+    lineup: gig.lineup.map((act) => ({ ...act, fee: null })),
+    hospitality: { ...gig.hospitality, buyout: null },
+    travel: gig.tourLeg?.returnsHome === true ? gig.travel : { ...gig.travel, ...noDriveHome },
+    coming: comingIds(gig.rsvps, gig.tech.soundEngineer),
+  });
 }

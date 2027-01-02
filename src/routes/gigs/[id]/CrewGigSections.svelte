@@ -61,7 +61,7 @@
       coming={gig.coming}
       members={data.members}
       userId={data.user?.id}
-      errors={noErrors}
+      errors={sectionErrors(form, "accommodation")}
     />
   {:else if id === "files"}
     <FilesSection owner={{ gigId: gig.id }} files={data.files} />
@@ -80,6 +80,7 @@
       members={data.members}
       coming={gig.coming}
       userId={data.user?.id}
+      errors={sectionErrors(form, "travel")}
     />
   {/if}
 {/snippet}

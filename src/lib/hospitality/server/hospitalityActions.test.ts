@@ -1,3 +1,4 @@
+import { getIntlayer } from "intlayer";
 import { assert, describe, expect } from "vitest";
 
 import { getGig } from "#lib/gig/server/gig.service.js";
@@ -58,6 +59,38 @@ describe("accommodation actions", () => {
       expect(spots.findIndex(({ guestIds }) => guestIds.includes(guest.id))).toBe(sleepsIn);
     },
   );
+
+  test("names the reason at the spots when a save is refused", async ({
+    db,
+    visit,
+    insertGig,
+    insertMember,
+  }) => {
+    const { id } = await insertGig();
+    const [member, guest] = [await insertMember(), await insertMember()];
+    const [full, free] = await sleepIn(db, id, guest.id);
+    const save = (guests: UserId[][]) =>
+      visit(
+        {
+          route: "/gigs/[id]",
+          params: { id },
+          search: "?/accommodation",
+          as: member.id,
+          form: {
+            spots: JSON.stringify(
+              [full, free].map((spot, index) => ({ ...spot, beds: "1", guestIds: guests[index] })),
+            ),
+          },
+        },
+        hospitalityActions.accommodation,
+      );
+    const { lodgingFull, othersMoved } = getIntlayer("messages", "de").validation;
+
+    const [moved, joined] = [await save([[], []]), await save([[guest.id, member.id], []])];
+
+    expect(moved.result).toMatchObject({ data: { errors: { spots: othersMoved } } });
+    expect(joined.result).toMatchObject({ data: { errors: { spots: lodgingFull } } });
+  });
 
   test("refuses to join a full bed with one click", async ({
     db,

@@ -36,8 +36,6 @@ const saved = { section, success: true as const };
 
 const gigOf = (event: GigEvent) => routeId(gigIdSchema, event.params.id, "gig");
 
-const refusals = { full: "lodgingFull", othersMoved: "othersMoved" } as const;
-
 function placeOutcome(result: PlaceResult) {
   if (result === "notFound") {
     notFound("lodging");
@@ -45,7 +43,7 @@ function placeOutcome(result: PlaceResult) {
   if (result === "memberNotFound") {
     notFound("user");
   }
-  return result === "full" ? fail(400, failure(message(refusals.full), section)) : saved;
+  return result === "full" ? fail(400, failure(message("lodgingFull"), section)) : saved;
 }
 
 async function accommodationAction(event: GigEvent) {
@@ -59,7 +57,11 @@ async function accommodationAction(event: GigEvent) {
   if (outcome === "notFound") {
     notFound("gig");
   }
-  return outcome === "saved" ? saved : fail(400, failure(message(refusals[outcome]), section));
+  if (outcome === "saved") {
+    return saved;
+  }
+  const spots = outcome === "full" ? "lodgingFull" : "othersMoved";
+  return fail(400, invalid({ errors: { spots }, values: {} }, section));
 }
 
 async function sleepHereAction(event: GigEvent) {
