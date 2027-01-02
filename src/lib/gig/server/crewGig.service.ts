@@ -1,10 +1,11 @@
 import type { GigId, TourId, UserId } from "#lib/ids.js";
 import { comingIds } from "#lib/rsvp/roster.js";
-import type { Reader } from "#lib/server/db.js";
+import type { Db, Reader } from "#lib/server/db.js";
+import { getSettings } from "#lib/settings/server/settings.service.js";
 
 import { crewGigSchema, daySheetGigSchema } from "../crewGig.types";
 import type { CrewGig, CrewGigSummary, DaySheetGig } from "../crewGig.types";
-import { byDateAndTitle } from "../gig";
+import { byDateAndTitle, gigFigures } from "../gig";
 import type { GigDetail } from "../gig.types";
 import { toCrewGigSummary } from "./crewGig.mapper";
 import { getGig } from "./gig.service";
@@ -61,7 +62,17 @@ export async function getDaySheetGig(db: Reader, id: GigId): Promise<DaySheetGig
   return gig && daySheetGigSchema.parse(withoutMoney(gig));
 }
 
-export async function getCrewGig(db: Reader, id: GigId): Promise<CrewGig | undefined> {
+export async function getCrewGig(db: Db, id: GigId): Promise<CrewGig | undefined> {
   const gig = await getGig(db, id);
-  return gig && crewGigSchema.parse({ ...withoutMoney(gig), answers: gig.rsvps });
+  if (gig === undefined) {
+    return undefined;
+  }
+  const { people, cost, support } = gigFigures(gig, await getSettings(db));
+  return crewGigSchema.parse({
+    ...withoutMoney(gig),
+    lineup: gig.lineup,
+    hospitality: gig.hospitality,
+    figures: { people, travel: cost, roundTrip: gig.tourLeg === null, support },
+    answers: gig.rsvps,
+  });
 }

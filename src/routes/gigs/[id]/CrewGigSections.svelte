@@ -1,5 +1,6 @@
 <script lang="ts">
   import FilesSection from "#lib/attachment/components/FilesSection.svelte";
+  import DealSection from "#lib/deal/components/DealSection.svelte";
   import OwnEntriesSection from "#lib/finance/components/OwnEntriesSection.svelte";
   import { sectionErrors } from "#lib/forms.js";
   import GigSectionGroup from "#lib/gig/components/GigSectionGroup.svelte";
@@ -65,6 +66,15 @@
     />
   {:else if id === "files"}
     <FilesSection owner={{ gigId: gig.id }} files={data.files} />
+  {:else if id === "deal"}
+    <DealSection
+      deal={gig.deal}
+      capacity={gig.venue?.capacity ?? null}
+      travel={gig.figures.travel}
+      support={gig.figures.support}
+      people={gig.figures.people}
+      errors={noErrors}
+    />
   {:else if id === "settlement"}
     <OwnEntriesSection
       entries={data.entries}
@@ -77,6 +87,8 @@
     <CrewTravelSection
       travel={gig.travel}
       venue={gig.venue}
+      cost={gig.figures.travel}
+      roundTrip={gig.figures.roundTrip}
       members={data.people}
       coming={gig.coming}
       userId={data.user?.id}

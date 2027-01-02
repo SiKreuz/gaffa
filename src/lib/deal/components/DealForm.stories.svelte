@@ -236,3 +236,12 @@
     }
   }}
 />
+
+<Story
+  name="NotesHint"
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("textbox", { name: de.notes })).toHaveAccessibleDescription(
+      de.notesHint,
+    );
+  }}
+/>

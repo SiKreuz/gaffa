@@ -186,14 +186,14 @@ describe("crewGroups", () => {
       { id: "flow", sections: ["timetable"] },
       { id: "place", sections: ["contacts"] },
       { id: "supplies", sections: ["tech", "hospitality", "accommodation"] },
-      { id: "trip", sections: ["travel", "settlement"] },
+      { id: "money", sections: ["deal", "travel", "settlement"] },
     ]);
   });
 
   test("drops a group whose sections are all empty", () => {
     const groups = crewGroups(["contacts"]);
 
-    expect(groups.map((group) => group.id)).toStrictEqual(["flow", "supplies", "trip"]);
+    expect(groups.map((group) => group.id)).toStrictEqual(["flow", "supplies", "money"]);
   });
 });
 

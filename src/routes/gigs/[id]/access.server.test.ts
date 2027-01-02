@@ -13,7 +13,7 @@ import { updateTech } from "#lib/tech/server/tech.service.js";
 import { load } from "./+page.server";
 
 describe("gig page", () => {
-  test("shows crew their gig without money, contracts or others' entries", async ({
+  test("shows crew their gig with the buyout, without contracts or others' entries", async ({
     db,
     root,
     visit,
@@ -41,11 +41,10 @@ describe("gig page", () => {
 
     expect(result).toMatchObject({
       view: "crew",
-      gig: { id, hospitality: { buyout: null } },
+      gig: { id, hospitality: { buyout: 20 } },
       files: [{ kind: "rider" }],
       entries: [{ heldBy: { id: crew.id } }],
     });
-    expect(result).not.toHaveProperty("gig.deal");
     expect(result).not.toHaveProperty("settings");
   });
 

@@ -53,6 +53,15 @@ export const crewGigSchema = daySheetGigSchema.extend({
   basics: daySheetBasicsSchema.extend({ notes: gigBasicsSchema.shape.notes }),
   venue: crewVenueSchema.nullable(),
   festival: gigDetailSchema.shape.festival,
+  lineup: gigDetailSchema.shape.lineup,
+  hospitality: gigHospitalitySchema,
+  deal: gigDetailSchema.shape.deal,
+  figures: z.object({
+    people: z.number(),
+    travel: z.number().nullable(),
+    roundTrip: z.boolean(),
+    support: z.number().nullable(),
+  }),
   answers: z.array(gigRsvpSchema.pick({ userId: true, answer: true })),
 });
 

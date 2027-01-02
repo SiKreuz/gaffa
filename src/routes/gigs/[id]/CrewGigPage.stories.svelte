@@ -7,7 +7,7 @@
 
   import { buildCrewGig } from "#lib/testing/crewFixtures.js";
   import { buildCrewPage } from "#lib/testing/crewPageFixtures.js";
-  import { buildMember, buildVenue } from "#lib/testing/fixtures.js";
+  import { buildGigDeal, buildMember, buildVenue } from "#lib/testing/fixtures.js";
   import { fakeId } from "#lib/testing/ids.js";
   import { asRole } from "#lib/testing/roles.js";
 
@@ -30,6 +30,11 @@
   const withoutExtras = buildCrewGig({
     basics: { title: faker.music.songName(), date: "2026-11-21", status: "pending", notes: "" },
   });
+  const paid = {
+    ...gig,
+    deal: buildGigDeal({ dealType: "fixedFee", fee: 700, dealNotes: faker.lorem.sentence() }),
+    figures: { people: 5, travel: 120, roundTrip: true, support: null },
+  };
   const link = `https://example.com/${faker.string.alpha(120)}`;
   const longNotes = {
     ...gig,
@@ -39,6 +44,8 @@
   };
   const attendance = getIntlayer("GigAttendance", "de");
   const note = getIntlayer("GigNote", "de");
+  const deal = getIntlayer("DealSection", "de");
+  const entries = getIntlayer("OwnEntriesSection", "de");
   const en = getIntlayer("CrewGigPage", "en");
 
   const { Story } = defineMeta({
@@ -57,6 +64,18 @@
     await expect(canvas.getByText(/Waldrock 2026/u)).toBeVisible();
     await expect(canvas.queryByRole("link", { name: /Waldrock/u })).toBeNull();
     await expect(canvas.getByRole("heading", { name: attendance.heading })).toBeVisible();
+  }}
+/>
+
+<Story
+  name="The money, read-only"
+  args={{ data: buildCrewPage(paid) }}
+  play={async ({ canvas }) => {
+    for (const name of [deal.title, entries.title]) {
+      await expect(canvas.getByRole("heading", { name })).toBeVisible();
+    }
+    await expect(canvas.getByText(paid.deal.dealNotes)).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: /^Bearbeiten/u })).toBeNull();
   }}
 />
 

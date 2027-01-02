@@ -3,12 +3,13 @@ import { faker } from "@faker-js/faker/locale/en";
 import { crewGigSchema, crewGigSummarySchema } from "#lib/gig/crewGig.types.js";
 import type { CrewGig, CrewGigSummary } from "#lib/gig/crewGig.types.js";
 
-import { buildGigDetail, buildGigHospitality } from "./fixtures";
+import { buildGigDetail } from "./fixtures";
 
 export const buildCrewGig = (overrides: Partial<CrewGig> = {}): CrewGig =>
   crewGigSchema.parse({
-    ...buildGigDetail({ lineup: [], hospitality: buildGigHospitality({ buyout: null }) }),
+    ...buildGigDetail(),
     coming: [],
+    figures: { people: 0, travel: null, roundTrip: true, support: null },
     answers: [],
     ...overrides,
   });
