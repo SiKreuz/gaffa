@@ -3,6 +3,7 @@ import { assert, describe, expect } from "vitest";
 
 import { updateDeal } from "#lib/deal/server/deal.service.js";
 import { currentDay } from "#lib/server/clock.js";
+import { transaction } from "#lib/server/db.js";
 import {
   buildDealInput,
   buildGigBasicsInput,
@@ -161,5 +162,16 @@ describe("gig overview", () => {
     const [gig] = await listGigs(db, settings, first.id);
 
     expect(gig?.answers).toStrictEqual({ yes: 1, total: 3 });
+  });
+
+  test("leaves out the yes of a member who is crew now", async ({ db, insertGig, insertUser }) => {
+    const { id } = await insertGig();
+    const [member, former] = [await insertUser(), await insertUser()];
+    await answerGig(db, { gigId: id, userId: former.id, answer: "yes" });
+    await transaction(db, (tx) => tx.orm.User.where({ id: former.id }).updateFirst({ crew: true }));
+
+    const [gig] = await listGigs(db, settings, member.id);
+
+    expect(gig?.answers).toStrictEqual({ yes: 0, total: 1 });
   });
 });
