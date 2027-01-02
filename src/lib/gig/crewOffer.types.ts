@@ -24,6 +24,12 @@ export const crewOfferSchema = crewGigSummarySchema.pick({
 
 export type CrewOffer = z.output<typeof crewOfferSchema>;
 
+export const crewOfferDetailSchema = crewOfferSchema.extend({
+  expectedPay: z.number().nonnegative().nullable(),
+});
+
+export type CrewOfferDetail = z.output<typeof crewOfferDetailSchema>;
+
 export const unneededGigSchema = crewOfferSchema.pick({
   id: true,
   title: true,

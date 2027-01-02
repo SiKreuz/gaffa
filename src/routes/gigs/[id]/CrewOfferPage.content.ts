@@ -20,6 +20,15 @@ export default {
       de: "Schau wieder rein, du bekommst keine Nachricht.",
       en: "Check back here; you won't get a message.",
     }),
+    pay: t({ de: "Dein voraussichtlicher Anteil", en: "Your expected share" }),
+    payOpen: t({
+      de: "Noch offen: Die Einnahmen stehen nicht fest.",
+      en: "Still open, the expected income isn't known yet.",
+    }),
+    payHint: t({
+      de: "Nur eine Schätzung nach dem aktuellen Stand, keine Zusage. Noch unbekannte Kosten, etwa für die Fahrt, sind nicht abgezogen. Die Abrechnung kann anders ausfallen.",
+      en: "Only an estimate based on how things stand now, not a promise. Costs not known yet, such as travel, aren't deducted. The settlement may turn out differently.",
+    }),
     departure: enumsContent.content.timetableKind.departure,
     getIn: enumsContent.content.timetableKind.getin,
     show: enumsContent.content.timetableKind.show,

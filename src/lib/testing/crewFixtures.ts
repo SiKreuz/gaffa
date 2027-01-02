@@ -4,8 +4,8 @@ import { crewSettlementSchema } from "#lib/finance/crewSettlement.types.js";
 import type { CrewSettlement } from "#lib/finance/crewSettlement.types.js";
 import { crewGigSchema, crewGigSummarySchema } from "#lib/gig/crewGig.types.js";
 import type { CrewGig, CrewGigSummary } from "#lib/gig/crewGig.types.js";
-import { crewOfferSchema } from "#lib/gig/crewOffer.types.js";
-import type { CrewOffer } from "#lib/gig/crewOffer.types.js";
+import { crewOfferDetailSchema, crewOfferSchema } from "#lib/gig/crewOffer.types.js";
+import type { CrewOffer, CrewOfferDetail } from "#lib/gig/crewOffer.types.js";
 
 import { buildGigDetail } from "./fixtures";
 
@@ -39,6 +39,9 @@ export const buildCrewGigSummary = (overrides: Partial<CrewGigSummary> = {}): Cr
 
 export const buildCrewOffer = (overrides: Partial<CrewOffer> = {}): CrewOffer =>
   crewOfferSchema.parse({ ...buildCrewGigSummary(), ...overrides });
+
+export const buildCrewOfferDetail = (overrides: Partial<CrewOfferDetail> = {}): CrewOfferDetail =>
+  crewOfferDetailSchema.parse({ ...buildCrewOffer(), expectedPay: null, ...overrides });
 
 export const buildCrewSettlement = (overrides: Partial<CrewSettlement> = {}): CrewSettlement =>
   crewSettlementSchema.parse({

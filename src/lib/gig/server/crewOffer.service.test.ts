@@ -49,6 +49,7 @@ describe("open offers", () => {
         "answer",
         "date",
         "departure",
+        "expectedPay",
         "getIn",
         "id",
         "showTime",
