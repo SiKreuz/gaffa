@@ -1,10 +1,14 @@
 import type { UserId } from "#lib/ids.js";
+import { comingIds } from "#lib/rsvp/roster.js";
 import { dayText } from "#lib/server/clock.js";
 import type { Models, Scalars } from "#lib/server/db.js";
+import type { Settings } from "#lib/settings/settings.types.js";
 import { byPosition } from "#lib/sort.js";
 
-import { crewGigSummarySchema } from "../crewGig.types";
-import type { CrewGigSummary } from "../crewGig.types";
+import { crewGigSchema, crewGigSummarySchema, daySheetGigSchema } from "../crewGig.types";
+import type { CrewGig, CrewGigSummary, DaySheetGig } from "../crewGig.types";
+import { gigFigures } from "../gig";
+import type { GigDetail } from "../gig.types";
 import { isSettled } from "../status";
 import { startOf } from "./gig.mapper";
 
@@ -59,5 +63,31 @@ export function toCrewGigSummary(row: CrewGigRow, userId: UserId): CrewGigSummar
     car: carOf(row, userId),
     settled: isSettled(row, row.tour),
     answer: row.crewAnswers[0]?.answer ?? null,
+  });
+}
+
+function forCrew(gig: GigDetail) {
+  const noDriveHome = { returnKm: null, returnMin: null };
+  return {
+    ...gig,
+    travel: gig.tourLeg?.returnsHome === true ? gig.travel : { ...gig.travel, ...noDriveHome },
+    coming: comingIds(gig.rsvps, gig.tech.soundEngineers),
+  };
+}
+
+export function toDaySheetGig(gig: GigDetail): DaySheetGig {
+  return daySheetGigSchema.parse({
+    ...forCrew(gig),
+    lineup: gig.lineup.map((act) => ({ ...act, fee: null })),
+    hospitality: { ...gig.hospitality, buyout: null },
+  });
+}
+
+export function toCrewGig(gig: GigDetail, settings: Settings): CrewGig {
+  const { people, cost, support } = gigFigures(gig, settings);
+  return crewGigSchema.parse({
+    ...forCrew(gig),
+    figures: { people, travel: cost, roundTrip: gig.tourLeg === null, support },
+    answers: gig.rsvps,
   });
 }

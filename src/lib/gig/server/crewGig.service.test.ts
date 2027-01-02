@@ -4,6 +4,7 @@ import {
   updateAccommodation,
   updateHospitality,
 } from "#lib/hospitality/server/hospitality.service.js";
+import { crewGigOf } from "#lib/server/crewPageTesting.js";
 import {
   buildAccommodationInput,
   buildCarInput,
@@ -22,7 +23,7 @@ import { createCar } from "#lib/travel/server/car.service.js";
 import { takeSeat } from "#lib/travel/server/seat.service.js";
 import { updateTravel } from "#lib/travel/server/travel.service.js";
 
-import { getCrewGig, getDaySheetGig, isSoundEngineerOf, listCrewGigs } from "./crewGig.service";
+import { getDaySheetGig, isSoundEngineerOf, listCrewGigs } from "./crewGig.service";
 import { updateBasics } from "./gig.service";
 import { listCrewCalendarGigs } from "./gigCalendar.service";
 
@@ -85,10 +86,10 @@ describe("crew gigs", () => {
     const crew = await insertCrew();
     await updateTech(db, id, buildTechInput({ soundEngineers: [crew.id] }));
 
-    const gig = await getCrewGig(db, id);
+    const gig = await crewGigOf(db, id);
 
-    expect(gig?.tech.soundEngineers.map(({ id: mixing }) => mixing)).toStrictEqual([crew.id]);
-    expect(gig?.coming).toStrictEqual([crew.id]);
+    expect(gig.tech.soundEngineers.map(({ id: mixing }) => mixing)).toStrictEqual([crew.id]);
+    expect(gig.coming).toStrictEqual([crew.id]);
   });
 
   test("hands out the buyout, but not on the day sheet", async ({ db, insertGig, insertCrew }) => {
@@ -98,10 +99,10 @@ describe("crew gigs", () => {
     const hospitality = buildHospitalityInput({ catering: true, buyout: 25 });
     await updateHospitality(db, id, hospitality);
 
-    const gig = await getCrewGig(db, id);
+    const gig = await crewGigOf(db, id);
     const daySheet = await getDaySheetGig(db, id);
 
-    expect(gig?.hospitality).toStrictEqual(hospitality);
+    expect(gig.hospitality).toStrictEqual(hospitality);
     expect(daySheet?.hospitality).toStrictEqual({ ...hospitality, buyout: null });
   });
 
@@ -119,9 +120,9 @@ describe("crew gigs", () => {
     }
 
     const seen = {
-      first: await getCrewGig(db, first.id),
-      last: await getCrewGig(db, last.id),
-      alone: await getCrewGig(db, alone.id),
+      first: await crewGigOf(db, first.id),
+      last: await crewGigOf(db, last.id),
+      alone: await crewGigOf(db, alone.id),
     };
 
     expect(seen).toMatchObject({
@@ -143,12 +144,6 @@ describe("crew gigs", () => {
     };
 
     expect(seen).toStrictEqual({ access: false, gigs: [], events: [] });
-  });
-
-  test("returns undefined for an unknown gig", async ({ db }) => {
-    const gig = await getCrewGig(db, fakeId("gig"));
-
-    expect(gig).toBeUndefined();
   });
 
   test("puts the gigs a crew member mixes into their calendar", async ({

@@ -1,8 +1,9 @@
 import { assert, describe, expect } from "vitest";
 
-import { getCrewGig, getDaySheetGig, listCrewGigs } from "#lib/gig/server/crewGig.service.js";
+import { getDaySheetGig, listCrewGigs } from "#lib/gig/server/crewGig.service.js";
 import { getGig } from "#lib/gig/server/gig.service.js";
 import { listGigs } from "#lib/gig/server/gigOverview.service.js";
+import { crewGigOf } from "#lib/server/crewPageTesting.js";
 import { putOnTour } from "#lib/server/financeTesting.js";
 import { buildTechInput, test } from "#lib/server/testing.js";
 import { getSettings } from "#lib/settings/server/settings.service.js";
@@ -51,12 +52,12 @@ describe("a settled split", () => {
     const played = [{ gigId: gig.id, userIds: [crew.id] }];
     await settle(db, { gigId: gig.id }, { by: crew.id, played });
 
-    const crewGig = await getCrewGig(db, gig.id);
+    const crewGig = await crewGigOf(db, gig.id);
     const [summary] = await listCrewGigs(db, crew.id);
     const daySheet = await getDaySheetGig(db, gig.id);
     assert(daySheet);
 
-    expect(crewGig?.settled).toBe(true);
+    expect(crewGig.settled).toBe(true);
     expect(summary?.settled).toBe(true);
     expect(daySheet).not.toHaveProperty("settled");
   });
@@ -72,10 +73,10 @@ describe("a settled split", () => {
     await updateTech(db, gig.id, buildTechInput({ soundEngineers: [crew.id] }));
     await settle(db, { tourId }, { by: crew.id, played: [] });
 
-    const crewGig = await getCrewGig(db, gig.id);
+    const crewGig = await crewGigOf(db, gig.id);
     const [summary] = await listCrewGigs(db, crew.id);
 
-    expect(crewGig?.settled).toBe(true);
+    expect(crewGig.settled).toBe(true);
     expect(summary?.settled).toBe(true);
   });
 });
