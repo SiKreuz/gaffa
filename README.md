@@ -66,7 +66,7 @@ Every member is a **member** (viewer) and may hold any combination of the roles 
 | Booking   | everything about gigs, requests, tours, venues, bands, festivals, contacts and rehearsals; answer for other members on gigs; band documents; includes logistics |
 | Finance   | enter and change anyone's entries, settle gigs and tours, pay out                                                                                               |
 | Admin     | everything, plus users and all other settings                                                                                                                   |
-| Crew      | the sound engineer: only the gigs they mix, with their money but no one else's shares or receipts (not combined with the others)                                |
+| Crew      | the sound engineers: the gigs they mix, with their money but no one else's shares or receipts, and open offers to answer (not combined with the others)         |
 
 New members start as plain members after their first login. The Pocket ID user from `ADMIN_SUBJECT` gets admin added on login; the email address plays no part in that. Under "Users", admins tick roles and remove members. Removing a member ends their running sessions immediately, hides them from the gigs and locks them out, even if they log in again through Pocket ID. Removed members stay in the list and can be restored there. Invitations still happen in Pocket ID.
 
