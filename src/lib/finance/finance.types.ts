@@ -42,7 +42,7 @@ export const scopedEntrySchema = ledgerEntrySchema.extend({ scope: entryScopeSch
 
 export type ScopedEntry = z.output<typeof scopedEntrySchema>;
 
-const comparisonSchema = z.object({
+export const comparisonSchema = z.object({
   lines: z.array(
     z.object({
       key: z.enum(ledgerCategories).exclude(["buyout"]),

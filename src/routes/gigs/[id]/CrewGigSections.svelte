@@ -1,6 +1,7 @@
 <script lang="ts">
   import FilesSection from "#lib/attachment/components/FilesSection.svelte";
   import DealSection from "#lib/deal/components/DealSection.svelte";
+  import CrewSettlementSection from "#lib/finance/components/CrewSettlementSection.svelte";
   import OwnEntriesSection from "#lib/finance/components/OwnEntriesSection.svelte";
   import { sectionErrors } from "#lib/forms.js";
   import GigSectionGroup from "#lib/gig/components/GigSectionGroup.svelte";
@@ -10,6 +11,7 @@
   import { showStart } from "#lib/gig/daysheet.js";
   import { crewGroups, emptySections } from "#lib/gig/sections.js";
   import type { GigSectionId } from "#lib/gig/sections.js";
+  import { isClosed } from "#lib/gig/status.js";
   import AccommodationSection from "#lib/hospitality/components/AccommodationSection.svelte";
   import HospitalitySection from "#lib/hospitality/components/HospitalitySection.svelte";
   import SetlistSection from "#lib/song/components/SetlistSection.svelte";
@@ -76,10 +78,12 @@
       errors={noErrors}
     />
   {:else if id === "settlement"}
+    <CrewSettlementSection settlement={data.settlement} closed={isClosed(gig.basics.status)} />
     <OwnEntriesSection
       entries={data.entries}
       date={gig.basics.date}
       userId={data.user?.id}
+      locked={gig.settled}
       errors={sectionErrors(form, "settlement")}
       bind:editing={editingEntries}
     />

@@ -6,7 +6,7 @@
   import type { Comparison } from "../finance.types";
   import { amountTone } from "../tone";
 
-  let { comparison }: { comparison: Comparison } = $props();
+  let { comparison, toned = true }: { comparison: Comparison; toned?: boolean } = $props();
 
   const content = useIntlayer("ComparisonTable");
   const format = useFormat();
@@ -61,7 +61,7 @@
       <td
         class={[
           "py-1.5 pl-3 text-right max-sm:col-start-2 max-sm:row-start-1 max-sm:p-0",
-          amountTone(comparison.result.actual),
+          toned && amountTone(comparison.result.actual),
         ]}
       >
         {format.amount(comparison.result.actual)}
@@ -69,7 +69,7 @@
       <td
         class={[
           "py-1.5 pl-3 text-right max-sm:col-start-2 max-sm:row-start-2 max-sm:p-0 max-sm:text-xs",
-          amountTone(comparison.result.difference),
+          toned && amountTone(comparison.result.difference),
         ]}
       >
         {format.signedAmount(comparison.result.difference)}

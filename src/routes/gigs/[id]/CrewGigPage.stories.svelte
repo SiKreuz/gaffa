@@ -45,7 +45,9 @@
   const attendance = getIntlayer("GigAttendance", "de");
   const note = getIntlayer("GigNote", "de");
   const deal = getIntlayer("DealSection", "de");
+  const settlement = getIntlayer("CrewSettlementSection", "de");
   const entries = getIntlayer("OwnEntriesSection", "de");
+  const chip = getIntlayer("StatusChip", "de");
   const en = getIntlayer("CrewGigPage", "en");
 
   const { Story } = defineMeta({
@@ -71,11 +73,21 @@
   name="The money, read-only"
   args={{ data: buildCrewPage(paid) }}
   play={async ({ canvas }) => {
-    for (const name of [deal.title, entries.title]) {
+    for (const name of [deal.title, settlement.title, entries.title]) {
       await expect(canvas.getByRole("heading", { name })).toBeVisible();
     }
     await expect(canvas.getByText(paid.deal.dealNotes)).toBeVisible();
     await expect(canvas.queryByRole("button", { name: /^Bearbeiten/u })).toBeNull();
+  }}
+/>
+
+<Story
+  name="Settled"
+  args={{ data: buildCrewPage({ ...paid, settled: true }) }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(chip.status.settled)).toBeVisible();
+    await expect(canvas.queryByText(chip.status.played)).toBeNull();
+    await expect(canvas.queryByRole("button", { name: entries.addExpense })).toBeNull();
   }}
 />
 

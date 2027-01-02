@@ -69,7 +69,7 @@ describe("crew gig fields", () => {
     assert(gig?.venue);
 
     expect(keysOf(gig)).toStrictEqual(
-      [...daySheetFields, "festival", "answers", "deal", "figures"].toSorted(),
+      [...daySheetFields, "festival", "answers", "deal", "figures", "settled"].toSorted(),
     );
     expect(keysOf(gig.basics)).toStrictEqual(["date", "notes", "status", "title"]);
     expect(keysOf(gig.venue)).toStrictEqual([...daySheetVenueFields, "notes"].toSorted());

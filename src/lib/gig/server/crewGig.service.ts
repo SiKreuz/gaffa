@@ -27,10 +27,10 @@ export async function mixesOnTour(db: Reader, tourId: TourId, userId: UserId): P
 
 export async function listCrewGigs(db: Reader, userId: UserId): Promise<CrewGigSummary[]> {
   const rows = await mixedGigs(db, userId)
-    .select("id", "title", "date", "status", "accommodationNotNeeded", "ownTravel")
+    .select("id", "title", "date", "status", "accommodationNotNeeded", "ownTravel", "settledAt")
     .include("venue", (venue) => venue.select("name", "city"))
     .include("tour", (tour) =>
-      tour.select("id", "name").include("cars", (link) => link.select("carId")),
+      tour.select("id", "name", "settledAt").include("cars", (link) => link.select("carId")),
     )
     .include("cars", (link) => link.select("carId"))
     .include("passengers", (seat) =>

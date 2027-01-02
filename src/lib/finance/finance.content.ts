@@ -46,6 +46,16 @@ export default {
     planned: insert(t({ de: "Geplant {{amount}}", en: "Planned {{amount}}" })),
     settle: t({ de: "Abrechnen", en: "Settle" }),
     bandCut: t({ de: "Bandanteil", en: "Band cut" }),
+    bandCutPercent: insert(t({ de: "Bandanteil {{percent}} %", en: "Band cut {{percent}} %" })),
+    bandCutAfterEngineer: insert(
+      t({
+        de: "Bandanteil {{percent}} % nach Tontechnik",
+        en: "Band cut {{percent}} % after sound engineer",
+      }),
+    ),
+    profit: t({ de: "Gewinn", en: "Profit" }),
+    minimum: insert(t({ de: "Mindestgage {{amount}}", en: "Minimum {{amount}}" })),
+    fixed: insert(t({ de: "festgelegt {{amount}}", en: "fixed {{amount}}" })),
     shortfall: insert(
       t({
         de: "Fehlbetrag {{amount}}, den das Bandkonto trägt",

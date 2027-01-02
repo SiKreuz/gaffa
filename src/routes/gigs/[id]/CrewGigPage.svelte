@@ -48,7 +48,7 @@
       <div class="flex flex-wrap items-start gap-4">
         <GigDateTile date={gig.basics.date} />
         <div class="flex min-w-0 flex-1 flex-col gap-1">
-          <StatusChip status={displayStatus(gig.basics, today)} />
+          <StatusChip status={displayStatus({ ...gig.basics, settled: gig.settled }, today)} />
           <PageTitle>{gig.basics.title}</PageTitle>
           {#if gig.festival}
             <span class="text-muted">{$content.atFestival} {festivalLabel(gig.festival)}</span>

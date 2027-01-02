@@ -81,6 +81,15 @@
 />
 
 <Story
+  name="Locked once settled"
+  args={{ entries: [cables], locked: true }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("listitem")).toBeVisible();
+    await expect(canvas.queryByRole("button")).toBeNull();
+  }}
+/>
+
+<Story
   name="SubmitsAReceipt"
   globals={{ viewport: { value: "mobile2" } }}
   play={async ({ canvas, canvasElement, userEvent }) => {

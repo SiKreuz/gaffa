@@ -76,13 +76,12 @@ export function tourComparison(
   };
 }
 
-export function tourSettleable(
-  { gigs, entries }: Pick<TourBooks, "gigs" | "entries">,
-  today: string,
-): boolean {
-  if (entries.length > 0 || gigs.some((gig) => gig.booked.length > 0)) {
-    return true;
-  }
+export function tourOver({ gigs }: Pick<TourBooks, "gigs">, today: string): boolean {
   const played = gigs.filter((gig) => gig.confirmed);
   return played.length > 0 && played.every((gig) => gig.date < today);
+}
+
+export function tourSettleable(books: Pick<TourBooks, "gigs" | "entries">, today: string): boolean {
+  const booked = books.entries.length > 0 || books.gigs.some((gig) => gig.booked.length > 0);
+  return booked || tourOver(books, today);
 }

@@ -23,6 +23,7 @@ export const crewGigSummarySchema = z.object({
     .nullable(),
   accommodationNotNeeded: z.boolean(),
   car: z.string().nullable(),
+  settled: z.boolean(),
 });
 
 export type CrewGigSummary = z.output<typeof crewGigSummarySchema>;
@@ -56,6 +57,7 @@ export const crewGigSchema = daySheetGigSchema.extend({
   lineup: gigDetailSchema.shape.lineup,
   hospitality: gigHospitalitySchema,
   deal: gigDetailSchema.shape.deal,
+  settled: gigDetailSchema.shape.settled,
   figures: z.object({
     people: z.number(),
     travel: z.number().nullable(),
