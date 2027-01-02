@@ -49,7 +49,7 @@ const played = {
 const noCut = { bandCutPercent: 0, engineerMinimum: 0, engineerBeforeCut: false };
 
 async function mix(db: Db, gigId: GigId, engineerId: UserId) {
-  await updateTech(db, gigId, buildTechInput({ soundEngineer: engineerId }));
+  await updateTech(db, gigId, buildTechInput({ soundEngineers: [engineerId] }));
 }
 
 async function mixForFixedShare(db: Db, gigId: GigId, userId: UserId, amount: number) {

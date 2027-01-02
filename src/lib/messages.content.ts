@@ -101,6 +101,10 @@ export default {
         en: "Tasks may be at most 1,000 days or weeks from the gig",
       }),
       invalidNumber: t({ de: "Keine gültige Zahl", en: "Not a valid number" }),
+      houseEngineerAlone: t({
+        de: "Entweder der Haustechniker oder eigene Tontechnik, nicht beides",
+        en: "Either the house engineer or your own sound engineers, not both",
+      }),
       thousandsSeparator: t({
         de: "Tausender bitte ohne Trennzeichen angeben, z. B. 1500",
         en: "Enter thousands without a separator, e.g. 1500",

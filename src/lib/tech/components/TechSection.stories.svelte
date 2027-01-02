@@ -7,7 +7,6 @@
   import { buildBacklineItem, buildGigTech, buildMember } from "#lib/testing/fixtures.js";
   import { asRole } from "#lib/testing/roles.js";
 
-  import { houseEngineer } from "../tech.schema";
   import TechSection from "./TechSection.svelte";
 
   const engineer = buildMember();
@@ -76,12 +75,11 @@
 
 <Story
   name="Editing"
-  args={{ tech: filled, editing: true }}
+  args={{ tech: { ...filled, soundEngineers: [engineer, second] }, editing: true }}
   play={async ({ canvas, canvasElement, userEvent }) => {
-    await expect(canvas.getByRole("button", { name: de.soundEngineer })).toHaveTextContent(
-      engineer.name,
-    );
-    await expect(hiddenValue(canvasElement, "soundEngineer")).toBe(engineer.id);
+    await expect(canvas.getByText(engineer.name)).toBeVisible();
+    await expect(canvas.getByText(second.name)).toBeVisible();
+    await expect(posted(canvasElement, "soundEngineers")).toEqual([engineer.id, second.id]);
     await expect(canvas.getByRole("checkbox", { name: de.riderSent })).toBeChecked();
     await expect(canvas.queryByRole("checkbox", { name: /Stageplot|Inputliste/ })).toBeNull();
     const providers = canvas.getAllByRole("combobox", { name: de.provider });
@@ -131,7 +129,7 @@
   name="HouseEngineerEditing"
   args={{ tech: buildGigTech({ houseEngineer: true }), editing: true }}
   play={async ({ canvasElement }) => {
-    await expect(hiddenValue(canvasElement, "soundEngineer")).toBe(houseEngineer);
+    await expect(hiddenValue(canvasElement, "houseEngineer")).toBe("on");
   }}
 />
 

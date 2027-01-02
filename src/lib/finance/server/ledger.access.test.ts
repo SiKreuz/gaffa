@@ -205,7 +205,7 @@ describe("ledger access", () => {
   }) => {
     const [mixed, other] = [await insertGig(), await insertGig()];
     const crew = await insertCrew();
-    await updateTech(db, mixed.id, buildTechInput({ soundEngineer: crew.id }));
+    await updateTech(db, mixed.id, buildTechInput({ soundEngineers: [crew.id] }));
     const as = actor(crew.id, "paidByMe");
 
     const outcomes = [
@@ -240,12 +240,12 @@ describe("ledger access", () => {
   }) => {
     const { id: gigId } = await insertGig();
     const crew = await insertCrew();
-    await updateTech(db, gigId, buildTechInput({ soundEngineer: crew.id }));
+    await updateTech(db, gigId, buildTechInput({ soundEngineers: [crew.id] }));
     const as = actor(crew.id, "paidByMe");
     await addEntry(db, root, { gigId, actor: as }, buildExpenseInput({ heldById: crew.id }));
     const [entry] = await listOwnEntries(db, crew.id);
     assert(entry);
-    await updateTech(db, gigId, buildTechInput({ soundEngineer: "" }));
+    await updateTech(db, gigId, buildTechInput({ soundEngineers: [] }));
     const target = { gigId, id: entry.id, actor: as };
 
     const outcomes = [

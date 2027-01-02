@@ -23,7 +23,7 @@ describe("gig page", () => {
   }) => {
     const { id } = await insertGig();
     const [member, crew] = [await insertMember("finance"), await insertCrew()];
-    await updateTech(db, id, buildTechInput({ soundEngineer: crew.id }));
+    await updateTech(db, id, buildTechInput({ soundEngineers: [crew.id] }));
     await updateHospitality(db, id, buildHospitalityInput({ buyout: 20 }));
     for (const kind of ["contract", "invoice", "rider"] as const) {
       const file = { file: invoiceFile(), kind, uploadedById: null };
@@ -56,7 +56,7 @@ describe("gig page", () => {
   }) => {
     const { id } = await insertGig();
     const crew = await insertCrew();
-    await updateTech(db, id, buildTechInput({ soundEngineer: crew.id }));
+    await updateTech(db, id, buildTechInput({ soundEngineers: [crew.id] }));
     const [played, other] = [buildSongInput(), buildSongInput()];
     const songId = await createSong(db, played);
     await createSong(db, other);

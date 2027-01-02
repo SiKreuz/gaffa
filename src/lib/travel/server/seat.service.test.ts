@@ -62,7 +62,7 @@ describe("seat service", () => {
   }) => {
     const { id } = await insertGig();
     const [engineer, other] = [await insertCrew(), await insertCrew()];
-    await updateTech(db, id, buildTechInput({ soundEngineer: engineer.id }));
+    await updateTech(db, id, buildTechInput({ soundEngineers: [engineer.id] }));
     const van = await newCar(db);
     await useCars(db, id, [van]);
 
@@ -81,12 +81,12 @@ describe("seat service", () => {
   }) => {
     const { id } = await insertGig();
     const [former, next] = [await insertCrew(), await insertCrew()];
-    await updateTech(db, id, buildTechInput({ soundEngineer: former.id }));
+    await updateTech(db, id, buildTechInput({ soundEngineers: [former.id] }));
     const van = await newCar(db);
     await useCars(db, id, [van]);
     await takeSeat(db, { gigId: id, carId: van, userId: former.id });
 
-    await updateTech(db, id, buildTechInput({ soundEngineer: next.id }));
+    await updateTech(db, id, buildTechInput({ soundEngineers: [next.id] }));
 
     expect(await passengersOf(db, id)).toStrictEqual([]);
   });

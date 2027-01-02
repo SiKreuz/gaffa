@@ -8,7 +8,6 @@ import { isCrew } from "#lib/user/server/user.service.js";
 
 import { defaultBackline } from "../tech";
 import type { BacklineItemInput, TechInput } from "../tech.schema";
-import { chosenEngineers, toTechRow } from "./tech.mapper";
 
 async function replaceBackline(tx: Tx, gigId: GigId, items: BacklineItemInput[]) {
   await tx.orm.BacklineItem.where({ gigId }).deleteAll();
@@ -65,20 +64,19 @@ export async function addDefaultBackline(tx: Tx, gigId: GigId) {
 export function updateTech(
   db: Db,
   gigId: GigId,
-  { backline, ...tech }: TechInput,
+  { backline, soundEngineers, ...tech }: TechInput,
 ): Promise<boolean> {
   return transaction(db, async (tx) => {
     const assigned = await assignedEngineers(tx, gigId);
-    const chosen = chosenEngineers(tech.soundEngineer);
-    const added = chosen.filter((id) => !assigned.includes(id));
+    const added = soundEngineers.filter((id) => !assigned.includes(id));
     if (!(await allCrew(tx, added))) {
       return false;
     }
-    const gig = await tx.orm.Gig.where({ id: gigId }).updateFirst(toTechRow(tech));
+    const gig = await tx.orm.Gig.where({ id: gigId }).updateFirst(tech);
     if (gig === null) {
       return false;
     }
-    const removed = assigned.filter((id) => !chosen.includes(id));
+    const removed = assigned.filter((id) => !soundEngineers.includes(id));
     await Promise.all(removed.map((id) => unassignEngineer(tx, gigId, id)));
     await tx.orm.GigEngineer.createAndCount(added.map((userId) => ({ gigId, userId })));
     await replaceBackline(tx, gigId, backline);

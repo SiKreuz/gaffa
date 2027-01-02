@@ -234,7 +234,7 @@
   globals={{ locale: "en" }}
   args={{ rule: { ...rule, engineerFirst: true } }}
   play={async ({ canvas, userEvent }) => {
-    await expect(canvas.getByText("Band cut 10 % after sound engineer")).toBeVisible();
+    await expect(canvas.getByText("Band cut 10 % after sound engineers")).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: en.settle }));
     await expect(
       within(canvas.getByRole("dialog")).getByRole("switch", { name: dialogEn.engineerFirst }),

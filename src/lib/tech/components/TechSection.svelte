@@ -18,7 +18,7 @@
   import type { Member } from "#lib/user/user.types.js";
 
   import { withSoundEngineers } from "../tech";
-  import { houseEngineer, techInputSchema } from "../tech.schema";
+  import { techInputSchema } from "../tech.schema";
   import type { BacklineItem, GigTech } from "../tech.types";
   import EngineerPicker from "./EngineerPicker.svelte";
 
@@ -54,9 +54,6 @@
     headliner: "accent",
   };
   const engineers = $derived(withSoundEngineers(crew, tech.soundEngineers));
-  const engineerChoice = $derived(
-    tech.soundEngineers[0]?.id ?? (tech.houseEngineer ? houseEngineer : null),
-  );
   const checks = $derived([{ label: $content.techRider.value, done: tech.riderSent }]);
 </script>
 
@@ -140,8 +137,13 @@
       <Field
         label={$content.soundEngineer}
         hint={engineers.length === 0 ? $content.noCrew : undefined}
+        error={errors.soundEngineers}
       >
-        <EngineerPicker crew={engineers} name="soundEngineer" value={engineerChoice} />
+        <EngineerPicker
+          crew={engineers}
+          picked={tech.soundEngineers.map((engineer) => engineer.id)}
+          houseEngineer={tech.houseEngineer}
+        />
       </Field>
     </div>
     <Checkbox name="riderSent" label={$content.riderSent} checked={tech.riderSent} />

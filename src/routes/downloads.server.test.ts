@@ -33,7 +33,7 @@ async function upload(
   return file.id;
 }
 
-const engineer = (id: UserId) => buildTechInput({ soundEngineer: id });
+const engineer = (id: UserId) => buildTechInput({ soundEngineers: [id] });
 
 describe("downloads", () => {
   test.for([

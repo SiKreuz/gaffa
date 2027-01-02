@@ -20,7 +20,7 @@ import { addEntry } from "./ledger.service";
 import { getSettlement, reopen, settle } from "./settle.service";
 
 const mixes = (db: Db, gigId: GigId, engineerId: UserId) =>
-  updateTech(db, gigId, buildTechInput({ soundEngineer: engineerId }));
+  updateTech(db, gigId, buildTechInput({ soundEngineers: [engineerId] }));
 
 function amounts(settlement: Settlement | null) {
   assert(settlement);

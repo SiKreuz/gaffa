@@ -2,14 +2,21 @@ import type { UserId } from "#lib/ids.js";
 
 import type { CrewSplit } from "./crewSettlement.types";
 import type { Settlement, Share } from "./finance.types";
-import { engineerPlayed, settledShortfall, shareUnits, splitPreview } from "./split";
+import { engineerPlayed, settledShortfall, splitPreview } from "./split";
 import type { PlayedGig, PreviewLine, SplitRule } from "./split";
 
 type Pool = { profit: number; gigs: readonly PlayedGig[] };
 
 const toCents = (euros: number) => Math.round(euros * 100);
 
-const agreed = (fixed: number) => (fixed > 0 ? fixed : null);
+function agreedAmount(gigs: readonly PlayedGig[], userId: UserId): number | null {
+  const amounts = gigs
+    .filter((gig) => gig.played.includes(userId))
+    .flatMap((gig) => gig.engineers.find(({ id }) => id === userId)?.share ?? []);
+  return amounts.length === 0
+    ? null
+    : amounts.reduce((sum, amount) => sum + toCents(amount), 0) / 100;
+}
 
 function othersComeFirst(own: PreviewLine, lines: readonly PreviewLine[]): boolean {
   const byUnits = own.units > 0 && !own.atMinimum;
@@ -37,7 +44,7 @@ export function previewSplit({ profit, gigs }: Pool, rule: SplitRule, userId: Us
             units: own.units,
             mixed: own.mixed,
             minimum: own.atMinimum ? rule.minimum : null,
-            fixed: agreed(own.fixed),
+            fixed: agreedAmount(gigs, userId),
             othersFirst: othersComeFirst(own, preview.lines),
           },
   };
@@ -53,7 +60,7 @@ export function settledSplit(
 ): CrewSplit {
   const own = settlement.shares.filter((share) => share.person.id === userId);
   const amount = own.reduce((sum, share) => sum + toCents(share.amount), 0) / 100;
-  const fixed = shareUnits(gigs).find((person) => person.id === userId)?.fixed ?? 0;
+  const fixed = agreedAmount(gigs, userId);
   return {
     kind: "settled",
     at: settlement.at,
@@ -65,7 +72,7 @@ export function settledSplit(
         ? null
         : {
             amount,
-            fixed: toCents(fixed) === toCents(amount) ? agreed(amount) : null,
+            fixed: fixed === amount ? fixed : null,
             toInvoice: own.some((share) => needsInvoice(share)),
           },
   };

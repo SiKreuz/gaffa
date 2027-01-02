@@ -7,14 +7,13 @@ import { addGigEngineer } from "#lib/server/engineerTesting.js";
 import { putOnTour } from "#lib/server/financeTesting.js";
 import { buildTechInput, test } from "#lib/server/testing.js";
 import { updateTech } from "#lib/tech/server/tech.service.js";
-import { houseEngineer } from "#lib/tech/tech.schema.js";
 import { fakeId } from "#lib/testing/ids.js";
 
 import { setEngineerShare } from "./engineerShare.service";
 import { settle } from "./settle.service";
 
 const mixes = (db: Db, gigId: GigId, engineerId: UserId) =>
-  updateTech(db, gigId, buildTechInput({ soundEngineer: engineerId }));
+  updateTech(db, gigId, buildTechInput({ soundEngineers: [engineerId] }));
 
 describe("engineer share", () => {
   test("fixes the engineer's share of a gig and sets it back to automatic", async ({
@@ -65,20 +64,23 @@ describe("engineer share", () => {
   });
 
   test.for([
-    { engineer: "", label: "no engineer" },
-    { engineer: houseEngineer, label: "a house engineer" },
-  ] as const)("refuses a share for a gig with $label", async ({ engineer }, { db, insertGig }) => {
-    const gig = await insertGig();
-    await updateTech(db, gig.id, buildTechInput({ soundEngineer: engineer }));
+    { houseEngineer: false, label: "no engineer" },
+    { houseEngineer: true, label: "a house engineer" },
+  ] as const)(
+    "refuses a share for a gig with $label",
+    async ({ houseEngineer }, { db, insertGig }) => {
+      const gig = await insertGig();
+      await updateTech(db, gig.id, buildTechInput({ houseEngineer }));
 
-    const outcome = await setEngineerShare(db, {
-      gigId: gig.id,
-      userId: fakeId("user"),
-      amount: 50,
-    });
+      const outcome = await setEngineerShare(db, {
+        gigId: gig.id,
+        userId: fakeId("user"),
+        amount: 50,
+      });
 
-    expect(outcome).toBe("invalid");
-  });
+      expect(outcome).toBe("invalid");
+    },
+  );
 
   test("reports an unknown gig", async ({ db }) => {
     const outcome = await setEngineerShare(db, {

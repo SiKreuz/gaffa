@@ -53,7 +53,7 @@ async function fillPlaces(db: Db, gigId: GigId, userId: UserId) {
 }
 
 async function mix(db: Db, gigId: GigId, engineerId: UserId) {
-  await updateTech(db, gigId, buildTechInput({ soundEngineer: engineerId }));
+  await updateTech(db, gigId, buildTechInput({ soundEngineers: [engineerId] }));
   await setEngineerShare(db, { gigId, userId: engineerId, amount: 150 });
 }
 

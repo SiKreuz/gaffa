@@ -135,7 +135,8 @@ export const buildBacklineItemInput = (
 });
 
 export const buildTechInput = (overrides: Partial<TechInput> = {}): TechInput => ({
-  soundEngineer: "",
+  soundEngineers: [],
+  houseEngineer: false,
   riderSent: faker.datatype.boolean(),
   techNotes: faker.lorem.sentence(),
   backline: faker.helpers.multiple(() => buildBacklineItemInput(), { count: { min: 1, max: 3 } }),

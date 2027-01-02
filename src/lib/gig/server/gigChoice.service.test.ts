@@ -24,7 +24,7 @@ describe("gig choices", () => {
   test("lists only the gigs a sound engineer mixes", async ({ db, insertGig, insertCrew }) => {
     const [mixed] = [await insertGig(), await insertGig()];
     const crew = await insertCrew();
-    await updateTech(db, mixed.id, buildTechInput({ soundEngineer: crew.id }));
+    await updateTech(db, mixed.id, buildTechInput({ soundEngineers: [crew.id] }));
 
     const choices = await listGigChoices(db, crew.id);
 
@@ -87,7 +87,7 @@ describe("gig choices", () => {
     const mixed = await insertGig({ date: "2026-11-25", status: "confirmed" });
     await insertGig({ date: "2026-11-29", status: "confirmed" });
     const crew = await insertCrew();
-    await updateTech(db, mixed.id, buildTechInput({ soundEngineer: crew.id }));
+    await updateTech(db, mixed.id, buildTechInput({ soundEngineers: [crew.id] }));
 
     const suggested = await suggestedEntryScope(db, toDay("2026-11-30"), crew.id);
 

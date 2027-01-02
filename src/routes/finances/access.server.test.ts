@@ -35,7 +35,7 @@ describe("finances page", () => {
     const [mixed, other] = [await insertGig(), await insertGig()];
     const [mixedTour, otherTour] = [await putOnTour(db, [mixed]), await putOnTour(db, [other])];
     const [member, crew] = [await insertMember(), await insertCrew()];
-    await updateTech(db, mixed.id, buildTechInput({ soundEngineer: crew.id }));
+    await updateTech(db, mixed.id, buildTechInput({ soundEngineers: [crew.id] }));
 
     const forCrew = await visit({ ...page, as: crew.id }, load);
     const forMember = await visit({ ...page, as: member.id }, load);

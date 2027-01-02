@@ -90,7 +90,7 @@ describe("entries on a tour or the band", () => {
     const [mixed, other] = [await insertGig(), await insertGig()];
     const [theirs, foreign] = [await putOnTour(db, [mixed]), await putOnTour(db, [other])];
     const crew = await insertCrew();
-    await updateTech(db, mixed.id, buildTechInput({ soundEngineer: crew.id }));
+    await updateTech(db, mixed.id, buildTechInput({ soundEngineers: [crew.id] }));
     const as = actor(crew.id, "paidByMe");
     const paid = buildExpenseInput({ heldById: crew.id });
 
@@ -112,7 +112,7 @@ describe("entries on a tour or the band", () => {
     const gig = await insertGig();
     const tourId = await putOnTour(db, [gig]);
     const crew = await insertCrew();
-    await updateTech(db, gig.id, buildTechInput({ soundEngineer: crew.id }));
+    await updateTech(db, gig.id, buildTechInput({ soundEngineers: [crew.id] }));
     const as = actor(crew.id, "paidByMe");
     await addEntry(db, root, { tourId, actor: as }, buildExpenseInput({ heldById: crew.id }));
     const [entry] = await listOwnEntries(db, crew.id);
@@ -121,7 +121,7 @@ describe("entries on a tour or the band", () => {
     const change = buildExpenseInput({ heldById: crew.id });
     const whileMixing = await updateEntry(db, root, target, change);
     const [changed] = await listOwnEntries(db, crew.id);
-    await updateTech(db, gig.id, buildTechInput({ soundEngineer: "" }));
+    await updateTech(db, gig.id, buildTechInput({ soundEngineers: [] }));
 
     const outcomes = [
       whileMixing,

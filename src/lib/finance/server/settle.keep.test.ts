@@ -19,7 +19,7 @@ describe("keeping the money in the band", () => {
     const gig = await insertGig();
     const member = await insertUser();
     const engineer = await insertCrew();
-    await updateTech(db, gig.id, buildTechInput({ soundEngineer: engineer.id }));
+    await updateTech(db, gig.id, buildTechInput({ soundEngineers: [engineer.id] }));
     await updateFinanceSettings(db, {
       bandCutPercent: 10,
       engineerMinimum: 150,

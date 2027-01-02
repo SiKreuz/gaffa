@@ -15,7 +15,7 @@ describe("crew line-up", () => {
   }) => {
     const { id } = await insertGig();
     const crew = await insertCrew();
-    await updateTech(db, id, buildTechInput({ soundEngineer: crew.id }));
+    await updateTech(db, id, buildTechInput({ soundEngineers: [crew.id] }));
     const act = await insertAct(db);
     await updateLineup(db, id, [buildSupportActInput({ actId: act.id, fee: 250 })]);
 

@@ -10,7 +10,7 @@ export const after = toDay("2026-12-01");
 export const played = { date: "2026-11-14", status: "confirmed" } as const;
 
 export async function mix(db: Db, gigId: GigId, engineerId: UserId) {
-  await updateTech(db, gigId, buildTechInput({ soundEngineer: engineerId }));
+  await updateTech(db, gigId, buildTechInput({ soundEngineers: [engineerId] }));
 }
 
 export async function agreeOn(db: Db, gigId: GigId, fee: number) {

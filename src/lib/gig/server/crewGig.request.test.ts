@@ -49,7 +49,7 @@ describe("closed requests and crew", () => {
   }) => {
     const gig = await insertGig({ status: "requested" });
     const crew = await insertCrew();
-    await updateTech(db, gig.id, buildTechInput({ soundEngineer: crew.id }));
+    await updateTech(db, gig.id, buildTechInput({ soundEngineers: [crew.id] }));
     const { id: userId } = await insertUser();
     await closeRequest(db, { id: gig.id, outcome: "noAnswer", note: "", userId });
 
@@ -71,7 +71,7 @@ describe("closed requests and crew", () => {
   ])("keeps showing $name that was declined", async (closed, { db, insertGig, insertCrew }) => {
     const gig = await insertGig();
     const crew = await insertCrew();
-    await updateTech(db, gig.id, buildTechInput({ soundEngineer: crew.id }));
+    await updateTech(db, gig.id, buildTechInput({ soundEngineers: [crew.id] }));
     await decline(db, gig.id, closed);
 
     const seen = await seenBy(db, crew.id, gig);

@@ -112,7 +112,7 @@ describe("tour books", () => {
     const engineer = await insertCrew();
     await answerGig(db, { gigId: gig.id, userId: yes.id, answer: "yes" });
     await answerGig(db, { gigId: gig.id, userId: no.id, answer: "no" });
-    await updateTech(db, gig.id, buildTechInput({ soundEngineer: engineer.id }));
+    await updateTech(db, gig.id, buildTechInput({ soundEngineers: [engineer.id] }));
 
     const books = await getTourBooks(db, tourId);
 
@@ -135,7 +135,7 @@ describe("tour books", () => {
     const yes = await insertUser();
     const engineer = await insertCrew();
     await answerGig(db, { gigId: gig.id, userId: yes.id, answer: "yes" });
-    await updateTech(db, gig.id, buildTechInput({ soundEngineer: engineer.id }));
+    await updateTech(db, gig.id, buildTechInput({ soundEngineers: [engineer.id] }));
     await addEntry(db, root, { gigId: gig.id, actor: actor(yes.id) }, buildExpenseInput());
 
     const books = await getTourBooks(db, tourId);

@@ -11,7 +11,7 @@ describe("gig lists for crew", () => {
   test("list only the gigs they mix", async ({ db, visit, insertGig, insertCrew }) => {
     const [mixed] = [await insertGig(), await insertGig()];
     const crew = await insertCrew();
-    await updateTech(db, mixed.id, buildTechInput({ soundEngineer: crew.id }));
+    await updateTech(db, mixed.id, buildTechInput({ soundEngineers: [crew.id] }));
 
     const home = await visit({ route: "/", params: {}, as: crew.id }, loadHome);
 
@@ -29,7 +29,7 @@ describe("gig lists for crew", () => {
     const [mixed] = [await insertGig(), await insertGig()];
     const rehearsal = await insertRehearsal();
     const [member, crew] = [await insertMember(), await insertCrew()];
-    await updateTech(db, mixed.id, buildTechInput({ soundEngineer: crew.id }));
+    await updateTech(db, mixed.id, buildTechInput({ soundEngineers: [crew.id] }));
     const open = (as: typeof crew.id) =>
       visit({ route: "/calendar", params: {}, as }, loadCalendar);
 

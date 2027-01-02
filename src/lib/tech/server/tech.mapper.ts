@@ -1,12 +1,9 @@
 import { overWhenRemoved } from "#lib/gig/server/dated.js";
-import type { UserId } from "#lib/ids.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 import { byName, byPosition } from "#lib/sort.js";
 import { toMember } from "#lib/user/server/user.mapper.js";
 import type { Member } from "#lib/user/user.types.js";
 
-import { houseEngineer } from "../tech.schema";
-import type { TechInput } from "../tech.schema";
 import { gigTechSchema } from "../tech.types";
 import type { GigTech } from "../tech.types";
 
@@ -53,16 +50,4 @@ export function toGigTech(row: TechRow): GigTech {
       note: item.note,
     })),
   });
-}
-
-export function chosenEngineers(choice: TechInput["soundEngineer"]): UserId[] {
-  return choice === "" || choice === houseEngineer ? [] : [choice];
-}
-
-export function toTechRow({ soundEngineer, ...tech }: Omit<TechInput, "backline">) {
-  return {
-    houseEngineer: soundEngineer === houseEngineer,
-    riderSent: tech.riderSent,
-    techNotes: tech.techNotes,
-  };
 }

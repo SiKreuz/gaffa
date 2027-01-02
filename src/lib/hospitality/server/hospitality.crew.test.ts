@@ -15,7 +15,7 @@ describe("hospitality service for the crew", () => {
   test("places the gig's sound engineer", async ({ db, insertGig, insertCrew }) => {
     const { id } = await insertGig();
     const crew = await insertCrew();
-    await updateTech(db, id, buildTechInput({ soundEngineer: crew.id }));
+    await updateTech(db, id, buildTechInput({ soundEngineers: [crew.id] }));
     await updateAccommodation(db, id, buildAccommodationInput({ spots: [buildLodgingInput()] }));
     const spot = (await getGig(db, id))?.accommodation.spots[0];
     assert(spot);
@@ -32,11 +32,11 @@ describe("hospitality service for the crew", () => {
   }) => {
     const { id } = await insertGig();
     const [former, next] = [await insertCrew(), await insertCrew()];
-    await updateTech(db, id, buildTechInput({ soundEngineer: former.id }));
+    await updateTech(db, id, buildTechInput({ soundEngineers: [former.id] }));
     const spots = [buildLodgingInput({ guestIds: [former.id] })];
     await updateAccommodation(db, id, buildAccommodationInput({ spots }));
 
-    await updateTech(db, id, buildTechInput({ soundEngineer: next.id }));
+    await updateTech(db, id, buildTechInput({ soundEngineers: [next.id] }));
     const gig = await getGig(db, id);
 
     expect(gig?.accommodation.spots[0]?.guestIds).toStrictEqual([]);
@@ -61,7 +61,7 @@ describe("hospitality service for the crew", () => {
   }) => {
     const { id } = await insertGig();
     const [engineer, other] = [await insertCrew(), await insertCrew()];
-    await updateTech(db, id, buildTechInput({ soundEngineer: engineer.id }));
+    await updateTech(db, id, buildTechInput({ soundEngineers: [engineer.id] }));
     const spots = [buildLodgingInput({ guestIds: [engineer.id, other.id] })];
 
     await updateAccommodation(db, id, buildAccommodationInput({ spots }));

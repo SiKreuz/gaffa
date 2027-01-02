@@ -24,7 +24,7 @@ describe("gig notes", () => {
     const { id } = await insertGig();
     const crew = await insertCrew();
     await updateBasics(db, id, buildGigBasicsInput({ venueId: venue.id, notes: notes.gig }));
-    await updateTech(db, id, buildTechInput({ soundEngineer: crew.id }));
+    await updateTech(db, id, buildTechInput({ soundEngineers: [crew.id] }));
     const member = await insertMember();
     const params = { id };
 
@@ -56,7 +56,7 @@ describe("gig notes", () => {
   }) => {
     const { id } = await insertGig();
     const [crew, member] = [await insertCrew(), await insertMember()];
-    await updateTech(db, id, buildTechInput({ soundEngineer: crew.id }));
+    await updateTech(db, id, buildTechInput({ soundEngineers: [crew.id] }));
 
     const { result } = await visit({ route: "/gigs/[id]", params: { id }, as: crew.id }, loadGig);
 

@@ -66,7 +66,7 @@ const cases: Case[] = [
   },
   {
     action: "tech",
-    fields: ({ engineer }) => ({ soundEngineer: engineer }),
+    fields: ({ engineer }) => ({ soundEngineers: JSON.stringify([engineer]) }),
     moved: { people: 1 },
   },
   {

@@ -50,7 +50,7 @@ export default {
     bandCutAfterEngineer: insert(
       t({
         de: "Bandanteil {{percent}} % nach Tontechnik",
-        en: "Band cut {{percent}} % after sound engineer",
+        en: "Band cut {{percent}} % after sound engineers",
       }),
     ),
     profit: t({ de: "Gewinn", en: "Profit" }),

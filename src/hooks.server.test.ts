@@ -79,7 +79,7 @@ describe("request hook", () => {
   test("shows a crew user only the gigs they mix", async ({ db, visit, insertCrew, insertGig }) => {
     const [mixed, other] = [await insertGig(), await insertGig()];
     const crew = await insertCrew();
-    await updateTech(db, mixed.id, buildTechInput({ soundEngineer: crew.id }));
+    await updateTech(db, mixed.id, buildTechInput({ soundEngineers: [crew.id] }));
 
     const own = await visit({ route: "/gigs/[id]", params: { id: mixed.id }, as: crew.id }, page);
     const foreign = await visit(

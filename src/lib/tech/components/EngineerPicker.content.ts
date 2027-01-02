@@ -7,6 +7,13 @@ export default {
   key: "EngineerPicker",
   content: {
     placeholder: t({ de: "– offen –", en: "– open –" }),
+    addPlaceholder: t({ de: "Noch jemanden hinzufügen", en: "Add another person" }),
+    insteadPlaceholder: t({
+      de: "Stattdessen jemanden auswählen",
+      en: "Pick someone instead",
+    }),
+    picked: t({ de: "Ausgewählte Tontechnik", en: "Picked sound engineers" }),
+    removePerson: insert(t({ de: "{{name}} entfernen", en: "Remove {{name}}" })),
     search: t({ de: "Tontechnik suchen …", en: "Search sound engineers …" }),
     empty: t({ de: "Niemand gefunden.", en: "Nobody found." }),
     title: t({ de: "Tontechnik wählen", en: "Choose a sound engineer" }),

@@ -29,7 +29,7 @@ describe("merging hands everything over", () => {
   }) => {
     const { id } = await insertGig();
     const engineerId = await createCrewWithoutAccount(db, userClaims().name);
-    await updateTech(db, id, buildTechInput({ soundEngineer: engineerId }));
+    await updateTech(db, id, buildTechInput({ soundEngineers: [engineerId] }));
     const van = await createCar(db, buildCarInput({ seats: null }));
     await updateTravel(db, id, buildTravelInput({ carIds: [van], ownTravel: false }));
     await takeSeat(db, { gigId: id, carId: van, userId: engineerId });
@@ -53,7 +53,7 @@ describe("merging hands everything over", () => {
   }) => {
     const { id } = await insertGig();
     const engineerId = await createCrewWithoutAccount(db, userClaims().name);
-    await updateTech(db, id, buildTechInput({ soundEngineer: engineerId }));
+    await updateTech(db, id, buildTechInput({ soundEngineers: [engineerId] }));
     const van = await createCar(db, buildCarInput({ seats: null }));
     const golf = await createCar(db, buildCarInput({ seats: null }));
     await updateTravel(db, id, buildTravelInput({ carIds: [van, golf], ownTravel: false }));
@@ -74,7 +74,7 @@ describe("merging hands everything over", () => {
   }) => {
     const { id } = await insertGig();
     const engineerId = await createCrewWithoutAccount(db);
-    await updateTech(db, id, buildTechInput({ soundEngineer: engineerId }));
+    await updateTech(db, id, buildTechInput({ soundEngineers: [engineerId] }));
     const van = await createCar(db, buildCarInput({ seats: null }));
     const golf = await createCar(db, buildCarInput({ seats: null }));
     await updateTravel(db, id, buildTravelInput({ carIds: [van, golf], ownTravel: false }));
@@ -96,7 +96,7 @@ describe("merging hands everything over", () => {
   }) => {
     const { id } = await insertGig();
     const engineerId = await createCrewWithoutAccount(db, userClaims().name);
-    await updateTech(db, id, buildTechInput({ soundEngineer: engineerId }));
+    await updateTech(db, id, buildTechInput({ soundEngineers: [engineerId] }));
     const account = await insertUser();
     const spots = [
       buildLodgingInput({ guestIds: [engineerId] }),
@@ -117,7 +117,7 @@ describe("merging hands everything over", () => {
   }) => {
     const { id } = await insertGig();
     const engineerId = await createCrewWithoutAccount(db, userClaims().name);
-    await updateTech(db, id, buildTechInput({ soundEngineer: engineerId }));
+    await updateTech(db, id, buildTechInput({ soundEngineers: [engineerId] }));
     await setEngineerShare(db, { gigId: id, userId: engineerId, amount: 200 });
 
     const account = await insertUser();
