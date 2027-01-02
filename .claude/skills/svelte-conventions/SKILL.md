@@ -63,6 +63,10 @@ A `.svelte` file renders and wires events. Rules (fallbacks, totals, which field
 ## Forms
 
 - `<form method="POST" action="?/deal" {@attach enhance(…)}>`. The action name equals the section id and the failure's `section` (English: `timetable`, `travel`, `tech`, `accommodation`, …).
+- `enhance` comes from `#lib/enhance.js`; lint refuses the one from `$app/forms` (ADR-0054). Its second argument:
+  - `onfailure` gets the failure of a save that ended in an error (no connection included), and `null` when the next one starts. Keep it in `$state` and show it with `SaveFailed`. Without it, the app-wide `NotSavedNotice` shows the failure. A form in a `Dialog` or `Sheet` always passes it, since the notice sits behind a modal. `null` is for a form that shows its own failed state.
+  - `repeat: true` also sends submits while one is running. Use it where the next submit is a new choice (an answer, a tick, a switch), never where it adds something.
+  - After a failure the callback still runs with `result.type === "error"`, and `update()` does nothing. Revert an optimistic value on anything but `"success"`.
 - Field errors come from `sectionErrors(form, section)` (`#lib/forms.js`), or `form?.errors` on a single-form page, and show through `Field`'s `error` prop, which sets `aria-invalid` and `aria-describedby`. A message that belongs to no field arrives as `errors._`.
 - Internal links use `resolve()` from `$app/paths` (`href={resolve("/gigs/[id]", { id })}`); external links use `Link external` from `@gaffa/ui`.
 - Boolean DTO fields bind directly (`checked={deal.gemaReported}`).
