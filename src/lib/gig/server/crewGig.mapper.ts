@@ -84,10 +84,10 @@ export function toDaySheetGig(gig: GigDetail): DaySheetGig {
 }
 
 export function toCrewGig(gig: GigDetail, settings: Settings): CrewGig {
-  const { people, cost, support } = gigFigures(gig, settings);
+  const { cost, support } = gigFigures(gig, settings);
   return crewGigSchema.parse({
     ...forCrew(gig),
-    figures: { people, travel: cost, roundTrip: gig.tourLeg === null, support },
+    figures: { travel: cost, roundTrip: gig.tourLeg === null, support },
     answers: gig.rsvps,
   });
 }

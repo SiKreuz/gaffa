@@ -8,7 +8,9 @@ import {
   buildGigDeal,
   buildGigDetail,
   buildGigHospitality,
+  buildGigTech,
   buildGigTravel,
+  buildMember,
   buildSettings,
 } from "#lib/testing/fixtures.js";
 import { buildSupportAct } from "#lib/testing/gigFixtures.js";
@@ -51,6 +53,26 @@ describe("who the forecast counts as playing", () => {
     const gig = gigPaying(1200, { rsvps: members.map(({ id }) => answer(id, "no")) });
 
     expect(payFor(gig)).toBe(1200);
+  });
+});
+
+describe("the forecast of an engineer who is picked", () => {
+  const [me, other] = [buildMember({ id: engineerId }), buildMember()];
+  const pickedFor = (engineerShares: GigDetail["engineerShares"] = []) =>
+    gigPaying(1200, { tech: buildGigTech({ soundEngineers: [me, other] }), engineerShares });
+
+  test("shares with the other engineer of the gig", () => {
+    expect(payFor(pickedFor())).toBe(240);
+  });
+
+  test("leaves out what the other engineer gets off the top", () => {
+    const engineerShares = [{ userId: other.id, amount: 400 }];
+
+    expect(payFor(pickedFor(engineerShares))).toBe(200);
+  });
+
+  test("keeps everyone's minimum", () => {
+    expect(payFor(pickedFor(), { engineerMinimum: 300 })).toBe(300);
   });
 });
 

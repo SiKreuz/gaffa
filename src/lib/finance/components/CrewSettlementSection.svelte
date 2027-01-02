@@ -21,7 +21,7 @@
   const format = useFormat();
   const headingId = $props.id();
 
-  const { booked, over, comparison, tour, split } = $derived(settlement);
+  const { booked, over, comparison, tour, split, expected } = $derived(settlement);
   const result = $derived(comparison.result);
   const cutLabel = $derived.by(() => {
     if (split?.kind !== "preview") {
@@ -172,9 +172,26 @@
           {/if}
         </section>
       {:else if !over && (tour || !closed)}
-        <p class="border-t border-border pt-4 text-sm text-muted">
-          {tour ? $content.later.tour : $content.later.gig}
-        </p>
+        <section
+          aria-labelledby={expected ? headingId : undefined}
+          class="flex flex-col gap-1 border-t border-border pt-4 text-sm text-muted"
+        >
+          {#if expected}
+            <h3 id={headingId}>
+              {expected.agreed ? $content.agreedShare : $content.expectedShare.label}
+            </h3>
+            {#if expected.amount === null}
+              <p class="text-base text-text">{$content.expectedShare.open}</p>
+            {:else}
+              <p class="text-lg font-semibold text-text tabular-nums">
+                {format.amount(expected.amount)}
+              </p>
+              {#if tour}<p>{$content.onlyThisGig}</p>{/if}
+              {#if !expected.agreed}<p>{$content.expectedShare.hint}</p>{/if}
+            {/if}
+          {/if}
+          <p>{tour ? $content.later.tour : $content.later.gig}</p>
+        </section>
       {/if}
     </div>
   {/snippet}

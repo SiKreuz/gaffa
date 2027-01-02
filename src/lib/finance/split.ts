@@ -174,7 +174,7 @@ type PlayingGig = {
   engineerShares: readonly { userId: UserId; amount: number }[];
 };
 
-function engineersOf({ tech, engineerShares }: PlayingGig): GigEngineer[] {
+export function engineersOf({ tech, engineerShares }: PlayingGig): GigEngineer[] {
   const shares = new Map(engineerShares.map(({ userId, amount }) => [userId, amount]));
   const engineers = tech.houseEngineer ? [] : tech.soundEngineers;
   return engineers.map(({ id }) => ({ id, share: shares.get(id) ?? null }));

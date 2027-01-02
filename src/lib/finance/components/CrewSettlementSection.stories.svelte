@@ -214,9 +214,45 @@
 />
 
 <Story
-  name="Before a tour is over"
-  args={{ settlement: { ...onTour, over: false, split: null } }}
+  name="Estimate before the gig"
+  args={{ settlement: buildCrewSettlement({ expected: { amount: 204, agreed: false } }) }}
   play={async ({ canvas }) => {
+    const pay = within(canvas.getByRole("region", { name: de.expectedShare.label }));
+    await expect(pay.getByText(/^204,00\s€$/u)).toBeVisible();
+    await expect(pay.getByText(de.expectedShare.hint)).toBeVisible();
+    await expect(pay.getByText(de.later.gig)).toBeVisible();
+    await expect(pay.queryByText(de.onlyThisGig)).toBeNull();
+  }}
+/>
+
+<Story
+  name="Estimate still open"
+  args={{ settlement: buildCrewSettlement({ expected: { amount: null, agreed: false } }) }}
+  play={async ({ canvas }) => {
+    const pay = within(canvas.getByRole("region", { name: de.expectedShare.label }));
+    await expect(pay.getByText(de.expectedShare.open)).toBeVisible();
+    await expect(pay.queryByText(/€/u)).toBeNull();
+    await expect(pay.queryByText(de.expectedShare.hint)).toBeNull();
+  }}
+/>
+
+<Story
+  name="Agreed before the gig"
+  args={{ settlement: buildCrewSettlement({ expected: { amount: 0, agreed: true } }) }}
+  play={async ({ canvas }) => {
+    const pay = within(canvas.getByRole("region", { name: de.agreedShare }));
+    await expect(pay.getByText(/^0,00\s€$/u)).toBeVisible();
+    await expect(pay.queryByText(de.expectedShare.hint)).toBeNull();
+  }}
+/>
+
+<Story
+  name="Before a tour is over"
+  args={{
+    settlement: { ...onTour, over: false, split: null, expected: { amount: 204, agreed: false } },
+  }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.onlyThisGig)).toBeVisible();
     await expect(canvas.getByText(de.later.tour)).toBeVisible();
     await expect(canvas.queryByText(de.later.gig)).toBeNull();
   }}

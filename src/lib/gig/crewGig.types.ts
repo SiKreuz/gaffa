@@ -60,7 +60,6 @@ export const crewGigSchema = daySheetGigSchema.extend({
   deal: gigDetailSchema.shape.deal,
   settled: gigDetailSchema.shape.settled,
   figures: z.object({
-    people: z.number(),
     travel: z.number().nullable(),
     roundTrip: z.boolean(),
     support: z.number().nullable(),

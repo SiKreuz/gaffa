@@ -13,7 +13,7 @@ export const buildCrewGig = (overrides: Partial<CrewGig> = {}): CrewGig =>
   crewGigSchema.parse({
     ...buildGigDetail(),
     coming: [],
-    figures: { people: 0, travel: null, roundTrip: true, support: null },
+    figures: { travel: null, roundTrip: true, support: null },
     answers: [],
     ...overrides,
   });
@@ -50,5 +50,6 @@ export const buildCrewSettlement = (overrides: Partial<CrewSettlement> = {}): Cr
     over: false,
     tour: null,
     split: null,
+    expected: null,
     ...overrides,
   });

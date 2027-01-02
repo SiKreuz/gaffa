@@ -16,6 +16,7 @@ export default {
     dealType,
     breakEven,
     feeOpen: t({ de: "Gage noch offen", en: "Fee still open" }),
+    net: t({ de: "netto", en: "net" }),
     netPerPerson: insert(
       t({
         de: "netto · {{perPerson}} p. P. ({{people}})",
