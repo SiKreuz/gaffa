@@ -2,7 +2,8 @@
   import { faker } from "@faker-js/faker/locale/en";
   import { defineMeta } from "@storybook/sveltekit";
   import { getIntlayer } from "intlayer";
-  import { expect, fn, within } from "storybook/test";
+  import { expect, fn, waitFor, within } from "storybook/test";
+  import { userEvent as browserUserEvent } from "vitest/browser";
 
   import { buildChecklistItem } from "#lib/testing/checklistFixtures.js";
   import { posted } from "#lib/testing/dom.js";
@@ -12,6 +13,7 @@
     buildGigDetail,
     buildGigTravel,
   } from "#lib/testing/fixtures.js";
+  import { holdActions, setActionResult } from "#lib/testing/forms.js";
   import { asRole } from "#lib/testing/roles.js";
 
   import ChecklistSheet from "./ChecklistSheet.svelte";
@@ -32,6 +34,7 @@
   const error = faker.lorem.sentence();
 
   const de = getIntlayer("ChecklistSheet", "de");
+  const { notSaved } = getIntlayer("SaveFailed", "de");
   const en = getIntlayer("ChecklistSheet", "en");
   const row = getIntlayer("ChecklistRow", "de");
   const editor = getIntlayer("ChecklistEditor", "de");
@@ -103,6 +106,54 @@
       de.quickDue.gigDay,
     );
     await expect(sheet.getByRole("button", { name: de.add })).toBeEnabled();
+  }}
+/>
+
+<Story
+  name="AddsOnceWhileRunning"
+  args={{ open: true }}
+  play={async ({ canvas }) => {
+    const sheet = within(canvas.getByRole("dialog"));
+    const { sent, release } = holdActions();
+    await browserUserEvent.type(
+      sheet.getByRole("textbox", { name: de.newTask }),
+      `${faker.lorem.words(2)}{Enter}{Enter}`,
+    );
+    await expect(sent).toHaveLength(1);
+    await expect(sheet.getByRole("button", { name: de.add })).toBeDisabled();
+    release();
+    await waitFor(() => expect(sheet.getByRole("button", { name: de.add })).toBeEnabled());
+  }}
+/>
+
+<Story
+  name="FailedAddKeepsTheTask"
+  args={{ open: true }}
+  beforeEach={() => {
+    setActionResult({ type: "error", error: { status: 500, message: faker.lorem.sentence() } });
+  }}
+  play={async ({ canvas, userEvent }) => {
+    const sheet = within(canvas.getByRole("dialog"));
+    const field = sheet.getByRole("textbox", { name: de.newTask });
+    const task = faker.lorem.words(2);
+    await userEvent.type(field, task);
+    await userEvent.click(sheet.getByRole("button", { name: de.add }));
+    await expect(await sheet.findByText(notSaved)).toBeVisible();
+    await expect(field).toHaveValue(task);
+  }}
+/>
+
+<Story
+  name="FailedTickSaysSoInTheSheet"
+  args={{ open: false }}
+  beforeEach={() => {
+    setActionResult({ type: "error", error: { status: 500, message: faker.lorem.sentence() } });
+  }}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: new RegExp(de.title, "u") }));
+    const sheet = within(canvas.getByRole("dialog"));
+    await userEvent.click(sheet.getByRole("button", { name: hotel.label }));
+    await expect(await sheet.findByText(notSaved)).toBeVisible();
   }}
 />
 

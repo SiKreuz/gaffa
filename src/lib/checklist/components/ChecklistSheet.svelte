@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
+  import type { SubmitFunction } from "$app/forms";
   import Badge from "@gaffa/ui/Badge.svelte";
   import Button from "@gaffa/ui/Button.svelte";
   import Input from "@gaffa/ui/Input.svelte";
@@ -9,7 +9,10 @@
   import { ChevronRight, ListChecks, Pencil, Plus } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import SaveFailed from "#lib/components/SaveFailed.svelte";
   import SectionForm from "#lib/components/SectionForm.svelte";
+  import { enhance } from "#lib/enhance.js";
+  import type { SaveFailure } from "#lib/enhance.js";
   import { checklistQuickDues } from "#lib/enums.js";
   import type { ChecklistPhase } from "#lib/enums.js";
   import { allowed } from "#lib/user/access.svelte.js";
@@ -61,6 +64,19 @@
   const next = $derived(nextOpen(resolved));
   let openPhase = $state<ChecklistPhase | null>(null);
 
+  let adding = $state(false);
+  let addFailure = $state<SaveFailure | null>(null);
+  let tickFailure = $state<SaveFailure | null>(null);
+
+  const add: SubmitFunction = () => {
+    adding = true;
+    return async ({ update }) => {
+      await update();
+      adding = false;
+    };
+  };
+  const onAddFailure = (failure: SaveFailure | null) => (addFailure = failure);
+
   function show() {
     openPhase = next ? phaseOf(next.dueOffsetDays) : null;
     open = true;
@@ -96,8 +112,14 @@
 
   <Sheet bind:open={() => open, setOpen} title={$content.title} closeLabel={$content.close}>
     {#if items.length === 0}
-      <form method="POST" action="?/applyChecklistTemplate" {@attach enhance()}>
-        <Button type="submit" size="sm"><Plus /> {$content.applyTemplate}</Button>
+      <form
+        method="POST"
+        action="?/applyChecklistTemplate"
+        class="flex flex-col items-start gap-2"
+        {@attach enhance(add, { onfailure: onAddFailure })}
+      >
+        <Button type="submit" size="sm" loading={adding}><Plus /> {$content.applyTemplate}</Button>
+        <SaveFailed failure={addFailure} />
       </form>
     {:else if editing}
       <SectionForm
@@ -124,6 +146,7 @@
         </div>
         <ChecklistProgress done={total.done} total={total.total} label={$content.title} />
       </div>
+      <SaveFailed failure={tickFailure} class="sticky top-0 z-10 bg-surface py-2" />
       <div class="flex flex-col">
         {#each phases as group (group.phase)}
           {const count = $derived(progress(group.items))}
@@ -147,6 +170,7 @@
                   dueDate={dueDate(gig.basics.date, item.dueOffsetDays)}
                   {today}
                   details={rowDetails(item, facts)}
+                  onfailure={(failure) => (tickFailure = failure)}
                   onlink={follow}
                 />
               {/each}
@@ -157,7 +181,7 @@
       <form
         method="POST"
         action="?/addChecklistItem"
-        {@attach enhance()}
+        {@attach enhance(add, { onfailure: onAddFailure })}
         class="flex flex-wrap items-start gap-2 border-t border-border pt-4"
       >
         <label for="checklist-new" class="sr-only">{$content.newTask}</label>
@@ -173,7 +197,8 @@
         <div class="w-36">
           <Select id="checklist-due" name="due" options={quickDueOptions} value="weekBefore" />
         </div>
-        <Button type="submit">{$content.add}</Button>
+        <Button type="submit" loading={adding}>{$content.add}</Button>
+        <SaveFailed failure={addFailure} class="w-full" />
         {#if errors.label}
           <Message tone="danger" id="checklist-new-error" class="w-full">{errors.label}</Message>
         {/if}
