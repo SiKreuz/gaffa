@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import type { SubmitFunction } from "$app/forms";
   import Avatar from "@gaffa/ui/Avatar.svelte";
   import Badge from "@gaffa/ui/Badge.svelte";
@@ -9,6 +8,7 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import ConfirmButton from "#lib/components/ConfirmButton.svelte";
+  import { enhance } from "#lib/enhance.js";
   import { failureMessage } from "#lib/forms.js";
   import { useFormat } from "#lib/i18n/context.js";
   import { mayPost } from "#lib/user/access.svelte.js";

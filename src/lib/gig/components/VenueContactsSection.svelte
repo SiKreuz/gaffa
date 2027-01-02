@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
   import Badge from "@gaffa/ui/Badge.svelte";
   import Button from "@gaffa/ui/Button.svelte";
@@ -16,6 +15,7 @@
   import RolesInput from "#lib/contact/components/RolesInput.svelte";
   import { belongsTo, roleLabel } from "#lib/contact/contact.js";
   import type { ContactSummary, GigContact } from "#lib/contact/contact.types.js";
+  import { enhance } from "#lib/enhance.js";
   import { mapsSearchUrl } from "#lib/format.js";
   import { useLocale } from "#lib/i18n/context.js";
   import { contactIdSchema } from "#lib/ids.js";

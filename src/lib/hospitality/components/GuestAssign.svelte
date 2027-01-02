@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import Checkbox from "@gaffa/ui/Checkbox.svelte";
   import IconButton from "@gaffa/ui/IconButton.svelte";
   import type { PopoverTrigger } from "@gaffa/ui/popover.js";
@@ -7,6 +6,7 @@
   import { UserPlus } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import { enhance } from "#lib/enhance.js";
   import type { LodgingId, UserId } from "#lib/ids.js";
   import type { Member } from "#lib/user/user.types.js";
 
@@ -48,13 +48,17 @@
     <form
       method="POST"
       action="?/placeGuest"
-      {@attach enhance(({ formElement }) => async ({ result, update }) => {
-        await update({ reset: false });
-        const box = formElement.elements.namedItem("sleeps");
-        if (result.type !== "success" && box instanceof HTMLInputElement) {
-          box.checked = guestIds.includes(member.id);
-        }
-      })}
+      {@attach enhance(
+        ({ formElement }) =>
+          async ({ result, update }) => {
+            await update({ reset: false });
+            const box = formElement.elements.namedItem("sleeps");
+            if (result.type !== "success" && box instanceof HTMLInputElement) {
+              box.checked = guestIds.includes(member.id);
+            }
+          },
+        { repeat: true },
+      )}
       class="flex items-center justify-between gap-3 rounded-md px-2.5 py-1.5 hover:bg-surface-2"
     >
       <input type="hidden" name="lodgingId" value={lodgingId} />

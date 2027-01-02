@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import Button from "@gaffa/ui/Button.svelte";
   import MetaItem from "@gaffa/ui/MetaItem.svelte";
   import MetaLine from "@gaffa/ui/MetaLine.svelte";
   import { RotateCcw } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import { enhance } from "#lib/enhance.js";
   import type { RequestOutcome, RequestTarget } from "#lib/enums.js";
   import { todayIso } from "#lib/format.js";
   import { useFormat } from "#lib/i18n/context.js";

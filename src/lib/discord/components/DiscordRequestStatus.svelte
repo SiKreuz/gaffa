@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import Button from "@gaffa/ui/Button.svelte";
   import Message from "@gaffa/ui/Message.svelte";
   import { MessageCircle } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import { enhance } from "#lib/enhance.js";
   import type { GigStatus } from "#lib/enums.js";
   import { useFormat } from "#lib/i18n/context.js";
   import { allowed } from "#lib/user/access.svelte.js";
@@ -40,13 +40,16 @@
     method="POST"
     action="?/announceRequest"
     class="flex flex-wrap items-center gap-2 text-sm text-muted"
-    {@attach enhance(() => {
-      sendState = "sending";
-      return async ({ result, update }) => {
-        await update({ reset: false });
-        sendState = result.type === "success" ? "sent" : "failed";
-      };
-    })}
+    {@attach enhance(
+      () => {
+        sendState = "sending";
+        return async ({ result, update }) => {
+          await update({ reset: false });
+          sendState = result.type === "success" ? "sent" : "failed";
+        };
+      },
+      { onfailure: null },
+    )}
   >
     <MessageCircle class="size-4 shrink-0" aria-hidden="true" />
     <span>

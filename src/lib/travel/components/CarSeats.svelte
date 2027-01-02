@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import AvatarStack from "@gaffa/ui/AvatarStack.svelte";
   import Checkbox from "@gaffa/ui/Checkbox.svelte";
   import IconButton from "@gaffa/ui/IconButton.svelte";
@@ -8,6 +7,7 @@
   import { UserPlus } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import { enhance } from "#lib/enhance.js";
   import { guestCandidates, membersWithIds } from "#lib/hospitality/accommodation.js";
   import type { UserId } from "#lib/ids.js";
   import { allowed } from "#lib/user/access.svelte.js";
@@ -68,9 +68,17 @@
       <form
         method="POST"
         action="?/placePassenger"
-        {@attach enhance(() => async ({ update }) => {
-          await update({ reset: false });
-        })}
+        {@attach enhance(
+          ({ formElement }) =>
+            async ({ result, update }) => {
+              await update({ reset: false });
+              const box = formElement.elements.namedItem("seated");
+              if (result.type !== "success" && box instanceof HTMLInputElement) {
+                box.checked = inCar.includes(member.id);
+              }
+            },
+          { repeat: true },
+        )}
         class="flex items-center justify-between gap-3 rounded-md px-2.5 py-1.5 hover:bg-surface-2"
       >
         <input type="hidden" name="carId" value={car.id} />

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
+  import type { SubmitFunction } from "$app/forms";
   import { resolve } from "$app/paths";
   import Badge from "@gaffa/ui/Badge.svelte";
   import { button } from "@gaffa/ui/button.js";
@@ -11,6 +11,7 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import ConfirmButton from "#lib/components/ConfirmButton.svelte";
+  import { enhance } from "#lib/enhance.js";
   import type { ValidationMessage } from "#lib/forms.js";
   import { useFormat } from "#lib/i18n/context.js";
   import { allowed } from "#lib/user/access.svelte.js";
@@ -28,6 +29,16 @@
 
   const href = $derived(resolve("/settings/band-documents/[id]", { id: document.id }));
   const shownError = $derived(problem ? $content.problems[problem].value : error);
+
+  const toggle: SubmitFunction =
+    ({ formElement }) =>
+    async ({ result, update }) => {
+      await update({ reset: false });
+      const box = formElement.elements.namedItem("onEveryGig");
+      if (result.type !== "success" && box instanceof HTMLInputElement) {
+        box.checked = document.onEveryGig;
+      }
+    };
 
   function newVersion(event: Event & { currentTarget: HTMLInputElement }) {
     const file = event.currentTarget.files?.[0];
@@ -56,7 +67,7 @@
   </span>
   <span class="flex flex-wrap items-center gap-1">
     {#if allowed("edit")}
-      <form method="POST" action="?/toggleBandDocument" {@attach enhance()}>
+      <form method="POST" action="?/toggleBandDocument" {@attach enhance(toggle, { repeat: true })}>
         <input type="hidden" name="id" value={document.id} />
         <Switch
           name="onEveryGig"
@@ -72,7 +83,7 @@
         method="POST"
         action="?/replaceBandDocument"
         enctype="multipart/form-data"
-        {@attach enhance()}
+        {@attach enhance(undefined, { repeat: true })}
       >
         <input type="hidden" name="id" value={document.id} />
         <label class={button({ variant: "secondary", size: "md" })}>

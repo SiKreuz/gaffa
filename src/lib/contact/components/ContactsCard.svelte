@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
   import Badge from "@gaffa/ui/Badge.svelte";
   import Button from "@gaffa/ui/Button.svelte";
@@ -10,6 +9,7 @@
   import { Mail, Phone, X } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import { enhance } from "#lib/enhance.js";
   import { useLocale } from "#lib/i18n/context.js";
   import type { ContactId } from "#lib/ids.js";
   import { allowed } from "#lib/user/access.svelte.js";

@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import Button from "@gaffa/ui/Button.svelte";
   import Card from "@gaffa/ui/Card.svelte";
   import Field from "@gaffa/ui/Field.svelte";
@@ -11,6 +10,7 @@
 
   import type { ActSummary } from "#lib/act/act.types.js";
   import ActPicker from "#lib/act/components/ActPicker.svelte";
+  import { enhance } from "#lib/enhance.js";
   import FestivalPicker from "#lib/festival/components/FestivalPicker.svelte";
   import type { FestivalSummary } from "#lib/festival/festival.types.js";
   import type { ActId, FestivalId, VenueId } from "#lib/ids.js";

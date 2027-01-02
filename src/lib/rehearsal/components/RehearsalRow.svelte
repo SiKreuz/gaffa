@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import Badge from "@gaffa/ui/Badge.svelte";
   import Button from "@gaffa/ui/Button.svelte";
   import IconButton from "@gaffa/ui/IconButton.svelte";
@@ -7,6 +6,7 @@
   import { Check, FileText, MapPin, Pencil, Repeat, RotateCcw, X } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import { enhance } from "#lib/enhance.js";
   import type { RsvpAnswer } from "#lib/enums.js";
   import { useFormat } from "#lib/i18n/context.js";
   import type { UserId } from "#lib/ids.js";
@@ -138,18 +138,21 @@
             method="POST"
             action="?/rsvp"
             class="flex gap-2"
-            {@attach enhance(({ formData }) => {
-              const answer = formData.get("answer");
-              if (answer === "yes" || answer === "no") {
-                answered(answer);
-              }
-              return async ({ result, update }) => {
-                await update({ reset: false });
-                if (result.type !== "success") {
-                  rsvps = rehearsal.rsvps;
+            {@attach enhance(
+              ({ formData }) => {
+                const answer = formData.get("answer");
+                if (answer === "yes" || answer === "no") {
+                  answered(answer);
                 }
-              };
-            })}
+                return async ({ result, update }) => {
+                  await update({ reset: false });
+                  if (result.type !== "success") {
+                    rsvps = rehearsal.rsvps;
+                  }
+                };
+              },
+              { repeat: true },
+            )}
           >
             <input type="hidden" name="id" value={rehearsal.id} />
             {#each choices as { answer, icon: Icon } (answer)}

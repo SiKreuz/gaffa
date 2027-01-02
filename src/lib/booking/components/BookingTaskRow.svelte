@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
   import ColumnListRow from "@gaffa/ui/ColumnListRow.svelte";
   import Link from "@gaffa/ui/Link.svelte";
@@ -7,6 +6,7 @@
   import { useIntlayer } from "svelte-intlayer";
 
   import { dueLabel, urgency } from "#lib/checklist/checklist.js";
+  import { enhance } from "#lib/enhance.js";
   import { useLocale } from "#lib/i18n/context.js";
   import { allowed } from "#lib/user/access.svelte.js";
 

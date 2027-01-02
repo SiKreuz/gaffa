@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import Select from "@gaffa/ui/Select.svelte";
   import { Merge } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import ConfirmButton from "#lib/components/ConfirmButton.svelte";
+  import { enhance } from "#lib/enhance.js";
   import type { UserId } from "#lib/ids.js";
 
   import { becomesCrew } from "../merge";

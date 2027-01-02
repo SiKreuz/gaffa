@@ -1,10 +1,12 @@
 <script module lang="ts">
+  import { faker } from "@faker-js/faker/locale/en";
   import { overflowing } from "@gaffa/ui/overflow.js";
   import { defineMeta } from "@storybook/sveltekit";
   import { getIntlayer } from "intlayer";
-  import { expect } from "storybook/test";
+  import { expect, waitFor } from "storybook/test";
 
   import { buildCar, buildMember } from "#lib/testing/fixtures.js";
+  import { setActionResult } from "#lib/testing/forms.js";
   import { asRole } from "#lib/testing/roles.js";
 
   import CarSeats from "./CarSeats.svelte";
@@ -116,5 +118,18 @@
       .getBoundingClientRect();
     await expect(count.top).toBeLessThan(name.bottom);
     await expect(overflowing(canvasElement)).toEqual([]);
+  }}
+/>
+
+<Story
+  name="NotSavedTakesTheTickBack"
+  beforeEach={() => {
+    setActionResult({ type: "error", error: { status: 500, message: faker.lorem.sentence() } });
+  }}
+  play={async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: de.assign({ car: van.name }) }));
+    const box = canvas.getByRole("checkbox", { name: toni.name });
+    await userEvent.click(box);
+    await waitFor(() => expect(box).not.toBeChecked());
   }}
 />

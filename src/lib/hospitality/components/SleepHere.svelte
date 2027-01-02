@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import type { SubmitFunction } from "$app/forms";
   import Button from "@gaffa/ui/Button.svelte";
   import { ArrowRightLeft, Plus } from "@lucide/svelte";
   import { tick } from "svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import { enhance } from "#lib/enhance.js";
   import type { LodgingId } from "#lib/ids.js";
 
   import type { SleepChoice } from "../accommodation";

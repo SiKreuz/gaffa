@@ -1,7 +1,8 @@
 <script module lang="ts">
+  import { faker } from "@faker-js/faker/locale/en";
   import { defineMeta } from "@storybook/sveltekit";
   import { getIntlayer } from "intlayer";
-  import { expect, fn, within } from "storybook/test";
+  import { expect, fn, waitFor, within } from "storybook/test";
 
   import { buildBandDocument } from "#lib/testing/attachmentFixtures.js";
   import { setActionResult } from "#lib/testing/forms.js";
@@ -225,5 +226,19 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByRole("heading", { name: en.title })).toBeVisible();
     await expect(canvas.getByText(en.hint)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="NotSavedTurnsTheSwitchBack"
+  beforeEach={() => {
+    setActionResult({ type: "error", error: { status: 500, message: faker.lorem.sentence() } });
+  }}
+  play={async ({ canvas, userEvent }) => {
+    const plotSwitch = canvas.getByRole("switch", {
+      name: row.onEveryGigOf({ title: plot.title }),
+    });
+    await userEvent.click(plotSwitch);
+    await waitFor(() => expect(plotSwitch).not.toBeChecked());
   }}
 />

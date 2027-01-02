@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import { resolve } from "$app/paths";
   import Badge from "@gaffa/ui/Badge.svelte";
   import Button from "@gaffa/ui/Button.svelte";
@@ -10,6 +9,7 @@
 
   import StatusChip from "#lib/components/StatusChip.svelte";
   import StatusDot from "#lib/components/StatusDot.svelte";
+  import { enhance } from "#lib/enhance.js";
   import { followUpState } from "#lib/gig/status.js";
   import { useFormat } from "#lib/i18n/context.js";
   import RsvpAvatars from "#lib/rsvp/components/RsvpAvatars.svelte";

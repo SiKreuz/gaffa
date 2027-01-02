@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import Button from "@gaffa/ui/Button.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
   import type { BookingOption } from "#lib/booking/booking.types.js";
   import ConfirmOfferDialog from "#lib/booking/components/ConfirmOfferDialog.svelte";
   import type { AnswerReminderSchedule } from "#lib/discord/discord.types.js";
+  import { enhance } from "#lib/enhance.js";
   import { useFormat } from "#lib/i18n/context.js";
   import type { MemberRsvp } from "#lib/rsvp/roster.js";
   import type { Member } from "#lib/user/user.types.js";

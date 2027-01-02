@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import type { SubmitFunction } from "$app/forms";
   import Button from "@gaffa/ui/Button.svelte";
   import Dialog from "@gaffa/ui/Dialog.svelte";
   import MultiSelect from "@gaffa/ui/MultiSelect.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import { enhance } from "#lib/enhance.js";
   import { bandRoles } from "#lib/enums.js";
   import { pickedRoles } from "#lib/user/roles.js";
   import type { PickableRole } from "#lib/user/roles.js";
@@ -77,7 +77,7 @@
   }
 </script>
 
-<form bind:this={form} method="POST" action="?/change" {@attach enhance(submit)}>
+<form bind:this={form} method="POST" action="?/change" {@attach enhance(submit, { repeat: true })}>
   <input type="hidden" name="id" value={user.id} />
   {#each roles as role (role)}<input type="hidden" name={role} value="on" />{/each}
   <MultiSelect

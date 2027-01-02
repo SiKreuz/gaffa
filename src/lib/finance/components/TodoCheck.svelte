@@ -1,7 +1,8 @@
 <script lang="ts">
-  import { enhance } from "$app/forms";
   import type { SubmitFunction } from "$app/forms";
   import Checkbox from "@gaffa/ui/Checkbox.svelte";
+
+  import { enhance } from "#lib/enhance.js";
 
   import type { CheckKind } from "../checks";
   import type { CheckRef } from "../finance.schema";
@@ -48,7 +49,7 @@
   }
 </script>
 
-<form method="POST" action="?/setCheck" {@attach enhance(tick)}>
+<form method="POST" action="?/setCheck" {@attach enhance(tick, { repeat: true })}>
   <input type="hidden" name="items" value={JSON.stringify([item])} />
   <input type="hidden" name="check" value={check} />
   {#if caption === null}
