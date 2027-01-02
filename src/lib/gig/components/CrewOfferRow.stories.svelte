@@ -10,7 +10,9 @@
 
   const de = getIntlayer("CrewAnswerForm", "de");
   const en = getIntlayer("CrewAnswerForm", "en");
-  const offer = buildCrewOffer({ getIn: "16:30" });
+  const row = getIntlayer("CrewOfferRow", "de");
+  const { status } = getIntlayer("StatusChip", "de");
+  const offer = buildCrewOffer({ getIn: "16:30", showTime: "21:00", status: "pending" });
 
   const { Story } = defineMeta({
     title: "Gig/CrewOfferRow",
@@ -27,10 +29,33 @@
       expect.stringContaining(`/gigs/${offer.id}`),
     );
     await expect(canvas.getByText("16:30")).toBeVisible();
+    await expect(canvas.queryByText("21:00")).toBeNull();
+    await expect(canvas.getByText(status.pending)).toBeVisible();
+    await expect(canvas.getByText(row.bandUndecided)).toBeVisible();
     await expect(canvas.getByRole("button", { name: de.yes })).toHaveAttribute(
       "aria-pressed",
       "false",
     );
+  }}
+/>
+
+<Story
+  name="Confirmed, only the show time known"
+  args={{ offer: buildCrewOffer({ showTime: "21:00" }) }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText("21:00")).toBeVisible();
+    await expect(canvas.getByText(row.show)).toBeVisible();
+    await expect(canvas.getByText(status.confirmed)).toBeVisible();
+    await expect(canvas.queryByText(row.bandUndecided)).toBeNull();
+  }}
+/>
+
+<Story
+  name="No times yet"
+  args={{ offer: buildCrewOffer() }}
+  play={async ({ canvas }) => {
+    await expect(canvas.queryByText("–")).toBeNull();
+    await expect(canvas.queryByText(row.getIn)).toBeNull();
   }}
 />
 

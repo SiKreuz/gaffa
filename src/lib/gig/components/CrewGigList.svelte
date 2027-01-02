@@ -60,14 +60,6 @@
         {@render list(upcoming)}
       {/if}
     </section>
-    {#if past.length > 0}
-      <section aria-labelledby="crew-past" class="flex flex-col gap-2">
-        <h2 id="crew-past" class={headingClass}>
-          {$content.past}
-        </h2>
-        {@render list(past)}
-      </section>
-    {/if}
   {/if}
 
   {#if unneeded.length > 0}
@@ -75,14 +67,30 @@
       <h2 id="crew-unneeded" class={headingClass}>{$content.unneeded}</h2>
       <Card as="ul" divided>
         {#each unneeded as gig (gig.id)}
-          <li class="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-4 px-4 py-3 text-sm">
-            <time datetime={gig.date} class="tabular-nums">{format.date(gig.date)}</time>
-            <span class="min-w-0 truncate">
-              {[gig.title, gig.venue?.name, gig.venue?.city].filter(Boolean).join(" · ")}
-            </span>
+          <li class="grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-x-4 px-4 py-3.5">
+            <time datetime={gig.date} class="text-sm font-semibold tabular-nums">
+              {format.date(gig.date)}
+            </time>
+            <div class="flex min-w-0 flex-col gap-0.5 wrap-anywhere">
+              <span class="font-semibold">{gig.title}</span>
+              {#if gig.venue}
+                <span class="text-sm text-muted">
+                  {[gig.venue.name, gig.venue.city].filter(Boolean).join(", ")}
+                </span>
+              {/if}
+            </div>
           </li>
         {/each}
       </Card>
+    </section>
+  {/if}
+
+  {#if past.length > 0}
+    <section aria-labelledby="crew-past" class="flex flex-col gap-2">
+      <h2 id="crew-past" class={headingClass}>
+        {$content.past}
+      </h2>
+      {@render list(past)}
     </section>
   {/if}
 </div>

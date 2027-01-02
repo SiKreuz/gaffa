@@ -8,13 +8,14 @@
   import { useFormat } from "#lib/i18n/context.js";
 
   import type { CrewGigSummary } from "../crewGig.types";
-  import { displayStatus } from "../status";
+  import { displayStatus, isClosed } from "../status";
 
   let { gig, today }: { gig: CrewGigSummary; today: string } = $props();
 
   const content = useIntlayer("CrewGigRow");
   const format = useFormat();
 
+  const droppedOut = $derived(gig.answer === "no" && gig.date >= today && !isClosed(gig.status));
   const spot = $derived(
     gig.sleepsAt &&
       spotLabel(gig.sleepsAt, gig.sleepsAt.position, {
@@ -41,6 +42,9 @@
       <span class="truncate text-sm text-muted">
         {[gig.venue.name, gig.venue.city].filter(Boolean).join(", ")}
       </span>
+    {/if}
+    {#if droppedOut}
+      <span class="text-sm font-medium text-danger">{$content.droppedOut}</span>
     {/if}
   </div>
   <div class="col-start-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm sm:contents">

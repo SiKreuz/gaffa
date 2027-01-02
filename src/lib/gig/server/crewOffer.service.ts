@@ -19,7 +19,7 @@ import type {
 import { byDateAndTitle } from "../gig";
 import { isSoundEngineerOf, listCrewGigs } from "./crewGig.service";
 import { toCrewOffer, toUnneededGig } from "./crewOffer.mapper";
-import { answerableGigs, hasEngineer, openOffers } from "./openOffers";
+import { answerableGigs, hasEngineer, offeredGigs, openOffers } from "./openOffers";
 import type { AnswerResult } from "./rsvp.service";
 
 export async function crewView(
@@ -36,7 +36,7 @@ export async function crewView(
 
 function offerRows(db: Reader, userId: UserId, today: Temporal.PlainDate) {
   return openOffers(db, today)
-    .select("id", "title", "date")
+    .select("id", "title", "date", "status")
     .include("venue", (venue) => venue.select("name", "city"))
     .include("timetable", (entry) => entry.select("position", "kind", "start"))
     .include("crewAnswers", (given) => given.where({ userId }).select("answer"));
@@ -65,10 +65,13 @@ export async function listUnneededGigs(
   userId: UserId,
   today = currentDay(),
 ): Promise<UnneededGig[]> {
-  const rows = await answerableGigs(db, today)
+  const rows = await offeredGigs(db)
+    .where((gig) => gig.date.gte(today))
     .where((gig) => gig.crewAnswers.some({ userId, answer: "yes" }))
     .where((gig) => gig.engineers.none({ userId }))
-    .where((gig) => or(gig.houseEngineer.eq(true), hasEngineer(gig)))
+    .where((gig) =>
+      or(gig.houseEngineer.eq(true), hasEngineer(gig), gig.status.in(["declined", "cancelled"])),
+    )
     .select("id", "title", "date")
     .include("venue", (venue) => venue.select("name", "city"))
     .all();

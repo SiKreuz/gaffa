@@ -33,11 +33,12 @@ export const buildCrewGigSummary = (overrides: Partial<CrewGigSummary> = {}): Cr
     accommodationNotNeeded: false,
     car: null,
     settled: false,
+    answer: null,
     ...overrides,
   });
 
 export const buildCrewOffer = (overrides: Partial<CrewOffer> = {}): CrewOffer =>
-  crewOfferSchema.parse({ ...buildCrewGigSummary(), answer: null, ...overrides });
+  crewOfferSchema.parse({ ...buildCrewGigSummary(), ...overrides });
 
 export const buildCrewSettlement = (overrides: Partial<CrewSettlement> = {}): CrewSettlement =>
   crewSettlementSchema.parse({

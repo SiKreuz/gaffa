@@ -1,12 +1,18 @@
 import { assert, describe, expect } from "vitest";
 
 import { currentDay } from "#lib/server/clock.js";
-import { inDays, sayAvailable, storedCrewAnswers } from "#lib/server/crewTesting.js";
+import {
+  inDays,
+  sayAvailable,
+  storeCrewAnswers,
+  storedCrewAnswers,
+} from "#lib/server/crewTesting.js";
 import { addGigEngineer } from "#lib/server/engineerTesting.js";
 import { buildTechInput, test, userClaims } from "#lib/server/testing.js";
 import { createCrewWithoutAccount } from "#lib/server/userTesting.js";
 import { updateTech } from "#lib/tech/server/tech.service.js";
 
+import { listCrewGigs } from "./crewGig.service";
 import {
   answerAsCrew,
   crewView,
@@ -38,7 +44,17 @@ describe("open offers", () => {
 
     assert(offer?.venue);
     expect(keysOf(offer)).toStrictEqual(
-      ["answer", "date", "departure", "getIn", "id", "showTime", "title", "venue"].toSorted(),
+      [
+        "answer",
+        "date",
+        "departure",
+        "getIn",
+        "id",
+        "showTime",
+        "status",
+        "title",
+        "venue",
+      ].toSorted(),
     );
     expect(keysOf(offer.venue)).toStrictEqual(["city", "name"]);
     expect(offer).toMatchObject({ id: gig.id, getIn: "16:00", answer: null });
@@ -135,6 +151,36 @@ describe("gigs that don't need someone who was available", () => {
   });
 });
 
+describe("gigs that fell through", () => {
+  test.for([
+    { label: "a cancelled gig", fields: { status: "cancelled" as const }, listed: 1 },
+    { label: "a declined offer", fields: { status: "declined" as const }, listed: 1 },
+    {
+      label: "a request that was never an offer",
+      fields: { status: "declined" as const, requestedAt: inDays(0) },
+      listed: 0,
+    },
+    {
+      label: "a gig already over",
+      fields: { status: "cancelled" as const, date: inDays(-1) },
+      listed: 0,
+    },
+  ])("$label: $listed for who was available", async (fell, { db, insertGig, insertCrew }) => {
+    const { id } = await insertGig({ date: inDays(7), ...fell.fields });
+    const [available, out, picked] = [await insertCrew(), await insertCrew(), await insertCrew()];
+    await addGigEngineer(db, id, picked.id);
+    await storeCrewAnswers(db, id, [
+      { userId: available.id, answer: "yes" },
+      { userId: out.id, answer: "no" },
+      { userId: picked.id, answer: "yes" },
+    ]);
+
+    expect(await listUnneededGigs(db, available.id)).toHaveLength(fell.listed);
+    expect(await listUnneededGigs(db, out.id)).toStrictEqual([]);
+    expect(await listUnneededGigs(db, picked.id)).toStrictEqual([]);
+  });
+});
+
 describe("the replies booking sees", () => {
   test("list everyone in the crew who can sign in, answered or not", async ({
     db,
@@ -209,6 +255,7 @@ describe("answering as crew", () => {
 
     expect(answered).toBe("answered");
     expect(await ownCrewAnswer(db, own)).toStrictEqual({ answer: "no" });
+    expect(await listCrewGigs(db, crew.id)).toMatchObject([{ id, answer: "no" }]);
     expect((await getGig(db, id))?.tech.soundEngineers).toMatchObject([{ id: crew.id }]);
   });
 

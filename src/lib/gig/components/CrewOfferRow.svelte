@@ -3,6 +3,7 @@
   import { Clock } from "@lucide/svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import StatusChip from "#lib/components/StatusChip.svelte";
   import { useFormat } from "#lib/i18n/context.js";
 
   import type { CrewOffer } from "../crewOffer.types";
@@ -15,7 +16,7 @@
 </script>
 
 <div
-  class="relative grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 px-4 py-3.5 transition-colors hover:bg-surface-2 sm:grid-cols-[5.5rem_minmax(0,1fr)_5rem_auto]"
+  class="relative grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 px-4 py-3.5 transition-colors hover:bg-surface-2 sm:grid-cols-[5.5rem_minmax(0,1fr)_auto]"
 >
   <time datetime={offer.date} class="text-sm font-semibold tabular-nums">
     {format.date(offer.date)}
@@ -32,12 +33,26 @@
         {[offer.venue.name, offer.venue.city].filter(Boolean).join(", ")}
       </span>
     {/if}
+    {#if offer.status === "pending"}
+      <span class="text-sm text-muted">{$content.bandUndecided}</span>
+    {/if}
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+      <StatusChip status={offer.status} />
+      {#if offer.getIn}
+        <span class="flex items-center gap-1.5 tabular-nums">
+          <Clock class="size-3.5 text-muted" />
+          <span class="sr-only">{$content.getIn}</span>
+          {offer.getIn}
+        </span>
+      {:else if offer.showTime}
+        <span class="flex items-center gap-1.5 tabular-nums">
+          <Clock class="size-3.5 text-muted" />
+          <span>{$content.show}</span>
+          <span>{offer.showTime}</span>
+        </span>
+      {/if}
+    </div>
   </div>
-  <span class="col-start-2 flex items-center gap-1.5 text-sm tabular-nums sm:col-start-auto">
-    <Clock class="size-3.5 text-muted" />
-    <span class="sr-only">{$content.getIn}</span>
-    {offer.getIn || "–"}
-  </span>
   <div class="relative col-span-full sm:col-span-1">
     <CrewAnswerForm gigId={offer.id} title={offer.title} answer={offer.answer} />
   </div>

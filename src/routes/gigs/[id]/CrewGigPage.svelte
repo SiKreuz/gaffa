@@ -13,7 +13,7 @@
   import GigNote from "#lib/gig/components/GigNote.svelte";
   import NextUpCard from "#lib/gig/components/NextUpCard.svelte";
   import { nextUp } from "#lib/gig/daysheet.js";
-  import { displayStatus } from "#lib/gig/status.js";
+  import { displayStatus, lastDay } from "#lib/gig/status.js";
   import { useFormat } from "#lib/i18n/context.js";
   import { postalAddress } from "#lib/venue/venue.js";
 
@@ -63,6 +63,9 @@
             <span class="text-muted">
               {gig.venue.name}{gig.venue.city ? `, ${gig.venue.city}` : ""}
             </span>
+          {/if}
+          {#if gig.basics.status === "pending" && lastDay(gig.basics) >= today}
+            <span class="text-muted">{$content.bandUndecided}</span>
           {/if}
         </div>
       </div>

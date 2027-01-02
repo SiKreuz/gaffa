@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { overflowing } from "@gaffa/ui/overflow.js";
   import { defineMeta } from "@storybook/sveltekit";
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
@@ -14,6 +15,9 @@
   const next = buildCrewGigSummary({ date: "2026-12-05" });
   const offer = buildCrewOffer({ date: "2026-12-12" });
   const unneeded = buildCrewOffer({ date: "2026-12-19" });
+  const farAway = buildCrewOffer({
+    venue: { name: "Kulturzentrum Alte Spinnerei", city: "Garmisch-Partenkirchen" },
+  });
   const played = buildCrewGigSummary({ date: "2026-10-03" });
 
   const { Story } = defineMeta({
@@ -37,15 +41,29 @@
 />
 
 <Story
-  name="Open offers on top, gigs without need for them at the end"
+  name="Open offers on top, gigs without need for them above the past ones"
   args={{ offers: [offer], unneeded: [unneeded] }}
   play={async ({ canvas }) => {
-    const [first] = canvas.getAllByRole("region");
+    const [first, second, third, last] = canvas.getAllByRole("region");
     await expect(first).toHaveAccessibleName(de.offers);
     await expect(first).toHaveTextContent(offer.title);
-    const last = canvas.getByRole("region", { name: de.unneeded });
-    await expect(last).toHaveTextContent(unneeded.title);
+    await expect(second).toHaveAccessibleName(de.upcoming);
+    await expect(third).toHaveAccessibleName(de.unneeded);
+    await expect(third).toHaveTextContent(unneeded.title);
+    await expect(last).toHaveAccessibleName(de.past);
     await expect(canvas.queryByRole("link", { name: unneeded.title })).toBeNull();
+  }}
+/>
+
+<Story
+  name="Shows the whole venue of a gig without need for them on a phone"
+  args={{ gigs: [], unneeded: [farAway] }}
+  globals={{ viewport: { value: "mobile1" } }}
+  play={async ({ canvas, canvasElement }) => {
+    const place = canvas.getByText(`${farAway.venue?.name}, ${farAway.venue?.city}`);
+    await expect(place).toBeVisible();
+    await expect(place.scrollWidth).toBeLessThanOrEqual(place.clientWidth);
+    await expect(overflowing(canvasElement)).toEqual([]);
   }}
 />
 

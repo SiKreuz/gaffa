@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-import { rsvpAnswers } from "#lib/enums.js";
 import { userIdSchema } from "#lib/ids.js";
 import type { GigId, UserId } from "#lib/ids.js";
 
@@ -11,19 +10,17 @@ export type CrewOfGig = { gigId: GigId; userId: UserId };
 
 export type CrewView = "full" | "offer";
 
-const crewAnswerSchema = z.enum(rsvpAnswers).nullable();
-
-export const crewOfferSchema = crewGigSummarySchema
-  .pick({
-    id: true,
-    title: true,
-    date: true,
-    venue: true,
-    departure: true,
-    getIn: true,
-    showTime: true,
-  })
-  .extend({ answer: crewAnswerSchema });
+export const crewOfferSchema = crewGigSummarySchema.pick({
+  id: true,
+  title: true,
+  date: true,
+  status: true,
+  venue: true,
+  departure: true,
+  getIn: true,
+  showTime: true,
+  answer: true,
+});
 
 export type CrewOffer = z.output<typeof crewOfferSchema>;
 
@@ -39,7 +36,7 @@ export type UnneededGig = z.output<typeof unneededGigSchema>;
 export const crewReplySchema = z.object({
   id: userIdSchema,
   name: z.string(),
-  answer: crewAnswerSchema,
+  answer: crewGigSummarySchema.shape.answer,
 });
 
 export type CrewReply = z.output<typeof crewReplySchema>;

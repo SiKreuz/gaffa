@@ -11,7 +11,13 @@
 
   const de = getIntlayer("CrewOfferPage", "de");
   const en = getIntlayer("CrewOfferPage", "en");
-  const offer = buildCrewOffer({ departure: "13:00", getIn: "16:30", showTime: "21:00" });
+  const { status } = getIntlayer("StatusChip", "de");
+  const offer = buildCrewOffer({
+    departure: "13:00",
+    getIn: "16:30",
+    showTime: "21:00",
+    status: "pending",
+  });
 
   const { Story } = defineMeta({
     title: "Gig/CrewOfferPage",
@@ -30,6 +36,27 @@
     for (const time of ["13:00", "16:30", "21:00"]) {
       await expect(canvas.getByText(time)).toBeVisible();
     }
+    await expect(canvas.getByText(status.pending)).toBeVisible();
+    await expect(canvas.getByText(de.bandUndecided)).toBeVisible();
+    await expect(canvas.queryByText(de.noMessage)).toBeNull();
+  }}
+/>
+
+<Story
+  name="Confirmed gig, answered"
+  args={{ offer: buildCrewOffer({ answer: "yes" }) }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(status.confirmed)).toBeVisible();
+    await expect(canvas.queryByText(de.bandUndecided)).toBeNull();
+    await expect(canvas.getByText(de.noMessage)).toBeVisible();
+  }}
+/>
+
+<Story
+  name="Answered with a no"
+  args={{ offer: buildCrewOffer({ answer: "no" }) }}
+  play={async ({ canvas }) => {
+    await expect(canvas.queryByText(de.noMessage)).toBeNull();
   }}
 />
 

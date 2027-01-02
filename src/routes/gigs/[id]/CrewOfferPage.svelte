@@ -7,6 +7,7 @@
   import PageTitle from "@gaffa/ui/PageTitle.svelte";
   import { useIntlayer } from "svelte-intlayer";
 
+  import StatusChip from "#lib/components/StatusChip.svelte";
   import CrewAnswerForm from "#lib/gig/components/CrewAnswerForm.svelte";
   import GigDateTile from "#lib/gig/components/GigDateTile.svelte";
   import type { CrewOffer } from "#lib/gig/crewOffer.types.js";
@@ -35,12 +36,16 @@
   <div class="flex flex-wrap items-start gap-4">
     <GigDateTile date={offer.date} />
     <div class="flex min-w-0 flex-1 flex-col gap-1">
+      <StatusChip status={offer.status} />
       <PageTitle>{offer.title}</PageTitle>
       <time datetime={offer.date} class="text-muted tabular-nums">{format.date(offer.date)}</time>
       {#if offer.venue}
         <span class="text-muted">
           {[offer.venue.name, offer.venue.city].filter(Boolean).join(", ")}
         </span>
+      {/if}
+      {#if offer.status === "pending"}
+        <span class="text-muted">{$content.bandUndecided}</span>
       {/if}
     </div>
   </div>
@@ -51,6 +56,9 @@
       <p class="text-sm text-muted">{$content.hint}</p>
     </div>
     <CrewAnswerForm gigId={offer.id} title={offer.title} answer={offer.answer} />
+    <p role="status" class="text-sm text-muted empty:hidden">
+      {#if offer.answer === "yes"}{$content.noMessage}{/if}
+    </p>
   </section>
 
   {#if times.length > 0}

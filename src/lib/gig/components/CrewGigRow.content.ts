@@ -7,6 +7,7 @@ import hospitalityContent from "../../hospitality/hospitality.content";
 export default {
   key: "CrewGigRow",
   content: {
+    droppedOut: t({ de: "Du hast abgesagt", en: "You said you can't" }),
     getIn: enumsContent.content.timetableKind.getin,
     sleepingSpot: t({ de: "Schlafplatz", en: "Sleeping spot" }),
     lodgingType: hospitalityContent.content.lodgingType,

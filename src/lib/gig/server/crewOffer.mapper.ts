@@ -9,10 +9,11 @@ type UnneededRow = Pick<Scalars<Models.Gig>, "id" | "title" | "date"> & {
   venue: Pick<Scalars<Models.Venue>, "name" | "city"> | null;
 };
 
-type OfferRow = UnneededRow & {
-  timetable: Pick<Scalars<Models.TimetableEntry>, "position" | "kind" | "start">[];
-  crewAnswers: Pick<Scalars<Models.CrewAnswer>, "answer">[];
-};
+type OfferRow = UnneededRow &
+  Pick<Scalars<Models.Gig>, "status"> & {
+    timetable: Pick<Scalars<Models.TimetableEntry>, "position" | "kind" | "start">[];
+    crewAnswers: Pick<Scalars<Models.CrewAnswer>, "answer">[];
+  };
 
 export function toUnneededGig(row: UnneededRow): UnneededGig {
   return unneededGigSchema.parse({
@@ -26,6 +27,7 @@ export function toUnneededGig(row: UnneededRow): UnneededGig {
 export function toCrewOffer(row: OfferRow): CrewOffer {
   return crewOfferSchema.parse({
     ...toUnneededGig(row),
+    status: row.status,
     departure: startOf(row, "departure"),
     getIn: startOf(row, "getin"),
     showTime: startOf(row, "show"),

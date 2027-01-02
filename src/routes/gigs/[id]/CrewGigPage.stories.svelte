@@ -5,7 +5,7 @@
   import { getIntlayer } from "intlayer";
   import { expect } from "storybook/test";
 
-  import { formatter } from "#lib/format.js";
+  import { addDays, formatter, todayIso } from "#lib/format.js";
   import { buildCrewGig } from "#lib/testing/crewFixtures.js";
   import { buildCrewPage } from "#lib/testing/crewPageFixtures.js";
   import { buildGigDeal, buildMember, buildVenue } from "#lib/testing/fixtures.js";
@@ -31,6 +31,9 @@
   const withoutExtras = buildCrewGig({
     basics: { title: faker.music.songName(), date: "2026-11-21", status: "pending", notes: "" },
   });
+  const undecided = buildCrewGig({
+    basics: { ...withoutExtras.basics, date: addDays(todayIso(), 7) },
+  });
   const paid = {
     ...gig,
     deal: buildGigDeal({ dealType: "fixedFee", fee: 700, dealNotes: faker.lorem.sentence() }),
@@ -49,6 +52,7 @@
   const settlement = getIntlayer("CrewSettlementSection", "de");
   const entries = getIntlayer("OwnEntriesSection", "de");
   const chip = getIntlayer("StatusChip", "de");
+  const de = getIntlayer("CrewGigPage", "de");
   const en = getIntlayer("CrewGigPage", "en");
 
   const { Story } = defineMeta({
@@ -67,6 +71,7 @@
     await expect(canvas.getByText(/Waldrock 2026/u)).toBeVisible();
     await expect(canvas.queryByRole("link", { name: /Waldrock/u })).toBeNull();
     await expect(canvas.getByRole("heading", { name: attendance.heading })).toBeVisible();
+    await expect(canvas.queryByText(de.bandUndecided)).toBeNull();
   }}
 />
 
@@ -98,6 +103,15 @@
   play={async ({ canvas }) => {
     await expect(canvas.queryByText(note.notes)).toBeNull();
     await expect(canvas.queryByText(/Waldrock/u)).toBeNull();
+    await expect(canvas.queryByText(de.bandUndecided)).toBeNull();
+  }}
+/>
+
+<Story
+  name="The band hasn't said yes yet"
+  args={{ data: buildCrewPage(undecided) }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.bandUndecided)).toBeVisible();
   }}
 />
 

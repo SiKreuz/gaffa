@@ -24,6 +24,7 @@ type CrewGigRow = Pick<
   lodgings: (Pick<Scalars<Models.Lodging>, "position" | "name" | "type"> & {
     guests: Pick<Scalars<Models.LodgingGuest>, "userId">[];
   })[];
+  crewAnswers: Pick<Scalars<Models.CrewAnswer>, "answer">[];
 };
 
 function sleepsAt(row: CrewGigRow, userId: UserId) {
@@ -57,5 +58,6 @@ export function toCrewGigSummary(row: CrewGigRow, userId: UserId): CrewGigSummar
     accommodationNotNeeded: row.accommodationNotNeeded,
     car: carOf(row, userId),
     settled: isSettled(row, row.tour),
+    answer: row.crewAnswers[0]?.answer ?? null,
   });
 }
