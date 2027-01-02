@@ -16,5 +16,9 @@ export default {
     website: commonContent.content.website,
     loadIn: t({ de: "Ladezone / Parken", en: "Load-in / parking" }),
     notes: commonContent.content.notes,
+    notesHint: t({
+      de: "Auch die Tontechnik der Gigs hier kann das lesen.",
+      en: "Sound engineers of gigs here can read this too.",
+    }),
   },
 } satisfies Dictionary;

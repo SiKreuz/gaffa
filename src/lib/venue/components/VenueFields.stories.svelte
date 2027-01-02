@@ -110,6 +110,15 @@
 />
 
 <Story
+  name="Notes read by sound engineers"
+  play={async ({ canvas }) => {
+    await expect(canvas.getByRole("textbox", { name: de.notes })).toHaveAccessibleDescription(
+      de.notesHint,
+    );
+  }}
+/>
+
+<Story
   name="MaxLengths"
   play={async ({ canvas }) => {
     for (const [name, max] of [

@@ -28,6 +28,11 @@ export default {
     notes: commonContent.content.notes,
     venueOpen: t({ de: "Venue noch offen", en: "Venue still open" }),
     loadIn: t({ de: "Ladezone / Parken", en: "Loading / parking" }),
+    atFestival: t({ de: "Festival", en: "Festival" }),
+    soundEngineerReads: t({
+      de: "Auch die Tontechnik des Gigs kann das lesen.",
+      en: "The gig’s sound engineer can read this too.",
+    }),
     print: t({ de: "Drucken", en: "Print" }),
     sections: {
       timetable,

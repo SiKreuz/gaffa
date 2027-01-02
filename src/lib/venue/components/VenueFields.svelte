@@ -62,7 +62,7 @@
   <Field class="sm:col-span-2" label={$content.loadIn}>
     <Textarea name="loadIn" value={value("loadIn")} maxlength={maxLength(fields.loadIn)} />
   </Field>
-  <Field class="sm:col-span-2" label={$content.notes}>
+  <Field class="sm:col-span-2" label={$content.notes} hint={$content.notesHint}>
     <Textarea name="notes" value={value("notes")} maxlength={maxLength(fields.notes)} />
   </Field>
 </div>
