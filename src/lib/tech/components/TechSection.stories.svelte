@@ -67,6 +67,38 @@
   play={async ({ canvas }) => {
     await expect(canvas.getByText(de.reply.no)).toBeVisible();
     await expect(canvas.queryByText(second.name)).toBeNull();
+    await expect(canvas.getByText(de.askOthers({ names: engineer.name }))).toBeVisible();
+  }}
+/>
+
+<Story
+  name="All picked engineers can't after all"
+  args={{
+    tech: { ...filled, soundEngineers: [engineer, second] },
+    replies: [
+      { ...engineer, answer: "no" },
+      { ...second, answer: "no" },
+    ],
+    editing: true,
+  }}
+  play={async ({ canvas }) => {
+    const names = `${engineer.name} und ${second.name}`;
+    await expect(canvas.getByText(de.askOthers({ names }))).toBeVisible();
+  }}
+/>
+
+<Story
+  name="One of two picked engineers can't"
+  args={{
+    tech: { ...filled, soundEngineers: [engineer, second] },
+    replies: [
+      { ...engineer, answer: "no" },
+      { ...second, answer: "yes" },
+    ],
+  }}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(de.reply.no)).toBeVisible();
+    await expect(canvas.queryByText(de.askOthers({ names: engineer.name }))).toBeNull();
   }}
 />
 

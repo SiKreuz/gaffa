@@ -18,11 +18,10 @@
   import { maxLength } from "#lib/forms.js";
   import type { CrewReply } from "#lib/gig/crewOffer.types.js";
   import { useFormat } from "#lib/i18n/context.js";
-  import type { UserId } from "#lib/ids.js";
   import MemberAvatar from "#lib/user/components/MemberAvatar.svelte";
   import type { Member } from "#lib/user/user.types.js";
 
-  import { soundEngineerOpen, withSoundEngineers } from "../tech";
+  import { saidNo, soundEngineerOpen, withSoundEngineers } from "../tech";
   import { techInputSchema } from "../tech.schema";
   import type { BacklineItem, GigTech } from "../tech.types";
   import EngineerPicker from "./EngineerPicker.svelte";
@@ -76,7 +75,12 @@
       }))
       .filter(({ names }) => names.length > 0),
   );
-  const cant = (id: UserId) => replies.some((reply) => reply.id === id && reply.answer === "no");
+  const askOthers = $derived(
+    tech.soundEngineers.length > 0 && tech.soundEngineers.every(({ id }) => saidNo(replies, id))
+      ? $content.askOthers({ names: format.list(tech.soundEngineers.map(({ name }) => name)) })
+          .value
+      : undefined,
+  );
   const checks = $derived([{ label: $content.techRider.value, done: tech.riderSent }]);
 </script>
 
@@ -89,7 +93,7 @@
           <div class="flex flex-col">
             <span class="text-sm font-semibold">{engineer.name}</span>
             <span class="text-xs text-muted">{$content.soundEngineer}</span>
-            {#if cant(engineer.id)}
+            {#if saidNo(replies, engineer.id)}
               <span class="text-xs font-medium text-danger">{$content.reply.no}</span>
             {/if}
           </div>
@@ -104,6 +108,7 @@
           {/if}
         </span>
       {/each}
+      {#if askOthers}<p class="text-sm text-muted">{askOthers}</p>{/if}
       {#if soundEngineerOpen(tech) && replyGroups.length > 0}
         <FactList>
           {#each replyGroups as { key, names } (key)}
@@ -169,7 +174,7 @@
     <div class="border-t border-border pt-5">
       <Field
         label={$content.soundEngineer}
-        hint={engineers.length === 0 ? $content.noCrew : undefined}
+        hint={engineers.length === 0 ? $content.noCrew : askOthers}
         error={errors.soundEngineers}
       >
         <EngineerPicker

@@ -7,7 +7,7 @@ export default {
   key: "CrewAnswerForm",
   content: {
     question: insert(t({ de: "Kannst du bei {{title}}?", en: "Can you do {{title}}?" })),
-    yes: techContent.content.available,
-    no: techContent.content.unavailable,
+    yes: techContent.content.reply.yes,
+    no: techContent.content.reply.no,
   },
 } satisfies Dictionary;

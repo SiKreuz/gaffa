@@ -18,6 +18,10 @@ export function soundEngineerOpen({
   return soundEngineers.length === 0 && !houseEngineer;
 }
 
+export function saidNo(replies: readonly CrewReply[], id: string): boolean {
+  return replies.some((reply) => reply.id === id && reply.answer === "no");
+}
+
 const answerRank = { yes: 0, no: 2 } as const;
 
 const rank = (answer: CrewReply["answer"] | undefined) => (answer ? answerRank[answer] : 1);

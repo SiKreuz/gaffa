@@ -11,6 +11,7 @@ import { addGigEngineer } from "#lib/server/engineerTesting.js";
 import { buildTechInput, test, userClaims } from "#lib/server/testing.js";
 import { createCrewWithoutAccount } from "#lib/server/userTesting.js";
 import { updateTech } from "#lib/tech/server/tech.service.js";
+import { changeUser } from "#lib/user/server/leaving.service.js";
 
 import { listCrewGigs } from "./crewGig.service";
 import {
@@ -182,6 +183,29 @@ describe("gigs that fell through", () => {
 });
 
 describe("the replies booking sees", () => {
+  test("keep the no of a picked engineer who became a member", async ({
+    db,
+    insertGig,
+    insertCrew,
+  }) => {
+    const { id } = await insertGig({ date: inDays(7) });
+    const [promoted, silent, actor] = [await insertCrew(), await insertCrew(), await insertCrew()];
+    await addGigEngineer(db, id, promoted.id);
+    await addGigEngineer(db, id, await createCrewWithoutAccount(db, userClaims().name));
+    await answerAsCrew(db, { gigId: id, userId: promoted.id, answer: "no" });
+    await changeUser(db, actor.id, { id: promoted.id, crew: false, roles: [] });
+
+    const replies = await listCrewReplies(db, id);
+
+    expect(new Map(replies.map((reply) => [reply.id, reply.answer]))).toStrictEqual(
+      new Map([
+        [promoted.id, "no"],
+        [silent.id, null],
+        [actor.id, null],
+      ]),
+    );
+  });
+
   test("list everyone in the crew who can sign in, answered or not", async ({
     db,
     insertGig,

@@ -12,7 +12,7 @@
   import type { Created, QuickCreate } from "#lib/quickCreate.js";
   import type { Member } from "#lib/user/user.types.js";
 
-  import { byAnswer } from "../tech";
+  import { byAnswer, saidNo } from "../tech";
 
   const house = "house";
 
@@ -61,9 +61,6 @@
     return (chosen.length > 0 ? $content.addPlaceholder : $content.placeholder).value;
   });
 
-  const cant = (id: Choice["id"]) =>
-    replies.some((reply) => reply.id === id && reply.answer === "no");
-
   async function create(fields: Record<string, string>) {
     const result = await quickCreate(fields);
     if (result.ok) {
@@ -94,11 +91,11 @@
         <li class="min-w-0">
           <Badge
             size="md"
-            tone={cant(person.id) ? "danger" : undefined}
+            tone={saidNo(replies, person.id) ? "danger" : undefined}
             removeLabel={$content.removePerson({ name: person.name }).value}
             onremove={() => remove(person.id)}
           >
-            {person.name}{cant(person.id) ? ` · ${$content.reply.no.value}` : ""}
+            {person.name}{saidNo(replies, person.id) ? ` · ${$content.reply.no.value}` : ""}
           </Badge>
         </li>
       {/each}

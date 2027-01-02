@@ -5,6 +5,7 @@ import type { GigId, UserId } from "#lib/ids.js";
 import { currentDay, now } from "#lib/server/clock.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Reader } from "#lib/server/db.js";
+import { byName } from "#lib/sort.js";
 import { isCrew, listCrewWithAccount } from "#lib/user/server/user.service.js";
 
 import { crewReplySchema } from "../crewOffer.types";
@@ -96,15 +97,21 @@ export async function listCrewReplies(
     .where({ id: gigId })
     .select("id")
     .include("crewAnswers", (given) => given.select("userId", "answer"))
+    .include("engineers", (link) =>
+      link.select("userId").include("user", (engineer) => engineer.select("id", "name")),
+    )
     .first();
   if (gig === null) {
     return [];
   }
   const answers = new Map(gig.crewAnswers.map(({ userId, answer }) => [userId, answer]));
   const crew = await listCrewWithAccount(db);
-  return crew.map(({ id, name }) =>
-    crewReplySchema.parse({ id, name, answer: answers.get(id) ?? null }),
+  const answeredOutsideCrew = gig.engineers.flatMap(({ user }) =>
+    user !== null && answers.has(user.id) && !crew.some(({ id }) => id === user.id) ? [user] : [],
   );
+  return [...crew, ...answeredOutsideCrew]
+    .toSorted(byName)
+    .map(({ id, name }) => crewReplySchema.parse({ id, name, answer: answers.get(id) ?? null }));
 }
 
 export async function ownCrewAnswer(
