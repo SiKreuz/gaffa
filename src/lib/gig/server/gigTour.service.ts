@@ -60,9 +60,9 @@ function toPlacedStop(row: StopRow) {
   };
 }
 
-async function placedStops(tx: Tx, gigId: GigId, tourIds: readonly (TourId | null)[]) {
+async function placedStops(tx: Tx, gigIds: readonly GigId[], tourIds: readonly (TourId | null)[]) {
   const tours = tourIds.filter((id) => id !== null);
-  const rows = await tx.orm.Gig.where((gig) => or(gig.id.eq(gigId), gig.tourId.in(tours)))
+  const rows = await tx.orm.Gig.where((gig) => or(gig.id.in([...gigIds]), gig.tourId.in(tours)))
     .select("id", "date", "status", "venueId", "tourId")
     .all();
   return rows.map((row) => toPlacedStop(row));
@@ -73,11 +73,22 @@ export async function keepingRoutesCurrent<T>(
   gig: { id: GigId; tourIds: readonly (TourId | null)[] },
   change: () => Promise<T>,
 ): Promise<T> {
-  const before = await placedStops(tx, gig.id, gig.tourIds);
+  const before = await placedStops(tx, [gig.id], gig.tourIds);
   const result = await change();
-  const after = await placedStops(tx, gig.id, gig.tourIds);
+  const after = await placedStops(tx, [gig.id], gig.tourIds);
   await clearRoutes(tx, staleRoutes(before, after));
   return result;
+}
+
+export async function keepingTourRoutesCurrent(
+  tx: Tx,
+  tourId: TourId,
+  change: () => Promise<unknown>,
+): Promise<void> {
+  const before = await placedStops(tx, [], [tourId]);
+  await change();
+  const stops = before.map((stop) => stop.id);
+  await clearRoutes(tx, staleRoutes(before, await placedStops(tx, stops, [])));
 }
 
 export function clearRoutesAround(

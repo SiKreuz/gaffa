@@ -10,6 +10,7 @@ import {
   test,
 } from "#lib/server/testing.js";
 import { createTour } from "#lib/tour/server/tour.service.js";
+import { deleteTour } from "#lib/tour/server/tourDelete.service.js";
 import { saveRouteError, updateTravel } from "#lib/travel/server/travel.service.js";
 import type { TravelInput } from "#lib/travel/travel.schema.js";
 
@@ -190,6 +191,27 @@ describe("a stored route of a changed leg", () => {
     const route = await routeOf(db, second.id);
 
     expect(route).toStrictEqual({ ...noLeg, ...returnOf(secondTravel) });
+  });
+
+  test("is cleared for every stop after the first when the tour is deleted", async ({
+    db,
+    insertGig,
+    insertVenue,
+  }) => {
+    const tourId = await createTour(db, buildTourInput());
+    const first = await insertGig({ date: "2027-08-01", venueId: (await insertVenue()).id });
+    const second = await insertGig({ date: "2027-08-02", venueId: (await insertVenue()).id });
+    const third = await insertGig({ date: "2027-08-03", venueId: (await insertVenue()).id });
+    const firstTravel = await routed(db, first, tourId);
+    await routed(db, second, tourId);
+    await routed(db, third, tourId);
+
+    await deleteTour(db, tourId);
+    const routes = await Promise.all([first, second, third].map(({ id }) => routeOf(db, id)));
+
+    expect(
+      routes.map(({ distanceKm, durationMin }) => ({ distanceKm, durationMin })),
+    ).toStrictEqual([legOf(firstTravel), noLeg, noLeg]);
   });
 });
 
