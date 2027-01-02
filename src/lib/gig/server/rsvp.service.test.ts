@@ -33,7 +33,7 @@ describe("rsvp service", () => {
   });
 
   test("leaves out answers of deleted users", async ({ db, insertGig, insertUser }) => {
-    const { id } = await insertGig();
+    const { id } = await insertGig({ date: "2026-10-10" });
     const admin = await insertUser();
     const user = await insertUser();
     await answerGig(db, { gigId: id, userId: user.id, answer: "yes" });

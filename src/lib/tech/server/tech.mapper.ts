@@ -1,3 +1,4 @@
+import { overWhenRemoved } from "#lib/gig/server/dated.js";
 import type { Models, Scalars } from "#lib/server/db.js";
 import { byPosition } from "#lib/sort.js";
 import { toMember } from "#lib/user/server/user.mapper.js";
@@ -12,18 +13,30 @@ export type EngineerRow = Pick<
   "id" | "name" | "email" | "avatarUpdatedAt" | "deletedAt"
 >;
 
-type TechRow = Pick<Scalars<Models.Gig>, "houseEngineer" | "riderSent" | "techNotes"> & {
+type TechRow = Pick<
+  Scalars<Models.Gig>,
+  "date" | "openUntil" | "houseEngineer" | "riderSent" | "techNotes"
+> & {
   backline: Scalars<Models.BacklineItem>[];
   soundEngineer: EngineerRow | null;
 };
 
-function toEngineer({ deletedAt, avatarUpdatedAt, ...row }: EngineerRow) {
-  return toMember({ ...row, avatarUpdatedAt: deletedAt === null ? avatarUpdatedAt : null });
+function toEngineer(gig: TechRow) {
+  if (gig.soundEngineer === null) {
+    return null;
+  }
+  const { deletedAt, id, name, email, avatarUpdatedAt } = gig.soundEngineer;
+  if (deletedAt === null) {
+    return toMember({ id, name, email, avatarUpdatedAt });
+  }
+  return overWhenRemoved(gig, deletedAt)
+    ? toMember({ id, name, email, avatarUpdatedAt: null })
+    : null;
 }
 
 export function toGigTech(row: TechRow): GigTech {
   return gigTechSchema.parse({
-    soundEngineer: row.soundEngineer ? toEngineer(row.soundEngineer) : null,
+    soundEngineer: toEngineer(row),
     houseEngineer: row.houseEngineer,
     riderSent: row.riderSent,
     techNotes: row.techNotes,

@@ -34,8 +34,8 @@ export default {
     ),
     removeWithoutAccountConfirm: insert(
       t({
-        de: "{{name}} endgültig entfernen? Gigs ab heute haben danach keine Tontechnik mehr, und Auto- und Schlafplatz werden frei. Gespielte Gigs zählen weiter für die Abrechnung.",
-        en: "Remove {{name}} for good? Gigs from today on no longer have a sound engineer, and the car seat and sleeping spot become free. Played gigs still count in the settlement.",
+        de: "{{name}} endgültig entfernen? Gigs ab heute, die {{name}} mischt, haben danach keine Tontechnik mehr, und Auto- und Schlafplatz werden frei. Gespielte Gigs zählen weiter für die Abrechnung.",
+        en: "Remove {{name}} for good? Gigs from today on that {{name}} mixes no longer have a sound engineer, and the car seat and sleeping spot become free. Played gigs still count in the settlement.",
       }),
     ),
   },

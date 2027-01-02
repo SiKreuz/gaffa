@@ -25,7 +25,7 @@ A removed account kept its car seats and sleeping spots, where nobody could see 
 
 ## Decision
 
-We choose the last option. When someone is removed or becomes crew, their answers, car seats and sleeping spots on gigs whose last day is today or later are deleted in the same transaction. Removing someone also clears them, and their agreed share, as the sound engineer of those gigs. Someone who becomes crew keeps the gigs they mix, with their seat and spot there. Played gigs stay as they are: whoever said yes or mixed counts in the split.
+We choose the last option. When someone is removed or becomes crew, their answers, car seats and sleeping spots on gigs whose last day is today or later are deleted in the same transaction. Removing someone also clears them, and their agreed share, as the sound engineer of those gigs. Someone who becomes crew keeps the gigs they mix, with their seat and spot there. Played gigs stay as they are: whoever said yes or mixed counts in the split. A removed sound engineer is read only on gigs that were over when they were removed, so engineers removed before this rule don't come back on later gigs.
 
 This also holds for sound engineers without an account. It replaces the sentences in ADR-0027 and ADR-0036 that free all gigs of a removed entry and clear its agreed share; the rest of both stays in force.
 
@@ -34,5 +34,6 @@ This also holds for sound engineers without an account. It replaces the sentence
 - Good: removed members, members who became crew and engineers with or without an account follow one rule.
 - Good: capacity checks, headcounts and travel costs need no special case.
 - Bad: restoring an account doesn't bring back its answers, places and mixing jobs on upcoming gigs.
-- Bad: removing someone on the day of a gig counts as before the gig, so finance has to tick them by hand if they played, and an engineer has to be assigned again.
-- Bad: people who left before this rule keep their places until they are restored and removed once more.
+- Bad: removing someone on the day of a gig counts as before the gig. If they play it anyway, the account has to be restored, or the role switched back, before finance can tick them or booking can assign them; an engineer without an account needs a new entry.
+- Bad: the rule applies when someone leaves. Moving a played gig into the future later doesn't free their places on it.
+- Bad: people who left before this rule keep their seats and spots until they are restored and removed once more.

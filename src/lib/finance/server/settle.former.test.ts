@@ -1,9 +1,6 @@
 import { describe, expect } from "vitest";
 
 import { answerGig } from "#lib/gig/server/rsvp.service.js";
-import type { UserId } from "#lib/ids.js";
-import { transaction } from "#lib/server/db.js";
-import type { Db } from "#lib/server/db.js";
 import { putOnTour } from "#lib/server/financeTesting.js";
 import { buildTechInput, test } from "#lib/server/testing.js";
 import { updateTech } from "#lib/tech/server/tech.service.js";
@@ -14,9 +11,6 @@ import { getSettlement, settle } from "./settle.service";
 import { getTourBooks } from "./tourBooks.service";
 
 const date = "2026-10-10";
-
-const removeRow = (db: Db, id: UserId) =>
-  transaction(db, (tx) => tx.orm.User.where({ id }).deleteFirst());
 
 describe("a removed member who played", () => {
   test("is accepted on the gig they said yes to", async ({ db, insertGig, insertUser }) => {
@@ -104,13 +98,14 @@ describe("a removed sound engineer who mixed", () => {
     db,
     insertGig,
     insertCrew,
+    insertUser,
   }) => {
     const gig = await insertGig({ status: "confirmed", date });
     const tourId = await putOnTour(db, [gig]);
-    const engineer = await insertCrew();
+    const [admin, engineer] = [await insertUser(), await insertCrew()];
     await updateTech(db, gig.id, buildTechInput({ soundEngineer: engineer.id }));
     await setEngineerShare(db, gig.id, 120);
-    await removeRow(db, engineer.id);
+    await deleteUser(db, admin.id, engineer.id);
 
     const books = await getTourBooks(db, tourId);
 

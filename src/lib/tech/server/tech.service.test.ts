@@ -2,6 +2,7 @@ import { describe, expect } from "vitest";
 
 import { setEngineerShare } from "#lib/finance/server/engineerShare.service.js";
 import { getGig } from "#lib/gig/server/gig.service.js";
+import { formerPlayers } from "#lib/gig/server/rsvp.service.js";
 import { now } from "#lib/server/clock.js";
 import { transaction } from "#lib/server/db.js";
 import { buildBacklineItemInput, buildTechInput, test } from "#lib/server/testing.js";
@@ -85,12 +86,12 @@ describe("tech service", () => {
     expect(gig?.tech.soundEngineer?.id).toBe(crew.id);
   });
 
-  test("still names an engineer whose account was removed and keeps them on save", async ({
+  test("keeps an engineer removed after the gig when it is saved again", async ({
     db,
     insertGig,
     insertCrew,
   }) => {
-    const { id } = await insertGig();
+    const { id } = await insertGig({ date: "2026-10-10" });
     const crew = await insertCrew();
     await updateTech(db, id, buildTechInput({ soundEngineer: crew.id }));
     await setEngineerShare(db, id, 120);
@@ -111,6 +112,24 @@ describe("tech service", () => {
       avatarVersion: null,
     });
     expect(gig?.engineerShare).toBe(120);
+  });
+
+  test("hides an engineer who was removed before the gig", async ({
+    db,
+    insertGig,
+    insertCrew,
+  }) => {
+    const { id } = await insertGig({ date: "2026-10-10" });
+    const crew = await insertCrew();
+    await updateTech(db, id, buildTechInput({ soundEngineer: crew.id }));
+    const deletedAt = Temporal.Instant.from("2026-10-10T08:00:00Z");
+    await transaction(db, (tx) => tx.orm.User.where({ id: crew.id }).updateFirst({ deletedAt }));
+
+    const gig = await getGig(db, id);
+    const former = await formerPlayers(db, [id]);
+
+    expect(gig?.tech.soundEngineer).toBeNull();
+    expect(former.size).toBe(0);
   });
 
   test("refuses a sound engineer who is not crew", async ({ db, insertGig, insertUser }) => {

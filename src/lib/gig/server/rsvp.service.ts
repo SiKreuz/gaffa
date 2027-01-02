@@ -7,6 +7,7 @@ import type { Db, Reader, Tx } from "#lib/server/db.js";
 import { hasMember, formerMemberNames } from "#lib/user/server/user.service.js";
 
 import { isClosed } from "../status";
+import { overWhenRemoved } from "./dated";
 
 type MemberOfGig = { gigId: GigId; userId: UserId };
 type Rsvp = RsvpInput & MemberOfGig & { answeredById?: UserId };
@@ -41,22 +42,19 @@ type FormerPlayer = { id: UserId; name: string };
 
 async function removedEngineers(db: Reader, gigIds: readonly GigId[]) {
   const gigs = await db.orm.Gig.where((gig) => gig.id.in([...gigIds]))
-    .select("id")
+    .select("id", "date", "openUntil")
     .include("soundEngineer", (engineer) =>
-      engineer.where((user) => user.deletedAt.isNotNull()).select("id", "name"),
+      engineer.where((user) => user.deletedAt.isNotNull()).select("id", "name", "deletedAt"),
     )
     .all();
-  return gigs.flatMap(({ id, soundEngineer }) =>
-    soundEngineer === null
-      ? []
-      : [
-          {
-            gigId: gigIdSchema.parse(id),
-            id: userIdSchema.parse(soundEngineer.id),
-            name: soundEngineer.name,
-          },
-        ],
-  );
+  return gigs.flatMap(({ soundEngineer, ...gig }) => {
+    const removedAt = soundEngineer?.deletedAt ?? null;
+    if (soundEngineer === null || removedAt === null || !overWhenRemoved(gig, removedAt)) {
+      return [];
+    }
+    const id = userIdSchema.parse(soundEngineer.id);
+    return [{ gigId: gigIdSchema.parse(gig.id), id, name: soundEngineer.name }];
+  });
 }
 
 async function formerYesSayers(db: Reader, gigIds: readonly GigId[]) {
