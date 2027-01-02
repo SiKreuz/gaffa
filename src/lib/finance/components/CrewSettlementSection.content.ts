@@ -40,6 +40,12 @@ export default {
     split: t({ de: "Aufteilung (Vorschau)", en: "Split (preview)" }),
     settled: enumsContent.content.gigStatus.settled,
     settledOn: insert(t({ de: "am {{date}}", en: "on {{date}}" })),
+    expectedShare: financeContent.content.expectedShare,
+    agreedShare: t({ de: "Dein vereinbarter Anteil", en: "Your agreed share" }),
+    onlyThisGig: t({
+      de: "Gilt für diesen Gig, nicht für die ganze Tour.",
+      en: "For this gig, not for the whole tour.",
+    }),
     later: {
       gig: t({
         de: "Wie sich dein Anteil ergibt, siehst du hier, sobald der Gig gespielt ist.",

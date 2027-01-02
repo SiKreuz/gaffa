@@ -1,17 +1,21 @@
 import { or } from "@prisma/orm-sqlite/orm-client";
 
 import type { RsvpAnswer } from "#lib/enums.js";
+import { expectedPay } from "#lib/finance/expectedPay.js";
+import { userIdSchema } from "#lib/ids.js";
 import type { GigId, UserId } from "#lib/ids.js";
 import { currentDay, now } from "#lib/server/clock.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Reader } from "#lib/server/db.js";
+import { getSettings } from "#lib/settings/server/settings.service.js";
 import { byName } from "#lib/sort.js";
-import { isCrew, listCrewWithAccount } from "#lib/user/server/user.service.js";
+import { isCrew, listCrewWithAccount, listMembers } from "#lib/user/server/user.service.js";
 
-import { crewReplySchema } from "../crewOffer.types";
+import { crewOfferDetailSchema, crewReplySchema } from "../crewOffer.types";
 import type {
   CrewGigLists,
   CrewOffer,
+  CrewOfferDetail,
   CrewOfGig,
   CrewReply,
   CrewView,
@@ -20,6 +24,7 @@ import type {
 import { byDateAndTitle } from "../gig";
 import { isSoundEngineerOf, listCrewGigs } from "./crewGig.service";
 import { toCrewOffer, toUnneededGig } from "./crewOffer.mapper";
+import { getGig } from "./gig.service";
 import { answerableGigs, hasEngineer, offeredGigs, openOffers } from "./openOffers";
 import type { AnswerResult } from "./rsvp.service";
 
@@ -52,13 +57,36 @@ export async function listCrewOffers(
   return rows.map((row) => toCrewOffer(row)).toSorted(byDateAndTitle);
 }
 
-export async function getCrewOffer(
+export async function countUnansweredOffers(
   db: Reader,
+  userId: UserId,
+  today = currentDay(),
+): Promise<number> {
+  const offers = await openOffers(db, today)
+    .where((gig) => gig.crewAnswers.none({ userId }))
+    .select("id")
+    .all();
+  return offers.length;
+}
+
+export async function getCrewOffer(
+  db: Db,
   { gigId, userId }: CrewOfGig,
   today = currentDay(),
-): Promise<CrewOffer | undefined> {
-  const row = await offerRows(db, userId, today).where({ id: gigId }).first();
-  return row === null ? undefined : toCrewOffer(row);
+): Promise<CrewOfferDetail | undefined> {
+  const [row, gig, members, settings] = await Promise.all([
+    offerRows(db, userId, today).where({ id: gigId }).first(),
+    getGig(db, gigId),
+    listMembers(db),
+    getSettings(db),
+  ]);
+  if (row === null || gig === undefined) {
+    return undefined;
+  }
+  return crewOfferDetailSchema.parse({
+    ...toCrewOffer(row),
+    expectedPay: expectedPay(gig, { engineerId: userId, members, settings }),
+  });
 }
 
 export async function listUnneededGigs(
@@ -147,4 +175,9 @@ export function answerAsCrew(
     await tx.orm.CrewAnswer.create({ ...own, answer, answeredAt: now() });
     return "answered";
   });
+}
+
+export async function engineersOut(db: Reader, gigId: GigId): Promise<Set<UserId>> {
+  const rows = await db.orm.CrewAnswer.where({ gigId, answer: "no" }).select("userId").all();
+  return new Set(rows.map(({ userId }) => userIdSchema.parse(userId)));
 }

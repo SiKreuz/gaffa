@@ -208,6 +208,11 @@ function cateringField(gig: GigDetail, texts: Texts): DiscordField | null {
   return gig.hospitality.catering ? field(texts.catering, texts.cateringIncluded) : null;
 }
 
+export function soundEngineersField(gig: GigDetail, texts: Texts): DiscordField | null {
+  const names = gig.tech.soundEngineers.map((engineer) => engineer.name);
+  return names.length === 0 ? null : field(texts.soundEngineers, names.join(", "));
+}
+
 export function rsvpField(
   gig: GigDetail,
   members: readonly Member[],
@@ -225,6 +230,7 @@ function fieldsOf(gig: GigDetail, { locale, members }: ReminderOptions, texts: T
     driveField(gig, texts, locale),
     accommodationField(gig, members, texts),
     cateringField(gig, texts),
+    soundEngineersField(gig, texts),
     rsvpField(gig, members, texts),
   ].filter((entry): entry is DiscordField => entry !== null);
 }

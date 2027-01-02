@@ -2,13 +2,14 @@ import { faker } from "@faker-js/faker/locale/en";
 import { assert, describe, expect } from "vitest";
 
 import { currentDay } from "#lib/server/clock.js";
+import { crewGigOf } from "#lib/server/crewPageTesting.js";
 import { insertFestival } from "#lib/server/festivalTesting.js";
 import { putOnTour } from "#lib/server/financeTesting.js";
 import { buildCarInput, buildGigBasicsInput, buildTravelInput, test } from "#lib/server/testing.js";
 import { createCar } from "#lib/travel/server/car.service.js";
 import { updateTravel } from "#lib/travel/server/travel.service.js";
 
-import { getCrewGig, getDaySheetGig } from "./crewGig.service";
+import { getDaySheetGig } from "./crewGig.service";
 import { updateBasics } from "./gig.service";
 import { answerGig } from "./rsvp.service";
 
@@ -65,8 +66,8 @@ describe("crew gig fields", () => {
     const venue = await insertVenue();
     const { id } = await insertGig({ venueId: venue.id, answerBy: currentDay().toString() });
 
-    const gig = await getCrewGig(db, id);
-    assert(gig?.venue);
+    const gig = await crewGigOf(db, id);
+    assert(gig.venue);
 
     expect(keysOf(gig)).toStrictEqual(
       [...daySheetFields, "festival", "answers", "deal", "figures", "settled"].toSorted(),
@@ -83,11 +84,11 @@ describe("crew gig fields", () => {
     const input = buildGigBasicsInput({ ...basics, notes: faker.lorem.sentence() });
     await updateBasics(db, id, input);
 
-    const gig = await getCrewGig(db, id);
+    const gig = await crewGigOf(db, id);
 
-    expect(gig?.basics.notes).toBe(input.notes);
-    expect(gig?.venue?.notes).toBe(venue.notes);
-    expect(gig?.festival).toStrictEqual({ id: festivalId, name, startDate, endDate });
+    expect(gig.basics.notes).toBe(input.notes);
+    expect(gig.venue?.notes).toBe(venue.notes);
+    expect(gig.festival).toStrictEqual({ id: festivalId, name, startDate, endDate });
   });
 
   test("hands out the answers without who entered them", async ({ db, insertGig, insertUser }) => {
@@ -95,9 +96,9 @@ describe("crew gig fields", () => {
     const [member, booker] = [await insertUser(), await insertUser()];
     await answerGig(db, { gigId: id, userId: member.id, answer: "no", answeredById: booker.id });
 
-    const gig = await getCrewGig(db, id);
+    const gig = await crewGigOf(db, id);
 
-    expect(gig?.answers).toStrictEqual([{ userId: member.id, answer: "no" }]);
+    expect(gig.answers).toStrictEqual([{ userId: member.id, answer: "no" }]);
   });
 
   test("says whether the travel cost covers the drive there and back", async ({
@@ -107,10 +108,10 @@ describe("crew gig fields", () => {
     const [alone, onTour] = [await insertGig(), await insertGig()];
     await putOnTour(db, [onTour]);
 
-    const [thereAndBack, leg] = [await getCrewGig(db, alone.id), await getCrewGig(db, onTour.id)];
+    const [thereAndBack, leg] = [await crewGigOf(db, alone.id), await crewGigOf(db, onTour.id)];
 
-    expect(thereAndBack?.figures.roundTrip).toBe(true);
-    expect(leg?.figures.roundTrip).toBe(false);
+    expect(thereAndBack.figures.roundTrip).toBe(true);
+    expect(leg.figures.roundTrip).toBe(false);
   });
 
   test("hands out cars without what they cost", async ({ db, insertGig }) => {
@@ -125,9 +126,8 @@ describe("crew gig fields", () => {
     const carId = await createCar(db, car);
     await updateTravel(db, id, buildTravelInput({ carIds: [carId], ...leg }));
 
-    const gig = await getCrewGig(db, id);
+    const gig = await crewGigOf(db, id);
 
-    assert(gig);
     expect(gig.figures.travel).toBe(25);
     expect(gig.travel.cars).toStrictEqual([{ id: carId, name: car.name, seats: car.seats }]);
     expect(keysOf(gig.travel)).toStrictEqual(

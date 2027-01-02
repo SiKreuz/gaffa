@@ -1,5 +1,7 @@
 import { fail } from "@sveltejs/kit";
+import type { RequestEvent } from "@sveltejs/kit";
 
+import { withOpenRequestsRefresh } from "#lib/discord/server/requestActions.js";
 import { failure, parseForm } from "#lib/forms.js";
 import { userIdSchema } from "#lib/ids.js";
 import { config } from "#lib/server/config.js";
@@ -38,21 +40,21 @@ async function refusable(change: () => Promise<boolean>) {
 }
 
 export const actions: Actions = {
-  change: async ({ request, locals }) => {
+  change: withOpenRequestsRefresh(async ({ request, locals }: RequestEvent) => {
     const result = parseForm(userChangeInputSchema, await request.formData());
     if (!result.success) {
       return fail(400, failure(message("invalidChange")));
     }
     return refusable(() => changeUser(getDb(), signedInUser(locals).id, result.data));
-  },
-  delete: async ({ request, locals }) => {
+  }),
+  delete: withOpenRequestsRefresh(async ({ request, locals }: RequestEvent) => {
     const id = postedId(userIdSchema, await request.formData());
     return refusable(async () => {
       await deleteUser(getDb(), signedInUser(locals).id, id);
       return true;
     });
-  },
-  merge: async ({ request }) => {
+  }),
+  merge: withOpenRequestsRefresh(async ({ request }: RequestEvent) => {
     const result = parseForm(mergeInputSchema, await request.formData());
     if (!result.success) {
       return fail(400, failure(message("invalidChange")));
@@ -61,16 +63,16 @@ export const actions: Actions = {
       return fail(400, failure(message("mergeRefused")));
     }
     return { success: true as const };
-  },
-  removeWithoutAccount: async ({ request }) => {
+  }),
+  removeWithoutAccount: withOpenRequestsRefresh(async ({ request }: RequestEvent) => {
     await removeCrewWithoutAccount(getDb(), postedId(userIdSchema, await request.formData()));
     return { success: true as const };
-  },
-  restore: async ({ request }) => {
+  }),
+  restore: withOpenRequestsRefresh(async ({ request }: RequestEvent) => {
     const id = postedId(userIdSchema, await request.formData());
     if (!(await restoreUser(getDb(), id))) {
       notFound("user");
     }
     return { success: true as const };
-  },
+  }),
 };

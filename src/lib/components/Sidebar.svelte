@@ -26,6 +26,7 @@
     logoVersion = null,
     overdue = 0,
     dueFollowUps = 0,
+    unansweredOffers = 0,
     accountUrl = null,
   }: {
     user: AuthUser;
@@ -33,6 +34,7 @@
     logoVersion?: number | null;
     overdue?: number;
     dueFollowUps?: number;
+    unansweredOffers?: number;
     accountUrl?: string | null;
   } = $props();
 
@@ -78,6 +80,11 @@
               {dueFollowUps}
             </Badge>
             <span class="sr-only">, {dueFollowUps} {$content.due}</span>
+          {:else if key === "gigs" && unansweredOffers > 0}
+            <Badge variant="solid" tone="warning" class="ml-auto" aria-hidden="true">
+              {unansweredOffers}
+            </Badge>
+            <span class="sr-only">, {unansweredOffers} {$content.unanswered}</span>
           {/if}
         </a>
       </li>

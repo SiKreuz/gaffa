@@ -113,6 +113,7 @@ describe("toDiscordMessage", () => {
       travel: buildGigTravel({ distanceKm: 185, durationMin: 130 }),
       accommodation: buildGigAccommodation({ spots: [buildLodging()] }),
       hospitality: buildGigHospitality({ catering: true }),
+      tech: buildGigTech({ soundEngineers: [buildMember()] }),
     });
 
     const names = embedOf(gig, { members: [buildMember()] }).fields.map((field) => field.name);
@@ -124,6 +125,7 @@ describe("toDiscordMessage", () => {
       de.drive,
       de.accommodation,
       de.catering,
+      de.soundEngineers,
       de.whoIsIn,
     ]);
   });
@@ -135,6 +137,7 @@ describe("toDiscordMessage", () => {
       travel: buildGigTravel({ distanceKm: 185, durationMin: 130 }),
       accommodation: buildGigAccommodation({ spots: [buildLodging()] }),
       hospitality: buildGigHospitality({ catering: true }),
+      tech: buildGigTech({ soundEngineers: [buildMember()] }),
     });
 
     const embed = embedOf(gig, { locale: "en", members: [buildMember()] });
@@ -146,6 +149,7 @@ describe("toDiscordMessage", () => {
       en.drive,
       en.accommodation,
       en.catering,
+      en.soundEngineers,
       en.whoIsIn,
     ]);
     expect(embed.footer.text).toBe(`Gaffa · ${en.gigStatus.confirmed}`);
@@ -214,19 +218,6 @@ describe("toDiscordMessage", () => {
     const value = fieldOf(gig, de.accommodation, { members: [max, lena] });
 
     expect(value).toBe(`${first.name} (${max.name}, ${lena.name})\n${second.name}`);
-  });
-
-  test("names the sound engineer sleeping in a spot", () => {
-    const [max, engineer] = [buildMember({ name: "Max" }), buildMember({ name: "Toni" })];
-    const spot = buildLodging({ guestIds: [max.id, engineer.id] });
-    const gig = gigIn(7, {
-      accommodation: buildGigAccommodation({ spots: [spot] }),
-      tech: buildGigTech({ soundEngineers: [engineer] }),
-    });
-
-    const value = fieldOf(gig, de.accommodation, { members: [max] });
-
-    expect(value).toBe(`${spot.name} (Max, Toni)`);
   });
 
   test("shows an unnamed spot by its type", () => {

@@ -9,6 +9,7 @@ import { listMembers } from "#lib/user/server/user.service.js";
 import { announcesChange } from "../notices";
 import type { NoticeStatus } from "../notices";
 import { toStatusNotice } from "../statusNotice";
+import { withComingEngineers } from "./comingEngineers";
 import type { ReminderContext } from "./reminder.service";
 import { postWebhookMessage } from "./webhook";
 
@@ -34,7 +35,7 @@ async function postNotice(
   if (status === "confirmed" && gig.basics.date < dayText(currentDay(context.now))) {
     return;
   }
-  const message = toStatusNotice(gig, {
+  const message = toStatusNotice(await withComingEngineers(db, gig), {
     status,
     locale: config.locale,
     gigUrl: context.gigUrl(gig.id),

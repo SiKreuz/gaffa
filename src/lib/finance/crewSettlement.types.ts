@@ -49,6 +49,7 @@ export const crewSettlementSchema = z.object({
     })
     .nullable(),
   split: crewSplitSchema.nullable(),
+  expected: z.object({ amount: z.number().nullable(), agreed: z.boolean() }).nullable(),
 });
 
 export type CrewSettlement = z.output<typeof crewSettlementSchema>;

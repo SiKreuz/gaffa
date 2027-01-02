@@ -37,7 +37,7 @@
   const paid = {
     ...gig,
     deal: buildGigDeal({ dealType: "fixedFee", fee: 700, dealNotes: faker.lorem.sentence() }),
-    figures: { people: 5, travel: 120, roundTrip: true, support: null },
+    figures: { travel: 120, roundTrip: true, support: null },
   };
   const link = `https://example.com/${faker.string.alpha(120)}`;
   const longNotes = {

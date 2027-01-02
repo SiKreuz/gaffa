@@ -3,6 +3,7 @@ import { getGig } from "#lib/gig/server/gig.service.js";
 import {
   claimRequestPost,
   forgetRequestMessage,
+  listOpenRequestPosts,
   releaseRequestPost,
   requestMessageId,
   storeRequestMessage,
@@ -15,6 +16,7 @@ import { getDiscordConfig } from "#lib/settings/server/settings.service.js";
 import { listMembers } from "#lib/user/server/user.service.js";
 
 import { requestStatus, toRequestMessage } from "../request";
+import { withComingEngineers } from "./comingEngineers";
 import type { ReminderContext, SendResult } from "./reminder.service";
 import { editWebhookMessage, postWebhookMessage } from "./webhook";
 
@@ -24,7 +26,7 @@ async function requestMessage(
   context: ReminderContext,
   { locale, color }: Pick<DiscordConfig, "locale" | "color">,
 ) {
-  return toRequestMessage(gig, {
+  return toRequestMessage(await withComingEngineers(db, gig), {
     locale,
     gigUrl: context.gigUrl(gig.id),
     members: await listMembers(db),
@@ -138,5 +140,12 @@ export async function refreshRequestMessage(
     if (refreshes.get(id) === current) {
       refreshes.delete(id);
     }
+  }
+}
+
+export async function refreshOpenRequests(db: Db, context: ReminderContext): Promise<void> {
+  for (const id of await listOpenRequestPosts(db, currentDay(context.now))) {
+    // oxlint-disable-next-line no-await-in-loop -- Discord limits how fast a webhook takes edits
+    await refreshRequestMessage(db, id, context);
   }
 }

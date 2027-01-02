@@ -1,4 +1,4 @@
-import { discordMessageIdSchema } from "#lib/ids.js";
+import { discordMessageIdSchema, gigIdSchema } from "#lib/ids.js";
 import type { DiscordMessageId, GigId } from "#lib/ids.js";
 import { transaction } from "#lib/server/db.js";
 import type { Db, Reader } from "#lib/server/db.js";
@@ -55,6 +55,18 @@ export async function storeRequestMessage(
 export async function requestMessageId(db: Db, id: GigId): Promise<DiscordMessageId | null> {
   const row = await db.orm.Gig.where({ id }).select("requestMessageId").first();
   return discordMessageIdSchema.nullable().parse(row?.requestMessageId ?? null);
+}
+
+export async function listOpenRequestPosts(
+  db: Reader,
+  today: Temporal.PlainDate,
+): Promise<GigId[]> {
+  const rows = await db.orm.Gig.where({ status: "pending" })
+    .where((gig) => gig.requestMessageId.isNotNull())
+    .where((gig) => gig.date.gte(today))
+    .select("id")
+    .all();
+  return rows.map((row) => gigIdSchema.parse(row.id));
 }
 
 export async function forgetRequestMessage(db: Db, id: GigId): Promise<void> {

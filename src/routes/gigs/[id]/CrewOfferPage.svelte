@@ -10,10 +10,10 @@
   import StatusChip from "#lib/components/StatusChip.svelte";
   import CrewAnswerForm from "#lib/gig/components/CrewAnswerForm.svelte";
   import GigDateTile from "#lib/gig/components/GigDateTile.svelte";
-  import type { CrewOffer } from "#lib/gig/crewOffer.types.js";
+  import type { CrewOfferDetail } from "#lib/gig/crewOffer.types.js";
   import { useFormat } from "#lib/i18n/context.js";
 
-  let { offer }: { offer: CrewOffer } = $props();
+  let { offer }: { offer: CrewOfferDetail } = $props();
 
   const content = useIntlayer("CrewOfferPage");
   const format = useFormat();
@@ -60,6 +60,16 @@
       {#if offer.answer === "yes"}{$content.noMessage}{/if}
     </p>
   </section>
+
+  <Card as="section" padding="md" aria-labelledby="expected-pay" class="flex flex-col gap-1">
+    <h2 id="expected-pay" class="text-sm text-muted">{$content.pay}</h2>
+    {#if offer.expectedPay === null}
+      <p>{$content.payOpen}</p>
+    {:else}
+      <p class="text-lg font-semibold tabular-nums">{format.amount(offer.expectedPay)}</p>
+      <p class="text-sm text-muted">{$content.payHint}</p>
+    {/if}
+  </Card>
 
   {#if times.length > 0}
     <Card padding="md">

@@ -74,7 +74,6 @@
       capacity={gig.venue?.capacity ?? null}
       travel={gig.figures.travel}
       support={gig.figures.support}
-      people={gig.figures.people}
       errors={noErrors}
     />
   {:else if id === "settlement"}

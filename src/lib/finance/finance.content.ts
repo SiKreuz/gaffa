@@ -56,6 +56,17 @@ export default {
     profit: t({ de: "Gewinn", en: "Profit" }),
     minimum: insert(t({ de: "Mindestgage {{amount}}", en: "Minimum {{amount}}" })),
     fixed: insert(t({ de: "festgelegt {{amount}}", en: "fixed {{amount}}" })),
+    expectedShare: {
+      label: t({ de: "Dein voraussichtlicher Anteil", en: "Your expected share" }),
+      open: t({
+        de: "Noch offen: Die Einnahmen stehen nicht fest.",
+        en: "Still open, the expected income isn't known yet.",
+      }),
+      hint: t({
+        de: "Nur eine Schätzung nach dem aktuellen Stand, keine Zusage. Noch unbekannte Kosten, etwa für die Fahrt, sind nicht abgezogen. Die Abrechnung kann anders ausfallen.",
+        en: "Only an estimate based on how things stand now, not a promise. Costs not known yet, such as travel, aren't deducted. The settlement may turn out differently.",
+      }),
+    },
     shortfall: insert(
       t({
         de: "Fehlbetrag {{amount}}, den das Bandkonto trägt",

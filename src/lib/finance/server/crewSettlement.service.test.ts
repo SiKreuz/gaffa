@@ -2,14 +2,13 @@ import { describe, expect } from "vitest";
 
 import { answerGig } from "#lib/gig/server/rsvp.service.js";
 import { toDay } from "#lib/server/clock.js";
+import { crewSettlementOf } from "#lib/server/crewPageTesting.js";
 import { after, agreeOn, cut, mix, played } from "#lib/server/crewSettlementTesting.js";
 import { transaction } from "#lib/server/db.js";
 import { actor, buildExpenseInput, buildIncomeInput } from "#lib/server/financeTesting.js";
 import { test } from "#lib/server/testing.js";
 import { updateFinanceSettings } from "#lib/settings/server/settings.service.js";
-import { fakeId } from "#lib/testing/ids.js";
 
-import { getCrewSettlement } from "./crewSettlement.service";
 import { setEngineerShare } from "./engineerShare.service";
 import { addEntry } from "./ledger.service";
 import { settle } from "./settle.service";
@@ -34,7 +33,7 @@ describe("crew settlement", () => {
     await addEntry(db, root, books, buildIncomeInput(800));
     await addEntry(db, root, books, buildExpenseInput({ amount: 200 }));
 
-    const settlement = await getCrewSettlement(db, id, crew.id, after);
+    const settlement = await crewSettlementOf(db, id, crew.id, after);
 
     expect(settlement).toMatchObject({
       booked: true,
@@ -62,8 +61,8 @@ describe("crew settlement", () => {
     const own = { gigId: id, actor: actor(crew.id, "paidByMe") };
     await addEntry(db, root, own, buildExpenseInput({ amount: 20, heldById: crew.id }));
 
-    const early = await getCrewSettlement(db, id, crew.id, before);
-    const late = await getCrewSettlement(db, id, crew.id, after);
+    const early = await crewSettlementOf(db, id, crew.id, before);
+    const late = await crewSettlementOf(db, id, crew.id, after);
 
     expect(early).toMatchObject({ booked: true, over: false, split: null });
     expect(late).toMatchObject({ booked: true, over: true, split: { kind: "preview" } });
@@ -86,9 +85,9 @@ describe("crew settlement", () => {
     await settle(db, { gigId: id }, { by: member.id, played: people });
     await updateFinanceSettings(db, cut(50, 400));
 
-    const settlement = await getCrewSettlement(db, id, crew.id, after);
+    const settlement = await crewSettlementOf(db, id, crew.id, after);
 
-    expect(settlement?.split).toMatchObject({
+    expect(settlement.split).toMatchObject({
       kind: "settled",
       profit: 1000,
       bandCut: 100,
@@ -105,8 +104,8 @@ describe("crew settlement", () => {
     const crew = await insertCrew();
     await mix(db, id, crew.id);
 
-    const early = await getCrewSettlement(db, id, crew.id, before);
-    const late = await getCrewSettlement(db, id, crew.id, after);
+    const early = await crewSettlementOf(db, id, crew.id, before);
+    const late = await crewSettlementOf(db, id, crew.id, after);
 
     expect(early).toMatchObject({ over: false, split: null });
     expect(late).toMatchObject({ over: true, split: null });
@@ -128,9 +127,9 @@ describe("crew settlement", () => {
     const deletedAt = Temporal.Instant.from("2026-11-20T12:00:00Z");
     await transaction(db, (tx) => tx.orm.User.where({ id: gone.id }).updateFirst({ deletedAt }));
 
-    const settlement = await getCrewSettlement(db, id, crew.id, after);
+    const settlement = await crewSettlementOf(db, id, crew.id, after);
 
-    expect(settlement?.split).toMatchObject({ units: 2, own: { amount: 300 } });
+    expect(settlement.split).toMatchObject({ units: 2, own: { amount: 300 } });
   });
 
   test("pays the engineer before the band cut when the settings say so", async ({
@@ -147,18 +146,12 @@ describe("crew settlement", () => {
     await updateFinanceSettings(db, { ...cut(10), engineerBeforeCut: true });
     await addEntry(db, root, { gigId: id, actor: actor(member.id) }, buildIncomeInput(1000));
 
-    const settlement = await getCrewSettlement(db, id, crew.id, after);
+    const settlement = await crewSettlementOf(db, id, crew.id, after);
 
-    expect(settlement?.split).toMatchObject({
+    expect(settlement.split).toMatchObject({
       cutAfterEngineer: true,
       bandCut: 50,
       own: { amount: 500 },
     });
-  });
-
-  test("returns undefined for an unknown gig", async ({ db }) => {
-    const settlement = await getCrewSettlement(db, fakeId("gig"), fakeId("user"), after);
-
-    expect(settlement).toBeUndefined();
   });
 });

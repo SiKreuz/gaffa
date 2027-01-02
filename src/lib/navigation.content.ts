@@ -27,5 +27,6 @@ export default {
     signOut: t({ de: "Abmelden", en: "Sign out" }),
     overdue: t({ de: "überfällig", en: "overdue" }),
     due: t({ de: "fällig", en: "due" }),
+    unanswered: t({ de: "unbeantwortet", en: "unanswered" }),
   },
 } satisfies Dictionary;

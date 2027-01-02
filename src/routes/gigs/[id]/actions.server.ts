@@ -34,7 +34,7 @@ import type { Actions } from "./$types";
 export const gigActions = {
   rsvp: withRequestRefresh(withCurrentEstimate(rsvpAction)),
   memberRsvp: withRequestRefresh(withCurrentEstimate(memberRsvpAction)),
-  crewAnswer: crewAnswerAction,
+  crewAnswer: withRequestRefresh(crewAnswerAction),
   answerBy: withRequestRefresh(answerByAction),
   toggleChecklistItem: toggleChecklistItemAction,
   applyChecklistTemplate: async ({ params }) => {

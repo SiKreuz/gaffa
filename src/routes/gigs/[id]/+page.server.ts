@@ -86,4 +86,5 @@ export const actions: Actions = {
   ...sectionActions,
   ...gigActions,
   basics: withRequestRefresh(sectionActions.basics),
+  tech: withRequestRefresh(sectionActions.tech),
 };

@@ -1,13 +1,9 @@
 import type { GigId, TourId, UserId } from "#lib/ids.js";
-import { comingIds } from "#lib/rsvp/roster.js";
-import type { Db, Reader } from "#lib/server/db.js";
-import { getSettings } from "#lib/settings/server/settings.service.js";
+import type { Reader } from "#lib/server/db.js";
 
-import { crewGigSchema, daySheetGigSchema } from "../crewGig.types";
-import type { CrewGig, CrewGigSummary, DaySheetGig } from "../crewGig.types";
-import { byDateAndTitle, gigFigures } from "../gig";
-import type { GigDetail } from "../gig.types";
-import { toCrewGigSummary } from "./crewGig.mapper";
+import type { CrewGigSummary, DaySheetGig } from "../crewGig.types";
+import { byDateAndTitle } from "../gig";
+import { toCrewGigSummary, toDaySheetGig } from "./crewGig.mapper";
 import { getGig } from "./gig.service";
 import { mixedGigs } from "./mixedGigs";
 
@@ -47,33 +43,7 @@ export async function listCrewGigs(db: Reader, userId: UserId): Promise<CrewGigS
   return rows.map((row) => toCrewGigSummary(row, userId)).toSorted(byDateAndTitle);
 }
 
-function withoutMoney(gig: GigDetail) {
-  const noDriveHome = { returnKm: null, returnMin: null };
-  return {
-    ...gig,
-    lineup: gig.lineup.map((act) => ({ ...act, fee: null })),
-    hospitality: { ...gig.hospitality, buyout: null },
-    travel: gig.tourLeg?.returnsHome === true ? gig.travel : { ...gig.travel, ...noDriveHome },
-    coming: comingIds(gig.rsvps, gig.tech.soundEngineers),
-  };
-}
-
 export async function getDaySheetGig(db: Reader, id: GigId): Promise<DaySheetGig | undefined> {
   const gig = await getGig(db, id);
-  return gig && daySheetGigSchema.parse(withoutMoney(gig));
-}
-
-export async function getCrewGig(db: Db, id: GigId): Promise<CrewGig | undefined> {
-  const gig = await getGig(db, id);
-  if (gig === undefined) {
-    return undefined;
-  }
-  const { people, cost, support } = gigFigures(gig, await getSettings(db));
-  return crewGigSchema.parse({
-    ...withoutMoney(gig),
-    lineup: gig.lineup,
-    hospitality: gig.hospitality,
-    figures: { people, travel: cost, roundTrip: gig.tourLeg === null, support },
-    answers: gig.rsvps,
-  });
+  return gig && toDaySheetGig(gig);
 }

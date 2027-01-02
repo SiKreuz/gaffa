@@ -68,6 +68,17 @@
 />
 
 <Story
+  name="ForCrew"
+  args={{ deal: filled, people: undefined }}
+  parameters={asRole("crew")}
+  play={async ({ canvas }) => {
+    await expect(canvas.getByText(/^680\s€$/)).toBeVisible();
+    await expect(canvas.getByText(de.net)).toBeVisible();
+    await expect(canvas.queryByText(/p\. P\./)).toBeNull();
+  }}
+/>
+
+<Story
   name="WithSupportFees"
   args={{ deal: filled, support: 200 }}
   play={async ({ canvas }) => {

@@ -9,9 +9,14 @@ import { getDb } from "#lib/server/context.js";
 import { message, notFound, routeId, signedInUser } from "#lib/server/forms.js";
 
 import type { NoticeStatus } from "../notices";
-import { afterSuccess } from "./afterSuccess";
+import { afterAction, afterSuccess } from "./afterSuccess";
 import { reminderContext } from "./reminderContext";
-import { announceRequest, refreshRequestMessage, sendRequestNow } from "./request.service";
+import {
+  announceRequest,
+  refreshOpenRequests,
+  refreshRequestMessage,
+  sendRequestNow,
+} from "./request.service";
 import { announceStatus } from "./statusNotice.service";
 
 type GigEvent = RequestEvent<{ id: string }>;
@@ -34,6 +39,10 @@ export function withRequestRefresh<Event extends ActionEvent, Result>(
   return afterSuccess(action, (gigId) =>
     refreshRequestMessage(getDb(), gigId, reminderContext(now())),
   );
+}
+
+export function withOpenRequestsRefresh<Event, Result>(action: (event: Event) => Promise<Result>) {
+  return afterAction(action, () => refreshOpenRequests(getDb(), reminderContext(now())));
 }
 
 export function withStatusNotice<Event extends ActionEvent & Pick<GigEvent, "locals">, Result>(

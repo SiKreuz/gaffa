@@ -1,17 +1,16 @@
 import type { GigDetail } from "#lib/gig/gig.types.js";
-import { getGig } from "#lib/gig/server/gig.service.js";
 import { formerPlayers } from "#lib/gig/server/rsvp.service.js";
 import { isClosed, lastDay } from "#lib/gig/status.js";
-import type { GigId, UserId } from "#lib/ids.js";
+import type { UserId } from "#lib/ids.js";
 import { dayText } from "#lib/server/clock.js";
 import type { Db } from "#lib/server/db.js";
-import { getSettings } from "#lib/settings/server/settings.service.js";
+import type { Settings } from "#lib/settings/settings.types.js";
 import type { Tour } from "#lib/tour/tour.types.js";
-import { listMembers } from "#lib/user/server/user.service.js";
 
 import { previewSplit, settledSplit } from "../crewSettlement";
 import { crewSettlementSchema } from "../crewSettlement.types";
 import type { CrewSettlement } from "../crewSettlement.types";
+import { agreedShare, expectedPay } from "../expectedPay";
 import { expectedFor, settlementComparison, settlementPlan } from "../finance";
 import type { Settlement } from "../finance.types";
 import { playedGig, ruleOf } from "../split";
@@ -21,13 +20,14 @@ import { listGigEntries } from "./ledgerList.service";
 import { getSettlement } from "./settle.service";
 import { getTourBooks } from "./tourBooks.service";
 
+type CrewPage = { gig: GigDetail; settings: Settings; members: readonly { id: UserId }[] };
+
 type Books = { gigs: PlayedGig[]; settlement: Settlement | null };
 
 type TourPart = Books & { tour: NonNullable<CrewSettlement["tour"]>; over: boolean };
 
-async function booksOfGig(db: Db, gig: GigDetail): Promise<Books> {
-  const [members, former, settlement] = await Promise.all([
-    listMembers(db),
+async function booksOfGig(db: Db, { gig, members }: CrewPage): Promise<Books> {
+  const [former, settlement] = await Promise.all([
     formerPlayers(db, [gig.id]),
     getSettlement(db, { gigId: gig.id }),
   ]);
@@ -49,33 +49,44 @@ async function booksOfTour(db: Db, { id, name }: Tour, today: string): Promise<T
   };
 }
 
+function expectedShare(
+  { gig, settings, members }: CrewPage,
+  userId: UserId,
+): CrewSettlement["expected"] {
+  const agreed = agreedShare(gig, userId);
+  return agreed === null
+    ? { amount: expectedPay(gig, { engineerId: userId, members, settings }), agreed: false }
+    : { amount: agreed, agreed: true };
+}
+
 export async function getCrewSettlement(
   db: Db,
-  gigId: GigId,
+  crewPage: CrewPage,
   userId: UserId,
   day: Temporal.PlainDate,
-): Promise<CrewSettlement | undefined> {
-  const gig = await getGig(db, gigId);
-  if (gig === undefined) {
-    return undefined;
-  }
+): Promise<CrewSettlement> {
+  const { gig, settings } = crewPage;
   const today = dayText(day);
-  const [settings, entries] = await Promise.all([getSettings(db), listGigEntries(db, gigId)]);
+  const entries = await listGigEntries(db, gig.id);
   const onTour = gig.tourLeg && (await booksOfTour(db, gig.tourLeg.tour, today));
-  const { gigs, settlement } = onTour ?? (await booksOfGig(db, gig));
+  const { gigs, settlement } = onTour ?? (await booksOfGig(db, crewPage));
   const plan = settlementPlan(expectedFor(gig, settings), onTour !== null);
   const comparison = settlementComparison(plan, entries);
   const pool = { profit: (onTour?.tour ?? comparison).result.actual, gigs };
+  const confirmed = gig.basics.status === "confirmed";
   const closed = isClosed(gig.basics.status);
   const passed = lastDay(gig.basics) < today;
   const over = settlement !== null || (onTour ? onTour.over && (closed || passed) : passed);
-  const played = over && (onTour !== null || gig.basics.status === "confirmed");
+  const played = over && (onTour !== null || confirmed);
   const preview = played ? previewSplit(pool, ruleOf(settings), userId) : null;
+  const split = settlement ? settledSplit(settlement, pool, userId) : preview;
+  const awaited = confirmed || !(closed || passed);
   return crewSettlementSchema.parse({
     booked: entries.length > 0,
     over,
     comparison,
     tour: onTour?.tour ?? null,
-    split: settlement ? settledSplit(settlement, pool, userId) : preview,
+    split,
+    expected: split === null && awaited ? expectedShare(crewPage, userId) : null,
   });
 }

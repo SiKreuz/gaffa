@@ -6,7 +6,16 @@ import type { Locale } from "#lib/i18n/locale.js";
 import type { Member } from "#lib/user/user.types.js";
 
 import type { RequestPlan } from "./discord.types";
-import { embedTitle, field, noMentions, rsvpField, rsvpUrl, textsOf, venueField } from "./reminder";
+import {
+  embedTitle,
+  field,
+  noMentions,
+  rsvpField,
+  rsvpUrl,
+  soundEngineersField,
+  textsOf,
+  venueField,
+} from "./reminder";
 import type { DiscordField, DiscordMessage, Texts } from "./reminder";
 
 export type RequestOptions = {
@@ -34,6 +43,7 @@ function fieldsOf(gig: GigDetail, { locale, members }: RequestOptions, texts: Te
     field(texts.date, formatter(locale).date(gig.basics.date)),
     answerByField(gig, texts, locale),
     venueField(gig, texts),
+    soundEngineersField(gig, texts),
     rsvpField(gig, members, texts),
   ].filter((entry): entry is DiscordField => entry !== null);
 }

@@ -28,6 +28,7 @@ const {
   signOut,
   overdue,
   due,
+  unanswered,
 } = navigationContent.content;
 
 export default {
@@ -55,6 +56,7 @@ export default {
     signOut,
     overdue,
     due,
+    unanswered,
     role: enumsContent.content.role,
     profileMenu: t({ de: "Profil", en: "Profile" }),
     changePicture: userContent.content.changePicture,

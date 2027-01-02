@@ -25,7 +25,7 @@
     capacity: number | null;
     travel: number | null;
     support?: number | null;
-    people: number;
+    people?: number;
     errors: Record<string, string>;
     editing?: boolean;
   } = $props();
@@ -35,7 +35,7 @@
 
   const shown = $derived(usedDeal(deal));
   const profile = $derived(dealProfiles[shown.dealType]);
-  const result = $derived(estimate(shown, travel, people, support));
+  const result = $derived(estimate(shown, travel, people ?? 0, support));
 
   const terms = $derived.by(() => {
     const percent =
@@ -108,7 +108,9 @@
               {format.money(result.net)}
             </div>
             <div class="text-xs text-muted">
-              {$content.netPerPerson({ perPerson: format.money(result.perPerson), people })}
+              {people === undefined
+                ? $content.net
+                : $content.netPerPerson({ perPerson: format.money(result.perPerson), people })}
             </div>
           </div>
         {/if}
@@ -153,6 +155,6 @@
     </div>
   {/snippet}
   {#snippet form()}
-    <DealForm {deal} {capacity} {travel} {support} {people} {errors} />
+    <DealForm {deal} {capacity} {travel} {support} people={people ?? 0} {errors} />
   {/snippet}
 </Section>

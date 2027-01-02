@@ -2,8 +2,11 @@ import { t } from "intlayer";
 import type { Dictionary } from "intlayer";
 
 import enumsContent from "#lib/enums.content.js";
+import financeContent from "#lib/finance/finance.content.js";
 import gigContent from "#lib/gig/gig.content.js";
 import navigationContent from "#lib/navigation.content.js";
+
+const { expectedShare } = financeContent.content;
 
 export default {
   key: "CrewOfferPage",
@@ -20,6 +23,9 @@ export default {
       de: "Schau wieder rein, du bekommst keine Nachricht.",
       en: "Check back here; you won't get a message.",
     }),
+    pay: expectedShare.label,
+    payOpen: expectedShare.open,
+    payHint: expectedShare.hint,
     departure: enumsContent.content.timetableKind.departure,
     getIn: enumsContent.content.timetableKind.getin,
     show: enumsContent.content.timetableKind.show,

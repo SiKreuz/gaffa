@@ -20,6 +20,7 @@ export default {
     accommodation: t({ de: "Übernachtung", en: "Accommodation" }),
     catering: t({ de: "Catering", en: "Catering" }),
     cateringIncluded: t({ de: "ja", en: "yes" }),
+    soundEngineers: t({ de: "Tontechnik", en: "Sound" }),
     whoIsIn: t({ de: "Dabei?", en: "Who's in?" }),
     request: {
       lead: t({ de: "Neue Anfrage", en: "New request" }),

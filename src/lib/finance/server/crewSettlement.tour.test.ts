@@ -2,6 +2,7 @@ import { describe, expect } from "vitest";
 
 import { answerGig } from "#lib/gig/server/rsvp.service.js";
 import { toDay } from "#lib/server/clock.js";
+import { crewSettlementOf } from "#lib/server/crewPageTesting.js";
 import { after, agreeOn, cut, mix, played } from "#lib/server/crewSettlementTesting.js";
 import {
   actor,
@@ -13,7 +14,6 @@ import { buildTravelInput, test } from "#lib/server/testing.js";
 import { updateFinanceSettings } from "#lib/settings/server/settings.service.js";
 import { updateTravel } from "#lib/travel/server/travel.service.js";
 
-import { getCrewSettlement } from "./crewSettlement.service";
 import { addEntry } from "./ledger.service";
 import { settle } from "./settle.service";
 
@@ -42,7 +42,7 @@ describe("crew settlement of a gig on a tour", () => {
     await addEntry(db, root, { gigId: other.id, actor: by }, buildIncomeInput(300));
     await addEntry(db, root, { tourId, actor: by }, buildExpenseInput({ amount: 200 }));
 
-    const settlement = await getCrewSettlement(db, mixed.id, crew.id, after);
+    const settlement = await crewSettlementOf(db, mixed.id, crew.id, after);
 
     expect(settlement).toMatchObject({
       comparison: { lines: [{ key: "fee" }], result: { expected: 500, actual: 500 } },
@@ -64,9 +64,9 @@ describe("crew settlement of a gig on a tour", () => {
     const books = { gigId: mixed.id, actor: actor(crew.id) };
     await addEntry(db, root, books, buildIncomeInput(500));
 
-    const settlement = await getCrewSettlement(db, mixed.id, crew.id, after);
+    const settlement = await crewSettlementOf(db, mixed.id, crew.id, after);
 
-    expect(settlement?.tour).toMatchObject({ gigs: 2, unbooked: 1 });
+    expect(settlement.tour).toMatchObject({ gigs: 2, unbooked: 1 });
   });
 
   test("waits with the split of a tour until its last gig is played", async ({
@@ -83,11 +83,11 @@ describe("crew settlement of a gig on a tour", () => {
     const bus = buildExpenseInput({ amount: 270 });
     await addEntry(db, root, { tourId, actor: actor(crew.id) }, bus);
 
-    const between = await getCrewSettlement(db, mixed.id, crew.id, toDay("2026-11-16"));
-    const over = await getCrewSettlement(db, mixed.id, crew.id, after);
+    const between = await crewSettlementOf(db, mixed.id, crew.id, toDay("2026-11-16"));
+    const over = await crewSettlementOf(db, mixed.id, crew.id, after);
 
-    expect(between?.split).toBeNull();
-    expect(over?.split).toMatchObject({ kind: "preview" });
+    expect(between.split).toBeNull();
+    expect(over.split).toMatchObject({ kind: "preview" });
   });
 
   test("waits with the split on a pending gig ahead, though the confirmed gigs of its tour are played", async ({
@@ -101,8 +101,8 @@ describe("crew settlement of a gig on a tour", () => {
     await putOnTour(db, [last, ahead]);
     await mix(db, ahead.id, crew.id);
 
-    const early = await getCrewSettlement(db, ahead.id, crew.id, toDay("2026-12-20"));
-    const late = await getCrewSettlement(db, ahead.id, crew.id, toDay("2026-12-21"));
+    const early = await crewSettlementOf(db, ahead.id, crew.id, toDay("2026-12-20"));
+    const late = await crewSettlementOf(db, ahead.id, crew.id, toDay("2026-12-21"));
 
     expect(early).toMatchObject({ over: false, split: null });
     expect(late).toMatchObject({ over: true, split: { kind: "preview", own: null } });
@@ -128,7 +128,7 @@ describe("crew settlement of a gig on a tour", () => {
     await settle(db, { tourId }, { by: member.id, played: people });
     await updateFinanceSettings(db, cut(50, 400));
 
-    const settlement = await getCrewSettlement(db, mixed.id, crew.id, after);
+    const settlement = await crewSettlementOf(db, mixed.id, crew.id, after);
 
     expect(settlement).toMatchObject({
       tour: { result: { actual: 1000 }, unbooked: 0 },

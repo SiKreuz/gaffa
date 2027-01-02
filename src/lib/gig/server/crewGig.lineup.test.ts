@@ -1,10 +1,11 @@
 import { describe, expect } from "vitest";
 
 import { buildSupportActInput, insertAct } from "#lib/server/actTesting.js";
+import { crewGigOf } from "#lib/server/crewPageTesting.js";
 import { buildTechInput, test } from "#lib/server/testing.js";
 import { updateTech } from "#lib/tech/server/tech.service.js";
 
-import { getCrewGig, getDaySheetGig } from "./crewGig.service";
+import { getDaySheetGig } from "./crewGig.service";
 import { updateLineup } from "./lineup.service";
 
 describe("crew line-up", () => {
@@ -19,11 +20,11 @@ describe("crew line-up", () => {
     const act = await insertAct(db);
     await updateLineup(db, id, [buildSupportActInput({ actId: act.id, fee: 250 })]);
 
-    const gig = await getCrewGig(db, id);
+    const gig = await crewGigOf(db, id);
     const daySheet = await getDaySheetGig(db, id);
 
-    expect(gig?.lineup).toMatchObject([{ name: act.name, fee: 250 }]);
-    expect(gig?.figures.support).toBe(250);
+    expect(gig.lineup).toMatchObject([{ name: act.name, fee: 250 }]);
+    expect(gig.figures.support).toBe(250);
     expect(daySheet?.lineup).toMatchObject([{ name: act.name, fee: null }]);
   });
 });

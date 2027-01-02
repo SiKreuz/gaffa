@@ -5,7 +5,15 @@ import type { Locale } from "#lib/i18n/locale.js";
 import type { Member } from "#lib/user/user.types.js";
 
 import type { NoticeStatus } from "./notices";
-import { embedTitle, field, noMentions, rsvpField, textsOf, venueField } from "./reminder";
+import {
+  embedTitle,
+  field,
+  noMentions,
+  rsvpField,
+  soundEngineersField,
+  textsOf,
+  venueField,
+} from "./reminder";
 import type { DiscordField, DiscordMessage, Texts } from "./reminder";
 
 export type StatusNoticeOptions = {
@@ -35,6 +43,7 @@ function fieldsOf(gig: GigDetail, options: StatusNoticeOptions, texts: Texts, da
   return [
     field(texts.date, status === "cancelled" ? `~~${date}~~` : date),
     venueField(gig, texts),
+    status === "confirmed" ? soundEngineersField(gig, texts) : null,
     status === "cancelled" ? null : rsvpField(gig, members, texts),
   ].filter((entry): entry is DiscordField => entry !== null);
 }
