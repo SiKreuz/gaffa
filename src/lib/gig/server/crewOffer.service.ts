@@ -19,7 +19,7 @@ import type {
 import { byDateAndTitle } from "../gig";
 import { isSoundEngineerOf, listCrewGigs } from "./crewGig.service";
 import { toCrewOffer, toUnneededGig } from "./crewOffer.mapper";
-import { answerableGigs, openOffers } from "./openOffers";
+import { answerableGigs, hasEngineer, openOffers } from "./openOffers";
 import type { AnswerResult } from "./rsvp.service";
 
 export async function crewView(
@@ -68,7 +68,7 @@ export async function listUnneededGigs(
   const rows = await answerableGigs(db, today)
     .where((gig) => gig.crewAnswers.some({ userId, answer: "yes" }))
     .where((gig) => gig.engineers.none({ userId }))
-    .where((gig) => or(gig.houseEngineer.eq(true), gig.engineers.some()))
+    .where((gig) => or(gig.houseEngineer.eq(true), hasEngineer(gig)))
     .select("id", "title", "date")
     .include("venue", (venue) => venue.select("name", "city"))
     .all();

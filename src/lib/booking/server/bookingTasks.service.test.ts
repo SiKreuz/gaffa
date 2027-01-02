@@ -54,6 +54,15 @@ describe("a picked engineer who can't", () => {
     expect(await tasksOn(db)).toMatchObject([{ gig: { id: over.id } }]);
   });
 
+  test("is no task when only someone not picked can't", async ({ db, insertGig, insertCrew }) => {
+    const { id } = await insertGig({ status: "confirmed", date: inDays(7) });
+    const [picked, other] = [await insertCrew(), await insertCrew()];
+    await sayNo(db, id, other.id);
+    await addGigEngineer(db, id, picked.id);
+
+    expect(await tasksOn(db)).toStrictEqual([]);
+  });
+
   test("is no task while nobody is picked", async ({ db, insertGig, insertCrew }) => {
     const { id } = await insertGig({ status: "confirmed", date: inDays(7) });
     const crew = await insertCrew();

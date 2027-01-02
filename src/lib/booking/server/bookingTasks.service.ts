@@ -1,4 +1,4 @@
-import { answerableGigs } from "#lib/gig/server/openOffers.js";
+import { answerableGigs, hasEngineer } from "#lib/gig/server/openOffers.js";
 import { dayText } from "#lib/server/clock.js";
 import type { Reader } from "#lib/server/db.js";
 import type { TravelSettings } from "#lib/travel/travel.js";
@@ -10,7 +10,7 @@ import { listOptions } from "./booking.service";
 
 async function engineersOut(db: Reader, today: Temporal.PlainDate): Promise<EngineerOutTask[]> {
   const gigs = await answerableGigs(db, today)
-    .where((gig) => gig.engineers.some())
+    .where((gig) => hasEngineer(gig))
     .where((gig) => gig.crewAnswers.some({ answer: "no" }))
     .select("id", "title", "date")
     .include("venue", (venue) => venue.select("city"))
